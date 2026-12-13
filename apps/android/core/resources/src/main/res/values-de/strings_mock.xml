@@ -79,10 +79,6 @@
   "mock_speaking_start_task_number": "8cb7b21d3fd16a889531816c920168635e08a2b4119901de16c1872966e4dc44",
   "mock_speaking_task": "500c78eec1f6c8764737fdb240a3b60398c9bb88a91606ec76d354be4f8ff1c7",
   "mock_speaking_writing_paper": "a04d4badba50a771c95444bf521c47850dcef35a1ce0e8a512f1171cf9c9b324",
-  "mock_speaking_writing_paper_line_1": "48d21d3506b6349ecb6f9ff8dee46f05da35fb7eb89cb378202c99dd79c7a25d",
-  "mock_speaking_writing_paper_line_2": "ef5fc50838f66b7bbd707eb7ce8d61ecd55c42789496b7d098bb32a5f2ecb482",
-  "mock_speaking_writing_paper_line_3": "63369c6f45e2abafdee52a458892532a8df69d2a95fd26df714d4edbba252038",
-  "mock_speaking_writing_paper_line_4": "54e3c8d50f0d6c82b07f47b8dc11d85f83b0fe9c0e93aac49db30cabc1969b91",
   "mock_speaking_writing_paper_phase": "bc1d354765f570335d9cf3bc4766aa5a5c47cd6c5ad6d7b5fc8c56bf0a6904c8",
   "mock_start_now": "9fd9dbdc73d59841c8e4287d595dd8451ba0cf94b1097db5461db10bbe037e78",
   "mock_step_failed": "e04149f9a3178c8dea8c1dd1fcaba57ce82bdc3e918447a0e255e87d78213653",
@@ -262,10 +258,6 @@
     <string name="mock_speaking_paper_opens">Dein Prüfungsteil Sprechen öffnet sich, sobald er fertig ist.</string>
     <string name="mock_speaking_writing_paper">Wir erstellen deinen Prüfungsteil Sprechen</string>
     <string name="mock_speaking_writing_paper_phase">Wir erstellen eine Karte für jede Aufgabe</string>
-    <string name="mock_speaking_writing_paper_line_1">Wir wählen ein Thema für jede Aufgabe aus…</string>
-    <string name="mock_speaking_writing_paper_line_2">Wir erstellen die Anweisungen für jede Karte…</string>
-    <string name="mock_speaking_writing_paper_line_3">Wir bereiten vor, was die prüfende Person sagt…</string>
-    <string name="mock_speaking_writing_paper_line_4">Wir ergänzen Formulierungen, die dir helfen können…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
     <string name="mock_speaking_left">Bearbeite die Aufgaben der Reihe nach. Bei jeder Aufgabe sprichst du mit der prüfenden Person.</string>
     <string name="mock_speaking_all_done">Alle Aufgaben sind erledigt. Gib diesen Abschnitt ab, um weiterzumachen.</string>

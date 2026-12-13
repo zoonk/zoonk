@@ -10,12 +10,8 @@
   "explain_now_you_know": "a9a0a70e21829a865d960946cff18d828fafe8648a278d104cdb543b5e817a90",
   "explain_one_question": "2bea9e94a8fca5dc36ccab19dacd8b768bc26c29f34c7e54c72407f5031fdb3d",
   "explain_phase_find": "18ee444973fe002f0eb47b190f09b5013d57203c0cf72382b84c64a2e7d92d3d",
-  "explain_phase_find_line": "bfc4a34158060294c065cc56c523fac2cfc5f7a2215cc5af61aee3bb76b1e66c",
   "explain_phase_read": "c5bc697346a12619c48975463d2083e79e53f9f153ada3659ed68656677cbdec",
-  "explain_phase_read_line": "b2f9c1895c6968d43bf6e643884bc02d0081a0521264541673f20b08bc2273fa",
   "explain_phase_write": "cc1c3225bf6bb1a4ee697d469a1e0162c17e25371b516e1e1aff685ee595110e",
-  "explain_phase_write_line": "6eb3bffa117641ad49e85852c8af939cc120ceb126e435a92089ebd6c0f76b87",
-  "explain_phase_write_review": "1e8ef8321170b98243112013412168b965aa20e8fbd88b370dfd9fdcedcb12a0",
   "explain_quick": "c1b1042c6d2446a858ac5c94146d5fbc05081caeb142b6f4fb20797027b7d808",
   "explain_recap": "2f168968c9e8eb61fe05de4cd043c32b7a57aed50194f8e3fc09276e492682be",
   "explain_see": "8a0d0e34d6c110c7152acacbf081b738acda84f8d208d3f39eaa188572feef3a",
@@ -28,12 +24,8 @@
 <resources>
     <string name="explain_writing">Przygotowujemy wyjaśnienie dla ciebie</string>
     <string name="explain_phase_read">Czytamy twoje pytanie</string>
-    <string name="explain_phase_read_line">Czytamy twoje pytanie…</string>
     <string name="explain_phase_find">Sprawdzamy, czy ktoś już o to pytał</string>
-    <string name="explain_phase_find_line">Szukamy pasującego wyjaśnienia…</string>
     <string name="explain_phase_write">Przygotowujemy krótkie treści na około 5 ekranów</string>
-    <string name="explain_phase_write_line">Przygotowujemy ekran %1$d…</string>
-    <string name="explain_phase_write_review">Sprawdzamy fakty…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Szybkie wyjaśnienie · %1$s</string>
     <string name="explain_one_question">1 krótkie pytanie na koniec</string>

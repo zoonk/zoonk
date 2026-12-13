@@ -7517,65 +7517,6 @@
         }
       }
     },
-    "It starts here when it's ready." : {
-      "comment" : "A challenge waits for its questions.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier geht es los, sobald alles bereit ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezará aquí cuando esté listo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le défi commencera ici dès qu’il sera prêt."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sfida inizia qui appena è pronta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "準備ができたら、ここで始まります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "준비되면 여기서 시작돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyzwanie zacznie się tutaj, gdy będzie gotowe."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começa aqui assim que estiver pronto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hazır olduğunda burada başlayacak."
-          }
-        }
-      }
-    },
     "Its shield held" : {
       "comment" : "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.",
       "localizations" : {
@@ -14395,65 +14336,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dersleri plana geri ekleyemedik. Tekrar dene."
-          }
-        }
-      }
-    },
-    "We couldn't write your test. Try again." : {
-      "comment" : "Writing a test's questions failed.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir konnten deinen Test nicht erstellen. Versuch es noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pudimos preparar tu prueba. Inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de préparer ton test. Réessaie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non siamo riusciti a preparare il tuo test. Riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テストを作成できませんでした。もう一度試してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "테스트 문제를 만들지 못했어요. 다시 시도해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się przygotować twojego testu. Spróbuj ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não conseguimos criar seu teste. Tente de novo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testini hazırlayamadık. Tekrar dene."
           }
         }
       }

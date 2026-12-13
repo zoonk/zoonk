@@ -79,10 +79,6 @@
   "mock_speaking_start_task_number": "78fa6b5b9d16d5bb3c5aecaad2f1ef78ba93568ead64bcb024ae5461d866c16f",
   "mock_speaking_task": "0cc0b41fe60906d6e6c269f566ecbef116699b73bf00ffa5cc23a09c281022db",
   "mock_speaking_writing_paper": "16ef01e531afa73141332641299e19d8819612568f7caca1bbea8e51ec13889c",
-  "mock_speaking_writing_paper_line_1": "ced5167c7ed607625bb73d69f4aadcf6bb38febf8118404fbd19946a12830bcd",
-  "mock_speaking_writing_paper_line_2": "603e8b7aa4228b64f19c691445125ac52c128660b29072fc3aa7d362626af742",
-  "mock_speaking_writing_paper_line_3": "70d277d7509e5c327889268b96c81db22ca680790ad7e32f0a218dfce5de81d2",
-  "mock_speaking_writing_paper_line_4": "3b453cabc7c4a5abab4c9de27aaebcbac15cc67eb35d1645ecc122141ee488c6",
   "mock_speaking_writing_paper_phase": "46ec3cf13787cba79e2a8db869a446ea900857810f62a8aa727cb583b0f0f61e",
   "mock_start_now": "ce4dcb4f28a4cd4ab9cd4f22b24b0e45376a211a4adc8e32bb82e135c00ebaa2",
   "mock_step_failed": "c4f52911ede83ad142941a34feff27f49383e728d622f4ae68c5fa851437cab8",
@@ -273,10 +269,6 @@
     <string name="mock_speaking_paper_opens">Tu prueba de expresión oral se abrirá en cuanto esté lista.</string>
     <string name="mock_speaking_writing_paper">Preparando tu prueba de expresión oral</string>
     <string name="mock_speaking_writing_paper_phase">Preparando una tarjeta para cada tarea</string>
-    <string name="mock_speaking_writing_paper_line_1">Eligiendo un tema para cada tarea…</string>
-    <string name="mock_speaking_writing_paper_line_2">Preparando las instrucciones de cada tarjeta…</string>
-    <string name="mock_speaking_writing_paper_line_3">Preparando lo que dirá el examinador…</string>
-    <string name="mock_speaking_writing_paper_line_4">Agregando frases de apoyo…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
     <string name="mock_speaking_left">Haz las tareas en orden. En cada una hablas en voz alta con el examinador.</string>
     <string name="mock_speaking_all_done">Completaste todas las tareas. Entrega esta sección para seguir.</string>

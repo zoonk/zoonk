@@ -52,7 +52,6 @@
   "plan_base_skip": "552585a162a0afc20ef80759f2bf29b5c39b875905d90964b5179d77c88872a1",
   "plan_base_studied": "92d0e832b3103418510345ee88f16bd11989449e45624d9304a9e70d7315cb0b",
   "plan_base_studied_name": "a454169a9af8b7b86cc8242a28fb083c898a6d1fe63d6fea7cc087ecd362f128",
-  "plan_building_description": "269fab99e20257f1339ed2a53744e9ea5322aa09cb7b2c8bf5a80029b092b6d3",
   "plan_building_eyebrow": "7c7c93b8fbcaa8ae1d6a99dd2c2f8b3bf4108250cf69432da85f478001018c1f",
   "plan_cadence_final_weeks": "9631865afe2b6636de0f45d2e6c07523849a75b91e1fea8947a72484bd1584ae",
   "plan_cadence_lessons": "0b26786619b102bf48abc92a010277930195b2ac6cd33b70ba6bd08e53aa0c76",
@@ -280,9 +279,6 @@
   "plan_tool_updates_when_ready": "ca14e808f9fc9c05c2d9e13286fbb92b567fe2c40cf443845e5cecc9344185ca",
   "plan_tool_wont_use": "cf3a79774a91bd88422bb7f9e0bccfc5a7a64855a45ee6e4bb76b2cca49166ea",
   "plan_tool_writing_setup": "9ffed6a7947d86b5f8a1abd6c6f0428f1c7f8bdd908b132dfbdb0400e399bbce",
-  "plan_tool_writing_setup_line_1": "99788600121e9e80a942aa9cb4fee9d71043cad5afe2252970d65e30dd62e369",
-  "plan_tool_writing_setup_line_2": "abdcd33147c7a2a4bf3ea49d18ccef6d61251d8d253d63394420bc0625f0e45e",
-  "plan_tool_writing_setup_line_3": "2ba52f9f13e1239877525e7492d100080f0da23c90aae13e2f21040cd67efeca",
   "plan_tool_writing_setup_phase": "ee7f623890c48c02f350678617b5a4c8499838572299c308ea8fbca01f157e1e",
   "plan_tools_none": "e96b05c561e7569389ba06cce8c1b062f064adc96c807b2ea188ae30cb0d534d",
   "plan_topics_studied": "89e5f087a3a8a05b5e4e50dbf99894a719dc9ae68f1c65b3eb9e2d99db01ac70",
@@ -340,7 +336,6 @@
     <string name="plan_setup_left_description">回答すると、目標に届くまでのレッスンを計画します。</string>
     <string name="plan_continue">続ける</string>
     <string name="plan_building_eyebrow">%1$s・学習計画を作成しています</string>
-    <string name="plan_building_description">通常は1〜2分かかります。学習計画ができ次第、ここに表示されます。</string>
     <string name="plan_options">学習計画のメニュー</string>
     <string name="plan_adjust_plan">学習計画を調整する</string>
     <string name="plan_about_exam">試験について</string>
@@ -622,9 +617,6 @@
     <string name="plan_tool_updates_when_ready">レッスンができ次第、学習計画に自動で追加されます。</string>
     <string name="plan_tool_writing_setup">セットアップのレッスンを作成しています</string>
     <string name="plan_tool_writing_setup_phase">端末に合った設定手順を作成しています</string>
-    <string name="plan_tool_writing_setup_line_1">ツールの利用に必要なものを確認しています…</string>
-    <string name="plan_tool_writing_setup_line_2">インストールの手順を作成しています…</string>
-    <string name="plan_tool_writing_setup_line_3">簡単な動作確認の手順を追加しています…</string>
     <string name="plan_tool_device">使う端末</string>
     <string name="plan_what_you_practice">練習内容</string>
     <string name="plan_when_to_practice_writing">ライティングを練習するタイミング</string>

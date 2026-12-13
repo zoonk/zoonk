@@ -33,10 +33,6 @@ struct PlacementWaitScreen: View {
     "Your test is ready", table: "Onboarding",
     comment: "Title of placement's wait once its questions are ready, for a learner still guessing")
 
-  private var readsMaterial: Bool {
-    run.phases.contains { $0.id == "notice" && $0.isReported }
-  }
-
   var body: some View {
     let failure = holding == nil ? failure : nil
     let shown = holding == nil ? run : run.finished
@@ -67,19 +63,7 @@ struct PlacementWaitScreen: View {
         WaitStatusStrip(label: title, isDone: holding != nil, share: { shown.shownShare(at: $0) })
       }
     } progress: {
-      WaitHeading(
-        title: title,
-        description: holding != nil
-          ? nil
-          : readsMaterial
-            ? Text(
-              "Reading your material takes a few minutes.", tableName: "Onboarding",
-              comment: "How long placement questions take to write from the learner's material")
-            : Text(
-              "This takes a minute or two.", tableName: "Onboarding",
-              comment:
-                "Shown while the learner waits for their first questions to be prepared. “This” is the wait."
-            ))
+      if failure == nil { WaitHeading(title: title) }
 
       Section {
         GenerationTimeline(

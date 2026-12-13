@@ -149,7 +149,6 @@ internal fun ColumnScope.PlanBuilding(
                 else -> {
                     OnboardingHeading(
                         stringResource(R.string.onboarding_reveal_building_title),
-                        stringResource(R.string.onboarding_reveal_building_description),
                     )
                 }
             }

@@ -186,18 +186,10 @@
   "conversation_wrap_up_done": "ec848ca69df1d683722682480c9e5719c0fc43dc64860000ad7d0a4bb92f40e2",
   "conversation_wrap_up_time": "b3fe1ff84380b8db828ca362b93dfa2b5deef24d36fce63c41fd9ec4c02fcad3",
   "conversation_writing_call": "9ddfd7af999ed402ce72f76ff60ae67e39d5d2744c310848de312d5b065c01ca",
-  "conversation_writing_call_line_1": "087e2e1aa8d495700b3a767bee82314c3db3a672ef65ead09df7a848ca1cd476",
-  "conversation_writing_call_line_2": "c45d20fba0ef0f677b3d25f9801db176f10f7b9579e263d76658d1163b617ffb",
-  "conversation_writing_call_line_3": "3c1b2baa9e60026711d41af422ec4f68777249f0d4392b4d07bbf20592927c33",
-  "conversation_writing_call_line_4": "109329e7ae8fb2585bb2cb9fcdf845b278e96d77098c0bf01dfd0a3bc10205ad",
   "conversation_writing_call_phase": "dddb86ec2a5bf47dcbc951249920fcc4dde12411e2024331b88e7a373a955703",
   "conversation_writing_feedback": "7a7aac9a9048e3b44aaac61b159102bc1e9c49ac80af497ccf1294fcc41a1908",
   "conversation_writing_feedback_slow": "bc904efe52a940794438916bb2d43aef156cd2d6b7a5681efe7dac36ab9b99d7",
   "conversation_writing_task": "c0167286816e609e3bb3012131804776ab505faecc22597feb976f774197bf9a",
-  "conversation_writing_task_line_1": "d43967c8ea2aa87aa7b0c56a599f4390e745d498ebcb880fbe41d3bd12054e5c",
-  "conversation_writing_task_line_2": "3092479dd12518d831a202059cc41009334251fa675cbcbe653a6d76b02fc8b1",
-  "conversation_writing_task_line_3": "e0b937621ed6925f757da67c6d3a4226fd050ee0bd78f9e6a366ec4d1242a787",
-  "conversation_writing_task_line_4": "97fda9919398e1907887d92c4c131c25a1b4d0b23e1741d5f8c062bd7a6bc0ce",
   "conversation_writing_task_phase": "0452f5c7b2c67c866f4f6c4cd079fb6e2da27d5da9eb079459295b7d36832158",
   "conversation_you_said": "2ea68e03184004820d8fb006adaaaed9798b63d0eb1a2bdbca6e47140843bdc9",
   "conversation_you_said_label": "8e5c41d5a9a39ec9a072e9621bf60a5e1e68e57f43d0ede3ca5ca5d5ff354c71",
@@ -338,10 +330,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_opens_here">30秒ほどかかります。</string>
     <string name="conversation_writing_call">会話練習の内容を作成しています</string>
     <string name="conversation_writing_call_phase">レベルに合った会話を作成しています</string>
-    <string name="conversation_writing_call_line_1">会話の相手を選んでいます…</string>
-    <string name="conversation_writing_call_line_2">相手の最初のセリフを作成しています…</string>
-    <string name="conversation_writing_call_line_3">伝える内容を選んでいます…</string>
-    <string name="conversation_writing_call_line_4">役立つフレーズを追加しています…</string>
     <!-- Exam speaking tasks: an official exam's speaking task practiced on a call, with an AI in the examiner's place. -->
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s・タスク%2$s／%3$s</string>
@@ -404,10 +392,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_mock_repetition">文の復唱</string>
     <string name="conversation_writing_task">タスクを作成しています</string>
     <string name="conversation_writing_task_phase">本番に近いタスクカードを作成しています</string>
-    <string name="conversation_writing_task_line_1">新しいトピックを選んでいます…</string>
-    <string name="conversation_writing_task_line_2">カードの指示文を作成しています…</string>
-    <string name="conversation_writing_task_line_3">試験官が話す内容を準備しています…</string>
-    <string name="conversation_writing_task_line_4">役立つフレーズを追加しています…</string>
     <string name="conversation_time_used">%1$s</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">自分の意見を主張する</string>

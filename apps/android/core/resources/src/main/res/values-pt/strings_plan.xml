@@ -52,7 +52,6 @@
   "plan_base_skip": "fcaae23846aa11e9de69d4ce7b6d5e6978fe6cba399583013cad9fb6b6a057ab",
   "plan_base_studied": "8a5b2dea6e1719e8ad22e97c9bef22453b2d484c5f4e3d3b564c62db3f010dc7",
   "plan_base_studied_name": "aab15c52341bb0625796e1aff03765ed4fd1bc5728cee5cbb8c070ddc3c3d3b5",
-  "plan_building_description": "efacca7dd18e0250cf133034d4b8187c591c9f6d1d04e078fd8ba66cd74501da",
   "plan_building_eyebrow": "ce4b47d7bec4f19aeb7a4da7d2fc8b02007a3a25b733c033741109185086e17a",
   "plan_cadence_final_weeks": "87d16919039dfd752e6d4fc9e9ef451265b543e8e5375cef10be8259e657e11b",
   "plan_cadence_lessons": "04ebaae246e6d22b5b9a2d30d195eeeb3e0d703293765105a88a5b1ebba2817d",
@@ -280,9 +279,6 @@
   "plan_tool_updates_when_ready": "67749f30c6748759c1dd93c08b97e025f9bb2932c42a02ccbc04323e7efd3aa4",
   "plan_tool_wont_use": "256f22d4fab0e4d79aabd9a42784b23bc31b9bf8d1afb90a90ab18e995e5f984",
   "plan_tool_writing_setup": "9bf3c2735a8077e512198403b148c9956fc83de0c6f3cda590ba0768bde62b66",
-  "plan_tool_writing_setup_line_1": "41928cb435a792d16334e30fe3fc8f20dc714fc5252947b2113b8278b36bf309",
-  "plan_tool_writing_setup_line_2": "689eac95f85dcebdab5a8de98ed7642a4e4778dfa3858bbfb4a77b3bd0030286",
-  "plan_tool_writing_setup_line_3": "e7a5dc81b9fa9ecab472bd8a699914f8314eef98b840ebeacd752ff3a3c02261",
   "plan_tool_writing_setup_phase": "45755427e662a397443bf9e8ceafb91bc10f5a3d0a7e88abfc71cc6891e2122c",
   "plan_tools_none": "ab21388c227a11a4c2a2c3edcc599935511ce48678a9fefa52f317282a531479",
   "plan_topics_studied": "1b6271f6258892aae07c3abb58982b0c3cc8905071dafbbc6a190e0689f7c1b2",
@@ -346,7 +342,6 @@
     <string name="plan_setup_left_description">Responda a elas e vamos planejar suas aulas até você alcançar seu objetivo.</string>
     <string name="plan_continue">Continuar</string>
     <string name="plan_building_eyebrow">%1$s · Criando seu plano</string>
-    <string name="plan_building_description">Geralmente leva um ou dois minutos. Seu plano aparece aqui assim que estiver pronto.</string>
     <string name="plan_options">Opções do plano</string>
     <string name="plan_adjust_plan">Ajustar plano</string>
     <string name="plan_about_exam">Sobre a prova</string>
@@ -670,9 +665,6 @@
     <string name="plan_tool_updates_when_ready">Seu plano será atualizado assim que a aula estiver pronta.</string>
     <string name="plan_tool_writing_setup">Adicionando uma aula de configuração</string>
     <string name="plan_tool_writing_setup_phase">Criando as instruções de configuração para seu dispositivo</string>
-    <string name="plan_tool_writing_setup_line_1">Verificando o que a ferramenta precisa…</string>
-    <string name="plan_tool_writing_setup_line_2">Criando o passo a passo para instalar a ferramenta…</string>
-    <string name="plan_tool_writing_setup_line_3">Adicionando um teste rápido para ver se funciona…</string>
     <string name="plan_tool_device">Seu aparelho</string>
     <string name="plan_what_you_practice">O que você pratica</string>
     <string name="plan_when_to_practice_writing">Quando praticar a escrita</string>

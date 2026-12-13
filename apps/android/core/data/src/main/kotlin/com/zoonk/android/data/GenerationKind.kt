@@ -3,24 +3,15 @@ package com.zoonk.android.data
 import androidx.annotation.StringRes
 import com.zoonk.android.R
 
-/** [count] numbered lines (`Writing question 3…`) with [review] after every second one. */
-data class NumberedLines(
-    val count: Int,
-    @StringRes val line: Int,
-    @StringRes val review: Int,
-)
-
 /**
  * [seconds] is its usual duration on real runs, which weighs it in the bar; an [optional] phase
- * shows once the run reports a step of it. [lines] say what it's doing while it runs, then cycle.
+ * shows once the run reports a step of it.
  * An [alongside] phase runs at the same time as the one before it, so each finishes on its own steps.
  */
 data class GenerationPhase(
     val id: String,
     val seconds: Int,
     @StringRes val label: Int,
-    val lines: List<Int> = emptyList(),
-    val numbered: NumberedLines? = null,
     val optional: Boolean = false,
     val alongside: Boolean = false,
 )
@@ -57,17 +48,11 @@ enum class GenerationKind(
                     "read",
                     8,
                     R.string.generation_understanding_read,
-                    listOf(
-                        R.string.generation_understanding_read_line_1,
-                        R.string.generation_understanding_read_line_2,
-                        R.string.generation_understanding_read_line_3,
-                    ),
                 ),
                 GenerationPhase(
                     "dates",
                     12,
                     R.string.generation_understanding_dates,
-                    listOf(R.string.generation_understanding_dates_line_1, R.string.generation_understanding_dates_line_2),
                     optional = true,
                 ),
             ),
@@ -87,11 +72,6 @@ enum class GenerationKind(
                     "plan",
                     15,
                     R.string.generation_curriculum_plan,
-                    listOf(
-                        R.string.generation_curriculum_plan_line_1,
-                        R.string.generation_curriculum_plan_line_2,
-                        R.string.generation_curriculum_plan_line_3,
-                    ),
                 ),
         steps =
             GOAL_STEPS +
@@ -132,7 +112,6 @@ enum class GenerationKind(
                     "day",
                     15,
                     R.string.generation_first_lesson_day,
-                    listOf(R.string.generation_first_lesson_day_line_1, R.string.generation_first_lesson_day_line_2),
                 ),
         steps =
             GOAL_STEPS +
@@ -150,12 +129,12 @@ enum class GenerationKind(
     /** An exam's official documents read after its plan was built; no run reports it, so it's drawn by time. */
     NoticeReading(
         label = R.string.onboarding_reveal_reading_title,
-        phases = readingPhases(R.string.onboarding_reveal_reading_line_notice),
+        phases = readingPhases(),
         steps = READING_STEPS,
     ),
     GuideReading(
         label = R.string.onboarding_reveal_reading_title,
-        phases = readingPhases(R.string.onboarding_reveal_reading_line_guide),
+        phases = readingPhases(),
         steps = READING_STEPS,
     ),
     LevelTestBank(
@@ -166,12 +145,6 @@ enum class GenerationKind(
                     "bank",
                     60,
                     R.string.generation_level_test_bank,
-                    listOf(
-                        R.string.generation_level_test_bank_line_1,
-                        R.string.generation_level_test_bank_line_2,
-                        R.string.generation_level_test_bank_line_3,
-                        R.string.generation_level_test_bank_line_4,
-                    ),
                 ),
             ),
         steps =
@@ -185,13 +158,12 @@ enum class GenerationKind(
         label = R.string.explain_writing,
         phases =
             listOf(
-                GenerationPhase("read", 2, R.string.explain_phase_read, listOf(R.string.explain_phase_read_line)),
-                GenerationPhase("find", 2, R.string.explain_phase_find, listOf(R.string.explain_phase_find_line)),
+                GenerationPhase("read", 2, R.string.explain_phase_read),
+                GenerationPhase("find", 2, R.string.explain_phase_find),
                 GenerationPhase(
                     "write",
                     12,
                     R.string.explain_phase_write,
-                    numbered = NumberedLines(5, R.string.explain_phase_write_line, R.string.explain_phase_write_review),
                 ),
             ),
         steps =
@@ -212,25 +184,21 @@ enum class GenerationKind(
                     "plan",
                     40,
                     R.string.player_phase_plan,
-                    listOf(R.string.player_phase_plan_line_1, R.string.player_phase_plan_line_2),
                 ),
                 GenerationPhase(
                     "write",
                     50,
                     R.string.player_phase_write,
-                    numbered = NumberedLines(6, R.string.player_phase_write_line, R.string.generation_question_review),
                 ),
                 GenerationPhase(
                     "mark",
                     10,
                     R.string.player_phase_mark,
-                    listOf(R.string.player_phase_mark_line_1, R.string.player_phase_mark_line_2),
                 ),
                 GenerationPhase(
                     "draw",
                     45,
                     R.string.player_phase_draw,
-                    listOf(R.string.player_phase_draw_line_1, R.string.player_phase_draw_line_2),
                     alongside = true,
                 ),
             ),
@@ -252,19 +220,16 @@ enum class GenerationKind(
                     "plan",
                     75,
                     R.string.player_challenge_phase_plan,
-                    listOf(R.string.player_challenge_phase_plan_line_1, R.string.player_challenge_phase_plan_line_2),
                 ),
                 GenerationPhase(
                     "write",
                     50,
                     R.string.player_challenge_phase_write,
-                    listOf(R.string.player_challenge_phase_write_line_1, R.string.player_challenge_phase_write_line_2),
                 ),
                 GenerationPhase(
                     "fix",
                     25,
                     R.string.player_challenge_phase_fix,
-                    listOf(R.string.player_challenge_phase_fix_line_1, R.string.player_challenge_phase_write_line_2),
                     optional = true,
                 ),
             ),
@@ -288,12 +253,6 @@ enum class GenerationKind(
                     "write",
                     40,
                     R.string.conversation_writing_call_phase,
-                    listOf(
-                        R.string.conversation_writing_call_line_1,
-                        R.string.conversation_writing_call_line_2,
-                        R.string.conversation_writing_call_line_3,
-                        R.string.conversation_writing_call_line_4,
-                    ),
                 ),
             ),
         steps = CALL_STEPS,
@@ -306,12 +265,6 @@ enum class GenerationKind(
                     "write",
                     30,
                     R.string.conversation_writing_task_phase,
-                    listOf(
-                        R.string.conversation_writing_task_line_1,
-                        R.string.conversation_writing_task_line_2,
-                        R.string.conversation_writing_task_line_3,
-                        R.string.conversation_writing_task_line_4,
-                    ),
                 ),
             ),
         steps = CALL_STEPS,
@@ -324,8 +277,6 @@ enum class GenerationKind(
                     "questions",
                     32,
                     R.string.challenge_writing_questions,
-                    listOf(R.string.challenge_writing_line),
-                    numbered = NumberedLines(10, R.string.generation_question_line, R.string.generation_question_review),
                 ),
             ),
         steps =
@@ -359,8 +310,6 @@ enum class GenerationKind(
                     "questions",
                     20,
                     R.string.testout_writing,
-                    listOf(R.string.testout_writing_line),
-                    numbered = NumberedLines(8, R.string.generation_question_line, R.string.generation_question_review),
                 ),
             ),
         steps =
@@ -378,12 +327,6 @@ enum class GenerationKind(
                     "write",
                     22,
                     R.string.speaking_writing_mock_phase,
-                    listOf(
-                        R.string.speaking_writing_mock_line_1,
-                        R.string.speaking_writing_mock_line_2,
-                        R.string.speaking_writing_mock_line_3,
-                        R.string.speaking_writing_mock_line_4,
-                    ),
                 ),
             ),
         steps = CALL_STEPS,
@@ -396,12 +339,6 @@ enum class GenerationKind(
                     "write",
                     50,
                     R.string.mock_speaking_writing_paper_phase,
-                    listOf(
-                        R.string.mock_speaking_writing_paper_line_1,
-                        R.string.mock_speaking_writing_paper_line_2,
-                        R.string.mock_speaking_writing_paper_line_3,
-                        R.string.mock_speaking_writing_paper_line_4,
-                    ),
                 ),
             ),
         steps = CALL_STEPS,
@@ -414,11 +351,6 @@ enum class GenerationKind(
                     "write",
                     15,
                     R.string.plan_tool_writing_setup_phase,
-                    listOf(
-                        R.string.plan_tool_writing_setup_line_1,
-                        R.string.plan_tool_writing_setup_line_2,
-                        R.string.plan_tool_writing_setup_line_3,
-                    ),
                 ),
             ),
         steps =
@@ -435,7 +367,7 @@ enum class GenerationKind(
         phases =
             listOf(
                 // One model call: its wait shows no steps (`IndeterminateWait`), so this names the run only.
-                GenerationPhase("question", 45, R.string.generation_writing_prompt, emptyList()),
+                GenerationPhase("question", 45, R.string.generation_writing_prompt),
             ),
         steps =
             mapOf(
@@ -458,27 +390,23 @@ private fun placementQuestionsPhase() =
         "questions",
         40,
         R.string.generation_placement_questions,
-        listOf(R.string.generation_placement_questions_line),
-        questionLines(count = 6),
     )
 
 /** The phases every goal's run starts with; `notice` only runs for a plan built from the learner's own material. */
 val GOAL_PHASES: List<GenerationPhase>
     get() =
         listOf(
-            GenerationPhase("goal", 8, R.string.generation_goal, listOf(R.string.generation_goal_line_1, R.string.generation_goal_line_2)),
+            GenerationPhase("goal", 8, R.string.generation_goal),
             GenerationPhase(
                 "notice",
                 15,
                 R.string.generation_notice,
-                listOf(R.string.generation_notice_line_1, R.string.generation_notice_line_2),
                 optional = true,
             ),
             GenerationPhase(
                 "skills",
                 60,
                 R.string.generation_skills,
-                listOf(R.string.generation_skills_line_1, R.string.generation_skills_line_2, R.string.generation_skills_line_3),
             ),
         )
 
@@ -491,9 +419,6 @@ val GOAL_STEPS: Map<String, StepPlace>
             "understandGoal" to StepPlace.Phase("goal"),
         )
 
-/** Questions being written, numbered, with a check of the answers between them. */
-fun questionLines(count: Int) = NumberedLines(count, R.string.generation_question_line, R.string.generation_question_review)
-
 enum class StepState { Started, Completed }
 
 enum class PhaseStatus { Pending, Active, Completed, Failed }
@@ -505,6 +430,8 @@ data class PhaseProgress(
     val startedAt: Long?,
     val endedAt: Long?,
 )
+
+private const val UNCONFIRMED_LIMIT = 0.97f
 
 data class RunProgress(
     val phases: List<PhaseProgress>,
@@ -564,7 +491,15 @@ fun GenerationKind.progress(run: GenerationRun): RunProgress {
 
     return RunProgress(
         phases = progress,
-        share = share(finished + active.sumOf { finishedShare(it.id, run).toDouble() * it.seconds }.toFloat(), total),
+        share =
+            share(
+                finished +
+                    active
+                        .sumOf {
+                            finishedShare(it.id, run).toDouble() * it.seconds
+                        }.toFloat(),
+                total,
+            ).coerceAtMost(UNCONFIRMED_LIMIT),
         target = share(finished + active.sumOf { it.seconds }.toFloat(), total),
         activeMillis = running.maxOfOrNull { it.seconds * 1000L }?.takeIf { run.status != GenerationRun.Status.Failed },
         activeSince =
@@ -688,17 +623,15 @@ private fun share(
 private val CALL_STEPS = mapOf("callReady" to StepPlace.Done, "joinRunningCall" to StepPlace.Join, "writeCall" to StepPlace.Phase("write"))
 
 /** Main weighs the built plan as 40% of the wait and the reading, about four minutes, as the rest. */
-private fun readingPhases(
-    @StringRes findLine: Int,
-) = listOf(
-    GenerationPhase("plan", 160, R.string.onboarding_reveal_reading_done_step),
-    GenerationPhase(
-        "read",
-        240,
-        R.string.onboarding_reveal_reading_step,
-        listOf(findLine, R.string.onboarding_reveal_reading_line_dates, R.string.onboarding_reveal_reading_line_fit),
-    ),
-)
+private fun readingPhases() =
+    listOf(
+        GenerationPhase("plan", 160, R.string.onboarding_reveal_reading_done_step),
+        GenerationPhase(
+            "read",
+            240,
+            R.string.onboarding_reveal_reading_step,
+        ),
+    )
 
 private val READING_STEPS = mapOf("planBuilt" to StepPlace.Phase("plan"), "readNotice" to StepPlace.Phase("read"))
 

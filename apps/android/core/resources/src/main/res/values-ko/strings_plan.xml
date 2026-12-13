@@ -52,7 +52,6 @@
   "plan_base_skip": "a047574b2ad9bb4f9f0abb215a15a890e351240b9ce0fd3d342d88fb5599c765",
   "plan_base_studied": "ca926548b7445461cfb3d4b17c675c552ba669112b41a4aa0d0a262e00453857",
   "plan_base_studied_name": "1f16b97f718a37b4a4bcf7b69ea55116a24fd090230524cfaf9b2154d65fa46e",
-  "plan_building_description": "63c8af69caac561b07ccd53e942f809e7f3aefb0bd10f94954410a50bd11c88e",
   "plan_building_eyebrow": "f390602375254d8d6ce4a249abbe0a21d0155c4cdb61c0e32874b78efa2caaa6",
   "plan_cadence_final_weeks": "08a166247b56beb412db340ba00aa8c49a6a9aa05a5cdb4c73f272a321d52661",
   "plan_cadence_lessons": "dc4de052152d72032552ffb6c056a17b7d2fade577c33534d3ea640ee2a18b7f",
@@ -280,9 +279,6 @@
   "plan_tool_updates_when_ready": "4c6864ec12d614c47b1b09a81c4f6072b2b3153e784693ac4b363674839487ff",
   "plan_tool_wont_use": "a5500b67cc55bb990926711912b0426599e377cde526d845b67916ed1ff07bf1",
   "plan_tool_writing_setup": "91945d8962d286e6695d169a404ea4660995588727c212350ec898bd7cec297f",
-  "plan_tool_writing_setup_line_1": "5d9e528634a2cd02e7a4ea758c530b16ae86df3d65db40a394385bbdee3bc33f",
-  "plan_tool_writing_setup_line_2": "a9ab7e12364cd3687c4fa06d2d817db1132dc47f17ddae1831fc7c90b8a5e0f7",
-  "plan_tool_writing_setup_line_3": "9f607e10738db2881b6f4d4380c8fc8b87cb3de2ab22d2a07833beeada26e91c",
   "plan_tool_writing_setup_phase": "cba49cb9c47ccc9fedd34ce6b6ff94d47fc09953f9851b36d4e89e8f4d457ade",
   "plan_tools_none": "0764b3f85f4ca1bcfb6b947e1009667f3e43ae0e43771193537bafd39de5bd38",
   "plan_topics_studied": "41ab128686a7578a1dff0765314614db929ed3317dcedfce8ae30537b3b2d964",
@@ -340,7 +336,6 @@
     <string name="plan_setup_left_description">답변해 주시면 목표를 이룰 때까지의 레슨을 계획해 드려요.</string>
     <string name="plan_continue">계속하기</string>
     <string name="plan_building_eyebrow">%1$s · 계획을 만들고 있어요</string>
-    <string name="plan_building_description">보통 1~2분 걸려요. 계획이 완성되면 여기에서 바로 열려요.</string>
     <string name="plan_options">계획 옵션</string>
     <string name="plan_adjust_plan">계획 조정하기</string>
     <string name="plan_about_exam">시험 정보</string>
@@ -622,9 +617,6 @@
     <string name="plan_tool_updates_when_ready">레슨이 준비되면 계획에 바로 추가돼요.</string>
     <string name="plan_tool_writing_setup">초기 설정 레슨을 추가하고 있어요</string>
     <string name="plan_tool_writing_setup_phase">기기에 맞는 초기 설정 안내를 만들고 있어요</string>
-    <string name="plan_tool_writing_setup_line_1">도구 사용에 필요한 것을 확인하고 있어요…</string>
-    <string name="plan_tool_writing_setup_line_2">설치 단계별 안내를 만들고 있어요…</string>
-    <string name="plan_tool_writing_setup_line_3">잘 작동하는지 간단히 확인하는 단계를 추가하고 있어요…</string>
     <string name="plan_tool_device">내 기기</string>
     <string name="plan_what_you_practice">연습 내용</string>
     <string name="plan_when_to_practice_writing">쓰기 연습 시기</string>

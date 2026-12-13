@@ -5,7 +5,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ProgressRing } from "../_components/progress-ring";
-import { useFormatShare } from "../_utils/percent";
 import { type GenerationFirstLesson } from "../generation/generation-run";
 import { WAIT_NARROW_ONLY_CLASS } from "./use-wait-view";
 import { useWaitScreen } from "./wait-screen";
@@ -48,7 +47,6 @@ export function WaitStatus({
   line?: React.ReactNode;
   value: number;
 }) {
-  const formatShare = useFormatShare();
   const { aside, openProgress, statusRef } = useWaitScreen();
 
   return (
@@ -64,7 +62,6 @@ export function WaitStatus({
 
         <span className="text-reading col-start-2 row-start-1 leading-5 font-medium">
           {children}
-          <span className="sr-only">{`, ${formatShare(done ? 1 : value / 100)}`}</span>
         </span>
 
         <span className="col-start-3 row-start-1 flex justify-end self-center">
@@ -97,7 +94,10 @@ export function FirstLessonLine({ lesson }: { lesson: GenerationFirstLesson }) {
           <CheckIcon className="text-success size-4" />
         </span>
         <span className="text-muted-foreground col-start-2 row-start-2 text-sm leading-5">
-          {t("Your first lesson is ready")}
+          <span role="status">
+            <span className="sr-only">{t("Your first lesson is ready")} </span>
+            {lesson.title}
+          </span>
         </span>
       </>
     );

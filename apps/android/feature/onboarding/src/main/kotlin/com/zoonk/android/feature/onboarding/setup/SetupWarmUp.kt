@@ -13,6 +13,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
@@ -104,7 +108,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
     val line =
         first?.takeUnless { it.done }?.let {
             if (it.ready) {
-                stringResource(R.string.warm_up_first_lesson_ready)
+                it.title ?: stringResource(R.string.warm_up_first_lesson_ready)
             } else if (it.stopped) {
                 stringResource(R.string.generation_failed_description)
             } else {
@@ -144,11 +148,13 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
                 }
 
                 startFirstLesson != null -> {
-                    Text(
-                        stringResource(R.string.warm_up_plan_waiting),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (run.status != GenerationRun.Status.Failed) {
+                        Text(
+                            stringResource(R.string.warm_up_plan_waiting),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Button(
                         onClick = startFirstLesson,
                         modifier = Modifier.fillMaxWidth(),
@@ -175,7 +181,21 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
 private fun FirstLessonRow(lesson: GenerationFirstLesson) {
     val settled = lesson.ready || lesson.done
     com.zoonk.android.ui.components.ListRow(
-        headline = { Text(stringResource(R.string.warm_up_first_lesson)) },
+        headline = {
+            Text(
+                stringResource(R.string.warm_up_first_lesson),
+                modifier =
+                    if (lesson.ready && !lesson.done) {
+                        val ready = stringResource(R.string.warm_up_first_lesson_ready)
+                        Modifier.clearAndSetSemantics {
+                            contentDescription = ready
+                            liveRegion = LiveRegionMode.Polite
+                        }
+                    } else {
+                        Modifier
+                    },
+            )
+        },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         leading = {
             if (settled) {
@@ -191,11 +211,11 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
         },
         supporting = {
             lesson.title?.let { Text(it) }
+            if (lesson.ready && !lesson.done) return@ListRow
             Text(
                 stringResource(
                     when {
                         lesson.done -> R.string.lessons_done
-                        lesson.ready -> R.string.warm_up_ready_to_start
                         lesson.stopped -> R.string.generation_failed_description
                         else -> R.string.warm_up_first_lesson_screens
                     },

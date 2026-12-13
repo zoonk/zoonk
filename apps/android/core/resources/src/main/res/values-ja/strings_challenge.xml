@@ -30,8 +30,6 @@
   "challenge_win_line_recordings": "c3591687a24d39ee9e204080b45efc47f69cbd87326fefa701082fcd2d9dbbad",
   "challenge_win_line_right": "766a35c405fa3c313fafffa48c7584d674328bfa166d6da1a93f1cbfc65e7a49",
   "challenge_writing": "4a502696f6c0c8146867e662795b7964ae34bc7b169c8e220c67abc46ae34f46",
-  "challenge_writing_detail": "7cdfc43379836e6540092a93db0ed8e0458f4224134be9ac78fe430af9a0caae",
-  "challenge_writing_line": "3d476c719dab90f4273dc8298767207aa0c9223c4910b91aaf97a8841b7f17ab",
   "challenge_writing_questions": "60696047270cb46b9dd013ec5714d24fed474a37ee7e4435e1cfb51c915a2989",
   "challenge_writing_title": "172f905563852747b96e6be269c980bec98be1e636dd5c57ee459ee63eb52ff8"
 }
@@ -39,9 +37,7 @@
 <resources>
     <string name="challenge_writing">チャレンジを作成しています</string>
     <string name="challenge_writing_questions">学んだ内容の問題を作成しています</string>
-    <string name="challenge_writing_line">出題するスキルを選んでいます…</string>
     <string name="challenge_writing_title">チャレンジを準備しています</string>
-    <string name="challenge_writing_detail">準備ができたら、ここで始まります。</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">トリックスターに勝つ</string>
     <string name="challenge_weekly_detail">学習した内容の問題です。</string>

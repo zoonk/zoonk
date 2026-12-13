@@ -155,8 +155,6 @@
   "onboarding_placement_ready": "22ccd7582fb8e5bb706a08c8f0fd46f5b4c34d12746b8accb5a9f4f8a378cdde",
   "onboarding_placement_stop": "923084fb6166a1b4f3f1aea8cdbcbe5fef486b8d3057c426b4f47cd3cffc6ad9",
   "onboarding_placement_unavailable_title": "383e361a19f29d25aa902977fc1d6de473f5fb04e92ce534c359a3e8a431b785",
-  "onboarding_placement_waiting_material": "eb609017d4f9dc631740d4b8e725ab4ad98cb74c7b36ff3eba6468ab72cb91ad",
-  "onboarding_placement_waiting_time": "d34e1572a5df02e79b0c9adf635f4c5c9d4c3c51367fda1d8597e96b3c8ff18e",
   "onboarding_plan_answers_saved": "14c88c1667d57ba39ebc17118e8d54bc73f445f54feaa3856202809a45bca133",
   "onboarding_plan_not_started": "88de981632f14526d266f5565952f8c057db3897624a3688435ff9314d37a799",
   "onboarding_plan_so_far": "47d56d3b06b5eb573bb143aff2c5421dbdc55831f055a9037e522193d8297260",
@@ -203,7 +201,6 @@
   "onboarding_reason_your_words": "51a735b10ee9ea4e5bb50d78256b0992dc3653be30aa4d1d3f182f81c0c2251a",
   "onboarding_remove_material": "0fe59b06a3912a2acd22f5a07890a89f657a11ad19fac92020fb4a34e1793186",
   "onboarding_remove_text": "a02d5749178a5453f7fe2c7e2feff6ca4e08a14e28f2afa6904ba064804a762c",
-  "onboarding_reveal_building_description": "c417a64525aa3078a5817c429a0773dc54a8d38fdf456c3aad5d2bdd533e3e34",
   "onboarding_reveal_building_title": "1ae3d8130e3de1fb9816c0409879ac3060ab37384571aaeab5ddc6077f70c71b",
   "onboarding_reveal_choosing": "881c13b6b2eb12299976b33379ca4af5a264388b6f0d657d14c5880a95fecc41",
   "onboarding_reveal_getting_ready": "df1249a2257796161b80bde08a97ed5c374420d3cd932921afadc3830a2dc756",
@@ -213,10 +210,6 @@
   "onboarding_reveal_reading_guide": "000a4b6b746fc8afdbeb9c5c9007eceb0cc8d7597cf251cbb7f5b2dd2a6ddfaa",
   "onboarding_reveal_reading_last": "652b8fe9add988b6d8a002d610e96112544124e7d6800270a0c763e72a448861",
   "onboarding_reveal_reading_last_title": "28f911f1fe2fa6a1b6349b74ac783784ed670ced6d8cfcdec557724d2599ec59",
-  "onboarding_reveal_reading_line_dates": "7d4d45e0ae13d793a52f0a12c2d3f7509bc8f2d07976c65876a6a6a5b2f73d56",
-  "onboarding_reveal_reading_line_fit": "3cf4ebaf1bed204c4975f8946e17d24deb472e0fd1e766e7e661a0c59d943307",
-  "onboarding_reveal_reading_line_guide": "6a3faa8026cd7c0aeb8c9c0f8d89573079dfbc4a4f692b3d5b2ce994ae14f3b4",
-  "onboarding_reveal_reading_line_notice": "a3c64770f9846fc1c86722dd3d279717a63f2790bd0f57a32bacb81e5a800114",
   "onboarding_reveal_reading_notice": "d3db1e0aed4df3c8553bbdf8ccd020d2a3620520399e543a3d3cc1e19fcb1153",
   "onboarding_reveal_reading_step": "d0d6e62168ebdf15a4518f80f13d75dd0700b8208970db2b5d5027f1cd1ec8c5",
   "onboarding_reveal_reading_title": "c1dd74c4e2592c58ea4290061347933a45661dc9f14d5b670a7206a1d22b9514",
@@ -297,7 +290,6 @@
   "onboarding_try_another_goal": "960517586a088fff0c63a8584b2687035c2e15a95da4dd8af1053e9a122e48eb",
   "onboarding_unclear_description": "3867e9a61456c30c70558f30b05ef789fa62374be9603b6c4002a30b2289e649",
   "onboarding_unclear_title": "c163db6e0a48e5ec45e91ffad5ac077cb3756658361fb1fbf08c2382ec39f8e6",
-  "onboarding_understanding_description": "ac60cc6b52a01e16e092ad2bbd6764b52690ac1ce1daaae42d981c68438f8bfe",
   "onboarding_understanding_title": "82d2ec7ee65659994f0df07c4596ec58939145a8f559e008df5f6f3cf1b1188a",
   "onboarding_understood_free_account_title": "6056c10eb4172f6f121923f702c1c3c7c9528a6504342e1aec0b4ad172ea8512",
   "onboarding_understood_locked_line_more": "7bcc90e936cd0366968af0d2122bef91efbe7c1e3a601a799b3cf09b671c883e",
@@ -363,7 +355,6 @@
     <string name="onboarding_back_to_today">今日</string>
     <!-- The wait while a typed goal is read. -->
     <string name="onboarding_understanding_title">目標の内容を読み取っています</string>
-    <string name="onboarding_understanding_description">次に、入力内容から読み取ったことをお見せします。</string>
     <string name="onboarding_understood_title">このように理解しました</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">無料アカウントを作ると、同時に取り組める目標が増えます</string>
@@ -536,9 +527,6 @@
     <string name="onboarding_question_failed">質問に答えられませんでした。少し時間をおいて、もう一度お試しください。</string>
     <string name="onboarding_question_sign_in">アカウントを作成すると、資料について質問できます。</string>
     <string name="onboarding_question_slow_down">短時間に質問が続いています。数分後にもう一度お試しください。</string>
-    <string name="onboarding_placement_waiting_material">資料の読み取りには数分かかります。</string>
-    <!-- Shown while the learner waits for their first questions to be prepared. “This” is the wait. -->
-    <string name="onboarding_placement_waiting_time">1〜2分ほどかかります。</string>
     <string name="onboarding_placement_ready">テストの準備ができました</string>
     <string name="onboarding_placement_dont_know">まだわからない</string>
     <string name="onboarding_placement_confirm">確定する</string>
@@ -560,7 +548,6 @@
     <string name="onboarding_language_test_writing">ライティング</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">学習計画を作成しています</string>
-    <string name="onboarding_reveal_building_description">最初に学ぶ内容を選んでいます。新しい科目の場合、1〜2分かかることがあります。</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">ライブラリに目標に合うコースがあります。今すぐ始める</string>
     <string name="onboarding_reveal_reading_title">試験の公式資料を読み込んでいます</string>
@@ -682,11 +669,6 @@
     <!-- On a setup question when the plan's run failed. -->
     <string name="onboarding_plan_stopped">学習計画の作成が途中で止まりました</string>
     <string name="onboarding_plan_answers_saved">回答は保存されています。質問に答え終わるまでに学習計画ができるよう、もう一度試してください。</string>
-    <!-- Detail lines while an exam's official documents are read. -->
-    <string name="onboarding_reveal_reading_line_notice">試験の科目とトピックを調べています…</string>
-    <string name="onboarding_reveal_reading_line_guide">公式ガイドに記載されたパートとトピックを調べています…</string>
-    <string name="onboarding_reveal_reading_line_dates">試験の日程と形式を確認しています…</string>
-    <string name="onboarding_reveal_reading_line_fit">学習計画に組み込んでいます…</string>
     <string name="onboarding_see_plan">学習計画を見る</string>
     <string name="onboarding_whats_next">次にすること</string>
     <string name="onboarding_your_plan_ready">学習計画ができました</string>

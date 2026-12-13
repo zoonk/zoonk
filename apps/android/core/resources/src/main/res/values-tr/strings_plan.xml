@@ -52,7 +52,6 @@
   "plan_base_skip": "e1a281ed67f07d17d5afe747a6d755d413a2b28858cb965c4e3ed3c0b4ff76b3",
   "plan_base_studied": "b6b1b61bb1ac0fcb37f2984c5d7039ef161578f526102bc93d9c9b9b0df18478",
   "plan_base_studied_name": "e65f91fe5841bfa7feed6150c19d8d358559e14614f515339ed67d41e4142fe0",
-  "plan_building_description": "ae624dd58d76f494012883e072934d2bd3c615558a9c2f408b7146fe7c2fe016",
   "plan_building_eyebrow": "f0475ada06c2c84c525194b215d220c6a3d62d62f4cf586a9bd360394d2647f5",
   "plan_cadence_final_weeks": "0023fea27b77dad77211cffa41b7ec704a23eb7d3fe1dbd04185d217821206c2",
   "plan_cadence_lessons": "de2e3b694d8eeb3025cf1e21af999469d7236d838df1b528e0bd326efae8a71d",
@@ -280,9 +279,6 @@
   "plan_tool_updates_when_ready": "608acdc7551868686516d507ad7ac09d638136e13f5a8dcdc610cfbd9af0cf3a",
   "plan_tool_wont_use": "3ff41f3f09e1a353817c85bba181991036846bc88624b02292b07614944dd2a9",
   "plan_tool_writing_setup": "a3e0395c5790120ccb78ef13e9f52aa0c267ca5a6377377e0000a4e9abba3d56",
-  "plan_tool_writing_setup_line_1": "939e1a57b2b504419ac1c0a0ac0a521a0e0039aceede7dced5b835fb9277d66c",
-  "plan_tool_writing_setup_line_2": "d58c6557d6acd6b235b2cfd1f906454516760fa21c822dccea8944af4b525f8c",
-  "plan_tool_writing_setup_line_3": "7f2dbb6d9e8c2790e10d00fc4778f3441fb3aa445cdd3dd4d95281511b35c13a",
   "plan_tool_writing_setup_phase": "3512ea16cb2a82d1b9c3c7a5806a9ee2f5c2f24c869f5473e87f16cc24714122",
   "plan_tools_none": "67a69cf1f31ba9c854ecd399557a38abab27734d24e1090dc96badf250dca757",
   "plan_topics_studied": "e1a300fa446e01cda154edd09207bd1c4b5bc82b48bea23d161e46ad4144bf7b",
@@ -343,7 +339,6 @@
     <string name="plan_setup_left_description">Cevapla, biz de hedefine ulaşana kadar derslerini planlayalım.</string>
     <string name="plan_continue">Devam et</string>
     <string name="plan_building_eyebrow">%1$s · Planını hazırlıyoruz</string>
-    <string name="plan_building_description">Genellikle bir iki dakika sürer. Planın hazır olur olmaz burada açılır.</string>
     <string name="plan_options">Plan seçenekleri</string>
     <string name="plan_adjust_plan">Planı ayarla</string>
     <string name="plan_about_exam">Sınav hakkında</string>
@@ -646,9 +641,6 @@
     <string name="plan_tool_updates_when_ready">Ders hazır olur olmaz planın güncellenir.</string>
     <string name="plan_tool_writing_setup">Kurulum dersi ekliyoruz</string>
     <string name="plan_tool_writing_setup_phase">Cihazın için kurulum adımları hazırlanıyor</string>
-    <string name="plan_tool_writing_setup_line_1">Araç için neler gerektiğini kontrol ediyoruz…</string>
-    <string name="plan_tool_writing_setup_line_2">Kurulum adımlarını hazırlıyoruz…</string>
-    <string name="plan_tool_writing_setup_line_3">Çalıştığını doğrulamak için kısa bir kontrol ekliyoruz…</string>
     <string name="plan_tool_device">Cihazın</string>
     <string name="plan_what_you_practice">Yapacağın alıştırmalar</string>
     <string name="plan_when_to_practice_writing">Yazma çalışması ne zaman yapılmalı</string>

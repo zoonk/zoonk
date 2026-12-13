@@ -229,30 +229,38 @@ struct PlanBuilding: View {
             firstLesson: firstLesson?.isDone == true ? nil : firstLesson)
         }
       } progress: {
-        WaitHeading(
-          title: Text(stopped ? stoppedTitle : title),
-          description: Text(
-            holding != nil
-              ? next.readyDescription
-              : run.isStopped
-                ? LocalizedStringResource(
-                  "Your answers are saved.", table: "Onboarding",
-                  comment: "Shown when a goal's plan stopped building, over the way to try again")
-                : LocalizedStringResource(
-                  "We're choosing what you learn first. A new subject can take a minute or two.",
-                  table: "Onboarding", comment: "Shown while a goal's plan is built")),
-          buddy: stopped ? .think : nil)
-
-        Section {
-          GenerationTimeline(
-            wait: wait, failure: failure, isActing: run.isRestarting, act: run.retry,
-            retryInBar: action == .retry)
+        if failure != .connection && reconnect == nil {
+          WaitHeading(
+            title: Text(stopped ? stoppedTitle : title),
+            description: stopped
+              ? Text(
+                "Your answers are saved.", tableName: "Onboarding",
+                comment: "Shown when a goal's plan stopped building, over the way to try again")
+              : nil,
+            buddy: stopped ? .think : nil)
         }
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
 
         if let reconnect {
           GenerationFailureSection(failure: .connection, act: reconnect)
+        } else if stopped {
+          if action != .retry, let retry = run.retry {
+            Section {
+              Button(action: retry) {
+                Text("Try again", tableName: "Onboarding", comment: "Starts a failed run again")
+              }
+              .buttonStyle(.outline)
+              .buttonSizing(.flexible)
+              .disabled(run.isRestarting)
+            }
+            .listRowBackground(Color.clear)
+          }
+        } else {
+          Section {
+            GenerationTimeline(
+              wait: wait, failure: failure, isActing: run.isRestarting, act: run.retry)
+          }
+          .listRowBackground(Color.clear)
+          .listRowSeparator(.hidden)
         }
 
         if let firstLesson {
@@ -325,9 +333,11 @@ struct PlanBuilding: View {
     }
 
     return WaitReady(
-      note: LocalizedStringResource(
-        "Your plan will be waiting when you finish.", table: "Onboarding",
-        comment: "Over Start, while the plan is still built"),
+      note: run.failure != nil || reconnect != nil
+        ? nil
+        : LocalizedStringResource(
+          "Your plan will be waiting when you finish.", table: "Onboarding",
+          comment: "Over Start, while the plan is still built"),
       label: Text("Start lesson 1", tableName: "Onboarding")
     ) {
       router.open(.lesson(lessonId: lessonID))
@@ -397,32 +407,20 @@ struct NoticeReadingView: View {
         WaitStatusStrip(label: title, isDone: holding != nil, share: share(at:))
       }
     } progress: {
-      WaitHeading(title: title, description: description)
-
-      Section {
-        LabeledContent {
-          done
-        } label: {
-          Text(
-            "Your plan, from what you told us", tableName: "Onboarding",
-            comment: "The done step while an exam's official documents are read")
-        }
-
-        LabeledContent {
-          if holding == nil {
-            ProgressView()
-          } else {
-            done
-          }
-        } label: {
-          Text(
-            "Reading the official documents", tableName: "Onboarding",
-            comment: "The step going while an exam's official documents are read")
-        }
-      }
-
       if let reconnect {
         GenerationFailureSection(failure: .connection, act: reconnect)
+      } else {
+        WaitHeading(title: title, description: holding == nil ? description : nil)
+        Section {
+          TimelineView(.periodic(from: .now, by: 1)) { context in
+            GenerationMeter(
+              label: title, share: holding == nil ? share(at: context.date) : 1,
+              weights: [Self.readingSeconds / (1 - Self.planBuilt)],
+              states: [holding == nil ? .working : .done])
+          }
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
       }
     }
     .measuresWait(surface: "examNotice", contentKind: "curriculum", goalID: goalID)
@@ -433,16 +431,6 @@ struct NoticeReadingView: View {
     let elapsed = max(0, date.timeIntervalSince(since))
     return Self.planBuilt + (0.97 - Self.planBuilt)
       * (1 - exp(-elapsed / (Self.readingSeconds / 2)))
-  }
-
-  private var done: some View {
-    Image(systemName: "checkmark")
-      .fontWeight(.semibold)
-      .foregroundStyle(.success)
-      .accessibilityLabel(
-        Text(
-          "Done", tableName: "Onboarding", comment: "[completion-status] A finished step of a wait")
-      )
   }
 
   private var title: Text {

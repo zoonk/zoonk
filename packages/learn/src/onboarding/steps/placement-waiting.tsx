@@ -49,16 +49,6 @@ function PlacementProgress({
   since: number;
 }) {
   const t = useExtracted();
-  // The learner's own material is read in the `readExamNotice` step.
-  const readsMaterial = run.steps.readExamNotice !== undefined;
-
-  const description = readsMaterial
-    ? t("Reading your material takes a few minutes.")
-    : t({
-        description:
-          "Shown while the learner waits for their first questions to be prepared. “This” is the wait.",
-        message: "This takes a minute or two.",
-      });
 
   return (
     <GenerationWait
@@ -68,7 +58,7 @@ function PlacementProgress({
       since={since}
     >
       <WaitHeading
-        description={holding ? null : description}
+        description={null}
         title={holding ? t("Your test is ready") : t("Getting your test ready")}
       />
     </GenerationWait>

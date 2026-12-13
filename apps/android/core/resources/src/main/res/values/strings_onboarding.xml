@@ -43,7 +43,6 @@
 
     <!-- The wait while a typed goal is read. -->
     <string name="onboarding_understanding_title">Understanding your goal</string>
-    <string name="onboarding_understanding_description">Next, we\'ll show you what we understood.</string>
 
     <string name="onboarding_understood_title">Here\'s what we understood</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
@@ -224,9 +223,6 @@
     <string name="onboarding_question_sign_in">Create an account to ask about your material.</string>
     <string name="onboarding_question_slow_down">You\'re asking quickly. Try again in a few minutes.</string>
 
-    <string name="onboarding_placement_waiting_material">Reading your material takes a few minutes.</string>
-    <!-- Shown while the learner waits for their first questions to be prepared. “This” is the wait. -->
-    <string name="onboarding_placement_waiting_time">This takes a minute or two.</string>
     <string name="onboarding_placement_ready">Your test is ready</string>
     <string name="onboarding_placement_dont_know">I don\'t know yet</string>
     <string name="onboarding_placement_confirm">Confirm</string>
@@ -250,7 +246,6 @@
 
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Building your plan</string>
-    <string name="onboarding_reveal_building_description">We\'re choosing what you learn first. A new subject can take a minute or two.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">A Library course fits your goal. Start it now</string>
     <string name="onboarding_reveal_reading_title">Reading the exam\'s official documents</string>
@@ -376,11 +371,6 @@
     <!-- On a setup question when the plan's run failed. -->
     <string name="onboarding_plan_stopped">Building your plan stopped</string>
     <string name="onboarding_plan_answers_saved">Your answers are saved. Try again so it\'s ready when you finish.</string>
-    <!-- Detail lines while an exam's official documents are read. -->
-    <string name="onboarding_reveal_reading_line_notice">Finding the subjects and topics on the exam…</string>
-    <string name="onboarding_reveal_reading_line_guide">Finding the parts and topics the official guide lists…</string>
-    <string name="onboarding_reveal_reading_line_dates">Checking the exam\'s dates and format…</string>
-    <string name="onboarding_reveal_reading_line_fit">Fitting them into your plan…</string>
     <string name="onboarding_see_plan">See plan</string>
     <string name="onboarding_whats_next">What\'s next</string>
     <string name="onboarding_your_plan_ready">Your plan is ready</string>

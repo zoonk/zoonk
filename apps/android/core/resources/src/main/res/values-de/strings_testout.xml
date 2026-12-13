@@ -22,7 +22,6 @@
   "testout_stopped": "5badf44730b1ada7509bc19f41750aa15c3701e14eb81f3029725a50ea347262",
   "testout_title": "02784a38e102e86c29ae4cddc0a9acb9fe3f4cc7aec48f8c774fbae64306e59f",
   "testout_writing": "45a05bc07938523e858b2bdaa9b34480b959801b2ce368f06900c1f65a73e261",
-  "testout_writing_line": "c9bf49596703f96aa69a6e22e1beaa2e32447f165014906cdcd4a618dc8b39cc",
   "testout_writing_title": "cbb93b0f2c5ea368f8954dff90107e34f8b9d0bd92e88b12cc1b575877f8b75a"
 }
 -->
@@ -34,7 +33,6 @@
     <string name="testout_intro_detail">Fragen zu %1$s. Dein Plan überspringt, was du schon kennst.</string>
     <string name="testout_start">Test starten</string>
     <string name="testout_writing">Wir erstellen deine Fragen</string>
-    <string name="testout_writing_line">Wir wählen die Fähigkeiten aus, zu denen wir Fragen stellen…</string>
     <string name="testout_writing_title">Wir bereiten deinen Test vor</string>
     <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
     <plurals name="testout_skips_lessons">

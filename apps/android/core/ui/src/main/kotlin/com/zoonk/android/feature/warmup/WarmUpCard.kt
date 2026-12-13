@@ -39,12 +39,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.zoonk.android.R
@@ -76,8 +76,6 @@ import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.components.rememberMoveFocus
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.scaffold.BottomBarBand
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.api.models.WarmUpDeck
@@ -312,14 +310,12 @@ private fun WaitStrip(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val percent = formatPercent(if (ready) 1.0 else share.toDouble(), currentLocale())
     Column(
         modifier
             .fillMaxWidth()
             .then(if (ready) Modifier else Modifier.clickable(onClick = onClick))
-            .semantics(mergeDescendants = true) {
-                stateDescription = percent
-            }.padding(vertical = 8.dp),
+            .semantics(mergeDescendants = true) {}
+            .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -329,7 +325,7 @@ private fun WaitStrip(
                 } else {
                     CircularProgressIndicator(
                         progress = { share },
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(16.dp).clearAndSetSemantics {},
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.tertiary,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,

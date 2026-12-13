@@ -79,10 +79,6 @@
   "mock_speaking_start_task_number": "8db5c54356a27a29d8f328de5c8cdc1ffdbff8dfb0aa492a7902442c2d9db71a",
   "mock_speaking_task": "794211addaddd58fb1ba7b8f506988ff58622a158f9c52bec6f51d28bb80747f",
   "mock_speaking_writing_paper": "29333e1f52b3531ddc11d8cafd60323e8a908e2194e027e889182afd77323430",
-  "mock_speaking_writing_paper_line_1": "624e87170401cd678e480330588a74bff2368edaa5f4f52f7c2cc7fcd55df444",
-  "mock_speaking_writing_paper_line_2": "6664de185e1eb6cedfef3fc08716cd42f8c53bee0bf21efb6b83bb246fe91b77",
-  "mock_speaking_writing_paper_line_3": "4e27aa1d8ff6c064057a88730a89ec2db54e82f4e36f8ffbe2382cc6c874057c",
-  "mock_speaking_writing_paper_line_4": "a72441657c3eeada1d2bc5fdfd86c5224cb21b89304389bdff83cf837a47a3cb",
   "mock_speaking_writing_paper_phase": "45895867b940b876f1a92f1540995b81df301c154f092923418f2e06bdf04560",
   "mock_start_now": "ba415316f8ea69a83b0240333641bcf745bfa48d83d6d29bc08efb43c5912b63",
   "mock_step_failed": "c3e7180a5848ba1b7e998d8e94623f790b371afa40c9c6ca27f170cdc499a2b2",
@@ -251,10 +247,6 @@
     <string name="mock_speaking_paper_opens">準備ができ次第、スピーキングのパートが自動で開きます。</string>
     <string name="mock_speaking_writing_paper">スピーキングの試験問題を作成しています</string>
     <string name="mock_speaking_writing_paper_phase">タスクごとのカードを作成しています</string>
-    <string name="mock_speaking_writing_paper_line_1">タスクごとのトピックを選んでいます…</string>
-    <string name="mock_speaking_writing_paper_line_2">各カードの指示文を作成しています…</string>
-    <string name="mock_speaking_writing_paper_line_3">試験官が話す内容を準備しています…</string>
-    <string name="mock_speaking_writing_paper_line_4">役立つフレーズを追加しています…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
     <string name="mock_speaking_left">タスクに順番に取り組んでください。各タスクでは、試験官と声に出して話します。</string>
     <string name="mock_speaking_all_done">すべてのタスクが終わりました。このセクションを提出して次に進んでください。</string>

@@ -622,8 +622,6 @@ private struct UnderstandingWaitView: View {
       title: LocalizedStringResource(
         "Understanding your goal", table: "Onboarding",
         comment: "Title while a typed goal is read"),
-      description: LocalizedStringResource(
-        "Next, we'll show you what we understood.", table: "Onboarding"),
       generationID: generationID,
       kind: .understanding,
       readResult: readResult,

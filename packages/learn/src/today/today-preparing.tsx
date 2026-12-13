@@ -1,6 +1,5 @@
 "use client";
 
-import { GenerationTimelineDescription } from "@zoonk/ui/components/generation-timeline";
 import { useExtracted } from "next-intl";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "../_components/page";
 import { type GenerationRun } from "../generation/generation-run";
@@ -36,9 +35,6 @@ export function TodayPreparing({
           <h2 className="text-reading leading-snug font-semibold wrap-break-word">
             {t("Building your {goal} plan", { goal: goalTitle })}
           </h2>
-          <GenerationTimelineDescription>
-            {t("It takes a minute or two. Your first lessons open here as soon as they're ready.")}
-          </GenerationTimelineDescription>
         </GenerationWait>
       </section>
     </Page>

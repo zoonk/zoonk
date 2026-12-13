@@ -7,7 +7,6 @@ import {
   OnboardingActions,
   OnboardingActionsNote,
   OnboardingColumn,
-  OnboardingDescription,
   OnboardingHeading,
   OnboardingSecondaryButton,
   OnboardingTitle,
@@ -42,13 +41,6 @@ export function LevelTestPreparing({
       <GenerationWait kind="levelTestBank" run={run}>
         <OnboardingHeading>
           <OnboardingTitle>{t("Getting your test ready")}</OnboardingTitle>
-          <OnboardingDescription>
-            {t({
-              description:
-                "Shown while the learner waits for their first questions to be prepared. “This” is the wait.",
-              message: "This takes a minute or two.",
-            })}
-          </OnboardingDescription>
         </OnboardingHeading>
       </GenerationWait>
     </OnboardingColumn>

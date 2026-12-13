@@ -27,7 +27,6 @@
     <string name="plan_setup_left_description">Answer them and we\'ll plan your lessons until you reach your goal.</string>
     <string name="plan_continue">Continue</string>
     <string name="plan_building_eyebrow">%1$s · Building your plan</string>
-    <string name="plan_building_description">It usually takes a minute or two. Your plan opens here as soon as it\'s ready.</string>
 
     <string name="plan_options">Plan options</string>
     <string name="plan_adjust_plan">Adjust plan</string>
@@ -344,9 +343,6 @@
     <string name="plan_tool_updates_when_ready">Your plan updates as soon as it\'s ready.</string>
     <string name="plan_tool_writing_setup">Adding a setup lesson</string>
     <string name="plan_tool_writing_setup_phase">Writing the setup for your device</string>
-    <string name="plan_tool_writing_setup_line_1">Checking what the tool needs…</string>
-    <string name="plan_tool_writing_setup_line_2">Writing the steps to install it…</string>
-    <string name="plan_tool_writing_setup_line_3">Adding a quick check that it works…</string>
     <string name="plan_tool_device">Your device</string>
     <string name="plan_what_you_practice">What you practice</string>
     <string name="plan_when_to_practice_writing">When to practice writing</string>

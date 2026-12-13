@@ -58,6 +58,48 @@ test.describe("Sending a goal", () => {
       .toBe(0);
   });
 
+  test("Back restores a goal while it is being sent and the late response leaves it editable", async ({
+    page,
+  }) => {
+    const goal = uniqueWords("understand quantum physics, still editing");
+    await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
+    const release = Promise.withResolvers<null>();
+    const posted = Promise.withResolvers<null>();
+
+    await page.route(
+      (url) => url.pathname.endsWith("/start"),
+      async (route) => {
+        if (route.request().method() === "POST") {
+          posted.resolve(null);
+          await release.promise;
+        }
+
+        await route.fallback();
+      },
+    );
+
+    await sendGoal(page, goal);
+    await posted.promise;
+    const input = page.getByRole("textbox", { name: "I want to" });
+    await page.getByRole("button", { exact: true, name: "Back" }).click();
+
+    await expect(input).toHaveValue(goal);
+
+    await input.fill("My next goal");
+
+    const response = page.waitForResponse(
+      (reply) =>
+        reply.request().method() === "POST" && new URL(reply.url()).pathname.endsWith("/start"),
+    );
+
+    release.resolve(null);
+    const postedResponse = await response;
+    await postedResponse.finished();
+
+    await expect(input).toHaveValue("My next goal");
+    await expect(page.getByRole("button", { name: "Build my plan" })).toBeEnabled();
+  });
+
   test("Back waits while the goal is being made, so its setup never opens over the box", async ({
     page,
   }) => {

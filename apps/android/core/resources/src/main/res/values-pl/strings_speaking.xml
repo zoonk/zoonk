@@ -25,10 +25,6 @@
   "speaking_tasks": "80434f9ee9975a5b72eadd5a2dc3692ecc896be28075e37fbf76a796f9e71bfb",
   "speaking_title": "61ca9ec9d00eacd0c7be44c05ff441872080bcef9bbb30366e06bbc932042148",
   "speaking_writing_mock": "8235d60d6c6521997c39008b882f48a44ff1503c7cdccb442c719082aa6d2dd9",
-  "speaking_writing_mock_line_1": "a436f374a8b0e78b1e441f4045446f44e89d2ce4563d3b8397d11360e67330fc",
-  "speaking_writing_mock_line_2": "447a444adaaaf194010f413810e15e6a0e8cdde5c2ad88ae9595a0369bf76b52",
-  "speaking_writing_mock_line_3": "cfe0e33b68882d7e74c735d339db8d8ab43fab9d75c015bf3dd5ef9a28be11f0",
-  "speaking_writing_mock_line_4": "69b2dcac20299ac6e38a8e1a82f9e1d2e206c68b35a17768176ea21c95facb2c",
   "speaking_writing_mock_phase": "ff398155bfaf26a3967173399461f41fcc19c33c5ba55b030c6f1f41be908127"
 }
 -->
@@ -68,8 +64,4 @@
     <string name="speaking_mock_failed">Nie udało się rozpocząć egzaminu próbnego. Spróbuj ponownie za chwilę.</string>
     <string name="speaking_writing_mock">Przygotowujemy twój egzamin próbny</string>
     <string name="speaking_writing_mock_phase">Przygotowujemy scenariusz dla egzaminatora</string>
-    <string name="speaking_writing_mock_line_1">Wybieramy twojego egzaminatora…</string>
-    <string name="speaking_writing_mock_line_2">Przygotowujemy pytania egzaminatora…</string>
-    <string name="speaking_writing_mock_line_3">Układamy części tak, by całość trwała około pięciu minut…</string>
-    <string name="speaking_writing_mock_line_4">Dodajemy zwroty, które ci pomogą…</string>
 </resources>

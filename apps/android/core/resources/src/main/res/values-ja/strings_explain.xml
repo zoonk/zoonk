@@ -10,12 +10,8 @@
   "explain_now_you_know": "061bf502540b8bca8073052957896509f79270f2957ca89810e9d251b33dbc95",
   "explain_one_question": "682368125356bcc354a99e445ef7c0bed0f8bada2cc6229eadb00bb9033b5e38",
   "explain_phase_find": "6b862d5692f24f2d5a79f54b89104bd91dbcbbf37a7ef68bab5367c8486a1897",
-  "explain_phase_find_line": "d0cc7cdacf03cbbb67844829e6f2e42acafd31683c279751008560d7afaa6056",
   "explain_phase_read": "cc54617ec075e3e7779ea2589f65c12e9efb19f5796692771539727d32b7e2a3",
-  "explain_phase_read_line": "43e8cfd5f0da51023428baa81d3c1e47759edf50db64d2dec910d65afe931708",
   "explain_phase_write": "b7f4e163e13d7bc47f1540fc8f34580e9abda1fe90f7132e811f98855f24b809",
-  "explain_phase_write_line": "994cbc57c60f78250bd6b5b490cfacbb2b7432ed3a11434019ff0c7bad58faac",
-  "explain_phase_write_review": "45b68b312ea08000c09b8d86c23fe70607f649fa0354a62a05f32b3a15b3655a",
   "explain_quick": "f4eeb8a514837e1c0526452c7c79913bc02ba66ff3ddc0da033f8a8faec423c9",
   "explain_recap": "2ab07f540c8b17732e7d9c6816ba9a4a8a2401eff3abd94ba824da45beb2bbef",
   "explain_see": "0c90b41eedcf7a5fecd44376606cf3801055b520618e864d83caa0c7514ba796",
@@ -28,12 +24,8 @@
 <resources>
     <string name="explain_writing">解説を作成しています</string>
     <string name="explain_phase_read">質問を読んでいます</string>
-    <string name="explain_phase_read_line">質問を読んでいます…</string>
     <string name="explain_phase_find">以前に同じ質問があったか確認しています</string>
-    <string name="explain_phase_find_line">質問に合う解説を探しています…</string>
     <string name="explain_phase_write">短い解説を5ページほど作成しています</string>
-    <string name="explain_phase_write_line">%1$dページ目を作成しています…</string>
-    <string name="explain_phase_write_review">事実関係を確認しています…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">クイック解説・%1$s</string>
     <string name="explain_one_question">最後に短い問題が1問</string>

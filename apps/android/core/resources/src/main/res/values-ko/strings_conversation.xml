@@ -186,18 +186,10 @@
   "conversation_wrap_up_done": "ad925cca4950fc08daf40a7e5c711b63e4fa27e2304d86542c55cc33431527f6",
   "conversation_wrap_up_time": "03fbdd1ef407774fe792d3a096fb693c81b86467037984d6696c97f9208dd659",
   "conversation_writing_call": "2425e0ebb19833cfe8ab2d1a55a4a2caf45de7fb18c0c65cb52ba300366cfa59",
-  "conversation_writing_call_line_1": "70d3b80408fcb46f2b7693d13be2210e7385f2909833ddfaffa7ae054e7a85c2",
-  "conversation_writing_call_line_2": "df42a4dd4be9c4176dfb62f6ad7ce8fac45415d4bc142298acb8d74379756773",
-  "conversation_writing_call_line_3": "4a08a25db3a68515d1c5877a3cd427ea35f9902be130cb001b61e7113d0503f5",
-  "conversation_writing_call_line_4": "cdb7c3909997cbd36fee9cac6a9e3c6f4930f3bd659cfc7af82ebc47f1fc2255",
   "conversation_writing_call_phase": "994fabd474bfaaa6d062766a04b464ea665196873b7077f70704da117eec3a0c",
   "conversation_writing_feedback": "f658491a4be92bbf45f85d3bcfa0a68c2b6de707e50f9e3b30c72cb3f7cc05bb",
   "conversation_writing_feedback_slow": "c387d6c390dab8dba0828f5ee7f202de6c8d7d1ca435e8ffe52713e8bd31c67f",
   "conversation_writing_task": "653f10fa699ab23a0a10127c57fd5b62f362c8fc3966a196a96e41af016b1f40",
-  "conversation_writing_task_line_1": "e453b24e770561b73edee8f8aa811ef53e4d469b0604b13f9a58b9feb1de9e84",
-  "conversation_writing_task_line_2": "72878191cfaabe413ebc4558bb520e0ace9eb94e8465572531b61bae29acb17e",
-  "conversation_writing_task_line_3": "6a6c83b740c2a6fc728b4bfdb62a8ee589bd2a4dacb356587689cf825c7aba28",
-  "conversation_writing_task_line_4": "17ff8bfe0ca665f768478432ec881a516ddffa383547ae8a9ffcbcfc2f7a7490",
   "conversation_writing_task_phase": "b36a9a292e738ab1c7970effbb84e55675273ca2ca72bede783ca0f49b8c0afe",
   "conversation_you_said": "ee3d7482625ce67456b3915b763b4a53f28c398640dbad83f5f2b56ba39a1081",
   "conversation_you_said_label": "0eca64a47705a33c51e642561ba8556ab0a91b82dd7fcba0b0678f1130efb0b7",
@@ -338,10 +330,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_opens_here">약 30초가 걸려요.</string>
     <string name="conversation_writing_call">대화를 만들고 있어요</string>
     <string name="conversation_writing_call_phase">수준에 맞는 대화를 만들고 있어요</string>
-    <string name="conversation_writing_call_line_1">대화 상대를 고르고 있어요…</string>
-    <string name="conversation_writing_call_line_2">상대방의 첫마디를 만들고 있어요…</string>
-    <string name="conversation_writing_call_line_3">전달할 내용을 고르고 있어요…</string>
-    <string name="conversation_writing_call_line_4">도움이 될 표현을 더하고 있어요…</string>
     <!-- Exam speaking tasks: an official exam's speaking task practiced on a call, with an AI in the examiner's place. -->
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s · 과제 %2$s/%3$s</string>
@@ -404,10 +392,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_mock_repetition">문장 따라 말하기</string>
     <string name="conversation_writing_task">과제를 만들고 있어요</string>
     <string name="conversation_writing_task_phase">실제 시험과 비슷한 과제 카드를 만들고 있어요</string>
-    <string name="conversation_writing_task_line_1">새 주제를 고르고 있어요…</string>
-    <string name="conversation_writing_task_line_2">카드에 들어갈 안내문을 만들고 있어요…</string>
-    <string name="conversation_writing_task_line_3">면접관이 할 말을 준비하고 있어요…</string>
-    <string name="conversation_writing_task_line_4">도움이 될 표현을 더하고 있어요…</string>
     <string name="conversation_time_used">%1$s</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">관점 주장하기</string>

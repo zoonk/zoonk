@@ -4,20 +4,11 @@ import { type ExamDocument } from "@zoonk/core/exams/exam-document";
 import {
   GenerationTimeline,
   GenerationTimelineHeader,
-  GenerationTimelineProgress,
   GenerationTimelineStatus,
-  GenerationTimelineStep,
-  GenerationTimelineStepDetail,
-  GenerationTimelineStepIndicator,
-  GenerationTimelineStepLabel,
-  GenerationTimelineSteps,
 } from "@zoonk/ui/components/generation-timeline";
 import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
-import { useTickCount } from "@zoonk/ui/hooks/use-tick-count";
 import { useExtracted } from "next-intl";
-import { useAppLocale } from "../../_utils/locale";
-import { getDetailLine } from "../../generation/_utils/detail-line";
-import { GenerationFailureNotice } from "../../generation/generation-wait";
+import { GenerationFailureNotice, WaitMeter } from "../../generation/generation-wait";
 import { PlanReadyHeading } from "./plan-building";
 import { WaitHeading } from "./wait-parts";
 import { type WaitStop } from "./wait-run";
@@ -26,35 +17,6 @@ import { type WaitStop } from "./wait-run";
 const READING_MS = 240_000;
 
 const PLAN_BUILT_PROGRESS = 40;
-
-function ReadingDetail({ document }: { document: ExamDocument }) {
-  const t = useExtracted();
-  const tick = useTickCount({ resetKey: "notice" });
-
-  const line = getDetailLine({
-    lines: [
-      t(
-        "{document, select, notice {Finding the subjects and topics on the exam…} other {Finding the parts and topics the official guide lists…}}",
-        { document },
-      ),
-      t("Checking the exam's dates and format…"),
-      t("Fitting them into your plan…"),
-    ],
-    tick,
-  });
-
-  return line ? (
-    <GenerationTimelineStepDetail key={line}>{line}</GenerationTimelineStepDetail>
-  ) : null;
-}
-
-function getReadingStatus({ holding, stop }: { holding: boolean; stop: WaitStop | null }) {
-  if (holding) {
-    return "completed";
-  }
-
-  return stop?.failure === "generation" ? "failed" : "active";
-}
 
 /** Bars given the same `since` show the same value, wherever on the screen they are. */
 export function useNoticeProgress({
@@ -99,32 +61,33 @@ export function NoticeReading({
   stopped: WaitStop | null;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
+
   const stop = holding ? null : stopped;
-  const reading = !holding && !stop;
+
   const title = useNoticeTitle(lastNotice);
   const value = useNoticeProgress({ holding, since, stopped: stop });
 
   return (
     <GenerationTimeline data-paused={stop ? "" : undefined}>
       <GenerationTimelineHeader>
-        {holding ? (
-          <PlanReadyHeading />
-        ) : (
-          <WaitHeading
-            description={
-              lastNotice
-                ? t(
-                    "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes.",
-                  )
-                : t(
-                    "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}} This usually takes a few minutes.",
-                    { document },
-                  )
-            }
-            title={title}
-          />
-        )}
+        {!stop &&
+          (holding ? (
+            <PlanReadyHeading />
+          ) : (
+            <WaitHeading
+              description={
+                lastNotice
+                  ? t(
+                      "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes.",
+                    )
+                  : t(
+                      "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}} This usually takes a few minutes.",
+                      { document },
+                    )
+              }
+              title={title}
+            />
+          ))}
 
         {stop ? (
           <GenerationFailureNotice
@@ -133,34 +96,18 @@ export function NoticeReading({
             retry={stop.retry}
           />
         ) : (
-          <GenerationTimelineProgress
-            aria-label={title}
-            locale={locale}
-            statuses={["active"]}
+          <WaitMeter
+            label={title}
+            step={null}
+            done={holding}
+            statuses={[holding ? "completed" : "active"]}
             value={value}
-            weights={[100]}
+            weights={[READING_MS / 1000 / (1 - PLAN_BUILT_PROGRESS / 100)]}
           />
         )}
       </GenerationTimelineHeader>
 
       <GenerationTimelineStatus>{holding ? t("Your plan is ready") : ""}</GenerationTimelineStatus>
-
-      <GenerationTimelineSteps aria-label={title}>
-        <GenerationTimelineStep status="completed">
-          <GenerationTimelineStepIndicator />
-          <GenerationTimelineStepLabel>
-            {t("Your plan, from what you told us")}
-          </GenerationTimelineStepLabel>
-        </GenerationTimelineStep>
-
-        <GenerationTimelineStep status={getReadingStatus({ holding, stop })}>
-          <GenerationTimelineStepIndicator />
-          <GenerationTimelineStepLabel>
-            {t("Reading the official documents")}
-          </GenerationTimelineStepLabel>
-          {reading && <ReadingDetail document={document} />}
-        </GenerationTimelineStep>
-      </GenerationTimelineSteps>
     </GenerationTimeline>
   );
 }

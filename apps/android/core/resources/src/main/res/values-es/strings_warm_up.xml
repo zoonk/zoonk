@@ -12,7 +12,6 @@
   "warm_up_plan_ready_whenever": "850f6cf0d13e3a25be1f4e886cde671330f83f9ccd695723c790d3320e92d1d8",
   "warm_up_plan_waiting": "a37af85b456288865fb1aaa1c2b0e1321c67cf7cd36119b0bc49c9fdc9c4dbc2",
   "warm_up_play_quiz": "08341caa7d6a5c8af66f3daf90cae50eb82d6c383fa89224ddde7ed9c25de27e",
-  "warm_up_ready_to_start": "55361862d5727937c4917e3c809944778f98eb5af5110e1596f95bac7d893fdd",
   "warm_up_title": "7cb6ca936eae06bf2f9ab3e75bb600319da259e0384615435071b1812b98cc70",
   "warm_up_title_ready": "3293a394131cfe52dab654a5895d752e3868651272a9e92760a6b0d63ed3249c"
 }
@@ -37,6 +36,5 @@
     <string name="warm_up_first_lesson_ready">Tu primera lección está lista</string>
     <string name="warm_up_plan_waiting">Tu plan te estará esperando cuando termines.</string>
     <string name="warm_up_first_lesson">Tu primera lección</string>
-    <string name="warm_up_ready_to_start">Ya puedes empezar</string>
     <string name="warm_up_first_lesson_screens">Preparando unas 5 pantallas con texto breve</string>
 </resources>

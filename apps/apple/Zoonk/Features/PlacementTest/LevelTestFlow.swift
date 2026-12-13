@@ -246,11 +246,6 @@ struct LevelTestFlow: View {
     GenerationWaitView(
       title: LocalizedStringResource(
         "Getting your test ready", table: "Onboarding"),
-      description: LocalizedStringResource(
-        "This takes a minute or two.", table: "Onboarding",
-        comment:
-          "Shown while the learner waits for their first questions to be prepared. “This” is the wait."
-      ),
       generationID: generationID,
       kind: .levelTestBank,
       restart: { try await store.prepareLevelTest(goalID: goalID) },

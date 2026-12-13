@@ -73,11 +73,9 @@ final class GenerationWaitTests: XCTestCase {
       wait.apply(GenerationEvent(status: status, step: step))
     }
 
-    let run = FollowedRun(
-      wait: wait, failure: nil, warmUpID: nil, isRestarting: false, retry: nil)
     XCTAssertEqual(wait.visiblePhases.map(\.id), ["plan", "write", "fix"])
     XCTAssertEqual(wait.visiblePhases.map(\.state), [.done, .done, .working])
-    XCTAssertEqual(run.workingLabel, "Fixing what the check found")
+    XCTAssertEqual(wait.workingLabel, "Fixing what the check found")
     XCTAssertEqual(wait.progress.share, 125.0 / 150.0, accuracy: 0.0001)
 
     for (status, step) in [
@@ -119,6 +117,11 @@ final class GenerationWaitTests: XCTestCase {
 
       XCTAssertEqual(wait.visiblePhases.map(\.state), [.done, .done, .done, .done])
       XCTAssertFalse(wait.isDone, "the lesson opens on lessonReady, after both")
+      let phases = wait.visiblePhases
+      let fills = GenerationWait.phaseFills(
+        share: wait.shownShare(at: .now), weights: phases.map(\.seconds),
+        states: phases.map(\.state))
+      XCTAssertTrue(fills.contains { $0 < 1 })
 
       wait.apply(GenerationEvent(status: "completed", step: "lessonReady"))
 

@@ -79,10 +79,6 @@
   "mock_speaking_start_task_number": "d7494744ed6106c6425ce37946dec8f4e8a3539992ddaf24c857633a7b71f2b3",
   "mock_speaking_task": "634ea6ab0ed7868ad8c378b1cef5be5b37fc4ea49a7c259403206d7315920924",
   "mock_speaking_writing_paper": "10a3291821d437708819c46c24bbee0f3e1504c4b0acbb63cd31c1b2f3627f63",
-  "mock_speaking_writing_paper_line_1": "7e73f349897bf05cea77b05d7efcf93fb4a7977ef34868b95666c9cdaeeedb59",
-  "mock_speaking_writing_paper_line_2": "406e17cef5b17b21d5fb8d7221d6e5a2e16379d1269cf1229fb633101b19903c",
-  "mock_speaking_writing_paper_line_3": "0fe58cb2073443f88b979a53c048134aab05a3f1d14dbf6bef0261082c9eee96",
-  "mock_speaking_writing_paper_line_4": "097f8bb78cc1174da33f3d169ef68b0ee7f08714066f0984f4aac6cdf6c0b7e8",
   "mock_speaking_writing_paper_phase": "dda39f6789f6fad0d9a3da51e0d56b8df539b0f196e23e497d22ff762bd0e537",
   "mock_start_now": "a433b468e988918e673c103ab6b8c026e19470877a8fdf17491d704a501a5f61",
   "mock_step_failed": "30abda251ccc6aa30cdc9c81952bba7c2ece5c9b88b1d7795f0bdb9b13aae25d",
@@ -273,10 +269,6 @@
     <string name="mock_speaking_paper_opens">Sua prova de conversação abre assim que estiver pronta.</string>
     <string name="mock_speaking_writing_paper">Criando sua prova de conversação</string>
     <string name="mock_speaking_writing_paper_phase">Criando um cartão para cada tarefa</string>
-    <string name="mock_speaking_writing_paper_line_1">Escolhendo um tópico para cada tarefa…</string>
-    <string name="mock_speaking_writing_paper_line_2">Criando as instruções de cada cartão…</string>
-    <string name="mock_speaking_writing_paper_line_3">Preparando as falas do examinador…</string>
-    <string name="mock_speaking_writing_paper_line_4">Incluindo frases que podem te ajudar…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
     <string name="mock_speaking_left">Faça as tarefas em ordem. Em cada uma, você fala em voz alta com o examinador.</string>
     <string name="mock_speaking_all_done">Todas as tarefas estão concluídas. Entregue esta seção para continuar.</string>

@@ -259,7 +259,7 @@ private fun ColumnScope.LevelTestWaiting(
     TrackVisibleWait(AnalyticsEvent.WarmUpSurface.PlacementWait.value, "curriculum", LocalSetupWait.current.goalId)
     SetupContent {
         GenerationWait(GenerationKind.LevelTestBank, run, onRetry) {
-            OnboardingHeading(stringResource(R.string.generation_placement), stringResource(R.string.onboarding_placement_waiting_time))
+            OnboardingHeading(stringResource(R.string.generation_placement))
         }
         PageActions {
             OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {

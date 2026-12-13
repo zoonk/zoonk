@@ -13,7 +13,7 @@ import { StepCard, StepDetail, StepHeader } from "../_components/step-card";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { type GenerationRun } from "../generation/generation-run";
-import { GenerationWait } from "../generation/generation-wait";
+import { GenerationWait, GenerationWaitAction } from "../generation/generation-wait";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 
 function TestOutCard({ title }: { title: string }) {
@@ -81,11 +81,17 @@ export function TestOutPreparing({
   return (
     <TaskFrame
       exitHref={closeHref}
-      footer={!run && <TestOutStart limit={limit} onStart={onStart} starting={starting} />}
+      footer={
+        run ? (
+          <GenerationWaitAction run={run} />
+        ) : (
+          <TestOutStart limit={limit} onStart={onStart} starting={starting} />
+        )
+      }
       headerTitle={<TaskHeaderTitle title={t("Test: {chapter}", { chapter: title })} />}
     >
       {run ? (
-        <GenerationWait kind="testOutQuestions" run={run}>
+        <GenerationWait retryInBar kind="testOutQuestions" run={run}>
           <GenerationTimelineTitle>{t("Getting your test ready")}</GenerationTimelineTitle>
         </GenerationWait>
       ) : (

@@ -531,7 +531,6 @@ private fun ColumnScope.UnderstandingWait(
     GenerationWait(kind = GenerationKind.Understanding, run = run, onRetry = onRetry, since = since) {
         OnboardingHeading(
             stringResource(R.string.onboarding_understanding_title),
-            stringResource(R.string.onboarding_understanding_description),
         )
     }
 }

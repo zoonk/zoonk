@@ -121,7 +121,7 @@ export function FirstLessonRow({
       <div className="grid grid-cols-[1rem_minmax(0,1fr)_auto] gap-x-3">
         <LessonMark stopped={stopped} ready={ready} startedAt={getLessonTimes(run).startedAt} />
         <span className="col-start-2 text-sm leading-5 font-medium">{lesson.title}</span>
-        <LessonTime stopped={stopped} ready={ready} run={run} />
+        {!ready && <LessonTime stopped={stopped} ready={ready} run={run} />}
         <span className="text-muted-foreground col-start-2 text-xs">
           {lesson.status === "done" &&
             t({
@@ -130,7 +130,11 @@ export function FirstLessonRow({
               id: "studyItemDone",
               message: "Done",
             })}
-          {lesson.status === "ready" && t("Ready to start")}
+          {lesson.status === "ready" && (
+            <span className="sr-only" role="status">
+              {t("Your first lesson is ready")}
+            </span>
+          )}
           {stopped && t("Something went wrong on our side.")}
           {lesson.status === "writing" && t("Writing about 5 short screens")}
         </span>

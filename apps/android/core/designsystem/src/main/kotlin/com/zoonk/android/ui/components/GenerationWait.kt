@@ -2,7 +2,6 @@ package com.zoonk.android.ui.components
 
 import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,14 +21,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,43 +33,26 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
-import com.zoonk.android.data.GenerationPhase
 import com.zoonk.android.data.GenerationRun
-import com.zoonk.android.data.PhaseProgress
 import com.zoonk.android.data.PhaseStatus
-import com.zoonk.android.data.StepPlace
 import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.progress
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatClock
-import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.delay
 import kotlin.math.exp
-import kotlin.random.Random
+import kotlin.math.roundToLong
 
-/**
- * Main's `GenerationWait`: the run's phases with their times, a bar that drifts toward the end of
- * the running phase (never full before the work is), and what went wrong with its way out.
- * [onRetry] is null when there's no way out to offer. A stopped run pauses at the phase it stopped in and draws the
- * ones it never reached dashed; with [retryInBar] the screen's bar offers its Try again, so the steps alone say where
- * it stopped, with no bar or notice.
- */
 @Composable
 fun GenerationWait(
     kind: GenerationKind,
@@ -87,67 +65,49 @@ fun GenerationWait(
     retryInBar: Boolean = false,
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val progress = kind.progress(run)
-    val following = run.status == GenerationRun.Status.Waiting || run.status == GenerationRun.Status.Following
-    val now by ticking(following)
-    val stopped = run.isStopped
-    val stopsInBar = stopped && retryInBar
-
     Column(
         modifier = modifier.layoutPart(LayoutPart.GENERATION_WAIT, LayoutPart.Part.Row).fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // The wait's progress toward its name; a failure stops it where it got to.
-        val state =
-            @Composable { stateModifier: Modifier ->
-                WaitProgress(
-                    modifier = stateModifier,
-                    name = stringResource(kind.label),
-                    share =
-                        share
-                            ?: driftedShare(
-                                progress.share,
-                                progress.target,
-                                progress.activeMillis,
-                                following,
-                                now,
-                                progress.activeSince ?: since,
-                            ),
-                    weights = progress.phases.map { it.phase.seconds },
-                    statuses = progress.phases.map { it.status },
-                )
+        if (run.status == GenerationRun.Status.Failed) {
+            val stoppedPlan = run.isStopped && kind == GenerationKind.Curriculum && header != null
+            if (stoppedPlan) {
+                Column(Modifier.semantics { liveRegion = LiveRegionMode.Assertive }, content = requireNotNull(header))
+                if (!retryInBar && onRetry != null) {
+                    OutlinedButton(
+                        onClick = onRetry,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.generation_try_again)) }
+                }
+            } else {
+                GenerationFailureNotice(run.failure ?: GenerationFailure.Generation, onRetry)
             }
-        if (header == null) {
-            if (!stopsInBar) state(Modifier)
-        } else if (stopsInBar) {
-            Column(content = header)
         } else {
-            // A header over the wait's state: the group's two rows, 16dp apart.
-            Column(
-                Modifier.layoutPart(LayoutPart.GENERATION_WAIT, LayoutPart.Part.Group, gap = HEADER_GAP),
-                verticalArrangement = Arrangement.spacedBy(HEADER_GAP),
-            ) {
-                Column(Modifier.layoutPart(LayoutPart.GENERATION_WAIT, LayoutPart.Part.Row), content = header)
-                state(Modifier.layoutPart(LayoutPart.GENERATION_WAIT, LayoutPart.Part.Row))
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            progress.phases.forEach { phase ->
-                PhaseRow(
-                    phase = phase,
-                    stopped = stopped,
-                    following = following,
-                    elapsedMillis = elapsed(phase, following, now, run.clockOffsetMillis),
-                    skillName = run.skillName.takeIf { kind.steps["buildSkillGraph"] == StepPlace.Phase(phase.phase.id) },
+            header?.invoke(this)
+            val progress = kind.progress(run)
+            val shown = share ?: rememberGenerationProgress(kind, run, since)
+            val weights = progress.phases.map { it.phase.seconds }
+            val name = stringResource(kind.label)
+            WaitProgress(name, shown, weights, progress.phases.map { it.status })
+            val activity = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
+            val remaining = weights.sum() * (1 - shown)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    (activity ?: name).takeUnless { header != null && it == name }.orEmpty(),
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (remaining >= TIME_STEP) {
+                    val seconds = (remaining / TIME_STEP).roundToLong() * TIME_STEP
+                    Text(
+                        stringResource(R.string.mock_writing_time_left, formatDuration(seconds, currentLocale())),
+                        style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
-
-        // Under the steps, as main's, so a failure moves none of them.
-        run.failure
-            .takeIf { run.status == GenerationRun.Status.Failed && !stopsInBar }
-            ?.let { GenerationFailureNotice(it, onRetry) }
     }
 }
 
@@ -176,6 +136,7 @@ fun IndeterminateWait(
 fun rememberGenerationProgress(
     kind: GenerationKind,
     run: GenerationRun,
+    since: Long? = null,
 ): Float {
     val progress = kind.progress(run)
     val following = run.status == GenerationRun.Status.Waiting || run.status == GenerationRun.Status.Following
@@ -189,7 +150,7 @@ fun rememberGenerationProgress(
         progress.activeMillis,
         following,
         now,
-        progress.activeSince ?: opened,
+        progress.activeSince ?: since ?: opened,
     ).coerceAtLeast(startedShare(progress.phases.map { it.phase.seconds }))
 }
 
@@ -208,6 +169,7 @@ fun GenerationProgressBar(
         weights = progress.phases.map { it.phase.seconds },
         statuses = progress.phases.map { it.status },
         modifier = modifier,
+        compact = true,
     )
 }
 
@@ -275,9 +237,9 @@ fun GenerationFailureNotice(
             }
         }
 
-    OutlinedCard(modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+    OutlinedCard(modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }) {
         Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val titleStyle = MaterialTheme.typography.titleSmall
+            val titleStyle = MaterialTheme.typography.titleLarge
             // Beside a title, its description and a button, the mark sits on the title's line, at the size of text.
             Box(Modifier.height(with(LocalDensity.current) { titleStyle.lineHeight.toDp() }), contentAlignment = Alignment.Center) {
                 Icon(
@@ -288,7 +250,7 @@ fun GenerationFailureNotice(
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title ?: stringResource(titleRes), style = titleStyle)
+                Text(title ?: stringResource(titleRes), modifier = Modifier.semantics { heading() }, style = titleStyle)
                 (description ?: descriptionRes?.let { stringResource(it) })?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -303,7 +265,7 @@ fun GenerationFailureNotice(
                                 R.string.generation_try_again
                             },
                         )
-                    OutlinedButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) { Text(label) }
+                    OutlinedButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) { Text(label) }
                 }
             }
         }
@@ -313,7 +275,6 @@ fun GenerationFailureNotice(
 /** An icon beside text is the text's size (main's `size-4`). */
 private val TEXT_ICON_SIZE = 16.dp
 
-/** Main's `GenerationTimelineProgress`: a part per phase, as long as the phase usually takes, filling in order. */
 @Composable
 private fun WaitProgress(
     name: String,
@@ -321,211 +282,26 @@ private fun WaitProgress(
     weights: List<Int>,
     statuses: List<PhaseStatus>,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val shown by animateFloatAsState(share, label = "generation progress")
-    val percent = formatPercent(shown.toDouble(), currentLocale())
     val fill = MaterialTheme.colorScheme.tertiary
-
-    Row(
+    MeterParts(
+        parts =
+            phaseFills(shown, weights, statuses).zip(weights) { part, weight ->
+                MeterPart(MeterPart.Fill.Solid(fill, part), weight.toFloat())
+            },
+        height = if (compact) 6.dp else 12.dp,
         modifier =
             modifier.clearAndSetSemantics {
                 contentDescription = name
-                progressBarRangeInfo = ProgressBarRangeInfo(shown, 0f..1f)
+                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
             },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        MeterParts(
-            parts =
-                phaseFills(
-                    shown,
-                    weights,
-                    statuses,
-                ).zip(weights) { part, weight -> MeterPart(MeterPart.Fill.Solid(fill, part), weight.toFloat()) },
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = percent,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-        )
-    }
-}
-
-@Composable
-private fun PhaseRow(
-    phase: PhaseProgress,
-    stopped: Boolean,
-    following: Boolean,
-    elapsedMillis: Long?,
-    skillName: String?,
-) {
-    val label = stringResource(phase.phase.label)
-    val state =
-        stringResource(
-            when (phase.status) {
-                PhaseStatus.Pending -> R.string.generation_phase_pending
-                PhaseStatus.Active -> R.string.generation_phase_active
-                PhaseStatus.Completed -> R.string.generation_phase_completed
-                PhaseStatus.Failed -> R.string.generation_phase_failed
-            },
-        )
-    val emphasized = phase.status == PhaseStatus.Active || phase.status == PhaseStatus.Failed
-
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PhaseIndicator(phase.status, stopped)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = label,
-                // Said as its phase and state; the words stay readable to the layout capture.
-                modifier =
-                    Modifier.semantics {
-                        contentDescription = label
-                        stateDescription = state
-                        liveRegion = LiveRegionMode.Polite
-                    },
-                color = if (emphasized) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = if (emphasized) FontWeight.Medium else null,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (phase.status == PhaseStatus.Active && following) DetailLine(phase.phase, skillName)
-        }
-        if (elapsedMillis != null) {
-            Text(
-                text = formatClock(elapsedMillis),
-                modifier = Modifier.semantics { hideFromAccessibility() },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data.copy(lineHeight = MaterialTheme.typography.bodyMedium.lineHeight),
-            )
-        }
-    }
-}
-
-@Composable
-private fun PhaseIndicator(
-    status: PhaseStatus,
-    stopped: Boolean,
-) {
-    val box =
-        with(LocalDensity.current) {
-            MaterialTheme.typography.bodyMedium.lineHeight
-                .toDp()
-        }
-    val ink = MaterialTheme.colorScheme.onSurface
-    val faint = MaterialTheme.colorScheme.onSurface.copy(alpha = FAINT_ALPHA)
-
-    // Every mark centers on one axis, the dots' and the icons' alike, so the list's marks line up down the column.
-    Box(Modifier.size(box), contentAlignment = Alignment.CenterStart) {
-        when (status) {
-            PhaseStatus.Pending -> {
-                Canvas(Modifier.size(box)) {
-                    val dash = DASH.toPx()
-                    drawCircle(
-                        faint,
-                        center =
-                            androidx.compose.ui.geometry
-                                .Offset(size.width * ICON_SHARE / 2, size.height / 2),
-                        radius = size.minDimension * (if (stopped) NEVER_REACHED_SHARE else DOT_SHARE) / 2,
-                        style =
-                            Stroke(
-                                1.dp.toPx(),
-                                pathEffect = if (stopped) PathEffect.dashPathEffect(floatArrayOf(dash, dash)) else null,
-                            ),
-                    )
-                }
-            }
-
-            PhaseStatus.Active -> {
-                Canvas(Modifier.size(box)) {
-                    drawCircle(
-                        ink,
-                        center =
-                            androidx.compose.ui.geometry.Offset(
-                                size.width * ICON_SHARE / 2,
-                                size.height / 2,
-                            ),
-                        radius = size.minDimension * DOT_SHARE / 2,
-                    )
-                }
-            }
-
-            PhaseStatus.Completed -> {
-                Icon(
-                    painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    modifier = Modifier.size(box * ICON_SHARE),
-                    tint = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-
-            PhaseStatus.Failed -> {
-                Icon(
-                    painterResource(R.drawable.ic_pause_circle),
-                    contentDescription = null,
-                    modifier = Modifier.size(box * ICON_SHARE),
-                    tint = MaterialTheme.zoonk.warningText,
-                )
-            }
-        }
-    }
-}
-
-/** A line of what the phase is doing, changing every few seconds and then cycling, or the newest skill it wrote. */
-@Composable
-private fun DetailLine(
-    phase: GenerationPhase,
-    skillName: String?,
-) {
-    var tick by remember(phase.id) { mutableIntStateOf(0) }
-    LaunchedEffect(phase.id) {
-        while (true) {
-            delay(Random(tick).nextLong(DETAIL_MIN_MILLIS, DETAIL_MAX_MILLIS))
-            tick++
-        }
-    }
-    if (skillName != null) {
-        Text(
-            text = skillName,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodySmall,
-        )
-        return
-    }
-    val line = detailLine(phase, tick) ?: return
-    Text(
-        text = line,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall,
     )
 }
 
-@Composable
-private fun detailLine(
-    phase: GenerationPhase,
-    tick: Int,
-): String? {
-    val lines = phase.lines.map { stringResource(it) }
-    val numbered = phase.numbered
-    val sequence =
-        if (numbered == null) {
-            lines
-        } else {
-            val review = stringResource(numbered.review)
-            lines +
-                (1..numbered.count).flatMap { number ->
-                    val line = stringResource(numbered.line, number)
-                    if (number % 2 == 0 && number < numbered.count) listOf(line, review) else listOf(line)
-                }
-        }
-    if (tick < sequence.size) return sequence[tick]
-    val loop = if (numbered != null) lines + stringResource(numbered.review) else lines
-    return loop.takeIf { it.isNotEmpty() }?.let { it[(tick - sequence.size) % it.size] }
-}
-
 /**
- * The time each second while the run is followed, for the bar's drift and the running time: the device's clock when
+ * The time each second while the run is followed, for the bar's drift: the device's clock when
  * the wait opened plus the time since, so a clock corrected during the wait doesn't make them jump.
  */
 @Composable
@@ -585,7 +361,7 @@ internal fun driftCeiling(
  * How much of each step's part [share] (0 to 1) of the whole bar fills, each step by its [statuses], so steps
  * running side by side fill in the order they finish: a done step's part is full, a pending one's empty, and
  * the running ones share what [share] reaches past the done ones. Before any step reports, the first one
- * holds the started share, so a run that fails there shows the fill its percent says.
+ * holds the started share.
  */
 internal fun phaseFills(
     share: Float,
@@ -595,6 +371,12 @@ internal fun phaseFills(
     val reported = statuses.any { it != PhaseStatus.Pending }
     val started = statuses.mapIndexed { index, status -> if (index == 0 && !reported) PhaseStatus.Active else status }
     val sizes = weights.map { it.coerceAtLeast(0).toFloat() }
+    if (share < 1f && statuses.all { it == PhaseStatus.Completed }) {
+        val reached = share * sizes.sum()
+        return sizes.mapIndexed { index, size ->
+            if (size > 0f) ((reached - sizes.take(index).sum()) / size).coerceIn(0f, 1f) else 0f
+        }
+    }
     val done =
         sizes
             .zip(started)
@@ -630,27 +412,8 @@ private class Drift(
     var since: Long?,
 )
 
-private fun elapsed(
-    phase: PhaseProgress,
-    following: Boolean,
-    now: Long,
-    clockOffsetMillis: Long?,
-): Long? {
-    val startedAt = phase.startedAt ?: return null
-    val endedAt = phase.endedAt
-    return when {
-        // A step done within a second has no time worth showing: "0:00" reads as a clock that never ran.
-        phase.status == PhaseStatus.Completed && endedAt != null -> (endedAt - startedAt).takeIf { it >= TICK_MILLIS }
-
-        phase.status == PhaseStatus.Active && following && clockOffsetMillis != null -> now - clockOffsetMillis - startedAt
-
-        else -> null
-    }?.coerceAtLeast(0)
-}
-
 private const val TICK_MILLIS = 1000L
-private const val DETAIL_MIN_MILLIS = 2200L
-private const val DETAIL_MAX_MILLIS = 3600L
+private const val TIME_STEP = 15L
 
 /** Estimates are never the finish line: only the end of the work shows a full bar. */
 private const val DRIFT_CAP = 0.97f
@@ -660,10 +423,3 @@ private const val RUNNING_PART_CAP = 0.9f
 
 private const val STARTED_SHARE = 0.08f
 private const val DEFAULT_ESTIMATE_MILLIS = 30_000L
-private const val FAINT_ALPHA = 0.35f
-
-/** A step a stopped run never reached: a dashed ring nearly the check's size, so it reads as a place, not a dot. */
-private const val NEVER_REACHED_SHARE = ICON_SHARE * 14f / 16f
-private val DASH = 2.dp
-
-private val HEADER_GAP = 16.dp

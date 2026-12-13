@@ -1,7 +1,6 @@
 "use client";
 
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { GenerationTimelineDescription } from "@zoonk/ui/components/generation-timeline";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../_components/enter-button";
 import { Page, PageSection } from "../_components/page";
@@ -87,8 +86,6 @@ export function JourneyBuilding({
   onRefresh: () => void;
   run: GenerationRun;
 }) {
-  const t = useExtracted();
-
   useRefreshUntilShown({ refresh: onRefresh, status: run.status });
 
   return (
@@ -96,11 +93,7 @@ export function JourneyBuilding({
       <PlanlessHeader goalStatus={goalStatus} goalTitle={goalTitle} />
 
       <section className="flex max-w-xl flex-col gap-8">
-        <GenerationWait kind="curriculum" run={run}>
-          <GenerationTimelineDescription>
-            {t("It usually takes a minute or two. Your plan opens here as soon as it's ready.")}
-          </GenerationTimelineDescription>
-        </GenerationWait>
+        <GenerationWait kind="curriculum" run={run} />
       </section>
     </Page>
   );

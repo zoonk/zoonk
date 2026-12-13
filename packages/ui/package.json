@@ -23,7 +23,6 @@
     "./hooks/use-scrolled": "./src/hooks/use-scrolled.ts",
     "./hooks/use-shortcut-label": "./src/hooks/use-shortcut-label.ts",
     "./hooks/use-taking-long": "./src/hooks/use-taking-long.ts",
-    "./hooks/use-tick-count": "./src/hooks/use-tick-count.ts",
     "./hooks/use-voice-recorder": "./src/hooks/use-voice-recorder.ts",
     "./lib/*": "./src/lib/*.ts",
     "./patterns/buttons/submit-button": "./src/patterns/buttons/submit-button.tsx",

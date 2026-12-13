@@ -30,8 +30,6 @@
   "challenge_win_line_recordings": "4ba77fa2d6a1e0f51cc85b84a451ef175f49b1e33144e2ae663b87c92a26ae75",
   "challenge_win_line_right": "bb7162e70023394130ad5c4d8ff0adedc3214379e89a73eb15ac75d13bd58d20",
   "challenge_writing": "5364003acd39a2df5eeb4bbd03f6a3d75d57aee322ef4912ddba458912798cc0",
-  "challenge_writing_detail": "c66b56e42770b972adf6c3cfd1f67ef6549354e72f4ba12b8b24383c3a6595d0",
-  "challenge_writing_line": "0167e71839500e600055f86e4a10b6633179bdad6a6672731af67a348dbf6106",
   "challenge_writing_questions": "d69c54cb22b551d200c799c10e60616bbea03a8dd5c7c35e6d84aecb2b07670b",
   "challenge_writing_title": "2b89cd6d5ff69aa444db8448c7433c2a739b4dcb6e35b76113d2d257d60b5679"
 }
@@ -39,9 +37,7 @@
 <resources>
     <string name="challenge_writing">Criando seu desafio</string>
     <string name="challenge_writing_questions">Criando perguntas sobre o que você estudou</string>
-    <string name="challenge_writing_line">Escolhendo as habilidades para as perguntas…</string>
     <string name="challenge_writing_title">Preparando seu desafio</string>
-    <string name="challenge_writing_detail">Começa aqui assim que estiver pronto.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Vencer o Pegadinha</string>
     <string name="challenge_weekly_detail">Perguntas sobre o que você estudou.</string>

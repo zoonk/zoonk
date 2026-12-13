@@ -578,6 +578,7 @@ msgstr "学習計画に含まれる"
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
+#: src/generation/generation-wait.tsx
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
@@ -2473,11 +2474,6 @@ msgctxt "FxoA1t"
 msgid "Getting your challenge ready"
 msgstr "チャレンジを準備しています"
 
-#: src/challenge/challenge-screen.tsx
-msgctxt "V7vxze"
-msgid "It starts here when it's ready."
-msgstr "準備ができたら、ここで始まります。"
-
 #: src/challenge/challenge-status-line.tsx
 msgctxt "rnxGr1"
 msgid "Opens when you finish the lessons before it"
@@ -4289,26 +4285,6 @@ msgid "Writing the call for your level"
 msgstr "レベルに合った会話を作成しています"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "Pk85L5"
-msgid "Choosing who you'll talk to…"
-msgstr "会話の相手を選んでいます…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "hOnJKl"
-msgid "Writing what they say first…"
-msgstr "相手の最初のセリフを作成しています…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "wI0IpP"
-msgid "Picking what to get across…"
-msgstr "伝える内容を選んでいます…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "hDIbAm"
-msgid "Adding phrases you can lean on…"
-msgstr "役立つフレーズを追加しています…"
-
-#: src/generation/call-generation-copy.ts
 msgctxt "GClzSd"
 msgid "Writing your mock"
 msgstr "模試を作成しています"
@@ -4317,21 +4293,6 @@ msgstr "模試を作成しています"
 msgctxt "Z7TnLw"
 msgid "Writing the examiner's script"
 msgstr "試験官の台本を作成しています"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "ty-MNI"
-msgid "Choosing your examiner…"
-msgstr "試験官を選んでいます…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "Yl_3vP"
-msgid "Writing the examiner's questions…"
-msgstr "試験官が出す問題を作成しています…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "bTJras"
-msgid "Fitting the parts into about five minutes…"
-msgstr "全体が5分ほどに収まるように調整しています…"
 
 #: src/generation/call-generation-copy.ts
 msgctxt "bI13IC"
@@ -4344,21 +4305,6 @@ msgid "Writing a card like the exam's"
 msgstr "本番に近いタスクカードを作成しています"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "WqHFBJ"
-msgid "Picking a new topic…"
-msgstr "新しいトピックを選んでいます…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "ji6cNd"
-msgid "Writing the card's instructions…"
-msgstr "カードの指示文を作成しています…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "tGWu02"
-msgid "Preparing what the examiner says…"
-msgstr "試験官が話す内容を準備しています…"
-
-#: src/generation/call-generation-copy.ts
 msgctxt "stcnR5"
 msgid "Writing your speaking paper"
 msgstr "スピーキングの試験問題を作成しています"
@@ -4368,24 +4314,14 @@ msgctxt "KlQNf-"
 msgid "Writing a card for each task"
 msgstr "タスクごとのカードを作成しています"
 
-#: src/generation/call-generation-copy.ts
-msgctxt "62x7Ze"
-msgid "Picking a topic for each task…"
-msgstr "タスクごとのトピックを選んでいます…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "vNw6Rg"
-msgid "Writing each card's instructions…"
-msgstr "各カードの指示文を作成しています…"
-
 #. The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows.
 #: src/generation/generation-failure-notice.tsx
-#: src/generation/generation-wait.tsx
 msgctxt "Yc1thK"
 msgid "Something went wrong on our side"
 msgstr "サービス側で問題が発生しました"
 
 #: src/generation/generation-failure-notice.tsx
+#: src/generation/generation-wait.tsx
 msgctxt "Eg11ZY"
 msgid "Reconnect"
 msgstr "再接続する"
@@ -4420,6 +4356,12 @@ msgctxt "wSt267"
 msgid "not started yet"
 msgstr "まだ始まっていません"
 
+#: src/generation/generation-wait.tsx
+#: src/mock/mock-preparing.tsx
+msgctxt "89t5lc"
+msgid "About {time} left"
+msgstr "残り約{time}"
+
 #: src/generation/indeterminate-wait.tsx
 #: src/writing/writing-start.tsx
 msgctxt "EY8lh9"
@@ -4437,17 +4379,6 @@ msgctxt "FXibMW"
 msgid "Drawing the pictures"
 msgstr "絵を描いています"
 
-#: src/generation/lesson-generation-copy.ts
-msgctxt "b9LtBx"
-msgid "Drawing what each screen describes…"
-msgstr "各画面の内容を絵にしています…"
-
-#. Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4".
-#: src/generation/lesson-generation-copy.ts
-msgctxt "iztB5A"
-msgid "Drawing an icon for each idea…"
-msgstr "それぞれのポイントを表すアイコンを描いています…"
-
 #. A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. "Ideas" are the lesson map's ideas, as in "Idea 2 of 4".
 #: src/generation/lesson-generation-copy.ts
 msgctxt "j9wN0e"
@@ -4455,52 +4386,14 @@ msgid "Highlighting the key ideas"
 msgstr "大事なポイントを強調しています"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "SfG70y"
-msgid "Underlining what matters most…"
-msgstr "特に大事なところに下線を引いています…"
-
-#. Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4".
-#: src/generation/lesson-generation-copy.ts
-msgctxt "T2D5Nn"
-msgid "Matching each screen to its idea…"
-msgstr "各画面とそこで伝えるポイントを対応させています…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "qE4faw"
 msgid "Planning the lesson"
 msgstr "レッスンの構成を考えています"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "UfNh0L"
-msgid "Choosing what to cover…"
-msgstr "扱う内容を選んでいます…"
-
-#. Zoonk at work on a lesson. "It" is the lesson's topic.
-#: src/generation/lesson-generation-copy.ts
-msgctxt "0rFPyc"
-msgid "Picking the best way to explain it…"
-msgstr "いちばんわかりやすい説明のしかたを選んでいます…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "Dwuk2D"
 msgid "Writing the lesson"
 msgstr "レッスンを作成しています"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "EVqGhj"
-msgid "Writing the explanations…"
-msgstr "解説を作成しています…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "GHfGPv"
-msgid "Writing the questions…"
-msgstr "問題を作成しています…"
-
-#: src/generation/lesson-generation-copy.ts
-#: src/generation/use-generation-copy.ts
-msgctxt "phPNe2"
-msgid "Checking the answers…"
-msgstr "答え合わせをしています…"
 
 #: src/generation/lesson-generation-copy.ts
 #: src/generation/use-generation-copy.ts
@@ -4515,44 +4408,14 @@ msgid "Fixing what the check found"
 msgstr "チェックで見つかった問題を直しています"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "411Jv_"
-msgid "Rewriting the parts that didn't add up…"
-msgstr "つじつまが合わない部分を作り直しています…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "IxN_H4"
-msgid "Checking every path…"
-msgstr "すべての展開を確認しています…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "mpnHDw"
 msgid "Planning the challenge"
 msgstr "チャレンジの内容を考えています"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "OvsNse"
-msgid "Picking the situation…"
-msgstr "場面を選んでいます…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "VNxpbu"
-msgid "Mapping the choices you'll face…"
-msgstr "選択肢を整理しています…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "wFWjvX"
 msgid "Writing the challenge"
 msgstr "チャレンジを作成しています"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "ZM7ACn"
-msgid "Writing what each choice leads to…"
-msgstr "選択肢ごとの展開を作成しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "K-ogAc"
-msgid "Writing question {number}…"
-msgstr "第{number}問を作成しています…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "289EPU"
@@ -4560,29 +4423,9 @@ msgid "Reading your goal"
 msgstr "目標の内容を読んでいます"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "o5XUaf"
-msgid "Reading your answers…"
-msgstr "回答を読んでいます…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "_HB3B1"
-msgid "Deciding how deep to go…"
-msgstr "どこまで詳しく学ぶかを決めています…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "b_5kn-"
 msgid "Reading your material"
 msgstr "資料を読んでいます"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "yYnSiz"
-msgid "Finding the topics it covers…"
-msgstr "資料で扱っているトピックを調べています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "GU1lsY"
-msgid "Putting them in the order it teaches…"
-msgstr "資料で扱う順に並べています…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "5pxECD"
@@ -4590,49 +4433,9 @@ msgid "Choosing what to learn"
 msgstr "学ぶ内容を選んでいます"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "EWBWPU"
-msgid "Listing what your goal asks for…"
-msgstr "目標の達成に必要なことを書き出しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "ZPKQvS"
-msgid "Putting the topics in order…"
-msgstr "トピックの順番を決めています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "CC2CMl"
-msgid "Checking nothing important is missing…"
-msgstr "大事なことが抜けていないか確かめています…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "Groz_v"
 msgid "Checking the exam dates"
 msgstr "試験の日程を確認しています"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "5yLtOp"
-msgid "Looking up the exam calendar…"
-msgstr "試験の日程を調べています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "CM2hwx"
-msgid "Finding the dates for your year…"
-msgstr "受験する年の試験日程を調べています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "PbFfVi"
-msgid "Reading what you wrote…"
-msgstr "書いてくれた内容を読んでいます…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "lzdso-"
-msgid "Working out what you want to reach…"
-msgstr "何を目指しているのか整理しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "VBlFHE"
-msgid "Checking if it's an exam, a language or a subject…"
-msgstr "試験・語学・科目のどれに当たるか確かめています…"
 
 #: src/generation/use-generation-copy.ts
 #: src/onboarding/steps/plan-building.tsx
@@ -4645,21 +4448,6 @@ msgstr "学習計画を作成しています"
 msgctxt "kT4ewI"
 msgid "Putting your lessons in order"
 msgstr "レッスンを順番に並べています"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "YSOHV2"
-msgid "Finding lessons for your goal…"
-msgstr "目標に合うレッスンを探しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "99ePYa"
-msgid "Ordering the skills so each builds on the last…"
-msgstr "スキルが順につながるように並べています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "6FF6_X"
-msgid "Saving your plan…"
-msgstr "学習計画を保存しています…"
 
 #: src/generation/use-generation-copy.ts
 #: src/language/level-test/level-test-preparing.tsx
@@ -4675,11 +4463,6 @@ msgid "Writing your questions"
 msgstr "問題を作成しています"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "gLVFz1"
-msgid "Picking the skills to ask about…"
-msgstr "出題するスキルを選んでいます…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "7YvJiU"
 msgid "Getting your first lessons ready"
 msgstr "最初のレッスンを準備しています"
@@ -4690,39 +4473,14 @@ msgid "Planning your first lessons"
 msgstr "最初のレッスンを計画しています"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "z9QxYJ"
-msgid "Choosing where to start…"
-msgstr "どこから始めるか選んでいます…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "jTwBAP"
 msgid "Outlining your courses"
 msgstr "コースの構成をまとめています"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "OD2H5p"
-msgid "Starting with the part you'll reach first…"
-msgstr "最初に学ぶ部分から取りかかっています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "KQNDAH"
-msgid "Outlining chapter {number}…"
-msgstr "第{number}章の構成をまとめています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "D7MjZH"
-msgid "Checking the chapters flow…"
-msgstr "章のつながりを確かめています…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "9RBHmp"
 msgid "Choosing your courses"
 msgstr "コースを選んでいます"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "tHDEoY"
-msgid "Finding courses for your goal…"
-msgstr "目標に合うコースを探しています…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "rZi01R"
@@ -4735,26 +4493,6 @@ msgid "Getting the questions ready"
 msgstr "問題を準備しています"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "CUwgbT"
-msgid "Choosing texts from beginner to advanced…"
-msgstr "初級から上級までの文章を選んでいます…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "1bbmPn"
-msgid "Writing the reading questions…"
-msgstr "リーディングの問題を作成しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "3D6GEl"
-msgid "Writing the listening questions…"
-msgstr "リスニングの問題を作成しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "Qncy9S"
-msgid "Checking each question has one right answer…"
-msgstr "各問題の正解が1つだけか確認しています…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "nxd0Qw"
 msgid "Writing your explanation"
 msgstr "解説を作成しています"
@@ -4765,40 +4503,15 @@ msgid "Checking if someone asked it before"
 msgstr "以前に同じ質問があったか確認しています"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "--sxIR"
-msgid "Looking for a matching explanation…"
-msgstr "質問に合う解説を探しています…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "qJYz_2"
 msgid "Reading your question"
 msgstr "質問を読んでいます"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "FzpF_g"
-msgid "Reading your question…"
-msgstr "質問を読んでいます…"
 
 #: src/generation/use-generation-copy.ts
 #: src/wait/first-lesson-row.tsx
 msgctxt "H2ZUHF"
 msgid "Writing about 5 short screens"
 msgstr "短い解説を5ページほど作成しています"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "RyrI0Q"
-msgid "Writing the explanation…"
-msgstr "解説を作成しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "xTdhld"
-msgid "Adding an example…"
-msgstr "例を追加しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "hSi5Cg"
-msgid "Checking the facts…"
-msgstr "事実関係を確認しています…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
@@ -4840,21 +4553,6 @@ msgstr "セットアップのレッスンを作成しています"
 msgctxt "8Lpa5Z"
 msgid "Writing the setup for your device"
 msgstr "端末に合った設定手順を作成しています"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "C4MPTB"
-msgid "Checking what the tool needs…"
-msgstr "ツールの利用に必要なものを確認しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "E4RZNN"
-msgid "Writing the steps to install it…"
-msgstr "インストールの手順を作成しています…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "7wkXtE"
-msgid "Adding a quick check that it works…"
-msgstr "簡単な動作確認の手順を追加しています…"
 
 #: src/journey/chapter-row-mark.tsx
 msgctxt "8beg4V"
@@ -5037,11 +4735,6 @@ msgstr "再開するまで、学習の予定は入りません。"
 msgctxt "gTB3mP"
 msgid "Answer them and we'll plan your lessons until you reach your goal."
 msgstr "回答すると、目標に届くまでのレッスンを計画します。"
-
-#: src/journey/journey-planless.tsx
-msgctxt "vKk5P_"
-msgid "It usually takes a minute or two. Your plan opens here as soon as it's ready."
-msgstr "通常は1〜2分かかります。学習計画ができ次第、ここに表示されます。"
 
 #: src/journey/journey-screen.tsx
 #: src/journey/plan-summary.tsx
@@ -5862,11 +5555,6 @@ msgid "Getting your call ready"
 msgstr "会話を準備しています"
 
 #: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "tXuVy9"
-msgid "This takes about half a minute."
-msgstr "30秒ほどかかります。"
-
-#: src/language/conversation/checkpoint-call-preparing.tsx
 msgctxt "Qm5B78"
 msgid "A short voice call with an AI character, about this unit."
 msgstr "このユニットの内容について、AIキャラクターと音声で短い会話をします。"
@@ -6613,13 +6301,6 @@ msgstr "リーディング {range}"
 msgctxt "fFePx9"
 msgid "Listening {range}"
 msgstr "リスニング {range}"
-
-#. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
-#: src/language/level-test/level-test-preparing.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-msgctxt "xBapiR"
-msgid "This takes a minute or two."
-msgstr "1〜2分ほどかかります。"
 
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
@@ -8487,11 +8168,6 @@ msgctxt "UaRfLh"
 msgid "Come back to this page to start it."
 msgstr "このページに戻ると開始できます。"
 
-#: src/mock/mock-preparing.tsx
-msgctxt "89t5lc"
-msgid "About {time} left"
-msgstr "残り約{time}"
-
 #: src/mock/mock-question.tsx
 msgctxt "VqcJmC"
 msgid "Written part · {area}"
@@ -9417,11 +9093,6 @@ msgctxt "QR4VbB"
 msgid "Understanding your goal"
 msgstr "目標の内容を読み取っています"
 
-#: src/onboarding/entry/understanding-wait.tsx
-msgctxt "yN-ccj"
-msgid "Next, we'll show you what we understood."
-msgstr "次に、入力内容から読み取ったことをお見せします。"
-
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
 msgid "We couldn't save your goal. Try again in a moment."
@@ -9771,21 +9442,6 @@ msgid "Your level"
 msgstr "レベル"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "qcCnqJ"
-msgid "{document, select, notice {Finding the subjects and topics on the exam…} other {Finding the parts and topics the official guide lists…}}"
-msgstr "{document, select, notice {試験の科目とトピックを調べています…} other {公式ガイドにあるパートとトピックを調べています…}}"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "IQRPXj"
-msgid "Checking the exam's dates and format…"
-msgstr "試験の日程と形式を確認しています…"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "33q5Qp"
-msgid "Fitting them into your plan…"
-msgstr "学習計画に組み込んでいます…"
-
-#: src/onboarding/steps/notice-reading.tsx
 msgctxt "WX6JMT"
 msgid "Reading the last edition's official documents"
 msgstr "前回の試験の公式資料を読み込んでいます"
@@ -9813,25 +9469,10 @@ msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "学習計画ができました"
 
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "O9QcuL"
-msgid "Your plan, from what you told us"
-msgstr "回答をもとにした学習計画"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "hToC0O"
-msgid "Reading the official documents"
-msgstr "公式資料を読み込んでいます"
-
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "XoyADp"
 msgid "Let's start with your lessons"
 msgstr "レッスンから始めましょう"
-
-#: src/onboarding/steps/placement-waiting.tsx
-msgctxt "MwxYjr"
-msgid "Reading your material takes a few minutes."
-msgstr "資料の読み取りには数分かかります。"
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "hzXWla"
@@ -9847,11 +9488,6 @@ msgstr "あとで学習計画からテストを受けられます。"
 msgctxt "JoLgk1"
 msgid "See it whenever you're ready."
 msgstr "好きなときに見られます。"
-
-#: src/onboarding/steps/plan-building.tsx
-msgctxt "PslOSw"
-msgid "We're choosing what you learn first. A new subject can take a minute or two."
-msgstr "最初に学ぶ内容を選んでいます。新しい科目の場合、1〜2分かかることがあります。"
 
 #: src/onboarding/steps/plan-building.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
@@ -13042,11 +12678,6 @@ msgctxt "xE9m04"
 msgid "Building your {goal} plan"
 msgstr "{goal}の学習計画を作成しています"
 
-#: src/today/today-preparing.tsx
-msgctxt "OIEga9"
-msgid "It takes a minute or two. Your first lessons open here as soon as they're ready."
-msgstr "1〜2分ほどかかります。準備ができたレッスンからここに表示されます。"
-
 #: src/today/today-screen.tsx
 #: src/today/today-shell.tsx
 msgctxt "32z8oG"
@@ -13122,9 +12753,10 @@ msgid "{label}: {value}"
 msgstr "{label}：{value}"
 
 #: src/wait/first-lesson-row.tsx
-msgctxt "zbkRbA"
-msgid "Ready to start"
-msgstr "すぐに始められます"
+#: src/wait/wait-status.tsx
+msgctxt "YgBrpA"
+msgid "Your first lesson is ready"
+msgstr "最初のレッスンの準備ができました"
 
 #: src/wait/lesson-wait-status.tsx
 msgctxt "uaZ--2"
@@ -13163,11 +12795,6 @@ msgstr "今回はここまでです。"
 msgctxt "e4FgxF"
 msgid "Next guess"
 msgstr "次の予想"
-
-#: src/wait/wait-status.tsx
-msgctxt "YgBrpA"
-msgid "Your first lesson is ready"
-msgstr "最初のレッスンの準備ができました"
 
 #: src/wait/wait-status.tsx
 msgctxt "FZtFoB"

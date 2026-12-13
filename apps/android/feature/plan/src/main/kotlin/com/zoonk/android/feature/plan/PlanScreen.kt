@@ -349,23 +349,19 @@ private fun PlanBuilding(
         }
     }
 
-    GenerationWait(
-        kind = GenerationKind.Curriculum,
-        run = run,
-        onRetry = viewModel.follower::retry,
-    ) {
+    PlanTitleWithGoalMenu(goal, app, navigator)
+    if (run.status != GenerationRun.Status.Failed) {
         Text(
             text = stringResource(R.string.plan_building_eyebrow, goal.displayName),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        PlanTitleWithGoalMenu(goal, app, navigator)
-        Text(
-            text = stringResource(R.string.plan_building_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
+    GenerationWait(
+        kind = GenerationKind.Curriculum,
+        run = run,
+        onRetry = viewModel.follower::retry,
+    )
 }
 
 private val READY_REFRESH = 2.seconds

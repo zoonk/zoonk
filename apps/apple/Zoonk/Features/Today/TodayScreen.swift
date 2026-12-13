@@ -250,9 +250,6 @@ private struct TodayPreparing: View {
           title: LocalizedStringResource(
             "Building your \(displayName) plan", table: "Today",
             comment: "A plan is being built for the goal"),
-          description: LocalizedStringResource(
-            "It takes a minute or two. Your first lessons open here as soon as they're ready.",
-            table: "Today", comment: "While a goal's plan is being built"),
           generationID: nil,
           kind: .firstLesson,
           readGenerationID: { [plans, goalID] in

@@ -123,30 +123,15 @@ Marks the learner's answer as wrong. -->
     <string name="player_start_the_lesson">Start</string>
     <string name="player_writing_lesson">Writing your lesson</string>
     <string name="player_phase_plan">Planning the lesson</string>
-    <string name="player_phase_plan_line_1">Choosing what to cover…</string>
-    <!-- Zoonk at work on a lesson. "It" is the lesson's topic. -->
-    <string name="player_phase_plan_line_2">Picking the best way to explain it…</string>
     <string name="player_phase_write">Writing the lesson</string>
-    <string name="player_phase_write_line">Writing screen %1$d…</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. "Ideas" are the lesson map's ideas, as in "Idea 2 of 4". -->
     <string name="player_phase_mark">Highlighting the key ideas</string>
-    <string name="player_phase_mark_line_1">Underlining what matters most…</string>
-    <!-- Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4". -->
-    <string name="player_phase_mark_line_2">Matching each screen to its idea…</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. -->
     <string name="player_phase_draw">Drawing the pictures</string>
-    <string name="player_phase_draw_line_1">Drawing what each screen describes…</string>
-    <!-- Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4". -->
-    <string name="player_phase_draw_line_2">Drawing an icon for each idea…</string>
     <string name="player_challenge_phase_plan">Planning the challenge</string>
-    <string name="player_challenge_phase_plan_line_1">Picking the situation…</string>
-    <string name="player_challenge_phase_plan_line_2">Mapping the choices you\'ll face…</string>
     <string name="player_challenge_phase_write">Writing the challenge</string>
-    <string name="player_challenge_phase_write_line_1">Writing what each choice leads to…</string>
-    <string name="player_challenge_phase_write_line_2">Checking every path…</string>
     <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
     <string name="player_challenge_phase_fix">Fixing what the check found</string>
-    <string name="player_challenge_phase_fix_line_1">Rewriting the parts that didn\'t add up…</string>
     <string name="player_writing_note">It takes a few minutes, and keeps going if you leave.</string>
     <string name="player_start_note">Getting it ready takes a few minutes.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->

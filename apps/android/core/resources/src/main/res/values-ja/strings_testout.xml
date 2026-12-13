@@ -22,7 +22,6 @@
   "testout_stopped": "0f5de885e8a49f4c0d09c10deb582476c59448196094a0e40bcb3ed67cfdace1",
   "testout_title": "ae6388c96bc781821b1e1925d27425cf34c35505fafdc625896e9918c9ea4f4b",
   "testout_writing": "27f38068717727fdf7dfd8f6e9a71962072f4a96c947603c6c3c68cf1ee2dd66",
-  "testout_writing_line": "5bb1402664d539c279a73eea5e51c352ea1689c223a694490734c1b17cbd81c3",
   "testout_writing_title": "234a8202c4d07e772cb72613e02486517b62e7e2bf28e6818e9d1fa57d5b7ea2"
 }
 -->
@@ -34,7 +33,6 @@
     <string name="testout_intro_detail">%1$sについての問題です。学習計画では、すでに知っている内容をスキップします。</string>
     <string name="testout_start">テストを始める</string>
     <string name="testout_writing">問題を作成しています</string>
-    <string name="testout_writing_line">出題するスキルを選んでいます…</string>
     <string name="testout_writing_title">テストを準備しています</string>
     <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
     <plurals name="testout_skips_lessons">

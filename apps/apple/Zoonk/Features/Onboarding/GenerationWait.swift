@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Steps map to phases the way `packages/learn/src/generation/generation-kinds.ts` maps them, with
-/// each phase's usual duration and the lines main's `use-generation-copy.ts` shows while it runs.
+/// each phase's usual duration and label.
 struct GenerationWait: Equatable, Sendable {
   enum Kind: Sendable {
     case understanding
@@ -25,17 +25,6 @@ struct GenerationWait: Equatable, Sendable {
     case done
   }
 
-  /// Main's `NumberedLines`: "Writing screen 3…", with a check after every second one.
-  struct NumberedLines: Equatable, Sendable {
-    enum Line: Equatable, Sendable {
-      case lessonScreen
-      case explanationScreen
-    }
-
-    let count: Int
-    let line: Line
-  }
-
   struct Phase: Equatable, Identifiable, Sendable {
     let id: String
     let label: LocalizedStringResource
@@ -45,12 +34,8 @@ struct GenerationWait: Equatable, Sendable {
     var runsAlongside = false
     /// Its usual duration on real runs, which weighs it in the bar.
     let seconds: Double
-    /// What it's doing, one line every few seconds while it runs.
-    var lines: [LocalizedStringResource] = []
-    var numbered: NumberedLines?
     var state = PhaseState.waiting
     var isReported = false
-    var skillName: String?
     /// The server's times, so a phase's clock reads the same after a reconnection replays its steps.
     var startedAt: Date?
     var endedAt: Date?
@@ -140,6 +125,10 @@ struct GenerationWait: Equatable, Sendable {
     return merged
   }
 
+  var workingLabel: String? {
+    visiblePhases.first { $0.state == .working }.map { String(localized: $0.label) }
+  }
+
   var visiblePhases: [Phase] {
     phases.filter { !$0.isOptional || $0.isReported }
   }
@@ -173,7 +162,7 @@ struct GenerationWait: Equatable, Sendable {
   /// The share every bar and ring of this wait shows at `date`: never full before the work is, and
   /// never back unless the run started over.
   func shownShare(at date: Date) -> Double {
-    isDone ? 1 : shownShare(drift, at: date)
+    isDone ? 1 : min(Self.driftCap, shownShare(drift, at: date))
   }
 
   private func shownShare(_ drift: Drift, at date: Date) -> Double {
@@ -283,7 +272,6 @@ struct GenerationWait: Equatable, Sendable {
       start(stage, at: at)
 
       phases[index].isReported = true
-      phases[index].skillName = event.skillName ?? phases[index].skillName
 
       // A challenge's redraft reports its steps again: the step's first completion keeps its time.
       if event.status == "completed", completedSteps.insert(event.step).inserted,
@@ -423,46 +411,19 @@ struct GenerationWait: Equatable, Sendable {
       label: LocalizedStringResource(
         "Reading your goal", table: "Onboarding",
         comment: "A step of the wait while a plan is built"),
-      isOptional: false, seconds: 8,
-      lines: [
-        LocalizedStringResource(
-          "Reading your answers…", table: "Onboarding",
-          comment: "What the wait is doing while a plan is built"),
-        LocalizedStringResource(
-          "Deciding how deep to go…", table: "Onboarding",
-          comment: "What the wait is doing while a plan is built"),
-      ]),
+      isOptional: false, seconds: 8),
     Phase(
       id: "notice",
       label: LocalizedStringResource(
         "Reading your material", table: "Onboarding",
         comment: "A step of the wait while a plan is built from the learner's own material"),
-      isOptional: true, seconds: 15,
-      lines: [
-        LocalizedStringResource(
-          "Finding the topics it covers…", table: "Onboarding",
-          comment: "What the wait is doing while it reads the learner's own material"),
-        LocalizedStringResource(
-          "Putting them in the order it teaches…", table: "Onboarding",
-          comment: "What the wait is doing while it reads the learner's own material"),
-      ]),
+      isOptional: true, seconds: 15),
     Phase(
       id: "skills",
       label: LocalizedStringResource(
         "Choosing what to learn", table: "Onboarding",
         comment: "A step of the wait while a plan is built"),
-      isOptional: false, seconds: 60,
-      lines: [
-        LocalizedStringResource(
-          "Listing what your goal asks for…", table: "Onboarding",
-          comment: "What the wait is doing while a plan is built"),
-        LocalizedStringResource(
-          "Putting the skills in order…", table: "Onboarding",
-          comment: "What the wait is doing while a plan is built"),
-        LocalizedStringResource(
-          "Checking nothing important is missing…", table: "Onboarding",
-          comment: "What the wait is doing while a plan is built"),
-      ]),
+      isOptional: false, seconds: 60),
   ]
 
   private static func phases(for kind: Kind) -> [Phase] {
@@ -494,32 +455,13 @@ struct GenerationWait: Equatable, Sendable {
           label: LocalizedStringResource(
             "Reading your goal", table: "Onboarding",
             comment: "A step of the wait while a typed goal is read"),
-          isOptional: false, seconds: 8,
-          lines: [
-            LocalizedStringResource(
-              "Reading what you wrote…", table: "Onboarding",
-              comment: "What the wait is doing while a typed goal is read"),
-            LocalizedStringResource(
-              "Working out what you want to reach…", table: "Onboarding",
-              comment: "What the wait is doing while a typed goal is read"),
-            LocalizedStringResource(
-              "Checking if it's an exam, a language or a subject…", table: "Onboarding",
-              comment: "What the wait is doing while a typed goal is read"),
-          ]),
+          isOptional: false, seconds: 8),
         Phase(
           id: "dates",
           label: LocalizedStringResource(
             "Checking the exam dates", table: "Onboarding",
             comment: "A step of the wait while a typed goal is read, when it's an exam"),
-          isOptional: true, seconds: 12,
-          lines: [
-            LocalizedStringResource(
-              "Looking up the exam calendar…", table: "Onboarding",
-              comment: "What the wait is doing while it checks an exam's dates"),
-            LocalizedStringResource(
-              "Finding the dates for your year…", table: "Onboarding",
-              comment: "What the wait is doing while it checks an exam's dates"),
-          ]),
+          isOptional: true, seconds: 12),
       ]
     case .curriculum:
       goalPhases + [
@@ -528,18 +470,7 @@ struct GenerationWait: Equatable, Sendable {
           label: LocalizedStringResource(
             "Putting your lessons in order", table: "Onboarding",
             comment: "A step of the wait while a plan is built"),
-          isOptional: false, seconds: 15,
-          lines: [
-            LocalizedStringResource(
-              "Finding lessons for your goal…", table: "Onboarding",
-              comment: "What the wait is doing while a plan is built"),
-            LocalizedStringResource(
-              "Ordering the skills so each builds on the last…", table: "Onboarding",
-              comment: "What the wait is doing while a plan is built"),
-            LocalizedStringResource(
-              "Saving your plan…", table: "Onboarding",
-              comment: "What the wait is doing while a plan is built"),
-          ])
+          isOptional: false, seconds: 15)
       ]
     case .firstLesson:
       goalPhases + [
@@ -548,15 +479,7 @@ struct GenerationWait: Equatable, Sendable {
           label: LocalizedStringResource(
             "Planning your first lessons", table: "Onboarding",
             comment: "A step of the wait on Today while a goal's plan is built"),
-          isOptional: false, seconds: 15,
-          lines: [
-            LocalizedStringResource(
-              "Finding lessons for your goal…", table: "Onboarding",
-              comment: "What the wait is doing while a plan is built"),
-            LocalizedStringResource(
-              "Choosing where to start…", table: "Onboarding",
-              comment: "What the wait is doing on Today while a goal's plan is built"),
-          ])
+          isOptional: false, seconds: 15)
       ]
     case .placement:
       goalPhases + phases(for: .placementQuestions)
@@ -567,12 +490,7 @@ struct GenerationWait: Equatable, Sendable {
           label: LocalizedStringResource(
             "Writing your questions", table: "Onboarding",
             comment: "A step of the wait while placement's questions are written"),
-          isOptional: false, seconds: 40,
-          lines: [
-            LocalizedStringResource(
-              "Picking the skills to ask about…", table: "Onboarding",
-              comment: "What the wait is doing while placement's questions are written")
-          ])
+          isOptional: false, seconds: 40)
       ]
     case .explanation:
       [
@@ -581,30 +499,19 @@ struct GenerationWait: Equatable, Sendable {
           label: LocalizedStringResource(
             "Reading your question", table: "Onboarding",
             comment: "A step of the wait while a quick explanation is written"),
-          isOptional: false, seconds: 2,
-          lines: [
-            LocalizedStringResource(
-              "Reading your question…", table: "Onboarding",
-              comment: "What the wait is doing while a quick explanation is written")
-          ]),
+          isOptional: false, seconds: 2),
         Phase(
           id: "find",
           label: LocalizedStringResource(
             "Checking if someone asked it before", table: "Onboarding",
             comment: "A step of the wait while a quick explanation is written"),
-          isOptional: false, seconds: 2,
-          lines: [
-            LocalizedStringResource(
-              "Looking for a matching explanation…", table: "Onboarding",
-              comment: "What the wait is doing while a quick explanation is written")
-          ]),
+          isOptional: false, seconds: 2),
         Phase(
           id: "write",
           label: LocalizedStringResource(
             "Writing about 5 short screens", table: "Onboarding",
             comment: "A step of the wait while a quick explanation is written"),
-          isOptional: false, seconds: 12,
-          numbered: NumberedLines(count: 5, line: .explanationScreen)),
+          isOptional: false, seconds: 12),
       ]
     case .levelTestBank:
       [
@@ -613,25 +520,7 @@ struct GenerationWait: Equatable, Sendable {
           label: LocalizedStringResource(
             "Getting the questions ready", table: "Onboarding",
             comment: "The step of the wait while a language's level test questions are written"),
-          isOptional: false, seconds: 60,
-          lines: [
-            LocalizedStringResource(
-              "Choosing texts from beginner to advanced…", table: "Onboarding",
-              comment: "What the wait is doing while a language's level test questions are written"
-            ),
-            LocalizedStringResource(
-              "Writing the reading questions…", table: "Onboarding",
-              comment: "What the wait is doing while a language's level test questions are written"
-            ),
-            LocalizedStringResource(
-              "Writing the listening questions…", table: "Onboarding",
-              comment: "What the wait is doing while a language's level test questions are written"
-            ),
-            LocalizedStringResource(
-              "Checking each question has one right answer…", table: "Onboarding",
-              comment: "What the wait is doing while a language's level test questions are written"
-            ),
-          ])
+          isOptional: false, seconds: 60)
       ]
     case .lesson:
       [
@@ -639,20 +528,12 @@ struct GenerationWait: Equatable, Sendable {
           id: "plan",
           label: LocalizedStringResource(
             "Planning the lesson", table: "Player"),
-          isOptional: false, seconds: 40,
-          lines: [
-            LocalizedStringResource(
-              "Choosing what to cover…", table: "Player"),
-            LocalizedStringResource(
-              "Picking the best way to explain it…", table: "Player",
-              comment: "Zoonk at work on a lesson. \"It\" is the lesson's topic."),
-          ]),
+          isOptional: false, seconds: 40),
         Phase(
           id: "write",
           label: LocalizedStringResource(
             "Writing the lesson", table: "Player"),
-          isOptional: false, seconds: 50,
-          numbered: NumberedLines(count: 6, line: .lessonScreen)),
+          isOptional: false, seconds: 50),
         Phase(
           id: "mark",
           label: LocalizedStringResource(
@@ -660,16 +541,7 @@ struct GenerationWait: Equatable, Sendable {
             comment:
               "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\"."
           ),
-          isOptional: false, seconds: 10,
-          lines: [
-            LocalizedStringResource(
-              "Underlining what matters most…", table: "Player"),
-            LocalizedStringResource(
-              "Matching each screen to its idea…", table: "Player",
-              comment:
-                "Zoonk at work on a lesson. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\"."
-            ),
-          ]),
+          isOptional: false, seconds: 10),
         Phase(
           id: "draw",
           label: LocalizedStringResource(
@@ -677,16 +549,7 @@ struct GenerationWait: Equatable, Sendable {
             comment:
               "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it."
           ),
-          isOptional: false, runsAlongside: true, seconds: 45,
-          lines: [
-            LocalizedStringResource(
-              "Drawing what each screen describes…", table: "Player"),
-            LocalizedStringResource(
-              "Drawing an icon for each idea…", table: "Player",
-              comment:
-                "Zoonk at work on a lesson. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\"."
-            ),
-          ]),
+          isOptional: false, runsAlongside: true, seconds: 45),
       ]
     case .challenge:
       [
@@ -694,24 +557,12 @@ struct GenerationWait: Equatable, Sendable {
           id: "plan",
           label: LocalizedStringResource(
             "Planning the challenge", table: "Player"),
-          isOptional: false, seconds: 75,
-          lines: [
-            LocalizedStringResource(
-              "Picking the situation…", table: "Player"),
-            LocalizedStringResource(
-              "Mapping the choices you'll face…", table: "Player"),
-          ]),
+          isOptional: false, seconds: 75),
         Phase(
           id: "write",
           label: LocalizedStringResource(
             "Writing the challenge", table: "Player"),
-          isOptional: false, seconds: 50,
-          lines: [
-            LocalizedStringResource(
-              "Writing what each choice leads to…", table: "Player"),
-            LocalizedStringResource(
-              "Checking every path…", table: "Player"),
-          ]),
+          isOptional: false, seconds: 50),
         Phase(
           id: "fix",
           label: LocalizedStringResource(
@@ -719,71 +570,8 @@ struct GenerationWait: Equatable, Sendable {
             comment:
               "A step Zoonk shows while it prepares a challenge, after \"Writing the challenge\": its check found a problem, so Zoonk fixes it and checks the challenge again."
           ),
-          isOptional: true, seconds: 25,
-          lines: [
-            LocalizedStringResource(
-              "Rewriting the parts that didn't add up…", table: "Player"),
-            LocalizedStringResource(
-              "Checking every path…", table: "Player"),
-          ]),
+          isOptional: true, seconds: 25),
       ]
-    }
-  }
-}
-
-extension GenerationWait.Phase {
-  /// Main's `getDetailLine`: the lines in order, then the numbered ones, then the lines again.
-  func detailLine(tick: Int) -> LocalizedStringResource? {
-    var sequence = lines
-    var loop = lines
-
-    if let numbered {
-      let review = numbered.review
-
-      for number in 1...max(numbered.count, 1) {
-        sequence.append(numbered.text(number))
-
-        if number.isMultiple(of: 2), number < numbered.count {
-          sequence.append(review)
-        }
-      }
-
-      loop.append(review)
-    }
-
-    if tick < sequence.count {
-      return sequence[tick]
-    }
-
-    return loop.isEmpty ? nil : loop[(tick - sequence.count) % loop.count]
-  }
-}
-
-extension GenerationWait.NumberedLines {
-  fileprivate func text(_ number: Int) -> LocalizedStringResource {
-    switch line {
-    case .lessonScreen:
-      LocalizedStringResource(
-        "Writing screen \(number)…", table: "Player",
-        locale: .appLanguage,
-        comment: "What the wait is doing while a lesson is written: the screen it's on")
-    case .explanationScreen:
-      LocalizedStringResource(
-        "Writing screen \(number)…", table: "Onboarding",
-        locale: .appLanguage,
-        comment: "What the wait is doing while a quick explanation is written: the screen it's on")
-    }
-  }
-
-  fileprivate var review: LocalizedStringResource {
-    switch line {
-    case .lessonScreen:
-      LocalizedStringResource(
-        "Checking the answers…", table: "Player")
-    case .explanationScreen:
-      LocalizedStringResource(
-        "Checking the facts…", table: "Onboarding",
-        comment: "What the wait is doing between screens while a quick explanation is written")
     }
   }
 }
@@ -814,16 +602,6 @@ struct FollowedRun {
   /// Stopped or never started, not just a lost stream: the work needs starting again.
   var isStopped: Bool {
     failure == .generation || failure == .notStarted
-  }
-
-  /// The phase running now, said once it changes.
-  var workingLabel: String? {
-    guard failure == nil, let phase = wait.visiblePhases.first(where: { $0.state == .working })
-    else {
-      return nil
-    }
-
-    return String(localized: phase.label)
   }
 }
 
@@ -874,7 +652,7 @@ struct GenerationFollower<Content: View>: View {
       })
 
     content(run)
-      .announcesStatus(run.workingLabel)
+      .announcesStatus(run.failure == nil ? run.wait.workingLabel : nil)
       .taskThroughPush(id: Following(id: runID, connection: connection)) {
         hasEnded = false
         failure = nil
@@ -1018,7 +796,6 @@ struct GenerationFollower<Content: View>: View {
 /// A wait on its own: its heading and the run's timeline, for the waits that deal no quiz.
 struct GenerationWaitView<Leading: View, Trailing: View>: View {
   let title: LocalizedStringResource
-  let description: LocalizedStringResource
   let generationID: String?
   let kind: GenerationWait.Kind
   var readGenerationID: (() async -> String?)?
@@ -1035,7 +812,7 @@ struct GenerationWaitView<Leading: View, Trailing: View>: View {
       ZoonkList {
         leading()
 
-        StepHeader(title: Text(title), description: Text(description))
+        if run.failure == nil { StepHeader(title: Text(title)) }
 
         Section {
           GenerationTimeline(
@@ -1053,14 +830,13 @@ struct GenerationWaitView<Leading: View, Trailing: View>: View {
 extension GenerationWaitView where Trailing == EmptyView {
   init(
     title: LocalizedStringResource,
-    description: LocalizedStringResource,
     generationID: String?,
     kind: GenerationWait.Kind,
     readResult: @escaping () async -> Bool,
     @ViewBuilder leading: @escaping () -> Leading
   ) {
     self.init(
-      title: title, description: description, generationID: generationID, kind: kind,
+      title: title, generationID: generationID, kind: kind,
       readResult: readResult, leading: leading, trailing: { EmptyView() })
   }
 }
@@ -1068,7 +844,6 @@ extension GenerationWaitView where Trailing == EmptyView {
 extension GenerationWaitView where Leading == EmptyView {
   init(
     title: LocalizedStringResource,
-    description: LocalizedStringResource,
     generationID: String?,
     kind: GenerationWait.Kind,
     restart: (() async throws -> String?)? = nil,
@@ -1076,7 +851,7 @@ extension GenerationWaitView where Leading == EmptyView {
     @ViewBuilder trailing: @escaping () -> Trailing
   ) {
     self.init(
-      title: title, description: description, generationID: generationID, kind: kind,
+      title: title, generationID: generationID, kind: kind,
       restart: restart, readResult: readResult, leading: { EmptyView() }, trailing: trailing)
   }
 }
@@ -1111,7 +886,8 @@ struct GenerationFailureNotice: View {
 
       VStack(alignment: .leading, spacing: 2) {
         Text(title)
-          .typeStyle(.rowTitle)
+          .typeStyle(.sectionTitle)
+          .accessibilityAddTraits(.isHeader)
           .foregroundStyle(Color(.foreground))
 
         if let description {
@@ -1125,7 +901,8 @@ struct GenerationFailureNotice: View {
             action
           }
           .mainActionUnlessBarHoldsOne()
-          .controlSize(.small)
+          .controlSize(.large)
+          .buttonSizing(.flexible)
           .disabled(isActing)
           .padding(.top, 8)
         }
@@ -1182,100 +959,92 @@ struct GenerationFailureNotice: View {
   }
 }
 
-/// Main's `GenerationWait`: a bar split in the phases' usual times with how far it got, then each
-/// phase with its clock and, while it runs, a line of what it's doing. A failure takes the bar's
-/// place, and stops the clocks and lines.
-struct GenerationTimeline<Header: View>: View {
+struct GenerationTimeline: View {
   let wait: GenerationWait
   var failure: GenerationFailure?
   var isActing = false
   var act: (() -> Void)?
-  /// Main's `retryInBar`: the screen's bar holds the way on, so a failure draws neither the bar nor
-  /// a notice, only the steps where the run stopped.
-  var retryInBar = false
-  @ViewBuilder var header: Header
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      VStack(alignment: .leading, spacing: 12) {
-        header
-
-        if let failure {
-          if !retryInBar {
-            GenerationFailureNotice(failure: failure, isActing: isActing, act: act)
-          }
-        } else {
-          GenerationWaitBar(wait: wait)
-        }
-      }
-
-      VStack(alignment: .leading, spacing: 10) {
-        ForEach(wait.visiblePhases) { phase in
-          GenerationPhaseRow(
-            phase: phase, status: phase.status(failure: failure),
-            isFollowing: failure == nil && !wait.isDone, clockOffset: wait.clockOffset)
-        }
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-}
-
-extension GenerationWait.Phase {
-  /// A failed run stops at the phase it was in, and the phases after it are never reached; one
-  /// that never started reaches none. The API never names the phase that failed, so it's marked
-  /// only where the run reported a step. A lost stream may still be running.
-  func status(failure: GenerationFailure?) -> GenerationPhaseRow.Status {
-    switch (state, failure) {
-    case (.done, _): .done
-    case (.waiting, .generation?), (.waiting, .notStarted?), (.working, .notStarted?): .notReached
-    case (.waiting, _): .waiting
-    case (.working, .generation?): isReported ? .failed : .notReached
-    case (.working, _): .working
+    if let failure {
+      GenerationFailureNotice(failure: failure, isActing: isActing, act: act)
+    } else {
+      GenerationWaitBar(wait: wait)
     }
   }
 }
 
-extension GenerationTimeline where Header == EmptyView {
-  init(
-    wait: GenerationWait, failure: GenerationFailure? = nil, isActing: Bool = false,
-    act: (() -> Void)? = nil, retryInBar: Bool = false
-  ) {
-    self.init(
-      wait: wait, failure: failure, isActing: isActing, act: act, retryInBar: retryInBar
-    ) { EmptyView() }
-  }
-}
-
-/// Main's `useAnimatedProgress`: between reports the bar drifts toward the end of the running
-/// phases, never full before the work is, and never back unless the run started over.
 struct GenerationWaitBar: View {
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
   let wait: GenerationWait
 
   var body: some View {
-    TimelineView(.animation(minimumInterval: 1, paused: wait.isDone)) { context in
-      let shown = wait.shownShare(at: context.date)
+    TimelineView(.periodic(from: .now, by: 1)) { context in
+      let phases = wait.visiblePhases
+      let step = phases.first { $0.state == .working }?.label
+      GenerationMeter(
+        label: Text(wait.kind.name), share: wait.shownShare(at: context.date),
+        weights: phases.map(\.seconds), states: phases.map(\.state),
+        step: step.flatMap {
+          String(localized: $0) == String(localized: wait.kind.name) ? nil : Text($0)
+        },
+        compact: wait.kind == .mockPaper
+      )
+    }
+  }
+}
 
-      HStack(spacing: 12) {
-        // A report eases the bar on; the drift between reports steps once a second, as the ring
-        // does, so a wait left open isn't redrawn every frame.
-        FilledParts(
-          share: shown, weights: wait.visiblePhases.map(\.seconds),
-          states: wait.visiblePhases.map(\.state)
-        )
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: wait.progress.share)
+struct GenerationMeter: View {
+  let label: Text
+  let share: Double
+  let weights: [Double]
+  let states: [GenerationWait.PhaseState]
+  var step: Text?
+  var compact = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-        Text(shown, format: .percent.precision(.fractionLength(0)))
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-          .frame(minWidth: 32, alignment: .trailing)
+  private var time: String? {
+    let remaining = weights.reduce(0, +) * (1 - share)
+    guard remaining >= 15 else { return nil }
+    let duration = progressLearningTime(Int((remaining / 15).rounded()) * 15)
+    return String(localized: "About \(duration) left", table: "Mock")
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      FilledParts(share: share, weights: weights, states: states, compact: compact)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: share)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+      if !compact, step != nil || time != nil {
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .firstTextBaseline, spacing: 12) {
+            step?.fixedSize()
+            Spacer(minLength: 0)
+            if let time { Text(time).fixedSize() }
+          }
+          VStack(alignment: .leading, spacing: 4) {
+            step
+            if let time { Text(time) }
+          }
+        }
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
       }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text(wait.kind.name))
-      .accessibilityValue(Text(shown, format: .percent.precision(.fractionLength(0))))
+    }
+  }
+}
+
+struct QuestionWritingMeter: View {
+  let title: Text
+  let seconds: Double
+  @State private var since = Date.now
+
+  var body: some View {
+    TimelineView(.periodic(from: .now, by: 1)) { context in
+      let elapsed = max(0, context.date.timeIntervalSince(since))
+      GenerationMeter(
+        label: title, share: 0.9 * (1 - exp(-elapsed / (seconds / 2))),
+        weights: [seconds], states: [.working])
     }
   }
 }
@@ -1325,13 +1094,15 @@ private struct FilledParts: View, Animatable {
   let weights: [Double]
   let states: [GenerationWait.PhaseState]
 
+  let compact: Bool
+
   var animatableData: Double {
     get { share }
     set { share = newValue }
   }
 
   var body: some View {
-    MeterParts(parts: parts, height: 4, gap: 3)
+    MeterParts(parts: parts, height: compact ? 6 : 12, gap: 2)
   }
 
   private var parts: [MeterParts.Part] {
@@ -1346,6 +1117,12 @@ extension GenerationWait {
   /// so phases running side by side fill as they finish: a done part is full, a waiting one empty,
   /// and the running ones share what `share` reaches past the done ones.
   static func phaseFills(share: Double, weights: [Double], states: [PhaseState]) -> [Double] {
+    if share < 1, states.allSatisfy({ $0 == .done }) {
+      let reached = share * weights.reduce(0, +)
+      return weights.enumerated().map { index, weight in
+        weight > 0 ? min(1, max(0, (reached - weights.prefix(index).reduce(0, +)) / weight)) : 0
+      }
+    }
     let parts = zip(weights, states)
     let done = parts.filter { $0.1 == .done }.reduce(0) { $0 + $1.0 }
     let running = parts.filter { $0.1 == .working }.reduce(0) { $0 + $1.0 }
@@ -1357,153 +1134,6 @@ extension GenerationWait {
       case .done: 1
       case .working: runningFill
       case .waiting: 0
-      }
-    }
-  }
-}
-
-struct GenerationPhaseRow: View {
-  enum Status {
-    case waiting
-    case working
-    case done
-    /// Where a run that failed stopped.
-    case failed
-    /// A step a run that stopped never got to.
-    case notReached
-  }
-
-  let phase: GenerationWait.Phase
-  let status: Status
-  let isFollowing: Bool
-  let clockOffset: TimeInterval?
-
-  /// Main's 1rem mark column and 20pt line.
-  @ScaledMetric(relativeTo: .subheadline) private var markWidth = 16.0
-  @ScaledMetric(relativeTo: .subheadline) private var lineHeight = 20.0
-  @ScaledMetric(relativeTo: .subheadline) private var dot = 8.0
-
-  var body: some View {
-    HStack(alignment: .top, spacing: 12) {
-      mark
-        .frame(width: markWidth, height: lineHeight)
-
-      VStack(alignment: .leading, spacing: 2) {
-        Text(phase.label)
-          .typeStyle(isEmphasized ? TypeStyle.body.weight(.medium) : .body)
-          .foregroundStyle(isEmphasized ? Color(.foreground) : .mutedForeground)
-          .frame(minHeight: lineHeight)
-
-        if status == .working, isFollowing {
-          GenerationPhaseDetail(phase: phase)
-        }
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      time
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .frame(minHeight: lineHeight)
-        .accessibilityHidden(true)
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityValue(statusText)
-  }
-
-  private var isEmphasized: Bool {
-    status == .working || status == .failed
-  }
-
-  @ViewBuilder
-  private var mark: some View {
-    switch status {
-    case .waiting:
-      Circle()
-        .strokeBorder(.faint, lineWidth: 1)
-        .frame(width: dot, height: dot)
-    case .working:
-      Circle()
-        .fill(Color(.foreground))
-        .frame(width: dot, height: dot)
-    case .done:
-      Image(systemName: "checkmark")
-        .typeStyle(.body)
-        .foregroundStyle(.faint)
-    case .failed:
-      Image(systemName: "pause.circle")
-        .typeStyle(.body)
-        .foregroundStyle(.warningText)
-    case .notReached:
-      Circle()
-        .strokeBorder(.faint, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
-        .frame(width: markWidth, height: markWidth)
-    }
-  }
-
-  @ViewBuilder
-  private var time: some View {
-    if let startedAt = phase.startedAt {
-      if status == .done, let endedAt = phase.endedAt {
-        Text(GenerationClock.text(endedAt.timeIntervalSince(startedAt)))
-      } else if status == .working, isFollowing, let clockOffset {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-          Text(GenerationClock.text(context.date.timeIntervalSince(startedAt) - clockOffset))
-        }
-      }
-    }
-  }
-
-  private var statusText: Text {
-    switch status {
-    case .waiting:
-      Text(
-        "Not started yet", tableName: "Onboarding",
-        comment: "VoiceOver: a step of a wait that hasn't started")
-    case .working:
-      Text(
-        "In progress", tableName: "Onboarding",
-        comment: "VoiceOver: the step of a wait that's running")
-    case .done:
-      Text(
-        "Done", tableName: "Onboarding", comment: "[completion-status] A finished step of a wait")
-    case .failed:
-      Text(
-        "Stopped here", tableName: "Onboarding",
-        comment: "VoiceOver: the step of a wait where a failed run stopped")
-    case .notReached:
-      Text(
-        "Not reached", tableName: "Onboarding",
-        comment: "VoiceOver: a step of a wait that stopped before getting to it")
-    }
-  }
-}
-
-/// A line of what the phase is doing, a new one every few seconds, or the newest skill it wrote.
-private struct GenerationPhaseDetail: View {
-  let phase: GenerationWait.Phase
-
-  @State private var tick = 0
-
-  var body: some View {
-    Group {
-      if let skillName = phase.skillName {
-        Text(skillName)
-          .lineLimit(1)
-      } else if let line = phase.detailLine(tick: tick) {
-        Text(line)
-      }
-    }
-    .typeStyle(.meta)
-    .foregroundStyle(.mutedForeground)
-    .task {
-      while !Task.isCancelled {
-        do {
-          try await Task.sleep(for: .milliseconds(Int.random(in: 2200...3600)))
-        } catch {
-          return
-        }
-
-        tick += 1
       }
     }
   }

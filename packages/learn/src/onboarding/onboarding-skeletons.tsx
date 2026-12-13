@@ -88,14 +88,16 @@ export function StartSentGoal({
   goal,
   hasAccount,
   sentAt,
+  onBack,
 }: {
   goal: string;
   hasAccount: boolean;
   sentAt: number;
+  onBack: () => void;
 }) {
   return (
     <OnboardingRailProvider rail={<OnboardingHowItWorks hasAccount={hasAccount} />}>
-      <OnboardingFrame>
+      <OnboardingFrame bar={{ onBack }}>
         <SendingGoal goal={goal} since={sentAt} />
       </OnboardingFrame>
     </OnboardingRailProvider>

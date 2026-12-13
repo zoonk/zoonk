@@ -49,7 +49,7 @@ struct WaitStatusStrip: View {
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(shown, format: .percent.precision(.fractionLength(0))))
+
       }
     }
     .buttonStyle(.plain)
@@ -86,9 +86,8 @@ private struct FirstLessonLine: View {
   var body: some View {
     Group {
       if lesson.isReady {
-        Text(
-          "Your first lesson is ready", tableName: "Onboarding",
-          comment: "Under the plan's status while it's built: the goal's first lesson can start")
+        Text(lesson.title)
+          .accessibilityValue(Text("Your first lesson is ready", tableName: "Onboarding"))
       } else if lesson.isStopped {
         Text(
           "Something went wrong on our side.", tableName: "Onboarding",
@@ -138,15 +137,11 @@ struct FirstLessonSection: View {
                 Text(
                   "Done", tableName: "Onboarding",
                   comment: "[completion-status] A finished step of a wait")
-              } else if lesson.isReady {
-                Text(
-                  "Ready to start", tableName: "Onboarding",
-                  comment: "Under the goal's first lesson once it's written")
               } else if lesson.isStopped {
                 Text(
                   "Something went wrong on our side.", tableName: "Onboarding",
                   comment: "A generation failed")
-              } else {
+              } else if !lesson.isReady {
                 Text(
                   "Writing about 5 short screens", tableName: "Onboarding",
                   comment: "Under the goal's first lesson while it's written")
@@ -157,7 +152,7 @@ struct FirstLessonSection: View {
           }
           .frame(maxWidth: .infinity, alignment: .leading)
 
-          if let seconds = seconds(at: stoppedAt ?? context.date) {
+          if !lesson.isReady, let seconds = seconds(at: stoppedAt ?? context.date) {
             Text(GenerationClock.text(seconds))
               .typeStyle(.data)
               .foregroundStyle(.mutedForeground)
@@ -166,6 +161,10 @@ struct FirstLessonSection: View {
           }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(
+          lesson.isReady && !lesson.isDone
+            ? Text("Ready to start", tableName: "Onboarding", comment: "State of the first lesson")
+            : Text(""))
       }
     } header: {
       SectionTitle(
@@ -173,6 +172,10 @@ struct FirstLessonSection: View {
           "Your first lesson", tableName: "Onboarding",
           comment: "Header over the goal's first lesson in the plan's progress"))
     }
+    .announcesStatus(
+      lesson.isReady && !lesson.isDone
+        ? String(localized: "Your first lesson is ready", table: "Onboarding") : nil
+    )
     .onChange(of: lesson.isStopped, initial: true) { _, stopped in
       stoppedAt = stopped ? .now : nil
     }

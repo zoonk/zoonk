@@ -79,10 +79,6 @@
   "mock_speaking_start_task_number": "ac86fe9504a2c0ee36d1f0e711ea00bd73373c227c4c7fa67477dd07266a3572",
   "mock_speaking_task": "220e6d3965b5e1676f75e4fd85e2532030a43891c22670a0351cbbeea1702130",
   "mock_speaking_writing_paper": "a43ec29644b9234f8b3d8b16aae8c56e09589a19d73aa8b3df9c4f89fbd76d27",
-  "mock_speaking_writing_paper_line_1": "7c5b3c228c694dd0e88eb1f18bd42696db866727b4054b783104def35035762f",
-  "mock_speaking_writing_paper_line_2": "15cfe5b129e0274d080aa5a8682bf2264863de39c6e1bed6ce7c6b83ef441b48",
-  "mock_speaking_writing_paper_line_3": "939d663b686941d1bf43d41bd5bfe6359af88e4c62177e3f930de8e4ff7a6654",
-  "mock_speaking_writing_paper_line_4": "f4adcf30f5459478269f6d8e199969da30098fe834d45f1a20d39ca62615b902",
   "mock_speaking_writing_paper_phase": "691ccaa749af717874e59a1f899f981d3d1370f0511e45fd856b6eabacd1bedb",
   "mock_start_now": "92531fa6c923726cabac249f13502eab4e28165e7fd63637ab0883b89d2ae222",
   "mock_step_failed": "3dbba610a1878387bed694571803ce0aa5efe268b4b9b657074b34daef02a0a5",
@@ -251,10 +247,6 @@
     <string name="mock_speaking_paper_opens">말하기 시험지가 준비되면 바로 열려요.</string>
     <string name="mock_speaking_writing_paper">말하기 시험지를 만들고 있어요</string>
     <string name="mock_speaking_writing_paper_phase">과제별 카드를 만들고 있어요</string>
-    <string name="mock_speaking_writing_paper_line_1">과제별 주제를 고르고 있어요…</string>
-    <string name="mock_speaking_writing_paper_line_2">각 카드의 안내문을 만들고 있어요…</string>
-    <string name="mock_speaking_writing_paper_line_3">면접관이 할 말을 준비하고 있어요…</string>
-    <string name="mock_speaking_writing_paper_line_4">도움이 될 표현을 더하고 있어요…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
     <string name="mock_speaking_left">과제를 순서대로 진행하세요. 각 과제에서 면접관과 소리 내어 대화해요.</string>
     <string name="mock_speaking_all_done">모든 과제를 마쳤어요. 계속하려면 이 파트를 제출하세요.</string>

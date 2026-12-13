@@ -30,8 +30,6 @@
   "challenge_win_line_recordings": "391bb2fdd70dc4a001a857067fab210cc0767157ca711542af8d751ffdd380cf",
   "challenge_win_line_right": "15ea7d3fdb3128986c766d08f212bc74b36b8bd73a6801a201281c9105a9ae31",
   "challenge_writing": "64d4b05757cfba0ecdda55cb9c84d684c96c0e1ba080f4f5804891bfef96b363",
-  "challenge_writing_detail": "1f896104e6aef555feed55dcc9e5f5102fe44dcda3c026961a6d621ba39698ff",
-  "challenge_writing_line": "db927c8fed930cdcd19dd629f1039a036210484e0c0b0d58eda9a27afd4f6207",
   "challenge_writing_questions": "4285375e6afbaa871b6ac7322ed209ff5a7c64563e865baeed2d0f54a7caf64b",
   "challenge_writing_title": "d9c98f7860bfab202809310ef62bb59a3c9767df354be7013cfa788b7a827a0b"
 }
@@ -39,9 +37,7 @@
 <resources>
     <string name="challenge_writing">Przygotowujemy twoje wyzwanie</string>
     <string name="challenge_writing_questions">Przygotowujemy pytania z przerobionego materiału</string>
-    <string name="challenge_writing_line">Wybieramy umiejętności do sprawdzenia…</string>
     <string name="challenge_writing_title">Przygotowujemy twoje wyzwanie</string>
-    <string name="challenge_writing_detail">Wyzwanie zacznie się tutaj, gdy będzie gotowe.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Pokonaj Spryciarza</string>
     <string name="challenge_weekly_detail">Pytania dotyczące tego, czego się uczyłeś.</string>

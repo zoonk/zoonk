@@ -578,6 +578,7 @@ msgstr "내 계획에 포함"
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
+#: src/generation/generation-wait.tsx
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
@@ -2473,11 +2474,6 @@ msgctxt "FxoA1t"
 msgid "Getting your challenge ready"
 msgstr "챌린지를 준비하고 있어요"
 
-#: src/challenge/challenge-screen.tsx
-msgctxt "V7vxze"
-msgid "It starts here when it's ready."
-msgstr "준비되면 여기서 시작돼요."
-
 #: src/challenge/challenge-status-line.tsx
 msgctxt "rnxGr1"
 msgid "Opens when you finish the lessons before it"
@@ -4289,26 +4285,6 @@ msgid "Writing the call for your level"
 msgstr "수준에 맞는 대화를 만들고 있어요"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "Pk85L5"
-msgid "Choosing who you'll talk to…"
-msgstr "대화 상대를 고르고 있어요…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "hOnJKl"
-msgid "Writing what they say first…"
-msgstr "상대방의 첫마디를 만들고 있어요…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "wI0IpP"
-msgid "Picking what to get across…"
-msgstr "전달할 내용을 고르고 있어요…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "hDIbAm"
-msgid "Adding phrases you can lean on…"
-msgstr "도움이 될 표현을 더하고 있어요…"
-
-#: src/generation/call-generation-copy.ts
 msgctxt "GClzSd"
 msgid "Writing your mock"
 msgstr "모의고사를 만들고 있어요"
@@ -4317,21 +4293,6 @@ msgstr "모의고사를 만들고 있어요"
 msgctxt "Z7TnLw"
 msgid "Writing the examiner's script"
 msgstr "면접관의 대본을 만들고 있어요"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "ty-MNI"
-msgid "Choosing your examiner…"
-msgstr "면접관을 고르고 있어요…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "Yl_3vP"
-msgid "Writing the examiner's questions…"
-msgstr "면접관이 할 질문을 만들고 있어요…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "bTJras"
-msgid "Fitting the parts into about five minutes…"
-msgstr "전체 파트를 약 5분 분량으로 맞추고 있어요…"
 
 #: src/generation/call-generation-copy.ts
 msgctxt "bI13IC"
@@ -4344,21 +4305,6 @@ msgid "Writing a card like the exam's"
 msgstr "실제 시험과 비슷한 과제 카드를 만들고 있어요"
 
 #: src/generation/call-generation-copy.ts
-msgctxt "WqHFBJ"
-msgid "Picking a new topic…"
-msgstr "새 주제를 고르고 있어요…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "ji6cNd"
-msgid "Writing the card's instructions…"
-msgstr "카드에 들어갈 안내문을 만들고 있어요…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "tGWu02"
-msgid "Preparing what the examiner says…"
-msgstr "면접관이 할 말을 준비하고 있어요…"
-
-#: src/generation/call-generation-copy.ts
 msgctxt "stcnR5"
 msgid "Writing your speaking paper"
 msgstr "말하기 시험지를 만들고 있어요"
@@ -4368,24 +4314,14 @@ msgctxt "KlQNf-"
 msgid "Writing a card for each task"
 msgstr "과제별 카드를 만들고 있어요"
 
-#: src/generation/call-generation-copy.ts
-msgctxt "62x7Ze"
-msgid "Picking a topic for each task…"
-msgstr "과제별 주제를 고르고 있어요…"
-
-#: src/generation/call-generation-copy.ts
-msgctxt "vNw6Rg"
-msgid "Writing each card's instructions…"
-msgstr "각 카드의 안내문을 만들고 있어요…"
-
 #. The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows.
 #: src/generation/generation-failure-notice.tsx
-#: src/generation/generation-wait.tsx
 msgctxt "Yc1thK"
 msgid "Something went wrong on our side"
 msgstr "저희 쪽에 문제가 생겼어요"
 
 #: src/generation/generation-failure-notice.tsx
+#: src/generation/generation-wait.tsx
 msgctxt "Eg11ZY"
 msgid "Reconnect"
 msgstr "다시 연결하기"
@@ -4420,6 +4356,12 @@ msgctxt "wSt267"
 msgid "not started yet"
 msgstr "아직 시작 전"
 
+#: src/generation/generation-wait.tsx
+#: src/mock/mock-preparing.tsx
+msgctxt "89t5lc"
+msgid "About {time} left"
+msgstr "약 {time} 남음"
+
 #: src/generation/indeterminate-wait.tsx
 #: src/writing/writing-start.tsx
 msgctxt "EY8lh9"
@@ -4437,17 +4379,6 @@ msgctxt "FXibMW"
 msgid "Drawing the pictures"
 msgstr "그림을 그리고 있어요"
 
-#: src/generation/lesson-generation-copy.ts
-msgctxt "b9LtBx"
-msgid "Drawing what each screen describes…"
-msgstr "각 화면의 내용에 맞춰 그림을 그리고 있어요…"
-
-#. Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4".
-#: src/generation/lesson-generation-copy.ts
-msgctxt "iztB5A"
-msgid "Drawing an icon for each idea…"
-msgstr "각 개념을 나타내는 아이콘을 그리고 있어요…"
-
 #. A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. "Ideas" are the lesson map's ideas, as in "Idea 2 of 4".
 #: src/generation/lesson-generation-copy.ts
 msgctxt "j9wN0e"
@@ -4455,52 +4386,14 @@ msgid "Highlighting the key ideas"
 msgstr "핵심 개념을 강조하고 있어요"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "SfG70y"
-msgid "Underlining what matters most…"
-msgstr "가장 중요한 내용에 밑줄을 긋고 있어요…"
-
-#. Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4".
-#: src/generation/lesson-generation-copy.ts
-msgctxt "T2D5Nn"
-msgid "Matching each screen to its idea…"
-msgstr "각 화면을 그에 맞는 개념과 연결하고 있어요…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "qE4faw"
 msgid "Planning the lesson"
 msgstr "레슨을 계획하고 있어요"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "UfNh0L"
-msgid "Choosing what to cover…"
-msgstr "다룰 내용을 고르고 있어요…"
-
-#. Zoonk at work on a lesson. "It" is the lesson's topic.
-#: src/generation/lesson-generation-copy.ts
-msgctxt "0rFPyc"
-msgid "Picking the best way to explain it…"
-msgstr "주제를 가장 잘 설명할 방법을 고르고 있어요…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "Dwuk2D"
 msgid "Writing the lesson"
 msgstr "레슨을 만들고 있어요"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "EVqGhj"
-msgid "Writing the explanations…"
-msgstr "설명을 만들고 있어요…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "GHfGPv"
-msgid "Writing the questions…"
-msgstr "문제를 만들고 있어요…"
-
-#: src/generation/lesson-generation-copy.ts
-#: src/generation/use-generation-copy.ts
-msgctxt "phPNe2"
-msgid "Checking the answers…"
-msgstr "정답을 확인하고 있어요…"
 
 #: src/generation/lesson-generation-copy.ts
 #: src/generation/use-generation-copy.ts
@@ -4515,44 +4408,14 @@ msgid "Fixing what the check found"
 msgstr "검토 중 발견한 문제를 고치고 있어요"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "411Jv_"
-msgid "Rewriting the parts that didn't add up…"
-msgstr "앞뒤가 맞지 않는 부분을 다시 만들고 있어요…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "IxN_H4"
-msgid "Checking every path…"
-msgstr "모든 경로를 확인하고 있어요…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "mpnHDw"
 msgid "Planning the challenge"
 msgstr "챌린지를 구상하고 있어요"
 
 #: src/generation/lesson-generation-copy.ts
-msgctxt "OvsNse"
-msgid "Picking the situation…"
-msgstr "상황을 고르고 있어요…"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "VNxpbu"
-msgid "Mapping the choices you'll face…"
-msgstr "마주할 선택지를 정리하고 있어요…"
-
-#: src/generation/lesson-generation-copy.ts
 msgctxt "wFWjvX"
 msgid "Writing the challenge"
 msgstr "챌린지를 만들고 있어요"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "ZM7ACn"
-msgid "Writing what each choice leads to…"
-msgstr "각 선택에 따른 결과를 만들고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "K-ogAc"
-msgid "Writing question {number}…"
-msgstr "{number}번 문제를 만들고 있어요…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "289EPU"
@@ -4560,29 +4423,9 @@ msgid "Reading your goal"
 msgstr "목표를 읽고 있어요"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "o5XUaf"
-msgid "Reading your answers…"
-msgstr "답변을 읽고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "_HB3B1"
-msgid "Deciding how deep to go…"
-msgstr "얼마나 깊이 배울지 정하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "b_5kn-"
 msgid "Reading your material"
 msgstr "자료를 읽고 있어요"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "yYnSiz"
-msgid "Finding the topics it covers…"
-msgstr "자료에서 다루는 주제를 찾고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "GU1lsY"
-msgid "Putting them in the order it teaches…"
-msgstr "자료에 나온 순서대로 정리하고 있어요…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "5pxECD"
@@ -4590,49 +4433,9 @@ msgid "Choosing what to learn"
 msgstr "배울 내용 정하기"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "EWBWPU"
-msgid "Listing what your goal asks for…"
-msgstr "목표 달성에 필요한 내용을 정리하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "ZPKQvS"
-msgid "Putting the topics in order…"
-msgstr "주제의 순서를 정하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "CC2CMl"
-msgid "Checking nothing important is missing…"
-msgstr "중요한 내용이 빠지지 않았는지 확인하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "Groz_v"
 msgid "Checking the exam dates"
 msgstr "시험 날짜를 확인하고 있어요"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "5yLtOp"
-msgid "Looking up the exam calendar…"
-msgstr "시험 일정을 찾아보고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "CM2hwx"
-msgid "Finding the dates for your year…"
-msgstr "시험을 볼 해의 일정을 찾고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "PbFfVi"
-msgid "Reading what you wrote…"
-msgstr "작성한 내용을 읽고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "lzdso-"
-msgid "Working out what you want to reach…"
-msgstr "어떤 목표를 이루고 싶은지 파악하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "VBlFHE"
-msgid "Checking if it's an exam, a language or a subject…"
-msgstr "시험인지, 언어인지, 과목인지 확인하고 있어요…"
 
 #: src/generation/use-generation-copy.ts
 #: src/onboarding/steps/plan-building.tsx
@@ -4645,21 +4448,6 @@ msgstr "계획을 만들고 있어요"
 msgctxt "kT4ewI"
 msgid "Putting your lessons in order"
 msgstr "레슨 순서 정하기"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "YSOHV2"
-msgid "Finding lessons for your goal…"
-msgstr "목표에 맞는 레슨을 찾고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "99ePYa"
-msgid "Ordering the skills so each builds on the last…"
-msgstr "각 기술이 앞에서 배운 내용을 바탕으로 이어지도록 순서를 정하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "6FF6_X"
-msgid "Saving your plan…"
-msgstr "계획을 저장하고 있어요…"
 
 #: src/generation/use-generation-copy.ts
 #: src/language/level-test/level-test-preparing.tsx
@@ -4675,11 +4463,6 @@ msgid "Writing your questions"
 msgstr "문제를 만들고 있어요"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "gLVFz1"
-msgid "Picking the skills to ask about…"
-msgstr "문제로 확인할 스킬을 고르고 있어요…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "7YvJiU"
 msgid "Getting your first lessons ready"
 msgstr "초반 레슨을 준비하고 있어요"
@@ -4690,39 +4473,14 @@ msgid "Planning your first lessons"
 msgstr "초반 레슨을 계획하고 있어요"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "z9QxYJ"
-msgid "Choosing where to start…"
-msgstr "어디부터 시작할지 정하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "jTwBAP"
 msgid "Outlining your courses"
 msgstr "코스 개요를 만들고 있어요"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "OD2H5p"
-msgid "Starting with the part you'll reach first…"
-msgstr "가장 먼저 배울 부분부터 시작하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "KQNDAH"
-msgid "Outlining chapter {number}…"
-msgstr "{number}번 챕터의 개요를 만들고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "D7MjZH"
-msgid "Checking the chapters flow…"
-msgstr "챕터들이 자연스럽게 이어지는지 확인하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "9RBHmp"
 msgid "Choosing your courses"
 msgstr "코스를 고르고 있어요"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "tHDEoY"
-msgid "Finding courses for your goal…"
-msgstr "목표에 맞는 코스를 찾고 있어요…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "rZi01R"
@@ -4735,26 +4493,6 @@ msgid "Getting the questions ready"
 msgstr "문제를 준비하고 있어요"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "CUwgbT"
-msgid "Choosing texts from beginner to advanced…"
-msgstr "초급부터 고급까지 수준별 지문을 고르고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "1bbmPn"
-msgid "Writing the reading questions…"
-msgstr "읽기 문제를 만들고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "3D6GEl"
-msgid "Writing the listening questions…"
-msgstr "듣기 문제를 만들고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "Qncy9S"
-msgid "Checking each question has one right answer…"
-msgstr "문제마다 정답이 하나인지 확인하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "nxd0Qw"
 msgid "Writing your explanation"
 msgstr "설명을 만들고 있어요"
@@ -4765,40 +4503,15 @@ msgid "Checking if someone asked it before"
 msgstr "전에 같은 질문이 있었는지 확인하고 있어요"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "--sxIR"
-msgid "Looking for a matching explanation…"
-msgstr "질문에 맞는 설명을 찾고 있어요…"
-
-#: src/generation/use-generation-copy.ts
 msgctxt "qJYz_2"
 msgid "Reading your question"
 msgstr "질문을 읽고 있어요"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "FzpF_g"
-msgid "Reading your question…"
-msgstr "질문을 읽고 있어요…"
 
 #: src/generation/use-generation-copy.ts
 #: src/wait/first-lesson-row.tsx
 msgctxt "H2ZUHF"
 msgid "Writing about 5 short screens"
 msgstr "짧은 설명 화면을 5개 정도 만들고 있어요"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "RyrI0Q"
-msgid "Writing the explanation…"
-msgstr "설명을 만들고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "xTdhld"
-msgid "Adding an example…"
-msgstr "예시를 추가하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "hSi5Cg"
-msgid "Checking the facts…"
-msgstr "내용이 사실과 맞는지 확인하고 있어요…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
@@ -4840,21 +4553,6 @@ msgstr "초기 설정 레슨을 추가하고 있어요"
 msgctxt "8Lpa5Z"
 msgid "Writing the setup for your device"
 msgstr "기기에 맞는 초기 설정 안내를 만들고 있어요"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "C4MPTB"
-msgid "Checking what the tool needs…"
-msgstr "도구 사용에 필요한 것을 확인하고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "E4RZNN"
-msgid "Writing the steps to install it…"
-msgstr "설치 단계별 안내를 만들고 있어요…"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "7wkXtE"
-msgid "Adding a quick check that it works…"
-msgstr "잘 작동하는지 간단히 확인하는 단계를 추가하고 있어요…"
 
 #: src/journey/chapter-row-mark.tsx
 msgctxt "8beg4V"
@@ -5037,11 +4735,6 @@ msgstr "다시 시작할 때까지는 학습 일정이 잡히지 않아요."
 msgctxt "gTB3mP"
 msgid "Answer them and we'll plan your lessons until you reach your goal."
 msgstr "답변해 주시면 목표를 이룰 때까지의 레슨을 계획해 드려요."
-
-#: src/journey/journey-planless.tsx
-msgctxt "vKk5P_"
-msgid "It usually takes a minute or two. Your plan opens here as soon as it's ready."
-msgstr "보통 1~2분 걸려요. 계획이 완성되면 여기에서 바로 열려요."
 
 #: src/journey/journey-screen.tsx
 #: src/journey/plan-summary.tsx
@@ -5862,11 +5555,6 @@ msgid "Getting your call ready"
 msgstr "대화를 준비하고 있어요"
 
 #: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "tXuVy9"
-msgid "This takes about half a minute."
-msgstr "약 30초가 걸려요."
-
-#: src/language/conversation/checkpoint-call-preparing.tsx
 msgctxt "Qm5B78"
 msgid "A short voice call with an AI character, about this unit."
 msgstr "이 단원을 주제로 AI 캐릭터와 짧은 음성 대화를 나눠요."
@@ -6613,13 +6301,6 @@ msgstr "읽기 {range}"
 msgctxt "fFePx9"
 msgid "Listening {range}"
 msgstr "듣기 {range}"
-
-#. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
-#: src/language/level-test/level-test-preparing.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-msgctxt "xBapiR"
-msgid "This takes a minute or two."
-msgstr "1~2분 정도 걸려요."
 
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
@@ -8487,11 +8168,6 @@ msgctxt "UaRfLh"
 msgid "Come back to this page to start it."
 msgstr "이 페이지로 돌아와 시작해 보세요."
 
-#: src/mock/mock-preparing.tsx
-msgctxt "89t5lc"
-msgid "About {time} left"
-msgstr "약 {time} 남음"
-
 #: src/mock/mock-question.tsx
 msgctxt "VqcJmC"
 msgid "Written part · {area}"
@@ -9417,11 +9093,6 @@ msgctxt "QR4VbB"
 msgid "Understanding your goal"
 msgstr "목표를 파악하고 있어요"
 
-#: src/onboarding/entry/understanding-wait.tsx
-msgctxt "yN-ccj"
-msgid "Next, we'll show you what we understood."
-msgstr "다음에는 이해한 내용을 보여 드릴게요."
-
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "BtsGFn"
 msgid "We couldn't save your goal. Try again in a moment."
@@ -9771,21 +9442,6 @@ msgid "Your level"
 msgstr "내 수준"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "qcCnqJ"
-msgid "{document, select, notice {Finding the subjects and topics on the exam…} other {Finding the parts and topics the official guide lists…}}"
-msgstr "{document, select, notice {시험에 나오는 과목과 주제를 찾고 있어요…} other {공식 안내서에 나오는 파트와 주제를 찾고 있어요…}}"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "IQRPXj"
-msgid "Checking the exam's dates and format…"
-msgstr "시험 날짜와 방식을 확인하고 있어요…"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "33q5Qp"
-msgid "Fitting them into your plan…"
-msgstr "계획에 반영하고 있어요…"
-
-#: src/onboarding/steps/notice-reading.tsx
 msgctxt "WX6JMT"
 msgid "Reading the last edition's official documents"
 msgstr "지난 시험의 공식 문서를 읽고 있어요"
@@ -9813,25 +9469,10 @@ msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "계획이 준비됐어요"
 
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "O9QcuL"
-msgid "Your plan, from what you told us"
-msgstr "알려 주신 내용을 바탕으로 세운 계획"
-
-#: src/onboarding/steps/notice-reading.tsx
-msgctxt "hToC0O"
-msgid "Reading the official documents"
-msgstr "공식 문서를 읽고 있어요"
-
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "XoyADp"
 msgid "Let's start with your lessons"
 msgstr "레슨부터 시작해요"
-
-#: src/onboarding/steps/placement-waiting.tsx
-msgctxt "MwxYjr"
-msgid "Reading your material takes a few minutes."
-msgstr "자료를 읽는 데 몇 분 걸려요."
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "hzXWla"
@@ -9847,11 +9488,6 @@ msgstr "나중에 계획에서 테스트를 볼 수 있어요."
 msgctxt "JoLgk1"
 msgid "See it whenever you're ready."
 msgstr "준비되면 언제든 확인해 보세요."
-
-#: src/onboarding/steps/plan-building.tsx
-msgctxt "PslOSw"
-msgid "We're choosing what you learn first. A new subject can take a minute or two."
-msgstr "처음 배울 내용을 고르고 있어요. 새 과목을 고르는 데 1~2분 걸릴 수 있어요."
 
 #: src/onboarding/steps/plan-building.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
@@ -13042,11 +12678,6 @@ msgctxt "xE9m04"
 msgid "Building your {goal} plan"
 msgstr "{goal} 계획을 만들고 있어요"
 
-#: src/today/today-preparing.tsx
-msgctxt "OIEga9"
-msgid "It takes a minute or two. Your first lessons open here as soon as they're ready."
-msgstr "1~2분 정도 걸려요. 초반 레슨이 준비되는 대로 여기에 표시돼요."
-
 #: src/today/today-screen.tsx
 #: src/today/today-shell.tsx
 msgctxt "32z8oG"
@@ -13122,9 +12753,10 @@ msgid "{label}: {value}"
 msgstr "{label}: {value}"
 
 #: src/wait/first-lesson-row.tsx
-msgctxt "zbkRbA"
-msgid "Ready to start"
-msgstr "바로 시작 가능"
+#: src/wait/wait-status.tsx
+msgctxt "YgBrpA"
+msgid "Your first lesson is ready"
+msgstr "첫 레슨이 준비됐어요"
 
 #: src/wait/lesson-wait-status.tsx
 msgctxt "uaZ--2"
@@ -13163,11 +12795,6 @@ msgstr "지금은 여기까지예요."
 msgctxt "e4FgxF"
 msgid "Next guess"
 msgstr "다음 문제"
-
-#: src/wait/wait-status.tsx
-msgctxt "YgBrpA"
-msgid "Your first lesson is ready"
-msgstr "첫 레슨이 준비됐어요"
 
 #: src/wait/wait-status.tsx
 msgctxt "FZtFoB"

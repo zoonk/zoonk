@@ -26,6 +26,13 @@ export function getSegmentFills({
 }): number[] {
   const sizes = weights.map((weight) => Math.max(0, weight));
   const reached = (Math.min(PERCENT, Math.max(0, value)) / PERCENT) * sum(sizes);
+
+  if (value < PERCENT && statuses.every((status) => status === "completed")) {
+    return sizes.map((size, index) =>
+      size > 0 ? Math.min(1, Math.max(0, (reached - sum(sizes.slice(0, index))) / size)) : 0,
+    );
+  }
+
   const done = sum(sizes.filter((_, index) => statuses[index] === "completed"));
   const running = sum(sizes.filter((_, index) => isRunning(statuses[index])));
   const runningFill = running === 0 ? 0 : Math.min(1, Math.max(0, (reached - done) / running));

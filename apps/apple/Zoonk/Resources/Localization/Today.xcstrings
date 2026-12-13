@@ -2374,65 +2374,6 @@
         }
       }
     },
-    "It takes a minute or two. Your first lessons open here as soon as they're ready." : {
-      "comment" : "While a goal's plan is being built",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das dauert ein bis zwei Minuten. Deine ersten Lektionen werden hier angezeigt, sobald sie fertig sind."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tomará uno o dos minutos. Tus primeras lecciones estarán disponibles aquí en cuanto estén listas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça prend une ou deux minutes. Tes premières leçons s’afficheront ici dès qu’elles seront prêtes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ci vorrà un minuto o due. Le tue prime lezioni appariranno qui appena saranno pronte."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1〜2分ほどかかります。準備ができたレッスンからここに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1~2분 정도 걸려요. 초반 레슨이 준비되는 대로 여기에 표시돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To potrwa minutę lub dwie. Pierwsze lekcje pojawią się tutaj, gdy tylko będą gotowe."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leva um ou dois minutos. Suas primeiras aulas aparecem aqui assim que estiverem prontas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir iki dakika sürer. İlk derslerin hazır olur olmaz burada açılır."
-          }
-        }
-      }
-    },
     "Just done" : {
       "comment" : "A mission the result just completed",
       "localizations" : {

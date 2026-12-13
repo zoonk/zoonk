@@ -37,13 +37,8 @@
   "player_challenge_no_change": "98d8623ef9d26d6751d616edf74fb33751693ab3cfa1d8ea1606e691dcf121c1",
   "player_challenge_not_written_title": "d239f679c26cb4b7edc9ec24a03f54103755de127b1ac0ea6c90c4657d5fa02e",
   "player_challenge_phase_fix": "9f0ea62a4c0ef73740b25099f0868c866dd56d65e3a2c4f1a4ffb06454e5a8f6",
-  "player_challenge_phase_fix_line_1": "348ffe200ede69c4a4c91155975a10b2c513c985d1317eb544fee439b631b442",
   "player_challenge_phase_plan": "a5fd4fdbe0e13c588e8f3653a13986a1f085a0f8aa225660fe7a6671f0cdd66a",
-  "player_challenge_phase_plan_line_1": "5a974608358c42393885182631bc020c0248c32606e52416aa93a5a0cd47113e",
-  "player_challenge_phase_plan_line_2": "fc6286786a413ef317da70f5ba7dd0f2862b19b2594199d0cebd9929d19de4cc",
   "player_challenge_phase_write": "26bfd071903436e88f44049c9a6054123c718d6b7f7bc8f0d3aec88caa682e93",
-  "player_challenge_phase_write_line_1": "bb00c7a50d9094c194f33fe7e6949fcff0bb864a3bcbc7e9a273331cb7174aec",
-  "player_challenge_phase_write_line_2": "c269eb1384e396d4d1153ce5005ee0377074c310020845201969cadf9e716a20",
   "player_challenge_practice": "0b722f9faf4345623bb6c5a3620d3e05e6a1b5467f942cab406e1c4516f8ae26",
   "player_challenge_ready": "ef1dc2d1cbf0971c15e0a5caab7019fbf9cd2b9421b13d1a12650e44e4dd6c80",
   "player_challenge_said": "eea47fcb23e336acdcf099944eade0b75ff79dc67622e9cb4fe27262f521dc0e",
@@ -118,16 +113,9 @@
   "player_opening_map_title": "28a94c00580217c66123e1a2eab794cc457247d70ac05a5a954063d6162d5fcd",
   "player_part_of": "6b799f8504ed4a349eaadc3bcae08da3813387118effbb74c97125683ce3f69b",
   "player_phase_draw": "bf4db89646d09818ac4a61a32bd737a3ee6ad1c5c631a2c9f4e60307be467396",
-  "player_phase_draw_line_1": "d44837528385ad0341f89dc6dca0b2301fa4e46229cfa031b5319804984409ac",
-  "player_phase_draw_line_2": "04d9e0c0b60be4a22139225596b791c18153594c614594bb2d62076dfa30bb10",
   "player_phase_mark": "c002b5e39432aff24125c50adf7a13d81871b5508cb2a2b77e62f8ef1f2778cb",
-  "player_phase_mark_line_1": "e74600617878f627080467cd3b865f70dfd3b41435348336c45cc427a68b7783",
-  "player_phase_mark_line_2": "28ff171e9d383c3651fc3d165943d29c5804206a0eacc272fe2cb8c70ecc3af5",
   "player_phase_plan": "aedb534dba419fcdb54b54bd26a5c099eb0aae26f787b3d1544b1345d234fef6",
-  "player_phase_plan_line_1": "ff09397317067111d7b8b8d11eb196258c041024509952c90501ba7224df5ad4",
-  "player_phase_plan_line_2": "25a28260c56643716a8e142b118b89caecf97a9ada1224b8b5563e937f0158a7",
   "player_phase_write": "5f512a8c3cb4a195291cafda4c3e23f5e31917624fb4f895861bfd51c0c6173d",
-  "player_phase_write_line": "b22ba56223048c05d06a928c4b066562d39692a7e2a6efe2e347ee761c21c939",
   "player_previous_screen": "dabc83d0b1419f70c8814385e4c8cacf5f6edf7482e43ac81a4f02aca498d2de",
   "player_progress": "2a05bee810292dee286f90d397aca87da5c37ad7478653e8fb130ade5f9e186b",
   "player_quick_check": "98ef4683132885ec3236cded7b2f65cf54942c0eb545647d66f1b27c8e479b49",
@@ -302,30 +290,15 @@ Marks the learner's answer as wrong. -->
     <string name="player_start_the_lesson">Começar</string>
     <string name="player_writing_lesson">Criando sua aula</string>
     <string name="player_phase_plan">Planejando a aula</string>
-    <string name="player_phase_plan_line_1">Escolhendo o que abordar…</string>
-    <!-- Zoonk at work on a lesson. "It" is the lesson's topic. -->
-    <string name="player_phase_plan_line_2">Escolhendo o melhor jeito de explicar o tópico…</string>
     <string name="player_phase_write">Criando a aula</string>
-    <string name="player_phase_write_line">Criando a tela %1$d…</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. "Ideas" are the lesson map's ideas, as in "Idea 2 of 4". -->
     <string name="player_phase_mark">Destacando as ideias principais</string>
-    <string name="player_phase_mark_line_1">Sublinhando o que mais importa…</string>
-    <!-- Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4". -->
-    <string name="player_phase_mark_line_2">Associando cada tela à sua ideia…</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. -->
     <string name="player_phase_draw">Desenhando as imagens</string>
-    <string name="player_phase_draw_line_1">Desenhando o que cada tela descreve…</string>
-    <!-- Zoonk at work on a lesson. "Idea" is one of the lesson map's ideas, as in "Idea 2 of 4". -->
-    <string name="player_phase_draw_line_2">Desenhando um ícone para cada ideia…</string>
     <string name="player_challenge_phase_plan">Planejando o desafio</string>
-    <string name="player_challenge_phase_plan_line_1">Escolhendo a situação…</string>
-    <string name="player_challenge_phase_plan_line_2">Mapeando as escolhas que vêm pela frente…</string>
     <string name="player_challenge_phase_write">Criando o desafio</string>
-    <string name="player_challenge_phase_write_line_1">Criando o resultado de cada escolha…</string>
-    <string name="player_challenge_phase_write_line_2">Conferindo todos os caminhos…</string>
     <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
     <string name="player_challenge_phase_fix">Corrigindo os problemas encontrados</string>
-    <string name="player_challenge_phase_fix_line_1">Refazendo as partes que não faziam sentido…</string>
     <string name="player_writing_note">Leva alguns minutos e continua mesmo se você sair.</string>
     <string name="player_start_note">Isso leva alguns minutos.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->

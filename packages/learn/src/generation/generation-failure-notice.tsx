@@ -5,14 +5,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { CircleAlertIcon, WifiOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";
-import {
-  NoticeCard,
-  NoticeCardActions,
-  NoticeCardContent,
-  NoticeCardDescription,
-  NoticeCardLeading,
-  NoticeCardTitle,
-} from "../_components/notice-card";
 import { type GenerationFailure } from "./generation-run";
 
 /** A lost connection says nothing about the work, which may still be running, so it isn't reported. */
@@ -24,9 +16,9 @@ const SHOWN_FAILURE = {
 
 function FailureIcon({ failure }: { failure: GenerationFailure }) {
   return failure === "connection" ? (
-    <WifiOffIcon aria-hidden="true" />
+    <WifiOffIcon aria-hidden="true" className="text-warning-text size-10" />
   ) : (
-    <CircleAlertIcon aria-hidden="true" />
+    <CircleAlertIcon aria-hidden="true" className="text-warning-text size-10" />
   );
 }
 
@@ -71,21 +63,20 @@ export function GenerationFailureNotice({
   }[failure];
 
   return (
-    <NoticeCard className="max-w-column" role="alert">
-      <NoticeCardLeading className="text-muted-foreground">
-        <FailureIcon failure={failure} />
-      </NoticeCardLeading>
-      <NoticeCardContent>
-        <NoticeCardTitle>{copy.title}</NoticeCardTitle>
-        {copy.description && <NoticeCardDescription>{copy.description}</NoticeCardDescription>}
-        {retry && (
-          <NoticeCardActions>
-            <Button size="sm" onClick={retry} variant={barHasMainAction ? "outline" : "default"}>
-              {copy.action}
-            </Button>
-          </NoticeCardActions>
-        )}
-      </NoticeCardContent>
-    </NoticeCard>
+    <div className="max-w-column flex flex-col gap-3" role="alert">
+      <FailureIcon failure={failure} />
+      <h2 className="text-title wrap-break-word">{copy.title}</h2>
+      {copy.description && <p className="text-muted-foreground">{copy.description}</p>}
+      {retry && (
+        <Button
+          className="mt-2 w-full sm:w-fit"
+          size="xl"
+          onClick={retry}
+          variant={barHasMainAction ? "outline" : "default"}
+        >
+          {copy.action}
+        </Button>
+      )}
+    </div>
   );
 }

@@ -30,8 +30,6 @@
   "challenge_win_line_recordings": "e423c02146094ccb956cb2543465eacc3aa78b9724ba9f0756a3421a14535723",
   "challenge_win_line_right": "20d3aa1e9713691e783a27fc940ca0b560fe3bfd8f2fe335cd1cd07e952bb8f5",
   "challenge_writing": "a2b6e2da3700bb12944f7d5d12a9b3f0f64a7eb11102fafd46a83805be2486ef",
-  "challenge_writing_detail": "38ead4651ebbf04e9ff4416d4551642c762b766c5cfc2ca242fa5272ab3b4716",
-  "challenge_writing_line": "5ee10558e7ba5ba080ab111ce49b10fb30819a7b88d231d25bffca2ae858224e",
   "challenge_writing_questions": "63635f3be88cb105871fd60d1df5b094e1226017bf9917362757edb0e5b88cde",
   "challenge_writing_title": "3adda4ea6d96b15a5fe6ec41a1c6408937c6f1f234fbc2a17a0251cbc9767fcb"
 }
@@ -39,9 +37,7 @@
 <resources>
     <string name="challenge_writing">Meydan okumanı hazırlıyoruz</string>
     <string name="challenge_writing_questions">Çalıştıklarınla ilgili sorular hazırlıyoruz</string>
-    <string name="challenge_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
     <string name="challenge_writing_title">Meydan okumanı hazırlıyoruz</string>
-    <string name="challenge_writing_detail">Hazır olduğunda burada başlayacak.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Hilebaz’ı yen</string>
     <string name="challenge_weekly_detail">Çalıştığın konularla ilgili sorular.</string>

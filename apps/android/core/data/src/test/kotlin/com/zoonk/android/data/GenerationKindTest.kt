@@ -48,6 +48,13 @@ class GenerationKindTest {
     }
 
     @Test
+    fun theLastStepCanFinishBeforeTheResultIsReady() {
+        val kind = GenerationKind.Understanding
+        assertTrue(kind.progress(run("readGoal" to StepState.Completed)).share < 1f)
+        assertEquals(1f, kind.progress(run("understandingReady" to StepState.Started)).share)
+    }
+
+    @Test
     fun theSavedPlanEndsTheWaitWhileOutlinesGoOn() {
         val progress = GenerationKind.Curriculum.progress(run("createPlan" to StepState.Completed))
         assertEquals(1f, progress.share)

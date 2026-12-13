@@ -25,10 +25,6 @@
   "speaking_tasks": "f328ec19e86d08ba2b4e842b6a8082b311823ef115a483e49bb2152f305a58d2",
   "speaking_title": "468b13dabed31f6320b56120fbdac9314642285183f14db986bd066e42d98623",
   "speaking_writing_mock": "d267e2463978725da01e42ef9c07f78d46700d8048bf878cc6e4d2030816db36",
-  "speaking_writing_mock_line_1": "651aa97b737ef170d763e02aab105c0bc1343b9e40d04e1649581b65270f8dba",
-  "speaking_writing_mock_line_2": "b293ddc7beac613c04595e63ca22a2804111964ea08997a79614b33018aa380c",
-  "speaking_writing_mock_line_3": "d8c16baf99b755d50298b6c2b4c0387b051eeece84d112342578b079f66ffc4d",
-  "speaking_writing_mock_line_4": "50c527f1c580b25f3265e8247990a8b4186ed1f61c191fa714748743efee8a71",
   "speaking_writing_mock_phase": "2c6a088145f92037007f4500b055a8ce5239444c2c8055035c91c4093ec14fee"
 }
 -->
@@ -67,8 +63,4 @@
     <string name="speaking_mock_failed">L’examen blanc n’a pas démarré. Réessaie dans un instant.</string>
     <string name="speaking_writing_mock">Préparation de ton examen blanc</string>
     <string name="speaking_writing_mock_phase">Préparation du texte de l’examinateur</string>
-    <string name="speaking_writing_mock_line_1">Choix de ton examinateur…</string>
-    <string name="speaking_writing_mock_line_2">Préparation des questions de l’examinateur…</string>
-    <string name="speaking_writing_mock_line_3">Ajustement des parties pour tenir en cinq minutes environ…</string>
-    <string name="speaking_writing_mock_line_4">Ajout de phrases pour t’aider…</string>
 </resources>

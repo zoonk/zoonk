@@ -21,7 +21,7 @@ export function PlanReadyHeading() {
   );
 }
 
-/** The plan build's progress view: its steps, then lesson 1 being written alongside it. */
+/** Lesson 1 may be ready before the rest of the plan. */
 export function PlanBuilding({
   barHasMainAction,
   buddy,
@@ -47,7 +47,6 @@ export function PlanBuilding({
     <>
       <GenerationWait
         barHasMainAction={barHasMainAction}
-        className="**:data-[slot=generation-timeline-progress]:[&>span:first-child]:rounded-meter **:data-[slot=generation-timeline-segment]:rounded-none **:data-[slot=generation-timeline-segment]:*:rounded-none **:data-[slot=generation-timeline-progress]:[&>span:first-child]:gap-0 **:data-[slot=generation-timeline-progress]:[&>span:first-child]:overflow-hidden"
         doneLabel={holding ? t("Your plan is ready") : undefined}
         kind="curriculum"
         retryInBar={retryInBar}
@@ -70,11 +69,7 @@ export function PlanBuilding({
                 />
               )
             }
-            description={
-              stopped
-                ? t("Your answers are saved.")
-                : t("We're choosing what you learn first. A new subject can take a minute or two.")
-            }
+            description={stopped ? t("Your answers are saved.") : null}
             title={stopped ? t("Building your plan stopped") : t("Building your plan")}
           />
         )}

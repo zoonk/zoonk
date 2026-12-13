@@ -155,8 +155,6 @@
   "onboarding_placement_ready": "cde26a55f41ce9f8ddadf3962e4072d710f834cc60803d909064e37da537905f",
   "onboarding_placement_stop": "dee28e807c746242c378454c59b01de776ef328dfc43a56c83f224edaedfe95e",
   "onboarding_placement_unavailable_title": "2aa0788523a6eb94123b73c845ecf799ab65d2f18e497a2c7d315fb616ef26e3",
-  "onboarding_placement_waiting_material": "df22a2477a012ac1f288032b2c6e071597109624031eb420c6e6227aa45f0a2e",
-  "onboarding_placement_waiting_time": "b03f5f0f4d81e48311d551a09240f70dff8e03a5b581c9b51aad52773519a39f",
   "onboarding_plan_answers_saved": "3e850aff7c53a5910893dd6877f66ad063448733c504ca1d429147140084237a",
   "onboarding_plan_not_started": "a56fda34d86aa7ab10acc862fd3a3b2dd5e263492eb3c6d578f0c46326ab9610",
   "onboarding_plan_so_far": "fa363d8876049adb3d950c8f10ff75aab6b5354ceaa9f7f861f660194397d163",
@@ -203,7 +201,6 @@
   "onboarding_reason_your_words": "4031454296d9d7386c921184d5da31abd3072b61dbb87fafecda522c00cff39e",
   "onboarding_remove_material": "04866b6d8ea500b5da67247c4dfe1eb0e6574823e1f1c3438a7bb4d73c63d767",
   "onboarding_remove_text": "eea8dfd3cb8c85a57ad72a7748ddd62579ef179c3437d8611daddbe9fb61f998",
-  "onboarding_reveal_building_description": "5d4a6858916a89de2d3ce4b5be3f697516f0c90d5c834912968fa8984607d046",
   "onboarding_reveal_building_title": "390d6dcac027e7435d62b37a00da600c3f9f57f50a603daf14639b3583cc34bd",
   "onboarding_reveal_choosing": "1fe8005381f6e3446a038f65f64ddf832e6924319712faf8227a3b873e6f0a53",
   "onboarding_reveal_getting_ready": "61efc92540d5a8e2298c5ff77daf85a5935fa6712e6df66eb27e6eb3fdb06434",
@@ -213,10 +210,6 @@
   "onboarding_reveal_reading_guide": "b7e14f9c3d69e22435c9a9466b0ec797bb255f4d88a258933fcc044f706e8a16",
   "onboarding_reveal_reading_last": "f9eff316de9e6907cba96e9d6fed2f3d8d949fc47138c728dfdd422a49623d76",
   "onboarding_reveal_reading_last_title": "68e94a57cc0fc86056b13cf1de2a0c8b339cb2f71d1e253e0e7d1bc659cb397c",
-  "onboarding_reveal_reading_line_dates": "6c775481101a9cfea22d24b995ea127d8bed56a4582e1e67f633c24df832e07a",
-  "onboarding_reveal_reading_line_fit": "ad65b033940c9f562899ae8c64ad1ed884193b63ac368bd8c049c5def49b6226",
-  "onboarding_reveal_reading_line_guide": "fd0e29716681ea4e1aeedc89e3e755a734f0e532eff793f78cd571229122a752",
-  "onboarding_reveal_reading_line_notice": "3ea85c0666ab5971fc43d6609faed75349c83c91821d7c493494eafa1a6e3acf",
   "onboarding_reveal_reading_notice": "59d536343c30355c542a6fcb5a97cd17f3faf5a1b0fd361b4cde0cd8021270aa",
   "onboarding_reveal_reading_step": "67e051345fd77857bbb9c78cb32c5000ccff533a2bbe87f6e661adef8179d4a4",
   "onboarding_reveal_reading_title": "c2285c245d9bff6d15a8613b5b4b6bff0d0882429d5cf64ba3f29c35f0cfd6ca",
@@ -297,7 +290,6 @@
   "onboarding_try_another_goal": "dd62984eb51eba5953599d3b473d10dfdddbe982719ec376db0ceabfdff1cb06",
   "onboarding_unclear_description": "adba79e14f9d39e59ea943311f7e0be7b303c0836c947b80ff62acb4f4740182",
   "onboarding_unclear_title": "daf42c49f137592985b2d1fba17804633df5d9938996a9eff6827ae98b4fd51c",
-  "onboarding_understanding_description": "ceb2533573a9bdfc535a44f4f392a97811bdbd93b1586c5b3adf9ec0ac0e2823",
   "onboarding_understanding_title": "79e393f8d450a926dfa7341b48a92c0ebcfe8b18a995a5f52607115b06b5ad63",
   "onboarding_understood_free_account_title": "36f6bf89ee6e45ad775bd03c8c9cdca3095eb2953fdb906f7fd31c39e08adf57",
   "onboarding_understood_locked_line_more": "fadd44adeabfa4591b70639c14f64f5df69547a9274dac767e2b1ee85dff2f96",
@@ -363,7 +355,6 @@
     <string name="onboarding_back_to_today">Bugün</string>
     <!-- The wait while a typed goal is read. -->
     <string name="onboarding_understanding_title">Hedefini anlamaya çalışıyoruz</string>
-    <string name="onboarding_understanding_description">Ardından ne anladığımızı sana göstereceğiz.</string>
     <string name="onboarding_understood_title">Anladıklarımız şöyle</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">Ücretsiz hesapla aynı anda daha fazla hedef üzerinde çalışabilirsin</string>
@@ -538,9 +529,6 @@
     <string name="onboarding_question_failed">Bu soruyu cevaplayamadık. Birazdan tekrar dene.</string>
     <string name="onboarding_question_sign_in">Materyalinle ilgili soru sormak için hesap oluştur.</string>
     <string name="onboarding_question_slow_down">Peş peşe soru soruyorsun. Birkaç dakika sonra tekrar dene.</string>
-    <string name="onboarding_placement_waiting_material">Materyalini okumamız birkaç dakika sürüyor.</string>
-    <!-- Shown while the learner waits for their first questions to be prepared. “This” is the wait. -->
-    <string name="onboarding_placement_waiting_time">Bu bir iki dakika sürer.</string>
     <string name="onboarding_placement_ready">Testin hazır</string>
     <string name="onboarding_placement_dont_know">Henüz bilmiyorum</string>
     <string name="onboarding_placement_confirm">Onayla</string>
@@ -562,7 +550,6 @@
     <string name="onboarding_language_test_writing">Yazma</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Planını hazırlıyoruz</string>
-    <string name="onboarding_reveal_building_description">Önce ne öğreneceğini seçiyoruz. Yeni bir konu seçmek bir iki dakika sürebilir.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">Kütüphanede hedefine uygun bir kurs var. Hemen başla</string>
     <string name="onboarding_reveal_reading_title">Sınavın resmî belgelerini okuyoruz</string>
@@ -688,11 +675,6 @@
     <!-- On a setup question when the plan's run failed. -->
     <string name="onboarding_plan_stopped">Planını hazırlamaya devam edemedik</string>
     <string name="onboarding_plan_answers_saved">Cevapların kaydedildi. Soruları bitirdiğinde planın hazır olsun diye tekrar dene.</string>
-    <!-- Detail lines while an exam's official documents are read. -->
-    <string name="onboarding_reveal_reading_line_notice">Sınavdaki branşları ve konuları buluyoruz…</string>
-    <string name="onboarding_reveal_reading_line_guide">Resmî kılavuzdaki bölümleri ve konuları buluyoruz…</string>
-    <string name="onboarding_reveal_reading_line_dates">Sınavın tarihlerini ve formatını kontrol ediyoruz…</string>
-    <string name="onboarding_reveal_reading_line_fit">Bunları planına yerleştiriyoruz…</string>
     <string name="onboarding_see_plan">Planı gör</string>
     <string name="onboarding_whats_next">Sıradaki adımlar</string>
     <string name="onboarding_your_plan_ready">Planın hazır</string>

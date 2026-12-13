@@ -194,7 +194,7 @@ class LevelTestStepFlowTest {
         tap(appString(R.string.placementtest_start))
 
         rule.onNodeWithText(appString(R.string.generation_placement)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_placement_waiting_time)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.focustest_skip_note)).assertIsDisplayed()
 
         api.levelTest = levelTestOf(attemptId = ATTEMPT)

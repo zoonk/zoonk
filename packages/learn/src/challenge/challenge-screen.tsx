@@ -1,13 +1,10 @@
 "use client";
 
 import { type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
-import {
-  GenerationTimelineDescription,
-  GenerationTimelineTitle,
-} from "@zoonk/ui/components/generation-timeline";
+import { GenerationTimelineTitle } from "@zoonk/ui/components/generation-timeline";
 import { useExtracted } from "next-intl";
 import { type GenerationRun } from "../generation/generation-run";
-import { GenerationWait } from "../generation/generation-wait";
+import { GenerationWait, GenerationWaitAction } from "../generation/generation-wait";
 import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { TaskFrame } from "../shell/task-frame";
 import {
@@ -33,12 +30,13 @@ function ChallengeWritingScreen({ run }: { run: GenerationRun }) {
   const { hrefs } = useChallengeScreen();
 
   return (
-    <TaskFrame exitHref={hrefs.exit} headerEnd={<TaskStudyBlockSkipMenu />}>
-      <GenerationWait kind="challengeQuestions" run={run}>
+    <TaskFrame
+      exitHref={hrefs.exit}
+      footer={<GenerationWaitAction run={run} />}
+      headerEnd={<TaskStudyBlockSkipMenu />}
+    >
+      <GenerationWait retryInBar kind="challengeQuestions" run={run}>
         <GenerationTimelineTitle>{t("Getting your challenge ready")}</GenerationTimelineTitle>
-        <GenerationTimelineDescription>
-          {t("It starts here when it's ready.")}
-        </GenerationTimelineDescription>
       </GenerationWait>
     </TaskFrame>
   );

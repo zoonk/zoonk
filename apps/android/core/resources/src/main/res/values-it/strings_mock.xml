@@ -79,10 +79,6 @@
   "mock_speaking_start_task_number": "8a1db3753db44572d9da7a2aacab7cdfe09af6e3e544d57560149ed400d61579",
   "mock_speaking_task": "baa4f3f90f75f1d827536f8fa1ce63b9f0b16478bff2e352fa048cd300bdbb9b",
   "mock_speaking_writing_paper": "08aa1b3a0f374b501807b42a57ec59d3c139ca1cc50678d1cc841e72a2d417f2",
-  "mock_speaking_writing_paper_line_1": "d86e62cd3d1e6fadee81ce324525e66f73740916d70b702e1959a9b16dcd5da8",
-  "mock_speaking_writing_paper_line_2": "916c04ee33f0195610ee028f82c6b0c2f4b1fd4f0b91bce589ab07c93cc900e8",
-  "mock_speaking_writing_paper_line_3": "5c47e67bcdde529dc7762008bcd996352f866bc3435c455b87b2dd1096394067",
-  "mock_speaking_writing_paper_line_4": "9ffca6dafb618945c7bb485595074e2f1039e9ce64a5a3d732d09785b00c9d7a",
   "mock_speaking_writing_paper_phase": "4308d6d399ac809ab2c788012d4b97b7b8b38184e2fa9eaf5c81b68a69062a73",
   "mock_start_now": "be4b907def381fcf394074d8c290b1b13644aa6eebb85657ed2a1680f6a236e3",
   "mock_step_failed": "83b52b4f6d57cceb675dc26da84d80b8143922cfe56076ef5e410fae0173417c",
@@ -273,10 +269,6 @@
     <string name="mock_speaking_paper_opens">La tua prova orale si aprirà appena sarà pronta.</string>
     <string name="mock_speaking_writing_paper">Stiamo preparando la tua prova orale</string>
     <string name="mock_speaking_writing_paper_phase">Stiamo preparando una scheda per ogni compito</string>
-    <string name="mock_speaking_writing_paper_line_1">Stiamo scegliendo un argomento per ogni compito…</string>
-    <string name="mock_speaking_writing_paper_line_2">Stiamo preparando le istruzioni per ogni scheda…</string>
-    <string name="mock_speaking_writing_paper_line_3">Stiamo preparando le battute dell’esaminatore…</string>
-    <string name="mock_speaking_writing_paper_line_4">Stiamo aggiungendo frasi per aiutarti…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
     <string name="mock_speaking_left">Svolgi i compiti in ordine. Per ciascuno parlerai ad alta voce con l’esaminatore.</string>
     <string name="mock_speaking_all_done">Hai completato tutti i compiti. Consegna questa sezione per continuare.</string>

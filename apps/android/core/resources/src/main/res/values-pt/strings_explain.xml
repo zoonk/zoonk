@@ -10,12 +10,8 @@
   "explain_now_you_know": "d2bcacf7b97e0e84545108119c1f2c8ca4d6ed2e5fa3d1934d1fda262023331d",
   "explain_one_question": "58d4218b7f29c996b8542df6af0fd1a02bf313cf3654e0032bea94870269592c",
   "explain_phase_find": "aaa9124e4277669506a7a984f2235f542677d452dc2670bbaecbdf9706476040",
-  "explain_phase_find_line": "db494b3b39b2085d582df6acced22fb4e02ce24a266902c047dcc47073f3c22e",
   "explain_phase_read": "30db9ae35d9b029a5b1620992b8ca34dfab7d4b928217110507be294b0821eca",
-  "explain_phase_read_line": "c57ef7308bb7bd54b7310b167af7c5fadb78fedbe058d5952c9ad8edd7f47021",
   "explain_phase_write": "7068b48ee5c191d9cf346438dcd5cefd5926ec3ec3db2335956aa5891ef64999",
-  "explain_phase_write_line": "e890254db7cde3890c556f6cee5bfe22e815a051ed0cadc3158254f32ad94a83",
-  "explain_phase_write_review": "ca8f23ac6eb9478c5172d9b626fe8463169a9f241dc7e7ccdd8ea4025339d4f6",
   "explain_quick": "7e6154df508f8f2aa023d8a52f376201fa682aeb135b0b7c6a043160b809c48a",
   "explain_recap": "f7b57efa242c1285071c0dd3a5827e8ba2ba16918a264973cdb01eeb379e333d",
   "explain_see": "87d212d4c976bccbdd980facc1153527348b3a89e2f6a43c3ed17c6810c705e4",
@@ -28,12 +24,8 @@
 <resources>
     <string name="explain_writing">Criando sua explicação</string>
     <string name="explain_phase_read">Lendo sua pergunta</string>
-    <string name="explain_phase_read_line">Lendo sua pergunta…</string>
     <string name="explain_phase_find">Conferindo se alguém já perguntou isso</string>
-    <string name="explain_phase_find_line">Procurando uma explicação para essa pergunta…</string>
     <string name="explain_phase_write">Criando cerca de 5 telas curtas</string>
-    <string name="explain_phase_write_line">Criando a tela %1$d…</string>
-    <string name="explain_phase_write_review">Conferindo os fatos…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Explicação rápida · %1$s</string>
     <string name="explain_one_question">1 pergunta rápida no final</string>

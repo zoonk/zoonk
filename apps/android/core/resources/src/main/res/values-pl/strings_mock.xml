@@ -79,10 +79,6 @@
   "mock_speaking_start_task_number": "891ab3b81fb13438a06b770245bf5fd76d3f447072d3e33779999a4303fe0ff2",
   "mock_speaking_task": "dc37adbe5ff245a7873de3eb1c2aa811e6478833145e749ef5043af1caa35b18",
   "mock_speaking_writing_paper": "0701fd86f59af6bb716f7721e1873ef57ee1f72e5e077ecc2617c7898e1bdc5d",
-  "mock_speaking_writing_paper_line_1": "df3fe3929463ec62d45761276179287891226ab572ec5183a7af1adbb14902f8",
-  "mock_speaking_writing_paper_line_2": "26c1bc2c90a389efe86f4af2ebb27f4cdc833f591ae27731fdeb6c7d7a33a79f",
-  "mock_speaking_writing_paper_line_3": "67cfd34e5725ab1c61bd8fe371dc0aff6ff64716f3a143a3a7d4ac592f8d35d1",
-  "mock_speaking_writing_paper_line_4": "29dbab3568d17c05ff9bd4a581dbf408030392704d52e76c2b1834e78e1580d1",
   "mock_speaking_writing_paper_phase": "97f45bed91705c6f24ae6b52bc062d97e0af66aefe02b8639e6bcbb06a3ab0b3",
   "mock_start_now": "3be676acf2c1f482a36d8929bf072857bff633ab0edd57b2cb754006a8edf169",
   "mock_step_failed": "1d484730485cca19664817fb8f472544479a5528e04ffd174938c807f4026654",
@@ -284,10 +280,6 @@
     <string name="mock_speaking_paper_opens">Twój arkusz do części ustnej otworzy się, gdy tylko będzie gotowy.</string>
     <string name="mock_speaking_writing_paper">Przygotowujemy twój arkusz do części ustnej</string>
     <string name="mock_speaking_writing_paper_phase">Przygotowujemy kartę do każdego zadania</string>
-    <string name="mock_speaking_writing_paper_line_1">Wybieramy temat do każdego zadania…</string>
-    <string name="mock_speaking_writing_paper_line_2">Przygotowujemy polecenia do każdej karty…</string>
-    <string name="mock_speaking_writing_paper_line_3">Przygotowujemy wypowiedzi egzaminatora…</string>
-    <string name="mock_speaking_writing_paper_line_4">Dodajemy zwroty, które ci pomogą…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
     <string name="mock_speaking_left">Wykonuj zadania po kolei. W każdym z nich rozmawiasz na głos z egzaminatorem.</string>
     <string name="mock_speaking_all_done">Wszystkie zadania są ukończone. Oddaj tę część, by przejść dalej.</string>

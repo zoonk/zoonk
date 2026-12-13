@@ -62,10 +62,12 @@ function useFollowSubmission({
   draft,
   submission: { follow, settle },
   takes,
+  sending,
 }: {
   draft: OnboardingDraftView | null;
   submission: ReturnType<typeof useSubmitUnderstanding>;
   takes: boolean;
+  sending: boolean;
 }) {
   const settleShown = useEffectEvent((shown: OnboardingDraftView) => settle(shown));
 
@@ -90,10 +92,14 @@ function useFollowSubmission({
   });
 
   useEffect(() => {
+    if (!takes || !sending) {
+      return;
+    }
+
     const controller = new AbortController();
     void followHandedOff(controller.signal);
     return () => controller.abort();
-  }, []);
+  }, [takes, sending]);
 }
 
 type GoalStartFlowProps = {
@@ -180,6 +186,12 @@ function GoalStartFlow({
   const showEntry = ({ error = null, words }: { error?: GoalError | null; words: string }) => {
     draftActions.cancel();
     submission.cancel();
+    const handoff = takesHandedOffGoal ? getHandedOffGoal() : null;
+
+    if (handoff) {
+      forgetHandedOffGoal(handoff);
+    }
+
     navigation.showDraft(null);
     creation.clearError();
     setState({ error, kind: "entry", words });
@@ -205,15 +217,16 @@ function GoalStartFlow({
       material.markMissing(sourceIds);
       showEntry({ words });
     },
-    onSending: ({ attemptId, goal, sentAt }) => {
+    onSending: ({ attemptId, goal, sentAt, words }) => {
       draftActions.cancel();
-      setState({ attemptId, goal, kind: "sending", sentAt });
+      setState({ attemptId, goal, kind: "sending", sentAt, words });
     },
     understanding: actions.understanding,
   });
 
   useFollowSubmission({
     draft: state.kind === "draft" ? state.draft : null,
+    sending: state.kind === "sending",
     submission,
     takes: takesHandedOffGoal && initialDraft === null,
   });
