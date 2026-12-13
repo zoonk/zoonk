@@ -48,11 +48,11 @@ function mapProse(value: JsonObject, key: string, rewrite: TextRewrite): JsonObj
 
 function mapCheckProse(check: JsonObject, rewrites: ActivityRewrites): JsonObject {
   const { options } = check;
-  const { ask, optionLabel, prose, reason } = rewrites;
-  const question = mapProse(check, "question", check.kind === "choice" ? ask : prose);
+  const { answer, ask, optionLabel, prose, reason } = rewrites;
+  const question = mapProse(check, "question", ask);
 
   return {
-    ...mapProse(question, "explanation", prose),
+    ...mapProse(question, "explanation", check.kind === "numeric" ? answer : prose),
     ...(Array.isArray(options) && {
       options: options.map((option) => {
         if (!isJsonObject(option)) {
@@ -93,8 +93,10 @@ function mapActivityProse({
 
   const { check } = parsed;
 
+  const hasQuestion = isJsonObject(check) && (check.kind === "choice" || check.kind === "numeric");
+
   const prose = {
-    ...mapProse(parsed, "prompt", rewrites.prose),
+    ...mapProse(parsed, "prompt", hasQuestion ? rewrites.ask : rewrites.prose),
     ...(isJsonObject(check) && { check: mapCheckProse(check, rewrites) }),
   };
 
@@ -137,7 +139,7 @@ export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScre
       return { ...screen, problem, result, steps, title };
     }
     case "check": {
-      const [context, question] = [mapOptional(screen.context, prose), ask(screen.question)];
+      const [context, question] = [mapOptional(screen.context, ask), ask(screen.question)];
       const reasons = screen.options.map((option) => reason(option.isCorrect)(option.reason));
 
       const options = screen.options.map((option, index) => ({
@@ -166,7 +168,7 @@ export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScre
       };
     }
     case "typedAnswer": {
-      const [context, question] = [mapOptional(screen.context, prose), ask(screen.question)];
+      const [context, question] = [mapOptional(screen.context, ask), ask(screen.question)];
       return { ...screen, context, question, sampleAnswer: answer(screen.sampleAnswer) };
     }
     case "activity":

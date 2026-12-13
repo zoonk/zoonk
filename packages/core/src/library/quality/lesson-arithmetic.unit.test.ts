@@ -4,6 +4,7 @@ import {
   temperatureGuess,
   temperatureSpec,
   writtenTemperatureLesson,
+  writtenTypedAnswer,
 } from "./_test-utils/written-lessons";
 import { checkScreenText, checkWrittenLesson } from "./lesson-code-checks";
 
@@ -67,6 +68,24 @@ describe("arithmetic in a lesson", () => {
     });
 
     expect(result.problems).toStrictEqual([]);
+
+    const context = "Ana writes −3 + 8 = 11.";
+    const question = "What went wrong?";
+
+    expect(problems({ ...check, context, options, question })).toStrictEqual([]);
+
+    expect(
+      problems({ ...check, context: "Ana writes 3 + 8 = 5.", options, question }),
+    ).toHaveLength(1);
+
+    expect(
+      problems({
+        ...writtenTypedAnswer(),
+        context,
+        question,
+        sampleAnswer: "She lost the minus sign. −3 + 8 = 5.",
+      }),
+    ).toStrictEqual([]);
   });
 
   it("checks each assertion even on a screen with a deliberate mistake", () => {
@@ -115,7 +134,7 @@ describe("arithmetic in a lesson", () => {
 
   it("blocks false arithmetic in the summary", () => {
     const lesson = writtenTemperatureLesson();
-    lesson.summary.ideas[0]!.text = "The rise gives −3 + 8 = 11.";
+    lesson.summary.ideas[0]!.text = "Some say −3 + 8 = 11, but −3 + 8 = 5.";
 
     const result = checkWrittenLesson({
       language: "en",
@@ -126,6 +145,32 @@ describe("arithmetic in a lesson", () => {
 
     expect(result.problems).toContainEqual(
       expect.objectContaining({ code: "arithmetic", screen: null }),
+    );
+  });
+
+  it("accepts a numeric activity that asks for the correction and still checks its explanation", () => {
+    const screen = writtenTemperatureLesson().screens[5];
+
+    if (screen?.kind !== "activity") {
+      throw new Error("Expected a number line.");
+    }
+
+    const content: { check: object } = JSON.parse(screen.content);
+
+    const check = {
+      ...content.check,
+      question: "Ana got −3 + 8 = 11. Where does the dot really land?",
+    };
+
+    const activityScreen = (explanation: string) => ({
+      ...screen,
+      content: JSON.stringify({ ...content, check: { ...check, explanation } }),
+    });
+
+    expect(problems(activityScreen("−3 + 8 = 5."))).toStrictEqual([]);
+
+    expect(problems(activityScreen("−3 + 8 = 6."))).toContainEqual(
+      expect.stringContaining("-3 + 8 = 6"),
     );
   });
 

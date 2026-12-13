@@ -140,7 +140,7 @@ function getTextProblems({
         code: "arithmetic" as const,
         problem:
           role === "question"
-            ? `In the question, ${error} If the learner must judge this claim, keep it and show the correct equation in the reason for the right choice, reveal or sample answer. Otherwise fix the calculation.`
+            ? `In the question or its context, ${error} If the learner must judge this claim, keep it and show the same calculation done correctly in the answer feedback. Otherwise fix the calculation.`
             : `Wrong arithmetic: ${error}`,
       })),
     ];
