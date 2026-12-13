@@ -224,6 +224,28 @@ describe("lesson by keyboard", () => {
     });
   });
 
+  it("a keyboard learner can read the rest of the recap beside a question", async () => {
+    await atViewport(SHORT_DESKTOP, async () => {
+      openLesson({
+        steps: [
+          explanationStep({
+            text: "The cloud shows where an electron is likely to be. ".repeat(20),
+            title: "Electron clouds",
+          }),
+          teachingStep("check"),
+        ],
+      });
+
+      await press("Enter");
+
+      const recap = page.getByRole("region", { name: "From the lesson" });
+      await tabTo(recap);
+      await press("PageDown");
+
+      await expect.poll(() => recap.element().scrollTop).toBeGreaterThan(0);
+    });
+  });
+
   it("the lesson end's map in the aside takes the keyboard and scrolls with Page Down", async () => {
     await atViewport(SHORT_DESKTOP, async () => {
       const ideas = Array.from({ length: 10 }, (_, index) => ({

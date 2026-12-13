@@ -3,6 +3,7 @@ import { SidebarToggleRoom } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
+import { TaskAsideScroll } from "./aside-scroll";
 import { PageSectionTitle } from "./page";
 
 /** A column inside a task's body, such as a lesson step in mistake practice, is already in its gutter. */
@@ -146,14 +147,12 @@ export function TaskAside({
   footer,
   label,
   meta,
-  scrollsByKeyboard = false,
   title,
 }: {
   children?: React.ReactNode;
   footer?: React.ReactNode;
   label: string;
   meta?: React.ReactNode;
-  scrollsByKeyboard?: boolean;
   title?: React.ReactNode;
 }) {
   const titleId = useId();
@@ -166,22 +165,16 @@ export function TaskAside({
         TASK_ASIDE_RAIL_CLASS,
       )}
       data-slot="task-aside"
+      id={title ? undefined : titleId}
     >
       <TaskAsideHeader meta={meta} title={title} titleId={titleId} />
 
-      <div
-        aria-labelledby={scrollsByKeyboard ? titleId : undefined}
-        className={cn(
-          "px-frame flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto pb-6",
-          scrollsByKeyboard &&
-            "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px] focus-visible:ring-inset",
-        )}
+      <TaskAsideScroll
+        className="px-frame flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto pb-6"
         data-slot="task-aside-body"
-        role={scrollsByKeyboard ? "region" : undefined}
-        tabIndex={scrollsByKeyboard ? 0 : undefined}
       >
         {children}
-      </div>
+      </TaskAsideScroll>
 
       {footer && (
         <div
@@ -206,9 +199,9 @@ export function TaskAside({
  */
 export function TaskAsideContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
+    <TaskAsideScroll
       className={cn(
-        "with-aside:group-data-aside/task:scroll-fade-b with-aside:top-[calc(var(--task-bar)+var(--task-top))] with-aside:right-0 with-aside:bottom-(--task-aside-inset) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
+        "with-aside:top-[calc(var(--task-bar)+var(--task-top))] with-aside:right-0 with-aside:bottom-(--task-aside-inset) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
         className,
       )}
       data-slot="task-aside-content"

@@ -304,7 +304,7 @@ export function LessonAside() {
 
   if (state.phase === "completed" && lesson.summary) {
     return (
-      <TaskAside label={t("Lesson map")} scrollsByKeyboard title={t("Lesson map")}>
+      <TaskAside label={t("Lesson map")} title={t("Lesson map")}>
         <LessonMap map={lesson.summary} title={lesson.title} />
       </TaskAside>
     );
