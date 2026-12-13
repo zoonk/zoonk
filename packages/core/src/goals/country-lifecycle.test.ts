@@ -172,6 +172,54 @@ describe("country onboarding lifecycle", () => {
     ).resolves.toMatchObject({ contentCountry: null, details: { countryDependent: false } });
   });
 
+  it("never lists a country question for Back to return to on a goal that refuses its answer", async () => {
+    const user = await userFixture();
+    await learningProfileFixture({ homeCountry: "PT", userId: user.id });
+    const title = "Quantum physics";
+
+    // A general topic's card shows no country, yet its draft carries the learner's home country.
+    const card = await onboardingDraftFixture({
+      understanding: {
+        goals: [{ countryDependent: false, draft: { contentCountry: "PT", kind: "learn", title } }],
+        status: "goals",
+      },
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+
+    const created = await createPathGoals({
+      goals: [
+        {
+          contentCountry: "PT",
+          details: { onboardingId: card.id },
+          kind: "learn",
+          language: "en",
+          prompt: title,
+          title,
+        },
+      ],
+    });
+
+    if (created.status !== "created" || !created.goals[0]) {
+      throw new Error("Expected the general goal to start");
+    }
+
+    const goalId = created.goals[0].id;
+    await updatePathGoal({ goalId, input: { contentCountry: "BR" } });
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+
+    await expect(
+      saveAnswerInputs({ goal: saved, input: { country: "PT", question: "contentCountry" } }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    expect(saved.details).toMatchObject({ countryDependent: false });
+
+    expect(saved.details).not.toMatchObject({
+      answered: expect.arrayContaining(["contentCountry"]),
+    });
+  });
+
   it.each([true, undefined])(
     "routes parallel revealed country answers through metadata with reading %s",
     async (countryDependent) => {

@@ -3,7 +3,10 @@ import { isDeepStrictEqual } from "node:util";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
-import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
+import {
+  asksContentCountry,
+  getAnsweredQuestions,
+} from "../../view-models/onboarding/onboarding-steps";
 import { type GoalUpdateInput, onlyCoreDetails, withoutCoreDetails } from "../goal-contract";
 import { oweGoalCurriculumRebuild } from "../goal-rebuild-follow-up";
 import { hasCountryReading, isCountryGoal } from "./goal-content-country";
@@ -29,15 +32,21 @@ function mergeDetails({
 function goalMetadata({ current, input }: { current: Goal; input: GoalUpdateInput }) {
   const details = mergeDetails({ current, details: input.details });
   const resolvedDetails = details ?? (isJsonObject(current.details) ? current.details : {});
+  const read = hasCountryReading(current);
 
   const countryDetails =
     input.contentCountry === undefined
       ? details
       : {
           ...resolvedDetails,
-          answered: [...new Set([...getAnsweredQuestions(resolvedDetails), "contentCountry"])],
+          ...(asksContentCountry({
+            details: read ? resolvedDetails : { countryDependent: true },
+            kind: current.kind,
+          }) && {
+            answered: [...new Set([...getAnsweredQuestions(resolvedDetails), "contentCountry"])],
+          }),
           contentCountrySource: "picked",
-          ...(hasCountryReading(current) ? {} : { countryDependent: true }),
+          ...(read ? {} : { countryDependent: true }),
         };
 
   return {

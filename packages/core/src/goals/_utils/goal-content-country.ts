@@ -62,9 +62,10 @@ export function getCountryDetails(country: NewGoalCountry, details: Record<strin
         contentCountrySource: country.source,
         countryDependent: country.countryDependent,
         ...(country.examCountries && { examCountries: country.examCountries }),
-        ...(country.source !== "default" && {
-          answered: [...new Set([...answered, "contentCountry"])],
-        }),
+        ...(country.countryDependent &&
+          country.source !== "default" && {
+            answered: [...new Set([...answered, "contentCountry"])],
+          }),
       };
 }
 
