@@ -2,7 +2,6 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { unstable_rethrow } from "next/navigation";
 import { getCourseOutlineOwner } from "../../library/curriculum/course-outline-state";
 import { readOutlineRun } from "../outline-run";
 
@@ -59,7 +58,11 @@ export async function isNextOutlinePending({
   );
 
   if (error) {
-    unstable_rethrow(error);
+    if (process.env.NEXT_RUNTIME) {
+      const { unstable_rethrow } = await import("next/navigation");
+      unstable_rethrow(error);
+    }
+
     logWarning("Couldn't check the run preparing the next lessons.", error);
     return runId !== null || askedAt !== null;
   }
