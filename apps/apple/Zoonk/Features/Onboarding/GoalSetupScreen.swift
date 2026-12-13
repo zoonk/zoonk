@@ -288,7 +288,7 @@ private struct GoalSteps: View {
         GateWait(note: note)
       } else {
         StepScreen(
-          step: step, view: view, note: note, sent: flow.answers.sentHere,
+          step: step, view: view, note: note, given: flow.answers.givenHere,
           isWaiting: flow.answers.isWaiting,
           profile: profile,
           onAnswer: { answer($0, for: shown) },
@@ -615,7 +615,7 @@ private struct StepScreen: View {
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let note: SetupNote?
-  let sent: OnboardingAnswer?
+  let given: OnboardingAnswer?
   /// An answer that decides what follows is saving: its button spins until it's saved.
   let isWaiting: Bool
   let profile: ProfileStepModel?
@@ -664,7 +664,7 @@ private struct StepScreen: View {
     case .plan:
       PlanStep(view: view)
     default:
-      QuestionStep(sent: sent, step: step, view: view, subject: subject, onAnswer: onAnswer)
+      QuestionStep(given: given, step: step, view: view, subject: subject, onAnswer: onAnswer)
         .onboardingColumn()
         .questionShown(step, of: view)
         .sendsAnswer(isSaving: isWaiting, note: note)

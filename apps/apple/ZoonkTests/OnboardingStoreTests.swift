@@ -91,15 +91,15 @@ final class OnboardingStoreTests: XCTestCase {
     for kind in [Components.Schemas.PathGoal.KindPayload.learn, .exam] {
       setup.goal.kind = kind
       setup.contentCountry.picked = nil
-      XCTAssertNil(setup.countryPick(sent: nil), "The language default is not a pick")
+      XCTAssertNil(setup.countryPick(given: nil), "The language default is not a pick")
       setup.contentCountry.picked = .init(code: "PT", name: "Portugal")
-      XCTAssertEqual(setup.countryPick(sent: nil)?.code, "PT")
+      XCTAssertEqual(setup.countryPick(given: nil)?.code, "PT")
       let changed = OnboardingAnswer.PathOnboardingAnswerInputContentCountry(
         .init(country: "BR", question: .contentCountry))
-      XCTAssertEqual(setup.countryPick(sent: changed)?.code, "BR")
+      XCTAssertEqual(setup.countryPick(given: changed)?.code, "BR")
       let skipped = OnboardingAnswer.PathOnboardingAnswerInputContentCountry(
         .init(question: .contentCountry))
-      XCTAssertNil(setup.countryPick(sent: skipped))
+      XCTAssertNil(setup.countryPick(given: skipped))
     }
   }
 

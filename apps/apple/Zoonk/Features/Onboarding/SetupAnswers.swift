@@ -22,6 +22,8 @@ struct AnswerQueue: Equatable, Sendable {
   var failed = false
   /// Saves that failed in a row, so a retry that fails again reads differently.
   var failures = 0
+  /// The latest answer to each step this visit, saved or not: a screen Back reopens shows it.
+  var given: [Components.Schemas.PathOnboardingStep: OnboardingAnswer] = [:]
   var nextID = 1
   var refused: RefusedAnswer?
   /// The answer out now; one at a time, the oldest first.
@@ -84,9 +86,10 @@ struct SetupAnswers: Equatable, Sendable {
     queue.refused.flatMap { $0.answer.step == current ? $0 : nil }
   }
 
-  /// The pick that comes back with the screen shown: a refused one, else one still on its way.
-  var sentHere: OnboardingAnswer? {
-    refusedHere?.answer.answer ?? queue.answers.last { $0.step == current }?.answer
+  /// The learner's latest answer to the screen shown this visit (saved, on its way or refused), so
+  /// it opens on what they chose.
+  var givenHere: OnboardingAnswer? {
+    queue.given[current]
   }
 
   /// Opens an earlier step from the screen shown, which Back returns to.
@@ -116,6 +119,7 @@ struct SetupAnswers: Equatable, Sendable {
     let answersRefused = queue.refused?.answer.step == current
     queue.answers = answersRefused ? [queued] + kept : kept + [queued]
     queue.failed = false
+    queue.given[current] = answer
     queue.nextID = id + 1
 
     if answersRefused {

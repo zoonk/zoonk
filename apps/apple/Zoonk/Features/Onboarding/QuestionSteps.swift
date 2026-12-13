@@ -2,53 +2,73 @@ import SwiftUI
 
 let onboardingAnswerLimit = 200
 
+/// A question opens on the learner's latest answer this visit, else the one saved on the goal.
 struct QuestionStep: View {
-  var sent: OnboardingAnswer?
+  var given: OnboardingAnswer?
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let subject: String
   let onAnswer: ([String: Any]) -> Void
 
+  @Environment(LearnerSummaryStore.self) private var learner
+
   @ViewBuilder
   var body: some View {
+    let saved = SavedAnswers(view.goal.details)
+
     switch step {
     case .unrecognized: EmptyView()
     case .purpose:
-      PurposeQuestion(subject: subject, onAnswer: onAnswer)
+      PurposeQuestion(subject: subject, onAnswer: onAnswer, picked: givenPurpose ?? saved.purpose)
     case .role:
+      let role = givenRole ?? saved.role
+
       RoleQuestion(
-        subject: subject, isCareerChange: detail("purpose") == "careerChange", onAnswer: onAnswer)
+        subject: subject, isCareerChange: saved.isCareerChange, onAnswer: onAnswer,
+        role: role.role, second: role.second)
     case .reason:
+      let reason = givenReason ?? saved.reason
+
       ReasonQuestion(
         subject: subject, reasons: view.languageAimView?.reasons ?? [],
         certificateExample: certificateExample(
           language: view.goal.targetLanguage, region: view.goal.targetRegion),
-        onAnswer: onAnswer)
+        onAnswer: onAnswer, picked: reason.reason, words: reason.words)
     case .target:
       TextQuestion(
-        kind: TextQuestion.Kind(examTarget: detail("examTarget")), subject: subject,
-        onAnswer: onAnswer)
+        kind: TextQuestion.Kind(examTarget: saved.examTarget), subject: subject,
+        onAnswer: onAnswer, text: givenTarget ?? saved.target)
     case .targetDate:
+      let problem = DateProblem(view.dateProblem)
+
       DateQuestion(
         subject: subject, booked: view.bookedExam, examDays: view.examDays,
-        initialDate: view.goal.examDate,
-        problem: DateProblem(view.dateProblem),
+        initialDate: givenDate ?? GoalDate.kept(view.goal.examDate, problem: problem),
+        problem: problem,
         today: GoalDate.today(now: .now, timeZone: view.goal.timezone), onAnswer: onAnswer)
     case .followUps:
-      FollowUpsQuestion(questions: view.followUps, onAnswer: onAnswer)
+      FollowUpsQuestion(
+        questions: view.followUps,
+        initialAnswers: givenFollowUps ?? saved.followUps(view.followUps), onAnswer: onAnswer)
     case .examChoice:
       ExamChoiceQuestion(subject: subject, choices: view.examChoices, onAnswer: onAnswer)
     case .level:
       if view.examSubjects.count > 1 {
-        SubjectsLevelQuestion(subject: subject, subjects: view.examSubjects, onAnswer: onAnswer)
+        SubjectsLevelQuestion(
+          subject: subject, subjects: view.examSubjects, onAnswer: onAnswer,
+          known: Set(givenLevel.map { $0.knownSubjects ?? [] } ?? saved.knownSubjects))
       } else {
-        LevelQuestion(subject: subject, testMinutes: view.quickTestMinutes, onAnswer: onAnswer)
+        LevelQuestion(
+          subject: subject, testMinutes: view.quickTestMinutes, onAnswer: onAnswer,
+          picked: givenLevel.map(LevelChoices.choice) ?? saved.levelChoice)
       }
     case .buddy:
-      BuddyQuestion(onAnswer: onAnswer)
+      BuddyQuestion(
+        onAnswer: onAnswer, kind: givenBuddy?.kind ?? learner.summary.value?.buddy.kind ?? .zu,
+        name: givenBuddy?.name ?? learner.summary.value?.buddyName ?? "")
     case .contentCountry:
       CountryQuestion(
-        view: view, subject: subject, onAnswer: onAnswer, picked: view.countryPick(sent: sent))
+        view: view, subject: subject, onAnswer: onAnswer, picked: view.countryPick(given: given))
     case .addressForm, .work, .tools, .studies, .watch, .listen, .play, .read, .activities,
       .conditions, .learningSupport:
       EmptyView()
@@ -58,14 +78,53 @@ struct QuestionStep: View {
     }
   }
 
-  private func detail(_ key: String) -> String? {
-    (try? PracticeJSON.recode(view.goal.details, as: [String: OnboardingDetail].self))?[key]?.text
+  private var givenPurpose: String? {
+    guard case .PathOnboardingAnswerInputPurpose(let answer) = given else { return nil }
+    return answer.purpose.rawValue
+  }
+
+  private var givenRole: (role: String, second: String)? {
+    guard case .PathOnboardingAnswerInputRole(let answer) = given else { return nil }
+    return (answer.role ?? "", answer.targetPosition ?? answer.tasks ?? "")
+  }
+
+  private var givenReason: (reason: String?, words: String)? {
+    guard case .PathOnboardingAnswerInputReason(let answer) = given else { return nil }
+    return (answer.reason.rawValue, answer.words ?? "")
+  }
+
+  private var givenTarget: String? {
+    guard case .PathOnboardingAnswerInputTarget(let answer) = given else { return nil }
+    return answer.target ?? ""
+  }
+
+  private var givenDate: String? {
+    guard case .PathOnboardingAnswerInputTargetDate(let answer) = given else { return nil }
+    return answer.targetDate
+  }
+
+  private var givenFollowUps: [String]? {
+    guard case .PathOnboardingAnswerInputFollowUps(let answer) = given else { return nil }
+    return view.followUps.indices.map {
+      answer.answers.indices.contains($0) ? answer.answers[$0] ?? "" : ""
+    }
+  }
+
+  private var givenLevel: Components.Schemas.PathOnboardingAnswerInputLevel? {
+    guard case .PathOnboardingAnswerInputLevel(let answer) = given else { return nil }
+    return answer
+  }
+
+  private var givenBuddy: (kind: BuddyKind?, name: String?)? {
+    guard case .PathOnboardingAnswerInputBuddy(let answer) = given, let buddy = answer.buddy
+    else { return nil }
+    return (BuddyKind(rawValue: buddy.value1.kind.rawValue), buddy.value1.name)
   }
 }
 
 extension GoalOnboarding {
-  func countryPick(sent: OnboardingAnswer?) -> CountryChoice? {
-    guard case .PathOnboardingAnswerInputContentCountry(let pick) = sent else {
+  func countryPick(given: OnboardingAnswer?) -> CountryChoice? {
+    guard case .PathOnboardingAnswerInputContentCountry(let pick) = given else {
       return contentCountry.picked.map { CountryChoice(code: $0.code, name: $0.name) }
     }
     guard let code = pick.country else { return nil }
@@ -74,11 +133,88 @@ extension GoalOnboarding {
   }
 }
 
-private struct OnboardingDetail: Decodable {
-  let text: String?
+/// Main's `onboarding-view-reads.ts`: the answers saved on the goal (`goal.details`), which a
+/// question opens on when this visit has none, such as after reopening the app.
+struct SavedAnswers: Decodable {
+  private struct FollowUp: Decodable {
+    let question: String?
+    let answer: String?
+  }
+
+  private enum Key: String, CodingKey {
+    case answered, examTarget, followUps, knownSubjects, level, purpose, reason, role
+    case targetNote, targetPosition, targetScore, tasks
+  }
+
+  private var text: [Key: String] = [:]
+  private var answered: [String] = []
+  private var savedFollowUps: [FollowUp] = []
+  private(set) var knownSubjects: [String] = []
+
+  init(_ details: some Encodable) {
+    self = (try? PracticeJSON.recode(details, as: Self.self)) ?? Self()
+  }
+
+  private init() {}
 
   init(from decoder: Decoder) throws {
-    text = try? decoder.singleValueContainer().decode(String.self)
+    let container = try decoder.container(keyedBy: Key.self)
+
+    for key in container.allKeys {
+      if let value = try? container.decode(String.self, forKey: key) {
+        text[key] = value
+      }
+    }
+
+    answered = (try? container.decode([String].self, forKey: .answered)) ?? []
+    knownSubjects = (try? container.decode([String].self, forKey: .knownSubjects)) ?? []
+    savedFollowUps = (try? container.decode([FollowUp].self, forKey: .followUps)) ?? []
+  }
+
+  var purpose: String? {
+    text[.purpose].flatMap(Components.Schemas.PathOnboardingAnswerInputPurpose.PurposePayload.init)?
+      .rawValue
+  }
+
+  var isCareerChange: Bool { text[.purpose] == "careerChange" }
+
+  /// `second` is the role a career change aims for, or what the learner uses it for at work.
+  var role: (role: String, second: String) {
+    (text[.role] ?? "", text[isCareerChange ? .targetPosition : .tasks] ?? "")
+  }
+
+  /// Words saved in place of a reason came with Something else, or a certificate core couldn't
+  /// name.
+  var reason: (reason: String?, words: String) {
+    guard let saved = text[.reason], !saved.isEmpty else { return (nil, "") }
+
+    return Components.Schemas.PathOnboardingAnswerInputReason.ReasonPayload(rawValue: saved) == nil
+      ? ("other", saved) : (saved, "")
+  }
+
+  var examTarget: String? { text[.examTarget] }
+
+  var target: String {
+    switch TextQuestion.Kind(examTarget: examTarget) {
+    case .admission: text[.targetNote] ?? ""
+    case .position: text[.targetPosition] ?? ""
+    case .score: text[.targetScore] ?? ""
+    }
+  }
+
+  func followUps(_ questions: [String]) -> [String] {
+    questions.map { question in
+      savedFollowUps.first { $0.question == question }?.answer ?? ""
+    }
+  }
+
+  /// A level the learner picked, else the short test once the level was answered without one.
+  var levelChoice: String? {
+    if let level = text[.level].flatMap(OwnLevel.init(rawValue:)) {
+      return level.rawValue
+    }
+
+    return answered.contains("level") ? LevelChoices.quickTest : nil
   }
 }
 
@@ -427,7 +563,7 @@ private struct PurposeQuestion: View {
   let subject: String
   let onAnswer: ([String: Any]) -> Void
 
-  @State private var picked: String?
+  @State var picked: String?
 
   var body: some View {
     QuestionForm {
@@ -523,8 +659,8 @@ private struct ReasonQuestion: View {
   let certificateExample: String?
   let onAnswer: ([String: Any]) -> Void
 
-  @State private var picked: String?
-  @State private var words = ""
+  @State var picked: String?
+  @State var words = ""
 
   var body: some View {
     QuestionForm {
@@ -663,8 +799,8 @@ private struct RoleQuestion: View {
   let isCareerChange: Bool
   let onAnswer: ([String: Any]) -> Void
 
-  @State private var role = ""
-  @State private var second = ""
+  @State var role = ""
+  @State var second = ""
 
   var body: some View {
     QuestionForm {
@@ -783,7 +919,7 @@ private struct TextQuestion: View {
   let subject: String
   let onAnswer: ([String: Any]) -> Void
 
-  @State private var text = ""
+  @State var text = ""
 
   var body: some View {
     QuestionForm {
@@ -882,15 +1018,15 @@ private struct DateQuestion: View {
     self.problem = problem
     self.today = today
     self.onAnswer = onAnswer
-    let kept = GoalDate.kept(initialDate, problem: problem)
     let firstDay = examDays?.days.first
     let choices = examDays?.choices ?? []
-    let keptChoice = kept.flatMap { choices.contains($0) ? $0 : nil }
+    let initialChoice = initialDate.flatMap { choices.contains($0) ? $0 : nil }
 
     _picksOtherDate = State(
-      initialValue: examDays == nil || (kept != nil && kept != firstDay && keptChoice == nil))
-    _date = State(initialValue: kept.flatMap(UnderstoodRows.day))
-    _pickedSitting = State(initialValue: keptChoice ?? choices.first)
+      initialValue: examDays == nil
+        || (initialDate != nil && initialDate != firstDay && initialChoice == nil))
+    _date = State(initialValue: initialDate.flatMap(UnderstoodRows.day))
+    _pickedSitting = State(initialValue: initialChoice ?? choices.first)
   }
 
   var body: some View {
@@ -1143,10 +1279,12 @@ private struct FollowUpsQuestion: View {
 
   @State private var answers: [String]
 
-  init(questions: [String], onAnswer: @escaping ([String: Any]) -> Void) {
+  init(
+    questions: [String], initialAnswers: [String], onAnswer: @escaping ([String: Any]) -> Void
+  ) {
     self.questions = questions
     self.onAnswer = onAnswer
-    _answers = State(initialValue: questions.map { _ in "" })
+    _answers = State(initialValue: initialAnswers)
   }
 
   var body: some View {
@@ -1280,7 +1418,7 @@ private struct LevelQuestion: View {
   let testMinutes: Int
   let onAnswer: ([String: Any]) -> Void
 
-  @State private var picked: String?
+  @State var picked: String?
 
   var body: some View {
     QuestionForm {
@@ -1336,7 +1474,7 @@ enum OwnLevel: String {
 
 enum LevelChoices {
   /// "Not sure": placement finds the level instead.
-  private static let quickTest = "quickTest"
+  static let quickTest = "quickTest"
 
   /// The short test gives its length once it's known: a course start reads it with its course.
   static func all(testMinutes: Int?) -> [ChoiceRows<String>.Choice] {
@@ -1377,6 +1515,10 @@ enum LevelChoices {
   static func answer(_ choice: String) -> String? {
     choice == quickTest ? nil : choice
   }
+
+  static func choice(_ answer: Components.Schemas.PathOnboardingAnswerInputLevel) -> String? {
+    answer.requestPlacement == true ? quickTest : answer.level?.rawValue
+  }
 }
 
 private struct SubjectsLevelQuestion: View {
@@ -1384,7 +1526,7 @@ private struct SubjectsLevelQuestion: View {
   let subjects: [Components.Schemas.PathOnboarding.ExamSubjectsPayloadPayload]
   let onAnswer: ([String: Any]) -> Void
 
-  @State private var known: Set<String> = []
+  @State var known: Set<String> = []
 
   var body: some View {
     QuestionForm {
@@ -1433,8 +1575,8 @@ private struct SubjectsLevelQuestion: View {
 private struct BuddyQuestion: View {
   let onAnswer: ([String: Any]) -> Void
 
-  @State private var kind: BuddyKind = .zu
-  @State private var name = ""
+  @State var kind: BuddyKind = .zu
+  @State var name = ""
 
   var body: some View {
     QuestionForm {

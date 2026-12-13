@@ -215,7 +215,7 @@ final class SetupAnswersTests: XCTestCase {
 
     XCTAssertEqual(refused.current, .followUps)
     XCTAssertEqual(refused.refusedHere?.refusal, .refused)
-    XCTAssertEqual(refused.sentHere, followUps)
+    XCTAssertEqual(refused.givenHere, followUps)
 
     let fixed = answered(
       refused, try input(["answers": ["Twenty"], "question": "followUps"]), steps: [.followUps])
@@ -289,7 +289,7 @@ final class SetupAnswersTests: XCTestCase {
     back.back()
 
     XCTAssertEqual(back.current, .level)
-    XCTAssertEqual(back.sentHere, try level)
+    XCTAssertEqual(back.givenHere, try level)
 
     let advanced = try input(["level": "advanced", "question": "level"])
     let again = answered(back, advanced, steps: steps)
@@ -326,5 +326,46 @@ final class SetupAnswersTests: XCTestCase {
 
     XCTAssertEqual(state.current, .purpose)
     XCTAssertEqual(state.history, [])
+  }
+
+  func testBackReopensASavedAnswerUntilSetupMovesToAnotherGoal() throws {
+    let work = try input(["purpose": "work", "question": "purpose"])
+    var saved = try savingNext(
+      answered(start([.purpose, .level]), work, steps: [.purpose, .level]), steps: [.level])
+    saved.back()
+
+    XCTAssertEqual(saved.current, .purpose)
+    XCTAssertEqual(saved.givenHere, work)
+
+    let (sending, id) = try sendingNext(answered(saved, work, steps: [.level]))
+    var moved = sending
+    moved.save(id, goalID: "other", steps: [.purpose])
+
+    XCTAssertEqual(moved.current, .purpose)
+    XCTAssertNil(moved.givenHere)
+  }
+
+  func testOpensOnTheAnswersSavedOnTheGoal() throws {
+    func saved(_ json: String) throws -> SavedAnswers {
+      try JSONDecoder().decode(SavedAnswers.self, from: Data(json.utf8))
+    }
+
+    XCTAssertEqual(try saved(#"{"reason":"Moving to Lisbon"}"#).reason.reason, "other")
+    XCTAssertEqual(try saved(#"{"reason":"Moving to Lisbon"}"#).reason.words, "Moving to Lisbon")
+    XCTAssertEqual(try saved(#"{"reason":"travel"}"#).reason.reason, "travel")
+    XCTAssertEqual(try saved(#"{"reason":"travel"}"#).reason.words, "")
+
+    let career = try saved(
+      #"{"purpose":"careerChange","role":"Nurse","targetPosition":"Analyst","tasks":"Charts"}"#)
+    XCTAssertEqual(career.purpose, "careerChange")
+    XCTAssertEqual(career.role.role, "Nurse")
+    XCTAssertEqual(career.role.second, "Analyst")
+
+    let exam = try saved(
+      #"{"examTarget":"score","targetScore":"720","followUps":[{"question":"Why?","answer":"A job"}],"answered":["level"]}"#
+    )
+    XCTAssertEqual(exam.target, "720")
+    XCTAssertEqual(exam.followUps(["When?", "Why?"]), ["", "A job"])
+    XCTAssertEqual(exam.levelChoice, LevelChoices.quickTest)
   }
 }
