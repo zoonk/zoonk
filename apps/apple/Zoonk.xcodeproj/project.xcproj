@@ -164,7 +164,7 @@
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "sentry-cocoa",
-          "product-name": "Sentry",
+          "product-name": "SentrySPM",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "swift-http-types",
