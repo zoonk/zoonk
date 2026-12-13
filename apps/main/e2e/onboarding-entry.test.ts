@@ -125,13 +125,15 @@ test.describe("Coming back", () => {
 
   test("a guest returning to Today can start fresh or continue the same goal", async ({ page }) => {
     const goal = uniqueWords("understand quantum physics, back later");
+    const box = page.getByRole("textbox", { name: "I want to" });
+    const offer = page.getByRole("region", { name: "A goal you started" });
     await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
 
     await page.goto("/");
 
     await expect(page).toHaveURL(/\/today$/u);
 
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await box.fill(goal);
     await page.getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(/\/today\?draft=[0-9a-f-]{36}$/u);
@@ -143,13 +145,15 @@ test.describe("Coming back", () => {
 
     await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeVisible();
 
+    await page.getByRole("button", { exact: true, name: "Back" }).click();
+
+    await expect(box).toHaveValue(goal);
+    await expect(offer).toHaveCount(0);
+
     await page.goto("/");
 
     await expect(page).toHaveURL(/\/today$/u);
-    await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue("");
-
-    const offer = page.getByRole("region", { name: "A goal you started" });
-
+    await expect(box).toHaveValue("");
     await expect(offer.getByText(goal, { exact: true })).toBeVisible();
 
     await offer.getByRole("link", { name: "Continue" }).click();

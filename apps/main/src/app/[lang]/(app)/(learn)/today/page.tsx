@@ -102,14 +102,17 @@ async function loadFirstGoalView(draftId: string | null) {
 }
 
 async function TodayFirstGoal({
-  draftId = null,
+  draftId,
   unfinished,
 }: {
-  draftId?: string | null;
+  draftId?: string;
   unfinished?: React.ReactNode;
 }) {
-  const t = await getExtracted();
-  const { start, explanation } = await loadFirstGoalView(draftId);
+  const [t, { start, explanation }] = await Promise.all([
+    getExtracted(),
+    loadFirstGoalView(draftId ?? null),
+  ]);
+
   const { allowance, canAttach, draft, goalLimit, needsAccount } = start;
 
   return (
@@ -195,10 +198,14 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   );
 
   if (result.status === "noGoal") {
-    // Reloading a goal sent from Today keeps its reading. Opening Today offers it instead.
+    // Only a refresh of the offered goal keeps its reading. Back edits it in the box.
     const draft = query[DRAFT_PARAM] ? await unfinishedGoal : null;
-    const draftId = draft && draft.draftId === query[DRAFT_PARAM] ? draft.draftId : null;
-    return <TodayFirstGoal draftId={draftId} unfinished={unfinished} />;
+
+    if (draft && draft.draftId === query[DRAFT_PARAM]) {
+      return <TodayFirstGoal draftId={draft.draftId} />;
+    }
+
+    return <TodayFirstGoal unfinished={unfinished} />;
   }
 
   // A cookie without a session behind it is a learner whose session ended, not someone new.
