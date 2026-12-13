@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.HorizontalDivider
@@ -177,8 +178,6 @@ private fun TaskRow(
         meta = { Text(taskMinutes(task.minutes.min, task.minutes.max), style = MaterialTheme.typography.bodyMedium) },
         supporting = {
             Text(taskRoleLabel(task.role == SpeakingPaperTask.Role.PARTNER))
-            prep?.let { Text(it) }
-            lastTry?.let { Text(it) }
         },
     )
     if (open) {
@@ -186,6 +185,8 @@ private fun TaskRow(
             Modifier.padding(start = listRowWordsStart() - LIST_ITEM_INSET, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            prep?.let { TaskFact(R.drawable.ic_timer, it) }
+            lastTry?.let { TaskFact(R.drawable.ic_history, it) }
             Text(
                 stringResource(R.string.speaking_rated_on, spokenList(task.criteria.map { criterionGloss(it.key, it.name) }, locale)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -211,6 +212,17 @@ private fun TaskRow(
                 lastResult?.invoke()
             }
         }
+    }
+}
+
+@Composable
+private fun TaskFact(
+    icon: Int,
+    text: String,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.padding(top = 2.dp).size(16.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

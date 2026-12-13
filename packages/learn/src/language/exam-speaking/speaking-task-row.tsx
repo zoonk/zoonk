@@ -11,7 +11,7 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
-import { UserRoundCheckIcon, UsersRoundIcon } from "lucide-react";
+import { HistoryIcon, TimerIcon, UserRoundCheckIcon, UsersRoundIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -128,6 +128,7 @@ export function TaskRow({
   const lastTryText = useLastTryText();
 
   const asks = activity(task);
+  const preparation = prep(task);
 
   return (
     <Collapsible data-slot="speaking-task" onOpenChange={onOpenChange} open={open}>
@@ -140,10 +141,6 @@ export function TaskRow({
         <ListRowContent>
           <ListRowTitle lang={asks === task.name ? language : undefined}>{asks}</ListRowTitle>
           <ListRowDescription>{roleName(task.role)}</ListRowDescription>
-          {open && prep(task) && <ListRowDescription>{prep(task)}</ListRowDescription>}
-          {task.lastTry && (
-            <ListRowDescription>{lastTryText(task.lastTry, level)}</ListRowDescription>
-          )}
         </ListRowContent>
         <span className="text-muted-foreground self-center text-xs whitespace-nowrap tabular-nums">
           {minutes(task.minutes)}
@@ -152,6 +149,18 @@ export function TaskRow({
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="flex flex-col items-start gap-3 ps-7 pt-1 pb-4">
+          {preparation && (
+            <p className="flex items-start gap-2 text-sm">
+              <TimerIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              {preparation}
+            </p>
+          )}
+          {task.lastTry && (
+            <p className="flex items-start gap-2 text-sm">
+              <HistoryIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              {lastTryText(task.lastTry, level)}
+            </p>
+          )}
           <p className="text-muted-foreground max-w-column text-sm">
             {t("Rated on {criteria}.", {
               criteria: format.list(

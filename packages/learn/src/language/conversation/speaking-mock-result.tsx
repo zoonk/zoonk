@@ -98,7 +98,7 @@ function CriteriaStep({ feedback }: { feedback: SpeakingMockFeedback }) {
               {key === feedback.focus && <span className={CHIP_CLASS}>{t("Focus")}</span>}
             </span>
             {graded ? (
-              <span className="shrink-0 font-mono font-medium whitespace-nowrap tabular-nums">
+              <span className="shrink-0 font-medium whitespace-nowrap tabular-nums">
                 {range(graded)}
               </span>
             ) : (

@@ -37,7 +37,7 @@ export function CriteriaDetails({
           {note}
         </p>
       ))}
-      <ul className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-4 not-first:mt-4">
         {graded.map(({ criterion, grade }) => (
           <li className="flex flex-col gap-1 text-sm" key={criterion.key}>
             <p className="font-semibold">

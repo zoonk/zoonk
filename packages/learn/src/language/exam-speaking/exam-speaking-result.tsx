@@ -90,7 +90,7 @@ function CriterionEstimate({
 
   return (
     <span className="flex shrink-0 flex-col items-end">
-      <span className="font-mono font-medium whitespace-nowrap tabular-nums">
+      <span className="font-medium whitespace-nowrap tabular-nums">
         {estimateText(graded.grade.estimate)}
       </span>
       <span

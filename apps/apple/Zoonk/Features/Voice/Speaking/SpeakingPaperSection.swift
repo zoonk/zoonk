@@ -63,18 +63,7 @@ struct SpeakingPaperSection: View {
       task.role == .partner
       ? String(localized: "With another candidate (AI)", table: "Voice")
       : String(localized: "With an examiner (AI)", table: "Voice")
-    // Main's: how the last try went shows on the row, open or not.
-    let lastTry = task.lastTry.flatMap { lastTry in
-      lastTry.rated == 0 || paper.level != .unrecognized
-        ? Text(lastTryText(lastTry, level: paper.level.rawValue)) : nil
-    }
-
-    return ListRow(
-      asks, description: Text(role),
-      descriptionFacts: task.prepMinutes > 0 ? [preparation(task)] : [], footnote: lastTry,
-      alignment: task.prepMinutes > 0 || lastTry != nil ? .firstTextBaseline : .center,
-      stackedLeadingSpacing: 8
-    ) {
+    return ListRow(asks, description: Text(role), stackedLeadingSpacing: 8) {
       RowSymbol(task.role == .partner ? "person.2" : "person.badge.clock")
     } trailing: {
       Text(speakingTaskMinutes(min: task.minutes.min, max: task.minutes.max))
@@ -84,7 +73,14 @@ struct SpeakingPaperSection: View {
 
   private func taskDetails(_ task: Components.Schemas.SpeakingPaperTask) -> some View {
     let showsStart = !pausedAtHub && paper.access != .callsPaused
-    return VStack(alignment: .leading, spacing: 8) {
+    return VStack(alignment: .leading, spacing: 12) {
+      if task.prepMinutes > 0 {
+        taskFact(preparation(task), symbol: "timer")
+      }
+      if let last = task.lastTry, last.rated == 0 || paper.level != .unrecognized {
+        taskFact(lastTryText(last, level: paper.level.rawValue), symbol: "clock.arrow.circlepath")
+      }
+
       if !task.criteria.isEmpty {
         Text(
           speakingRatedOn(
@@ -127,8 +123,28 @@ struct SpeakingPaperSection: View {
     .layoutNest()
   }
 
+  private func taskFact(_ text: String, symbol: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Image(systemName: symbol)
+        .accessibilityHidden(true)
+      Text(text)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .typeStyle(.note)
+  }
+
   private func preparation(_ task: Components.Schemas.SpeakingPaperTask) -> String {
-    String(
+    if let shared = task.prepShared {
+      let time = ExamPrepTimer.duration(minutes: shared.minutes)
+      let tasks = shared.tasks.map { String($0) }.formatted(.list(type: .and).locale(.appLanguage))
+      return String(
+        localized: "\(time) to prepare tasks \(tasks)", table: "Voice",
+        comment:
+          "Shared preparation time, then the numbers of the tasks it covers."
+      )
+    }
+
+    return String(
       localized: "\(ExamPrepTimer.duration(minutes: task.prepMinutes)) to prepare",
       table: "Voice",
       comment: "Time the learner gets to prepare before answering a speaking exam task.")

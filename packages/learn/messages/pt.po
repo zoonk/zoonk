@@ -6056,12 +6056,6 @@ msgid "To improve"
 msgstr "O que melhorar"
 
 #: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Conversar de novo"
-
-#: src/language/conversation/conversation-result.tsx
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
@@ -6069,6 +6063,12 @@ msgstr "Conversar de novo"
 msgctxt "PmDjV5"
 msgid "Your calls"
 msgstr "Suas conversas"
+
+#: src/language/conversation/conversation-result.tsx
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Conversar de novo"
 
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"

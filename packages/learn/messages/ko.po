@@ -6056,12 +6056,6 @@ msgid "To improve"
 msgstr "보완할 점"
 
 #: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "다시 연결하기"
-
-#: src/language/conversation/conversation-result.tsx
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
@@ -6069,6 +6063,12 @@ msgstr "다시 연결하기"
 msgctxt "PmDjV5"
 msgid "Your calls"
 msgstr "내 대화"
+
+#: src/language/conversation/conversation-result.tsx
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "다시 연결하기"
 
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
