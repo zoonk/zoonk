@@ -29,21 +29,20 @@ fun UpNextStop(
 ) {
     if (stop == null) return
     val stops = if (stop.kind == StopKind.Review) next.rows else next.set.stops
+    val progress = setProgressWords(next.set.stops.map { it.status })
+    val kind = kindName(stop.kind.learnKind)
+    val label = if (state == NextStopState.Locked || kind == stopTitle(stop)) progress else "$progress · $kind"
     StageObject {
         StopsLine(
             stops = stops.map { it.lineStop },
             next = stops.indexOf(stop),
-            label = setProgressWords(next.set.stops.map { it.status }),
+            label = label,
             state = state,
             goesOn = next.following != null,
         )
     }
-    // Held, its kind and minutes would belong to a lesson the screen doesn't offer.
     if (state != NextStopState.Locked) {
-        StageKicker(
-            chip = kindName(stop.kind.learnKind).takeUnless { stop.title == null },
-            detail = stop.minutes?.let { formatMinutes(it, currentLocale()) },
-        )
+        stop.minutes?.let { StageKicker(chip = null, detail = formatMinutes(it, currentLocale())) }
     }
     StageTitle(title ?: stopTitle(stop))
     (line ?: stopLine(stop).takeIf { state == NextStopState.Ready })?.let { StageText(it) }

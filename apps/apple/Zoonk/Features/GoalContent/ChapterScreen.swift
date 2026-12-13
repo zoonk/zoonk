@@ -200,21 +200,8 @@ private struct ChapterContent: View {
     if chapter.testOut.available || showsMistakes {
       Section {
         if chapter.testOut.available {
-          Button {
+          TestOutRow(title: chapter.chapter.title, scope: .chapter) {
             router.open(.testOut(.start(.chapter(chapter.chapter.chapterId))))
-          } label: {
-            ListRow(
-              Text(
-                "Already know this?", tableName: "Plan", comment: "Offers the chapter's test-out")
-            ) {
-              Image(systemName: "forward")
-                .foregroundStyle(.mutedForeground)
-                .accessibilityHidden(true)
-            } trailing: {
-              Text("Take the test", tableName: "Plan", comment: "What the test-out row opens")
-                .typeStyle(.meta)
-            }
-            .disclosureChevron()
           }
         }
 
