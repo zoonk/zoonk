@@ -47,7 +47,6 @@
   "mock_pace_on_time": "7a063cd8905135d76059a5b08478001744f079aef7c716737f30c872733d43b5",
   "mock_pace_speed_up": "6ad8f24e182fd1ac77ebeee1f1487fd9d0dfdc512f7703d2e74aa1ce12817298",
   "mock_place": "109420a7645c3c9c744d6c9d008a0447fd387b963b09e6ab8e2046835acce6fd",
-  "mock_points_of": "1aa58bf2af61be9fe59464bc294e6e57a013a10c70094b514347408e4fe544a5",
   "mock_preparing_chooser_title": "c35083ca49b5f09c03a192ce3c5c9ed3553c9a1b0f8c1fb27b748b7eb5635ae9",
   "mock_preparing_keep_studying": "0c201c242f63fdf174df1f07bc8e01181eb96ddd052342e7a400ba5161132337",
   "mock_preparing_line": "2d52b4230e75c07a34fc703838e6772138150e0116dbfa7277f79291a3f37a81",
@@ -115,15 +114,11 @@
     <string name="mock_title">%1$d회 모의고사</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">감점 반영 %1$s/%2$d점</string>
-    <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
+    <!-- %1$s is the number of right answers, including partial credit: "41.5 of 60 right". -->
     <plurals name="mock_right_answers">
         <item quantity="other">%1$s/%2$d개 정답</item>
     </plurals>
-    <!-- A mock exam's result where some questions gave part of a point: "36.5 of 90 points". -->
-    <plurals name="mock_points_of">
-        <item quantity="other">%1$s점 / %2$d점</item>
-    </plurals>
-    <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
+    <!-- The score and subject of a mock, such as "30 of 43 right · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">새 모의고사</string>
     <string name="mock_take_exam">모의고사 보기</string>

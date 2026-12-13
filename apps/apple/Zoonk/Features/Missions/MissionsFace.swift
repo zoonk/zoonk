@@ -8,7 +8,7 @@ struct MissionsFace: View {
 
   var body: some View {
     MissionsRing(
-      done: missions.count(where: \.isDone), total: missions.count, lineWidth: size / 10
+      done: missions.count(where: \.isDone), total: missions.count, lineWidth: size / 16
     ) {
       BuddyCharacter(
         look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face)

@@ -1,12 +1,8 @@
 package com.zoonk.android.ui.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,11 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.withTabularFigures
 
@@ -70,12 +63,8 @@ fun SelectRow(
         focusableWhenDisabled = true,
         busy = pending,
         leading = { MarkIcon(icon) },
-        meta = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SettingValue(shown, Modifier.weight(1f, fill = false))
-                Icon(painterResource(R.drawable.ic_unfold_more), contentDescription = null, modifier = Modifier.size(UNFOLD * glyphScale()))
-            }
-        },
+        meta = { SettingValue(shown) },
+        trailing = if (pending) null else ({ EndGlyph(R.drawable.ic_row_select, MaterialTheme.colorScheme.onSurfaceVariant) }),
         chevron = false,
     )
 }
@@ -88,5 +77,3 @@ fun SettingValue(
 ) {
     Text(text, modifier, color = color, style = MaterialTheme.typography.bodySmall.withTabularFigures())
 }
-
-private val UNFOLD = 16.dp

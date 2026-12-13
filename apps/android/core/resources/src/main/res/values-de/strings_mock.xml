@@ -47,7 +47,6 @@
   "mock_pace_on_time": "77d3576d2a9313f1b794952d420413153656240bb0b5cc25aa3a042b700e1065",
   "mock_pace_speed_up": "3eb04adbc8d1ea6a78f50a31e9b8db0f7c2d442a30749fc196f2bb03e9cce839",
   "mock_place": "a3548fd6737b525c95e7c31890377fb6462ec90d34e26b250ed4d2686f5ca1ff",
-  "mock_points_of": "51a9eccb09c7cd652a0230c441f1e992e3356ec099f5546d95f4f51036b0c0b8",
   "mock_preparing_chooser_title": "13dc847dd854555cb14eeb79baa9ccbee19f0fd3729bf470406fe57ec221ca04",
   "mock_preparing_keep_studying": "78832435814ad0ac34ffb8ef8e321f0571fea16ea0e514c6ead0f5e4b6afe2d0",
   "mock_preparing_line": "2e53cea29822b012dd14b521406d5d6045dd6be13b2712e2b7d4d0e3984f36c7",
@@ -115,17 +114,12 @@
     <string name="mock_title">Probeprüfung %1$d</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Netto %1$s von %2$d</string>
-    <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
+    <!-- %1$s is the number of right answers, including partial credit: "41.5 of 60 right". -->
     <plurals name="mock_right_answers">
         <item quantity="one">%1$s von %2$d richtig</item>
         <item quantity="other">%1$s von %2$d richtig</item>
     </plurals>
-    <!-- A mock exam's result where some questions gave part of a point: "36.5 of 90 points". -->
-    <plurals name="mock_points_of">
-        <item quantity="one">%1$s von %2$d Punkten</item>
-        <item quantity="other">%1$s von %2$d Punkten</item>
-    </plurals>
-    <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
+    <!-- The score and subject of a mock, such as "30 of 43 right · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Neue Probeprüfung</string>
     <string name="mock_take_exam">Probeprüfung machen</string>

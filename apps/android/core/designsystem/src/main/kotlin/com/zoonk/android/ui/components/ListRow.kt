@@ -346,7 +346,7 @@ fun ListRowChevronSpace() {
  * glyph grow with the text as the row's mark does ([glyphScale]).
  */
 @Composable
-private fun EndGlyph(
+internal fun EndGlyph(
     @DrawableRes glyph: Int,
     tint: Color,
 ) {

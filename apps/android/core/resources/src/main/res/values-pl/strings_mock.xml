@@ -47,7 +47,6 @@
   "mock_pace_on_time": "526e5db4acddc419286c40f8a6cbaac0933c4bb02c559870d142fe409f4cc789",
   "mock_pace_speed_up": "b2d6caf6f896e055e989c71f9013096f25b69a1da8ecd0dcfa50455acf32f97e",
   "mock_place": "ff4722c9820bee57713c87e7af6c0dd977cbab69ab2826e7021e829a9ab9d278",
-  "mock_points_of": "aca46f5fa19c131b01ac174e8d043107a0f00f4ee45376f315770aa1d1627779",
   "mock_preparing_chooser_title": "842d3515a23025b5618ee50aeb38d56cadea18c4172b4b4979bfa4c757b6bd7e",
   "mock_preparing_keep_studying": "2a9f769163c8c8bd3527e4937e1a7cefb528ddeb37741552e64be42792869a0b",
   "mock_preparing_line": "a3eeccf1147b4322fe02bcff489ad33cc0b6380a59075ad1522b8e684128edd7",
@@ -115,21 +114,14 @@
     <string name="mock_title">Egzamin próbny %1$d</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Wynik netto: %1$s z %2$d</string>
-    <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
+    <!-- %1$s is the number of right answers, including partial credit: "41.5 of 60 right". -->
     <plurals name="mock_right_answers">
         <item quantity="one">%1$s z %2$d poprawnie</item>
         <item quantity="few">%1$s z %2$d poprawnie</item>
         <item quantity="many">%1$s z %2$d poprawnie</item>
         <item quantity="other">%1$s z %2$d poprawnie</item>
     </plurals>
-    <!-- A mock exam's result where some questions gave part of a point: "36.5 of 90 points". -->
-    <plurals name="mock_points_of">
-        <item quantity="one">%1$s z %2$d pkt</item>
-        <item quantity="few">%1$s z %2$d pkt</item>
-        <item quantity="many">%1$s z %2$d pkt</item>
-        <item quantity="other">%1$s z %2$d pkt</item>
-    </plurals>
-    <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
+    <!-- The score and subject of a mock, such as "30 of 43 right · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nowy egzamin próbny</string>
     <string name="mock_take_exam">Podejdź do egzaminu próbnego</string>
