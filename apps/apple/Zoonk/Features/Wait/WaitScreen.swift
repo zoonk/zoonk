@@ -429,24 +429,22 @@ extension View {
 
 private struct WaitBarPlacement<Extra: View>: ViewModifier {
   let bar: WaitBar<Extra>
-  @Environment(\.windowWidth) private var windowWidth
-  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.isInSheet) private var isInSheet
 
   func body(content: Content) -> some View {
     let band = bar.band
     let note = bar.note
-    let wide = WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked)
 
     content
       .barNote(note, inBar: band != nil) {
-        $0.barNoteLines(isWide: wide).keepsOffFold().scenePadding(.horizontal)
+        $0.barNoteLines(isWide: false).keepsOffFold().scenePadding(.horizontal)
       }
       .safeAreaBar(edge: .bottom) {
         if !bar.isEmpty || band != nil {
           VStack(spacing: 16) {
             if let band {
               if let note {
-                note.barNoteLines(isWide: wide).barNoteOverVerdict()
+                note.barNoteLines(isWide: false).barNoteOverVerdict()
               }
               BarBandView(band: band)
             }
@@ -463,6 +461,8 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
           .background {
             if let band {
               Color.clear.barBackdrop(tone: band.tone)
+            } else if note != nil {
+              Color.clear.barBackdrop(hairline: false)
             }
           }
           .bandArrival(band)
@@ -470,6 +470,7 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
       }
       // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
+      .scrollEdgeEffectHidden(note != nil && !isInSheet, for: .bottom)
   }
 }
 

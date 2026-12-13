@@ -56,6 +56,7 @@ import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.BottomBarBandSlot
 import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
+import com.zoonk.android.ui.scaffold.barNoteAlignment
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
@@ -261,6 +262,20 @@ internal fun PageActions(
     DisposableEffect(slot) { onDispose { slot.value = null } }
 }
 
+internal fun setupNotes(
+    first: (@Composable () -> Unit)?,
+    second: (@Composable () -> Unit)?,
+): (@Composable () -> Unit)? {
+    if (first == null) return second
+    if (second == null) return first
+    return {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = barNoteAlignment()) {
+            first()
+            second()
+        }
+    }
+}
+
 /** The setup's one bar: a second tap that lands on the next screen's buttons is the stale tap guard's. */
 @Composable
 private fun SetupActionBar(
@@ -270,7 +285,7 @@ private fun SetupActionBar(
 ) {
     BottomBar(
         columnWidth = SETUP_COLUMN_WIDTH,
-        note = failure ?: bar.note?.value,
+        note = setupNotes(failure, bar.note?.value),
         noteRoom = noteRoom,
         modifier = Modifier.staleTaps(LocalStaleTapGuard.current),
     ) {

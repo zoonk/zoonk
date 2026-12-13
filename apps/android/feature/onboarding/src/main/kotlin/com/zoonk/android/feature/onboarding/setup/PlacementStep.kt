@@ -119,19 +119,10 @@ internal fun ColumnScope.PlacementWaiting(
         stringResource(R.string.onboarding_continue),
         onRetry,
         skipNote =
-            when {
-                failed -> {
-                    { BarError(stringResource(R.string.onboarding_save_failed)) }
-                }
-
-                onboarding && skipLabel == null -> {
-                    waitNote(R.string.focustest_skip_note)
-                }
-
-                else -> {
-                    null
-                }
-            },
+            setupNotes(
+                if (failed && !pending) ({ BarError(stringResource(R.string.onboarding_save_failed)) }) else null,
+                waitNote(R.string.focustest_skip_note.takeIf { onboarding && skipLabel == null }),
+            ),
         skip = {
             OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
                 Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))

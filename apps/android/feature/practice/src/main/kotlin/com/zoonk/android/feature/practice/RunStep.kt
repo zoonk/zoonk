@@ -177,7 +177,7 @@ internal fun RunFrame(
     mainAction: (() -> Unit)?,
     report: FeedbackTarget?,
     progress: @Composable (asideShown: Boolean) -> Unit,
-    actions: (@Composable (asideShown: Boolean) -> Unit)?,
+    actions: (@Composable () -> Unit)?,
     closeLabel: String? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     asideTitle: String? = null,
@@ -268,7 +268,7 @@ internal fun RunFrame(
                     actions?.let {
                         {
                             TaskActionBar {
-                                CompositionLocalProvider(LocalTaskBarKeys provides barKeys) { it(asideShown(hasAside, fold)) }
+                                CompositionLocalProvider(LocalTaskBarKeys provides barKeys, content = it)
                             }
                         }
                     },

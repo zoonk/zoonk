@@ -1016,7 +1016,7 @@ struct GenerationFollower<Content: View>: View {
 }
 
 /// A wait on its own: its heading and the run's timeline, for the waits that deal no quiz.
-struct GenerationWaitView<Leading: View, Trailing: View>: View {
+struct GenerationWaitView<Leading: View>: View {
   let title: LocalizedStringResource
   let description: LocalizedStringResource
   let generationID: String?
@@ -1025,7 +1025,6 @@ struct GenerationWaitView<Leading: View, Trailing: View>: View {
   var restart: (() async throws -> String?)?
   let readResult: () async -> Bool
   @ViewBuilder var leading: () -> Leading
-  @ViewBuilder var trailing: () -> Trailing
 
   var body: some View {
     GenerationFollower(
@@ -1043,41 +1042,8 @@ struct GenerationWaitView<Leading: View, Trailing: View>: View {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-
-        trailing()
       }
     }
-  }
-}
-
-extension GenerationWaitView where Trailing == EmptyView {
-  init(
-    title: LocalizedStringResource,
-    description: LocalizedStringResource,
-    generationID: String?,
-    kind: GenerationWait.Kind,
-    readResult: @escaping () async -> Bool,
-    @ViewBuilder leading: @escaping () -> Leading
-  ) {
-    self.init(
-      title: title, description: description, generationID: generationID, kind: kind,
-      readResult: readResult, leading: leading, trailing: { EmptyView() })
-  }
-}
-
-extension GenerationWaitView where Leading == EmptyView {
-  init(
-    title: LocalizedStringResource,
-    description: LocalizedStringResource,
-    generationID: String?,
-    kind: GenerationWait.Kind,
-    restart: (() async throws -> String?)? = nil,
-    readResult: @escaping () async -> Bool,
-    @ViewBuilder trailing: @escaping () -> Trailing
-  ) {
-    self.init(
-      title: title, description: description, generationID: generationID, kind: kind,
-      restart: restart, readResult: readResult, leading: { EmptyView() }, trailing: trailing)
   }
 }
 

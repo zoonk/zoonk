@@ -112,7 +112,6 @@ internal fun ColumnScope.StepForm(
     onSkip: (() -> Unit)? = null,
     skipLabel: String? = null,
     @DrawableRes skipIcon: Int = R.drawable.ic_skip_next,
-    notice: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
 ) {
     SetupContent {
@@ -129,7 +128,6 @@ internal fun ColumnScope.StepForm(
         content(continueStep)
         PlanStartNotice()
         PageActions {
-            notice?.invoke()
             TaskActions { main ->
                 if (onSkip != null) {
                     OutlinedButton(

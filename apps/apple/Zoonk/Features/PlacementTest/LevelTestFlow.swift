@@ -255,11 +255,11 @@ struct LevelTestFlow: View {
       kind: .levelTestBank,
       restart: { try await store.prepareLevelTest(goalID: goalID) },
       readResult: { await read(attemptID: attemptID) },
-      trailing: { EmptyView() }
+      leading: { EmptyView() }
     )
     .bottomBar(
-      note: failed && pressed == nil
-        ? BarNote(TestCopy.saveFailure) : isOnboarding ? PlacementWaitScreen.laterNote : nil
+      note: PlacementWaitScreen.skipNote(
+        isOnboarding ? PlacementWaitScreen.laterNote : nil, failed: failed && pressed == nil)
     ) {
       BusyButton(isBusy: pressed == .other, icon: isOnboarding ? .skip : nil) {
         save(.other) { try await leave() }

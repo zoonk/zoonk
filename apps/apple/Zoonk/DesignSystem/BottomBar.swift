@@ -213,7 +213,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       // A soft edge would fade the page above the bar's hairline, over the backing it ends at. A
       // sheet's bar has neither, so its edge shows only while something scrolls under it.
       .scrollEdgeEffectStyle(isInSheet ? .soft : .hard, for: .bottom)
-      .scrollEdgeEffectHidden(band != nil, for: .bottom)
+      .scrollEdgeEffectHidden(band != nil || (note != nil && !isInSheet), for: .bottom)
   }
 
   private var bar: some View {

@@ -31,6 +31,24 @@ struct PlacementWaitScreen: View {
       tone: .status)
   }
 
+  static func skipNote(_ hint: BarNote?, failed: Bool) -> BarNote? {
+    guard failed else { return hint }
+    guard let hint else { return BarNote(TestCopy.saveFailure) }
+    return BarNote { FailedSkip(hint: hint) }
+  }
+
+  private struct FailedSkip: View {
+    @Environment(\.multilineTextAlignment) private var alignment
+    let hint: BarNote
+
+    var body: some View {
+      VStack(alignment: alignment == .trailing ? .trailing : .leading, spacing: 8) {
+        BarNote(TestCopy.saveFailure)
+        hint
+      }
+    }
+  }
+
   static let questionsReady = LocalizedStringResource(
     "Your test is ready", table: "Onboarding",
     comment: "Title of placement's wait once its questions are ready, for a learner still guessing")
@@ -60,7 +78,7 @@ struct PlacementWaitScreen: View {
           action: holding.moveOn)
       },
       ended: failure?.endsWait == true,
-      extraNote: skip.failed && !skip.isBusy ? BarNote(TestCopy.saveFailure) : skip.note
+      extraNote: Self.skipNote(skip.note, failed: skip.failed && !skip.isBusy)
     ) {
       if let failure {
         GenerationFailureNotice(failure: failure, isActing: isActing || skip.isBusy) {

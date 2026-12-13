@@ -25,9 +25,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -270,7 +268,7 @@ internal fun PlanSuggestionSlot(
             null
         }
     val suggestion: @Composable () -> Unit = {
-        Box(Modifier.focusRequester(focus.suggestion).semantics { liveRegion = LiveRegionMode.Polite }) {
+        Box(Modifier.focusRequester(focus.suggestion)) {
             key(item.key) { SlotSuggestion(item, slot) }
         }
     }
@@ -278,7 +276,7 @@ internal fun PlanSuggestionSlot(
     Column(modifier.onFocusChanged { focus.focused = it.hasFocus }.semantics { isTraversalGroup = true }) {
         if (layout == SuggestionLayout.Panel) {
             // The panel's pager heads it, so paging never moves it under the finger.
-            SuggestionFrame(head = pager?.let { { it(Modifier.padding(top = 4.dp, end = 4.dp)) } }, content = suggestion)
+            SuggestionFrame(head = pager?.let { { it(Modifier.padding(top = 4.dp, end = 12.dp)) } }, content = suggestion)
         } else {
             suggestion()
             pager?.invoke(Modifier)
