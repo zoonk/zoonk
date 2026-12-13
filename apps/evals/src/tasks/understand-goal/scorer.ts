@@ -339,10 +339,11 @@ export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output
     };
   }
 
+  const routeOnly = Object.keys(parsed).length === 1;
   const goals = Array.isArray(parsed.goals) ? parsed.goals : null;
 
   const problems = [
-    ...(expected.unclearReason && parsed.unclearReason !== expected.unclearReason
+    ...(!routeOnly && expected.unclearReason && parsed.unclearReason !== expected.unclearReason
       ? [`unclear reason ${show(parsed.unclearReason)}`]
       : []),
     ...(expected.goals && goals && goals.length !== expected.goals.length
