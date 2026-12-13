@@ -627,12 +627,21 @@ class LessonPlayerViewModel(
         dispatch(LessonAction.SelectAnswer(step.id, answer))
     }
 
+    var savingSounds by mutableStateOf(false)
+        private set
+
     fun setSoundsEnabled(enabled: Boolean) {
+        if (savingSounds) return
         val store = profile ?: return
         val session = owner ?: return
         val asked = visit.number
+        savingSounds = true
         viewModelScope.launch {
-            if (!store.setSoundsEnabled(enabled) && sessions.current == session) soundSaveFailed.send(asked, Unit)
+            try {
+                if (!store.setSoundsEnabled(enabled) && sessions.current == session) soundSaveFailed.send(asked, Unit)
+            } finally {
+                savingSounds = false
+            }
         }
     }
 
