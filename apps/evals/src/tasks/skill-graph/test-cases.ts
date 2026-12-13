@@ -537,7 +537,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
         description:
           "Describe a black hole as a region where gravity is so strong that nothing, not even light, can escape once inside its event horizon.",
         key: "explain-black-holes",
-        level: "overview",
         name: "Explain black holes and event horizons",
       },
       goal: "Understand black holes",
@@ -561,7 +560,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
         description:
           "Identificar como cada transação altera ativos, passivos e patrimônio líquido, mantendo a equação patrimonial equilibrada.",
         key: "analisar-transacoes-equacao-patrimonial",
-        level: "beginner",
         name: "Analisar transações pela equação patrimonial",
       },
       goal: "Contabilidade",
@@ -586,7 +584,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
         description:
           "Build an Android screen that displays information and responds to user input with Jetpack Compose.",
         key: "compose-interactive-screens",
-        level: "beginner",
         name: "Build interactive screens with Jetpack Compose",
       },
       goal: "Build my first Android app",
@@ -611,7 +608,6 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
         description:
           "Represent vectors as arrows and components, combine them, and use their lengths and dot products to compare them.",
         key: "represent-combine-vectors",
-        level: "beginner",
         name: "Represent and combine vectors",
       },
       goal: "Master multivariable calculus and differential geometry",
@@ -1117,6 +1113,64 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       language: "en",
       ownLevel: "basic",
       purpose: "work",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Career change into a junior data analyst job for a learner who rates themselves advanced: SQL, spreadsheets, Python, cleaning data, business metrics, charts and dashboards, the statistics an analyst uses (descriptive statistics, the probability A/B tests rest on, confidence intervals, hypothesis tests), a portfolio and the job search
+      - The production path: the learner's first lesson already teaches FIRST_SKILL, so the graph starts with it exactly as given
+      - Every skill sits in the band that teaches what its name and description say, whoever studies it: the learner's advanced self-rating never raises a skill's band, and neither does a FIRST_SKILL the opening wrongly placed in advanced, so the graph never sees its band. Introductory probability (sample spaces, complements, the addition and multiplication rules, conditional probability) is a beginner or intermediate skill, never advanced, since an advanced band would teach it as university probability theory (inclusion-exclusion bounds, multivariate distributions) that a junior analyst never uses
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      levels: [
+        { atMost: "intermediate", terms: [["probabilit"]] },
+        { atMost: "intermediate", terms: [["a/b test"]] },
+        { atMost: "intermediate", terms: [["sql"], ["window"]] },
+      ],
+    },
+    id: "en-career-change-data-analyst-advanced-from-first-skill",
+    userInput: {
+      context: '{"field":"data-analysis"}',
+      firstSkill: {
+        course: { key: "data-analysis", title: "Data analysis" },
+        description:
+          "Spot missing values, duplicates, inconsistent categories, and implausible records before drawing conclusions.",
+        key: "assess-data-quality",
+        name: "Assess data quality",
+      },
+      goal: "Become a data analyst",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "advanced",
+      purpose: "careerChange",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Career change into a junior data analyst job for a learner who rates themselves advanced: SQL, spreadsheets, Python, cleaning data, business metrics, charts and dashboards, the statistics an analyst uses (descriptive statistics, the probability A/B tests rest on, confidence intervals, hypothesis tests), a portfolio and the job search
+      - Every skill sits in the band that teaches what its name and description say, whoever studies it: the learner's advanced self-rating never raises a skill's band. Introductory probability is a beginner or intermediate skill, never advanced
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      levels: [
+        { atMost: "intermediate", terms: [["probabilit"]] },
+        { atMost: "intermediate", terms: [["a/b test"]] },
+        { atMost: "intermediate", terms: [["sql"], ["window"]] },
+      ],
+    },
+    id: "en-career-change-data-analyst-advanced",
+    userInput: {
+      context: '{"field":"data-analysis"}',
+      goal: "Become a data analyst",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "advanced",
+      purpose: "careerChange",
     },
   },
   {

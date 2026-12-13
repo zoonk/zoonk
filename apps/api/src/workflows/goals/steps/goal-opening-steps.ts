@@ -10,6 +10,7 @@ import {
   findOpeningStart,
   readSavedGoalOpening,
   saveGoalOpening,
+  withLibraryBand,
 } from "@zoonk/core/goals/goal-opening";
 import { getCourseBandContext } from "@zoonk/core/library/curriculum/course-outline-state";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
@@ -68,6 +69,12 @@ export async function findReusableGoalOpeningStep(
   "use step";
 
   return findReusableGoalOpening(input);
+}
+
+export async function withLibraryBandStep(opening: GoalOpeningSkill): Promise<GoalOpeningSkill> {
+  "use step";
+
+  return withLibraryBand(opening);
 }
 
 export async function findOpeningStartStep(input: {

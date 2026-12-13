@@ -18,6 +18,7 @@ import {
   type WrittenOpening,
   findOpeningStartStep,
   saveOpeningChapterStep,
+  withLibraryBandStep,
   writeGoalOpeningStep,
 } from "./steps/goal-opening-steps";
 
@@ -69,27 +70,26 @@ export async function writeOpening({
     throw new Error("The goal's opening wasn't saved to the Library.");
   }
 
-  return {
-    opening: {
-      course: {
-        countrySpecific: course.countrySpecific,
-        id: courseId,
-        key: course.key,
-        practitioner: course.practitioner,
-        title: course.title,
-      },
-      skill: {
-        area: skill.area,
-        description: skill.description,
-        estimatedLessons: skill.estimatedLessons,
-        id: skillId,
-        key: skill.key,
-        level: skill.level,
-        name: skill.name,
-      },
+  const opening = await withLibraryBandStep({
+    course: {
+      countrySpecific: course.countrySpecific,
+      id: courseId,
+      key: course.key,
+      practitioner: course.practitioner,
+      title: course.title,
     },
-    written,
-  };
+    skill: {
+      area: skill.area,
+      description: skill.description,
+      estimatedLessons: skill.estimatedLessons,
+      id: skillId,
+      key: skill.key,
+      level: skill.level,
+      name: skill.name,
+    },
+  });
+
+  return { opening, written };
 }
 
 /** Under the course's outline claim, as an outline writes its chapters, so two never write one band at once. */

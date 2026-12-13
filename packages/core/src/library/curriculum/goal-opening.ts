@@ -3,7 +3,7 @@ import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { generateGoalOpening } from "@zoonk/ai/tasks/curriculum/goal-opening";
 import { prisma } from "@zoonk/db";
-import { findBandStart } from "../../goals/goal-opening";
+import { findBandStart, withLibraryBand } from "../../goals/goal-opening";
 import { findCourseByTitle } from "../identity/kinds/course-identity";
 import {
   type CurriculumAnalytics,
@@ -62,15 +62,19 @@ export async function findReusableGoalOpening({
     title: source.title,
   });
 
-  return matching?.format === source.format
-    ? findBandStart({
-        opening: {
-          course: { ...course, id: matching.id },
-          skill: { ...opening.data.skill, level: prompt.courseLevel ?? opening.data.skill.level },
-        },
-        userId: inputs.goal.userId,
-      })
-    : null;
+  if (matching?.format !== source.format) {
+    return null;
+  }
+
+  const saved = await withLibraryBand(opening.data);
+
+  return findBandStart({
+    opening: {
+      course: { ...course, id: matching.id },
+      skill: { ...saved.skill, level: prompt.courseLevel ?? saved.skill.level },
+    },
+    userId: inputs.goal.userId,
+  });
 }
 
 /**

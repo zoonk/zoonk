@@ -1,14 +1,34 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
-import { type Task } from "@/lib/types";
+import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type GoalOpeningParams,
   generateGoalOpening,
 } from "@zoonk/ai/tasks/curriculum/goal-opening";
-import { TEST_CASES } from "./test-cases";
+import { CourseLevel } from "@zoonk/db";
+import { type GoalOpeningExpected, TEST_CASES } from "./test-cases";
 
 type GoalOpeningOutput = Awaited<ReturnType<typeof generateGoalOpening>>["data"];
 
-export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput> = {
+const BANDS: readonly CourseLevel[] = Object.values(CourseLevel);
+
+/** Every learner of the course meets the first skill in its band, whatever this learner's level. */
+const checkOpeningBand: TaskCodeChecks<GoalOpeningExpected> = ({ output, testCase }) => {
+  const maxLevel = testCase.expected?.maxLevel;
+  const { skill } = JSON.parse(output) as GoalOpeningOutput;
+  const above = maxLevel !== undefined && BANDS.indexOf(skill.level) > BANDS.indexOf(maxLevel);
+  const problems = above ? [`"${skill.name}" sits in ${skill.level}, above ${maxLevel}.`] : [];
+
+  return {
+    criteria: above ? ["firstSkill"] : [],
+    judgedOutput: output,
+    passed: maxLevel && !above ? 1 : 0,
+    problems,
+    total: maxLevel ? 1 : 0,
+  };
+};
+
+export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpeningExpected> = {
+  codeChecks: checkOpeningBand,
   criteria: [
     {
       expectations:

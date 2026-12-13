@@ -16,6 +16,7 @@ import {
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { findMissingLanguageBands } from "@zoonk/core/language/aims/language-bands";
+import { CourseLevel } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 
@@ -460,7 +461,6 @@ function checkFirstSkill({
 
   const kept =
     first?.name === given.name &&
-    first.level === given.level &&
     first.phase === 1 &&
     graph.skills.slice(0, index).every((skill) => builtOn.has(skill.key) && skill.phase === 1);
 
@@ -494,6 +494,31 @@ function checkFirstSkill({
         ]
       : []),
   ];
+}
+
+const BANDS: readonly CourseLevel[] = Object.values(CourseLevel);
+
+/** A skill's band is the depth of what it teaches, whoever studies it. */
+function checkLevels({
+  expected,
+  graph,
+}: {
+  expected: SkillGraphExpected;
+  graph: SkillGraphOutput;
+}): ExpectedCheck[] {
+  return (expected.levels ?? []).map(({ atMost, terms }) => {
+    const above = graph.skills.filter(
+      (skill) => isAskSkill({ skill, terms }) && BANDS.indexOf(skill.level) > BANDS.indexOf(atMost),
+    );
+
+    return {
+      criterion: "goalFit",
+      problem:
+        above.length > 0
+          ? `Skills above the ${atMost} band: ${above.map((skill) => `"${skill.name}" (${skill.level})`).join(", ")}.`
+          : null,
+    };
+  });
 }
 
 function checkLanguageBands({
@@ -535,6 +560,7 @@ function checkExpected({
           ...checkReuse({ expected, graph }),
           ...checkCourses({ expected, graph }),
           ...checkNarrowShape({ expected, graph }),
+          ...checkLevels({ expected, graph }),
         ]
       : []),
     ...checkFirstSkill({ expected, graph, input }),

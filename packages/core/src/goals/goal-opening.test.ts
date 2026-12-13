@@ -15,7 +15,12 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { type GoalOpeningSkill } from "../library/curriculum/opening-graph";
-import { findOpeningStart, readSavedGoalOpening, saveGoalOpening } from "./goal-opening";
+import {
+  findOpeningStart,
+  readSavedGoalOpening,
+  saveGoalOpening,
+  withLibraryBand,
+} from "./goal-opening";
 
 /** A narrow ask's start: the first lesson the course teaches the opening's own skill in. */
 async function findOpeningLesson({
@@ -185,6 +190,20 @@ describe(findOpeningStart, () => {
     await expect(
       findOpeningLesson({ courseId: course.id, skillId: opening.id, userId: user.id }),
     ).resolves.toBe(lesson.id);
+  });
+});
+
+describe(withLibraryBand, () => {
+  it("keeps a Library skill in its own band when the opening names a higher one", async () => {
+    const [course, skill] = await Promise.all([
+      courseFixture(),
+      skillFixture({ level: "beginner" }),
+    ]);
+
+    const opening = openingFor({ course, skill });
+    const named = { ...opening, skill: { ...opening.skill, level: "advanced" as const } };
+
+    await expect(withLibraryBand(named)).resolves.toStrictEqual(opening);
   });
 });
 

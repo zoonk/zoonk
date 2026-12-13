@@ -197,6 +197,19 @@ async function findOpeningLesson({
   );
 }
 
+/**
+ * A Library skill keeps the band it was written in, so an opening that resolved to one starts in
+ * that band, whatever band the opening's call named for it.
+ */
+export async function withLibraryBand(opening: GoalOpeningSkill): Promise<GoalOpeningSkill> {
+  const saved = await prisma.skill.findUnique({
+    select: { level: true },
+    where: { id: opening.skill.id },
+  });
+
+  return saved?.level ? { ...opening, skill: { ...opening.skill, level: saved.level } } : opening;
+}
+
 /** Where a new goal's first lesson is, and the skill its graph starts with. */
 export type OpeningStart = { lessonId: string; opening: GoalOpeningSkill };
 
