@@ -18,9 +18,9 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
-import { CallClient } from "../../call/call-client";
 import { CheckpointClient } from "./checkpoint-client";
 import { CheckpointSkeleton } from "./checkpoint-skeleton";
+import { LazyCallClient } from "./lazy-call-client";
 
 type Props = PageProps<"/[lang]/checkpoint/[blockId]">;
 
@@ -66,7 +66,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
     return (
       <MainLearnProvider>
         <TaskStudyBlockSkip offer={skip}>
-          <CallClient
+          <LazyCallClient
             key={blockId + call.status}
             page={page}
             source={{ blockId, kind: "checkpoint" }}
