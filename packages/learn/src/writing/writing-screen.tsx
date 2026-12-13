@@ -33,6 +33,7 @@ type Mode = "question" | "refused" | "result" | "write";
 function ResultScreen({
   closed,
   finish,
+  firstDraft,
   graded,
   hrefs,
   onRewrite,
@@ -42,6 +43,7 @@ function ResultScreen({
 }: {
   closed: boolean;
   finish: () => Promise<boolean>;
+  firstDraft?: EssayDraft;
   graded: EssayDraft;
   hrefs: { exit: string };
   onRewrite: () => void;
@@ -94,7 +96,12 @@ function ResultScreen({
       }
       headerTitle={<TaskHeaderTitle title={label} />}
     >
-      <WritingResultView grade={graded.grade} prompt={writing} text={graded.text} />
+      <WritingResultView
+        firstDraft={firstDraft?.grade}
+        grade={graded.grade}
+        prompt={writing}
+        text={graded.text}
+      />
     </TaskFrame>
   );
 }
@@ -197,6 +204,7 @@ export function WritingScreen({
         <ResultScreen
           closed={closed}
           finish={finish}
+          firstDraft={results.length > 1 ? results.at(-1) : undefined}
           graded={latest}
           hrefs={hrefs}
           onRewrite={() => void rewrite()}

@@ -5088,7 +5088,6 @@ msgstr "마인드맵"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
-#: src/syllabus/subject-readouts.tsx
 msgctxt "QlCPhj"
 msgid "{percent} prepared"
 msgstr "{percent} 준비도"
@@ -5249,7 +5248,9 @@ msgstr "트릭스터에 도전하기"
 #: src/journey/preparation/written-projection.tsx
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/writing/writing-points-header.tsx
 msgctxt "st8F-L"
 msgid "{range} of {max}"
 msgstr "{range}/{max}"
@@ -12736,6 +12737,12 @@ msgctxt "aqUWND"
 msgid "This subject isn't in your plan yet."
 msgstr "이 과목은 아직 계획에 없어요."
 
+#. The exam preparation readout. {percent} is like "14%".
+#: src/syllabus/subject-readouts.tsx
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent} 학습 진도"
+
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
@@ -12846,11 +12853,30 @@ msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "전체 {lines}줄 중 약 {used}줄"
 
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-question.tsx
+msgctxt "wHT3hs"
+msgid "{points} points"
+msgstr "{points}점"
+
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "SPW5wO"
 msgid "{complete} of {total} criteria complete"
 msgstr "전체 {total}개 기준 중 {complete}개 충족"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "AIeeS5"
+msgid "First draft"
+msgstr "초안"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+#: src/writing/writing-result.tsx
+msgctxt "gpLNCB"
+msgid "After feedback"
+msgstr "피드백 후"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
@@ -13298,11 +13324,6 @@ msgid "Keep this one"
 msgstr "이 버전 유지"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "G_D1yr"
-msgid "The exam notice doesn't say how many points each criterion is worth."
-msgstr "시험 공고에 각 기준의 배점이 나와 있지 않아요."
-
-#: src/writing/writing-criteria.tsx
 msgctxt "pU5Oul"
 msgid "Graded by level. A points estimate isn't available for this answer yet."
 msgstr "등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요."
@@ -13482,15 +13503,15 @@ msgctxt "frKEhM"
 msgid "Minimum to pass the written test: {share} of the points"
 msgstr "서술형 시험 합격에 필요한 최소 점수: 총점의 {share}"
 
+#: src/writing/writing-points-header.tsx
+msgctxt "tI2O06"
+msgid "Your estimate uses first drafts on new questions, before feedback."
+msgstr "예상 점수는 새 문제에 대해 피드백을 받기 전에 작성한 첫 답안을 바탕으로 계산해요."
+
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
 msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
 msgstr "{lines, plural, =1 {최대 #줄} other {최대 #줄}}"
-
-#: src/writing/writing-question.tsx
-msgctxt "wHT3hs"
-msgid "{points} points"
-msgstr "{points}점"
 
 #: src/writing/writing-question.tsx
 msgctxt "1g9mZ7"
@@ -13599,9 +13620,9 @@ msgid "Since your last version"
 msgstr "이전 답안과 비교"
 
 #: src/writing/writing-result.tsx
-msgctxt "P2923Q"
-msgid "Fixed: {criteria}"
-msgstr "수정됨: {criteria}"
+msgctxt "7Fg2Kp"
+msgid "You improved"
+msgstr "개선한 점"
 
 #: src/writing/writing-result.tsx
 msgctxt "8Fj-Q0"

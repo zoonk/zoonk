@@ -5088,7 +5088,6 @@ msgstr "Zihin haritaları"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
-#: src/syllabus/subject-readouts.tsx
 msgctxt "QlCPhj"
 msgid "{percent} prepared"
 msgstr "{percent} hazır"
@@ -5249,7 +5248,9 @@ msgstr "Hilebaz’a meydan oku"
 #: src/journey/preparation/written-projection.tsx
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/writing/writing-points-header.tsx
 msgctxt "st8F-L"
 msgid "{range} of {max}"
 msgstr "{range} / {max}"
@@ -12736,6 +12737,12 @@ msgctxt "aqUWND"
 msgid "This subject isn't in your plan yet."
 msgstr "Bu branş henüz planında yok."
 
+#. The exam preparation readout. {percent} is like "14%".
+#: src/syllabus/subject-readouts.tsx
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent} çalışma ilerlemesi"
+
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
@@ -12846,11 +12853,30 @@ msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "{lines} satırın yaklaşık {used} kadarı"
 
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-question.tsx
+msgctxt "wHT3hs"
+msgid "{points} points"
+msgstr "{points} puan"
+
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "SPW5wO"
 msgid "{complete} of {total} criteria complete"
 msgstr "{complete} / {total} ölçüt tamamlandı"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "AIeeS5"
+msgid "First draft"
+msgstr "İlk taslak"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+#: src/writing/writing-result.tsx
+msgctxt "gpLNCB"
+msgid "After feedback"
+msgstr "Geri bildirimden sonra"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
@@ -13298,11 +13324,6 @@ msgid "Keep this one"
 msgstr "Bu sürümü koru"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "G_D1yr"
-msgid "The exam notice doesn't say how many points each criterion is worth."
-msgstr "Sınav ilanında her ölçütün kaç puan değerinde olduğu belirtilmiyor."
-
-#: src/writing/writing-criteria.tsx
 msgctxt "pU5Oul"
 msgid "Graded by level. A points estimate isn't available for this answer yet."
 msgstr "Düzeye göre değerlendirildi. Bu cevap için henüz puan tahmini yapılamıyor."
@@ -13482,15 +13503,15 @@ msgctxt "frKEhM"
 msgid "Minimum to pass the written test: {share} of the points"
 msgstr "Yazılı sınavı geçmek için gereken en düşük puan oranı: {share}"
 
+#: src/writing/writing-points-header.tsx
+msgctxt "tI2O06"
+msgid "Your estimate uses first drafts on new questions, before feedback."
+msgstr "Tahminin, yeni sorulara geri bildirim almadan önce verdiğin ilk yanıtlara dayanır."
+
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
 msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
 msgstr "{lines, plural, one {En fazla # satır} other {En fazla # satır}}"
-
-#: src/writing/writing-question.tsx
-msgctxt "wHT3hs"
-msgid "{points} points"
-msgstr "{points} puan"
 
 #: src/writing/writing-question.tsx
 msgctxt "1g9mZ7"
@@ -13599,9 +13620,9 @@ msgid "Since your last version"
 msgstr "Son yanıtından beri"
 
 #: src/writing/writing-result.tsx
-msgctxt "P2923Q"
-msgid "Fixed: {criteria}"
-msgstr "Düzeltilenler: {criteria}"
+msgctxt "7Fg2Kp"
+msgid "You improved"
+msgstr "İlerleme gösterdin"
 
 #: src/writing/writing-result.tsx
 msgctxt "8Fj-Q0"

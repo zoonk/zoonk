@@ -3,6 +3,7 @@
 {
   "essay_about_lines": "73775730018e0057a9cea3f4c966936594a1583a02ed9df574dc66a1d30cfaf6",
   "essay_about_time": "a3d93b84ed8dc803806d7c9f0ee6084f42be1db3156e167018b16d23e0012c3c",
+  "essay_after_feedback": "c68264b8a404a1eac083650c548345f7fe1783834e62941ff940c76fffe668ed",
   "essay_back_on": "e1675ca5d93f0ac6817d91021d6732af7ecdcb566d26748073d062591a84e2c6",
   "essay_back_to_today": "c15624948e54427efddc43e4ed81f3cce5f42207b07a2b46f7171b3214f85f35",
   "essay_back_tomorrow": "8a5eb56ccbdb42b7afb94a09040c69c9c6ce1812800df74eed649d612e0d72c8",
@@ -21,10 +22,11 @@
   "essay_criteria_not_counted": "d869371815b464ee432836e7211057281d5926b793c3cdacf5bc4ab5543c0260",
   "essay_depends_on_choice": "d40b3be8a7d9e59c06001d3b52939a7700b96f5a276be42f34e8187a480f6e26",
   "essay_errors": "48ffe2e2d853d9cf907de70bf776b813a5b4b31449dd401a17ac31090a30d573",
+  "essay_estimate_rule": "44e560cf9d1905c366bacd5cd0c80ebdb6ea29c4f524d35ee05fcd33a4f40c41",
   "essay_estimated_score": "dbd0295720e1637acadac323a8e758181adfd7fba568721abc80f2730a7f06d8",
   "essay_exercise_failed": "527c23ac1f006463b65c03f5f858e8ff1bfed991807ae0ffb02ecd2dd9840b12",
   "essay_finish_failed": "e479620fa9132bad309a57757bee3d7e3e0064ffde90fdcb645784916192d573",
-  "essay_fixed": "583dc4b820b6ae9c877c6f0d610c5f31f7e241bb82bd4aa2d6ca22bade407205",
+  "essay_first_draft": "27c8f51d4e82654707f5ae98451daeefad16424598b83495356426eaaae44e08",
   "essay_for_example": "231219130bddfe272c30ff67b2b20e03ec88795eb02133973cf43d0afbac6cc4",
   "essay_from_notice": "fbb0c07db465216abb09f6306ebfaded8a179def7f8b5185d54eb1b178ea0abb",
   "essay_from_notice_practice_key": "d3488ece04635d6048a27740e8e9c7c71ac79465f5db4559cb66f309cddc1cb1",
@@ -37,6 +39,7 @@
   "essay_grading": "f3939b75fa7e6e9b7afd353cc213982bb346acf58231288a8d07200af01f460d",
   "essay_grading_criteria": "de3d83089067d550f87a5f05c7bd5d2fecaeb4e4d6871f81f8e4f5ddeb86416a",
   "essay_grading_slow": "debc0b56376786a5e8a2532016df6e4e45c090a4b6d6ab72050d4bc78646f4f1",
+  "essay_improved": "0df78c4977629ce48b201f5ba9068d3d4c61a46f40414b96ab4694ee25e69d60",
   "essay_judged_on": "16ea126486c379603782b7f89b67955a03e82c799ab24620511f953f1ca2a9a6",
   "essay_keep_writing": "704e09e91241109ee067e894663320b80885d8ec6c17d2b4a5b7a1331ede49a9",
   "essay_language_errors": "04e310fce620766cda65008c7c740ae9d9ac20ddf52ceee8e230b553b6d33b9a",
@@ -59,7 +62,6 @@
   "essay_more_tomorrow": "c92b06fbb6bc2ea9c469721c896af3bf409f96c703111e4bd370f3e51a827d7b",
   "essay_next_step": "339dcf2d23fef02a15f4de9a5c099326883369782033b3adfec093f063838e55",
   "essay_no_more_grading": "6e6d9b31fa6bb6c7294af34371951d285209b1b2d9ddb60b43a2e7fd01b533bf",
-  "essay_no_points_in_notice": "c54490c439865dd6539099a3b707776dc45947db66213922887e1c251ef907d8",
   "essay_not_measured": "19ef0204e88e949b02d866934b7bd8b94976b31465018ee40e3c92b4877f3ab6",
   "essay_not_saved": "70d7d956bf4a840c6374d189d9db9a17f6c2fbefe33e171052b1e7c936919d92",
   "essay_nothing_left": "775128f70398f724f4c7416a4bca8615a569c94abe7049d53291bd96c375cc10",
@@ -240,7 +242,10 @@
     <string name="essay_minus_range">−%1$s에서 −%2$s까지</string>
     <!-- Points language errors may take away, from none, such as "0.0 to −0.4". -->
     <string name="essay_zero_to_minus">%1$s에서 −%2$s까지</string>
-    <string name="essay_fixed">수정됨: %1$s</string>
+    <string name="essay_improved">개선한 점</string>
+    <string name="essay_after_feedback">피드백 후</string>
+    <string name="essay_first_draft">초안</string>
+    <string name="essay_estimate_rule">예상 점수는 새 문제에 대해 피드백을 받기 전에 작성한 첫 답안을 바탕으로 계산해요.</string>
     <string name="essay_still_to_work_on">아직 고칠 점: %1$s</string>
     <string name="essay_next_step">다음 단계</string>
     <string name="essay_what_to_rewrite">다시 쓸 부분</string>
@@ -277,7 +282,6 @@
     <string name="essay_level_partial">일부 충족</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">미충족</string>
-    <string name="essay_no_points_in_notice">시험 공고에 각 기준의 배점이 나와 있지 않아요.</string>
     <string name="essay_criteria_from_notice">시험 공고에 나온 채점 기준과 배점이에요.</string>
     <string name="essay_criteria_from_notice_practice_key">시험 공고에 나온 채점 기준과 배점이에요. 답안 기준은 연습용으로 저희가 만들었어요.</string>
     <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->

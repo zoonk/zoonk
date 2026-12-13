@@ -12,6 +12,8 @@ import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
 import { type WrittenSubject } from "./subject-written-score";
 
+const UNMEASURED = "—";
+
 /**
  * Whether the part can be estimated in points. A server from before `scale` says so by having
  * measured something in points; otherwise answers are graded by level.
@@ -54,10 +56,15 @@ function PointsScale({ written }: { written: WrittenSubject }) {
   return (
     <>
       <div className="flex flex-col gap-3">
-        {range && max !== null ? (
-          <PointsReadout decimals={decimals} max={max} range={range} />
+        {range ? (
+          <PointsReadout decimals={decimals} max={max ?? undefined} range={range} />
         ) : (
-          <p className="text-lg font-semibold">{t("Not measured yet")}</p>
+          <p className="text-muted-foreground flex items-center gap-3 text-sm">
+            <span aria-hidden="true" className="text-readout text-foreground text-4xl leading-none">
+              {UNMEASURED}
+            </span>
+            {t("Not measured yet")}
+          </p>
         )}
         {max !== null && (
           <PointsMeter
@@ -74,23 +81,29 @@ function PointsScale({ written }: { written: WrittenSubject }) {
           ))}
         <WrittenStandingLine part={written.points} />
       </div>
-      <StepRows>
-        {tasks.map((task) => (
-          <StepRow key={task.key}>
-            <span className="min-w-0 flex-1">
-              {taskName({ task: task.writingTask, title: task.name })}
-            </span>
-            <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
-              {task.range && task.max !== null
-                ? t("{range} of {max}", {
+      {tasks.length > 1 && (
+        <StepRows>
+          {tasks.map((task) => (
+            <StepRow key={task.key}>
+              <span className="min-w-0 flex-1">
+                {taskName({ task: task.writingTask, title: task.name })}
+              </span>
+              <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+                {task.range && task.max !== null ? (
+                  t("{range} of {max}", {
                     max: formatScore(task.max),
                     range: formatRange(task.range, { decimals }),
                   })
-                : t("Not measured yet")}
-            </span>
-          </StepRow>
-        ))}
-      </StepRows>
+                ) : (
+                  <span aria-label={t("Not measured yet")} role="img">
+                    {UNMEASURED}
+                  </span>
+                )}
+              </span>
+            </StepRow>
+          ))}
+        </StepRows>
+      )}
     </>
   );
 }

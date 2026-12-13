@@ -5088,7 +5088,6 @@ msgstr "マインドマップ"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
-#: src/syllabus/subject-readouts.tsx
 msgctxt "QlCPhj"
 msgid "{percent} prepared"
 msgstr "準備状況：{percent}"
@@ -5249,7 +5248,9 @@ msgstr "トリックスターに挑戦する"
 #: src/journey/preparation/written-projection.tsx
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/writing/writing-points-header.tsx
 msgctxt "st8F-L"
 msgid "{range} of {max}"
 msgstr "{range}/{max}"
@@ -12736,6 +12737,12 @@ msgctxt "aqUWND"
 msgid "This subject isn't in your plan yet."
 msgstr "この科目はまだ学習計画に入っていません。"
 
+#. The exam preparation readout. {percent} is like "14%".
+#: src/syllabus/subject-readouts.tsx
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent}の学習進捗"
+
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
@@ -12846,11 +12853,30 @@ msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "全{lines}行のうち約{used}行"
 
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-question.tsx
+msgctxt "wHT3hs"
+msgid "{points} points"
+msgstr "{points}点"
+
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "SPW5wO"
 msgid "{complete} of {total} criteria complete"
 msgstr "評価基準{total}項目のうち{complete}項目を達成"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "AIeeS5"
+msgid "First draft"
+msgstr "初稿"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+#: src/writing/writing-result.tsx
+msgctxt "gpLNCB"
+msgid "After feedback"
+msgstr "フィードバック後"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
@@ -13298,11 +13324,6 @@ msgid "Keep this one"
 msgstr "この内容を残す"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "G_D1yr"
-msgid "The exam notice doesn't say how many points each criterion is worth."
-msgstr "試験要項には、各採点基準の配点が記載されていません。"
-
-#: src/writing/writing-criteria.tsx
 msgctxt "pU5Oul"
 msgid "Graded by level. A points estimate isn't available for this answer yet."
 msgstr "レベル別に評価されています。この回答のポイントはまだ推定できません。"
@@ -13482,15 +13503,15 @@ msgctxt "frKEhM"
 msgid "Minimum to pass the written test: {share} of the points"
 msgstr "筆記試験の合格に必要な点数：全体の{share}"
 
+#: src/writing/writing-points-header.tsx
+msgctxt "tI2O06"
+msgid "Your estimate uses first drafts on new questions, before feedback."
+msgstr "予想得点には、新しい問題にフィードバックを受ける前に書いた最初の解答を使います。"
+
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
 msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
 msgstr "{lines, plural, other {最大#行}}"
-
-#: src/writing/writing-question.tsx
-msgctxt "wHT3hs"
-msgid "{points} points"
-msgstr "{points}点"
 
 #: src/writing/writing-question.tsx
 msgctxt "1g9mZ7"
@@ -13599,9 +13620,9 @@ msgid "Since your last version"
 msgstr "前回の答案から"
 
 #: src/writing/writing-result.tsx
-msgctxt "P2923Q"
-msgid "Fixed: {criteria}"
-msgstr "改善した項目：{criteria}"
+msgctxt "7Fg2Kp"
+msgid "You improved"
+msgstr "改善した点"
 
 #: src/writing/writing-result.tsx
 msgctxt "8Fj-Q0"

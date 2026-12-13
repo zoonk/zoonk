@@ -50188,11 +50188,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "attemptId": {
-                        "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                      },
                       "criteria": {
                         "type": "object",
                         "properties": {
@@ -50212,27 +50207,16 @@
                           "total"
                         ]
                       },
-                      "date": {
-                        "type": "string",
-                        "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                      },
                       "decimals": {
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 9007199254740991
                       },
-                      "estimatedLines": {
-                        "type": "integer",
+                      "max": {
+                        "description": "Maximum points when this answer was graded",
+                        "type": "number",
                         "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
-                      "lines": {
-                        "nullable": true,
-                        "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
-                        "maximum": 9007199254740991
+                        "exclusiveMinimum": true
                       },
                       "range": {
                         "nullable": true,
@@ -50241,6 +50225,75 @@
                             "$ref": "#/components/schemas/WritingRangeOutput"
                           }
                         ]
+                      },
+                      "attemptId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "estimatedLines": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "latestRewrite": {
+                        "description": "The latest grade after feedback, excluded from the estimate",
+                        "type": "object",
+                        "properties": {
+                          "criteria": {
+                            "type": "object",
+                            "properties": {
+                              "complete": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "total": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "complete",
+                              "total"
+                            ]
+                          },
+                          "decimals": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "max": {
+                            "description": "Maximum points when this answer was graded",
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
+                          "range": {
+                            "nullable": true,
+                            "allOf": [
+                              {
+                                "$ref": "#/components/schemas/WritingRangeOutput"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "range"
+                        ]
+                      },
+                      "lines": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "maximum": 9007199254740991
                       },
                       "taskKey": {
                         "type": "string"
@@ -50264,10 +50317,10 @@
                       }
                     },
                     "required": [
+                      "range",
                       "attemptId",
                       "date",
                       "lines",
-                      "range",
                       "taskKey",
                       "title",
                       "versions"

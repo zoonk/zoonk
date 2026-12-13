@@ -75,6 +75,7 @@ function TopicsRow({
 
 /** What else the subject holds, one row each: its mind maps, and what the exam asks of it. */
 export function SubjectMore({
+  children,
   chapterHref,
   fromMaterial,
   mindMapsHref,
@@ -82,17 +83,14 @@ export function SubjectMore({
 }: {
   chapterHref: (chapterId: string) => string;
   fromMaterial: boolean;
+  children: React.ReactNode;
   mindMapsHref: string | null;
   subject: SyllabusSubject;
 }) {
   const t = useExtracted();
 
-  if (!mindMapsHref && subject.topics.length === 0) {
-    return null;
-  }
-
   return (
-    <ListGroup data-slot="subject-more">
+    <ListGroup className="empty:hidden" data-slot="subject-more">
       {mindMapsHref && (
         <ListRowLink href={mindMapsHref}>
           <ListRowLeading>
@@ -108,6 +106,7 @@ export function SubjectMore({
       {subject.topics.length > 0 && (
         <TopicsRow chapterHref={chapterHref} fromMaterial={fromMaterial} subject={subject} />
       )}
+      {children}
     </ListGroup>
   );
 }

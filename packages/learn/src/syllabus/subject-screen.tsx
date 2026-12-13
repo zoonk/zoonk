@@ -238,13 +238,13 @@ export function SubjectScreen({
           fromMaterial={syllabus.fromMaterial}
           mindMapsHref={hrefs.mindMaps?.(subject.key) ?? null}
           subject={subject}
-        />
-
-        <SubjectWrittenPractice
-          actions={actions}
-          practice={syllabus.writtenPractice}
-          subject={subject}
-        />
+        >
+          <SubjectWrittenPractice
+            actions={actions}
+            practice={syllabus.writtenPractice}
+            subject={subject}
+          />
+        </SubjectMore>
 
         <SubjectMatrix matrix={subject.matrix} />
       </DetailContent>

@@ -127,14 +127,15 @@ private struct SubjectContent: View {
         coversSection
         chaptersSection
         moreSection
-        cadenceSection
         matrixSection
       }
     } secondary: {
       // As on the web, only the side pane holds the written part's standing and the exam's details.
       ZoonkList {
         writtenSections
-        SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
+        SubjectDetails(
+          subject: subject, edition: syllabus.questionsSource?.edition,
+          showQuestions: written == nil)
       }
     } single: {
       ZoonkList {
@@ -143,7 +144,6 @@ private struct SubjectContent: View {
         coversSection
         chaptersSection
         moreSection
-        cadenceSection
         matrixSection
       }
     }
@@ -335,7 +335,7 @@ private struct SubjectContent: View {
   private var moreSection: some View {
     let mindMaps = learner.summary.value?.places.mindMaps == true
 
-    if mindMaps || !subject.topics.isEmpty {
+    if mindMaps || !subject.topics.isEmpty || cadencePractice != nil {
       Section {
         if mindMaps {
           Button {
@@ -361,6 +361,7 @@ private struct SubjectContent: View {
             .disclosureChevron()
           }
         }
+        if let practice = cadencePractice { cadenceRow(practice) }
       }
     }
   }
@@ -431,27 +432,29 @@ private struct SubjectContent: View {
 
   /// Main's `SubjectWrittenPractice`: when the exam's written parts are practiced, on a subject the
   /// plan teaches in one.
-  @ViewBuilder
-  private var cadenceSection: some View {
-    if let practice = syllabus.writtenPractice, !subject.isExtra, subject.notPlannedReason == nil,
+  private var cadencePractice: GoalPlan.WrittenPractice? {
+    guard let practice = syllabus.writtenPractice, !subject.isExtra,
+      subject.notPlannedReason == nil,
       subject.areas.contains(where: practice.parts.contains)
-    {
-      Section {
-        WrittenCadenceChoice(
-          practice: practice, asked: cadenceChange.isRunning ? askedCadence : nil
-        ) { cadence in
-          changeCadence(cadence)
-        }
+    else { return nil }
+    return practice
+  }
 
-        if cadenceChange.outcome == false {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Plan",
-              comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
-          )
-          .listRowSeparator(.hidden)
-        }
-      }
+  @ViewBuilder
+  private func cadenceRow(_ practice: GoalPlan.WrittenPractice) -> some View {
+    WrittenCadenceChoice(
+      practice: practice, asked: cadenceChange.isRunning ? askedCadence : nil
+    ) { cadence in
+      changeCadence(cadence)
+    }
+
+    if cadenceChange.outcome == false {
+      FailureLine(
+        message: LocalizedStringResource(
+          "That didn't save. Try again.", table: "Plan",
+          comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
+      )
+      .listRowSeparator(.hidden)
     }
   }
 
@@ -672,38 +675,28 @@ private struct FarTopicSheets: ViewModifier {
   }
 }
 
-/// Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40%
-/// done" where nothing is tested), what it rests on at the line's end ("11 of 15 right"), and the
-/// bar under both. An exam subject out of the plan keeps its preparation, since the exam still
-/// tests it; any other subject out of it has nothing to show.
 private struct SubjectReadouts: View {
   let subject: SyllabusSubject
-
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     if subject.preparation != nil || subject.notPlannedReason == nil {
       VStack(alignment: .leading, spacing: 12) {
-        AccessibilityStack(alignment: .lastTextBaseline, spacing: 12, stackedSpacing: 4) {
-          FigureLine(headline)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-          if let mastery = subject.mastery, mastery.answered > 0 {
-            FigureLine(
-              AttributedString(
-                localized: "**\(mastery.correct)** of **\(mastery.answered)** right",
-                table: "Plan",
-                comment:
-                  "Beside a subject's preparation: how many of the questions the learner answered were right, like \"11 of 15 right\"."
-              ),
-              figure: .readout
-            )
-            .fixedSize(horizontal: false, vertical: true)
-          }
-        }
-
+        FigureLine(headline)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, alignment: .leading)
         CoverageBar(studied: coverage.studied, known: coverage.known)
+
+        if let mastery = subject.mastery, mastery.answered > 0 {
+          Text(
+            AttributedString(
+              localized: "**\(mastery.correct)** of **\(mastery.answered)** right",
+              table: "Plan",
+              comment:
+                "Beside a subject's preparation: how many of the questions the learner answered were right, like \"11 of 15 right\"."
+            )
+          ).typeStyle(.note).foregroundStyle(.mutedForeground)
+            .fixedSize(horizontal: false, vertical: true)
+        }
       }
       .layoutBlock(.readout)
       .padding(.bottom, 8)
@@ -730,9 +723,10 @@ private struct SubjectReadouts: View {
     let percent = preparation.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
 
     return AttributedString(
-      localized: "**\(percent)** prepared", table: "Plan",
+      localized: "**\(percent)** study progress", table: "Plan",
       comment:
-        "The exam preparation readout on the Plan, its share drawn large, like \"14% prepared\"")
+        "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
+    )
   }
 }
 
@@ -741,9 +735,10 @@ private struct SubjectReadouts: View {
 private struct SubjectDetails: View {
   let subject: SyllabusSubject
   let edition: String?
+  let showQuestions: Bool
 
   var body: some View {
-    let questions = subject.questions ?? 0
+    let questions = showQuestions ? (subject.questions ?? 0) : 0
 
     if questions > 0 || subject.lessonsKnown > 0 {
       Section {

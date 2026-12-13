@@ -570,7 +570,7 @@ class EssayViewModelTest {
 
             assertEquals(listOf(ADMISSION to ANSWER_TEXT, ADMISSION to changed), api.submitted.map { it.admissionId to it.text })
             assertEquals(WritingMode.Result, reopened.ui.value.mode)
-            assertEquals(GradedAnswer(grade, ANSWER_TEXT, null), reopened.ui.value.latest)
+            assertEquals(api.read.drafts, reopened.ui.value.results)
             assertEquals(changed, reopened.ui.value.unsent)
             assertEquals(changed, device.keptOnDisk()?.text)
 
@@ -693,6 +693,14 @@ class EssayViewModelTest {
             assertEquals(WritingMode.Write, viewModel.ui.value.mode)
             assertEquals(ANSWER_TEXT, viewModel.ui.value.text)
             assertNotNull(api.saved.lastOrNull())
+
+            api.grade = {
+                api.read = essay(graded = listOf(LEVELS_RESULT, LEVELS_RESULT))
+                result(LEVELS_RESULT)
+            }
+            viewModel.send()
+            advanceUntilIdle()
+            assertEquals(api.read.drafts, viewModel.ui.value.results)
         }
 
     private data class SaveExpectation(

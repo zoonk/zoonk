@@ -66,6 +66,7 @@ import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -83,6 +84,7 @@ internal fun WritingResultView(
     grade: WritingGrade,
     prompt: WritingPromptOutput,
     text: String,
+    firstDraft: WritingGrade? = null,
     eyebrow: String? = null,
     note: (@Composable () -> Unit)? = null,
 ) {
@@ -99,8 +101,9 @@ internal fun WritingResultView(
             val points = grade.points
             val zeroReason = grade.zeroReason
             when {
-                points != null -> PointsHeader(points, grade, prompt, text)
-                zeroReason != null -> ZeroHeader(zeroReason)
+                points != null -> PointsHeader(points, grade, prompt, text, firstDraft)
+                zeroReason != null -> ZeroHeader(zeroReason, firstDraft)
+                firstDraft != null -> SectionHeader(stringResource(R.string.essay_after_feedback))
             }
             WritingProgress(grade)
             WritingNextStep(step, prompt.lines?.toInt(), headingFirst = points == null && zeroReason == null)
@@ -112,18 +115,43 @@ internal fun WritingResultView(
 
 /** "Your answer" over the score it would get, the same for every result that has one. */
 @Composable
-private fun ScoreHeading(readout: @Composable () -> Unit) {
+private fun ScoreHeading(
+    firstDraft: WritingGrade?,
+    readout: @Composable () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Eyebrow(stringResource(R.string.essay_your_answer))
+        Eyebrow(stringResource(if (firstDraft == null) R.string.essay_your_answer else R.string.essay_after_feedback))
         Column(
             Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             readout()
+            if (firstDraft != null) {
+                val first = firstDraft.points
+                val score =
+                    when {
+                        first != null -> {
+                            stringResource(
+                                R.string.essay_points_of,
+                                pointsRange(first.total.low, first.total.high, first.decimals, headline = true),
+                                formatPoints(first.max, currentLocale()),
+                            )
+                        }
+
+                        firstDraft.zeroReason != null -> {
+                            formatPoints(0.0, currentLocale())
+                        }
+
+                        else -> {
+                            null
+                        }
+                    }
+                score?.let { Text(factsLine(stringResource(R.string.essay_first_draft), it), style = MaterialTheme.typography.bodyMedium) }
+            }
             Text(
-                stringResource(R.string.essay_estimated_score),
+                stringResource(if (firstDraft == null) R.string.essay_estimated_score else R.string.essay_estimate_rule),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.balanced(),
             )
         }
     }
@@ -134,9 +162,12 @@ private fun ScoreHeading(readout: @Composable () -> Unit) {
  * notice's words. With no scale, the zero stands alone (main's `ZeroHeader`).
  */
 @Composable
-private fun ZeroHeader(reason: String) {
+private fun ZeroHeader(
+    reason: String,
+    firstDraft: WritingGrade?,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        ScoreHeading { PointsReadout(0.0, 0.0, max = null, decimals = 0) }
+        ScoreHeading(firstDraft) { PointsReadout(0.0, 0.0, max = null, decimals = 0) }
         Text(reason, style = MaterialTheme.typography.bodyLarge)
     }
 }
@@ -148,6 +179,7 @@ private fun PointsHeader(
     grade: WritingGrade,
     prompt: WritingPromptOutput,
     text: String,
+    firstDraft: WritingGrade?,
 ) {
     val errorCount = grade.errors.size
     val lines = grade.estimatedLines ?: estimateWritingLines(text, prompt.charactersPerLine.toInt())
@@ -160,7 +192,7 @@ private fun PointsHeader(
     val decimals = points.decimals
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        ScoreHeading { PointsReadout(points.total.low, points.total.high, points.max, decimals = decimals) }
+        ScoreHeading(firstDraft) { PointsReadout(points.total.low, points.total.high, points.max, decimals = decimals) }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             RangeMeter(points.total.low, points.total.high, points.max, minimumShare = share.takeIf { sameScale })
             val locale = currentLocale()
@@ -250,7 +282,7 @@ private fun WritingProgress(grade: WritingGrade) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (fixed.isNotEmpty()) {
             Text(
-                stringResource(R.string.essay_fixed, fixed.joinToString(", ") { grade.criterionName(it) }),
+                factsLine(stringResource(R.string.essay_improved), fixed.joinToString(", ") { grade.criterionName(it) }),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -442,7 +474,7 @@ private fun criteriaFooter(
     prompt: WritingPromptOutput,
 ): String? =
     when {
-        grade.points == null && prompt.criteria.all { it.points == null } -> stringResource(R.string.essay_no_points_in_notice)
+        grade.points == null && prompt.criteria.all { it.points == null } -> null
         grade.points == null && grade.turnedBack -> null
         grade.points == null -> stringResource(R.string.essay_graded_by_level_why)
         prompt.keySource == WritingPromptOutput.KeySource.NOTICE -> stringResource(R.string.essay_criteria_from_notice)

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type WrittenSample } from "../../learner/facts/written-samples";
+import { writtenHistory } from "../../plans/_utils/written-history";
 import { type EstimatedScore } from "../../preparation/estimated-score";
 import {
   calibrationFixture,
@@ -107,6 +108,33 @@ function sample({
 describe(projectWritten, () => {
   beforeEach(() => {
     calibration.current = calibrationFixture();
+  });
+
+  it("keeps the latest rewrite beside its first draft without changing either test estimate", () => {
+    const first = sample({ high: 2, key: "short", low: 2 });
+
+    const rewrite = (score: number) => {
+      const answer = sample({ high: score, key: "short", low: score, version: "rewrite" });
+      answer.answer.conditions.admissionId = String(score);
+      return answer;
+    };
+
+    const samples = [rewrite(21), rewrite(25), first];
+
+    expect(projectWritten({ objective: OBJECTIVE, samples, structure: CGU })).toMatchObject({
+      combined: null,
+      objective: { high: 68, low: 62 },
+      parts: [{ tasks: [{ range: { high: 2, low: 2 } }, { range: null }] }],
+    });
+
+    expect(writtenHistory(samples)).toMatchObject([
+      {
+        latestRewrite: { max: 30, range: { high: 21, low: 21 } },
+        max: 30,
+        range: { high: 2, low: 2 },
+        versions: 3,
+      },
+    ]);
   });
 
   it("retains the objective and measured question while naming the missing written task", () => {

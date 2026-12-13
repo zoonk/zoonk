@@ -57,6 +57,8 @@
     <string name="plan_today">Today</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
     <string name="plan_readout_prepared">%1$s prepared</string>
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
+    <string name="plan_readout_study">%1$s study progress</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s done</string>
     <string name="plan_you_are_here_suffix">, you are here</string>

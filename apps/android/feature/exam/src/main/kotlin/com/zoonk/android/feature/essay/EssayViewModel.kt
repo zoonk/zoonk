@@ -12,6 +12,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.Essay
+import com.zoonk.api.models.EssayDraftsInner
 import com.zoonk.api.models.SaveWritingDraft
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.WritingDraft
@@ -50,18 +51,10 @@ enum class WritingMode { Question, Write, Result, Refused }
 
 enum class WritingSend { Idle, Pending, Failed, SignUpRequired }
 
-/** A graded answer; [attemptId] is null until the essay is read again after its grade came in. */
-@Immutable
-data class GradedAnswer(
-    val grade: WritingResultOutput,
-    val text: String,
-    val attemptId: UUID?,
-)
-
 @Immutable
 data class EssayUi(
     /** The essay's graded answers, newest first; null until it and the text kept on the device are both in. */
-    val results: List<GradedAnswer>? = null,
+    val results: List<EssayDraftsInner>? = null,
     val mode: WritingMode = WritingMode.Question,
     val field: TextFieldState = TextFieldState(),
     val send: WritingSend = WritingSend.Idle,
@@ -87,7 +80,7 @@ data class EssayUi(
     val switched: Boolean = false,
 ) {
     val text get() = field.text.toString()
-    val latest: GradedAnswer? get() = results?.firstOrNull()
+    val latest: EssayDraftsInner? get() = results?.firstOrNull()
 
     /** It shows what it is and takes no answer; a block finished in this visit goes on to the session instead. */
     val closed: Boolean get() = readClosed && !finishing && !finished
@@ -168,12 +161,7 @@ class EssayViewModel(
             open()
             return
         }
-        mutableUi.update { ui ->
-            val read = essay.drafts.map { GradedAnswer(it.grade, it.text, it.attemptId) }
-            // A grade that came in before this read keeps its place until the read lists it.
-            val pending = ui.latest?.takeIf { it.attemptId == null && read.none { answer -> answer.text == it.text } }
-            ui.copy(results = listOfNotNull(pending) + read, readClosed = essay.closed)
-        }
+        mutableUi.update { it.copy(results = essay.drafts, readClosed = essay.closed) }
     }
 
     /** From the question: the field, with what was kept. */
@@ -245,11 +233,11 @@ class EssayViewModel(
             val request = sending.getOrPut(admissionId to text) { submission(admissionId, text, writingDuration()) }
             when (val result = withTimeoutOrNull(GRADING_TIMEOUT) { request.await() }) {
                 is MutationResult.Done -> {
-                    val recorded = recordedText(admissionId, result.value)
+                    val recorded = recordedDrafts(admissionId, result.value)
                     when {
                         recorded == null -> mutableUi.update { it.copy(send = WritingSend.Failed) }
-                        recorded != text -> replayed(admissionId, recorded, text, result.value)
-                        else -> graded(text, result.value)
+                        recorded.first().text != text -> replayed(admissionId, recorded, text)
+                        else -> graded(recorded)
                     }
                 }
 
@@ -272,8 +260,7 @@ class EssayViewModel(
         mutableUi.update { it.copy(rewriting = true, rewriteFailed = false) }
 
         viewModelScope.launch {
-            val attemptId = latest.attemptId ?: attemptOf(latest)
-            val started = attemptId?.let { store.start(blockId, it) }
+            val started = store.start(blockId, latest.attemptId)
             when (val answer = (started as? MutationResult.Done)?.value) {
                 is WritingStartAnswer.Ready -> {
                     admission = answer.admissionId
@@ -350,7 +337,7 @@ class EssayViewModel(
             revision = draft?.revision ?: 0
             savedText = draft?.text.orEmpty()
             val recovery = keptText
-            val results = essay.drafts.map { GradedAnswer(it.grade, it.text, it.attemptId) }
+            val results = essay.drafts
             val unsent =
                 recovery
                     ?.takeIf {
@@ -486,24 +473,14 @@ class EssayViewModel(
     /** Time on screen with the field, never what a device clock change or a day away adds. */
     private fun writingDuration(): Long = (writingMs + (writingSince?.elapsedNow()?.inWholeMilliseconds ?: 0)).coerceIn(0, MAX_DURATION_MS)
 
-    private suspend fun attemptOf(answer: GradedAnswer): UUID? {
-        essay.refresh()
-        val read = (essay.state.value as? LoadState.Loaded)?.value ?: return null
-        return read.drafts.firstOrNull { it.text == answer.text }?.attemptId
-    }
-
-    /** The text the server recorded with [grade], from the essay read by the store after submission. */
-    private fun recordedText(
+    private fun recordedDrafts(
         admissionId: UUID,
         grade: WritingResultOutput,
-    ): String? {
+    ): List<EssayDraftsInner>? {
         if (essay.freshState.value !is LoadState.Loaded) return null
         val read = (essay.state.value as? LoadState.Loaded)?.value ?: return null
         if (read.admissionId != admissionId || read.draft != null) return null
-        return read.drafts
-            .firstOrNull()
-            ?.takeIf { it.grade == grade }
-            ?.text
+        return read.drafts.takeIf { it.firstOrNull()?.grade == grade }
     }
 
     private fun submission(
@@ -514,16 +491,11 @@ class EssayViewModel(
         viewModelScope.async { store.submit(blockId, admissionId, text, durationMs).also { sending.remove(admissionId to text) } }
 
     /** The field is read-only while it's graded, so the grade shows and nothing is left unsent. */
-    private fun graded(
-        text: String,
-        grade: WritingResultOutput,
-    ) {
+    private fun graded(results: List<EssayDraftsInner>) {
         closeAdmission()
         mutableUi.update { ui ->
-            val results = ui.results.orEmpty()
-            val known = results.firstOrNull()?.let { it.text == text && it.grade == grade } == true
             ui.copy(
-                results = if (known) results else listOf(GradedAnswer(grade, text, null)) + results,
+                results = results,
                 send = WritingSend.Idle,
                 saveFailed = false,
                 field = TextFieldState(),
@@ -540,17 +512,15 @@ class EssayViewModel(
      */
     private suspend fun replayed(
         admissionId: UUID,
-        recorded: String,
+        recorded: List<EssayDraftsInner>,
         changed: String,
-        grade: WritingResultOutput,
     ) {
         val recovery = KeptWriting(changed, revision, admissionId.toString(), replayed = true, version = UUID.randomUUID().toString())
         closeAdmission()
         replaceKept(recovery).join()
         mutableUi.update { ui ->
-            val results = ui.results.orEmpty().filter { it.text != recorded }
             ui.copy(
-                results = listOf(GradedAnswer(grade, recorded, null)) + results,
+                results = recorded,
                 send = WritingSend.Idle,
                 saveFailed = false,
                 field = TextFieldState(),

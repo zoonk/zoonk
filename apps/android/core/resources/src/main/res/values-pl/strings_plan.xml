@@ -223,6 +223,7 @@
   "plan_prerequisites_description": "8673f686ef5bd3205d5768317e06da254ea0c44505aaa5dc66136097a298dc9c",
   "plan_readout_done": "600242e698aea7589e182d4b81f02195e609558d4e0912c8505b38787d3ae4dc",
   "plan_readout_prepared": "3368cbaaf6c51ff7469b9faf2b0e9e8c4eccfb6cecc0c8e55fe7b9a7c92db49f",
+  "plan_readout_study": "e6ef296d3370155a645446fb2792bb5ad8149089f0084e58ccb8ba51e02c8b47",
   "plan_recommended": "552662706560725d162abb16a21b5a032eff637e13a7b1dc0214f7e5ee8b9782",
   "plan_remembered": "6786ee38304e9a747fd3a7a5b551f8f120c8f86ad8b3aa4cc1751ec7bf9ecb56",
   "plan_remove_focus": "496ceb7f252211ede1028b29435bfc9845d9909e39074f9dc487f2f75e1f9951",
@@ -377,6 +378,8 @@
     <string name="plan_today">Dziś</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
     <string name="plan_readout_prepared">%1$s przygotowania</string>
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
+    <string name="plan_readout_study">Postęp w nauce: %1$s</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s ukończone</string>
     <string name="plan_you_are_here_suffix">, jesteś tutaj</string>

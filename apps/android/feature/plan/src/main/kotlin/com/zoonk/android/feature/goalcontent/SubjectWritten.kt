@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
+import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.feature.writing.readableMinimum
@@ -42,6 +45,7 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PathSyllabusSubject
+import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
 import com.zoonk.api.models.WrittenPractice
@@ -96,22 +100,17 @@ internal fun LazyListScope.subjectWritten(
                     val lines = answer.lines?.toInt()
                     val estimated = answer.estimatedLines?.toInt()
                     val versions = answer.versions.toInt()
-                    val criteria = answer.criteria?.takeIf { answer.range == null }
+                    val first = versionScore(answer.range, answer.max, answer.decimals, answer.criteria?.complete, answer.criteria?.total)
+                    val latest =
+                        answer.latestRewrite?.let {
+                            versionScore(it.range, it.max, it.decimals, it.criteria?.complete, it.criteria?.total)
+                        }
                     ListRow(
                         headline = { Text(answer.title) },
                         onClick = { openAnswer(answer.attemptId) },
                         supporting = {
-                            // A levels answer's result is its own line: as a trailing value it would squeeze the title on a phone.
-                            criteria?.let {
-                                Text(
-                                    pluralStringResource(
-                                        R.plurals.essay_criteria_complete,
-                                        it.total.toInt(),
-                                        it.complete.toInt(),
-                                        it.total.toInt(),
-                                    ),
-                                )
-                            }
+                            first?.let { Text(if (latest == null) it else factsLine(stringResource(R.string.essay_first_draft), it)) }
+                            latest?.let { Text(factsLine(stringResource(R.string.essay_after_feedback), it)) }
                             Text(
                                 factsLine(
                                     stringResource(R.string.essay_short_exercise).takeIf {
@@ -146,20 +145,31 @@ internal fun LazyListScope.subjectWritten(
                                 ),
                             )
                         },
-                        meta =
-                            answer.range?.let {
-                                {
-                                    Text(
-                                        pointsRange(it.low, it.high, answer.decimals?.toInt() ?: 0),
-                                        style = MaterialTheme.zoonkType.data,
-                                    )
-                                }
-                            },
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun versionScore(
+    range: WritingRangeOutput?,
+    max: Double?,
+    decimals: Long?,
+    complete: Long?,
+    total: Long?,
+): String? {
+    if (range != null) {
+        val score = pointsRange(range.low, range.high, decimals?.toInt() ?: 0, headline = true)
+        return if (max == null) {
+            stringResource(R.string.essay_points, score)
+        } else {
+            stringResource(R.string.essay_points_of, score, formatPoints(max, currentLocale()))
+        }
+    }
+    if (total == null || complete == null) return null
+    return pluralStringResource(R.plurals.essay_criteria_complete, total.toInt(), complete.toInt(), total.toInt())
 }
 
 /**
@@ -222,10 +232,13 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            if (range != null && max != null) {
+            if (range != null) {
                 PointsReadout(range.low, range.high, max, decimals = decimals)
             } else {
-                Text(stringResource(R.string.essay_not_measured), style = MaterialTheme.typography.titleLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("—", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.displaySmall)
+                    Text(stringResource(R.string.essay_not_measured), style = MaterialTheme.typography.bodyMedium)
+                }
             }
             max?.let { RangeMeter(range?.low, range?.high, it, minimumShare = share) }
             minimumLine?.let {
@@ -237,20 +250,27 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
             }
             WrittenStandingLine(points)
         }
-        Column {
-            points.tasks.forEachIndexed { index, task ->
-                if (index > 0) HorizontalDivider()
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        writingTaskName(task.writingTask?.toName(), task.name),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    PointsValue(task.range?.low, task.range?.high, task.max, decimals = decimals)
+        if (points.tasks.size > 1) {
+            Column {
+                points.tasks.forEachIndexed { index, task ->
+                    if (index > 0) HorizontalDivider()
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            writingTaskName(task.writingTask?.toName(), task.name),
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        if (task.range == null || task.max == null) {
+                            val label = stringResource(R.string.essay_not_measured)
+                            Text("—", Modifier.clearAndSetSemantics { contentDescription = label })
+                        } else {
+                            PointsValue(task.range?.low, task.range?.high, task.max, decimals = decimals)
+                        }
+                    }
                 }
             }
         }

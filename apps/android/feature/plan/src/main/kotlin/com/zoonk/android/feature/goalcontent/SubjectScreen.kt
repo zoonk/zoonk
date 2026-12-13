@@ -255,7 +255,7 @@ internal fun SubjectPage(
         title = subject.shortName,
         onBack = actions.back,
         hero = { SubjectHero(syllabus, subject, written) },
-        aside = { SubjectAside(syllabus, subject, today, written) },
+        aside = { SubjectAside(syllabus, subject, written) },
         ask = ask,
         menu = menu,
         action =
@@ -273,9 +273,7 @@ internal fun SubjectPage(
 
         subjectChapters(subject, today, actions)
 
-        item(key = "more", contentType = "more") { SubjectMore(syllabus, subject, actions) }
-
-        item(key = "written", contentType = "written") { SubjectWrittenPractice(syllabus, subject, writes, actions) }
+        item(key = "more", contentType = "more") { SubjectMore(syllabus, subject, actions, writes) }
 
         subjectMatrix(subject.matrix)
     }

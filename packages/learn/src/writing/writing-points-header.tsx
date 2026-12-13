@@ -11,6 +11,7 @@ import {
   StepRow,
   StepRows,
 } from "../_components/step-card";
+import { FactSegments } from "../_components/task-meta";
 import { useFormatScore } from "../essay/essay-labels";
 import { getMinimumPoints, getMinimumShare } from "./minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "./points-readout";
@@ -61,13 +62,49 @@ function PartMinimum({
   );
 }
 
-function ScoreHeader({ children }: { children: React.ReactNode }) {
+function ScoreHeader({
+  children,
+  firstDraft,
+}: {
+  children: React.ReactNode;
+  firstDraft?: WritingResult;
+}) {
   const t = useExtracted();
+  const formatScore = useFormatScore();
+  const formatRange = useFormatPointsRange();
+
+  function draftScore() {
+    if (firstDraft?.kind !== "points") {
+      return firstDraft?.zeroReason ? formatScore(0) : null;
+    }
+
+    return t("{range} of {max}", {
+      max: formatScore(firstDraft.max),
+      range: formatRange(firstDraft.total, { decimals: firstDraft.decimals, kind: "estimate" }),
+    });
+  }
+
+  const firstScore = draftScore();
 
   return (
     <StepHeader>
-      <LabeledStepTitle label={t("Your answer")}>{children}</LabeledStepTitle>
-      <StepDetail className="text-sm">{t("Estimated score")}</StepDetail>
+      <LabeledStepTitle label={firstDraft ? t("After feedback") : t("Your answer")}>
+        {children}
+      </LabeledStepTitle>
+      {firstDraft ? (
+        <>
+          {firstScore && (
+            <StepDetail className="text-sm">
+              <FactSegments facts={[t("First draft"), firstScore]} />
+            </StepDetail>
+          )}
+          <StepDetail className="text-sm text-pretty">
+            {t("Your estimate uses first drafts on new questions, before feedback.")}
+          </StepDetail>
+        </>
+      ) : (
+        <StepDetail className="text-sm">{t("Estimated score")}</StepDetail>
+      )}
     </StepHeader>
   );
 }
@@ -84,10 +121,10 @@ function ZeroRule({ reason }: { reason: string }) {
  * An answer graded in levels that breaks one of the exam's zero rules: the zero, then the rule in
  * the notice's words. With no scale, the zero stands alone.
  */
-export function ZeroHeader({ reason }: { reason: string }) {
+export function ZeroHeader({ firstDraft, reason }: { firstDraft?: WritingResult; reason: string }) {
   return (
     <StepCard className="items-stretch">
-      <ScoreHeader>
+      <ScoreHeader firstDraft={firstDraft}>
         <PointsReadout range={{ high: 0, low: 0 }} />
       </ScoreHeader>
       <ZeroRule reason={reason} />
@@ -97,10 +134,12 @@ export function ZeroHeader({ reason }: { reason: string }) {
 
 /** The total as a range on the question's scale, then what it's made of, so the parts never contradict it. */
 export function PointsHeader({
+  firstDraft,
   grade,
   prompt,
   text,
 }: {
+  firstDraft?: WritingResult;
   grade: Points;
   prompt: WritingPrompt;
   text: string;
@@ -116,7 +155,7 @@ export function PointsHeader({
 
   return (
     <StepCard className="items-stretch">
-      <ScoreHeader>
+      <ScoreHeader firstDraft={firstDraft}>
         <PointsReadout decimals={grade.decimals} max={grade.max} range={grade.total} />
       </ScoreHeader>
 

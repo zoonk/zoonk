@@ -50,11 +50,14 @@ private struct SubjectWrittenPoints: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
 
-        if let range = points.range, let max = points.max {
-          PointsReadout(range: range, max: max, decimals: decimals)
+        if let range = points.range {
+          PointsReadout(range: range, max: points.max, decimals: decimals)
         } else {
-          Text("Not measured yet", tableName: "Plan")
-            .typeStyle(.stepHeading)
+          HStack(spacing: 12) {
+            Text(verbatim: "—").typeStyle(.readout).accessibilityHidden(true)
+            Text("Not measured yet", tableName: "Plan")
+              .typeStyle(.note).foregroundStyle(.mutedForeground)
+          }
         }
 
         if let max = points.max {
@@ -78,14 +81,15 @@ private struct SubjectWrittenPoints: View {
       }
       .padding(.vertical, 4)
 
-      ForEach(points.tasks) { task in
+      ForEach(points.tasks.count > 1 ? points.tasks : []) { task in
         LabeledContent {
           if let range = task.range, let max = task.max {
             Text(verbatim: WritingLabels.range(range, of: max, decimals: decimals))
               .typeStyle(.data)
               .foregroundStyle(Color(.foreground))
           } else {
-            Text("Not measured yet", tableName: "Plan")
+            Text(verbatim: "—")
+              .accessibilityLabel(Text("Not measured yet", tableName: "Plan"))
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
           }
@@ -202,17 +206,9 @@ private struct SubjectWrittenAnswers: View {
             router.open(.writingAnswer(attemptId: answer.attemptId))
           } label: {
             ListRow(
-              Text(answer.title), description: criteriaResult(answer).map { Text($0) },
+              Text(answer.title), description: scores(answer).map { Text(verbatim: $0) },
               descriptionFacts: facts(answer)
-            ) {
-              EmptyView()
-            } trailing: {
-              if let range = answer.range {
-                Text(verbatim: WritingLabels.range(range, decimals: answer.decimals))
-                  .typeStyle(.data)
-                  .foregroundStyle(Color(.foreground))
-              }
-            }
+            )
             .disclosureChevron()
           }
         }
@@ -242,9 +238,33 @@ private struct SubjectWrittenAnswers: View {
     }
   }
 
-  /// A levels answer's result, on its own line: as a trailing value it would squeeze the title.
-  private func criteriaResult(_ answer: GoalPlan.WrittenPractice.Subject.Answer) -> String? {
-    guard let criteria = answer.criteria, answer.range == nil else { return nil }
+  private typealias Answer = GoalPlan.WrittenPractice.Subject.Answer
+
+  private func scores(_ answer: Answer) -> String? {
+    let first = result(
+      answer.range, max: answer.max, decimals: answer.decimals, criteria: answer.criteria)
+    guard let rewrite = answer.latestRewrite,
+      let latest = result(
+        rewrite.range, max: rewrite.max, decimals: rewrite.decimals, criteria: rewrite.criteria)
+    else { return first }
+
+    return [
+      first.map { [String(localized: "First draft", table: "Essay"), $0].joinedFacts() },
+      [String(localized: "After feedback", table: "Essay"), latest].joinedFacts(),
+    ].compactMap { $0 }.joined(separator: "\n")
+  }
+
+  private func result(
+    _ range: WritingRange?, max: Double?, decimals: Int?, criteria: Answer.Criteria?
+  ) -> String? {
+    if let range {
+      if let max {
+        return WritingLabels.range(range, of: max, decimals: decimals, headline: true)
+      }
+      let score = WritingLabels.range(range, decimals: decimals, headline: true)
+      return String(localized: "\(score) points", table: "Essay")
+    }
+    guard let criteria else { return nil }
 
     return String(
       localized: "\(String(criteria.complete)) of \(String(criteria.total)) criteria complete",

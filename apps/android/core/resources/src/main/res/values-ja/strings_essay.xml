@@ -3,6 +3,7 @@
 {
   "essay_about_lines": "0bab9e889a920cb8d659b67919ee38ec2c7a410771c50887331eaf0ac6c5737c",
   "essay_about_time": "361f5935b365e9840c06dfcc9dbca95850987a6783d6b4ac9b8a9c68c56656b4",
+  "essay_after_feedback": "14837bd8618aafa7bea13bfac0d10ad5605ca5a1d41b801ca41dbe98b22ece43",
   "essay_back_on": "856adbafb8ca883483c76789a3757295e158c6046b87a9585c1e5649883f5689",
   "essay_back_to_today": "08800daefd37f4afb780f5e35f21fddebb6e1ae719f1b6b6f971f5bd7339ce14",
   "essay_back_tomorrow": "f5ab399b3492262d4a07ae3cc0e90b3d3f956c0fbc0ffbdefbe115c49a4e67e6",
@@ -21,10 +22,11 @@
   "essay_criteria_not_counted": "14055eec16251e89601f74729fb9c8cca9de6fe5e80dda8e524cb60455683038",
   "essay_depends_on_choice": "9d2906fce3b8ca0b8b529fa4d41e3fb86b67d3dabe6c4150b818aa7c58eabfda",
   "essay_errors": "146cac22d674fdb717dcb6f154660e5f66605129dc9f58c05696c8721feb5557",
+  "essay_estimate_rule": "5912d6b3f813d38a39267e7cbbf1f638921c21395ea862fddaf50bb23128a244",
   "essay_estimated_score": "1ed0850d416158ef65a9cf0c0181950dafb5ed7fd40131f19c319e2b95fb0107",
   "essay_exercise_failed": "2b01dc2d857cb0d3abda5250ed60bca05bb458dbdc67da634dae08de283c0033",
   "essay_finish_failed": "b19dde046ab7a10b0b6a1cddf8a0bd7f3afe04d2a79840a50883dfd6f487b6da",
-  "essay_fixed": "4077cf30442054c33c30276a0e370b8f8fa33aeb728e9b3979c41f8f56d13893",
+  "essay_first_draft": "3077892bb5f9527d2f7f7ca6e9e6ac8a052d76511865428067e6178610e2038a",
   "essay_for_example": "9fc4bdd101b4885d7b209e25c0c631d7b6e1ed13decd6f4db634fb7ce9eb24a0",
   "essay_from_notice": "29f745350613af0f8792efd0d2c7b64dc13d8a1a1a4b729f1aace24bdca0f215",
   "essay_from_notice_practice_key": "2beedb9edfd281dfc4accdfc8d41d842d1fea78a423ba2fc2ff99aeecf26637e",
@@ -37,6 +39,7 @@
   "essay_grading": "6e3d5ae237b8798a518f76cae53ba54bcf272b0c7eef87f528a55a1b6fb25d04",
   "essay_grading_criteria": "cc1caf1e3e648ebbf10f0e1d6f8553c08fa04cb3a2beff8f07b1230bfae3b9ad",
   "essay_grading_slow": "0acd57be14434755c0fba3a865027ba05831b2680b7237a92db01b48128b2298",
+  "essay_improved": "81c1a6192b0f8ce58430f68aa6813699b35ee9650d621fff04bde1bb169467eb",
   "essay_judged_on": "1dec3f545123817906b003c8809dad515c529b2bcc5f92f34c06f62853287ddc",
   "essay_keep_writing": "95247fbd8621ae7e029016a62022ef2b2444c87b209d7cf5b7583622019b6802",
   "essay_language_errors": "b9eb56857210d14ccde45128812fec6b40a0d2fa81ba5046614ea10beb9bd591",
@@ -59,7 +62,6 @@
   "essay_more_tomorrow": "6e3c42751ffd9fb1904b52a63fbba3baf698c20fea62e86fe676c7037f4c4ae7",
   "essay_next_step": "59fef5bc255c8a8e5bd5dde690d8910f6e8e02e9db868f03f36cca82182b70d3",
   "essay_no_more_grading": "e1a118804343d1c8065d66b51ddfd2f6ed2cbee2a32222eb015863632078bedb",
-  "essay_no_points_in_notice": "5e53cf0b349889f52bb3d4aa998be9454e8317afca2b44aad5e43c73bd26b223",
   "essay_not_measured": "abf001e3cced8700444ab6c10a3ec3ec3730e61c60ec85ebe03a78deec03856d",
   "essay_not_saved": "93902eebd2b87e46ea77fb360bdfa870a4bf4a5323f0449534ffc6cba9127c4b",
   "essay_nothing_left": "a51dbc0d710985d6a2e9cf88c681e179060d843e4a2afebfcb2b0a1102a38ff3",
@@ -240,7 +242,10 @@
     <string name="essay_minus_range">−%1$s〜−%2$s</string>
     <!-- Points language errors may take away, from none, such as "0.0 to −0.4". -->
     <string name="essay_zero_to_minus">%1$s〜−%2$s</string>
-    <string name="essay_fixed">改善した項目：%1$s</string>
+    <string name="essay_improved">改善した点</string>
+    <string name="essay_after_feedback">フィードバック後</string>
+    <string name="essay_first_draft">初稿</string>
+    <string name="essay_estimate_rule">予想得点には、新しい問題にフィードバックを受ける前に書いた最初の解答を使います。</string>
     <string name="essay_still_to_work_on">引き続き取り組む項目：%1$s</string>
     <string name="essay_next_step">次のステップ</string>
     <string name="essay_what_to_rewrite">書き直すところ</string>
@@ -277,7 +282,6 @@
     <string name="essay_level_partial">一部達成</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">未達</string>
-    <string name="essay_no_points_in_notice">試験要項には、各採点基準の配点が記載されていません。</string>
     <string name="essay_criteria_from_notice">採点基準と配点は試験要項に記載されています。</string>
     <string name="essay_criteria_from_notice_practice_key">採点基準と配点は試験要項に記載されています。解答例は練習用にこちらで用意しています。</string>
     <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->

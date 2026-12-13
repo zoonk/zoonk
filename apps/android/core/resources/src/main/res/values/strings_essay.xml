@@ -124,7 +124,10 @@
     <string name="essay_minus_range">−%1$s to −%2$s</string>
     <!-- Points language errors may take away, from none, such as "0.0 to −0.4". -->
     <string name="essay_zero_to_minus">%1$s to −%2$s</string>
-    <string name="essay_fixed">Fixed: %1$s</string>
+    <string name="essay_improved">You improved</string>
+    <string name="essay_after_feedback">After feedback</string>
+    <string name="essay_first_draft">First draft</string>
+    <string name="essay_estimate_rule">Your estimate uses first drafts on new questions, before feedback.</string>
     <string name="essay_still_to_work_on">Still to work on: %1$s</string>
     <string name="essay_next_step">Next step</string>
     <string name="essay_what_to_rewrite">What to rewrite</string>
@@ -163,7 +166,6 @@
     <string name="essay_level_partial">Partly</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Missing</string>
-    <string name="essay_no_points_in_notice">The exam notice doesn\'t say how many points each criterion is worth.</string>
     <string name="essay_criteria_from_notice">Criteria and points from the exam notice.</string>
     <string name="essay_criteria_from_notice_practice_key">Criteria and points from the exam notice. The answer key is ours, for practice.</string>
     <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->

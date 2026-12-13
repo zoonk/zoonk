@@ -223,6 +223,7 @@
   "plan_prerequisites_description": "d178c183d7074c2a41e8f37b6cd6c205d6f6893c6d0b4e57103239f6b4580f7f",
   "plan_readout_done": "b816568d01f22d3393357c0bea2cef9083d61ee2c852c30e9671d5d833fa255d",
   "plan_readout_prepared": "8105a9eaec2e3dcbde7eca2d07ef62f8d8551535be06f2aeed6877046824537a",
+  "plan_readout_study": "a8c3a2e6b7297aa20c060a55bc6e1591e5202e678abf4ed88b10c67111423a61",
   "plan_recommended": "22950871e020e78c8570ba714e26857e35ec984a23c47a95a6d38f503a155b4a",
   "plan_remembered": "6699768479523d91b714af1045bdff4f9f496718602ba9ec19de8cca94b476d9",
   "plan_remove_focus": "2748a1fcdbc2bbbee670ec240a41c4a1bf28da97eb1287dfda0ffdecb191e019",
@@ -368,6 +369,8 @@
     <string name="plan_today">今日</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
     <string name="plan_readout_prepared">準備状況：%1$s</string>
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
+    <string name="plan_readout_study">%1$sの学習進捗</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">完了：%1$s</string>
     <string name="plan_you_are_here_suffix">、現在地</string>

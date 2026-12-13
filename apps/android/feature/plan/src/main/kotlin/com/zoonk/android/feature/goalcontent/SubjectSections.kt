@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -79,12 +78,6 @@ import com.zoonk.api.models.WrittenPracticeSubjectsInner
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
-/**
- * Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40% done" where nothing is
- * tested), what it rests on at the end ("11 of 15 right"), and the bar under both. An exam subject out of the plan
- * keeps its preparation, since the exam still tests it; any other subject out of it has nothing to show.
- */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SubjectReadouts(
     subject: PathSyllabusSubject,
@@ -98,31 +91,25 @@ internal fun SubjectReadouts(
     val mastery = subject.mastery?.takeIf { it.answered > 0 }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.Bottom,
-        ) {
-            Readout(
-                stringResource(
-                    if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_prepared,
-                    formatProgressShare(bar.studied, locale),
-                ),
-                style = MaterialTheme.typography.displaySmall,
-            )
-            mastery?.let {
-                Readout(
-                    stringResource(
-                        R.string.goalcontent_right_of_answered,
-                        formatNumber(it.correct.toDouble(), locale),
-                        formatNumber(it.answered.toDouble(), locale),
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-        }
+        Readout(
+            stringResource(
+                if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study,
+                formatProgressShare(bar.studied, locale),
+            ),
+            style = MaterialTheme.typography.displaySmall,
+        )
         CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.height(8.dp))
+        mastery?.let {
+            Text(
+                stringResource(
+                    R.string.goalcontent_right_of_answered,
+                    formatNumber(it.correct.toDouble(), locale),
+                    formatNumber(it.answered.toDouble(), locale),
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 
@@ -218,33 +205,11 @@ private fun SaveFailed() {
     )
 }
 
-/** When the exam's written tests are practiced, on a written test's own page while the plan teaches it. */
-@Composable
-internal fun SubjectWrittenPractice(
-    syllabus: PathSyllabus,
-    subject: PathSyllabusSubject,
-    writes: SubjectWrites,
-    actions: SubjectActions,
-) {
-    val practice = syllabus.writtenPractice ?: return
-    if (subject.isExtra || subject.notPlannedReason?.value != null || subject.areas.none { it in practice.parts }) return
-
-    WrittenCadenceChoice(
-        practice = practice,
-        asked = writes.tappedCadence,
-        pending = writes.tappedCadence != null,
-        failed = writes.cadenceFailed,
-        onChange = actions.setCadence,
-        modifier = Modifier.padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 20.dp),
-    )
-}
-
 /** Main's subject aside, from 72rem: a written part's standing and the subject's details. */
 @Composable
 internal fun ColumnScope.SubjectAside(
     syllabus: PathSyllabus,
     subject: PathSyllabusSubject,
-    today: LocalDate,
     written: WrittenPracticeSubjectsInner? = null,
 ) {
     // A written test leads with where it stands in points or levels: lessons are a small part of its time.
@@ -253,8 +218,8 @@ internal fun ColumnScope.SubjectAside(
     }
 
     // Details only when there's one to show: a written test has no question count, date or known lessons.
-    if (subject.questions?.let { it > 0 } == true || subject.lessonsKnown > 0) {
-        AsideSection(stringResource(R.string.goalcontent_details)) { SubjectDetails(syllabus, subject, today) }
+    if ((written == null && subject.questions?.let { it > 0 } == true) || subject.lessonsKnown > 0) {
+        AsideSection(stringResource(R.string.goalcontent_details)) { SubjectDetails(syllabus, subject, written == null) }
     }
 }
 
@@ -262,12 +227,12 @@ internal fun ColumnScope.SubjectAside(
 private fun SubjectDetails(
     syllabus: PathSyllabus,
     subject: PathSyllabusSubject,
-    today: LocalDate,
+    showQuestions: Boolean,
 ) {
     val locale = currentLocale()
 
     fun number(value: Number) = formatNumber(value.toDouble(), locale)
-    val questions = subject.questions?.takeIf { it > 0 }
+    val questions = subject.questions?.takeIf { showQuestions && it > 0 }
     val edition = syllabus.questionsSource?.edition
 
     Column {
@@ -445,9 +410,14 @@ internal fun SubjectMore(
     syllabus: PathSyllabus,
     subject: PathSyllabusSubject,
     actions: SubjectActions,
+    writes: SubjectWrites,
 ) {
     val openMindMaps = actions.openMindMaps
-    if (openMindMaps == null && subject.topics.isEmpty()) return
+    val practice =
+        syllabus.writtenPractice?.takeIf { writing ->
+            !subject.isExtra && subject.notPlannedReason?.value == null && subject.areas.any { it in writing.parts }
+        }
+    if (openMindMaps == null && subject.topics.isEmpty() && practice == null) return
 
     Column(Modifier.padding(top = SECTION_GAP)) {
         openMindMaps?.let { open ->
@@ -460,6 +430,18 @@ internal fun SubjectMore(
         if (subject.topics.isNotEmpty()) {
             if (openMindMaps != null) ListDivider()
             TopicsRow(syllabus, subject, actions)
+        }
+        if (practice != null) {
+            if (openMindMaps != null || subject.topics.isNotEmpty()) ListDivider()
+            WrittenCadenceChoice(
+                practice = practice,
+                asked = writes.tappedCadence,
+                pending = writes.tappedCadence != null,
+                failed = writes.cadenceFailed,
+                onChange = actions.setCadence,
+                inList = true,
+            )
+            if (writes.cadenceFailed) SaveFailed()
         }
     }
 }

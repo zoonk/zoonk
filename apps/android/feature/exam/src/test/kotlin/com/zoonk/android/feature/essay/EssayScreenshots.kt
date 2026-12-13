@@ -101,7 +101,21 @@ class EssayScreenshots {
         grade: String,
         dark: Boolean = false,
         status: String = "active",
-    ) = show(name, essay(graded = listOf(grade), status = status), dark) { viewModel, ui, essay ->
+    ) = show(
+        name,
+        essay(
+            graded =
+                if (grade ==
+                    POINTS_RESULT
+                ) {
+                    listOf(grade, ZEROED_RESULT)
+                } else {
+                    listOf(grade)
+                },
+            status = status,
+        ),
+        dark,
+    ) { viewModel, ui, essay ->
         ui.latest?.let { WritingResultScreen(essay, ui, it, false, 0, viewModel, rememberAppNavigator()) {} }
     }
 

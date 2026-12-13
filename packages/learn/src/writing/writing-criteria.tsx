@@ -102,7 +102,7 @@ function useCriteriaFooter(prompt: WritingPrompt, grade: WritingResult): string 
   const t = useExtracted();
 
   if (grade.kind === "levels" && prompt.criteria.every(({ points }) => points === null)) {
-    return t("The exam notice doesn't say how many points each criterion is worth.");
+    return null;
   }
 
   if (grade.kind === "levels") {

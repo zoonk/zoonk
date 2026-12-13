@@ -74,9 +74,9 @@ private val natureSubject =
     """
     {"areas":["Natural sciences"],"chapters":[${natureChapters.joinToString(",")}],"displayWeight":null,
      "group":"Day 2","imageUrl":null,"key":"natural-sciences","lessonsDone":6,"lessonsKnown":4,"lessonsTotal":40,
-     "mastery":{"answered":8,"correct":6},
+     "mastery":{"answered":21,"correct":16},
      "covers":[],"matrix":["Competency 1 – Understand the natural sciences and their technologies","H1 - Recognize physical phenomena in everyday situations","H2 - Relate energy to its transformations","Competency 2 – Apply scientific methods","H3 - Interpret experiment data","Competency 3 – Weigh the environment's balance"],
-     "name":"Natural sciences and their technologies","nextDate":"2026-10-29","notPlannedReason":null,"preparation":0.42,
+     "name":"Natural sciences and their technologies","nextDate":"2026-10-29","notPlannedReason":null,"preparation":0.37,
      "questions":45,"share":0.25,"sharedWith":[],"shortName":"Natural sciences","source":"notice",
      "topicFrequencySource":{"basis":"ENEM 2009–2024","title":null,"url":"https://www.qconcursos.com/enem"},
      "topics":[$natureTopics],"topicsKnown":1,"topicsStudied":2}
@@ -104,9 +104,10 @@ private val writtenEssay =
       {"date":"2026-11-14","contentShare":0.6,"presentationShare":0.72,"errors":4},
       {"date":"2026-11-19","contentShare":0.64,"presentationShare":0.75,"errors":3}],
      "answers":[{"attemptId":"00000000-0000-4000-8000-0000000000c1","date":"2026-11-19","lines":30,"range":{"low":17,"high":19},
+       "max":30,"latestRewrite":{"range":{"low":21,"high":21},"max":30,"decimals":0},
        "taskKey":"short","title":"Transparency and access to information","versions":2,"estimatedLines":25,"decimals":0},
       {"attemptId":"00000000-0000-4000-8000-0000000000c2","date":"2026-11-14","lines":60,"range":{"low":37,"high":42},
-       "taskKey":"long","title":"Accountability of public managers","versions":1,"estimatedLines":52,"decimals":0},
+       "max":70,"taskKey":"long","title":"Accountability of public managers","versions":1,"estimatedLines":52,"decimals":0},
       {"attemptId":"00000000-0000-4000-8000-0000000000c3","date":"2026-11-12","lines":30,"range":null,"criteria":{"complete":2,"total":4},
        "taskKey":"short","title":"Internal and external control","versions":1,"estimatedLines":6,"unit":"drill"}],
      "writeActions":[{"taskKey":"short","availability":{"status":"available"}}]}

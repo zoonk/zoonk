@@ -98,8 +98,10 @@ function WritingProgress({ grade }: { grade: WritingResult }) {
     <StepRows aria-label={t("Since your last version")}>
       {fixed.length > 0 && (
         <StepRow>
-          <span className="text-success-text min-w-0 flex-1">
-            {t("Fixed: {criteria}", { criteria: fixed.map((id) => name(id)).join(", ") })}
+          <span className="min-w-0 flex-1">
+            <span className="text-success-text font-medium">{t("You improved")}</span>
+            {" · "}
+            {fixed.map((id) => name(id)).join(", ")}
           </span>
         </StepRow>
       )}
@@ -122,6 +124,7 @@ function WritingProgress({ grade }: { grade: WritingResult }) {
  */
 export function WritingResultView({
   eyebrow,
+  firstDraft,
   grade,
   note,
   prompt,
@@ -129,11 +132,14 @@ export function WritingResultView({
 }: {
   /** Which answer this is, where a result shows several (a written test). */
   eyebrow?: string | null;
+  firstDraft?: WritingResult;
   grade: WritingResult;
   note?: React.ReactNode;
   prompt: WritingPrompt;
   text: string;
 }) {
+  const t = useExtracted();
+
   return (
     <div className="flex flex-col gap-10" data-slot="writing-result">
       <div className="flex flex-col gap-6">
@@ -144,8 +150,15 @@ export function WritingResultView({
             {note}
           </div>
         )}
-        {grade.kind === "points" && <PointsHeader grade={grade} prompt={prompt} text={text} />}
-        {grade.kind === "levels" && grade.zeroReason && <ZeroHeader reason={grade.zeroReason} />}
+        {grade.kind === "points" && (
+          <PointsHeader firstDraft={firstDraft} grade={grade} prompt={prompt} text={text} />
+        )}
+        {grade.kind === "levels" && grade.zeroReason && (
+          <ZeroHeader firstDraft={firstDraft} reason={grade.zeroReason} />
+        )}
+        {firstDraft && grade.kind === "levels" && !grade.zeroReason && (
+          <PageSectionTitle>{t("After feedback")}</PageSectionTitle>
+        )}
         {/* A zeroed answer's one step is the rule it broke: no criterion to compare yet. */}
         {getNextStep({ grade, text }).kind !== "zero" && <WritingProgress grade={grade} />}
         <WritingNextStep grade={grade} lines={prompt.lines} text={text} />

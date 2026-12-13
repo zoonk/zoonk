@@ -30,25 +30,23 @@ export function SubjectWrittenPractice({
   }
 
   return (
-    <div>
-      <WrittenCadenceChoice
-        onChange={(cadence, answered) => {
-          startTransition(async () => {
-            const { data: saved } = await safeAsync(() => actions.setWrittenCadence(cadence));
+    <WrittenCadenceChoice
+      onChange={(cadence, answered) => {
+        startTransition(async () => {
+          const { data: saved } = await safeAsync(() => actions.setWrittenCadence(cadence));
 
-            // Updates after an `await` join the transition only when started in one again.
-            startTransition(() => {
-              if (!saved) {
-                saveFailed();
-              }
+          // Updates after an `await` join the transition only when started in one again.
+          startTransition(() => {
+            if (!saved) {
+              saveFailed();
+            }
 
-              answered();
-            });
+            answered();
           });
-        }}
-        pending={isPending}
-        practice={practice}
-      />
-    </div>
+        });
+      }}
+      pending={isPending}
+      practice={practice}
+    />
   );
 }

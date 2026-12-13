@@ -223,6 +223,7 @@
   "plan_prerequisites_description": "8721e427cde64dedadf65f93beddbc9f528393c3e81038417a8a87cc284d767a",
   "plan_readout_done": "3c896159d86dd565486b09fe91947a01eede9d9d46f306a059f04f0b34de1c2b",
   "plan_readout_prepared": "f38851fafc7b42ace78ad2526db8570c0314a55365a7f0c24c561d56cbbb116f",
+  "plan_readout_study": "9148e8ed44b80e1fa82259bc570523baf2b40d070b7984920bbd137b06616199",
   "plan_recommended": "ce985759e2fec347864c1ac85f34c88f657434c6ff54749d68c4b33198bcf7f1",
   "plan_remembered": "237cd49a5a95ecedda4e865c4b2f5e23db914726f4c25c9dfe58950cae3b17a8",
   "plan_remove_focus": "f813dbbe1140e81abbb32f0306a355ce4d1f5db5d853840fc1a7b8fb9e77967f",
@@ -371,6 +372,8 @@
     <string name="plan_today">Bugün</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
     <string name="plan_readout_prepared">%1$s hazır</string>
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
+    <string name="plan_readout_study">%1$s çalışma ilerlemesi</string>
     <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
     <string name="plan_readout_done">%1$s tamamlandı</string>
     <string name="plan_you_are_here_suffix">, buradasın</string>

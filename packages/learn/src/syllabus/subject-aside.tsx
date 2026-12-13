@@ -8,15 +8,17 @@ import { WrittenStanding, getWrittenScale } from "./subject-written-standing";
 import { type SyllabusSubject, type SyllabusView } from "./syllabus-types";
 
 /** Whether Details has a row to show: a written part with no question count or skipped lesson has none. */
-function hasSubjectDetails(subject: SyllabusSubject): boolean {
-  return Boolean(subject.questions || subject.lessonsKnown > 0);
+function hasSubjectDetails(subject: SyllabusSubject, written: WrittenSubject | null): boolean {
+  return Boolean((!written && subject.questions) || subject.lessonsKnown > 0);
 }
 
 function SubjectDetails({
   questionsSource,
+  showQuestions,
   subject,
 }: {
   questionsSource: SyllabusView["questionsSource"];
+  showQuestions: boolean;
   subject: SyllabusSubject;
 }) {
   const t = useExtracted();
@@ -26,7 +28,7 @@ function SubjectDetails({
 
   return (
     <DetailProperties>
-      {subject.questions ? (
+      {showQuestions && subject.questions ? (
         <DetailProperty
           label={
             edition
@@ -86,13 +88,17 @@ export function SubjectAside({
         </DetailAsideSection>
       )}
 
-      {hasSubjectDetails(subject) && (
+      {hasSubjectDetails(subject, written) && (
         <DetailAsideSection
           className="hidden min-[72rem]:flex"
           title={t("Details")}
           titleId="subject-details-title"
         >
-          <SubjectDetails questionsSource={questionsSource} subject={subject} />
+          <SubjectDetails
+            showQuestions={!written}
+            questionsSource={questionsSource}
+            subject={subject}
+          />
         </DetailAsideSection>
       )}
     </>

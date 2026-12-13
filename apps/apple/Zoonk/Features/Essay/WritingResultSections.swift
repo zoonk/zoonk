@@ -7,16 +7,20 @@ struct WritingResultSections: View {
   let grade: WritingResult
   let prompt: WritingPrompt
   let text: String
+  var firstDraft: WritingResult?
 
   var body: some View {
     if let points = grade.points {
       WritingPointsSection(
         points: points, zeroReason: grade.zeroReason, errors: grade.errors.count,
-        lines: grade.estimatedLines, prompt: prompt, text: text)
+        lines: grade.estimatedLines, prompt: prompt, text: text, firstDraft: firstDraft)
     } else if let zeroReason = grade.zeroReason {
-      WritingZeroSection(reason: zeroReason)
+      WritingZeroSection(reason: zeroReason, firstDraft: firstDraft)
     }
 
+    if firstDraft != nil, grade.points == nil, grade.zeroReason == nil {
+      SectionTitle(Text("After feedback", tableName: "Essay"))
+    }
     WritingProgressSection(grade: grade)
     WritingNextStepSection(step: WritingNextStep(grade: grade, text: text), lines: prompt.lines)
     WritingCriteriaSection(grade: grade, prompt: prompt)
@@ -35,18 +39,40 @@ private struct WritingZeroRule: View {
   }
 }
 
-/// "Your answer" over the score it would get, the same for every result that has one.
 private struct WritingScoreHeading: View {
   let readout: PointsReadout
+  let firstDraft: WritingResult?
 
   var body: some View {
-    Chip(Text("Your answer", tableName: "Essay", comment: "Over a written answer's score"))
+    Chip(
+      firstDraft == nil
+        ? Text("Your answer", tableName: "Essay", comment: "Over a written answer's score")
+        : Text("After feedback", tableName: "Essay"))
 
-    VStack(alignment: .leading, spacing: 2) {
+    VStack(alignment: .leading, spacing: 4) {
       readout
-      Text("Estimated score", tableName: "Essay")
+      if let firstDraft {
+        if let points = firstDraft.points {
+          FactSegments([
+            String(localized: "First draft", table: "Essay"),
+            WritingLabels.range(
+              points.total, of: points.max, decimals: points.decimals, headline: true),
+          ])
+          .typeStyle(.note)
+        } else if firstDraft.zeroReason != nil {
+          FactSegments([String(localized: "First draft", table: "Essay"), WritingLabels.points(0)])
+            .typeStyle(.note)
+        }
+        Text(
+          "Your estimate uses first drafts on new questions, before feedback.", tableName: "Essay"
+        )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+      } else {
+        Text("Estimated score", tableName: "Essay")
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
     }
     .accessibilityElement(children: .combine)
   }
@@ -56,11 +82,13 @@ private struct WritingScoreHeading: View {
 /// the notice's words. With no scale, the zero stands alone (main's `ZeroHeader`).
 private struct WritingZeroSection: View {
   let reason: String
+  let firstDraft: WritingResult?
 
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
-        WritingScoreHeading(readout: PointsReadout(range: WritingRange(high: 0, low: 0)))
+        WritingScoreHeading(
+          readout: PointsReadout(range: WritingRange(high: 0, low: 0)), firstDraft: firstDraft)
         WritingZeroRule(reason: reason)
       }
       .padding(.vertical, 4)
@@ -78,12 +106,14 @@ private struct WritingPointsSection: View {
   let lines: Int?
   let prompt: WritingPrompt
   let text: String
+  let firstDraft: WritingResult?
 
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
         WritingScoreHeading(
-          readout: PointsReadout(range: points.total, max: points.max, decimals: points.decimals))
+          readout: PointsReadout(range: points.total, max: points.max, decimals: points.decimals),
+          firstDraft: firstDraft)
 
         VStack(alignment: .leading, spacing: 6) {
           let part = prompt.partMinimum
@@ -217,10 +247,10 @@ private struct WritingProgressSection: View {
     if !isZeroed, !fixed.isEmpty || !persists.isEmpty {
       Section {
         if !fixed.isEmpty {
-          Text(
-            "Fixed: \(names(fixed))", tableName: "Essay"
-          )
-          .foregroundStyle(.successText)
+          FactSegments(facts: [
+            .init(text: String(localized: "You improved", table: "Essay"), color: .successText),
+            .init(text: names(fixed)),
+          ])
         }
         if !persists.isEmpty {
           Text(
@@ -487,9 +517,7 @@ private struct WritingCriteriaSection: View {
 
   private var footer: String? {
     if grade.points == nil, prompt.criteria.allSatisfy({ $0.points == nil }) {
-      return String(
-        localized: "The exam notice doesn't say how many points each criterion is worth.",
-        table: "Essay")
+      return nil
     }
 
     guard grade.points != nil else {

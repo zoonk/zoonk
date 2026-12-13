@@ -5088,7 +5088,6 @@ msgstr "Cartes mentales"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
-#: src/syllabus/subject-readouts.tsx
 msgctxt "QlCPhj"
 msgid "{percent} prepared"
 msgstr "{percent} de préparation"
@@ -5249,7 +5248,9 @@ msgstr "Affronte le Farceur"
 #: src/journey/preparation/written-projection.tsx
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
+#: src/writing/writing-points-header.tsx
 msgctxt "st8F-L"
 msgid "{range} of {max}"
 msgstr "{range} sur {max}"
@@ -12736,6 +12737,12 @@ msgctxt "aqUWND"
 msgid "This subject isn't in your plan yet."
 msgstr "Cette matière n’est pas encore dans ton plan."
 
+#. The exam preparation readout. {percent} is like "14%".
+#: src/syllabus/subject-readouts.tsx
+msgctxt "e6gkxX"
+msgid "{percent} study progress"
+msgstr "{percent} de progression dans tes révisions"
+
 #. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
@@ -12846,11 +12853,30 @@ msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "environ {used} lignes sur {lines}"
 
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-question.tsx
+msgctxt "wHT3hs"
+msgid "{points} points"
+msgstr "{points} points"
+
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
 msgctxt "SPW5wO"
 msgid "{complete} of {total} criteria complete"
 msgstr "{complete} critères sur {total} remplis"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+msgctxt "AIeeS5"
+msgid "First draft"
+msgstr "Premier jet"
+
+#: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-points-header.tsx
+#: src/writing/writing-result.tsx
+msgctxt "gpLNCB"
+msgid "After feedback"
+msgstr "Après les commentaires"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
@@ -13298,11 +13324,6 @@ msgid "Keep this one"
 msgstr "Garder celle-ci"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "G_D1yr"
-msgid "The exam notice doesn't say how many points each criterion is worth."
-msgstr "L’avis d’examen ne précise pas le nombre de points attribués à chaque critère."
-
-#: src/writing/writing-criteria.tsx
 msgctxt "pU5Oul"
 msgid "Graded by level. A points estimate isn't available for this answer yet."
 msgstr "Évaluation par niveau. Aucune estimation en points n’est encore disponible pour cette réponse."
@@ -13482,15 +13503,15 @@ msgctxt "frKEhM"
 msgid "Minimum to pass the written test: {share} of the points"
 msgstr "Minimum requis pour réussir l’épreuve écrite : {share} des points"
 
+#: src/writing/writing-points-header.tsx
+msgctxt "tI2O06"
+msgid "Your estimate uses first drafts on new questions, before feedback."
+msgstr "Ton estimation repose sur tes premières réponses aux nouvelles questions, avant les commentaires."
+
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
 msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
 msgstr "{lines, plural, one {Jusqu’à # ligne} other {Jusqu’à # lignes}}"
-
-#: src/writing/writing-question.tsx
-msgctxt "wHT3hs"
-msgid "{points} points"
-msgstr "{points} points"
 
 #: src/writing/writing-question.tsx
 msgctxt "1g9mZ7"
@@ -13599,9 +13620,9 @@ msgid "Since your last version"
 msgstr "Depuis ta dernière version"
 
 #: src/writing/writing-result.tsx
-msgctxt "P2923Q"
-msgid "Fixed: {criteria}"
-msgstr "Corrigé : {criteria}"
+msgctxt "7Fg2Kp"
+msgid "You improved"
+msgstr "Tu as progressé"
 
 #: src/writing/writing-result.tsx
 msgctxt "8Fj-Q0"

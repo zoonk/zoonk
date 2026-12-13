@@ -3,6 +3,7 @@
 {
   "essay_about_lines": "4be97260d227719dc50a4f8299c0643301b14351196d5e289294a59d9e7acd52",
   "essay_about_time": "a102d91b04792a14c97ce3a5e1900ada588b9b28d7794988f956bbe65b135d77",
+  "essay_after_feedback": "6a64566ff137240e1ddc8db2d674ca8da1444b15a9007f729c7237a95cba02ee",
   "essay_back_on": "39cd7439a0822baf7e87b52b51f3a78057546a58dec33035987b1565f4b3ef5e",
   "essay_back_to_today": "cf487cd3e85e38c1546f59c90413b45f661c7bdff88b1d78fe17fe5336bef141",
   "essay_back_tomorrow": "93a95b30420aed7b90b658c042a751de352f0a7024b87434b143dc4a428c1b4e",
@@ -21,10 +22,11 @@
   "essay_criteria_not_counted": "2d4d1b4b8eb5206c2ddfe0377fa5370f54a1f4c36eef6da450badda6d3654b7e",
   "essay_depends_on_choice": "66278ab267ac747b297636a23fecaa6eef4876d3b00ee3d445dc341d96b94f2d",
   "essay_errors": "44ea9af8a1dee28ba5205157cdcf3b0c8c9b2b6a90a1717eb417a71c1581632d",
+  "essay_estimate_rule": "0524ed353c3050b85508aec3304b6009ca23ce9d875a34d587555dbcc5be1024",
   "essay_estimated_score": "08fabd63652898d3053f68051de7b794c6e4f7f40ed736080ed8cffbe99a0310",
   "essay_exercise_failed": "bd232d1d619711ba4ad9c86f244567704b34092be5381a60f12732fb7f3df818",
   "essay_finish_failed": "7125a26ac441e7b6540ced0bd16df1189b784dc0ad6c93bc9b4936486ea6a396",
-  "essay_fixed": "d43fc0729c66109dd864d08948da5e73ec44d65216879a00e0d18465b91363b2",
+  "essay_first_draft": "a64270e840ec6c17d2337a9606188b8035857a44e8fdc941024f217b520f0def",
   "essay_for_example": "50f647f70c3295443f6740fb835fc7a08ef8645054f752541665f55aa81baad3",
   "essay_from_notice": "4a5c2c5b384ecc9ece357ce18d380070ab35ca01bbd9270f74c39743a86782de",
   "essay_from_notice_practice_key": "e6c111b8f5d1b5aa86fe8f8ed12e86df22bb7531ddda5c537eacdbff07572127",
@@ -37,6 +39,7 @@
   "essay_grading": "2e5495029770829d751b2931a753a92dc913257cbdd3b9388132ed88adf6f03e",
   "essay_grading_criteria": "0e01bb7b267c335f2287d6c1c102e6de56532ffdb0198530bd8b418e354c2a92",
   "essay_grading_slow": "e945df7d62ee071ffdc45ddf7741cd612819bdf48bc28bf903dfe3a0dea9648a",
+  "essay_improved": "84c327dca051d39a509b09b1bea244876652047ece1e3cfeef263aaf058db792",
   "essay_judged_on": "f7c1445fc7295854c1ca5f715be5dd0fde19082ed6b83a43487c2041d40ed02d",
   "essay_keep_writing": "e037acbecca2ede5d6c7e5097764b7e6e03f28bbdf59217dd27bc337b1556c9b",
   "essay_language_errors": "1ea3910fee5198fc72aee28b5f0c73eca3da4466eff317e69f1e111d9afad01d",
@@ -59,7 +62,6 @@
   "essay_more_tomorrow": "8295a67734f277d31cba03cf1b1800c9e251e15746e0b78f375aeab227574f4a",
   "essay_next_step": "87aaa385e883d99cb56ba90dc623febe7471309d3dfd75b765a7409e75a05f8b",
   "essay_no_more_grading": "a53838b420d5c340fac94dc87cb0c0bc1951e3a19509f96aad2077b09af47758",
-  "essay_no_points_in_notice": "b61f33d1ac26c273244f7d6178ab715358a4820e0f41ffc954ce2442487dd0fa",
   "essay_not_measured": "b63c7afa331bd9eb9290adb859ab395912a3ea392b18f74a3db9c26ebf8f7703",
   "essay_not_saved": "341682def422b9a49f2e28f3b4c95081579e19f629242872698c8d47fb3c0b4d",
   "essay_nothing_left": "e0f8873fed6ecc4200abfc88c6a3994e351f114a60a8c6e2fa7261b2a2a8ca73",
@@ -256,7 +258,10 @@
     <string name="essay_minus_range">−%1$s a −%2$s</string>
     <!-- Points language errors may take away, from none, such as "0.0 to −0.4". -->
     <string name="essay_zero_to_minus">%1$s a −%2$s</string>
-    <string name="essay_fixed">Corregido: %1$s</string>
+    <string name="essay_improved">Has mejorado</string>
+    <string name="essay_after_feedback">Después de los comentarios</string>
+    <string name="essay_first_draft">Primer borrador</string>
+    <string name="essay_estimate_rule">Tu estimación se basa en tus primeras respuestas a preguntas nuevas, antes de recibir comentarios.</string>
     <string name="essay_still_to_work_on">Aún falta trabajar en: %1$s</string>
     <string name="essay_next_step">Siguiente paso</string>
     <string name="essay_what_to_rewrite">Qué reescribir</string>
@@ -297,7 +302,6 @@
     <string name="essay_level_partial">Parcial</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Falta</string>
-    <string name="essay_no_points_in_notice">El aviso del examen no indica cuántos puntos vale cada criterio.</string>
     <string name="essay_criteria_from_notice">Criterios y puntajes del aviso del examen.</string>
     <string name="essay_criteria_from_notice_practice_key">Criterios y puntajes del aviso del examen. La clave de respuestas es nuestra y sirve para practicar.</string>
     <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->

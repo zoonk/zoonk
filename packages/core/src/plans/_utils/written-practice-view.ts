@@ -2,7 +2,6 @@ import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toChosenStructure } from "../../exams/choices/exam-choices";
 import { unfinishedExtraWritingWhere } from "../../exams/essays/_utils/extra-writing-blocks";
-import { getWritingDecimals } from "../../exams/essays/_utils/writing-decimals";
 import { getWritingScope, writingNeedsChoice } from "../../exams/essays/_utils/writing-scope";
 import { indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
 import { canCalibrateWritingTask } from "../../exams/essays/writing-rubric-policy";
@@ -12,7 +11,7 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readExtraWritingLimit } from "../../learner/facts/extra-writing";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readLatestWrittenMocks } from "../../learner/facts/written-mocks";
-import { type WrittenSample, readWrittenSamples } from "../../learner/facts/written-samples";
+import { readWrittenSamples } from "../../learner/facts/written-samples";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -22,6 +21,7 @@ import { addDays, toIsoDate } from "../path/plan-date";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { keptWritingArea, planWritingScope } from "../path/plan-writing-scope";
 import { type WrittenPractice } from "../written-practice-contract";
+import { writtenHistory } from "./written-history";
 import { getWrittenPartShare } from "./written-part-share";
 import { getWrittenTrendShares } from "./written-trend-shares";
 
@@ -52,51 +52,6 @@ export function getWrittenPracticeView({
     lessonsBetween: LESSONS_BETWEEN_ESSAYS,
     parts,
   };
-}
-
-function toHistory(samples: readonly WrittenSample[]) {
-  const groups = new Map<string, { first: WrittenSample; versions: Set<string> }>();
-  const history = [];
-
-  for (const sample of samples.toReversed()) {
-    const { answer, itemId, mockExamId, studySessionId } = sample;
-    const owner = JSON.stringify([mockExamId ?? studySessionId, itemId]);
-
-    if (answer.conditions.version === "firstDraft") {
-      const group = { first: sample, versions: new Set([answer.conditions.admissionId]) };
-      groups.set(owner, group);
-      history.push(group);
-    } else {
-      groups.get(owner)?.versions.add(answer.conditions.admissionId);
-    }
-  }
-
-  return history.toReversed().map(({ first, versions }) => {
-    const { grade, conditions } = first.answer;
-    const { grading, lines, taskKey, title, unit } = first.prompt;
-    const points = first.numericEligible && grade.kind === "points" ? grade : null;
-    const zero = !points && grade.zeroReason ? { high: 0, low: 0 } : null;
-
-    return {
-      attemptId: first.id,
-      ...(!points &&
-        !zero && {
-          criteria: {
-            complete: grade.criteria.filter(({ level }) => level === "complete").length,
-            total: grade.criteria.length,
-          },
-        }),
-      date: toIsoDate(first.localDate),
-      ...(points && { decimals: getWritingDecimals(points.max, [grading]) }),
-      estimatedLines: conditions.estimatedLines,
-      lines,
-      range: points?.total ?? zero,
-      taskKey,
-      title,
-      unit,
-      versions: versions.size,
-    };
-  });
 }
 
 async function loadWriteActions({
@@ -215,7 +170,7 @@ export async function loadWrittenPracticeView({
       const share = getWrittenPartShare({ part: part.name, structure: chosen ?? structure });
 
       return {
-        answers: toHistory(own),
+        answers: writtenHistory(own),
         availability: writingNeedsChoice(
           ownTasks.flatMap(({ key }) => scopes.get(key)?.missingChoices ?? []),
         ),

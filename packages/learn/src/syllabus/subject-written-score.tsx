@@ -10,7 +10,6 @@ import {
   ListRowDescription,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "../_components/list-group";
 import {
   PageSection,
@@ -21,6 +20,7 @@ import {
 import { StepRow, StepRows } from "../_components/step-card";
 import { FactSegments } from "../_components/task-meta";
 import { useFormatIsoDate } from "../_utils/iso-date";
+import { useFormatScore } from "../essay/essay-labels";
 import { useWritingTaskTitle } from "../writing/writing-header";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStanding } from "./subject-written-standing";
@@ -154,11 +154,27 @@ function useLineFact() {
 }
 
 /** A levels answer's result: how many criteria are complete. A points answer shows its range instead. */
-function useCriteriaResult() {
+function useVersionResult() {
   const t = useExtracted();
 
-  return function criteriaResult({ criteria, range }: WrittenAnswer): string | null {
-    return criteria && !range
+  const formatRange = useFormatPointsRange();
+  const formatScore = useFormatScore();
+
+  return function versionResult({
+    criteria,
+    decimals,
+    max,
+    range,
+  }: Pick<WrittenAnswer, "criteria" | "decimals" | "max" | "range">): string | null {
+    if (range) {
+      const score = formatRange(range, { decimals, kind: "estimate" });
+
+      return max === undefined
+        ? t("{points} points", { points: score })
+        : t("{range} of {max}", { max: formatScore(max), range: score });
+    }
+
+    return criteria
       ? t({
           description:
             "A past written answer graded by level: how many of its criteria were fully met, out of all of them.",
@@ -174,16 +190,25 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
   const formatDate = useFormatIsoDate();
   const lineFact = useLineFact();
   const writingTitle = useWritingTaskTitle();
-  const formatRange = useFormatPointsRange();
-  const criteriaResult = useCriteriaResult()(answer);
+  const versionResult = useVersionResult();
+  const first = versionResult(answer);
+  const rewrite = answer.latestRewrite && versionResult(answer.latestRewrite);
 
   return (
     <ListRowLink href={href}>
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{answer.title}</ListRowTitle>
-          {/* Its own line: as a trailing value it would squeeze the title on a phone. */}
-          {criteriaResult && <ListRowDescription>{criteriaResult}</ListRowDescription>}
+          {first && (
+            <ListRowDescription className="text-foreground tabular-nums">
+              <FactSegments facts={[rewrite && t("First draft"), first]} />
+            </ListRowDescription>
+          )}
+          {rewrite && (
+            <ListRowDescription className="text-foreground tabular-nums">
+              <FactSegments facts={[t("After feedback"), rewrite]} />
+            </ListRowDescription>
+          )}
           <ListRowDescription>
             <FactSegments
               facts={[
@@ -198,11 +223,6 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
             />
           </ListRowDescription>
         </ListRowContent>
-        {answer.range && (
-          <ListRowTrailing className="font-mono text-xs">
-            {formatRange(answer.range, { decimals: answer.decimals })}
-          </ListRowTrailing>
-        )}
       </ListRowBody>
     </ListRowLink>
   );
