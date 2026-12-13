@@ -14,7 +14,7 @@ async function wordTutorSuggestionLabels(
   });
 
   return {
-    deeper: t("I want to go deeper"),
+    deeper: t("Explain in more detail"),
     example: t("Give me another example"),
     simpler: t("Explain it more simply"),
   };
@@ -29,6 +29,24 @@ export async function wordTutorSuggestions(language: string): Promise<LessonTuto
     { id: "example", label: words.example },
   ];
 }
+
+/** The private questions use the same language as the shared ones, but never share their answers. */
+export async function wordLessonTutor(language: string) {
+  const locale = isValidLocale(language) ? language : DEFAULT_LOCALE;
+
+  const [t, suggestions] = await Promise.all([
+    getExtracted({ locale }),
+    wordTutorSuggestions(language),
+  ]);
+
+  return {
+    suggestions,
+    walkThrough: t("Walk me through this answer"),
+    why: t("Why am I studying this?"),
+  };
+}
+
+export type LessonTutorWords = Awaited<ReturnType<typeof wordLessonTutor>>;
 
 export async function wordTutorSuggestion({
   language,

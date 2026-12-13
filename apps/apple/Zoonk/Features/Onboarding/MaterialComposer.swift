@@ -132,9 +132,9 @@ final class MaterialComposer {
   private(set) var failure: MaterialFailure?
   var showsSignUp = false
   private(set) var isSending = false
-  /// Uploads this box started since the allowance was last read, as main's `useSpendAllowance`: a
-  /// file or a link counts as it starts, so what's left moves once, and is given back if refused.
-  private(set) var spentUploads = 0
+  /// An upload counts under its chip's ID until it lands, then once per source.
+  private var uploadIDs: Set<String> = []
+  var spentUploads: Int { uploadIDs.count }
   /// The pasted text whose sheet is open.
   var openedID: String?
   /// Where focus goes next, once the view takes it.
@@ -271,16 +271,13 @@ final class MaterialComposer {
     let visit = self.visit
 
     if item.takesUpload {
-      spentUploads += 1
+      uploadIDs.insert(item.id)
     }
 
     adding[item.id] = Task {
       do {
         let source = try await read()
         added(item.id, source)
-      } catch is CancellationError {
-        adding[item.id] = nil
-        items.removeAll { $0.id == item.id }
       } catch {
         failed(item, error, visit: visit)
       }
@@ -409,7 +406,7 @@ final class MaterialComposer {
 
   /// A new read of the allowance counts what landed, so what this box started counts from there.
   func allowanceRead() {
-    spentUploads = 0
+    uploadIDs.removeAll()
   }
 
   func clear() {
@@ -443,6 +440,10 @@ final class MaterialComposer {
   private func added(_ id: String, _ source: AttachedSource) {
     adding[id] = nil
 
+    if uploadIDs.remove(id) != nil, !items.sourceIDs.contains(source.id) {
+      uploadIDs.insert(source.id)
+    }
+
     guard let index = items.firstIndex(where: { $0.id == id }) else {
       return
     }
@@ -457,9 +458,7 @@ final class MaterialComposer {
   private func failed(_ item: BoxMaterial, _ error: Error, visit: Int) {
     adding[item.id] = nil
 
-    if item.takesUpload, Self.isRefusal(error) {
-      spentUploads = max(0, spentUploads - 1)
-    }
+    uploadIDs.remove(item.id)
 
     guard items.contains(where: { $0.id == item.id }) else {
       return
@@ -476,7 +475,7 @@ final class MaterialComposer {
 
     items.removeAll { $0.id == item.id }
 
-    if visit == self.visit {
+    if visit == self.visit, !(error is CancellationError) {
       failure = MaterialFailure(error) { MaterialComposer.message(for: $0, adding: item.kind) }
     }
   }
@@ -494,17 +493,6 @@ final class MaterialComposer {
 }
 
 extension MaterialComposer {
-  /// A refusal took none of the learner's uploads. A link is counted before it's read and a file
-  /// when its upload was signed, so any other failure stays counted, as the server counts it. A
-  /// guest's file too big to send was never signed.
-  nonisolated static func isRefusal(_ error: Error) -> Bool {
-    switch error as? OnboardingError {
-    case .limit, .signUpRequired, .slowDown, .failed(.unauthorized), .guestMaterialBound(.size, _):
-      true
-    default: false
-    }
-  }
-
   /// A link the API can't read is a page with nothing on it to read, not a file of the wrong kind.
   nonisolated static func message(
     for error: Error, adding kind: BoxMaterial.Kind? = nil

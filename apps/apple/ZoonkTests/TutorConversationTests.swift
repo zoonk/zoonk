@@ -145,8 +145,8 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertEqual(conversation.turns.last?.question, "One more?")
   }
 
-  func testStreamCutBeforeAnyTextFailsTheAnswer() async {
-    let api = TutorAPIStub(answers: [[]])
+  func testAnEmptyAnswerCanBeRetriedAfterAskingSomethingElse() async {
+    let api = TutorAPIStub(answers: [[], [.text("Yes."), .finish], [.text("Hello!"), .finish]])
     let conversation = makeConversation(api: api)
     await conversation.thread.load()
 
@@ -154,8 +154,18 @@ final class TutorConversationTests: XCTestCase {
     await conversation.send()
 
     XCTAssertEqual(conversation.turns.first?.status, .failed)
-    XCTAssertEqual(conversation.answerFailures[conversation.turns[0].id], .failed)
-    XCTAssertFalse(conversation.canAsk)
+    let first = conversation.turns[0].id
+    XCTAssertEqual(conversation.answerFailures[first], .failed)
+    conversation.draft = "Is this an orbit?"
+    XCTAssertTrue(conversation.canSendDraft)
+    api.beforeAsk = { XCTAssertFalse(conversation.canRetry(first)) }
+    await conversation.send()
+    api.beforeAsk = nil
+    XCTAssertEqual(conversation.turns.map(\.status), [.failed, .completed])
+
+    await conversation.retryAnswer(first)
+    XCTAssertEqual(conversation.turns.map(\.answer), ["Hello!", "Yes."])
+    XCTAssertEqual(api.requestIDs.count, 2)
   }
 
   func testAnAnswerCutShortShowsTheAnswerTheServerSaved() async {
@@ -586,9 +596,13 @@ final class TutorConversationTests: XCTestCase {
     conversation.draft = "Why?"
     XCTAssertTrue(conversation.canSendDraft)
 
+    api.beforeAnswer = {
+      conversation.draft = "And then?"
+      XCTAssertFalse(conversation.canSendDraft)
+    }
     await conversation.send()
-    conversation.draft = "And then?"
-    XCTAssertFalse(conversation.canSendDraft)
+    api.beforeAnswer = nil
+    XCTAssertTrue(conversation.canSendDraft)
   }
 
   func testLoadingEarlierMessagesPutsThemFirst() async {
@@ -671,6 +685,7 @@ final class TutorConversationTests: XCTestCase {
     let thread = TutorThreadPage(
       turns: [
         .fixture(id: "screen", about: .step), .fixture(id: "answered", about: .answer),
+        .fixture(id: "failed", status: .failed, about: .answer),
         .fixture(id: "asking", status: .running, about: .answer),
       ],
       hasMore: false, nextCursor: nil)
@@ -688,7 +703,7 @@ final class TutorConversationTests: XCTestCase {
       .step(
         lessonId: "l", stepId: "s", stepNumber: 1, answer: .check(optionId: "a"), suggestions: []))
 
-    XCTAssertEqual(conversation.turns.map(\.id), ["screen", "answered", "asking"])
+    XCTAssertEqual(conversation.turns.map(\.id), ["screen", "answered", "failed", "asking"])
   }
 
   func testChunksDecodeToAnswerEvents() throws {

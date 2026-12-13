@@ -140,6 +140,30 @@ describe(listExampleLineLessons, () => {
 });
 
 describe(writeLessonExampleLines, () => {
+  it("returns the pick's assist when writing fails but preserves a previous result", async () => {
+    const learner = await learnerWhoCooks();
+    const { lesson, step } = await slotLesson();
+    const userId = learner.id;
+    const picked = await pickExampleLineFactsFor({ firstLessonId: lesson.id, userId });
+    const write = () => writeLessonExampleLines({ lessonId: lesson.id, picked: picked!, userId });
+
+    const used = () =>
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } });
+
+    vi.mocked(generateExampleLines).mockRejectedValueOnce(new Error("offline"));
+
+    await expect(write()).rejects.toThrow("offline");
+    await expect(used()).resolves.toBe(0);
+
+    mockLines(["A line."]);
+    await write();
+    await prisma.stepExampleLine.deleteMany({ where: { stepId: step.id, userId } });
+    vi.mocked(generateExampleLines).mockRejectedValueOnce(new Error("offline"));
+
+    await expect(write()).rejects.toThrow("offline");
+    await expect(used()).resolves.toBe(1);
+  });
+
   it("preserves the target of existing example-line claims", () => {
     expect(
       toExampleLineClaimTarget({

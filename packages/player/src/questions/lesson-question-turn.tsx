@@ -191,6 +191,7 @@ export function QuestionTurn({
   const { checkAnswer, retryAnswer, state } = useLessonQuestionController();
   const { activeQuestionId, answerError } = state;
   const answering = state.questions.filter(isLessonQuestionAnswerInProgress).length;
+  const busy = activeQuestionId !== null || state.creating !== null;
 
   return (
     <Turn
@@ -198,8 +199,8 @@ export function QuestionTurn({
       answer={
         <QuestionAnswer
           answer={question.answer}
-          checkAgainDisabled={activeQuestionId !== null || answering > 1}
-          disabled={activeQuestionId !== null || answering > 0}
+          checkAgainDisabled={busy || answering > 1}
+          disabled={busy || answering > 0}
           error={answerError?.questionId === question.id ? answerError.reason : null}
           isLocallyStreaming={activeQuestionId === question.id}
           linksVerified={!state.streamedAnswerIds.includes(question.id)}

@@ -46,14 +46,14 @@ function mockAnswer({ finishReason = "stop", text }: { finishReason?: string; te
 }
 
 /** An answer whose stream started, showing words, then ended on `reason`, as the SDK ends it. */
-function mockStoppedAnswer(reason: Error) {
+function mockStoppedAnswer(reason: Error, wroteWords = true) {
   const stopped = Promise.reject(reason);
   stopped.catch(() => null);
 
   vi.mocked(streamLessonQuestionAnswer).mockReturnValue({
     generation: { finalStep: stopped, steps: stopped, stream: new ReadableStream() },
     provenance: stopped,
-    wroteWords: () => true,
+    wroteWords: () => wroteWords,
   } as never);
 }
 
@@ -154,6 +154,22 @@ describe("the tutor's answer", () => {
     expect(stopped).toMatchObject({ name: "TimeoutError" });
     expect(isEndedByLearner(stopped)).toBe(false);
     await expect(readQuestion(questionId)).resolves.toMatchObject({ status: "failed" });
+  });
+
+  it.each([
+    ["TimeoutError", 0],
+    ["AbortError", 1],
+  ] as const)("settles an empty %s from the server's stream outcome", async (name, used) => {
+    mockStoppedAnswer(new DOMException("Stopped", name), false);
+    const { questionId, run } = await startClaimedAnswer();
+
+    await expect(finishTutorAnswer({ confirmation: null, run })).rejects.toMatchObject({ name });
+
+    await expect(
+      prisma.usageRecord.count({
+        where: { kind: "tutorMessage", releasedAt: null, targetId: questionId },
+      }),
+    ).resolves.toBe(used);
   });
 
   it("marks a learner's cancel as theirs, so its route stays quiet", async () => {

@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
-import { claimUsage } from "../../entitlements/claim-usage";
 import { type RecordedOutcome, type RefusedOutcome } from "../../learner/_utils/answer-once";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
@@ -21,7 +20,11 @@ import {
 import { getSession } from "../../users/get-session";
 import { getLessonRecordingId, readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
-import { gradeSpokenRecording, readSpokenGrade } from "./_utils/grade-spoken-recording";
+import {
+  type RecordingRefusal,
+  gradeSpokenRecording,
+  readSpokenGrade,
+} from "./_utils/grade-spoken-recording";
 import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
 import {
   recordSpokenLessonAnswer,
@@ -128,13 +131,8 @@ export async function gradeSpokenAnswer({
     ? await getLessonRecordingId({ lessonRecordingKey, stepId, userId })
     : crypto.randomUUID();
 
-  const usage = await claimUsage({ kind: "assist", targetId: recordingId });
-
-  if (usage.status !== "allowed") {
-    return usage;
-  }
-
   const hear = async (): Promise<
+    | RecordingRefusal
     | Extract<GradeSpokenAnswerResult, { status: "graded" | "missedStart" | "noSpeech" }>
     | (z.infer<typeof heardRecordingSchema> & { status: "heard" })
   > => {
@@ -143,7 +141,7 @@ export async function gradeSpokenAnswer({
       findOwnStudySessionId({ studySessionId: fields.studySessionId, userId }),
     ]);
 
-    if (heard.status !== "graded") {
+    if ("refusal" in heard || heard.status !== "graded") {
       return heard;
     }
 
@@ -165,6 +163,10 @@ export async function gradeSpokenAnswer({
   if (!lessonRecordingKey) {
     const heard = await hear();
 
+    if ("refusal" in heard) {
+      return heard.refusal;
+    }
+
     return readSpokenGrade(
       heard.status === "heard" ? await countOrHold({ ...heard, step, userId }) : heard,
       { language: step.targetLanguage, userId },
@@ -181,7 +183,10 @@ export async function gradeSpokenAnswer({
   let result = await runAnswerGrade({
     ...claim,
     acceptsSaved: (saved) => namesGradedRecording(saved, "heard"),
-    grade: async () => ({ ...(await hear()), lessonRecordingKey }),
+    grade: async () => {
+      const heard = await hear();
+      return "refusal" in heard ? heard : { result: { ...heard, lessonRecordingKey } };
+    },
   });
 
   if (result.status === "ready" && result.result.status === "heard") {
@@ -191,14 +196,13 @@ export async function gradeSpokenAnswer({
       ...claim,
       acceptsSaved: (saved) => saved.status !== "heard",
       grade: async () => ({
-        ...(await countOrHold({ ...heard, step, userId })),
-        lessonRecordingKey,
+        result: { ...(await countOrHold({ ...heard, step, userId })), lessonRecordingKey },
       }),
     });
   }
 
-  if (result.status === "retryable") {
-    return { retryAfterSeconds: 1, status: "slowDown" };
+  if (result.status !== "ready") {
+    return result.status === "retryable" ? { retryAfterSeconds: 1, status: "slowDown" } : result;
   }
 
   const { status, grade } = result.result;

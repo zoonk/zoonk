@@ -35,6 +35,7 @@ export async function admitQuestion({
     kind: "tutorMessage",
     targetId: question.id,
     transaction,
+    tutorRevision: 1,
     viewer,
   });
 

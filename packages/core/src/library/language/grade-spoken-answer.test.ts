@@ -14,6 +14,7 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sentenceFixture } from "@zoonk/testing/fixtures/words";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -555,18 +556,35 @@ describe(gradeSpokenAnswer, () => {
     );
   });
 
-  it("fails instead of grading when neither check can hear the answer", async () => {
+  it("admits a failed recording again only when the learner still has help left", async () => {
     const [step, user] = await Promise.all([createSpokenStep(), userFixture()]);
-    mockSession(user.id);
-
+    mockGuestSession(user.id);
+    const fields = { ...FIELDS, attemptId: crypto.randomUUID() };
+    const send = () => gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id });
     vi.mocked(transcribeSpeech).mockRejectedValueOnce(new Error("OpenAI is down"));
     vi.mocked(assessPronunciation).mockRejectedValue(new Error("Gemini is down"));
 
-    await expect(
-      gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id }),
-    ).rejects.toThrow("Gemini is down");
-
+    await expect(send()).rejects.toThrow("Gemini is down");
     await expect(prisma.attempt.count({ where: { stepId: step.id } })).resolves.toBe(0);
+
+    const usage = await prisma.usageRecord.findFirstOrThrow({
+      where: { kind: "assist", userId: user.id },
+    });
+
+    expect(usage.releasedAt).not.toBeNull();
+    expect(usage.costMicros).toBeGreaterThan(0);
+    expect(usage.guestSpendMicros).toBe(usage.costMicros);
+
+    await usageRecordsFixture({
+      count: GUEST_OUT_OF_HELP.limit.limit,
+      createdAt: new Date(),
+      kind: "assist",
+      userId: user.id,
+    });
+
+    await expect(send()).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
+    expect(gradingTranscriptions()).toHaveLength(1);
+    await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
   it("gives each word to practice its native audio, respelling and tip", async () => {

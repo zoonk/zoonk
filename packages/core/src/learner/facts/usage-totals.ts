@@ -11,5 +11,10 @@ export async function readUsageTotals(userId: string): Promise<UsageTotals> {
 
   cacheTag(getAllowanceCacheTag(userId));
 
-  return loadUsageTotals({ client: prisma, now: await getRequestInstant(), userId });
+  return loadUsageTotals({
+    client: prisma,
+    includeReservations: false,
+    now: await getRequestInstant(),
+    userId,
+  });
 }

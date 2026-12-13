@@ -50,6 +50,41 @@ describe("a file attached to a goal", () => {
     },
   );
 
+  it("skips signing oversized and unsupported files so the next valid upload still fits", async () => {
+    const source = { id: "notes", readStatus: "readable", title: file.name };
+
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(signed())
+      .mockResolvedValueOnce(new Response(null))
+      .mockResolvedValueOnce(Response.json({ source }));
+
+    vi.stubGlobal("fetch", request);
+
+    const book = new File([new Uint8Array(20 * 1024 * 1024 + 1)], "Book.pdf", {
+      type: "application/pdf",
+    });
+
+    const clip = new File(["clip"], "clip.mp4", { type: "video/mp4" });
+
+    await expect(
+      Promise.all([book, book, clip].map((picked) => attachGoalFile({ file: picked, language }))),
+    ).resolves.toStrictEqual([
+      { status: "unsupported" },
+      { status: "unsupported" },
+      { status: "unsupported" },
+    ]);
+
+    expect(request).not.toHaveBeenCalled();
+
+    await expect(attachGoalFile({ file, language })).resolves.toStrictEqual({
+      source,
+      status: "attached",
+    });
+
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
   it("registers the signed private file with its goal only after storage accepts it", async () => {
     const source = { id: "notes", readStatus: "reading", title: file.name };
 

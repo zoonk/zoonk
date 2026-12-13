@@ -3,7 +3,7 @@ import { type CallWait } from "@zoonk/ai/provider-options";
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
 import { MemoryCategory, type StepExampleLine, prisma } from "@zoonk/db";
 import { toUsageClaimTarget } from "../../../entitlements/_utils/usage-claim-target";
-import { type RefusedUsage, type UsageDecision } from "../../../entitlements/contract";
+import { type RefusedUsage } from "../../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { markMemoryFactsUsed } from "../../../memory/_utils/mark-facts-used";
 import { findMemoryForStep, findMemoryForTask } from "../../../memory/get-memory-for-task";
@@ -11,6 +11,7 @@ import { toProvenanceData } from "../../_utils/library-rows";
 import { getLessonCountry } from "../../content-country";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { type ExampleLineContext, loadExampleLineContext } from "./example-line-context";
+import { meterExampleLines } from "./meter-example-lines";
 
 export type LessonLines =
   | { status: "unauthorized" }
@@ -173,7 +174,7 @@ export async function pickExampleLineFacts({
 
 /** Claims before the model call and saves only while the learner's context is still the one written for. */
 export async function writeLessonLines({
-  claim,
+  pickedUsageId,
   country,
   context,
   facts,
@@ -183,7 +184,7 @@ export async function writeLessonLines({
   version,
   wait,
 }: LessonLinesInput & {
-  claim: (targetId: string) => Promise<UsageDecision>;
+  pickedUsageId?: string;
   /** Picked after the claim when absent, so a refused claim spends nothing. */
   facts?: ExampleLineFact[];
   wait: CallWait;
@@ -199,32 +200,39 @@ export async function writeLessonLines({
     return { canRequest: false, lines: current, status: "ready" };
   }
 
-  const usage = await claim(
-    toExampleLineClaimTarget({ contextKey: context.key, lessonId, userId, version }),
-  );
+  const outcome = await meterExampleLines({
+    interactive: wait === "learner",
+    pickedUsageId,
+    run: async () => {
+      const picked = facts ?? (await pickExampleLineFacts({ context, userId }));
 
-  if (usage.status !== "allowed") {
-    return usage;
-  }
+      const { data, provenance } = await generateExampleLines({
+        analytics: { contentScope: "personal", distinctId: userId },
+        country,
+        earlierLines: [
+          ...current.flatMap((row) => row.text ?? []),
+          ...(await loadEarlierLines({ lessonId, userId })),
+        ],
+        facts: picked.map((fact) => fact.statement),
+        goal: context.goal,
+        language,
+        learnerHomeCountry: context.learnerHomeCountry,
+        plainWords: context.plainWords,
+        screens: missing.map(({ idea, line, text }) => ({ idea, line, text })),
+        wait,
+      });
 
-  const picked = facts ?? (await pickExampleLineFacts({ context, userId }));
-
-  const { data, provenance } = await generateExampleLines({
-    analytics: { contentScope: "personal", distinctId: userId },
-    country,
-    earlierLines: [
-      ...current.flatMap((row) => row.text ?? []),
-      ...(await loadEarlierLines({ lessonId, userId })),
-    ],
-    facts: picked.map((fact) => fact.statement),
-    goal: context.goal,
-    language,
-    learnerHomeCountry: context.learnerHomeCountry,
-    plainWords: context.plainWords,
-    screens: missing.map(({ idea, line, text }) => ({ idea, line, text })),
-    wait,
+      return { data, picked, provenance };
+    },
+    targetId: toExampleLineClaimTarget({ contextKey: context.key, lessonId, userId, version }),
+    userId,
   });
 
+  if (outcome.status !== "ready") {
+    return outcome;
+  }
+
+  const { data, picked, provenance } = outcome.value;
   const missingIds = missing.map((screen) => screen.id);
 
   return writeLearnerChange<LessonLines>({ userId }, async (tx) => {

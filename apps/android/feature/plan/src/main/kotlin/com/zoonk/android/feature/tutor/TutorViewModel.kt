@@ -80,14 +80,13 @@ data class TutorConversationState(
      * Nothing can be asked until it lifts (a help limit when it resets, a slow-down when its wait is over), so
      * its notice sits above the composer, which keeps the refused question for then.
      */
-    fun limit(turns: List<TutorTurn>): Limit? = askFailure?.refusal ?: turns.lastOrNull()?.let { answerFailures[it.id]?.refusal }
+    fun limit(turns: List<TutorTurn>): Limit? =
+        askFailure?.refusal ?: turns.asReversed().firstNotNullOfOrNull { answerFailures[it.id]?.refusal }
 
     /** A lost question is sent again before anything new, so a suggestion would only resend it. */
     val offersSuggestions: Boolean get() = unresolvedQuestion == null
 
-    /** Every earlier question needs its answer first; a failed one is retried first, as on main. */
-    fun canAsk(turns: List<TutorTurn>): Boolean =
-        !asking && answeringId == null && limit(turns) == null && turns.all { it.status == TutorTurn.Status.Completed }
+    fun canAsk(turns: List<TutorTurn>): Boolean = !asking && answeringId == null && limit(turns) == null && turns.none { it.isInProgress }
 
     /** The answer the conversation follows from the server: one this screen isn't streaming. */
     fun remote(turns: List<TutorTurn>): String? =
@@ -96,6 +95,13 @@ data class TutorConversationState(
         } else {
             (turns.firstOrNull { it.status == TutorTurn.Status.Running } ?: turns.firstOrNull { it.status == TutorTurn.Status.Pending })?.id
         }
+}
+
+/** On a repeat attempt, keep the previous answer out of view until the learner checks again. */
+internal fun TutorThread.shownIn(scope: TutorScope): TutorThread {
+    if (scope.about == TutorTurn.About.Answer) return this
+    val visible = turns.filter { it.about != TutorTurn.About.Answer || it.isInProgress }
+    return if (visible.size == turns.size) this else copy(turns = visible)
 }
 
 @OptIn(SavedStateHandleSaveableApi::class)
@@ -291,12 +297,8 @@ class TutorViewModel internal constructor(
                         .first { it.value != null || it is LoadState.Failed }
                         .value
                         ?.turns
-                when {
-                    turns != null && unresolved == null && state.value.canAsk(turns) -> send(suggestion)
-
-                    // What the learner wrote while the conversation loaded is theirs to send.
-                    draft.text.toString() == written -> offer(suggestion)
-                }
+                if (draft.text.toString() != written) return@launch
+                if (turns != null && unresolved == null && state.value.canAsk(turns)) send(suggestion) else offer(suggestion)
             }
     }
 

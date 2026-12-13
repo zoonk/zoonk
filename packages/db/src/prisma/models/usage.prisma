@@ -25,8 +25,16 @@ model UsageRecord {
   kind             UsageKind
   targetId         String    @map("target_id") @db.Uuid
   generated        Boolean   @default(false)
-  /// A lesson start or explicitly requested map admission; null while only prepared.
+  /// A started lesson, registered upload or saved result of a multi-step assist.
   countedAt        DateTime? @map("counted_at")
+  /// No result. The attempt still counts toward spend, never toward the learner's allowance.
+  releasedAt       DateTime? @map("released_at")
+  /// An unregistered file holds an upload until its signed token expires.
+  expiresAt        DateTime? @map("expires_at")
+  /// Signatures issued or in flight for the same file. A failed signing gives up only its own hold.
+  signings         Int?      @map("signings")
+  /// Only the answer attempt that took a message may return it.
+  tutorRevision    Int?      @map("tutor_revision")
   costMicros       Int       @default(0) @map("cost_micros")
   guestSpendMicros Int?      @map("guest_spend_micros")
   seconds          Int       @default(0)
@@ -35,6 +43,7 @@ model UsageRecord {
   @@unique([userId, kind, targetId], name: "userUsageTarget")
   @@index([userId, createdAt])
   @@index([userId, kind, countedAt])
+  @@index([targetId, kind])
   @@map("usage_records")
 }
 

@@ -3,6 +3,7 @@ import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
+import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
@@ -49,7 +50,7 @@ export async function setAsidePublishedLesson({
 
       if (existing.lesson.contentStatus !== "completed") {
         return existing.lesson.setAsideAt
-          ? { changed: false, planIds: await readHeldPlanIds(tx, holdKey) }
+          ? { changed: false, planIds: await readHeldPlanIds(tx, holdKey), tags: [] }
           : null;
       }
 
@@ -69,7 +70,12 @@ export async function setAsidePublishedLesson({
       });
 
       await retireUnaskedQuestions(tx, { lessonId });
-      return { changed: true, planIds: await moveOnWithoutLesson(tx, lessonId, holdKey) };
+
+      return {
+        changed: true,
+        planIds: await moveOnWithoutLesson(tx, lessonId, holdKey),
+        tags: await releaseUnplayedLessons(tx, lessonId),
+      };
     }),
   );
 
@@ -89,6 +95,7 @@ export async function setAsidePublishedLesson({
 
   revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
+    ...heldBack.tags,
     ...userIds.map((userId) => getGoalsCacheTag(userId)),
   ]);
 

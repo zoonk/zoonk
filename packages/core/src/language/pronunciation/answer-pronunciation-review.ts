@@ -2,11 +2,12 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
-import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
+import { runMetered } from "../../entitlements/run-metered";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
+import { type RecordingRefusal } from "../../library/language/_utils/grade-spoken-recording";
 import {
   type SpokenAudio,
   hearSpokenSentence,
@@ -225,12 +226,6 @@ export async function answerPronunciationReview({
     userId,
   });
 
-  const usage = await claimUsage({ kind: "assist", targetId: recordingId });
-
-  if (usage.status !== "allowed") {
-    return usage;
-  }
-
   const claim = {
     attemptId: recordingId,
     cacheWithoutModelClaim: true,
@@ -241,7 +236,18 @@ export async function answerPronunciationReview({
   let result = await runAnswerGrade({
     ...claim,
     acceptsSaved: (saved) => namesGradedRecording(saved, "heard"),
-    grade: async (): Promise<JsonObject> => {
+    grade: async (): Promise<RecordingRefusal | { result: JsonObject }> => {
+      const heard = await runMetered({
+        kind: "assist",
+        run: () => gradeTake({ audio, fields, pieces, review, sentence, userId }),
+      });
+
+      if (heard.status !== "ready") {
+        return { refusal: heard };
+      }
+
+      const take = heard.value;
+
       // A new answer moves past the round's previous takes and earlier takes of the same word.
       await countHeldTakes({
         userId,
@@ -253,10 +259,8 @@ export async function answerPronunciationReview({
         },
       });
 
-      const take = await gradeTake({ audio, fields, pieces, review, sentence, userId });
-
       if (take.status !== "graded") {
-        return { status: take.status };
+        return { result: { status: take.status } };
       }
 
       const answer: PronunciationAnswer = {
@@ -270,11 +274,13 @@ export async function answerPronunciationReview({
       };
 
       return {
-        answer,
-        pieces: take.graded.pieces,
-        recording: toGradedRecording(audio),
-        status: "heard",
-        words: take.words.map((word) => ({ ...word })),
+        result: {
+          answer,
+          pieces: take.graded.pieces,
+          recording: toGradedRecording(audio),
+          status: "heard",
+          words: take.words.map((word) => ({ ...word })),
+        },
       };
     },
   });
@@ -285,15 +291,19 @@ export async function answerPronunciationReview({
     result = await runAnswerGrade({
       ...claim,
       acceptsSaved: (saved) => saved.status !== "heard",
-      grade: async (): Promise<JsonObject> => {
+      grade: async (): Promise<{ result: JsonObject }> => {
         const grade = await recordOrHoldTake({ heard, recordingId, review, sentence, userId });
-        return grade ? { grade, status: "graded" } : { status: "notFound" };
+        return { result: grade ? { grade, status: "graded" } : { status: "notFound" } };
       },
     });
   }
 
   if (result.status === "retryable") {
     return { retryAfterSeconds: 1, status: "slowDown" };
+  }
+
+  if (result.status !== "ready") {
+    return result;
   }
 
   return inLearnerScript(toReviewResult(result.result), {

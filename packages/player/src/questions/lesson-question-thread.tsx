@@ -138,14 +138,14 @@ export function TutorWelcome({
 }
 
 function EmptyThread({
-  asksWhy,
+  prompts,
   context,
   identity,
   lessonSuggestions,
   onSelect,
   suggestionsOnly,
 }: {
-  asksWhy: boolean;
+  prompts: LessonQuestionController["prompts"];
   context: LessonQuestionController["state"]["context"];
   identity: TutorIdentity;
   lessonSuggestions: readonly LessonTutorSuggestion[] | null;
@@ -155,9 +155,9 @@ function EmptyThread({
   const { call } = useLessonQuestionNavigation();
 
   const offered = useTutorSuggestions({
-    asksWhy,
     context,
     lessonSuggestions: lessonSuggestions ?? [],
+    prompts,
     suggestionsOnly,
   });
 
@@ -302,7 +302,7 @@ export function QuestionThread({ identity, quote }: QuestionThreadProps) {
       <ThreadPanel>
         {quote}
         <EmptyThread
-          asksWhy={controller.asksWhy}
+          prompts={controller.prompts}
           context={state.context}
           identity={identity}
           lessonSuggestions={offersSuggestions ? controller.suggestions : null}

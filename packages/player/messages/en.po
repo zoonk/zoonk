@@ -4246,9 +4246,9 @@ msgid "This step isn't available anymore."
 msgstr "This step isn't available anymore."
 
 #: src/questions/tutor-suggestion-words.ts
-msgctxt "tutorSuggestions.s6QqT3"
-msgid "I want to go deeper"
-msgstr "I want to go deeper"
+msgctxt "tutorSuggestions.yRBVPE"
+msgid "Explain in more detail"
+msgstr "Explain in more detail"
 
 #: src/questions/tutor-suggestion-words.ts
 msgctxt "tutorSuggestions.KPsIMl"
@@ -4260,25 +4260,27 @@ msgctxt "tutorSuggestions.AcKlQI"
 msgid "Explain it more simply"
 msgstr "Explain it more simply"
 
+#: src/questions/tutor-suggestion-words.ts
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "DMPOmk"
+msgid "Walk me through this answer"
+msgstr "Walk me through this answer"
+
+#: src/questions/tutor-suggestion-words.ts
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "Why am I studying this?"
+
 #: src/questions/tutor-suggestions.tsx
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "Suggested questions"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "DMPOmk"
-msgid "Walk me through this answer"
-msgstr "Walk me through this answer"
-
-#: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"
 msgid "What will I be able to do after this chapter?"
 msgstr "What will I be able to do after this chapter?"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "R4-YWM"
-msgid "Why am I studying this?"
-msgstr "Why am I studying this?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"

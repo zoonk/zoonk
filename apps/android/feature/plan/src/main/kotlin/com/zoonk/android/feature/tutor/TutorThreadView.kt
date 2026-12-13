@@ -107,9 +107,9 @@ internal fun TutorThreadView(
     ActOn(vm.answerRoute, routes.open)
     OnVisitEnd(vm, onEnd = vm::leave)
     val loaded = (read as? LoadState.Loaded)?.value
-    val thread = loaded ?: TutorThread.Empty
+    val thread = remember(loaded, vm.scope) { loaded?.shownIn(vm.scope) ?: TutorThread.Empty }
     val empty = loaded != null && state.isEmpty(thread)
-    val limit = state.limit(thread.turns)
+    val limit = state.limit(loaded?.turns.orEmpty())
     val failure = state.askFailure?.takeUnless { it is TutorFailure.Refused }
     val list = rememberLazyListState()
     val sending = state.sending

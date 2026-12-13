@@ -117,13 +117,15 @@ export function useLessonQuestionAnswers({
     [connection, dispatchToContext, getState, reconcileAnswerFailure],
   );
 
+  const busy = state.activeQuestionId !== null || state.creating !== null;
+
   const retryAnswer = useCallback(
     async (questionId: string) => {
       const question = state.questions.find((candidate) => candidate.id === questionId);
 
       if (
         !canAskQuestions ||
-        state.activeQuestionId ||
+        busy ||
         !question ||
         (question.status !== "failed" && question.status !== "pending") ||
         hasOtherAnswerInProgress({ questionId, questions: state.questions })
@@ -133,7 +135,7 @@ export function useLessonQuestionAnswers({
 
       await streamAnswer({ context: state.context, questionId });
     },
-    [canAskQuestions, state.activeQuestionId, state.context, state.questions, streamAnswer],
+    [canAskQuestions, busy, state.context, state.questions, streamAnswer],
   );
 
   const checkAnswer = useCallback(
@@ -142,7 +144,7 @@ export function useLessonQuestionAnswers({
 
       if (
         !canAskQuestions ||
-        state.activeQuestionId ||
+        busy ||
         question?.status !== "running" ||
         answerChecksInFlight.current.has(questionId)
       ) {
@@ -168,15 +170,7 @@ export function useLessonQuestionAnswers({
 
       dispatch({ questions: [result.data], type: "latestThreadReconciled" });
     },
-    [
-      connection,
-      canAskQuestions,
-      dispatch,
-      state.activeQuestionId,
-      state.context,
-      state.questions,
-      streamAnswer,
-    ],
+    [connection, canAskQuestions, dispatch, busy, state.context, state.questions, streamAnswer],
   );
 
   return { checkAnswer, retryAnswer, streamAnswer };

@@ -441,7 +441,8 @@ test.describe("Material that's read after it's added", () => {
     await expect(page).toHaveURL(/\/start$/u);
   });
 
-  test("a link that can't be added after the learner left Start and came back leaves the box", async ({
+  test("a failed link leaves the box and its upload is available for a retry after coming back to Start", async ({
+    noProgressUser: user,
     userWithoutProgress: page,
   }) => {
     await page.goto("/start");
@@ -457,6 +458,19 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
     await expect(page.getByRole("list", { name: "Your material" })).toBeHidden();
+
+    const source = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
+
+    await page.route("**/v1/uploads", (route) =>
+      route.fulfill({
+        json: { source: { id: source.id, readStatus: "readable", title: source.title } },
+      }),
+    );
+
+    await pasteInto(goalBox, "https://example.com/syllabus");
+
+    await expect(page.getByRole("button", { name: "Remove Syllabus" })).toBeVisible();
+    await expect(page.locator('[data-slot="uploads-left"]')).toHaveText("2 uploads left");
   });
 
   test("a goal sent while its material is being added isn't sent once the learner leaves and comes back", async ({

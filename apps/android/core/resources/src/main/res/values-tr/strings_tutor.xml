@@ -134,7 +134,7 @@
   "tutor_suggest_call_next": "79e20038ca8693ba5145db64f8958fef6a9b38ccb5393ca257a207d3969d4eff",
   "tutor_suggest_call_word": "31a61063a3f8f2f3ada3245c509844e4568c241093b117b0d70ab5c2fca326b7",
   "tutor_suggest_chapter": "dfc5b06d671d323676bfffef23180a163a6385507b07ab0103b8d6fe689e6a4f",
-  "tutor_suggest_deeper": "a5f289cf51ea45c64ee581602944f7e1ec1ae23799b8d3c534c0cfb7f09794da",
+  "tutor_suggest_deeper": "839bc4d9e25144bf46792978b6e076407d0ff1c0ed7bcea4eccdf8371d76349e",
   "tutor_suggest_estimate": "d58ce3a0926d89cd3f08b06d3470a46c61e5c006bb93589bd5629c59d252508a",
   "tutor_suggest_example": "5eda036691071f55e024504fa01b697fbfc9e72d426d3ed00d20dd6354883308",
   "tutor_suggest_item_asking": "4db46e86132ee4854d4d64a5e40661f694433120eb12eece1a1c27fe3a1d74a3",
@@ -245,7 +245,7 @@
     <string name="tutor_suggest_call_approach">Bu duruma nasıl yaklaşabilirim?</string>
     <string name="tutor_suggest_estimate">Bu tahmini neden aldım?</string>
     <string name="tutor_suggest_simpler">Daha basit anlat</string>
-    <string name="tutor_suggest_deeper">Daha ayrıntılı öğrenmek istiyorum</string>
+    <string name="tutor_suggest_deeper">Daha ayrıntılı açıkla</string>
     <string name="tutor_suggest_example">Bana başka bir örnek ver</string>
     <string name="tutor_suggest_why">Bunu neden çalışıyorum?</string>
     <string name="tutor_link_title">Bu bağlantı açılsın mı?</string>

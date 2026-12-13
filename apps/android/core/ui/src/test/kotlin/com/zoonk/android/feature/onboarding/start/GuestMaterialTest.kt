@@ -62,6 +62,7 @@ class GuestMaterialTest {
             box.addFile(PickedFile("Lecture.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en", guest = true)
             advanceUntilIdle()
 
+            assertEquals(0, box.landedUploads)
             assertEquals("pages", box.chips.single().overBound)
             assertTrue(box.sourceIds.isEmpty())
             assertFalse(box.hasSendable)
@@ -73,6 +74,24 @@ class GuestMaterialTest {
             assertEquals("Lecture.pdf", restored.chips.single().title)
             assertEquals("pages", restored.chips.single().overBound)
             assertFalse(restored.isAdding)
+        }
+
+    @Test
+    fun anAccountCanAddAFileAfterOversizedAndUnsupportedFilesWithoutSigningThose() =
+        runTest {
+            val api = FakeOnboardingApi()
+            val box = composer(api)
+
+            box.addFile(PickedFile("Book.pdf", "application/pdf", 21L * 1024 * 1024) { error("too large") }, "en")
+            box.addFile(PickedFile("Movie.mp4", "video/mp4", 3) { error("unsupported") }, "en")
+            advanceUntilIdle()
+            assertTrue(api.uploadedPathnames.isEmpty())
+            assertEquals(0, box.landedUploads)
+
+            box.addFile(PickedFile("Notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en")
+            advanceUntilIdle()
+            assertEquals(1, api.uploadedPathnames.size)
+            assertEquals(1, box.landedUploads)
         }
 
     @Test

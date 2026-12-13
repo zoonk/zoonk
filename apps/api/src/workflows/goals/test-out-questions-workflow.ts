@@ -2,6 +2,7 @@ import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import {
   fillTestOut,
   readTestOutListening,
+  settleTestOutWriting,
   writeTestOutListeningSet,
 } from "@zoonk/core/learner/test-out/write-test-out-questions";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
@@ -24,6 +25,7 @@ export type TestOutQuestionsInput = {
   listening: boolean;
   skillIds: string[];
   testOutId: string;
+  usageId?: string;
 };
 
 const TEST_OUT_FORMATS = ["multipleChoice", "tap"] as const;
@@ -33,6 +35,11 @@ type Listening = NonNullable<Awaited<ReturnType<typeof readTestOutListening>>>;
 
 export function getTestOutQuestionsToken({ testOutId }: Pick<TestOutQuestionsInput, "testOutId">) {
   return `test-out-questions:${testOutId}`;
+}
+
+async function settleWritingStep(input: Parameters<typeof settleTestOutWriting>[0]) {
+  "use step";
+  await settleTestOutWriting(input);
 }
 
 async function readListeningStep(testOutId: string) {
@@ -68,7 +75,9 @@ async function writeListening({
   analytics,
   testOutId,
   workflowRunId,
+  usageId,
 }: {
+  usageId?: string;
   analytics: ContentAnalytics;
   testOutId: string;
   workflowRunId: string;
@@ -107,6 +116,10 @@ async function writeListening({
       : null);
 
   if (setId) {
+    if (usageId) {
+      await settleWritingStep({ testOutId, usageId, written: true });
+    }
+
     await voiceListeningRecording({ analytics, setId, wait, workflowRunId });
   }
 }
@@ -140,18 +153,32 @@ export async function testOutQuestionsWorkflow(
           skillIds,
           workflowRunId,
         }),
-        listening ? writeListening({ analytics, testOutId, workflowRunId }) : null,
+        listening
+          ? writeListening({ analytics, testOutId, usageId: input.usageId, workflowRunId })
+          : null,
       ]);
 
       const failed = results.find((result) => result.status === "rejected");
+
+      if (!failed && (await fillTestOutStep(testOutId, input.analytics?.platform ?? null))) {
+        return "written";
+      }
+
+      const [items] = results;
+
+      if (input.usageId) {
+        await settleWritingStep({
+          testOutId,
+          usageId: input.usageId,
+          written: items.status === "fulfilled" && items.value.written > 0,
+        });
+      }
 
       if (failed) {
         throw failed.reason;
       }
 
-      return (await fillTestOutStep(testOutId, input.analytics?.platform ?? null))
-        ? "written"
-        : "failed";
+      return "failed";
     },
   });
 }

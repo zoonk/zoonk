@@ -1,4 +1,6 @@
 import "server-only";
+import { type UsageDecision } from "../../../entitlements/contract";
+import { runMetered } from "../../../entitlements/run-metered";
 import { inLearnerScript } from "../../../language/reading-script/_utils/learner-script";
 import { type GradedRecording, toGradedRecording } from "../../../spoken-takes/_utils/held-takes";
 import { type GradeSpokenAnswerResult, type SpokenAnswerGrade } from "../spoken-answer-contract";
@@ -6,6 +8,8 @@ import { hasMissedStart, pickWordsToExplain } from "../spoken-answer-match";
 import { type SpokenAudio, hearSpokenSentence } from "./hear-spoken-sentence";
 import { loadPracticeWords } from "./practice-words";
 import { getSpokenAnswerExplanation } from "./spoken-answer-explanation";
+
+export type RecordingRefusal = { refusal: Exclude<UsageDecision, { status: "allowed" }> };
 
 export async function gradeSpokenRecording({
   audio,
@@ -33,15 +37,26 @@ export async function gradeSpokenRecording({
       status: "graded";
     }
   | Extract<GradeSpokenAnswerResult, { status: "missedStart" | "noSpeech" }>
+  | RecordingRefusal
 > {
-  const { match, transcript } = await hearSpokenSentence({
-    audio,
-    expected: step.targetText,
-    language: step.targetLanguage,
-    learnerLanguage: step.learnerLanguage,
-    romanization: step.romanization,
-    userId,
+  const heard = await runMetered({
+    kind: "assist",
+    run: () =>
+      hearSpokenSentence({
+        audio,
+        expected: step.targetText,
+        language: step.targetLanguage,
+        learnerLanguage: step.learnerLanguage,
+        romanization: step.romanization,
+        userId,
+      }),
   });
+
+  if (heard.status !== "ready") {
+    return { refusal: heard };
+  }
+
+  const { match, transcript } = heard.value;
 
   const missedStart =
     !match.isCorrect &&

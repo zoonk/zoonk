@@ -329,6 +329,37 @@ describe("exact-question practice", () => {
     ).resolves.toStrictEqual({ status: "invalidItem" });
   });
 
+  it("stops retrying a failed typed grade at the per-question cap, then allows it the next day", async () => {
+    const { input, mistake, step, user } = await typedSetup();
+    const where = { questionId: step.id, userId: user.id };
+    await prisma.modelGrade.createMany({ data: Array.from({ length: 4 }, () => where) });
+    vi.mocked(gradeTypedAnswer).mockRejectedValueOnce(new Error("provider unavailable"));
+    const send = () => answerMistakePractice({ input, mistakeId: mistake.id });
+
+    await expect(send()).rejects.toThrow("provider unavailable");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "Rechecked", isCorrect: true, score: 1 }),
+    );
+
+    await expect(send()).resolves.toMatchObject({
+      feedback: { answerId: null, lessonResult: { checked: false } },
+      status: "ready",
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+
+    await prisma.modelGrade.updateMany({
+      data: { createdAt: new Date(Date.now() - 90_000_000) },
+      where,
+    });
+
+    await expect(send()).resolves.toMatchObject({
+      feedback: { lessonResult: { checked: true, feedback: "Rechecked" } },
+      status: "ready",
+    });
+  });
+
   it("admits one concurrent model grade and reuses its full saved verdict on retries", async () => {
     const { input, mistake, step, user } = await typedSetup();
     const entered = Promise.withResolvers<null>();
@@ -368,7 +399,7 @@ describe("exact-question practice", () => {
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
   });
 
-  it("releases a failed grading owner and retries under its original spend claim", async () => {
+  it("counts each paid retry and replays its recovered grade under the original key", async () => {
     const { input, mistake, step, user } = await typedSetup();
     vi.mocked(gradeTypedAnswer).mockRejectedValueOnce(new Error("provider temporarily failed"));
 
@@ -380,14 +411,22 @@ describe("exact-question practice", () => {
       typedGrade({ feedback: "Recovered", isCorrect: false, score: 0 }),
     );
 
-    await expect(answerMistakePractice({ input, mistakeId: mistake.id })).resolves.toMatchObject({
+    const retry = await answerMistakePractice({ input, mistakeId: mistake.id });
+
+    expect(retry).toMatchObject({
       feedback: { lessonResult: { checked: true, feedback: "Recovered" } },
       status: "ready",
     });
 
+    await expect(answerMistakePractice({ input, mistakeId: mistake.id })).resolves.toMatchObject(
+      retry,
+    );
+
+    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
+
     await expect(
       prisma.modelGrade.count({ where: { questionId: step.id, userId: user.id } }),
-    ).resolves.toBe(1);
+    ).resolves.toBe(2);
 
     await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
   });

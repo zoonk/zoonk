@@ -13,9 +13,16 @@ import {
 import { lockUsageForViewer } from "./_utils/usage-lock";
 import { type UsageDecision } from "./contract";
 
-type UsageClaim = { generated?: boolean; kind: UsageKind; seconds?: number; targetId: string };
+type UsageClaim = {
+  tutorRevision?: number;
+  generated?: boolean;
+  kind: UsageKind;
+  seconds?: number;
+  targetId: string;
+};
 
 async function claimAs({
+  tutorRevision,
   generated = false,
   kind,
   seconds,
@@ -34,6 +41,7 @@ async function claimAs({
     preparing,
     ...(seconds === undefined ? {} : { seconds }),
     targetId,
+    tutorRevision,
     viewer,
   });
 
@@ -72,18 +80,20 @@ export function claimAssist(): Promise<UsageDecision> {
  * the allowance tag once it commits.
  */
 export async function claimUsageInWrite({
+  tutorRevision,
   costMicros,
   kind,
   targetId,
   transaction,
   viewer,
 }: {
+  tutorRevision?: number;
   costMicros?: number;
   kind: UsageKind;
   targetId: string;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
-}): Promise<{ decision: UsageDecision; recorded: boolean }> {
+}) {
   await lockUsageForViewer({ transaction, userId: viewer.userId });
 
   return claimUsageInTransaction({
@@ -93,6 +103,7 @@ export async function claimUsageInWrite({
     now: new Date(),
     targetId,
     transaction,
+    tutorRevision,
     viewer,
   });
 }

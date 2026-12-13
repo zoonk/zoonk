@@ -1,5 +1,6 @@
 import Foundation
 import OpenAPIRuntime
+import UniformTypeIdentifiers
 
 typealias StartMaterial = Components.Schemas.StartMaterial
 typealias OnboardingDraft = Components.Schemas.PathOnboardingDraft
@@ -686,10 +687,30 @@ struct OnboardingAPI: Sendable {
     }
   }
 
+  /// What the uploads route reads.
+  static let uploadTypes: [UTType] = [
+    .pdf, .plainText, .jpeg, .png, .webP,
+    UTType("org.openxmlformats.wordprocessingml.document"),
+    UTType("org.openxmlformats.presentationml.presentation"),
+    UTType(filenameExtension: "md"),
+  ].compactMap { $0 }
+
+  private static let maxUploadBytes = 20 * 1024 * 1024
+
   /// A file goes straight to Blob storage, which the API signs (once the plan's uploads allow
   /// it), since requests to the API are capped at 4.5 MB; then it's saved like pasted text. The
   /// storage request is Vercel Blob's presigned upload, as its browser client sends it.
   func upload(file: URL, pathname: String, token: String) async throws {
+    let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+
+    if size > Self.maxUploadBytes {
+      throw OnboardingError.unsupported
+    }
+
+    if let type = UTType(filenameExtension: file.pathExtension), !Self.uploadTypes.contains(type) {
+      throw OnboardingError.unsupported
+    }
+
     let request = try PracticeJSON.recode(
       BlobPresignRequest(payload: .init(pathname: pathname)),
       as: Components.Schemas.UploadTokenRequest.self)

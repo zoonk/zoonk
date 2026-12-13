@@ -4246,9 +4246,9 @@ msgid "This step isn't available anymore."
 msgstr "Bu adıma artık erişilemiyor."
 
 #: src/questions/tutor-suggestion-words.ts
-msgctxt "tutorSuggestions.s6QqT3"
-msgid "I want to go deeper"
-msgstr "Daha ayrıntılı öğrenmek istiyorum"
+msgctxt "tutorSuggestions.yRBVPE"
+msgid "Explain in more detail"
+msgstr "Daha ayrıntılı açıkla"
 
 #: src/questions/tutor-suggestion-words.ts
 msgctxt "tutorSuggestions.KPsIMl"
@@ -4260,25 +4260,27 @@ msgctxt "tutorSuggestions.AcKlQI"
 msgid "Explain it more simply"
 msgstr "Daha basit anlat"
 
+#: src/questions/tutor-suggestion-words.ts
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "DMPOmk"
+msgid "Walk me through this answer"
+msgstr "Bu cevabı adım adım açıkla"
+
+#: src/questions/tutor-suggestion-words.ts
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "Bunu neden çalışıyorum?"
+
 #: src/questions/tutor-suggestions.tsx
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "Önerilen sorular"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "DMPOmk"
-msgid "Walk me through this answer"
-msgstr "Bu cevabı adım adım açıkla"
-
-#: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"
 msgid "What will I be able to do after this chapter?"
 msgstr "Bu üniteyi bitirince neler yapabileceğim?"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "R4-YWM"
-msgid "Why am I studying this?"
-msgstr "Bunu neden çalışıyorum?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"

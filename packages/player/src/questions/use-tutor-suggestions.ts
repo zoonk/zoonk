@@ -2,6 +2,7 @@
 
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { useExtracted } from "next-intl";
+import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { type OfferedSuggestion } from "./lesson-question-state";
 
@@ -10,13 +11,13 @@ function toOffered(suggestions: readonly LessonTutorSuggestion[]): OfferedSugges
 }
 
 export function useTutorSuggestions({
-  asksWhy = false,
+  prompts,
   context,
   lessonSuggestions,
   suggestionsOnly = false,
 }: {
   /** Sent as the learner's own question, so it's answered for their goal and never shared. */
-  asksWhy?: boolean;
+  prompts?: LessonTutorConfig["prompts"];
   context: LessonQuestionContext;
   lessonSuggestions: readonly LessonTutorSuggestion[];
   suggestionsOnly?: boolean;
@@ -30,7 +31,7 @@ export function useTutorSuggestions({
   switch (context.kind) {
     case "answer":
       return [
-        { question: t("Walk me through this answer") },
+        { question: prompts?.walkThrough ?? t("Walk me through this answer") },
         ...toOffered(lessonSuggestions.filter(({ id }) => id === "simpler")),
       ];
     case "call":
@@ -41,7 +42,7 @@ export function useTutorSuggestions({
     case "step":
       return [
         ...toOffered(lessonSuggestions),
-        ...(asksWhy ? [{ question: t("Why am I studying this?") }] : []),
+        ...(prompts?.why ? [{ question: prompts.why }] : []),
       ];
     case "mock":
       return [

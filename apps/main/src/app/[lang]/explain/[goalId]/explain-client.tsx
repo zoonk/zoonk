@@ -5,7 +5,6 @@ import { useRouter } from "@/i18n/navigation";
 import { getCourseStartHref, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
-import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ExplanationView } from "@zoonk/core/view-models/explain/explanation-contract";
 import { type ExplainEnding } from "@zoonk/learn/explain/explain-ending";
 import { ExplainDeeperLink, ExplainWaiting } from "@zoonk/learn/explain/explain-waiting";
@@ -15,6 +14,7 @@ import { DeclinedGoal } from "@zoonk/learn/onboarding/entry/goal-outcomes";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { getLessonStoryBeats } from "@zoonk/learn/session/story/story-beats";
+import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
 import {
@@ -173,13 +173,13 @@ function ExplainRun({
   learnerId,
   soundsEnabled,
   tutor,
-  tutorSuggestions,
+  tutorWords,
 }: {
   explanation: ExplanationView;
   learnerId: string | null;
   soundsEnabled: boolean;
   tutor: TutorViewer;
-  tutorSuggestions: readonly LessonTutorSuggestion[];
+  tutorWords?: LessonTutorWords;
 }) {
   const router = useRouter();
 
@@ -266,7 +266,7 @@ function ExplainRun({
       soundsEnabled={soundsEnabled}
       studySessionId={null}
       tutor={tutor}
-      tutorSuggestions={tutorSuggestions}
+      tutorWords={tutorWords}
     />
   );
 }

@@ -5,19 +5,30 @@ import {
   type SpokenAnswerGrade,
   recordingGradeSchema,
 } from "../spoken-answer-contract";
-import { gradeSpokenRecording } from "./grade-spoken-recording";
+import { type RecordingRefusal, gradeSpokenRecording } from "./grade-spoken-recording";
 
 export async function gradeCachedRecording({
   attemptId,
   ...input
 }: Parameters<typeof gradeSpokenRecording>[0] & { attemptId: string }): Promise<
-  | { grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">; status: "graded" }
-  | Extract<GradeSpokenAnswerResult, { status: "missedStart" | "noSpeech" | "slowDown" }>
+  | {
+      charged: boolean;
+      grade: Omit<SpokenAnswerGrade, "attemptId" | "disputeId" | "practice">;
+      status: "graded";
+    }
+  | ({ charged: boolean } & Extract<
+      GradeSpokenAnswerResult,
+      { status: "missedStart" | "noSpeech" }
+    >)
+  | RecordingRefusal["refusal"]
 > {
   const graded = await runAnswerGrade({
     attemptId,
     cacheWithoutModelClaim: true,
-    grade: () => gradeSpokenRecording(input),
+    grade: async () => {
+      const result = await gradeSpokenRecording(input);
+      return "refusal" in result ? result : { result };
+    },
     questionId: input.step.id,
     userId: input.userId,
   });
@@ -26,14 +37,20 @@ export async function gradeCachedRecording({
     return { retryAfterSeconds: 1, status: "slowDown" };
   }
 
+  if (graded.status !== "ready") {
+    return graded;
+  }
+
+  const charged = !graded.replayed;
+
   if (graded.result.status === "missedStart") {
-    return { status: "missedStart" };
+    return { charged, status: "missedStart" };
   }
 
   // A cached null grade also represents silence.
   if (graded.result.status === "noSpeech" || graded.result.grade === null) {
-    return { status: "noSpeech" };
+    return { charged, status: "noSpeech" };
   }
 
-  return { grade: recordingGradeSchema.parse(graded.result.grade), status: "graded" };
+  return { charged, grade: recordingGradeSchema.parse(graded.result.grade), status: "graded" };
 }

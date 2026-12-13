@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.tutor
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -459,14 +461,14 @@ private fun estimateSuggestions(graded: Boolean): List<TutorSuggestion> =
 @Composable
 private fun suggestion(
     @StringRes label: Int,
-) = TutorSuggestion(stringResource(label))
+) = TutorSuggestion((LocalTutorResources.current ?: LocalResources.current).getString(label))
 
 @Composable
-fun lessonTutorSuggestions(): List<TutorSuggestion> =
+fun lessonTutorSuggestions(resources: Resources = LocalResources.current): List<TutorSuggestion> =
     listOf(
-        TutorSuggestion(stringResource(R.string.tutor_suggest_simpler), LessonTutorSuggestion.Id.SIMPLER.value),
-        TutorSuggestion(stringResource(R.string.tutor_suggest_deeper), LessonTutorSuggestion.Id.DEEPER.value),
-        TutorSuggestion(stringResource(R.string.tutor_suggest_example), LessonTutorSuggestion.Id.EXAMPLE.value),
+        TutorSuggestion(resources.getString(R.string.tutor_suggest_simpler), LessonTutorSuggestion.Id.SIMPLER.value),
+        TutorSuggestion(resources.getString(R.string.tutor_suggest_deeper), LessonTutorSuggestion.Id.DEEPER.value),
+        TutorSuggestion(resources.getString(R.string.tutor_suggest_example), LessonTutorSuggestion.Id.EXAMPLE.value),
     )
 
 private const val CALL_SUGGESTIONS = 2

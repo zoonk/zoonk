@@ -53,6 +53,24 @@ async function createTypedAnswerStep(lesson: Parameters<typeof libraryLessonFixt
 }
 
 describe(explainAnswer, () => {
+  it("returns a failed explanation's assist and counts a successful retry once", async () => {
+    const learner = await userFixture();
+    mockSession(learner.id);
+    const step = await createTypedAnswerStep();
+    const explain = () => explainAnswer({ answer: "R$ 15", target: { stepId: step.id } });
+    vi.mocked(explainWrongAnswer).mockRejectedValueOnce(new Error("offline"));
+
+    await expect(explain()).rejects.toThrow("offline");
+
+    mockExplanation("Você encontrou o desconto. Subtraia esse valor do preço.");
+
+    await expect(explain()).resolves.toMatchObject({ status: "explained" });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: learner.id } }),
+    ).resolves.toBe(1);
+  });
+
   it("asks a guest who used today's help to sign up before writing a new explanation", async () => {
     const step = await createTypedAnswerStep();
     await useGuestOutOfHelp();

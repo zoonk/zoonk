@@ -705,7 +705,8 @@ struct LessonAskPanel: View {
           stepNumber: store.state.flatMap { $0.currentStep == nil ? nil : $0.position + 1 },
           answer: store.state?.answerInView, quote: store.state?.tutorQuote,
           stepIds: store.state?.lessonOrder ?? [], suggestions: lesson.tutorSuggestions,
-          asksWhy: lesson.tutorAsksWhy, startingOffer: store.startingOffer(about: stepId)),
+          language: lesson.language, asksWhy: lesson.tutorAsksWhy,
+          startingOffer: store.startingOffer(about: stepId)),
         isBeside)
     }
   }

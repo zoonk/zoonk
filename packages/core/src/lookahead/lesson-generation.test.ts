@@ -8,6 +8,7 @@ import {
   heldBackDraftFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -16,12 +17,15 @@ import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { getAllowance } from "../entitlements/get-allowance";
+import { startLibraryLesson } from "../lesson-player/start-library-lesson";
+import { holdBackLessonDraft } from "../library/generation/hold-back-lesson";
 import {
   getLessonGenerationStates,
   releaseStaleLessonClaims,
 } from "../library/generation/lesson-generation-state";
 import { getLessonWaitingState } from "./get-lesson-waiting-state";
-import { requestLessonGeneration } from "./request-lesson-generation";
+import { requestLessonGeneration, requestLessonGenerationFor } from "./request-lesson-generation";
 
 async function learnerWithPlan() {
   const user = await userFixture();
@@ -164,6 +168,134 @@ describe(requestLessonGeneration, () => {
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ generated: true, kind: "lessonStart", targetId: lesson.id }]);
+  });
+
+  it("charges only one writer while a shared lesson is waiting to start", async () => {
+    const [lesson, first, second] = await Promise.all([
+      libraryLessonFixture(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    const requests = await Promise.all(
+      [first, second].map(({ id }) =>
+        requestLessonGenerationFor({ lessonId: lesson.id, userId: id }),
+      ),
+    );
+
+    expect(requests.map((request) => request.status)).toStrictEqual(["start", "start"]);
+
+    await expect(
+      prisma.usageRecord.count({
+        where: { generated: true, kind: "lessonStart", targetId: lesson.id },
+      }),
+    ).resolves.toBe(1);
+  });
+
+  it("counts a guest joining another writer only on play and leaves their own written lesson available", async () => {
+    const [{ lesson }, writer, guest, next] = await Promise.all([
+      playableLessonFixture({ lesson: { contentStatus: "pending" } }),
+      userFixture(),
+      userFixture(),
+      libraryLessonFixture(),
+    ]);
+
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    const lessonId = lesson.id;
+    mockSession(writer.id);
+
+    await expect(requestLessonGeneration({ lessonId })).resolves.toMatchObject({ status: "start" });
+
+    mockGuestSession(guest.id);
+
+    await expect(requestLessonGeneration({ lessonId })).resolves.toMatchObject({ status: "start" });
+
+    const where = { targetId: lessonId, userId: guest.id };
+
+    await expect(prisma.usageRecord.count({ where })).resolves.toBe(0);
+
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+
+    await expect(
+      startLibraryLesson({ input: { timeZone: "UTC" }, lessonId }),
+    ).resolves.toMatchObject({ status: "started" });
+
+    await expect(prisma.usageRecord.findFirstOrThrow({ where })).resolves.toMatchObject({
+      costMicros: 0,
+      countedAt: expect.any(Date),
+      generated: false,
+    });
+
+    await expect(requestLessonGeneration({ lessonId: next.id })).resolves.toMatchObject({
+      status: "start",
+    });
+  });
+
+  it("restores a guest's written lesson after the last draft fails, keeping the cost and any actual play", async () => {
+    const [guest, played, next] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      libraryLessonFixture(),
+    ]);
+
+    const lesson = await libraryLessonFixture({ ownerId: guest.id });
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    mockGuestSession(guest.id);
+
+    await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "start",
+    });
+
+    const workflowRunId = randomUUID();
+
+    await Promise.all([
+      prisma.lesson.update({
+        data: { contentRunId: workflowRunId, contentStatus: "running" },
+        where: { id: lesson.id },
+      }),
+      prisma.usageRecord.create({
+        data: {
+          countedAt: new Date(),
+          kind: "lessonStart",
+          targetId: lesson.id,
+          userId: played.id,
+        },
+      }),
+      learningEventFixture({
+        contentIds: { lessonId: lesson.id },
+        lessonKind: "library",
+        userId: played.id,
+      }),
+    ]);
+
+    await expect(
+      holdBackLessonDraft({
+        lessonId: lesson.id,
+        model: "test/fixture",
+        problems: [],
+        workflowRunId,
+      }),
+    ).resolves.toStrictEqual({ setAside: true });
+
+    const allowance = await getAllowance();
+
+    expect(allowance?.generatedLessons?.used).toBe(0);
+
+    await expect(
+      prisma.usageRecord.findFirstOrThrow({ where: { userId: guest.id } }),
+    ).resolves.toMatchObject({
+      costMicros: 200_000,
+      guestSpendMicros: 200_000,
+      releasedAt: expect.any(Date),
+    });
+
+    await expect(
+      prisma.usageRecord.findFirstOrThrow({ where: { userId: played.id } }),
+    ).resolves.toMatchObject({ releasedAt: null, targetId: lesson.id });
+
+    await expect(requestLessonGeneration({ lessonId: next.id })).resolves.toMatchObject({
+      status: "start",
+    });
   });
 
   it("refuses an account past this month's new lessons, planned ones included", async () => {

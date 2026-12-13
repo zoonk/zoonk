@@ -50,17 +50,19 @@ export async function answerItemMistake({
       ? await runAnswerGrade({
           attemptId,
           grade: async () => ({
-            durationMs: input.durationMs,
-            text: answer.text,
-            verdict: saved
-              ? { feedback: null, isCorrect: saved.isCorrect }
-              : await gradeTypedItemAnswer({
-                  claimId: attemptId,
-                  item,
-                  practicedLanguage: null,
-                  text: answer.text,
-                  userId,
-                }),
+            result: {
+              durationMs: input.durationMs,
+              text: answer.text,
+              verdict: saved
+                ? { feedback: null, isCorrect: saved.isCorrect }
+                : await gradeTypedItemAnswer({
+                    claimId: attemptId,
+                    item,
+                    practicedLanguage: null,
+                    text: answer.text,
+                    userId,
+                  }),
+            },
           }),
           questionId: item.id,
           userId,

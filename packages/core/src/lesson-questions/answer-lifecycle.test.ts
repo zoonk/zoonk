@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
 import {
   parseLessonQuestionContextSnapshot,
@@ -308,6 +309,57 @@ describe("lesson question answer lifecycle", () => {
     await expect(prisma.usageRecord.count({ where: charged })).resolves.toBe(1);
   });
 
+  it.each(["failed", "abandoned"])(
+    "allows moving past a %s answer and retrying it after the next turn",
+    async (cause) => {
+      const { lesson, question } = await createLessonQuestionFixture();
+      const original = { questionId: question.id };
+      await claimLessonQuestionAnswer(original);
+
+      if (cause === "failed") {
+        await failLessonQuestionAnswer({ ...original, answerShown: false, revision: 1 });
+      } else {
+        await prisma.lessonQuestion.update({
+          data: { updatedAt: new Date(Date.now() - 180_000) },
+          where: { id: question.id },
+        });
+      }
+
+      const next = await createFollowUpQuestion({
+        lessonId: lesson.id,
+        question: "What is an orbit?",
+      });
+
+      await expect(claimLessonQuestionAnswer(original)).resolves.toMatchObject({
+        status: "conflict",
+      });
+
+      await expect(claimLessonQuestionAnswer({ questionId: next.id })).resolves.toMatchObject({
+        claim: { priorTurns: [] },
+        status: "ready",
+      });
+
+      await expect(claimLessonQuestionAnswer(original)).resolves.toMatchObject({
+        status: "conflict",
+      });
+
+      await completeLessonQuestionAnswer({
+        ...ANSWER_RUN,
+        answer: "A path.",
+        finishReason: "stop",
+        model: "openai/gpt-6-luna",
+        provider: "openai",
+        questionId: next.id,
+        revision: 1,
+      });
+
+      await expect(claimLessonQuestionAnswer(original)).resolves.toMatchObject({
+        claim: { priorTurns: [], revision: 2 },
+        status: "ready",
+      });
+    },
+  );
+
   it("keeps the tutor message of a failed answer the learner saw part of", async () => {
     const { question, user } = await createLessonQuestionFixture();
     const claim = await claimLessonQuestionAnswer({ questionId: question.id });
@@ -322,9 +374,35 @@ describe("lesson question answer lifecycle", () => {
       revision: claim.claim.revision,
     });
 
+    await claimLessonQuestionAnswer({ questionId: question.id });
+    await failLessonQuestionAnswer({ answerShown: false, questionId: question.id, revision: 2 });
+
     await expect(
       prisma.usageRecord.count({
         where: { kind: "tutorMessage", targetId: question.id, userId: user.id },
+      }),
+    ).resolves.toBe(1);
+  });
+
+  it("admits another attempt on a paid question only while the daily spend budget allows it", async () => {
+    const { question, user } = await createLessonQuestionFixture();
+    const questionId = question.id;
+    await claimLessonQuestionAnswer({ questionId });
+    await failLessonQuestionAnswer({ answerShown: true, questionId, revision: 1 });
+
+    await prisma.usageRecord.updateMany({
+      data: { costMicros: getDailySpendBudgetMicros("free") },
+      where: { targetId: questionId, userId: user.id },
+    });
+
+    await expect(claimLessonQuestionAnswer({ questionId })).resolves.toMatchObject({
+      decision: { limit: { resource: "aiSpend" }, status: "limitReached" },
+      status: "usageRefused",
+    });
+
+    await expect(
+      prisma.usageRecord.count({
+        where: { kind: "tutorMessage", releasedAt: null, userId: user.id },
       }),
     ).resolves.toBe(1);
   });

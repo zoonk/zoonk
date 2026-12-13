@@ -30,7 +30,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
+import { wordLessonTutor } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -211,7 +211,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
 
     return Promise.all([
       getLessonChallengeTeam(lesson && { lesson }),
-      lesson ? wordTutorSuggestions(lesson.language) : [],
+      lesson ? wordLessonTutor(lesson.language) : undefined,
       loadWaiting(lessonResult),
       lesson ? getLessonGoalConnection({ lessonId }) : null,
     ]);
@@ -235,7 +235,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     finishedBlockId,
     { resume, saved },
     tutor,
-    [challengeTeam, tutorSuggestions, waiting, goalConnection],
+    [challengeTeam, tutorWords, waiting, goalConnection],
     routing,
     skip,
   ] = await Promise.all([
@@ -295,7 +295,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             studySessionId={studySessionId}
             tutor={tutor}
             tutorAsksWhy={goalConnection !== null}
-            tutorSuggestions={tutorSuggestions}
+            tutorWords={tutorWords}
           />
         )}
 

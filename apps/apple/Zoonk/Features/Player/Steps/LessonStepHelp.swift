@@ -101,6 +101,7 @@ struct LessonScreenHelp: View {
         }
       }
     }
+    .environment(\.locale, formattingLocale(store.lesson?.language ?? "en"))
     .accessibilityElement(children: .contain)
   }
 }

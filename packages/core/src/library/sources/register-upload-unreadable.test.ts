@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { getAllowance } from "../../entitlements/get-allowance";
 import { registerSourceUpload } from "./register-upload";
 import { MAX_SOURCE_UPLOAD_BYTES } from "./source-contract";
 
@@ -51,13 +52,14 @@ async function signedIn() {
   return { pathname: (name: string) => `sources/${user.id}/${name}`, user };
 }
 
-async function expectNoSource({ uploads = 0, userId }: { uploads?: number; userId: string }) {
+async function expectNoSource(userId: string) {
   const [sources, usage] = await Promise.all([
     prisma.source.count({ where: { ownerId: userId } }),
-    prisma.usageRecord.count({ where: { kind: "upload", userId } }),
+    getAllowance(),
   ]);
 
-  expect({ sources, usage }).toStrictEqual({ sources: 0, usage: uploads });
+  expect(sources).toBe(0);
+  expect(usage?.items.find((item) => item.kind === "upload")?.usedTotal).toBe(0);
 }
 
 describe("uploads that can't be read", () => {
@@ -76,7 +78,7 @@ describe("uploads that can't be read", () => {
       registerSourceUpload({ kind: "text", language: "pt", text: "  \n\t " }),
     ).resolves.toStrictEqual({ status: "unsupported" });
 
-    await expectNoSource({ userId: user.id });
+    await expectNoSource(user.id);
   });
 
   it("says a file is missing when storage has no such file, or it's over the size limit", async () => {
@@ -100,7 +102,7 @@ describe("uploads that can't be read", () => {
       registerSourceUpload({ kind: "file", language: "pt", pathname: file }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expectNoSource({ userId: user.id });
+    await expectNoSource(user.id);
   });
 
   it("refuses a file type it can't read and a damaged PDF, and leaves each file to expire", async () => {
@@ -124,7 +126,7 @@ describe("uploads that can't be read", () => {
       registerSourceUpload({ kind: "file", language: "pt", pathname: pdf }),
     ).resolves.toStrictEqual({ status: "unsupported" });
 
-    await expectNoSource({ userId: user.id });
+    await expectNoSource(user.id);
 
     expect(setTtl).not.toHaveBeenCalled();
   });
@@ -143,14 +145,14 @@ describe("uploads that can't be read", () => {
       registerSourceUpload({ kind: "file", language: "pt", pathname: file }),
     ).resolves.toStrictEqual({ status: "unsupported" });
 
-    await expectNoSource({ userId: user.id });
+    await expectNoSource(user.id);
 
     await expect(
       prisma.followUp.count({ where: { kind: "readUpload", userId: user.id } }),
     ).resolves.toBe(0);
   });
 
-  it("refuses a link to something other than a page, PDF or text, and a page without text, counting each", async () => {
+  it("refuses a link to something other than a page, PDF or text, and a page without text, returning both uploads", async () => {
     const { user } = await signedIn();
 
     servePage(
@@ -167,6 +169,6 @@ describe("uploads that can't be read", () => {
       registerSourceUpload({ kind: "link", language: "pt", url: "https://example.com/empty" }),
     ).resolves.toStrictEqual({ status: "unsupported" });
 
-    await expectNoSource({ uploads: 2, userId: user.id });
+    await expectNoSource(user.id);
   });
 });

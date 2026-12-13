@@ -6,7 +6,7 @@ import {
   type LessonQuestionState,
   lessonQuestionReducer,
 } from "./lesson-question-state";
-import { doesLessonQuestionBlockNewQuestion } from "./lesson-question-status";
+import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 
 export type LessonQuestionSessionAction = {
   action: LessonQuestionAction;
@@ -40,7 +40,7 @@ export function getShownLessonQuestionSession({
 
   const questions = session.questions.filter(
     (question) =>
-      !isAboutCheckedAnswer(question.context) || doesLessonQuestionBlockNewQuestion(question),
+      !isAboutCheckedAnswer(question.context) || isLessonQuestionAnswerInProgress(question),
   );
 
   return questions.length === session.questions.length ? session : { ...session, questions };

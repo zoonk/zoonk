@@ -5,6 +5,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { getAllowance } from "../../entitlements/get-allowance";
 import { createSourceUploadToken, isOwnUploadPathname } from "./create-upload-token";
 import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
 import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
@@ -60,7 +61,7 @@ describe(createSourceUploadToken, () => {
     expect(vi.mocked(issueSignedToken).mock.calls[0]?.[0].validUntil).toBeGreaterThan(Date.now());
   });
 
-  it("counts each signed file, so a free account can't sign more uploads than its plan allows", async () => {
+  it("holds each signed file against the cap without showing it as a completed upload", async () => {
     const user = await userFixture();
     mockSession(user.id);
     const firstPathname = uploadPathname(user.id);
@@ -74,9 +75,15 @@ describe(createSourceUploadToken, () => {
 
     await expect(
       createSourceUploadToken({ pathname: uploadPathname(user.id) }),
-    ).resolves.toStrictEqual({
-      limit: { limit: 3, period: "day", resource: "upload", tier: "free" },
-      status: "limitReached",
+    ).resolves.toMatchObject({ status: "slowDown" });
+
+    const allowance = await getAllowance();
+
+    expect(allowance?.items.find((item) => item.kind === "upload")).toMatchObject({
+      remaining: 3,
+      usedLast30Days: 0,
+      usedToday: 0,
+      usedTotal: 0,
     });
 
     await expect(createSourceUploadToken({ pathname: firstPathname })).resolves.toMatchObject({
@@ -88,6 +95,79 @@ describe(createSourceUploadToken, () => {
     ).resolves.toBe(3);
 
     expect(issueSignedToken).toHaveBeenCalledTimes(4);
+  });
+
+  it("returns the last upload if signing fails, but keeps an earlier sign of the same path", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
+    const pathname = uploadPathname(user.id);
+    const sign = () => createSourceUploadToken({ pathname });
+    vi.mocked(issueSignedToken).mockRejectedValueOnce(new Error("Blob unavailable"));
+
+    await expect(sign()).rejects.toThrow("Blob unavailable");
+
+    const other = uploadPathname(user.id);
+
+    await expect(createSourceUploadToken({ pathname: other })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    vi.mocked(issueSignedToken).mockRejectedValueOnce(new Error("Blob unavailable"));
+
+    await expect(createSourceUploadToken({ pathname: other })).rejects.toThrow("Blob unavailable");
+    await expect(sign()).resolves.toMatchObject({ status: "slowDown" });
+  });
+
+  it("keeps a reissued token when the first signing of that path fails late", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
+    const pathname = uploadPathname(user.id);
+    const signing = Promise.withResolvers<null>();
+    const finish = Promise.withResolvers<never>();
+
+    vi.mocked(issueSignedToken).mockImplementationOnce(() => {
+      signing.resolve(null);
+      return finish.promise;
+    });
+
+    const first = createSourceUploadToken({ pathname });
+    await signing.promise;
+
+    await expect(createSourceUploadToken({ pathname })).resolves.toMatchObject({ status: "ready" });
+
+    finish.reject(new Error("First signing failed"));
+
+    await expect(first).rejects.toThrow("First signing failed");
+
+    await expect(
+      createSourceUploadToken({ pathname: uploadPathname(user.id) }),
+    ).resolves.toMatchObject({ status: "slowDown" });
+
+    expect(issueSignedToken).toHaveBeenCalledTimes(2);
+  });
+
+  it("makes a guest's abandoned uploads available again once their tokens expire", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const guest = await userFixture();
+    mockGuestSession(guest.id);
+    const sign = () => createSourceUploadToken({ pathname: uploadPathname(guest.id) });
+    await Promise.all([sign(), sign()]);
+
+    await expect(sign()).resolves.toMatchObject({ status: "slowDown" });
+
+    vi.setSystemTime(Date.now() + 16 * 60_000);
+    const allowance = await getAllowance();
+
+    expect(allowance?.items.find((item) => item.kind === "upload")).toMatchObject({
+      remaining: 2,
+      usedLast30Days: 0,
+      usedToday: 0,
+      usedTotal: 0,
+    });
+
+    await expect(sign()).resolves.toMatchObject({ status: "ready" });
   });
 
   it("refuses another learner's folder", async () => {
@@ -181,10 +261,7 @@ describe(createSourceUploadToken, () => {
       expect.objectContaining({ maximumSizeInBytes: GUEST_MAX_UPLOAD_BYTES }),
     );
 
-    await expect(sign()).resolves.toStrictEqual({
-      limit: { limit: 2, period: "total", resource: "upload", tier: "guest" },
-      status: "limitReached",
-    });
+    await expect(sign()).resolves.toMatchObject({ status: "slowDown" });
   });
 });
 

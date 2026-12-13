@@ -16,7 +16,7 @@ import { buildTutor } from "../_test-utils/tutor-config";
 import { getStrugglePauseMs } from "../lesson/_utils/lesson-struggle";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
-import { teachingStep } from "../preview/preview-steps";
+import { contentStep, teachingStep } from "../preview/preview-steps";
 import { type LessonQuestionNavigation } from "../questions/lesson-question-navigation";
 
 const TABLET_PORTRAIT = { height: 1180, width: 820 };
@@ -188,26 +188,53 @@ describe("asking the tutor", () => {
     expect(api.requests.thread).toBe(2);
   });
 
-  it("asks about the answer just checked, with that answer as context", async () => {
-    const { api, lesson } = lessonWithTutor();
-    const [check] = lesson.steps;
-    playLesson({ lesson });
+  it("asks about the checked answer in the lesson's language as a private question", async () => {
+    const feedback = "A nuvem indica a probabilidade de encontrar o elétron.";
 
-    await page.getByRole("radio", { name: "The electron's size" }).click();
+    const check = contentStep("check", {
+      content: {
+        basis: null,
+        options: [
+          { id: "size", isCorrect: false, reason: feedback, text: "O tamanho do elétron" },
+          {
+            id: "likely",
+            isCorrect: true,
+            reason: feedback,
+            text: "Onde é mais provável encontrar o elétron",
+          },
+          { id: "path", isCorrect: false, reason: feedback, text: "O caminho exato do elétron" },
+        ],
+        question: "O que a nuvem eletrônica mostra?",
+      },
+    });
+
+    const lesson = buildLesson([check], { language: "pt", title: "A nuvem eletrônica" });
+    const api = stubTutorApi({ lesson });
+    const walkThrough = "Me explique essa resposta passo a passo";
+    const simpler = "Explique de um jeito mais simples";
+
+    renderLessonPlayer({
+      lesson,
+      tutor: {
+        ...buildTutor({}, { suggestions: [{ id: "simpler", label: simpler }] }),
+        prompts: { walkThrough },
+      },
+    });
+
+    await page.getByRole("radio", { name: "O tamanho do elétron" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
 
-    await expect
-      .element(
-        page.getByText("The cloud is far bigger than the electron. It maps chances, not size."),
-      )
-      .toBeVisible();
+    await expect.element(page.getByText(feedback)).toBeVisible();
 
     await expectAccessibleScreen("check answered wrong");
 
     expect(api.inputs).toHaveLength(0);
 
     const sheet = await openTutor();
-    await ask(sheet, "Why isn't it this one?");
+
+    await expect.element(sheet.getByRole("button", { name: simpler })).toBeVisible();
+
+    await sheet.getByRole("button", { name: walkThrough }).click();
 
     await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
 
@@ -217,11 +244,13 @@ describe("asking the tutor", () => {
       context: {
         answer: { kind: "check", optionId: "size" },
         kind: "answer",
-        stepId: check?.id,
+        stepId: check.id,
         stepNumber: 1,
       },
-      question: "Why isn't it this one?",
+      question: walkThrough,
     });
+
+    expect(api.inputs[0]?.suggestion).toBeUndefined();
   });
 
   it("recovers a lost question before sending a follow-up typed while it waited", async () => {
@@ -297,6 +326,47 @@ describe("asking the tutor", () => {
     await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
     expect(api.questions).toHaveLength(1);
     expect(api.requests.answer).toBe(0);
+  });
+
+  it("lets a learner send a different question and retry a failed answer in place", async () => {
+    const { api, lesson } = lessonWithTutor();
+
+    api.next("answer", () => {
+      api.questions = api.questions.map((question) => ({ ...question, status: "failed" as const }));
+      throw connectionLost();
+    });
+
+    playLesson({ lesson });
+    const sheet = await openTutor();
+    await ask(sheet, "Can you explain gravity?");
+    const retry = sheet.getByRole("button", { name: "Try again" });
+
+    await expect.element(retry).toBeVisible();
+
+    const release = api.hold("create");
+    await composer(sheet).fill("What keeps a satellite in orbit?");
+
+    await expect.element(sendButton(sheet)).toBeEnabled();
+
+    await press("Enter");
+
+    await expect.poll(() => api.requests.create).toBe(2);
+    await expect.element(retry).toBeDisabled();
+
+    await release();
+
+    await expect.element(sheet.getByText(TUTOR_ANSWER)).toBeVisible();
+
+    await userEvent.wheel(sheet.getByRole("log"), { delta: { y: -10_000 } });
+    await retry.click();
+    await expectCount(sheet.getByText(TUTOR_ANSWER), 2);
+
+    expect(api.inputs.map(({ question }) => question)).toStrictEqual([
+      "Can you explain gravity?",
+      "What keeps a satellite in orbit?",
+    ]);
+
+    expect(api.questions.map(({ status }) => status)).toStrictEqual(["completed", "completed"]);
   });
 
   it("keeps a refused question unanswered, not failed, and offers Try again once its messages come back", async () => {

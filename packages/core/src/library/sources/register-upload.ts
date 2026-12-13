@@ -1,19 +1,19 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type Source, type TransactionClient, prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { buildSourceIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { isUuid } from "@zoonk/utils/uuid";
-import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
+import { claimUploadRead, releaseUpload } from "../../entitlements/upload-usage";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSession } from "../../users/get-session";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { getUploadClaimId, isOwnUploadPathname } from "./create-upload-token";
-import { toSourceUrl } from "./fetch-document";
 import { type GuestMaterialBound, findGuestMaterialBound } from "./guest-material-bounds";
 import { type AdoptedUpload, linkUpload } from "./link-upload";
-import { type UploadContent, type UploadRead, getDefaultTitle, readUpload } from "./read-upload";
+import { type UploadContent, type UploadRead, getDefaultTitle, prepareUpload } from "./read-upload";
 import { SOURCE_READ_VERSION, type SourceStructure } from "./source-contract";
 import { hasWords, withSourceReadStatus } from "./source-read-status";
 import { deleteUploadedBlob, keepUploadedBlob } from "./upload-blob";
@@ -54,14 +54,6 @@ function findStoredCopy({
       contentHash: content.hash,
     },
   });
-}
-
-async function hasUploaded({ hash, userId }: { hash: string; userId: string }): Promise<boolean> {
-  const uploads = await prisma.learnerSource.count({
-    where: { origin: "upload", source: { contentHash: hash }, userId },
-  });
-
-  return uploads > 0;
 }
 
 async function getOwnGoalId({ goalId, userId }: { goalId?: string | null; userId: string }) {
@@ -172,24 +164,6 @@ function getUploadFollowUps({
     : [{ input: { sourceId: source.id }, kind: "checkUploadVisibility" as const }];
 }
 
-type UsageRefusal = RefusedUsage | { status: "unauthorized" };
-
-async function claimUpload(targetId: string): Promise<UsageRefusal | null> {
-  const decision = await claimUsage({ kind: "upload", targetId });
-
-  return decision.status === "allowed" ? null : decision;
-}
-
-function getSentUploadId({ input, userId }: { input: UploadRead; userId: string }) {
-  if (input.kind === "file") {
-    return getUploadClaimId(input.pathname);
-  }
-
-  const url = input.kind === "link" ? toSourceUrl(input.url) : null;
-
-  return url ? getUploadClaimId(`${userId}:${url}`) : null;
-}
-
 async function removeUnusedBlob({
   blobUrl,
   keptUrl,
@@ -203,31 +177,22 @@ async function removeUnusedBlob({
 }
 
 async function storeUpload({
-  claimId,
   content,
   input,
+  recordId,
   uploadId,
   userId,
 }: {
-  /** Null when the request claimed its upload before reading it. */
-  claimId: string | null;
   content: UploadContent;
   input: SourceUploadInput;
+  recordId: string | null;
   uploadId: string;
   userId: string;
 }): Promise<SourceUploadResult> {
-  const [goalId, storedCopy, uploadedBefore] = await Promise.all([
+  const [goalId, storedCopy] = await Promise.all([
     getOwnGoalId({ goalId: input.goalId, userId }),
     findStoredCopy({ content, userId }),
-    hasUploaded({ hash: content.hash, userId }),
   ]);
-
-  const refusal = claimId && !uploadedBefore ? await claimUpload(claimId) : null;
-
-  if (refusal) {
-    await removeUnusedBlob({ blobUrl: content.blobUrl, keptUrl: storedCopy?.blobUrl ?? null });
-    return refusal;
-  }
 
   const { created, source } = storedCopy
     ? { created: false, source: storedCopy }
@@ -250,6 +215,7 @@ async function storeUpload({
     goalId,
     sourceId: source.id,
     uploadId,
+    usage: recordId ? { contentHash: content.hash, recordId } : undefined,
     userId,
     visualReading: content.parsed.visualPages ? { adopt } : undefined,
   });
@@ -314,41 +280,57 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
     return { status: "invalidPathname" };
   }
 
-  const sentId = getSentUploadId({ input, userId });
-  const sentBefore = sentId ? await answerSentUpload({ input, uploadId: sentId, userId }) : null;
+  const prepared = prepareUpload({ guest: session.user.isAnonymous === true, input, userId });
 
-  if (sentBefore) {
-    return sentBefore;
+  if (prepared.status !== "ready") {
+    return prepared;
   }
 
-  // Each download of a link takes its own claim, so one claim never pays for two downloads. A file
-  // was claimed when its upload was signed.
-  const refusal = input.kind === "link" && sentId ? await claimUpload(randomUUID()) : null;
+  const uploadId = getUploadClaimId(prepared.key);
+  const sent = await answerSentUpload({ input, uploadId, userId });
 
-  if (refusal) {
-    return refusal;
+  if (sent) {
+    return sent;
   }
 
-  const read = await readUpload(input);
+  const claim =
+    input.kind === "text" && !session.user.isAnonymous
+      ? null
+      : await claimUploadRead({ targetId: input.kind === "file" ? uploadId : randomUUID() });
 
-  if (read.status !== "ready") {
-    return read;
+  if (claim && claim.status !== "allowed") {
+    return claim;
   }
 
-  const bound = session.user.isAnonymous ? findGuestMaterialBound(read.content.parsed) : null;
+  const recordId = claim?.recordId ?? null;
 
-  if (bound) {
-    await removeUnusedBlob({ blobUrl: read.content.blobUrl, keptUrl: null });
-    return { bound, status: "guestBounds" };
+  const { data, error } = await safeAsync(async (): Promise<SourceUploadResult> => {
+    const read = await prepared.read();
+
+    if (read.status !== "ready") {
+      return read;
+    }
+
+    const bound =
+      input.kind !== "text" && session.user.isAnonymous
+        ? findGuestMaterialBound(read.content.parsed)
+        : null;
+
+    if (bound) {
+      await removeUnusedBlob({ blobUrl: read.content.blobUrl, keptUrl: null });
+      return { bound, status: "guestBounds" };
+    }
+
+    return storeUpload({ content: read.content, input, recordId, uploadId, userId });
+  });
+
+  if (recordId && data?.status !== "ready") {
+    await releaseUpload(recordId);
   }
 
-  const uploadId = sentId ?? getUploadClaimId(`${userId}:${read.content.hash}`);
-  const sent = sentId ? null : await answerSentUpload({ input, uploadId, userId });
+  if (error) {
+    throw error;
+  }
 
-  // Pasted text costs nothing to read or keep, so only a guest's takes an upload: a guest has none,
-  // so it's refused as uploads are, asking for an account.
-  const claimsUpload = input.kind === "file" || (input.kind === "text" && session.user.isAnonymous);
-  const claimId = claimsUpload ? uploadId : null;
-
-  return sent ?? storeUpload({ claimId, content: read.content, input, uploadId, userId });
+  return data;
 }

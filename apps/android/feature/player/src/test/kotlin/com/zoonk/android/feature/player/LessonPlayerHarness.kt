@@ -207,4 +207,4 @@ internal class LessonPlayerHarness(
 private const val GOAL_ID = "00000000-0000-4000-8000-000000000011"
 
 private val LESSON_SUGGESTIONS =
-    listOf(TutorSuggestion("Explain it more simply", "simpler"), TutorSuggestion("I want to go deeper", "deeper"))
+    listOf(TutorSuggestion("Explain it more simply", "simpler"), TutorSuggestion("Explain in more detail", "deeper"))

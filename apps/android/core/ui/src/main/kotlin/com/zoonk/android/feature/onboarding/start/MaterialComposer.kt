@@ -140,12 +140,8 @@ class MaterialComposer(
     /** A file, photo or link: what counts against uploads. */
     val hasUpload get() = chips.any { it.counts }
 
-    /**
-     * Files and links this box spent, ever: with the ones still being added, what the uploads left count before the next
-     * read of the allowance does ([shownUploads]). Only a refused one is given back ([tookUpload]).
-     */
-    var landedUploads by mutableIntStateOf(0)
-        private set
+    private var uploads by mutableStateOf(emptySet<String>())
+    val landedUploads get() = uploads.size
 
     /** Files and links being added now; each counts as an upload from the moment it starts. */
     val addingUploads get() = chips.count { it.adding && it.counts }
@@ -262,7 +258,7 @@ class MaterialComposer(
                     chip.url != null -> store.attachLink(chip.url, language)
                     else -> continue
                 }
-            if (outcome.tookUpload && chip.counts) landedUploads++
+            if (chip.counts && outcome is WriteOutcome.Done) uploads += outcome.value.id
             val bound = outcome.guestBound
             when {
                 outcome == WriteOutcome.Obsolete -> {
@@ -335,7 +331,7 @@ class MaterialComposer(
         val started = visit.number
         scope.launch {
             val outcome = register()
-            if (outcome.tookUpload) landedUploads++
+            if (outcome is WriteOutcome.Done) uploads += outcome.value.id
             // Taken out while it was added: its answer, or its failure, belongs to nothing in the box now.
             if (chips.none { it.key == chip.key }) return@launch
             when (outcome) {
@@ -397,30 +393,6 @@ class MaterialComposer(
 /** What a guest's material is past, when the API refused it whole for that. */
 private val WriteOutcome<*>.guestBound get() = ((this as? WriteOutcome.Refused)?.refusal as? Refusal.GuestBound)?.bound
 
-/**
- * The server counts a link before it reads it and a file once its upload is signed, so a file or link that fails after
- * that still took an upload. A refusal took none, and neither did a request another session made obsolete, nor a guest's
- * file too big to send.
- */
-private val WriteOutcome<*>.tookUpload
-    get() =
-        when (this) {
-            is WriteOutcome.Refused -> {
-                refusal !is Refusal.Limit &&
-                    refusal != Refusal.SignUpRequired &&
-                    refusal != Refusal.SlowDown &&
-                    guestBound != SIZE_BOUND
-            }
-
-            WriteOutcome.Obsolete -> {
-                false
-            }
-
-            else -> {
-                true
-            }
-        }
-
 /** Pasted text takes none of the learner's uploads; a file, photo or link takes one, unless a guest's was refused whole. */
 private val MaterialChip.counts get() = kind != MaterialKind.Text && overBound == null
 
@@ -441,8 +413,6 @@ private fun chipOf(source: AttachedSource) =
         title = source.title,
         source = source,
     )
-
-private const val SIZE_BOUND = "size"
 
 /** Core's `MAX_GOAL_SOURCES`: a goal is sent with this many at most. */
 const val MAX_GOAL_SOURCES = 5

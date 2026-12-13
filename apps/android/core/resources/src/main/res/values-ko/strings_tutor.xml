@@ -134,7 +134,7 @@
   "tutor_suggest_call_next": "c1cc1c237fe1e270b5b9592cf082587d5c1480f0a03d4b500dcba10f57c039eb",
   "tutor_suggest_call_word": "7370b02c9ff4c7e486031d8b05af7687bc2a07f941229fd1dcb863ed40109607",
   "tutor_suggest_chapter": "bf8a758cc426173535b28d09158a484a4a4d862455cdf7aa2307d33f805d8de9",
-  "tutor_suggest_deeper": "783f7174aea190b429cdf36240b46253a09a356f6652d08050f34c894b9460dc",
+  "tutor_suggest_deeper": "0b777fb944e3fa0559da55daed3d03f3e29f935c8efaa066d5e83d08b77589fe",
   "tutor_suggest_estimate": "ab48399d32b4657001751ec096c1aeadde4ae3f95a4accb474d25312c6e75ce2",
   "tutor_suggest_example": "33ad0b74476fe640224dd7243b17b7ee6bd811a6dd0a0200c8f540212b423e8d",
   "tutor_suggest_item_asking": "f54ef657ce27fe6fe76ae4541ee4aca27c2a4a4def8227d613f9a246cdd382af",
@@ -245,7 +245,7 @@
     <string name="tutor_suggest_call_approach">이 상황은 어떻게 대처하면 좋을까요?</string>
     <string name="tutor_suggest_estimate">왜 이런 예상 점수가 나왔을까요?</string>
     <string name="tutor_suggest_simpler">더 쉽게 설명해 주세요</string>
-    <string name="tutor_suggest_deeper">더 깊이 알고 싶어요</string>
+    <string name="tutor_suggest_deeper">더 자세히 설명해 주세요</string>
     <string name="tutor_suggest_example">다른 예를 들어 주세요</string>
     <string name="tutor_suggest_why">이걸 왜 공부하고 있나요?</string>
     <string name="tutor_link_title">이 링크를 열까요?</string>

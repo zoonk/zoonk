@@ -537,7 +537,7 @@ private struct MaterialPaperclip: View {
     .buttonStyle(.borderless)
     .disabled(!composer.hasRoom)
     .fileImporter(
-      isPresented: isChoosing(.files), allowedContentTypes: MaterialDrop.readableTypes,
+      isPresented: isChoosing(.files), allowedContentTypes: OnboardingAPI.uploadTypes,
       allowsMultipleSelection: true
     ) { result in
       if case .success(let files) = result {
@@ -716,15 +716,7 @@ enum MaterialPhoto {
 
 /// What a box takes dropped on it, on iPad: photos and the files the uploads route reads.
 private enum MaterialDrop {
-  /// What the uploads route reads.
-  static let readableTypes: [UTType] = [
-    .pdf, .plainText, .jpeg, .png, .webP,
-    UTType("org.openxmlformats.wordprocessingml.document"),
-    UTType("org.openxmlformats.presentationml.presentation"),
-    UTType(filenameExtension: "md"),
-  ].compactMap { $0 }
-
-  static let types: [UTType] = [.image] + readableTypes
+  static let types: [UTType] = [.image] + OnboardingAPI.uploadTypes
 
   /// A name another app gave a file, as one file's name in a folder of ours: never a path.
   nonisolated static func fileName(_ name: String) -> String? {
@@ -751,7 +743,7 @@ private enum MaterialDrop {
     for provider in providers.prefix(composer.capacity - composer.items.count) {
       let dropped = Dropped(provider: provider)
 
-      if let type = readableTypes.first(where: {
+      if let type = OnboardingAPI.uploadTypes.first(where: {
         $0 != .jpeg && $0 != .png && $0 != .webP
           && provider.hasItemConformingToTypeIdentifier($0.identifier)
       }) {

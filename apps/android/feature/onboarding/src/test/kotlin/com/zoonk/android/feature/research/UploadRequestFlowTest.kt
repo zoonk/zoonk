@@ -256,7 +256,7 @@ class UploadRequestFlowTest {
     }
 
     @Test
-    fun aLinkThatFailedAfterItWasCountedKeepsItsUpload() {
+    fun aFailedLinkLeavesTheUploadForItsRetry() {
         allowance = uploadAllowance(3)
         api.attachFailure = ApiException(ApiError.Unavailable)
         show()
@@ -266,7 +266,7 @@ class UploadRequestFlowTest {
         api.attachGate = CompletableDeferred()
         pasteLink()
 
-        uploadsLeft(1).assertIsDisplayed()
+        uploadsLeft(2).assertIsDisplayed()
     }
 
     @Test

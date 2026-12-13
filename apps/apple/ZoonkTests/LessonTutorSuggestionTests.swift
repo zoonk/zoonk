@@ -6,7 +6,7 @@ import XCTest
 final class LessonTutorSuggestionTests: XCTestCase {
   private let lessonSuggestions: [Components.Schemas.LessonTutorSuggestion] = [
     .init(id: .simpler, label: "Explain it more simply"),
-    .init(id: .deeper, label: "I want to go deeper"),
+    .init(id: .deeper, label: "Explain in more detail"),
   ]
 
   /// A lesson a narrow goal needs also offers to say why, sent as the learner's own question so
@@ -21,7 +21,7 @@ final class LessonTutorSuggestionTests: XCTestCase {
 
       XCTAssertEqual(
         scope.suggestions.map(\.label),
-        ["Explain it more simply", "I want to go deeper", "Why am I studying this?"])
+        ["Explain it more simply", "Explain in more detail", "Why am I studying this?"])
       XCTAssertNil(why.lessonSuggestionID)
     }
 
@@ -35,10 +35,12 @@ final class LessonTutorSuggestionTests: XCTestCase {
     let scope = TutorScope(
       LessonTutorScope(
         lessonId: "lesson", stepId: "step", stepNumber: 1, answer: .check(optionId: "a"),
-        suggestions: lessonSuggestions, asksWhy: true))
+        suggestions: [.init(id: .simpler, label: "Explique de um jeito mais simples")],
+        language: "pt", asksWhy: true))
 
     XCTAssertEqual(
-      scope.suggestions.map(\.label), ["Walk me through this answer", "Explain it more simply"])
+      scope.suggestions.map(\.label),
+      ["Me explique essa resposta passo a passo", "Explique de um jeito mais simples"])
     XCTAssertEqual(scope.suggestions.map(\.lessonSuggestionID), [nil, "simpler"])
   }
 }

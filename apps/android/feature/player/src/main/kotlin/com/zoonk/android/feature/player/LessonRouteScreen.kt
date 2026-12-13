@@ -77,8 +77,11 @@ import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.tutor.LocalTutorResources
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorSuggestion
+import com.zoonk.android.feature.tutor.lessonTutorResources
+import com.zoonk.android.feature.tutor.lessonTutorSuggestions
 import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -229,7 +232,13 @@ internal fun PlayingLesson(
     val profile by app.learningProfile.profile.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
 
-    val suggestions = remember(load.lesson) { load.lesson.tutorSuggestions.map { TutorSuggestion(it.label, it.id.value) } }
+    val resources = lessonTutorResources(load.lesson.language)
+    val suggestions =
+        if (load.lesson.tutorSuggestions.isEmpty()) {
+            lessonTutorSuggestions(resources)
+        } else {
+            remember(load.lesson) { load.lesson.tutorSuggestions.map { TutorSuggestion(it.label, it.id.value) } }
+        }
     val identity = tutorIdentity(summary.value)
     val guest = (session as? SessionState.SignedIn)?.isGuest == true
     val asksWhy = load.lesson.goalConnection != null
@@ -288,6 +297,7 @@ internal fun PlayingLesson(
         result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
     val pickSound = rememberAnswerSounds(result?.isCorrect, checkKey)
     CompositionLocalProvider(
+        LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,

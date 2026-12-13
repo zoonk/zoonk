@@ -8,8 +8,10 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
-import { createSourceUploadToken } from "./create-upload-token";
+import { getAllowance } from "../../entitlements/get-allowance";
+import { createSourceUploadToken, getUploadClaimId } from "./create-upload-token";
 import { answerGoalUploadRequest, recordGoalResearchOutcome } from "./goal-upload-request";
 import { loadSourceDocuments } from "./load-source-documents";
 import { hashDocument } from "./parse-document";
@@ -21,6 +23,11 @@ import { refreshWebSource } from "./web-sources";
 const PRIVATE_STORE = { storeId: "store_test" };
 
 const NOTICE_TEXT = "ENEM 2026: 180 questoes objetivas e uma redacao.";
+
+async function uploadAllowance() {
+  const allowance = await getAllowance();
+  return allowance?.items.find((item) => item.kind === "upload");
+}
 
 function mockUploadedFile({
   bytes,
@@ -90,6 +97,12 @@ describe(registerSourceUpload, () => {
   beforeEach(() => {
     mockSession(null);
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", PRIVATE_STORE.storeId);
+
+    vi.mocked(issueSignedToken).mockResolvedValue({
+      clientSigningToken: "client-signing-token",
+      delegationToken: "delegation-token",
+      validUntil: Date.now(),
+    });
   });
 
   afterEach(() => {
@@ -447,6 +460,7 @@ describe(registerSourceUpload, () => {
     );
 
     await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 3 });
 
     await expect(
       registerSourceUpload({ kind: "file", language: "pt", pathname }),
@@ -457,7 +471,7 @@ describe(registerSourceUpload, () => {
     ).resolves.toMatchObject({ blobUrl: url });
   });
 
-  it("links a document already shared publicly instead of storing it again", async () => {
+  it("keeps the charge and the public document when deleting a redundant blob fails after linking", async () => {
     const [user, uploader] = await Promise.all([userFixture(), userFixture()]);
 
     const text = uniqueText();
@@ -483,13 +497,13 @@ describe(registerSourceUpload, () => {
     mockSession(user.id);
     const second = uploadNotice({ text, userId: user.id });
 
-    const result = await registerSourceUpload({
-      kind: "file",
-      language: "en",
-      pathname: second.pathname,
-    });
+    const file = { kind: "file", language: "en", pathname: second.pathname } as const;
+    vi.mocked(del).mockRejectedValueOnce(new Error("Blob deletion failed"));
 
-    expect(result).toMatchObject({
+    await expect(registerSourceUpload(file)).rejects.toThrow("Blob deletion failed");
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 2 });
+
+    await expect(registerSourceUpload(file)).resolves.toMatchObject({
       checkVisibility: false,
       source: { id: created.source.id },
       status: "ready",
@@ -550,6 +564,7 @@ describe(registerSourceUpload, () => {
     const user = await userFixture();
     mockSession(user.id);
     const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
+    await createSourceUploadToken({ pathname });
     const bothReading = Promise.withResolvers<null>();
     const readBlob = vi.mocked(get).getMockImplementation();
 
@@ -570,6 +585,12 @@ describe(registerSourceUpload, () => {
     expect(
       results.filter((result) => result.status === "ready" && result.checkVisibility),
     ).toHaveLength(1);
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+    ).resolves.toBe(2);
+
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 2 });
 
     const source = await prisma.source.findFirstOrThrow({ where: { ownerId: user.id } });
 
@@ -678,7 +699,7 @@ describe(registerSourceUpload, () => {
     );
   });
 
-  it("charges each download when the same link is sent twice at once, and stores it once", async () => {
+  it("records both concurrent downloads of the same link but only uses one upload", async () => {
     const user = await userFixture();
     mockSession(user.id);
     const page = `<p>${uniqueText()}</p>`;
@@ -699,6 +720,13 @@ describe(registerSourceUpload, () => {
     await expect(
       prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
     ).resolves.toBe(2);
+
+    await expect(uploadAllowance()).resolves.toMatchObject({
+      remaining: 2,
+      usedLast30Days: 1,
+      usedToday: 1,
+      usedTotal: 1,
+    });
 
     await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(1);
   });
@@ -843,12 +871,34 @@ describe(registerSourceUpload, () => {
     );
   });
 
-  it("stops at the plan's daily upload allowance and keeps no file", async () => {
+  it("registers a file signed before expiring holds without asking for a fourth upload", async () => {
     const user = await userFixture();
-    await usageRecordsFixture({ count: 3, kind: "upload", userId: user.id });
     mockSession(user.id);
+    const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
+    await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
 
-    const { pathname, url } = uploadNotice({ text: uniqueText(), userId: user.id });
+    await prisma.usageRecord.create({
+      data: { kind: "upload", targetId: getUploadClaimId(pathname), userId: user.id },
+    });
+
+    await expect(
+      registerSourceUpload({ kind: "file", language: "pt", pathname }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 0, usedLast30Days: 3 });
+  });
+
+  it("rechecks the cap before reading a file registered after its token expired", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date("2026-10-15T12:00:00Z"));
+    const user = await userFixture();
+    mockSession(user.id);
+    const { pathname } = uploadNotice({ text: uniqueText(), userId: user.id });
+
+    await expect(createSourceUploadToken({ pathname })).resolves.toMatchObject({ status: "ready" });
+
+    vi.setSystemTime(Date.now() + 16 * 60_000);
+    await usageRecordsFixture({ count: 3, kind: "upload", userId: user.id });
 
     await expect(
       registerSourceUpload({ kind: "file", language: "pt", pathname }),
@@ -857,7 +907,7 @@ describe(registerSourceUpload, () => {
       status: "limitReached",
     });
 
-    expect(del).toHaveBeenCalledWith(url, PRIVATE_STORE);
+    expect(get).not.toHaveBeenCalled();
     await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
   });
 
@@ -915,7 +965,7 @@ describe(registerSourceUpload, () => {
     expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it("counts each try of a link it couldn't read, since each download is claimed first", async () => {
+  it("returns the last upload when a link fails and charges the successful retry once", async () => {
     const user = await userFixture();
     await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
     mockSession(user.id);
@@ -924,12 +974,39 @@ describe(registerSourceUpload, () => {
 
     await expect(registerSourceUpload(link)).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(registerSourceUpload(link)).resolves.toMatchObject({
-      limit: { resource: "upload" },
-      status: "limitReached",
-    });
+    serveLinkedPage();
 
-    expect(fetch).toHaveBeenCalledOnce();
+    await expect(registerSourceUpload(link)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      registerSourceUpload({ ...link, url: "https://www.example.com/next" }),
+    ).resolves.toMatchObject({ limit: { resource: "upload" }, status: "limitReached" });
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns an unreadable file's reserved upload and charges only the first successful copy", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const text = uniqueText();
+    const { pathname } = uploadNotice({ text, userId: user.id });
+    await createSourceUploadToken({ pathname });
+    vi.mocked(get).mockResolvedValueOnce(null);
+    const file = { kind: "file", language: "pt", pathname } as const;
+
+    await expect(registerSourceUpload(file)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 3 });
+
+    await expect(registerSourceUpload(file)).resolves.toMatchObject({ status: "ready" });
+
+    const copy = uploadNotice({ text, userId: user.id });
+    await createSourceUploadToken({ pathname: copy.pathname });
+
+    await expect(registerSourceUpload({ ...file, pathname: copy.pathname })).resolves.toMatchObject(
+      { status: "ready" },
+    );
+
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 2 });
   });
 
   it("counts a file once: signing its upload, registering it and pasting the same text", async () => {
@@ -937,20 +1014,14 @@ describe(registerSourceUpload, () => {
     await usageRecordsFixture({ count: 2, kind: "upload", userId: user.id });
     mockSession(user.id);
 
-    vi.mocked(issueSignedToken).mockResolvedValue({
-      clientSigningToken: "client-signing-token",
-      delegationToken: "delegation-token",
-      validUntil: Date.now(),
-    });
-
     const text = uniqueText();
     const { pathname } = uploadNotice({ text, userId: user.id });
 
-    const countUploads = () =>
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } });
+    const next = () => createSourceUploadToken({ pathname: `sources/${user.id}/other.pdf` });
 
     await expect(createSourceUploadToken({ pathname })).resolves.toMatchObject({ status: "ready" });
-    await expect(countUploads()).resolves.toBe(3);
+    await expect(next()).resolves.toMatchObject({ status: "slowDown" });
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 1 });
 
     await expect(
       registerSourceUpload({ kind: "file", language: "pt", pathname }),
@@ -960,7 +1031,12 @@ describe(registerSourceUpload, () => {
       registerSourceUpload({ kind: "text", language: "pt", text }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    await expect(countUploads()).resolves.toBe(3);
+    await expect(next()).resolves.toMatchObject({
+      limit: { limit: 3, period: "day", resource: "upload", tier: "free" },
+      status: "limitReached",
+    });
+
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 0, usedLast30Days: 3 });
   });
 
   it("refuses a guest's two-page PDF whole, keeps nothing, and accepts their photo", async () => {
@@ -982,6 +1058,7 @@ describe(registerSourceUpload, () => {
     ).resolves.toStrictEqual({ bound: "pages", status: "guestBounds" });
 
     expect(del).toHaveBeenCalledWith(pdfUrl, PRIVATE_STORE);
+    await expect(uploadAllowance()).resolves.toMatchObject({ remaining: 2 });
     await expect(prisma.source.count({ where: { ownerId: guest.id } })).resolves.toBe(0);
 
     const photoPath = `sources/${guest.id}/${randomUUID()}.png`;

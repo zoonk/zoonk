@@ -768,7 +768,7 @@ internal class TutorViewModelTest : TutorFixture() {
         }
 
     @Test
-    fun aDroppedAnswerNotSavedFailsBlocksTheNextQuestionAndCanBeRetried() =
+    fun aDroppedAnswerCanBeRetriedAfterAskingSomethingElse() =
         runTest(dispatcher) {
             val vm = conversation()
             api.answers = { flow { throw ApiException(ApiError.Network) } }
@@ -781,13 +781,20 @@ internal class TutorViewModelTest : TutorFixture() {
             val failed = vm.turns.single()
             assertEquals(TutorTurn.Status.Failed, failed.status)
             assertEquals(TutorFailure.Failed, vm.state.value.answerFailures[failed.id])
-            assertFalse(vm.state.value.canAsk(vm.turns))
+            assertTrue(vm.state.value.canAsk(vm.turns))
+
+            api.answers = { flowOf(TutorAnswerEvent.Text("Yes."), TutorAnswerEvent.Finish) }
+            vm.draft.setTextAndPlaceCursorAtEnd("Is this an orbit?")
+            vm.send()
+            advanceUntilIdle()
+            assertEquals(listOf(TutorTurn.Status.Failed, TutorTurn.Status.Completed), vm.turns.map { it.status })
 
             api.answers = { flowOf(TutorAnswerEvent.Text("Because."), TutorAnswerEvent.Finish) }
             vm.retryAnswer(failed.id)
             advanceUntilIdle()
 
-            assertEquals(TutorTurn.Status.Completed, vm.turns.single().status)
+            assertEquals(listOf("Because.", "Yes."), vm.turns.map { it.answer })
+            assertEquals(2, api.asked.size)
             assertTrue(vm.state.value.canAsk(vm.turns))
         }
 
@@ -968,6 +975,17 @@ internal class TutorViewModelTest : TutorFixture() {
 
             assertEquals(listOf(ana), session.expired)
         }
+
+    @Test
+    fun aFailedAnswersPartialTextWaitsUntilTheNextCheck() {
+        val item = TutorScope.Item("item", blockId = null, answered = false)
+        val failed = turn("failed", TutorTurn.Status.Failed, "The missing word is", about = TutorTurn.About.Answer)
+        val running = turn("running", TutorTurn.Status.Running, null, about = TutorTurn.About.Answer)
+        val thread = TutorThread(listOf(failed, running), hasMore = false, nextCursor = null)
+
+        assertEquals(listOf(running), thread.shownIn(item).turns)
+        assertEquals(listOf(failed, running), thread.shownIn(item.copy(answered = true)).turns)
+    }
 
     @Test
     fun aResentQuestionKeepsTheScopeItWasAskedIn() =

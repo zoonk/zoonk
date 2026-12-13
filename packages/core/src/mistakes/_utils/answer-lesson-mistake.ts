@@ -1,5 +1,6 @@
 import "server-only";
 import { type Attempt, type Mistake } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { claimModelGrade } from "../../learner/_utils/model-grading";
@@ -195,17 +196,20 @@ async function answerStoredLessonMistake({
 
   const graded = model
     ? await runAnswerGrade({
+        acceptsSaved: (result) => isJsonObject(result.verdict) && result.verdict.checked === true,
         attemptId,
         grade: async () => ({
-          durationMs: input.durationMs,
-          verdict: await grade(
-            !saved &&
-              (await claimModelGrade({
-                id: attemptId,
-                question: { stepId: lesson.step.id },
-                userId,
-              })),
-          ),
+          result: {
+            durationMs: input.durationMs,
+            verdict: await grade(
+              !saved &&
+                (await claimModelGrade({
+                  id: attemptId,
+                  question: { stepId: lesson.step.id },
+                  userId,
+                })),
+            ),
+          },
         }),
         questionId: lesson.step.id,
         userId,

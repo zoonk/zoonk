@@ -16,19 +16,6 @@ function takesUpload(item: StartAttachment): boolean {
   return item.kind !== "text";
 }
 
-/**
- * A refusal took none of the learner's uploads. A link is counted before it's read and a file when its
- * upload was signed, so any other failure stays counted, as the server counts it. A guest's file too
- * big to send was never signed.
- */
-function isRefusal(outcome: AttachOutcome): boolean {
-  if (outcome.status === "overBound") {
-    return outcome.bound === "size";
-  }
-
-  return ["limitReached", "signInRequired", "slowDown"].includes(outcome.status);
-}
-
 /** A guest's material past their bounds stays, marked with what it's past, and is never sent. */
 function markOverBound({
   bound,
@@ -99,6 +86,7 @@ export function useMaterialAdding({
   setItems: React.Dispatch<React.SetStateAction<StartAttachment[]>>;
 }) {
   const pending = useRef(new Map<string, Promise<StartAttachment | null>>());
+  const uploaded = useRef(new Set<string>());
   // Taken out of the box, a chip's own id or the source it became, until that source lands again.
   const removed = useRef(new Set<string>());
   // The box as last drawn, so material added while a send waits goes with it too.
@@ -120,7 +108,7 @@ export function useMaterialAdding({
     pending.current.delete(item.id);
 
     if (outcome.status !== "attached") {
-      if (takesUpload(item) && isRefusal(outcome)) {
+      if (takesUpload(item)) {
         spend("upload", -1);
       }
 
@@ -135,6 +123,14 @@ export function useMaterialAdding({
       }
 
       return null;
+    }
+
+    if (takesUpload(item)) {
+      if (uploaded.current.has(outcome.source.id)) {
+        spend("upload", -1);
+      }
+
+      uploaded.current.add(outcome.source.id);
     }
 
     // Taken out while on its way: it neither lands nor replaces another chip of the same source.

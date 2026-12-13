@@ -19,10 +19,12 @@ type RollingKind = UsageKind | "lessonPreparation";
 type RollingUsage = { count: number; seconds: number; claims: RollingClaim[] };
 
 export async function loadRollingUsage({
+  includeReservations = true,
   client,
   now,
   userId,
 }: {
+  includeReservations?: boolean;
   client: TransactionClient;
   now: Date;
   userId: string;
@@ -40,8 +42,9 @@ export async function loadRollingUsage({
   >(sql`
  WITH caps(kind,cap) AS (VALUES ${caps.reduce((joined, cap, index) => (index === 0 ? cap : sql`${joined},${cap}`))}), records AS (
  SELECT CASE kind::text WHEN 'lesson_start' THEN CASE WHEN counted_at IS NULL THEN 'lessonPreparation' ELSE 'lessonStart' END WHEN 'mind_map' THEN 'mindMap' WHEN 'tutor_message' THEN 'tutorMessage' WHEN 'code_run' THEN 'codeRun' ELSE kind::text END AS kind,
- COALESCE(counted_at,created_at) AS at, seconds, id
- FROM usage_records WHERE user_id=${userId}::uuid AND
+ CASE WHEN kind='lesson_start' THEN COALESCE(counted_at,created_at) ELSE created_at END AS at, seconds, id
+ FROM usage_records WHERE user_id=${userId}::uuid AND released_at IS NULL
+ AND (expires_at IS NULL OR (${includeReservations} AND expires_at > ${now})) AND
  ((kind='lesson_start' AND (counted_at>${cutoff} OR (counted_at IS NULL AND created_at>${cutoff}))) OR (kind<>'lesson_start' AND created_at>${cutoff}))
  ), ranked AS (
  SELECT *, COUNT(*) OVER(PARTITION BY kind) AS count,

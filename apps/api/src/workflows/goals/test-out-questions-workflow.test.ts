@@ -155,7 +155,22 @@ describe(testOutQuestionsWorkflow, () => {
 
     await expect(testOutQuestionsWorkflow(request)).rejects.toThrow(StreamedRunFailureError);
 
-    expect(streamedSteps()).toStrictEqual(["writeTestOutQuestions:started", "workflowError:error"]);
+    vi.mocked(generatePlacementItems).mockRejectedValue(new Error("offline"));
+    const retry = await startWriting(path);
+
+    expect(retry.usageId).toBe(request.usageId);
+    await expect(testOutQuestionsWorkflow(retry)).rejects.toThrow(StreamedRunFailureError);
+
+    await expect(
+      prisma.usageRecord.findUniqueOrThrow({ where: { id: request.usageId } }),
+    ).resolves.toMatchObject({ releasedAt: null });
+
+    expect(streamedSteps()).toStrictEqual([
+      "writeTestOutQuestions:started",
+      "workflowError:error",
+      "writeTestOutQuestions:started",
+      "workflowError:error",
+    ]);
 
     await expect(
       prisma.item.count({ where: { format: "multipleChoice", skillId: withoutItems.id } }),
@@ -221,9 +236,18 @@ describe(testOutQuestionsWorkflow, () => {
     const { path } = await chapterNeedingQuestions();
     vi.mocked(generatePlacementItems).mockRejectedValue(new Error("Provider unavailable"));
 
-    await expect(testOutQuestionsWorkflow(await startWriting(path))).rejects.toThrow(
-      StreamedRunFailureError,
-    );
+    const request = await startWriting(path);
+
+    await expect(testOutQuestionsWorkflow(request)).rejects.toThrow(StreamedRunFailureError);
+
+    await expect(
+      prisma.usageRecord.findUniqueOrThrow({ where: { id: request.usageId } }),
+    ).resolves.toMatchObject({ releasedAt: expect.any(Date) });
+
+    const retry = await startWriting(path);
+
+    expect(retry.usageId).not.toBe(request.usageId);
+    expect(retry.testOutId).toBe(request.testOutId);
 
     expect(streamedSteps()).toStrictEqual(["writeTestOutQuestions:started", "workflowError:error"]);
   });

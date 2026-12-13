@@ -1,4 +1,7 @@
 import "server-only";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getAllowanceCacheTag } from "../../cache/tags";
+import { releaseUploadInWrite } from "../../entitlements/upload-usage";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { linkGoalSources } from "./link-goal-sources";
@@ -16,16 +19,24 @@ export async function linkUpload({
   goalId,
   sourceId,
   uploadId,
+  usage,
   userId,
   visualReading,
 }: {
   goalId: string | null;
   sourceId: string;
   uploadId: string;
+  usage?: { contentHash: string; recordId: string };
   userId: string;
   visualReading?: { adopt?: AdoptedUpload };
 }): Promise<boolean> {
-  return writeLearnerChange({ userId }, async (tx) => {
+  const result = await writeLearnerChange({ userId }, async (tx) => {
+    const previous =
+      usage &&
+      (await tx.learnerSource.findFirst({
+        where: { origin: "upload", source: { contentHash: usage.contentHash }, userId },
+      }));
+
     const uploads = await tx.sourceUpload.createMany({
       data: { id: uploadId, sourceId, userId },
       skipDuplicates: true,
@@ -73,6 +84,29 @@ export async function linkUpload({
       });
     }
 
-    return uploads.count + uploaded.count + attached === 0 ? unchanged(false) : reowed.count > 0;
+    if (!usage && uploads.count + uploaded.count + attached === 0) {
+      return unchanged({ adopted: false, released: false });
+    }
+
+    const released = Boolean(previous) || uploaded.count === 0;
+
+    if (usage) {
+      if (released) {
+        await releaseUploadInWrite({ recordId: usage.recordId, transaction: tx, userId });
+      } else {
+        await tx.usageRecord.update({
+          data: { countedAt: new Date() },
+          where: { id: usage.recordId, kind: "upload", releasedAt: null, userId },
+        });
+      }
+    }
+
+    return { adopted: reowed.count > 0, released };
   });
+
+  if (usage && result.released) {
+    revalidateCacheTags([getAllowanceCacheTag(userId)]);
+  }
+
+  return result.adopted;
 }

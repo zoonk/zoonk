@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-material";
 import { prisma } from "@zoonk/db";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -101,6 +102,38 @@ describe(answerMaterialQuestion, () => {
     await expect(
       prisma.usageRecord.count({ where: { kind: "tutorMessage", userId: user.id } }),
     ).resolves.toBe(1);
+  });
+
+  it("keeps the last question available across distinct outages and charges the answer once", async () => {
+    const { slides, user } = await learnerWithSlides();
+    await usageRecordsFixture({ count: 9, kind: "tutorMessage", userId: user.id });
+
+    const ask = (question: string) =>
+      answerMaterialQuestion({ language: "pt", question, sourceIds: [slides.id] });
+
+    vi.mocked(answerFromMaterial)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockRejectedValueOnce(new Error("unavailable"));
+
+    await expect(ask("Quanto ATP?")).rejects.toThrow("offline");
+    await expect(ask("Qual o saldo?")).rejects.toThrow("unavailable");
+
+    mockAnswer({ answer: "Sobram 2 ATP.", found: true, refs: ["S1:2"] });
+
+    await expect(ask("Qual o saldo?")).resolves.toMatchObject({ status: "answered" });
+    await expect(ask("O que sobra?")).resolves.toMatchObject({ status: "limitReached" });
+    expect(answerFromMaterial).toHaveBeenCalledTimes(3);
+
+    await expect(
+      prisma.usageRecord.count({
+        where: {
+          costMicros: { gt: 0 },
+          kind: "tutorMessage",
+          releasedAt: { not: null },
+          userId: user.id,
+        },
+      }),
+    ).resolves.toBe(2);
   });
 
   it("never answers from another learner's material", async () => {

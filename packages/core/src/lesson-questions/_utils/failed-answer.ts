@@ -1,7 +1,6 @@
 import "server-only";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
-import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 
 /** `givesBack` returns the tutor message the question was charged, in the same write. */
@@ -32,11 +31,9 @@ export async function markClaimedLessonQuestionAnswerFailed({
     }
 
     if (givesBack) {
-      await refundUsageInTransaction({
-        kind: "tutorMessage",
-        targetId: questionId,
-        transaction: tx,
-        userId,
+      await tx.usageRecord.updateMany({
+        data: { releasedAt: new Date(), targetId: crypto.randomUUID() },
+        where: { kind: "tutorMessage", targetId: questionId, tutorRevision: revision, userId },
       });
     }
 

@@ -26,10 +26,6 @@ export async function claimModelGrade({
   const questionId = "stepId" in question ? question.stepId : question.itemId;
 
   return writeLearnerChange({ userId }, async (tx) => {
-    if (id && (await tx.modelGrade.findUnique({ where: { id } }))) {
-      return unchanged(true);
-    }
-
     const graded = await tx.modelGrade.count({
       where: { createdAt: { gte: new Date(Date.now() - MS_PER_DAY) }, questionId, userId },
     });
@@ -41,7 +37,9 @@ export async function claimModelGrade({
       return unchanged(false);
     }
 
-    await tx.modelGrade.create({ data: { id, questionId, userId } });
+    // The first row owns the cached result. Each subsequent call needs its own spend record.
+    const retry = id && (await tx.modelGrade.findUnique({ where: { id } }));
+    await tx.modelGrade.create({ data: { id: retry ? undefined : id, questionId, userId } });
     return true;
   });
 }

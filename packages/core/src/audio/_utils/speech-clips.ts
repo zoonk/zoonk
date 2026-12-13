@@ -4,6 +4,8 @@ import { isOpenPhrase } from "@zoonk/ai/tasks/audio/hear-clip-ending";
 import { type MediaAsset, prisma } from "@zoonk/db";
 import { type SafeReturn, withoutPayload } from "@zoonk/utils/error";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
+import { type RefusedUsage } from "../../entitlements/contract";
+import { runMetered } from "../../entitlements/run-metered";
 import { deleteStoredFile } from "../../files/delete-stored-file";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { createOrFindByIdentity, toProvenanceData } from "../../library/_utils/library-rows";
@@ -19,7 +21,8 @@ type SpeechClipAnalytics = Omit<
 
 export const AUDIO_MIME_TYPE = "audio/mpeg";
 
-const voicing = new Map<string, Promise<SafeReturn<MediaAsset>>>();
+type Voicing = SafeReturn<MediaAsset> | RefusedUsage | { status: "unauthorized" };
+const voicing = new Map<string, Promise<Voicing>>();
 
 export function findSpeechClip(reuseKey: string): Promise<MediaAsset | null> {
   return prisma.mediaAsset.findUnique({ where: { reuseKey } });
@@ -133,19 +136,30 @@ async function voiceClip({
   reuseKey: string;
   text: string;
   waitingLearnerId: string;
-}): Promise<SafeReturn<MediaAsset>> {
+}): Promise<Voicing> {
   const stored = await findSpeechClip(reuseKey);
 
   if (stored) {
     return { data: stored, error: null };
   }
 
-  const { data: voiced, error } = await generateLanguageAudio({
-    analytics: { ...analytics, contentScope: ownerId ? "personal" : "shared" },
-    checkEnding: false,
-    language,
-    text,
+  const result = await runMetered({
+    hasResult: (voice) => !voice.error,
+    kind: "assist",
+    run: () =>
+      generateLanguageAudio({
+        analytics: { ...analytics, contentScope: ownerId ? "personal" : "shared" },
+        checkEnding: false,
+        language,
+        text,
+      }),
   });
+
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  const { data: voiced, error } = result.value;
 
   if (error) {
     return { data: null, error: withoutPayload(error) };
@@ -175,22 +189,21 @@ async function voiceClip({
 }
 
 /** A failed voicing comes back with its error, its words taken out, for the caller to report. */
-export function voiceSpeechClip(
-  input: Parameters<typeof voiceClip>[0],
-): Promise<SafeReturn<MediaAsset>> {
-  const pending = voicing.get(input.reuseKey);
+export function voiceSpeechClip(input: Parameters<typeof voiceClip>[0]): Promise<Voicing> {
+  const { reuseKey } = input;
+  const pending = voicing.get(reuseKey);
 
-  if (pending) {
-    return pending;
-  }
+  // Share a clip, but make a learner waiting behind a refusal use their own allowance.
+  const next = pending
+    ? pending.then((result) => ("status" in result ? voiceClip(input) : result))
+    : voiceClip(input);
 
-  const started = voiceClip(input).finally(() => voicing.delete(input.reuseKey));
-  voicing.set(input.reuseKey, started);
+  const started = next.finally(() => {
+    if (voicing.get(reuseKey) === started) {
+      voicing.delete(reuseKey);
+    }
+  });
+
+  voicing.set(reuseKey, started);
   return started;
-}
-
-export function getPendingSpeechClip(
-  reuseKey: string,
-): Promise<SafeReturn<MediaAsset>> | undefined {
-  return voicing.get(reuseKey);
 }

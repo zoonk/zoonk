@@ -134,7 +134,7 @@
   "tutor_suggest_call_next": "f58425ab410d38de9402144c6ff04bfeeb5d53a5417f496ce32f218f2aec77da",
   "tutor_suggest_call_word": "9d184eb5b79bf0e91b3f3a760202c88f990115c132b55ccb4c3e83a3db98e240",
   "tutor_suggest_chapter": "796f3551f96cd2aa09c5f69ab8770410d286db1adfb195ba68d6530baff52c0c",
-  "tutor_suggest_deeper": "4e1bcc8e8deb3a55dca3b3ae19a2834b9d9ec27b469b2d78f8e1a7dba93bf198",
+  "tutor_suggest_deeper": "afeee6f79fe5d0d324b1ae7733e990388b814d4d217d193c3fe332a886e96ef9",
   "tutor_suggest_estimate": "2ce9d2a0237a20008aa045a119126bff3d39c40678b11ec4a2926fdd51cc8cea",
   "tutor_suggest_example": "85071bfd3bbfe715c0b52466225a09b10b86775546f415c7140af00c11abd96f",
   "tutor_suggest_item_asking": "cd704217835a1016856cc83618c97731c1944feac6d0985ce99d8ab620f0d213",
@@ -245,7 +245,7 @@
     <string name="tutor_suggest_call_approach">この状況にはどう対応すればいいですか？</string>
     <string name="tutor_suggest_estimate">どうしてこの推定スコアになったのですか？</string>
     <string name="tutor_suggest_simpler">もっとわかりやすく教えてほしいです</string>
-    <string name="tutor_suggest_deeper">もっと詳しく知りたいです</string>
+    <string name="tutor_suggest_deeper">もっと詳しく説明してください</string>
     <string name="tutor_suggest_example">ほかの例も教えてほしいです</string>
     <string name="tutor_suggest_why">これは何のために学習しているのですか？</string>
     <string name="tutor_link_title">このリンクを開きますか？</string>

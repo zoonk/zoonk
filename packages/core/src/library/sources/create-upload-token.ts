@@ -1,10 +1,11 @@
 import "server-only";
 import { type IssuedSignedToken, issueSignedToken } from "@vercel/blob";
+import { safeAsync } from "@zoonk/utils/error";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
-import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
+import { releaseUpload, reserveUpload } from "../../entitlements/upload-usage";
 import { getSession } from "../../users/get-session";
 import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
 import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
@@ -48,8 +49,8 @@ export function getUploadClaimId(key: string): string {
 }
 
 /**
- * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing counts against
- * the upload allowance. A guest's token takes a smaller file, which Blob enforces.
+ * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing holds an
+ * upload until the token expires or registration takes it. A guest's token takes a smaller file, which Blob enforces.
  */
 export async function createSourceUploadToken({
   pathname,
@@ -66,20 +67,32 @@ export async function createSourceUploadToken({
     return { status: "invalidPathname" };
   }
 
-  const decision = await claimUsage({ kind: "upload", targetId: getUploadClaimId(pathname) });
+  const decision = await reserveUpload({
+    expiresAt: new Date(Date.now() + TOKEN_LIFETIME_MS),
+    targetId: getUploadClaimId(pathname),
+  });
 
   if (decision.status !== "allowed") {
     return decision;
   }
 
-  const token = await issueSignedToken({
-    allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
-    maximumSizeInBytes: session.user.isAnonymous ? GUEST_MAX_UPLOAD_BYTES : MAX_SOURCE_UPLOAD_BYTES,
-    operations: ["put"],
-    pathname,
-    validUntil: Date.now() + TOKEN_LIFETIME_MS,
-    ...getPrivateBlobStore(),
-  });
+  const { data: token, error } = await safeAsync(() =>
+    issueSignedToken({
+      allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
+      maximumSizeInBytes: session.user.isAnonymous
+        ? GUEST_MAX_UPLOAD_BYTES
+        : MAX_SOURCE_UPLOAD_BYTES,
+      operations: ["put"],
+      pathname,
+      validUntil: decision.expiresAt.getTime(),
+      ...getPrivateBlobStore(),
+    }),
+  );
+
+  if (error) {
+    await releaseUpload(decision.recordId, { signing: true });
+    throw error;
+  }
 
   return { status: "ready", token, urlOptions: UPLOAD_URL_OPTIONS };
 }

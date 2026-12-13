@@ -14,7 +14,7 @@ const TEST_BUDDY: NonNullable<LessonTutorConfig["buddy"]> = {
 
 const ENGLISH_SUGGESTIONS: LessonTutorSuggestion[] = [
   { id: "simpler", label: "Explain it more simply" },
-  { id: "deeper", label: "I want to go deeper" },
+  { id: "deeper", label: "Explain in more detail" },
   { id: "example", label: "Give me another example" },
 ];
 

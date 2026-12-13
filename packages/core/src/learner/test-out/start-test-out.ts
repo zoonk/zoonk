@@ -22,7 +22,7 @@ export type TestOutStart =
       analytics: { distinctId: string; goalId: string; platform: AnalyticsPlatform | null };
       status: "write";
       testOutId: string;
-      write: { listening: boolean; skillIds: string[] };
+      write: { listening: boolean; skillIds: string[]; usageId: string };
     }
   | { decision: RefusedUsage; status: "refused" }
   | { status: "notFound" }
@@ -113,7 +113,7 @@ export async function startTestOut({
         return unchanged({ status: "unauthorized" as const });
       }
 
-      const { decision, recorded } = await claimUsageInWrite({
+      const { decision, recorded, recordId } = await claimUsageInWrite({
         kind: "assist",
         targetId: sitting.id,
         transaction: tx,
@@ -128,7 +128,16 @@ export async function startTestOut({
         return unchanged({ decision, status: "refused" as const });
       }
 
-      return { recorded, status: "write" as const, testOutId: sitting.id, write: picked.write };
+      if (!recordId) {
+        throw new Error("Missing test-out admission");
+      }
+
+      return {
+        recorded,
+        status: "write" as const,
+        testOutId: sitting.id,
+        write: { ...picked.write, usageId: recordId },
+      };
     }
 
     if (current) {

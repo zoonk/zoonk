@@ -28,7 +28,6 @@ import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { trackEvent } from "@zoonk/core/analytics/client";
-import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
@@ -42,6 +41,7 @@ import {
   type LessonPlayerRoutes,
   type LessonRunAnswers,
 } from "@zoonk/player/lesson/lesson-player-types";
+import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
@@ -147,7 +147,7 @@ type LessonPlayerClientProps = {
   tutor: TutorViewer;
   /** The learner's goal asks one narrow question and this lesson settles part of it. */
   tutorAsksWhy?: boolean;
-  tutorSuggestions?: readonly LessonTutorSuggestion[];
+  tutorWords?: LessonTutorWords;
 };
 
 function LessonPlayerVisit({
@@ -167,7 +167,7 @@ function LessonPlayerVisit({
   studySessionId,
   tutor: tutorViewer,
   tutorAsksWhy = false,
-  tutorSuggestions,
+  tutorWords,
 }: LessonPlayerClientProps) {
   const router = useRouter();
   const locale = useAppLocale();
@@ -196,7 +196,7 @@ function LessonPlayerVisit({
     buddy,
     canAsk,
     cards,
-    suggestions: tutorSuggestions,
+    lessonWords: tutorWords,
   });
 
   const storySlots = useLessonStorySlots({

@@ -72,6 +72,7 @@ import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
+import com.zoonk.android.feature.onboarding.UPLOAD_CONTENT_TYPES
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.uploadLimit
 import com.zoonk.android.feature.subscription.ShownAllowance
@@ -101,19 +102,6 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
-
-/** What the uploads route reads. */
-private val ACCEPTED_TYPES =
-    arrayOf(
-        "application/pdf",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        "text/plain",
-        "text/markdown",
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-    )
 
 /**
  * The goal box's paperclip: a menu of the three ways to add material (a photo taken now, one from the library, a file).
@@ -173,7 +161,7 @@ fun AttachButton(
             }
             AttachItem(R.string.onboarding_attach_choose_file, R.drawable.ic_description) {
                 open = false
-                files.launch(ACCEPTED_TYPES)
+                files.launch(UPLOAD_CONTENT_TYPES.toTypedArray())
             }
         }
     }

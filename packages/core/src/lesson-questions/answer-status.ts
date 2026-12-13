@@ -26,6 +26,10 @@ export function isAnswerAbandoned({
   return question.status === "running" && question.updatedAt < getAbandonedBefore(now);
 }
 
+export function activeAnswerWhere(now: Date) {
+  return { status: "running" as const, updatedAt: { gte: getAbandonedBefore(now) } };
+}
+
 export function abandonedAnswerWhere(now: Date) {
   return { status: "running" as const, updatedAt: { lt: getAbandonedBefore(now) } };
 }

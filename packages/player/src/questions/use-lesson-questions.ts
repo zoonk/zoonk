@@ -10,6 +10,7 @@ import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { preloadTutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { useCallback, useEffect, useRef } from "react";
+import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { type LessonQuestionConnection } from "./lesson-question-api";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { getLessonQuestionScope } from "./lesson-question-scope";
@@ -26,8 +27,7 @@ import { useSendLessonQuestion } from "./use-send-lesson-question";
 
 export type LessonQuestionHost = {
   activeContext: LessonQuestionContext;
-  /** A lesson's tutor also offers "Why am I studying this?" (see `LessonTutorConfig`). */
-  asksWhy?: boolean;
+  prompts?: LessonTutorConfig["prompts"];
   canAskQuestions: boolean;
   /** The active context's thread as the page read it, there from the first render. */
   initialThread?: LessonQuestionThreadPage | null;
@@ -60,7 +60,7 @@ type LessonQuestionAsk = {
 export type LessonQuestionController = {
   answerPlanChange: (change: PlanChangeView) => void;
   ask: (question: LessonQuestionAsk) => Promise<void>;
-  asksWhy: boolean;
+  prompts: LessonTutorConfig["prompts"];
   canAskQuestions: boolean;
   changeDraft: (draft: string) => void;
   checkAnswer: (questionId: string) => Promise<void>;
@@ -80,7 +80,7 @@ export type LessonQuestionController = {
 
 export function useLessonQuestions({
   activeContext,
-  asksWhy = false,
+  prompts,
   canAskQuestions,
   connection,
   initialThread = null,
@@ -205,7 +205,6 @@ export function useLessonQuestions({
   return {
     answerPlanChange,
     ask,
-    asksWhy,
     canAskQuestions,
     changeDraft,
     checkAnswer,
@@ -214,6 +213,7 @@ export function useLessonQuestions({
     load,
     loadEarlier,
     open,
+    prompts,
     retryAnswer,
     send,
     sendSuggestion,

@@ -5,7 +5,11 @@ import {
   GUEST_MAX_UPLOAD_BYTES,
   type GuestMaterialBound,
 } from "@zoonk/core/library/sources/guest-material-bounds";
-import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
+import {
+  MAX_SOURCE_UPLOAD_BYTES,
+  type SourceReadStatus,
+  isSourceUploadContentType,
+} from "@zoonk/core/library/sources/source-contract";
 import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
@@ -218,6 +222,10 @@ export async function attachGoalFile({
   // Blob refuses a guest's bigger file anyway; saying so first spares the upload and its count.
   if (session.user.isAnonymous && file.size > GUEST_MAX_UPLOAD_BYTES) {
     return { bound: "size", status: "overBound", title: file.name };
+  }
+
+  if (file.size > MAX_SOURCE_UPLOAD_BYTES || (file.type && !isSourceUploadContentType(file.type))) {
+    return { status: "unsupported" };
   }
 
   const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });

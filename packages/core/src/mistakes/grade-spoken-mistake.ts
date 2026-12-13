@@ -1,6 +1,5 @@
 import "server-only";
 import { type Mistake, prisma } from "@zoonk/db";
-import { claimUsage } from "../entitlements/claim-usage";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
 import { toCheckResult } from "../lesson-player/_utils/check-results";
@@ -155,16 +154,6 @@ async function gradeOpenRecording({
   step,
   userId,
 }: SpokenPractice & { audio: SpokenAudio }): Promise<GradeSpokenAnswerResult> {
-  const usage = await claimUsage({ kind: "assist", targetId: attemptId });
-
-  if (usage.status !== "allowed") {
-    if (fields.blockId && (usage.status === "limitReached" || usage.status === "signUpRequired")) {
-      await countRunSoFar({ input, userId });
-    }
-
-    return usage;
-  }
-
   const graded = await runAnswerGrade({
     acceptsSaved: (saved) => namesGradedRecording(saved, "graded"),
     attemptId,
@@ -185,11 +174,15 @@ async function gradeOpenRecording({
         userId,
       });
 
+      if ("refusal" in result) {
+        return result;
+      }
+
       if (result.status === "graded" && !result.grade.isCorrect && input.run?.answerIds.length) {
         await countRunSoFar({ heldScope: "named", input, userId });
       }
 
-      return result;
+      return { result };
     },
     questionId: step.id,
     userId,
@@ -197,6 +190,17 @@ async function gradeOpenRecording({
 
   if (graded.status === "retryable") {
     return { retryAfterSeconds: 1, status: "slowDown" };
+  }
+
+  if (graded.status !== "ready") {
+    if (
+      fields.blockId &&
+      (graded.status === "limitReached" || graded.status === "signUpRequired")
+    ) {
+      await countRunSoFar({ input, userId });
+    }
+
+    return graded;
   }
 
   if (graded.result.status === "missedStart") {

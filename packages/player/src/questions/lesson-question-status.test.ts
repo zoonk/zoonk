@@ -1,9 +1,6 @@
 import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contract";
 import { describe, expect, it } from "vitest";
-import {
-  doesLessonQuestionBlockNewQuestion,
-  isLessonQuestionAnswerInProgress,
-} from "./lesson-question-status";
+import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 
 function questionResource(status: LessonQuestionResource["status"]): LessonQuestionResource {
   return {
@@ -20,24 +17,13 @@ function questionResource(status: LessonQuestionResource["status"]): LessonQuest
 }
 
 describe("lesson question status", () => {
-  it("keeps failed answers retryable while blocking a new question", () => {
-    const failedQuestion = questionResource("failed");
-
-    expect(isLessonQuestionAnswerInProgress(failedQuestion)).toBe(false);
-    expect(doesLessonQuestionBlockNewQuestion(failedQuestion)).toBe(true);
-  });
-
-  it("stops blocking the composer after an answer completes", () => {
-    const completedQuestion = questionResource("completed");
-
-    expect(isLessonQuestionAnswerInProgress(completedQuestion)).toBe(false);
-    expect(doesLessonQuestionBlockNewQuestion(completedQuestion)).toBe(false);
+  it.each(["failed", "completed"] as const)("allows a new question after a %s answer", (status) => {
+    expect(isLessonQuestionAnswerInProgress(questionResource(status))).toBe(false);
   });
 
   it.each(["pending", "running"] as const)("treats %s answers as in progress", (status) => {
     const question = questionResource(status);
 
     expect(isLessonQuestionAnswerInProgress(question)).toBe(true);
-    expect(doesLessonQuestionBlockNewQuestion(question)).toBe(true);
   });
 });

@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.tutor
 
+import android.content.res.Configuration
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -11,17 +13,34 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
+import java.util.Locale
+
+val LocalTutorResources = staticCompositionLocalOf<Resources?> { null }
+
+@Composable
+fun lessonTutorResources(language: String): Resources {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(context, configuration, language) {
+        val localized = Configuration(configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+        context.createConfigurationContext(localized).resources
+    }
+}
 
 @Composable
 fun ScreenHelp(
@@ -29,6 +48,7 @@ fun ScreenHelp(
     suggestions: List<TutorSuggestion>,
     onAsk: (TutorSuggestion?) -> Unit,
 ) {
+    val resources = LocalTutorResources.current ?: LocalResources.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -37,7 +57,7 @@ fun ScreenHelp(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                identity.askText(R.string.tutor_ask_screen),
+                identity.askText(R.string.tutor_ask_screen, resources),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -46,7 +66,7 @@ fun ScreenHelp(
             suggestions.take(SCREEN_SUGGESTIONS).forEach { suggestion ->
                 SuggestionChip(onClick = { onAsk(suggestion) }, label = { Text(suggestion.label) })
             }
-            SuggestionChip(onClick = { onAsk(null) }, label = { Text(stringResource(R.string.player_ask_something_else)) })
+            SuggestionChip(onClick = { onAsk(null) }, label = { Text(resources.getString(R.string.player_ask_something_else)) })
         }
     }
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { fetchDocument, toSourceUrl } from "./fetch-document";
+import { findGuestMaterialBound } from "./guest-material-bounds";
 import { type ParsedDocument, hashDocument, parseDocument } from "./parse-document";
 import { isSourceUploadContentType } from "./source-contract";
 import { matchesSourceImageSignature } from "./source-image-signature";
@@ -80,13 +81,7 @@ function readPastedText(text: string): ReadContent {
   };
 }
 
-async function readLinkedPage(value: string): Promise<ReadContent> {
-  const url = toSourceUrl(value);
-
-  if (!url) {
-    return { status: "unsupported" };
-  }
-
+async function readLinkedPage(url: string): Promise<ReadContent> {
   const { data: fetched, error: fetchError } = await safeAsync(() => fetchDocument(url));
 
   if (fetchError) {
@@ -163,15 +158,41 @@ async function readUploadedFile(pathname: string): Promise<ReadContent> {
   };
 }
 
-export function readUpload(input: UploadRead): Promise<ReadContent> | ReadContent {
-  switch (input.kind) {
-    case "file":
-      return readUploadedFile(input.pathname);
-    case "link":
-      return readLinkedPage(input.url);
-    case "text":
-      return readPastedText(input.text);
-    default:
-      return { status: "unsupported" };
+/** Identify a replay before claiming an upload. Only pasted words can be read without admission. */
+export function prepareUpload({
+  guest,
+  input,
+  userId,
+}: {
+  guest: boolean;
+  input: UploadRead;
+  userId: string;
+}) {
+  if (input.kind === "file") {
+    return {
+      key: input.pathname,
+      read: () => readUploadedFile(input.pathname),
+      status: "ready" as const,
+    };
   }
+
+  if (input.kind === "link") {
+    const url = toSourceUrl(input.url);
+
+    return url
+      ? { key: `${userId}:${url}`, read: () => readLinkedPage(url), status: "ready" as const }
+      : { status: "unsupported" as const };
+  }
+
+  const pasted = readPastedText(input.text);
+
+  if (pasted.status !== "ready") {
+    return pasted;
+  }
+
+  const bound = guest ? findGuestMaterialBound(pasted.content.parsed) : null;
+
+  return bound
+    ? { bound, status: "guestBounds" as const }
+    : { key: `${userId}:${pasted.content.hash}`, read: () => pasted, status: "ready" as const };
 }
