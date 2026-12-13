@@ -5,7 +5,7 @@
   "buddy_delete_cancel": "bd4d7a50293a0883f13e76428456501586e23256b7ca7ae22d0d72464e0f0d43",
   "buddy_delete_confirm": "eb1b86e50b95c825e3617838145bf3aa6b4aa594489853fa640b9c7411550b2a",
   "buddy_delete_failed": "7f0d7a69a2db952a2f0ac1ce78f89d98cf45d57843bd75625e19890407f68afe",
-  "buddy_delete_message": "100b204ef30a96df896e9be0095b670363db8066f6340b42dcb0a2df8160f728",
+  "buddy_delete_message": "84bfd003176b34a8fc435fcb0134f8ed44c4d2f3ff981917697f6d0443338c2b",
   "buddy_delete_title": "b667cdc76d494dd8bed38a4d13b56c1316ee8c4dc233e761ab32f17c47335538",
   "buddy_page_change": "bf2dc722d813971f58875eeb2376eff150aad372f88ec0e0479bd18055c77a91",
   "buddy_page_choose": "332e2f8788c6bc4a3d5df9af0d5d8e381cf1d30ff0cba7bb6e20eb2e560ab0f9",
@@ -55,7 +55,7 @@
     <string name="buddy_page_remembers">%1$s(이)가 기억하는 것</string>
     <string name="buddy_delete">채팅 삭제</string>
     <string name="buddy_delete_title">이 채팅을 삭제할까요?</string>
-    <string name="buddy_delete_message">메시지는 영구 삭제돼요. 진도와 계획, 짝꿍의 메모리는 그대로 유지돼요.</string>
+    <string name="buddy_delete_message">메시지는 영구 삭제되지만 진도와 계획, 짝꿍의 메모리는 그대로 유지돼요.</string>
     <string name="buddy_delete_failed">채팅을 삭제하지 못했어요. 다시 시도해 보세요.</string>
     <string name="buddy_delete_cancel">취소</string>
     <string name="buddy_delete_confirm">삭제</string>

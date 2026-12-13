@@ -5,7 +5,7 @@
   "buddy_delete_cancel": "0e323185db2c8c3da1776f1942e71c4dbc21960983de180f007d4781777941ec",
   "buddy_delete_confirm": "4f1b5394aa3eb1691d9d93d426b547ad93be182b4a12269162458f5462c739bd",
   "buddy_delete_failed": "ea5a9eabd201049eed48bc75877642b52a5eee43361994c7e12de8d1e02daa9c",
-  "buddy_delete_message": "cef0a94767c383968cef5f5d88388d1b4abad226ff0e9a8418a48a7ab84c0e1f",
+  "buddy_delete_message": "2eb5196812adbe76f478f0b0912e529ad09b234e38aee228fd77c7ac7a67e787",
   "buddy_delete_title": "9b2ce26ddd63475aef4bfc61110ef7e1b644ae439205339e733a3f7dfed0bbdf",
   "buddy_page_change": "ffec67202a7ae153f2f2333fd95fd415047ee0f3f6ea4904ffbfc94b820a006f",
   "buddy_page_choose": "55cf631b0706205ffb13988444f933db7bf319914f3e7ea23922aa9994489db5",
@@ -55,7 +55,7 @@
     <string name="buddy_page_remembers">Cosa ricorda %1$s</string>
     <string name="buddy_delete">Elimina chat</string>
     <string name="buddy_delete_title">Eliminare questa chat?</string>
-    <string name="buddy_delete_message">I messaggi verranno eliminati definitivamente. I tuoi progressi, il piano e quello che il tuo socio ricorda resteranno.</string>
+    <string name="buddy_delete_message">Elimina definitivamente i messaggi, ma conserva i tuoi progressi, il piano e ciò che il tuo socio ricorda.</string>
     <string name="buddy_delete_failed">Impossibile eliminare la chat. Riprova.</string>
     <string name="buddy_delete_cancel">Annulla</string>
     <string name="buddy_delete_confirm">Elimina</string>

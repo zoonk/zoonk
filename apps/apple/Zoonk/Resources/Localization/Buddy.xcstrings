@@ -3853,64 +3853,6 @@
         }
       }
     },
-    "Messages will be permanently deleted. Your progress, plan and what your buddy remembers will stay." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nachrichten werden dauerhaft gelöscht. Dein Fortschritt, dein Plan und alles, was sich dein Buddy gemerkt hat, bleiben erhalten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los mensajes se eliminarán de forma permanente. Se conservarán tu progreso, tu plan y lo que recuerda tu compa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les messages seront supprimés définitivement. Ta progression, ton plan et les souvenirs de ton binôme resteront."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I messaggi verranno eliminati definitivamente. I tuoi progressi, il piano e quello che il tuo socio ricorda resteranno."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メッセージは完全に削除されます。学習の進捗や学習計画、相棒のメモリはそのまま残ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "메시지는 영구 삭제돼요. 진도와 계획, 짝꿍의 메모리는 그대로 유지돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wiadomości zostaną trwale usunięte. Twoje postępy, plan i to, co pamięta Kumpel, pozostaną."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As mensagens serão excluídas permanentemente. Seu progresso, plano de estudos e o que seu colega lembra continuarão."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mesajlar kalıcı olarak silinecek. İlerlemen, planın ve ders arkadaşının hatırladıkları kalacak."
-          }
-        }
-      }
-    },
     "Monocle" : {
       "comment" : "A monocle the buddy can wear",
       "localizations" : {
@@ -5971,6 +5913,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hilebaz"
+          }
+        }
+      }
+    },
+    "This permanently deletes the messages but keeps your progress, plan and what your buddy remembers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dabei werden die Nachrichten dauerhaft gelöscht, aber dein Fortschritt, dein Plan und das Gedächtnis deines Buddys bleiben erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto elimina los mensajes de forma permanente, pero conserva tu progreso, tu plan y lo que recuerda tu compa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action supprime définitivement les messages, mais conserve ta progression, ton plan et ce dont ton binôme se souvient."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina definitivamente i messaggi, ma conserva i tuoi progressi, il piano e ciò che il tuo socio ricorda."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージは完全に削除されますが、学習の進捗や学習計画、相棒のメモリは残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지는 영구 삭제되지만 진도와 계획, 짝꿍의 메모리는 그대로 유지돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostaną trwale usunięte, a twoje postępy, plan i to, co pamięta twój kumpel, pozostaną."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso apaga permanentemente as mensagens, mas mantém seu progresso, seu plano e o que seu colega lembra."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu işlem mesajları kalıcı olarak siler; ilerlemen, planın ve ders arkadaşının belleği korunur."
           }
         }
       }

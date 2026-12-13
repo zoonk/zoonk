@@ -81,7 +81,7 @@ export function DeleteConversation({
           <AlertDialogTitle>{t("Delete this conversation?")}</AlertDialogTitle>
           <AlertDialogDescription>
             {t(
-              "Messages will be permanently deleted. Your progress, plan and what your buddy remembers will stay.",
+              "This permanently deletes the messages but keeps your progress, plan and what your buddy remembers.",
             )}
           </AlertDialogDescription>
           {memoryRow}

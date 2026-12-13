@@ -5,7 +5,7 @@
   "buddy_delete_cancel": "81b6abf026b569800bd01f25ecb31a81b5b6a370a4bcbcf4168ae9c8e0eb7d63",
   "buddy_delete_confirm": "d402e1f2f594150462475b339ec413ea94d057b629a2fef20a160e9e23b60f80",
   "buddy_delete_failed": "94245a90a4aa581423a710f1026175e3bb4b71afc175fa67fff65b54c89efe78",
-  "buddy_delete_message": "99a71528e6125e88050a1c15db0ede2dc9bb937e5ce7534ac14061dd3ffc61ac",
+  "buddy_delete_message": "6d07a2aad4d7378e747965eed9d01263d14592284ee06cb373d187337f51653c",
   "buddy_delete_title": "95173b341f6718e8c17a6eae88249f191a376baf16aa679a178809dda342062b",
   "buddy_page_change": "2299d3cc2789985404bd0ac7fb8b57b412757ca2536c06e17bc429dbd25171a6",
   "buddy_page_choose": "9b89581393d1c7d61b4239b7808d515b786d8e3226cd5067fbd43e16c4c30fcc",
@@ -55,7 +55,7 @@
     <string name="buddy_page_remembers">Co pamięta %1$s</string>
     <string name="buddy_delete">Usuń czat</string>
     <string name="buddy_delete_title">Usunąć ten czat?</string>
-    <string name="buddy_delete_message">Wiadomości zostaną trwale usunięte. Twoje postępy, plan i to, co pamięta Kumpel, pozostaną.</string>
+    <string name="buddy_delete_message">Wiadomości zostaną trwale usunięte, a twoje postępy, plan i to, co pamięta twój kumpel, pozostaną.</string>
     <string name="buddy_delete_failed">Nie udało się usunąć czatu. Spróbuj ponownie.</string>
     <string name="buddy_delete_cancel">Anuluj</string>
     <string name="buddy_delete_confirm">Usuń</string>

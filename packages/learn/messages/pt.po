@@ -1812,9 +1812,9 @@ msgid "Delete this conversation?"
 msgstr "Excluir este chat?"
 
 #: src/buddies/delete-conversation.tsx
-msgctxt "WAUXRW"
-msgid "Messages will be permanently deleted. Your progress, plan and what your buddy remembers will stay."
-msgstr "As mensagens serão excluídas permanentemente. Seu progresso, plano de estudos e o que seu colega lembra continuarão."
+msgctxt "N68f6m"
+msgid "This permanently deletes the messages but keeps your progress, plan and what your buddy remembers."
+msgstr "Isso apaga permanentemente as mensagens, mas mantém seu progresso, seu plano e o que seu colega lembra."
 
 #: src/buddies/delete-conversation.tsx
 msgctxt "BSate0"

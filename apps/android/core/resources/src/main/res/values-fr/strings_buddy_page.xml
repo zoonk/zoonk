@@ -5,7 +5,7 @@
   "buddy_delete_cancel": "54e3a6d9e54b0effb1c913bcd53d153e43a08129ee50146dc0ba824d390b2eb8",
   "buddy_delete_confirm": "71c5476ded22022800d1bd0f8185a6c070ea29315f0d960897431423c0a982f9",
   "buddy_delete_failed": "2b70a5ac65b20d74f40eeca8c4da2d93d272cd3cf6884ff430fa450df734b324",
-  "buddy_delete_message": "1ade30a7d2997a9a5dcd40d722d0932b3cda81c7b37d743709df236e7f0d308f",
+  "buddy_delete_message": "f650b6d09e31f027308537bc6faff5e19c554cb603ea74f713143e2d531c4721",
   "buddy_delete_title": "94b0857dc498c1e624f31f7c0d50463f13bd120dc1e6f90ecffac2f5b5197bb3",
   "buddy_page_change": "7f83b73f0c6fdd9ecbb1d8620aedb31d8d11d5e4b715cf03910275ab1637909b",
   "buddy_page_choose": "8cc628f3e6164234c9912c1368142bbc9677bfea007e2d5e5b2b54a0ffef20ba",
@@ -55,7 +55,7 @@
     <string name="buddy_page_remembers">Ce dont %1$s se souvient</string>
     <string name="buddy_delete">Supprimer la discussion</string>
     <string name="buddy_delete_title">Supprimer cette discussion ?</string>
-    <string name="buddy_delete_message">Les messages seront supprimés définitivement. Ta progression, ton plan et les souvenirs de ton binôme resteront.</string>
+    <string name="buddy_delete_message">Cette action supprime définitivement les messages, mais conserve ta progression, ton plan et ce dont ton binôme se souvient.</string>
     <string name="buddy_delete_failed">Impossible de supprimer la discussion. Réessaie.</string>
     <string name="buddy_delete_cancel">Annuler</string>
     <string name="buddy_delete_confirm">Supprimer</string>
