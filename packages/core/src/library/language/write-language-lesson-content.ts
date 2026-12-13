@@ -79,11 +79,7 @@ function withSharedIds({
   };
 }
 
-/**
- * Null when too little is left: a lesson needs words, sentences and a grammar tip with a title and
- * at least one step.
- */
-export function cleanWrittenLanguageLesson({
+function checkWrittenLanguageLesson({
   content,
   inputs,
 }: {
@@ -91,7 +87,7 @@ export function cleanWrittenLanguageLesson({
   inputs: Pick<LanguageLessonInputs, "learnerLanguage" | "targetLanguage"> & {
     writerInput: Pick<LanguageLessonInputs["writerInput"], "knownWords">;
   };
-}): LanguageLessonContent | null {
+}) {
   const cleaned = cleanLanguageLesson({
     content,
     knownWords: inputs.writerInput.knownWords ?? [],
@@ -103,10 +99,34 @@ export function cleanWrittenLanguageLesson({
     cleaned.words.length > 0 &&
     cleaned.sentences.length >= MIN_SENTENCES &&
     Boolean(cleaned.tip.title) &&
-    cleaned.tip.steps.length > 0 &&
-    findLessonTextProblems(cleaned).length === 0;
+    cleaned.tip.steps.length > 0;
 
-  return usable ? cleaned : null;
+  // Optional screens have their own checks and can be left out without losing the lesson.
+  const problems = findLessonTextProblems({ ...cleaned, dialogue: null, patternTable: null });
+
+  const blocking = problems.map((problem) => ({
+    code: "unrenderedText",
+    problem,
+    screen: null,
+    source: "code" as const,
+  }));
+
+  if (!usable) {
+    blocking.push({
+      code: "insufficientLanguageContent",
+      problem: "The lesson could not supply a grammar tip and enough usable language exercises.",
+      screen: null,
+      source: "code",
+    });
+  }
+
+  return { blocking, lesson: blocking.length === 0 ? cleaned : null };
+}
+
+export function cleanWrittenLanguageLesson(
+  input: Parameters<typeof checkWrittenLanguageLesson>[0],
+) {
+  return checkWrittenLanguageLesson(input).lesson;
 }
 
 export type LanguageLessonRows = Omit<Parameters<typeof saveLanguageLesson>[0], "workflowRunId">;
@@ -205,24 +225,14 @@ export async function writeLanguageLessonDraft({
     speed,
   });
 
-  const lesson = cleanWrittenLanguageLesson({ content: written.data, inputs });
+  const { blocking, lesson } = checkWrittenLanguageLesson({ content: written.data, inputs });
 
   const dropped = lesson
     ? listDroppedLanguageActivities({ content: lesson, targetLanguage: inputs.targetLanguage })
     : [];
 
   await recordLessonQualityDecision({
-    blocking: lesson
-      ? []
-      : [
-          {
-            code: "insufficientLanguageContent",
-            problem:
-              "The lesson could not supply a grammar tip and enough usable language exercises.",
-            screen: null,
-            source: "code",
-          },
-        ],
+    blocking,
     lessonId,
     minor: dropped.map((problem) => ({
       code: "droppedActivity",

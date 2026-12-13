@@ -158,6 +158,24 @@ describe(writeLanguageLessonDraft, () => {
     ]);
   });
 
+  it("records the unusable word when raw HTML holds back an otherwise complete lesson", async () => {
+    await aiOrganizationFixture();
+    const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
+    const draft = uniqueDraft(crypto.randomUUID());
+    draft.words[0]!.word = "<b>deposit</b>";
+    mockDraft(draft, crypto.randomUUID());
+
+    await expect(
+      writeLanguageLessonDraft({ lessonId: lesson.id, workflowRunId }),
+    ).resolves.toStrictEqual({ status: "heldBack" });
+
+    await expect(
+      prisma.lessonQualityDecision.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+    ).resolves.toMatchObject({
+      blocking: [{ code: "unrenderedText", problem: expect.stringContaining("<b>deposit</b>") }],
+    });
+  });
+
   it("writes nothing for a run that doesn't hold the claim", async () => {
     const lesson = await libraryLessonFixture({ language: "pt", targetLanguage: "en" });
 

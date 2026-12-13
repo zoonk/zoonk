@@ -46,7 +46,7 @@ function fromCodePoint(codePoint: number): string | null {
   }
 
   const character = String.fromCodePoint(codePoint);
-  return /[\p{Cc}\p{Cs}]/u.test(character) ? null : character;
+  return /[\p{Cc}\p{Cs}]/u.test(character) && !/[\t\n\r]/u.test(character) ? null : character;
 }
 
 function toAccentedLetter(name: string): string | null {

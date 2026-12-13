@@ -8,13 +8,16 @@ export const checkScenario: TaskCodeChecks = ({ output }) => {
     JSON.parse(output) as GenerateConversationScenarioSchema,
   );
 
+  const cleanAsWritten = problems.length === 0;
+  const usable = remaining.length === 0;
+
   return {
     blockingProblems: remaining,
     criteria: ["languages"],
     judgedOutput: JSON.stringify(scenario),
-    passed: problems.length === 0 ? 1 : 0,
+    passed: Number(cleanAsWritten) + Number(usable),
     problems,
-    total: 1,
+    total: 2,
   };
 };
 
