@@ -255,9 +255,7 @@
   "plan_stays_as_it_is": "84a1e70fda784ceddc957528b94ead1000dda12273b0b52572bbecb1b6965f59",
   "plan_still_first_challenge": "2617fbbc3e250e20ba3595d546b2d0a1247f4432e552a09017cadebf951948c6",
   "plan_still_first_mock": "58505cbbad53215559e72ed5355260ce66a1b0e05396c7f9f09e01048b8d2806",
-  "plan_suggestion_next": "f58517b5b5126fc468a55b89249ec54a4499cd6142847a2ce298e2853175c4bd",
-  "plan_suggestion_position": "985507c040237444c8713764f0b3bd42a8f9e53f851175d943ca3115d9ad25ee",
-  "plan_suggestion_previous": "ddcc2149242e9bee0e0e868a646b0cf7617e9779da3392f34bf1e8d2bb1eb4b2",
+  "plan_suggestion_more": "f811771711f945bafd1b007c8d7c321b94189394e84c161a23700c5f789fd7df",
   "plan_system_phone": "5a45c58e0b4dd5531591940871e38a83f12370c0e50fca1c30e9cc341a24853a",
   "plan_test_result": "bf6c397f554041b2fd7cc6947fdb380116e6729d4ffa7aa870575a70cc299bb4",
   "plan_tests_taken": "ef3aa72320b9afd898788202dd6ef72e1e27275522346c4d2da34b3eabeddd9f",
@@ -680,10 +678,10 @@
     <string name="plan_apply">Planımı değiştir</string>
     <string name="plan_extra_offer_title">Sınav stratejisini de çalışmak ister misin?</string>
     <string name="plan_not_now">Şimdi değil</string>
-    <string name="plan_suggestion_previous">Öncekine dön</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="plan_suggestion_next">Sonraki</string>
-    <string name="plan_suggestion_position">%1$s / %2$s</string>
+    <plurals name="plan_suggestion_more">
+        <item quantity="one">%d daha</item>
+        <item quantity="other">%d daha</item>
+    </plurals>
     <string name="plan_updated_sentence">Planın güncellendi.</string>
     <string name="plan_finished_title">Planını tamamladın</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->

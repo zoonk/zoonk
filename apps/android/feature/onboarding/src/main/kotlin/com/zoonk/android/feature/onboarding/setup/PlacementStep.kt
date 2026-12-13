@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
@@ -64,6 +63,7 @@ import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -118,19 +118,23 @@ internal fun ColumnScope.PlacementWaiting(
         hold,
         stringResource(R.string.onboarding_continue),
         onRetry,
+        skipNote =
+            when {
+                failed -> {
+                    { BarError(stringResource(R.string.onboarding_save_failed)) }
+                }
+
+                onboarding && skipLabel == null -> {
+                    waitNote(R.string.focustest_skip_note)
+                }
+
+                else -> {
+                    null
+                }
+            },
         skip = {
-            FinishFailed(failed)
             OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
                 Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
-            }
-            if (onboarding && skipLabel == null) {
-                Text(
-                    text = stringResource(R.string.focustest_skip_note),
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
             }
         },
     ) { share ->

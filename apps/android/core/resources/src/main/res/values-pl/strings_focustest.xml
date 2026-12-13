@@ -50,7 +50,6 @@
   "focustest_title_skips": "5a7d91d600b442158e08cb4f873b3aedfc83ef713760f628ca8f45d519f80ff6",
   "focustest_title_suggests": "afd8dc5ebc179a9314c68235ff3dfabba9a6d97b2b0f7176e6f1c3c44bb4ae9f",
   "focustest_undo": "da5f2f11a1b0fa7f47a232aa4ed0d48b5be7cd3ff6b983810be7f507b3588191",
-  "focustest_update_plan": "452d0e2433b70da39c5c4431b023133124d628748d58abf43bde0216a5a28e54",
   "focustest_written_not_checked": "217134648cdb757e77be07983125cdd30f6c3b33a236794c32a6e93bb8f8f173"
 }
 -->
@@ -88,7 +87,6 @@
     <string name="focustest_proposal_title">Przeznaczyć więcej czasu na te przedmioty?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
     <string name="focustest_proposal_picked">Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie.</string>
-    <string name="focustest_update_plan">Zaktualizuj mój plan</string>
     <string name="focustest_proposal_applied">Twój plan przeznacza teraz więcej czasu na te przedmioty.</string>
     <string name="focustest_proposal_declined">Twój plan pozostaje bez zmian.</string>
     <string name="focustest_proposal_undone">Cofnięto zmianę. Twój plan jest znów taki jak wcześniej.</string>

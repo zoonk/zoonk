@@ -183,7 +183,7 @@ private fun ColumnScope.FocusProposal(
                     busy = plan.deciding == PathPlanChangeDecisionInput.Status.APPLIED,
                     enabled = !pending,
                 ) {
-                    Text(stringResource(R.string.focustest_update_plan))
+                    Text(stringResource(R.string.plan_apply))
                 }
             }
         }

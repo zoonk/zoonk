@@ -3,8 +3,6 @@ import SwiftUI
 /// What's ready, pinned in the bar in place of the quiz's buttons.
 struct WaitReady {
   var note: LocalizedStringResource?
-  /// The progress view's heading already says the note.
-  var noteOnQuizOnly = false
   let label: Text
   let action: () -> Void
 }
@@ -59,6 +57,7 @@ struct WaitScreen<Status: View, Progress: View, Extra: View>: View {
   /// The run failed, so the wait is over: its quiz goes whole (the card, its question and its
   /// answer) and the progress says what happened. A lost connection may still finish, so it isn't.
   var ended = false
+  var extraNote: BarNote?
   @ViewBuilder let status: () -> Status
   /// The progress's sections: its heading, its steps.
   @ViewBuilder let progress: () -> Progress
@@ -104,7 +103,7 @@ struct WaitScreen<Status: View, Progress: View, Extra: View>: View {
   private func bar(_ place: WaitBarPlace, _ deal: WaitDeal) -> WaitBar<Extra> {
     WaitBar(
       place: place, page: deal.page(visit), dealt: deal.dealt, ready: ready, library: library,
-      extra: extra)
+      extraNote: extraNote, extra: extra)
   }
 }
 
@@ -264,6 +263,7 @@ struct WaitBar<Extra: View>: View {
   let dealt: DealtCard?
   let ready: WaitReady?
   let library: WaitLibraryCourse?
+  var extraNote: BarNote?
   @ViewBuilder let extra: () -> Extra
 
   @Environment(WaitVisit.self) private var visit
@@ -295,6 +295,11 @@ struct WaitBar<Extra: View>: View {
     ready == nil && library == nil && slot == nil && Extra.self == EmptyView.self
   }
 
+  var note: BarNote? {
+    guard let ready else { return extraNote }
+    return ready.note.map { BarNote($0, tone: .status) }
+  }
+
   var band: BarBand? {
     guard place == .page, page == .quiz, let dealt, let picked = dealt.picked else { return nil }
     let verdict = WaitQuizVerdict(card: dealt.card, pickedID: picked)
@@ -305,13 +310,6 @@ struct WaitBar<Extra: View>: View {
   var body: some View {
     VStack(spacing: 12) {
       if let ready {
-        if let note = ready.note, !ready.noteOnQuizOnly || (place == .page && page == .quiz) {
-          Text(note)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .multilineTextAlignment(.center)
-        }
-
         Button(action: ready.action) {
           ready.label
         }
@@ -431,15 +429,25 @@ extension View {
 
 private struct WaitBarPlacement<Extra: View>: ViewModifier {
   let bar: WaitBar<Extra>
+  @Environment(\.windowWidth) private var windowWidth
+  @Environment(\.stacksContent) private var isStacked
 
   func body(content: Content) -> some View {
     let band = bar.band
+    let note = bar.note
+    let wide = WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked)
 
     content
+      .barNote(note, inBar: band != nil) {
+        $0.barNoteLines(isWide: wide).keepsOffFold().scenePadding(.horizontal)
+      }
       .safeAreaBar(edge: .bottom) {
         if !bar.isEmpty || band != nil {
           VStack(spacing: 16) {
             if let band {
+              if let note {
+                note.barNoteLines(isWide: wide).barNoteOverVerdict()
+              }
               BarBandView(band: band)
             }
 

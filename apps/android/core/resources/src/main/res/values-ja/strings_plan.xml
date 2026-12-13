@@ -255,9 +255,7 @@
   "plan_stays_as_it_is": "e07a7616abc353e5c2600fe22335d7b9f114bf1dcc5399ca1fe7c4f2b6b00e6c",
   "plan_still_first_challenge": "5b11dbbe2298220fd03db79a8f4daf77b7a54ba3091cd4d5dd2f00260bbd3389",
   "plan_still_first_mock": "6a37a14cb21bfcb131a41b90bad02c399898208c811914c71c2486c479d83738",
-  "plan_suggestion_next": "736b6dd1e5b85ca0c58708845f67f93bedb54f531056027ec74a019855f371d5",
-  "plan_suggestion_position": "7aa7fec1193575543d54c487cf0d4bafe519cd4ca2d39895b113830e441cbcfa",
-  "plan_suggestion_previous": "62cec93ba77f7e0f9fbc5299000b62f7b1b69bec7ba48209a1365830ce0c7b62",
+  "plan_suggestion_more": "c60baf19dae4275af4e20556a0551fbf54b22fb6d6a62b42469a0b7652dcb784",
   "plan_system_phone": "602eeda2741b6cdcb14374bb17df0498af8fbcc8fec1b7b6288c0f19283b01f7",
   "plan_test_result": "300a91d388e871f60e4706b743b7e62deef037fb023d822b238674c216cee070",
   "plan_tests_taken": "097d1139eeecfa87849accc709b81dd47630d304248e3ee0ff935b8f10a41c30",
@@ -654,10 +652,9 @@
     <string name="plan_apply">学習計画を変更する</string>
     <string name="plan_extra_offer_title">試験対策も学習しますか？</string>
     <string name="plan_not_now">今はやめておく</string>
-    <string name="plan_suggestion_previous">前へ</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="plan_suggestion_next">次へ</string>
-    <string name="plan_suggestion_position">%1$s/%2$s</string>
+    <plurals name="plan_suggestion_more">
+        <item quantity="other">+%d</item>
+    </plurals>
     <string name="plan_updated_sentence">学習計画を更新しました。</string>
     <string name="plan_finished_title">学習計画を完了しました</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->

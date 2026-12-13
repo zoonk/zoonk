@@ -240,7 +240,7 @@ internal fun PageHold(
     DisposableEffect(slot) { onDispose { slot.value = null } }
 }
 
-/** The page's actions, pinned in its bottom bar; [note] (what the last action couldn't do) sits over the bar, where it moves nothing. */
+/** The page's actions, pinned in its bottom bar; [note] sits over the bar, where it moves nothing. */
 @Composable
 internal fun PageActions(
     hold: ReadyHold? = null,
@@ -270,7 +270,7 @@ private fun SetupActionBar(
 ) {
     BottomBar(
         columnWidth = SETUP_COLUMN_WIDTH,
-        note = bar.note?.value ?: failure,
+        note = failure ?: bar.note?.value,
         noteRoom = noteRoom,
         modifier = Modifier.staleTaps(LocalStaleTapGuard.current),
     ) {

@@ -1,13 +1,10 @@
 package com.zoonk.android.feature.plan
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -37,7 +34,10 @@ import com.zoonk.android.R
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.toNextLevel
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
@@ -45,10 +45,9 @@ import com.zoonk.android.ui.components.SuggestionFrame
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.reservesRoom
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanCertificates
@@ -169,14 +168,13 @@ internal class Slot(
     fun answer(item: SlotItem): SlotResult? = answered?.takeIf { it.item.key == item.key }
 
     /** Paging keeps focus on the pager. */
-    fun move(
-        step: Int,
+    fun showNext(
         index: Int,
         count: Int,
     ) {
         leave()
         focus.next = false
-        state.position = (index + step + count) % count
+        state.position = (index + 1) % count
     }
 
     fun dismiss(item: SlotItem) {
@@ -267,12 +265,12 @@ internal fun PlanSuggestionSlot(
 
     val pager: (@Composable (Modifier) -> Unit)? =
         if (items.size > 1) {
-            { SlotPager(index, items.size, hidden = answered != null, it) { step -> slot.move(step, index, items.size) } }
+            { SlotPager(items.size - 1, hidden = answered != null, it) { slot.showNext(index, items.size) } }
         } else {
             null
         }
     val suggestion: @Composable () -> Unit = {
-        Box(Modifier.focusRequester(focus.suggestion)) {
+        Box(Modifier.focusRequester(focus.suggestion).semantics { liveRegion = LiveRegionMode.Polite }) {
             key(item.key) { SlotSuggestion(item, slot) }
         }
     }
@@ -325,34 +323,24 @@ private fun SlotSuggestion(
 /** [hidden] while a result shows: it keeps its place, so the result doesn't move. */
 @Composable
 private fun SlotPager(
-    index: Int,
-    count: Int,
+    more: Int,
     hidden: Boolean,
     modifier: Modifier,
-    onMove: (Int) -> Unit,
+    onNext: () -> Unit,
 ) {
-    val locale = currentLocale()
-    Row(
+    Box(
         modifier = modifier.fillMaxWidth().then(if (hidden) Modifier.reservesRoom() else Modifier),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterEnd,
     ) {
-        IconButton(onClick = { onMove(-1) }, enabled = !hidden) {
-            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.plan_suggestion_previous))
-        }
-        Text(
-            text =
-                stringResource(
-                    R.string.plan_suggestion_position,
-                    formatNumber((index + 1).toDouble(), locale),
-                    formatNumber(count.toDouble(), locale),
-                ),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        IconButton(onClick = { onMove(1) }, enabled = !hidden) {
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = stringResource(R.string.plan_suggestion_next))
+        TextButton(
+            onClick = onNext,
+            enabled = !hidden,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            size = ButtonSize.Small,
+            edge = ButtonEdge.End,
+            trailingIcon = ForwardIcon,
+        ) {
+            Text(pluralStringResource(R.plurals.plan_suggestion_more, more, more))
         }
     }
 }

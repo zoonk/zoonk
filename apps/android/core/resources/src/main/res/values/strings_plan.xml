@@ -379,10 +379,10 @@
     <string name="plan_apply">Change my plan</string>
     <string name="plan_extra_offer_title">Study exam strategy too?</string>
     <string name="plan_not_now">Not now</string>
-    <string name="plan_suggestion_previous">Previous</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="plan_suggestion_next">Next</string>
-    <string name="plan_suggestion_position">%1$s of %2$s</string>
+    <plurals name="plan_suggestion_more">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
     <string name="plan_updated_sentence">Your plan is updated.</string>
     <string name="plan_finished_title">You finished your plan</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->

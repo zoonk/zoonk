@@ -255,9 +255,7 @@
   "plan_stays_as_it_is": "5e455b950d36b91d318420fb097d378d4e28f40eb0ae9747c82054bb7d022a7c",
   "plan_still_first_challenge": "aa9a33aaffec282cabea4f2351e7f64ef4f7ae135c16cd2bab84525e12373b5b",
   "plan_still_first_mock": "f5e66819144c46cdc7f81e495afb1213989d3d67bb67ab93da810ba5a4b2c3ea",
-  "plan_suggestion_next": "20495530f5c33ea332687393290e0112deae02a4b0ca5546bb639d889f49e3a8",
-  "plan_suggestion_position": "8e926f314ba616c9efaeb10a06706a903fa8dd33043fb5f88a3a107ee7b00668",
-  "plan_suggestion_previous": "aa0b68121d914d7e329dd7af0036b7412f7b2f87dde3fcb0dcb4e3d282601448",
+  "plan_suggestion_more": "4b3ac7a536900b637889ed3c646a3d717414c4e4cfd1c8f3ee1022314f6ae4cc",
   "plan_system_phone": "704bad49ee8e05967c4e879796b01743d21c2780a9f02a8126ea90feb125cea1",
   "plan_test_result": "e62c9b8f4e5683dd8819e9f7f4efa9d1ab63440871d6a22d72ab023c2a08e4c2",
   "plan_tests_taken": "3aa50879925166fd08c229de3edd2c878e0c1f5e372f2edc29dfe1cc231a9a98",
@@ -706,10 +704,11 @@
     <string name="plan_apply">Modifica il mio piano</string>
     <string name="plan_extra_offer_title">Vuoi studiare anche la strategia d’esame?</string>
     <string name="plan_not_now">Non ora</string>
-    <string name="plan_suggestion_previous">Indietro</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="plan_suggestion_next">Avanti</string>
-    <string name="plan_suggestion_position">%1$s su %2$s</string>
+    <plurals name="plan_suggestion_more">
+        <item quantity="one">%d in più</item>
+        <item quantity="many">%d in più</item>
+        <item quantity="other">%d in più</item>
+    </plurals>
     <string name="plan_updated_sentence">Il tuo piano è stato aggiornato.</string>
     <string name="plan_finished_title">Hai completato il tuo piano</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->

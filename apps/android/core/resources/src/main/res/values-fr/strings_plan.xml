@@ -255,9 +255,7 @@
   "plan_stays_as_it_is": "d9abbc265307ad49560d9232d5a294fa3edb878caa784f65e9219ceab9d44f92",
   "plan_still_first_challenge": "225930e54572ed2d520d08d8f43ece6b1c688bdcc6a67972ae7bc418747556a1",
   "plan_still_first_mock": "bac6450ca215aa97ac4106ae47449f01128025ecdde43ab073e2765de5c63856",
-  "plan_suggestion_next": "f10fef47a1356d60c6049e90392d916086e0e07edca35b206f7ea35fb18fe93c",
-  "plan_suggestion_position": "afcf0aef38f393f65892e3a0ddda2a3e12d2da1a6a50585093a07f6a11e47ad3",
-  "plan_suggestion_previous": "067cd8c5a4ad495293b467935e6caac8e13bb958da732e93a4a2f38ae23f7ea5",
+  "plan_suggestion_more": "eea1273b0437bc19ca239eb8f57b59f27d170fc2f8281cfcf94730dc0cc847e5",
   "plan_system_phone": "2b9f07a0063fbfdc514fa9f832d99d6ea7da292dfb3c849d901910ffcb637947",
   "plan_test_result": "3dada84f4c91d1146477db78946f57a07256b3bf97c8f371cbc8d86cf575a788",
   "plan_tests_taken": "0d34b584fe1557d4097764ee5a946ca3f640ff0f736fb462dee7c96453bede02",
@@ -706,10 +704,11 @@
     <string name="plan_apply">Modifier mon plan</string>
     <string name="plan_extra_offer_title">Travailler aussi la stratégie d’examen ?</string>
     <string name="plan_not_now">Pas maintenant</string>
-    <string name="plan_suggestion_previous">Précédent</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="plan_suggestion_next">Suivant</string>
-    <string name="plan_suggestion_position">%1$s sur %2$s</string>
+    <plurals name="plan_suggestion_more">
+        <item quantity="one">%d de plus</item>
+        <item quantity="many">%d de plus</item>
+        <item quantity="other">%d de plus</item>
+    </plurals>
     <string name="plan_updated_sentence">Ton plan a été mis à jour.</string>
     <string name="plan_finished_title">Tu as terminé ton plan</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->

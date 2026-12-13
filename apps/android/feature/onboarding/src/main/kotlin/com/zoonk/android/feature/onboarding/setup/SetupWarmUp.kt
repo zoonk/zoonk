@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding.setup
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import com.zoonk.android.feature.warmup.rememberWaitQuiz
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.scaffold.barNoteTextAlign
 
 internal val LocalSetupWarmUp = compositionLocalOf<WarmUpStore?> { null }
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
@@ -62,6 +64,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
     waitSurface: String = surface.value,
     /** A stopped run's Try again is the bar's, as the wait's [GenerationWait] says with its own `retryInBar`. */
     retryInBar: Boolean = false,
+    skipNote: (@Composable () -> Unit)? = null,
     skip: (@Composable () -> Unit)? = null,
     progress: @Composable (Float) -> Unit,
 ) {
@@ -137,18 +140,19 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         val actionsVisible =
             hold.holding || startFirstLesson != null || course != null || skip != null || retry != null ||
                 (!failed && quiz.canShowQuiz && ((quiz.showingProgress && !beside) || quiz.hasNext))
-        PageActions(hold, visible = actionsVisible) {
+        val note =
+            when {
+                hold.holding -> null
+                startFirstLesson != null -> waitNote(R.string.warm_up_plan_waiting)
+                else -> skipNote
+            }
+        PageActions(hold, visible = actionsVisible, note = note) {
             when {
                 hold.holding -> {
                     Button(onClick = hold::moveOn, modifier = Modifier.fillMaxWidth()) { Text(readyAction) }
                 }
 
                 startFirstLesson != null -> {
-                    Text(
-                        stringResource(R.string.warm_up_plan_waiting),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                     Button(
                         onClick = startFirstLesson,
                         modifier = Modifier.fillMaxWidth(),
@@ -170,6 +174,21 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         }
     }
 }
+
+internal fun waitNote(
+    @StringRes message: Int?,
+): (@Composable () -> Unit)? =
+    message?.let {
+        {
+            Text(
+                text = stringResource(it),
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = barNoteTextAlign(),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
 
 @Composable
 private fun FirstLessonRow(lesson: GenerationFirstLesson) {

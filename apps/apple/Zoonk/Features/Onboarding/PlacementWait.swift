@@ -17,7 +17,7 @@ struct PlacementWaitScreen: View {
   /// The way out of the wait, under its quiz.
   struct Skip {
     let label: Text
-    let note: Text?
+    let note: BarNote?
     let isBusy: Bool
     let failed: Bool
     let action: () -> Void
@@ -25,9 +25,11 @@ struct PlacementWaitScreen: View {
 
   @Environment(OnboardingStore.self) private var store
 
-  /// Under onboarding's Skip: where the test waits.
-  static let laterNote = LocalizedStringResource(
-    "You can take the test later, from your plan.", table: "Onboarding")
+  static var laterNote: BarNote {
+    BarNote(
+      LocalizedStringResource("You can take the test later, from your plan.", table: "Onboarding"),
+      tone: .status)
+  }
 
   static let questionsReady = LocalizedStringResource(
     "Your test is ready", table: "Onboarding",
@@ -57,7 +59,8 @@ struct PlacementWaitScreen: View {
             comment: "Leaves placement's wait, once its questions are ready, for the questions"),
           action: holding.moveOn)
       },
-      ended: failure?.endsWait == true
+      ended: failure?.endsWait == true,
+      extraNote: skip.failed && !skip.isBusy ? BarNote(TestCopy.saveFailure) : skip.note
     ) {
       if let failure {
         GenerationFailureNotice(failure: failure, isActing: isActing || skip.isBusy) {
@@ -89,30 +92,12 @@ struct PlacementWaitScreen: View {
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     } extra: {
-      VStack(spacing: 6) {
-        if skip.failed, !skip.isBusy {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn't save. Try again.", table: "Onboarding",
-              comment: "A change couldn't be saved")
-          )
-          .multilineTextAlignment(.center)
-        }
-
-        BusyButton(isBusy: skip.isBusy, icon: .skip, action: skip.action) {
-          skip.label
-        }
-        .buttonStyle(.outline)
-        .buttonSizing(.flexible)
-        .disabled(isActing)
-
-        if let note = skip.note {
-          note
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-            .multilineTextAlignment(.center)
-        }
+      BusyButton(isBusy: skip.isBusy, icon: .skip, action: skip.action) {
+        skip.label
       }
+      .buttonStyle(.outline)
+      .buttonSizing(.flexible)
+      .disabled(isActing)
     }
     .measuresWait(
       surface: "placementWait", contentKind: "curriculum", goalID: goalID,

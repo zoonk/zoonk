@@ -229,7 +229,7 @@ struct FocusTestFlow: View {
               "Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question")
             : Text(FocusTestCopy.notNow),
         note: !answered && host == .onboarding
-          ? Text(PlacementWaitScreen.laterNote) : nil,
+          ? PlacementWaitScreen.laterNote : nil,
         isBusy: pressed == .other, failed: failed
       ) {
         save(.other) { try await leave(closing: answered || host == .onboarding) }

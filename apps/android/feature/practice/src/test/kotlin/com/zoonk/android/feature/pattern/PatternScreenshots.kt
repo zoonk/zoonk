@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
@@ -175,6 +176,7 @@ class PatternScreenshots {
     fun phoneRuleSheet() =
         show("rule-sheet-phone", sheet = true) {
             start()
+            rule.onNodeWithContentDescription(appString(R.string.feedback_more)).tapForRender()
             rule.onNodeWithText(appString(R.string.pattern_see_rule)).tapForRender()
         }
 

@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
@@ -261,18 +260,9 @@ private fun ColumnScope.LevelTestWaiting(
         GenerationWait(GenerationKind.LevelTestBank, run, onRetry) {
             OnboardingHeading(stringResource(R.string.generation_placement), stringResource(R.string.onboarding_placement_waiting_time))
         }
-        PageActions {
+        PageActions(note = waitNote(R.string.focustest_skip_note.takeIf { onboarding })) {
             OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
-            }
-            if (onboarding) {
-                Text(
-                    text = stringResource(R.string.focustest_skip_note),
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
             }
         }
     }

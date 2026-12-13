@@ -80,7 +80,7 @@ struct FocusTestCheckpoint: View {
     }
     .bottomBar {
       StepButtons(
-        continueLabel: Text(FocusTestCopy.updatePlan),
+        continueLabel: Text(FocusTestCopy.changePlan),
         skipLabel: Text(FocusTestCopy.notNow),
         onContinue: { decide(.applied, on: proposal) },
         onSkip: { decide(.declined, on: proposal) })

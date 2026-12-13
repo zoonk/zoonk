@@ -179,7 +179,7 @@ struct PatternScreen: View {
         BarBand(checked, explain: nil, wholeReason: true) {}
       }
     ) {
-      asked.stimulus
+      PatternStimulus(question: asked, pattern: pattern) { showsRule = true }
     } response: {
       asked.response
     } actions: {
@@ -206,27 +206,13 @@ struct PatternScreen: View {
     .environment(\.answerArrives, true)
     .announcesStatus(checkedQuestion?.announcement)
     .answerSounds(answer: draft, verdict: checkedQuestion?.verdict.sound)
-    .navigationTitle(
-      Text("Mistake pattern", tableName: "Practice")
-    )
-    .toolbar {
-      ToolbarItem(placement: .primaryAction) {
-        Button {
-          showsRule = true
-        } label: {
-          Text(
-            "See the rule", tableName: "Practice")
-        }
-      }
-    }
+    .taskTitle(Text(pattern.title))
     .sheet(isPresented: $showsRule) {
       NavigationStack {
         ScrollView {
           PatternRuleView(pattern: pattern).scenePadding()
         }
-        .navigationTitle(
-          Text("The rule", tableName: "Practice")
-        )
+        .navigationTitle(Text(pattern.title))
         .navigationBarTitleDisplayMode(.inline)
         .sheetClose { showsRule = false }
       }
@@ -337,6 +323,33 @@ struct PatternIntroView: View {
       LessonTextBlocks(pattern.rule)
 
       PatternContrast(contrast: pattern.contrast)
+    }
+  }
+}
+
+private struct PatternStimulus: View {
+  @Environment(\.isPaneSplit) private var isSplit
+
+  let question: PracticeQuestionView
+  let pattern: Components.Schemas.MistakePattern
+  let showRule: () -> Void
+
+  var body: some View {
+    question.stimulus
+      .taskOptions(isShown: !isSplit, label: Text("More options", tableName: "Today")) {
+        Button(action: showRule) {
+          Label {
+            Text("See the rule", tableName: "Practice")
+          } icon: {
+            Image(systemName: "book")
+          }
+        }
+      }
+
+    if isSplit {
+      Divider()
+      SectionLabel(Text("The rule", tableName: "Practice"))
+      PatternRuleView(pattern: pattern)
     }
   }
 }

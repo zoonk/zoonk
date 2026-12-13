@@ -255,9 +255,7 @@
   "plan_stays_as_it_is": "53503b25cc1394f04e130fd175f12ff255a7c32be4db61d98b58e0faba91b619",
   "plan_still_first_challenge": "9a553245efc968f5694886dc819aa556d9c33d93bf0178ecccb6822cee3a07e6",
   "plan_still_first_mock": "191be5b6a198ffd87b80b30e6b2315625f567948cdcd1e8c72cd53130e885c28",
-  "plan_suggestion_next": "5b60d254b8adef5f63f045aa526a9d7c0338a3bb90cefcfb629ccecf78190751",
-  "plan_suggestion_position": "b1ac6683c4402168b302a5215189a67aab114c3a5e795d134b957079ffd1925e",
-  "plan_suggestion_previous": "84b0df4b06f2169a156e76af3de03514816ab8b791a7e8b67ebe40da2052cce9",
+  "plan_suggestion_more": "370bb9ee75cef2dd0c3c5e8354e92f4fa9b81f64918da509e121d31b91be1f06",
   "plan_system_phone": "7e3b38a90abcfedcb41c48c409b38710bcdb4ddcd592e128ffcaffe4fe32deac",
   "plan_test_result": "cdbbc2282078ca263caf31b9f37e4d47f7747bef11a11ee703880a00754e68b5",
   "plan_tests_taken": "16e5da5d45f47704ea62fbb2eab951300c26ef7d760e7bcfc37f22239d8245a5",
@@ -654,10 +652,9 @@
     <string name="plan_apply">내 계획 바꾸기</string>
     <string name="plan_extra_offer_title">시험 전략도 공부할까요?</string>
     <string name="plan_not_now">나중에</string>
-    <string name="plan_suggestion_previous">이전</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="plan_suggestion_next">다음</string>
-    <string name="plan_suggestion_position">%1$s/%2$s</string>
+    <plurals name="plan_suggestion_more">
+        <item quantity="other">%d개 더</item>
+    </plurals>
     <string name="plan_updated_sentence">계획을 수정했어요.</string>
     <string name="plan_finished_title">계획을 마쳤어요</string>
     <!-- A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead. -->
