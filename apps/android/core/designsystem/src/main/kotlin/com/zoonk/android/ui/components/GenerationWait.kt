@@ -49,6 +49,7 @@ import com.zoonk.android.data.progress
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonk
 import kotlinx.coroutines.delay
 import kotlin.math.exp
 import kotlin.math.roundToLong
@@ -80,7 +81,11 @@ fun GenerationWait(
                     ) { Text(stringResource(R.string.generation_try_again)) }
                 }
             } else {
-                GenerationFailureNotice(run.failure ?: GenerationFailure.Generation, onRetry)
+                GenerationFailureNotice(
+                    run.failure ?: GenerationFailure.Generation,
+                    onRetry,
+                    standalone = kind != GenerationKind.Lesson && kind != GenerationKind.Challenge,
+                )
             }
         } else {
             header?.invoke(this)
@@ -224,6 +229,7 @@ fun GenerationFailureNotice(
     modifier: Modifier = Modifier,
     title: String? = null,
     description: String? = null,
+    standalone: Boolean = false,
 ) {
     // Main's two failures read as one: the failure was ours, and Try again is the way on.
     val (icon, titleRes, descriptionRes) =
@@ -237,36 +243,47 @@ fun GenerationFailureNotice(
             }
         }
 
-    OutlinedCard(modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }) {
-        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val titleStyle = MaterialTheme.typography.titleLarge
-            // Beside a title, its description and a button, the mark sits on the title's line, at the size of text.
-            Box(Modifier.height(with(LocalDensity.current) { titleStyle.lineHeight.toDp() }), contentAlignment = Alignment.Center) {
-                Icon(
-                    painterResource(icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(TEXT_ICON_SIZE * glyphScale()),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    val notice = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }
+    val content: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(if (standalone) 8.dp else 4.dp)) {
+            Text(
+                title ?: stringResource(titleRes),
+                modifier = Modifier.semantics { heading() },
+                style = if (standalone) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+            )
+            (description ?: descriptionRes?.let { stringResource(it) })?.let {
+                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title ?: stringResource(titleRes), modifier = Modifier.semantics { heading() }, style = titleStyle)
-                (description ?: descriptionRes?.let { stringResource(it) })?.let {
-                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            if (onRetry != null) {
+                val reconnect = failure == GenerationFailure.Connection
+                val label = stringResource(if (reconnect) R.string.generation_reconnect else R.string.generation_try_again)
+                OutlinedButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) { Text(label) }
+            }
+        }
+    }
+    if (standalone) {
+        Column(notice, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp * glyphScale()),
+                tint = MaterialTheme.zoonk.warningText,
+            )
+            content()
+        }
+    } else {
+        OutlinedCard(modifier = notice) {
+            Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val lineHeight = MaterialTheme.typography.titleLarge.lineHeight
+                Box(Modifier.height(with(LocalDensity.current) { lineHeight.toDp() }), contentAlignment = Alignment.Center) {
+                    Icon(
+                        painterResource(icon),
+                        contentDescription = null,
+                        modifier = Modifier.size(TEXT_ICON_SIZE * glyphScale()),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                if (onRetry != null) {
-                    val label =
-                        stringResource(
-                            if (failure ==
-                                GenerationFailure.Connection
-                            ) {
-                                R.string.generation_reconnect
-                            } else {
-                                R.string.generation_try_again
-                            },
-                        )
-                    OutlinedButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) { Text(label) }
-                }
+                content()
             }
         }
     }

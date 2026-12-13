@@ -75,7 +75,7 @@ export function PlanBuilding({
         )}
       </GenerationWait>
 
-      {firstLesson && <FirstLessonRow lesson={firstLesson} run={run} />}
+      <FirstLessonRow lesson={firstLesson} run={run} />
     </>
   );
 }

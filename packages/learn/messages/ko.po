@@ -9452,14 +9452,14 @@ msgid "Reading the exam's official documents"
 msgstr "시험의 공식 문서를 읽고 있어요"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "KYgf4_"
-msgid "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes."
-msgstr "다음 시험의 공식 문서가 아직 나오지 않아 지난 시험의 과목과 주제를 바탕으로 계획을 세워요. 새 문서가 나오면 알려 드릴게요. 보통 몇 분 정도 걸려요."
+msgctxt "04qv7D"
+msgid "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out."
+msgstr "다음 시험의 공식 문서가 아직 나오지 않아 지난 시험의 과목과 주제를 바탕으로 계획을 세워요. 새 문서가 나오면 알려 드릴게요."
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "_Bb7oM"
-msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}} This usually takes a few minutes."
-msgstr "{document, select, notice {시험의 과목, 주제, 일정에 맞춰 계획을 세울 거예요.} other {공식 안내서의 파트, 주제, 일정에 맞춰 계획을 세울 거예요.}} 보통 몇 분 정도 걸려요."
+msgctxt "Ol76dl"
+msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}"
+msgstr "{document, select, notice {시험의 과목, 주제, 일정에 맞춰 계획을 세울 거예요.} other {공식 안내서의 파트, 주제, 일정에 맞춰 계획을 세울 거예요.}}"
 
 #: src/onboarding/steps/notice-reading.tsx
 #: src/onboarding/steps/plan-building.tsx

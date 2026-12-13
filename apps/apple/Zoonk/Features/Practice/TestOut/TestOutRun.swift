@@ -131,7 +131,7 @@ struct PracticeQuestionsPreparingView: View {
     PracticeTaskLayout {
       VStack(alignment: .leading, spacing: 12) {
         if failed {
-          GenerationFailureNotice(failure: .generation, act: nil)
+          GenerationFailureNotice(failure: .generation, standalone: true, act: nil)
             .accessibilityFocused($focus, equals: .title)
         } else {
           Text(

@@ -207,8 +207,8 @@
   "onboarding_reveal_no_sitting": "0f1775ff8605a940c06ba0182199ac68ea14aeadc14ec14b2cba35dc11b49124",
   "onboarding_reveal_phases": "6c1f856a441e699453ed56f49b42a0fa8c0d2db0e86e2963ebc81afbb95d9ebc",
   "onboarding_reveal_reading_done_step": "f9a49e511588578f2afa2b4a2ddd7446a8fdeb285bc5271da965a2e8fbc813e4",
-  "onboarding_reveal_reading_guide": "c1c142eeff231c31a8a238dfc843da9cd2a3df0ce6799eeefe963ef3d10048e1",
-  "onboarding_reveal_reading_last": "f991aaf900f568fbacb6321aaa59fb15350c9c699aaf12e7da7854c39f12181b",
+  "onboarding_reveal_reading_guide": "351e8aa5819b209496c7aaa63d715cd6c227e0761da26c484623114315755521",
+  "onboarding_reveal_reading_last": "9dff168bfb108fb222d4e4c9f552426168feccfc49a037fbcc78aaaa9172ccf2",
   "onboarding_reveal_reading_last_title": "b4d55731ebe7745661e645025dd32d045b75d6cc08877db7bdcc90c9005be065",
   "onboarding_reveal_reading_notice": "3c569d653f9b4793378cc41e77aa80d3f20fe7a276c778cecf10284896f2917a",
   "onboarding_reveal_reading_step": "0dc2cfbc57c13ff8676f8b9171b18b455249785d58af2c7bfb1dc9c2ab79d843",
@@ -557,8 +557,8 @@
     <string name="onboarding_reveal_reading_title">Stiamo leggendo i documenti ufficiali dell’esame</string>
     <string name="onboarding_reveal_reading_last_title">Stiamo leggendo i documenti ufficiali dell’ultima edizione</string>
     <string name="onboarding_reveal_reading_notice">Il tuo piano seguirà le materie, gli argomenti e le date dell’esame.</string>
-    <string name="onboarding_reveal_reading_guide">Il tuo piano seguirà le sezioni, gli argomenti e le date della guida ufficiale. Di solito ci mettiamo pochi minuti.</string>
-    <string name="onboarding_reveal_reading_last">I documenti della prossima edizione non sono ancora disponibili, quindi il tuo piano segue le materie e gli argomenti dell’ultima edizione. Ti avviseremo quando usciranno quelli nuovi. La lettura di solito richiede pochi minuti.</string>
+    <string name="onboarding_reveal_reading_guide">Il tuo piano seguirà le sezioni, gli argomenti e le date della guida ufficiale.</string>
+    <string name="onboarding_reveal_reading_last">I documenti della prossima edizione non sono ancora disponibili, quindi il tuo piano segue le materie e gli argomenti dell’ultima edizione. Ti avviseremo quando usciranno quelli nuovi.</string>
     <string name="onboarding_reveal_reading_done_step">Il tuo piano, in base a quello che ci hai detto</string>
     <string name="onboarding_reveal_reading_step">Stiamo leggendo i documenti ufficiali</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->

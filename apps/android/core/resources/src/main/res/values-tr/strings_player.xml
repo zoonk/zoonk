@@ -164,7 +164,7 @@
   "player_worked_example_steps": "5cce18499ba28100a3d73f7bb942cdd3565fd4e7c3f27cd6cefa6f7bcaa24a75",
   "player_write_your_answer": "2bccbed46fb67a1c21ac7f7bec82bf53d3acdfefbc9d8bab6aebe58f0f16c701",
   "player_writing_lesson": "8975f01bba2c0faad3702827b546e4e78f406275856f78ebb131ea4578d4c8a7",
-  "player_writing_note": "f7a83bbddd3168b3a4d2ae06580ba53b305300da946772351070fb7b5130b0ec",
+  "player_writing_note": "94387076103cf86bf545804bd9c0deba61cbfc7fe753577d025469423e60c3dc",
   "player_your_answer": "bbe8405a2b2d75235749e343b89c05b81a5186b28caff3190bad9bf9ee3db627",
   "player_your_example": "44f5c5ed55823b341689f4c53dd8c0356579472b905c2d4994804ccb12318a5c"
 }
@@ -297,7 +297,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_phase_write">Meydan okumayı hazırlama</string>
     <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
     <string name="player_challenge_phase_fix">Kontrolde bulunan sorunu düzeltme</string>
-    <string name="player_writing_note">Birkaç dakika sürer, çıksan da hazırlamaya devam ederiz.</string>
+    <string name="player_writing_note">Çıksan da hazırlamaya devam ederiz.</string>
     <string name="player_start_note">Hazırlamamız birkaç dakika sürüyor.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">Hemen başlayabilirsin</string>

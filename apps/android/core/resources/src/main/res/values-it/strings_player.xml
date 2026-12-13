@@ -164,7 +164,7 @@
   "player_worked_example_steps": "3b39c0953f0299cf5fafee6ae9b82a0e285713028d9110e9c4ddafb1ab0ec563",
   "player_write_your_answer": "f214de9fa199199c6ac8fb524ea6e4b1a1b7abd8d1f4cd83e80522d0df5dfd50",
   "player_writing_lesson": "0cee8345c10d6389ce29d06097d482c9b37da78fd63aaeb17282e643d83af3ff",
-  "player_writing_note": "7fdf05f02bccf4c153e668c8cc623e5f5583b743be0c7249f4c5344cd9203a71",
+  "player_writing_note": "e2eba4fd6c982a908c5b51473330d10b27613b5c0b69bf5efa337da103cf4591",
   "player_your_answer": "3a358814d3e8478554c92c1e5e86fc1eba05410e22b270404c63268787dea169",
   "player_your_example": "ff69287a95c623e4f6c67a03015d26097c88b1135b511326b1ef56adaeaf08b3"
 }
@@ -299,7 +299,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_phase_write">Stiamo preparando la sfida</string>
     <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
     <string name="player_challenge_phase_fix">Stiamo correggendo i problemi emersi dal controllo</string>
-    <string name="player_writing_note">Ci servono pochi minuti e continuiamo anche se esci.</string>
+    <string name="player_writing_note">Continuiamo anche se esci.</string>
     <string name="player_start_note">Ci serve qualche minuto per prepararla.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">Puoi iniziare subito</string>

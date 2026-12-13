@@ -863,7 +863,7 @@ struct GenerationFailureSection: View {
 
   var body: some View {
     Section {
-      GenerationFailureNotice(failure: failure, isActing: isActing, act: act)
+      GenerationFailureNotice(failure: failure, standalone: true, isActing: isActing, act: act)
     }
     .listRowBackground(Color.clear)
   }
@@ -872,48 +872,69 @@ struct GenerationFailureSection: View {
 /// Main's `GenerationFailureNotice`: what went wrong and its way out, in place of the wait's bar.
 struct GenerationFailureNotice: View {
   let failure: GenerationFailure
+  var standalone = false
   var isActing = false
   let act: (() -> Void)?
+  @ScaledMetric(relativeTo: .largeTitle) private var mark = 40.0
 
   var body: some View {
-    HStack(alignment: .top, spacing: 12) {
-      Image(
-        systemName: failure == .connection ? "wifi.exclamationmark" : "exclamationmark.circle"
-      )
-      .markColumn()
-      .foregroundStyle(.mutedForeground)
-      .accessibilityHidden(true)
-
-      VStack(alignment: .leading, spacing: 2) {
-        Text(title)
-          .typeStyle(.sectionTitle)
-          .accessibilityAddTraits(.isHeader)
-          .foregroundStyle(Color(.foreground))
-
-        if let description {
-          Text(description)
-            .typeStyle(.note)
+    Group {
+      if standalone {
+        VStack(alignment: .leading, spacing: 12) {
+          icon
+            .resizable()
+            .scaledToFit()
+            .frame(width: mark, height: mark)
+            .foregroundStyle(.warningText)
+            .accessibilityHidden(true)
+          content
+        }
+      } else {
+        HStack(alignment: .top, spacing: 12) {
+          icon
+            .markColumn()
             .foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
+          content
         }
-
-        if let act {
-          Button(action: act) {
-            action
-          }
-          .mainActionUnlessBarHoldsOne()
-          .controlSize(.large)
-          .buttonSizing(.flexible)
-          .disabled(isActing)
-          .padding(.top, 8)
-        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .panel()
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 12)
-    .panel()
     .announcesAlert([title, description].compactMap(\.self).joinedSentences())
     .reportsShownFailure(shown)
+  }
+
+  private var icon: Image {
+    Image(systemName: failure == .connection ? "wifi.exclamationmark" : "exclamationmark.circle")
+  }
+
+  private var content: some View {
+    VStack(alignment: .leading, spacing: standalone ? 8 : 2) {
+      Text(title)
+        .typeStyle(standalone ? .pageTitle : .sectionTitle)
+        .accessibilityAddTraits(.isHeader)
+        .foregroundStyle(Color(.foreground))
+
+      if let description {
+        Text(description)
+          .typeStyle(standalone ? .body : .note)
+          .foregroundStyle(.mutedForeground)
+      }
+
+      if let act {
+        Button(action: act) {
+          action
+        }
+        .mainActionUnlessBarHoldsOne()
+        .controlSize(.large)
+        .buttonSizing(.flexible)
+        .disabled(isActing)
+        .padding(.top, 8)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   /// A wait that lost its updates may still be working, as an offline device's may.
@@ -967,7 +988,9 @@ struct GenerationTimeline: View {
 
   var body: some View {
     if let failure {
-      GenerationFailureNotice(failure: failure, isActing: isActing, act: act)
+      GenerationFailureNotice(
+        failure: failure, standalone: wait.kind != .lesson && wait.kind != .challenge,
+        isActing: isActing, act: act)
     } else {
       GenerationWaitBar(wait: wait)
     }

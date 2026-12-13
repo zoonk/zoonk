@@ -95,11 +95,7 @@ function BuildStatus({
   const value = useGenerationProgress({ kind: "curriculum", run: shown, since });
 
   return (
-    <WaitStatus
-      done={holding}
-      line={firstLesson && <FirstLessonLine lesson={firstLesson} />}
-      value={value}
-    >
+    <WaitStatus done={holding} line={<FirstLessonLine lesson={firstLesson} />} value={value}>
       {holding ? t("Your plan is ready") : t("Building your plan")}
     </WaitStatus>
   );

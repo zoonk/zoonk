@@ -6081,60 +6081,60 @@
         }
       }
     },
-    "It takes a few minutes, and keeps going if you leave." : {
+    "It keeps going if you leave." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das dauert ein paar Minuten und läuft weiter, auch wenn du die Seite verlässt."
+            "value" : "Es läuft weiter, auch wenn du die Seite verlässt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tarda unos minutos y seguimos preparándola aunque salgas."
+            "value" : "Seguimos trabajando aunque salgas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La préparation prend quelques minutes et continue même si tu pars."
+            "value" : "La préparation continue même si tu pars."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ci servono pochi minuti e continuiamo anche se esci."
+            "value" : "Continuiamo anche se esci."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数分かかります。この画面を離れても準備は続きます。"
+            "value" : "この画面を離れても準備は続きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "준비하는 데 몇 분 정도 걸리고, 화면을 나가도 계속 진행돼요."
+            "value" : "화면을 나가도 계속 진행돼요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To potrwa kilka minut. Pracujemy dalej, nawet jeśli wyjdziesz."
+            "value" : "Pracujemy dalej, nawet jeśli wyjdziesz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leva alguns minutos e continua mesmo se você sair."
+            "value" : "A preparação continua mesmo se você sair."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Birkaç dakika sürer, çıksan da hazırlamaya devam ederiz."
+            "value" : "Çıksan da hazırlamaya devam ederiz."
           }
         }
       }

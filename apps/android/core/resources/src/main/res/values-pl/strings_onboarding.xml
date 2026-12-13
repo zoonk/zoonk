@@ -207,8 +207,8 @@
   "onboarding_reveal_no_sitting": "28f0d1a969762ea58c337fde783df573ab86a366307969e79e1398848ed5e71e",
   "onboarding_reveal_phases": "9884e451d3f1ebacb974f1bbf151c5bd005acc265bf6dad89758a93f35da41e1",
   "onboarding_reveal_reading_done_step": "fc21b28cc4ef9ecce86802ce61dd09f3e157bd6c9712bd76b9637143cf2004e4",
-  "onboarding_reveal_reading_guide": "1a608780c00472d451b921f17231d34cc8ce60139dbc9ebbef59f985ef5274c6",
-  "onboarding_reveal_reading_last": "a7e06148146da8e5c9c887955363e37f81c72ea6f2737416bf51df05df79d752",
+  "onboarding_reveal_reading_guide": "9c6b2aa11dcbcc90eb4e25dbb0406fb6e2bfe13e47263385248573aa54644762",
+  "onboarding_reveal_reading_last": "65d2bbd20dd9ad02f2bd3620184b28472d8d67be6e0da676bce917c60c0f1358",
   "onboarding_reveal_reading_last_title": "523e41ae53ff7d41100ad0026cb3a0650f5e49a29a8ea4b9a70f00d73a7f1e0c",
   "onboarding_reveal_reading_notice": "a20fdb33708c00de37c1b7652a2cea1b826b3e95b0be4b0d0fe6f98332963196",
   "onboarding_reveal_reading_step": "028a3dadc82a9da2ce9aff8375cee357607f8648e6ceb3294f25928ca3c73bf4",
@@ -559,8 +559,8 @@
     <string name="onboarding_reveal_reading_title">Czytamy oficjalne dokumenty egzaminu</string>
     <string name="onboarding_reveal_reading_last_title">Czytamy oficjalne dokumenty z poprzedniej edycji egzaminu</string>
     <string name="onboarding_reveal_reading_notice">Twój plan uwzględni przedmioty, tematy i terminy egzaminu.</string>
-    <string name="onboarding_reveal_reading_guide">W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora. Zwykle zajmuje to kilka minut.</string>
-    <string name="onboarding_reveal_reading_last">Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty. Zwykle potrzebujemy kilku minut na przeczytanie dokumentów.</string>
+    <string name="onboarding_reveal_reading_guide">W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora.</string>
+    <string name="onboarding_reveal_reading_last">Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty.</string>
     <string name="onboarding_reveal_reading_done_step">Twój plan na podstawie podanych informacji</string>
     <string name="onboarding_reveal_reading_step">Czytamy oficjalne dokumenty</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->

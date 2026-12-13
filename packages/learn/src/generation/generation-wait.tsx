@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import {
   GenerationTimeline,
   GenerationTimelineHeader,
@@ -194,9 +193,8 @@ export function GenerationWait({
   /** When the wait began on this device, for a screen that takes over a wait another one showed. */
   since?: number;
 }) {
-  const t = useExtracted();
   const failure = run.status === "failed" ? (run.failure ?? "generation") : null;
-  const stoppedPlan = kind === "curriculum" && failure && failure !== "connection" && children;
+  const stoppedPlan = kind === "curriculum" && failure !== "connection";
 
   return (
     <GenerationTimeline
@@ -204,24 +202,16 @@ export function GenerationWait({
       data-paused={failure === "connection" ? "" : undefined}
       data-stopped={failure && failure !== "connection" ? "" : undefined}
     >
-      {stoppedPlan && (
-        <>
-          <div role="alert">{children}</div>
-          {!retryInBar && run.retry && (
-            <Button className="w-full sm:w-fit" onClick={run.retry} size="xl" variant="outline">
-              {t("Try again")}
-            </Button>
-          )}
-        </>
-      )}
-      {failure && !stoppedPlan && (
+      {failure ? (
         <GenerationFailureNotice
+          standalone={kind !== "lesson" && kind !== "challenge"}
           barHasMainAction={barHasMainAction}
           failure={failure}
           retry={retryInBar ? undefined : run.retry}
-        />
-      )}
-      {!failure && (
+        >
+          {stoppedPlan ? children : null}
+        </GenerationFailureNotice>
+      ) : (
         <GenerationTimelineHeader>
           {children}
           <RunningWait

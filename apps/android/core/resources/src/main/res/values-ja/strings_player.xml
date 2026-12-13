@@ -164,7 +164,7 @@
   "player_worked_example_steps": "a840097297a7c0f339d7bd51f051dbc94e6a3fc6f1a7dfd3319a435c3572fd95",
   "player_write_your_answer": "f53d264f3d7b71f794b1f327cebb49195974befd19a765f870f0ac742bb07b2e",
   "player_writing_lesson": "c921bb17f2aa38d5ce18f8d4b884b2297a1a0482db305ead7c9290cc8fefea38",
-  "player_writing_note": "bb7b589277b04a0ecd64b67bfd6972771d93c1fc9a4ee07b36468637d14a528c",
+  "player_writing_note": "a62d207ae6a1aad5b0da49aed3b9bc08720225d7baae7f8456bfd4bf42e6bd18",
   "player_your_answer": "9ec3ac063b13a03fa0724d2bdb279e14f53af89e537c51454d34a7ce943f4d5c",
   "player_your_example": "d8280581441c526421eea87cbe191d4e569f1474c7e45f4fbd79cf36cea97246"
 }
@@ -295,7 +295,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_phase_write">チャレンジを作成しています</string>
     <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
     <string name="player_challenge_phase_fix">チェックで見つかった問題を直しています</string>
-    <string name="player_writing_note">数分かかります。この画面を離れても準備は続きます。</string>
+    <string name="player_writing_note">この画面を離れても準備は続きます。</string>
     <string name="player_start_note">準備には数分かかります。</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">今すぐ始められます</string>

@@ -9452,14 +9452,14 @@ msgid "Reading the exam's official documents"
 msgstr "Stiamo leggendo i documenti ufficiali dell’esame"
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "KYgf4_"
-msgid "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes."
-msgstr "I documenti della prossima edizione non sono ancora disponibili, quindi il tuo piano segue le materie e gli argomenti dell’ultima edizione. Ti avviseremo quando usciranno quelli nuovi. La lettura di solito richiede pochi minuti."
+msgctxt "04qv7D"
+msgid "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out."
+msgstr "I documenti della prossima edizione non sono ancora disponibili, quindi il tuo piano segue le materie e gli argomenti dell’ultima edizione. Ti avviseremo quando usciranno quelli nuovi."
 
 #: src/onboarding/steps/notice-reading.tsx
-msgctxt "_Bb7oM"
-msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}} This usually takes a few minutes."
-msgstr "{document, select, notice {Il tuo piano seguirà le materie, gli argomenti e le date dell’esame.} other {Il tuo piano seguirà le parti, gli argomenti e le date indicati nella guida ufficiale.}} Di solito ci vogliono pochi minuti."
+msgctxt "Ol76dl"
+msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}"
+msgstr "{document, select, notice {Il tuo piano seguirà le materie, gli argomenti e le date dell’esame.} other {Il tuo piano seguirà le parti, gli argomenti e le date indicati nella guida ufficiale.}}"
 
 #: src/onboarding/steps/notice-reading.tsx
 #: src/onboarding/steps/plan-building.tsx

@@ -14996,61 +14996,61 @@
         }
       }
     },
-    "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes." : {
+    "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out." : {
       "comment" : "While the last edition of an exam's documents is read",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Unterlagen für die nächste Prüfung sind noch nicht veröffentlicht. Dein Plan richtet sich deshalb nach den Fächern und Themen der letzten Prüfung. Wir sagen dir Bescheid, sobald die neuen Unterlagen da sind. Das dauert normalerweise ein paar Minuten."
+            "value" : "Die Unterlagen für die nächste Prüfung sind noch nicht veröffentlicht. Dein Plan richtet sich deshalb nach den Fächern und Themen der letzten Prüfung. Wir sagen dir Bescheid, sobald die neuen Unterlagen da sind."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los documentos de la próxima edición aún no están disponibles, así que tu plan sigue las materias y los temas de la anterior. Te avisaremos cuando salgan los nuevos. Leer los documentos suele tardar unos minutos."
+            "value" : "Los documentos de la próxima edición aún no están disponibles, así que tu plan sigue las materias y los temas de la anterior. Te avisaremos cuando salgan los nuevos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les documents de la prochaine édition ne sont pas encore disponibles. Ton plan suit donc les matières et les sujets de la dernière édition. Nous te préviendrons dès que les nouveaux documents seront disponibles. Cela prend généralement quelques minutes."
+            "value" : "Les documents de la prochaine édition ne sont pas encore disponibles. Ton plan suit donc les matières et les sujets de la dernière édition. Nous te préviendrons dès que les nouveaux documents seront disponibles."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I documenti della prossima edizione non sono ancora disponibili, quindi il tuo piano segue le materie e gli argomenti dell’ultima edizione. Ti avviseremo quando usciranno quelli nuovi. La lettura di solito richiede pochi minuti."
+            "value" : "I documenti della prossima edizione non sono ancora disponibili, quindi il tuo piano segue le materie e gli argomenti dell’ultima edizione. Ti avviseremo quando usciranno quelli nuovi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次回の試験の公式資料がまだ公開されていないため、前回の科目とトピックをもとに学習計画を立てます。新しい資料が公開されたらお知らせします。資料の読み込みには通常、数分かかります。"
+            "value" : "次回の試験の公式資料がまだ公開されていないため、前回の科目とトピックをもとに学習計画を立てます。新しい資料が公開されたらお知らせします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음 시험의 공식 문서가 아직 나오지 않아 지난 시험의 과목과 주제를 바탕으로 계획을 세워요. 새 문서가 나오면 알려 드릴게요. 보통 몇 분 정도 걸려요."
+            "value" : "다음 시험의 공식 문서가 아직 나오지 않아 지난 시험의 과목과 주제를 바탕으로 계획을 세워요. 새 문서가 나오면 알려 드릴게요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty. Zwykle potrzebujemy kilku minut na przeczytanie dokumentów."
+            "value" : "Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan opiera się na przedmiotach i tematach z poprzedniej. Damy ci znać, gdy pojawią się nowe dokumenty."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os documentos da próxima edição ainda não saíram, então seu plano segue as matérias e os tópicos da última edição. A gente te avisa quando os novos documentos saírem. Isso costuma levar alguns minutos."
+            "value" : "Os documentos da próxima edição ainda não saíram, então seu plano segue as matérias e os tópicos da última edição. A gente te avisa quando os novos documentos saírem."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir sonraki sınavın belgeleri henüz yayımlanmadığı için planın bir önceki sınavın branş ve konularını temel alıyor. Yeni belgeler yayımlandığında sana haber vereceğiz. Belgeleri okumamız genellikle birkaç dakika sürer."
+            "value" : "Bir sonraki sınavın belgeleri henüz yayımlanmadığı için planın bir önceki sınavın branş ve konularını temel alıyor. Yeni belgeler yayımlandığında sana haber vereceğiz."
           }
         }
       }
@@ -22322,120 +22322,120 @@
         }
       }
     },
-    "Your plan will follow the exam's subjects, topics and dates. This usually takes a few minutes." : {
+    "Your plan will follow the exam's subjects, topics and dates." : {
       "comment" : "While an exam's public notice is read",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Plan wird sich nach den Fächern, Themen und Terminen der Prüfung richten. Das dauert meist ein paar Minuten."
+            "value" : "Dein Plan wird sich nach den Fächern, Themen und Terminen der Prüfung richten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu plan se basará en las materias, los temas y las fechas del examen. Esto suele tardar unos minutos."
+            "value" : "Tu plan se basará en las materias, los temas y las fechas del examen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton plan suivra les matières, les sujets et les dates de l’examen. Cela prend généralement quelques minutes."
+            "value" : "Ton plan suivra les matières, les sujets et les dates de l’examen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo piano seguirà le materie, gli argomenti e le date dell’esame. Di solito ci vogliono pochi minuti."
+            "value" : "Il tuo piano seguirà le materie, gli argomenti e le date dell’esame."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試験の科目とトピック、日程に沿って学習計画を立てます。通常は数分かかります。"
+            "value" : "試験の科目とトピック、日程に沿って学習計画を立てます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시험의 과목, 주제, 일정에 맞춰 계획을 세울 거예요. 보통 몇 분 정도 걸려요."
+            "value" : "시험의 과목, 주제, 일정에 맞춰 계획을 세울 거예요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan uwzględni przedmioty, tematy i terminy egzaminu. Zwykle zajmuje to kilka minut."
+            "value" : "Twój plan uwzględni przedmioty, tematy i terminy egzaminu."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano vai seguir as matérias, os tópicos e as datas da prova. Isso costuma levar alguns minutos."
+            "value" : "Seu plano vai seguir as matérias, os tópicos e as datas da prova."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planın sınavın branşlarına, konularına ve tarihlerine göre hazırlanacak. Bu genellikle birkaç dakika sürer."
+            "value" : "Planın sınavın branşlarına, konularına ve tarihlerine göre hazırlanacak."
           }
         }
       }
     },
-    "Your plan will follow the official guide's parts, topics and dates. This usually takes a few minutes." : {
+    "Your plan will follow the official guide's parts, topics and dates." : {
       "comment" : "While a language certificate's official guide is read",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Plan richtet sich nach den Teilen, Themen und Terminen des offiziellen Leitfadens. Das dauert normalerweise ein paar Minuten."
+            "value" : "Dein Plan richtet sich nach den Teilen, Themen und Terminen des offiziellen Leitfadens."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu plan seguirá las secciones, los temas y las fechas de la guía oficial. Esto suele tomar unos minutos."
+            "value" : "Tu plan seguirá las secciones, los temas y las fechas de la guía oficial."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton plan suivra les parties, les sujets et les dates du guide officiel. Cela prend généralement quelques minutes."
+            "value" : "Ton plan suivra les parties, les sujets et les dates du guide officiel."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo piano seguirà le sezioni, gli argomenti e le date della guida ufficiale. Di solito ci mettiamo pochi minuti."
+            "value" : "Il tuo piano seguirà le sezioni, gli argomenti e le date della guida ufficiale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "公式ガイドに記載された各パート・トピック・日程に沿って学習計画を作成します。通常、数分かかります。"
+            "value" : "公式ガイドに記載された各パート・トピック・日程に沿って学習計画を作成します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "공식 안내서의 구성과 주제, 일정에 맞춰 계획을 만들고 있어요. 보통 몇 분 정도 걸려요."
+            "value" : "공식 안내서의 구성과 주제, 일정에 맞춰 계획을 만들고 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora. Zwykle zajmuje to kilka minut."
+            "value" : "W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano vai seguir as partes, os tópicos e as datas do guia oficial. Isso costuma levar alguns minutos."
+            "value" : "Seu plano vai seguir as partes, os tópicos e as datas do guia oficial."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planını resmî kılavuzdaki bölümlere, konulara ve tarihlere göre hazırlıyoruz. Bu genellikle birkaç dakika sürer."
+            "value" : "Planını resmî kılavuzdaki bölümlere, konulara ve tarihlere göre hazırlıyoruz."
           }
         }
       }

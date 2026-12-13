@@ -132,7 +132,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_challenge_phase_write">Writing the challenge</string>
     <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
     <string name="player_challenge_phase_fix">Fixing what the check found</string>
-    <string name="player_writing_note">It takes a few minutes, and keeps going if you leave.</string>
+    <string name="player_writing_note">It keeps going if you leave.</string>
     <string name="player_start_note">Getting it ready takes a few minutes.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">Ready to start now</string>

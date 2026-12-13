@@ -207,8 +207,8 @@
   "onboarding_reveal_no_sitting": "845771bad9af314ef4dfabe8d891a4aaa95809b31ebe9484b41866692de06f32",
   "onboarding_reveal_phases": "4587c32456aa037173244995b9fa1ab8942afd8a7a070415f42ad6035d4e5662",
   "onboarding_reveal_reading_done_step": "d76cbd954d3835491fba120db2227212dcaf1bca1dd24c30534fd6d6da8c1333",
-  "onboarding_reveal_reading_guide": "b7e14f9c3d69e22435c9a9466b0ec797bb255f4d88a258933fcc044f706e8a16",
-  "onboarding_reveal_reading_last": "f9eff316de9e6907cba96e9d6fed2f3d8d949fc47138c728dfdd422a49623d76",
+  "onboarding_reveal_reading_guide": "378fbd18c6078747edc0f0e317a8674704514129230a89a71d04a39924274c27",
+  "onboarding_reveal_reading_last": "dcafcf859c9b52799e485d68ca534c6c92b9c71e6a818bf663ab60d1d64d6490",
   "onboarding_reveal_reading_last_title": "68e94a57cc0fc86056b13cf1de2a0c8b339cb2f71d1e253e0e7d1bc659cb397c",
   "onboarding_reveal_reading_notice": "59d536343c30355c542a6fcb5a97cd17f3faf5a1b0fd361b4cde0cd8021270aa",
   "onboarding_reveal_reading_step": "67e051345fd77857bbb9c78cb32c5000ccff533a2bbe87f6e661adef8179d4a4",
@@ -555,8 +555,8 @@
     <string name="onboarding_reveal_reading_title">Sınavın resmî belgelerini okuyoruz</string>
     <string name="onboarding_reveal_reading_last_title">Bir önceki sınavın resmî belgelerini okuyoruz</string>
     <string name="onboarding_reveal_reading_notice">Planın sınavın branşlarına, konularına ve tarihlerine göre hazırlanacak.</string>
-    <string name="onboarding_reveal_reading_guide">Planını resmî kılavuzdaki bölümlere, konulara ve tarihlere göre hazırlıyoruz. Bu genellikle birkaç dakika sürer.</string>
-    <string name="onboarding_reveal_reading_last">Bir sonraki sınavın belgeleri henüz yayımlanmadığı için planın bir önceki sınavın branş ve konularını temel alıyor. Yeni belgeler yayımlandığında sana haber vereceğiz. Belgeleri okumamız genellikle birkaç dakika sürer.</string>
+    <string name="onboarding_reveal_reading_guide">Planını resmî kılavuzdaki bölümlere, konulara ve tarihlere göre hazırlıyoruz.</string>
+    <string name="onboarding_reveal_reading_last">Bir sonraki sınavın belgeleri henüz yayımlanmadığı için planın bir önceki sınavın branş ve konularını temel alıyor. Yeni belgeler yayımlandığında sana haber vereceğiz.</string>
     <string name="onboarding_reveal_reading_done_step">Anlattıklarına göre hazırladığımız planın</string>
     <string name="onboarding_reveal_reading_step">Resmî belgeleri okuyoruz</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->

@@ -2327,9 +2327,9 @@ msgid "Getting it ready takes a few minutes."
 msgstr "準備には数分かかります。"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "3x95yN"
-msgid "It takes a few minutes, and keeps going if you leave."
-msgstr "数分かかります。この画面を離れても準備は続きます。"
+msgctxt "clDFQB"
+msgid "It keeps going if you leave."
+msgstr "この画面を離れても準備は続きます。"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "SSl2nr"

@@ -1003,7 +1003,7 @@ struct LessonWaitingView: View {
     case (_?, _), (nil, .writing), (nil, .written):
       VStack(alignment: .leading, spacing: 24) {
         if holding == nil {
-          LessonNoticeText(title: Text(kind.gettingReady), description: Text(Self.takesMinutes))
+          LessonNoticeText(title: Text(kind.gettingReady), description: Text(Self.keepsGoing))
         } else {
           Text(kind.ready)
             .typeStyle(.screenTitle)
@@ -1038,8 +1038,8 @@ struct LessonWaitingView: View {
     }
   }
 
-  private static let takesMinutes = LocalizedStringResource(
-    "It takes a few minutes, and keeps going if you leave.", table: "Player")
+  private static let keepsGoing = LocalizedStringResource(
+    "It keeps going if you leave.", table: "Player")
 
   private static let startTakesMinutes = LocalizedStringResource(
     "Getting it ready takes a few minutes.", table: "Player")

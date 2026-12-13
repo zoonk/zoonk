@@ -454,18 +454,18 @@ struct NoticeReadingView: View {
 
     if lastEdition {
       return Text(
-        "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes.",
+        "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out.",
         tableName: "Onboarding", comment: "While the last edition of an exam's documents is read")
     }
 
     switch document {
     case .notice:
       return Text(
-        "Your plan will follow the exam's subjects, topics and dates. This usually takes a few minutes.",
+        "Your plan will follow the exam's subjects, topics and dates.",
         tableName: "Onboarding", comment: "While an exam's public notice is read")
     case .guide:
       return Text(
-        "Your plan will follow the official guide's parts, topics and dates. This usually takes a few minutes.",
+        "Your plan will follow the official guide's parts, topics and dates.",
         tableName: "Onboarding", comment: "While a language certificate's official guide is read")
     }
   }

@@ -207,8 +207,8 @@
   "onboarding_reveal_no_sitting": "58f272f5d419f222cef2ff2975d4e45aef9bfcec572225051e8a14f61d59c212",
   "onboarding_reveal_phases": "1dccb767c944c3e16839f13accaa118c0dc92db34b6eb3182bd048a90bd83e69",
   "onboarding_reveal_reading_done_step": "2ae426aa290e7f3818f2ebbb5f7f859861b69340c199400254c21bca88a16947",
-  "onboarding_reveal_reading_guide": "306fceaf6d5a50dcf3a53bf957602cbd78a88d1e29ee537c4d4d5657822850fd",
-  "onboarding_reveal_reading_last": "ad221f796b39fb450d1556ba43730ad8a9b9b7e6d5f3e3ebfc10a2701d5bfe91",
+  "onboarding_reveal_reading_guide": "f6a6ffe55863e4dc3ec2b4f692b33e4236fee5c2111fa6afdba913c4323207d4",
+  "onboarding_reveal_reading_last": "5c45a944f8399b684f45b8fa8bf04d71fcd7b4f974f4222d0d8f413e6ebc94ad",
   "onboarding_reveal_reading_last_title": "20ba4568c3a1e1c7d27fbfbf5ce444dea43de36fb096b364f4103b22c9e0ce5f",
   "onboarding_reveal_reading_notice": "5e94d8a2d6e899086663d0b62091492db8fade8a74cd29aef3feddb5cbe63ebe",
   "onboarding_reveal_reading_step": "5430dbc2ff39162dcbac9c898d00893058f9f1992a367f6bc01496fe23129d79",
@@ -555,8 +555,8 @@
     <string name="onboarding_reveal_reading_title">Wir lesen die offiziellen Prüfungsunterlagen</string>
     <string name="onboarding_reveal_reading_last_title">Wir lesen die offiziellen Unterlagen der letzten Prüfung</string>
     <string name="onboarding_reveal_reading_notice">Dein Plan wird sich nach den Fächern, Themen und Terminen der Prüfung richten.</string>
-    <string name="onboarding_reveal_reading_guide">Dein Plan richtet sich nach den Teilen, Themen und Terminen des offiziellen Leitfadens. Das dauert normalerweise ein paar Minuten.</string>
-    <string name="onboarding_reveal_reading_last">Die Unterlagen für die nächste Prüfung sind noch nicht veröffentlicht. Dein Plan richtet sich deshalb nach den Fächern und Themen der letzten Prüfung. Wir sagen dir Bescheid, sobald die neuen Unterlagen da sind. Das dauert normalerweise ein paar Minuten.</string>
+    <string name="onboarding_reveal_reading_guide">Dein Plan richtet sich nach den Teilen, Themen und Terminen des offiziellen Leitfadens.</string>
+    <string name="onboarding_reveal_reading_last">Die Unterlagen für die nächste Prüfung sind noch nicht veröffentlicht. Dein Plan richtet sich deshalb nach den Fächern und Themen der letzten Prüfung. Wir sagen dir Bescheid, sobald die neuen Unterlagen da sind.</string>
     <string name="onboarding_reveal_reading_done_step">Dein Plan auf Grundlage deiner Angaben</string>
     <string name="onboarding_reveal_reading_step">Wir lesen die offiziellen Unterlagen</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->

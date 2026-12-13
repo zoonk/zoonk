@@ -79,36 +79,33 @@ function LessonTitle(chunks: React.ReactNode) {
 }
 
 /** Lesson 1's line under the strip, for a goal whose first lesson is written before its plan. */
-export function FirstLessonLine({ lesson }: { lesson: GenerationFirstLesson }) {
+export function FirstLessonLine({ lesson }: { lesson: GenerationFirstLesson | null }) {
   const t = useExtracted();
-
-  // Once it's done, the wait is for the plan alone.
-  if (lesson.status === "done" || lesson.status === "stopped") {
-    return null;
-  }
-
-  if (lesson.status === "ready") {
-    return (
-      <>
-        <span aria-hidden="true" className={cn(MARK_CLASS, "row-start-2")}>
-          <CheckIcon className="text-success size-4" />
-        </span>
-        <span className="text-muted-foreground col-start-2 row-start-2 text-sm leading-5">
-          <span role="status">
-            <span className="sr-only">{t("Your first lesson is ready")} </span>
-            {lesson.title}
-          </span>
-        </span>
-      </>
-    );
-  }
+  const ready = lesson?.status === "ready";
 
   return (
-    <span className="text-muted-foreground col-span-2 col-start-2 row-start-2 text-sm leading-5">
-      {t.rich("Writing your first lesson: <lesson>{title}</lesson>", {
-        lesson: LessonTitle,
-        title: lesson.title,
-      })}
-    </span>
+    <>
+      <span role="status" className="sr-only">
+        {ready && t("Your first lesson is ready")}
+      </span>
+      {ready && (
+        <>
+          <span aria-hidden="true" className={cn(MARK_CLASS, "row-start-2")}>
+            <CheckIcon className="text-success size-4" />
+          </span>
+          <span className="text-muted-foreground col-start-2 row-start-2 text-sm leading-5">
+            {lesson.title}
+          </span>
+        </>
+      )}
+      {lesson?.status === "writing" && (
+        <span className="text-muted-foreground col-span-2 col-start-2 row-start-2 text-sm leading-5">
+          {t.rich("Writing your first lesson: <lesson>{title}</lesson>", {
+            lesson: LessonTitle,
+            title: lesson.title,
+          })}
+        </span>
+      )}
+    </>
   );
 }

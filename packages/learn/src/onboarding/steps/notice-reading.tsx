@@ -78,10 +78,10 @@ export function NoticeReading({
               description={
                 lastNotice
                   ? t(
-                      "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out. This usually takes a few minutes.",
+                      "The next edition's documents aren't out yet, so your plan follows the last one's subjects and topics. We'll tell you when the new ones are out.",
                     )
                   : t(
-                      "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}} This usually takes a few minutes.",
+                      "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}",
                       { document },
                     )
               }
@@ -91,6 +91,7 @@ export function NoticeReading({
 
         {stop ? (
           <GenerationFailureNotice
+            standalone
             barHasMainAction={barHasMainAction}
             failure={stop.failure}
             retry={stop.retry}

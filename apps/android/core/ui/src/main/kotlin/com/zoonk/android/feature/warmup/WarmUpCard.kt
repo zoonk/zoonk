@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.zoonk.android.R
@@ -310,12 +311,15 @@ private fun WaitStrip(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
+    val readyLabel = stringResource(R.string.warm_up_first_lesson_ready)
     Column(
         modifier
             .fillMaxWidth()
             .then(if (ready) Modifier else Modifier.clickable(onClick = onClick))
-            .semantics(mergeDescendants = true) {}
-            .padding(vertical = 8.dp),
+            .semantics(mergeDescendants = true) {
+                liveRegion = LiveRegionMode.Polite
+                if (lessonReady && lessonLine != null && lessonLine != readyLabel) stateDescription = readyLabel
+            }.padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

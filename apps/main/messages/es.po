@@ -2327,9 +2327,9 @@ msgid "Getting it ready takes a few minutes."
 msgstr "La preparación toma unos minutos."
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "3x95yN"
-msgid "It takes a few minutes, and keeps going if you leave."
-msgstr "Tarda unos minutos y seguimos preparándola aunque salgas."
+msgctxt "clDFQB"
+msgid "It keeps going if you leave."
+msgstr "Seguimos trabajando aunque salgas."
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "SSl2nr"
