@@ -47,6 +47,8 @@ const IO_TIMEOUT_MS = 3000;
 const COMMAND_TIMEOUT_MS = 26_000;
 const BASE_TIMEOUT_MS = 900_000;
 const INSTALL_ERROR_TAIL = 2000;
+/** Vercel Sandbox rejects a shorter extension, which happens when a learner runs again within a second. */
+const MIN_EXTENSION_MS = 1000;
 /** A learner's sandbox from before a toolchain change lacks what the new commands expect. */
 const BASE_TAG = "zoonkCodeBase";
 
@@ -144,7 +146,9 @@ export function createSandboxDriver(options?: SandboxOptions): SandboxDriver {
       const extraMs = Date.now() + timeoutMs - sandbox.expiresAt.getTime();
 
       if (extraMs > 0) {
-        await sandbox.currentSession().extendTimeout(extraMs, { signal });
+        await sandbox
+          .currentSession()
+          .extendTimeout(Math.max(extraMs, MIN_EXTENSION_MS), { signal });
       }
 
       return sandboxCommands(sandbox, deadline);
