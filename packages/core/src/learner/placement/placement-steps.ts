@@ -7,6 +7,8 @@ import {
 } from "./placement-graph";
 import { type SkillStatuses, isOpen, statusOf } from "./placement-status";
 
+type PlacementGroup = { skills: readonly PlacementSkill[]; statuses: SkillStatuses };
+
 /** A null startSkillId means every skill in this part is known. */
 type PlacementStart = { confident: boolean; startSkillId: string | null };
 
@@ -47,28 +49,21 @@ function groupByPhaseAndArea(skills: readonly PlacementSkill[]): PlacementSkill[
   return groupBy(skills, (skill) => JSON.stringify([skill.phase, skill.sectionTitle]));
 }
 
-function getStart({
-  skills,
-  statuses,
-}: {
-  skills: readonly PlacementSkill[];
-  statuses: SkillStatuses;
-}): PlacementStart {
+function getStart({ skills, statuses }: PlacementGroup): PlacementStart {
   const start = skills.find((skill) => statusOf({ skill, statuses }) !== "known");
 
+  const boundary = skills.find((skill) => {
+    const status = statusOf({ skill, statuses });
+    return status !== "known" && status !== "missed";
+  });
+
   return {
-    confident: !start || statusOf({ skill: start, statuses }) === "unknown",
+    confident: !boundary || statusOf({ skill: boundary, statuses }) === "unknown",
     startSkillId: start?.id ?? null,
   };
 }
 
-function getSettledStart({
-  skills,
-  statuses,
-}: {
-  skills: readonly PlacementSkill[];
-  statuses: SkillStatuses;
-}): PlacementStart {
+function getSettledStart({ skills, statuses }: PlacementGroup): PlacementStart {
   return {
     confident: groupByPhaseAndArea(skills).every(
       (group) => getStart({ skills: group, statuses }).confident,
@@ -77,13 +72,7 @@ function getSettledStart({
   };
 }
 
-export function getPhaseStarts({
-  skills,
-  statuses,
-}: {
-  skills: readonly PlacementSkill[];
-  statuses: SkillStatuses;
-}): PhaseStart[] {
+export function getPhaseStarts({ skills, statuses }: PlacementGroup): PhaseStart[] {
   return groupByPhase(buildSkillGraph(skills).ordered).map((phaseSkills) => ({
     ...getSettledStart({ skills: phaseSkills, statuses }),
     phase: phaseSkills[0]?.phase ?? 0,
@@ -91,13 +80,7 @@ export function getPhaseStarts({
 }
 
 /** Preserves the order in which the plan reaches each area. */
-export function getAreaStarts({
-  skills,
-  statuses,
-}: {
-  skills: readonly PlacementSkill[];
-  statuses: SkillStatuses;
-}): AreaStart[] {
+export function getAreaStarts({ skills, statuses }: PlacementGroup): AreaStart[] {
   return groupByArea(buildSkillGraph(skills).ordered).map((areaSkills) => ({
     ...getSettledStart({ skills: areaSkills, statuses }),
     area: areaSkills[0]?.sectionTitle ?? null,
