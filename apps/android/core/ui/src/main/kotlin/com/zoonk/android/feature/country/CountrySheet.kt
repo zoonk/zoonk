@@ -49,6 +49,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
@@ -214,14 +215,15 @@ private fun CountryRow(
     val spoken = stringResource(R.string.country_home_label, choice.name)
     ListRow(
         headline = { Text(choice.name, Modifier.semantics { if (home) contentDescription = spoken }) },
-        busy = busy,
         highlighted = selected,
         highlightColor = MaterialTheme.zoonk.selectedTint,
         meta = if (home) ({ Text(tag, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall) }) else null,
         modifier =
             Modifier
                 .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
-        trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) },
+        trailing = {
+            BusyContent(busy) { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) }
+        },
     )
 }
 
