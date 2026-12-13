@@ -1,71 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ %@" : {
-      "comment" : "[joined-parts] Why two picked cards don't match, after a bold 'Not quite:'",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        }
-      }
-    },
     "%@ and %@ don't go together." : {
       "localizations" : {
         "de" : {
@@ -3613,60 +3548,60 @@
         }
       }
     },
-    "Best reply:" : {
+    "Best reply: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beste Antwort:"
+            "value" : "Beste Antwort: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mejor respuesta:"
+            "value" : "Mejor respuesta: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meilleure réponse :"
+            "value" : "Meilleure réponse : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risposta migliore:"
+            "value" : "Risposta migliore: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最も適切な返答："
+            "value" : "最も適切な返答：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가장 적절한 답변:"
+            "value" : "가장 적절한 답변: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najlepsza odpowiedź:"
+            "value" : "Najlepsza odpowiedź: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melhor resposta:"
+            "value" : "Melhor resposta: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En iyi cevap:"
+            "value" : "En iyi cevap: %@"
           }
         }
       }
@@ -3787,60 +3722,60 @@
         }
       }
     },
-    "Correct answer:" : {
+    "Correct answer: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richtige Antwort:"
+            "value" : "Richtige Antwort: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respuesta correcta:"
+            "value" : "Respuesta correcta: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonne réponse :"
+            "value" : "Bonne réponse : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risposta corretta:"
+            "value" : "Risposta corretta: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正解："
+            "value" : "正解：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정답:"
+            "value" : "정답: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawna odpowiedź:"
+            "value" : "Poprawna odpowiedź: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resposta correta:"
+            "value" : "Resposta correta: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doğru cevap:"
+            "value" : "Doğru cevap: %@"
           }
         }
       }
@@ -3851,7 +3786,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Korrektur: %@"
+            "value" : "Korrigiert: %@"
           }
         },
         "es" : {
@@ -3863,7 +3798,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correction : %@"
+            "value" : "Correction : %@"
           }
         },
         "it" : {
@@ -3875,31 +3810,31 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正しくは：%@"
+            "value" : "修正後：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "올바른 내용: %@"
+            "value" : "수정: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawka: %@"
+            "value" : "Poprawiona wersja: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correção: %@"
+            "value" : "Corrigido: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doğrusu: %@"
+            "value" : "Düzeltilmiş: %@"
           }
         }
       }
@@ -6079,61 +6014,60 @@
         }
       }
     },
-    "Not quite:" : {
-      "comment" : "Starts the explanation of why the learner's answer is wrong.",
+    "Not quite: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das stimmt so nicht:"
+            "value" : "Das stimmt so nicht: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No es así:"
+            "value" : "No es así: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce n’est pas ça :"
+            "value" : "Ce n’est pas ça : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non proprio:"
+            "value" : "Non proprio: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "少し違います："
+            "value" : "少し違います：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "맞지 않아요:"
+            "value" : "맞지 않아요: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niezupełnie:"
+            "value" : "Niezupełnie: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é bem isso:"
+            "value" : "Não é bem isso: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pek öyle değil:"
+            "value" : "Pek öyle değil: %@"
           }
         }
       }
@@ -10567,60 +10501,60 @@
         }
       }
     },
-    "Your answer:" : {
+    "Your answer: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Antwort:"
+            "value" : "Deine Antwort: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu respuesta:"
+            "value" : "Tu respuesta: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta réponse :"
+            "value" : "Ta réponse : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua risposta:"
+            "value" : "La tua risposta: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答："
+            "value" : "回答：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 답:"
+            "value" : "내 답: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja odpowiedź:"
+            "value" : "Twoja odpowiedź: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua resposta:"
+            "value" : "Sua resposta: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevabın:"
+            "value" : "Cevabın: %@"
           }
         }
       }
@@ -11204,6 +11138,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seçimin"
+          }
+        }
+      }
+    },
+    "Right: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtig: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correcto: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonne réponse : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corretto: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprawna odpowiedź: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certo: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğru: %@"
           }
         }
       }

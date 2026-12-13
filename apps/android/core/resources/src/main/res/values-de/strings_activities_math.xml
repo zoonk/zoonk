@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "c8d57afd5d3c64a07e2e495f091491c9c938cda4ebedc20eaebf106630d00e80",
   "activities_math_balance_level": "f01689308b0c41774075c2eb8f61a079460b0a152b8f5637357e4e1a971c6083",
   "activities_math_balance_next": "f3f29c62177d8b5e21af9f3e666e84c9cfd33bd1ad65d20df51e3e407e08e9cb",
-  "activities_math_balance_not_quite": "53e376ca193206f71e65bf941536f25ae37aeed59da1794112e36cc6bb36ae7b",
   "activities_math_balance_pick_move": "497342003c865e04b3865d49c0a02b2289654498de43fba18f624aaa972cd47a",
   "activities_math_balance_right_heavier": "369f8f1409e75faaa31be7ffeeaa79af339d5e0459f67e18b7d4469b05e3e28b",
   "activities_math_balance_right_side": "082cfca3ea5f63cd238569e0f84e4b9118313dd73400887fc01e3625205cf2db",
@@ -143,8 +142,6 @@
     <string name="activities_math_balance_left_heavier">Die linke Waagschale ist schwerer.</string>
     <string name="activities_math_balance_right_heavier">Die rechte Waagschale ist schwerer.</string>
     <string name="activities_math_balance_heavier">Schwerer</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Das stimmt so nicht:</string>
     <string name="activities_math_balance_left_side">Linke Seite</string>
     <string name="activities_math_balance_right_side">Rechte Seite</string>
     <string name="activities_math_balance_take_left">Links wegnehmen: %1$s</string>

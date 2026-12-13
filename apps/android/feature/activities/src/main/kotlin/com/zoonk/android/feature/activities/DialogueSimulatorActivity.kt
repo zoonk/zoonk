@@ -45,6 +45,7 @@ import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
+import com.zoonk.android.ui.richtext.feedbackText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentDialogueSimulatorFieldsLinesInner
@@ -202,20 +203,19 @@ private fun DialogueSimulatorExplain(checked: ActivityChecked) {
                 note = {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(reply.translation)
-                        val lead = stringResource(R.string.activities_dialogue_best_reply).takeIf { reply.isBest }
                         val why = itemLine(reply.why)
                         val line =
-                            buildAnnotatedString {
-                                lead?.let {
-                                    withStyle(
-                                        SpanStyle(color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Medium),
-                                    ) { append(it) }
-                                    append(" ")
-                                }
-                                append(why.text)
+                            if (reply.isBest) {
+                                feedbackText(
+                                    R.string.activities_dialogue_best_reply,
+                                    why,
+                                    SpanStyle(color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Medium),
+                                )
+                            } else {
+                                why
                             }
                         RichTextLine(
-                            SpokenText(line, why.spoken?.let { listOfNotNull(lead, it).joinToString(" ") }),
+                            line,
                             Modifier,
                             LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface),
                         )

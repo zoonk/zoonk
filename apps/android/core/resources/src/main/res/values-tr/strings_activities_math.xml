@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "ee13e0b24be23defde6fff63b02df07b9529b0a3e92a5b1c77a46523dcdd8a61",
   "activities_math_balance_level": "93ad0a8c75ac2e95bf0990c84dafcfb9bd8f095c1369ac60c240e44491312d86",
   "activities_math_balance_next": "6792c94ab1e21f2ac284f29e7238b0571915e8c4921417f6202f5103a28232e7",
-  "activities_math_balance_not_quite": "ba03590deb34ccc6ccabc25c7b28f3facc6628a576386dd5ea74e40ad81915de",
   "activities_math_balance_pick_move": "6ec1a0a0d633822c30c360d647da4c2ab7f72bcad38e1d164e8ed6edf3d0fab4",
   "activities_math_balance_right_heavier": "d0cedffabd1ab556489b79ca488e336117f7df91a4ba96e6f5892ae49a2ce553",
   "activities_math_balance_right_side": "7205b3f808b40e2b49609b70dd623e3b9fae8ef9c364624ad567a148345b3b6e",
@@ -143,8 +142,6 @@
     <string name="activities_math_balance_left_heavier">Sol kefe daha ağır.</string>
     <string name="activities_math_balance_right_heavier">Sağ kefe daha ağır.</string>
     <string name="activities_math_balance_heavier">Daha ağır</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Pek öyle değil:</string>
     <string name="activities_math_balance_left_side">Sol taraf</string>
     <string name="activities_math_balance_right_side">Sağ taraf</string>
     <string name="activities_math_balance_take_left">Sol kefeden çıkar: %1$s</string>

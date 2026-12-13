@@ -1,6 +1,7 @@
 "use client";
 
 import { DiffLines } from "@zoonk/learn/_components/diff-lines";
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
@@ -147,17 +148,7 @@ export function useExplains({
   ].some(Boolean);
 }
 
-function Labeled({ children, label }: { children: React.ReactNode; label: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <p className="text-muted-foreground text-sm font-medium">{label}</p>
-      <div className="text-reading leading-relaxed">{children}</div>
-    </div>
-  );
-}
-
 function ExplainHead({ asked, shown }: { asked: boolean; shown: ShownVerdict }) {
-  const t = useExtracted();
   const { result, step } = shown;
   const question = asked ? null : getQuestion(step);
   const answer = getBarAnswer(shown);
@@ -173,28 +164,29 @@ function ExplainHead({ asked, shown }: { asked: boolean; shown: ShownVerdict }) 
 
       {answer?.kind === "diff" && (
         <p className={getAnswerClass({ length: getAnswerLength(answer), titled: false })}>
-          <span className="sr-only">{t("Right answer:")} </span>
-          <BarAnswerText answer={answer} />
+          <FeedbackLine kind="rightAnswer">
+            <BarAnswerText answer={answer} />
+          </FeedbackLine>
         </p>
       )}
 
       {answer?.kind !== "diff" && right && (
         <div className={getAnswerClass({ length: right.length, titled: true })}>
-          <span className="sr-only">{t("Right answer:")} </span>
-          <RichTextBlocks text={right} />
+          <FeedbackLine kind="rightAnswer" block>
+            <RichTextBlocks text={right} />
+          </FeedbackLine>
         </div>
       )}
 
       {result.isCorrect && result.correctAnswer && (
-        <Labeled
-          label={t({
-            description:
-              "After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.",
-            message: "Also correct:",
-          })}
-        >
-          <LessonRichText text={result.correctAnswer} />
-        </Labeled>
+        <div className="text-reading leading-relaxed">
+          <FeedbackLine
+            kind="alsoCorrect"
+            labelClassName="text-muted-foreground text-sm font-medium"
+          >
+            <LessonRichText text={result.correctAnswer} />
+          </FeedbackLine>
+        </div>
       )}
 
       {!result.checked && result.correctAnswer && (
@@ -233,9 +225,11 @@ export function LessonExplain({
       <ExplainHead asked={asked} shown={shown} />
 
       {result.spelling && (
-        <Labeled label={t("Spelled:")}>
-          <LessonRichText text={result.spelling} />
-        </Labeled>
+        <div className="text-reading leading-relaxed">
+          <FeedbackLine kind="spelled" labelClassName="text-muted-foreground text-sm font-medium">
+            <LessonRichText text={result.spelling} />
+          </FeedbackLine>
+        </div>
       )}
 
       {result.corrections.length > 0 && (

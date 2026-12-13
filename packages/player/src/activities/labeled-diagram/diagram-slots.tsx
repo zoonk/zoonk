@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, X } from "lucide-react";
@@ -80,7 +81,6 @@ function SlotButton({
  * the right one, or above it when the two don't fit on one line.
  */
 function CheckedSlot({ name, slot }: { name: string | undefined; slot: DiagramSlot }) {
-  const t = useExtracted();
   const isRight = name === slot.label;
 
   return (
@@ -97,14 +97,12 @@ function CheckedSlot({ name, slot }: { name: string | undefined; slot: DiagramSl
       <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 wrap-break-word">
         {!isRight && name && (
           <span className="text-muted-foreground min-w-0 line-through">
-            <span className="sr-only">{t("Your answer:")} </span>
-            {name}
+            <FeedbackLine kind="yourAnswer">{name}</FeedbackLine>
           </span>
         )}
 
         <span className={cn("min-w-0 font-medium", !isRight && "text-success-text")}>
-          {!isRight && <span className="sr-only">{t("Correct answer:")} </span>}
-          {slot.label}
+          {isRight ? slot.label : <FeedbackLine kind="correctAnswer">{slot.label}</FeedbackLine>}
         </span>
       </span>
 

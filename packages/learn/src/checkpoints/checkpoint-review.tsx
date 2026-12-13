@@ -9,6 +9,7 @@ import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { DetailsDrawer } from "../_components/details-drawer";
+import { FeedbackLine } from "../_components/feedback-line";
 import { PageSectionTitle } from "../_components/page";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
@@ -25,10 +26,6 @@ export function useReviewedAnswers(): ReviewedAnswer[] {
   return duel.state.completion?.checkpoint?.answers ?? [];
 }
 
-function mutedLabel(words: React.ReactNode) {
-  return <span className="text-muted-foreground">{words}</span>;
-}
-
 function ReviewAnswer({
   answer,
   question,
@@ -36,7 +33,6 @@ function ReviewAnswer({
   answer: ReviewedAnswer;
   question: CheckpointQuestion;
 }) {
-  const t = useExtracted();
   const { answersGiven, checkpoint } = useCheckpointScreen();
   const { answerLabel } = useTrueFalseLabels(checkpoint.trueFalseLabels);
   const answerLine = useAnswerLine(checkpoint.trueFalseLabels);
@@ -85,10 +81,9 @@ function ReviewAnswer({
 
   return (
     <p className="text-sm">
-      {t.rich("<label>Right answer:</label> <answer></answer>", {
-        answer: () => line,
-        label: mutedLabel,
-      })}
+      <FeedbackLine kind="rightAnswer" labelClassName="text-muted-foreground">
+        {line}
+      </FeedbackLine>
     </p>
   );
 }

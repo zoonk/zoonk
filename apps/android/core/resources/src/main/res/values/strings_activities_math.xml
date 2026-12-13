@@ -65,8 +65,6 @@
     <string name="activities_math_balance_left_heavier">The left pan is heavier.</string>
     <string name="activities_math_balance_right_heavier">The right pan is heavier.</string>
     <string name="activities_math_balance_heavier">Heavier</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Not quite:</string>
     <string name="activities_math_balance_left_side">Left side</string>
     <string name="activities_math_balance_right_side">Right side</string>
     <string name="activities_math_balance_take_left">Take off the left side: %1$s</string>

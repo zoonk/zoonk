@@ -44,7 +44,9 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -170,11 +172,11 @@ private fun SolverStepRow(
                 }
             }
             if (status == StepStatus.Current) {
-                wrongPicks.lastOrNull()?.let { Verdict(stringResource(R.string.activities_solver_not_quite), it.reason, right = false) }
+                wrongPicks.lastOrNull()?.let { Verdict(it.reason, right = false) }
             }
             if (status == StepStatus.Done && correct != null) {
                 StepWork(step, maxValue)
-                Verdict(stringResource(R.string.activities_solver_right), correct.reason, right = true)
+                Verdict(correct.reason, right = true)
             }
             if (status == StepStatus.Done && firstPickWrong) {
                 step.choices.firstOrNull { it.id == firstPick }?.let {
@@ -275,17 +277,14 @@ private fun StepWork(
 
 @Composable
 private fun Verdict(
-    lead: String,
     reason: String,
     right: Boolean,
 ) {
     val color = if (right) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.error
-    Text(
-        buildAnnotatedString {
-            withStyle(SpanStyle(color = color, fontWeight = FontWeight.SemiBold)) { append(lead) }
-            append(" ")
-            append(reason)
-        },
+    FeedbackLine(
+        if (right) R.string.activities_solver_right else R.string.activities_solver_not_quite,
+        richLine(reason),
+        label = SpanStyle(color = color, fontWeight = FontWeight.SemiBold),
         modifier = if (right) Modifier else Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.bodyMedium,
     )

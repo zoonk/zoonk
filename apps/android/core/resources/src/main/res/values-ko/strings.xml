@@ -81,8 +81,7 @@
   "verdict_explain": "297da9af0c9b555a58ca47d5a8336c1ed9f13092e374f9c854a69627ec8e4c75",
   "verdict_fixed": "e13018ad0b8583233581537052bc8bfa3b2d6c14e38c7953ffea74c5b202745d",
   "verdict_fixed_said": "2eb60716942c924c71bae8eabaa98fefa69c56e26bbdb4f5b71bf4c9f48c1a03",
-  "verdict_missing": "d11b1a74aaecd8111d67ed05849f8378aa8e06bc11d227aecc1ef45f35b98f1f",
-  "verdict_right_answer": "d958209020a87476b923db1eb68e916363963e4619e0a76f3d67b0c12930fded",
+  "verdict_missing": "7e45493e96095b2a213b492d8a285a061351aa53ae8b9abd6325131c99dfe693",
   "verdict_saved": "e4bb4e81ac6e49cc17a5ebfca846e77618c01ad2925f91d43d8d753a5a0bb934",
   "verdict_saved_said": "aa74d6678c47ede5337a318ade4d3bf40254dba3f8c1e0747ddf266abebf2f6d",
   "verdict_streak": "9185984d519a25bc2b15c98e0fb1478a78e46da4a1c2daf551205c82d05a799b",
@@ -188,8 +187,7 @@
     <string name="player_not_saved_description">아직 저장되지 않은 답이 있어요. 이 레슨이 열려 있는 동안 계속 저장을 시도할게요.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">단위: %1$s</string>
-    <string name="verdict_right_answer">정답:</string>
-    <string name="verdict_missing">빠진 내용:</string>
+    <string name="verdict_missing">빠진 내용: %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">저장됨</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->

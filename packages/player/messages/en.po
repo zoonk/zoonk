@@ -931,14 +931,6 @@ msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnVa
 msgstr "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their product."
 
 #: src/activities/combination-grid/grid-board.tsx
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-msgctxt "3nOd8f"
-msgid "Your answer:"
-msgstr "Your answer:"
-
-#: src/activities/combination-grid/grid-board.tsx
 msgctxt "_RHUYG"
 msgid "Square {number}, {row} and {column}: empty"
 msgstr "Square {number}, {row} and {column}: empty"
@@ -1013,11 +1005,6 @@ msgstr "Hear the best reply"
 msgctxt "_S1quG"
 msgid "A conversation: {scene}. Choose the reply that fits."
 msgstr "A conversation: {scene}. Choose the reply that fits."
-
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-msgctxt "HArSl0"
-msgid "Best reply:"
-msgstr "Best reply:"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
@@ -1110,11 +1097,6 @@ msgstr "A worked answer in {count} steps. One step is wrong; pick it."
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "The wrong step is step {number}."
-
-#: src/activities/find-error/find-error-explain.tsx
-msgctxt "psOwvR"
-msgid "Corrected:"
-msgstr "Corrected:"
 
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"
@@ -1378,13 +1360,6 @@ msgstr "Spot {number}:"
 msgctxt "uilHxe"
 msgid "Pick a name"
 msgstr "Pick a name"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-#: src/activities/pattern-table/pattern-row.tsx
-msgctxt "QAJ_Tl"
-msgid "Correct answer:"
-msgstr "Correct answer:"
 
 #: src/activities/labeled-diagram/diagram-slots.tsx
 msgctxt "vjLo-k"
@@ -2703,11 +2678,6 @@ msgctxt "LjV93h"
 msgid "Your first pick: <choice></choice>"
 msgstr "Your first pick: <choice></choice>"
 
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "5SURVE"
-msgid "Right:"
-msgstr "Right:"
-
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
@@ -2966,12 +2936,6 @@ msgstr "Translate"
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "Match the pairs."
-
-#. Starts the explanation of why the learner's answer is wrong.
-#: src/components/not-quite-lead.tsx
-msgctxt "Ilqo6R"
-msgid "Not quite:"
-msgstr "Not quite:"
 
 #: src/components/player-choice-scene.tsx
 msgctxt "akd-cv"
@@ -3260,22 +3224,6 @@ msgid "We couldn't explain it right now. Try again in a moment."
 msgstr "We couldn't explain it right now. Try again in a moment."
 
 #: src/lesson/feedback/lesson-explain.tsx
-msgctxt "VM0Q1f"
-msgid "Right answer:"
-msgstr "Right answer:"
-
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "Also correct:"
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "Spelled:"
-
-#: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
 msgid "Correct answer"
 msgstr "Correct answer"
@@ -3284,16 +3232,6 @@ msgstr "Correct answer"
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
 msgstr "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "usytt1"
-msgid "Stated:"
-msgstr "Stated:"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "MhHpHs"
-msgid "Missing:"
-msgstr "Missing:"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"

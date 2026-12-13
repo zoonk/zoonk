@@ -81,8 +81,7 @@
   "verdict_explain": "339cbcb53e957a3cf0787de70a6ff9e3bde72beec60e1c68d498cb4c9b529d7e",
   "verdict_fixed": "081290f7b2bab4503460772edecba0c0a481ad203206806956a7562de857c3b9",
   "verdict_fixed_said": "8b823bc9d742104956fde45fa812c50c63fa37ff2f7512bba4ab89febe21be70",
-  "verdict_missing": "05ecabad29f9121a46236c0a6c9d9aec2a0d27d19ebe0beac97eda71b7cb31b6",
-  "verdict_right_answer": "180dd7192036b4cfe3e7ae9640d4f6cf46554d0e0c8666d93c19daabfe10b603",
+  "verdict_missing": "47197135f40f91ab9d89375e35543c8d1ac7a820c37f37d48573c1919fe39437",
   "verdict_saved": "633897f2e44ae2b3860c134c7846b656937490cba9c1208a24b3dd2e256313b5",
   "verdict_saved_said": "a2bb86bcbd0a31e4f5020a96dcbe446952ecd26af24dcc15d3c1a0314e12681b",
   "verdict_streak": "1b7b8f5d66d7b5a058b284de9e62a3fe556e1145eb30359f52d9014573c59c08",
@@ -188,8 +187,7 @@
     <string name="player_not_saved_description">Algumas respostas ainda não foram salvas. A gente vai continuar tentando enquanto a aula estiver aberta.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Unidade: %1$s</string>
-    <string name="verdict_right_answer">Resposta certa:</string>
-    <string name="verdict_missing">Faltou:</string>
+    <string name="verdict_missing">Faltou: %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Salvo</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->

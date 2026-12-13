@@ -35,7 +35,6 @@
   "activities_sorting_names_left_over": "7c9ff4c9dbc54cfe66cd68ed79325b350d53bf8bc2d6a1c2803ba85cbeb4c5e6",
   "activities_sorting_no_cards": "b9f201798f2666a45aecce986d8300b510e515167b9e6f190b11a1fe0fd998ef",
   "activities_sorting_not_a_link": "665b3baadf7e132f5fbbe794fd66ab2a03662ead7bf35096c1db44aabbf58608",
-  "activities_sorting_not_quite": "30a7304315c0e757c4faafc286c2a34c1e1d1d46da0800e8640b814aa7786c39",
   "activities_sorting_not_straight": "fd826120298cca72481cc4b3d3398f1134de67c13c9e6008a4c88132c9456a73",
   "activities_sorting_now_pick": "eb2fc7684c3101af5258cef40102d28adaeb7f671b0b67be93a6aa9c3a954052",
   "activities_sorting_pick_a_name": "a0633f5584a6c0639e9fb99d2f0fe219cc9045333ee4e2a5eb7752d24606baee",
@@ -119,8 +118,6 @@
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">Passo %1$d, você colocou na posição %2$d:</string>
     <string name="activities_sorting_cards_to_match">Cartões para formar pares</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_sorting_not_quite">Não é bem isso:</string>
     <string name="activities_sorting_badge_link_causes">Ligue causas e efeitos</string>
     <string name="activities_sorting_pick_cause">Escolha uma causa e depois escolha a consequência dela.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->

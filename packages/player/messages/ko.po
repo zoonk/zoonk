@@ -931,14 +931,6 @@ msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnVa
 msgstr "{title}: 왼쪽에는 {rowLabel} ({rowValues}) 항목이 세로로, 위쪽에는 {columnLabel} ({columnValues}) 항목이 가로로 놓여 있고, 각 칸에는 두 값의 곱이 들어가요."
 
 #: src/activities/combination-grid/grid-board.tsx
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-msgctxt "3nOd8f"
-msgid "Your answer:"
-msgstr "내 답:"
-
-#: src/activities/combination-grid/grid-board.tsx
 msgctxt "_RHUYG"
 msgid "Square {number}, {row} and {column}: empty"
 msgstr "{number}번 칸, {row} 및 {column}: 비어 있음"
@@ -1013,11 +1005,6 @@ msgstr "가장 알맞은 대답 듣기"
 msgctxt "_S1quG"
 msgid "A conversation: {scene}. Choose the reply that fits."
 msgstr "대화 상황: {scene}. 알맞은 대답을 고르세요."
-
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-msgctxt "HArSl0"
-msgid "Best reply:"
-msgstr "가장 적절한 답변:"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
@@ -1110,11 +1097,6 @@ msgstr "풀이 과정이 {count}개 있어요. 틀린 과정 하나를 고르세
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "풀이 과정의 {number}단계가 틀렸어요."
-
-#: src/activities/find-error/find-error-explain.tsx
-msgctxt "psOwvR"
-msgid "Corrected:"
-msgstr "수정:"
 
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"
@@ -1378,13 +1360,6 @@ msgstr "{number}번 자리:"
 msgctxt "uilHxe"
 msgid "Pick a name"
 msgstr "이름 고르기"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-#: src/activities/pattern-table/pattern-row.tsx
-msgctxt "QAJ_Tl"
-msgid "Correct answer:"
-msgstr "정답:"
 
 #: src/activities/labeled-diagram/diagram-slots.tsx
 msgctxt "vjLo-k"
@@ -2703,11 +2678,6 @@ msgctxt "LjV93h"
 msgid "Your first pick: <choice></choice>"
 msgstr "처음 고른 답: <choice></choice>"
 
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "5SURVE"
-msgid "Right:"
-msgstr "정답:"
-
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
@@ -2966,12 +2936,6 @@ msgstr "번역하기"
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "짝을 맞추세요."
-
-#. Starts the explanation of why the learner's answer is wrong.
-#: src/components/not-quite-lead.tsx
-msgctxt "Ilqo6R"
-msgid "Not quite:"
-msgstr "맞지 않아요:"
 
 #: src/components/player-choice-scene.tsx
 msgctxt "akd-cv"
@@ -3260,22 +3224,6 @@ msgid "We couldn't explain it right now. Try again in a moment."
 msgstr "지금은 설명해 드릴 수 없어요. 잠시 후 다시 시도해 보세요."
 
 #: src/lesson/feedback/lesson-explain.tsx
-msgctxt "VM0Q1f"
-msgid "Right answer:"
-msgstr "정답:"
-
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "이 문장도 맞아요:"
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "철자:"
-
-#: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
 msgid "Correct answer"
 msgstr "정답"
@@ -3284,16 +3232,6 @@ msgstr "정답"
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
 msgstr "{met}개 포함 · {total, plural, =0 {총 #개의 핵심 내용} other {핵심 내용 총 #개}}"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "usytt1"
-msgid "Stated:"
-msgstr "포함한 내용:"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "MhHpHs"
-msgid "Missing:"
-msgstr "빠진 내용:"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"

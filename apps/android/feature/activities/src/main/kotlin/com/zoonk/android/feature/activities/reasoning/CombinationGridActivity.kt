@@ -482,8 +482,8 @@ private fun RowScope.CheckedCell(
             else -> colors.surface
         }
     val words = cellWords(expected, grid.traits)
-    val yours = stringResource(R.string.activities_your_answer)
-    val description = if (wrong) "$words. $yours $learner" else words
+    val yours = stringResource(R.string.activities_your_answer, learner.orEmpty())
+    val description = if (wrong) "$words. $yours" else words
 
     Column(
         Modifier

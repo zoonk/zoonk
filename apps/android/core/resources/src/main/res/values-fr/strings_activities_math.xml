@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "54a483c6906370568ced1370e1466ff3659afcdbe00261be4a7253ae8f5f8c4d",
   "activities_math_balance_level": "b26bfb54460ef0852f5af1e55e65f6dd602f866da417c469a358e6bb545c484d",
   "activities_math_balance_next": "8cd6393f96e5939c164d546619e5accdd7c6232f98dbcdb9d75bb8903e63e41f",
-  "activities_math_balance_not_quite": "a180cb806efd0ec233f2c0a105f6332ff8576030c8fce90bca2924a5d4c8f55b",
   "activities_math_balance_pick_move": "18538c18b58316680da9761a33f9033f7129935cb03bc7777ad7182af495b7ed",
   "activities_math_balance_right_heavier": "a79b86766f759ccc2271962729ad1b1e2f642dc52d3440e07164cf5736b4245b",
   "activities_math_balance_right_side": "1e7bfadc54226330601d74aed042d6aa65ae9cebff233499f87bc533005302a5",
@@ -144,8 +143,6 @@
     <string name="activities_math_balance_left_heavier">Le plateau de gauche est plus lourd.</string>
     <string name="activities_math_balance_right_heavier">Le plateau de droite est plus lourd.</string>
     <string name="activities_math_balance_heavier">Plus lourd</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Ce n’est pas ça :</string>
     <string name="activities_math_balance_left_side">Côté gauche</string>
     <string name="activities_math_balance_right_side">Côté droit</string>
     <string name="activities_math_balance_take_left">Retirer du plateau gauche : %1$s</string>

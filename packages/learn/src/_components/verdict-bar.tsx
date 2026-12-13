@@ -5,6 +5,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, MinusIcon, NotebookPenIcon, XIcon, ZapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef } from "react";
+import { FeedbackLine } from "./feedback-line";
 import { findNextBarControl, useFocusOnRemovedControl } from "./suggestion-focus";
 import { VERDICT_END_CLASS } from "./verdict-bar-end";
 
@@ -309,8 +310,6 @@ export function VerdictBarAnswer({
   missing = false,
   ...props
 }: React.ComponentProps<"p"> & { missing?: boolean }) {
-  const t = useExtracted();
-
   return (
     <p
       className={cn(
@@ -320,8 +319,7 @@ export function VerdictBarAnswer({
       data-slot="verdict-answer"
       {...props}
     >
-      <span className="sr-only">{missing ? t("Missing:") : t("Right answer:")} </span>
-      {children}
+      <FeedbackLine kind={missing ? "missing" : "rightAnswer"}>{children}</FeedbackLine>
     </p>
   );
 }

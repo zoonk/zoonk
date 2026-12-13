@@ -6373,60 +6373,60 @@
         }
       }
     },
-    "Correct answer:" : {
+    "Correct answer: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richtige Antwort:"
+            "value" : "Richtige Antwort: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respuesta correcta:"
+            "value" : "Respuesta correcta: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonne réponse :"
+            "value" : "Bonne réponse : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risposta corretta:"
+            "value" : "Risposta corretta: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正解："
+            "value" : "正解：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정답:"
+            "value" : "정답: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawna odpowiedź:"
+            "value" : "Poprawna odpowiedź: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resposta correta:"
+            "value" : "Resposta correta: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doğru cevap:"
+            "value" : "Doğru cevap: %@"
           }
         }
       }

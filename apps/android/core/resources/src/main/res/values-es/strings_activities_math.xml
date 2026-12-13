@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "7ffb77633de3acea7f2410c04505f9bb5c5248fd5156f553c546e680a7e1793b",
   "activities_math_balance_level": "25955681775d41229c796e0601d1bfafeb281bcdeab222b6eb7acc90b253dd48",
   "activities_math_balance_next": "6ddc6b2ce0ee92dd842c0efb3f8f44628d734596f64af69129c4d8cb6f46aa0a",
-  "activities_math_balance_not_quite": "6340cf09d0d931902d10b4c0ace91011b488d78275ad9996cbe4eff75a243395",
   "activities_math_balance_pick_move": "b6593370852b1083cdb576fcf943a4d2ab8049f46270c570132cc311c24a2999",
   "activities_math_balance_right_heavier": "646562b5eec047a46add04d5c42a961656f255d5ef1f80f3e4e2f8df3bf643ba",
   "activities_math_balance_right_side": "3f134c473771f29a84a588d5ab0f749cd2425e8b4747862c5c48b9fe6e581d63",
@@ -144,8 +143,6 @@
     <string name="activities_math_balance_left_heavier">El platillo izquierdo pesa más.</string>
     <string name="activities_math_balance_right_heavier">El platillo derecho pesa más.</string>
     <string name="activities_math_balance_heavier">Pesa más</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">No es así:</string>
     <string name="activities_math_balance_left_side">Lado izquierdo</string>
     <string name="activities_math_balance_right_side">Lado derecho</string>
     <string name="activities_math_balance_take_left">Quitar del lado izquierdo: %1$s</string>

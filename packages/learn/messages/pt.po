@@ -388,6 +388,71 @@ msgctxt "Syoz7v"
 msgid "Exam day: {date}"
 msgstr "Dia da prova: {date}"
 
+#: src/_components/feedback-line.tsx
+msgctxt "wS1KQ6"
+msgid "<label>Right answer:</label> <answer></answer>"
+msgstr "<label>Resposta certa:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "a-fwyR"
+msgid "<label>Missing:</label> <answer></answer>"
+msgstr "<label>Faltou:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "EjQFRq"
+msgid "<label>Stated:</label> <answer></answer>"
+msgstr "<label>Mencionado:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "0-P8zh"
+msgid "<label>Your answer:</label> <answer></answer>"
+msgstr "<label>Sua resposta:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "hT_D78"
+msgid "<label>Correct answer:</label> <answer></answer>"
+msgstr "<label>Resposta correta:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "evevth"
+msgid "<label>Corrected:</label> <answer></answer>"
+msgstr "<label>Corrigido:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "h1hwP3"
+msgid "<label>Also correct:</label> <answer></answer>"
+msgstr "<label>Também está certo:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "x3aKeK"
+msgid "<label>Spelled:</label> <answer></answer>"
+msgstr "<label>Escrita correta:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "WbnWFr"
+msgid "<label>Right:</label> <answer></answer>"
+msgstr "<label>Certo:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "jr1d5u"
+msgid "<label>Not quite:</label> <answer></answer>"
+msgstr "<label>Não é bem isso:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "NJyk7s"
+msgid "<label>Best reply:</label> <answer></answer>"
+msgstr "<label>Melhor resposta:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "Sj5_A7"
+msgid "<label>The trap:</label> <answer></answer>"
+msgstr "<label>A pegadinha:</label> <answer></answer>"
+
+#: src/_components/feedback-line.tsx
+msgctxt "yRAZRo"
+msgid "<label>Memory updated:</label> <answer></answer>"
+msgstr "<label>Memória atualizada:</label> <answer></answer>"
+
 #: src/_components/finish-ready.tsx
 msgctxt "MaLZrn"
 msgid "Nothing left to answer"
@@ -1288,17 +1353,6 @@ msgstr "Salvo no seu caderno de erros"
 msgctxt "fsB_4p"
 msgid "Saved"
 msgstr "Salvo"
-
-#: src/_components/verdict-bar.tsx
-msgctxt "MhHpHs"
-msgid "Missing:"
-msgstr "Faltou:"
-
-#: src/_components/verdict-bar.tsx
-#: src/session/question-block/question-feedback.tsx
-msgctxt "VM0Q1f"
-msgid "Right answer:"
-msgstr "Resposta certa:"
 
 #. A row under a checked answer that opens the full explanation of that answer.
 #. Title of the panel that explains a checked answer in full.
@@ -2640,11 +2694,6 @@ msgstr "Desafio"
 msgctxt "fPy6TJ"
 msgid "Challenge done"
 msgstr "Desafio concluído"
-
-#: src/checkpoints/checkpoint-review.tsx
-msgctxt "wS1KQ6"
-msgid "<label>Right answer:</label> <answer></answer>"
-msgstr "<label>Resposta certa:</label> <answer></answer>"
 
 #: src/checkpoints/checkpoint-review.tsx
 #: src/mistakes/mistake-practice-run.tsx
@@ -7233,11 +7282,6 @@ msgid "Nothing yet. What you share shows up here as you study and chat."
 msgstr "Nada por enquanto. O que você conta aparece aqui conforme você estuda e conversa."
 
 #: src/memory/memory-updated.tsx
-msgctxt "0U54N2"
-msgid "Memory updated:"
-msgstr "Memória atualizada:"
-
-#: src/memory/memory-updated.tsx
 msgctxt "4djuRG"
 msgid "{count, plural, one {and # more change} other {and # more changes}}"
 msgstr "{count, plural, one {e mais # alteração} other {e mais # alterações}}"
@@ -7848,11 +7892,6 @@ msgstr "Missões"
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
 msgstr "Boa escolha. É melhor dizer que não tem certeza do que chutar."
-
-#: src/mistakes/drill/drill-answer-notes.tsx
-msgctxt "AmTEu0"
-msgid "The trap:"
-msgstr "A pegadinha:"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "Fb7yJ9"

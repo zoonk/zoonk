@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "0cd7cc11fb5b25a7ba83ac43d7c3436a1ea56fc01f03aa7dd8d2c80ba9bcddf3",
   "activities_math_balance_level": "34957546c3a7dfad1bcdbcb1e4578407c0f14e1db92da8a7af01eaaf3bbb845e",
   "activities_math_balance_next": "410e41d2cadee990aa37e41a3857a6b82cd74156b76490df6cc18ba717afac4d",
-  "activities_math_balance_not_quite": "ad6d09469fe612a525bcb9b13c3469fd7f9234f52a27dbc443a41f8e793579c9",
   "activities_math_balance_pick_move": "52c51ba7c2ecec2b59e8483226264af410030978b69809fe34ca3bc56b64fe88",
   "activities_math_balance_right_heavier": "7eae9d9ed77bbbd7ed7dcdd31a8facab1ab2da661144d13b5374bf283c8a8cfc",
   "activities_math_balance_right_side": "ef6b883f67a7861c4e09c5068176220d69636b7af1f306c287f9dd462670e92c",
@@ -144,8 +143,6 @@
     <string name="activities_math_balance_left_heavier">O prato esquerdo está mais pesado.</string>
     <string name="activities_math_balance_right_heavier">O prato direito está mais pesado.</string>
     <string name="activities_math_balance_heavier">Mais pesado</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Não é bem isso:</string>
     <string name="activities_math_balance_left_side">Lado esquerdo</string>
     <string name="activities_math_balance_right_side">Lado direito</string>
     <string name="activities_math_balance_take_left">Tirar do lado esquerdo: %1$s</string>

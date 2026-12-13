@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "29a3c3f70e1473d406a2db54687177cd202d6b3635f3fe88500ceef8de09a27c",
   "activities_math_balance_level": "41c1a9c655e64d2a76abad26d54728678212ceab553afd2fb24ee46e7e10c9ee",
   "activities_math_balance_next": "f47d3922990c46a9c514dfeb067291723ab32cdff200d853a804367b85c7411a",
-  "activities_math_balance_not_quite": "b093e0fad0fcd0f15e3c2f2936ebc65490097b35bb08bdb025edc9c12956683b",
   "activities_math_balance_pick_move": "c4d64ad3d79ac3edf69407d223f46e61ac71c69add04f6e985bdd69ff705d760",
   "activities_math_balance_right_heavier": "7ff572474b07a9f37f3c4ac08d92dd3f143c52ce2058278ccd6dfda584ac30b5",
   "activities_math_balance_right_side": "2b537cac8f4cf990a71b93e94f3461d33dff1d760b447ebc2988f63d1bf0e4ea",
@@ -142,8 +141,6 @@
     <string name="activities_math_balance_left_heavier">왼쪽 접시가 더 무거워요.</string>
     <string name="activities_math_balance_right_heavier">오른쪽 접시가 더 무거워요.</string>
     <string name="activities_math_balance_heavier">더 무거움</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">맞지 않아요:</string>
     <string name="activities_math_balance_left_side">왼쪽</string>
     <string name="activities_math_balance_right_side">오른쪽</string>
     <string name="activities_math_balance_take_left">왼쪽에서 빼기: %1$s</string>

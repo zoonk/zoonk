@@ -12,7 +12,7 @@
   "player_again": "708f56f3c14994bcbe661832cfa13d2370e71a35323e631745103ee10ed4d502",
   "player_ai_note": "02add5203b9a91dbcdc2f4efe4acf9c2f5664fc369e9f84dddaf368a4b95227b",
   "player_already_knew": "6be34cb2030e9c01a7aaa37eb6f8f3e60c12ea0194476f0f4631e361007c6e50",
-  "player_also_correct_label": "324a336c160c877c6df95944528598464882cce6c8c484dd981541acd4a8c09e",
+  "player_also_correct_label": "e9979762f73ac4298405a3ae8d350f4d0f2aa0e50af830b7237369cf8e51b094",
   "player_answer_options": "9834a4c6d1aaed3611967ceece152a8b1de263c0e6ac4dc4488851146daf0389",
   "player_ask_something_else": "47ef76d0d6cc3e57c8a3f0e3cdd66cb9bf9bd28c2ca273dd41ecaf064b42daf3",
   "player_back": "7157cc67ac44404dfae096579bbf486c31cb4c065e0e3750aefdabe0e159486a",
@@ -142,14 +142,14 @@
   "player_slow_down_title": "341f7acd510dddf982bc7bc3afb6a159ff0e6f21c9304b2e1dc73b977fcb1948",
   "player_slowly": "635332a1322c363ba2d079805024934fae27ed1a3f668c8b95a8450fcee67c8f",
   "player_sounds_like": "c39cc443fc0d733da60a420b0b2818815da168be26801cd4313fb308e86f56c0",
-  "player_spelled": "bc696ab62574789ab97287c5654832ae704c4ee245c5ed5ecfe45df963e8a210",
+  "player_spelled": "89d0e8d51cbe208536c77b5968f6b1e3205b41896aeee8378984de835564a852",
   "player_start_failed_description": "cababaf28fec77c9ededda5499f8e5fb3e728e4b8c516f9371d8436d7dade0ce",
   "player_start_failed_title": "76b959c5abe6409ebec1037e310665845449fc12b3bc49825149b9abbbe7aed4",
   "player_start_note": "00105564d5a0990363d333ba205a92dca04a9197324adec91debf9722b7cc684",
   "player_start_the_lesson": "f226908120ea879d9ff6fca765711742102e4233e83c8bcbdf46d613c263e07d",
   "player_start_this_challenge": "39d8e24dc3d5c439c4becf6395f5a09859fa6e7fabf3438766cfdd76f6705bda",
   "player_start_this_lesson": "ceccbf03c1df126837f0265c55cc6777270387692d26d261339c729bffdeddd8",
-  "player_stated": "634959477b6b9367a99a96294529d6b0bb21004f8e7fb89fedb1a5953bf2b4a9",
+  "player_stated": "80aea624dec3a9b02128e75165021061da25bc3e292d2099b0dc91787678a165",
   "player_summary": "b1e7534e6d1b7cd9a4a00a7fd258d05d7d2ba318491faee45ec20ee2333c2ce9",
   "player_summary_ideas": "a6dc0d55f20dbdeca0d505f4f16fc49e09285343be58a38d9fd518ae3e9f93ca",
   "player_try_again": "95737d2eb9a6f0f443a636e4cc818c39e187a282219e4a7012c86b1e02f40484",
@@ -241,9 +241,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_unchecked">이번에는 답을 확인하지 않았어요</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">시작한 뒤에 이 문제가 업데이트되어 이번 답은 반영되지 않아요.</string>
-    <string name="player_spelled">철자:</string>
+    <string name="player_spelled">철자: %1$s</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
-    <string name="player_also_correct_label">이 문장도 맞아요:</string>
+    <string name="player_also_correct_label">이 문장도 맞아요: %1$s</string>
     <string name="player_explain_answer">내 답 해설 보기</string>
     <string name="player_explain_answer_failed">지금은 설명해 드릴 수 없어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="player_explain_answer_title">이 답이 맞지 않는 이유</string>
@@ -258,7 +258,7 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_key_points">
         <item quantity="other">핵심 내용 %1$s/%2$s개</item>
     </plurals>
-    <string name="player_stated">포함한 내용:</string>
+    <string name="player_stated">포함한 내용: %1$s</string>
     <string name="player_correction_yours">내 답</string>
     <string name="player_correction_right">정답</string>
     <string name="player_comes_back_at_end">이 문제는 레슨 마지막에 다시 나와요</string>

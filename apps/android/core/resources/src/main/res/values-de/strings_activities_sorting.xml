@@ -35,7 +35,6 @@
   "activities_sorting_names_left_over": "59c08cc2f140d9f0d15af06c9e0e7735c66234f7f9f2fe95e315ce6631dc7662",
   "activities_sorting_no_cards": "1763a614fb6bd14884543b4ffe333534f3cdc3ef4cf2bc31250edae669bcc3f1",
   "activities_sorting_not_a_link": "eaddf0db4247c082dca767bb793e2b1f327b4205c04419effc7cb63e7fb779de",
-  "activities_sorting_not_quite": "319bd9fb48062f6fb12d4f81419a1ed1a909df4dd097bc1df1ef42f76cb0b118",
   "activities_sorting_not_straight": "a014a9fe0bc998f087fcbdbe81375bbdede6216d333cd6d2fd9793a303d0cc10",
   "activities_sorting_now_pick": "ecf2e669073ec2c885a7f09e29f02ebf9905b0e8607d785c89e583c61ded9bdd",
   "activities_sorting_pick_a_name": "59b6ad589ac2d06e7175e66e610302e6fe9aafc75850d459160bd44fce80f6b3",
@@ -117,8 +116,6 @@
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">Schritt %1$d, den du an Stelle %2$d hattest:</string>
     <string name="activities_sorting_cards_to_match">Karten zum Zuordnen</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_sorting_not_quite">Das stimmt so nicht:</string>
     <string name="activities_sorting_badge_link_causes">Verbinde Ursachen und Folgen</string>
     <string name="activities_sorting_pick_cause">Wähl eine Ursache und dann, wozu sie geführt hat.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->

@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
@@ -38,16 +39,13 @@ function BlankLine({ className }: { className: string }) {
  * holds its line from the start (`answer` null), so a miss moves nothing at any text size.
  */
 function MissedAnswer({ answer }: { answer: string | null }) {
-  const t = useExtracted();
-
   if (answer === null) {
     return <BlankLine className="text-xs" />;
   }
 
   return (
     <span className="text-destructive-text text-xs line-through">
-      <span className="sr-only">{t("Your answer:")} </span>
-      {answer}
+      <FeedbackLine kind="yourAnswer">{answer}</FeedbackLine>
     </span>
   );
 }

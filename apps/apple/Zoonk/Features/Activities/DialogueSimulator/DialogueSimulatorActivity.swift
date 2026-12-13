@@ -191,30 +191,27 @@ private struct DialogueExplain: View {
             .accessibilityLabel(
               Text(
                 verbatim: reply.id == pickedId
-                  ? "\(String(localized: "Your answer:", table: "Activities")) \(reply.text)"
+                  ? String(localized: "Your answer: \(reply.text)", table: "Activities")
                   : reply.text))
         } note: {
           VStack(alignment: .leading, spacing: 4) {
             Text(reply.translation)
 
-            Text(why(reply))
-              .foregroundStyle(Color(.foreground))
+            Group {
+              if reply.isBest {
+                FeedbackLine(
+                  message: LocalizedStringResource(
+                    "Best reply: \(placeholder: .object)", table: "Activities"),
+                  value: LessonRichText.typeset(reply.why), color: .successText)
+              } else {
+                LessonRichText(reply.why)
+              }
+            }
+            .foregroundStyle(Color(.foreground))
           }
         }
       }
     }
   }
 
-  private func why(_ reply: DialogueFields.Reply) -> AttributedString {
-    var why = LessonRichText.typeset(reply.why).text
-    guard reply.isBest else { return why }
-
-    var best = AttributedString(
-      String(
-        localized: "Best reply:", table: "Activities") + " ")
-    best.foregroundColor = .successText
-    best.inlinePresentationIntent = .stronglyEmphasized
-    why = best + why
-    return why
-  }
 }

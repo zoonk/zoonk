@@ -61,6 +61,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.drawWordBox
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.richtext.withWordBoxRoom
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -283,10 +284,15 @@ fun VerdictAnswer(
     modifier: Modifier = Modifier,
     missing: Boolean = false,
 ) {
-    val prefix = stringResource(if (missing) R.string.verdict_missing else R.string.verdict_right_answer)
+    val line = richLine(text)
+    val description =
+        stringResource(
+            if (missing) R.string.verdict_missing else R.string.questions_right_answer,
+            line.spoken ?: line.text.text,
+        )
     RichInlineText(
         text = text,
-        modifier = modifier.padding(top = 12.dp).answerPrefix(prefix, text),
+        modifier = modifier.padding(top = 12.dp).clearAndSetSemantics { contentDescription = description },
         style = verdictAnswerStyle(),
         maxLines = ANSWER_LINES,
     )
@@ -299,11 +305,11 @@ fun VerdictAnswer(
     /** What a screen reader says in place of "Right answer" and the right sentence, such as what a take was heard as. */
     spoken: String? = null,
 ) {
-    val prefix = stringResource(R.string.verdict_right_answer)
+    val description = spoken ?: stringResource(R.string.questions_right_answer, parts.spoken())
     AnswerDiffText(
         parts,
         modifier.padding(top = 12.dp).clearAndSetSemantics {
-            contentDescription = spoken ?: "$prefix ${parts.spoken()}"
+            contentDescription = description
         },
         style = verdictAnswerStyle(),
         maxLines = ANSWER_LINES,
@@ -357,11 +363,6 @@ private fun List<AnswerDiffPart>.spoken(): String =
     filter {
         it.kind != AnswerDiffKind.Wrong
     }.joinToString("") { it.text }.replace(Regex("\\s+"), " ").trim()
-
-private fun Modifier.answerPrefix(
-    prefix: String,
-    text: String,
-): Modifier = clearAndSetSemantics { contentDescription = "$prefix $text" }
 
 @Composable
 private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {

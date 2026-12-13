@@ -27,7 +27,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Say it the way it\'s true for you.</string>
     <string name="memory_edit_label">What Zoonk remembers</string>
-    <string name="memory_updated">Memory updated:</string>
+    <string name="memory_updated">Memory updated: %1$s</string>
     <plurals name="memory_updated_more">
         <item quantity="one">and %d more change</item>
         <item quantity="other">and %d more changes</item>

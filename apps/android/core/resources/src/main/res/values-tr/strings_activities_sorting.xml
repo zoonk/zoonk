@@ -35,7 +35,6 @@
   "activities_sorting_names_left_over": "c719aae2588ff04fabe05191a26a0ac2358ae6509c3549e501db53f7b9b74c8e",
   "activities_sorting_no_cards": "ea5d04714303498b9b700a573b74ab0fb56dede8e77714d822828173da839ca6",
   "activities_sorting_not_a_link": "3f79f58bdad2f5ec5b80b445316d8139fa90861db6915747596db52d9810bfa5",
-  "activities_sorting_not_quite": "4ab9cacee2a258da2bd3bdcaf96c77bc81381d2a8a9d83d179aec5da9975d8ef",
   "activities_sorting_not_straight": "258d9e42664fb22cddf8cfad4c5f307fd60e779bbd76e8743f02bda8a541acac",
   "activities_sorting_now_pick": "d0f4982536dbc61289a6f7b0b9ab146146f9376cbeef01525087bae51b8bbcd8",
   "activities_sorting_pick_a_name": "9c7a572aca6a5fb59d96f557f2909d36548a50c585ee336827ba709f4cf28a71",
@@ -117,8 +116,6 @@
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">%1$d. adım, %2$d. sıraya koymuştun:</string>
     <string name="activities_sorting_cards_to_match">Eşleştirilecek kartlar</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_sorting_not_quite">Pek öyle değil:</string>
     <string name="activities_sorting_badge_link_causes">Neden-sonuç ilişkisi kur</string>
     <string name="activities_sorting_pick_cause">Bir neden seç, ardından yol açtığı sonucu seç.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->

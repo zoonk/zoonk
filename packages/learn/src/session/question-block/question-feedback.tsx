@@ -5,6 +5,7 @@ import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-label
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { useExtracted } from "next-intl";
 import { type DiffLine, DiffLines } from "../../_components/diff-lines";
+import { FeedbackLine } from "../../_components/feedback-line";
 import { ItemCitationNote } from "../../_components/item-citation";
 import { firstMisses } from "../../_components/match-board-state";
 import { MatchMisses } from "../../_components/match-misses";
@@ -291,7 +292,6 @@ export function QuestionExplain({
   checked: CheckedQuestion;
   children?: React.ReactNode;
 }) {
-  const t = useExtracted();
   const answerLine = useAnswerLine(checked.trueFalseLabels);
   const { answer, feedback, question } = checked;
   const right = getRightAnswer(checked);
@@ -300,9 +300,13 @@ export function QuestionExplain({
   return (
     <>
       {listed && (
-        <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground text-sm font-medium">{t("Right answer:")}</p>
-          <div className="text-reading leading-relaxed">{listed}</div>
+        <div className="text-reading leading-relaxed">
+          <FeedbackLine
+            kind="rightAnswer"
+            labelClassName="text-muted-foreground text-sm font-medium"
+          >
+            {listed}
+          </FeedbackLine>
         </div>
       )}
 

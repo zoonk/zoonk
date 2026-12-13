@@ -81,8 +81,7 @@
   "verdict_explain": "6c39dea3ca2d335f46471526614dc76c88df3a5242a640e0e55cf5dd5e50939a",
   "verdict_fixed": "3e72963f2f8060465460900895d67fe64f743c47bd6383d8a5d996370c367804",
   "verdict_fixed_said": "e45055a0483794d7f5b471865380c15249c28aaa9acb174fc0ebbc325d598e08",
-  "verdict_missing": "df059d4cbb22ff3a0411424bc23abec921a150d27a2dbac06c4f8ed46e90a214",
-  "verdict_right_answer": "86bfb60a0ee2863491b3c0e81ad2115b3a8fa9b9ae00a3e7503be859a26d5455",
+  "verdict_missing": "436bc2153a6d59b42da4b75416afd2a5d45b2679da65ae54ac1e60d8b9e073d0",
   "verdict_saved": "fcaa1247d3840c562003a03153ced63e244dba85c3fab0306f7be7e3161b064c",
   "verdict_saved_said": "2eb38ba1b55aeb68cf4a91b4b8f42804f6340eb6464c4d3f1d77fbf1fe8e7eaf",
   "verdict_streak": "6e2b35d11be342f659642e36cbfd431b910b1faed2c663b548bf38a1bf277768",
@@ -188,8 +187,7 @@
     <string name="player_not_saved_description">Algunas respuestas aún no están guardadas. Seguiremos intentando guardarlas mientras esta lección esté abierta.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Unidad: %1$s</string>
-    <string name="verdict_right_answer">Respuesta correcta:</string>
-    <string name="verdict_missing">Falta:</string>
+    <string name="verdict_missing">Falta: %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Guardado</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->

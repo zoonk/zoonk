@@ -99,8 +99,7 @@
     <string name="player_not_saved_description">Some answers aren\'t saved yet. We\'ll keep trying while this lesson is open.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Unit: %1$s</string>
-    <string name="verdict_right_answer">Right answer:</string>
-    <string name="verdict_missing">Missing:</string>
+    <string name="verdict_missing">Missing: %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Saved</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->

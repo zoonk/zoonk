@@ -45,6 +45,7 @@ import com.zoonk.android.feature.questions.MatchTry
 import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.feature.questions.rememberMatchBoardState
 import com.zoonk.android.ui.components.revealWhenShown
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
@@ -150,16 +151,12 @@ private fun MissNote(
                 tint = MaterialTheme.colorScheme.error,
             )
         }
-        // Main's `NotQuiteLead`: the lead starts the why's own line.
-        val lead = stringResource(R.string.activities_sorting_not_quite)
-        val why = itemLine(explanation)
-        val line =
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)) { append(lead) }
-                append(" ")
-                append(why.text)
-            }
-        RichTextLine(SpokenText(line, why.spoken?.let { "$lead $it" }), Modifier, MaterialTheme.typography.bodyMedium)
+        FeedbackLine(
+            R.string.activities_solver_not_quite,
+            itemLine(explanation),
+            label = SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

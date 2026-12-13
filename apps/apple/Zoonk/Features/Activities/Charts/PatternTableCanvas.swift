@@ -265,7 +265,7 @@ struct PatternTableCanvas: View {
       right.foregroundColor = .successText
       line += right
       label +=
-        ", \(String(localized: "Correct answer:", table: "ActivitiesCharts")) \(stem + expected)"
+        ", " + String(localized: "Correct answer: \(stem + expected)", table: "ActivitiesCharts")
     }
 
     return Text(line, strong: .semibold, legibility: legibility)

@@ -149,8 +149,6 @@ struct PracticeExplainView<Notes: View>: View {
   let checked: CheckedQuestion
   @ViewBuilder var notes: Notes
 
-  @Environment(\.legibilityWeight) private var legibility
-
   init(checked: CheckedQuestion, @ViewBuilder notes: () -> Notes = { EmptyView() }) {
     self.checked = checked
     self.notes = notes()
@@ -159,14 +157,13 @@ struct PracticeExplainView<Notes: View>: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
       if let listed = checked.listedAnswer {
-        VStack(alignment: .leading, spacing: 4) {
-          Text("Right answer:", tableName: "Practice")
-            .typeStyle(.meta.weight(.medium))
-            .foregroundStyle(.mutedForeground)
-          Text(listed, legibility: legibility)
-            .typeStyle(.reading)
-        }
-        .accessibilityElement(children: .combine)
+        FeedbackLine(
+          message: LocalizedStringResource(
+            "Right answer: \(placeholder: .object)", table: "Practice",
+            comment: "The right answer in words, under a wrong answer's verdict."),
+          value: listed, labelStyle: .meta.weight(.medium)
+        )
+        .typeStyle(.reading)
       }
 
       checked.misses

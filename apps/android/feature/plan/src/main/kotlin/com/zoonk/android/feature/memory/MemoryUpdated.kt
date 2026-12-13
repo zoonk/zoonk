@@ -36,6 +36,8 @@ import com.zoonk.android.feature.tutor.CONFLICT
 import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.statusLink
+import com.zoonk.android.ui.richtext.SpokenText
+import com.zoonk.android.ui.richtext.feedbackText
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MemoryChangeReference
 import java.util.UUID
@@ -126,18 +128,21 @@ private fun memoryLine(
         }
 
         MemoryUndo.Offered, MemoryUndo.Undoing, MemoryUndo.Failed -> {
-            val label = stringResource(R.string.memory_updated)
             val extra = if (more > 0) pluralStringResource(R.plurals.memory_updated_more, more, more) else null
             val undoLabel = stringResource(R.string.memory_undo)
             val retry = stringResource(R.string.memory_undo_retry)
 
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = strong, fontWeight = FontWeight.Medium)) { append(label) }
-                first.statement?.let { append(" $it") }
-                first.previousStatement?.let {
-                    append(" ")
-                    withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(it) }
+            val change =
+                buildAnnotatedString {
+                    first.statement?.let { append("\u2068$it\u2069") }
+                    first.previousStatement?.let {
+                        if (first.statement != null) append(" ")
+                        withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append("\u2068$it\u2069") }
+                    }
                 }
+            val line = feedbackText(R.string.memory_updated, SpokenText(change), SpanStyle(color = strong, fontWeight = FontWeight.Medium))
+            buildAnnotatedString {
+                append(line.text)
                 extra?.let { append(" $it") }
                 // Undo ends the sentence, as main's: "Memory updated: Works in the morning · Undo".
                 append(" · ")

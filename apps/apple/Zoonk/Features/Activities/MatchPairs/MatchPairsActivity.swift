@@ -41,7 +41,6 @@ private struct MatchPairsCanvas: View {
   let fields: MatchPairsFields
   let context: ActivityCanvasContext
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
   @ActivityState private var progress: MatchPairs.Progress
   @ActivityState("picking") private var picking = MatchPicking()
   @ActivityState("missNote") private var missNote: MissNote? = nil
@@ -73,12 +72,11 @@ private struct MatchPairsCanvas: View {
 
       if let missNote {
         Label {
-          missLine(missNote, spoken: false)
+          FeedbackLine.notQuite(missNote.explanation)
         } icon: {
           Image(systemName: "xmark.circle")
             .foregroundStyle(.destructive)
         }
-        .accessibilityLabel(missLine(missNote, spoken: true))
         .typeStyle(.body)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
@@ -94,16 +92,6 @@ private struct MatchPairsCanvas: View {
     columns.left.enumerated().compactMap { index, card in
       columns.right.firstIndex { $0.id == card.id }.map { MatchTry(left: index, right: $0) }
     }
-  }
-
-  private func missLine(_ miss: MissNote, spoken: Bool) -> Text {
-    let explanation = LessonRichText.typeset(miss.explanation)
-      .quoted(spoken: spoken, legibility: legibilityWeight)
-
-    return Text(
-      "\(Text("Not quite:", tableName: "Activities", comment: "Starts the explanation of why the learner's answer is wrong.").typeWeight(.semibold, legibility: legibilityWeight)) \(explanation)",
-      tableName: "Activities",
-      comment: "[joined-parts] Why two picked cards don't match, after a bold 'Not quite:'")
   }
 
   private func cardButton(

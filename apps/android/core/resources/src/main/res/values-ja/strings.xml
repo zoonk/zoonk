@@ -81,8 +81,7 @@
   "verdict_explain": "76d4c4576fd9e83606c2e9f31bf953175f9279108fc39b8dbf39654688ae53b3",
   "verdict_fixed": "5694b6682d603a289a1de80b385cc8d92641b06b5260c5455d93d3c7202fa5a3",
   "verdict_fixed_said": "7f8523957fcb77106c7c972aeb6caf7a3bd4b42b5a37419ba3722ea42a042374",
-  "verdict_missing": "7c0e002092e585244e38c5de4b566289124d1e1b75d77230a136e5910a379009",
-  "verdict_right_answer": "eba452c7cd56ff9e4a36c0bcbb30a836968481107ed7c3c561ae5422d6d2363c",
+  "verdict_missing": "241f142d35bd5990b3ca9d9a704e40e973ba58e5ce3edb17be7a0cd580bd2394",
   "verdict_saved": "494693381043b48e24becfd86f80a8b21036186cdcfd927bef6876831aac0b44",
   "verdict_saved_said": "a3ecc600bc7fb53a57386076dbd138427a84b1aa55b161819c4c766fc88f5a16",
   "verdict_streak": "338f5927530ae96fc3ff97cf089a5a37e14d1425c67311a0d6b6bcf0e1e08c9d",
@@ -188,8 +187,7 @@
     <string name="player_not_saved_description">一部の回答がまだ保存されていません。このレッスンを開いている間は、引き続き保存を試みます。</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">単位：%1$s</string>
-    <string name="verdict_right_answer">正解：</string>
-    <string name="verdict_missing">足りない点：</string>
+    <string name="verdict_missing">足りない点：%1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">保存済み</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->

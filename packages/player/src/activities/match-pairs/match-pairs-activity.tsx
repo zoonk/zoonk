@@ -8,7 +8,7 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { CircleX } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { NotQuiteLead } from "../../components/not-quite-lead";
+import { NotQuite } from "../../components/not-quite";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
@@ -28,7 +28,7 @@ function MissNote({ explanation }: { explanation: string }) {
       <RevealWhenShown />
       <CircleX aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
       <p>
-        <NotQuiteLead /> <LessonRichText text={explanation} />
+        <NotQuite reason={explanation} />
       </p>
     </div>
   );

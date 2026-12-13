@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
@@ -7,7 +8,7 @@ import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, X } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { NotQuiteLead } from "../../components/not-quite-lead";
+import { NotQuite } from "../../components/not-quite";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { type ActivityRendererProps } from "../activity-renderer";
 
@@ -80,7 +81,6 @@ export function StepSolverStep({
   status: StepStatus;
   step: SolverStep;
 }) {
-  const t = useExtracted();
   const spoken = useSpokenText();
   const correct = step.choices.find((choice) => choice.isCorrect);
 
@@ -134,7 +134,7 @@ export function StepSolverStep({
 
         {status === "current" && lastWrong && (
           <p aria-live="polite" className="text-sm leading-snug">
-            <NotQuiteLead /> <LessonRichText text={lastWrong.reason} />
+            <NotQuite reason={lastWrong.reason} />
           </p>
         )}
 
@@ -142,8 +142,9 @@ export function StepSolverStep({
           <>
             <StepWork step={step} />
             <p className="text-sm leading-snug">
-              <span className="text-success-text font-semibold">{t("Right:")}</span>{" "}
-              <LessonRichText text={correct.reason} />
+              <FeedbackLine kind="right" labelClassName="text-success-text font-semibold">
+                <LessonRichText text={correct.reason} />
+              </FeedbackLine>
             </p>
           </>
         )}

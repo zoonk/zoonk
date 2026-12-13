@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "c03c8849971bb812adb87e5b425338a6f156820615a1330a39f5dad022f3e94d",
   "activities_math_balance_level": "d8f4d5cbe1dcc036fc5c566fb494f9ccc9787fc1e9c4932dfac3c9559c15ab21",
   "activities_math_balance_next": "040e69765efd1d78ac773e94d7f5d62c3e7c35124d423b3995cd1524692d0fd4",
-  "activities_math_balance_not_quite": "7778c23adc96972b6a0676a291a18a85872dd4d5c4a993eb3222c0ca516f8773",
   "activities_math_balance_pick_move": "e0a9c2661b4dfc72edc3c9c600da063225e76d4fc7ee926fe367ad1b97ad6355",
   "activities_math_balance_right_heavier": "98829388794451ab5c47d4a0d16e1b80b1553f92f7431eec45008742f1ac048e",
   "activities_math_balance_right_side": "552fa5ca9c67f9674935d7fd80f843771bb26f71835d5033679ae10ef8d479d8",
@@ -144,8 +143,6 @@
     <string name="activities_math_balance_left_heavier">Il piatto sinistro pesa di più.</string>
     <string name="activities_math_balance_right_heavier">Il piatto destro pesa di più.</string>
     <string name="activities_math_balance_heavier">Più pesante</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Non proprio:</string>
     <string name="activities_math_balance_left_side">Lato sinistro</string>
     <string name="activities_math_balance_right_side">Lato destro</string>
     <string name="activities_math_balance_take_left">Togli dal piatto sinistro: %1$s</string>

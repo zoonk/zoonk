@@ -169,17 +169,19 @@ private struct StepSolverCanvas: View {
           }
 
           if let lastWrong = wrongPicks.last {
-            LessonRichText(lastWrong.reason)
+            FeedbackLine.notQuite(lastWrong.reason)
               .typeStyle(.body)
-              .foregroundStyle(.destructiveText)
           }
         }
 
         if isDone, let correct = step.correct {
           StepSolverWork(step: step, maxValue: maxValue)
-          LessonRichText(correct.reason)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+          FeedbackLine(
+            message: LocalizedStringResource("Right: \(placeholder: .object)", table: "Activities"),
+            value: LessonRichText.typeset(correct.reason), color: .successText,
+            labelStyle: .body.weight(.semibold)
+          )
+          .typeStyle(.body)
         }
 
         // As soon as the step is done, so the check adds nothing under it.

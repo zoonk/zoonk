@@ -24,7 +24,7 @@
   "memory_undo": "6c430167e278500ad1e34ddea5e36f187c076f8a3f2d83f94c244c0f8cc90e10",
   "memory_undo_failed": "786ed8e2b17010583f24ab3849902bbbcda3b7ae7d7279af805013de1dce0bff",
   "memory_undo_retry": "e97e42d1b3a5799c5460a920aff5ad003233847cf70cbe9dd536bf86042649f8",
-  "memory_updated": "ac602a4e7c0f66fb45d940ed4290840dbbd81cfb3c2045d524b879e7b6c8fdff",
+  "memory_updated": "1394a5709f16a4da85e1fae1c18a6e16318f5f4aa27c7bfac27ca11bdab0b7f3",
   "memory_updated_more": "ce709ea5b0d67159e6f0672c54e92c96f5a8d4db2338d9e1c0a806a0b247f618",
   "memory_use": "f562d72ea39791f385890a767c1dc3c8a3c1b1d7111075618718010b49263e6b",
   "memory_use_description": "831b7aa045b979d496ab03578aaff311461de8d6233eb327b444181819c6d464"
@@ -58,7 +58,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Seni doğru yansıtacak şekilde yaz.</string>
     <string name="memory_edit_label">Zoonk’un hatırladıkları</string>
-    <string name="memory_updated">Bellek güncellendi:</string>
+    <string name="memory_updated">Bellek güncellendi: %1$s</string>
     <plurals name="memory_updated_more">
         <item quantity="one">ve %d değişiklik daha</item>
         <item quantity="other">ve %d değişiklik daha</item>

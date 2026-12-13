@@ -12,7 +12,7 @@
   "player_again": "12d3869df98feaaf3da8e4c126d366f135943dcca3d85a318a7cbda319cdabc1",
   "player_ai_note": "b0004c73467bd55c155dd64826e31248d0309bc4282ab5665575a078ff94ce85",
   "player_already_knew": "9a4b9df1bea7a234d07c51f0b6441694f1bd10e9070adfb6d0aba07266ea04df",
-  "player_also_correct_label": "b668333b4e0b32cab88dd6c699d5d06725580669c631dafe709fce3093152e26",
+  "player_also_correct_label": "5833b8ac335de7fb599fc37362249e3e9eb9b21065b293aec9d3f6f73dadf792",
   "player_answer_options": "9b4a48b2b7c5acebc46d88fcc4faddaa2169a082db98abd1fb0e6325c4d6ef6e",
   "player_ask_something_else": "9dbf3c265653656e8d2d3dc53ecda4b649c6c03464539a56cec631b2c5990e8c",
   "player_back": "0269238484808365c690fc814dd841f16d50bbeff49f02bc0fea5977baed6448",
@@ -142,14 +142,14 @@
   "player_slow_down_title": "9f5c4db0742272d16afee29fb5b72496f75b1c0af443cf0494ea7f43fde55c32",
   "player_slowly": "dc7431bb6951935ed25639b5f62aba4ff68ebcda32c8d3479a93c6f9f521ebf4",
   "player_sounds_like": "20aea82615eb65c5b885334caac72d8897118d794d0d70ca1c58914ec9fbfbf0",
-  "player_spelled": "da304e6bccefcb14e7767469247d10e4f79f7f302aef88d4566887349d7e68f7",
+  "player_spelled": "ef49ee7d729087e1bdded20f339ba2f035fe656ea9ae60b7d4f35c28c6c810f5",
   "player_start_failed_description": "b441a07264fe9b90f7246d7a00c1e1bd3a650940fb79ffb6d1e98291c36b3510",
   "player_start_failed_title": "fb6a9a6bfad46b9d0e308c6fc2eaec3888467d63e54a1835da747ed0e5f7d527",
   "player_start_note": "9ffbf258f79b4db659acbc5961611223b4289d1085073b856c1ac9d2e15c02a2",
   "player_start_the_lesson": "6128d9f5111103aa777edc13a8a308ce1526d01b917dabf1ec865008b09c0455",
   "player_start_this_challenge": "f4f8e6a2ba9a61a1e907a9ad9fbd0d93b273c19e95080d8a1de6f5338ce42006",
   "player_start_this_lesson": "3849ef323c3843a7ba47d90f302b1653709cb5352fef16cfcb2868e1e0b75929",
-  "player_stated": "5ccbb504e59f2fc1de6aa96533cd785c73a0e8d864b3cab758ce77ca2fef651e",
+  "player_stated": "fb868f98f9b0cef86b66c52beeb9e80e5a76d82efbdb686a983074e3ce3a502f",
   "player_summary": "c9948aea0fc2f66f20c56d44f9f820d3eedf155673b2cf098077f293e08cad9c",
   "player_summary_ideas": "107b97c9f1cb79aefb3f136599e3fafa88dea703f9844cfcabaed4c2ee610a3b",
   "player_try_again": "15616f615798b3e4fa10c8cd7edd6c3cb104abb7286053754a2931b0bb5bb4b7",
@@ -241,9 +241,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_unchecked">Diesmal nicht geprüft</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">Diese Frage wurde aktualisiert, nachdem du angefangen hast, deshalb zählt diese Antwort nicht.</string>
-    <string name="player_spelled">Schreibweise:</string>
+    <string name="player_spelled">Schreibweise: %1$s</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
-    <string name="player_also_correct_label">Auch richtig:</string>
+    <string name="player_also_correct_label">Auch richtig: %1$s</string>
     <string name="player_explain_answer">Meine Antwort erklären</string>
     <string name="player_explain_answer_failed">Wir konnten es gerade nicht erklären. Versuch es gleich noch einmal.</string>
     <string name="player_explain_answer_title">Warum diese Antwort nicht stimmt</string>
@@ -259,7 +259,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s von %2$s Kernpunkt</item>
         <item quantity="other">%1$s von %2$s Kernpunkten</item>
     </plurals>
-    <string name="player_stated">Genannt:</string>
+    <string name="player_stated">Genannt: %1$s</string>
     <string name="player_correction_yours">Deine Antwort</string>
     <string name="player_correction_right">Richtige Antwort</string>
     <string name="player_comes_back_at_end">Diese Frage kommt am Ende der Lektion noch einmal</string>

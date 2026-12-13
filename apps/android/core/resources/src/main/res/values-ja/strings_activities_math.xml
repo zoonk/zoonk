@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "328b665c085b0829b516609b4976fa7b85774419e36a39d8c4974bccf797a23d",
   "activities_math_balance_level": "4df01624d1185ee6d20b68e8d2dc9d010cb268e403cd7d9e13284b498bc24fbc",
   "activities_math_balance_next": "c83d2e2ac855fc9bf3a3c381053baf570a1f7869e71cb4b5539a10e296cb4d2e",
-  "activities_math_balance_not_quite": "c408a9c3e71fc3903c5bb9e31d9e6e93fec3ec233a27f273d08dcd2c396c20da",
   "activities_math_balance_pick_move": "e57b0378ec99cb81f84e4d5da36da467d5f19ca2b5fb63fa31f75d3f7c2e66ab",
   "activities_math_balance_right_heavier": "8846d5e3af1189f2f056bac515346c04887945cdf0567716e038750b7d905eb5",
   "activities_math_balance_right_side": "07d68dc2279d7da3c074e0a5f194c85df7320e36314b45c1837fcc84b063dbd0",
@@ -142,8 +141,6 @@
     <string name="activities_math_balance_left_heavier">左の皿のほうが重いです。</string>
     <string name="activities_math_balance_right_heavier">右の皿のほうが重いです。</string>
     <string name="activities_math_balance_heavier">重いほう</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">少し違います：</string>
     <string name="activities_math_balance_left_side">左側</string>
     <string name="activities_math_balance_right_side">右の皿</string>
     <string name="activities_math_balance_take_left">左の皿から%1$sを取り除く</string>

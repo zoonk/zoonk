@@ -61,7 +61,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_no_guessing">Only answer when you\'re sure. Saying you\'re not sure is fine.</string>
     <string name="questions_drill_start">Start the questions</string>
     <string name="questions_drill_not_sure_praise">Good call. Saying you\'re not sure beats a guess.</string>
-    <string name="questions_drill_trap">The trap:</string>
+    <string name="questions_drill_trap">The trap: %1$s</string>
     <string name="questions_drill_not_sure">I\'m not sure</string>
     <string name="questions_drill_open_lesson">Go over the lesson</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

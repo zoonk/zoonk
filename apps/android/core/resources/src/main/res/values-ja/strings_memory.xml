@@ -24,7 +24,7 @@
   "memory_undo": "5256769217e7610dd5e7056121ad021f69347c976d5c3ba138bf6570aeb99df8",
   "memory_undo_failed": "7a4fb6c29039d6fa5dd4bcb40bd92c505fdc275a8dea4e5c7bae0ad7216f652b",
   "memory_undo_retry": "eb520f1e88bd3ed807f162dfe8f1ba1775a01ce46861eebd8320de3d4b694a79",
-  "memory_updated": "241cbd11d496f2f566b222f5f4d9ab792879b9ad2a295ed9d90cbc03e3ec0f30",
+  "memory_updated": "55d572f8bd14a7f6a75bc4fbcf84e657d36f7e8ba964e5d5d957a7481c96cd9c",
   "memory_updated_more": "9766c52994b21d4fa17999095cd9ef87766445b9c41bbc9f6867f0a4503c243d",
   "memory_use": "ae5437f44f0465d5181b9078e402d49dfbcc2c7f6de3d488dd0c7dddae5a634e",
   "memory_use_description": "637fdea6b4203a218d09a83a34ac9bfd35776a28fe7ca4d5dc6d87edbe1c6259"
@@ -58,7 +58,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">実際の状況に合うように書き直してください。</string>
     <string name="memory_edit_label">Zoonkが覚えていること</string>
-    <string name="memory_updated">メモリを更新しました：</string>
+    <string name="memory_updated">メモリを更新しました：%1$s</string>
     <plurals name="memory_updated_more">
         <item quantity="other">さらに%d件の変更</item>
     </plurals>

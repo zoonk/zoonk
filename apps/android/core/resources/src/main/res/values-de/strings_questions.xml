@@ -10,7 +10,7 @@
   "questions_drill_redo": "c4351570328c5307cbf4ab2e01bcef30bde19cc1710b313d6c72831fa617f37b",
   "questions_drill_spot_the_trap": "48228caa5980965ee264d6ff74e78297c02701ff622ad06a9741602f83c7131f",
   "questions_drill_start": "7c565608d2ac13fe4360f2d20b21d0368d4ffba91671fab56a83d3f58f205419",
-  "questions_drill_trap": "88c96f0974a860560d30231b5f3d0457c6f9e659ac36fa3478ff4a7865d69fe2",
+  "questions_drill_trap": "ca2eaec91817aa6f521adcc104324adfb0ae90008c4c4e6c89d133b48656fe43",
   "questions_entry_decimals": "a4aaadf164b9ae8c45dd267bfad9f5a94fda06709511a005c276c2c32108df41",
   "questions_entry_fraction": "9bea14b615c076f678948cf20634b9ef061db3c840a2a0c6d732fd11b188fa99",
   "questions_entry_integer": "e908199333708bdf1dd370066dff6ee1b9acb1decea869623c03b031b9596511",
@@ -112,7 +112,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_no_guessing">Antworte nur, wenn du dir sicher bist. Es ist okay zu sagen, dass du unsicher bist.</string>
     <string name="questions_drill_start">Fragen starten</string>
     <string name="questions_drill_not_sure_praise">Gut entschieden. Zu sagen, dass du unsicher bist, ist besser als zu raten.</string>
-    <string name="questions_drill_trap">Die Falle:</string>
+    <string name="questions_drill_trap">Die Falle: %1$s</string>
     <string name="questions_drill_not_sure">Ich bin mir nicht sicher</string>
     <string name="questions_drill_open_lesson">Lektion noch einmal ansehen</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

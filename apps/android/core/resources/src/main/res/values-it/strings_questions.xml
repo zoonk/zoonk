@@ -10,7 +10,7 @@
   "questions_drill_redo": "7161440288ddca91504d313481e5d4472f0de5be0e0a207d9664940b387d1c91",
   "questions_drill_spot_the_trap": "a67cc1584cdb9b8cbaeaf71718f0218997323fb282b28b78acabc28643396efa",
   "questions_drill_start": "fdc934fdc269c62912abf99ac4252f4005d3f20778ce25c26b29f26c72b74e9c",
-  "questions_drill_trap": "b396a49b45b393fc0294354dc17bdb291f8a37d44a31893929e9471a92b22e45",
+  "questions_drill_trap": "fd550e47041b75b04154e8ace99b3d656b8c8b9baac8034947dfe09b075cf018",
   "questions_entry_decimals": "f697232daa753e1efc84b0b1f891af35811861bb18f3410468f533dfc4bdf616",
   "questions_entry_fraction": "bba07614df3ec12a828b4b495ccf89adde1562154607e7003a6f0ec4f66c1c9b",
   "questions_entry_integer": "93785f1af66ff8386d8a73e3de2d331e1e9ecb2d07cb6f03505f0a932da67986",
@@ -115,7 +115,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_no_guessing">Rispondi solo quando non hai dubbi. Se hai dubbi, va bene dirlo.</string>
     <string name="questions_drill_start">Passa alle domande</string>
     <string name="questions_drill_not_sure_praise">Hai fatto bene. Meglio dire che hai dei dubbi che tirare a indovinare.</string>
-    <string name="questions_drill_trap">La trappola:</string>
+    <string name="questions_drill_trap">La trappola: %1$s</string>
     <string name="questions_drill_not_sure">Ho dei dubbi</string>
     <string name="questions_drill_open_lesson">Ripassa la lezione</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->

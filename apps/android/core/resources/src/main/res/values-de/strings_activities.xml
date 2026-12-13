@@ -16,8 +16,8 @@
   "activities_chart_rate": "6625996054a7b1cf35a1f5e3ab917059457cb4ae12e70153cc8ec14253eb30c2",
   "activities_chart_span": "94f91c6df068c07f7dd5e75958a00a69999fe566d038e4b5a67564d01a15bb81",
   "activities_chart_spans": "34b1c8b4c74c04cbe4e4efe4569b33998b083de4ce77a8654efb8b893b877e13",
-  "activities_correct_answer": "f531ef631c7be542fe6279da11e9166d1edc5735920149c81c29efe40c81618c",
-  "activities_dialogue_best_reply": "5daa1ee2f5ead48a3935d584b2bbd1c69cd24778ab689ca90fbae523f4f423bf",
+  "activities_correct_answer": "c908491ba25ba6c5ea4c7ccc9f14284098cb5757d44a835829a44f8f61cfe347",
+  "activities_dialogue_best_reply": "9a9a39b2b342f87351389d708838f63f7b8d84636f930c27e7d16435ed53e9fa",
   "activities_dialogue_conversation": "2aeb1ad6d332a7905d21ec5ee561f4ab5b98ae3fa0edb57f859d5268a00ac0e9",
   "activities_dialogue_hear_best": "b344c4bae558555d22d46644df7b343243059d3cb5751245ba01114b75f748fa",
   "activities_dialogue_hear_line": "a165f8e666d0b09b2037d48f9603b70dd69c0f8316b0ce80d965373de3a07c80",
@@ -48,8 +48,8 @@
   "activities_pattern_endings": "4765734c387ca70da5347022cc0f81808fbd0977cc71be7483a9310c332c362c",
   "activities_pattern_which_ending": "ac18cddb1200c20718afe92d16cf5eb1c30c5294abe75f19dae59c47ce466c02",
   "activities_solver_first_pick": "da94632a6afc43adf38e421fc2e2bd366f8f34d6a6f3af4c34f5d6c39f57e142",
-  "activities_solver_not_quite": "b87908dc566c12b61373b560bd130a1d36c5f569fe01399be53b45e4c17103d8",
-  "activities_solver_right": "4665a37cb5aaa3f0bb43bfabd1048b8f50dc4f72a4fa9c58a9c3180bc8e5c6d6",
+  "activities_solver_not_quite": "fa4b34c62c9d58eadbd8e9b1929c78976bacc54b5e14e7b2e85e28712c48bdcb",
+  "activities_solver_right": "6a98f2dfc4f66bbafc0a703ae7e4619172e4b8ef71c1d9c5e5d76bdc12782289",
   "activities_solver_step_of": "00c64be6c0cfe5f734b0600ae2747222db725e63513f76efc069771e04ab1e7a",
   "activities_solver_steps": "0b34bda829e1d5c7b800fd1e35640008b3b5208c605aba38fe3498ed257dec1a",
   "activities_sortable_dropped": "cbdc7631c8f45f03d92834479dfe4c5783e79319202bdbe6476f0a411c5648ac",
@@ -58,7 +58,7 @@
   "activities_sortable_over": "9b05fbac9e503696826b325c179eafa1b582fc4fc34bda2b71adacb626111be9",
   "activities_sortable_picked_up": "2629b9eb4e9572651c45d624a1d3f07445744732912d9f10837cb1f5aa530410",
   "activities_sortable_stopped": "5bbf059527c3d87cf3c0f3adff5b05d48a8ff80aa6e371d1dfff702f6d0c66f8",
-  "activities_your_answer": "64b1803213f81100839c4ede821757bc28a6ab72227c04e47f9486b5b973bbfd"
+  "activities_your_answer": "eeccfa08b4e3291afc9dfac21909f401af0d02168eb2c178ff8be3e5f4062212"
 }
 -->
 <resources>
@@ -107,21 +107,21 @@
     <string name="activities_solver_steps">Schritte</string>
     <string name="activities_solver_step_of">Schritt %1$d von %2$d.</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_solver_not_quite">Das stimmt so nicht:</string>
-    <string name="activities_solver_right">Richtig:</string>
+    <string name="activities_solver_not_quite">Das stimmt so nicht: %1$s</string>
+    <string name="activities_solver_right">Richtig: %1$s</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">Deine erste Auswahl: %1$s</string>
     <string name="activities_pattern_which_ending">Welche Endung bekommt %1$s?</string>
     <string name="activities_pattern_endings">Endungen für %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, wähl die Endung</string>
-    <string name="activities_correct_answer">Richtige Antwort:</string>
-    <string name="activities_your_answer">Deine Antwort:</string>
+    <string name="activities_correct_answer">Richtige Antwort: %1$s</string>
+    <string name="activities_your_answer">Deine Antwort: %1$s</string>
     <string name="activities_dialogue_conversation">Das bisherige Gespräch</string>
     <string name="activities_dialogue_they_say">Dein Gegenüber sagt:</string>
     <string name="activities_dialogue_you_said">Du hast gesagt:</string>
     <string name="activities_dialogue_hear_line">Diesen Satz anhören</string>
     <string name="activities_dialogue_hear_best">Beste Antwort anhören</string>
-    <string name="activities_dialogue_best_reply">Beste Antwort:</string>
+    <string name="activities_dialogue_best_reply">Beste Antwort: %1$s</string>
     <string name="activities_dialogue_your_reply">Deine Antwort</string>
     <string name="activities_sortable_picked_up">%1$s an Position %2$d aufgenommen.</string>
     <string name="activities_sortable_over">%1$s befindet sich über Position %2$d.</string>

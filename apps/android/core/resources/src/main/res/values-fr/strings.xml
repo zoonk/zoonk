@@ -81,8 +81,7 @@
   "verdict_explain": "8796f276731a13496b22ce522fa3ee4f4cc281e9830ad5e3f7edd65e757ca6a7",
   "verdict_fixed": "b6564df9dbad3356c906ad07846030631134e208752e3c4afc1ab40e8ab31ee7",
   "verdict_fixed_said": "518697a9d5fad9dd692aff48e0a60f0fd7f295bcddf48d9978f6f4c7012f393c",
-  "verdict_missing": "730e3eed00cd3a1b4f911dd69372e48a3e92417e87dd8541c161d19b74b7e8d1",
-  "verdict_right_answer": "a7a6f8a21e31f835909432a25e0d7823e5eaa4f44591270a8aa6736c70466f6b",
+  "verdict_missing": "e6b3ddadf5e893924b4d52e119f2f2107da4b6fe38e3934ebd8ed316e7fdecd6",
   "verdict_saved": "c084bc2b4ec94d525f8287a7099f0dda1902499cd035863af08bd1143b3703c7",
   "verdict_saved_said": "73324ff10300374981c0922133fa5e508382f1c38f5a3e51bfdf941c5dc7b396",
   "verdict_streak": "f0c9f01e50dbfef9a954f6727b9f4f18f279d168b44b29d0a5870035dd1fdeeb",
@@ -188,8 +187,7 @@
     <string name="player_not_saved_description">Certaines réponses ne sont pas encore enregistrées. On continuera d’essayer tant que cette leçon restera ouverte.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Unité : %1$s</string>
-    <string name="verdict_right_answer">Bonne réponse :</string>
-    <string name="verdict_missing">Manquant :</string>
+    <string name="verdict_missing">Manquant : %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Enregistrée</string>
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->

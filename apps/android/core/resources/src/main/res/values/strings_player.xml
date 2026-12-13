@@ -62,9 +62,9 @@ Marks the learner's answer as wrong. -->
     <string name="player_verdict_unchecked">Not checked this time</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">This question was updated after you started, so this answer doesn\'t count.</string>
-    <string name="player_spelled">Spelled:</string>
+    <string name="player_spelled">Spelled: %1$s</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
-    <string name="player_also_correct_label">Also correct:</string>
+    <string name="player_also_correct_label">Also correct: %1$s</string>
     <string name="player_explain_answer">Explain my answer</string>
     <string name="player_explain_answer_failed">We couldn\'t explain it right now. Try again in a moment.</string>
     <string name="player_explain_answer_title">Why that answer misses</string>
@@ -80,7 +80,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s of %2$s key point</item>
         <item quantity="other">%1$s of %2$s key points</item>
     </plurals>
-    <string name="player_stated">Stated:</string>
+    <string name="player_stated">Stated: %1$s</string>
     <string name="player_correction_yours">Your answer</string>
     <string name="player_correction_right">Correct answer</string>
     <string name="player_comes_back_at_end">This question comes back at the end of the lesson</string>

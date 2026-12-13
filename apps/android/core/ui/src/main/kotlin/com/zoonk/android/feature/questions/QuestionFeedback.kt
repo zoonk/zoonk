@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.verdictReason
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMathAnswer
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.GeistMono
@@ -140,7 +141,16 @@ fun QuestionExplain(
     val right = checked.rightAnswer()
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        if (right.listed) ListedAnswer(right.answer, checked.question, checked.words, reading)
+        if (right.listed) {
+            AnswerLine(
+                R.string.questions_right_answer,
+                right.answer,
+                checked.question,
+                checked.words,
+                reading,
+                labelStyle = MaterialTheme.typography.titleSmall.toSpanStyle(),
+            )
+        }
         MatchFirstTries(checked.question, checked.answer)
         checked.feedback.explanation?.let { ItemText(it, style = reading) }
         WorkedSteps(checked.workedSteps)
@@ -180,24 +190,6 @@ fun verdict(
         else -> Verdict(stringResource(R.string.questions_not_quite), FeedbackTone.Wrong)
     }
 
-@Composable
-private fun ListedAnswer(
-    answer: Answer?,
-    question: Question,
-    words: TrueFalseWords,
-    style: TextStyle,
-) {
-    val text = answerText(answer, question, words) ?: return
-    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            stringResource(R.string.verdict_right_answer),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.titleSmall,
-        )
-        if (answer is Answer.Text) Text(text, style = style) else ItemLine(text, style = style)
-    }
-}
-
 /**
  * [label] around an answer, its words muted, as main's checkpoint review draws its "Right answer:" line: picked options,
  * pairs and numbers as item text with their math (a number in mono), and a typed answer exactly as typed, since it's
@@ -210,21 +202,18 @@ fun AnswerLine(
     question: Question,
     words: TrueFalseWords,
     style: TextStyle,
+    labelStyle: SpanStyle = SpanStyle(),
 ) {
     val text = answerText(answer, question, words) ?: return
-    val (before, after) = stringResource(label, ANSWER_MARK).split(ANSWER_MARK).let { it.first() to it.getOrElse(1) { "" } }
     val shown = if (answer is Answer.Text) SpokenText(AnnotatedString(text)) else itemLine(text)
-    val muted = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val line =
-        buildAnnotatedString {
-            withStyle(muted) { append(before) }
-            if (answer is Answer.Numeric) withStyle(SpanStyle(fontFamily = GeistMono)) { append(shown.text) } else append(shown.text)
-            withStyle(muted) { append(after) }
+    val value =
+        if (answer is Answer.Numeric) {
+            shown.copy(text = buildAnnotatedString { withStyle(SpanStyle(fontFamily = GeistMono)) { append(shown.text) } })
+        } else {
+            shown
         }
-    RichTextLine(SpokenText(line, shown.spoken?.let { before + it + after }), Modifier, style)
+    FeedbackLine(label, value, label = labelStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant), style = style)
 }
-
-private const val ANSWER_MARK = "\uE000"
 
 /** An answer in words: an option's, steps in their order, pairs, a number with its unit. */
 @Composable

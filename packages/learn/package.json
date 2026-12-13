@@ -29,6 +29,7 @@
     "./_components/enter-button": "./src/_components/enter-button.tsx",
     "./_components/exam-date": "./src/_components/exam-date.tsx",
     "./_components/eyebrow": "./src/_components/eyebrow.tsx",
+    "./_components/feedback-line": "./src/_components/feedback-line.tsx",
     "./_components/finish-readout": "./src/_components/finish-readout.tsx",
     "./_components/finish-ready": "./src/_components/finish-ready.tsx",
     "./_components/gain-meter": "./src/_components/gain-meter.tsx",

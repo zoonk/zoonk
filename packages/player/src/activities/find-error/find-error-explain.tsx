@@ -1,6 +1,7 @@
 "use client";
 
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_COLOR } from "../_utils/activity-colors";
@@ -29,10 +30,11 @@ export function FindErrorExplain({ content, isCorrect }: ActivityCheckedProps<"f
             </span>
           </span>
           <span className={ACTIVITY_COLOR.right.text}>
-            <span className="sr-only">{t("Corrected:")} </span>
-            <span className="font-medium">
-              <LessonRichText text={fields.correction} />
-            </span>
+            <FeedbackLine kind="corrected">
+              <span className="font-medium">
+                <LessonRichText text={fields.correction} />
+              </span>
+            </FeedbackLine>
           </span>
         </p>
       )}

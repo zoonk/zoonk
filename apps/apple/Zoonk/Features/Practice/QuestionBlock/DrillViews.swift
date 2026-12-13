@@ -157,10 +157,11 @@ struct DrillAnswerNotes: View {
     }
 
     if let trap {
-      LessonRichText(
-        String(
-          localized: "The trap: \(trap)", table: "Practice",
-          comment: "The misconception a trap drill's wrong answer fell for.")
+      FeedbackLine(
+        message: LocalizedStringResource(
+          "The trap: \(placeholder: .object)", table: "Practice",
+          comment: "The misconception a trap drill's wrong answer fell for."),
+        value: LessonRichText.typeset(trap)
       )
       .typeStyle(.body)
       .foregroundStyle(.mutedForeground)

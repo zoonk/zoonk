@@ -35,7 +35,6 @@
   "activities_sorting_names_left_over": "0478f6ab261dd28f7d49453b9621df580c8918a5508f4fe91bf50a98c2910a0d",
   "activities_sorting_no_cards": "a1f7fa2e13b7f8895560aa57bde73d0efb7d110e17f66a15617a7022caed2676",
   "activities_sorting_not_a_link": "93fe505f355f54e47629876f1360c8b95ef92250499bf22dec0211349b9a69cb",
-  "activities_sorting_not_quite": "62dafab0476e8044f76a8e5f1f18ed6f6250fd3c19c4e7df20f4166b824ed811",
   "activities_sorting_not_straight": "65c6d7ab39f9b2e1e522150a69dbb7a6336f0c020af4a1e4262746248732dfc9",
   "activities_sorting_now_pick": "9c7c6436880d10c72b6e1482bb841d6b80db96d1f2e025fb3017912fd401dde6",
   "activities_sorting_pick_a_name": "c6d08a9eafa324678cd576da65c2cb58ddffe435fc224fe6a33f84ebb409eb4a",
@@ -119,8 +118,6 @@
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">Paso %1$d, lo tenías en %2$d:</string>
     <string name="activities_sorting_cards_to_match">Tarjetas para emparejar</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_sorting_not_quite">No es así:</string>
     <string name="activities_sorting_badge_link_causes">Relaciona las causas</string>
     <string name="activities_sorting_pick_cause">Elige una causa y luego su consecuencia.</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->

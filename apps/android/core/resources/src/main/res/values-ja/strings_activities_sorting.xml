@@ -35,7 +35,6 @@
   "activities_sorting_names_left_over": "c5ed0143d71f323373e976f7d56665f877215e94633e401c4ec75843102927e5",
   "activities_sorting_no_cards": "7c2cc64cc26aac97dc86c74a12afd2f75118e62aa962fa06e6b795ea582ae6f5",
   "activities_sorting_not_a_link": "2e66888400e233c8b24ffb7bca4cfcefc667231b6aaa5448737170cfc55dd4c8",
-  "activities_sorting_not_quite": "953e315d487ca83c1500f0314ad9f6ed5f891b60c639d60f31bd157d07283c4c",
   "activities_sorting_not_straight": "8bc983640a71bdce92f26a09dcc868e5a0cd184c1cd5e235a31c1323a4cea648",
   "activities_sorting_now_pick": "921f4936da1afc3e30ede561894072a11b76d917821ad3b54e080aea7edd47c4",
   "activities_sorting_pick_a_name": "acbe14d5e62769fe2f62aa4ebb95c843062bc03e01cefef92fc26f006b10466f",
@@ -115,8 +114,6 @@
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">ステップ%1$d：位置%2$dに置いていました：</string>
     <string name="activities_sorting_cards_to_match">ペアにするカード</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_sorting_not_quite">少し違います：</string>
     <string name="activities_sorting_badge_link_causes">原因を結びつける</string>
     <string name="activities_sorting_pick_cause">原因を選び、次にその結果を選んでください。</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->

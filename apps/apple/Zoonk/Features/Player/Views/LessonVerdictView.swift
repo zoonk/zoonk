@@ -352,10 +352,11 @@ struct LessonExplainView: View {
       head
 
       if let spelling = shown.result?.spelling {
-        LabeledText(
-          label: Text(
-            "Spelled:", tableName: "Player"),
-          text: spelling)
+        FeedbackLine(
+          message: LocalizedStringResource("Spelled: \(placeholder: .object)", table: "Player"),
+          value: LessonRichText.typeset(spelling)
+        )
+        .typeStyle(.reading)
       }
 
       if let corrections = shown.result?.corrections, !corrections.isEmpty {
@@ -436,13 +437,13 @@ struct LessonExplainView: View {
     }
 
     if let alsoCorrect = shown.alsoCorrect {
-      LabeledText(
-        label: Text(
-          "Also correct:", tableName: "Player",
-          comment:
-            "After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too."
-        ),
-        text: alsoCorrect)
+      FeedbackLine(
+        message: LocalizedStringResource(
+          "Also correct: \(placeholder: .object)", table: "Player",
+          comment: "The lesson's version of a sentence the learner got right in another order."),
+        value: LessonRichText.typeset(alsoCorrect)
+      )
+      .typeStyle(.reading)
     }
 
     if let correct = shown.explainSampleAnswer {
@@ -508,21 +509,6 @@ struct LessonExplainView: View {
   }
 }
 
-private struct LabeledText: View {
-  let label: Text
-  let text: String
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      label
-        .typeStyle(.body.weight(.medium))
-        .foregroundStyle(.mutedForeground)
-      LessonRichText(text)
-        .typeStyle(.reading)
-    }
-  }
-}
-
 private struct LessonKeyPointsView: View {
   let keyPoints: [LessonStepResult.KeyPoint]
 
@@ -550,11 +536,10 @@ private struct LessonKeyPointsView: View {
   }
 
   private static func spoken(_ point: LessonStepResult.KeyPoint) -> String {
-    let label =
-      point.met
-      ? String(localized: "Stated:", table: "Player")
-      : String(localized: "Missing:", table: "Player")
-    return "\(label) \(LessonRichText.spoken(point.text))"
+    let text = LessonRichText.spoken(point.text)
+    return point.met
+      ? String(localized: "Stated: \(text)", table: "Player")
+      : VerdictBarAnswer.spoken(text, missing: true)
   }
 }
 

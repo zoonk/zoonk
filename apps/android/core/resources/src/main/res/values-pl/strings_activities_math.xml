@@ -20,7 +20,6 @@
   "activities_math_balance_left_side": "0ed752db01c6b8c8dc24a9aa77e6f3266b65ec533070b00f17ff3e03c6f685b3",
   "activities_math_balance_level": "7a012d046a63c6c22416e872205aa1ee09b88369d527c0a8449d610d6b248d0b",
   "activities_math_balance_next": "c08043098dabfe0ef977ffe0d673eb505edf25e8c55772827d61806c4fd5e531",
-  "activities_math_balance_not_quite": "20056052c363567831f2594e094743c0f4d122b3b8c4a0407d2a038c7b0155eb",
   "activities_math_balance_pick_move": "f877496c2177a9d860ec32cd41fc3f99890b7653e00ba4e6f56d8c21016046f6",
   "activities_math_balance_right_heavier": "fdad1992753a2e295741b46060dff2288384f855814f2c57d4d1f1b8ae6d1b75",
   "activities_math_balance_right_side": "21d8593ebcc016f77ac0b34ce033bb7a052b85d3293ba4141126bae01aaff33e",
@@ -145,8 +144,6 @@
     <string name="activities_math_balance_left_heavier">Lewa szalka jest cięższa.</string>
     <string name="activities_math_balance_right_heavier">Prawa szalka jest cięższa.</string>
     <string name="activities_math_balance_heavier">Cięższa</string>
-    <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_math_balance_not_quite">Niezupełnie:</string>
     <string name="activities_math_balance_left_side">Lewa strona</string>
     <string name="activities_math_balance_right_side">Prawa strona</string>
     <string name="activities_math_balance_take_left">Zdejmij z lewej strony: %1$s</string>

@@ -16,8 +16,8 @@
   "activities_chart_rate": "7660404cd8dd40ed1508d36c01444285906f4d52ebf5db7a2ffd4cb95cbf42a2",
   "activities_chart_span": "56f2a02e4a2b3a21a8264bc5b4ab673d7b82ebbbe7876e9dcb78c54584622da3",
   "activities_chart_spans": "2e0319e1e30d0ffa69ce186a3314f9a55655fabbe39d69fd71295563ff5349c2",
-  "activities_correct_answer": "e7d6702225d79f942e32cc5d89be31f9d31a3ce9163391780b5394133ae01834",
-  "activities_dialogue_best_reply": "89a5d9939dfc5274b4c6d27ac85dc7eba0920bf3636cea82f3d4622223bb97a2",
+  "activities_correct_answer": "18fb775ad3446fb1069f11a013d8211b51553b7bef6e924c2035ec89db97e394",
+  "activities_dialogue_best_reply": "93abebbbaf4e902da5acc7e795e3b00f49ecdda4db4e152685b0a4a245723aef",
   "activities_dialogue_conversation": "ce4adb5972e9b332a62ac208d962aaa6c62e6b8d0d3de56694b83321dad67092",
   "activities_dialogue_hear_best": "d5648ce89d6f719ca5127bb9f8f9b0089f26d0c55ddbcd42902b3fff99781b33",
   "activities_dialogue_hear_line": "c36d9f381a81bfb50a065c84c4f8ffc8beb0931cda6de4a4a7080a4c49cc94a6",
@@ -48,8 +48,8 @@
   "activities_pattern_endings": "6e62903d279de5272bd15b8fa8628f429b9ba130acfb48d78fbed8941e936c02",
   "activities_pattern_which_ending": "f61d7cff3fded8f234df7d076d035bb1319b87e279ff8a1fb95680a3f40cf129",
   "activities_solver_first_pick": "b5c4481c0d87ef77ecf675f51bb9fa00ccb5b684000032180f98249fa0652395",
-  "activities_solver_not_quite": "6dba8a433476c1d4515a4b7a8f5f70ab5c81bdfafaedc00cbeed7e05fbd10c84",
-  "activities_solver_right": "ec47080183e185fb671ff0be81fb396220b298be8667982a39e68e6863ec4c43",
+  "activities_solver_not_quite": "d58a0886999b06dbc82e1b7f7746cf94a2149dcf84e157295d538fb07756ec7a",
+  "activities_solver_right": "7d8e6f53696f767daf1f8c02d134120ad2ab14786c0128a5160d2cfc3768aeab",
   "activities_solver_step_of": "0432b27ed3a61785a73a15c429352e1a45591672e82c653aa8e50d56ffa59b96",
   "activities_solver_steps": "ae3f4b0659f66492329fbd8a3a76d131a6a5822fb547ea0c7dfa55ce9c64e240",
   "activities_sortable_dropped": "a4c9b82faa99a1389965aa966dc866adc64f7d34e2e71ac62dfac7af2c5205e1",
@@ -58,7 +58,7 @@
   "activities_sortable_over": "a3b42587667f17c7b307a64bfc9958412cca31f2339ca29494c39ae9597d6bd8",
   "activities_sortable_picked_up": "d214cae23ce4baef2a295c4cd13e8d4acf35a59ec074e5b8718901cc2bfd0324",
   "activities_sortable_stopped": "e8e87143c64b20de3e09b58327746b51f660b5cee4cdfb7703b59e8afbe516f5",
-  "activities_your_answer": "4a0bc8d6065959fa64fcee5f13f892422255b7245f2f295923afad557fcf34ec"
+  "activities_your_answer": "b99fb0025a4717082799d8db5db763770ff51dc63d099db2f09514a0848c92c5"
 }
 -->
 <resources>
@@ -107,21 +107,21 @@
     <string name="activities_solver_steps">Adımlar</string>
     <string name="activities_solver_step_of">Adım: %1$d / %2$d.</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_solver_not_quite">Pek öyle değil:</string>
-    <string name="activities_solver_right">Doğru:</string>
+    <string name="activities_solver_not_quite">Pek öyle değil: %1$s</string>
+    <string name="activities_solver_right">Doğru: %1$s</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">İlk seçimin: %1$s</string>
     <string name="activities_pattern_which_ending">%1$s için hangi ek kullanılır?</string>
     <string name="activities_pattern_endings">%1$s için ekler</string>
     <string name="activities_pattern_blank">%1$s: %2$s, eki seç</string>
-    <string name="activities_correct_answer">Doğru cevap:</string>
-    <string name="activities_your_answer">Cevabın:</string>
+    <string name="activities_correct_answer">Doğru cevap: %1$s</string>
+    <string name="activities_your_answer">Cevabın: %1$s</string>
     <string name="activities_dialogue_conversation">Şu ana kadarki konuşma</string>
     <string name="activities_dialogue_they_say">Karşındaki şöyle diyor:</string>
     <string name="activities_dialogue_you_said">Şöyle dedin:</string>
     <string name="activities_dialogue_hear_line">Bu repliği dinle</string>
     <string name="activities_dialogue_hear_best">En iyi cevabı dinle</string>
-    <string name="activities_dialogue_best_reply">En iyi cevap:</string>
+    <string name="activities_dialogue_best_reply">En iyi cevap: %1$s</string>
     <string name="activities_dialogue_your_reply">Cevabın</string>
     <string name="activities_sortable_picked_up">%1$s, %2$d. sıradan alındı.</string>
     <string name="activities_sortable_over">%1$s, %2$d. sıranın üzerinde.</string>

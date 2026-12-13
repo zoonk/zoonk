@@ -24,7 +24,7 @@
   "memory_undo": "b592cff653daf11ea9610f59989aae6c2f581150897d839bd36201dbef2da839",
   "memory_undo_failed": "ac922ed930e8a08154d95dc0f9d3e544ecb0e8b68476a0b658cc6c4d7019a8fa",
   "memory_undo_retry": "631c6054121112a8e6974bb3a1f45a080bcb50c2dc75fcd21ee7abcf9d608f11",
-  "memory_updated": "ea550414d629d90c3b697b65843e481ee10222b85f78ab0c0e8764619ef51065",
+  "memory_updated": "d172ddfa9c4f89a5a8a8bc0dafa54097a666ecb93abcbaf32cadef114b1ced0d",
   "memory_updated_more": "588aa8759f218ee9df8fc3e06781eb06bfc7e94755aa2b470afab331fe8ddd98",
   "memory_use": "9d6db97bf7273da09f004f4acad130700e7f6d5e05d93986d86d38163c517917",
   "memory_use_description": "31b5ce5792750577d2b7237dbe0e2ba5264543abe18c6462c394a6a907e5d298"
@@ -58,7 +58,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Schreib, wie es bei dir wirklich ist.</string>
     <string name="memory_edit_label">Was Zoonk sich merkt</string>
-    <string name="memory_updated">Gedächtnis aktualisiert:</string>
+    <string name="memory_updated">Gedächtnis aktualisiert: %1$s</string>
     <plurals name="memory_updated_more">
         <item quantity="one">und %d weitere Änderung</item>
         <item quantity="other">und %d weitere Änderungen</item>

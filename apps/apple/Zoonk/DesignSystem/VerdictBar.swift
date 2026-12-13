@@ -384,13 +384,10 @@ struct VerdictBarAnswer: View {
       .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
   }
 
-  /// The answer read aloud after its label, as main's bar reads its hidden label first.
   nonisolated static func spoken(_ answer: String, missing: Bool = false) -> String {
-    let label =
-      missing
-      ? String(localized: "Missing:", table: "DesignSystem")
-      : String(localized: "Right answer:", table: "DesignSystem")
-    return "\(label) \(answer)"
+    missing
+      ? String(localized: "Missing: \(answer)", table: "DesignSystem")
+      : String(localized: "Right answer: \(answer)", table: "DesignSystem")
   }
 }
 

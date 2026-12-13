@@ -931,14 +931,6 @@ msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnVa
 msgstr "{title}：左側に{rowLabel}（{rowValues}）、上側に{columnLabel}（{columnValues}）が並び、各マスには対応する2つの数を掛けた値が入ります。"
 
 #: src/activities/combination-grid/grid-board.tsx
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-msgctxt "3nOd8f"
-msgid "Your answer:"
-msgstr "回答："
-
-#: src/activities/combination-grid/grid-board.tsx
 msgctxt "_RHUYG"
 msgid "Square {number}, {row} and {column}: empty"
 msgstr "{number}番のマス、{row}と{column}：空欄"
@@ -1013,11 +1005,6 @@ msgstr "最適な返答を聞く"
 msgctxt "_S1quG"
 msgid "A conversation: {scene}. Choose the reply that fits."
 msgstr "会話の場面：{scene}。適切な返答を選んでください。"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
-msgctxt "HArSl0"
-msgid "Best reply:"
-msgstr "最も適切な返答："
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
@@ -1110,11 +1097,6 @@ msgstr "解答を{count}ステップで示しています。間違っている�
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "間違っているのはステップ{number}です。"
-
-#: src/activities/find-error/find-error-explain.tsx
-msgctxt "psOwvR"
-msgid "Corrected:"
-msgstr "修正後："
 
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"
@@ -1378,13 +1360,6 @@ msgstr "{number}番："
 msgctxt "uilHxe"
 msgid "Pick a name"
 msgstr "名前を選ぶ"
-
-#: src/activities/labeled-diagram/diagram-slots.tsx
-#: src/activities/labeled-diagram/labeled-diagram-explain.tsx
-#: src/activities/pattern-table/pattern-row.tsx
-msgctxt "QAJ_Tl"
-msgid "Correct answer:"
-msgstr "正解："
 
 #: src/activities/labeled-diagram/diagram-slots.tsx
 msgctxt "vjLo-k"
@@ -2703,11 +2678,6 @@ msgctxt "LjV93h"
 msgid "Your first pick: <choice></choice>"
 msgstr "最初に選んだ答え：<choice></choice>"
 
-#: src/activities/step-solver/step-solver-step.tsx
-msgctxt "5SURVE"
-msgid "Right:"
-msgstr "正解："
-
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
 msgid "{label}: placed at {year}."
@@ -2966,12 +2936,6 @@ msgstr "訳してください"
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "ペアになるものを組み合わせてください。"
-
-#. Starts the explanation of why the learner's answer is wrong.
-#: src/components/not-quite-lead.tsx
-msgctxt "Ilqo6R"
-msgid "Not quite:"
-msgstr "少し違います："
 
 #: src/components/player-choice-scene.tsx
 msgctxt "akd-cv"
@@ -3260,22 +3224,6 @@ msgid "We couldn't explain it right now. Try again in a moment."
 msgstr "解説を作成できませんでした。少し待ってからもう一度試してください。"
 
 #: src/lesson/feedback/lesson-explain.tsx
-msgctxt "VM0Q1f"
-msgid "Right answer:"
-msgstr "正解："
-
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "こちらも正解です："
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "つづり："
-
-#: src/lesson/feedback/lesson-explain.tsx
 msgctxt "mhiTW7"
 msgid "Correct answer"
 msgstr "正解"
@@ -3284,16 +3232,6 @@ msgstr "正解"
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
 msgstr "要点を{met}項目押さえています（{total, plural, =0 {#項目中} other {#項目のうち}}）"
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "usytt1"
-msgid "Stated:"
-msgstr "含まれている点："
-
-#: src/lesson/feedback/lesson-key-points.tsx
-msgctxt "MhHpHs"
-msgid "Missing:"
-msgstr "足りない点："
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"

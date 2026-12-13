@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { FeedbackLine } from "../../_components/feedback-line";
 import { LessonRichText } from "../../rich-text/lesson-rich-text";
 import { type Drill } from "./drill-types";
 
@@ -27,7 +28,9 @@ export function DrillAnswerNotes({ drill, notSure, trap }: DrillAnswer) {
 
       {trap && (
         <p className="text-muted-foreground text-sm">
-          <span className="font-medium">{t("The trap:")}</span> <LessonRichText text={trap} />
+          <FeedbackLine kind="trap" labelClassName="font-medium">
+            <LessonRichText text={trap} />
+          </FeedbackLine>
         </p>
       )}
     </>

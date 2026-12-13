@@ -38,8 +38,10 @@ import com.zoonk.android.ui.components.DiffLines
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.richLine
 
 private fun LessonStep.question(): String? {
     if (isLanguageStep) return null
@@ -80,24 +82,26 @@ fun LessonExplain(
         val answer = shown.barAnswer()
         val right = result.correctAnswer.takeIf { result.checked && !result.isCorrect }
         val answerStyle = MaterialTheme.typography.titleLarge
-        val prefix = stringResource(R.string.verdict_right_answer)
         if (answer is BarAnswer.Diff) {
             val said = answer.parts.filter { it.kind != AnswerDiffKind.Wrong }.joinToString("") { it.text }
-            AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = "$prefix $said" }, style = answerStyle)
+            val description = stringResource(R.string.questions_right_answer, said)
+            AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = description }, style = answerStyle)
         } else if (right != null) {
+            val line = richLine(right)
+            val description = stringResource(R.string.questions_right_answer, line.spoken ?: line.text.text)
             RichText(
                 text = right,
-                modifier = Modifier.semantics { contentDescription = "$prefix $right" },
+                modifier = Modifier.semantics { contentDescription = description },
                 style = if (right.length > TITLE_LENGTH) answerStyle else MaterialTheme.typography.headlineLarge,
             )
         }
 
         if (result.isCorrect && result.checked) {
-            result.correctAnswer?.let { Labeled(stringResource(R.string.player_also_correct_label)) { RichText(it, style = reading) } }
+            result.correctAnswer?.let { FeedbackLine(R.string.player_also_correct_label, richLine(it)) }
         }
         if (!result.checked) result.correctAnswer?.let { RichText(it, style = reading) }
 
-        result.spelling?.let { Labeled(stringResource(R.string.player_spelled)) { RichText(it, style = reading) } }
+        result.spelling?.let { FeedbackLine(R.string.player_spelled, richLine(it)) }
 
         if (result.corrections.isNotEmpty()) {
             DiffLines(
@@ -120,17 +124,6 @@ fun LessonExplain(
     }
 }
 
-@Composable
-private fun Labeled(
-    label: String,
-    content: @Composable () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
-        content()
-    }
-}
-
 /** Main's "Explain my answer": after a failure or a limit the button stays, so the learner can ask again. */
 @Composable
 internal fun ExplainAnswer(
@@ -143,7 +136,12 @@ internal fun ExplainAnswer(
 
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (explanation is AnswerExplanation.Explained) {
-            Labeled(stringResource(R.string.player_explain_answer_title)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.player_explain_answer_title),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 RichText(text = explanation.text, style = MaterialTheme.typography.bodyLarge)
             }
         } else {
@@ -185,7 +183,12 @@ private fun KeyPoints(keyPoints: List<AnswerKeyPoint>) {
             style = MaterialTheme.typography.titleSmall,
         )
         keyPoints.forEach { point ->
-            val described = "${stringResource(if (point.met) R.string.player_stated else R.string.verdict_missing)} ${point.text}"
+            val line = richLine(point.text)
+            val described =
+                stringResource(
+                    if (point.met) R.string.player_stated else R.string.verdict_missing,
+                    line.spoken ?: line.text.text,
+                )
             Row(Modifier.clearAndSetSemantics { contentDescription = described }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(
                     painterResource(if (point.met) R.drawable.ic_check else R.drawable.ic_remove),

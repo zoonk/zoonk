@@ -24,7 +24,7 @@
   "memory_undo": "23bdc4e211dca854d156029f929e9e8a04f2a255217a461a8892710cc571b65a",
   "memory_undo_failed": "bc03323a8b3b496e40a8ab1a52c872d005fb60e154e65b71fd0091c3fb1a1db1",
   "memory_undo_retry": "7109a9a582ecc8dedb96aad158ae985938fa551348401e697802890565a60ad7",
-  "memory_updated": "e43d811b41b1c96275a8b20b96b47580069e0fa10bb49301f152cbb026687053",
+  "memory_updated": "b07c7441d0fb842472cb7513af0206e5a6531ffcf6edee52078b391f66eb194a",
   "memory_updated_more": "80d0da63e9f33e9646a7880960600015277717b141669a362fcde9637702687d",
   "memory_use": "75bce337c4e40cb0d1d4322aa4e70f9a34bcaa44164210cf6f8217de22d96512",
   "memory_use_description": "90100f9328a25bf7b8e09958f80f72de0cb6953674729ff9024372e04c151d18"
@@ -58,7 +58,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">실제 상황에 맞게 고쳐 주세요.</string>
     <string name="memory_edit_label">Zoonk가 기억하는 내용</string>
-    <string name="memory_updated">메모리 업데이트:</string>
+    <string name="memory_updated">메모리 업데이트: %1$s</string>
     <plurals name="memory_updated_more">
         <item quantity="other">그리고 변경 사항 %d개 더</item>
     </plurals>

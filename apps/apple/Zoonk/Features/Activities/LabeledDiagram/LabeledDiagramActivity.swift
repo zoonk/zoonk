@@ -362,8 +362,8 @@ private struct LabeledDiagramExplain: View {
   }
 
   private static func spoken(_ mixUp: LabeledDiagramFields.SpotMixUp) -> String {
-    let yours = String(localized: "Your answer:", table: "Activities")
-    let right = String(localized: "Correct answer:", table: "Activities")
-    return "\(yours) \(mixUp.placed) \(right) \(mixUp.label)"
+    let yours = String(localized: "Your answer: \(mixUp.placed)", table: "Activities")
+    let right = String(localized: "Correct answer: \(mixUp.label)", table: "Activities")
+    return "\(yours) \(right)"
   }
 }

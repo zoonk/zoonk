@@ -2090,61 +2090,61 @@
         }
       }
     },
-    "Also correct:" : {
-      "comment" : "After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.",
+    "Also correct: %@" : {
+      "comment" : "The lesson's version of a sentence the learner got right in another order.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auch richtig:"
+            "value" : "Auch richtig: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También es correcto:"
+            "value" : "También es correcto: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Également correct :"
+            "value" : "Également correct : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anche questa è corretta:"
+            "value" : "Anche questa è corretta: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "こちらも正解です："
+            "value" : "こちらも正解です：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 문장도 맞아요:"
+            "value" : "이 문장도 맞아요: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inna poprawna wersja:"
+            "value" : "Inna poprawna wersja: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Também está certo:"
+            "value" : "Também está certo: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu da doğru:"
+            "value" : "Bu da doğru: %@"
           }
         }
       }
@@ -7442,64 +7442,6 @@
         }
       }
     },
-    "Missing:" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fehlt:"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falta:"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manquant :"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mancante:"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "足りない点："
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "빠진 내용:"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brakuje:"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faltou:"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eksik:"
-          }
-        }
-      }
-    },
     "Move a line" : {
       "localizations" : {
         "de" : {
@@ -10474,60 +10416,60 @@
         }
       }
     },
-    "Spelled:" : {
+    "Spelled: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schreibweise:"
+            "value" : "Schreibweise: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se escribe:"
+            "value" : "Se escribe: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orthographe :"
+            "value" : "Orthographe : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si scrive:"
+            "value" : "Si scrive: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "つづり："
+            "value" : "つづり：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "철자:"
+            "value" : "철자: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pisownia:"
+            "value" : "Pisownia: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escrita correta:"
+            "value" : "Escrita correta: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yazılışı:"
+            "value" : "Yazılışı: %@"
           }
         }
       }
@@ -10768,60 +10710,60 @@
         }
       }
     },
-    "Stated:" : {
+    "Stated: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genannt:"
+            "value" : "Genannt: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mencionado:"
+            "value" : "Mencionado: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mentionné :"
+            "value" : "Mentionné : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presente:"
+            "value" : "Presente: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "含まれている点："
+            "value" : "含まれている点：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "포함한 내용:"
+            "value" : "포함한 내용: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uwzględniono:"
+            "value" : "Uwzględniono: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mencionado:"
+            "value" : "Mencionado: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belirtildi:"
+            "value" : "Belirtildi: %@"
           }
         }
       }
