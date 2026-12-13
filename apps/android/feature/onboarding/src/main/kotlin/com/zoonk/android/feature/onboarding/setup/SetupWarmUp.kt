@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +34,10 @@ import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.rememberWaitQuiz
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LayoutPart
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.layoutPart
 
 internal val LocalSetupWarmUp = compositionLocalOf<WarmUpStore?> { null }
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
@@ -64,7 +68,6 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
     onRetry: (() -> Unit)? = null,
     next: PlanNext? = null,
     waitSurface: String = surface.value,
-    /** A stopped run's Try again is the bar's, as the wait's [GenerationWait] says with its own `retryInBar`. */
     retryInBar: Boolean = false,
     skip: (@Composable () -> Unit)? = null,
     progress: @Composable (Float) -> Unit,
@@ -80,7 +83,12 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
     val shownProgress: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(WAIT_GAP)) {
             progress(share)
-            first?.let { FirstLessonRow(it) }
+            first?.let {
+                Column(Modifier.layoutPart(LayoutPart.WAIT, LayoutPart.Part.Row)) {
+                    HorizontalDivider()
+                    FirstLessonRow(it)
+                }
+            }
         }
     }
     val layout = LocalSetupLayout.current
@@ -180,11 +188,15 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
 @Composable
 private fun FirstLessonRow(lesson: GenerationFirstLesson) {
     val settled = lesson.ready || lesson.done
+    val label = stringResource(R.string.warm_up_first_lesson)
+    val title = lesson.title
+    if (title != null) SectionHeader(label, Modifier.padding(top = 16.dp))
     com.zoonk.android.ui.components.ListRow(
-        headline = {
-            Text(
-                stringResource(R.string.warm_up_first_lesson),
-                modifier =
+        headline = { Text(title ?: label) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        leading = {
+            if (settled) {
+                val announcement =
                     if (lesson.ready && !lesson.done) {
                         val ready = stringResource(R.string.warm_up_first_lesson_ready)
                         Modifier.clearAndSetSemantics {
@@ -193,14 +205,9 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
                         }
                     } else {
                         Modifier
-                    },
-            )
-        },
-        modifier = Modifier.bleed(LIST_ITEM_INSET),
-        leading = {
-            if (settled) {
+                    }
                 com.zoonk.android.ui.components
-                    .DoneMark()
+                    .DoneMark(announcement)
             } else if (!lesson.stopped) {
                 androidx.compose.material3.CircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
@@ -210,7 +217,6 @@ private fun FirstLessonRow(lesson: GenerationFirstLesson) {
             }
         },
         supporting = {
-            lesson.title?.let { Text(it) }
             if (lesson.ready && !lesson.done) return@ListRow
             Text(
                 stringResource(

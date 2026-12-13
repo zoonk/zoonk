@@ -63,7 +63,7 @@ fun GenerationWait(
     /** When the wait began ([System.currentTimeMillis]), so a screen that takes over another's wait goes on from its bar. */
     since: Long? = null,
     share: Float? = null,
-    retryInBar: Boolean = false,
+    barHasMainAction: Boolean = false,
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Column(
@@ -74,7 +74,7 @@ fun GenerationWait(
             val stoppedPlan = run.isStopped && kind == GenerationKind.Curriculum && header != null
             if (stoppedPlan) {
                 Column(Modifier.semantics { liveRegion = LiveRegionMode.Assertive }, content = requireNotNull(header))
-                if (!retryInBar && onRetry != null) {
+                if (barHasMainAction && onRetry != null) {
                     OutlinedButton(
                         onClick = onRetry,
                         modifier = Modifier.fillMaxWidth(),
@@ -84,6 +84,7 @@ fun GenerationWait(
                 GenerationFailureNotice(
                     run.failure ?: GenerationFailure.Generation,
                     onRetry,
+                    barHasMainAction = barHasMainAction,
                     standalone = kind != GenerationKind.Lesson && kind != GenerationKind.Challenge,
                 )
             }
@@ -93,8 +94,19 @@ fun GenerationWait(
             val shown = share ?: rememberGenerationProgress(kind, run, since)
             val weights = progress.phases.map { it.phase.seconds }
             val name = stringResource(kind.label)
-            WaitProgress(name, shown, weights, progress.phases.map { it.status })
-            val activity = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
+            // Reading has no reported steps. Its built-plan phase only sets the meter's starting point.
+            val reading = kind == GenerationKind.NoticeReading || kind == GenerationKind.GuideReading
+            if (reading) {
+                WaitProgress(name, shown, listOf(weights.sum()), listOf(progress.phases.last().status))
+            } else {
+                WaitProgress(name, shown, weights, progress.phases.map { it.status })
+            }
+            val activity =
+                progress.phases.firstOrNull { !reading && it.status == PhaseStatus.Active }?.let {
+                    stringResource(
+                        it.phase.label,
+                    )
+                }
             val remaining = weights.sum() * (1 - shown)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -230,6 +242,7 @@ fun GenerationFailureNotice(
     title: String? = null,
     description: String? = null,
     standalone: Boolean = false,
+    barHasMainAction: Boolean = false,
 ) {
     // Main's two failures read as one: the failure was ours, and Try again is the way on.
     val (icon, titleRes, descriptionRes) =
@@ -257,7 +270,12 @@ fun GenerationFailureNotice(
             if (onRetry != null) {
                 val reconnect = failure == GenerationFailure.Connection
                 val label = stringResource(if (reconnect) R.string.generation_reconnect else R.string.generation_try_again)
-                OutlinedButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) { Text(label) }
+                val action = Modifier.padding(top = 8.dp).fillMaxWidth()
+                if (standalone && !barHasMainAction) {
+                    Button(onClick = onRetry, modifier = action) { Text(label) }
+                } else {
+                    OutlinedButton(onClick = onRetry, modifier = action) { Text(label) }
+                }
             }
         }
     }
