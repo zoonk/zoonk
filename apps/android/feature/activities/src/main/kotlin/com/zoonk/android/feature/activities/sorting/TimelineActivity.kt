@@ -188,10 +188,7 @@ private fun TimelineQuestion(props: ActivityProps) {
     val unplaced = fields.events.filter { event -> placements.none { it.first == event.id } }
     val trayEvent = fields.events.firstOrNull { it.id == dragId } ?: unplaced.firstOrNull()
 
-    fun place(
-        id: String,
-        year: Long?,
-    ) {
+    val place = { id: String, year: Long? ->
         val next =
             when {
                 year == null -> placements.filter { it.first != id }
@@ -233,7 +230,7 @@ private fun TimelineQuestion(props: ActivityProps) {
             formatYear = formatYear,
             focus = focus,
             onTrack = { track = it },
-            onMove = ::place,
+            onMove = place,
             activeId = focusId ?: placements.lastOrNull()?.first,
             onPick = { focusId = it },
         )
