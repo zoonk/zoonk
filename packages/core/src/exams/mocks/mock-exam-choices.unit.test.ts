@@ -194,10 +194,39 @@ describe("a mock of an exam whose general part changes by specialty", () => {
     (area) => bank(area, { count: 65, skills: 5 }),
   );
 
-  function seat(choices: readonly ExamChoice[]) {
+  /** The essay sits in the same afternoon, and the notice names the sitting after both tests. */
+  const sameSitting: ExamStructure = {
+    ...tjpb,
+    mock: {
+      ...tjpb.mock!,
+      sections: [
+        {
+          day: 1,
+          kind: "objective",
+          minutes: 300,
+          name: "Prova Objetiva e Prova Discursiva",
+          questions: 60,
+        },
+      ],
+      timeLimitMinutes: 300,
+    },
+    subjects: [
+      ...tjpb.subjects,
+      {
+        citation,
+        group: "Prova Discursiva",
+        name: "Prova Discursiva",
+        questions: null,
+        topics: [],
+        weight: null,
+      },
+    ],
+  };
+
+  function seat(choices: readonly ExamChoice[], structure = tjpb) {
     const chosen = toChosenStructure({
       picks: { examChoices: choices, examSubjects: [] },
-      structure: tjpb,
+      structure,
     });
 
     const [full] = listMockOptions({
@@ -216,5 +245,9 @@ describe("a mock of an exam whose general part changes by specialty", () => {
   it("offers before the pick only what every candidate sits, so the mock can start", () => {
     expect(seat([])).toStrictEqual([10, 10]);
     expect(seat([{ group: "Especialidade", subjects: ["Contabilidade"] }])).toStrictEqual([60, 60]);
+  });
+
+  it("offers before the pick only what every candidate sits when the essay names the sitting", () => {
+    expect(seat([], sameSitting)).toStrictEqual([10, 10]);
   });
 });

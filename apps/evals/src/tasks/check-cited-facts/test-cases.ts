@@ -81,7 +81,70 @@ const CACD_POLITICS =
 const CACD_LAW =
   "Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Direito | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
 
+const CACD_HISTORY =
+  "Aplicação da prova escrita de História do Brasil (tarde) … 25/4/2026 … História do Brasil | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
+
+const CACD_GEOGRAPHY =
+  "Aplicação da prova escrita de Geografia (tarde) … 26/4/2026 … Geografia | 5 horas | Duas questões discursivas de até 60 linhas e valor de 30,00 pontos cada | 60,00 … 5.1 A prova objetiva da Primeira Fase será constituída de 240 itens, conforme o quadro a seguir: … 5.13.2 A nota em cada item do tipo CERTO ou ERRADO de cada questão, feita com base nas marcações da folha de respostas, será igual a: a) 1,00 ponto, caso a resposta do candidato esteja em concordância com o gabarito oficial definitivo da prova; b) 0,25 ponto negativo … 5.13.4 Será reprovado na prova objetiva e eliminado do concurso público o candidato que obtiver nota final na prova objetiva inferior a 120,00 pontos. … 6.8.10 Serão considerados aprovados na Segunda Fase os candidatos que tenham alcançado, pelo menos, 480,00 pontos na soma das notas obtidas nas provas escritas que compõem essa fase (Língua Portuguesa, Língua Inglesa, História do Brasil, Política Internacional, Geografia, Economia, Direito, Língua Espanhola ou … Aplicação da prova escrita de Língua Portuguesa (manhã) … 25/4/2026 … Aplicação da prova escrita de Língua Inglesa (manhã) … 26/4/2026 … Aplicação da prova escrita de Política Internacional (manhã) … 2/5/2026 … Aplicação da prova escrita de Direito (manhã) … 3/5/2026 … Aplicação da prova objetiva da Primeira Fase … 29/3/2026";
+
+/** A written task's lines with the rule that makes it handwritten: a pen or ink every answer sheet is filled in with. */
+const EGE_INK_LINES = [
+  "Максимальный первичный балл за выполнение каждого из заданий с развёрнутым ответом 22 и 23 составляет 2 балла; за выполнение заданий 21, 24 и 25 – 3 балла; задания 26 – 4 балла.",
+  "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+  "Все бланки ЕГЭ заполняются яркими чёрными чернилами.",
+  "Электрическое поле. Законы постоянного тока. Магнитное поле. Электромагнитная индукция. Электромагнитные колебания.",
+].join(" … ");
+
+const TJPB_PEN_LINES = [
+  "10.7 Para todos os cargos, a Prova Discursiva consistirá de 1 (uma) Questão Discursiva, na modalidade Estudo de Caso, com 30 (trinta) linhas, valendo 40 (quarenta) pontos, que versará sobre conteúdo integrante da área de Conhecimentos Específicos do respectivo cargo, constante do conteúdo programático deste Edital.",
+  "10.7.3 Será atribuída nota zero à Prova Discursiva: … e) Não for redigida com caneta de tinta azul ou preta;",
+].join(" … ");
+
+/** A pen or pencil rule for other answers says nothing about how the written task is answered. */
+const ANSWER_CARD_LINES = [
+  "9.2 O candidato deverá transcrever as respostas da prova objetiva para o cartão-resposta, utilizando caneta esferográfica de tinta preta.",
+  "9.5 A redação, de 20 a 30 linhas, valerá 20,00 pontos.",
+].join(" … ");
+
+const PENCIL_LINES = [
+  "Use a pencil to complete the Listening and Reading answer sheets.",
+  "In Writing Task 2, test takers write an essay of at least 250 words.",
+].join(" … ");
+
 export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams>[] = [
+  {
+    expected: {
+      supportedIds: ["mock.sections.0.tasks.4.handwritten", "mock.sections.1.tasks.0.handwritten"],
+    },
+    id: "handwritten-from-a-pen-or-ink-rule",
+    language: "ru",
+    origin: "production",
+    userInput: {
+      facts: [
+        {
+          id: "mock.sections.0.tasks.4.handwritten",
+          passage: EGE_INK_LINES,
+          statement: "Задание 25 с развёрнутым ответом is handwritten",
+        },
+        {
+          id: "mock.sections.1.tasks.0.handwritten",
+          passage: TJPB_PEN_LINES,
+          statement:
+            "Questão Discursiva na modalidade Estudo de Caso sobre conteúdo integrante da área de Conhecimentos Específicos do respectivo cargo is handwritten",
+        },
+        {
+          id: "mock.sections.2.tasks.0.handwritten",
+          passage: ANSWER_CARD_LINES,
+          statement: "Redação de 20 a 30 linhas is handwritten",
+        },
+        {
+          id: "mock.sections.3.tasks.0.handwritten",
+          passage: PENCIL_LINES,
+          statement: "Writing Task 2: an essay of at least 250 words is handwritten",
+        },
+      ],
+    },
+  },
   {
     expected: {
       supportedIds: [
@@ -345,7 +408,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.5",
           passage: PTE_LINES[1],
           statement:
-            "Question format: multiple-choice questions, answered by picking among given options or by picking words or items in a text",
+            "Question format: questions answered by picking from what is shown, such as among options",
         },
         {
           id: "formats.5.description",
@@ -357,7 +420,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.6",
           passage: PTE_LINES[2],
           statement:
-            "Question format: multiple-choice questions, answered by picking among given options or by picking words or items in a text",
+            "Question format: questions answered by picking from what is shown, such as among options",
         },
         {
           id: "formats.6.description",
@@ -369,7 +432,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.6.partialCredit",
           passage: PTE_LINES[3],
           statement:
-            'In multiple-choice questions, answered by picking among given options or by picking words or items in a text ("Task … The transcript of a recording appears on the screen. While listening to the recording, identify the words in the transcript that differ from what is said.") that ask for several options, each right pick earns a mark and each wrong pick loses one',
+            'In questions answered by picking from what is shown, such as among options ("Task … The transcript of a recording appears on the screen. While listening to the recording, identify the words in the transcript that differ from what is said.") that ask for several options, each right pick earns a mark and each wrong pick loses one',
         },
         {
           id: "formats.7",
@@ -427,13 +490,13 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.2.count",
           passage: JEE_LINES[0],
           statement:
-            'Number of questions answered with a number ("• The answer to each question is a NUMERICAL VALUE.") in its section: 4',
+            'Number of questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one ("• The answer to each question is a NUMERICAL VALUE.") in its section: 4',
         },
         {
           id: "formats.3",
           passage: JEE_LINES[1],
           statement:
-            "Question format: multiple-choice questions, answered by picking among given options or by picking words or items in a text, 4 options each",
+            "Question format: questions answered by picking from what is shown, such as among options, 4 options each",
         },
         {
           id: "formats.3.description",
@@ -445,7 +508,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "formats.3.count",
           passage: JEE_LINES[2],
           statement:
-            'Number of multiple-choice questions, answered by picking among given options or by picking words or items in a text ("• FOUR options are given in each Multiple Choice Question based on List-I and List-II and ONLY ONE of these four options satisfies the condition asked in the Multiple Choice Question.") in its section: 4',
+            'Number of questions answered by picking from what is shown, such as among options ("• FOUR options are given in each Multiple Choice Question based on List-I and List-II and ONLY ONE of these four options satisfies the condition asked in the Multiple Choice Question.") in its section: 4',
         },
         {
           id: "rules.0",
@@ -747,6 +810,8 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
         "mock.sections.5.minutes",
         "mock.sections.7.day",
         "mock.sections.7.minutes",
+        "mock.sections.9.day",
+        "mock.sections.10.day",
       ],
     },
     id: "multi-day-schedule-by-date-and-an-untimed-part",
@@ -768,7 +833,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "mock.sections.5.day",
           passage: CACD_POLITICS,
           statement:
-            'Timed part of the exam "Prova escrita de Política Internacional" is on exam day 4: it takes place on 2026-05-02, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+            'Timed part of the exam "Prova escrita de Política Internacional" takes place on 2026-05-02',
         },
         {
           id: "mock.sections.5.minutes",
@@ -780,7 +845,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
           id: "mock.sections.6.day",
           passage: CACD_POLITICS,
           statement:
-            'Timed part of the exam "Prova escrita de Política Internacional" is on exam day 3: it takes place on 2026-04-26, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+            'Timed part of the exam "Prova escrita de Política Internacional" takes place on 2026-04-26',
         },
         {
           id: "mock.sections.6.minutes",
@@ -791,8 +856,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
         {
           id: "mock.sections.7.day",
           passage: CACD_LAW,
-          statement:
-            'Timed part of the exam "Prova escrita de Direito" is on exam day 5: it takes place on 2026-05-03, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-04-26, 2026-05-02, 2026-05-03',
+          statement: 'Timed part of the exam "Prova escrita de Direito" takes place on 2026-05-03',
         },
         {
           id: "mock.sections.7.minutes",
@@ -803,14 +867,82 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
         {
           id: "mock.sections.8.day",
           passage: CACD_LAW,
-          statement:
-            'Timed part of the exam "Prova escrita de Direito" is on exam day 5: it takes place on 2026-05-03, and the exam takes place on these dates, in order: 2026-03-29, 2026-04-25, 2026-05-03',
+          statement: 'Timed part of the exam "Prova escrita de Direito" takes place on 2026-05-02',
         },
         {
           id: "mock.sections.8.minutes",
           passage: CACD_LAW,
           statement:
             'Timed part of the exam "Prova escrita de Direito" on 2026-05-02 lasts 300 minutes',
+        },
+        {
+          id: "mock.sections.9.day",
+          passage: CACD_HISTORY,
+          statement:
+            'Timed part of the exam "Prova escrita de História do Brasil" takes place on 2026-04-25',
+        },
+        {
+          id: "mock.sections.10.day",
+          passage: CACD_GEOGRAPHY,
+          statement:
+            'Timed part of the exam "Prova escrita de Geografia" takes place on 2026-04-26',
+        },
+        {
+          id: "mock.sections.11.day",
+          passage: CACD_GEOGRAPHY,
+          statement:
+            'Timed part of the exam "Prova escrita de Geografia" takes place on 2026-04-25',
+        },
+      ],
+    },
+  },
+  {
+    // Production dropped these: SAT's student-produced responses, CISSP's multiple choice and the
+    // SAT's adaptive modules. A module split with no word on adaptivity stays unsupported.
+    expected: { supportedIds: ["formats.0", "formats.0.count", "formats.1", "mock.adaptive"] },
+    id: "two-formats-one-passage-and-adaptive-modules",
+    language: "en",
+    userInput: {
+      facts: [
+        {
+          id: "formats.0",
+          passage:
+            "About 75% of questions in the Math section use the same four-option multiple-choice format, while the remainder use the student-produced response (SPR) format.",
+          statement:
+            "Question format: questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one",
+        },
+        {
+          id: "formats.0.count",
+          passage:
+            "Discrete; four-option multiple‑choice (≈75%) and student‑produced response (SPR) (≈25%)",
+          statement:
+            'Share of the questions in its section that are questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one ("Discrete; four-option multiple‑choice (≈75%) and student‑produced response (SPR) (≈25%)"): about 25%',
+        },
+        {
+          id: "formats.1",
+          passage: "| Item format | Multiple choice and advanced item types |",
+          statement:
+            "Question format: questions answered by picking from what is shown, such as among options",
+        },
+        {
+          id: "formats.2",
+          passage: "Paper 2 consists of three essays, each answered in about 600 words.",
+          statement:
+            "Question format: questions the candidate answers by entering an answer of their own, such as a number, rather than choosing one",
+        },
+        {
+          id: "mock.adaptive",
+          passage:
+            "In a multistage adaptive SAT Suite test, each test section (Reading and Writing; Math) is divided into two equal-length and separately timed stages, each composed of a module of questions. … The questions in this second module are broadly targeted to the test taker’s achievement level based on how they perform in the first module; questions are either (on average) higher difficulty or lower difficulty than questions in the first module.",
+          statement:
+            "The exam is adaptive: which questions a later module or section asks depends on how the candidate did on an earlier one",
+        },
+        {
+          id: "mock.adaptive.unstated",
+          passage:
+            "Each section is divided into 2 equal-length modules, and there is a 10-minute break between the Reading and Writing section and the Math section.",
+          statement:
+            "The exam is adaptive: which questions a later module or section asks depends on how the candidate did on an earlier one",
         },
       ],
     },

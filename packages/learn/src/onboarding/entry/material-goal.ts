@@ -1,10 +1,12 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type AttachBound, type AttachedSource, type SentMaterial } from "../onboarding-actions";
 import { type MaterialIntent } from "./material-intent";
+import { type MaterialStorage, keepStartMaterial } from "./unsent-material";
 import { type SettledRead, settleReads } from "./use-follow-reading";
 
 /** What a chip draws as its mark; a draft brought back from the server says none. */
@@ -30,8 +32,26 @@ export type StartAttachment = AttachedSource & {
 };
 
 /** What the learner attached on Start; editing a draft brings back its own, with what this visit knew. */
-export function useStartMaterial() {
-  const [attached, setAttached] = useState<StartAttachment[]>([]);
+export function useStartMaterial({
+  restore: restoreEntry,
+  unsent,
+}: {
+  restore: boolean;
+  unsent?: MaterialStorage;
+}) {
+  const question = useRef<HTMLTextAreaElement>(null);
+  const [attached, setAttached] = useState<StartAttachment[]>(() => unsent?.sources ?? []);
+  const t = useExtracted();
+  // oxlint-disable-next-line react/hook-use-state -- The revision belongs to this visit, even as the entry screen unmounts.
+  const [storage] = useState(() => unsent && keepStartMaterial(unsent, restoreEntry));
+
+  const clear = () => {
+    void storage?.save([], "").then((saved) => {
+      if (!saved) {
+        showErrorToast(t("We couldn't save your material."));
+      }
+    });
+  };
 
   const restore = (draft: Pick<OnboardingDraftView, "sources">) =>
     setAttached((current) =>
@@ -49,7 +69,7 @@ export function useStartMaterial() {
   const settle = (settled: SettledRead[]) =>
     setAttached((current) => settleReads({ settled, sources: current }));
 
-  return { attached, markMissing, restore, setAttached, settle };
+  return { attached, clear, markMissing, question, restore, setAttached, settle, storage };
 }
 
 export type StartMaterial = ReturnType<typeof useStartMaterial>;
@@ -82,7 +102,7 @@ export function useSubmitGoal({
   understand,
 }: {
   material: Pick<StartMaterial, "restore">;
-  onAsk: () => void;
+  onAsk: (words: string) => void;
   onChoose: () => void;
   understand: (input: { goal: string; material: SentMaterial; words?: string }) => void;
 }) {
@@ -103,7 +123,7 @@ export function useSubmitGoal({
     }
 
     if (attached.length > 0 && intent === "questions") {
-      onAsk();
+      onAsk(typed);
       return;
     }
 
@@ -124,5 +144,17 @@ export function useSubmitGoal({
     understand({ goal, material: sourceIds.length > 0 ? { sourceIds } : {} });
   };
 
-  return { rewrite, submit };
+  const replace = (draft: OnboardingDraftView, sources: AttachedSource[]) => {
+    restore({ sources });
+
+    understand({
+      goal: draft.prompt,
+      material: {
+        materialIntent: draft.materialIntent ?? undefined,
+        sourceIds: sources.map((source) => source.id),
+      },
+    });
+  };
+
+  return { replace, rewrite, submit };
 }

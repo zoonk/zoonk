@@ -1,4 +1,5 @@
 import { withLearnerVisual } from "../../library/quality/learner-visual";
+import { hideMatchPairs } from "../../player/contracts/match-order";
 import { hideAnswerOrder } from "../../player/contracts/word-bank-order";
 import { showInOrder } from "../../sessions/_utils/shown-order";
 import {
@@ -12,6 +13,11 @@ type Exercise = PlayableLanguageStep["exercise"];
 function showExercise({ exercise, seed }: { exercise: Exercise; seed: string }): Exercise {
   const { content } = exercise;
 
+  const right = showInOrder({
+    items: exercise.matchColumnsRightItems,
+    seed: `${seed}:matchColumns`,
+  });
+
   return {
     ...exercise,
     content:
@@ -19,10 +25,8 @@ function showExercise({ exercise, seed }: { exercise: Exercise; seed: string }):
         ? { ...content, options: showInOrder({ items: content.options, seed: `${seed}:options` }) }
         : content,
     fillBlankOptions: showInOrder({ items: exercise.fillBlankOptions, seed: `${seed}:fillBlank` }),
-    matchColumnsRightItems: showInOrder({
-      items: exercise.matchColumnsRightItems,
-      seed: `${seed}:matchColumns`,
-    }),
+    matchColumnsRightItems:
+      "pairs" in content ? hideMatchPairs({ pairs: content.pairs, right }) : right,
     translationOptions: showInOrder({
       items: exercise.translationOptions,
       seed: `${seed}:translation`,

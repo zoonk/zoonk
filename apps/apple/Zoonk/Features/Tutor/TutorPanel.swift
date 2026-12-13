@@ -4,12 +4,14 @@ import SwiftUI
 /// `TutorAskButton`.
 struct TutorPanel: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.locale) private var locale
   @Environment(\.legibilityWeight) private var legibilityWeight
+  @Environment(\.stacksContent) private var isStacked
   @Environment(LearnerSummaryStore.self) private var summary
   @Environment(TutorStore.self) private var tutor
 
   let scope: TutorScope
-  var quote: String?
+  var quote: LessonTutorQuote?
   var isPane = false
   /// Main's offer when the learner seems stuck: the suggestion waits in the composer.
   var draft: TutorDraft?
@@ -19,50 +21,42 @@ struct TutorPanel: View {
       thread
     } else {
       NavigationStack {
-        thread
+        sheetThread
           .navigationTitle(Text(verbatim: name))
-          .navigationSubtitle(scope.panelDescription)
           .navigationBarTitleDisplayMode(.inline)
           .sheetClose { dismiss() }
       }
       .zoonkSheet()
-      .presentationDetents([Self.opening, .large])
-      .presentationBackgroundInteraction(.enabled(upThrough: Self.opening))
+      .presentationDetents(isStacked ? [.large] : [Self.opening, .large])
+      .presentationBackgroundInteraction(isStacked ? .disabled : .enabled(upThrough: Self.opening))
       .closesOnNavigation()
     }
   }
 
-  private var title: Text {
-    Text(
-      "Ask \(name)", tableName: "Tutor")
+  @ViewBuilder private var sheetThread: some View {
+    if scope.callTopic != nil, quote == nil {
+      thread.navigationSubtitle(scope.panelDescription)
+    } else {
+      thread
+    }
   }
 
   private var thread: some View {
-    // In a sheet the suggestions open the conversation, as main's do; beside a lesson they wait by
-    // the composer, as main's side panel does.
-    TutorThreadView(scope: scope, suggestions: isPane ? nil : [], draft: draft) {
+    TutorThreadView(scope: scope, draft: draft) {
       if isPane {
-        VStack(alignment: .leading, spacing: 8) {
-          title
-            .typeStyle(.body.weight(.semibold))
-            .accessibilityAddTraits(.isHeader)
-
-          scope.panelDescription
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
+        Text(verbatim: name)
+          .typeStyle(.body.weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
       }
 
       if let quote {
-        let question = LessonRichText.typeset(quote)
+        let line = quoteLine(quote)
 
-        quoteLine(question.quoted(spoken: false, legibility: legibilityWeight))
+        RichInlineText(line)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-          .lineLimit(3)
-          .accessibilityLabel(
-            quoteLine(question.quoted(spoken: true, legibility: legibilityWeight))
-          )
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Text(verbatim: line.said))
           .padding(.leading, 10)
           .overlay(alignment: .leading) {
             Rectangle()
@@ -71,30 +65,35 @@ struct TutorPanel: View {
           }
       }
 
-      if conversation.turns.isEmpty, conversation.asking == nil {
-        intro
+      if conversation.turns.isEmpty, conversation.asking == nil, !loadFailed {
+        let buddy = summary.summary.value?.buddy ?? BuddyLook()
+        let layout =
+          isPane
+          ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+          : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+
+        layout {
+          if isPane {
+            BuddyFigure(look: buddy)
+              .accessibilityHidden(true)
+          } else {
+            BuddyCharacter(look: buddy, crop: .face)
+              .frame(width: 32, height: 32)
+              .accessibilityHidden(true)
+          }
+
+          Text("\(name) is an AI study buddy and can make mistakes.", tableName: "Tutor")
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+        }
       }
     }
   }
 
-  private var intro: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      VStack(alignment: .leading, spacing: 12) {
-        BuddyFigure(look: summary.summary.value?.buddy ?? BuddyLook())
-          .accessibilityHidden(true)
-
-        Text("\(name) is an AI study buddy and can make mistakes.", tableName: "Tutor")
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
-
-      if !isPane {
-        TutorSuggestionChips(conversation: conversation, suggestions: scope.suggestions)
-      }
-    }
+  private var loadFailed: Bool {
+    if case .failed = conversation.thread.state { true } else { false }
   }
 
-  /// Main's sheet opens at 70% of the screen, so the welcome's suggestions show above the composer.
   private static let opening = PresentationDetent.fraction(0.7)
 
   private var conversation: TutorConversation {
@@ -105,16 +104,45 @@ struct TutorPanel: View {
     summary.buddyDisplayName
   }
 
-  private func quoteLine(_ question: Text) -> Text {
-    if scope.isAboutCheckedAnswer {
-      return Text("About your answer to “\(question)”", tableName: "Tutor")
+  private func quoteLine(_ quote: LessonTutorQuote) -> RichInline {
+    func response(_ value: RichInline) -> RichInline {
+      var result = value
+      result.text.foregroundColor = Color(.foreground)
+      result.text.font = TypeStyle.note.weight(.medium).runFont(legibility: legibilityWeight)
+      return result
     }
 
-    return Text(
-      "About “\(question)”", tableName: "Tutor",
-      comment:
-        "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
-    )
+    let question = LessonRichText.typeset(quote.subject)
+    let format: LocalizedStringResource
+    let values: [RichInline]
+    switch quote.answer {
+    case .checked:
+      format = LocalizedStringResource(
+        "About your answer to “\(placeholder: .object)”", table: "Tutor", locale: locale)
+      values = [question]
+    case .picked(let text):
+      format = LocalizedStringResource(
+        "You picked \(placeholder: .object) on “\(placeholder: .object)”", table: "Tutor",
+        locale: locale,
+        comment: "The learner’s displayed choice followed by the lesson question or prompt.")
+      values = [response(LessonRichText.typeset(text)), question]
+    case .written(let text):
+      format = LocalizedStringResource(
+        "You wrote \(placeholder: .object) on “\(placeholder: .object)”", table: "Tutor",
+        locale: locale,
+        comment:
+          "The learner’s displayed typed or spoken answer followed by the lesson question or prompt."
+      )
+      values = [response(RichInline(text: AttributedString(text))), question]
+    case nil:
+      format = LocalizedStringResource(
+        "About “\(placeholder: .object)”", table: "Tutor", locale: locale,
+        comment:
+          "Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen."
+      )
+      values = [question]
+    }
+    return RichInline(localized: format, inserting: values)
   }
 }
 

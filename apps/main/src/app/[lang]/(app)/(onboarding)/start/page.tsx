@@ -30,10 +30,10 @@ function readParam(value: string | string[] | undefined): string | null {
 }
 
 async function reviewCard(
-  draft: NonNullable<React.ComponentProps<typeof StartClient>["initialDraft"]>,
+  draft: React.ComponentProps<typeof StartClient>["initialDraft"],
   review: string | null,
 ) {
-  if (!draft.goalId || draft.goalId !== review?.split(",")[0]) {
+  if (!draft?.goalId || draft.goalId !== review?.split(",")[0]) {
     return null;
   }
 
@@ -60,20 +60,17 @@ async function reviewCard(
 async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
   const [language, query] = await Promise.all([lang(), searchParams]);
 
-  const { allowance, canAttach, draft, goalLimit, hasSession, needsAccount } = await loadStartView(
-    readParam(query[DRAFT_PARAM]),
-  );
+  const restore = ![PLAN_PARAM, GOAL_PARAM, START_AGAIN_PARAM].some((key) => query[key]);
 
-  const confirmation = draft?.goalId ? await reviewCard(draft, readParam(query.review)) : null;
+  const { allowance, canAttach, draft, goalLimit, hasSession, needsAccount, unsent } =
+    await loadStartView(readParam(query[DRAFT_PARAM]), restore);
 
-  if (draft?.goalId && !confirmation) {
-    redirect({ href: `/start/${draft.goalId}`, locale: language });
-  }
+  const confirmation = await reviewCard(draft, readParam(query.review));
 
-  // A guest can't start another goal, so their goal still being set up is what this page means.
-  const setup = needsAccount && !confirmation ? await findGoalInSetup() : null;
+  // A guest who can't start another goal returns to their unfinished setup.
+  const setup = draft?.goalId ?? (needsAccount ? await findGoalInSetup() : null);
 
-  if (setup) {
+  if (setup && !confirmation) {
     redirect({ href: `/start/${setup}`, locale: language });
   }
 
@@ -88,7 +85,7 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
       <StartClient
         // "Start over" comes back here with a new key, so nothing typed before is kept, and
         // opening another draft, or a link with other words or another plan, shows those.
-        key={`${readParam(query[START_AGAIN_PARAM]) ?? "start"}:${draft?.id ?? ""}:${goal}:${plan ?? ""}`}
+        key={`${unsent?.owner ?? ""}:${readParam(query[START_AGAIN_PARAM]) ?? "start"}:${draft?.id ?? ""}:${goal}:${plan ?? ""}`}
         allowance={allowance}
         canAttach={canAttach}
         confirmation={confirmation}
@@ -96,6 +93,7 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
         goalLimit={goalLimit}
         initialDraft={draft}
         needsAccount={needsAccount}
+        unsent={draft && unsent?.sources.length ? null : unsent}
         planId={plan && isUuid(plan) ? plan : null}
       />
     </OnboardingPage>

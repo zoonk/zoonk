@@ -15,11 +15,11 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
-import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { getMenu } from "@/lib/menu";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
+import { getLessonAgainHref } from "@/lib/public/public-hrefs";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
@@ -175,8 +175,6 @@ export function TodayClient({
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 
-  useFollowTimeZone(goalId);
-
   useReportTabMissions({
     day: { goalId, localDate: today.week.today },
     missions: today.missions,
@@ -217,6 +215,7 @@ export function TodayClient({
 
             return reply?.status === "applied";
           },
+          lessonAgainHref: (lessonId) => getLessonAgainHref({ lessonId, origin: "/today" }),
           lessonsHref: "/lessons",
           missionLinks,
           mistakesHref: "/mistakes",

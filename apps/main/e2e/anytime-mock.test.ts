@@ -52,6 +52,10 @@ test.describe("Mocks whenever the learner wants", () => {
     await page.goto("/mock/new");
 
     const exam = page.getByRole("radiogroup", { name: "Your exam has 2 tests" });
+
+    await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Start" })).toBeDisabled();
+
     await exam.getByText("Both tests", { exact: true }).click();
 
     await expect(exam.getByRole("radio", { name: /^Both tests/u })).toBeChecked();

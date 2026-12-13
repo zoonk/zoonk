@@ -1,8 +1,12 @@
-import { goalUnderstandingInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import {
+  goalUnderstandingInputSchema,
+  startMaterialInputSchema,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import {
   onboardingResumeSchema,
   pathOnboardingDraftViewSchema,
+  startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import {
   pathOnboardingAnswerInputSchema,
@@ -14,6 +18,7 @@ import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../sche
 import {
   conflictResponse,
   guestRefusalResponse,
+  jsonResponse,
   notFoundResponse,
   paymentRequiredResponse,
   tooManyRequestsResponse,
@@ -82,10 +87,7 @@ export const onboardingPaths = {
       operationId: "getGoalUnderstanding",
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
-          description: "The typed goal",
-        },
+        "200": jsonResponse(pathOnboardingDraftViewSchema, "The typed goal"),
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,
@@ -104,10 +106,7 @@ export const onboardingPaths = {
       },
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
-          description: "The card with the fix",
-        },
+        "200": jsonResponse(pathOnboardingDraftViewSchema, "The card with the fix"),
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,
@@ -130,14 +129,8 @@ export const onboardingPaths = {
       operationId: "createGoalUnderstandingGeneration",
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
-          description: "Already understood",
-        },
-        "202": {
-          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
-          description: "A run is reading it",
-        },
+        "200": jsonResponse(pathOnboardingDraftViewSchema, "Already understood"),
+        "202": jsonResponse(pathOnboardingDraftViewSchema, "A run is reading it"),
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "402": {
@@ -185,10 +178,7 @@ export const onboardingPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: explanationResponseSchema } },
-          description: "The explanation",
-        },
+        "200": jsonResponse(explanationResponseSchema, "The explanation"),
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get a quick explanation",
@@ -203,10 +193,7 @@ export const onboardingPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: onboardingResponseSchema } },
-          description: "The screens still ahead",
-        },
+        "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get a goal's onboarding",
@@ -225,10 +212,7 @@ export const onboardingPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: onboardingResponseSchema } },
-          description: "The screens still ahead",
-        },
+        "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
         "422": {
           ...unprocessableEntityResponse,
           description: "The answer cannot be applied to this goal",
@@ -257,14 +241,48 @@ export const onboardingPaths = {
         "What a returning learner (guests included) should continue: a goal they typed but haven't confirmed (`draft`), their newest goal while its onboarding isn't over (`goal`): questions are left or they haven't pressed its plan reveal's action (`planRevealed`), or their day when they have an active goal (`today`). `resume` is null when there's nothing to continue.",
       operationId: "getOnboardingResume",
       responses: {
-        "200": {
-          content: { "application/json": { schema: onboardingResumeSchema } },
-          description: "Where to continue",
-        },
+        "200": jsonResponse(onboardingResumeSchema, "Where to continue"),
         "401": unauthorizedResponse,
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get where to continue",
+      tags: ["Onboarding"],
+    },
+  },
+  "/onboarding/material": {
+    get: {
+      description:
+        "The signed-in learner's uploads attached to an unsent goal, in order. Deleted uploads are omitted. Reading the list uses no upload allowance.",
+      operationId: "getStartMaterial",
+      responses: {
+        "200": jsonResponse(startMaterialSchema, "The learner's current material"),
+        "401": unauthorizedResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Get material for an unsent goal",
+      tags: ["Onboarding"],
+    },
+    put: {
+      description:
+        "Replaces the signed-in learner's list with existing uploads. Repeated ids count once. A stale revision or an unavailable upload leaves the list unchanged.",
+      operationId: "saveStartMaterial",
+      requestBody: {
+        content: { "application/json": { schema: startMaterialInputSchema } },
+        required: true,
+      },
+      responses: {
+        "200": jsonResponse(startMaterialSchema, "The saved material and its new revision"),
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "409": { ...conflictResponse, description: "The material changed since this revision" },
+        "422": {
+          ...unprocessableEntityResponse,
+          description:
+            "MATERIAL_UNAVAILABLE when an id no longer names one of the learner's uploads",
+        },
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Save material for an unsent goal",
       tags: ["Onboarding"],
     },
   },

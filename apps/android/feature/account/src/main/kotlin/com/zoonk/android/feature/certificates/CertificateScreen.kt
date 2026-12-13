@@ -2,6 +2,7 @@ package com.zoonk.android.feature.certificates
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -41,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
@@ -51,6 +54,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DetailRow
@@ -183,12 +187,20 @@ private fun Certificate(
         DetailColumn(pageScroll) {
             CertificateIntro(certificate)
             OwnerActions(certificate, actions, name, Modifier.padding(top = 24.dp)) { linkedIn = true }
-            CertificatePicture(
-                certificate.pictureUrl,
-                app.images,
-                certificate.pictureLabel(),
-                Modifier.padding(top = 32.dp).fillMaxWidth(),
-            )
+            certificate.imageUrls?.let { pictures ->
+                val context = LocalContext.current
+                val open = { openWebPage(context, pictures.print.toString()) }
+                val label = stringResource(R.string.certificates_see_full)
+                CertificatePicture(
+                    certificate.pictureUrl,
+                    app.images,
+                    certificate.pictureLabel(),
+                    Modifier.padding(top = 32.dp).fillMaxWidth().clickable(onClickLabel = label, onClick = open),
+                )
+                TextButton(onClick = open, trailingIcon = { ButtonIcon(R.drawable.ic_north_east) }, edge = ButtonEdge.Start) {
+                    Text(label)
+                }
+            }
             if (!detailsBeside) details(Modifier.padding(top = 28.dp))
         }
     }
@@ -297,40 +309,37 @@ private fun OwnerActions(
         }
 
         else -> {
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CertificateActionLayout(modifier) {
                 Button(
                     onClick = { actions.share(certificate, fileName, caption) },
-                    modifier = Modifier.fillMaxWidth(),
                     enabled = actions.busy == null,
                     busy = actions.busy == CertificateAction.Share,
+                    leadingIcon = { ButtonIcon(R.drawable.ic_share) },
                     size = ButtonSize.Large,
                 ) {
                     ActionText(stringResource(R.string.certificates_share))
                 }
-                SideBySideOrStacked {
-                    OutlinedButton(
-                        onClick = { actions.print(certificate, fileName) },
-                        enabled = actions.busy == null,
-                        busy = actions.busy == CertificateAction.Print,
-                        leadingIcon = { ButtonIcon(R.drawable.ic_print) },
-                        size = ButtonSize.Large,
-                    ) {
-                        ActionText(stringResource(R.string.certificates_print))
-                    }
-                    OutlinedButton(
-                        onClick = { actions.download(certificate, fileName) },
-                        enabled = actions.busy == null,
-                        busy = actions.busy == CertificateAction.Download,
-                        leadingIcon = { ButtonIcon(R.drawable.ic_download) },
-                        size = ButtonSize.Large,
-                    ) {
-                        ActionText(stringResource(R.string.certificates_download))
-                    }
+                OutlinedButton(
+                    onClick = { actions.print(certificate, fileName) },
+                    enabled = actions.busy == null,
+                    busy = actions.busy == CertificateAction.Print,
+                    leadingIcon = { ButtonIcon(R.drawable.ic_print) },
+                    size = ButtonSize.Large,
+                ) {
+                    ActionText(stringResource(R.string.certificates_print))
+                }
+                OutlinedButton(
+                    onClick = { actions.download(certificate, fileName) },
+                    enabled = actions.busy == null,
+                    busy = actions.busy == CertificateAction.Download,
+                    leadingIcon = { ButtonIcon(R.drawable.ic_download) },
+                    size = ButtonSize.Large,
+                ) {
+                    ActionText(stringResource(R.string.certificates_download))
                 }
                 OutlinedButton(
                     onClick = onAddToLinkedIn,
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = { ButtonIcon(R.drawable.ic_north_east) },
+                    leadingIcon = { ButtonIcon(R.drawable.ic_brand_linkedin) },
                     size = ButtonSize.Large,
                 ) {
                     ActionText(stringResource(R.string.certificates_add_to_linkedin))
@@ -343,29 +352,46 @@ private fun OwnerActions(
 @Composable
 private fun ActionText(text: String) = Text(text, textAlign = TextAlign.Center)
 
-/**
- * Main's two columns for Print and Download, one under the other when either's words need more than
- * half the width, so a long word (German's "Herunterladen") or a large font never cuts them.
- */
 @Composable
-private fun SideBySideOrStacked(content: @Composable () -> Unit) {
-    Layout(content) { buttons, constraints ->
+private fun CertificateActionLayout(
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(content, modifier) { buttons, constraints ->
         val gap = 8.dp.roundToPx()
-        val half = (constraints.maxWidth - gap) / 2
-        val sideBySide = buttons.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half }
-        val width = if (sideBySide) half else constraints.maxWidth
-        val placed = buttons.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
-        val height = if (sideBySide) placed.maxOf { it.height } else placed.sumOf { it.height } + gap * (placed.size - 1)
-
-        layout(constraints.maxWidth, height) {
-            var y = 0
-            placed.forEachIndexed { index, button ->
-                if (sideBySide) {
-                    button.placeRelative(index * (width + gap), 0)
-                } else {
-                    button.placeRelative(0, y)
-                    y += button.height + gap
+        val width = constraints.maxWidth
+        val half = (width - gap) / 2
+        val (share, print, download, linkedIn) = buttons
+        val files = listOf(print, download)
+        val natural = buttons.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val rows =
+            when {
+                natural.sum() + gap * (buttons.size - 1) <= width -> {
+                    listOf(buttons.zip(natural) { button, size -> button.measure(Constraints.fixedWidth(size)) })
                 }
+
+                files.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half } -> {
+                    listOf(
+                        listOf(share.measure(Constraints.fixedWidth(width))),
+                        files.map { it.measure(Constraints.fixedWidth(half)) },
+                        listOf(linkedIn.measure(Constraints.fixedWidth(width))),
+                    )
+                }
+
+                else -> {
+                    buttons.map { listOf(it.measure(Constraints.fixedWidth(width))) }
+                }
+            }
+        val height = rows.sumOf { row -> row.maxOf { it.height } } + gap * (rows.size - 1)
+        layout(width, height) {
+            var y = 0
+            for (row in rows) {
+                var x = 0
+                for (button in row) {
+                    button.placeRelative(x, y)
+                    x += button.width + gap
+                }
+                y += row.maxOf { it.height } + gap
             }
         }
     }

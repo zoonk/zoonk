@@ -18,7 +18,6 @@ import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { readOwnFile } from "../files/read-own-file";
 import { getMindMapIdentityKey } from "../library/identity/kinds/mind-map-identity";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
-import { MIND_MAP_STALE_AFTER_MS } from "./_utils/mind-map-view";
 import {
   deleteOwnMindMap,
   savePublicMindMap,
@@ -391,20 +390,47 @@ describe("standalone mind maps", () => {
     expect(again).toStrictEqual({ draw: false, mindMapId: firstMapId, status: "linked" });
   });
 
+  it("joins an exact public title that is still drawing without spending a map", async () => {
+    const user = await signedIn();
+    const title = `Glaciers ${randomUUID().slice(0, 8)}`;
+    vi.stubGlobal("zoonkMapRunReader", async () => "quiet");
+
+    await prisma.mindMap.create({
+      data: {
+        identityKey: getMindMapIdentityKey(title),
+        language: "en",
+        normalizedTitle: getMindMapIdentityKey(title),
+        runId: "quiet",
+        scope: "",
+        status: "running",
+        title,
+        updatedAt: new Date(Date.now() - 11 * 60_000),
+        visibility: "public",
+      },
+    });
+
+    const requested = await submit(title);
+
+    expect(requested.status).toBe("drawing");
+    await expect(countUsage({ kind: "mindMap", userId: user.id })).resolves.toBe(0);
+  });
+
   it("draws again the map an exact title names when its drawing stopped, instead of opening it failed", async () => {
     const user = await signedIn();
     const title = `Glaciers ${randomUUID().slice(0, 8)}`;
     readAs(topicReading(title));
+
+    vi.stubGlobal("zoonkMapRunReader", async () => null);
 
     const stopped = await prisma.mindMap.create({
       data: {
         identityKey: getMindMapIdentityKey(title),
         language: "en",
         normalizedTitle: getMindMapIdentityKey(title),
+        runId: "ended",
         scope: "",
         status: "running",
         title,
-        updatedAt: new Date(Date.now() - 2 * MIND_MAP_STALE_AFTER_MS),
         visibility: "public",
       },
     });

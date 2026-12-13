@@ -92,6 +92,7 @@ export const instant = {
         period: null,
         plan: null,
         ref: null,
+        review: null,
         session: null,
         skill: null,
         status: null,
@@ -140,7 +141,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
       <head>
         <SignedInHintScript />
-        <TimeZoneCookieScript />
+        <TimeZoneCookieScript refreshPaths={["/today", "/session"]} />
         <UsageNoticeScript />
         <SidebarStateScript />
         <KeepTypingScript />

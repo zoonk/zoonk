@@ -37,6 +37,8 @@ import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.ReleaseConfirmedSetupInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
+import com.zoonk.api.models.StartMaterial
+import com.zoonk.api.models.StartMaterialInput
 import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -152,7 +154,7 @@ private fun planLinkOf(): PlanLink =
     ApiJson.decodeFromString(
         """
         {"owner":null,
-         "outline":{"goalKind":"exam","language":"en","lessons":48,"skillCount":24,"targetLanguage":null,
+         "outline":{"estimatedMinutes":192,"goalKind":"exam","language":"en","lessons":48,"skillCount":24,"targetLanguage":null,
           "subject":{"title":"Bar exam","description":"Pass the state bar on the first try."},
           "phases":[{"lessons":30,"milestone":"Every subject once","name":"Building the base"},
                     {"lessons":18,"milestone":null,"name":""}]}}
@@ -195,6 +197,31 @@ class FakeOnboardingApi : OnboardingApi {
     /** Holds each draft read until it completes; [draftFailure] fails them. */
     var draftGate: CompletableDeferred<Unit>? = null
     var draftFailure: ApiException? = null
+
+    var material = StartMaterial(revision = null, sources = emptyList())
+    var materialReadGate: CompletableDeferred<Unit>? = null
+    var materialReadFailure: ApiException? = null
+    var materialWriteGate: CompletableDeferred<Unit>? = null
+    var materialFailure: ApiException? = null
+    val materialWrites = mutableListOf<StartMaterialInput>()
+
+    override suspend fun startMaterial(session: AuthenticatedSession): StartMaterial {
+        materialReadGate?.await()
+        materialReadFailure?.let { throw it }
+        return material
+    }
+
+    override suspend fun saveStartMaterial(
+        session: AuthenticatedSession,
+        input: StartMaterialInput,
+    ): StartMaterial {
+        materialWrites += input
+        materialWriteGate?.await()
+        materialFailure?.let { throw it }
+        check(input.revision == material.revision)
+        material = StartMaterial(revision = UUID.randomUUID(), sources = input.sourceIds.map { draftSource("Notes.pdf", id = it) })
+        return material
+    }
 
     var resume = OnboardingResume(resume = null)
 
@@ -337,6 +364,7 @@ class FakeOnboardingApi : OnboardingApi {
         archived += goalId
     }
 
+    var uploadFailure: ApiException? = null
     val uploadedPathnames = mutableListOf<String>()
     val attachRequests = mutableListOf<CreateUploadRequest>()
 
@@ -345,6 +373,7 @@ class FakeOnboardingApi : OnboardingApi {
         pathname: String,
         file: PickedFile,
     ) {
+        uploadFailure?.let { throw it }
         uploadedPathnames += pathname
     }
 

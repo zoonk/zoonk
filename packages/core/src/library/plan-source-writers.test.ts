@@ -83,6 +83,7 @@ import { createItems } from "./items/create-items";
 import { savePastQuestions } from "./items/past-questions";
 import { getAlphabetIdentityKey } from "./language/alphabet/alphabet-identity";
 import { publishAlphabetLesson } from "./language/alphabet/write-alphabet-lesson";
+import { readLessonRepairBase } from "./lessons/_utils/lesson-repair-base";
 import {
   type LessonScreenToSave,
   publishStagedLessonVersion,
@@ -1115,7 +1116,12 @@ async function setAsideCase(): Promise<WriterCase> {
     inputMarks: 1,
     plan,
     root: lessonRoot(lesson.id),
-    write: () => setAsidePublishedLesson({ lessonId: lesson.id, version: 1 }),
+    write: async () =>
+      setAsidePublishedLesson({
+        lessonId: lesson.id,
+        repairBase: (await readLessonRepairBase({ lessonId: lesson.id, version: 1 })) ?? "",
+        version: 1,
+      }),
   };
 }
 
@@ -1580,6 +1586,7 @@ async function drillsCase(): Promise<WriterCase> {
             text: "Art. 13. A posse ocorrerá no prazo de trinta dias contados da publicação do ato de provimento.",
           },
           citation: "Lei nº 8.112, Art. 13",
+          country: null,
           format: "trueFalse",
           itemIds: [drill.id],
           language: "pt",
@@ -1590,7 +1597,6 @@ async function drillsCase(): Promise<WriterCase> {
           sourceId: law.id,
           style: "cebraspe",
         },
-        optionCount: 4,
         provenance,
       }),
   };

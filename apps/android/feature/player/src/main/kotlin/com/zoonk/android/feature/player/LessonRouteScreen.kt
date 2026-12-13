@@ -235,9 +235,9 @@ internal fun PlayingLesson(
     val asksWhy = load.lesson.goalConnection != null
     val tutor =
         remember(identity, suggestions, guest, asksWhy) {
-            LessonTutor(identity, suggestions, canAsk = !guest) { scope, open, offer, nudged, onOfferTaken, onOpenChange ->
+            LessonTutor(identity, suggestions, canAsk = !guest) { context, open, offer, nudged, onOfferTaken, onOpenChange ->
                 TutorAskButton(
-                    scope,
+                    context.scope,
                     app,
                     navigator,
                     open,
@@ -245,6 +245,7 @@ internal fun PlayingLesson(
                     suggestions,
                     offer,
                     onOfferTaken,
+                    quote = context.quote,
                     nudged = nudged,
                     asksWhy = asksWhy,
                 )

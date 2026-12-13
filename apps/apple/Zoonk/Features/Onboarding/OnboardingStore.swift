@@ -40,6 +40,10 @@ final class OnboardingStore {
       })
   }
 
+  func startMaterial() -> StartMaterialDraft {
+    StartMaterialDraft(cache: cache, api: api)
+  }
+
   func send(_ goal: SentGoal) {
     sentGoal = goal
   }

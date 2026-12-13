@@ -16,6 +16,7 @@ import {
   showChapterMindMap,
   writeChapterMindMapStructure,
 } from "@zoonk/core/mind-maps/chapter-mind-map-generation";
+import { releaseEndedMaps } from "@zoonk/core/mind-maps/release-ended-maps";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
 import { isRunActive } from "../../_shared/run-activity";
@@ -43,22 +44,16 @@ async function readProgress({
   return active.some(Boolean) ? "writing" : "unsettled";
 }
 
-/**
- * Keeps the map on its way while its lessons are written. A lesson is settled once it's written or
- * set aside; one still unsettled with no run writing it ended without being written.
- */
-export async function holdMindMapStep({
-  chapterId,
-  lessons,
-  runId,
-}: {
+export async function claimChapterMapStep(input: {
   chapterId: string;
-  lessons: MapLesson[];
   runId: string;
-}): Promise<MindMapLessons> {
+}): Promise<boolean> {
   "use step";
+  return holdChapterMindMap(input);
+}
 
-  await holdChapterMindMap({ chapterId, runId });
+export async function readMapLessonsStep(lessons: MapLesson[]): Promise<MindMapLessons> {
+  "use step";
 
   const states = await getLessonGenerationStates(lessons.map((lesson) => lesson.lessonId));
 
@@ -147,4 +142,9 @@ export async function finishMindMapRedrawStep(input: {
 export async function listOwedMindMapRedrawsStep(): Promise<string[]> {
   "use step";
   return listOwedMindMapRedraws();
+}
+
+export async function releaseEndedMapsStep(): Promise<void> {
+  "use step";
+  await releaseEndedMaps();
 }
