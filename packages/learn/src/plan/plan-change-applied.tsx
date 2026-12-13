@@ -13,30 +13,26 @@ import { useUndoChange } from "./use-undo-change";
 
 export function PlanChangeSummary({
   change,
-  children,
   icon: Icon,
 }: {
   change: PathChangeView;
-  /** What follows the note on its text edge, such as Undo. */
-  children?: React.ReactNode;
   icon: LucideIcon;
 }) {
   const t = useExtracted();
-  const sentence = usePlanChangeSentence();
+  const sentence = usePlanChangeSentence()(change);
   // A choice that sets back what the latest change set is its Undo (see `changeGoalPlan`).
   const undone = change.status === "undone";
 
   return (
-    <div className="flex items-start gap-3" role="status">
+    <div className="flex items-start gap-3">
       <span aria-hidden="true" className="flex h-6 shrink-0 items-center">
         <Icon className="text-muted-foreground size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <p className="font-medium">
-          {undone ? t("Undone. Your plan is back as it was.") : sentence(change)}
+        <p className="font-medium wrap-anywhere">
+          {undone ? t("Undone. Your plan is back as it was.") : sentence}
         </p>
-        {!undone && <PlanEffectDiff effect={change.effect} />}
-        {children}
+        {!undone && <PlanEffectDiff effect={change.effect} title={sentence} />}
       </div>
     </div>
   );
@@ -57,7 +53,9 @@ export function PlanChangeApplied({
   return (
     <>
       <DrawerContent className="flex flex-col gap-3 pt-2">
-        <PlanChangeSummary change={change} icon={icon} />
+        <div role="status">
+          <PlanChangeSummary change={change} icon={icon} />
+        </div>
       </DrawerContent>
 
       <DrawerFooter note={refused && <UndoRefusedNote />}>

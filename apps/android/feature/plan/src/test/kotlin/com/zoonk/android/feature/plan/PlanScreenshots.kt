@@ -811,7 +811,7 @@ class PlanScreenshots {
         val plan =
             plan(
                 """
-                "examDate":$DATED,"keepsStudying":false,
+                "examDate":$DATED,"keepsStudying":true,
                 "steering":{"difficultyBias":"harder","lessonsStudied":12,"practiceBias":"balanced","skippedActivities":[]},
                 "writtenPractice":{"cadence":"weekly","finalWeeksFrom":"2027-09-01","lessonsBetween":{"biweekly":30,"weekly":15},"parts":["the essay"]},
                 $EDITOR_CHOICES

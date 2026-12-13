@@ -6,6 +6,7 @@ import { useChangeSaveFailed } from "../_components/save-error";
 import { useStillMounted } from "../_utils/use-still-mounted";
 import { type ContentWriting } from "../generation/writing-wait";
 import { type PlanActions, usePlanScreen } from "./plan-context";
+import { useReportEditorChange } from "./plan-editor-change-context";
 
 type ToolChoiceInput = Parameters<PlanActions["chooseTools"]>[0];
 
@@ -17,6 +18,7 @@ type PendingChoice = { generationId: string; input: ToolChoiceInput; onDone?: ()
  */
 export function useToolChoice() {
   const { actions } = usePlanScreen();
+  const editor = useReportEditorChange();
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   const saveFailed = useChangeSaveFailed();
@@ -37,21 +39,28 @@ export function useToolChoice() {
     startTransition(async () => {
       const { data } = await safeAsync(() => actions.chooseTools(input));
 
-      if (data && typeof data === "object" && !afterWrite) {
+      if (data && "generationId" in data && !afterWrite) {
         setPending({ generationId: data.generationId, input, onDone });
         return;
       }
 
       setPending(null);
-      setFailed(data !== true);
 
-      if (data !== true) {
+      if (!data || !("change" in data)) {
+        setFailed(true);
         saveFailed();
+        return;
       }
 
-      if (data === true && isMounted()) {
-        onDone?.();
-      }
+      startTransition(() => {
+        if (data.change) {
+          editor.report(data.change);
+        }
+
+        if (isMounted()) {
+          onDone?.();
+        }
+      });
     });
   };
 

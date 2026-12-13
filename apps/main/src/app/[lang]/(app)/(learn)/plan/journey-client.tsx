@@ -272,7 +272,7 @@ export function JourneyClient({
           chooseTools: async (input) => {
             const chosen = await actions.chooseTools(input);
 
-            if (chosen === true) {
+            if (chosen && "change" in chosen) {
               router.refresh();
             }
 

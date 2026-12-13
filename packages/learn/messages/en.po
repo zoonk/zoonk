@@ -3227,6 +3227,13 @@ msgid "A newer suggestion replaced this one."
 msgstr "A newer suggestion replaced this one."
 
 #: src/conversation/tutor-plan-change.tsx
+#: src/plan/use-change-sentence.ts
+#: src/plan/use-operation-statement.ts
+msgctxt "5m7gA2"
+msgid "Your plan changed."
+msgstr "Your plan changed."
+
+#: src/conversation/tutor-plan-change.tsx
 msgctxt "Md3Sb7"
 msgid "Use my date"
 msgstr "Use my date"
@@ -10336,7 +10343,6 @@ msgid "Up to {count, plural, one {# question} other {# questions}}"
 msgstr "Up to {count, plural, one {# question} other {# questions}}"
 
 #: src/plan-diff/change-names.ts
-#: src/plan/use-short-list.ts
 msgctxt "v5V1P2"
 msgid "{names} and {count, plural, one {# more topic} other {# more topics}}"
 msgstr "{names} and {count, plural, one {# more topic} other {# more topics}}"
@@ -10772,11 +10778,6 @@ msgid "Set your exam date to around {date}?"
 msgstr "Set your exam date to around {date}?"
 
 #: src/plan/use-change-sentence.ts
-msgctxt "r84WhO"
-msgid "Done."
-msgstr "Done."
-
-#: src/plan/use-change-sentence.ts
 msgctxt "hDHAZM"
 msgid "Change your plan?"
 msgstr "Change your plan?"
@@ -10793,15 +10794,16 @@ msgid "Your Focus test suggests starting with {subjects}."
 msgstr "Your Focus test suggests starting with {subjects}."
 
 #: src/plan/use-change-sentence.ts
-#: src/plan/use-operation-statement.ts
-msgctxt "5m7gA2"
-msgid "Your plan changed."
-msgstr "Your plan changed."
-
-#: src/plan/use-change-sentence.ts
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "The official exam date is {date}."
+
+#. [noun] Names the practice phase of the plan.
+#: src/plan/use-operation-names.ts
+#: src/plan/use-phase-name.ts
+msgctxt "planPhases.KV-O0y"
+msgid "Practice"
+msgstr "Practice"
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -11092,21 +11094,10 @@ msgctxt "planPhases.PFt14a"
 msgid "Fill the gaps"
 msgstr "Fill the gaps"
 
-#. [noun] Names the practice phase of the plan.
-#: src/plan/use-phase-name.ts
-msgctxt "planPhases.KV-O0y"
-msgid "Practice"
-msgstr "Practice"
-
 #: src/plan/use-relearn-sentence.ts
 msgctxt "U1dGge"
 msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
 msgstr "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
-
-#: src/plan/use-short-list.ts
-msgctxt "WeWUAR"
-msgid "{names} and {count, number} more"
-msgstr "{names} and {count, number} more"
 
 #: src/plan/use-skipped-lessons-sentences.ts
 msgctxt "KUuKmG"

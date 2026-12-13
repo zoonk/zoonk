@@ -175,7 +175,7 @@ struct PlanFocusSheet: View {
           Text(sentence)
             .typeStyle(.body.weight(.medium))
 
-          PlanEffectDiff(effect: change.effect)
+          PlanEffectDiff(effect: change.effect, title: sentence)
 
           if editor.undoRefused {
             UndoRefusedLine()

@@ -23,9 +23,8 @@ export function useTopicNames() {
   const format = useFormatter();
 
   return (topics: readonly string[]): string => {
-    const names = topics.map((topic) => toTopicWords(topic));
-    const named = names.slice(0, TOPICS_NAMED);
-    const count = names.length - named.length;
+    const named = topics.slice(0, TOPICS_NAMED).map((topic) => `“${toTopicWords(topic)}”`);
+    const count = topics.length - named.length;
 
     return count === 0
       ? format.list(named, { type: "conjunction" })

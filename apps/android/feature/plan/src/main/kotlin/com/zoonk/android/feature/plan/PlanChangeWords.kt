@@ -7,9 +7,9 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.api.models.PathEffect
 import com.zoonk.api.models.PlanChange
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
@@ -43,7 +43,7 @@ fun planChangeWords(change: PlanChange): ChangeWords {
 
     systemChangeSentence(change)?.let { return ChangeWords(it, null) }
     if (change.source == OWN_LEVEL_SOURCE && first is PlanOp.AddSkills) {
-        return ChangeWords(stringResource(R.string.plan_change_own_level_first, shortList(first.names, ListKind.Topics)), null)
+        return ChangeWords(stringResource(R.string.plan_change_own_level_first, topicNames(first.names)), null)
     }
     if (change.source == FOCUS_TEST_SOURCE && first is PlanOp.FocusAreas && first.areas.isNotEmpty()) {
         return ChangeWords(stringResource(R.string.plan_change_focus_test, joinList(first.areas)), null)
@@ -63,17 +63,6 @@ fun planChangeWords(change: PlanChange): ChangeWords {
 /** The title alone, where a change shows in one line. */
 @Composable
 fun planChangeSentence(change: PlanChange): String = planChangeWords(change).title
-
-/** What an applied change says under its sentence; a switch of whom the lessons are for says its rebuild instead. */
-@Composable
-fun planChangeAppliedLine(effect: PathEffect?): String? =
-    if (effect?.audience !=
-        null
-    ) {
-        null
-    } else {
-        stringResource(R.string.plan_change_from_now_on)
-    }
 
 /** Whom lessons are written for, as the catalog names it: one name everywhere. */
 @Composable
@@ -103,40 +92,8 @@ internal fun longDate(date: LocalDate): String = formatDate(date, currentLocale(
 @Composable
 internal fun joinList(items: List<String>): String = ListFormatter.getInstance(currentLocale()).format(items)
 
-internal enum class ListKind { Lessons, Topics }
-
 /** One name reads "X was added" and a list "X and Y were added", as on the web and iPhone. */
 private fun addedStatement(count: Int): Int = if (count == 1) R.string.plan_change_topic_added else R.string.plan_change_topics_added
-
-/**
- * Main's `useShortList`: three names and how many more. Topics drop the notice's numbering ("12
- * Noções…" read as a count); lessons count the rest without a unit.
- */
-@Composable
-internal fun shortList(
-    listed: List<String>,
-    kind: ListKind,
-    named: Int = NAMED,
-): String {
-    val names = if (kind == ListKind.Topics) listed.map(::topicWords) else listed
-    val shown = names.take(named)
-    val more = names.size - shown.size
-    if (more == 0) return joinList(shown)
-    val first = shown.joinToString(", ")
-    return if (kind == ListKind.Lessons) {
-        pluralStringResource(R.plurals.plan_change_names_and_more, more, first, more)
-    } else {
-        pluralStringResource(R.plurals.plan_change_names_and_more_topics, more, first, more)
-    }
-}
-
-private const val NAMED = 3
-
-/** A notice's item number or code before a topic ("1.2", "H18 –"), never a year opening one. */
-internal fun topicWords(name: String): String = (ITEM_NUMBER.matchEntire(name) ?: ITEM_CODE.matchEntire(name))?.groupValues?.get(2) ?: name
-
-private val ITEM_NUMBER = Regex("""^\s*(\d{1,3}(?:\.\d{1,3})*)\.?\s+(\S.*)$""", RegexOption.DOT_MATCHES_ALL)
-private val ITEM_CODE = Regex("""^\s*([A-Z]{1,3}\d{1,3})\s*[-–—:]\s+(\S.*)$""", RegexOption.DOT_MATCHES_ALL)
 
 /** Main's `useEstimatedDateQuestion`: a notice that gives only a likely date asks about that date; every other date reads as any date. */
 @Composable
@@ -155,12 +112,15 @@ fun noticeDayText(
         longDate(date).replace('\u00A0', ' '),
     )
 
+@Composable
+private fun balancedPractice() = factsLine(stringResource(R.string.plan_phase_practice), stringResource(R.string.plan_focus_balanced))
+
 /** Main's `useOperationQuestion`: a change nobody applied yet is a question; null when the operation has none of its own. */
 @Composable
 private fun operationQuestion(op: PlanOp): String? =
     when (op) {
         is PlanOp.AddSkills -> {
-            stringResource(R.string.plan_ask_add_topics, shortList(op.names, ListKind.Topics))
+            stringResource(R.string.plan_ask_add_topics, topicNames(op.names))
         }
 
         is PlanOp.FocusAreas -> {
@@ -174,7 +134,7 @@ private fun operationQuestion(op: PlanOp): String? =
         }
 
         is PlanOp.ReduceAreas -> {
-            stringResource(R.string.plan_ask_less_time, joinList(op.areas))
+            stringResource(R.string.plan_ask_later, joinList(op.areas))
         }
 
         is PlanOp.SkipAreas -> {
@@ -202,7 +162,11 @@ private fun operationQuestion(op: PlanOp): String? =
         }
 
         is PlanOp.PracticeBias -> {
-            stringResource(if (op.bias == "morePractice") R.string.plan_ask_more_practice else R.string.plan_ask_more_explanation)
+            when (op.bias) {
+                "balanced" -> balancedPractice()
+                "morePractice" -> stringResource(R.string.plan_ask_more_practice)
+                else -> stringResource(R.string.plan_ask_more_explanation)
+            }
         }
 
         is PlanOp.DifficultyBias -> {
@@ -285,7 +249,11 @@ private fun operationStatement(op: PlanOp): String =
         }
 
         is PlanOp.PracticeBias -> {
-            stringResource(if (op.bias == "morePractice") R.string.plan_change_more_practice else R.string.plan_change_more_explanation)
+            when (op.bias) {
+                "balanced" -> balancedPractice()
+                "morePractice" -> stringResource(R.string.plan_change_more_practice)
+                else -> stringResource(R.string.plan_change_more_explanation)
+            }
         }
 
         is PlanOp.DifficultyBias -> {
@@ -303,7 +271,7 @@ private fun operationStatement(op: PlanOp): String =
         }
 
         is PlanOp.AddSkills -> {
-            stringResource(addedStatement(op.names.size), shortList(op.names, ListKind.Topics))
+            stringResource(addedStatement(op.names.size), topicNames(op.names))
         }
 
         PlanOp.FollowNotice -> {
@@ -349,7 +317,7 @@ private fun operationStatement(op: PlanOp): String =
         }
 
         is PlanOp.ReduceAreas -> {
-            stringResource(R.string.plan_change_less_time_for, joinList(op.areas))
+            pluralStringResource(R.plurals.plan_change_later, op.areas.size, joinList(op.areas))
         }
 
         is PlanOp.SkipAreas -> {

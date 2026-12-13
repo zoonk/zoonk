@@ -81,7 +81,7 @@ export function holdPlanChange(overrides: Partial<PlanActions> = {}) {
     adviseOnBases: async () => null,
     change,
     chooseExamOption: async () => null,
-    chooseTools: async () => false,
+    chooseTools: async () => null,
     decide: async () => null,
     preview: async () => null,
     ...overrides,

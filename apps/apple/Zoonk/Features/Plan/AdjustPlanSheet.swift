@@ -79,6 +79,23 @@ struct AdjustPlanSheet: View {
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
       .toolbar {
+        if case .applied(let change, let sentence) = editor.latest, change.canUndo,
+          !editor.undoRefused
+        {
+          ToolbarItem(placement: .topBarLeading) {
+            Button {
+              editor.run { await editor.undo() }
+            } label: {
+              Label {
+                Text("Undo", tableName: "Plan", comment: "Undoes the latest plan change")
+              } icon: {
+                Image(systemName: "arrow.uturn.backward")
+              }
+            }
+            .accessibilityValue(Text(sentence))
+            .disabled(editor.isSaving)
+          }
+        }
         if editor.isSaving {
           ToolbarItem(placement: .status) {
             ProgressView()
@@ -200,11 +217,8 @@ struct AdjustPlanSheet: View {
       SectionTitle(Text(LanguageFocus.title))
     }
   }
-
 }
 
-/// Main's editor note: what the change did, its consequence and "All changes", how it applies,
-/// and Undo while the change is the plan's latest.
 struct PlanEditorLatestSection: View {
   let editor: PlanEditor
 
@@ -216,23 +230,7 @@ struct PlanEditorLatestSection: View {
             Text(sentence)
               .typeStyle(.body.weight(.semibold))
 
-            PlanEffectDiff(effect: change.effect)
-
-            if let applied = PlanChangeWords.appliedLine(
-              switchesAudience: change.effect?.audience != nil)
-            {
-              Text(applied)
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
-            }
-          }
-
-          if change.canUndo {
-            Button {
-              editor.run { await editor.undo() }
-            } label: {
-              Text("Undo", tableName: "Plan", comment: "Undoes the latest plan change")
-            }
+            PlanEffectDiff(effect: change.effect, title: sentence)
           }
 
           if editor.undoRefused {
@@ -252,7 +250,6 @@ struct PlanEditorLatestSection: View {
 
     return [
       sentence, PlanChangeEffect.consequence(change.effect),
-      PlanChangeWords.appliedLine(switchesAudience: change.effect?.audience != nil),
     ]
     .compactMap(\.self).joinedSentences()
   }

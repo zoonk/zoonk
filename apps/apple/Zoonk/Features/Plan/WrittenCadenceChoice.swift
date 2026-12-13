@@ -35,11 +35,6 @@ struct WrittenCadenceChoice: View {
       }
     }
   }
-
-  /// What the plan says once a pick saved.
-  static func changed(_ cadence: String) -> String {
-    WrittenCadence(cadence).changed
-  }
 }
 
 /// How often the exam's written parts are practiced, as the API names it: the spaced ones by about

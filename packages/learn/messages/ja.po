@@ -3227,6 +3227,13 @@ msgid "A newer suggestion replaced this one."
 msgstr "新しい提案に置き換わりました。"
 
 #: src/conversation/tutor-plan-change.tsx
+#: src/plan/use-change-sentence.ts
+#: src/plan/use-operation-statement.ts
+msgctxt "5m7gA2"
+msgid "Your plan changed."
+msgstr "学習計画が変わりました。"
+
+#: src/conversation/tutor-plan-change.tsx
 msgctxt "Md3Sb7"
 msgid "Use my date"
 msgstr "指定した日付を使う"
@@ -10336,7 +10343,6 @@ msgid "Up to {count, plural, one {# question} other {# questions}}"
 msgstr "最大{count, plural, other {#問}}"
 
 #: src/plan-diff/change-names.ts
-#: src/plan/use-short-list.ts
 msgctxt "v5V1P2"
 msgid "{names} and {count, plural, one {# more topic} other {# more topics}}"
 msgstr "{names}、ほか{count, plural, other {#トピック}}"
@@ -10772,11 +10778,6 @@ msgid "Set your exam date to around {date}?"
 msgstr "試験日を{date}ごろに設定しますか？"
 
 #: src/plan/use-change-sentence.ts
-msgctxt "r84WhO"
-msgid "Done."
-msgstr "変更しました。"
-
-#: src/plan/use-change-sentence.ts
 msgctxt "hDHAZM"
 msgid "Change your plan?"
 msgstr "学習計画を変更しますか？"
@@ -10793,15 +10794,16 @@ msgid "Your Focus test suggests starting with {subjects}."
 msgstr "重点診断では、まず{subjects}から学ぶことをおすすめしています。"
 
 #: src/plan/use-change-sentence.ts
-#: src/plan/use-operation-statement.ts
-msgctxt "5m7gA2"
-msgid "Your plan changed."
-msgstr "学習計画が変わりました。"
-
-#: src/plan/use-change-sentence.ts
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "正式な試験日は{date}です。"
+
+#. [noun] Names the practice phase of the plan.
+#: src/plan/use-operation-names.ts
+#: src/plan/use-phase-name.ts
+msgctxt "planPhases.KV-O0y"
+msgid "Practice"
+msgstr "練習"
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -11092,21 +11094,10 @@ msgctxt "planPhases.PFt14a"
 msgid "Fill the gaps"
 msgstr "知識の穴を埋める"
 
-#. [noun] Names the practice phase of the plan.
-#: src/plan/use-phase-name.ts
-msgctxt "planPhases.KV-O0y"
-msgid "Practice"
-msgstr "練習"
-
 #: src/plan/use-relearn-sentence.ts
 msgctxt "U1dGge"
 msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
 msgstr "{count, plural, other {間違えた問題があったため、{topics}を学習計画に戻しました。}}"
-
-#: src/plan/use-short-list.ts
-msgctxt "WeWUAR"
-msgid "{names} and {count, number} more"
-msgstr "{names}、ほか{count, number}語"
 
 #: src/plan/use-skipped-lessons-sentences.ts
 msgctxt "KUuKmG"

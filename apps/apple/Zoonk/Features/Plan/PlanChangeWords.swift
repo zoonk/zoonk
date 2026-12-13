@@ -24,6 +24,7 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   var areas: [String]?
   /// `easier`, `standard`, `harder`, `moreExplanation`, `balanced` or `morePractice`.
   var bias: String?
+  var cadence: String?
   var choices: [BaseChoiceEntry]?
   var estimated: Bool?
   /// `conversation` or `balanced`.
@@ -91,16 +92,16 @@ enum PlanChangeWords {
       why: nil)
   }
 
+  private static var balancedPractice: String {
+    let practice = String(
+      localized: "Practice", table: "Plan",
+      comment: "[noun] Name of an exam plan's practice phase")
+    return [practice, LanguageFocus.balanced.name].joinedFacts()
+  }
+
   /// Each operation's applied statement, one after the other.
   static func statements(_ operations: [PlanChangeOperation]) -> String {
     operations.map { statement($0) }.joinedSentences()
-  }
-
-  /// The line under a change once it's answered. A switch of whom the lessons are for has none:
-  /// its new lessons are still being written, and the goal's rebuild says how that goes.
-  static func appliedLine(switchesAudience: Bool = false) -> String? {
-    switchesAudience
-      ? nil : String(localized: "Done.", table: "Plan", comment: "A plan change was applied")
   }
 
   private static func asked(operations: [PlanChangeOperation], reason: String?)
@@ -268,6 +269,7 @@ enum PlanChangeWords {
         localized: "Bring \(activities) back to your lessons?", table: "Plan",
         comment: "Asks to bring practice activities back to the lessons, such as Listening")
     case "setPracticeBias":
+      if operation.bias == "balanced" { return balancedPractice }
       return operation.bias == "morePractice"
         ? String(localized: "More practice?", table: "Plan", comment: "Asks for more practice")
         : String(
@@ -384,6 +386,7 @@ enum PlanChangeWords {
           "\((operation.activities ?? []).map(planActivityName).formatted(.list(type: .and))) back in your lessons.",
         table: "Plan", comment: "Says practice activities are back in the lessons")
     case "setPracticeBias":
+      if operation.bias == "balanced" { return balancedPractice }
       return operation.bias == "morePractice"
         ? String(
           localized: "More practice from now on.", table: "Plan",
@@ -406,6 +409,8 @@ enum PlanChangeWords {
           localized: "Lessons at the usual difficulty from now on.", table: "Plan",
           comment: "Says the lessons are back at the usual difficulty")
       }
+    case "setWrittenCadence":
+      return WrittenCadence(operation.cadence ?? "weekly").changed
     case "setBaseChoices":
       return planBaseChoicesStatement((operation.choices ?? []).map(\.choice))
     case "setAudience":

@@ -24,8 +24,7 @@ struct PlanExamSettings: View {
       if let written = plan.writtenPractice {
         WrittenCadenceChoice(practice: written) { cadence in
           editor.run {
-            await editor.change(
-              [.writtenCadence(cadence)], sentence: WrittenCadenceChoice.changed(cadence))
+            await editor.change([.writtenCadence(cadence)])
           }
         }
       }

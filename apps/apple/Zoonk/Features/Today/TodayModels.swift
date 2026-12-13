@@ -45,22 +45,11 @@ struct TodayView: Decodable, Equatable, Sendable {
 
   /// A change to the goal's plan, which the Plan and the Focus test show.
   struct PlanChange: OmittableAPIContent, Equatable, Sendable {
-    struct OfficialDate: Decodable, Equatable, Sendable {
-      let date: String
-    }
-
     let canApply: Bool
     let canUndo: Bool
     let effect: PlanEffect?
-    let examDocument: ExamDocument
     let id: String
-    let kind: String
-    let lessonsKnown: Int
-    let officialDate: OfficialDate?
-    let operations: [PlanChangeOperation]
-    let quote: PlanChangeQuote
-    let reason: String?
-    let source: String
+    let quote: PlanChangeQuote?
     let status: String
   }
 

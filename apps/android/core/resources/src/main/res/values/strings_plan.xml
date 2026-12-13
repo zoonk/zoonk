@@ -208,11 +208,10 @@
     <string name="plan_still_first_mock">Take your first mock exam</string>
     <string name="plan_still_first_challenge">Finish your first Trickster fight</string>
 
-    <string name="plan_change_from_now_on">Done.</string>
     <string name="plan_change_changed">Your plan changed.</string>
     <string name="plan_change_own_level_first">For your new level, these come first: %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
-    <string name="plan_change_focus_test">Your Focus test suggests more time for %1$s.</string>
+    <string name="plan_change_focus_test">Your Focus test suggests starting with %1$s.</string>
     <string name="plan_change_follows_guide">Your plan follows the exam\'s official guide.</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
     <string name="plan_change_likely_date">The exam\'s likely date is %1$s.</string>
@@ -257,7 +256,10 @@
     <string name="plan_change_more_time_for">Your focus: %1$s.</string>
     <!-- A change that removed the plan's focus: no subject gets more time now. -->
     <string name="plan_change_no_focus">Your plan has no focus.</string>
-    <string name="plan_change_less_time_for">Less time for %1$s.</string>
+    <plurals name="plan_change_later">
+        <item quantity="one">%1$s comes later in your plan.</item>
+        <item quantity="other">%1$s come later in your plan.</item>
+    </plurals>
     <string name="plan_change_start_past_basics">Your plan skips the basics of %1$s.</string>
     <string name="plan_change_tool_setup">A lesson to set up %1$s on %2$s comes before you need it.</string>
     <string name="plan_change_tool_have">You have %1$s, so there\'s nothing to set up.</string>
@@ -276,10 +278,6 @@
     <plurals name="plan_change_relearn_topics">
         <item quantity="one">%1$s is back in your plan: you missed a question on it.</item>
         <item quantity="other">%1$s are back in your plan: you missed questions on them.</item>
-    </plurals>
-    <plurals name="plan_change_names_and_more">
-        <item quantity="one">%1$s and %2$d more</item>
-        <item quantity="other">%1$s and %2$d more</item>
     </plurals>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="one">%1$s and %2$d more topic</item>
@@ -416,12 +414,12 @@
     <string name="plan_ask_add_topics">Add to your plan: %1$s?</string>
     <string name="plan_ask_focus">Focus on %1$s?</string>
     <string name="plan_ask_remove_focus">Remove your focus?</string>
-    <string name="plan_ask_less_time">Less time for %1$s?</string>
+    <string name="plan_ask_later">Study %1$s later?</string>
     <string name="plan_ask_skip_areas">Take %1$s out of your plan?</string>
     <string name="plan_ask_restore_areas">Add %1$s back to your plan?</string>
     <string name="plan_ask_skip_basics">Skip the basics of %1$s?</string>
     <string name="plan_ask_from_basics">Start %1$s from the basics?</string>
-    <string name="plan_ask_exam_date">Move your exam date to %1$s?</string>
+    <string name="plan_ask_exam_date">Set your exam date to %1$s?</string>
     <string name="plan_ask_exam_date_around">Set your exam date to around %1$s?</string>
     <string name="plan_ask_keep_studying">Keep studying after the exam?</string>
     <string name="plan_ask_end_at_exam">End your plan at the exam?</string>

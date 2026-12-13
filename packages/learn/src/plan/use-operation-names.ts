@@ -1,8 +1,22 @@
 "use client";
 
 import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
-import { useFormatter } from "next-intl";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { useExtracted, useFormatter } from "next-intl";
+import { useLanguageFocusWords } from "../language-aim/language-focus-words";
 import { useActivityName } from "./plan-activities";
+
+export function useBalancedPractice() {
+  const t = useExtracted("planPhases");
+  const focus = useLanguageFocusWords();
+
+  const practice = t({
+    description: "[noun] Names the practice phase of the plan.",
+    message: "Practice",
+  });
+
+  return [practice, focus.name("balanced")].join(FACT_SEPARATOR);
+}
 
 type AreaOperation = Extract<PathOperation, { areas: unknown }>;
 type ActivityOperation = Extract<PathOperation, { kind: "restoreActivities" | "skipActivities" }>;

@@ -30,6 +30,7 @@ fun PlanEffectDiff(
     modifier: Modifier = Modifier,
     repriced: Boolean = false,
     summary: Boolean = true,
+    title: String? = null,
 ) {
     val audience = effect?.let { audienceText(it) }
     val moves = effect != null && effect.lessonsAdded + effect.lessonsRemoved > 0
@@ -49,8 +50,9 @@ fun PlanEffectDiff(
         audience?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         if (moves && audience == null) {
             if (summary) LessonCounts(effect)
-            if (topics.isNotEmpty()) {
-                Text(topicNames(topics), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            val names = topicNames(topics)
+            if (topics.isNotEmpty() && title?.contains(names) != true) {
+                Text(names, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -71,9 +73,8 @@ private fun LessonCounts(effect: PathEffect) {
 /** Main's `useTopicNames`: the first few topics, then how many more; a change never lists every topic. */
 @Composable
 internal fun topicNames(topics: List<String>): String {
-    val names = topics.map(::toTopicWords)
-    val named = names.take(TOPICS_NAMED)
-    val more = names.size - named.size
+    val named = topics.take(TOPICS_NAMED).map { "“${toTopicWords(it)}”" }
+    val more = topics.size - named.size
     return if (more ==
         0
     ) {

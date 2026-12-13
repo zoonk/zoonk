@@ -22,13 +22,13 @@
   "plan_ask_conversation_focus": "9a8c80bbdf12101a9c07ec02b005bd03eb81bf65a6de3c74486fbf14e353c73c",
   "plan_ask_easier": "dd32007faa414c3e5c4854d303cd2454af4be908584dbeda1e62448e9c4db520",
   "plan_ask_end_at_exam": "6884cc035fff9b61ba02365dcc9764151d373732b1cfdc0ac0587691fcee4d84",
-  "plan_ask_exam_date": "0236a97657aa1b74f4b39f5c227ee8b9b2fb134358a2c6a9e86553b35d5f9364",
+  "plan_ask_exam_date": "e0ca21e2c8aa6ba61e7c76961d7f06f93b39bb95350fb7528c051b624c263f37",
   "plan_ask_exam_date_around": "a05a3e62c3490a6e23c51ac573f759aaca6d4813d37701970dfb8c73bdd86b6f",
   "plan_ask_focus": "203ef5b7beb561ecd57966a1575fc1673280f03813d15e4f0977c8a8f73315dc",
   "plan_ask_from_basics": "7b39e31583d72afabb19a414e6be4e58f818fdf2369dab9390e8ee239c85b962",
   "plan_ask_harder": "c57375c1b2ce2f772bae672e153c0cc37b01ebab98e573f352fd40c9ad64a315",
   "plan_ask_keep_studying": "e7a48d92f4ec91bd4baacaf35d691e02247451f83142da7e804616e4b1ef9090",
-  "plan_ask_less_time": "749bc73f844e965fb2b30894f41ef5a8d25475076f869bfe724a04385e54dfbb",
+  "plan_ask_later": "778dcba7ff8ffe31f5fcc7f2b947466f0cfe961f66646a106a0865bcec2b47ae",
   "plan_ask_lessons_everyone": "e5e8fc4f92708c7b87fdda0313371e65996ff10993cfc46617e8cde1e79068a7",
   "plan_ask_lessons_professionals": "9acc613c0fe7e9a01268700700d8ba9173444c6ff639797e4a7ce2ef9e8dc66e",
   "plan_ask_more_explanation": "ab40ce32aab4c5967c611d6be1a48adb73db0c9ef3a3701e77d916418f7811af",
@@ -80,20 +80,18 @@
   "plan_change_exam_date": "52c98190a9299a26b1e6c01ef4f05b3058aa99d56bb97df51329d0cb8ce626dd",
   "plan_change_extras_added": "2f341e39e061883b6e9d888e91426f436ec4ce22f7ee05f7bad2f60e5a218b55",
   "plan_change_extras_removed": "d73921e966fc86bf1837546e5544c68308d4d1abe80a29e2f7c43a8c58d7fc98",
-  "plan_change_focus_test": "3dc731809d936c5aaace9a3fe74fd8b93ad213415ef25fda7a3826051b3ded81",
+  "plan_change_focus_test": "a2da7b7b0f4f5fd0df9933e70437044fab00ac4eed299493b3bce5c0b620b64b",
   "plan_change_follows_guide": "636d06a9fae0ece32ff212053d0143bbc32d4205f0e33c42d688b4278e55aa42",
-  "plan_change_from_now_on": "a6d5c8812f87027f4d345c39de0aa6ac0e9a66eb0ef619dda232a07e83ecdfb2",
   "plan_change_full_course": "ed74fdc4669a031876bcee315207370ade182ba0852e043404c3cf22200f4d0f",
   "plan_change_harder": "2a59c93cd5ecdcf692eaf5340ed2832cec139de861b9371edfc9a53b9a2edd5f",
   "plan_change_keep_official_date": "07135b7976c438b1f41dba21f3041a6b3eb7e687f184ecca4c63ce7dd523744a",
-  "plan_change_less_time_for": "7cd1998ec0476221cffbd196e325e785832f8b86ea0f3715cf22d9ae1530a455",
+  "plan_change_later": "ab16e54fd712a0954a7cc11a0d2815dfe0f13d27c06af6f2646e41fb582fc818",
   "plan_change_lessons_everyone": "f10c7fff068d07b65152efc54b18f70f46dcfe96d59e030c6be9528b094c40c9",
   "plan_change_lessons_professionals": "ef5b1b87397ba093dea0149224152f5287316362860a52064243671e55a7921f",
   "plan_change_likely_date": "1e83d1af8ac3a5c58120d9cd978439f9f2b63846e1c7e373b243cdd965633951",
   "plan_change_more_explanation": "7d2ebe78f8220bd89aec4ca206d81cea00152f3a153b8b19b10f5984f056f6a4",
   "plan_change_more_practice": "a3e9bd5659251df098a2dfcb0418e2c88b1a0768ca305e13661a624af3928715",
   "plan_change_more_time_for": "01d120cc75f8080f78e99a449078101c8ed6a97797667485af407b57fea2af8d",
-  "plan_change_names_and_more": "8e40f2115ae308f2fadddb3ba6dca0b69bee50601e07da56a3268fed5d570f3b",
   "plan_change_names_and_more_topics": "7866eaebd43208fa34b962001cfd167394ab5e48244f38f36ce4ae7530c708e4",
   "plan_change_no_focus": "196426b894febe22f0c808fecc521f72564a25420e749f83efe23bad6a476d03",
   "plan_change_notice_says": "7bcca8fddd5350e462057b8a2158a22288058f078534a0bb8f5bc451143ddb19",
@@ -500,11 +498,10 @@
     <string name="plan_next_review_every_topic">すべてのトピックを1回復習する</string>
     <string name="plan_still_first_mock">初めての模試を受ける</string>
     <string name="plan_still_first_challenge">初めてトリックスターとの戦いを終える</string>
-    <string name="plan_change_from_now_on">変更しました。</string>
     <string name="plan_change_changed">学習計画が変わりました。</string>
     <string name="plan_change_own_level_first">新しいレベルでは、%1$sを先に学びます。</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
-    <string name="plan_change_focus_test">重点診断の結果から、%1$sに多めに時間を充てるのがおすすめです。</string>
+    <string name="plan_change_focus_test">重点診断では、まず%1$sから学ぶことをおすすめしています。</string>
     <string name="plan_change_follows_guide">学習計画は試験の公式ガイドに沿っています。</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
     <string name="plan_change_likely_date">試験日は%1$sごろの見込みです。</string>
@@ -545,7 +542,9 @@
     <string name="plan_change_more_time_for">%1$sを重点的に学習します。</string>
     <!-- A change that removed the plan's focus: no subject gets more time now. -->
     <string name="plan_change_no_focus">学習計画に重点科目はありません。</string>
-    <string name="plan_change_less_time_for">%1$sの学習時間が減ります。</string>
+    <plurals name="plan_change_later">
+        <item quantity="other">%1$sは学習計画の後半にあります。</item>
+    </plurals>
     <string name="plan_change_start_past_basics">学習計画では%1$sの基礎をスキップします。</string>
     <string name="plan_change_tool_setup">%1$sを%2$sで使う準備のレッスンが、必要になる前に組まれています。</string>
     <string name="plan_change_tool_have">すでに%1$sがあるので、準備は不要です。</string>
@@ -558,9 +557,6 @@
     <string name="plan_change_skipped_and_back">%1$s %2$s</string>
     <plurals name="plan_change_relearn_topics">
         <item quantity="other">間違えた問題があったため、%1$sを学習計画に戻しました。</item>
-    </plurals>
-    <plurals name="plan_change_names_and_more">
-        <item quantity="other">%1$s、ほか%2$d件</item>
     </plurals>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="other">%1$s、ほか%2$dトピック</item>
@@ -691,12 +687,12 @@
     <string name="plan_ask_add_topics">学習計画に追加：%1$s？</string>
     <string name="plan_ask_focus">%1$sを重点的に学びますか？</string>
     <string name="plan_ask_remove_focus">重点科目の指定をやめますか？</string>
-    <string name="plan_ask_less_time">%1$sの学習時間を減らしますか？</string>
+    <string name="plan_ask_later">%1$sを後で学びますか？</string>
     <string name="plan_ask_skip_areas">%1$sを学習計画から外しますか？</string>
     <string name="plan_ask_restore_areas">%1$sを学習計画に戻しますか？</string>
     <string name="plan_ask_skip_basics">%1$sの基礎をスキップしますか？</string>
     <string name="plan_ask_from_basics">%1$sを基礎から学びますか？</string>
-    <string name="plan_ask_exam_date">試験日を%1$sに変更しますか？</string>
+    <string name="plan_ask_exam_date">試験日を%1$sに設定しますか？</string>
     <string name="plan_ask_exam_date_around">試験日を%1$sごろに設定しますか？</string>
     <string name="plan_ask_keep_studying">試験後も学習を続けますか？</string>
     <string name="plan_ask_end_at_exam">試験日に学習計画を終えますか？</string>

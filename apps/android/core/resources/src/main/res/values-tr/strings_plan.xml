@@ -22,13 +22,13 @@
   "plan_ask_conversation_focus": "b70d37dd34c16352843757dd4ca00454adab068386d510df1ead508c9b7cab84",
   "plan_ask_easier": "1a3122cb8e2131b2f12261b7b2e535f5b60d219c99d883c4211dfd867a6dbb75",
   "plan_ask_end_at_exam": "9dd2282d9427799fb929e72fb4d5861207ead4cb5d4fe9ac82efb7cada92c8d8",
-  "plan_ask_exam_date": "7ea263508475d1c2a9e3b0ecaa5972326cebc5b3491d2e98f4a939773cc4286c",
+  "plan_ask_exam_date": "f396904c2dd0b17358cc1bf6c55cea1741f022c5e1c2f27692b990eb2f1fe0d0",
   "plan_ask_exam_date_around": "a4a5dd7a5cc247823a8ceb0bd8e49aa3cec2eb3a2a31f43c2b124f0f8f7f4641",
   "plan_ask_focus": "d5e7e6b68e34717fa8662ccd81d977c54508fcb51a95c137bdfacf23485cb110",
   "plan_ask_from_basics": "95572a6aef125f43b171a21cbd5ea7c7e0fc75db366b08d0cb0316bb29ff72d8",
   "plan_ask_harder": "9014ff89634197f2e9c3303aa39be5bc816c704ad679dbf84efa53dd3c2c1384",
   "plan_ask_keep_studying": "f265dce356d47e99622c35f972abe6371be66b1ede3df296adf07a2ed4f3b756",
-  "plan_ask_less_time": "91b6e2973edaeb73a671ce5a30b175832bc2cc27bae34e6fd38a0bca7adc6a92",
+  "plan_ask_later": "e709f70e44797cf6cdf9023d394d071700a8ff06b00836717b10ed28706fd78f",
   "plan_ask_lessons_everyone": "a9e0f2373c7aebb0d999f357b8cd4515a2b291aad393971ab809f80c0ceb5368",
   "plan_ask_lessons_professionals": "a059ddc8abeb5ab5213f2e64e215f8f2681464ab597a48e94efc88220c6ef0f6",
   "plan_ask_more_explanation": "e053f20dcce4c846bda955c529021963745de1592e1b2291c622b43e90c0dcbd",
@@ -80,20 +80,18 @@
   "plan_change_exam_date": "2d8e6e762d876f3be146b32a01032f7ce79e282fa201e705ab70c88bfb153315",
   "plan_change_extras_added": "00890cdedd820cc66919435bd8ed3fd7027dc8f196482836fd68efe22954e15e",
   "plan_change_extras_removed": "fc1d9364253cf2a36614048455e8ccce9b8357b92accfbf4dc9759572cc70ce7",
-  "plan_change_focus_test": "641946920ae9e549677a8a21ea922c92c3ddf578370ba8b97b67f86433a8315c",
+  "plan_change_focus_test": "b8f74f166e4882759d5d3389b39e989bb2787e7ee1f6dabc8385d0f5539fa779",
   "plan_change_follows_guide": "f6a4adab8689fbdafae80cb37f186edda5549596018fa83600320ab5a8b6aa51",
-  "plan_change_from_now_on": "9064f5b03f8314454595a580fe32b8d915d5836dc7415249616f0decb33dc74e",
   "plan_change_full_course": "db133b2509ae8c0d32ac37dd522bcbcbc27fad569bbe7dd7376f5caef967d7e1",
   "plan_change_harder": "21b4974b41a6cee71458e82f67f4179f2939f90a34393f856f9c567aa69b8073",
   "plan_change_keep_official_date": "98f3ca72d96a6c3260b0dfc4ad2850d6b8b0f6e58d21fac099a8e87f6bb3896b",
-  "plan_change_less_time_for": "a3ae22f7d33b4b0b9ac8290467b425b1a1c7a55c94e9395eea72325850245265",
+  "plan_change_later": "99292b3738b32e64af0f6efa321642bba5ed1f57372ee65e1540f8a27ccc9bc2",
   "plan_change_lessons_everyone": "1aeaaac59e4dfc2e07eb23eee15c34b56dafa2050990182212919e7c917eefd7",
   "plan_change_lessons_professionals": "5e764b7d6186a48583ed079b83032a24820da660d71a3bee541ea0acbfd34173",
   "plan_change_likely_date": "d3d1bfee4c0b7f836eee0d8dfd67f2ae00360ebbb2d186f234a09c56f5d08aec",
   "plan_change_more_explanation": "e946c87572e6d04e60d95f07ad8b9cc717c7ac2c071969b886e2a7752145fd8d",
   "plan_change_more_practice": "6bfb5fdefec6839c3cb35d3d58656baeba5d72d3b88e211e0a580cfa76f3530b",
   "plan_change_more_time_for": "b2b09071345fbd48de1a62350fca265146dc485f06440575a23a87d287249838",
-  "plan_change_names_and_more": "8d33f5c533d450d7b404acc625a47cee1909d4dc64e6607ac6777ca6b61e1caf",
   "plan_change_names_and_more_topics": "919c12de17c076b2ae9ba8ffad9471bb2c8223700e60de5b0de9e502f2ee8ee2",
   "plan_change_no_focus": "0933085c4dff9114126198cafe64119c29d2193c0d705fd833797c6cfc73ebb0",
   "plan_change_notice_says": "ef440767eec8b87657b5171f07c64ade844ed39cc2c463f093f4813086eb3468",
@@ -515,11 +513,10 @@
     <string name="plan_next_review_every_topic">Her konuyu bir kez tekrar et</string>
     <string name="plan_still_first_mock">İlk deneme sınavına gir</string>
     <string name="plan_still_first_challenge">İlk Hilebaz savaşını tamamla</string>
-    <string name="plan_change_from_now_on">Tamam.</string>
     <string name="plan_change_changed">Planın değişti.</string>
     <string name="plan_change_own_level_first">Yeni seviyen için öncelik bu becerilerde: %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->
-    <string name="plan_change_focus_test">Odak testine göre %1$s için daha fazla zaman ayırman iyi olur.</string>
+    <string name="plan_change_focus_test">Odak testi, %1$s branşlarıyla başlamanı öneriyor.</string>
     <string name="plan_change_follows_guide">Planın sınavın resmî kılavuzunu temel alır.</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
     <string name="plan_change_likely_date">Sınavın olası tarihi %1$s.</string>
@@ -564,7 +561,10 @@
     <string name="plan_change_more_time_for">Odağın: %1$s.</string>
     <!-- A change that removed the plan's focus: no subject gets more time now. -->
     <string name="plan_change_no_focus">Planın hiçbir branşa öncelik vermiyor.</string>
-    <string name="plan_change_less_time_for">%1$s için daha az zaman.</string>
+    <plurals name="plan_change_later">
+        <item quantity="one">%1$s planında daha sonraki bir sırada yer alıyor.</item>
+        <item quantity="other">%1$s planının ilerleyen kısmında ele alınıyor.</item>
+    </plurals>
     <string name="plan_change_start_past_basics">Planın %1$s ile ilgili temel konuları atlıyor.</string>
     <string name="plan_change_tool_setup">İhtiyaç duymadan önce %1$s için %2$s üzerinde kurulum yapmayı anlatan bir ders alırsın.</string>
     <string name="plan_change_tool_have">%1$s zaten sende var, kurulum yapmana gerek yok.</string>
@@ -579,10 +579,6 @@
     <plurals name="plan_change_relearn_topics">
         <item quantity="one">%1$s yeniden planında: bu konuyla ilgili bir soruyu yanlış cevapladın.</item>
         <item quantity="other">%1$s yeniden planında: bu konularla ilgili soruları yanlış cevapladın.</item>
-    </plurals>
-    <plurals name="plan_change_names_and_more">
-        <item quantity="one">%1$s ve %2$d tane daha</item>
-        <item quantity="other">%1$s ve %2$d tane daha</item>
     </plurals>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="one">%1$s ve %2$d konu daha</item>
@@ -717,12 +713,12 @@
     <string name="plan_ask_add_topics">Planına eklensin mi: %1$s?</string>
     <string name="plan_ask_focus">%1$s öncelikli olsun mu?</string>
     <string name="plan_ask_remove_focus">Öncelikleri kaldıralım mı?</string>
-    <string name="plan_ask_less_time">%1$s için daha az zaman ayıralım mı?</string>
+    <string name="plan_ask_later">%1$s konularını daha sonra mı çalışmak istiyorsun?</string>
     <string name="plan_ask_skip_areas">Planından %1$s çıkarılsın mı?</string>
     <string name="plan_ask_restore_areas">%1$s planına yeniden eklensin mi?</string>
     <string name="plan_ask_skip_basics">%1$s için temel bilgileri atlayalım mı?</string>
     <string name="plan_ask_from_basics">%1$s için temelden başlayalım mı?</string>
-    <string name="plan_ask_exam_date">Sınav tarihin %1$s olsun mu?</string>
+    <string name="plan_ask_exam_date">Sınav tarihini %1$s olarak ayarla?</string>
     <string name="plan_ask_exam_date_around">Sınav tarihini %1$s civarı olarak ayarla?</string>
     <string name="plan_ask_keep_studying">Sınavdan sonra çalışmaya devam etmek ister misin?</string>
     <string name="plan_ask_end_at_exam">Planını sınav tarihinde bitirelim mi?</string>
