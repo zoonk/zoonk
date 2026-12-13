@@ -366,7 +366,7 @@ describe(writeLanguageLessonDraft, () => {
     ) {
       const word = text + suffix;
 
-      async function publish(guide: string) {
+      async function publish(guide: string, notation?: string) {
         const { lesson, workflowRunId } = await claimLanguageLesson({
           language: "pt",
           targetLanguage,
@@ -381,7 +381,7 @@ describe(writeLanguageLessonDraft, () => {
             {
               ...entry!,
               pronunciation: guide,
-              readingIpa: ipa[guide === first ? 0 : 1] ?? null,
+              readingIpa: notation ?? ipa[guide === first ? 0 : 1] ?? null,
               romanization: targetLanguage === "zh" ? guide : null,
               tip: guide,
               translation: meanings[guide === first ? 0 : 1],
@@ -418,7 +418,16 @@ describe(writeLanguageLessonDraft, () => {
       const later = await publish(second);
       const after = await later();
 
-      expect.soft(await earlier()).toEqual(before);
+      const repeat = await publish(
+        first,
+        ipa[0] && `/${ipa[0].replaceAll("ɹ", "r").replaceAll("ː", "").replace("æ", "æ.ˌ")}/`,
+      );
+
+      const repeated = await repeat();
+
+      expect.soft(repeated.audioUrl).toBe(before.audioUrl);
+      expect.soft(repeated.id).toBe(before.id);
+      expect.soft(await earlier()).toStrictEqual(before);
 
       expect
         .soft(before)
@@ -465,7 +474,7 @@ describe(writeLanguageLessonDraft, () => {
     );
 
     await pair("en", "address", "Á-dres", "a-DRÉS", ["ˈædɹɛs", "əˈdɹɛs"], ["endereço", "abordar"]);
-    await pair("zh", "行", "xíng", "háng", [], ["funcionar", "ramo de negócios"]);
+    await pair("zh", "行", "xíng", "háng", ["ɕiŋ˧˥", "xɑŋ˧˥"], ["funcionar", "ramo de negócios"]);
     await pair("en", "lead", "liid", "léd", ["liːd", "lɛd"], ["guiar", "chumbo"]);
   });
 
@@ -634,7 +643,13 @@ describe(writeLanguageLessonDraft, () => {
         ...otherSentences,
       ],
       words: [
-        { ...rent!, romanization: `yachin ${key}`, word: rentWord },
+        {
+          ...rent!,
+          pronunciation: "ia-TCHIN",
+          readingIpa: null,
+          romanization: `yachin ${key}`,
+          word: rentWord,
+        },
         { ...deposit!, word: depositWord },
         utilities!,
       ],
@@ -684,6 +699,29 @@ describe(writeLanguageLessonDraft, () => {
     });
 
     expect(sentence.romanization).toBe(`Yachin wa ikura desu ka ${key}`);
+
+    const next = await libraryLessonFixture({ language: "pt", targetLanguage: "ja" });
+
+    await expect(
+      loadPracticeWords({
+        learnerLanguage: "pt",
+        lessonId: next.id,
+        targetLanguage: "ja",
+        words: [{ heard: null, status: "missed", text: rentWord }],
+      }),
+    ).resolves.toMatchObject([{ audioUrl: expect.any(String), respelling: "ia-TCHIN" }]);
+
+    const review = await findPronunciationReviewWords({
+      lessonId: next.id,
+      missedIn: null,
+      targetLanguage: "ja",
+      words: [rentWord],
+    });
+
+    const [link] = await linksOf(lesson.id);
+
+    expect(review?.rows).toMatchObject([{ id: savedRent.id }]);
+    expect(link?.wordId).toBe(savedRent.id);
   });
 
   it("writes Serbian romanization from the Cyrillic text and never stores Serbian in Latin letters", async () => {

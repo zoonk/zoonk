@@ -175,17 +175,24 @@ async function saveWords({
       },
     });
 
-    if (computesRomanization(targetLanguage)) {
-      await Promise.all(
-        rows.map(async (row) => {
-          const romanization = data.find((item) => item.word === row.word)?.romanization;
+    const computed = computesRomanization(targetLanguage);
 
-          if (romanization && romanization !== row.romanization) {
-            await tx.word.update({ data: { ...written, romanization }, where: { id: row.id } });
-          }
-        }),
-      );
-    }
+    await Promise.all(
+      rows.flatMap((row) => {
+        const romanization = data.find((item) => item.word === row.word)?.romanization;
+
+        if (!romanization || romanization === row.romanization || (!computed && row.romanization)) {
+          return [];
+        }
+
+        return [
+          tx.word.updateMany({
+            data: { ...written, romanization },
+            where: { id: row.id, romanization: row.romanization },
+          }),
+        ];
+      }),
+    );
 
     await tx.wordPronunciation.createMany({
       data: rows.flatMap((row) => {

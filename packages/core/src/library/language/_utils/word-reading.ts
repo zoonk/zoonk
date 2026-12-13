@@ -1,4 +1,5 @@
 import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
+import { getBaseLanguage } from "@zoonk/utils/languages";
 import { computesRomanization } from "./romanization";
 
 export function readingKey({
@@ -10,18 +11,25 @@ export function readingKey({
   readingIpa?: string | null;
   romanization: string | null;
 }): string {
+  const ipa = readingIpa
+    ?.normalize()
+    .replaceAll(/[/[\].\s]|\u0361|\u035C/gu, "")
+    .replaceAll("g", "ɡ");
+
+  if (!ipa) {
+    return "";
+  }
+
   const latin = !computesRomanization(language) && romanization?.trim().normalize();
 
   if (latin) {
     return `latin:${latin}`;
   }
 
-  const ipa = readingIpa
-    ?.normalize()
-    .replaceAll(/[/[\].]|\u0361|\u035C/gu, "")
-    .trim();
+  const sounds =
+    getBaseLanguage(language) === "en" ? ipa.replaceAll(/[ˌːˑ]/gu, "").replaceAll("ɹ", "r") : ipa;
 
-  return ipa ? `ipa:${ipa}` : "";
+  return `ipa:${sounds}`;
 }
 
 export const readingSelect = {

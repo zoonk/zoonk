@@ -120,7 +120,7 @@ function declaredWord({
     !key &&
     bankWords.some((candidate) => candidate.word === entry.word && candidate.readingKey)
   ) {
-    problems.push(`${path}: specify readingIpa or romanization for this spelling.`);
+    problems.push(`${path}: specify readingIpa for this spelling.`);
   }
 
   const romanization = declarationRomanization({
@@ -142,7 +142,7 @@ function declaredWord({
       }
     : undefined;
 
-  return { reading, romanization, row };
+  return { key, reading, romanization, row };
 }
 
 function link(
@@ -215,7 +215,7 @@ export async function resolveVocabulary(
         return [];
       }
 
-      const { reading, romanization, row } = declaredWord({
+      const { key, reading, romanization, row } = declaredWord({
         bankWords,
         entry,
         learnerLanguage: lesson.language,
@@ -233,6 +233,7 @@ export async function resolveVocabulary(
           model: "Word",
           path: `${path}.word`,
           reading,
+          readingKey: key,
           text: entry.word,
         });
       }

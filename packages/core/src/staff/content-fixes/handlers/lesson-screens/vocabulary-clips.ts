@@ -1,6 +1,5 @@
 import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
-import { readingKey } from "../../../../library/language/_utils/word-reading";
 import { type ContentFixMediaNeed, clipMediaKey } from "../../media-schema";
 import { type ScreenMediaLink } from "./schema";
 
@@ -22,6 +21,7 @@ export function clipRequests({
     id,
     create,
     reading,
+    readingKey,
     path,
   }: {
     model: "Word" | "Sentence";
@@ -29,6 +29,7 @@ export function clipRequests({
     id: string;
     create: boolean;
     reading?: WordReading;
+    readingKey?: string;
     path: string;
   }) {
     if (!targetLanguage || !isTTSSupportedLanguage(targetLanguage) || !organization) {
@@ -48,16 +49,7 @@ export function clipRequests({
       id,
       key,
       language: targetLanguage,
-      ...(reading
-        ? {
-            readingKey: readingKey({
-              language: targetLanguage,
-              readingIpa: reading.ipa,
-              romanization: reading.romanization,
-            }),
-            readingLanguage: reading.learnerLanguage,
-          }
-        : {}),
+      ...(reading ? { readingKey, readingLanguage: reading.learnerLanguage } : {}),
       target: model === "Word" ? "word" : "sentence",
     });
   }
