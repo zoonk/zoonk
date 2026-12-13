@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, isValidLocale } from "./locale";
+import { isValidLocale } from "./locale";
 
 function getDefaultApiUrl(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
@@ -54,13 +54,9 @@ function getDefaultAdminUrl(): string {
 
 export const ADMIN_URL = getDefaultAdminUrl();
 
-/**
- * Main picks the language of an address without one from the browser, so a page written in
- * another language links Main's pages through this. English, and a language Main lacks, have no
- * prefix, as Main's routing names them.
- */
+/** A link for the current reader, including English. Shared links omit the language. */
 export function getMainPageUrl({ locale, path }: { locale: string; path: string }): string {
-  const prefix = isValidLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}` : "";
+  const prefix = isValidLocale(locale) ? `/${locale}` : "";
   return new URL(`${prefix}${path}`, MAIN_URL).toString();
 }
 

@@ -23,11 +23,7 @@ const LANGUAGES_MENU_CLASS = cn(
   "supports-[anchor-name:--a]:sm:inset-auto supports-[anchor-name:--a]:sm:bottom-[calc(anchor(top)+0.5rem)] supports-[anchor-name:--a]:sm:left-[anchor(left)] supports-[anchor-name:--a]:sm:m-0 supports-[anchor-name:--a]:sm:[position-anchor:--languages-word] supports-[anchor-name:--a]:sm:[position-try-fallbacks:flip-inline]",
 );
 
-/**
- * A pick saves the choice (`rememberLocale`), a middle click included. English is unprefixed, so
- * `/en/…` only leads there: a pick that can't save (without scripts) opens the saved language.
- * The links are in the HTML, so search engines find every language's copy of the page.
- */
+/** Even before hydration the links open the right translation. Only a pick saves it. */
 function LanguageLinks({ pathname }: { pathname: string }) {
   const t = useExtracted("publicFrame");
   const current = useAppLocale();
@@ -67,11 +63,11 @@ function LanguageLinks({ pathname }: { pathname: string }) {
             lang={locale}
             onAuxClick={(event) => {
               if (event.button === MIDDLE_BUTTON) {
-                rememberLocale(locale);
+                void rememberLocale(locale);
               }
             }}
             // oxlint-disable-next-line zoonk/held-press-control -- The link keeps native navigation, including modified clicks and opening in a new tab.
-            onClick={() => rememberLocale(locale)}
+            onClick={() => void rememberLocale(locale)}
           >
             {LOCALE_LABELS[locale]}
             {locale === current && <CheckIcon aria-hidden="true" className="size-4" />}
