@@ -14,7 +14,7 @@ struct SubscriptionScreen: View {
         if !isGuest, let account = session.account,
           let appAccountToken = UUID(uuidString: account.user.id)
         {
-          SubscriptionView(appAccountToken: appAccountToken)
+          SubscriptionView(appAccountToken: appAccountToken, restorePlacement: .topBarLeading)
         } else {
           ScrollView {
             SubscriptionMarketingContent(
@@ -73,6 +73,7 @@ struct SubscriptionView: View {
   @State private var boughtHere = false
 
   let appAccountToken: UUID
+  let restorePlacement: ToolbarItemPlacement
 
   var body: some View {
     Group {
@@ -160,7 +161,7 @@ struct SubscriptionView: View {
     }
     .loads(settings.allowance, settings.freePlan, refreshable: false)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
+      ToolbarItem(placement: restorePlacement) {
         restorePurchasesButton
       }
     }

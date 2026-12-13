@@ -158,7 +158,7 @@ struct AccountSheet: View {
       default: true
       }
 
-    return self.destination(destination)
+    return self.destination(destination, isBeside: isBeside)
       // Inline like the hub: a page the sheet opens at can't take it from a hub shown before it.
       .toolbarTitleDisplayMode(.inline)
       .navigationBarBackButtonHidden(isBeside && isSection)
@@ -172,7 +172,7 @@ struct AccountSheet: View {
   }
 
   @ViewBuilder
-  private func destination(_ destination: AccountDestination) -> some View {
+  private func destination(_ destination: AccountDestination, isBeside: Bool) -> some View {
     switch destination {
     case .aboutYou:
       AboutYouView {
@@ -221,8 +221,11 @@ struct AccountSheet: View {
       PlusStatusView(subscription: subscription)
         .subscriptionPageTitle()
     case .subscription(let appAccountToken):
-      SubscriptionView(appAccountToken: appAccountToken)
-        .subscriptionPageTitle()
+      SubscriptionView(
+        appAccountToken: appAccountToken,
+        restorePlacement: isBeside ? .topBarLeading : .topBarTrailing
+      )
+      .subscriptionPageTitle()
     }
   }
 
