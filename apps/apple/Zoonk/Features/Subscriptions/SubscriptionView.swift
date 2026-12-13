@@ -160,7 +160,7 @@ struct SubscriptionView: View {
     }
     .loads(settings.allowance, settings.freePlan, refreshable: false)
     .toolbar {
-      ToolbarItem(placement: .bottomBar) {
+      ToolbarItem(placement: .topBarTrailing) {
         restorePurchasesButton
       }
     }
