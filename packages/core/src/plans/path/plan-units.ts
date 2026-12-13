@@ -9,6 +9,7 @@ export type PlannerLesson = {
   band?: CourseLevel | null;
   chapterId: string | null;
   lessonId: string;
+  linkedSkillIds?: readonly string[];
   minutes: number;
   skillIds: readonly string[];
   title: string;

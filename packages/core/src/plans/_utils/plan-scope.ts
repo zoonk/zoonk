@@ -119,7 +119,11 @@ export async function loadPlanScope(
   });
 
   const lessons = [
-    ...loaded.map(({ chapterId, lessonId, skillIds }) => ({ chapterId, lessonId, skillIds })),
+    ...loaded.map(({ chapterId, lessonId, linkedSkillIds, skillIds }) => ({
+      chapterId,
+      lessonId,
+      skillIds: linkedSkillIds ?? skillIds,
+    })),
     ...listHeldLessons({
       items: plan.items,
       loaded: new Set(loaded.map((lesson) => lesson.lessonId)),
