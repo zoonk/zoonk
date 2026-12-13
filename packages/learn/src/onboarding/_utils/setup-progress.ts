@@ -5,7 +5,7 @@ import { QUESTIONS_THAT_ADD_QUESTIONS } from "@zoonk/core/view-models/onboarding
 type ProgressInput = {
   current: PathOnboardingStep;
   history: readonly PathOnboardingStep[];
-  view: { steps: readonly PathOnboardingStep[] };
+  view: { steps: readonly PathOnboardingStep[]; followUps?: readonly string[] };
 };
 
 /** A test is a task of its own, so it has no dash; the plan the questions lead to is the last one. */
@@ -30,10 +30,10 @@ function getPlace<Step extends string>({
   ahead: readonly Step[];
   behind: readonly Step[];
   current: Step;
-}): { current: number; total: number } {
+}): { current: number; order: Step[] } {
   const passed = behind.filter((step) => step === current || !ahead.includes(step));
   const order = [...new Set([...passed, current, ...ahead])];
-  return { current: order.indexOf(current), total: order.length };
+  return { current: order.indexOf(current), order };
 }
 
 /**
@@ -42,9 +42,10 @@ function getPlace<Step extends string>({
  */
 export function getSetupProgress({
   current,
+  followUpIndex = 0,
   history,
   view,
-}: ProgressInput): { current: number; total: number } | null {
+}: ProgressInput & { followUpIndex?: number }): { current: number; total: number } | null {
   const countKnown = ![current, ...view.steps].some((step) =>
     QUESTIONS_THAT_ADD_QUESTIONS.includes(step),
   );
@@ -59,7 +60,12 @@ export function getSetupProgress({
     current: toDot(current),
   });
 
-  return place.total > 1 ? place : null;
+  const followUps = place.order.indexOf("followUps");
+  const extra = followUps === -1 ? 0 : Math.max(0, (view.followUps?.length ?? 0) - 1);
+  const total = place.order.length + extra;
+  const passed = place.current > followUps ? extra : 0;
+  const offset = current === "followUps" ? followUpIndex : passed;
+  return total > 1 ? { current: place.current + offset, total } : null;
 }
 
 /** Counts only this run's profile screens, so a learner with memory off sees "1 of 2". */
@@ -79,5 +85,6 @@ export function getProfileProgress({
   });
 
   const position = place.current + 1;
-  return { canSkipAll: position < place.total, current: position, total: place.total };
+  const total = place.order.length;
+  return { canSkipAll: position < total, current: position, total };
 }

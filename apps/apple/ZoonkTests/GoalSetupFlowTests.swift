@@ -24,9 +24,16 @@ final class GoalSetupFlowTests: XCTestCase {
     let server = HeldAnswers()
     let steps: [Step] = [.followUps, .studies]
     let flow = flow(steps, server: server)
+    func progress() -> SetupProgress? {
+      SetupProgress(
+        current: flow.answers.current, history: flow.answers.history,
+        steps: flow.answers.stepsAhead(steps), followUpCount: 2, followUpIndex: flow.followUpIndex)
+    }
+    XCTAssertEqual(progress(), SetupProgress(step: 1, total: 3))
     let now = ContinuousClock.now
     flow.touched(at: now)
     flow.nextFollowUp(at: now)
+    XCTAssertEqual(progress(), SetupProgress(step: 2, total: 3))
     XCTAssertTrue(flow.ignoresBarPress(at: now + .milliseconds(50)))
     XCTAssertTrue(flow.answers.queue.answers.isEmpty)
 
@@ -34,12 +41,12 @@ final class GoalSetupFlowTests: XCTestCase {
       ["question": "followUps", "answers": [NSNull(), "Jazz"] as [Any]],
       for: .followUps, steps: steps, waits: false)
     try await waitForTestCondition("The follow-ups never went out") { server.isHolding }
-    XCTAssertEqual(flow.answers.current, .studies)
+    XCTAssertEqual(progress(), SetupProgress(step: 3, total: 3))
     flow.back(followUpCount: 2) { _ in true }
-    XCTAssertEqual(flow.followUpIndex, 1)
+    XCTAssertEqual(progress(), SetupProgress(step: 2, total: 3))
     flow.back(followUpCount: 2) { _ in true }
     XCTAssertEqual(flow.answers.current, .followUps)
-    XCTAssertEqual(flow.followUpIndex, 0)
+    XCTAssertEqual(progress(), SetupProgress(step: 1, total: 3))
     XCTAssertEqual(server.sentQuestions, ["followUps"])
   }
 

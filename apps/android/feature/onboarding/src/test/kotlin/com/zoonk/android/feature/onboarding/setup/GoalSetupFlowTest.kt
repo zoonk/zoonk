@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -202,6 +203,8 @@ class GoalSetupFlowTest {
 
     @Test
     fun skippingOneFollowUpKeepsTheOtherUnderItsOwnQuestionOnBack() {
+        val save = CompletableDeferred<Unit>()
+        api.answerGate = save
         val questions = listOf("Which instrument do you play?", "What music do you want to play?")
         api.setup = { setupView(listOf("followUps", "level", "plan")).copy(followUps = questions) }
         api.reply = { _, _ -> setupView(listOf("level", "plan")).copy(followUps = questions) }
@@ -209,25 +212,34 @@ class GoalSetupFlowTest {
 
         val back = rule.onNodeWithContentDescription(appString(R.string.navigation_back))
         val next = rule.onNodeWithText(appString(R.string.onboarding_continue))
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 1, 4)).assertIsDisplayed()
         rule.onNodeWithContentDescription(questions.first()).performTextInput("Flute")
         next.performClick()
         next.assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
         rule.onNodeWithContentDescription(questions.last()).performTextInput("Jazz")
         back.performClick()
         rule.onNode(hasSetTextAction() and hasText("Flute")).assertIsDisplayed()
         rule.runOnIdle { assertEquals(0, api.answers.size) }
 
         rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
         rule.onNode(hasSetTextAction() and hasText("Jazz")).assertIsDisplayed()
-        next.performClick()
+        next.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitUntil(5_000) { api.answers.size == 1 }
         rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 3, 4)).assertIsDisplayed()
         val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputFollowUpsValue
         assertEquals(listOf(null, "Jazz"), sent.value.answers)
+        save.complete(Unit)
+        rule.waitForIdle()
 
         back.performClick()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
         rule.onNode(hasSetTextAction() and hasText("Jazz")).assertIsDisplayed()
         back.performClick()
         next.assertIsNotEnabled()
+        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 1, 4)).assertIsDisplayed()
         rule.onNodeWithContentDescription(questions.first()).assertIsDisplayed()
     }
 

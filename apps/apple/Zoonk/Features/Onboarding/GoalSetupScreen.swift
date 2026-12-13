@@ -127,25 +127,21 @@ extension SetupProgress {
   init?(
     current: Components.Schemas.PathOnboardingStep,
     history: [Components.Schemas.PathOnboardingStep],
-    steps: [Components.Schemas.PathOnboardingStep]
+    steps: [Components.Schemas.PathOnboardingStep],
+    followUpCount: Int, followUpIndex: Int
   ) {
     guard !([current] + steps).contains(where: Self.questionsThatAddQuestions.contains)
     else {
       return nil
     }
 
-    self.init(current: current, history: history, steps: steps) { step in
+    func counting(_ step: Components.Schemas.PathOnboardingStep) -> Components.Schemas
+      .PathOnboardingStep?
+    {
       let counted = step.profileQuestion == nil ? step : .work
       return Self.questions.contains(counted) ? counted : nil
     }
-  }
 
-  private init?(
-    current: Components.Schemas.PathOnboardingStep,
-    history: [Components.Schemas.PathOnboardingStep],
-    steps: [Components.Schemas.PathOnboardingStep],
-    counting: (Components.Schemas.PathOnboardingStep) -> Components.Schemas.PathOnboardingStep?
-  ) {
     guard let current = counting(current) else {
       return nil
     }
@@ -157,7 +153,14 @@ extension SetupProgress {
 
     var seen = Set<Components.Schemas.PathOnboardingStep>()
     let order = (behind + [current] + ahead).filter { seen.insert($0).inserted }
-    self.init(step: (order.firstIndex(of: current) ?? 0) + 1, total: order.count)
+    guard let index = order.firstIndex(of: current) else { return nil }
+    guard let followUps = order.firstIndex(of: .followUps), followUpCount > 1 else {
+      self.init(step: index + 1, total: order.count)
+      return
+    }
+    let extra = followUpCount - 1
+    let offset = index == followUps ? followUpIndex : (index > followUps ? extra : 0)
+    self.init(step: index + offset + 1, total: order.count + extra)
   }
 }
 
@@ -283,7 +286,9 @@ private struct GoalSteps: View {
   }
 
   private var progress: SetupProgress? {
-    SetupProgress(current: step, history: flow.answers.history, steps: stepsAhead)
+    SetupProgress(
+      current: step, history: flow.answers.history, steps: stepsAhead,
+      followUpCount: view.followUps.count, followUpIndex: flow.followUpIndex)
   }
 
   var body: some View {

@@ -250,7 +250,7 @@ fun GoalSetupScreen(
                 }
 
                 else -> {
-                    view?.let { setupProgress(vm.flow, vm.flow.stepsAhead) }?.let { StepDots(it.total, it.answered) }
+                    view?.let { setupProgress(vm.flow, it.followUps.size, vm.followUpIndex) }?.let { StepDots(it.total, it.answered) }
                 }
             }
         },

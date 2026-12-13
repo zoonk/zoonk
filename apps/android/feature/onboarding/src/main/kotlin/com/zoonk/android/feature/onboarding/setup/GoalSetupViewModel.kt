@@ -52,7 +52,7 @@ internal data class SetupProgress(
 )
 
 /**
- * Placement is optional and the plan isn't a question, so neither counts, and placement shows no dots. The questions
+ * Placement is optional and has no dash. The plan is the last dash. The questions
  * about the learner share one dot, so the setup keeps one display throughout.
  * Each question counts once, where the learner meets it: an earlier one opened again from a later
  * screen keeps its place, and the screen it was opened from is still ahead. Until the count is known
@@ -61,14 +61,26 @@ internal data class SetupProgress(
  */
 internal fun setupProgress(
     flow: SetupFlow,
-    steps: List<PathOnboardingStep>,
+    followUpCount: Int,
+    followUpIndex: Int,
 ): SetupProgress? {
+    val steps = flow.stepsAhead
     val current = flow.current?.takeIf(::countsAsQuestion) ?: return null
     if ((steps + current).any { it in QUESTIONS_THAT_ADD_QUESTIONS }) return null
     val ahead = steps.filter(::countsAsQuestion)
     val behind = flow.history.filter { countsAsQuestion(it) && (it == current || it !in ahead) }
     val order = (behind + current + ahead).map { if (it.profileQuestion != null) PathOnboardingStep.WORK else it }.distinct()
-    return SetupProgress(order.indexOf(if (current.profileQuestion != null) PathOnboardingStep.WORK else current), order.size)
+    val index = order.indexOf(if (current.profileQuestion != null) PathOnboardingStep.WORK else current)
+    val followUps = order.indexOf(PathOnboardingStep.FOLLOW_UPS)
+    if (followUps < 0 || followUpCount < 2) return SetupProgress(index, order.size)
+    val extra = followUpCount - 1
+    val offset =
+        when {
+            index < followUps -> 0
+            index == followUps -> followUpIndex
+            else -> extra
+        }
+    return SetupProgress(index + offset, order.size + extra)
 }
 
 /**
@@ -80,7 +92,7 @@ private val QUESTIONS_THAT_ADD_QUESTIONS = setOf(PathOnboardingStep.PURPOSE, Pat
 internal enum class SetupExit { Back, FinishLater, CloseTest }
 
 private fun countsAsQuestion(step: PathOnboardingStep) =
-    (step in QUESTION_SCREENS || step.profileQuestion != null) && step != PathOnboardingStep.PLACEMENT
+    step != PathOnboardingStep.PLACEMENT && (step in QUESTION_SCREENS || step.profileQuestion != null || step == PathOnboardingStep.PLAN)
 
 /**
  * Each answer is a POST from the learner's tap, and its reply is the goal's whole new setup. An answer shows the next

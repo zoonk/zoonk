@@ -286,7 +286,7 @@ export function StepsFlow({
             />
           ),
           leave: close,
-          middle: stepBarProgress(shown),
+          middle: stepBarProgress({ ...shown, followUpIndex: followUp.page.index }),
           onBack:
             followUp.back ?? (onBackToCard && queue.leaveControl("card", restart.pending).onPress),
           tapGuard,
