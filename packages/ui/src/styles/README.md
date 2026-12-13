@@ -13,7 +13,7 @@ Shared styles for all our applications.
 @source "../../../../packages/ui/src";
 ```
 
-Import the app stylesheet once in its root layout. `pnpm perf:styles` checks the sources and gzipped size of each app’s CSS. With `--built <app>` it checks the CSS and font preloads in the built pages, including HTTP preload hints.
+Import the app stylesheet once in its root layout. `prose` (`typography.css`) is not in `globals.css`, since every page would block on it: import it where a long document is read, from the app stylesheet of an app made of documents (the blog) or from the stylesheet of the one component that renders one (Main's `legal-document.css`, with `@reference`). `pnpm perf:styles` checks the sources and gzipped size of each app’s CSS. With `--built <app>` it checks the CSS and font preloads in the built pages, including HTTP preload hints.
 
 ## Themes
 
