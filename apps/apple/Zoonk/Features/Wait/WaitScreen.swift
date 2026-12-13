@@ -449,7 +449,6 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
           }
           .listMarginsPadding()
           .pageColumnFrame()
-          .keepsOffFold()
           .padding(.top, band == nil ? 10 : 16)
           .padding(.bottom, 10)
           .barHalfWindowCap()
@@ -463,6 +462,7 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
       }
       // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
+      .lonePage()
   }
 }
 
