@@ -87,7 +87,7 @@ export function PageTab({
 }) {
   return (
     <li
-      className="scroll-mx-(--tab-edge) [--tab-edge:min(25cqi,max(64px,2.25rem))]"
+      className="scroll-mx-(--tab-edge) [--tab-edge:min(25cqi,max(64px,2.25rem))] first:[--tab-start:var(--scroll-inset)] last:[--tab-end:var(--scroll-inset)]"
       ref={current && !row ? revealTab : undefined}
     >
       <LearnLink
@@ -97,7 +97,7 @@ export function PageTab({
             ? TAB_ROW_CLASS
             : cn(
                 TAB_CLASS,
-                "px-bleed h-auto min-h-7.5 max-w-[calc(100cqi-2*var(--tab-edge))] whitespace-normal",
+                "px-bleed h-auto min-h-7.5 max-w-[calc(100cqi-var(--tab-start,var(--tab-edge))-var(--tab-end,var(--tab-edge)))] wrap-anywhere whitespace-normal",
               )
         }
         href={href}
