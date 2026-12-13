@@ -163,6 +163,54 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(store.view?.next, .preparing(writing: true))
   }
 
+  func testOutlineWaitSkipsUnchangedReadsAndOffersRetryWhenTheWriterStops() async throws {
+    var view = try SetFixtures.today("preparing")
+    view.next = .preparing(writing: true)
+    let api = StudyAPIStub(today: .goal(view))
+    let store = TodayStore(api: api, cache: signedInCache())
+    await store.today.load()
+    var polls = 0
+
+    await store.followOutline(goalID: view.goal.id) {
+      polls += 1
+      if polls == 4 {
+        view.next = .preparing(writing: false)
+        await api.serve(.goal(view))
+      }
+      if polls > 4 { throw CancellationError() }
+    }
+
+    let reads = await api.todayReads
+    XCTAssertEqual(reads, 3)
+    XCTAssertEqual(store.view?.next, .preparing(writing: false))
+  }
+
+  func testOutlineWaitOffersRetryAfterThreeFailedReadsOrChecks() async throws {
+    for firstFailure in [1, 2] {
+      try await checkOutlineFailures(startingAt: firstFailure)
+    }
+  }
+
+  private func checkOutlineFailures(startingAt firstFailure: Int) async throws {
+    var view = try SetFixtures.today("preparing")
+    view.next = .preparing(writing: true)
+    let api = StudyAPIStub(today: .goal(view))
+    let store = TodayStore(api: api, cache: signedInCache())
+    await store.today.load()
+    var polls = 0
+
+    await store.followOutline(goalID: view.goal.id) {
+      polls += 1
+      if polls == firstFailure { await api.failTodayReads() }
+      if polls > 4 { throw CancellationError() }
+    }
+
+    let checks = await api.todayChecks
+    XCTAssertEqual(checks, firstFailure == 1 ? 0 : 3)
+    XCTAssertEqual(polls, firstFailure + 2)
+    XCTAssertEqual(store.view?.next, .preparing(writing: false))
+  }
+
   func testALinkToAFinishedStopTellsItsStoryAndOneThatsGoneShowsToday() async throws {
     let view = try SetFixtures.today("mid-set")
     let done = try XCTUnwrap(try nextStop(of: view).next.stops.first { $0.status == .done })

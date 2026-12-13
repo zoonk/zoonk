@@ -114,18 +114,8 @@ struct PlanAPI: PlanAPIClient {
     }
   }
 
-  /// The cheap question asked before reading the plan again.
   func planChanged(token: String, goalId: String, since: Date) async throws -> Bool {
-    try await clients.perform(token: token) { client in
-      switch try await client.getPlanChangedSince(
-        path: .init(goalId: goalId), query: .init(since: since))
-      {
-      case .ok(let response): return try response.body.json.changed
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
-      }
-    }
+    try await clients.planChanged(token: token, goalId: goalId, since: since, watch: .plan)
   }
 
   func syllabus(token: String, goalId: String) async throws -> GoalSyllabus {
@@ -427,5 +417,22 @@ struct PlanAPI: PlanAPIClient {
   ) {
     let json = try JSONEncoder().encode(PlanChangeRequest(operations: edits, timeZone: timeZone))
     return (try JSONDecoder().decode(Components.Schemas.PathPlanChangeInput.self, from: json), json)
+  }
+}
+
+extension APIClientFactory {
+  func planChanged(
+    token: String, goalId: String, since: Date, watch: Components.Schemas.PlanWatch
+  ) async throws -> Bool {
+    try await perform(token: token) { client in
+      switch try await client.getPlanChangedSince(
+        path: .init(goalId: goalId), query: .init(since: since, watch: .init(value1: watch)))
+      {
+      case .ok(let response): return try response.body.json.changed
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
   }
 }

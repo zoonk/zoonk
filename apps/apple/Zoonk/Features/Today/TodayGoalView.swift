@@ -93,8 +93,10 @@ struct TodayGoalView: View {
     .task(id: isCovered ? [] : view.writingLessonIDs) {
       await store.followWriting(lessonIDs: isCovered ? [] : view.writingLessonIDs)
     }
-    .task(id: view.next.isWriting && !isCovered) {
-      await rereadWhilePreparing()
+    .task(id: view.next.isWriting && !isCovered ? view.goal.id : nil) {
+      if view.next.isWriting, !isCovered {
+        await store.followOutline(goalID: view.goal.id)
+      }
     }
     .task(id: view.week.today) {
       await rereadTomorrow()
@@ -416,20 +418,6 @@ struct TodayGoalView: View {
       start(request, as: .mission(mission.kind))
     } else {
       router.open(opens, goalID: view.goal.id)
-    }
-  }
-
-  private func rereadWhilePreparing() async {
-    guard view.next.isWriting, !isCovered else { return }
-
-    while !Task.isCancelled {
-      do {
-        try await Task.sleep(for: .seconds(5))
-      } catch {
-        return
-      }
-
-      await store.today.refresh()
     }
   }
 

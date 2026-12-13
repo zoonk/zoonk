@@ -214,6 +214,55 @@ final class TodayStore {
     return stop.canStart ? await start(request) : .done(.changed(nil))
   }
 
+  func followOutline(
+    goalID: String,
+    wait: @MainActor () async throws -> Void = { try await Task.sleep(for: .seconds(5)) }
+  ) async {
+    guard let owner = cache.session.authenticatedSession else { return }
+    var since: Date?
+    var failures = 0
+
+    while !Task.isCancelled, view?.goal.id == goalID, view?.next.isWriting == true {
+      do {
+        try await wait()
+      } catch {
+        return
+      }
+
+      guard !Task.isCancelled, owner == cache.session.authenticatedSession,
+        view?.goal.id == goalID, view?.next.isWriting == true
+      else { return }
+
+      let revision = today.revision
+
+      do {
+        // The first read can be from before a task covered Today. Only skip reads after that.
+        if let since,
+          try await !api.todayChanged(token: owner.bearerToken, goalID: goalID, since: since)
+        {
+          failures = 0
+          continue
+        }
+
+        guard !Task.isCancelled, owner == cache.session.authenticatedSession else { return }
+        let readAt = Date.now.addingTimeInterval(-PlanStore.clockMargin)
+        await today.refresh()
+        guard today.revision != revision else { throw APIError.unavailable }
+        since = readAt
+        failures = 0
+      } catch {
+        failures += 1
+        if failures == 3 {
+          guard !Task.isCancelled, owner == cache.session.authenticatedSession,
+            today.revision == revision, let view, view.goal.id == goalID, view.next.isWriting
+          else { return }
+          show(.preparing(writing: false, exam: view.next.exam), goalID: goalID)
+          return
+        }
+      }
+    }
+  }
+
   /// Only readiness says a lesson stopped, so each is followed until it names no run writing it,
   /// then Today reads what's next again.
   func followWriting(lessonIDs: [String]) async {

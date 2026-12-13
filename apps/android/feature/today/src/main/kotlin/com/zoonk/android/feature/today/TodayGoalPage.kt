@@ -174,7 +174,12 @@ fun TodayGoalPage(
                         opens.page(model.goalId.toString())?.let(navigator::open)
                     }
                 },
-                prepare = { if (idle()) viewModel.prepare(read) },
+                prepare = {
+                    if (idle()) {
+                        if (poll.stalled) poll.restart()
+                        viewModel.prepare(read)
+                    }
+                },
                 navigate = navigator::open,
             )
         }

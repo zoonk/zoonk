@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
@@ -100,6 +101,24 @@ class TodayWaitTest {
         rule.mainClock.advanceTimeBy(5.seconds.inWholeMilliseconds)
         rule.waitForIdle()
         assertEquals(2, api.reads)
+    }
+
+    @Test
+    fun gettingLessonsAfterThreeFailedReadsResumesPollingEvenWhenTheWriterIsStillAlive() {
+        show(todayResponse("preparing", "next" to goalNextJson("preparing-writing")))
+        api.changed = true
+        api.offline = true
+        rule.mainClock.advanceTimeBy(16.seconds.inWholeMilliseconds)
+        val retry = rule.onNodeWithText(appString(R.string.today_get_lessons))
+        retry.assertExists()
+
+        api.offline = false
+        retry.performClick()
+        rule.waitForIdle()
+        retry.assertDoesNotExist()
+        val checks = api.asked.size
+        rule.mainClock.advanceTimeBy(6.seconds.inWholeMilliseconds)
+        assertTrue(api.asked.size > checks)
     }
 
     @Test
