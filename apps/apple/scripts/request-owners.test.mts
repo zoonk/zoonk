@@ -36,9 +36,9 @@ const OWNERS: Record<string, string> = {
   "Features/Exam/WrittenProjection.swift: writing":
     "Write's own button, in a bottom bar or a sheet's footer, outside any split.",
   "Features/FocusTest/FocusTestFlow.swift: tasks": "The focus test has no split.",
-  "Features/GoalContent/ChapterScreen.swift: practicing":
+  "Features/GoalContent/ChapterScreen.swift: changingLessons, practicing":
     "The chapter page, which holds its PaneSplit.",
-  "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start, practicing":
+  "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start, changingLessons, practicing":
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: cadenceChange, restoring":
     "The subject page, which holds its PaneSplit; the notice and the writing cadence drawn in a pane only borrow them.",
