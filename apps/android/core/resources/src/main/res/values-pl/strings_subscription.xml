@@ -4,52 +4,52 @@
   "subscription_active": "0b3444aee990fe7f3722e5888203528de9ec775edad0fd5cf936e44cf1e75c8d",
   "subscription_added_by_zoonk": "50b0575020603cba6b05d7578c03f6c4609dec31b7dce7c46eb297f0804b9e53",
   "subscription_allowance_goals": "2b7d05e9a252aaf4b047496574d64816e1eaec27d8911710fba9e51e73495340",
-  "subscription_allowance_left": "4aa4c72d040f3896c34c97161de2e56309e97e5ce3192f76468932fec77bcbc1",
+  "subscription_allowance_left": "5f5b6d5a98bb917f75a58fa3a483d666727388b2f449da541b8f2409a3ca6a5d",
   "subscription_allowance_lessons": "b70086c41d3b02ef29c367300932abb8c360558b78b422134c7dfdbcedff2ffc",
   "subscription_allowance_uploads": "7cab0d0a801e12ae4bf97622f07b0723fb30170c583ec6f107dfa97015299998",
   "subscription_already_plus": "7f2bd48bb7e15ef02153acc12ecadb4232b8c1325270b3dfd89373d4c52fe0b6",
-  "subscription_already_plus_apple": "1867ec29e0f713715394051755b348b3414637857e01d8bf040fab63f3932988",
-  "subscription_already_plus_google": "406944b393621715faa3380a6db5421c37ce15c93a9edb43270c9d981f99ddf6",
+  "subscription_already_plus_apple": "0a84214b07da64db23ea961f11e8974c1ab41af06971999698ce263cf39a1cf9",
+  "subscription_already_plus_google": "16bf27105d48d305f124b90d0660dd46c34e67e9ef5b89ecd7291e8daa3d95b1",
   "subscription_already_plus_website": "45719405f6d2b983720fa4e04508f922c61e7c2e0846adf07034afe93dbcf507",
-  "subscription_answer_cancel": "13c3980eb00c514f21f72592071f84077c82bcbcfdb844b717775feeea4efde8",
+  "subscription_answer_cancel": "ca3801ae1e0265476595d7b86404f07dc6c63a411df9850b8b98fc2e41160db5",
   "subscription_answer_fair_use": "358e6171d1e6d9e4fb9b85f2490d5ead21f9c4e444a551c74b9aa6c9a813d990",
-  "subscription_answer_free_calls": "bc8d38c3c985577f85a0ca85fdf2fc634bf93cd5c935512fb36500f39cafa5c5",
+  "subscription_answer_free_calls": "26af8b52808eb890a648c9be8112836f90a84d69ab1724cd41f4c26cbb325d95",
   "subscription_answer_free_goals": "1a1eca5ba0288928b698d5062406a06f1466885a7a69ba90846b1bc07dd25839",
   "subscription_answer_free_guest_lead": "35eb1e79ef279fc5b189781e94c1d804b02578c1af2bbc8b885f281b8755efed",
   "subscription_answer_free_lead": "b40ab342c342f0724db135c2da5d361ac06e437e9d847123e46eb7bce7fdffbf",
-  "subscription_answer_free_lessons": "f254371574e76d9d5374c98b2acd9da5e776d2791a45a06d35b2d59ed8585f06",
+  "subscription_answer_free_lessons": "3008399f2e4c0f3c2240ad9840bb389c5ff45d5417e5ed931e7bd23e4cecfa05",
   "subscription_answer_free_material": "1f0b4a48b43fa0378932ef5cdc151392ad3c5861fe2f2aee90e50ca9a4e8e436",
-  "subscription_answer_refund": "68db17f81c2f8fb78e5dcad495c7bb0b97e588065be73fc6769e804b04243b6f",
-  "subscription_answer_unlimited": "82c6994666ad2d41711c78f4252644a694d09623235296d861d535ade0092d90",
-  "subscription_benefit_buddy": "de49ac157e537c1a1079558a35a24922077698d46b39d868be686119cd786e03",
+  "subscription_answer_refund": "a38652e8fe325d246343cd772098440eb7d7bc09897c5a2203e54c7c7caea580",
+  "subscription_answer_unlimited": "c99d290b313ddb7f30e61628f190444b8dc8f6e91a14c0f6da6a12901a1fa1e8",
+  "subscription_benefit_buddy": "1ebf221e6efc4e968ce65d039caba3c27ddd0e02b27afdaed6e509611c61d449",
   "subscription_benefit_calls": "7c9f95ccadf3d4c52b7c98bb88fe3178cffb5770eee7c0408a722085422c6688",
-  "subscription_benefit_certificates": "0fd54a89ad09e0e5b568c0d90e4bff683927b60c46bb1b970e1d016d4e4710aa",
-  "subscription_benefit_mocks": "6dcbb151102b48c27d112fbbdb321172ec7f7173b697a31ed4db04694787d517",
+  "subscription_benefit_certificates": "8f3d930fdd905f4d235518b6a6a97f213ef924bebfc800c917858cc02a5e4bed",
+  "subscription_benefit_mocks": "761af0435b29e194b286cebdbba4e0784dd59cd962133b5d4a4214963d713883",
   "subscription_benefit_plan": "8929beb8fe75c7607f1cf96e1a055f906825b7045b88613641d33541e945da54",
   "subscription_benefits_summary": "f3716f932134c8f696e302fdb6ee7e6c05df7fb53dad232471154fefa62c5156",
   "subscription_billing_period": "82cab75dac37e9405e3a756570669c448dbb97d884f738342431cb782ada7d52",
-  "subscription_cancel_anytime": "247be9e394b8940f5ebb206de45d7a42c58c44a8e955e07703e4333518abe519",
+  "subscription_cancel_anytime": "313d304c4e50077835276e9502e536681ede7b801d159cd5fafd5ce9ead727d8",
   "subscription_contact_support": "e3411ea11e26cc584c06427e1ebe2310d4e2dc6f53ee91114c087f3da55453ca",
-  "subscription_current_plan": "722e1f135f42b218071c9ce610daaf7b18e79645afe8dad5c185a68bb8a4bbbb",
+  "subscription_current_plan": "567cb958f9b417edd8b001449511795ed8366d7edd0c4edb73193cb58f3224c5",
   "subscription_date_renews": "a8f8fef4fb471059b1db1e323da50fd5a1f21d334a40d0c74ba05c14e3c8ac63",
   "subscription_date_until": "41d2b022f0dd7ac5123ef1da061c5f97815a11c2421df91391c401012f090e15",
   "subscription_days_left": "3cc0a49ab167f16228633eb51c82ba21f47a4e1784e4f98e6a9e87472472b4fd",
-  "subscription_deletion_app_store": "fb8982b6f5dc7e0eb439447f0997031e0d38eceda213aad63570f1f7d747f57f",
-  "subscription_deletion_google_play": "95dd88cee189db120e5c792c7095fab233ed16be2a991681a4a855dba3264c32",
+  "subscription_deletion_app_store": "b0c1be4c6958b9c2091d05badf9d8c92f8859540a358373091d02cd4e0e5552c",
+  "subscription_deletion_google_play": "75e4568d682e3e3dc924975f347e66c5368a1b77999931621570417147f3f8a0",
   "subscription_deletion_notice": "e35c2bf090fa66afd9d4b0292679ee6e7f25683250f63ed3b0e6249d5b821609",
   "subscription_ending": "6e923193b32ec4b716a214542a952b80634ae4b8fada3e16ec09685f1c754411",
   "subscription_ends_on": "63e5a93b4e4a60dd7373d754e52d1d4d30f31bf2f55493499ba8a5e757337ee0",
   "subscription_free": "ef9f35d283bc847c3cc86acaec29477ff8f2296a435f5b596bac9e5314591d50",
-  "subscription_free_buddy": "a499591d41e68d9862d9c149b5e7ee9ce6760b57eadc9bcf81abfdbb6ed35cfa",
-  "subscription_free_buddy_monthly": "475d7186b14ce6191ecd74454cd588f270f682675770861138d8b26224c71ce1",
+  "subscription_free_buddy": "a4c1bc359f34947ab84efbb72af7e5c3b84dbe7a9d5ec7eb2e031d806c33c895",
+  "subscription_free_buddy_monthly": "f6edc74bf32c256d1f5205d1b6b2631072c79151dcc9d92661df8aeb11a32e2b",
   "subscription_free_calls": "ecc0676919d70c8c3412e2b440abf21d660612a3f8f203e652a86266c782ff0c",
   "subscription_free_goals": "df91b6ce42ade0df312a14f376870c754a6563add840b075e9826d2d78acc51b",
   "subscription_free_lessons_a_month": "52e72c791c6da928db772b55ccf4e48056beeae3ab2b1c259aab048cfde57efa",
   "subscription_free_plan": "d4affd113da08f4ea147e72126e90d35fa4702708e8c5ca8e2478a08e30cdb30",
   "subscription_free_summary": "48af763eafd5ca98b24123002b98f52bf49917223a888da9d61228a10dc8fe96",
   "subscription_hide_answer": "95a8ab1fa24b913b4092fda98b380b10b6b3acb363c4c86f41d19f2448e23bd1",
-  "subscription_manage_apple": "9e5693a8e4708ccc4875c4d543fe019d8967402fb2fecb77a5a2beaf0ca24424",
-  "subscription_manage_google": "c41317ca14bc99784838ddd6c22123e6ab5ada33064b8ec67aa097cb79d4fb85",
+  "subscription_manage_apple": "7eaa4c56770305fa6cb474f1a8b53b4d3af40ca654118afeda5962fac5f30635",
+  "subscription_manage_google": "14a7b4d9f671ac7d2caf660563848e13fd7cb7b88cabbdb16cba94a40dd52533",
   "subscription_manage_website": "7ed8c9401f9dd6a8a0c1c6af0b3aee004212172459219fb1f4b38016201e6bd1",
   "subscription_monthly": "2ba5bd260d89ed49c55fa7206d284d1fb5861534f0c30b4657192f5cf3702032",
   "subscription_no_card_needed": "a8b1598713107f3ac78a2c28994532e55dd311ab2ca37730d94643a0a8bfb50c",
@@ -60,11 +60,11 @@
   "subscription_plus": "e358b2b848a7f894aa06799e9010fdee46acd6dc1ac9f79c413598f8e6a9c027",
   "subscription_purchase_confirm_failed": "d764fac9190d5c4648b0b5b0bebb2818a0410acd21015f6572acb8e222d6dce5",
   "subscription_purchase_confirming": "ec053ce4f8f1f0525f475e73cb5cbd619393d960de8b211dae06e3ce261a7128",
-  "subscription_purchase_other_account": "1e702372bdeb2cbc26a87101afc2053b4b445a44923a36f14954119d4353eeab",
+  "subscription_purchase_other_account": "4eee2aefac3afeee90f1abb4ab6dc122c9a634d8bccfcdba26c587d788885f4a",
   "subscription_purchase_pending": "cf1f319fcfc5f623f74ab368b60d56e19e1084f0bd154c184bd43fe31e58e959",
-  "subscription_purchase_play_failed": "30a02a5b29ce0bb0c14390c7d7d27c8f9f735fddbf369fc28c76ce056603a624",
+  "subscription_purchase_play_failed": "bb5f62e17fec25bfcbc38ed0a4ec74324c6edb1a5913faa308ca7cdc64ccc699",
   "subscription_question_cancel": "568afc609d6cffbe16f48615d7dfe75af3eed805350459557b9ccf1afd42401c",
-  "subscription_question_free": "d8900d7068d23163fe0f89bde1bf073aa95e73bc93fe7be4e5c4b19fe08a70d0",
+  "subscription_question_free": "f79e1da5edc3f36e365ba1ad49f63c55f97729fda6672cef131eea49241dda37",
   "subscription_question_refund": "01445e92a1e14cce668f9878aa162da32800d9b84f049a777a022ca500ba3345",
   "subscription_question_unlimited": "67de483d343ef582ee1a7c6c54f392be6f97b14fb265c8c5b2100d619aff025c",
   "subscription_questions_email": "503d51d516c447894cea9129d5a86072ba5ac0f5b176c306862735a342625a54",
@@ -79,7 +79,7 @@
   "subscription_through_apple": "48864faa86394fa59afe224f8a7d3957b7a2b2d103240fdec3f197e6d7db5725",
   "subscription_through_google": "2733cc2d366c90e25ee974f9cc7d96f04b9793538c63d45392f4b9ec5657907b",
   "subscription_through_website": "7343afc47035f49f0bb15e43cc0e6fd0f0fdc86c436bc71a26aae771bd12de99",
-  "subscription_unavailable": "b2efe0fb42d30057cba5422701dab4618b130b0ac901da4948238055df34e3d1",
+  "subscription_unavailable": "427da4165fd8ebcd88ddbc22d7ee5a84eab7d6f1a78a75d0fa6fece2f1f37ba2",
   "subscription_whats_included": "ca35d1f7b57647123198beb61c1b16ca635e6fa743eef75c3d3b6fef4526bb78",
   "subscription_write_to_us": "d47315c6eec04169a187d7a48482eb54ed09d5eeda2573b10554d3752615ad65",
   "subscription_yearly": "a86872f0fa09976ff371e09a07f46b1f7b872cbd9e22c07191617689e381f925",
@@ -96,15 +96,15 @@
     <string name="subscription_renews_on">Odnowi się %1$s.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_period_ends_on">Opłacono do %1$s.</string>
-    <string name="subscription_manage_google">Zarządzaj w Google Play</string>
+    <string name="subscription_manage_google">Zarządzaj w Google Play</string>
     <string name="subscription_contact_support">Uzyskaj pomoc</string>
     <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
     <string name="subscription_renewal_failed">Nie udało się pobrać ostatniej opłaty za odnowienie.</string>
     <string name="subscription_deletion_notice">Usunięcie konta od razu kończy subskrypcję Plus.</string>
     <!-- In the dialog that deletes the account, for Plus bought in the App Store. -->
-    <string name="subscription_deletion_app_store">Usunięcie konta nie anuluje subskrypcji Plus w App Store. Anuluj ją w App Store.</string>
+    <string name="subscription_deletion_app_store">Usunięcie konta nie anuluje subskrypcji Plus w App Store. Anuluj ją w App Store.</string>
     <!-- The same, for Plus bought in Google Play. -->
-    <string name="subscription_deletion_google_play">Usunięcie konta nie anuluje subskrypcji Plus w Google Play. Anuluj ją w Google Play.</string>
+    <string name="subscription_deletion_google_play">Usunięcie konta nie anuluje subskrypcji Plus w Google Play. Anuluj ją w Google Play.</string>
     <string name="subscription_free">Free</string>
     <string name="subscription_monthly">Miesięcznie</string>
     <string name="subscription_yearly">Rocznie</string>
@@ -116,29 +116,29 @@
     <string name="subscription_per_year">rocznie</string>
     <!-- %1$s is a price, like "$5.00". -->
     <string name="subscription_yearly_per_month">To %1$s miesięcznie.</string>
-    <string name="subscription_unavailable">Teraz nie można kupić Plus na tym urządzeniu. Sprawdź, czy masz zainstalowane Google Play i czy masz w nim zalogowane konto.</string>
+    <string name="subscription_unavailable">Teraz nie można kupić Plus na tym urządzeniu. Sprawdź, czy masz zainstalowane Google Play i czy masz w nim zalogowane konto.</string>
     <string name="subscription_subscribe">Subskrybuj</string>
-    <string name="subscription_cancel_anytime">Możesz zrezygnować w dowolnej chwili.</string>
+    <string name="subscription_cancel_anytime">Możesz zrezygnować w dowolnej chwili.</string>
     <string name="subscription_purchase_pending">Twoja płatność czeka na potwierdzenie. Plus zacznie działać, gdy Google Play ją potwierdzi.</string>
     <string name="subscription_purchase_confirming">Włączamy Plus…</string>
-    <string name="subscription_purchase_other_account">Ta subskrypcja Google Play jest przypisana do innego konta w Zoonku. Zaloguj się na to konto, aby z niej korzystać.</string>
-    <string name="subscription_purchase_play_failed">Nie udało się dokończyć zakupu w Google Play. Spróbuj ponownie.</string>
+    <string name="subscription_purchase_other_account">Ta subskrypcja Google Play jest przypisana do innego konta w Zoonku. Zaloguj się na to konto, aby z niej korzystać.</string>
+    <string name="subscription_purchase_play_failed">Nie udało się dokończyć zakupu w Google Play. Spróbuj ponownie.</string>
     <string name="subscription_purchase_confirm_failed">Zakup się powiódł, ale nie udało nam się go jeszcze potwierdzić. Spróbujemy ponownie, gdy wrócisz.</string>
     <!-- Shown instead of a second purchase when the learner tries to subscribe but already has Plus. -->
     <string name="subscription_already_plus">Masz już Plus.</string>
-    <string name="subscription_already_plus_apple">Masz już Plus wykupiony w App Store.</string>
-    <string name="subscription_already_plus_google">Masz już Plus wykupiony w Google Play.</string>
+    <string name="subscription_already_plus_apple">Masz już Plus wykupiony w App Store.</string>
+    <string name="subscription_already_plus_google">Masz już Plus wykupiony w Google Play.</string>
     <string name="subscription_already_plus_website">Masz już Plus wykupiony na stronie Zoonka.</string>
     <string name="subscription_benefits_summary">Każdy cel · każda lekcja</string>
     <string name="subscription_benefit_plan">Cały twój plan nauki, bez miesięcznego limitu lekcji</string>
-    <string name="subscription_benefit_mocks">Egzaminy próbne z limitem czasu jak na prawdziwym egzaminie</string>
-    <string name="subscription_benefit_buddy">Kumpel do nauki z AI zawsze, gdy potrzebujesz pomocy</string>
+    <string name="subscription_benefit_mocks">Egzaminy próbne z limitem czasu jak na prawdziwym egzaminie</string>
+    <string name="subscription_benefit_buddy">Kumpel do nauki z AI zawsze, gdy potrzebujesz pomocy</string>
     <string name="subscription_benefit_calls">Więcej rozmów, by ćwiczyć mówienie</string>
-    <string name="subscription_benefit_certificates">Certyfikat za każdy ukończony kurs i poziom</string>
+    <string name="subscription_benefit_certificates">Certyfikat za każdy ukończony kurs i poziom</string>
     <string name="subscription_start_free">Zacznij za darmo</string>
     <string name="subscription_no_card_needed">Nie potrzebujesz karty.</string>
     <!-- In the Free plan card, where the button would be, for a learner already on Free. -->
-    <string name="subscription_current_plan">Z tego teraz korzystasz</string>
+    <string name="subscription_current_plan">Z tego teraz korzystasz</string>
     <!-- The free plan card's lead line. %1$s is a number of goals ("2 goals"), %2$s a number of lessons a month ("20 lessons a month"). -->
     <string name="subscription_free_summary">%1$s · %2$s</string>
     <!-- %d is the number as a digit, at the start: "1 goal". -->
@@ -156,17 +156,17 @@
     </plurals>
     <string name="subscription_free_plan">Plan nauki dla twojego celu</string>
     <plurals name="subscription_free_buddy">
-        <item quantity="one">Kumpel do nauki z AI: %d wiadomość dziennie</item>
-        <item quantity="few">Kumpel do nauki z AI: %d wiadomości dziennie</item>
-        <item quantity="many">Kumpel do nauki z AI: %d wiadomości dziennie</item>
-        <item quantity="other">Kumpel do nauki z AI: %d wiadomości dziennie</item>
+        <item quantity="one">Kumpel do nauki z AI: %d wiadomość dziennie</item>
+        <item quantity="few">Kumpel do nauki z AI: %d wiadomości dziennie</item>
+        <item quantity="many">Kumpel do nauki z AI: %d wiadomości dziennie</item>
+        <item quantity="other">Kumpel do nauki z AI: %d wiadomości dziennie</item>
     </plurals>
     <!-- %1$d is the messages a day, %2$s the most over 30 days. -->
     <plurals name="subscription_free_buddy_monthly">
-        <item quantity="one">Kumpel do nauki z AI: %1$d wiadomość dziennie, do %2$s miesięcznie</item>
-        <item quantity="few">Kumpel do nauki z AI: %1$d wiadomości dziennie, do %2$s miesięcznie</item>
-        <item quantity="many">Kumpel do nauki z AI: %1$d wiadomości dziennie, do %2$s miesięcznie</item>
-        <item quantity="other">Kumpel do nauki z AI: %1$d wiadomości dziennie, do %2$s miesięcznie</item>
+        <item quantity="one">Kumpel do nauki z AI: %1$d wiadomość dziennie, do %2$s miesięcznie</item>
+        <item quantity="few">Kumpel do nauki z AI: %1$d wiadomości dziennie, do %2$s miesięcznie</item>
+        <item quantity="many">Kumpel do nauki z AI: %1$d wiadomości dziennie, do %2$s miesięcznie</item>
+        <item quantity="other">Kumpel do nauki z AI: %1$d wiadomości dziennie, do %2$s miesięcznie</item>
     </plurals>
     <!-- Calls are spoken practice conversations with an AI partner. -->
     <string name="subscription_free_calls">Rozmowy do ćwiczenia mówienia</string>
@@ -176,7 +176,7 @@
     <string name="subscription_questions_email">hello@zoonk.com</string>
     <string name="subscription_show_answer">pokaż odpowiedź</string>
     <string name="subscription_hide_answer">ukryj odpowiedź</string>
-    <string name="subscription_question_free">Z czego mogę korzystać za darmo?</string>
+    <string name="subscription_question_free">Z czego mogę korzystać za darmo?</string>
     <plurals name="subscription_answer_free_guest_lead">
         <item quantity="one">Zacznij za darmo od %d lekcji bez zakładania konta. Bezpłatne konto daje ci:</item>
         <item quantity="few">Zacznij za darmo od %d lekcji bez zakładania konta. Bezpłatne konto daje ci:</item>
@@ -192,10 +192,10 @@
         <item quantity="other">%d celów naraz</item>
     </plurals>
     <plurals name="subscription_answer_free_lessons">
-        <item quantity="one">%d lekcja miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
-        <item quantity="few">%d lekcje miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
-        <item quantity="many">%d lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
-        <item quantity="other">%d lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
+        <item quantity="one">%d lekcja miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
+        <item quantity="few">%d lekcje miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
+        <item quantity="many">%d lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
+        <item quantity="other">%d lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy</item>
     </plurals>
     <!-- What a learner without Plus gets: they can add files of their own (notes, a syllabus) for a goal to study from. %d is how many a day. -->
     <plurals name="subscription_answer_free_material">
@@ -204,22 +204,22 @@
         <item quantity="many">Własne materiały do nauki: %d plików dziennie</item>
         <item quantity="other">Własne materiały do nauki: %d pliku dziennie</item>
     </plurals>
-    <string name="subscription_answer_free_calls">Rozmowy do ćwiczenia mówienia, mniej niż w Plus (zadania egzaminacyjne z mówienia są dostępne w Plus)</string>
+    <string name="subscription_answer_free_calls">Rozmowy do ćwiczenia mówienia, mniej niż w Plus (zadania egzaminacyjne z mówienia są dostępne w Plus)</string>
     <string name="subscription_question_unlimited">Czy Plus naprawdę nie ma limitów?</string>
-    <string name="subscription_answer_unlimited">Do zwykłej nauki — tak. Lekcje, cele i kumpel do nauki z AI mają limity, które powstrzymują boty i automatyczne narzędzia. Rozmowy ćwiczące mówienie mają dzienne i miesięczne limity, wyższe niż w pakiecie Free.</string>
+    <string name="subscription_answer_unlimited">Do zwykłej nauki — tak. Lekcje, cele i kumpel do nauki z AI mają limity, które powstrzymują boty i automatyczne narzędzia. Rozmowy ćwiczące mówienie mają dzienne i miesięczne limity, wyższe niż w pakiecie Free.</string>
     <!-- Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use. -->
     <string name="subscription_answer_fair_use">Przeczytaj nasze zasady uczciwego korzystania</string>
     <string name="subscription_question_cancel">Co się stanie, jeśli zrezygnuję?</string>
-    <string name="subscription_answer_cancel">Zachowasz Plus do końca opłaconego okresu. Potem znów będziesz korzystać z Zoonka bezpłatnie, a twoje cele i postępy zostaną z tobą.</string>
+    <string name="subscription_answer_cancel">Zachowasz Plus do końca opłaconego okresu. Potem znów będziesz korzystać z Zoonka bezpłatnie, a twoje cele i postępy zostaną z tobą.</string>
     <string name="subscription_question_refund">Czy mogę otrzymać zwrot pieniędzy?</string>
-    <string name="subscription_answer_refund">Google Play zajmuje się zwrotami za kupiony tam pakiet Plus: poproś o zwrot w Google Play. Jeśli subskrypcja została wykupiona na naszej stronie, napisz do nas na hello@zoonk.com, a przyjrzymy się sprawie.</string>
+    <string name="subscription_answer_refund">Google Play zajmuje się zwrotami za kupiony tam pakiet Plus: poproś o zwrot w Google Play. Jeśli subskrypcja została wykupiona na naszej stronie, napisz do nas na hello@zoonk.com, a przyjrzymy się sprawie.</string>
     <!-- On the subscription page, labels Plus bought in Google Play, where it's managed. -->
     <string name="subscription_through_google">Przez Google Play</string>
     <!-- On the subscription page, labels Plus bought in the App Store, where it's managed. -->
     <string name="subscription_through_apple">Przez App Store</string>
     <!-- On the subscription page, labels Plus bought on the Zoonk website, where it's managed. -->
     <string name="subscription_through_website">Przez stronę internetową</string>
-    <string name="subscription_manage_apple">Zarządzaj w App Store</string>
+    <string name="subscription_manage_apple">Zarządzaj w App Store</string>
     <string name="subscription_manage_website">Zarządzaj na stronie internetowej</string>
     <!-- On the Free card of the subscription page, names the lessons a learner can start in 30 days. -->
     <string name="subscription_allowance_lessons">Lekcje</string>
@@ -228,7 +228,7 @@
     <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
     <string name="subscription_allowance_uploads">Wysyłanie plików dziś</string>
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
-    <string name="subscription_allowance_left">Pozostało %1$s z %2$s</string>
+    <string name="subscription_allowance_left">Pozostało %1$s z %2$s</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
     <string name="subscription_date_renews">Odnowienie</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->

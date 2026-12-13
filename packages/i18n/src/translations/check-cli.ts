@@ -36,6 +36,10 @@ function describe(problem: Problem) {
     return `"${copy.native.message.english}" · ${locale}\n  ${addressOf(copy.native)} reads ${JSON.stringify(actual)}, but the web plural it stands for (${addressOf(copy.web)}) reads ${JSON.stringify(expected)} at ${copy.count}.\n      copy the web's: pnpm i18n:align --from "${addressOf(copy.web)}" --locale ${locale}\n      or, if the app's reads better, change that branch in the web catalog first, then run the same command.`;
   }
 
+  if (problem.kind === "spacing") {
+    return `${problem.address} · ${problem.locale} needs a nonbreaking space. Run pnpm --filter @zoonk/i18n i18n:spacing`;
+  }
+
   if (problem.kind === "unmarked") {
     const copies = problem.unmarked.map((occurrence) => `  ${addressOf(occurrence)}`);
     return `"${problem.english}" has senses ${problem.senses.map((sense) => `[${sense}]`).join(", ")}, but these copies name none. Start each one's translator comment with one of them:\n${copies.join("\n")}`;

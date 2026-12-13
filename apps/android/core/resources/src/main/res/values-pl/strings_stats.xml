@@ -26,9 +26,9 @@
   "stats_best_time": "049a4bf80702948b4a2cee038c7265e65228c901894d35ba70c1155d8c50c4a3",
   "stats_bp": "f4ee1374f19e3ad4fd07770bb3271f553d9be2ecb058154f12854969ba71eed1",
   "stats_bp_to_go": "236acf52049bf9083c9989981a697de31784613df7ad7a8b1c32b746f80e48e5",
-  "stats_by_day": "747cc96e0f79400316615a9aadb7d38f5d56fb5473dc9d7df4cf4654fcd9604f",
+  "stats_by_day": "e51767f5eb57756602c7259ec0e88344455ece38ff80c1d96625780af1950374",
   "stats_by_time_of_day": "8354e099d1579be68ce6bc6df4e760697cb7153742d70acff9d8bf0a3f78b793",
-  "stats_calendar_activity_summary": "bf9b6bb169ab14990ab1d558c51e0d5bc63bd0cb727ba34e855286110e4a8113",
+  "stats_calendar_activity_summary": "0e6d73483fef92d561126914c02dd59632fdd071f48a2e9e8d884f7fefedba30",
   "stats_days_studied": "3dd834c33661135bffb12659081e3e0da72cd8fbab2ddf816d20ca01af3877af",
   "stats_days_studied_count": "fe263961c8c44601000ee5f24098072f121f43e605d59cbad72bbc4537925f93",
   "stats_empty_line": "141eca3a210ed0fdd4bd3545570e298583e5d9a67e408ee710f49adc9646ad02",
@@ -52,7 +52,7 @@
   "stats_never_full": "1e289d4c4e3932e5e3c56b64491edcf81c1749f49fa147a74a1408b53604090a",
   "stats_night": "b88c18a6e333d594ca2a9054481e56baf227ac270c4bc32641865b81afdf71e3",
   "stats_no_answers": "564c05914a452028e635bf0a0bec4061b8ef7b4bdae7cd95c2794d1c3c90d0b2",
-  "stats_no_energy": "3721c826a8d315b3d67b1848af61c00f292c073d1f1c9fc829792fb5388d466c",
+  "stats_no_energy": "35e5a60ff0943b839c9f4550d9e2cf80f770659943f8d7654193500acc8139f3",
   "stats_no_study": "a15afc9ef8f5c6b98818e265c1b503b6e3c7523952ac11a4c0d9e4c7685d225c",
   "stats_not_enough_answers": "9ba33240fffb9d65f094da1741452b5cf86b040ff55afb96ce0ae9897e5dac59",
   "stats_not_yet": "0abb713aca5389a3367d0463a052be928336df22014566655d965ec27318ae5f",
@@ -63,10 +63,10 @@
   "stats_past_year": "ae9ec3dfd0b467b9e77c28decdcf255103ad0552872ae8d8a3f76718a844d9f8",
   "stats_patterns": "194654efb1d90ab7572a4af45246f96c9ec9a2787eaca392eaeb7b49848e97e6",
   "stats_percent_right_90_days": "b5ad777620c817521727864b12c0c07ab5bad6642de1b63cf141d3f8aaf41aea",
-  "stats_right_in_last_days": "4f434fc9c67c6e2eb04955db2b3b3d638b201fae5b3ff10c5d3c2ea76c5d5906",
+  "stats_right_in_last_days": "14b4f6278cb42e94ebcf442be6208bbf3e62d13e1907b3f3e242b50ef7a56024",
   "stats_score": "35573c000a8fc549ec2141605d2284ca33251cde70ffaeb2ccf81472614bbbde",
   "stats_score_across": "3732b8db7aec83090a3dc8952375f10e647dfd56777fb6c534a1f4c7a5b99ddd",
-  "stats_score_trend": "78ce0b8b2833eca9ccd9047df428d946ebdfc8696c1eb2e7d9de42030b5c354e",
+  "stats_score_trend": "f802012ffdf49e552b7aa217b291ba2396d5b0c952804294ab0c7b175ab7ee2e",
   "stats_score_week": "d64e54a18241387a415ba68d79900fe3c5345bcb2feb1424b5246af9381e34bb",
   "stats_start_lesson": "0eb41deb9439151d515f44b95f6e5fbcfa7307550c8da6c3fa545d183d319f2f",
   "stats_study_time": "3138845695c2810b69630eb78067330622e05e2970b33a0293f7c549a56c8c42",
@@ -97,7 +97,7 @@
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
     <string name="stats_even_week_same">Równo</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
-    <string name="stats_by_day">W podziale na dni</string>
+    <string name="stats_by_day">W podziale na dni</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
     <string name="stats_by_time_of_day">Według pory dnia</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
@@ -137,10 +137,10 @@
     <!-- [activity-legend] The end of the calendar legend with more study activity. -->
     <string name="stats_more">Więcej</string>
     <plurals name="stats_calendar_activity_summary">
-        <item quantity="one">%1$s dzień nauki w ciągu ostatnich %2$d miesięcy}</item>
-        <item quantity="few">%1$s dni nauki w ciągu ostatnich %2$d miesięcy}</item>
-        <item quantity="many">%1$s dni nauki w ciągu ostatnich %2$d miesięcy}</item>
-        <item quantity="other">%1$s dnia nauki w ciągu ostatnich %2$d miesięcy}</item>
+        <item quantity="one">%1$s dzień nauki w ciągu ostatnich %2$d miesięcy}</item>
+        <item quantity="few">%1$s dni nauki w ciągu ostatnich %2$d miesięcy}</item>
+        <item quantity="many">%1$s dni nauki w ciągu ostatnich %2$d miesięcy}</item>
+        <item quantity="other">%1$s dnia nauki w ciągu ostatnich %2$d miesięcy}</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without any activity. -->
     <string name="stats_no_study">Bez nauki</string>
@@ -152,17 +152,17 @@
         <item quantity="other">%1$s lekcji</item>
     </plurals>
     <!-- A calendar day's value, shown in a small tooltip under the day's date, for a day without an Energy value. -->
-    <string name="stats_no_energy">Brak danych o Energii</string>
+    <string name="stats_no_energy">Brak danych o Energii</string>
     <!-- A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, as in "72% Energy". -->
     <string name="stats_energy_amount">%1$s Energii</string>
     <!-- The Score page's one tile, under the percentage: "153 of 197 right in the last 90 days". %3$s is the number of days. -->
     <plurals name="stats_right_in_last_days">
-        <item quantity="one">%1$s z %2$s poprawnie w ciągu ostatniego %3$s dnia</item>
-        <item quantity="few">%1$s z %2$s poprawnie w ciągu ostatnich %3$s dni</item>
-        <item quantity="many">%1$s z %2$s poprawnie w ciągu ostatnich %3$s dni</item>
-        <item quantity="other">%1$s z %2$s poprawnie w ciągu ostatnich %3$s dni</item>
+        <item quantity="one">%1$s z %2$s poprawnie w ciągu ostatniego %3$s dnia</item>
+        <item quantity="few">%1$s z %2$s poprawnie w ciągu ostatnich %3$s dni</item>
+        <item quantity="many">%1$s z %2$s poprawnie w ciągu ostatnich %3$s dni</item>
+        <item quantity="other">%1$s z %2$s poprawnie w ciągu ostatnich %3$s dni</item>
     </plurals>
-    <string name="stats_score_trend">Zmiany wyniku z tygodnia na tydzień: %1$s. %2$s</string>
+    <string name="stats_score_trend">Zmiany wyniku z tygodnia na tydzień: %1$s. %2$s</string>
     <plurals name="stats_score_across">
         <item quantity="one">%1$s na podstawie %2$s odpowiedzi</item>
         <item quantity="few">%1$s na podstawie %2$s odpowiedzi</item>

@@ -42,7 +42,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ z %@"
+            "value" : "%@ z %@"
           }
         },
         "pt" : {
@@ -107,7 +107,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$lld poprawnie"
+            "value" : "%1$@ z %2$lld poprawnie"
           }
         },
         "pt" : {
@@ -687,25 +687,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Poprawiono %lld błędy. Znikają z twojego zeszytu."
+                  "value" : "Poprawiono %lld błędy. Znikają z twojego zeszytu."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Poprawiono %lld błędów. Znikają z twojego zeszytu."
+                  "value" : "Poprawiono %lld błędów. Znikają z twojego zeszytu."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Poprawiono %lld błędów. Znikają z twojego zeszytu."
+                  "value" : "Poprawiono %lld błędów. Znikają z twojego zeszytu."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Poprawiono %lld błędów. Znikają z twojego zeszytu."
+                  "value" : "Poprawiono %lld błędów. Znikają z twojego zeszytu."
                 }
               }
             }
@@ -878,25 +878,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Jeszcze %lld błędy i Spryciarz wygra"
+                  "value" : "Jeszcze %lld błędy i Spryciarz wygra"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Jeszcze %lld błędów i Spryciarz wygra"
+                  "value" : "Jeszcze %lld błędów i Spryciarz wygra"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Jeszcze %lld błąd i Spryciarz wygra"
+                  "value" : "Jeszcze %lld błąd i Spryciarz wygra"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Jeszcze %lld błędu i Spryciarz wygra"
+                  "value" : "Jeszcze %lld błędu i Spryciarz wygra"
                 }
               }
             }
@@ -1154,7 +1154,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1219,7 +1219,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld pytań ma już odpowiedź"
+            "value" : "%1$lld z %2$lld pytań ma już odpowiedź"
           }
         },
         "pt" : {
@@ -1431,25 +1431,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld rozbite"
+                      "value" : "%arg z %2$lld rozbite"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld rozbitych"
+                      "value" : "%arg z %2$lld rozbitych"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld rozbita"
+                      "value" : "%arg z %2$lld rozbita"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld rozbitej"
+                      "value" : "%arg z %2$lld rozbitej"
                     }
                   }
                 }
@@ -1698,7 +1698,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld celów"
+                      "value" : "%arg z %2$lld celów"
                     }
                   }
                 }
@@ -1800,7 +1800,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomyłki: %1$lld z %2$lld"
+            "value" : "Pomyłki: %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -2018,25 +2018,25 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
                     }
                   }
                 }
@@ -2382,7 +2382,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przed tobą pytania z nowo poznanego materiału. Jest ich %1$lld. Odpowiedz poprawnie na %2$lld, aby wygrać."
+            "value" : "Przed tobą pytania z nowo poznanego materiału. Jest ich %1$lld. Odpowiedz poprawnie na %2$lld, aby wygrać."
           }
         },
         "pt" : {
@@ -3745,7 +3745,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@count@, %#@misses@, w trybie nagrań"
+            "value" : "%#@count@, %#@misses@, w trybie nagrań"
           },
           "substitutions" : {
             "count" : {
@@ -4734,13 +4734,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bei 100 %% richtigen Antworten wird %lld Lektion übersprungen"
+                  "value" : "Bei 100 %% richtigen Antworten wird %lld Lektion übersprungen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Bei 100 %% richtigen Antworten werden %lld Lektionen übersprungen"
+                  "value" : "Bei 100 %% richtigen Antworten werden %lld Lektionen übersprungen"
                 }
               }
             }
@@ -5034,7 +5034,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmowa na żywo, w której jasno przekazujesz swoje myśli. Mów lub pisz."
+            "value" : "Rozmowa na żywo, w której jasno przekazujesz swoje myśli. Mów lub pisz."
           }
         },
         "pt" : {
@@ -5743,7 +5743,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -6562,7 +6562,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wpadnięcie w pułapkę"
+            "value" : "Wpadnięcie w pułapkę"
           }
         },
         "pt" : {
@@ -7467,13 +7467,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pojawił się raz w twoich ostatnich odpowiedziach."
+                  "value" : "Pojawił się raz w twoich ostatnich odpowiedziach."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pojawił się %lld razy w twoich ostatnich odpowiedziach."
+                  "value" : "Pojawił się %lld razy w twoich ostatnich odpowiedziach."
                 }
               }
             }
@@ -8726,7 +8726,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeszcze nie, ale to w porządku"
+            "value" : "Jeszcze nie, ale to w porządku"
           }
         },
         "pt" : {
@@ -8784,7 +8784,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na razie nie ma nic do poprawy. Tu pojawią się błędy z twoich lekcji i powtórek."
+            "value" : "Na razie nie ma nic do poprawy. Tu pojawią się błędy z twoich lekcji i powtórek."
           }
         },
         "pt" : {
@@ -9192,7 +9192,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie z wcześniejszego egzaminu · %@"
+            "value" : "Pytanie z wcześniejszego egzaminu · %@"
           }
         },
         "pt" : {
@@ -10032,7 +10032,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld"
+            "value" : "Pytanie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -10097,7 +10097,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld dotyczące tego przypadku"
+            "value" : "Pytanie %1$lld z %2$lld dotyczące tego przypadku"
           }
         },
         "pt" : {
@@ -10162,7 +10162,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld do tego wykresu"
+            "value" : "Pytanie %1$lld z %2$lld do tego wykresu"
           }
         },
         "pt" : {
@@ -10227,7 +10227,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld na tej mapie"
+            "value" : "Pytanie %1$lld z %2$lld na tej mapie"
           }
         },
         "pt" : {
@@ -10292,7 +10292,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld do tego nagrania"
+            "value" : "Pytanie %1$lld z %2$lld do tego nagrania"
           }
         },
         "pt" : {
@@ -10357,7 +10357,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld do tego tekstu"
+            "value" : "Pytanie %1$lld z %2$lld do tego tekstu"
           }
         },
         "pt" : {
@@ -10759,7 +10759,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania z nowo poznanego materiału."
+            "value" : "Pytania z nowo poznanego materiału."
           }
         },
         "pt" : {
@@ -12858,7 +12858,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się wczytać nagrania. Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Nie udało się wczytać nagrania. Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -13152,7 +13152,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmowa w tym dziale"
+            "value" : "Rozmowa w tym dziale"
           }
         },
         "pt" : {
@@ -13268,7 +13268,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te lekcje zostaną w planie, a twoje odpowiedzi pomogą zacząć je od odpowiedniego miejsca."
+            "value" : "Te lekcje zostaną w planie, a twoje odpowiedzi pomogą zacząć je od odpowiedniego miejsca."
           }
         },
         "pt" : {
@@ -14617,7 +14617,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O co zapyta"
+            "value" : "O co zapyta"
           }
         },
         "pt" : {
@@ -14909,7 +14909,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nadal możesz robić powtórki i pracować nad błędami."
+            "value" : "Nadal możesz robić powtórki i pracować nad błędami."
           }
         },
         "pt" : {
@@ -15319,7 +15319,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak połączenia z internetem"
+            "value" : "Brak połączenia z internetem"
           }
         },
         "pt" : {
@@ -16082,7 +16082,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje ostatnie błędy to literówki, a nie reguła do nauczenia."
+            "value" : "Twoje ostatnie błędy to literówki, a nie reguła do nauczenia."
           }
         },
         "pt" : {

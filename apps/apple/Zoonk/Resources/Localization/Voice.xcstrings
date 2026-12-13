@@ -237,7 +237,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Zadanie %2$lld z %3$lld"
+            "value" : "%1$@ · Zadanie %2$lld z %3$lld"
           }
         },
         "pt" : {
@@ -599,7 +599,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@"
+            "value" : "%1$@ z %2$@"
           }
         },
         "pt" : {
@@ -663,7 +663,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$@ pkt"
+            "value" : "%1$@ z %2$@ pkt"
           }
         },
         "pt" : {
@@ -1201,7 +1201,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1406,7 +1406,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld celów"
+                      "value" : "%arg z %2$lld celów"
                     }
                   }
                 }
@@ -1571,7 +1571,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld z 3 gwiazdek"
+                  "value" : "%lld z 3 gwiazdek"
                 }
               }
             }
@@ -1982,7 +1982,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krótka rozmowa głosowa z postacią AI o tym dziale."
+            "value" : "Krótka rozmowa głosowa z postacią AI o tym dziale."
           }
         },
         "pt" : {
@@ -2216,7 +2216,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włącz dostęp do mikrofonu w Ustawieniach, a %@ porozmawia z tobą. Możesz też pisać."
+            "value" : "Włącz dostęp do mikrofonu w Ustawieniach, a %@ porozmawia z tobą. Możesz też pisać."
           }
         },
         "pt" : {
@@ -2275,7 +2275,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”."
+            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”."
           }
         },
         "pt" : {
@@ -2334,7 +2334,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach."
+            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach."
           }
         },
         "pt" : {
@@ -2508,7 +2508,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To wynik szacunkowy, a nie oficjalny."
+            "value" : "To wynik szacunkowy, a nie oficjalny."
           }
         },
         "pt" : {
@@ -2625,7 +2625,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedz na pytania o sobie"
+            "value" : "Odpowiedz na pytania o sobie"
           }
         },
         "pt" : {
@@ -2861,7 +2861,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadawajcie sobie pytania i odpowiadajcie na nie"
+            "value" : "Zadawajcie sobie pytania i odpowiadajcie na nie"
           }
         },
         "pt" : {
@@ -2920,7 +2920,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poproś o informacje i ich udziel"
+            "value" : "Poproś o informacje i ich udziel"
           }
         },
         "pt" : {
@@ -3443,7 +3443,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadzwoń ponownie lub zakończ rozmowę, żeby dostać informację zwrotną o swojej wypowiedzi."
+            "value" : "Zadzwoń ponownie lub zakończ rozmowę, żeby dostać informację zwrotną o swojej wypowiedzi."
           }
         },
         "pt" : {
@@ -3735,7 +3735,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmowy w języku, którego się uczysz, na twoim poziomie."
+            "value" : "Rozmowy w języku, którego się uczysz, na twoim poziomie."
           }
         },
         "pt" : {
@@ -4217,7 +4217,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weź udział w debacie"
+            "value" : "Weź udział w debacie"
           }
         },
         "pt" : {
@@ -4335,7 +4335,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opisz zdjęcie i opowiedz o nim"
+            "value" : "Opisz zdjęcie i opowiedz o nim"
           }
         },
         "pt" : {
@@ -4744,7 +4744,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szacunkowy wynik w skali od 0 do 9"
+            "value" : "Szacunkowy wynik w skali od 0 do 9"
           }
         },
         "pt" : {
@@ -4802,7 +4802,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szacowany wynik w skali od 1 do 6"
+            "value" : "Szacowany wynik w skali od 1 do 6"
           }
         },
         "pt" : {
@@ -5035,7 +5035,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Płynność i spójność"
+            "value" : "Płynność i spójność"
           }
         },
         "pt" : {
@@ -5387,7 +5387,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przedstaw swoją opinię o wynikach ankiety"
+            "value" : "Przedstaw swoją opinię o wynikach ankiety"
           }
         },
         "pt" : {
@@ -5561,7 +5561,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gramatyka i słownictwo"
+            "value" : "Gramatyka i słownictwo"
           }
         },
         "pt" : {
@@ -5678,7 +5678,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin próbny IELTS z mówienia"
+            "value" : "Egzamin próbny IELTS z mówienia"
           }
         },
         "pt" : {
@@ -5737,7 +5737,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyobraź sobie scenę ze zdjęcia i opowiedz o niej"
+            "value" : "Wyobraź sobie scenę ze zdjęcia i opowiedz o niej"
           }
         },
         "pt" : {
@@ -6152,7 +6152,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnia próba: na poziomie %1$@ w %2$lld z %3$lld kryteriów"
+            "value" : "Ostatnia próba: na poziomie %1$@ w %2$lld z %3$lld kryteriów"
           }
         },
         "pt" : {
@@ -6274,7 +6274,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnia próba: blisko poziomu %1$@ w %2$lld z %3$lld kryteriów"
+            "value" : "Ostatnia próba: blisko poziomu %1$@ w %2$lld z %3$lld kryteriów"
           }
         },
         "pt" : {
@@ -6448,7 +6448,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posłuchaj, a potem odpowiedz."
+            "value" : "Posłuchaj, a potem odpowiedz."
           }
         },
         "pt" : {
@@ -6566,7 +6566,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proś o coś i odpowiadaj na prośby"
+            "value" : "Proś o coś i odpowiadaj na prośby"
           }
         },
         "pt" : {
@@ -6858,7 +6858,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Negocjuj w swobodnej rozmowie"
+            "value" : "Negocjuj w swobodnej rozmowie"
           }
         },
         "pt" : {
@@ -7388,7 +7388,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tych skalach wynik %1$lld odpowiada poziomowi %2$@."
+            "value" : "W tych skalach wynik %1$lld odpowiada poziomowi %2$@."
           }
         },
         "pt" : {
@@ -7681,7 +7681,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nasz zespół może odsłuchać to nagranie i poprawić sposób oceniania odpowiedzi ustnych."
+            "value" : "Nasz zespół może odsłuchać to nagranie i poprawić sposób oceniania odpowiedzi ustnych."
           }
         },
         "pt" : {
@@ -7797,7 +7797,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo i wymowa"
+            "value" : "Tempo i wymowa"
           }
         },
         "pt" : {
@@ -8441,7 +8441,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytania i odpowiedzi"
+            "value" : "Pytania i odpowiedzi"
           }
         },
         "pt" : {
@@ -9496,7 +9496,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdanie %1$lld z %2$lld"
+            "value" : "Zdanie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -9789,7 +9789,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia z mówienia"
+            "value" : "Ćwiczenia z mówienia"
           }
         },
         "pt" : {
@@ -10548,7 +10548,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weź udział w rozmowie"
+            "value" : "Weź udział w rozmowie"
           }
         },
         "pt" : {
@@ -10665,7 +10665,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opowiedz o temacie"
+            "value" : "Opowiedz o temacie"
           }
         },
         "pt" : {
@@ -10724,7 +10724,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opowiedz o sobie"
+            "value" : "Opowiedz o sobie"
           }
         },
         "pt" : {
@@ -10842,7 +10842,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mów samodzielnie, a potem weź udział w dyskusji"
+            "value" : "Mów samodzielnie, a potem weź udział w dyskusji"
           }
         },
         "pt" : {
@@ -10901,7 +10901,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porozmawiaj z egzaminatorem"
+            "value" : "Porozmawiaj z egzaminatorem"
           }
         },
         "pt" : {
@@ -10966,7 +10966,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadanie %1$lld z %2$lld"
+            "value" : "Zadanie %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -11082,7 +11082,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta rozmowa jest otwarta w innej karcie lub na innym urządzeniu. Rozpoczęcie tej rozmowy zakończy tamtą bez informacji zwrotnej."
+            "value" : "Ta rozmowa jest otwarta w innej karcie lub na innym urządzeniu. Rozpoczęcie tej rozmowy zakończy tamtą bez informacji zwrotnej."
           }
         },
         "pt" : {
@@ -13119,7 +13119,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”."
+            "value" : "Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”."
           }
         },
         "pt" : {
@@ -13469,7 +13469,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „%@”."
+            "value" : "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „%@”."
           }
         },
         "pt" : {
@@ -13644,7 +13644,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oceń propozycje i omów je"
+            "value" : "Oceń propozycje i omów je"
           }
         },
         "pt" : {
@@ -13818,7 +13818,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z egzaminatorem (AI)"
+            "value" : "Z egzaminatorem (AI)"
           }
         },
         "pt" : {
@@ -13876,7 +13876,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z drugim zdającym (AI)"
+            "value" : "Z drugim zdającym (AI)"
           }
         },
         "pt" : {

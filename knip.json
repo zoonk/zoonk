@@ -47,7 +47,9 @@
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
-    "packages/i18n": { "entry": ["src/translations/{align,check-cli,extract-all}.ts!"] },
+    "packages/i18n": {
+      "entry": ["src/translations/{align,check-cli,extract-all,space-catalogs}.ts!"]
+    },
     "packages/ai": {
       "entry": ["scripts/*.ts!"],
       "project": ["src/**/*.ts!", "!**/_test-utils/**!"]

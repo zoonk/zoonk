@@ -178,7 +178,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ i %2$@: %3$@."
+            "value" : "%1$@ i %2$@: %3$@."
           }
         },
         "pt" : {
@@ -596,7 +596,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ pozostaje w tym samym miejscu."
+            "value" : "%@ pozostaje w tym samym miejscu."
           }
         },
         "pt" : {
@@ -654,7 +654,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrany atom: %@. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym."
+            "value" : "Wybrany atom: %@. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym."
           }
         },
         "pt" : {
@@ -712,7 +712,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” przesunęła się w dół."
+            "value" : "Linia „%@” przesunęła się w dół."
           }
         },
         "pt" : {
@@ -770,7 +770,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” przesunęła się w lewo."
+            "value" : "Linia „%@” przesunęła się w lewo."
           }
         },
         "pt" : {
@@ -828,7 +828,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” przesunęła się w prawo."
+            "value" : "Linia „%@” przesunęła się w prawo."
           }
         },
         "pt" : {
@@ -886,7 +886,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” przesunęła się w górę."
+            "value" : "Linia „%@” przesunęła się w górę."
           }
         },
         "pt" : {
@@ -950,7 +950,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ wartości mieści się między %2$@ a %3$@, %4$@ poniżej, a %5$@ powyżej."
+            "value" : "%1$@ wartości mieści się między %2$@ a %3$@, %4$@ poniżej, a %5$@ powyżej."
           }
         },
         "pt" : {
@@ -1224,7 +1224,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ Stichproben mit je %2$@ aus %3$@. Der tatsächliche Wert beträgt %4$@; 95%% der Stichproben lagen zwischen %5$@ und %6$@."
+            "value" : "%1$@ Stichproben mit je %2$@ aus %3$@. Der tatsächliche Wert beträgt %4$@; 95 %% der Stichproben lagen zwischen %5$@ und %6$@."
           }
         },
         "en" : {
@@ -1242,7 +1242,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ échantillons de %2$@ issus de %3$@. La valeur réelle est de %4$@ ; 95%% des échantillons ont donné une valeur entre %5$@ et %6$@."
+            "value" : "%1$@ échantillons de %2$@ issus de %3$@. La valeur réelle est de %4$@ ; 95 %% des échantillons ont donné une valeur entre %5$@ et %6$@."
           }
         },
         "it" : {
@@ -1266,7 +1266,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ prób po %2$@ (populacja: %3$@). Rzeczywista wartość wynosi %4$@; wyniki 95%% prób mieściły się między %5$@ a %6$@."
+            "value" : "%1$@ prób po %2$@ (populacja: %3$@). Rzeczywista wartość wynosi %4$@; wyniki 95%% prób mieściły się między %5$@ a %6$@."
           }
         },
         "pt" : {
@@ -1453,7 +1453,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. Wynik „%2$@” wystąpił w %3$@ prób."
+            "value" : "%1$@. Wynik „%2$@” wystąpił w %3$@ prób."
           }
         },
         "pt" : {
@@ -1854,7 +1854,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$lld z %#@bonds@"
+            "value" : "%1$@: %2$lld z %#@bonds@"
           },
           "substitutions" : {
             "bonds" : {
@@ -2242,7 +2242,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. 95%% der Stichproben liegen innerhalb von %2$@."
+            "value" : "%1$@. 95 %% der Stichproben liegen innerhalb von %2$@."
           }
         },
         "en" : {
@@ -2260,7 +2260,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. 95%% des échantillons se situent dans une marge de %2$@."
+            "value" : "%1$@. 95 %% des échantillons se situent dans une marge de %2$@."
           }
         },
         "it" : {
@@ -2284,7 +2284,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. Wyniki 95%% prób mieszczą się w granicach %2$@."
+            "value" : "%1$@. Wyniki 95%% prób mieszczą się w granicach %2$@."
           }
         },
         "pt" : {
@@ -3032,13 +3032,13 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld przykładów przechodzą test."
+                      "value" : "%arg z %2$lld przykładów przechodzą test."
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld przykładów przechodzi test."
+                      "value" : "%arg z %2$lld przykładów przechodzi test."
                     }
                   }
                 }
@@ -3292,13 +3292,13 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld przechodzą test"
+                      "value" : "%arg z %2$lld przechodzą test"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg z %2$lld przechodzi test"
+                      "value" : "%arg z %2$lld przechodzi test"
                     }
                   }
                 }
@@ -3690,7 +3690,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyniki 95% prób mieszczą się w granicach"
+            "value" : "Wyniki 95% prób mieszczą się w granicach"
           }
         },
         "pt" : {
@@ -3818,7 +3818,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krzywa dzwonowa: %1$@. Średnia wynosi %2$@, a odchylenie standardowe %3$@."
+            "value" : "Krzywa dzwonowa: %1$@. Średnia wynosi %2$@, a odchylenie standardowe %3$@."
           }
         },
         "pt" : {
@@ -3882,7 +3882,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykres z dwiema liniami: %1$@ i %2$@. Oś pionowa: %3$@, oś pozioma: %4$@."
+            "value" : "Wykres z dwiema liniami: %1$@ i %2$@. Oś pionowa: %3$@, oś pozioma: %4$@."
           }
         },
         "pt" : {
@@ -3946,7 +3946,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okrąg o promieniu 1 z punktem pod kątem %1$@. Wysokość punktu to sinus, a jego odległość od środka w poziomie to cosinus: %2$@."
+            "value" : "Okrąg o promieniu 1 z punktem pod kątem %1$@. Wysokość punktu to sinus, a jego odległość od środka w poziomie to cosinus: %2$@."
           }
         },
         "pt" : {
@@ -4190,7 +4190,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykres liniowy: %1$@ na osi pionowej i %2$@ na osi poziomej, od %3$@ przy %4$@ do %5$@ przy %6$@."
+            "value" : "Wykres liniowy: %1$@ na osi pionowej i %2$@ na osi poziomej, od %3$@ przy %4$@ do %5$@ przy %6$@."
           }
         },
         "pt" : {
@@ -4519,7 +4519,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Figura o %1$lld wierzchołkach na siatce. %#@moves@."
+            "value" : "Figura o %1$lld wierzchołkach na siatce. %#@moves@."
           },
           "substitutions" : {
             "moves" : {
@@ -4765,7 +4765,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pole do wpisania wyrażenia regularnego. Sprawdzamy je na bieżąco na przykładach, które powinny pasować, i takich, które nie powinny pasować."
+            "value" : "Pole do wpisania wyrażenia regularnego. Sprawdzamy je na bieżąco na przykładach, które powinny pasować, i takich, które nie powinny pasować."
           }
         },
         "pt" : {
@@ -4823,7 +4823,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pole do wpisania formuły arkusza kalkulacyjnego. Sprawdzamy ją na bieżąco w przykładowych komórkach."
+            "value" : "Pole do wpisania formuły arkusza kalkulacyjnego. Sprawdzamy ją na bieżąco w przykładowych komórkach."
           }
         },
         "pt" : {
@@ -5131,7 +5131,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kąty: %1$@, w sumie %2$@."
+            "value" : "Kąty: %1$@, w sumie %2$@."
           }
         },
         "pt" : {
@@ -6646,7 +6646,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie powtarzaj grupy z kwantyfikatorem"
+            "value" : "Nie powtarzaj grupy z kwantyfikatorem"
           }
         },
         "pt" : {
@@ -6763,7 +6763,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeciągnij uchwyt linii w lewo lub w prawo."
+            "value" : "Przeciągnij uchwyt linii w lewo lub w prawo."
           }
         },
         "pt" : {
@@ -6821,7 +6821,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeciągnij uchwyt linii w górę lub w dół."
+            "value" : "Przeciągnij uchwyt linii w górę lub w dół."
           }
         },
         "pt" : {
@@ -7413,7 +7413,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy wielkość próby rośnie z %1$@ do %2$@, margines błędu maleje do %3$@ początkowej wartości."
+            "value" : "Gdy wielkość próby rośnie z %1$@ do %2$@, margines błędu maleje do %3$@ początkowej wartości."
           }
         },
         "pt" : {
@@ -7995,7 +7995,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń w dół"
+            "value" : "Przesuń w dół"
           }
         },
         "pt" : {
@@ -8054,7 +8054,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń w lewo"
+            "value" : "Przesuń w lewo"
           }
         },
         "pt" : {
@@ -8113,7 +8113,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń w prawo"
+            "value" : "Przesuń w prawo"
           }
         },
         "pt" : {
@@ -8230,7 +8230,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń w górę"
+            "value" : "Przesuń w górę"
           }
         },
         "pt" : {
@@ -8288,7 +8288,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie przesunięto jeszcze żadnej z linii."
+            "value" : "Nie przesunięto jeszcze żadnej z linii."
           }
         },
         "pt" : {
@@ -8812,7 +8812,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeden z tych znaków"
+            "value" : "Jeden z tych znaków"
           }
         },
         "pt" : {
@@ -9393,7 +9393,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz swój strzał, a potem go sprawdź, by uruchomić symulację."
+            "value" : "Wybierz swój strzał, a potem go sprawdź, by uruchomić symulację."
           }
         },
         "pt" : {
@@ -10039,7 +10039,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeprowadzamy próbę %1$@ z %2$@…"
+            "value" : "Przeprowadzamy próbę %1$@ z %2$@…"
           }
         },
         "pt" : {
@@ -10748,7 +10748,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suwaki i wykres. Wynik: %1$@. Oś pozioma: %2$@."
+            "value" : "Suwaki i wykres. Wynik: %1$@. Oś pozioma: %2$@."
           }
         },
         "pt" : {
@@ -11658,7 +11658,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdejmij z lewej strony: %@"
+            "value" : "Zdejmij z lewej strony: %@"
           }
         },
         "pt" : {
@@ -11716,7 +11716,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdejmij z prawej strony: %@"
+            "value" : "Zdejmij z prawej strony: %@"
           }
         },
         "pt" : {
@@ -11950,7 +11950,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oderwij rogi i ułóż je obok siebie"
+            "value" : "Oderwij rogi i ułóż je obok siebie"
           }
         },
         "pt" : {
@@ -12375,7 +12375,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym zadaniu nie ma %1$@. Użyj %2$@."
+            "value" : "W tym zadaniu nie ma %1$@. Użyj %2$@."
           }
         },
         "pt" : {
@@ -13073,7 +13073,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co wynika z obliczeń"
+            "value" : "Co wynika z obliczeń"
           }
         },
         "pt" : {
@@ -13248,7 +13248,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z uwzględnieniem scenariuszy"
+            "value" : "Z uwzględnieniem scenariuszy"
           }
         },
         "pt" : {

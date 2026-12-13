@@ -407,7 +407,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {

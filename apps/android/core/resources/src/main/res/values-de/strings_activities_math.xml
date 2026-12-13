@@ -75,8 +75,8 @@
   "activities_math_sampling_running": "9f9ddda94b47ca689e78810186f8c33b72cfa4d6f2d6c9ae0aa3253cc3f7b888",
   "activities_math_sampling_shrinks": "79d0a1d4a5e2571f0da94b8fa89bf51673ba8b76d1359e7ae9ecb362e92a109a",
   "activities_math_sampling_size": "298e37d797ee6266ad6996bf6454e9e9110550c7f29abe32030be4496a009844",
-  "activities_math_sampling_slider_value": "94a37685427db69301516e20974efea00eeb07f205bc2e95d738819ce3971802",
-  "activities_math_sampling_summary": "db27ff3832f14e2d930b82a6c6e73b7d18a1777870a4be1bf8d4328352994e61",
+  "activities_math_sampling_slider_value": "7bcd914c55826030c2516ea50b3c417d0ed21b51254b5a2e6112c1608ee6b937",
+  "activities_math_sampling_summary": "9c41e8704cc3d6072b374f434ffc70406d6e0a5ef0dd94fc1cc93c80ed199b58",
   "activities_math_sampling_truth": "060e9e5dc6f04e00bbc629354a6478b066223a6f0eea8c220bd1ddd5f12ee72e",
   "activities_math_sampling_within": "5bff803d98431a16391642b74f82a6b4cc07949220b9862d7990daab927f3a11"
 }
@@ -171,11 +171,11 @@
     <string name="activities_math_sampling_within">%1$s der Stichproben liegen innerhalb von</string>
     <string name="activities_math_sampling_size">Stichprobengröße</string>
     <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
-    <string name="activities_math_sampling_summary">%1$s Stichproben mit je %2$s aus %3$s. Der tatsächliche Wert beträgt %4$s; 95%% der Stichproben lagen zwischen %5$s und %6$s.</string>
+    <string name="activities_math_sampling_summary">%1$s Stichproben mit je %2$s aus %3$s. Der tatsächliche Wert beträgt %4$s; 95 %% der Stichproben lagen zwischen %5$s und %6$s.</string>
     <string name="activities_math_sampling_range">%1$s bis %2$s</string>
     <string name="activities_math_sampling_truth">Tatsächlicher Wert: %1$s</string>
     <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
-    <string name="activities_math_sampling_slider_value">%1$s. 95%% der Stichproben liegen innerhalb von %2$s.</string>
+    <string name="activities_math_sampling_slider_value">%1$s. 95 %% der Stichproben liegen innerhalb von %2$s.</string>
     <!-- {size} is how many items each sample has. -->
     <string name="activities_math_sampling_done">%1$s Stichproben mit je %2$s Elementen</string>
     <string name="activities_math_sampling_running">Wir führen Durchlauf %1$s von %2$s aus…</string>

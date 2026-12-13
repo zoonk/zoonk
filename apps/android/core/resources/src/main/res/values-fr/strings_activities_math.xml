@@ -75,8 +75,8 @@
   "activities_math_sampling_running": "30db86bb32b05cfde431a545329364e5b8f6a638f25eb3edccc10a0f1add6a89",
   "activities_math_sampling_shrinks": "5c8b70737a7928beb31bb54fe9350833fa8d725a631c31a3dfaed409cfb6f00c",
   "activities_math_sampling_size": "d19eb9b9e022d94ebce77a04764b45a1b125d9ab84dbac0a07f0fbf63f01bb31",
-  "activities_math_sampling_slider_value": "0f0f1acf7e14641bf1a2f4df24f7f593d94af16c06ec5e780d270b0b1b0a956a",
-  "activities_math_sampling_summary": "f0b5370955c94539dccc5e1dc0e0dcf2ce1f077d55100812c5c5bb925062ea6a",
+  "activities_math_sampling_slider_value": "aca75953e0253174298c07116c5163747d6fd88e2f7e453c9deb4de6aee6513a",
+  "activities_math_sampling_summary": "b7b3525a05ccff8262be8705a53deb10e3f1f2c0aaaa87875b9aab047dcb359c",
   "activities_math_sampling_truth": "4cffdaf4ce6aed92c1c02a27c25ce0612be86b9fc789050ebe889bff7edc4deb",
   "activities_math_sampling_within": "91f66b9a7d4c04adcfb02b3a6d230b8563eab9fc5c2d4ea0d7ecd46a4e43fc85"
 }
@@ -172,11 +172,11 @@
     <string name="activities_math_sampling_within">%1$s des échantillons se situent dans une marge de</string>
     <string name="activities_math_sampling_size">Taille de l’échantillon</string>
     <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
-    <string name="activities_math_sampling_summary">%1$s échantillons de %2$s issus de %3$s. La valeur réelle est de %4$s ; 95%% des échantillons ont donné une valeur entre %5$s et %6$s.</string>
+    <string name="activities_math_sampling_summary">%1$s échantillons de %2$s issus de %3$s. La valeur réelle est de %4$s ; 95 %% des échantillons ont donné une valeur entre %5$s et %6$s.</string>
     <string name="activities_math_sampling_range">%1$s à %2$s</string>
     <string name="activities_math_sampling_truth">Valeur réelle : %1$s</string>
     <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
-    <string name="activities_math_sampling_slider_value">%1$s. 95%% des échantillons se situent dans une marge de %2$s.</string>
+    <string name="activities_math_sampling_slider_value">%1$s. 95 %% des échantillons se situent dans une marge de %2$s.</string>
     <!-- {size} is how many items each sample has. -->
     <string name="activities_math_sampling_done">%1$s échantillons de %2$s</string>
     <string name="activities_math_sampling_running">Tirage de l’échantillon %1$s sur %2$s…</string>

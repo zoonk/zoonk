@@ -27,7 +27,7 @@
   "mock_label": "d1ba71945b457343743bc0e04200f74648fef518e534855ed276652111ccb4a4",
   "mock_label_shape": "a727ea4c5e978c01dfc0085e7fa49b922de1bc555ac2a972e3e4b40cb8abc44a",
   "mock_left_blank": "0a38881343a26c9691e6211ab908889e7cd6e5de207a2f34cd1c425640f5b8e2",
-  "mock_left_blank_and_unsure": "3224c8f2869f2b5c29e48e64a4c6e44d1ee95620aaf00344b857116116707e94",
+  "mock_left_blank_and_unsure": "84e43bce9f875224af7935f0544fb064079ac609afff19073bac58bba3a3b7f7",
   "mock_left_blank_only": "4d488296b3530de4db72c5858aa2718011f9268e67fc786b58fb1693320d4700",
   "mock_left_unsure": "4a7032ef45d04289f576ca00d3079afb04723e5dcc5597925daf5747e9a4a5ca",
   "mock_left_unsure_only": "927eae9b8fc83f6e4c779ae2ba3bb5181e7771e60954f51c5dd707db5bb3577b",
@@ -37,31 +37,31 @@
   "mock_moves_review_any": "183dbf59f84adba4add83d9aa03f38621784f74afb1bcb38966ccc9914a3c9b1",
   "mock_moves_review_changes": "8523b61fdfc54e5170182cf71922051d311267c2bda00f17bed19af05a16f0a2",
   "mock_moves_review_none": "2600492e90b83fa49448c07bfd1da0e519eeb60179b55fefe5a9ae5974e8195d",
-  "mock_net_score": "72a209149c959e7671dcfda1b10061f383b2114e957feb1cabbfdca43b686bba",
+  "mock_net_score": "5d6715739657e62aff7a78ec919a1c5b49c39ba489a5f33922943fda11d019a2",
   "mock_next": "55199c3327ab2fe94df88252d10f525dd965ee3f4fa5744384df8cdc5d9c2f7f",
   "mock_next_named": "df971af280fe32267112f97c21c590b0c35d8fcf8c6e628fcbcc704ef9aa28a2",
   "mock_next_section": "89517ad4965e09b827e1f354464008cdee29149eecaa4667b9e33f91363b8503",
   "mock_not_sure": "e826d4a71c4dd456233723836f697784a3b6a8876d91e7dccea602c2a0c92331",
   "mock_not_sure_tip": "b3fc21536a2c93a9f2d269f2ad986eb844e8c058d0f04177a6d17cdf5fcb25b2",
-  "mock_not_sure_tip_forward_only": "5ca79f456553252242ed101ccafa76025e06fbebd0281781eee4515c92930126",
+  "mock_not_sure_tip_forward_only": "ba0e31d0bcfa2ed3daeab3db281dd350ffd829d3da1f09c6082c5c90dd3a24b6",
   "mock_pace_on_time": "526e5db4acddc419286c40f8a6cbaac0933c4bb02c559870d142fe409f4cc789",
   "mock_pace_speed_up": "b2d6caf6f896e055e989c71f9013096f25b69a1da8ecd0dcfa50455acf32f97e",
-  "mock_place": "ff4722c9820bee57713c87e7af6c0dd977cbab69ab2826e7021e829a9ab9d278",
-  "mock_points_of": "aca46f5fa19c131b01ac174e8d043107a0f00f4ee45376f315770aa1d1627779",
+  "mock_place": "7e54326c6aabdd8632cdc5384baaa5a30bb7f6e91ca6a422bb7d4957d43fdb52",
+  "mock_points_of": "7d754b0bf495223b0c1a72045d7c068d6ce6110bf945226c9652b6b102f0eebf",
   "mock_preparing_chooser_title": "842d3515a23025b5618ee50aeb38d56cadea18c4172b4b4979bfa4c757b6bd7e",
   "mock_preparing_keep_studying": "2a9f769163c8c8bd3527e4937e1a7cefb528ddeb37741552e64be42792869a0b",
   "mock_preparing_line": "a3eeccf1147b4322fe02bcff489ad33cc0b6380a59075ad1522b8e684128edd7",
   "mock_preparing_title": "98d9aac15d38528c5e2478b833a86ac75acd3ead6e09b858a88dffaca960b529",
-  "mock_progress_label": "63b66069fb271fba4e4a0eedb6733ed4a4bebd0522b30e96f8e016ac5fbc83b0",
+  "mock_progress_label": "1d59eda685ec2e100f5a67f885af30cac452f1f940773985b6fff112df539181",
   "mock_question_number": "0c163d8c70f660f9475520df4feab4e93263c713e5058348c3f62fd3bc98cc20",
-  "mock_question_place": "59521414e1c1cb0f83c934ad95da8090bf26ef7ad3028474e89d82e94732ad63",
-  "mock_question_place_area": "fe36f48895d97c8b85b69bef6aadec69ef916c24c7b2e332f81cd3998961a34b",
+  "mock_question_place": "458d2c98ca671124effb168b407caeac27d6961f5ecccaf8fe2bb08e619574e9",
+  "mock_question_place_area": "6842fd53f4c010b6c1e760f49239f4277dc6a5e06194d8ace5faf9c88a1ac55e",
   "mock_questions": "c2a7bf9779da93b4ec7b495fc4dd2e220464ff2596ed4ac96207b8fe96888389",
   "mock_result_minimum": "9fcd50218f02333b56bbdd9e6cd46b2917a3be8d55ed7e8192be43bae4c1e9fa",
-  "mock_right_answers": "092e540f98eb045059104260eae064c8367d11611981305b37ff72659af95b21",
+  "mock_right_answers": "d764700e78d4a095d676789bcfec4f27d666f839e8107a3b4accc43bbd6a015b",
   "mock_row_detail": "5dec8e5cfb87c97a35ef04a48edeb12eefe47066043117cf3a261c64c440b29f",
   "mock_save_retry": "783d3282bcb3f4c3f9950bc95690acb53447d35a3937fa30f17702780b2386d7",
-  "mock_section_answered_of": "66d06da377d3ceb579e38603b175e4c8805e919da8281a15f2943133f34903cd",
+  "mock_section_answered_of": "ce849f501141eaad0038b2210938ea70b4f00254dcfe30c40c60645db40794be",
   "mock_section_number": "3927c9b6cec9f97e46e850f171127680e387c72f1c7ba6eba1072ccdacbb5373",
   "mock_sections": "b432884c539056bb66f7bc31a1acfe16c681d86fac00b6a03c921d9ffb567240",
   "mock_see_result": "9b3fd4effee68d2ca07db5de84d8493c8479fc1fd8fa1cbfaae71e8119198dda",
@@ -69,10 +69,10 @@
   "mock_speaking": "85799a0ee3189076215ddab8d49033dd6a2a7c31c7ec777913be16dfc025b2b7",
   "mock_speaking_all_done": "4ce5695c0a407412b4b00fef097418f092e50d71fe6af86695c5c975474b1433",
   "mock_speaking_done": "fdb52592ad6f98d57888e573655d02024e863cc671a1990926b3920ac35e8f7d",
-  "mock_speaking_hand_in_done": "9f2255e847fbfc4f37da17172afd095fa1a1f95b3644dc8284e2a728ca671082",
-  "mock_speaking_hand_in_left": "91762762a4a4915cf6681b5384e3b29ec9af065bc7c490dc061dcd54d68ff300",
-  "mock_speaking_intro": "bf9aa4303b4ece9cd45fe1158986314250ae2828ca688e4d44498c354192a62e",
-  "mock_speaking_left": "35e11cbf689fb46657d774cf0d71760227dad97eafe717c11f7c3d1257a4f4ee",
+  "mock_speaking_hand_in_done": "a8df4eaf3acc815d2e4e7772a49371ded1806d1f8b2d3e93137e27c0e029d3b8",
+  "mock_speaking_hand_in_left": "e70f0740a66da58fad36660adf2c60b04edf3bf9b5a5a855f2c090504d9fd4b4",
+  "mock_speaking_intro": "ed9d73f0d0ab91836821db5711a6eddc887b961acd2140be3cf9b516b0f295ad",
+  "mock_speaking_left": "e0e681c87a72f1b1068d3cb82c270e2c55093f49ed19d8f089d2a27962c954fc",
   "mock_speaking_paper_opens": "c3ce99938987bbdb9bedc10781119bf96934c468156e5832ca9df5b61a1fc3d4",
   "mock_speaking_start": "0f9317817c0dd8ac48f3cd47e0e60afe00d4f797711caabc6e31d25af3c17894",
   "mock_speaking_start_task": "63ef142f750249e910f50f056d5459fb43d7e40f46e4200225fb850c2d9d1c68",
@@ -107,27 +107,27 @@
   "mock_written_part": "0f496cce0ce85beefb50cc21b9700a774139685f84d918b585e6872c26c21d06",
   "mock_written_part_area": "f56b68c4b6c7021f13e3cf0635f9ddb3c5b1b4a85f58e40a02d9940d8c2651ca",
   "mock_written_question_blank": "dd6c3b5c04ff8459c06af1d6ad6c195c285dfbc7772cd24744ebd95ad85f6e97",
-  "mock_written_question_place": "cb412559b9de307fa0e0139444616aec8a4573a49fec6c3951c3211cec2c899d",
+  "mock_written_question_place": "26f9d13a87e1d3bef4f343d9ee7dcfad58d3522d49387170fcdd35034cbacdb9",
   "mock_written_questions_blank": "a1a36440772a6a7ba554298a3a6be3fcd928a1b90bd9bb4482dd4c2e1680f547"
 }
 -->
 <resources>
     <string name="mock_title">Egzamin próbny %1$d</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
-    <string name="mock_net_score">Wynik netto: %1$s z %2$d</string>
+    <string name="mock_net_score">Wynik netto: %1$s z %2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
     <plurals name="mock_right_answers">
-        <item quantity="one">%1$s z %2$d poprawnie</item>
-        <item quantity="few">%1$s z %2$d poprawnie</item>
-        <item quantity="many">%1$s z %2$d poprawnie</item>
-        <item quantity="other">%1$s z %2$d poprawnie</item>
+        <item quantity="one">%1$s z %2$d poprawnie</item>
+        <item quantity="few">%1$s z %2$d poprawnie</item>
+        <item quantity="many">%1$s z %2$d poprawnie</item>
+        <item quantity="other">%1$s z %2$d poprawnie</item>
     </plurals>
     <!-- A mock exam's result where some questions gave part of a point: "36.5 of 90 points". -->
     <plurals name="mock_points_of">
-        <item quantity="one">%1$s z %2$d pkt</item>
-        <item quantity="few">%1$s z %2$d pkt</item>
-        <item quantity="many">%1$s z %2$d pkt</item>
-        <item quantity="other">%1$s z %2$d pkt</item>
+        <item quantity="one">%1$s z %2$d pkt</item>
+        <item quantity="few">%1$s z %2$d pkt</item>
+        <item quantity="many">%1$s z %2$d pkt</item>
+        <item quantity="other">%1$s z %2$d pkt</item>
     </plurals>
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
@@ -146,22 +146,22 @@
     <!-- Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English. -->
     <string name="mock_pace_speed_up">przyspiesz</string>
     <string name="mock_time_left_question">Pozostały czas na to pytanie</string>
-    <string name="mock_progress_label">Pytania z odpowiedzią w tej części</string>
+    <string name="mock_progress_label">Pytania z odpowiedzią w tej części</string>
     <!-- Where the learner is among a section's questions: "12 of 45". -->
-    <string name="mock_place">%1$d z %2$d</string>
+    <string name="mock_place">%1$d z %2$d</string>
     <string name="mock_written_part">Część pisemna</string>
     <!-- %1$s is the essay's area, such as Portuguese. -->
     <string name="mock_written_part_area">Część pisemna · %1$s</string>
-    <string name="mock_question_place">Pytanie %1$d z %2$d</string>
+    <string name="mock_question_place">Pytanie %1$d z %2$d</string>
     <!-- A question's position among the questions in an exam's written test. -->
-    <string name="mock_written_question_place">Pytanie %1$d z %2$d</string>
+    <string name="mock_written_question_place">Pytanie %1$d z %2$d</string>
     <!-- %3$s is the question's area, such as Mathematics. -->
-    <string name="mock_question_place_area">Pytanie %1$d z %2$d · %3$s</string>
+    <string name="mock_question_place_area">Pytanie %1$d z %2$d · %3$s</string>
     <!-- A button beside "Next" the learner turns on for a question whose answer they aren't sure of, to check it again before handing in; the result shows how those answers went. -->
     <string name="mock_not_sure">Niepewne</string>
     <!-- Shown once beside the mock_not_sure button, the first time the learner turns it on. -->
     <string name="mock_not_sure_tip">Sprawdź ją jeszcze raz przed oddaniem. Wynik pokaże, jak poszło.</string>
-    <string name="mock_not_sure_tip_forward_only">Twój wynik pokazuje, jak poszło ci z tymi odpowiedziami.</string>
+    <string name="mock_not_sure_tip_forward_only">Twój wynik pokazuje, jak poszło ci z tymi odpowiedziami.</string>
     <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mock_next">Dalej</string>
     <string name="mock_hand_in_section">Oddaj część</string>
@@ -193,7 +193,7 @@
         <item quantity="other">nie masz pewności co do %d</item>
     </plurals>
     <!-- %1$s is mock_left_blank, %2$s is mock_left_unsure. -->
-    <string name="mock_left_blank_and_unsure">%1$s i %2$s.</string>
+    <string name="mock_left_blank_and_unsure">%1$s i %2$s.</string>
     <plurals name="mock_left_blank_only">
         <item quantity="one">%d pytanie pozostaje bez odpowiedzi.</item>
         <item quantity="few">%d pytania pozostają bez odpowiedzi.</item>
@@ -248,7 +248,7 @@
     <string name="mock_section_number">Część %1$d</string>
     <!-- A section's status in the list of the mock's sections. -->
     <string name="mock_handed_in">Oddana</string>
-    <string name="mock_section_answered_of">%1$s z %2$s</string>
+    <string name="mock_section_answered_of">%1$s z %2$s</string>
     <string name="mock_save_retry">Spróbuj ponownie, zanim przejdziesz dalej</string>
     <string name="mock_try_again">Spróbuj ponownie</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
@@ -278,7 +278,7 @@
         <item quantity="other">%d słowa</item>
     </plurals>
     <string name="mock_speaking">Mówienie</string>
-    <string name="mock_speaking_intro">Każde zadanie to rozmowa na żywo z egzaminatorem, tak jak na egzaminie: zastępuje go AI.</string>
+    <string name="mock_speaking_intro">Każde zadanie to rozmowa na żywo z egzaminatorem, tak jak na egzaminie: zastępuje go AI.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start">Zacznij</string>
     <string name="mock_speaking_paper_opens">Twój arkusz do części ustnej otworzy się, gdy tylko będzie gotowy.</string>
@@ -289,7 +289,7 @@
     <string name="mock_speaking_writing_paper_line_3">Przygotowujemy wypowiedzi egzaminatora…</string>
     <string name="mock_speaking_writing_paper_line_4">Dodajemy zwroty, które ci pomogą…</string>
     <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_left">Wykonuj zadania po kolei. W każdym z nich rozmawiasz na głos z egzaminatorem.</string>
+    <string name="mock_speaking_left">Wykonuj zadania po kolei. W każdym z nich rozmawiasz na głos z egzaminatorem.</string>
     <string name="mock_speaking_all_done">Wszystkie zadania są ukończone. Oddaj tę część, by przejść dalej.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Zadanie %1$d · %2$s</string>
@@ -299,12 +299,12 @@
     <string name="mock_speaking_start_task">Zacznij</string>
     <string name="mock_speaking_start_task_number">Zacznij zadanie %1$d</string>
     <plurals name="mock_speaking_hand_in_left">
-        <item quantity="one">%d zadanie nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się go już wykonać w tym egzaminie próbnym.</item>
-        <item quantity="few">%d zadania nie są ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.</item>
-        <item quantity="many">%d zadań nie jest ukończonych, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.</item>
-        <item quantity="other">%d zadania nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.</item>
+        <item quantity="one">%d zadanie nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się go już wykonać w tym egzaminie próbnym.</item>
+        <item quantity="few">%d zadania nie są ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.</item>
+        <item quantity="many">%d zadań nie jest ukończonych, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.</item>
+        <item quantity="other">%d zadania nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.</item>
     </plurals>
-    <string name="mock_speaking_hand_in_done">Wszystkie zadania są ukończone. Po oddaniu nie możesz ich powtórzyć w tym egzaminie próbnym.</string>
+    <string name="mock_speaking_hand_in_done">Wszystkie zadania są ukończone. Po oddaniu nie możesz ich powtórzyć w tym egzaminie próbnym.</string>
     <string name="mock_keep_going">Kontynuuj</string>
     <string name="mock_preparing_title">Przygotowujemy egzamin próbny</string>
     <!-- Over the mock exam chooser's main button, after the learner picked a mock exam that isn't ready to start yet: we're writing its questions now. Other picks may start right away. -->

@@ -167,7 +167,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**%1$lld** z **%2$lld** poprawnie"
+            "value" : "**%1$lld** z **%2$lld** poprawnie"
           }
         },
         "pt" : {
@@ -415,7 +415,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ i jeszcze %2$@"
+            "value" : "%1$@ i jeszcze %2$@"
           }
         },
         "pt" : {
@@ -628,7 +628,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ i jeszcze %#@count@"
+            "value" : "%1$@ i jeszcze %#@count@"
           },
           "substitutions" : {
             "count" : {
@@ -759,7 +759,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ i inne"
+            "value" : "%@ i inne"
           }
         },
         "pt" : {
@@ -818,7 +818,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wracają do twojego planu: w odpowiedziach na pytania z tych tematów były błędy."
+            "value" : "%@ wracają do twojego planu: w odpowiedziach na pytania z tych tematów były błędy."
           }
         },
         "pt" : {
@@ -1066,7 +1066,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ znów w twoich lekcjach."
+            "value" : "%@ znów w twoich lekcjach."
           }
         },
         "pt" : {
@@ -1125,7 +1125,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ pojawią się później w twoim planie."
+            "value" : "%@ pojawią się później w twoim planie."
           }
         },
         "pt" : {
@@ -1184,7 +1184,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ pojawi się później w twoim planie."
+            "value" : "%@ pojawi się później w twoim planie."
           }
         },
         "pt" : {
@@ -1361,7 +1361,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wraca do twojego planu: w odpowiedzi na pytanie z tego tematu był błąd."
+            "value" : "%@ wraca do twojego planu: w odpowiedzi na pytanie z tego tematu był błąd."
           }
         },
         "pt" : {
@@ -1601,7 +1601,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spełniono %1$@ z %2$@ kryteriów"
+            "value" : "Spełniono %1$@ z %2$@ kryteriów"
           }
         },
         "pt" : {
@@ -4350,7 +4350,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld"
+            "value" : "%1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -4573,7 +4573,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%1$lld z %arg lekcji"
+                      "value" : "%1$lld z %arg lekcji"
                     }
                   }
                 }
@@ -4840,7 +4840,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Ukończono %1$lld z %arg lekcji"
+                      "value" : "Ukończono %1$lld z %arg lekcji"
                     }
                   }
                 }
@@ -5090,7 +5090,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %#@topics@"
+            "value" : "%1$lld z %#@topics@"
           },
           "substitutions" : {
             "topics" : {
@@ -5374,13 +5374,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Przerobiono %1$lld z %arg tematu"
+                      "value" : "Przerobiono %1$lld z %arg tematu"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Przerobiono %1$lld z %arg tematów"
+                      "value" : "Przerobiono %1$lld z %arg tematów"
                     }
                   }
                 }
@@ -6768,7 +6768,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld w jednej krótkiej lekcji"
+                  "value" : "%lld w jednej krótkiej lekcji"
                 }
               }
             }
@@ -6911,7 +6911,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld tylko z pierwszymi lekcjami"
+                  "value" : "%lld tylko z pierwszymi lekcjami"
                 }
               }
             }
@@ -7706,7 +7706,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zanim narzędzia będą ci potrzebne, w planie jest lekcja konfiguracji (narzędzia: %1$@, urządzenie: %2$@)."
+            "value" : "Zanim narzędzia będą ci potrzebne, w planie jest lekcja konfiguracji (narzędzia: %1$@, urządzenie: %2$@)."
           }
         },
         "pt" : {
@@ -8355,7 +8355,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodajemy lekcję o konfiguracji"
+            "value" : "Dodajemy lekcję o konfiguracji"
           }
         },
         "pt" : {
@@ -8947,7 +8947,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedz na pytania, a my zaplanujemy lekcje, które pomogą ci osiągnąć cel."
+            "value" : "Odpowiedz na pytania, a my zaplanujemy lekcje, które pomogą ci osiągnąć cel."
           }
         },
         "pt" : {
@@ -9180,7 +9180,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zarchiwizowane cele znikają z zakładek Dziś i Plan. Zachowujesz postępy w nauce."
+            "value" : "Zarchiwizowane cele znikają z zakładek Dziś i Plan. Zachowujesz postępy w nauce."
           }
         },
         "pt" : {
@@ -10626,7 +10626,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -12383,7 +12383,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedes Fach zählt in der Prüfung entsprechend seiner Gewichtung. Der Wert steigt, je mehr du dafür lernst und je mehr richtige Antworten du gibst. Er bleibt unter 75 %, bis du jedes Thema einmal wiederholt hast."
+            "value" : "Jedes Fach zählt in der Prüfung entsprechend seiner Gewichtung. Der Wert steigt, je mehr du dafür lernst und je mehr richtige Antworten du gibst. Er bleibt unter 75 %, bis du jedes Thema einmal wiederholt hast."
           }
         },
         "es" : {
@@ -12395,7 +12395,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque matière compte selon son poids à l’examen. Sa part augmente à mesure que tu l’étudies et que tu réponds mieux, et reste sous les 75 % jusqu’à ce que tu aies révisé chaque sujet une fois."
+            "value" : "Chaque matière compte selon son poids à l’examen. Sa part augmente à mesure que tu l’étudies et que tu réponds mieux, et reste sous les 75 % jusqu’à ce que tu aies révisé chaque sujet une fois."
           }
         },
         "it" : {
@@ -12419,7 +12419,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy przedmiot ma taką wagę jak na egzaminie. Jego wynik rośnie, gdy coraz więcej się z niego uczysz i udzielasz lepszych odpowiedzi. Nie przekracza 75%, dopóki nie powtórzysz każdego tematu choć raz."
+            "value" : "Każdy przedmiot ma taką wagę jak na egzaminie. Jego wynik rośnie, gdy coraz więcej się z niego uczysz i udzielasz lepszych odpowiedzi. Nie przekracza 75%, dopóki nie powtórzysz każdego tematu choć raz."
           }
         },
         "pt" : {
@@ -12442,7 +12442,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedes Fach zählt so viel, wie es in der Prüfung wert ist. Der Wert steigt, je mehr du dafür lernst und je besser du antwortest, und bleibt unter 75 %, bis du eine Probeprüfung machst."
+            "value" : "Jedes Fach zählt so viel, wie es in der Prüfung wert ist. Der Wert steigt, je mehr du dafür lernst und je besser du antwortest, und bleibt unter 75 %, bis du eine Probeprüfung machst."
           }
         },
         "es" : {
@@ -12478,7 +12478,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy przedmiot ma taką wagę jak na egzaminie. Wynik z danego przedmiotu rośnie, gdy przerabiasz więcej materiału i lepiej odpowiadasz na pytania. Wynik pozostaje poniżej 75%, dopóki nie podejdziesz do egzaminu próbnego."
+            "value" : "Każdy przedmiot ma taką wagę jak na egzaminie. Wynik z danego przedmiotu rośnie, gdy przerabiasz więcej materiału i lepiej odpowiadasz na pytania. Wynik pozostaje poniżej 75%, dopóki nie podejdziesz do egzaminu próbnego."
           }
         },
         "pt" : {
@@ -12655,7 +12655,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zakończyć plan w dniu egzaminu?"
+            "value" : "Zakończyć plan w dniu egzaminu?"
           }
         },
         "pt" : {
@@ -13537,7 +13537,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nauki strategii egzaminacyjnych nie ma w planie."
+            "value" : "Nauki strategii egzaminacyjnych nie ma w planie."
           }
         },
         "pt" : {
@@ -14067,7 +14067,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na podstawie przerobionego materiału i tego, jak dobrze odpowiadasz."
+            "value" : "Na podstawie przerobionego materiału i tego, jak dobrze odpowiadasz."
           }
         },
         "pt" : {
@@ -14125,7 +14125,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z twoich materiałów"
+            "value" : "Z twoich materiałów"
           }
         },
         "pt" : {
@@ -14837,7 +14837,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umiem już czytać w tym alfabecie"
+            "value" : "Umiem już czytać w tym alfabecie"
           }
         },
         "pt" : {
@@ -15012,7 +15012,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie będę z tego korzystać"
+            "value" : "Nie będę z tego korzystać"
           }
         },
         "pt" : {
@@ -15129,7 +15129,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -15187,7 +15187,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W twoim planie"
+            "value" : "W twoim planie"
           }
         },
         "pt" : {
@@ -16025,7 +16025,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W trakcie nauki"
+            "value" : "W trakcie nauki"
           }
         },
         "pt" : {
@@ -16202,7 +16202,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje wyjaśniają terminy z tej dziedziny, gdy się pojawiają"
+            "value" : "Lekcje wyjaśniają terminy z tej dziedziny, gdy się pojawiają"
           }
         },
         "pt" : {
@@ -16555,7 +16555,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lekcje wykorzystują terminy i przykłady z tej dziedziny"
+            "value" : "Lekcje wykorzystują terminy i przykłady z tej dziedziny"
           }
         },
         "pt" : {
@@ -17089,7 +17089,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minimum do zaliczenia: %1$@ z %2$@"
+            "value" : "Minimum do zaliczenia: %1$@ z %2$@"
           }
         },
         "pt" : {
@@ -17735,7 +17735,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Więcej o wcześniejszym temacie"
+            "value" : "Więcej o wcześniejszym temacie"
           }
         },
         "pt" : {
@@ -17912,7 +17912,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Więcej mówienia: krótka rozmowa po każdym dziale i ćwiczenia na głos"
+            "value" : "Więcej mówienia: krótka rozmowa po każdym dziale i ćwiczenia na głos"
           }
         },
         "pt" : {
@@ -18679,7 +18679,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie w twoim planie · ten moduł został usunięty"
+            "value" : "Nie w twoim planie · ten moduł został usunięty"
           }
         },
         "pt" : {
@@ -19150,7 +19150,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym rozdziale nie ma jeszcze nic do przećwiczenia."
+            "value" : "W tym rozdziale nie ma jeszcze nic do przećwiczenia."
           }
         },
         "pt" : {
@@ -19209,7 +19209,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym dziale nie ma jeszcze nic do przećwiczenia."
+            "value" : "W tym dziale nie ma jeszcze nic do przećwiczenia."
           }
         },
         "pt" : {
@@ -19509,7 +19509,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tylko w ostatnich tygodniach"
+            "value" : "Tylko w ostatnich tygodniach"
           }
         },
         "pt" : {
@@ -19987,7 +19987,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz jedną opcję, by znalazła się w twoim planie."
+            "value" : "Wybierz jedną opcję, by znalazła się w twoim planie."
           }
         },
         "pt" : {
@@ -20046,7 +20046,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz maksymalnie %lld, aby uwzględnić je w planie."
+            "value" : "Wybierz maksymalnie %lld, aby uwzględnić je w planie."
           }
         },
         "pt" : {
@@ -20525,7 +20525,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia w dowolnej chwili"
+            "value" : "Ćwiczenia w dowolnej chwili"
           }
         },
         "pt" : {
@@ -20643,7 +20643,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczyć po równo czytanie, słuchanie, pisanie i mówienie?"
+            "value" : "Ćwiczyć po równo czytanie, słuchanie, pisanie i mówienie?"
           }
         },
         "pt" : {
@@ -20937,7 +20937,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prezentacja i struktura"
+            "value" : "Prezentacja i struktura"
           }
         },
         "pt" : {
@@ -24138,7 +24138,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunąć z lekcji: %@?"
+            "value" : "Usunąć z lekcji: %@?"
           }
         },
         "pt" : {
@@ -24197,7 +24197,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunąć z planu: %@?"
+            "value" : "Usunąć z planu: %@?"
           }
         },
         "pt" : {
@@ -24255,7 +24255,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunąć naukę strategii egzaminacyjnych z planu?"
+            "value" : "Usunąć naukę strategii egzaminacyjnych z planu?"
           }
         },
         "pt" : {
@@ -24900,7 +24900,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odsetek lekcji z twojego planu, które już przerobiono lub były ci znane."
+            "value" : "Odsetek lekcji z twojego planu, które już przerobiono lub były ci znane."
           }
         },
         "pt" : {
@@ -24959,7 +24959,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udział lekcji z twojego planu, które już udało ci się przerobić lub które były ci znane. Poprawne odpowiedzi, to, co pamiętasz, i walki ze Spryciarzem pokazują, jak dobrze je znasz."
+            "value" : "Udział lekcji z twojego planu, które już udało ci się przerobić lub które były ci znane. Poprawne odpowiedzi, to, co pamiętasz, i walki ze Spryciarzem pokazują, jak dobrze je znasz."
           }
         },
         "pt" : {
@@ -25195,7 +25195,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tego rozdziału nie ma w twoim planie"
+            "value" : "Tego rozdziału nie ma w twoim planie"
           }
         },
         "pt" : {
@@ -25313,7 +25313,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tego modułu nie ma w twoim planie"
+            "value" : "Tego modułu nie ma w twoim planie"
           }
         },
         "pt" : {
@@ -25372,7 +25372,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tego modułu nie ma jeszcze w twoim planie."
+            "value" : "Tego modułu nie ma jeszcze w twoim planie."
           }
         },
         "pt" : {
@@ -25431,7 +25431,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tego przedmiotu nie ma w twoim planie"
+            "value" : "Tego przedmiotu nie ma w twoim planie"
           }
         },
         "pt" : {
@@ -25490,7 +25490,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tego przedmiotu nie ma jeszcze w twoim planie."
+            "value" : "Tego przedmiotu nie ma jeszcze w twoim planie."
           }
         },
         "pt" : {
@@ -25549,7 +25549,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym temacie nie ma już lekcji do przygotowania."
+            "value" : "W tym temacie nie ma już lekcji do przygotowania."
           }
         },
         "pt" : {
@@ -25608,7 +25608,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tego działu nie ma w twoim planie"
+            "value" : "Tego działu nie ma w twoim planie"
           }
         },
         "pt" : {
@@ -25925,25 +25925,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tematów wspólnych z twoimi %lld innymi egzaminami uczysz się tylko raz na wszystkie egzaminy, które je obejmują."
+                  "value" : "Tematów wspólnych z twoimi %lld innymi egzaminami uczysz się tylko raz na wszystkie egzaminy, które je obejmują."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tematów wspólnych z twoimi %lld innymi egzaminami uczysz się tylko raz na wszystkie egzaminy, które je obejmują."
+                  "value" : "Tematów wspólnych z twoimi %lld innymi egzaminami uczysz się tylko raz na wszystkie egzaminy, które je obejmują."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tematów wspólnych z twoim %lld innym egzaminem uczysz się tylko raz na oba egzaminy."
+                  "value" : "Tematów wspólnych z twoim %lld innym egzaminem uczysz się tylko raz na oba egzaminy."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tematów wspólnych z twoimi %lld innymi egzaminami uczysz się tylko raz na wszystkie egzaminy, które je obejmują."
+                  "value" : "Tematów wspólnych z twoimi %lld innymi egzaminami uczysz się tylko raz na wszystkie egzaminy, które je obejmują."
                 }
               }
             }
@@ -26808,7 +26808,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
+            "value" : "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
           }
         },
         "pt" : {
@@ -27816,7 +27816,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Słowa z tego działu"
+            "value" : "Słowa z tego działu"
           }
         },
         "pt" : {
@@ -28051,7 +28051,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od teraz ćwiczenia pisemne odbywają się o połowę rzadziej niż zalecamy."
+            "value" : "Od teraz ćwiczenia pisemne odbywają się o połowę rzadziej niż zalecamy."
           }
         },
         "pt" : {
@@ -28110,7 +28110,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Od teraz ćwiczenia z pisania tylko w ostatnich tygodniach."
+            "value" : "Od teraz ćwiczenia z pisania tylko w ostatnich tygodniach."
           }
         },
         "pt" : {
@@ -28646,7 +28646,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunięto ten moduł z twojego planu."
+            "value" : "Usunięto ten moduł z twojego planu."
           }
         },
         "pt" : {
@@ -28705,7 +28705,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zgodnie z twoim wyborem ten przedmiot jest poza planem."
+            "value" : "Zgodnie z twoim wyborem ten przedmiot jest poza planem."
           }
         },
         "pt" : {
@@ -29700,7 +29700,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W kolejnych lekcjach będziemy wyjaśniać terminy z tej dziedziny, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
+            "value" : "W kolejnych lekcjach będziemy wyjaśniać terminy z tej dziedziny, gdy się pojawią. Ukończone lekcje pozostaną ukończone."
           }
         },
         "pt" : {
@@ -29759,7 +29759,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W kolejnych lekcjach pojawią się terminy i przykłady z tej dziedziny. Ukończone lekcje pozostaną ukończone."
+            "value" : "W kolejnych lekcjach pojawią się terminy i przykłady z tej dziedziny. Ukończone lekcje pozostaną ukończone."
           }
         },
         "pt" : {
@@ -29936,7 +29936,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan w skrócie"
+            "value" : "Twój plan w skrócie"
           }
         },
         "pt" : {
@@ -30054,7 +30054,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W międzyczasie twój plan się zmienił. Oto co teraz zmienia ta propozycja."
+            "value" : "W międzyczasie twój plan się zmienił. Oto co teraz zmienia ta propozycja."
           }
         },
         "pt" : {
@@ -30349,7 +30349,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan kończy się w dniu egzaminu."
+            "value" : "Twój plan kończy się w dniu egzaminu."
           }
         },
         "pt" : {
@@ -30641,7 +30641,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan skupia się teraz w równym stopniu na czytaniu, słuchaniu, pisaniu i mówieniu."
+            "value" : "Twój plan skupia się teraz w równym stopniu na czytaniu, słuchaniu, pisaniu i mówieniu."
           }
         },
         "pt" : {
@@ -30877,7 +30877,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W rozmowach i odpowiedziach na twoje pytania używamy odmiany języka z wybranego kraju. W lekcjach i nagraniach używamy odmiany: %@."
+            "value" : "W rozmowach i odpowiedziach na twoje pytania używamy odmiany języka z wybranego kraju. W lekcjach i nagraniach używamy odmiany: %@."
           }
         },
         "pt" : {
@@ -30936,7 +30936,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W rozmowach i odpowiedziach na twoje pytania używamy odmiany: %1$@. W lekcjach i nagraniach używamy odmiany: %2$@."
+            "value" : "W rozmowach i odpowiedziach na twoje pytania używamy odmiany: %1$@. W lekcjach i nagraniach używamy odmiany: %2$@."
           }
         },
         "pt" : {
@@ -31112,7 +31112,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje ostatnie błędy to literówki, a nie reguła do nauczenia."
+            "value" : "Twoje ostatnie błędy to literówki, a nie reguła do nauczenia."
           }
         },
         "pt" : {

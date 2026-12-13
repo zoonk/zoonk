@@ -5,9 +5,9 @@
   "mistakes_cause_guess": "174b1043a932ea9173a946878571a9ab429bc84e8c899bc83b07451e078b89cd",
   "mistakes_cause_misread": "1d4f6ad1c3e9e01bfaee9d0873af89f7eac2142596288df4a0cd2a32eedc0a35",
   "mistakes_cause_time": "934d3db8b3451d464b494c08cc6a0a5362791f3d1adad337615d17434765eb48",
-  "mistakes_cause_trap": "c37453a343375cb2fed19eb3d40bfaf0f99f6de0a8adb84c2683508a2bb6013c",
+  "mistakes_cause_trap": "9d270d25fac71cf4aa17db3c1a6089cb55b9de43cace9e9d84ebca9c05042ab2",
   "mistakes_empty_fixed": "45b50378449df1c85f77856e0bbdc0c4d2ec26fa59dc2fb56601e340861fbd96",
-  "mistakes_empty_open": "d3eef8f7e463b3f1eb90cb54d04b3c6d3d592091848d428af8c22aab406e9b9f",
+  "mistakes_empty_open": "3a0c9e2b78a20aed786a25fbb0c621df9aeba0964d20d64dcd81153f6eb0758f",
   "mistakes_fixed_count": "d8665270f401e1f3d583cd0d1a9275e74a77a1ab85282b75f8b61d7c19ef6868",
   "mistakes_more_failed": "fc2c5639801a4f48d709e7fffedd1a979d28426ca3cf068e9d15c74cef279484",
   "mistakes_notebook_title": "5e4fc88162a0e06b2515a3bf7b83b1da04e5aad877ea8d08eb68d9407c08cde1",
@@ -56,7 +56,7 @@
     <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Poprawione</string>
     <string name="mistakes_other_questions">Inne pytania</string>
-    <string name="mistakes_empty_open">Na razie nie ma nic do poprawy. Tu pojawią się błędy z twoich lekcji i powtórek.</string>
+    <string name="mistakes_empty_open">Na razie nie ma nic do poprawy. Tu pojawią się błędy z twoich lekcji i powtórek.</string>
     <string name="mistakes_empty_fixed">Tu pojawią się błędy poprawione podczas ćwiczeń.</string>
     <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Pokaż więcej</string>
@@ -66,7 +66,7 @@
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Źle odczytane pytanie</string>
     <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
-    <string name="mistakes_cause_trap">Wpadnięcie w pułapkę</string>
+    <string name="mistakes_cause_trap">Wpadnięcie w pułapkę</string>
     <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">Zabrakło czasu</string>
     <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->

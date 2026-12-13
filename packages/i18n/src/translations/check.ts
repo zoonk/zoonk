@@ -11,6 +11,7 @@ import {
   occurrencesOf,
   wordingOf,
 } from "./groups.ts";
+import { spacingChanges } from "./spacing.ts";
 
 type Wording = { text: string; occurrences: Occurrence[] };
 
@@ -18,6 +19,7 @@ export type Problem =
   | { kind: "wordings"; group: Group; locale: string; wordings: Wording[] }
   | { kind: "unmarked"; english: string; senses: string[]; unmarked: Occurrence[] }
   | { kind: "two-senses"; address: string; senses: string[] }
+  | { kind: "spacing"; address: string; locale: string; translation: string }
   | { kind: "branch"; copy: BranchCopy; locale: string; expected: string };
 
 /** Senses of one English that read alike everywhere. Not a failure: a split can be right before its words differ. */
@@ -167,6 +169,13 @@ export function checkCatalogs(catalogs: Catalog[]) {
       ...unmarkedProblems(occurrences),
       ...groups.flatMap((group) => wordingProblems(group)),
       ...branchProblems(occurrences),
+      ...occurrences.flatMap((copy) =>
+        spacingChanges(copy).map((change): Problem => ({
+          ...change,
+          address: addressOf(copy),
+          kind: "spacing",
+        })),
+      ),
     ],
   };
 }

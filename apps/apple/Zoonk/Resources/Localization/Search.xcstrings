@@ -226,7 +226,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj, a %@ odpowie…"
+            "value" : "Zapytaj, a %@ odpowie…"
           }
         },
         "pt" : {
@@ -757,7 +757,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W katalogu"
+            "value" : "W katalogu"
           }
         },
         "pt" : {

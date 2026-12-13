@@ -419,7 +419,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, kurs ukończony w Zoonku"
+            "value" : "%@, kurs ukończony w Zoonku"
           }
         },
         "pt" : {
@@ -477,7 +477,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
+            "value" : "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
           }
         },
         "pt" : {
@@ -1830,7 +1830,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ukończenie wszystkich lekcji i wyzwań na tym poziomie."
+            "value" : "Za ukończenie wszystkich lekcji i wyzwań na tym poziomie."
           }
         },
         "pt" : {
@@ -1888,7 +1888,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ukończenie wszystkich lekcji i wyzwań w tym planie."
+            "value" : "Za ukończenie wszystkich lekcji i wyzwań w tym planie."
           }
         },
         "pt" : {
@@ -1946,7 +1946,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lekcji."
+            "value" : "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lekcji."
           }
         },
         "pt" : {
@@ -2010,7 +2010,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziom %1$@ (%2$@) w Zoonku już za mną."
+            "value" : "Poziom %1$@ (%2$@) w Zoonku już za mną."
           }
         },
         "pt" : {
@@ -2217,7 +2217,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurs „%1$@” w Zoonku już za mną: %#@lessons@ i mniej więcej %3$@ nauki."
+            "value" : "Kurs „%1$@” w Zoonku już za mną: %#@lessons@ i mniej więcej %3$@ nauki."
           },
           "substitutions" : {
             "lessons" : {
@@ -2490,7 +2490,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurs „%1$@” w Zoonku już za mną: %#@lessons@."
+            "value" : "Kurs „%1$@” w Zoonku już za mną: %#@lessons@."
           },
           "substitutions" : {
             "lessons" : {
@@ -2614,7 +2614,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Właśnie udało mi się ukończyć kurs w Zoonku: %@."
+            "value" : "Właśnie udało mi się ukończyć kurs w Zoonku: %@."
           }
         },
         "pt" : {
@@ -2914,7 +2914,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziom %1$@ (%2$@), ukończony w Zoonku"
+            "value" : "Poziom %1$@ (%2$@), ukończony w Zoonku"
           }
         },
         "pt" : {
@@ -2972,7 +2972,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziomy są zgodne z CEFR, czyli Europejskim Systemem Opisu Kształcenia Językowego. To nie jest wynik oficjalnego egzaminu."
+            "value" : "Poziomy są zgodne z CEFR, czyli Europejskim Systemem Opisu Kształcenia Językowego. To nie jest wynik oficjalnego egzaminu."
           }
         },
         "pt" : {
@@ -3148,7 +3148,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "LinkedIn otworzy formularz dodawania licencji lub certyfikatu. Skopiuj do niego dane z każdego pola."
+            "value" : "LinkedIn otworzy formularz dodawania licencji lub certyfikatu. Skopiuj do niego dane z każdego pola."
           }
         },
         "pt" : {
@@ -3273,7 +3273,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię i nazwisko"
+            "value" : "Imię i nazwisko"
           }
         },
         "pt" : {
@@ -3331,7 +3331,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię i nazwisko na certyfikatach"
+            "value" : "Imię i nazwisko na certyfikatach"
           }
         },
         "pt" : {
@@ -3389,7 +3389,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie porównujemy imienia i nazwiska z dokumentem tożsamości."
+            "value" : "Nie porównujemy imienia i nazwiska z dokumentem tożsamości."
           }
         },
         "pt" : {
@@ -3741,7 +3741,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobacz certyfikat w pełnym rozmiarze"
+            "value" : "Zobacz certyfikat w pełnym rozmiarze"
           }
         },
         "pt" : {
@@ -4150,7 +4150,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje imię i nazwisko"
+            "value" : "Twoje imię i nazwisko"
           }
         },
         "pt" : {
@@ -4208,7 +4208,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię i nazwisko, które mają widnieć na certyfikacie"
+            "value" : "Imię i nazwisko, które mają widnieć na certyfikacie"
           }
         },
         "pt" : {
