@@ -329,8 +329,13 @@ export const findOfficialSourcesTask: Task<
       return result;
     }
 
-    const evidence = await collectEvidence({ documents: result.data.documents, expected });
-    return { ...result, data: { ...result.data, evidence } };
+    return {
+      ...result,
+      withEvidence: async () => ({
+        ...result.data,
+        evidence: await collectEvidence({ documents: result.data.documents, expected }),
+      }),
+    };
   },
   id: "find-official-sources",
   name: "Find official sources",

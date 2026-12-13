@@ -102,6 +102,8 @@ export function toTokenUsage(usage: TaskUsage): TokenUsage {
 
 type TaskResult<T = unknown> = {
   data: T;
+  /** Attach verification evidence once the task's measured work is complete. */
+  withEvidence?: () => Promise<T>;
   usage: TaskUsage;
   userPrompt: string;
   systemPrompt: string;

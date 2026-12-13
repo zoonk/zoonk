@@ -123,6 +123,17 @@ async function generateOutputForTestCase({
   );
 
   const duration = performance.now() - startTime;
+  let data = result.data;
+
+  if (result.withEvidence) {
+    try {
+      data = await result.withEvidence();
+    } catch {
+      logWarning(
+        `Could not collect evidence for ${testCaseId}. Saving the generated output alone.`,
+      );
+    }
+  }
 
   return {
     ...toTokenUsage(result.usage),
@@ -136,7 +147,7 @@ async function generateOutputForTestCase({
           user: hash(result.initialPrompt.userPrompt),
         }
       : undefined,
-    output: JSON.stringify(result.data, null, 2),
+    output: JSON.stringify(data, null, 2),
     probabilities: result.probabilities,
     replyLatencyMs: result.replyLatencyMs,
     systemPrompt: result.systemPrompt,

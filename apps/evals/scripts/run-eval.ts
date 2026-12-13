@@ -7,10 +7,16 @@ import {
   summarizeByLanguage,
 } from "@/lib/case-languages";
 import { assertWithinForecast } from "@/lib/comparisons/forecast";
+import { hashJson } from "@/lib/comparisons/identity";
 import { plural } from "@/lib/comparisons/words";
 import { runInOrder } from "@/lib/concurrency";
 import { getCallsCost } from "@/lib/cost";
-import { getTaskResults, removeModelResultRuns, scoreOutputs } from "@/lib/eval-runner";
+import {
+  getTaskResults,
+  loadExistingScoredResults,
+  removeModelResultRuns,
+  scoreOutputs,
+} from "@/lib/eval-runner";
 import {
   type EvalSummary,
   HISTORICAL_ATTEMPTS_NOTE,
@@ -42,7 +48,11 @@ import {
   getModelDisplayName,
 } from "@/lib/models";
 import { generateOutputs } from "@/lib/output-generator";
-import { getAllOutputsForTask, removeModelOutputRuns } from "@/lib/output-loader";
+import {
+  findTestCaseForOutput,
+  getAllOutputsForTask,
+  removeModelOutputRuns,
+} from "@/lib/output-loader";
 import { forecastTask, forecastTotal, formatForecast } from "@/lib/run-forecast";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
@@ -70,6 +80,7 @@ import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 
 type ReportRow = {
+  unscoredMissingSkills?: number;
   results: EvalResult[];
   summary: EvalSummary;
   languages: LanguageSummary[];
@@ -366,6 +377,35 @@ function formatPerLabel(stats: TaskStats): string {
     .join(", ");
 }
 
+async function countUnscoredGaps(
+  task: RegisteredTask,
+  { modelId, outputs, results }: TaskEvalResults,
+) {
+  const scored = new Set(results.map((result) => result.testCase.id));
+  const unscored = outputs.filter((entry) => !scored.has(entry.testCaseId));
+
+  if (unscored.length === 0) {
+    return 0;
+  }
+
+  const saved = unscored.some((entry) => !entry.caseInputHash)
+    ? await loadExistingScoredResults(task.id, modelId)
+    : [];
+
+  const inputs = new Map(
+    saved.map((result) => [result.outputHash, hashJson(result.testCase.userInput)]),
+  );
+
+  return unscored.reduce((count, entry) => {
+    const testCase = findTestCaseForOutput({ task, testCaseId: entry.testCaseId });
+    const input = entry.caseInputHash ?? inputs.get(hashJson(entry));
+
+    return testCase && hashJson(testCase.userInput) === input
+      ? count + countUncoveredSkills({ output: entry.output, testCase })
+      : count;
+  }, 0);
+}
+
 function formatChecks({ row, taskId }: { row: ReportRow; taskId: string }): string {
   if (taskId === "check-cited-facts" && row.results.length > 0) {
     const verdicts = row.results.map((result) => checkVerdicts(result));
@@ -384,11 +424,20 @@ function formatChecks({ row, taskId }: { row: ReportRow; taskId: string }): stri
     return checks;
   }
 
-  const uncovered = row.results.reduce((sum, result) => sum + countUncoveredSkills(result), 0);
+  const unscored = row.unscoredMissingSkills ?? 0;
 
-  return uncovered > 0
-    ? `Reject for coverage · ${uncovered} requested skills missing · ${checks}`
-    : checks;
+  const uncovered = row.results.reduce(
+    (sum, result) => sum + countUncoveredSkills(result),
+    unscored,
+  );
+
+  if (uncovered === 0) {
+    return checks;
+  }
+
+  const detail = unscored > 0 ? ` (${unscored} in unscored outlines)` : "";
+  const scored = row.summary.codeChecks ? ` · ${checks} in scored outlines` : "";
+  return `Reject for coverage · ${uncovered} requested skills missing${detail}${scored}`;
 }
 
 function formatRow({
@@ -511,7 +560,15 @@ async function runTask({
   );
 
   if (task.id !== "language-audio") {
-    return models.map((model) => reportModel({ ...model, prices, sampled: runIds.size, task }));
+    return Promise.all(
+      models.map(async (model) => {
+        const row = reportModel({ ...model, prices, sampled: runIds.size, task });
+
+        return task.id === "course-outline"
+          ? { ...row, unscoredMissingSkills: await countUnscoredGaps(task, model.evalResults) }
+          : row;
+      }),
+    );
   }
 
   const shared = models.reduce(
