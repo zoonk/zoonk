@@ -75,7 +75,7 @@
   "activities_geometry_molecule_remove": "d28a52361cf1372836fdb8e02e1966aec574806bdade04f292f1be7f5f0833c9",
   "activities_geometry_molecule_remove_selected": "4c3020d3f51264d360add84734b4d1aff0d335ab80cdc168fa896260ef45152a",
   "activities_geometry_molecule_removed": "c380f1098ab4839bcd50d707dacd12e96cd804c9c0bc17e2aaa8f796bc2f398a",
-  "activities_geometry_molecule_select_hint": "f3fafc53e317b7b5e9ae67f378122723e5a0c9b8a9984c35260757bc7471bf05",
+  "activities_geometry_molecule_select_hint": "39ba0cb4c7470baa5d9f849673d54f6e79bbacc981c398d7cd885569d52f150d",
   "activities_geometry_molecule_selected": "4bb8e2a51fb1f12a9e7872d45a7b7d6018d98a7b78942bd073b6f51b7349a196",
   "activities_geometry_molecule_selected_hint": "584232731a4d9f42666f548c49f126107ca6dbcc86acec9bba0d535866f8f37a",
   "activities_geometry_molecule_single_bond": "c344a38dfce8bfd8db953e353b7744869ae9f32cc22c2a000f5ba4d75e92bb96",
@@ -173,7 +173,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">すべての原子が必要な数だけ結合しています。</string>
     <string name="activities_geometry_molecule_selected_hint">%1$sを選択中です。別の原子を選ぶと結合できます。元素を選ぶと、新しい原子が結合した状態で追加されます。</string>
-    <string name="activities_geometry_molecule_select_hint">原子をタップして選択してください。</string>
+    <string name="activities_geometry_molecule_select_hint">原子を選んでください。</string>
     <string name="activities_geometry_molecule_added">%1$sを追加しました。</string>
     <string name="activities_geometry_molecule_added_bonded">%1$sを追加し、%2$sと結合しました。</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->

@@ -83,13 +83,13 @@ function RecordAnswer({ stepId }: { stepId: string }) {
       ? t({
           description:
             "The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.",
-          message: "Allow the microphone in your browser settings, then tap Record.",
+          message: "Allow the microphone in your browser settings, then press Record.",
         })
       : micProblem &&
         t({
           description:
             "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.",
-          message: "We can't use your microphone. Check it, then tap Record.",
+          message: "We can't use your microphone. Check it, then press Record.",
         });
 
   const note = useRecordNote({

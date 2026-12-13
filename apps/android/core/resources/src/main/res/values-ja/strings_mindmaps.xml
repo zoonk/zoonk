@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "54a11c51b46f6846fddbfd6162ab9689a0d5b58f82fcbaa0c6643939ccc35f89",
   "mindmaps_save_named": "33e73ff6a32df00a76f5ad90344faa288bc4226aeb0d1da5ea539e9c6f88ceda",
   "mindmaps_saved": "94bb487abd006eede8dd8525985e40e6dbbc107fff9cd735212b9518a87a839b",
-  "mindmaps_saved_empty": "5c518de1a85b820c71915825f72515cc4f9b1535d45b4d1ca058fcd1be117213",
+  "mindmaps_saved_empty": "2f7134ca3f40aa16b370630476ba0800bb11f770407e9768f38ebcb8e74b3e2d",
   "mindmaps_saved_named": "ebd0899466cd4b8e2a022191827a906c8ddd40ac21505190fcc57c08a56dcc08",
   "mindmaps_saved_state": "14114ba00a4ed1dd4df7b36bc471030e326a777a615e171ef6c7907c235e45c1",
   "mindmaps_share": "33175ef1daeda6981b7f6c2205954b432416784c90617687adf61dacb4d95ea2",
@@ -219,7 +219,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">全%1$s件を表示する</string>
     <string name="mindmaps_lessons_empty">レッスンのマインドマップはまだありません。各レッスンの最後に表示されます。</string>
-    <string name="mindmaps_saved_empty">保存したマップはまだありません。マップのブックマークをタップすると、ここに保存できます。</string>
+    <string name="mindmaps_saved_empty">まだ保存されていません。マップのブックマークを使うと、ここに保存できます。</string>
     <string name="mindmaps_no_longer_available">利用できなくなりました</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">保存を解除する</string>
@@ -320,6 +320,8 @@
     <string name="mindmaps_refused_line">別のトピックをお試しください。</string>
     <string name="mindmaps_own_failed_title">このマインドマップを作成できませんでした</string>
     <string name="mindmaps_own_failed_line">こちらで問題が発生しました。もう一度お試しください。</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">このマップの元になったファイルは、もうライブラリにありません。マップを作成するには、もう一度追加してください。</string>
     <string name="mindmaps_delete_private">リンクは使えなくなります。追加したファイルはライブラリに残ります。</string>
     <string name="mindmaps_delete_public">一覧から削除されます。マインドマップ自体は引き続き誰でも見つけられます。</string>
     <string name="mindmaps_delete_failed">マインドマップを削除できませんでした。もう一度お試しください。</string>
@@ -332,6 +334,4 @@
     <string name="mindmaps_learn_about_question">「%1$s」について学ぶ</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">自分のマインドマップを作る</string>
-    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
-    <string name="mindmaps_material_missing">このマップの元になったファイルは、もうライブラリにありません。マップを作成するには、もう一度追加してください。</string>
 </resources>

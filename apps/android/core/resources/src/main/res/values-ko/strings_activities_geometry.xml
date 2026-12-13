@@ -75,7 +75,7 @@
   "activities_geometry_molecule_remove": "897312a857d81cbf3f36cf06bf659a7653e2c96bc539073319b65c58dc366b71",
   "activities_geometry_molecule_remove_selected": "56070ca525d26ce5c81adf1978a812cf837c8a9deb9850c3579a260e6a290563",
   "activities_geometry_molecule_removed": "c61d39b01bd40fbaf3ce4746f9c1f0b902502b1afa96f108d973e5ebed8f14bd",
-  "activities_geometry_molecule_select_hint": "15b36d430f93db158356f2c9b6601158c6cd23c26bc27a90117fcafb96a8fb3e",
+  "activities_geometry_molecule_select_hint": "f29bd09f13e7304f29ffaaa4ba08b2b94b01e2f3f95201c4e880740fa03c76cf",
   "activities_geometry_molecule_selected": "263c5b697b7ba496714fb8df5e4630ab72925ee7729755dcdf989b26917b71d2",
   "activities_geometry_molecule_selected_hint": "a89b715233d47735b1eaa147c723542fd51d440cd207b6cc9fa7d1bee668fc2e",
   "activities_geometry_molecule_single_bond": "8efab867e4cc296066e6ce963de2077e6e65d7b4608798b797719ad816810246",
@@ -173,7 +173,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">모든 원자의 결합 자리가 채워졌어요.</string>
     <string name="activities_geometry_molecule_selected_hint">%1$s을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요.</string>
-    <string name="activities_geometry_molecule_select_hint">원자를 눌러 선택하세요.</string>
+    <string name="activities_geometry_molecule_select_hint">원자를 하나 선택해 보세요.</string>
     <string name="activities_geometry_molecule_added">%1$s을(를) 추가했어요.</string>
     <string name="activities_geometry_molecule_added_bonded">%1$s을(를) 추가해 %2$s에 결합했어요.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->

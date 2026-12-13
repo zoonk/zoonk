@@ -91,7 +91,7 @@ describe("lesson marks", () => {
   it("opens on the lesson's ideas, each saying what it covers without its answer", async () => {
     const { onExit } = renderLessonPlayer({ lesson: lesson() });
 
-    await expect.element(page.getByText("Tap an idea to see what it covers")).toBeVisible();
+    await expect.element(page.getByText("Choose an idea to see what it covers")).toBeVisible();
     await expect.element(page.getByText("A cloud, not an orbit")).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "Idea 2 of 2" }).click();
@@ -171,7 +171,7 @@ describe("lesson marks", () => {
     renderLessonPlayer({ lesson: lesson({ summary: plainMap, tagged: false }) });
 
     await expect.element(page.getByText(SCENE)).toBeVisible();
-    await expect.element(page.getByText(/Tap an idea/u)).not.toBeInTheDocument();
+    await expect.element(page.getByText(/Choose an idea/u)).not.toBeInTheDocument();
 
     await next();
 

@@ -965,9 +965,9 @@ msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} o
 msgstr "{dominant}: {dominantCount} / {total} · {recessive}: {recessiveCount} / {total}"
 
 #: src/activities/combination-grid/grid-palette.tsx
-msgctxt "fewxxc"
-msgid "Every square is filled. Tap one to change it."
-msgstr "Her kare dolu. Değerini değiştirmek için birine dokun."
+msgctxt "FkQX7P"
+msgid "Every square is filled. Choose one to change it."
+msgstr "Tüm kareler dolu. Değiştirmek için birini seç."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -2315,9 +2315,9 @@ msgid "Steps, in your order"
 msgstr "Senin sıraladığın adımlar"
 
 #: src/activities/process-order/process-order-activity.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "Adımları sürükleyerek sırala."
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "Adımları sıraya koy."
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -2468,9 +2468,9 @@ msgid "All set."
 msgstr "Her şey hazır."
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "FfrrCO"
-msgid "Tap Start the beat, then tap along"
-msgstr "“Ritmi başlat” düğmesine dokun, sonra dokunarak ritme eşlik et"
+msgctxt "x9GuKJ"
+msgid "Start the beat, then tap along"
+msgstr "Vuruşu başlat, sonra ritme eşlik ederek dokun"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "sz0O7I"
@@ -2880,9 +2880,9 @@ msgid "{item}. {result}."
 msgstr "{item}. {result}."
 
 #: src/components/arrange-words-answer-area.tsx
-msgctxt "vPyO9S"
-msgid "Position {position}: {item}. Tap to remove."
-msgstr "{position}. sıra: {item}. Kaldırmak için dokun."
+msgctxt "fju8oS"
+msgid "Position {position}: {item}. Remove."
+msgstr "Sıra {position}: {item}. Kaldır."
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -2935,9 +2935,9 @@ msgstr "{position}. boşluk: {item}. {result}."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.
 #: src/components/fill-blank-step.tsx
-msgctxt "wUEGVH"
-msgid "Blank {position}: {item}. Tap to remove."
-msgstr "{position}. boşluk: {item}. Kaldırmak için dokun."
+msgctxt "Flyn-O"
+msgid "Blank {position}: {item}. Remove."
+msgstr "Boşluk {position}: {item}. Kaldır."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
@@ -3058,11 +3058,11 @@ msgctxt "K3OgeW"
 msgid "What you'll learn in this lesson"
 msgstr "Bu derste öğreneceklerin"
 
-#. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
+#. Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers.
 #: src/lesson/_components/opening-map.tsx
-msgctxt "twXJ5H"
-msgid "Tap an idea to see what it covers"
-msgstr "Neleri kapsadığını görmek için bir kavrama dokun"
+msgctxt "VSekGI"
+msgid "Choose an idea to see what it covers"
+msgstr "Neleri kapsadığını görmek için bir kavram seç"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
@@ -3608,15 +3608,15 @@ msgstr "Cevabını yaz"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "g0T0lw"
-msgid "Allow the microphone in your browser settings, then tap Record."
-msgstr "Tarayıcı ayarlarından mikrofona izin ver, sonra Kaydet’e dokun."
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "Tarayıcı ayarlarından mikrofona izin ver, ardından Kaydet’e bas."
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "idhizk"
-msgid "We can't use your microphone. Check it, then tap Record."
-msgstr "Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun."
+msgctxt "D0WpmX"
+msgid "We can't use your microphone. Check it, then press Record."
+msgstr "Mikrofonunu kullanamıyoruz. Mikrofonu kontrol et, ardından Kaydet’e bas."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "begRkt"

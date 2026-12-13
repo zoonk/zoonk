@@ -32,7 +32,7 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
         <Stage
           notes={[
             { at: 0.66, side: "left", text: t("The time you pick") },
-            { at: 0.14, side: "right", text: t("On or off in one tap") },
+            { at: 0.14, side: "right", text: t("On or off anytime") },
           ]}
           solo
         >

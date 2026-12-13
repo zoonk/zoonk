@@ -29,7 +29,7 @@
         <item quantity="other">%d questions</item>
     </plurals>
     <string name="session_opening_slow">Opening your next step…</string>
-    <string name="session_opening_very_slow">This is taking longer than usual. It opens on its own, no need to tap again.</string>
+    <string name="session_opening_very_slow">This is taking longer than usual. It opens on its own.</string>
     <string name="session_summary_tomorrow">Tomorrow</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Start</string>

@@ -25,7 +25,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d of %5$d · %3$s: %4$d of %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Every square is filled. Tap one to change it.</string>
+    <string name="activities_reasoning_grid_all_filled">Every square is filled. Choose one to change it.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">Which genotype goes in square %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -57,7 +57,7 @@
         <item quantity="one">%1$d of %2$d explored</item>
         <item quantity="other">%1$d of %2$d explored</item>
     </plurals>
-    <string name="activities_reasoning_map_hint">Tap a numbered place to see what\'s there.</string>
+    <string name="activities_reasoning_map_hint">Choose a numbered place to see what\'s there.</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->

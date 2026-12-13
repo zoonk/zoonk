@@ -965,9 +965,9 @@ msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} o
 msgstr "{dominant}: {dominantCount} z {total} · {recessive}: {recessiveCount} z {total}"
 
 #: src/activities/combination-grid/grid-palette.tsx
-msgctxt "fewxxc"
-msgid "Every square is filled. Tap one to change it."
-msgstr "Każde pole ma wartość. Stuknij pole, aby ją zmienić."
+msgctxt "FkQX7P"
+msgid "Every square is filled. Choose one to change it."
+msgstr "Każde pole jest wypełnione. Wybierz jedno, aby je zmienić."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -2315,9 +2315,9 @@ msgid "Steps, in your order"
 msgstr "Kroki w twojej kolejności"
 
 #: src/activities/process-order/process-order-activity.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "Przeciągnij kroki, by ułożyć je w kolejności."
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "Ułóż kroki we właściwej kolejności."
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -2468,9 +2468,9 @@ msgid "All set."
 msgstr "Gotowe."
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "FfrrCO"
-msgid "Tap Start the beat, then tap along"
-msgstr "Stuknij „Włącz rytm”, a potem stukaj w rytm"
+msgctxt "x9GuKJ"
+msgid "Start the beat, then tap along"
+msgstr "Zacznij rytm, a potem stukaj w jego takt"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "sz0O7I"
@@ -2880,9 +2880,9 @@ msgid "{item}. {result}."
 msgstr "{item}. {result}."
 
 #: src/components/arrange-words-answer-area.tsx
-msgctxt "vPyO9S"
-msgid "Position {position}: {item}. Tap to remove."
-msgstr "Pozycja {position}: {item}. Dotknij, aby usunąć."
+msgctxt "fju8oS"
+msgid "Position {position}: {item}. Remove."
+msgstr "Element {position}: {item}. Usuń."
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -2935,9 +2935,9 @@ msgstr "Luka {position}: {item}. {result}."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.
 #: src/components/fill-blank-step.tsx
-msgctxt "wUEGVH"
-msgid "Blank {position}: {item}. Tap to remove."
-msgstr "Luka {position}: {item}. Dotknij, aby usunąć."
+msgctxt "Flyn-O"
+msgid "Blank {position}: {item}. Remove."
+msgstr "Luka {position}: {item}. Usuń."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
@@ -3058,11 +3058,11 @@ msgctxt "K3OgeW"
 msgid "What you'll learn in this lesson"
 msgstr "Czego nauczysz się na tej lekcji"
 
-#. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
+#. Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers.
 #: src/lesson/_components/opening-map.tsx
-msgctxt "twXJ5H"
-msgid "Tap an idea to see what it covers"
-msgstr "Dotknij zagadnienia, by zobaczyć, co obejmuje"
+msgctxt "VSekGI"
+msgid "Choose an idea to see what it covers"
+msgstr "Wybierz zagadnienie, aby zobaczyć, czego dotyczy"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
@@ -3608,14 +3608,14 @@ msgstr "Napisz odpowiedź"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "g0T0lw"
-msgid "Allow the microphone in your browser settings, then tap Record."
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
 msgstr "Zezwól na dostęp do mikrofonu w ustawieniach przeglądarki, a potem naciśnij „Nagraj”."
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "idhizk"
-msgid "We can't use your microphone. Check it, then tap Record."
+msgctxt "D0WpmX"
+msgid "We can't use your microphone. Check it, then press Record."
 msgstr "Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”."
 
 #: src/lesson/steps/spoken-answer-step.tsx

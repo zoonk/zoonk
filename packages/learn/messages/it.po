@@ -757,9 +757,9 @@ msgid "Opening your next step…"
 msgstr "Stiamo aprendo il prossimo passaggio…"
 
 #: src/_components/opening-wait-line.tsx
-msgctxt "Pd4dpx"
-msgid "This is taking longer than usual. It opens on its own, no need to tap again."
-msgstr "Stiamo impiegando più tempo del solito. Si aprirà automaticamente, non serve toccare di nuovo."
+msgctxt "dsj2WM"
+msgid "This is taking longer than usual. It opens on its own."
+msgstr "Ci sta mettendo più del solito. Si aprirà automaticamente."
 
 #: src/_components/page-tabs.tsx
 msgctxt "jzFcrt"
@@ -7469,9 +7469,9 @@ msgid "Lesson maps by chapter"
 msgstr "Mappe delle lezioni per capitolo"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "d5ablz"
-msgid "Nothing saved yet. Tap the bookmark on a map to keep it here."
-msgstr "Non hai ancora salvato nulla. Tocca il segnalibro su una mappa per conservarla qui."
+msgctxt "Nvr5bv"
+msgid "Nothing saved yet. Use the bookmark on a map to keep it here."
+msgstr "Non hai ancora salvato nulla. Usa il segnalibro su una mappa per salvarla qui."
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -11911,9 +11911,9 @@ msgstr "Rimuovi {title} dalle lezioni salvate"
 
 #. On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
 #: src/saved-lessons/saved-lessons-view.tsx
-msgctxt "feDKq9"
-msgid "Tap the bookmark in any lesson."
-msgstr "Tocca il segnalibro in una lezione qualsiasi."
+msgctxt "FzaWJT"
+msgid "Use the bookmark in any lesson."
+msgstr "Usa il segnalibro in una lezione qualsiasi."
 
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "BwmLVN"
@@ -12037,9 +12037,9 @@ msgid "Wrong place"
 msgstr "Posizione sbagliata"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "Trascina i passaggi per metterli in ordine."
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "Metti i passaggi nell’ordine giusto."
 
 #: src/session/question-block/order-question.tsx
 msgctxt "YPgZJh"

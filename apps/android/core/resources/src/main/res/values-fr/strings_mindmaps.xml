@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "1ea138c43a82fb312daf92dc8e229672df07f63d4eddb8a299484bbf5f69b169",
   "mindmaps_save_named": "32044cca90644a2d6a73e5aa4cbcffbf46f4230873204fba72d8280c8ec2656e",
   "mindmaps_saved": "3fb1b0719b06d6ce11db29ad441d6ca5ce2d80e2a7d35f916bce8627367232da",
-  "mindmaps_saved_empty": "e881ff27e0fdceb643b1a7dbf3a27c60fbbb991790617a95412b0a5e8a1ed050",
+  "mindmaps_saved_empty": "123ca1c9c52376ec05b2fc208b20b2412e344a83e2362200450e0eb8b87a9076",
   "mindmaps_saved_named": "d43588eb3cfca50c5365a50b4b810df74b9702bfbe7863c3846effb53d4a11f3",
   "mindmaps_saved_state": "09200c9c85102e569963a393e29c29a4981100752bd6955a89891d5ab2d9d76c",
   "mindmaps_share": "49921fb0f5e5adbb8fb65611fb58a15afc54befe9ff0ab198be136f70be8fdc1",
@@ -231,7 +231,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">Tout afficher (%1$s)</string>
     <string name="mindmaps_lessons_empty">Pas encore de cartes mentales. Tu en trouveras une à la fin de chaque leçon.</string>
-    <string name="mindmaps_saved_empty">Rien d’enregistré pour l’instant. Appuie sur le marque-page d’une carte mentale pour la garder ici.</string>
+    <string name="mindmaps_saved_empty">Rien d’enregistré pour le moment. Utilise le signet sur une carte mentale pour la garder ici.</string>
     <string name="mindmaps_no_longer_available">Plus disponibles</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Retirer</string>
@@ -338,6 +338,8 @@
     <string name="mindmaps_refused_line">Essaie un autre sujet.</string>
     <string name="mindmaps_own_failed_title">Impossible de créer cette carte mentale</string>
     <string name="mindmaps_own_failed_line">Un problème est survenu de notre côté. Réessaie.</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">Le fichier utilisé pour créer cette carte mentale n’est plus dans ta bibliothèque. Ajoute-le à nouveau pour créer la carte.</string>
     <string name="mindmaps_delete_private">Son lien ne fonctionnera plus. Les fichiers que tu as ajoutés restent dans ta bibliothèque.</string>
     <string name="mindmaps_delete_public">Elle disparaît de ta liste. Tout le monde peut toujours trouver la carte mentale.</string>
     <string name="mindmaps_delete_failed">Impossible de supprimer cette carte mentale. Réessaie.</string>
@@ -350,6 +352,4 @@
     <string name="mindmaps_learn_about_question">en apprendre plus sur « %1$s »</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">Crée ta propre carte mentale</string>
-    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
-    <string name="mindmaps_material_missing">Le fichier utilisé pour créer cette carte mentale n’est plus dans ta bibliothèque. Ajoute-le à nouveau pour créer la carte.</string>
 </resources>

@@ -285,7 +285,7 @@ describe("pending word orders", () => {
     await expect.element(check).toHaveAttribute("aria-busy", "true");
 
     const answer = page.getByRole("group", { name: "Your answer" });
-    const firstPlaced = answer.getByRole("button", { name: "Position 1: pioveva. Tap to remove." });
+    const firstPlaced = answer.getByRole("button", { name: "Position 1: pioveva. Remove." });
 
     await expect.element(firstPlaced).toBeDisabled();
 
@@ -331,7 +331,7 @@ describe("pending word orders", () => {
 
       await page
         .getByRole("group", { name: "Your answer" })
-        .getByRole("button", { name: "Position 1: pioveva. Tap to remove." })
+        .getByRole("button", { name: "Position 1: pioveva. Remove." })
         .click();
 
       await placeWords(["pioveva"]);

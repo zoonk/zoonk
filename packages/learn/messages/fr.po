@@ -757,9 +757,9 @@ msgid "Opening your next step…"
 msgstr "Ouverture de ta prochaine étape…"
 
 #: src/_components/opening-wait-line.tsx
-msgctxt "Pd4dpx"
-msgid "This is taking longer than usual. It opens on its own, no need to tap again."
-msgstr "Cela prend plus de temps que d’habitude. L’ouverture se fera toute seule, pas besoin d’appuyer à nouveau."
+msgctxt "dsj2WM"
+msgid "This is taking longer than usual. It opens on its own."
+msgstr "Ça prend plus de temps que d’habitude. La page s’ouvrira toute seule."
 
 #: src/_components/page-tabs.tsx
 msgctxt "jzFcrt"
@@ -7469,9 +7469,9 @@ msgid "Lesson maps by chapter"
 msgstr "Cartes mentales des leçons par chapitre"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "d5ablz"
-msgid "Nothing saved yet. Tap the bookmark on a map to keep it here."
-msgstr "Rien d’enregistré pour l’instant. Appuie sur le marque-page d’une carte mentale pour la garder ici."
+msgctxt "Nvr5bv"
+msgid "Nothing saved yet. Use the bookmark on a map to keep it here."
+msgstr "Rien d’enregistré pour le moment. Utilise le signet sur une carte mentale pour la garder ici."
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -11911,9 +11911,9 @@ msgstr "Retirer {title} des leçons enregistrées"
 
 #. On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
 #: src/saved-lessons/saved-lessons-view.tsx
-msgctxt "feDKq9"
-msgid "Tap the bookmark in any lesson."
-msgstr "Appuie sur le signet de n’importe quelle leçon."
+msgctxt "FzaWJT"
+msgid "Use the bookmark in any lesson."
+msgstr "Utilise le signet dans n’importe quelle leçon."
 
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "BwmLVN"
@@ -12037,9 +12037,9 @@ msgid "Wrong place"
 msgstr "Mauvaise place"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "Fais glisser les étapes pour les mettre dans l’ordre."
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "Mets les étapes dans l’ordre."
 
 #: src/session/question-block/order-question.tsx
 msgctxt "YPgZJh"

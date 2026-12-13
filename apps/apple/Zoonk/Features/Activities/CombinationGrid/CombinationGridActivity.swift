@@ -312,7 +312,7 @@ private struct CombinationGridCanvas: View {
           }
         } else {
           Text(
-            "Every square is filled. Tap one to change it.", tableName: "Activities")
+            "Every square is filled. Choose one to change it.", tableName: "Activities")
         }
       }
       .typeStyle(.body.weight(.medium))

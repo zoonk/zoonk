@@ -43,7 +43,7 @@ struct OrderSteps<ID: Hashable & LosslessStringConvertible>: View {
 
       ActivityCaption(
         Text(
-          "Drag the steps into order, or tap one and then its place.", tableName: "Activities",
+          "Choose a step, then its new place.", tableName: "Activities",
           comment: "Under the steps of a process to put in order")
       )
       .opacity(checked == nil ? 1 : 0)

@@ -149,7 +149,7 @@ function SavedTab({ hrefs, library }: TabProps) {
 
   if (rows.length === 0) {
     return (
-      <EmptyTab>{t("Nothing saved yet. Tap the bookmark on a map to keep it here.")}</EmptyTab>
+      <EmptyTab>{t("Nothing saved yet. Use the bookmark on a map to keep it here.")}</EmptyTab>
     );
   }
 

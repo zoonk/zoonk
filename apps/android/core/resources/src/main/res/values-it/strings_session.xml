@@ -21,7 +21,7 @@
   "session_next_start": "de5d9f1ccb04562d8a2c666c94f465bd0987e52694e12a1fc2980f2b25215c3f",
   "session_next_writing_note": "bedef5c9ea2ce6f6a89f40f97ff11c4e86a189e97a05e5b8266d6cc16c592d22",
   "session_opening_slow": "9cdf7c9eb11c35fa1e33eacf0aaf9673f27c25756c2fed5d62a07275e4cc5193",
-  "session_opening_very_slow": "e1a36c1a9b2d7a16a6a363872bea9f370c69b60e94f2b7ce0eb0aa6e3bd7060d",
+  "session_opening_very_slow": "33adaf594e5452d2a088e0dd4b93bb6f0796677a743e021d1598c05682c60ac6",
   "session_review_intro_early": "c3fb4ef32bfd8faaa6abb918f1118bc405c85ed5bd7b27e68851a9314f085a59",
   "session_review_intro_forget": "cb406bd5985c2ae4245d26f368a2f2c935ea805b87b08a86e2f81df8f25564ce",
   "session_review_intro_forget_title": "cc988b55099f560722be1b09104c14cc4ca128088db07578445c2e7eae599b6c",
@@ -72,7 +72,7 @@
         <item quantity="other">%d domande</item>
     </plurals>
     <string name="session_opening_slow">Stiamo aprendo il prossimo passaggio…</string>
-    <string name="session_opening_very_slow">Stiamo impiegando più tempo del solito. Si aprirà automaticamente, non serve toccare di nuovo.</string>
+    <string name="session_opening_very_slow">Ci sta mettendo più del solito. Si aprirà automaticamente.</string>
     <string name="session_summary_tomorrow">Domani</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Inizia</string>

@@ -75,7 +75,7 @@
   "activities_geometry_molecule_remove": "5b9be9b5ed31dab60f6804e26a71d01ddf61815aef89df43c098410b5ec4297f",
   "activities_geometry_molecule_remove_selected": "f574663318ae5ac1f4f00dc6d4a0f011bae95af26741780e1216a66174d4b173",
   "activities_geometry_molecule_removed": "d19880ec01edb0add67602d5bf8ae4f4ee58130610912451542a0de247188403",
-  "activities_geometry_molecule_select_hint": "39ae95e4d0ee18984c531ee37431ac1ac5a41bd964f709c695abb4c5fa68e9c1",
+  "activities_geometry_molecule_select_hint": "cfec029cc4eadfbd0442a1ea0d14af3e244dce4841c98e4e40a98b1016c5e8bd",
   "activities_geometry_molecule_selected": "f4c06b35ab652cfeb2a4b258809120382b6616011682ce7b1436d5a6943b58c0",
   "activities_geometry_molecule_selected_hint": "1ef738a1e5de2cd4af4f0b67eaca351565b1fe7de968e935847ee4c4f8dc8c05",
   "activities_geometry_molecule_single_bond": "43c4c5ed5b121e9eac724424e54aa73a0ec11434c374e07419b447c3d8bc43f2",
@@ -188,7 +188,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Każdy atom ma komplet wiązań.</string>
     <string name="activities_geometry_molecule_selected_hint">Wybrany atom: %1$s. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym.</string>
-    <string name="activities_geometry_molecule_select_hint">Dotknij atomu, aby go wybrać.</string>
+    <string name="activities_geometry_molecule_select_hint">Wybierz atom.</string>
     <string name="activities_geometry_molecule_added">Dodano atom: %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Dodano atom: %1$s. Połączono go z: %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->

@@ -31,7 +31,7 @@ function CalibrationStatus({ phase }: { phase: CalibrationPhase }) {
     return t("All set.");
   }
 
-  return t("Tap Start the beat, then tap along");
+  return t("Start the beat, then tap along");
 }
 
 export function RhythmDelayCalibration({

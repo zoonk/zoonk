@@ -112,7 +112,7 @@
   "player_offer_taking_time": "cd288dfa3aaf597fba43ae6f9c84b54f575ff0537ff678212284a5e660d1e422",
   "player_open_failed": "e8610177db5bf9f53da2121140733dc789f92fe14676c8523932f9c8bda6ad62",
   "player_opening_lesson": "618017a49e2989cd25325d46e02b675a2825b32184dac3a73c4ce2f50f1b40b9",
-  "player_opening_map_hint": "9846055835d876425a0cddc24b524dcbfa275171c57e32b36cef082a5e74331e",
+  "player_opening_map_hint": "138ca840a8938a6237c672299d083a9d601d5bfa154c0145f3715a79a36960b5",
   "player_opening_map_idea": "ba4033b2f2dc2133e1c08fb0fddf82376890ab914149f19f1feea26df6366b34",
   "player_opening_map_show": "eeaf907949be242fb93afa853ac80b4c0696023539b4f755fbcf2f19e9716ace",
   "player_opening_map_title": "19fdbca3d1e3f9f219d238db1122630320741f20733fe1f34f2df20085e9cba2",
@@ -195,8 +195,8 @@
     <string name="player_example">예시</string>
     <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
     <string name="player_opening_map_title">이 레슨에서 배울 내용</string>
-    <!-- Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers. -->
-    <string name="player_opening_map_hint">개념을 눌러 어떤 내용을 다루는지 확인해 보세요</string>
+    <!-- Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers. -->
+    <string name="player_opening_map_hint">아이디어를 선택하면 어떤 내용을 다루는지 볼 수 있어요</string>
     <!-- For TalkBack: a numbered idea on the opening map of the lesson's ideas. -->
     <string name="player_opening_map_idea">%1$s번째 개념</string>
     <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->

@@ -6901,9 +6901,9 @@ msgid "The time you pick"
 msgstr "원하는 시간"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.s5Alzi"
-msgid "On or off in one tap"
-msgstr "한 번 탭해 켜고 끄기"
+msgctxt "marketing.jUCIq5"
+msgid "On or off anytime"
+msgstr "언제든 켜고 끄기"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.CHLOY0"

@@ -279,7 +279,7 @@ describe("recorder ownership", () => {
     await page.getByRole("button", { exact: true, name: "Record" }).click();
 
     await expect
-      .element(page.getByText("We can't use your microphone. Check it, then tap Record."))
+      .element(page.getByText("We can't use your microphone. Check it, then press Record."))
       .toBeVisible();
 
     expect(mic.stop).toHaveBeenCalledOnce();

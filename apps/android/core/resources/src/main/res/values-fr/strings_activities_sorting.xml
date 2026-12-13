@@ -14,8 +14,8 @@
   "activities_sorting_cause_picked": "3988a9379881bde95c626a485fa7993b26b3b4f4bb8cbd15f28002db318c2ff7",
   "activities_sorting_causes_and_effects": "1f24fcdc6d462c0c8179cee8f944d07212f29846461a9d8f8c71f80f30560cdc",
   "activities_sorting_checked_group": "2e28cc0dae344e778e49eec99bf98c023843b02a030fc4cefd3d82d7bd754bb5",
-  "activities_sorting_drag_onto_timeline": "cd7a4478d8b9b117d7662a6f16193c21b90e4c495e3c221c0971d6abbf68bef3",
-  "activities_sorting_drag_steps": "d6f45bda97f9de1b5abcbc8fc46b06ac8628e5180612771b7c10838169e37be0",
+  "activities_sorting_drag_onto_timeline": "e655cc9c79c1e818dea11ffa319e807ff13b6bebfb977fd129cba8baea150cb6",
+  "activities_sorting_drag_steps": "ab38313518418eaa2e95c881def20a8daf0292f8b21e224ce09d66ad8e4b23dd",
   "activities_sorting_events_placed": "6191669cf68004cff0b3f301986f143294d399aaf752e7ddf53c36a7b674f7ca",
   "activities_sorting_every_spot_named": "a5171697dd6bd7a7c9f8c6c4b056cb30e005840b154a121465dac3abc633d9b0",
   "activities_sorting_gap_between": "d2d74c38ecd04338a9975e5a238a8a856756ce50b4c64cab4c2d42ff5f7ddd52",
@@ -55,7 +55,7 @@
   "activities_sorting_step_where_you_had_it": "c5c310e285e3f7f9bc405527372b410339e09628416ac46880788c961940a761",
   "activities_sorting_step_you_had_it_at": "91866ac2bd1407da9f2df7b4fc44304bdd0488b83bf6422723b638515d0c3df5",
   "activities_sorting_steps_in_your_order": "0aa66de15a702a280ee7e5c6cf78635e69a241633eb7ed1c836b66af9f1144f4",
-  "activities_sorting_tap_a_name": "faba0a67c7a169f135b93b091b5da7347ff61a265087316ffaaa64c8ab54a7de",
+  "activities_sorting_tap_a_name": "568fc17b28c2a628cff5a6bea18614b1c5601b3f004c19b5de102c6b38fe1852",
   "activities_sorting_time_between": "ee6fc8a2d0b81d845fb3d23063df612d5a7cb13dcb09c9c9ffcb632ad39f5ff6",
   "activities_sorting_timeline_from": "4dde12ba893a553ce0483a2315247065dedc1eed0f021d0ca5ff2f71830c4347",
   "activities_sorting_took_back": "b37d6adc0d748fe183b98b16cc8151a0333786b8d1ce492b4da01fe1923d1c97",
@@ -112,7 +112,7 @@
     <string name="activities_sorting_belongs_in">%1$s appartient au groupe %2$s.</string>
     <string name="activities_sorting_badge_put_in_order">Mets dans l’ordre</string>
     <string name="activities_sorting_steps_in_your_order">Les étapes dans ton ordre</string>
-    <string name="activities_sorting_drag_steps">Maintiens les étapes et fais-les glisser dans l’ordre.</string>
+    <string name="activities_sorting_drag_steps">Mets les étapes dans l’ordre.</string>
     <string name="activities_sorting_right_order">Le bon ordre</string>
     <string name="activities_sorting_you_had_it_at">Tu l’avais placée en position %1$d</string>
     <string name="activities_sorting_step_where_you_had_it">Étape %1$d, à la place où tu l’avais mise :</string>
@@ -159,7 +159,7 @@
         <item quantity="other">%1$d événements placés sur %2$d</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">Placer %1$s sur la frise chronologique</string>
-    <string name="activities_sorting_drag_onto_timeline">Appuie pour placer, ou maintiens et fais glisser sur la frise chronologique.</string>
+    <string name="activities_sorting_drag_onto_timeline">Choisis l’événement pour le placer au milieu, ou maintiens-le et fais-le glisser.</string>
     <string name="activities_sorting_show_real_dates">Afficher les dates exactes</string>
     <string name="activities_sorting_time_between">Temps entre les dates</string>
     <!-- An exact gap in years, like "66 years". -->
@@ -180,8 +180,8 @@
     <string name="activities_sorting_badge_label_it">Nomme les éléments</string>
     <string name="activities_sorting_name_on_spot">%1$s à l’emplacement %2$s.</string>
     <string name="activities_sorting_name_taken_off">Tu as retiré %1$s.</string>
-    <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">Appuie sur un nom pour l’emplacement %1$d, ou maintiens-le enfoncé et fais-le glisser vers un emplacement.</string>
+    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
+    <string name="activities_sorting_tap_a_name">Choisis un nom pour l’emplacement %1$d, ou maintiens-le enfoncé et fais-le glisser sur n’importe quel emplacement.</string>
     <string name="activities_sorting_every_spot_named">Chaque emplacement a un nom. Choisis-en un pour changer son nom.</string>
     <string name="activities_sorting_names">Noms</string>
     <string name="activities_sorting_names_left_over">Noms en trop</string>

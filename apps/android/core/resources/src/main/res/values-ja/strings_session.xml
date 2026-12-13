@@ -21,7 +21,7 @@
   "session_next_start": "021d5fd57401310be35ac9615815d1764c7aad1e820a00b8ec16cea93b5d414b",
   "session_next_writing_note": "cda931043d91b8dcafc6f7cb44cb849c5d626a194b83755e166c154eb68881e4",
   "session_opening_slow": "6061836f7e7b4108249b9b59bb760cff69dacd5ef39f880686d7453defdd3df4",
-  "session_opening_very_slow": "887a5727365922affbc611fdb1baccfd1e556d27e05b182beca673ba6b99ac06",
+  "session_opening_very_slow": "f24984e66e269aa831b5459d35f8c78181aae1c6c419bad3638a61d4f7b2d4d6",
   "session_review_intro_early": "6f24e6ffac8006ef098628caba153aa54df5bdbcadef55edb0c608781e8ec540",
   "session_review_intro_forget": "51bcb7815bc3beb7ffb8bfe77e31c5bfbaee21f8ec17fb55977bb0aeff2bbb87",
   "session_review_intro_forget_title": "a6f6f55c14c7550d70a058a3b67c6a2129e88ea21e8770b83d4098b19006ff20",
@@ -68,7 +68,7 @@
         <item quantity="other">%d問</item>
     </plurals>
     <string name="session_opening_slow">次のステップを開いています…</string>
-    <string name="session_opening_very_slow">いつもより時間がかかっています。自動で開くので、もう一度タップしなくても大丈夫です。</string>
+    <string name="session_opening_very_slow">通常より時間がかかっています。自動で開きます。</string>
     <string name="session_summary_tomorrow">明日</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">始める</string>

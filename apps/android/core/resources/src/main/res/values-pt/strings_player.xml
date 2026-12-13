@@ -112,7 +112,7 @@
   "player_offer_taking_time": "aff64af73781a2c80cc75d21c6cad9a969cbde13a5e732cfdcf4ec2192d69cb4",
   "player_open_failed": "870de9fa9acdfdb2ec1add47ef0c5569891dc87ba421b32fc49ada6d365e6c1b",
   "player_opening_lesson": "63f60303b73d28ed3f33641d86b9ff6e279527bf7882857a3b981f6daea86a8c",
-  "player_opening_map_hint": "49d4a9d3aab9431a58d7c62278ddaa20815f00737370e57a1e68783e7eff2705",
+  "player_opening_map_hint": "592d851e9cc14fe65a5f6fed8e5c05a5b8a7c7c37fb49f30a1ce7fcd78612607",
   "player_opening_map_idea": "98e59585566e46622cb6e07358d4d795d06af0b85be62e7319b5c8de5d77494c",
   "player_opening_map_show": "9abce7b4494bf684af2baede067737960778655e004f42c295be08cd56b28784",
   "player_opening_map_title": "28a94c00580217c66123e1a2eab794cc457247d70ac05a5a954063d6162d5fcd",
@@ -195,8 +195,8 @@
     <string name="player_example">Exemplo</string>
     <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
     <string name="player_opening_map_title">O que você vai aprender nesta aula</string>
-    <!-- Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers. -->
-    <string name="player_opening_map_hint">Toque em uma ideia para ver o que ela aborda</string>
+    <!-- Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers. -->
+    <string name="player_opening_map_hint">Escolha uma ideia para ver o que ela aborda</string>
     <!-- For TalkBack: a numbered idea on the opening map of the lesson's ideas. -->
     <string name="player_opening_map_idea">Ideia %1$s</string>
     <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->

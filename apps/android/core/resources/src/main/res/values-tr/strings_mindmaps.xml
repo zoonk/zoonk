@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "f86254f44512d0e1d280e8505d40faf2f1bc1985d7d2f9769580a7a11965a72b",
   "mindmaps_save_named": "626298ce3afae167ee1a5609141fbaa590304e6acd4c15e27182b1360a446146",
   "mindmaps_saved": "f8435eb144f3491959b63b6b3b2c8a80dc068fee0f7b39e63b8db33433c19e71",
-  "mindmaps_saved_empty": "ca99ff617322bbd11b7b14c47a1f1f704023826b042651e0f67e6f386d3fec86",
+  "mindmaps_saved_empty": "dcc3cd5cd680d6e7e5445c7c4ea58b172f57ca082333f9809fdfedf5b678b360",
   "mindmaps_saved_named": "142a56cece81504f72d6ddf195f06230d3e498e5b8df43ade9eb73a6588b7d0b",
   "mindmaps_saved_state": "73bc22257a6bebf97060e7fdbea6b7a89017b52d0dfe0eeb2d2099c9c99632f9",
   "mindmaps_share": "408c170811c7c3ea533c15495791da806962f4c6092039f432bc76c8222c5867",
@@ -225,7 +225,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">Tümünü göster (%1$s)</string>
     <string name="mindmaps_lessons_empty">Henüz ders haritası yok. Her ders bir haritayla biter.</string>
-    <string name="mindmaps_saved_empty">Henüz kayıtlı harita yok. Bir haritayı buraya kaydetmek için üzerindeki yer imi simgesine dokun.</string>
+    <string name="mindmaps_saved_empty">Henüz kaydedilen bir şey yok. Burada saklamak için haritadaki yer imi simgesini kullan.</string>
     <string name="mindmaps_no_longer_available">Artık kullanılamıyor</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Kaldır</string>
@@ -329,6 +329,8 @@
     <string name="mindmaps_refused_line">Başka bir konu dene.</string>
     <string name="mindmaps_own_failed_title">Bu haritayı oluşturamadık</string>
     <string name="mindmaps_own_failed_line">Bizim tarafımızda bir sorun oldu. Tekrar dene.</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">Bu haritanın oluşturulduğu dosya artık kütüphanende yok. Haritayı oluşturmak için dosyayı yeniden ekle.</string>
     <string name="mindmaps_delete_private">Haritanın bağlantısı çalışmayı durduracak. Eklediğin dosyalar kitaplığında kalacak.</string>
     <string name="mindmaps_delete_public">Listenden kaldırılır. Herkes haritanın kendisini bulmaya devam edebilir.</string>
     <string name="mindmaps_delete_failed">Bu haritayı silemedik. Tekrar dene.</string>
@@ -341,6 +343,4 @@
     <string name="mindmaps_learn_about_question">“%1$s” hakkında öğrenmek</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">Kendi zihin haritanı oluştur</string>
-    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
-    <string name="mindmaps_material_missing">Bu haritanın oluşturulduğu dosya artık kütüphanende yok. Haritayı oluşturmak için dosyayı yeniden ekle.</string>
 </resources>

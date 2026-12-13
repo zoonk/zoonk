@@ -252,7 +252,7 @@ describe("spoken answers", () => {
     await page.getByRole("button", { name: "Record" }).click();
 
     const blocked = page.getByText(
-      "Allow the microphone in your browser settings, then tap Record.",
+      "Allow the microphone in your browser settings, then press Record.",
     );
 
     await expect.element(blocked).toBeVisible();

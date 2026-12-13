@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "savedlessons_empty": "30880eba8c022cba67d4d89f32a9e6aaf365b4cf8f0afb15821cc202b58d01d3",
+  "savedlessons_empty": "eccc82766214557cd426fe06eba7241fbf49ea7251abcfc84148b4f7a029395f",
   "savedlessons_no_longer_available": "35bbd795d5a4627bf030dea964bcfcc6b71b22af2749e23c7ac36ab88d91612a",
   "savedlessons_remove": "badc0f292d1f4866be9dee3f3a3d256bb2e7f2cabc0ccb4285d42703f9d49430",
   "savedlessons_remove_failed": "3cc9799215c8b5490fadea6c52705f10540589a01e43d22df0ae8ee00228dc90",
@@ -25,7 +25,7 @@
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Retirer des éléments enregistrés</string>
     <!-- On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
-    <string name="savedlessons_empty">Appuie sur le signet de n’importe quelle leçon.</string>
+    <string name="savedlessons_empty">Utilise le signet dans n’importe quelle leçon.</string>
     <string name="savedlessons_no_longer_available">Plus disponibles</string>
     <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->
     <string name="savedlessons_remove">Retirer</string>

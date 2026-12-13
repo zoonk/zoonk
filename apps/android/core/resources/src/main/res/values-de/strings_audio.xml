@@ -8,11 +8,11 @@
   "audio_dispute_failed": "a32ce9b58fcb756212b289eee2ef127e0f5fabcf4fd12f89b8dcc97bc38fef62",
   "audio_getting_ready": "3455a448e240b5d943045aee48ce4994296af154acbe13145909677f7fbf78d4",
   "audio_here_is_what_it_says": "2d69b8ce3e90cf023d0131389069f2dc426b0b595466b145d47f486d3a2e771c",
-  "audio_microphone_ask_again": "add815e8d60646a0f2c8dca3963276c854da6c18e754c15652f5cd53a00fa23b",
-  "audio_microphone_blocked": "a7b591f76d81e9529815b361d4cb77c894a5957bcceba202cebe3a46f87d285f",
+  "audio_microphone_ask_again": "f16428c64f791e26cefd80c33641547665d8e883c43537cb64805f6bee89ec9a",
+  "audio_microphone_blocked": "981b4e93948c97cf56f72939aed9c0d4dc2bc381771f3a9c8abf20b32ddf056f",
   "audio_microphone_getting_ready": "bbc23d3fbb8072958b0f300b6d23d21288bac5ff9c35483c42da55c1128f8a31",
   "audio_microphone_off_title": "5f7afc0750443c7193fcc591441dc373e4dffaca8ec864256e84cd4815954356",
-  "audio_microphone_unavailable": "6c71f13600e6b28a6f44fbfeebaa5404daf9f3fd3f0658d18b15e17babcb3f28",
+  "audio_microphone_unavailable": "ef83d7e2a9f546e915b056fb90a205b295180ef231f4c4fde0cf2ca933657c8c",
   "audio_missed_start": "ba614510dce9ece05fa8e5dac875942d2d7a30a3f36f891ab362e351c7003763",
   "audio_no_speech": "54883930ba2cda1161ceee7245cfd2fd6bf8d6c111713d5a29ad944e4dee5ae9",
   "audio_not_counted": "a4c2f511d7c8ef86169e9cd5a9b9b26f3abaea5bb4c8429eef5349a3eaeecc89",
@@ -53,12 +53,12 @@
     <string name="audio_speak_now">Sprich jetzt</string>
     <string name="audio_missed_start">Der Anfang wurde vielleicht nicht aufgenommen. Sag es noch einmal.</string>
     <string name="audio_microphone_off_title">Das Mikrofon ist ausgeschaltet</string>
-    <!-- The learner refused the microphone this time; tapping “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_ask_again">Tippe auf „Aufnehmen“ und erlaube den Zugriff auf das Mikrofon.</string>
+    <!-- The learner refused the microphone this time; pressing “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
+    <string name="audio_microphone_ask_again">Drücke auf „Aufnehmen“ und erlaube den Zugriff auf das Mikrofon.</string>
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_blocked">Erlaube das Mikrofon in den Einstellungen und tippe dann auf „Aufnehmen“.</string>
+    <string name="audio_microphone_blocked">Erlaube den Zugriff aufs Mikrofon in den Einstellungen und drücke dann auf „Aufnehmen“.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">Wir können dein Mikrofon nicht verwenden. Überprüfe es und tippe dann auf „Aufnehmen“.</string>
+    <string name="audio_microphone_unavailable">Wir können dein Mikrofon nicht verwenden. Überprüfe es und drücke dann auf Aufnehmen.</string>
     <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Einstellungen öffnen</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->

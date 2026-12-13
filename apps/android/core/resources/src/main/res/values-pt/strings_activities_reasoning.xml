@@ -10,7 +10,7 @@
   "activities_reasoning_evidence": "aef268b786502506af0e034f275352e1a50120acd60525bda7cbcdc6c2acd810",
   "activities_reasoning_evidence_chosen": "c11d1e45806aac253c10c43f8015a3e18bd7c460266f7823132e770b7aca31b5",
   "activities_reasoning_evidence_hint": "7e6ad02952a766abd25052945d3080b3960c08d5e82b7b26e71b92ab94aaae96",
-  "activities_reasoning_grid_all_filled": "23f34d24a794b94cfeaafbed6d1e68d195051a4ad4c042c51089343f6b50804f",
+  "activities_reasoning_grid_all_filled": "272403e0efaffd3382550a9eb69e14ceba094d89a4b57f9e01e9bc3b96a10dd0",
   "activities_reasoning_grid_counted": "05fa0c117ce50f3a2d175eacfa82268bef4e9c9a2dc88409d7c07883a1522bac",
   "activities_reasoning_grid_filled": "fecf590aba0cb05b406f6238789609ca8bda7c45825d4085ca5ebd33cec73b9f",
   "activities_reasoning_grid_products": "a992ca319602638bf8d9e7337e2fd5b0a170be43641d0c09844f8bea6ca94a0c",
@@ -31,7 +31,7 @@
   "activities_reasoning_map_europe": "159b5726036a99af0ef513da3a87fc9b27a63194da69221701b99ae8e03d210b",
   "activities_reasoning_map_europe_1914": "fea23c13e72189747218b8ab29397d28358ada4fe3799d2846a0bbc9a95a9c03",
   "activities_reasoning_map_explored": "6296b05901bb542ccb65123778f663f825f9e09096ad25b6ced81f700ccb1b7a",
-  "activities_reasoning_map_hint": "f2d82a976246fe9c4939ca591b612de57617ffc2b57f63c458da757cc48e3c12",
+  "activities_reasoning_map_hint": "b7b20422130688547625de976c3c2626b70207ad4e4c328ef1b29aef4658206e",
   "activities_reasoning_map_label_africa": "e078d160f6f4551cdae75912293a0b0517d388e0f104036b1eb011a9da79f7a3",
   "activities_reasoning_map_label_antarctica": "97eb9f3d41819e42ab2ad1706bddf054f82c1f5394d7bdba98f2416f7dd3943c",
   "activities_reasoning_map_label_asia": "6db7bee8abf1f6f2b9fb8686847c13f76ae154a25322b78103f09ff85314bf4a",
@@ -114,7 +114,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d de %5$d · %3$s: %4$d de %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Todos os quadrados estão preenchidos. Toque em um deles para mudar o valor.</string>
+    <string name="activities_reasoning_grid_all_filled">Todos os quadrados estão preenchidos. Escolha um para alterar.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">Qual genótipo vai no quadrado %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -145,7 +145,7 @@
         <item quantity="many">%1$d de %2$d explorados</item>
         <item quantity="other">%1$d de %2$d explorados</item>
     </plurals>
-    <string name="activities_reasoning_map_hint">Toque em um lugar numerado para ver o que tem lá.</string>
+    <string name="activities_reasoning_map_hint">Escolha um lugar numerado para ver o que tem nele.</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->

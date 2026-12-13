@@ -21,7 +21,7 @@
   "session_next_start": "bcb67a5b784924ba728cdcecee496365f2511cd9c37e11666a817116440fac3f",
   "session_next_writing_note": "38ae18049d328308767044809e2217e764f5ec44b1a67276790b3ae1650ed170",
   "session_opening_slow": "a65296b4f88c225dbab5c63ee55dba9a3591d7975d9dfa3b9af9427b869917bc",
-  "session_opening_very_slow": "de01cfac0eeee7f3f6f6af6cb448134b18bdcca867bdbb600709db58dd78b4b2",
+  "session_opening_very_slow": "3d382aaaed9d903ff5163bb44a43deb936cb766b54a60959e667c0b9312d0f74",
   "session_review_intro_early": "a14ba353898238be619db8db91618b8dd835cd3f2f964ddefbc0805846933184",
   "session_review_intro_forget": "5ddf20fd7339bec013adcc17f431d6760d9dc03cb360777b5c4655e59387d0ed",
   "session_review_intro_forget_title": "c0aa953b97149429401e1325480c968b7f15a65897cdd5c3bab7e3ef45d6a41c",
@@ -72,7 +72,7 @@
         <item quantity="other">%d questions</item>
     </plurals>
     <string name="session_opening_slow">Ouverture de ta prochaine étape…</string>
-    <string name="session_opening_very_slow">Cela prend plus de temps que d’habitude. L’ouverture se fera toute seule, pas besoin d’appuyer à nouveau.</string>
+    <string name="session_opening_very_slow">Ça prend plus de temps que d’habitude. La page s’ouvrira toute seule.</string>
     <string name="session_summary_tomorrow">Demain</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Commencer</string>

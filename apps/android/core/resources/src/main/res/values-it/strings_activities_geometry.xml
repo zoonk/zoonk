@@ -75,7 +75,7 @@
   "activities_geometry_molecule_remove": "ac2983edc5f88c2449858d091f61465a338952a4309ad19d9548d3615e9c9d20",
   "activities_geometry_molecule_remove_selected": "6c2fd043a9569578ea6a28a979d9fda89b8874a3bac13a143ab09ddc4718d96c",
   "activities_geometry_molecule_removed": "27801b0266ae3d60ebbc0bd1a3e51fba130f2e47ffe302f6654f24216a0b779d",
-  "activities_geometry_molecule_select_hint": "20d49086ddebfb1f433997e4f2be6145cbe679057e387040f72c2cb646aca0ff",
+  "activities_geometry_molecule_select_hint": "0887bd73f3d2c0a3d9f3f04975e54a3250c84a663a77a0514972623c87a3921c",
   "activities_geometry_molecule_selected": "866b8e8290a39d35f7fe557cad2eb5f98d32824f43be612c5c33c9b80a73ac67",
   "activities_geometry_molecule_selected_hint": "58277973f031a45ffde7858ffdfb944d728b0c12393e7c87dda69d7f8445cb5e",
   "activities_geometry_molecule_single_bond": "42a4d31867b726515d3bd73858919e4585ed4018946ae4c1c9342fb6ebc97303",
@@ -183,7 +183,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Ogni atomo ha tutti i suoi legami.</string>
     <string name="activities_geometry_molecule_selected_hint">Hai selezionato %1$s. Scegli un altro atomo per legarli, oppure un elemento per aggiungerne uno legato a quello selezionato.</string>
-    <string name="activities_geometry_molecule_select_hint">Tocca un atomo per selezionarlo.</string>
+    <string name="activities_geometry_molecule_select_hint">Scegli un atomo.</string>
     <string name="activities_geometry_molecule_added">Aggiunto %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Aggiunto %1$s, legato a %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->

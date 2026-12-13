@@ -2740,67 +2740,67 @@
         }
       }
     },
-    "Blank %lld: %@. Tap to remove." : {
+    "Blank %lld: %@. Remove." : {
       "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lücke %1$lld: %2$@. Zum Entfernen antippen."
+            "value" : "Lücke %1$lld: %2$@. Entfernen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Blank %1$lld: %2$@. Tap to remove."
+            "value" : "Blank %1$lld: %2$@. Remove."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Espacio %1$lld: %2$@. Toca para quitar."
+            "value" : "Espacio %1$lld: %2$@. Quitar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trou %1$lld : %2$@. Appuie pour retirer le mot."
+            "value" : "Trou %1$lld : %2$@. Supprimer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spazio %1$lld: %2$@. Tocca per rimuovere."
+            "value" : "Spazio vuoto %1$lld: %2$@. Rimuovi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空欄%1$lld：%2$@。タップすると外せます。"
+            "value" : "空欄%1$lld：%2$@。削除"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld번 빈칸: %2$@. 빼려면 누르세요."
+            "value" : "빈칸 %1$lld: %2$@. 삭제."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Luka %1$lld: %2$@. Dotknij, aby usunąć."
+            "value" : "Luka %1$lld: %2$@. Usuń."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lacuna %1$lld: %2$@. Toque para remover."
+            "value" : "Lacuna %1$lld: %2$@. Remover."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld. boşluk: %2$@. Kaldırmak için dokun."
+            "value" : "Boşluk %1$lld: %2$@. Kaldır."
           }
         }
       }
@@ -3325,6 +3325,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cevapları kontrol ediyoruz…"
+          }
+        }
+      }
+    },
+    "Choose an idea to see what it covers" : {
+      "comment" : "Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine Idee aus, um zu sehen, worum es dabei geht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una idea para ver qué abarca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une idée pour découvrir ce qu’elle couvre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un’idea per scoprire cosa comprende"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポイントを選ぶと、学ぶ内容が表示されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이디어를 선택하면 어떤 내용을 다루는지 볼 수 있어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz zagadnienie, aby zobaczyć, czego dotyczy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma ideia para ver o que ela aborda"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neleri kapsadığını görmek için bir kavram seç"
           }
         }
       }
@@ -8839,6 +8898,71 @@
         }
       }
     },
+    "Position %lld: %@. Remove." : {
+      "comment" : "A word the learner can remove from the sentence, read by VoiceOver.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position %1$lld: %2$@. Entfernen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Position %1$lld: %2$@. Remove."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición %1$lld: %2$@. Quitar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position %1$lld : %2$@. Supprimer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posizione %1$lld: %2$@. Rimuovi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置%1$lld：%2$@。削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld번 위치: %2$@. 삭제."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Element %1$lld: %2$@. Usuń."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posição %1$lld: %2$@. Remover."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıra %1$lld: %2$@. Kaldır."
+          }
+        }
+      }
+    },
     "Predict first" : {
       "localizations" : {
         "de" : {
@@ -11345,65 +11469,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritme göre dokun"
-          }
-        }
-      }
-    },
-    "Tap an idea to see what it covers" : {
-      "comment" : "Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf eine Idee, um zu sehen, worum es geht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca una idea para ver de qué trata"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur une idée pour voir ce qu’elle aborde"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca un’idea per scoprire di cosa tratta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ポイントをタップすると学ぶ内容がわかります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "개념을 눌러 어떤 내용을 다루는지 확인해 보세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dotknij zagadnienia, by zobaczyć, co obejmuje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em uma ideia para ver o que ela aborda"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neleri kapsadığını görmek için bir kavrama dokun"
           }
         }
       }

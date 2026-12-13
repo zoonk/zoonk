@@ -965,9 +965,9 @@ msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} o
 msgstr "{dominant}: {dominantCount}/{total}칸 · {recessive}: {recessiveCount}/{total}칸"
 
 #: src/activities/combination-grid/grid-palette.tsx
-msgctxt "fewxxc"
-msgid "Every square is filled. Tap one to change it."
-msgstr "모든 칸을 채웠어요. 바꿀 칸을 누르세요."
+msgctxt "FkQX7P"
+msgid "Every square is filled. Choose one to change it."
+msgstr "모든 칸이 채워졌어요. 바꿀 칸을 선택하세요."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -2315,9 +2315,9 @@ msgid "Steps, in your order"
 msgstr "내가 정한 단계 순서"
 
 #: src/activities/process-order/process-order-activity.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "단계를 끌어서 순서대로 놓으세요."
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "단계를 순서대로 배열해 보세요."
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -2468,9 +2468,9 @@ msgid "All set."
 msgstr "준비됐어요."
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "FfrrCO"
-msgid "Tap Start the beat, then tap along"
-msgstr "‘박자 시작하기’를 누른 다음 박자에 맞춰 두드리세요"
+msgctxt "x9GuKJ"
+msgid "Start the beat, then tap along"
+msgstr "박자를 시작한 다음 박자에 맞춰 탭하세요"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "sz0O7I"
@@ -2880,9 +2880,9 @@ msgid "{item}. {result}."
 msgstr "{item}. {result}."
 
 #: src/components/arrange-words-answer-area.tsx
-msgctxt "vPyO9S"
-msgid "Position {position}: {item}. Tap to remove."
-msgstr "{position}번째 단어: {item}. 빼려면 누르세요."
+msgctxt "fju8oS"
+msgid "Position {position}: {item}. Remove."
+msgstr "{position}번 위치: {item}. 삭제."
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -2935,9 +2935,9 @@ msgstr "{position}번 빈칸: {item}. {result}."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.
 #: src/components/fill-blank-step.tsx
-msgctxt "wUEGVH"
-msgid "Blank {position}: {item}. Tap to remove."
-msgstr "{position}번 빈칸: {item}. 빼려면 누르세요."
+msgctxt "Flyn-O"
+msgid "Blank {position}: {item}. Remove."
+msgstr "빈칸 {position}: {item}. 삭제."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
@@ -3058,11 +3058,11 @@ msgctxt "K3OgeW"
 msgid "What you'll learn in this lesson"
 msgstr "이 레슨에서 배울 내용"
 
-#. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
+#. Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers.
 #: src/lesson/_components/opening-map.tsx
-msgctxt "twXJ5H"
-msgid "Tap an idea to see what it covers"
-msgstr "개념을 눌러 어떤 내용을 다루는지 확인해 보세요"
+msgctxt "VSekGI"
+msgid "Choose an idea to see what it covers"
+msgstr "아이디어를 선택하면 어떤 내용을 다루는지 볼 수 있어요"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
@@ -3608,15 +3608,15 @@ msgstr "답을 써 주세요"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "g0T0lw"
-msgid "Allow the microphone in your browser settings, then tap Record."
-msgstr "브라우저 설정에서 마이크를 허용한 다음 녹음 버튼을 눌러 보세요."
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "브라우저 설정에서 마이크를 허용한 다음 ‘녹음’을 누르세요."
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "idhizk"
-msgid "We can't use your microphone. Check it, then tap Record."
-msgstr "마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음 버튼을 눌러 보세요."
+msgctxt "D0WpmX"
+msgid "We can't use your microphone. Check it, then press Record."
+msgstr "마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "begRkt"

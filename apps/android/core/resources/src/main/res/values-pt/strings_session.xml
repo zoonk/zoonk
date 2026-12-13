@@ -21,7 +21,7 @@
   "session_next_start": "97f92d4ba845627b50c7151e63c3dac0dd9795510ccee99574971bb68c5972e0",
   "session_next_writing_note": "c43ced4e684f9c8909f56e84e1e133ba32a2adfc24b9c0b5e1e1528189d0c31c",
   "session_opening_slow": "b8cce8b3e48a2581e50e48730313e0269e43065e40bf5f5991f2365baa698a8a",
-  "session_opening_very_slow": "568ce72e3057f0884faab9cced37072d21a74c526c01ea1047d35f3e24165536",
+  "session_opening_very_slow": "c7ce81b552aafd0fadfa1935515882e391324bdc04432a83aeef7ba4eabbf8fb",
   "session_review_intro_early": "146ef70a194c7a59fe68828f7d0d8ce43b89637fe6a5e3a1746767f5bd21c3c6",
   "session_review_intro_forget": "38b77fe1f28dbe543ab1d63c37be90ec6714385b74555cba71f1b35afd0da282",
   "session_review_intro_forget_title": "3ceba81b725cfc466243c5b72769b67a528124b447f55d5c937f92229a515a99",
@@ -72,7 +72,7 @@
         <item quantity="other">%d questões</item>
     </plurals>
     <string name="session_opening_slow">Abrindo seu próximo passo…</string>
-    <string name="session_opening_very_slow">Isso está demorando mais que o normal. Vai abrir sozinho, não precisa tocar de novo.</string>
+    <string name="session_opening_very_slow">Está demorando mais do que o normal. Vai abrir automaticamente.</string>
     <string name="session_summary_tomorrow">Amanhã</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Começar</string>

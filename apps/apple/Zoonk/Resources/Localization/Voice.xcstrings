@@ -2233,19 +2233,19 @@
         }
       }
     },
-    "Allow the microphone in Settings, then tap Record." : {
+    "Allow the microphone in Settings, then press Record." : {
       "comment" : "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlaube das Mikrofon in den Einstellungen und tippe dann auf „Aufnehmen“."
+            "value" : "Erlaube den Zugriff aufs Mikrofon in den Einstellungen und drücke dann auf „Aufnehmen“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite el acceso al micrófono en Configuración y luego toca Grabar."
+            "value" : "Permite el uso del micrófono en Configuración y luego presiona Grabar."
           }
         },
         "fr" : {
@@ -2257,37 +2257,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consenti l’accesso al microfono nelle Impostazioni, poi tocca Registra."
+            "value" : "Consenti l’accesso al microfono nelle Impostazioni, poi premi Registra."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定でマイクを許可してから、「録音」をタップしてください。"
+            "value" : "設定でマイクを許可し、「録音する」を押します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정에서 마이크를 허용한 다음 녹음을 누르세요."
+            "value" : "설정에서 마이크를 허용한 다음 녹음 버튼을 누르세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”."
+            "value" : "Zezwól na dostęp do mikrofonu w Ustawieniach, a potem naciśnij „Nagraj”."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita o uso do microfone nas Configurações e toque em Gravar."
+            "value" : "Permita o acesso ao microfone em Configurações e depois pressione Gravar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayarlar’da mikrofona izin ver, ardından Kaydet’e dokun."
+            "value" : "Ayarlar’da mikrofona izin ver, ardından Kaydet’e bas."
           }
         }
       }
@@ -13077,43 +13077,43 @@
         }
       }
     },
-    "We can't use your microphone. Check it, then tap Record." : {
+    "We can't use your microphone. Check it, then press Record." : {
       "comment" : "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir können dein Mikrofon nicht verwenden. Überprüfe es und tippe dann auf „Aufnehmen“."
+            "value" : "Wir können dein Mikrofon nicht verwenden. Überprüfe es und drücke dann auf Aufnehmen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No podemos usar tu micrófono. Revísalo y luego toca Grabar."
+            "value" : "No podemos usar tu micrófono. Revísalo y luego presiona Grabar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On ne peut pas utiliser ton micro. Vérifie-le, puis appuie sur Enregistrer."
+            "value" : "Impossible d’utiliser ton micro. Vérifie-le, puis appuie sur Enregistrer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non possiamo usare il tuo microfono. Controllalo, poi tocca Registra."
+            "value" : "Non riusciamo a usare il microfono. Controllalo, poi premi Registra."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マイクを使用できません。マイクを確認してから、「録音」をタップしてください。"
+            "value" : "マイクが使えません。マイクを確認してから、「録音する」を押してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음 버튼을 눌러 보세요."
+            "value" : "마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요."
           }
         },
         "pl" : {
@@ -13125,13 +13125,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não conseguimos usar seu microfone. Confira se está funcionando e toque em Gravar."
+            "value" : "A gente não consegue usar seu microfone. Confira e pressione Gravar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun."
+            "value" : "Mikrofonunu kullanamıyoruz. Mikrofonu kontrol et, ardından Kaydet’e bas."
           }
         }
       }

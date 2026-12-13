@@ -21,7 +21,7 @@
   "session_next_start": "4d1aee797aa679091fe800b9113dc3a37ece7507d33e4367695c13d519c2a08f",
   "session_next_writing_note": "a48ec41de916efdfda996ff6f49be61cefbd02043909a8abaea192d5033a5eb7",
   "session_opening_slow": "6910940508c5ce305852f8c8f5da24274aef65f6c7e1b122971ad459d22ff19f",
-  "session_opening_very_slow": "db62f4bf88f9522ac8b876b8e0216011ec76fe72fedf55ecaf41a4fe72ee77e2",
+  "session_opening_very_slow": "bcf0a280f08f6fc0d9dadf0cfa03146862c89fa4acd85c1227618d6b65559046",
   "session_review_intro_early": "3babae05a3bf2f81b1e24270956d0b6caa2a16cd1cfcb98c097bd051b9e322e6",
   "session_review_intro_forget": "ccb7a2ba0ae2603614969d911211431a53a6a6457ed56928724a72e0c7aa64b2",
   "session_review_intro_forget_title": "20dbb9693ed11e86b8aaa5583bd004b5b74077677c6a9c0f5a3d619b469199d6",
@@ -68,7 +68,7 @@
         <item quantity="other">문제 %d개</item>
     </plurals>
     <string name="session_opening_slow">다음 단계를 열고 있어요…</string>
-    <string name="session_opening_very_slow">평소보다 오래 걸리고 있어요. 자동으로 열리니 다시 누르지 않아도 돼요.</string>
+    <string name="session_opening_very_slow">평소보다 오래 걸리고 있어요. 잠시 후 자동으로 열려요.</string>
     <string name="session_summary_tomorrow">내일</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">시작</string>

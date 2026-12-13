@@ -757,9 +757,9 @@ msgid "Opening your next step…"
 msgstr "次のステップを開いています…"
 
 #: src/_components/opening-wait-line.tsx
-msgctxt "Pd4dpx"
-msgid "This is taking longer than usual. It opens on its own, no need to tap again."
-msgstr "いつもより時間がかかっています。自動で開くので、もう一度タップしなくても大丈夫です。"
+msgctxt "dsj2WM"
+msgid "This is taking longer than usual. It opens on its own."
+msgstr "通常より時間がかかっています。自動で開きます。"
 
 #: src/_components/page-tabs.tsx
 msgctxt "jzFcrt"
@@ -7469,9 +7469,9 @@ msgid "Lesson maps by chapter"
 msgstr "章ごとのレッスンマップ"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "d5ablz"
-msgid "Nothing saved yet. Tap the bookmark on a map to keep it here."
-msgstr "保存したマップはまだありません。マップのブックマークをタップすると、ここに保存できます。"
+msgctxt "Nvr5bv"
+msgid "Nothing saved yet. Use the bookmark on a map to keep it here."
+msgstr "まだ保存されていません。マップのブックマークを使うと、ここに保存できます。"
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -11911,9 +11911,9 @@ msgstr "保存済みレッスンから{title}を削除"
 
 #. On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
 #: src/saved-lessons/saved-lessons-view.tsx
-msgctxt "feDKq9"
-msgid "Tap the bookmark in any lesson."
-msgstr "どのレッスンでもブックマークをタップしてください。"
+msgctxt "FzaWJT"
+msgid "Use the bookmark in any lesson."
+msgstr "どのレッスンでもブックマークを使えます。"
 
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "BwmLVN"
@@ -12037,9 +12037,9 @@ msgid "Wrong place"
 msgstr "違う位置"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "手順をドラッグして順番に並べてください。"
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "手順を順番に並べてください。"
 
 #: src/session/question-block/order-question.tsx
 msgctxt "YPgZJh"

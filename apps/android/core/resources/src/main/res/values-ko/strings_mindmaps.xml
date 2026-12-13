@@ -86,7 +86,7 @@
   "mindmaps_save_map_failed": "cf5072d4bec14ac81423e2d90ecaad8777494441ab54078bf60ec224f46db8f2",
   "mindmaps_save_named": "c69d4ac8eda4acfaec2415db00706b5a2f8a3de416aec65bca6aad497c5d46ee",
   "mindmaps_saved": "7fd83126608cef0876e4c35f610c15265b3e411e424a16685d09a923a4cff0dd",
-  "mindmaps_saved_empty": "2a5e36f326c156fc69dd6e9ff218fd0976ca7a58957a2780e8d7a365cee547a9",
+  "mindmaps_saved_empty": "030a973122ef12d066fef67b1164783b8acb0e2a9865e840491671fc24882407",
   "mindmaps_saved_named": "d32bdb803a61c536d62b31bafee244b6227444cff6c9ffe0bdce1ebd0494fc6e",
   "mindmaps_saved_state": "80438167e711e394111ea24b9b5c7d4297caa1fd9e668cd0268dba3a15eec950",
   "mindmaps_share": "5f411b074784df2d5d1e2f2a7292e025900fbdb5a2143413d898b16725d5b500",
@@ -219,7 +219,7 @@
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">%1$s개 모두 보기</string>
     <string name="mindmaps_lessons_empty">아직 레슨 마인드맵이 없어요. 레슨을 마칠 때마다 하나씩 생겨요.</string>
-    <string name="mindmaps_saved_empty">아직 저장한 마인드맵이 없어요. 마인드맵의 북마크를 눌러 여기에 저장하세요.</string>
+    <string name="mindmaps_saved_empty">아직 저장한 항목이 없어요. 지도에서 북마크를 눌러 여기에 저장해 보세요.</string>
     <string name="mindmaps_no_longer_available">더 이상 이용할 수 없음</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">삭제</string>
@@ -320,6 +320,8 @@
     <string name="mindmaps_refused_line">다른 주제를 시도해 보세요.</string>
     <string name="mindmaps_own_failed_title">이 마인드맵을 만들지 못했어요</string>
     <string name="mindmaps_own_failed_line">저희 쪽에서 문제가 생겼어요. 다시 시도해 보세요.</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">이 맵을 만드는 데 사용한 파일이 더 이상 내 자료에 없어요. 파일을 다시 추가하면 맵을 만들 수 있어요.</string>
     <string name="mindmaps_delete_private">링크가 더 이상 작동하지 않아요. 추가한 파일은 라이브러리에 그대로 남아요.</string>
     <string name="mindmaps_delete_public">목록에서 사라져요. 마인드맵 자체는 누구나 계속 찾을 수 있어요.</string>
     <string name="mindmaps_delete_failed">이 마인드맵을 삭제하지 못했어요. 다시 시도해 보세요.</string>
@@ -332,6 +334,4 @@
     <string name="mindmaps_learn_about_question">“%1$s”에 대해 배우기</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">나만의 마인드맵 만들기</string>
-    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
-    <string name="mindmaps_material_missing">이 맵을 만드는 데 사용한 파일이 더 이상 내 자료에 없어요. 파일을 다시 추가하면 맵을 만들 수 있어요.</string>
 </resources>

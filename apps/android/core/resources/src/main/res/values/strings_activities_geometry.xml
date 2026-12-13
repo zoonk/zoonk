@@ -85,7 +85,7 @@
     </plurals>
     <string name="activities_geometry_molecule_full">Every atom has all its bonds.</string>
     <string name="activities_geometry_molecule_selected_hint">%1$s is selected. Pick another atom to bond them, or an element to add one bonded to it.</string>
-    <string name="activities_geometry_molecule_select_hint">Tap an atom to select it.</string>
+    <string name="activities_geometry_molecule_select_hint">Pick an atom.</string>
     <string name="activities_geometry_molecule_added">Added %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Added %1$s, bonded to %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->

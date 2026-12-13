@@ -173,8 +173,8 @@ export function OpeningMap({ ideas }: { ideas: readonly MapIdea[] }) {
         <span className="text-muted-foreground">
           {t({
             description:
-              "Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.",
-            message: "Tap an idea to see what it covers",
+              "Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers.",
+            message: "Choose an idea to see what it covers",
           })}
         </span>
       </figcaption>

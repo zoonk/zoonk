@@ -10,7 +10,7 @@
   "activities_reasoning_evidence": "4901f0135f22cb54af520b63b8e657192934c28897ec47dbd9760e236497de4e",
   "activities_reasoning_evidence_chosen": "295b370733eecf16ef07c3c0b93b6c3983d9f188d5e2694af765709a7c767871",
   "activities_reasoning_evidence_hint": "7ffa0517a3382647fb7cfb0bf7a2e75c60bd31246bd665e3ef7c11f127597fb4",
-  "activities_reasoning_grid_all_filled": "5a55ef7d833287127eca966c631061af91b1fbb51d052aa45f8ab4a2bad7a2ef",
+  "activities_reasoning_grid_all_filled": "b531a3a42c172922f8296b4965d58e23066300c49df66acc23e3446c682ae998",
   "activities_reasoning_grid_counted": "396cd8d32ff24a8824dbf4e3ec172168c28ce7d76d99bca731f00a861b83446e",
   "activities_reasoning_grid_filled": "e7fd4319fa9fcd6f97fb1b4457c9d84b2281f77cd36c34014a3d488a95b78ec7",
   "activities_reasoning_grid_products": "c139d3fb695664ee78b641287415a9ad554211e00123b303db3ba10b06ecf352",
@@ -31,7 +31,7 @@
   "activities_reasoning_map_europe": "17ea2df9fda18be04b7ef16048bbedfc372dd010e0cf241eff4704ca3f51c4b1",
   "activities_reasoning_map_europe_1914": "d7d60a1b3e2ff2644d0618c72f7bcf7fb606324ecb952507647db4752ff91143",
   "activities_reasoning_map_explored": "2e181750e08a879dfe87513bb6c7125ae374bc9e43650bd53a930ec5898ab6c9",
-  "activities_reasoning_map_hint": "1ba32357fd539f57c3ed2040c1693e6f5df79544a330080e14f369abe1288a11",
+  "activities_reasoning_map_hint": "8369a40d15b28d6c7ee50a1b34a0c5c47d76c0e62cc97c333ca04cdc2bab30aa",
   "activities_reasoning_map_label_africa": "60b40bd4ac24eed72f950b2442edb56ca33f85c6dc34d31bf898829bbb6a8bb9",
   "activities_reasoning_map_label_antarctica": "5e734527902641f073c9d1df8e867d2cc41e7bf60cafdb1edb28b49e42eb05e5",
   "activities_reasoning_map_label_asia": "f801c93d622de91d5134ec6c0e4b983d3810699e4fc0e198e5c9148c6e8621bd",
@@ -110,7 +110,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s：%2$dマス（全%5$dマス） · %3$s：%4$dマス（全%5$dマス）</string>
-    <string name="activities_reasoning_grid_all_filled">すべてのマスが埋まっています。変更したいマスをタップしてください。</string>
+    <string name="activities_reasoning_grid_all_filled">すべてのマスが埋まっています。変更するマスを選んでください。</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">%1$d番のマスに入る遺伝子型はどれですか？</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -139,7 +139,7 @@
     <plurals name="activities_reasoning_map_explored">
         <item quantity="other">%1$dか所を探索済み（全%2$dか所）</item>
     </plurals>
-    <string name="activities_reasoning_map_hint">番号の付いた場所をタップすると、何があるか見られます。</string>
+    <string name="activities_reasoning_map_hint">番号の付いた場所を選ぶと、そこにあるものが表示されます。</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->

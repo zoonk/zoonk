@@ -753,7 +753,7 @@ private struct MindMapSavedTab: View {
           comment: "The Saved tab before the learner saves a map")
       } description: {
         Text(
-          "Tap the bookmark on a map to keep it here.", tableName: "MindMaps",
+          "Use the bookmark on a map to keep it here.", tableName: "MindMaps",
           comment: "The Saved tab before the learner saves a map")
       }
     }

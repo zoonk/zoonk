@@ -66,7 +66,7 @@ export function OrderQuestion({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-sm font-medium">{t("Drag the steps into order.")}</p>
+      <p className="text-muted-foreground text-sm font-medium">{t("Put the steps in order.")}</p>
       <SortableList
         disabled={disabled}
         items={displayed.map((index) => ({ id: String(index), label: steps[index] ?? "" }))}

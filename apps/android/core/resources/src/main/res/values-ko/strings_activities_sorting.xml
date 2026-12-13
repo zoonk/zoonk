@@ -14,8 +14,8 @@
   "activities_sorting_cause_picked": "6400b6f47df9ee307a8d6f4bfa5e507747e7a0bcec8aaa2fe90dda7321b52674",
   "activities_sorting_causes_and_effects": "3d87bdee568f257fd015c4ed6d0a2fd656d9bcbe6fe2f36da8a4cc00a9444324",
   "activities_sorting_checked_group": "9b6a67b41f6974bdeb526a408af8cccf44032b5e2f4e4a762b47a095bd9a030a",
-  "activities_sorting_drag_onto_timeline": "53597caa82f7007d2aa747cee182c48a79afe0ea123881fb76c45ddcb382355f",
-  "activities_sorting_drag_steps": "40517eebe0abc5dfcc9b5d14dd04b4ff4f40c9155be49d09893ea56b07fdecfa",
+  "activities_sorting_drag_onto_timeline": "bb09f5266780e7fdfcae325de922ee6993b9885609732792913d4bdd88f05349",
+  "activities_sorting_drag_steps": "ac33d9283c12714362e40f6879e4eaea9b10e187c743f244bd719212b0d3e59d",
   "activities_sorting_events_placed": "18f67b19a0b00fbff179e2bceee3a39a8df4c540aa179397bb4b81c8ba74c961",
   "activities_sorting_every_spot_named": "8f8e86805f3235e7cfc648ec779a3a2d0e4ed479f9b062b43eb2964be59bf76b",
   "activities_sorting_gap_between": "fccd6394a93af7b2245f6a9d351e7b0e5491f942fc779905061980c9eda0bfd9",
@@ -55,7 +55,7 @@
   "activities_sorting_step_where_you_had_it": "de7fc9031a1a4dd2d06c5d6600c89d07509e799c711d88f41723c0a2201aac5f",
   "activities_sorting_step_you_had_it_at": "6446827b126c1b537d849e1a5cf0fdaaf90cc3ea8aa749efa92ac44fb8f817a7",
   "activities_sorting_steps_in_your_order": "d5eee2794dcf2c7e503fdb4dca3475c6e27162901541361ba02d41fdbdf87997",
-  "activities_sorting_tap_a_name": "1f333d432f9678e4b59a376ffe3ae076a22aa2ab204fcf00924f0ac1736ec1a3",
+  "activities_sorting_tap_a_name": "82427dd2ede2fc2efe2bfb7f393328fdc7e83af86ae70a6de0c7470281cb1e00",
   "activities_sorting_time_between": "73394fbf690e0f3cde3722131993e32db6ad7453782371ac319e1a22eda418cf",
   "activities_sorting_timeline_from": "c4ef0d032e98505ab25e077fc02c165ef390bb56b46883559a85fc0139672b4c",
   "activities_sorting_took_back": "0e6de1801b5a6fafececd546797bf37f04ea0c4bd986fda1909fc48fa812e445",
@@ -108,7 +108,7 @@
     <string name="activities_sorting_belongs_in">%1$s은(는) %2$s에 속해요.</string>
     <string name="activities_sorting_badge_put_in_order">순서대로 놓기</string>
     <string name="activities_sorting_steps_in_your_order">내가 정한 단계 순서</string>
-    <string name="activities_sorting_drag_steps">단계를 길게 눌러 순서대로 끌어 놓으세요.</string>
+    <string name="activities_sorting_drag_steps">단계를 순서대로 배열해 보세요.</string>
     <string name="activities_sorting_right_order">올바른 순서</string>
     <string name="activities_sorting_you_had_it_at">%1$d번째에 놓았어요</string>
     <string name="activities_sorting_step_where_you_had_it">%1$d단계, 내가 놓은 위치:</string>
@@ -151,7 +151,7 @@
         <item quantity="other">%2$d개 이벤트 중 %1$d개 배치 완료</item>
     </plurals>
     <string name="activities_sorting_place_on_timeline">연표에 %1$s 배치하기</string>
-    <string name="activities_sorting_drag_onto_timeline">눌러서 배치하거나 길게 눌러 연표로 끌어 놓으세요.</string>
+    <string name="activities_sorting_drag_onto_timeline">가운데에 놓을 이벤트를 선택하거나, 길게 눌러 끌어다 놓으세요.</string>
     <string name="activities_sorting_show_real_dates">실제 연도 보기</string>
     <string name="activities_sorting_time_between">날짜 사이의 간격</string>
     <!-- An exact gap in years, like "66 years". -->
@@ -168,8 +168,8 @@
     <string name="activities_sorting_badge_label_it">이름 붙이기</string>
     <string name="activities_sorting_name_on_spot">%1$s을(를) %2$s번 자리에 놓았어요.</string>
     <string name="activities_sorting_name_taken_off">%1$s을(를) 자리에서 뺐어요.</string>
-    <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">%1$d번 자리에 놓을 이름을 누르거나, 길게 눌러 원하는 자리로 끌어다 놓으세요.</string>
+    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
+    <string name="activities_sorting_tap_a_name">자리 %1$d에 넣을 이름을 선택하거나, 길게 눌러 아무 자리에나 끌어다 놓으세요.</string>
     <string name="activities_sorting_every_spot_named">모든 자리에 이름이 있어요. 바꾸려면 자리를 고르세요.</string>
     <string name="activities_sorting_names">이름</string>
     <string name="activities_sorting_names_left_over">남은 이름</string>

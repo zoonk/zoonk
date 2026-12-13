@@ -110,7 +110,7 @@ enum RecordNote: Equatable {
     case .microphoneUnavailable:
       BarNote(
         LocalizedStringResource(
-          "We can't use your microphone. Check it, then tap Record.", table: "Voice",
+          "We can't use your microphone. Check it, then press Record.", table: "Voice",
           comment:
             "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording."
         ),

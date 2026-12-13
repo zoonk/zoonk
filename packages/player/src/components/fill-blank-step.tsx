@@ -75,7 +75,7 @@ function BlankSlot({
             : t({
                 description:
                   "The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.",
-                message: "Blank {position}: {item}. Tap to remove.",
+                message: "Blank {position}: {item}. Remove.",
                 values: { item: word, position: String(index + 1) },
               })
         }

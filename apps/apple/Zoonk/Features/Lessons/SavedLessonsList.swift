@@ -128,7 +128,7 @@ private struct NothingSaved: View {
 
       Section {
         Text(
-          "Tap the bookmark in any lesson.", tableName: "SavedLessons",
+          "Use the bookmark in any lesson.", tableName: "SavedLessons",
           comment:
             "On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed."
         )

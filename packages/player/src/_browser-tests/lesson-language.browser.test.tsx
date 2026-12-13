@@ -136,7 +136,7 @@ describe("language lesson screens", () => {
 
     const answer = page.getByRole("group", { name: "Your answer" });
     await expectCount(answer.getByRole("button"), 6);
-    await answer.getByRole("button", { name: "Position 6: many. Tap to remove." }).click();
+    await answer.getByRole("button", { name: "Position 6: many. Remove." }).click();
     await checkRightAndContinue();
 
     await expect.element(page.getByText(SENTENCE, { exact: true })).toBeVisible();

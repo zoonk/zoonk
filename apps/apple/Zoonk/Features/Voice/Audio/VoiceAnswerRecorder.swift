@@ -48,7 +48,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
     if recorder.isDenied {
       return .microphoneOff(
         String(
-          localized: "Allow the microphone in Settings, then tap Record.",
+          localized: "Allow the microphone in Settings, then press Record.",
           table: "Voice",
           comment:
             "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording."

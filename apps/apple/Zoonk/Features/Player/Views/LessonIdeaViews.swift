@@ -157,9 +157,9 @@ struct LessonOpeningMap: View {
         .foregroundStyle(Color(.foreground))
 
         Text(
-          "Tap an idea to see what it covers", tableName: "Player",
+          "Choose an idea to see what it covers", tableName: "Player",
           comment:
-            "Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers."
+            "Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers."
         )
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)

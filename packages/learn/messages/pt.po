@@ -757,9 +757,9 @@ msgid "Opening your next step…"
 msgstr "Abrindo seu próximo passo…"
 
 #: src/_components/opening-wait-line.tsx
-msgctxt "Pd4dpx"
-msgid "This is taking longer than usual. It opens on its own, no need to tap again."
-msgstr "Isso está demorando mais que o normal. Vai abrir sozinho, não precisa tocar de novo."
+msgctxt "dsj2WM"
+msgid "This is taking longer than usual. It opens on its own."
+msgstr "Está demorando mais do que o normal. Vai abrir automaticamente."
 
 #: src/_components/page-tabs.tsx
 msgctxt "jzFcrt"
@@ -7469,9 +7469,9 @@ msgid "Lesson maps by chapter"
 msgstr "Mapas das aulas por capítulo"
 
 #: src/mind-maps/mind-maps-screen.tsx
-msgctxt "d5ablz"
-msgid "Nothing saved yet. Tap the bookmark on a map to keep it here."
-msgstr "Você ainda não salvou nada. Toque no ícone de salvar em um mapa para guardar ele aqui."
+msgctxt "Nvr5bv"
+msgid "Nothing saved yet. Use the bookmark on a map to keep it here."
+msgstr "Nada salvo ainda. Use o ícone de salvar em um mapa para guardá-lo aqui."
 
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Agu2je"
@@ -11911,9 +11911,9 @@ msgstr "Remover {title} das aulas salvas"
 
 #. On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
 #: src/saved-lessons/saved-lessons-view.tsx
-msgctxt "feDKq9"
-msgid "Tap the bookmark in any lesson."
-msgstr "Toque no ícone de salvar em qualquer aula."
+msgctxt "FzaWJT"
+msgid "Use the bookmark in any lesson."
+msgstr "Use o ícone de salvar em qualquer aula."
 
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "BwmLVN"
@@ -12037,9 +12037,9 @@ msgid "Wrong place"
 msgstr "Lugar errado"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "Arraste as etapas para colocá-las em ordem."
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "Coloque os passos em ordem."
 
 #: src/session/question-block/order-question.tsx
 msgctxt "YPgZJh"

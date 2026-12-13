@@ -6901,9 +6901,9 @@ msgid "The time you pick"
 msgstr "O horário que você escolher"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.s5Alzi"
-msgid "On or off in one tap"
-msgstr "Ative ou desative com um toque"
+msgctxt "marketing.jUCIq5"
+msgid "On or off anytime"
+msgstr "Ative ou desative quando quiser"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.CHLOY0"

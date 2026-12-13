@@ -965,9 +965,9 @@ msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} o
 msgstr "{dominant} : {dominantCount} sur {total} · {recessive} : {recessiveCount} sur {total}"
 
 #: src/activities/combination-grid/grid-palette.tsx
-msgctxt "fewxxc"
-msgid "Every square is filled. Tap one to change it."
-msgstr "Toutes les cases sont remplies. Appuie sur une case pour la modifier."
+msgctxt "FkQX7P"
+msgid "Every square is filled. Choose one to change it."
+msgstr "Toutes les cases sont remplies. Choisis-en une pour la modifier."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -2315,9 +2315,9 @@ msgid "Steps, in your order"
 msgstr "Les étapes dans ton ordre"
 
 #: src/activities/process-order/process-order-activity.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "Fais glisser les étapes pour les mettre dans l’ordre."
+msgctxt "KIgjxX"
+msgid "Put the steps in order."
+msgstr "Mets les étapes dans l’ordre."
 
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "GYbMfc"
@@ -2468,9 +2468,9 @@ msgid "All set."
 msgstr "Tout est prêt."
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-msgctxt "FfrrCO"
-msgid "Tap Start the beat, then tap along"
-msgstr "Appuie sur « Lancer le rythme », puis appuie en rythme"
+msgctxt "x9GuKJ"
+msgid "Start the beat, then tap along"
+msgstr "Lance le rythme, puis tape en cadence"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "sz0O7I"
@@ -2880,9 +2880,9 @@ msgid "{item}. {result}."
 msgstr "{item}. {result}."
 
 #: src/components/arrange-words-answer-area.tsx
-msgctxt "vPyO9S"
-msgid "Position {position}: {item}. Tap to remove."
-msgstr "Position {position} : {item}. Appuie pour retirer."
+msgctxt "fju8oS"
+msgid "Position {position}: {item}. Remove."
+msgstr "Position {position} : {item}. Supprimer."
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -2935,9 +2935,9 @@ msgstr "Trou {position} : {item}. {result}."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.
 #: src/components/fill-blank-step.tsx
-msgctxt "wUEGVH"
-msgid "Blank {position}: {item}. Tap to remove."
-msgstr "Trou {position} : {item}. Appuie pour retirer le mot."
+msgctxt "Flyn-O"
+msgid "Blank {position}: {item}. Remove."
+msgstr "Trou {position} : {item}. Supprimer."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
@@ -3058,11 +3058,11 @@ msgctxt "K3OgeW"
 msgid "What you'll learn in this lesson"
 msgstr "Ce que tu vas apprendre dans cette leçon"
 
-#. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
+#. Under the lesson map on a lesson's opening screen. Choosing an idea shows its name and what it covers.
 #: src/lesson/_components/opening-map.tsx
-msgctxt "twXJ5H"
-msgid "Tap an idea to see what it covers"
-msgstr "Appuie sur une idée pour voir ce qu’elle aborde"
+msgctxt "VSekGI"
+msgid "Choose an idea to see what it covers"
+msgstr "Choisis une idée pour découvrir ce qu’elle couvre"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
@@ -3608,15 +3608,15 @@ msgstr "Écris ta réponse"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "g0T0lw"
-msgid "Allow the microphone in your browser settings, then tap Record."
-msgstr "Autorise l’accès au micro dans les paramètres de ton navigateur, puis appuie sur Enregistrer."
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "Autorise le micro dans les paramètres de ton navigateur, puis appuie sur Enregistrer."
 
 #. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "idhizk"
-msgid "We can't use your microphone. Check it, then tap Record."
-msgstr "On ne peut pas utiliser ton micro. Vérifie-le, puis appuie sur Enregistrer."
+msgctxt "D0WpmX"
+msgid "We can't use your microphone. Check it, then press Record."
+msgstr "Impossible d’utiliser ton micro. Vérifie-le, puis appuie sur Enregistrer."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "begRkt"
