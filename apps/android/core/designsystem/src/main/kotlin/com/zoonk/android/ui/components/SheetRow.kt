@@ -76,13 +76,14 @@ fun TitledSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
+        val bottomInset = if (footer == null) 0.dp else 4.dp
         Column(
             Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp).navigationBarsPadding().imePadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.semantics { heading() })
             Column(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = bottomInset),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 content = content,
             )

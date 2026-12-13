@@ -76,10 +76,12 @@ async function loadSkillHistory(
   ]);
 
   const questions = items.flatMap((item) => {
+    // A recall question reads only the words; a stored visual carries the source core drew it from.
     const parsed = GENERATED_ITEM_SCHEMAS[item.format].safeParse({
       ...(isJsonObject(item.content) && item.content),
       difficulty: "medium",
       format: item.format,
+      visual: null,
     });
 
     if (!parsed.success) {

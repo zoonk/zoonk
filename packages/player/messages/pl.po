@@ -679,11 +679,6 @@ msgid "Remove the link from {cause} to {effect}"
 msgstr "Usuń związek między przyczyną „{cause}” a skutkiem „{effect}”"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ZNsEWh"
-msgid "{value} per {unit}"
-msgstr "{value} na jednostkę osi: {unit}"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "Części wykresu do zmierzenia"

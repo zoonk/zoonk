@@ -172,26 +172,6 @@ struct LessonPromptControls: View {
   }
 }
 
-extension LanguageExercise {
-  /// A learner who can't listen today reads a listening sentence, so it stays quiet.
-  func promptAudio(cantListen: Bool) -> URL? {
-    cantListen && kind == .listening ? nil : promptAudio
-  }
-
-  /// Main's `getPlayerStepAudioUrl`.
-  var promptAudio: URL? {
-    let url: String? =
-      switch kind {
-      case .vocabulary: word?.audioUrl
-      case .alphabet: content.audioUrl
-      case .listening: sentence?.audioUrl
-      default: nil
-      }
-
-    return url.flatMap(URL.init(string:))
-  }
-}
-
 /// Per lesson or practice question, above the layout, so folding or unfolding the screen neither
 /// stops nor replays its prompt.
 @MainActor
@@ -477,23 +457,6 @@ struct LessonWordBank<Tiles: View>: View {
       .accessibilityElement(children: .contain)
       .accessibilityLabel(Text("Word bank", tableName: "Player"))
       .frame(maxHeight: .infinity, alignment: .bottom)
-    }
-  }
-}
-
-extension Array where Element == LanguageExercise.WordOption {
-  func slots(for words: [String], picked: [Int?]) -> [Int?] {
-    var used = Set<Int>()
-    return words.enumerated().map { position, word in
-      guard !word.isEmpty else { return nil }
-      if picked.indices.contains(position), let slot = picked[position],
-        indices.contains(slot), self[slot].word == word, used.insert(slot).inserted
-      {
-        return slot
-      }
-      let slot = indices.first { !used.contains($0) && self[$0].word == word }
-      if let slot { used.insert(slot) }
-      return slot
     }
   }
 }

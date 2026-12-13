@@ -401,6 +401,7 @@
 .st-och-heading {
   min-width: 0;
   font: inherit;
+  text-wrap: balance;
 }
 
 .st-och-title {
@@ -552,7 +553,6 @@
 
   .st-och-heading {
     flex: 1;
-    text-wrap: balance;
   }
 
   /* A press on the row opens it; the chapter's page is the open row's last line. */
