@@ -56,7 +56,7 @@ import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.StatusMark
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.withWords
 import com.zoonk.android.ui.scaffold.TaskAside
@@ -106,7 +106,7 @@ internal fun CallFrame(
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
-    val wide = isWideLayout()
+    val wide = isWideBar()
     val bar: (@Composable () -> Unit)? =
         bottomBar?.let { bar ->
             {

@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,7 +37,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -71,6 +69,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.layoutTarget
+import com.zoonk.android.ui.components.textIconSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.spaceAfterSentence
@@ -154,10 +153,6 @@ internal class SwitchThenToday(
     }
 }
 
-/** Scales with the text, as main's `size-10` mark does with the page's font. */
-@Composable
-internal fun markDp(size: Int): Dp = with(LocalDensity.current) { size.sp.toDp() }
-
 /** A language course's flag, else its picture, else main's neutral `SubjectIcon`. */
 @Composable
 internal fun CourseMark(
@@ -166,7 +161,7 @@ internal fun CourseMark(
     languageFlag: String?,
     targetLanguage: String?,
     modifier: Modifier = Modifier,
-    size: Dp = markDp(MARK_SIZE),
+    size: Dp = textIconSize(MARK_SIZE),
 ) {
     val flag = languageFlag?.let(::flagEmoji)
     val context = LocalContext.current
@@ -235,7 +230,7 @@ internal fun LineWithIcon(
         Icon(
             painterResource(icon),
             contentDescription = null,
-            modifier = Modifier.glyphInk(icon).padding(top = 2.dp).size(markDp(ICON_SIZE)),
+            modifier = Modifier.glyphInk(icon).padding(top = 2.dp).size(textIconSize(ICON_SIZE)),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(text, color = color, style = style)
@@ -522,5 +517,5 @@ internal fun CheckLines(
     }
 }
 
-private const val MARK_SIZE = 40
-private const val ICON_SIZE = 16
+private val MARK_SIZE = 40.dp
+private val ICON_SIZE = 16.dp

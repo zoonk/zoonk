@@ -6,7 +6,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -45,6 +44,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.PlanTool
@@ -279,7 +279,7 @@ internal fun ColumnScope.ToolChoiceForm(
             if (chosen == PlanTool.Choice.SETUP) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.plan_tool_device), style = MaterialTheme.typography.titleSmall)
-                    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SelectionChips(Modifier.selectableGroup()) {
                         PlanTool.System.entries.filterNot { it == PlanTool.System.UNKNOWN_DEFAULT_OPEN_API }.forEach { option ->
                             SelectionChip(
                                 text = systemName(option.value),

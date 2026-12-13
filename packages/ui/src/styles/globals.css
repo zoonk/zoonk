@@ -888,22 +888,28 @@
       &[data-slot="question-actions"] {
         gap: 8px;
 
+        & > [data-size^="icon"],
         & > [data-slot="bottom-bar-back"] > *,
         & > [data-slot="bottom-bar-ask"] > * {
-          width: max(44px, 1.75rem);
+          width: clamp(44px, 16cqi, 1.75rem);
           height: auto;
           min-height: max(44px, 1.75rem);
           align-self: stretch;
         }
 
-        & > [data-slot="question-main-action"],
+        & > [data-enter] {
+          flex-basis: 0;
+          overflow-wrap: anywhere;
+        }
+
+        & > [data-enter],
         & > [data-slot="bottom-bar-secondary"] > [data-slot="question-dont-know"] {
           padding: 8px;
           height: auto;
           min-height: 44px;
         }
 
-        & > [data-slot="question-main-action"]:has(> [data-slot="key-hint"]) {
+        & > [data-enter]:has(> [data-slot="key-hint"]) {
           & > [data-slot="key-hint"] {
             display: none;
           }

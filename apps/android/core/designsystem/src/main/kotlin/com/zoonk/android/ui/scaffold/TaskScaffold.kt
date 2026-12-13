@@ -55,7 +55,7 @@ import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WithStatusAction
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
 
 /** What leaving a task asks first when it would leave unsent work behind, in the screen's own words. */
@@ -303,7 +303,7 @@ private fun TaskBottomBar(
     // Below a wide layout the bar keeps to the task's column, and so does its note; on one it spans the frame.
     BottomBar(
         note = note,
-        columnWidth = if (isWideLayout()) Dp.Unspecified else TASK_COLUMN_WIDTH,
+        columnWidth = if (isWideBar()) Dp.Unspecified else TASK_COLUMN_WIDTH,
         columnAtStart = spreadShows(),
         noteRoom = noteRoom,
         band = band,

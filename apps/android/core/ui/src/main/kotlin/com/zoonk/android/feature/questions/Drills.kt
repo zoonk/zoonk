@@ -35,7 +35,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.glyphInk
-import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.isWideBar
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -208,7 +208,7 @@ fun NotSureButton(
         modifier = modifier,
         enabled = enabled,
         focusableWhenDisabled = focusableWhenDisabled,
-        contentPadding = PaddingValues(horizontal = if (isWideLayout()) 16.dp else 12.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = if (isWideBar()) 16.dp else 12.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             labels.forEach { Text(it, Modifier.reservesRoom()) }
