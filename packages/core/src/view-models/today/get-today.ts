@@ -13,9 +13,9 @@ import {
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
 import { getActivityDay } from "../../learner/_utils/activity-day";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { getNextMidnight } from "../../learner/_utils/local-time";
 import { readFirstSetFinished } from "../../learner/facts/first-set-finished";
-import { readGoalMissions, readGoalNext } from "../../learner/facts/goal-next";
+import { readGoalMissions, readGoalNext, readStudyZone } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -149,11 +149,11 @@ async function readAdmittedToday({
   owned: Admitted;
   timeZone?: string;
 }): Promise<GoalTodayResult> {
-  const { goal, userId } = owned;
-  const { displayName, id, kind, title } = goal;
-  const zone = getAnswerTimeZone({ goal, timeZone });
-  const now = await getRequestInstant();
-  const today = getActivityDay({ finishedAt: now, goal, timeZone });
+  const { userId } = owned;
+  const { displayName, id, kind, title } = owned.goal;
+  const [zone, now] = await Promise.all([readStudyZone(userId, id, timeZone), getRequestInstant()]);
+  const goal = { ...owned.goal, timezone: zone };
+  const today = getActivityDay({ finishedAt: now, goal });
 
   const [next, missions, week, progress, notices, firstSetFinished] = await Promise.all([
     readGoalNext(userId, id, zone),
@@ -177,6 +177,7 @@ async function readAdmittedToday({
     status: "ready",
     today: {
       ...shown,
+      dayEndsAt: getNextMidnight({ localDate: today, timeZone: zone }).getTime(),
       focusTest,
       goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },
       lessonStatus,

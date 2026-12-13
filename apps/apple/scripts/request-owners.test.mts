@@ -172,6 +172,7 @@ const OWNERS: Record<string, string> = {
 const LOOSE_ROUTES: Record<string, string> = {};
 
 const SOURCES = path.join(import.meta.dirname, "../Zoonk");
+const CORE = path.join(import.meta.dirname, "../ZoonkCore/Sources/ZoonkCore");
 
 async function swiftFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -192,11 +193,11 @@ async function swiftFiles(directory: string): Promise<string[]> {
 }
 
 async function sources(): Promise<{ relative: string; source: string }[]> {
-  const files = await swiftFiles(SOURCES);
+  const [app, core] = await Promise.all([swiftFiles(SOURCES), swiftFiles(CORE)]);
 
   return Promise.all(
-    files.map(async (file) => ({
-      relative: path.relative(SOURCES, file),
+    [...app, ...core].map(async (file) => ({
+      relative: path.relative(file.startsWith(CORE) ? path.dirname(CORE) : SOURCES, file),
       source: await readFile(file, "utf8"),
     })),
   );
@@ -350,8 +351,8 @@ describe("request outcomes have an owner", () => {
   it("finds a loose task publishing an observable owner’s failure", () => {
     assert.deepEqual(
       screenFailuresIn(
-        `@Observable final class Action {
-      private(set) var failed = false
+        `@Observable public final class Action {
+      public private(set) var failed = false
       func apply() { Task { failed = !(await save()) } }
     }`,
         "Card.swift",

@@ -582,7 +582,7 @@ private func goalLine(_ goal: LearnerGoal) -> String? {
 
 private func examCountdown(_ goal: LearnerGoal) -> String? {
   guard goal.kind == .exam, let rawDate = goal.targetDate,
-    let examDate = ProgressDate(rawDate)?.date()
+    let examDate = ProgressDate(rawDate)?.date(in: .current)
   else { return nil }
 
   let calendar = Calendar.autoupdatingCurrent

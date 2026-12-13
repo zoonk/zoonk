@@ -1,6 +1,4 @@
 export const REQUEST_STATES: Record<string, string> = {
-  "Data/Resource.swift: Resource":
-    "A failed refresh is part of the cached read and cleared with it on replacement or a session change.",
   "Features/Activities/Code/CodeRunnerActivity.swift: CodeRunnerCanvas":
     "The run result belongs to the exercise and its code until another run or the exercise closes.",
   "Features/Onboarding/CourseStartScreen.swift: CourseStartScreen":
@@ -27,4 +25,6 @@ export const REQUEST_STATES: Record<string, string> = {
     "A call keeps its unsaved result until it saves or the call closes.",
   "Features/Voice/LiveCall/LiveCall.swift: LiveCall":
     "A dropped call keeps its reason until a new attempt or the call closes.",
+  "ZoonkCore/Data/Resource.swift: Resource":
+    "A failed refresh is part of the cached read and cleared with it on replacement or a session change.",
 };

@@ -180,7 +180,7 @@ export function screenFailuresIn(source: string, relative: string): string[] {
 
   const structs = bodies(
     code,
-    /(?:\bstruct|@Observable\s+(?:(?:@MainActor|private|final|internal|fileprivate)\s+)*class)\s+(?<name>\w+)[^{]*\{/gu,
+    /(?:\bstruct|@Observable\s+(?:(?:@MainActor|private|final|internal|fileprivate|public|package)\s+)*class)\s+(?<name>\w+)[^{]*\{/gu,
   );
 
   return structs.flatMap((view) => {
@@ -202,7 +202,7 @@ export function screenFailuresIn(source: string, relative: string): string[] {
     const state = [
       ...own.matchAll(
         owner
-          ? /^\s*(?:(?:private|fileprivate|internal|public)(?:\(set\))?\s+)?var\s+(?<name>\w+)(?<declaration>[^\n]*)/gmu
+          ? /^\s*(?:(?:private|fileprivate|internal|public|package)(?:\(set\))?\s+)*var\s+(?<name>\w+)(?<declaration>[^\n]*)/gmu
           : /@State\s+(?:(?:private|fileprivate|internal|public)(?:\(set\))?\s+)?var\s+(?<name>\w+)(?<declaration>[^\n]*)/gu,
       ),
     ];

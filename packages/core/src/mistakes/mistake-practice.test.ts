@@ -1,7 +1,11 @@
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import {
+  attemptFixture,
+  learnerSkillFixture,
+  mistakeFixture,
+} from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
@@ -626,7 +630,7 @@ describe(answerMistakePractice, () => {
     ).resolves.toMatchObject({ status: "open" });
   });
 
-  it("counts the practice day in the learner's stored zone for the run and its answers alike", async () => {
+  it("keeps the day of a real miss when another device is already on tomorrow", async () => {
     freezeClock();
     vi.setSystemTime(new Date("2026-11-11T01:00:00Z"));
 
@@ -634,8 +638,16 @@ describe(answerMistakePractice, () => {
     const goal = await goalFixture({ timezone: "America/Sao_Paulo", userId: user.id });
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
+    const miss = await attemptFixture({
+      answeredAt: new Date("2026-11-10T12:00:00Z"),
+      isCorrect: false,
+      itemId: original.id,
+      userId: user.id,
+    });
+
     const mistake = await mistakeFixture({
-      createdAt: new Date("2026-11-10T12:00:00Z"),
+      attemptId: miss.id,
+      createdAt: miss.answeredAt,
       itemId: original.id,
       skillId: skill.id,
       userId: user.id,
