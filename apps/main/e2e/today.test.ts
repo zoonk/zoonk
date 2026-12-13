@@ -12,7 +12,7 @@ import { CHAPTERS, createStudySet, findTodayStart, seedMockStop } from "./study-
 const RETIRED_PLAN_WORDS = /\b(?:behind|missed|catch up|days ahead|rest day|minutes a day)\b/iu;
 
 test.describe("Today", () => {
-  test("a different local day updates the week and keeps the same open lesson", async ({
+  test("previews the new local day without moving the goal or changing the open lesson", async ({
     browser,
   }) => {
     const storedZone = "Etc/GMT+12";
@@ -37,7 +37,7 @@ test.describe("Today", () => {
 
     await expect(first).toHaveURL(/\/today$/u);
 
-    const nextLesson = first.getByRole("link", { exact: true, name: "Finding the new price" });
+    const nextLesson = first.getByRole("link", { name: "Finding the new price" });
     const nextHref = await nextLesson.getAttribute("href");
 
     // The server has no test clock. Put the activity on an earlier day before opening Today again.
@@ -49,6 +49,8 @@ test.describe("Today", () => {
 
     await prisma.$transaction([
       prisma.attempt.updateMany({ data: { localDate: past }, where: { userId: user.id } }),
+      prisma.dailyProgress.updateMany({ data: { date: past }, where: { userId: user.id } }),
+      prisma.learningEvent.updateMany({ data: { localDate: past }, where: { userId: user.id } }),
       prisma.studySessionBlock.updateMany({
         data: { finishedOn: past },
         where: { session: { goalId: goal.id } },
@@ -64,22 +66,16 @@ test.describe("Today", () => {
     const page = await context.newPage();
     await page.goto("/today");
 
-    await expect
-      .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-        return saved.timezone;
-      })
-      .toBe(deviceZone);
-
     const weekday = new Intl.DateTimeFormat("en", { timeZone: "UTC", weekday: "long" }).format(
       deviceDay,
     );
 
     await expect(page.getByRole("img", { name: "1 of 3 done" })).toBeVisible();
 
-    await expect(
-      page.getByRole("link", { exact: true, name: "Finding the new price" }),
-    ).toHaveAttribute("href", nextHref ?? "");
+    await expect(page.getByRole("link", { name: "Finding the new price" })).toHaveAttribute(
+      "href",
+      nextHref ?? "",
+    );
 
     await expect(page.getByRole("main")).not.toContainText(RETIRED_PLAN_WORDS, {
       useInnerText: true,
@@ -89,6 +85,49 @@ test.describe("Today", () => {
 
     await expect(page.getByText(`${weekday}: today`, { exact: true })).toBeAttached();
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(1);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      timezone: storedZone,
+    });
+
+    await context.close();
+  });
+
+  test("a returning tab shows the new local day before Start saves the zone", async ({
+    browser,
+  }) => {
+    const home = "Etc/GMT+12";
+    const away = "Pacific/Kiritimati";
+    const { goal, lesson, user } = await createStudySet({ goal: { timezone: home } });
+    const context = await browser.newContext({ storageState: user.storageState, timezoneId: "" });
+    const page = await context.newPage();
+    const device = await context.newCDPSession(page);
+
+    const markedToday = (timeZone: string) => {
+      const day = new Intl.DateTimeFormat("en", { timeZone, weekday: "long" }).format(new Date());
+      return page.getByText(`${day}: today`, { exact: true });
+    };
+
+    const savedGoal = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await device.send("Emulation.setTimezoneOverride", { timezoneId: home });
+    await page.goto("/today");
+    await page.getByRole("button", { exact: true, name: "This week" }).click();
+
+    await expect(markedToday(home)).toBeAttached();
+
+    await device.send("Emulation.setTimezoneOverride", { timezoneId: away });
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+    await expect(markedToday(away)).toBeAttached();
+    await expect(savedGoal()).resolves.toMatchObject({ timezone: home });
+
+    await page.keyboard.press("Escape");
+    const started = waitForLessonStart(page, lesson.id);
+    await findTodayStart(page).click();
+    await started;
+
+    await expect(savedGoal()).resolves.toMatchObject({ timezone: away });
 
     await context.close();
   });
@@ -134,6 +173,10 @@ test.describe("Today", () => {
         .getByRole("region", { name: "Percentages" })
         .getByRole("button", { name: /^Review\b/u }),
     ).toBeVisible();
+
+    await expect(
+      today.getByRole("link", { name: /^Discounts in your head\s*, done$/u }),
+    ).toHaveAttribute("href", /\/learn\/[^?]+\?from=%2Ftoday$/u);
 
     await today.close();
 
@@ -196,7 +239,7 @@ test.describe("Today", () => {
     const set = main.getByRole("region", { name: "Percentages" });
 
     await expect(set.getByRole("img", { name: "0 of 3 done" })).toBeVisible();
-    await expect(set.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+    await expect(set.getByRole("link", { name: lesson.title })).toBeVisible();
     await expect(main.getByText(withdrawn, { exact: true })).toBeHidden();
     await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });
     await expect(readPlan()).resolves.toStrictEqual(before);
@@ -250,14 +293,17 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
   const page = await openAs(browser, user);
   await page.goto("/today");
 
-  await expect(page.getByRole("button", { name: /^Mock exam\b/u })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^Mock exam\b.*, counts toward a mission$/u }),
+  ).toBeVisible();
+
   await expect(page.getByText("Then: Percentages", { exact: true })).toBeVisible();
   await expect(findTodayStart(page)).toHaveAccessibleName("Start");
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
   await expect(page.getByRole("region", { name: "Percentages" })).toBeVisible();
-  await expect(page.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
   await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeHidden();
 
   await expect(

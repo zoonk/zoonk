@@ -89,6 +89,7 @@ export function OnboardingPageBar({
                 bar.onClose?.();
                 return null;
               }}
+              className="lg:@min-[50rem]/onboarding:[--edge-under:0px]"
               busy={bar.leave?.busy}
               disabled={bar.leave?.disabled}
               href={backHref}

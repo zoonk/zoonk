@@ -80,7 +80,7 @@ function formatHomeCountry({ language, learnerHomeCountry }: GenerateExampleLine
 function buildUserPrompt(params: GenerateExampleLinesParams): string {
   return `
     LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
-${formatLocalContext({ country: params.country, language: params.language })}
+${formatLocalContext({ country: params.country, language: params.language, shared: false })}
     HOME_COUNTRY: ${formatHomeCountry(params)}
 
 SCREENS:

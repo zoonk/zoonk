@@ -3,16 +3,14 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getObjectiveSectionNames, getSittingShares } from "./exam-parts";
 import { getObjectiveSections } from "./mock-day-sections";
 import { type MockFormat, getAreaFormat } from "./mock-format-mix";
-import { toSubjectCandidates } from "./mock-option-plan";
 import { type MockOption, findAreaSubject, getSubjectShares } from "./mock-options";
 import {
   type MockCandidate,
   type MockPlan,
   countPlannedQuestions,
-  getMockDays,
   getPlannedItemIds,
-  planMock,
 } from "./mock-plan";
+import { type SubjectSkills, seatEveryFormat } from "./mock-seated-formats";
 
 /** `isQuantitative` is false for a skill whose numeric questions came back empty. */
 export type MockWritingSkill = { area: string | null; id: string; isQuantitative?: boolean | null };
@@ -117,75 +115,20 @@ function listShortFormats(input: {
     .filter((format) => writable.includes(format));
 }
 
-type SubjectSkills = { name: string; skillIds: readonly string[] };
-
-/** What the paper seats from each subject when every subject has more questions than it needs. */
-function seatEverySubject({
-  format,
-  plan,
-  size,
-  structure,
-  subjects,
-}: {
-  format: MockFormat;
-  plan: MockPlan;
-  size: number;
-  structure: ExamStructure | null;
-  subjects: readonly SubjectSkills[];
-}): Map<string, number> {
-  // Interleaved, so subjects the notice doesn't count share what's left, as a real bank would.
-  const bank = Array.from({ length: size }, (_, index) =>
-    subjects.map(({ name, skillIds }): MockCandidate => ({
-      answered: false,
-      area: name,
-      difficulty: null,
-      format: format.key,
-      itemFormat: "multipleChoice",
-      itemId: `${name}#${index}`,
-      skillId: skillIds[index % skillIds.length] ?? name,
-    })),
-  ).flat();
-
-  const seated = planMock({
-    adaptive: false,
-    candidates: toSubjectCandidates({ candidates: bank, structure }),
-    fullLength: plan.fullLength,
-    mockNumber: Math.max(0, getMockDays(structure).indexOf(plan.day)),
-    structure,
-    subjectShares: getSubjectShares(structure),
-  });
-
-  const subjectOf = new Map(bank.map((candidate) => [candidate.itemId, candidate.area]));
-  const counts = Map.groupBy(getPlannedItemIds(seated), (itemId) => subjectOf.get(itemId));
-
-  return new Map(subjects.map(({ name }) => [name, counts.get(name)?.length ?? 0]));
-}
-
-/**
- * How many of a format's questions each subject's skills write. A one-format paper (`seated`) gets
- * what it seats, so one pass fills it; otherwise each subject's share of the format.
- */
+/** How many of a format's questions each subject's skills write: each subject's share of the format. */
 function getSubjectQuotas({
-  format,
   option,
   plan,
-  seated,
   size,
   structure,
   subjects,
 }: {
-  format: MockFormat;
   option: Pick<MockOption, "questions"> & Partial<Pick<MockOption, "kind">>;
   plan: MockPlan;
-  seated: boolean;
   size: number;
   structure: ExamStructure | null;
   subjects: readonly SubjectSkills[];
 }): Map<string, number> {
-  if (seated) {
-    return seatEverySubject({ format, plan, size, structure, subjects });
-  }
-
   const shares = getSittingShares({
     allSections: option.kind === "area" ? [] : getObjectiveSectionNames(structure),
     asked: getObjectiveSections(structure)
@@ -228,6 +171,11 @@ export function getMockQuestionsShortfall({
   structure: ExamStructure | null;
 }): MockFormatShortfall[] {
   const shortFormats = new Set(listShortFormats({ candidates, mix, option, plan }));
+
+  if (shortFormats.size === 0) {
+    return [];
+  }
+
   const selected = new Set(getPlannedItemIds(plan));
 
   const fresh = candidates.filter(
@@ -240,41 +188,71 @@ export function getMockQuestionsShortfall({
 
   let remaining = onlyMissing ? Math.max(0, demand - fresh.length) : Number.POSITIVE_INFINITY;
 
-  return countFormats({ candidates, mix, option, plan }).flatMap(({ format, needed, wanted }) => {
-    const eligible = skills.flatMap((skill) => {
-      const own = getAreaFormat({ area: skill.area, format, structure });
+  const areas = [...new Set(skills.map((skill) => skill.area))];
 
-      return own !== null && canWrite({ candidates, format: own, skill })
-        ? [{ format: own, skill }]
-        : [];
+  const names = new Map(
+    areas.map((area) => [area, area ? (findAreaSubject({ area, structure })?.name ?? area) : ""]),
+  );
+
+  const subjectOf = (skill: MockWritingSkill) => names.get(skill.area) ?? "";
+
+  const subjects = [...Map.groupBy(skills, subjectOf)].map(([name, group]) => ({
+    name,
+    skillIds: group.map((skill) => skill.id),
+  }));
+
+  const writersFor = (format: MockFormat) => {
+    const formats = new Map(
+      areas.map((area) => [area, getAreaFormat({ area, format, structure })]),
+    );
+
+    const eligible = skills.flatMap((skill) => {
+      const own = formats.get(skill.area);
+      return own && canWrite({ candidates, format: own, skill }) ? [{ format: own, skill }] : [];
     });
 
+    return Map.groupBy(eligible, ({ skill }) => subjectOf(skill));
+  };
+
+  const writers = new Map(mix.map((format) => [format, writersFor(format)]));
+
+  // An area mock and skills outside any subject have no paper to seat, so they split by shares.
+  const seated =
+    option.kind === "area" || subjects.some(({ name }) => !name)
+      ? null
+      : seatEveryFormat({
+          canSeat: (name, format) => writers.get(format)?.has(name) ?? false,
+          mix,
+          plan,
+          size: demand,
+          structure,
+          subjects,
+        });
+
+  return countFormats({ candidates, mix, option, plan }).flatMap(({ format, needed, wanted }) => {
+    const bySubject = writers.get(format);
     const size = plan.formatsWanted ? wanted : needed;
 
-    if (!shortFormats.has(format) || eligible.length === 0 || size === 0) {
+    if (!shortFormats.has(format) || !bySubject?.size || size === 0) {
       return [];
     }
 
-    const bySubject = Map.groupBy(eligible, ({ skill }) =>
-      skill.area ? (findAreaSubject({ area: skill.area, structure })?.name ?? skill.area) : "",
-    );
+    const eligibleSubjects = [...bySubject.entries()];
 
-    const subjects = [...bySubject.entries()];
+    const quotas =
+      seated?.get(format.key) ??
+      getSubjectQuotas({
+        option,
+        plan,
+        size,
+        structure,
+        subjects: eligibleSubjects.map(([name, group]) => ({
+          name,
+          skillIds: group.map(({ skill }) => skill.id),
+        })),
+      });
 
-    const quotas = getSubjectQuotas({
-      format,
-      option,
-      plan,
-      seated: mix.length === 1 && option.kind !== "area" && !structure?.mock?.adaptive,
-      size,
-      structure,
-      subjects: subjects.map(([name, group]) => ({
-        name,
-        skillIds: group.map(({ skill }) => skill.id),
-      })),
-    });
-
-    const writes = subjects.flatMap(([name, group]) => {
+    const writes = eligibleSubjects.flatMap(([name, group]) => {
       const quota = quotas.get(name) ?? 0;
 
       const held = group.map(

@@ -1,53 +1,78 @@
 import "server-only";
-import { MemoryCategory, type MemoryFact, prisma } from "@zoonk/db";
-import { type MemoryCandidate } from "./memory-candidates";
+import { type MemoryFact, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { toTextSearch, toTextSearchSql } from "../../library/identity/_utils/text-search-sql";
+import { MAX_FACTS_CHECKED } from "../memory-limits";
+import { isSameStatement } from "./memory-candidates";
 import { currentFactsWhere } from "./memory-fact-view";
-import { searchMemoryFactIds } from "./search-memory-facts";
 
-const MAX_RELATED = 8;
+const RECONCILE_BATCH_SIZE = 8;
+const REPEAT_PAGE_SIZE = 100;
 
-const MAX_OTHER_CATEGORY_MATCHES = 3;
+export type ReconcileTarget = Pick<MemoryFact, "id" | "statement">;
 
-async function findOtherCategoryMatches({
-  candidate,
-  language,
-  now,
-  userId,
-}: {
-  candidate: MemoryCandidate;
-  language: string;
-  now: Date;
-  userId: string;
-}): Promise<MemoryFact[]> {
-  const ids = await searchMemoryFactIds({
-    categories: Object.values(MemoryCategory).filter((category) => category !== candidate.category),
-    language,
-    limit: MAX_OTHER_CATEGORY_MATCHES,
-    now,
-    terms: candidate.statement.split(/\s+/u),
-    userId,
+type Scope = { now: Date; userId: string };
+
+type Comparison = Scope & { language: string; statement: string };
+
+export async function findRepeatedFact(
+  input: Scope & { before?: string; statement: string; client?: TransactionClient },
+): Promise<ReconcileTarget | null> {
+  const facts = await (input.client ?? prisma).memoryFact.findMany({
+    orderBy: { id: "desc" },
+    select: { id: true, statement: true },
+    take: REPEAT_PAGE_SIZE,
+    where: { ...currentFactsWhere(input), ...(input.before && { id: { lt: input.before } }) },
   });
 
-  const facts = await prisma.memoryFact.findMany({ where: { id: { in: ids }, userId } });
-  return ids.flatMap((id) => facts.find((fact) => fact.id === id) ?? []);
+  const match = facts.find((fact) => isSameStatement(fact.statement, input.statement));
+  const last = facts.at(-1);
+
+  if (match || !last || facts.length < REPEAT_PAGE_SIZE) {
+    return match ?? null;
+  }
+
+  return findRepeatedFact({ ...input, before: last.id });
 }
 
-export async function findRelatedMemoryFacts(params: {
-  candidate: MemoryCandidate;
-  language: string;
-  now: Date;
-  userId: string;
-}): Promise<MemoryFact[]> {
-  const { candidate, now, userId } = params;
+/** Take one note from each category before a second, so a busy category cannot crowd out the rest. */
+async function comparisonIds({ language, now, statement, userId }: Comparison) {
+  const search = toTextSearch({ language, terms: statement.split(/\s+/u) });
 
-  const [sameCategory, others] = await Promise.all([
-    prisma.memoryFact.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_RELATED,
-      where: { ...currentFactsWhere({ now, userId }), category: candidate.category },
-    }),
-    findOtherCategoryMatches(params),
-  ]);
+  const rank = search
+    ? toTextSearchSql({
+        document: { language: sql`${language}`, parts: sql`ARRAY[statement]` },
+        search,
+      }).rank
+    : sql`0`;
 
-  return [...sameCategory.slice(0, MAX_RELATED - others.length), ...others];
+  const rows = await prisma.$queryRaw<Pick<MemoryFact, "id">[]>`
+    WITH eligible AS (
+      SELECT id, category, created_at, ${rank} AS score FROM memory_facts
+      WHERE user_id = ${userId}::uuid AND status = 'active'
+        AND (expires_at IS NULL OR expires_at > ${now})
+    ), selected AS (
+      SELECT id, score, created_at FROM eligible
+      ORDER BY row_number() OVER (PARTITION BY category ORDER BY score DESC, created_at DESC, id DESC),
+               score DESC, created_at DESC, id DESC
+      LIMIT ${MAX_FACTS_CHECKED}
+    )
+    SELECT id FROM selected ORDER BY score DESC, created_at DESC, id DESC`;
+
+  return rows.map((row) => row.id);
+}
+
+export async function findRelatedMemoryFacts(scope: Comparison & { remainingIds?: string[] }) {
+  const ids = scope.remainingIds ?? (await comparisonIds(scope));
+  const batch = ids.slice(0, RECONCILE_BATCH_SIZE);
+
+  const facts =
+    batch.length === 0
+      ? []
+      : await prisma.memoryFact.findMany({
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          select: { category: true, id: true, statement: true },
+          where: { ...currentFactsWhere(scope), id: { in: batch } },
+        });
+
+  return { facts, remainingIds: ids.slice(RECONCILE_BATCH_SIZE) };
 }

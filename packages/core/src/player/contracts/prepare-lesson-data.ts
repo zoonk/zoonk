@@ -12,6 +12,7 @@ import {
   buildWordBankOptions,
 } from "./build-word-bank-options";
 import { type ExerciseKind, isExerciseKind } from "./exercise-content";
+import { hideMatchPairs } from "./match-order";
 import { type ReadingPromptWord, buildReadingPromptWords } from "./reading-prompt-words";
 import { stableOrder } from "./stable-order";
 import {
@@ -184,11 +185,13 @@ function buildMatchColumnsRightItems(step: SerializedStep): string[] {
 
   const content = parseStepContent("matchColumns", step.content);
 
-  return stableOrder({
+  const right = stableOrder({
     items: content.pairs.map((pair) => pair.right),
     key: `${step.id}:matchColumns`,
-    text: (right) => right,
+    text: (label) => label,
   });
+
+  return hideMatchPairs({ pairs: content.pairs, right });
 }
 
 function buildStepReadingPromptWords({

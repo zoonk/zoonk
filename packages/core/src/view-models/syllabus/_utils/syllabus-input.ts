@@ -15,8 +15,10 @@ export type NoticeSubject = {
   name: string;
   /** Selected option folded into its parent notice subject, rather than displayed separately. */
   partOf?: string | null;
+  qualifyingParts?: SyllabusView["subjects"][number]["qualifyingParts"];
   questions: number | null;
   share: number | null;
+  weight?: number | null;
   shortName: string | null;
   /** How often past exams asked each of its topics, by the topic's words, where something says. */
   topicFrequency?: ReadonlyMap<string, TopicFrequencyLevel>;

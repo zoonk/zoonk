@@ -3,7 +3,7 @@
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { PencilIcon } from "lucide-react";
+import { PencilIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../../_components/save-error";
@@ -188,7 +188,15 @@ function RowFact({ row }: { row: Row }) {
       </span>
 
       {(row.note || row.source) && (
-        <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+        <span
+          className={cn(
+            "flex text-xs",
+            row.warning
+              ? "text-warning-text items-start gap-1.5"
+              : "text-muted-foreground flex-wrap items-center gap-x-2 gap-y-0.5",
+          )}
+        >
+          {row.warning && <TriangleAlertIcon aria-hidden="true" className="size-4 shrink-0" />}
           {row.note}
           {row.note && row.source && <span aria-hidden="true">{" · "}</span>}
           {row.source && <SourceLink source={row.source} />}
@@ -198,7 +206,7 @@ function RowFact({ row }: { row: Row }) {
   );
 }
 
-export function UnderstoodFactItem({ row }: { row: Row }) {
+export function UnderstoodFactItem({ children, row }: { children?: React.ReactNode; row: Row }) {
   return (
     <li className={FACT_ROW_CLASS}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:contents">
@@ -207,6 +215,7 @@ export function UnderstoodFactItem({ row }: { row: Row }) {
           <RowFact row={row} />
         </div>
       </div>
+      {children}
     </li>
   );
 }

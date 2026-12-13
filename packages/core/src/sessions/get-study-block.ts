@@ -30,6 +30,7 @@ import {
   type BlockPayload,
   type SayItLesson,
   getBlockItemIds,
+  getBlockOrder,
   readBlockPayload,
   readSayItLesson,
 } from "./block-payload";
@@ -294,7 +295,7 @@ export async function loadStudyBlock(
             ...toSessionQuestion({
               blockId,
               item,
-              keepsStoredOrder: !payload.shufflesOptions,
+              ...getBlockOrder(payload),
               revealMatchKey: owned.block.kind === "review" && Boolean(capsule),
             }),
             answered: answered.get(itemId) ?? null,

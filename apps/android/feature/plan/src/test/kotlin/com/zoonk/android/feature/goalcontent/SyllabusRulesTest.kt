@@ -5,6 +5,13 @@ import org.junit.Test
 
 class SyllabusRulesTest {
     @Test
+    fun theRevealCountsOnlyKeptExamSubjectsAndUsesPhasesForOtherGoals() {
+        val syllabus = examSyllabus(strategy = true)
+        assertEquals(listOf("Essay", "Natural sciences", "Study skills", "Exam strategy"), syllabus.revealSubjects.map { it.shortName })
+        assertEquals(emptyList<String>(), modulesSyllabus().revealSubjects.map { it.shortName })
+    }
+
+    @Test
     fun subjectsWithNoHeadingComeFirstAndOptionalStudyLast() {
         val groups = groupSubjects(examSyllabus(strategy = true).subjects, modules = false)
 

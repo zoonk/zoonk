@@ -22,7 +22,7 @@ export const BUDDY_COLUMN_CLASS =
 const PERCENT = 100;
 
 const HEADER_LINK_CLASS =
-  "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex items-center rounded-md font-mono text-xs tabular-nums outline-none focus-visible:ring-[3px]";
+  "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex min-h-control min-w-control items-center justify-center rounded-md font-mono text-xs tabular-nums outline-none focus-visible:ring-[3px]";
 
 export type BuddyCollectionCounts = { pairs: number; wins: number };
 
@@ -57,7 +57,7 @@ function BuddyCollectionDoor({
   return (
     <LearnLink
       aria-label={said.filter(Boolean).join(", ")}
-      className={cn(HEADER_LINK_CLASS, "hit-area relative gap-4")}
+      className={cn(HEADER_LINK_CLASS, "gap-4")}
       data-slot="buddy-collection"
       href={href}
     >
@@ -89,11 +89,7 @@ function BuddyEnergy({
   const formatShare = useFormatShare();
 
   return (
-    <LearnLink
-      className={cn(HEADER_LINK_CLASS, "hit-area relative gap-2")}
-      data-slot="buddy-energy"
-      href={href}
-    >
+    <LearnLink className={cn(HEADER_LINK_CLASS, "gap-2")} data-slot="buddy-energy" href={href}>
       <span className="sr-only">{t("{buddy}'s Energy", { buddy: name })}</span>
       <EnergyBattery
         className="w-8 group-has-[[data-slot=message][data-align=end]]/buddy:w-7"
@@ -127,12 +123,12 @@ export function BuddyHeader({
 }) {
   return (
     <header
-      className="flex flex-col items-center gap-2 pt-2 group-has-[[data-slot=message][data-align=end]]/buddy:flex-row group-has-[[data-slot=message][data-align=end]]/buddy:gap-2.5 group-has-[[data-slot=message][data-align=end]]/buddy:border-b group-has-[[data-slot=message][data-align=end]]/buddy:pt-0 group-has-[[data-slot=message][data-align=end]]/buddy:pb-3"
+      className="flex flex-col items-center gap-2 pt-2 group-has-[[data-slot=message][data-align=end]]/buddy:flex-row group-has-[[data-slot=message][data-align=end]]/buddy:flex-wrap group-has-[[data-slot=message][data-align=end]]/buddy:gap-2.5 group-has-[[data-slot=message][data-align=end]]/buddy:border-b group-has-[[data-slot=message][data-align=end]]/buddy:pt-0 group-has-[[data-slot=message][data-align=end]]/buddy:pb-3 [@media(max-height:44rem)]:gap-0 [@media(max-height:44rem)]:pt-0"
       data-slot="buddy-header"
     >
       <BuddyArt
         buddy={buddy}
-        className="mb-1 [--buddy-height:7.5rem] group-has-[[data-slot=message][data-align=end]]/buddy:hidden"
+        className="mb-1 [--buddy-height:min(7.5rem,20dvh)] group-has-[[data-slot=message][data-align=end]]/buddy:hidden"
         fit="ink"
       />
       <BuddyArt
@@ -145,7 +141,10 @@ export function BuddyHeader({
         {nameMenu}
       </div>
       {(collection || energyHref) && (
-        <div className="flex items-center gap-5" data-slot="buddy-header-readouts">
+        <div
+          className="flex max-w-full flex-wrap items-center justify-center gap-x-2"
+          data-slot="buddy-header-readouts"
+        >
           {collection && (
             <BuddyCollectionDoor collection={collection.counts} href={collection.href} />
           )}

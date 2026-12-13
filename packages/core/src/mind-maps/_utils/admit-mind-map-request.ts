@@ -9,7 +9,7 @@ import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getPrivateMindMapIdentityKey } from "../../library/identity/kinds/mind-map-identity";
-import { isDrawnOrDrawing } from "./mind-map-view";
+import { isDrawnOrDrawing, releaseEndedDrawing } from "./standalone-map-run";
 
 /** A submit as the server reads it: `inputHash` is its identity, `sourceIds` the files it may read now. */
 export type SentRequest = {
@@ -103,7 +103,7 @@ async function createMaterialMap({
   const map = await transaction.mindMap.findUniqueOrThrow({ where: { id: locked?.id } });
   const now = new Date();
 
-  if (!isDrawnOrDrawing({ map, now })) {
+  if (!isDrawnOrDrawing(map)) {
     const { decision } = await claimUsageInWrite({
       kind: "mindMap",
       targetId: map.id,
@@ -163,6 +163,15 @@ export async function admitRequest({
   viewer: EntitlementViewer;
 }): Promise<{ id: string; status: "admitted" } | { decision: RefusedUsage; status: "refused" }> {
   const id = randomUUID();
+
+  if (sent.sourceIds.length > 0) {
+    const identityKey = getPrivateMindMapIdentityKey({
+      inputHash: sent.inputHash,
+      ownerId: viewer.userId,
+    });
+
+    await releaseEndedDrawing({ languageIdentity: { identityKey, language: sent.language } });
+  }
 
   const admitted = await writeLearnerChange<
     { id: string; status: "admitted" },

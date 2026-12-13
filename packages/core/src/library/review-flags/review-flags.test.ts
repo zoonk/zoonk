@@ -207,6 +207,7 @@ describe("the flag sweep", () => {
       {
         article: { reference: "Art. 13", text: expect.stringContaining("trinta dias") },
         citation: "Lei nº 8.112, Art. 13",
+        country: null,
         format: "trueFalse",
         itemIds: [drill.id],
         language: "pt",
@@ -222,6 +223,44 @@ describe("the flag sweep", () => {
         style: "cebraspe",
       },
     ]);
+  });
+
+  it("keeps drills on the same article separate by language and exam country", async () => {
+    const { drill, law } = await lawWithDependents();
+
+    const [brazil, portugal] = await Promise.all([
+      examBlueprintFixture({ country: "BR" }),
+      examBlueprintFixture({ country: "PT" }),
+    ]);
+
+    const shared = {
+      format: drill.format,
+      generatedAt: drill.generatedAt,
+      skillId: drill.skillId,
+      sourceCitation: drill.sourceCitation,
+      sourceId: law.id,
+    };
+
+    const [br, pt, en] = await Promise.all([
+      itemFixture({ ...shared, examBlueprintId: brazil.id, language: "pt" }),
+      itemFixture({ ...shared, examBlueprintId: portugal.id, language: "pt" }),
+      itemFixture({ ...shared, examBlueprintId: portugal.id, language: "en" }),
+    ]);
+
+    const notice = await noticeFor(law.id);
+    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
+    const { drillGroups } = await prepareFlaggedContent({ flagIds: flags.map(({ id }) => id) });
+
+    expect(drillGroups).toHaveLength(4);
+
+    expect(drillGroups).toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ country: null, itemIds: [drill.id], language: "pt" }),
+        expect.objectContaining({ country: "BR", itemIds: [br.id], language: "pt" }),
+        expect.objectContaining({ country: "PT", itemIds: [pt.id], language: "pt" }),
+        expect.objectContaining({ country: "PT", itemIds: [en.id], language: "en" }),
+      ]),
+    );
   });
 
   it("writes a law's new drill in place of the flagged one and resolves its flag", async () => {
@@ -255,7 +294,6 @@ describe("the flag sweep", () => {
         }),
       ],
       group,
-      optionCount: 4,
       provenance: { ...PROVENANCE, generatedAt: new Date().toISOString(), runId: "drills-run" },
     });
 
@@ -295,7 +333,6 @@ describe("the flag sweep", () => {
       replaceFlaggedDrills({
         drills: [],
         group,
-        optionCount: 4,
         provenance: { ...PROVENANCE, generatedAt: new Date().toISOString() },
       }),
     ).resolves.toBe(0);
