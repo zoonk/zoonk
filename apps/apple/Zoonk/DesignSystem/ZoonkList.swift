@@ -19,7 +19,10 @@ struct ZoonkList<Content: View>: View {
 
   var body: some View {
     ScrollViewReader { scroll in
-      list.environment(\.listScroll, scroll)
+      Group(sections: content) { sections in
+        list(sections)
+      }
+      .environment(\.listScroll, scroll)
     }
     // In a sheet the list stands on the page's surface, as main's drawer does: below full height
     // the sheet is glass, and its rows' words would sit on the page under it.
@@ -38,7 +41,7 @@ struct ZoonkList<Content: View>: View {
     .headsPage()
   }
 
-  private var list: some View {
+  private func list(_ sections: SectionCollection) -> some View {
     let margin = rowMargin
     return List {
       // Row and section traits reach a list's rows only from inside it. A separator tint set here
@@ -46,8 +49,24 @@ struct ZoonkList<Content: View>: View {
       // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
-      ForEach(sections: content) { section in
+      ForEach(sections) { section in
         Section {
+          // A plain list pins its header. Keep the title in the scrollable rows, with any
+          // actions in the title responding independently of the rest of the row.
+          if !section.header.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+              section.header
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.borderless)
+            .layoutSectionText()
+            .listRowInsets(.horizontal, margin)
+            .listRowInsets(.top, section.id == sections.first?.id ? listSectionGap + 8 : 10)
+            .listRowInsets(.bottom, 10)
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+          }
+
           ForEach(subviews: section.content) { row in
             row
               .background {
@@ -68,8 +87,6 @@ struct ZoonkList<Content: View>: View {
               }
               .rowLabelColumn()
           }
-        } header: {
-          section.header
         } footer: {
           section.footer
         }

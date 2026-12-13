@@ -17,13 +17,13 @@ struct PlanFocusRow: View {
         // Names too long to sit beside the title go under it, so the title never squeezes.
         ViewThatFits(in: .horizontal) {
           ListRow(title) {
-            Image(systemName: "target")
+            RowSymbol("target")
           } trailing: {
             Text(verbatim: names)
           }
 
           ListRow(title, description: Text(verbatim: names)) {
-            Image(systemName: "target")
+            RowSymbol("target")
           }
         }
         .disclosureChevron()

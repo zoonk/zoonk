@@ -137,7 +137,7 @@ private struct TodayStartGoal: View {
         .tint(.primary)
         .currentRow()
       } header: {
-        Text("Quick explanation", tableName: "Today")
+        SectionTitle(Text("Quick explanation", tableName: "Today"))
       }
     }
 
