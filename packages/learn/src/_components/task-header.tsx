@@ -107,16 +107,30 @@ export function getTaskMainAction(): HTMLElement | null {
  * or to the task's body: left on "…", Enter would open the menu again when the learner means "go
  * on". Anywhere else focus returns to "…", as after every menu.
  */
-function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | true {
-  if (!trigger?.closest("[data-task-header]")) {
+function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | boolean {
+  const header = trigger?.closest("[data-task-header]");
+
+  if (!header) {
     return true;
   }
 
-  return (
-    getTaskMainAction() ??
-    document.querySelector<HTMLElement>("[data-slot='task-frame-body']") ??
-    true
-  );
+  const action = getTaskMainAction();
+
+  if (action) {
+    return action;
+  }
+
+  const body = header.parentElement?.querySelector<HTMLElement>('[data-slot="task-frame-body"]');
+  const handles = body?.querySelectorAll<SVGElement>('svg [role="slider"][tabindex="0"]');
+  const handle = handles && [...handles].find((element) => element.getClientRects().length > 0);
+
+  // The menu follows the body's first tab stop but can only focus HTML elements itself.
+  if (handle) {
+    handle.focus({ preventScroll: true });
+    return false;
+  }
+
+  return body ?? true;
 }
 
 /**
@@ -129,8 +143,7 @@ export function TaskHeaderMenu({
   label,
   onOpenChange,
   row = false,
-  ...content
-}: Pick<React.ComponentProps<typeof DropdownMenuContent>, "finalFocus"> & {
+}: {
   children: React.ReactNode;
   label?: string;
   onOpenChange?: (open: boolean) => void;
@@ -163,7 +176,6 @@ export function TaskHeaderMenu({
       <DropdownMenuContent
         align="end"
         finalFocus={() => getFocusAfterMenu(trigger.current)}
-        {...content}
         className="w-64"
       >
         {children}

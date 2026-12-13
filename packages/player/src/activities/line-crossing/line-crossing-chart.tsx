@@ -4,7 +4,7 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { ActivityPlot, usePlotScales } from "../_components/activity-plot";
+import { ActivityPlot, fitPlotHeight, usePlotScales } from "../_components/activity-plot";
 import { estimatedLabelWidth } from "../_utils/drawing-label";
 import { PLOT_TICK_ROOM, TICK_GAP } from "../_utils/plot-ticks";
 import { LineHandle } from "./line-crossing-handle";
@@ -294,7 +294,7 @@ export function LineCrossingChart(props: Parameters<typeof LineCrossingPlot>[0])
       className="**:data-[slot^=plot-axis-title]:text-[min(0.75rem,18px)] [&_svg]:text-[min(0.75rem,18px)]"
       xLabel={props.xLabel}
       yLabel={props.yLabel}
-      height={PLOT_HEIGHT}
+      height={props.axis === "vertical" ? PLOT_HEIGHT : fitPlotHeight(PLOT_HEIGHT)}
       padding={{
         ...PADDING,
         left: Math.max(

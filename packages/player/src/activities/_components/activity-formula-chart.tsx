@@ -10,6 +10,7 @@ import {
   ActivityPlotGridY,
   ActivityPlotGuide,
   ActivityPlotLine,
+  fitPlotHeight,
   usePlotScales,
 } from "./activity-plot";
 import { ActivityPlotAxisX } from "./activity-plot-axis";
@@ -173,7 +174,7 @@ export function ActivityFormulaChart({
 
   return (
     <ActivityPlot
-      height={PLOT_HEIGHT}
+      height={fitPlotHeight(PLOT_HEIGHT)}
       padding={{ left, right, top: TOP_ROOM }}
       xDomain={xDomain}
       xLabel={xLabel}

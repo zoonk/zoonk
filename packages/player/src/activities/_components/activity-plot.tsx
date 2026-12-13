@@ -2,6 +2,7 @@
 
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
+import { clamp } from "@zoonk/utils/clamp";
 import { type LinearScale, type NumericDomain, createLinearScale } from "@zoonk/utils/plot-scale";
 import { createContext, use } from "react";
 import { PLOT_DOT_RADIUS, PLOT_DOT_STROKE, PLOT_TICK_ROOM, TICK_GAP } from "../_utils/plot-ticks";
@@ -26,6 +27,15 @@ export function usePlotScales(): PlotScales {
   }
 
   return scales;
+}
+
+const FULL_PLOT_WIDTH = 448;
+const MIN_HEIGHT_SHARE = 0.72;
+
+/** A narrow chart gives the caption and answer room, keeping the labels and handles at full size. */
+export function fitPlotHeight(height: number) {
+  return (width: number) =>
+    Math.round(height * clamp(width / FULL_PLOT_WIDTH, MIN_HEIGHT_SHARE, 1));
 }
 
 export function ActivityPlot({
