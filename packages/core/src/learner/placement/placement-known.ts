@@ -19,7 +19,7 @@ function missedSkills(answers: readonly PlacementEvidence[]): Set<string> {
   );
 }
 
-function toOwnAnswer(answer: PlacementEvidence): OwnAnswer {
+export function toOwnAnswer(answer: PlacementEvidence): OwnAnswer {
   return { ...answer, isCorrect: answer.outcome === "correct", itemId: answer.itemId ?? null };
 }
 
