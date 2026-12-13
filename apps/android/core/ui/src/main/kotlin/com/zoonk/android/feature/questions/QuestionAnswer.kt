@@ -91,13 +91,13 @@ fun QuestionAnswer(
                 left = question.left.orEmpty(),
                 right = question.right.orEmpty(),
                 key = question.key,
+                wordBoard = !question.isBankQuestion,
                 check = check,
                 enabled = enabled,
                 onAnswer = onAnswer,
                 onSubmit = onSubmit,
                 modifier = modifier,
             )
-            if (!question.isBankQuestion && check != null) MatchFirstTries(question, check.answer)
         }
 
         QuestionFormat.TrueFalse -> {

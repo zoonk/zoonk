@@ -29,7 +29,6 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import { type QuestionBlockPhase } from "./question-block-state";
-import { AnswerMatchMisses, isWordBoard } from "./question-feedback";
 import { QuestionView, drawsOwnTitle } from "./question-view";
 import { QuotedSource } from "./quoted-source";
 import { type useQuestionBlock } from "./use-question-block";
@@ -242,9 +241,6 @@ export function BlockQuestion({
           phase={phase}
           question={question}
         />
-        {phase.kind === "feedback" && isWordBoard(question) && (
-          <AnswerMatchMisses answer={phase.answer} question={question} />
-        )}
       </section>
     </>
   );

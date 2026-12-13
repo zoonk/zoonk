@@ -156,7 +156,7 @@ function getVerdict({ answer, feedback }: CheckedQuestion): Verdict {
   return "dontKnow" in answer ? "notSure" : "incorrect";
 }
 
-export function isWordBoard(question: CheckedQuestion["question"]) {
+export function isWordBoard(question: { capsuleKey?: string | null }) {
   return question.capsuleKey === "wordMeanings";
 }
 
@@ -191,10 +191,7 @@ function hasMatchMisses({ answer }: CheckedQuestion): boolean {
 }
 
 /** The pairs a board checked pair by pair first got wrong: the solved board shows each pair as it is. */
-export function AnswerMatchMisses({
-  answer,
-  question,
-}: Pick<CheckedQuestion, "answer" | "question">) {
+function AnswerMatchMisses({ answer, question }: Pick<CheckedQuestion, "answer" | "question">) {
   if (!("misses" in answer) || !answer.misses) {
     return null;
   }

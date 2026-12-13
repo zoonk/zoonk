@@ -299,7 +299,7 @@ fun WorkedSteps(
 
 /** A learning match's board ends with every pair right, so its result says which pairs the learner first confused. */
 @Composable
-internal fun MatchFirstTries(
+private fun MatchFirstTries(
     question: Question,
     answer: Answer,
 ) {
