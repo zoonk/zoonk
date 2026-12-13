@@ -14,13 +14,55 @@ const FAMILY_TOKENS = {
   tablet: ["tablet", "pixel_c", "nexus_7", "nexus_9"],
 } satisfies Record<DeviceFamily, readonly string[]>;
 
+export function isAtdAvd(avdName: string): boolean {
+  return /(?:^|[^a-z0-9])atd(?:$|[^a-z0-9])/iu.test(avdName);
+}
+
 function matchesFamily({ avdName, family }: { avdName: string; family: DeviceFamily }): boolean {
+  if (isAtdAvd(avdName)) {
+    return false;
+  }
+
   const normalizedName = avdName.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "_");
   const isTablet = FAMILY_TOKENS.tablet.some((token) => normalizedName.includes(token));
 
   return family === "tablet"
     ? isTablet
     : !isTablet && FAMILY_TOKENS.phone.some((token) => normalizedName.includes(token));
+}
+
+export function selectTestAvd({
+  avdName,
+  installedAvds,
+}: {
+  avdName: string | undefined;
+  installedAvds: readonly string[];
+}): string {
+  if (avdName) {
+    if (installedAvds.includes(avdName)) {
+      return avdName;
+    }
+
+    throw new Error(
+      `AVD "${avdName}" is not installed. Installed AVDs: ${installedAvds.join(", ")}.`,
+    );
+  }
+
+  const atdAvd = installedAvds
+    .filter((installedAvd) => isAtdAvd(installedAvd))
+    .toSorted((left, right) => right.localeCompare(left, undefined, { numeric: true }))[0];
+
+  if (atdAvd) {
+    return atdAvd;
+  }
+
+  const fallbackPhone = getAvdCandidates({ avdName: undefined, family: "phone", installedAvds })[0];
+
+  if (!fallbackPhone) {
+    throw new Error("No installed ATD or phone AVD is available for instrumented tests.");
+  }
+
+  return fallbackPhone;
 }
 
 export function getAvdCandidates({

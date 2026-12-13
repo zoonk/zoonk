@@ -6,6 +6,7 @@ import {
   getAndroidToolchain,
   runSyncCommand,
 } from "./android-toolchain.mts";
+import { tuneInstalledAvdConfigs } from "./avd-config.mts";
 import {
   type EmulatorLock,
   claimEmulatorBootSlot,
@@ -211,6 +212,7 @@ function installAndLaunchApp({
 
 async function runAndroidApp(options: CliOptions): Promise<void> {
   const toolchain = getAndroidToolchain();
+  tuneInstalledAvdConfigs({ environment: toolchain.environment });
   const installedAvds = listInstalledAvds(toolchain);
 
   getAvdCandidates({ avdName: options.avdName, family: options.family, installedAvds });

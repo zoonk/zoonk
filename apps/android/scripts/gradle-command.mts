@@ -93,6 +93,10 @@ export function parseUiTestOptions({
   return { avdName, gradleArgs };
 }
 
+export function getConsoleArgs(gradleArgs: readonly string[]): string[] {
+  return gradleArgs.some((arg) => arg.startsWith("--console")) ? [] : ["--console=plain"];
+}
+
 export function isDryRunGradleArgs(gradleArgs: readonly string[]): boolean {
   return gradleArgs.some((arg) => arg === "--dry-run" || arg === "-m");
 }

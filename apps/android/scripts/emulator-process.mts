@@ -255,6 +255,26 @@ export async function waitForBoot({
   );
 }
 
+export function uninstallPackages({
+  adbPath,
+  environment,
+  packages,
+  serial,
+}: Pick<AndroidToolchain, "adbPath" | "environment"> & {
+  packages: readonly string[];
+  serial: string;
+}): void {
+  for (const pkg of packages) {
+    spawnSync(adbPath, ["-s", serial, "uninstall", pkg], {
+      cwd: androidDirectory,
+      encoding: "utf8",
+      env: environment,
+      stdio: "ignore",
+      timeout: COMMAND_TIMEOUT_MS,
+    });
+  }
+}
+
 export function stopEmulator({
   adbPath,
   emulatorPid,

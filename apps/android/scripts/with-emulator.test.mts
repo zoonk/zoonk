@@ -1,11 +1,17 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { tuneAvdConfigContent, tuneInstalledAvdConfigs } from "./avd-config.mts";
 import { startConsolePortListener } from "./console-port-listener.mts";
 import { claimEmulatorBootSlot, getMaxRunningEmulators } from "./emulator-locks.mts";
-import { androidDeviceClaims, selectInteractiveEmulator } from "./emulator-selection.mts";
+import {
+  androidDeviceClaims,
+  isAtdAvd,
+  selectInteractiveEmulator,
+  selectTestAvd,
+} from "./emulator-selection.mts";
 import {
   buildGradleCommand,
   filterPrebuildGradleArgs,
@@ -51,13 +57,84 @@ describe(selectInteractiveEmulator, () => {
       claimedSerials: new Set(),
       family: "phone",
       headless: true,
-      installedAvds: ["Medium_Phone"],
+      installedAvds: ["Zoonk_ATD_37", "Medium_Phone"],
       runningEmulators: [
         { avdId: "Medium_Phone", avdName: "Medium_Phone", serial: "emulator-5562" },
       ],
     });
 
     expect(headless).toStrictEqual({ avdName: "Medium_Phone", serial: undefined });
+  });
+});
+
+describe(selectTestAvd, () => {
+  it("prefers installed ATD AVDs for instrumented tests while interactive selection skips them", () => {
+    expect(isAtdAvd("Zoonk_ATD_37")).toBe(true);
+    expect(isAtdAvd("Medium_Phone")).toBe(false);
+
+    expect(
+      selectTestAvd({
+        avdName: undefined,
+        installedAvds: ["Medium_Phone", "Zoonk_ATD_36", "Zoonk_ATD_37"],
+      }),
+    ).toBe("Zoonk_ATD_37");
+
+    expect(
+      selectTestAvd({ avdName: undefined, installedAvds: ["Medium_Phone", "Pixel_Tablet"] }),
+    ).toBe("Medium_Phone");
+
+    expect(
+      selectTestAvd({ avdName: "Medium_Phone", installedAvds: ["Medium_Phone", "Zoonk_ATD_37"] }),
+    ).toBe("Medium_Phone");
+  });
+});
+
+describe(tuneInstalledAvdConfigs, () => {
+  it("enables host GPU and caps cores at 2 in Apple Silicon AVD config.ini files idempotently", () => {
+    const first = tuneAvdConfigContent({
+      content: "hw.cpu.ncore=4\nhw.gpu.enabled=no\nhw.gpu.mode=auto\nhw.ramSize=2G\n",
+    });
+
+    expect(first.changed).toBe(true);
+
+    expect(first.content).toBe(
+      "hw.cpu.ncore=2\nhw.gpu.enabled=yes\nhw.gpu.mode=host\nhw.ramSize=2G\n",
+    );
+
+    const second = tuneAvdConfigContent({ content: first.content });
+
+    expect(second.changed).toBe(false);
+
+    const avdHome = mkdtempSync(path.join(tmpdir(), "zoonk-avd-home-"));
+
+    try {
+      const configPath = path.join(avdHome, "Pixel_Tablet.avd", "config.ini");
+      mkdirSync(path.dirname(configPath), { recursive: true });
+      writeFileSync(configPath, "hw.cpu.ncore=4\nhw.gpu.enabled=no\nhw.gpu.mode=auto\n", "utf8");
+
+      const tuned = tuneInstalledAvdConfigs({
+        avdHome,
+        environment: {},
+        osArch: "arm64",
+        osPlatform: "darwin",
+        report: () => false,
+      });
+
+      expect(tuned).toStrictEqual(["Pixel_Tablet"]);
+      expect(readFileSync(configPath, "utf8")).toContain("hw.gpu.mode=host");
+
+      expect(
+        tuneInstalledAvdConfigs({
+          avdHome,
+          environment: {},
+          osArch: "arm64",
+          osPlatform: "darwin",
+          report: () => false,
+        }),
+      ).toStrictEqual([]);
+    } finally {
+      rmSync(avdHome, { force: true, recursive: true });
+    }
   });
 });
 

@@ -1,52 +1,30 @@
-import { spawnSync } from "node:child_process";
 import { constants } from "node:os";
 import { applyCommandExit } from "../../../scripts/dev/process.mts";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
 import { type AndroidToolchain, getAndroidToolchain } from "./android-toolchain.mts";
+import { tuneInstalledAvdConfigs } from "./avd-config.mts";
 import { claimEmulatorBootSlot } from "./emulator-locks.mts";
 import {
   assertEmulatorMatchesId,
   listInstalledAvds,
   spawnEmulator,
   stopEmulator,
+  uninstallPackages,
   waitForBoot,
 } from "./emulator-process.mts";
-import { getAvdCandidates } from "./emulator-selection.mts";
+import { selectTestAvd } from "./emulator-selection.mts";
 import { formatTestEmulatorId } from "./emulators.mts";
 import {
   type UiTestOptions,
-  androidDirectory,
   filterPrebuildGradleArgs,
+  getConsoleArgs,
   isDryRunGradleArgs,
   parseUiTestOptions,
   runGradleCommand,
 } from "./gradle-command.mts";
 
 const APP_PACKAGES_TO_CLEAN = ["com.zoonk.debug", "com.zoonk.debug.test"];
-const COMMAND_TIMEOUT_MS = 10_000;
 const SIGNAL_EXIT_BASE = 128;
-
-function cleanInheritedPackages({
-  adbPath,
-  environment,
-  serial,
-}: Pick<AndroidToolchain, "adbPath" | "environment"> & { serial: string }): void {
-  // `-read-only` inherits the base AVD's userdata; uninstalling any existing Debug install gives
-  // the instrumentation run a clean guest without modifying the base AVD on disk.
-  for (const pkg of APP_PACKAGES_TO_CLEAN) {
-    spawnSync(adbPath, ["-s", serial, "uninstall", pkg], {
-      cwd: androidDirectory,
-      encoding: "utf8",
-      env: environment,
-      stdio: "ignore",
-      timeout: COMMAND_TIMEOUT_MS,
-    });
-  }
-}
-
-function getConsoleArgs(gradleArgs: readonly string[]): string[] {
-  return gradleArgs.some((arg) => arg.startsWith("--console")) ? [] : ["--console=plain"];
-}
 
 async function runConnectedTests({
   gradleArgs,
@@ -225,9 +203,11 @@ async function runWithDisposableEmulator({
       serial: started.serial,
     });
 
-    cleanInheritedPackages({
+    // `-read-only` inherits the base AVD's userdata; remove existing Debug packages for a clean run.
+    uninstallPackages({
       adbPath: toolchain.adbPath,
       environment: toolchain.environment,
+      packages: APP_PACKAGES_TO_CLEAN,
       serial: started.serial,
     });
 
@@ -253,35 +233,16 @@ async function runWithDisposableEmulator({
   }
 }
 
-async function runUiTests(options: UiTestOptions): Promise<void> {
-  const toolchain = getAndroidToolchain();
-
-  if (isDryRunGradleArgs(options.gradleArgs)) {
-    const turn = await waitForTurn();
-
-    try {
-      await runConnectedTests({
-        gradleArgs: options.gradleArgs,
-        toolchain,
-        turnEnvironment: turn?.environment,
-      });
-    } finally {
-      turn?.release();
-    }
-
-    return;
-  }
-
-  const explicitSerial = toolchain.environment.ANDROID_SERIAL?.trim() || undefined;
-  const installedAvds = explicitSerial ? [] : listInstalledAvds(toolchain);
-
-  const selectedAvd = explicitSerial
-    ? undefined
-    : getAvdCandidates({ avdName: options.avdName, family: "phone", installedAvds })[0];
-
+async function prebuildTestApks({
+  gradleArgs,
+  toolchain,
+}: {
+  gradleArgs: readonly string[];
+  toolchain: AndroidToolchain;
+}): Promise<boolean> {
   process.stdout.write("Building debug and instrumented test APKs...\n");
   const buildTurn = await waitForTurn();
-  const prebuildArgs = filterPrebuildGradleArgs(options.gradleArgs);
+  const prebuildArgs = filterPrebuildGradleArgs(gradleArgs);
 
   try {
     const buildResult = await runGradleCommand({
@@ -297,26 +258,64 @@ async function runUiTests(options: UiTestOptions): Promise<void> {
 
     if (buildResult.code !== 0 || buildResult.signal) {
       applyCommandExit(buildResult);
-      return;
+      return false;
     }
+
+    return true;
   } finally {
     buildTurn?.release();
+  }
+}
+
+async function runConnectedWithTurn({
+  gradleArgs,
+  serial,
+  toolchain,
+}: {
+  gradleArgs: readonly string[];
+  serial?: string;
+  toolchain: AndroidToolchain;
+}): Promise<void> {
+  const turn = await waitForTurn();
+
+  try {
+    await runConnectedTests({ gradleArgs, serial, toolchain, turnEnvironment: turn?.environment });
+  } finally {
+    turn?.release();
+  }
+}
+
+async function runUiTests(options: UiTestOptions): Promise<void> {
+  const toolchain = getAndroidToolchain();
+
+  if (isDryRunGradleArgs(options.gradleArgs)) {
+    await runConnectedWithTurn({ gradleArgs: options.gradleArgs, toolchain });
+    return;
+  }
+
+  const explicitSerial = toolchain.environment.ANDROID_SERIAL?.trim() || undefined;
+  const installedAvds = explicitSerial ? [] : listInstalledAvds(toolchain);
+
+  if (!explicitSerial) {
+    tuneInstalledAvdConfigs({ environment: toolchain.environment });
+  }
+
+  const selectedAvd = explicitSerial
+    ? undefined
+    : selectTestAvd({ avdName: options.avdName, installedAvds });
+
+  if (!(await prebuildTestApks({ gradleArgs: options.gradleArgs, toolchain }))) {
+    return;
   }
 
   if (explicitSerial) {
     process.stdout.write(`Running instrumented tests on ${explicitSerial}...\n`);
-    const turn = await waitForTurn();
 
-    try {
-      await runConnectedTests({
-        gradleArgs: options.gradleArgs,
-        serial: explicitSerial,
-        toolchain,
-        turnEnvironment: turn?.environment,
-      });
-    } finally {
-      turn?.release();
-    }
+    await runConnectedWithTurn({
+      gradleArgs: options.gradleArgs,
+      serial: explicitSerial,
+      toolchain,
+    });
 
     return;
   }
