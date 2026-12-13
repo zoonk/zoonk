@@ -368,7 +368,7 @@ private struct MapLabels: View {
 
         labelContext.draw(
           text.foregroundStyle(
-            label.kind == .street ? Color.mutedForeground : Color.primary.opacity(0.75)),
+            label.kind == .street ? Color.mutedForeground : Color(.foreground).opacity(0.75)),
           at: .zero)
       }
 

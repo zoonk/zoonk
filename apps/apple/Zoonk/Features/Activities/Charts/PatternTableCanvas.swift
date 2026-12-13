@@ -181,7 +181,7 @@ struct PatternTableCanvas: View {
   /// Main's line between the table's rows, across the whole card. It takes the width it's offered,
   /// so the table fills the card as main's `w-full` table does.
   private var rowLine: some View {
-    Divider()
+    RowDivider()
       .padding(.horizontal, -12)
   }
 

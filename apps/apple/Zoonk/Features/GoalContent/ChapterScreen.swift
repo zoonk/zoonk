@@ -220,7 +220,7 @@ private struct ChapterContent: View {
 
         if showsMistakes {
           Button {
-            practice()
+            if !practicing.isRunning { practice() }
           } label: {
             ListRow(
               Text(
@@ -229,9 +229,9 @@ private struct ChapterContent: View {
             ) {
               KindMark(kind: .practice)
             }
-            .disclosureChevron()
+            .disclosureChevron(isBusy: practicing.isRunning)
           }
-          .disabled(practicing.isRunning)
+          .accessibilityBusy(practicing.isRunning)
           .announcesStatus(practiceNote)
           .reportsShownFailure(.line, when: practiceFailed)
 
