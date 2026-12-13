@@ -37,16 +37,7 @@ fun ShellGate(
     navigator: AppNavigator,
     content: @Composable () -> Unit,
 ) {
-    val requirement = route.requirement
-    val isOpen =
-        requirement == Requirement.None ||
-            (requirement == Requirement.Viewer && access != LearnerAccess.Unavailable) ||
-            (requirement == Requirement.ResolvedSession && access != LearnerAccess.Restoring && access != LearnerAccess.Unavailable) ||
-            access == LearnerAccess.SignedIn ||
-            access == LearnerAccess.Learner ||
-            (requirement == Requirement.Account && access == LearnerAccess.NoGoal)
-
-    if (isOpen) {
+    if (access.allows(route.requirement)) {
         content()
         return
     }
@@ -61,7 +52,7 @@ fun ShellGate(
                 AccountUnavailable(app, Modifier.padding(padding))
             }
 
-            LearnerAccess.NoGoal -> {
+            is LearnerAccess.Learner -> {
                 StartGoalGate(navigator, padding)
             }
 
@@ -69,7 +60,7 @@ fun ShellGate(
                 PageLoading(Modifier.padding(padding))
             }
 
-            LearnerAccess.SignedIn, LearnerAccess.Learner -> {}
+            LearnerAccess.SignedIn -> {}
         }
     }
 }

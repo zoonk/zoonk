@@ -459,7 +459,8 @@ enum class Requirement {
     /** A session, a guest's included (main's `AuthGate`). */
     Account,
 
-    Goal,
+    ActiveGoal,
+    FollowedGoal,
 }
 
 val AppRoute.presentation: Presentation
@@ -510,9 +511,11 @@ val AppRoute.requirement: Requirement
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMap, is AppRoute.MindMapStudy,
-            AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.Speaking, is AppRoute.TestOut,
+            is AppRoute.Speaking, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
-            -> Requirement.Goal
+            -> Requirement.FollowedGoal
+
+            AppRoute.Mistakes, is AppRoute.Lessons -> Requirement.ActiveGoal
 
             is AppRoute.CourseStart, is AppRoute.Lesson, is AppRoute.PlanLink -> Requirement.Viewer
 

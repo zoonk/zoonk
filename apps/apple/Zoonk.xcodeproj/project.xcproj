@@ -47,6 +47,9 @@
       "kind": "local",
       "path": "ZoonkAPI",
     }, {
+      "kind": "local",
+      "path": "ZoonkCore",
+    }, {
       "kind": "remote",
       "repository": "https://github.com/apple/swift-openapi-runtime",
       "version": {
@@ -159,12 +162,20 @@
           "product-name": "ZoonkAPI",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkWire",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "package": "posthog-ios",
           "product-name": "PostHog",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "sentry-cocoa",
-          "product-name": "Sentry",
+          "product-name": "SentrySPM",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "swift-http-types",
