@@ -122,12 +122,16 @@ export function markActions(scope: string): Action[] {
 
     const submits =
       element.matches("[type=submit]") ||
-      (element.matches("button:not([type])") && element.closest("form") !== null);
+      (element instanceof HTMLButtonElement && element.type === "submit" && element.form !== null);
 
     return submits ? "submit" : "button";
   }
 
   function kindOf(element: Element): ActionKind {
+    if (element.matches("[role=tab]") && effectOf(element) !== "button") {
+      return "control";
+    }
+
     if (element.matches("[data-slot=sidebar-toggle]")) {
       return "panel";
     }
@@ -335,6 +339,18 @@ export function compareLayout(
   return { moved, target: target instanceof HTMLElement ? place(target) : null };
 }
 
+export function otherSelectedTabId(tab: Element) {
+  const list = tab.closest("[role=tablist]");
+
+  if (!list || tab.matches("[aria-selected=true]")) {
+    return;
+  }
+
+  const selected = list.querySelectorAll<HTMLElement>("[role=tab][aria-selected=true]");
+  const current = [...selected].find((other) => other.closest("[role=tablist]") === list);
+  return current?.dataset.zoonkAct;
+}
+
 /** The `data-zoonk-act` of every choice now picked, so the walk can put a radio group back. */
 export function pickedIds() {
   return [
@@ -344,7 +360,10 @@ export function pickedIds() {
   ]
     .map((node) => {
       const holder = node.closest("[data-zoonk-act]") ?? node;
-      return holder instanceof HTMLElement ? (holder.dataset.zoonkAct ?? null) : null;
+
+      return holder instanceof HTMLElement && !holder.matches("[role=tab]")
+        ? (holder.dataset.zoonkAct ?? null)
+        : null;
     })
     .filter((id) => id !== null);
 }
