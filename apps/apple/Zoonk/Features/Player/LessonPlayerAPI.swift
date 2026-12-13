@@ -1,8 +1,6 @@
 import Foundation
 import OpenAPIRuntime
 
-typealias LessonPlace = Components.Schemas.LessonPlace
-
 struct PlayableLesson: Hashable, Sendable {
   let id: String
   let title: String

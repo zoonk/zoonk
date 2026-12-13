@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -97,5 +97,72 @@ describe("local xcodebuild arguments", () => {
     });
 
     expect(disabledArgs).not.toContain("COMPILATION_CACHE_ENABLE_CACHING=YES");
+  });
+
+  it("maps both realpath and logical symlinked paths for Swift and Clang prefix mappings", () => {
+    const base = realpathSync(mkdtempSync(path.join(tmpdir(), "zoonk-xcode-symlink-")));
+
+    try {
+      const realRoot = path.join(base, "real");
+      const linkedRoot = path.join(base, "link");
+      const casBaseDirectory = path.join(base, "cas");
+      const realApple = path.join(realRoot, "apple");
+      const realPackages = path.join(realRoot, "pkgs");
+
+      mkdirSync(realApple, { recursive: true });
+      mkdirSync(realPackages, { recursive: true });
+      symlinkSync(realRoot, linkedRoot);
+
+      const linkedDerivedData = path.join(linkedRoot, "apple", "DerivedData", "Make");
+      const realDerivedData = path.join(realRoot, "apple", "DerivedData", "Make");
+      const linkedApple = path.join(linkedRoot, "apple");
+      const linkedPackages = path.join(linkedRoot, "pkgs");
+
+      const args = xcodebuildLocalArguments({
+        casBaseDirectory,
+        configuration: "Debug",
+        cpus: 16,
+        derivedDataPath: linkedDerivedData,
+        environment: {},
+        packagesArgs: ["-clonedSourcePackagesDirPath", linkedPackages],
+        projectDirectory: linkedApple,
+        slots: 2,
+        xcodeBuild: "27B52",
+      });
+
+      const swiftMappings = args.find((arg) => arg.startsWith("SWIFT_OTHER_PREFIX_MAPPINGS="));
+      const clangMappings = args.find((arg) => arg.startsWith("CLANG_OTHER_PREFIX_MAPPINGS="));
+
+      expect(swiftMappings).toBeDefined();
+
+      expect(clangMappings).toBe(
+        swiftMappings?.replace("SWIFT_OTHER_PREFIX_MAPPINGS=", "CLANG_OTHER_PREFIX_MAPPINGS="),
+      );
+
+      const pairs = (swiftMappings ?? "").slice("SWIFT_OTHER_PREFIX_MAPPINGS=".length).split(" ");
+
+      expect(pairs).toContain(`${realDerivedData}=/^dd`);
+      expect(pairs).toContain(`${linkedDerivedData}=/^dd`);
+
+      expect(pairs.indexOf(`${realDerivedData}=/^dd`)).toBeLessThan(
+        pairs.indexOf(`${linkedDerivedData}=/^dd`),
+      );
+
+      expect(pairs).toContain(`${realApple}=/^apple`);
+      expect(pairs).toContain(`${linkedApple}=/^apple`);
+
+      expect(pairs.indexOf(`${realApple}=/^apple`)).toBeLessThan(
+        pairs.indexOf(`${linkedApple}=/^apple`),
+      );
+
+      expect(pairs).toContain(`${realPackages}=/^packages`);
+      expect(pairs).toContain(`${linkedPackages}=/^packages`);
+
+      expect(pairs.indexOf(`${realPackages}=/^packages`)).toBeLessThan(
+        pairs.indexOf(`${linkedPackages}=/^packages`),
+      );
+    } finally {
+      rmSync(base, { force: true, recursive: true });
+    }
   });
 });

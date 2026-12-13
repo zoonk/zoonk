@@ -2,6 +2,8 @@ generate:
   - types
   - client
 accessModifier: public
+additionalImports:
+  - ZoonkWire
 namingStrategy: idiomatic
 nameOverrides:
   __unknown_api_value__: unrecognized
@@ -9,18 +11,22 @@ nameOverrides:
 # screen kind and activity template are index-named and far larger than what it reads.
 typeOverrides:
   schemas:
-    BaseMapGeometry: ZoonkAPI.BaseMapGeometry
+    BaseMapGeometry: ZoonkWire.BaseMapGeometry
     # A syntax profile with a field this build doesn't know still colors, and a language that
     # doesn't decode is skipped instead of failing the catalog.
-    CodeLanguageCatalog: ZoonkAPI.CodeLanguageCatalog
-    LessonMap: LessonSummary
-    LessonPlaceGuess: ZoonkAPI.LessonPlaceGuess
-    LessonStepAnswer: LessonAnswer
-    LessonStepAnswerOutput: LessonAnswer
+    CodeLanguageCatalog: ZoonkWire.CodeLanguageCatalog
+    LessonMap: ZoonkWire.LessonSummary
+    LessonPlace: ZoonkWire.LessonPlace
+    LessonPlaceChallenge: ZoonkWire.LessonPlace.Challenge
+    LessonPlaceExample: ZoonkWire.LessonPlace.Example
+    LessonPlaceGuess: ZoonkWire.LessonPlace.Guess
+    LessonPlaceMissing: ZoonkWire.LessonPlace.Missing
+    LessonStepAnswer: ZoonkWire.LessonAnswer
+    LessonStepAnswerOutput: ZoonkWire.LessonAnswer
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
-    LessonVisual: ZoonkAPI.LessonVisual
-    PlayableLibraryStep: LessonStep
-    StudyCheckpoint: "ZoonkAPI.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
+    LessonVisual: ZoonkWire.LessonVisual
+    PlayableLibraryStep: ZoonkWire.LessonStep
+    StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
 filter:
   operations:
     - adaptPlanFromMock
