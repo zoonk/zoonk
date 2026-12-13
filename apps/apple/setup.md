@@ -22,6 +22,7 @@ Run commands from this directory:
 
 | Command              | Purpose                                                |
 | -------------------- | ------------------------------------------------------ |
+| `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client. |
 | `make build`         | Build the iPhone and iPad app in Debug configuration.  |
 | `make build-ios`     | Build the iPhone and iPad app in Debug configuration.  |
 | `make test`          | Run the unit tests on a free iPhone simulator.         |
@@ -58,7 +59,9 @@ The type roles live in `Zoonk/DesignSystem/Typography.swift` (Geist and Geist Mo
 
 ## API client
 
-The local `ZoonkAPI` Swift package generates the public Swift API client during a normal build, isolating it from app recompilation. The package also owns the hand-written lesson wire models used by the generator’s type overrides. A fresh clone does not need a separate SDK setup or generation command, and generated Swift files are not committed.
+The local `ZoonkAPI` Swift package contains the public Swift API client and the hand-written lesson wire models used by the generator’s type overrides, isolating them from app recompilation. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed.
+
+`scripts/api-client.mts` builds the standalone `ZoonkAPIGenerator` package once per toolchain in release mode (`~/.cache/zoonk/api-client-tool`) and caches the generated Swift sources by content hash of `openapi.json`, `openapi-generator-config.yaml`, and `ZoonkAPIGenerator` (`~/.cache/zoonk/api-client`). `make`, `pnpm iphone`, `pnpm ipad`, worktree setup, and the Xcode schemes run it automatically, so fresh worktrees copy the cached Swift files in milliseconds without compiling or running `swift-openapi-generator` during `xcodebuild`. Run `make -C apps/apple api-client` to populate or refresh them directly.
 
 The committed `ZoonkAPI/Sources/ZoonkAPI/openapi.json` file is an OpenAPI 3.0 compatibility projection generated from the same schemas as the public OpenAPI 3.1 contract. It must not be edited by hand. After changing the contract, run one command from the repository root:
 
@@ -70,7 +73,7 @@ CI checks the file byte-for-byte against the source contract, so a stale artifac
 
 The generator only builds the operations listed under `filter` in `ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml`, plus the schemas they use, so endpoints the app doesn't call can't break its build. Add an operation there when a feature starts calling it.
 
-The package's own build plugin, `ZoonkAPI/Plugins/GenerateAPIClient`, runs swift-openapi-generator and then spreads its three largest files over a fixed set of smaller ones. The generated API is the same. The compiler holds a whole file in memory at once, so smaller files compile in parallel within the memory CI's runner has, and a declaration's file depends only on its name, so a contract change recompiles the files it touches instead of the whole client. Raise the plugin's file counts if those files grow large again. Once swift-openapi-generator can split its own output from a build plugin ([SOAR-0017](https://github.com/apple/swift-openapi-generator/pull/973)), use that and delete the plugin's splitting.
+The standalone `ZoonkAPIGenerator` package runs `swift-openapi-generator` and then spreads its three largest files over a fixed set of smaller ones (`GenerateSplitSources`). The generated API is the same. The compiler holds a whole file in memory at once, so smaller files compile in parallel within the memory CI's runner has, and a declaration's file depends only on its name, so a contract change recompiles only the files it touches instead of the whole client. Raise the splitter's file counts if those files grow large again. Once swift-openapi-generator can split its own output directly ([SOAR-0017](https://github.com/apple/swift-openapi-generator/pull/973)), use that and delete `GenerateSplitSources`.
 
 ## StoreKit testing
 
