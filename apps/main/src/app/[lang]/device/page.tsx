@@ -37,7 +37,7 @@ async function LoginHeader({
       <div className="flex max-w-full items-center gap-3 @max-xs:flex-col">
         <div
           aria-hidden="true"
-          className="bg-foreground text-background flex min-h-16 max-w-full min-w-0 flex-col justify-center rounded-xl px-3 py-2.5 font-mono text-xs leading-relaxed wrap-anywhere"
+          className="bg-foreground text-background flex min-h-16 max-w-full shrink-0 flex-col justify-center rounded-xl px-3 py-2.5 font-mono text-xs leading-relaxed wrap-anywhere @xs:max-w-40"
         >
           <span>{`$ ${LOGIN_COMMAND}`}</span>
           {code && <span className="opacity-60">{code}</span>}
@@ -122,19 +122,23 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
     );
   }
 
+  const { email, image, name } = session.user;
+  const at = email.lastIndexOf("@");
+
   return (
     <>
       <LoginHeader
-        account={
-          <AccountAvatar
-            image={session.user.image}
-            name={session.user.name || session.user.email}
-          />
-        }
+        account={<AccountAvatar image={image} name={name || email} />}
         code={userCode}
-        email={<p className="break-all">{session.user.email}</p>}
+        email={
+          <p className="wrap-anywhere">
+            {email.slice(0, at)}
+            <wbr />
+            {email.slice(at)}
+          </p>
+        }
       />
-      <CliLoginForm email={session.user.email} userCode={userCode} />
+      <CliLoginForm email={email} userCode={userCode} />
     </>
   );
 }
