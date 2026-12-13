@@ -16,6 +16,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
+import { PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { ChoiceList } from "../onboarding/choice-list";
@@ -194,9 +195,7 @@ export function PlanAudienceChoice({
 
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium" id={labelId}>
-        {title}
-      </h3>
+      <PageSectionTitle id={labelId}>{title}</PageSectionTitle>
 
       <ChoiceList
         choices={[

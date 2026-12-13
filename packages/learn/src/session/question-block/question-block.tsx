@@ -1,5 +1,6 @@
 "use client";
 
+import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
@@ -246,7 +247,7 @@ function QuestionBlockBody({
   run: ReturnType<typeof useQuestionBlock>;
 }) {
   return (
-    <>
+    <BottomBarBandSlot>
       <BlockBody phase={phase}>
         <FinishReadyBody phase={phase} />
         {isNetScoredQuestion({ detail, question }) && (
@@ -276,6 +277,6 @@ function QuestionBlockBody({
           run={run}
         />
       )}
-    </>
+    </BottomBarBandSlot>
   );
 }

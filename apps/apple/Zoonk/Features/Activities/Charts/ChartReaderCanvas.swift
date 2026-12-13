@@ -21,6 +21,7 @@ struct ChartReaderFields: Decodable, Hashable, Sendable {
   let points: [Point]
   let spans: [Span]
   let statistic: Statistic
+  let xIsHour: Bool?
   let xLabel: String
   let yLabel: String
   let yUnit: String?
@@ -51,8 +52,9 @@ struct ChartReaderFields: Decodable, Hashable, Sendable {
   }
 }
 
-/// A trend is read from the data instead of stated. With a numeric check the last measured span is
-/// the answer.
+/// A trend is read from the data instead of stated. Measuring a span marks it and its two readings;
+/// the learner works out the change, so the measure itself waits for the check, typed or chosen.
+/// Checked, only the asked span is measured; exploring, every span the learner picks is.
 struct ChartReaderCanvas: View {
   let context: ActivityCanvasContext
   let fields: ChartReaderFields
@@ -65,16 +67,26 @@ struct ChartReaderCanvas: View {
     return false
   }
 
+  /// Core's target: the span the check names, or the first when a number is asked of none.
   private var targetId: String? {
-    guard case .numeric(_, _, _, _, _, _, let output) = context.check else {
-      return nil
+    switch context.check {
+    case .numeric(_, _, _, _, _, _, let output): output ?? fields.spans.first?.id
+    case .choice(_, let options, _, let output):
+      output ?? (options.contains { $0.value != nil } ? fields.spans.first?.id : nil)
+    default: nil
     }
-
-    return output ?? fields.spans.first?.id
   }
 
   private var shownSpans: [ChartReaderFields.Span] {
     fields.spans.filter { selected.contains($0.id) || (isChecked && $0.id == targetId) }
+  }
+
+  private var measuredSpans: [ChartReaderFields.Span] {
+    switch context.phase {
+    case .answering: []
+    case .checked: shownSpans.filter { targetId == nil || $0.id == targetId }
+    case .explore: shownSpans
+    }
   }
 
   var body: some View {
@@ -87,12 +99,6 @@ struct ChartReaderCanvas: View {
 
       ChartsCaption(fields.xLabel)
 
-      Text(
-        "Pick a part of the chart to measure it", tableName: "ActivitiesCharts"
-      )
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-
       LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
         ForEach(fields.spans) { span in
           Button {
@@ -100,21 +106,33 @@ struct ChartReaderCanvas: View {
           } label: {
             VStack(spacing: 2) {
               Text(verbatim: span.label)
-
-              // The plot's labels stop growing, so the measurement also shows here at full size.
-              if dynamicTypeSize.isAccessibilitySize, shownSpans.contains(span),
-                let text = measureText(span)
-              {
-                Text(verbatim: text)
-                  .typeWeight(.semibold)
-                  .foregroundStyle(.vizSecondary)
+              let measured = measuredSpans.contains(span)
+              let endpoints = "\(amount(at: span.from)) → \(amount(at: span.to))"
+              if dynamicTypeSize.isAccessibilitySize, let text = measureText(span) {
+                ZStack {
+                  Text(verbatim: endpoints)
+                    .typeStyle(.meta)
+                    .foregroundStyle(.mutedForeground)
+                    .opacity(measured ? 0 : 1)
+                    .accessibilityHidden(measured)
+                  Text(verbatim: text)
+                    .typeWeight(.semibold)
+                    .foregroundStyle(.vizSecondary)
+                    .opacity(measured ? 1 : 0)
+                    .accessibilityHidden(!measured)
+                }
+              } else {
+                Text(verbatim: endpoints)
+                  .typeStyle(.meta)
+                  .foregroundStyle(.mutedForeground)
               }
             }
           }
           .buttonStyle(ChartsChoiceStyle(state: state(of: span)))
           .disabled(isChecked)
           .accessibilityAddTraits(selected.contains(span.id) ? .isSelected : [])
-          .accessibilityValue(Text(verbatim: measureText(span) ?? ""))
+          .accessibilityValue(
+            Text(verbatim: measuredSpans.contains(span) ? measureText(span) ?? "" : ""))
         }
       }
       .accessibilityElement(children: .contain)
@@ -122,6 +140,21 @@ struct ChartReaderCanvas: View {
         Text("Parts of the chart to measure", tableName: "ActivitiesCharts")
       )
     }
+  }
+
+  /// With the decimals the reading was written with, so 10.01 → 10.04 doesn't read 10 → 10.
+  private func amount(at x: Double) -> String {
+    let value = fields.y(at: x) ?? 0
+    let own = (0...6).first { Double(String(format: "%.\($0)f", value)) == value }
+    let digits = max(own ?? 6, ActivityNumberFormat.displayDigits(value, unit: fields.yUnit))
+    return ActivityNumberFormat.format(value, unit: fields.yUnit, digits: digits)
+  }
+
+  private func formatX(_ value: Double) -> String {
+    guard fields.xIsHour == true else {
+      return ActivityNumberFormat.format(value, grouping: !fields.hasPlainX)
+    }
+    return PlanDate.hour(value).lowercased(with: .appLanguage)
   }
 
   private var chart: some View {
@@ -145,7 +178,9 @@ struct ChartReaderCanvas: View {
             .foregroundStyle(.vizSecondary)
             .symbolSize(60)
         }
+      }
 
+      ForEach(measuredSpans) { span in
         if let text = measureText(span) {
           PointMark(
             x: .value(verbatim: "x", (span.from + span.to) / 2),
@@ -162,13 +197,7 @@ struct ChartReaderCanvas: View {
     }
     .chartXScale(domain: xDomain)
     .chartYScale(domain: yDomain)
-    .chartsXAxis {
-      ChartsAxis.bottom(
-        ticks: ChartsAxis.ticks(xDomain, count: 3),
-      ) {
-        ActivityNumberFormat.format($0, grouping: !fields.hasPlainX)
-      }
-    }
+    .chartsXAxis(domain: xDomain, choices: fields.xIsHour == true ? hourTicks : nil, label: formatX)
     .chartYAxis {
       ChartsAxis.values(ticks: ChartsAxis.ticks(yDomain, count: 3)) {
         ActivityNumberFormat.format($0, compact: true)
@@ -176,6 +205,14 @@ struct ChartReaderCanvas: View {
     }
     .chartsPlotText()
     .frame(minHeight: 184)
+  }
+
+  private var hourTicks: [[Double]] {
+    let hours = ChartsAxis.ticks(xDomain).filter { $0.rounded() == $0 }
+    return [
+      hours, hours.enumerated().compactMap { $0.offset.isMultiple(of: 2) ? $0.element : nil },
+      Array(hours.prefix(1)),
+    ]
   }
 
   private var xDomain: ClosedRange<Double> {
@@ -187,11 +224,7 @@ struct ChartReaderCanvas: View {
   }
 
   private func state(of span: ChartReaderFields.Span) -> ChartsChoiceStyle.State {
-    if isChecked && span.id == targetId {
-      return .right
-    }
-
-    return selected.contains(span.id) ? .selected : .plain
+    selected.contains(span.id) ? .selected : .plain
   }
 
   private func toggle(_ spanId: String) {
@@ -200,12 +233,15 @@ struct ChartReaderCanvas: View {
     } else {
       selected.append(spanId)
     }
+  }
 
-    guard case .numeric = context.check else {
-      return
+  /// A rate's unit is the numeric question's own ("clicks/second"); the chart doesn't name x's unit.
+  private var rateUnit: String? {
+    guard case .numeric(_, _, _, let unit, _, _, _) = context.check else {
+      return nil
     }
 
-    context.setAnswer(selected.last.flatMap { fields.measure($0) }.map { .numeric($0) })
+    return unit
   }
 
   private func measureText(_ span: ChartReaderFields.Span) -> String? {
@@ -219,9 +255,7 @@ struct ChartReaderCanvas: View {
     case .change:
       return ActivityNumberFormat.format(value, unit: fields.yUnit, signed: true)
     case .ratePerUnit:
-      let change = ActivityNumberFormat.format(value, unit: fields.yUnit, signed: true)
-      return String(
-        localized: "\(change) per \(fields.xLabel)", table: "ActivitiesCharts")
+      return ActivityNumberFormat.format(value, unit: rateUnit)
     }
   }
 
@@ -230,10 +264,10 @@ struct ChartReaderCanvas: View {
     let last = fields.points.last
     let line = String(
       localized:
-        "A line chart of \(fields.yLabel) by \(fields.xLabel), from \(ActivityNumberFormat.format(first?.y ?? 0, unit: fields.yUnit)) at \(ActivityNumberFormat.format(first?.x ?? 0, grouping: !fields.hasPlainX)) to \(ActivityNumberFormat.format(last?.y ?? 0, unit: fields.yUnit)) at \(ActivityNumberFormat.format(last?.x ?? 0, grouping: !fields.hasPlainX)).",
+        "A line chart of \(fields.yLabel) by \(fields.xLabel), from \(ActivityNumberFormat.format(first?.y ?? 0, unit: fields.yUnit)) at \(formatX(first?.x ?? 0)) to \(ActivityNumberFormat.format(last?.y ?? 0, unit: fields.yUnit)) at \(formatX(last?.x ?? 0)).",
       table: "ActivitiesCharts")
 
-    let spans = shownSpans.compactMap { span in
+    let spans = measuredSpans.compactMap { span in
       measureText(span).map { change in
         String(
           localized: "\(span.label): \(change).", table: "ActivitiesCharts",

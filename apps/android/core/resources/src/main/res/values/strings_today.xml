@@ -19,6 +19,7 @@
     <string name="today_step_skipped">Skipped</string>
     <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
     <string name="today_step_locked">Locked until more free lessons come back</string>
+    <string name="today_step_counts_toward_mission">Counts toward a mission</string>
     <string name="today_step_being_written">Getting ready…</string>
 
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->

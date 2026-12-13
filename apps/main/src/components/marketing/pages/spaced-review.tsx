@@ -39,7 +39,7 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
           <Pair>
             {[
               <Plate
-                alt={t("Today's lessons in a plan on percentages, with a review among them.")}
+                alt={t("Today's lessons in an exam prep plan, with a review among them.")}
                 key="plan"
                 name="reviewHeroPlan"
               />,
@@ -81,7 +81,7 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
         lead: t("Learning a language? The words and grammar you learned come back the same way."),
         scene: (
           <IdeaPlate
-            alt={t("A Spanish lesson set in a taxi, asking what you'd answer the driver.")}
+            alt={t("A taxi driver asks where to go, with three replies to choose from.")}
             name="reviewDialogue"
           />
         ),

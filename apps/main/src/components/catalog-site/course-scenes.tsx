@@ -142,7 +142,7 @@ async function getScenes({
       {
         headline: t("See where you stand before it counts."),
         lead: t(
-          "A mock exam timed like the real one gives you an estimated range, overall and for each part.",
+          "Take a timed mock exam. See how you did in each subject and which questions to review.",
         ),
         name: t("The mock exam"),
         picture: null,

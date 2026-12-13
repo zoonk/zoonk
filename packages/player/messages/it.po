@@ -679,16 +679,6 @@ msgid "Remove the link from {cause} to {effect}"
 msgstr "Rimuovi il nesso da {cause} a {effect}"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ZNsEWh"
-msgid "{value} per {unit}"
-msgstr "{value} per {unit}"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ISwdKr"
-msgid "Pick a part of the chart to measure it"
-msgstr "Scegli una parte del grafico per misurarla"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "Parti del grafico da misurare"
@@ -1518,6 +1508,14 @@ msgstr "Trascina una linea in alto o in basso usando la maniglia."
 msgctxt "Ku-lfL"
 msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "Trascina una linea in alto o in basso usando la maniglia, oppure usa i tasti freccia."
+
+#: src/activities/line-crossing/line-crossing-parts.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "La tua risposta"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -2885,13 +2883,6 @@ msgstr "{item}. {result}."
 msgctxt "vPyO9S"
 msgid "Position {position}: {item}. Tap to remove."
 msgstr "Posizione {position}: {item}. Tocca per rimuovere."
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "La tua risposta"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"

@@ -1,67 +1,24 @@
-import { type CallWait } from "@zoonk/ai/provider-options";
-import { type LessonGuideline, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { hasPrivateSkills } from "@zoonk/core/library/generation/content-analytics";
 import {
   type ItemGuideline,
   loadItemGuideline,
   loadLinkedItemGuideline,
 } from "@zoonk/core/library/items/item-guideline";
-import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import {
+  type GuidelineSkill,
+  type ItemGuidelineRequest,
+  nameItemGuideline,
+} from "@zoonk/core/library/lessons/name-lesson-laws";
 import { lookUpSource } from "../research/look-up-source";
 import { fromGuideline } from "../research/named-sources";
-
-type GuidelineSkill = Parameters<typeof toContentAnalytics>[0]["scope"] & {
-  description: string;
-  exam?: { name: string | null } | null;
-  id: string;
-  language: string;
-  name: string;
-  ownerId: string | null;
-  targetLanguage?: string | null;
-};
-
-type ItemGuidelineRequest = {
-  analytics?: ContentAnalytics;
-  /** The first is the set's most central skill. */
-  skills: readonly GuidelineSkill[];
-  /** A flagged question's rewrite reads the edition its notice is about. */
-  sourceId?: string | null;
-  wait: CallWait;
-  workflowRunId: string;
-};
-
-function isPrivate(skills: readonly GuidelineSkill[]): boolean {
-  return skills.some((skill) => skill.ownerId !== null);
-}
 
 function toQuery(skills: readonly GuidelineSkill[]): string {
   return skills.map((skill) => `${skill.name} ${skill.description}`).join(" ");
 }
 
-async function nameItemGuidelineStep({
-  analytics,
-  skills,
-  workflowRunId,
-}: ItemGuidelineRequest): Promise<LessonGuideline | null> {
+async function nameItemGuidelineStep(input: Parameters<typeof nameItemGuideline>[0]) {
   "use step";
-
-  const [first] = skills;
-
-  if (!first) {
-    return null;
-  }
-
-  const { data } = await generateLessonLaws({
-    analytics: toContentAnalytics({ analytics, scope: first, workflowRunId }),
-    chapterTitle: first.name,
-    courseTitle: first.exam?.name ?? first.name,
-    isPrivate: isPrivate(skills),
-    language: first.language,
-    lessonDescription: skills.map((skill) => skill.description).join(" "),
-    lessonTitle: first.name,
-    skills: skills.map((skill) => skill.name),
-  });
-
-  return data.guidelines[0] ?? null;
+  return nameItemGuideline(input);
 }
 
 async function loadItemGuidelineStep(
@@ -89,7 +46,10 @@ async function findItemGuideline(request: ItemGuidelineRequest): Promise<ItemGui
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- A guideline that can't be found leaves the questions to be written without it.
   const [found] = await Promise.allSettled([
-    lookUpSource({ isPrivate: isPrivate(request.skills), source: fromGuideline(guideline).lookup }),
+    lookUpSource({
+      isPrivate: hasPrivateSkills(request.skills),
+      source: fromGuideline(guideline).lookup,
+    }),
   ]);
 
   const sourceId = found.status === "fulfilled" ? found.value : null;

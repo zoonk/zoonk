@@ -11,6 +11,7 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { replanWaitingGoal } from "../../library/curriculum/replan-waiting-goals";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
+import * as planChanges from "../../plans/_utils/read-plan-changes";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import { parsePlanSettings } from "../../plans/path/plan-state";
@@ -177,7 +178,7 @@ describe("exam option choices", () => {
   it("owes the lessons of the subjects a choice brings in, even when the request fails after saving it", async () => {
     const { goal, plan, user } = await setup();
 
-    vi.spyOn(prisma.planChange, "findFirst").mockRejectedValueOnce(new Error("Connection lost"));
+    vi.spyOn(planChanges, "readChangeWithUndo").mockRejectedValueOnce(new Error("Connection lost"));
 
     await expect(choosePathExamOption({ goalId: goal.id, input: spanish })).rejects.toThrow(
       "Connection lost",

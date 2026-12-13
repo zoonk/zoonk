@@ -2,29 +2,22 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "bae0275abe1bfb4029d03d4773cd99d092f0ee7f8b0713abf0244c09de560e37",
-  "mock_chooser_an_essay": "401bbf7465c125e39490fc55549ab2262b020a88d83e2b5795b1fcc9a5a3252e",
   "mock_chooser_bar_title": "2e595a83b13b292c7870024ac65b8acee87c03eb780afd247ea3f0a6cc3043c7",
   "mock_chooser_both_tests": "f57edd295919dd5e22e89b2a30ce3306b28d3e140329d7cd77a3434e80317a5e",
   "mock_chooser_day": "362d4b4b34578ac3ecc7d633518be97d873cbb1be4c2961330b566a376e79d35",
   "mock_chooser_day_without": "e966729c55f8dbe03b257ef9a74a413a582fe137219f3acda51e2e5240b662c4",
-  "mock_chooser_essay": "cc37bd2d80c1d11226e07d99e129e81a1ec46e23575555e30531cdd2a47bac5b",
-  "mock_chooser_essays": "4b1c8f95013ae9ebde7fc271dd3e2a33397d5d6e8500a9055af20d1914ae8d67",
   "mock_chooser_exam_tests": "12f91b0accf425e5063dcb806ee5908de0a918d8e8f69902ab9f49b7b2d658c0",
   "mock_chooser_failed": "931046e9d49fbeb43b8af6f88776bb90e72b1ec9bd51faa94b7ae46e459ccb03",
   "mock_chooser_full_exam": "8acfff91716edbecfcd969c8bca0096e4fb2b9a7fac4d6436afd16164077e616",
   "mock_chooser_full_exam_without": "98e3ca2b1bc92d4d3685841ccfe6fbf8c8519c2cce9ee773a3b8f5155662981b",
   "mock_chooser_last_mock": "b00b3257758801749577f292c949b1f32a9a032cc19715b3dd2b5110606aae59",
-  "mock_chooser_line": "247fd2850a78991750055d8e8294b5b410391c434d9d10e9cdb97ba1e983ad8a",
   "mock_chooser_one_subject": "cc2b25c2807f2df45acb99125f39e169339203ec220978b0426dc62a6396e8bb",
   "mock_chooser_start": "3be2e8fcd8004e3c2989fa2571c2c30b23fe5807ab55b303f025b43b460e8beb",
-  "mock_chooser_the_exam": "bc74d6b5734deec884a09d687d36659fd013a600788acd5f96ae5b11fac832f7",
-  "mock_chooser_title": "2d2ae11539adeaac9512256e3993a3271af5fa8c4773c2c8969197cb4b97701d"
+  "mock_chooser_the_exam": "bc74d6b5734deec884a09d687d36659fd013a600788acd5f96ae5b11fac832f7"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mock_chooser_bar_title">Deneme sınavları</string>
-    <string name="mock_chooser_title">Deneme sınavına gir</string>
-    <string name="mock_chooser_line">Gerçek sınavdaki gibi süre tutulur. Sonucunu sınavın sonunda görürsün.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Başla</string>
     <string name="mock_chooser_one_subject">Tek branş</string>
@@ -51,13 +44,4 @@
     <string name="mock_chooser_full_exam_without">Sınavın tamamı, %1$s hariç</string>
     <string name="mock_chooser_failed">Deneme sınavını başlatamadık. Tekrar dene.</string>
     <string name="mock_chooser_last_mock">Son deneme sınavın</string>
-    <!-- A mock exam option that is only the exam's written part, an essay. -->
-    <string name="mock_chooser_essay">Kompozisyon</string>
-    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
-    <plurals name="mock_chooser_essays">
-        <item quantity="one">%1$d kompozisyon</item>
-        <item quantity="other">%1$d kompozisyon</item>
-    </plurals>
-    <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
-    <string name="mock_chooser_an_essay">kompozisyon</string>
 </resources>

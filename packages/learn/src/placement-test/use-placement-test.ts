@@ -58,7 +58,6 @@ function screenOf(phase: PlacementTestPhase): string {
   return phase.kind === "result" ? `result:${phase.attemptId}` : phase.kind;
 }
 
-/** Only an offer the learner didn't ask past, or a question, shows before the visit's read. */
 function getFirstPhase({
   canStart,
   host,
@@ -72,7 +71,7 @@ function getFirstPhase({
   const first = initial ? toPlacementTestPhase({ canStart, outcome: initial, surface }) : null;
   const direct = surface === "onboarding" && host.mode === "direct";
 
-  if (first?.kind === "question" || (first?.kind === "offer" && !direct)) {
+  if (first && first.kind !== "over" && !(direct && first.kind === "offer")) {
     return first;
   }
 
@@ -92,7 +91,6 @@ export function usePlacementTest({
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
   canStart: boolean;
   host: PlacementTestHost;
-  /** Where the test stood when the page was rendered, shown until this visit's read lands. */
   initial?: PlacementOutcome | null;
   /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
   onLeave: (attemptId?: string) => Promise<boolean>;
@@ -162,11 +160,12 @@ export function usePlacementTest({
     return outcome.status !== "failed" && show(outcome, true);
   };
 
-  const open = async (outcome: PlacementOutcome) => {
-    const next = toPlacementTestPhase({ canStart, outcome, surface });
+  const phaseOf = (outcome: PlacementOutcome) =>
+    toPlacementTestPhase({ canStart, outcome, surface });
 
-    if (next.kind !== "offer" || !direct) {
-      await show(outcome, false).catch(() => setPhase(next));
+  const open = async (outcome?: PlacementOutcome | null) => {
+    if (outcome && (!direct || phaseOf(outcome).kind !== "offer")) {
+      await show(outcome, false);
       return;
     }
 
@@ -176,13 +175,12 @@ export function usePlacementTest({
   };
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = useTestVisit({
-    keeps: (outcome) =>
-      screenOf(toPlacementTestPhase({ canStart, outcome, surface })) === screenOf(phase),
+    keeps: (outcome) => screenOf(phaseOf(outcome)) === screenOf(phase),
+    markOpened: analytics.markOpened,
+    onFirstOpen: initial || direct ? () => open(initial) : undefined,
     onRead: (outcome) => open(outcome ?? FAILED),
-    read: () => {
-      analytics.markOpened();
-      return actions.get();
-    },
+    read: actions.get,
+    ready: phase.kind !== "loading",
   });
 
   const poll = usePlacementQuestionPoll<PlacementTestPhase>({

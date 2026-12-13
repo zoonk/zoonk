@@ -3,6 +3,7 @@ import { type LearningEventKind, type StudySessionBlock, type TransactionClient 
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CHECKPOINT_LEDGER_KINDS } from "../../../checkpoints/_utils/checkpoint-results";
+import { adoptStudyZone } from "../../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { grantGlasses } from "../../../milestones/grant-glasses";
 import { getBlockElapsedMs, pausedBlockTiming } from "../../../sessions/_utils/block-timing";
@@ -148,7 +149,7 @@ function getLedgerContentIds({
 export async function settleConversation(
   input: ConversationSettlement,
 ): Promise<{ brainPower: ProgressChange; energy: ProgressChange } | null> {
-  const { checkpointKind, feedback, objectivesMet, row, spokenSeconds, timeZone, userId } = input;
+  const { checkpointKind, feedback, objectivesMet, row, spokenSeconds, userId } = input;
 
   const checkpoint = getCheckpointOutcome({
     checkpointKind,
@@ -159,6 +160,13 @@ export async function settleConversation(
   const missed = input.objectives - objectivesMet.length;
 
   return writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+    const timeZone = await adoptStudyZone(tx, {
+      goalId: row.goalId,
+      now: new Date(),
+      timeZone: input.timeZone,
+      userId,
+    });
+
     const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
     const block = await findBlockContext(tx, row.studyBlockId);
     const payload = block ? readBlockPayload(block) : null;

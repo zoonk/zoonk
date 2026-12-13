@@ -838,54 +838,57 @@ describe(completeLibraryLesson, () => {
     ).resolves.toMatchObject({ completedAt: expect.any(Date), status: "done" });
   });
 
-  it("finishes a quick explanation with its lesson, and the tabs move to a goal with a plan", async () => {
-    const setup = await setupPlayableLesson({ steps: ["explanation", "check"] });
-    const other = await userFixture();
+  it.each(["active", "paused"] as const)(
+    "finishes a quick explanation with its lesson and moves the tabs to the %s plan",
+    async (status) => {
+      const setup = await setupPlayableLesson({ steps: ["explanation", "check"] });
+      const other = await userFixture();
 
-    const [explanation, study, othersExplanation] = await Promise.all([
-      goalFixture({ kind: "explain", userId: setup.user.id }),
-      goalFixture({ kind: "learn", userId: setup.user.id }),
-      goalFixture({ kind: "explain", userId: other.id }),
-    ]);
+      const [explanation, study, othersExplanation] = await Promise.all([
+        goalFixture({ kind: "explain", userId: setup.user.id }),
+        goalFixture({ kind: "learn", status, userId: setup.user.id }),
+        goalFixture({ kind: "explain", userId: other.id }),
+      ]);
 
-    const items = [{ lessonId: setup.lesson.id, skillId: setup.skill.id }];
+      const items = [{ lessonId: setup.lesson.id, skillId: setup.skill.id }];
 
-    await Promise.all([
-      planFixture({ goalId: explanation.id, items }),
-      planFixture({ goalId: othersExplanation.id, items }),
-      learningProfileFixture({ activeGoalId: explanation.id, userId: setup.user.id }),
-    ]);
+      await Promise.all([
+        planFixture({ goalId: explanation.id, items }),
+        planFixture({ goalId: othersExplanation.id, items }),
+        learningProfileFixture({ activeGoalId: explanation.id, userId: setup.user.id }),
+      ]);
 
-    const runId = await startRun(setup.lesson.id);
+      const runId = await startRun(setup.lesson.id);
 
-    await answer({
-      runId,
-      stepId: stepOfKind(setup.steps, "check").id,
-      value: { kind: "check", optionId: "likely" },
-    });
+      await answer({
+        runId,
+        stepId: stepOfKind(setup.steps, "check").id,
+        value: { kind: "check", optionId: "likely" },
+      });
 
-    await expect(complete({ lessonId: setup.lesson.id, runId })).resolves.toMatchObject({
-      status: "completed",
-    });
+      await expect(complete({ lessonId: setup.lesson.id, runId })).resolves.toMatchObject({
+        status: "completed",
+      });
 
-    const [goals, profile] = await Promise.all([
-      prisma.goal.findMany({
-        select: { id: true, status: true },
-        where: { id: { in: [explanation.id, study.id, othersExplanation.id] } },
-      }),
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: setup.user.id } }),
-    ]);
+      const [goals, profile] = await Promise.all([
+        prisma.goal.findMany({
+          select: { id: true, status: true },
+          where: { id: { in: [explanation.id, study.id, othersExplanation.id] } },
+        }),
+        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: setup.user.id } }),
+      ]);
 
-    expect(goals).toStrictEqual(
-      expect.arrayContaining([
-        { id: explanation.id, status: "completed" },
-        { id: study.id, status: "active" },
-        { id: othersExplanation.id, status: "active" },
-      ]),
-    );
+      expect(goals).toStrictEqual(
+        expect.arrayContaining([
+          { id: explanation.id, status: "completed" },
+          { id: study.id, status },
+          { id: othersExplanation.id, status: "active" },
+        ]),
+      );
 
-    expect(profile.activeGoalId).toBe(study.id);
-  });
+      expect(profile.activeGoalId).toBe(study.id);
+    },
+  );
 
   it("finishes the version the learner opened when a check publishes a fix mid-lesson, and the next open gets the fix", async () => {
     const setup = await setupPlayableLesson({ steps: [...LESSON] });

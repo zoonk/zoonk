@@ -109,6 +109,7 @@ struct LearnerWaitingGoal: Hashable, Identifiable, Sendable {
   let input: Components.Schemas.PathGoalCreateInputOutput
   let locked: Bool
   let displayName: String
+  var languageFlag: String? = nil
 }
 
 struct LearnerAnalytics: Equatable, Sendable {
@@ -175,12 +176,14 @@ struct LearnerSummaryAPI: LearnerSummaryAPIClient {
 
   func getSummary(token: String) async throws -> LearnerSummary {
     try await clients.perform(token: token) { client in
-      switch try await client.getCurrentUserSummary() {
+      switch try await client.getCurrentUserSummary(
+        query: .init(timeZone: TimeZone.current.identifier))
+      {
       case .ok(let response):
         return makeLearnerSummary(try response.body.json.summary)
       case .unauthorized:
         throw APIError.unauthorized
-      case .internalServerError, .undocumented:
+      case .badRequest, .internalServerError, .undocumented:
         throw APIError.unavailable
       }
     }
@@ -347,7 +350,8 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     timeZone: summary.timeZone,
     waitingGoals: summary.waitingGoals.map { goal in
       LearnerWaitingGoal(
-        id: goal.id, input: goal.input.value1, locked: goal.locked, displayName: goal.displayName)
+        id: goal.id, input: goal.input.value1, locked: goal.locked, displayName: goal.displayName,
+        languageFlag: goal.languageFlag)
     })
 }
 
@@ -361,7 +365,7 @@ extension LearnerSummary {
   }
 
   var shownGoal: LearnerGoal? {
-    followedGoals.first { $0.id == activeGoalID } ?? followedGoals.first
+    followedGoals.first { $0.id == activeGoalID }
   }
 }
 

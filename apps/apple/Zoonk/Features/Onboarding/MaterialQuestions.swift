@@ -4,9 +4,10 @@ struct MaterialQuestionsView: View {
   let sources: [AttachedSource]
   /// Asked once as the screen opens: the words a learner sent with their material.
   var firstQuestion: String?
+  @Binding var words: String
 
   @Environment(OnboardingStore.self) private var onboarding
-  @State private var question = ""
+  @State private var followUp = ""
   @State private var turns: [Turn] = []
   /// The question sent and not answered yet. It's asked once nothing it's about is still being
   /// read; leaving drops it.
@@ -30,7 +31,7 @@ struct MaterialQuestionsView: View {
           "Ask about your material", tableName: "Onboarding",
           comment: "Title of questions about the learner's material"),
         description: Text(
-          "Answers come from your pages and show where they came from.", tableName: "Onboarding",
+          "Answers show where they came from", tableName: "Onboarding",
           comment: "Under the title of questions about the learner's material"))
 
       ForEach(turns) { turn in
@@ -80,14 +81,11 @@ struct MaterialQuestionsView: View {
     }
     .safeAreaInset(edge: .bottom) {
       HStack(alignment: .bottom, spacing: 8) {
+        let questionLabel = Text(
+          "Your question", tableName: "Onboarding",
+          comment: "The box for a question about the learner's material")
         MultilineTextField(
-          text: $question, limit: Self.maxLength,
-          prompt: Text(
-            "E.g., why does glycolysis net only 2 ATP?", tableName: "Onboarding",
-            comment: "Placeholder of the box for a question about the learner's material"),
-          label: Text(
-            "Your question", tableName: "Onboarding",
-            comment: "The box for a question about the learner's material"),
+          text: question, limit: Self.maxLength, prompt: questionLabel, label: questionLabel,
           onSubmit: ask
         )
         .lineLimit(1...5)
@@ -124,8 +122,14 @@ struct MaterialQuestionsView: View {
     }
   }
 
+  /// Back through the chooser keeps an unsent question in Start. If Start already
+  /// supplied the first question, a follow-up must leave those words alone.
+  private var question: Binding<String> {
+    firstQuestion == nil ? $words : $followUp
+  }
+
   private var trimmed: String {
-    question.trimmingCharacters(in: .whitespacesAndNewlines)
+    question.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
   private var isAsking: Bool { pending != nil }
@@ -151,7 +155,7 @@ struct MaterialQuestionsView: View {
       return
     }
 
-    question = ""
+    question.wrappedValue = ""
     pending = asked
   }
 

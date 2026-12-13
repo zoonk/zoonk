@@ -14,8 +14,8 @@ import {
 import { findOwnSources } from "../library/sources/own-sources";
 import { type SentRequest, admitRequest, linkExactMap } from "./_utils/admit-mind-map-request";
 import { updateMindMapListing } from "./_utils/map-listing";
-import { isDrawnOrDrawing } from "./_utils/mind-map-view";
 import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
+import { isDrawnOrDrawing, resolveStandaloneMap } from "./_utils/standalone-map-run";
 import {
   type MindMapRequestInput,
   type MindMapRetryInput,
@@ -45,7 +45,7 @@ async function answerWith(id: string): Promise<MindMapRequestResult> {
     where: { id },
   });
 
-  return { mindMap: await toOwnMindMapView({ now: new Date(), row }), status: "ready" };
+  return { mindMap: await toOwnMindMapView({ row }), status: "ready" };
 }
 
 /** The same submit sent again answers with its map; the same key with other input conflicts. */
@@ -79,7 +79,7 @@ async function findExactPublicMap(sent: SentRequest): Promise<string | null> {
     language: sent.language,
   });
 
-  return map && isDrawnOrDrawing({ map, now: new Date() }) ? map.id : null;
+  return map && isDrawnOrDrawing(await resolveStandaloneMap(map, true)) ? map.id : null;
 }
 
 async function startRequest({
@@ -199,7 +199,7 @@ export async function retryMindMap({
     return { status: "notFound" };
   }
 
-  const mindMap = await toOwnMindMapView({ now: new Date(), row });
+  const mindMap = await toOwnMindMapView({ row });
 
   if (mindMap.status !== "failed") {
     return { mindMap, status: "ready" };

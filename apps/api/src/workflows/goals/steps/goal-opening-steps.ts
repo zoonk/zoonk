@@ -23,8 +23,11 @@ import {
   type OutlineChapter,
   saveOutlineChapter,
 } from "@zoonk/core/library/curriculum/save-outline-chapter";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
 

@@ -17,11 +17,6 @@ export type StandaloneMindMapInput = {
   redraw?: boolean;
 };
 
-/** Every request for one map joins this run, so a map is drawn once however many ask at once. */
-export function getStandaloneMindMapToken(mindMapId: string): string {
-  return `standalone-mind-map:${mindMapId}`;
-}
-
 type DrawRun = Parameters<typeof checkStandaloneMindMapStep>[0];
 
 /** One corrective redraw, then the outline alone: a picture is shown only once its words passed. */

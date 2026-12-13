@@ -3,10 +3,18 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
+import {
+  getGoalsCacheTag,
+  getLearnerModelCacheTag,
+  getLearningProfileCacheTag,
+} from "@zoonk/core/cache/tags";
 import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getSession } from "@zoonk/core/users/get-session";
-import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import {
+  type OnboardingResult,
+  getPathOnboarding,
+} from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type InitialTest } from "@zoonk/learn/onboarding/onboarding-actions";
 import {
   OnboardingColumn,
   OnboardingDescription,
@@ -24,6 +32,7 @@ import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { OnboardingNotFound } from "../../_components/onboarding-not-found";
+import { toPlacementOutcome } from "../placement-outcome";
 import { StepsClient } from "./steps-client";
 
 type Props = PageProps<"/[lang]/start/[goalId]">;
@@ -61,10 +70,18 @@ async function loadOnboarding({ goalId, lang }: { goalId: string; lang: string }
   const session = await getSession();
 
   if (session) {
-    cacheTag(getGoalsCacheTag(session.user.id), getLearningProfileCacheTag(session.user.id));
+    cacheTag(
+      getGoalsCacheTag(session.user.id),
+      getLearnerModelCacheTag(session.user.id),
+      getLearningProfileCacheTag(session.user.id),
+    );
   }
 
-  return getPathOnboarding({ goalId, locale: getSupportedLocaleFromLanguage(lang) });
+  return getPathOnboarding({
+    goalId,
+    includeCurrentTest: true,
+    locale: getSupportedLocaleFromLanguage(lang),
+  });
 }
 
 /** A ready deck never changes, so the learner's browser keeps it with the steps. */
@@ -72,6 +89,18 @@ async function loadWarmUp(warmUpId: string) {
   "use cache: private";
 
   return getWarmUp(warmUpId);
+}
+
+function toInitialTest({
+  initialTest,
+}: Extract<OnboardingResult, { status: "ready" }>): InitialTest | null {
+  if (initialTest?.language) {
+    return { kind: "language", view: initialTest.language };
+  }
+
+  return initialTest?.state
+    ? { kind: "placement", view: toPlacementOutcome(initialTest.state) }
+    : null;
 }
 
 async function StepsContent({ params }: Props) {
@@ -116,6 +145,7 @@ async function StepsContent({ params }: Props) {
     <OnboardingPage backHref="/today">
       <StepsClient
         initialPlan={initialPlan}
+        initialTest={toInitialTest(result)}
         deck={deck?.data?.status === "ready" ? deck.data.deck : null}
         onboarding={result.onboarding}
         userId={session?.user.id ?? ""}

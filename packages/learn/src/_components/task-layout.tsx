@@ -58,7 +58,7 @@ export const TASK_ASIDE_TOGGLE_ROOM_CLASS =
   "hidden lg:group-data-aside/task:without-aside:inline-flex";
 
 export const TASK_ASIDE_TOGGLE_CLASS =
-  "fixed top-0 right-0 z-40 hidden h-(--task-bar) items-center pr-frame lg:group-data-aside/task:flex";
+  "fixed top-(--task-top) right-0 z-40 hidden h-(--task-bar) items-center pr-frame lg:group-data-aside/task:flex";
 
 /** The kit's bottom bar on a task's column, its band included. */
 export function TaskActionBar(props: Omit<React.ComponentProps<typeof BottomBar>, "className">) {
@@ -94,6 +94,7 @@ export function getTaskAsideRootProps({ width = "default" }: { width?: TaskAside
   return {
     className: cn(
       "group/task with-aside:pr-(--task-aside)",
+      "[--task-aside-inset:calc(var(--task-aside-bottom)+var(--task-bottom))] [--task-bottom:0px] [--task-top:0px]",
       "lg:[--task-aside-bottom:max(calc(2*var(--spacing-frame)+2.75rem+1px),var(--task-dock,0px))] lg:[--task-bar:3.25rem] xl:[--task-bar:3.75rem]",
       ASIDE_WIDTH_CLASS[width],
     ),
@@ -102,7 +103,7 @@ export function getTaskAsideRootProps({ width = "default" }: { width?: TaskAside
 }
 
 const TASK_ASIDE_RAIL_CLASS =
-  "border-border lg:fixed lg:inset-y-0 lg:right-0 lg:w-(--task-aside) lg:border-l";
+  "border-border lg:fixed lg:top-(--task-top) lg:right-0 lg:bottom-(--task-bottom) lg:w-(--task-aside) lg:border-l";
 
 export const TASK_ASIDE_PLACE_CLASS = "lg:fixed lg:right-0 lg:w-[calc(var(--task-aside)-1px)]";
 
@@ -132,7 +133,7 @@ function TaskAsideHeader({
         </h2>
       )}
       {meta && (
-        <p className="text-muted-foreground ml-auto shrink-0 font-mono text-xs tabular-nums empty:hidden">
+        <p className="text-muted-foreground ml-auto flex shrink-0 items-center font-mono text-xs tabular-nums empty:hidden">
           {meta}
         </p>
       )}
@@ -207,7 +208,7 @@ export function TaskAsideContent({ className, ...props }: React.ComponentProps<"
   return (
     <div
       className={cn(
-        "with-aside:group-data-aside/task:scroll-fade-b with-aside:top-(--task-bar) with-aside:right-0 with-aside:bottom-(--task-aside-bottom) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
+        "with-aside:group-data-aside/task:scroll-fade-b with-aside:top-[calc(var(--task-bar)+var(--task-top))] with-aside:right-0 with-aside:bottom-(--task-aside-inset) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
         className,
       )}
       data-slot="task-aside-content"

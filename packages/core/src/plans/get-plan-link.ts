@@ -3,7 +3,12 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
-import { getLinkSubject, keepPublicGraph, loadLinkedPlan } from "./_utils/linked-plan";
+import {
+  getLinkSubject,
+  getLinkedCourseSize,
+  keepPublicGraph,
+  loadLinkedPlan,
+} from "./_utils/linked-plan";
 import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
 import { type PathLinkOutline } from "./plan-link-contract";
 
@@ -29,16 +34,18 @@ async function readLink(planId: string) {
 
   cacheTag(getGoalsCacheTag(plan.goal.userId));
 
-  const [graph, subject] = await Promise.all([
+  const [size, graph, subject] = await Promise.all([
+    getLinkedCourseSize(plan.goal),
     keepPublicGraph(parsePlanGraph(plan.graph)),
     getLinkSubject(plan.goal),
   ]);
 
   return {
     outline: {
+      estimatedMinutes: size?.estimatedMinutes ?? null,
       goalKind: plan.goal.kind,
       language: plan.goal.language,
-      lessons: countLessons({ graph }),
+      lessons: size?.lessonCount ?? countLessons({ graph }),
       phases: graph.phases.map((phase, index) => ({
         lessons: countLessons({ graph, phase: index }),
         milestone: phase.milestone,

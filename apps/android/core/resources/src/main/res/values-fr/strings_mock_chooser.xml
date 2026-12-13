@@ -2,29 +2,22 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "95efe10142c1b355ad581dd087f46ad282346ebc20b05901cd72285c403c12ec",
-  "mock_chooser_an_essay": "37be272fb40e4b3503587f53250711864e72e8f8301005ac7c55e6d7f78811d4",
   "mock_chooser_bar_title": "b518eb43d10de4846b7aff0105cae175ae7955493715a4670321104bb1b6fb2e",
   "mock_chooser_both_tests": "71366aed4a14bf87945a1bb8b865d8f7ad1bd15fffb727dd324ca9910615840a",
   "mock_chooser_day": "fdefa2f49263d35c47e7cc05f426e09c4684e83a3c62873b0d4c6f6cf86bf791",
   "mock_chooser_day_without": "9b6c53bf9fcf53712b512a02b8bf11dff76fe4826738031bb91f1a8577fdaadb",
-  "mock_chooser_essay": "9abc0f566dd4626877a7447761a019f51d38b86f59ad8124391a6bab059463d4",
-  "mock_chooser_essays": "0fe371461dc428002f37905034587a673ce7d056ea35e43433b48a4b066347e8",
   "mock_chooser_exam_tests": "926100b91515a1be9af52a9d655fc8c942bb485005d83aa84bd3a3927e192617",
   "mock_chooser_failed": "f7317a980213b87e0930228f5a592899d30bdbe5de4ccd01170a196e816b9fdc",
   "mock_chooser_full_exam": "65ded4bc1469dd4d1cfe78ff25f104a6e4561fcbec04e58650d093c08ae40233",
   "mock_chooser_full_exam_without": "8740abbed6a78aed8fefb1c28960809dd9ee6ec0b70281e61f3d5e66beca35d4",
   "mock_chooser_last_mock": "b2e972243280a3559ab4134d39bca3b8bd0623035af9359da85ee0a784402e29",
-  "mock_chooser_line": "e885d701ddf66cb643d7f78fe06fcac465ecdf74e1694ef9bb4ff46c8b202e72",
   "mock_chooser_one_subject": "7dda8105567554fac64b787135170ffa872153a626b7af6ee5323c419c1a5ee5",
   "mock_chooser_start": "021340f3ccf74b4e97ffb10d15c9749be48e1f967086b087b5797e67416ccb23",
-  "mock_chooser_the_exam": "492313b49670fa036527cee12bdc46e36d00a70e319b0128378efee502e79327",
-  "mock_chooser_title": "5a428291c5bc22932f66b94120c3940417e2cd2d649e5d98ee9536f0b07f803f"
+  "mock_chooser_the_exam": "492313b49670fa036527cee12bdc46e36d00a70e319b0128378efee502e79327"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mock_chooser_bar_title">Examens blancs</string>
-    <string name="mock_chooser_title">Passer un examen blanc</string>
-    <string name="mock_chooser_line">Chronométré comme l’examen officiel. Tu verras ton résultat à la fin.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Commencer</string>
     <string name="mock_chooser_one_subject">Une matière</string>
@@ -53,14 +46,4 @@
     <string name="mock_chooser_full_exam_without">L’examen complet, sans %1$s</string>
     <string name="mock_chooser_failed">Impossible de lancer l’examen blanc. Réessaie.</string>
     <string name="mock_chooser_last_mock">Ton dernier examen blanc</string>
-    <!-- A mock exam option that is only the exam's written part, an essay. -->
-    <string name="mock_chooser_essay">Rédaction</string>
-    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
-    <plurals name="mock_chooser_essays">
-        <item quantity="one">%1$d rédaction</item>
-        <item quantity="many">%1$d rédactions</item>
-        <item quantity="other">%1$d rédactions</item>
-    </plurals>
-    <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
-    <string name="mock_chooser_an_essay">une rédaction</string>
 </resources>
