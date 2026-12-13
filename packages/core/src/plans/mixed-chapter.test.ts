@@ -46,6 +46,7 @@ describe(createGoalPath, () => {
         title: "Período e frequência em gráficos",
       },
       { name: null, title: "Tabelas de frequência" },
+      { name: "Identificar oscilações", title: "Ondas em um fio" },
     ];
 
     const [{ goal, plan }] = await Promise.all([
@@ -95,6 +96,7 @@ describe(createGoalPath, () => {
     ).toStrictEqual({
       "Gráficos combinados em painéis": "Matemática",
       "Mapas temáticos e legendas": "Ciências Humanas",
+      "Ondas em um fio": "Ciências da Natureza",
       "Período e frequência em gráficos": "Ciências da Natureza",
       "Tabelas de frequência": "Ciências da Natureza",
       "Ênfase visual em anúncios": "Linguagens",
