@@ -66,6 +66,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     /// The month the learner named has no sitting; the closest ones to switch to.
     let noSitting: ExamView.NoSitting?
     let noticeDay: NoticeDay?
+    let over: Bool
   }
 
   struct Bases: Decodable, Equatable, Sendable {
@@ -358,10 +359,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     phases.lazy.flatMap(\.chapters).first { $0.state == .current }
   }
 
-  /// The exam's day passed and the learner hasn't said whether the plan goes on.
   var isExamOver: Bool {
-    guard state == nil, !keepsStudying, let date = examDate?.date else { return false }
-    return date < today
+    state == nil && !keepsStudying && examDate?.over == true
   }
 }
 

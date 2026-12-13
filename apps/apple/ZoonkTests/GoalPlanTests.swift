@@ -38,16 +38,15 @@ final class GoalPlanTests: XCTestCase {
     XCTAssertEqual(focused.access?.callsRequirePlus, true)
   }
 
-  /// The exam's day passing asks whether the plan goes on, until the learner says it does.
-  func testAnExamIsOverOnceItsDayPassesUntilTheLearnerKeepsStudying() throws {
-    let past =
-      #"{"date": "2020-01-10", "earlierNotice": false, "estimated": false, "namedMonth": false, "noSitting": null, "noticeDay": null}"#
-    let ahead = past.replacingOccurrences(of: "2020-01-10", with: "2999-01-10")
+  func testOnlyACompletedSittingAsksWhetherToKeepStudying() throws {
+    let betweenDays =
+      #"{"date": "2020-01-01", "earlierNotice": false, "estimated": false, "namedMonth": false, "noSitting": null, "noticeDay": null, "over": false}"#
+    let after = betweenDays.replacingOccurrences(of: #""over": false"#, with: #""over": true"#)
 
-    XCTAssertTrue(try goalPlanFixture(examDate: past).isExamOver)
-    XCTAssertFalse(try goalPlanFixture(examDate: past, keepsStudying: true).isExamOver)
-    XCTAssertFalse(try goalPlanFixture(examDate: past, state: "finished").isExamOver)
-    XCTAssertFalse(try goalPlanFixture(examDate: ahead).isExamOver)
+    XCTAssertFalse(try goalPlanFixture(examDate: betweenDays).isExamOver)
+    XCTAssertTrue(try goalPlanFixture(examDate: after).isExamOver)
+    XCTAssertFalse(try goalPlanFixture(examDate: after, keepsStudying: true).isExamOver)
+    XCTAssertFalse(try goalPlanFixture(examDate: after, state: "finished").isExamOver)
   }
 
   /// A finished plan offers its next level after an exam choice still open; a course complete

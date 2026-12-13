@@ -14,7 +14,6 @@ import {
   PlanScreenProvider,
   type PlanTutor,
   usePlanScreen,
-  usePlanToday,
 } from "../plan/plan-context";
 import { PlanEditor } from "../plan/plan-editor";
 import { type PlanEditorSection, hasPlanChoices } from "../plan/plan-editor-sections";
@@ -81,15 +80,6 @@ function usePlanEditor(arrival: boolean | PlanEditorSection) {
   };
 }
 
-/** The exam's day passed and the learner hasn't said whether the plan goes on. */
-function useExamOver(): boolean {
-  const { plan } = usePlanScreen();
-  const today = usePlanToday();
-  const date = plan.examDate?.date ?? null;
-
-  return plan.state === null && !plan.keepsStudying && date !== null && date < today;
-}
-
 function JourneyBody({
   alphabet,
   end,
@@ -109,7 +99,7 @@ function JourneyBody({
 }) {
   const t = useExtracted();
   const { goal, plan } = usePlanScreen();
-  const examOver = useExamOver();
+  const examOver = plan.state === null && !plan.keepsStudying && plan.examDate?.over === true;
   const canAdjust = hasPlanChoices({ goal, plan });
   const editor = usePlanEditor(openAdjust);
   const goalMenu = useGoalMenu(goalStatus);
