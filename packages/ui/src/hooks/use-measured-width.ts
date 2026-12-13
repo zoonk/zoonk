@@ -1,14 +1,12 @@
 "use client";
 
-import { use, useLayoutEffect, useRef, useState } from "react";
-import { browser } from "react-dom";
+import { useLayoutEffect, useRef, useState } from "react";
 
 const PHONE_CONTENT_WIDTH = 318;
 
 export function useMeasuredWidth<TElement extends HTMLElement>(fallback = PHONE_CONTENT_WIDTH) {
-  use(browser());
   const ref = useRef<TElement>(null);
-  const [width, setWidth] = useState(fallback);
+  const [width, setWidth] = useState<number>();
 
   useLayoutEffect(() => {
     const element = ref.current;
@@ -38,5 +36,5 @@ export function useMeasuredWidth<TElement extends HTMLElement>(fallback = PHONE_
     return () => observer.disconnect();
   }, []);
 
-  return { ref, width };
+  return { measured: width !== undefined, ref, width: width ?? fallback };
 }

@@ -1,8 +1,11 @@
 import { FINE_SCAN_PLOT } from "@zoonk/testing/fixtures/plot-visuals";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { page } from "vitest/browser";
 import { openActivity } from "../_test-utils/activity-player";
-import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { TestIntl } from "../_test-utils/render";
+import { lessonPlayerElement, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { previewEntries } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
@@ -49,11 +52,21 @@ describe("lesson drawings with classic scrollbars", () => {
   it("leaves room for the plot, using the first frame's actual label widths", async () => {
     await page.viewport(360, 1100);
     largeText();
-    const first = firstFrame('[data-slot="plot-visual"] svg');
     const step = teachingStep("check");
+    const lesson = buildLesson([{ ...step, content: { ...step.content, visual: FINE_SCAN_PLOT } }]);
+    const player = <TestIntl>{lessonPlayerElement({ lesson })}</TestIntl>;
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(player);
 
-    renderLessonPlayer({
-      lesson: buildLesson([{ ...step, content: { ...step.content, visual: FINE_SCAN_PLOT } }]),
+    expect(container.querySelector("figcaption")?.textContent).toBe(FINE_SCAN_PLOT.title);
+
+    const first = firstFrame('[data-slot="plot-visual"] svg');
+    document.body.append(container);
+    const root = hydrateRoot(container, player);
+
+    onTestFinished(() => {
+      root.unmount();
+      container.remove();
     });
 
     const drawing = await first;

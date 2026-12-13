@@ -22,10 +22,10 @@ function useTextScale(ref: RefObject<HTMLElement | null>): number {
 }
 
 export function useChartSize() {
-  const { ref, width: boxWidth } = useMeasuredWidth<HTMLDivElement>();
+  const { measured, ref, width: boxWidth } = useMeasuredWidth<HTMLDivElement>();
   const scale = useTextScale(ref);
 
-  return { boxWidth, ref, scale, width: boxWidth / scale };
+  return { boxWidth, measured, ref, scale, width: boxWidth / scale };
 }
 
 export type ChartSize = ReturnType<typeof useChartSize>;

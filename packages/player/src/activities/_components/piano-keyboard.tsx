@@ -70,7 +70,7 @@ export function PianoKeyboard({
   const isInteractive = Boolean(onPress);
 
   return (
-    <SidewaysScroll className={cn("-mx-4 sm:mx-0", className)} label={label}>
+    <SidewaysScroll className={cn("-mx-4", className)} label={label}>
       <div
         aria-hidden={isInteractive ? undefined : true}
         className="relative flex h-36 w-full touch-manipulation select-none"

@@ -44,6 +44,8 @@ export function useTextWidth(ref: RefObject<HTMLElement | null>): TextWidth {
       return;
     }
 
+    context.textRendering = "geometricPrecision";
+
     const measure = () => {
       const { fontFamily } = getComputedStyle(element);
       setTextWidth(() => createTextWidth({ context, family: fontFamily }));

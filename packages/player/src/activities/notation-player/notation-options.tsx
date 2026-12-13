@@ -80,7 +80,7 @@ export function TempoSelect({
       <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
       <NativeSelect
         aria-label={tempoLabel}
-        className="absolute inset-0 w-full opacity-0 *:data-[slot=native-select]:h-full"
+        className="absolute -inset-px w-auto opacity-0 *:data-[slot=native-select]:h-full"
         onChange={(event) => onChange(Number(event.target.value))}
         value={tempo}
       >

@@ -199,7 +199,8 @@ export function ChartVisualView({
 }) {
   const format = useFormatNumber();
   const formatValue = useFormatVisualValue();
-  const { boxWidth, ref, scale, width } = useChartSize();
+  const size = useChartSize();
+  const { ref, width } = size;
   const textWidth = useTextWidth(ref);
 
   const { label: valueLabel, numberUnit } = placeChartUnit({
@@ -227,13 +228,7 @@ export function ChartVisualView({
           {sideways ? visual.categoryLabel : valueLabel}
         </p>
 
-        <ChartDrawing
-          boxWidth={boxWidth}
-          height={layout.height}
-          ref={ref}
-          scale={scale}
-          width={width}
-        >
+        <ChartDrawing {...size} height={layout.height}>
           {layout.orientation === "horizontal" ? (
             <BarRows layout={layout} unit={numberUnit} visual={visual} />
           ) : (
