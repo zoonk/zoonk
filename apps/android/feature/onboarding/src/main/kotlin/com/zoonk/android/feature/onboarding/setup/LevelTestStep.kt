@@ -64,10 +64,8 @@ import com.zoonk.android.feature.audio.SpeechStatusIcon
 import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
-import com.zoonk.android.feature.audio.canRetrySpeech
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
-import com.zoonk.android.feature.audio.withoutFailure
 import com.zoonk.android.feature.focustest.Note
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
@@ -103,9 +101,9 @@ import com.zoonk.api.models.LanguageLevelTestResultResult
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
 import java.util.UUID
-import androidx.compose.ui.text.intl.LocaleList as TextLocales
+import kotlin.time.Duration
 
-/** The app's speech player for listening questions; none in previews and tests, where the message shows as text. */
+/** The app's speech player for listening questions; absent in previews and some tests. */
 val LocalSetupSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
 
 /**
@@ -139,7 +137,7 @@ internal fun ColumnScope.LevelTestSteps(
     val phase = vm.phase(test)
     val poll = rememberPoll(active = phase == LevelTestPhase.Waiting && !vm.bank.isStopped) { vm.check() }
     val audioQuestion = (phase as? LevelTestPhase.Question)?.question?.takeIf { it.audioPending }?.id
-    val audioPoll = rememberPoll(active = audioQuestion != null, key = audioQuestion) { vm.check() }
+    val audioPoll = rememberPoll(active = audioQuestion != null, key = audioQuestion, timeout = Duration.INFINITE) { vm.check() }
     val context =
         TestContext(
             goalId = goalId,
@@ -199,8 +197,7 @@ internal fun ColumnScope.LevelTestSteps(
             SetupContent {
                 FinishFailed(vm.finishFailed)
                 key(phase.question.id) {
-                    val audioPending = audioPoll.status(audioQuestion != null) == PollStatus.Polling
-                    TestQuestion(phase, targetLanguage, audioPending, vm, navigator, onReportSaveFailure)
+                    TestQuestion(phase, targetLanguage, audioPoll, vm, navigator, onReportSaveFailure)
                 }
             }
         }
@@ -281,14 +278,13 @@ private fun ColumnScope.LevelTestWaiting(
 /**
  * Reading questions show their passage; listening ones play it as a voice message. Until the message has played to its
  * end once, the bar's way around it ends the test's listening; after, it's the miss. While the message can't play, its
- * question is skipped instead, which doesn't count toward a level. [audioPending] says the reads are still asking for
- * the recording, which holds the play button; once they stop, a tap can ask for the message itself.
+ * question is skipped instead, which doesn't count toward a level.
  */
 @Composable
 private fun ColumnScope.TestQuestion(
     shown: LevelTestPhase.Question,
     targetLanguage: String,
-    audioPending: Boolean,
+    audioPoll: Poll,
     vm: LevelTestViewModel,
     navigator: AppNavigator,
     onReportSaveFailure: () -> Unit,
@@ -299,7 +295,8 @@ private fun ColumnScope.TestQuestion(
     var heard by rememberSaveable { mutableStateOf(false) }
     // Until the recording is confirmed delivered, the way around it skips only this question, even once the polls stop;
     // a message heard to its end makes it the miss either way.
-    val noAudio = listening && !heard && (question.audioPending || audio?.state is SpeechState.Failed)
+    val noAudio =
+        listening && !heard && (question.audio == null || question.audioPending || audio == null || audio.state is SpeechState.Failed)
     val cantListen = stringResource(R.string.onboarding_language_test_cant_listen)
     val notUnderstood = stringResource(R.string.onboarding_language_test_did_not_understand)
     val skip = stringResource(R.string.onboarding_language_test_skip_question)
@@ -336,33 +333,29 @@ private fun ColumnScope.TestQuestion(
             } else {
                 SecondAction(stringResource(R.string.onboarding_placement_dont_know))
             },
-        media = { if (listening) ListeningMessage(question, targetLanguage, audioPending, audio, navigator, onHeard = { heard = true }) },
+        media = { if (listening) ListeningMessage(question, targetLanguage, audioPoll, audio, navigator, onHeard = { heard = true }) },
     )
 }
 
 /**
  * The voice message as one row: play, a line that fills as it plays, and how long it takes to hear, the same before,
- * during and after a play. A stored recording plays as it is; without one, the learner's tap asks for it, and its length
- * shows once a play has heard it to its end. While the recording is on its way, the button waits and the line says so.
- * A play that failed and can be tried again turns the button into the retry.
+ * during and after a play. Retry checks the bank again after a failed read, or replays its stored file.
  */
 @Composable
 private fun ListeningMessage(
     question: LevelTestQuestion,
     language: String,
-    pending: Boolean,
+    poll: Poll,
     audio: SpokenAudio?,
     navigator: AppNavigator,
     onHeard: () -> Unit,
 ) {
-    if (audio == null) {
-        Text(question.passage, style = MaterialTheme.typography.bodyLarge.copy(localeList = TextLocales(language)))
-        return
-    }
     var played by rememberSaveable { mutableStateOf(false) }
-    val failed = audio.state as? SpeechState.Failed
-    val retry = failed != null && canRetrySpeech(failed.limit)
-    val state = if (retry) audio.state else audio.state.withoutFailure()
+    val recording = question.audio?.url?.toString()
+    val retryRead = question.audioPending && poll.stopped
+    val pending = question.audioPending && !retryRead
+    val failed = audio?.state as? SpeechState.Failed
+    val state = if (retryRead) SpeechState.Failed(null) else audio?.state ?: SpeechState.Idle
     val playing = state == SpeechState.Playing
     var heardMs by rememberSaveable { mutableStateOf<Long?>(null) }
     val lengthMs = question.audio?.durationMs?.let(::heardLengthMs) ?: heardMs
@@ -381,10 +374,12 @@ private fun ListeningMessage(
             state,
             stringResource(if (played) R.string.onboarding_language_test_play_again else R.string.onboarding_language_test_play),
         )
-    val play = {
+
+    fun play() {
+        if (recording == null || audio == null) return
         played = true
         audio.speak(
-            listOf(SpokenText(question.passage, recording = question.audio?.url?.toString())),
+            listOf(SpokenText(text = null, recording = recording)),
             rate = LISTENING_RATE,
             onDone = {
                 heardMs = heardMs ?: ((elapsedMs + HALF_SECOND_MS) / 1000 * 1000)
@@ -396,8 +391,14 @@ private fun ListeningMessage(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             FilledIconButton(
-                onClick = { if (audio.isBusy) audio.cancel() else play() },
-                enabled = !pending,
+                onClick = {
+                    when {
+                        retryRead -> poll.restart()
+                        audio?.isBusy == true -> audio.cancel()
+                        else -> play()
+                    }
+                },
+                enabled = !pending && audio != null && (recording != null || retryRead),
                 modifier = Modifier.size(48.dp).semantics { contentDescription = label },
             ) {
                 if (pending) {
@@ -412,7 +413,7 @@ private fun ListeningMessage(
                     }
                 }
             }
-            if (pending) {
+            if (question.audioPending) {
                 Text(
                     stringResource(R.string.onboarding_language_test_audio_on_its_way),
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },

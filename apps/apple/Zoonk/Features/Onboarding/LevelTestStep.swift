@@ -1,10 +1,7 @@
 import SwiftUI
 
 extension LevelTest.Question {
-  /// Main's wait for a listening message the bank's run is still voicing: reads the test every few
-  /// seconds until the clip comes or can't (the run stopped making it, or three reads in a row failed),
-  /// and returns nil once the test moved on to another question. Without a clip, the play button asks
-  /// for one.
+  /// A failed read leaves the test in charge of the recording. Retry reads the same question.
   @MainActor
   func waitingForAudio(
     every interval: Duration = .seconds(3), read: @MainActor () async throws -> LevelTest
@@ -32,7 +29,6 @@ extension LevelTest.Question {
     }
 
     var shown = self
-    shown.audioPending = false
     shown.audioUnconfirmed = true
     return shown
   }
@@ -78,7 +74,6 @@ struct LevelTestQuestionScreen: View {
   let total: Int
   /// The server's word that stopping now saves something.
   let canStop: Bool
-  let targetLanguage: String
   let isSaving: Bool
   let failures: Int
   var context: AnalyticsEvent.TestContext?
@@ -88,6 +83,7 @@ struct LevelTestQuestionScreen: View {
   /// "Can't listen now", until the message has played to its end once.
   let onDeferAudio: () -> Void
   let onStop: () -> Void
+  var onRetryAudio: () -> Void = {}
 
   @Environment(VoiceServices.self) private var voice
   /// The player is app-wide, and another window can show the same bank question.
@@ -123,7 +119,7 @@ struct LevelTestQuestionScreen: View {
       onStop: canStop ? silenced(onStop) : nil,
       media: {
         if isListening {
-          ListeningMessage(question: question, language: targetLanguage, owner: owner) {
+          ListeningMessage(question: question, owner: owner, onRetry: onRetryAudio) {
             heard = true
           }
         }
@@ -145,7 +141,7 @@ struct LevelTestQuestionScreen: View {
   /// A message the learner can't hear yet is skipped, this question only: answering it would move
   /// their level, and ending the test's listening is for a learner who chose not to listen.
   static func skips(_ question: LevelTest.Question, audioFailed: Bool, heard: Bool) -> Bool {
-    question.audioPending || audioFailed || (question.audioUnconfirmed && !heard)
+    !heard && (question.audio == nil || question.audioPending || audioFailed)
   }
 
   static let skipQuestion = LocalizedStringResource("Skip this question", table: "Onboarding")
@@ -199,11 +195,11 @@ struct AppLanguageAction: View {
 
 /// A listening question's message: play, a line that fills as it plays, and its length, which
 /// counts down while it plays. It reads a little slower than normal, so the test isn't one of
-/// catching fast speech. A stored clip plays as it is; without one, the tap asks for it.
+/// catching fast speech.
 private struct ListeningMessage: View {
   let question: LevelTest.Question
-  let language: String
   let owner: AnyHashable
+  let onRetry: () -> Void
   /// The message played to its end.
   let onHeard: () -> Void
 
@@ -214,16 +210,18 @@ private struct ListeningMessage: View {
 
   var body: some View {
     let state = voice.player.state(for: owner)
-    let isWaiting = question.audioPending
+    let isWaiting = question.audioPending && !question.audioUnconfirmed
 
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 12) {
         OpeningClock(availableAt: failedLimit(state)?.availableAt) { now in
-          playButton(state, isWaiting: isWaiting, retries: retries(state, at: now))
+          playButton(
+            state, isWaiting: isWaiting,
+            retries: question.audioUnconfirmed || retries(state, at: now))
         }
 
         // The row keeps its size when the clip arrives.
-        if isWaiting {
+        if question.audioPending || question.audioUnconfirmed {
           Text(
             "The voice message is on its way…", tableName: "Onboarding",
             comment: "While a level test listening question's recording is still being made"
@@ -287,7 +285,9 @@ private struct ListeningMessage: View {
     -> some View
   {
     Button {
-      if state == .loading || state == .playing {
+      if question.audioUnconfirmed {
+        onRetry()
+      } else if state == .loading || state == .playing {
         voice.player.stop(owner: owner)
       } else {
         play()
@@ -329,7 +329,7 @@ private struct ListeningMessage: View {
     }
     .buttonStyle(.mainAction.icon)
     .controlSize(.large)
-    .disabled(isWaiting)
+    .disabled(isWaiting || (question.audio == nil && !question.audioUnconfirmed))
   }
 
   private func failure(_ state: SpeechPlayer.State) -> String? {
@@ -341,12 +341,12 @@ private struct ListeningMessage: View {
   }
 
   private func play() {
+    guard let recording = question.audio?.url else { return }
     played = true
 
     Task {
       let heard = await voice.player.play(
-        .word(question.passage, recording: question.audio?.url, language: language),
-        rate: levelTestListeningRate, owner: owner, fallback: (question.passage, language))
+        .recording(recording), rate: levelTestListeningRate, owner: owner)
 
       if let heard {
         length = heard

@@ -141,20 +141,27 @@ struct LevelTestFlow: View {
       LevelTestQuestionScreen(
         question: question, selectsAll: selectsAll, number: number, total: total,
         canStop: canStop,
-        targetLanguage: targetLanguage, isSaving: isAnswering || pressed != nil,
+        isSaving: isAnswering || pressed != nil,
         failures: answerFailures, context: context, onReport: { showsSaveReport = true },
         onAnswer: { answer(question, attemptID: attemptID, with: $0, skips: $1) },
         onDeferAudio: {
           answer(question, attemptID: attemptID, with: .dontKnow, skips: false, defersAudio: true)
         },
-        onStop: { save(.other) { try await finish(attemptID) } }
+        onStop: { save(.other) { try await finish(attemptID) } },
+        onRetryAudio: {
+          var retry = question
+          retry.audioUnconfirmed = false
+          phase = .question(
+            attemptID: attemptID, retry, selectsAll: selectsAll, number: number,
+            total: total, canStop: canStop)
+        }
       )
       .id(question.id)
       .onAppear {
         shownAt = .now
         visit.firstQuestion(context, number: number, sitting: attemptID).map(UsageAnalytics.track)
       }
-      .task(id: question.id) { await waitForAudio(question, attemptID: attemptID) }
+      .task(id: question.audioUnconfirmed) { await waitForAudio(question, attemptID: attemptID) }
     case .finish(let attemptID):
       TestOutcome(
         title: Text(TestCopy.answersSaved),
@@ -331,12 +338,13 @@ struct LevelTestFlow: View {
   }
 
   private func waitForAudio(_ question: LevelTest.Question, attemptID: String) async {
-    guard question.audioPending,
+    guard question.audioPending, !question.audioUnconfirmed,
       let shown = try? await question.waitingForAudio(read: {
         try await store.languageTest(goalID: goalID, attemptID: attemptID)
       }),
-      case .question(_, let current, let selectsAll, let number, let total, let canStop) = phase,
-      current.id == shown.id
+      case .question(
+        let currentAttempt, let current, let selectsAll, let number, let total, let canStop) = phase,
+      !Task.isCancelled, currentAttempt == attemptID, current.id == shown.id
     else {
       return
     }

@@ -70,7 +70,7 @@ final class LevelTestAudioTests: XCTestCase {
       try reads.next()
     }
 
-    XCTAssertEqual(shown?.audioPending, false, "The play button can ask for the message")
+    XCTAssertEqual(shown?.audioPending, true, "Retry must read the test again")
     XCTAssertEqual(shown?.audioUnconfirmed, true, "Nothing said whether a clip is coming")
     XCTAssertEqual(reads.calls, 3)
   }
@@ -85,7 +85,11 @@ final class LevelTestAudioTests: XCTestCase {
     XCTAssertFalse(LevelTestQuestionScreen.skips(unconfirmed, audioFailed: false, heard: true))
     XCTAssertTrue(
       LevelTestQuestionScreen.skips(question(pending: true), audioFailed: false, heard: false))
-    XCTAssertFalse(LevelTestQuestionScreen.skips(question(), audioFailed: false, heard: false))
+    XCTAssertTrue(LevelTestQuestionScreen.skips(question(), audioFailed: false, heard: false))
+    XCTAssertFalse(
+      LevelTestQuestionScreen.skips(question(audio: Self.clip), audioFailed: false, heard: false))
+    XCTAssertFalse(
+      LevelTestQuestionScreen.skips(question(audio: Self.clip), audioFailed: true, heard: true))
   }
 
   func testAReadThatWorksStartsTheFailuresOver() async throws {

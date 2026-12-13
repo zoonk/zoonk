@@ -24,8 +24,8 @@ export async function getLanguageLevelTest(
     status: "ready",
     test: await toLevelTestView({
       bank: context.bank,
+      bankOwesAudio: context.bankOwesAudio,
       bankStartedAt: context.bankStartedAt,
-      bankWrittenAt: context.bankWrittenAt,
       goal: context.owned.goal,
       progress: context.progress,
     }),

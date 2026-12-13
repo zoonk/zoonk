@@ -1,5 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { type Page } from "@playwright/test";
+import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -21,8 +20,7 @@ import { stubBuddy } from "./tutor-answer";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
 const ANSWERED = ["reason", "level", "buddy", "followUps"];
-/** No run voices this bank's clips, so it's dated long ago: a missing clip is asked for on Play. */
-const BANK_WRITTEN_AT = new Date("2026-01-01T00:00:00.000Z");
+const CLIP_URL = "https://audio.e2e.zoonk.test/listening.wav";
 
 function createCall({
   chapterId,
@@ -149,19 +147,32 @@ async function ensureLevelTestBank() {
   await prisma.languageLevelTest.upsert({
     create: {
       content,
-      generatedAt: BANK_WRITTEN_AT,
       language: "pt",
       model: "test",
       promptVersion: "test",
       runId: "test",
       targetLanguage: "en",
     },
-    update: { content, generatedAt: BANK_WRITTEN_AT },
+    update: { content },
     where: { languagePair: { language: "pt", targetLanguage: "en" } },
+  });
+
+  await prisma.mediaAsset.createMany({
+    data: content.questions
+      .filter(({ skill }) => skill === "listening")
+      .map(({ passage }) => ({
+        kind: "audio" as const,
+        language: "en",
+        model: "test",
+        promptVersion: "test",
+        reuseKey: getSpeechClipKey({ language: "en", text: passage }),
+        runId: "test",
+        url: CLIP_URL,
+      })),
+    skipDuplicates: true,
   });
 }
 
-const CLIP_URL = "https://audio.e2e.zoonk.test/listening.wav";
 const CLIP_SAMPLE_RATE = 8000;
 const CLIP_SAMPLES = 2400;
 const LONG_CLIP_SAMPLES = CLIP_SAMPLE_RATE * 8;
@@ -182,27 +193,6 @@ function clipAudio(samples = CLIP_SAMPLES): Buffer {
   header.writeUInt32LE(samples, 40);
 
   return Buffer.concat([header, Buffer.alloc(samples, 128)]);
-}
-
-async function routeSpeechClips(
-  page: Page,
-  { file = CLIP_URL, samples = CLIP_SAMPLES, url = CLIP_URL } = {},
-) {
-  const requests: unknown[] = [];
-  let fileLoaded = false;
-
-  await page.route("**/v1/speech-clips", async (route) => {
-    requests.push(route.request().postDataJSON());
-
-    await route.fulfill({ json: { durationMs: 300, id: randomUUID(), language: "en", url } });
-  });
-
-  await page.route(file, async (route) => {
-    fileLoaded = true;
-    await route.fulfill({ body: clipAudio(samples), contentType: "audio/wav" });
-  });
-
-  return { fileLoaded: () => fileLoaded, requests };
 }
 
 test.describe("Language calls", () => {
@@ -436,34 +426,40 @@ test.describe("Language practice in the plan", () => {
     await expect(page.getByRole("button", { name: "Can't listen now" })).toBeVisible();
 
     // A message that doesn't play leaves one way to try it again: the button that plays it.
-    await page.route("**/v1/speech-clips", (route) => route.fulfill({ status: 503 }), { times: 1 });
+    const requests: string[] = [];
+
+    await page.route("**/v1/speech-clips", (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({ status: 503 });
+    });
+
+    await page.route(CLIP_URL, (route) => route.fulfill({ status: 503 }), { times: 1 });
     await page.getByRole("button", { name: "Play the message" }).click();
 
     await expect(page.getByText("The audio didn't play.")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Try again" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Skip this question" })).toBeVisible();
 
-    const clip = await routeSpeechClips(page);
+    await page.route(CLIP_URL, (route) =>
+      route.fulfill({ body: clipAudio(), contentType: "audio/wav" }),
+    );
+
     await page.getByRole("button", { name: "Try the audio again" }).click();
 
     await expect(page.getByRole("button", { name: "Play the message again" })).toBeVisible();
 
-    expect(clip.requests).toStrictEqual([
-      {
-        language: "en",
-        personal: false,
-        text: expect.stringMatching(/^A short listening text at [ABC][12]\.$/u),
-      },
-    ]);
-
-    expect(clip.fileLoaded()).toBe(true);
+    await expect(page.getByRole("button", { name: "I didn't understand" })).toBeVisible();
+    expect(requests).toStrictEqual([]);
 
     await page.getByRole("button", { name: "I didn't understand" }).click();
 
     await expect(testQuestion(page, 6, 12)).toBeVisible();
 
     // "Can't listen now" silences a message that is still playing, before its answer is saved.
-    await routeSpeechClips(page, { samples: LONG_CLIP_SAMPLES });
+    await page.route(CLIP_URL, (route) =>
+      route.fulfill({ body: clipAudio(LONG_CLIP_SAMPLES), contentType: "audio/wav" }),
+    );
+
     await page.getByRole("button", { name: "Play the message" }).click();
     const stopAudio = page.getByRole("button", { name: "Stop the audio" });
 

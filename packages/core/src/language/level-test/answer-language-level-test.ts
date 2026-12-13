@@ -154,7 +154,7 @@ export async function answerLanguageLevelTest({
     return context;
   }
 
-  const { bank, bankId, bankRunId, bankWrittenAt, owned, progress } = context;
+  const { bank, bankId, bankRunId, bankOwesAudio, owned, progress } = context;
 
   if (!bank || !bankId || !bankRunId) {
     return { status: "notReady" };
@@ -171,7 +171,7 @@ export async function answerLanguageLevelTest({
   ) {
     return {
       status: "ready",
-      test: await toLevelTestView({ bank, bankWrittenAt, goal: owned.goal, progress }),
+      test: await toLevelTestView({ bank, bankOwesAudio, goal: owned.goal, progress }),
     };
   }
 
@@ -236,7 +236,7 @@ export async function answerLanguageLevelTest({
     status: "ready",
     test: await toLevelTestView({
       bank,
-      bankWrittenAt,
+      bankOwesAudio,
       goal: owned.goal,
       lastCorrect: answer.skipped ? null : answer.correct === true,
       progress: next,

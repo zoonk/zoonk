@@ -111,10 +111,13 @@ class TestTopScreenshots(
             compose.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).tapForRender()
         }
 
+    @Test
+    fun listeningMissing() = language("listening-missing", listeningQuestion())
+
     /** A message that didn't play: the row's own button is the retry, and the note only says why. */
     @Test
     fun listeningFailed() =
-        language("listening-failed", listeningQuestion()) {
+        language("listening-failed", listeningQuestion(audioUrl = "$CLIP?missing")) {
             compose.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).tapForRender()
         }
 
@@ -221,7 +224,7 @@ class TestTopScreenshots(
                         .Builder()
                         .request(chain.request())
                         .protocol(Protocol.HTTP_1_1)
-                        .code(200)
+                        .code(if (chain.request().url.query == "missing") 404 else 200)
                         .message("")
                         .body("mp3".toResponseBody())
                         .build()

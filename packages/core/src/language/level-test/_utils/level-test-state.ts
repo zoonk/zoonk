@@ -33,9 +33,6 @@ import { withLevelTestChange } from "./level-test-result-change";
 import { showLevelTestOptions } from "./level-test-shown-order";
 import { getLevelTestStart } from "./level-test-start-score";
 
-/** About how long the bank's run takes to voice its clips, retries included, after the questions. */
-const AUDIO_PENDING_MS = 90_000;
-
 type LevelTestGoal = { goal: Goal & { targetLanguage: string }; userId: string };
 
 export type LevelTestContext =
@@ -44,7 +41,7 @@ export type LevelTestContext =
       bankId: string | null;
       bankRunId: string | null;
       bankStartedAt: Date | null;
-      bankWrittenAt: Date | null;
+      bankOwesAudio: boolean;
       owned: LevelTestGoal;
       progress: LevelTestProgress;
       status: "ready";
@@ -172,9 +169,9 @@ export async function loadLevelTestContext(
   return {
     bank: state.status === "ready" ? bankForAttempt(state.bank, goal, progress) : null,
     bankId: state.status === "ready" ? state.id : null,
+    bankOwesAudio: state.status === "ready" && state.owesAudio,
     bankRunId: state.status === "ready" ? state.runId : null,
     bankStartedAt: state.status === "preparing" ? state.startedAt : null,
-    bankWrittenAt: state.status === "ready" ? state.writtenAt : null,
     owned: { goal: { ...goal, targetLanguage }, userId },
     progress,
     status: "ready",
@@ -182,11 +179,11 @@ export async function loadLevelTestContext(
 }
 
 async function findQuestionAudio({
-  bankWrittenAt,
+  bankOwesAudio,
   language,
   question,
 }: {
-  bankWrittenAt: Date | null;
+  bankOwesAudio: boolean;
   language: string;
   question: LevelTestQuestion | LevelTestConfirmation;
 }): Promise<{ audio: SpeechClip | null; audioPending: boolean }> {
@@ -200,18 +197,13 @@ async function findQuestionAudio({
     return { audio: toSpeechClip(clip), audioPending: false };
   }
 
-  const writtenAt =
-    "addedAt" in question && question.addedAt
-      ? Date.parse(question.addedAt)
-      : (bankWrittenAt?.getTime() ?? 0);
-
-  return { audio: null, audioPending: Date.now() - writtenAt < AUDIO_PENDING_MS };
+  return { audio: null, audioPending: bankOwesAudio };
 }
 
 type LevelTestViewInput = {
   bank: LevelTestBank | null;
   bankStartedAt?: Date | null;
-  bankWrittenAt: Date | null;
+  bankOwesAudio: boolean;
   goal: LevelTestGoal["goal"];
   lastCorrect?: boolean | null;
   progress: LevelTestProgress;
@@ -234,7 +226,7 @@ export async function toLevelTestView(input: LevelTestViewInput): Promise<Langua
 async function toStoredLevelTestView({
   bank,
   bankStartedAt = null,
-  bankWrittenAt,
+  bankOwesAudio,
   goal,
   lastCorrect = null,
   progress,
@@ -272,7 +264,7 @@ async function toStoredLevelTestView({
           kind: step.kind,
           question: {
             ...(await findQuestionAudio({
-              bankWrittenAt,
+              bankOwesAudio,
               language: goal.targetLanguage,
               question: step.question,
             })),

@@ -39,7 +39,7 @@ export function useLevelTestAudio({
   const next = test?.next;
   const question = next && isAsked(next) ? next.question : null;
 
-  const poll = usePoll({
+  return usePoll({
     active: Boolean(question?.audioPending),
     intervalMs: POLL_MS,
     key: question?.id,
@@ -60,9 +60,8 @@ export function useLevelTestAudio({
       }
     },
     startNow: false,
+    timeoutMs: Number.POSITIVE_INFINITY,
   });
-
-  return poll.status === "polling";
 }
 
 const LISTENING_OUTS = ["cantListen", "notUnderstood", "skip"] as const satisfies ListeningOut[];
@@ -86,7 +85,7 @@ function useListeningOuts(): Record<ListeningOut, string> {
 }
 
 function AskedQuestion({
-  audioArriving,
+  audioPoll,
   failures,
   onAnswer,
   onClose,
@@ -96,8 +95,7 @@ function AskedQuestion({
   targetLanguage,
   test,
 }: {
-  /** The recording is still being made and this screen is still checking for it. */
-  audioArriving: boolean;
+  audioPoll: ReturnType<typeof useLevelTestAudio>;
   /** Saves from this question (answers and Stop) that failed in a row. */
   failures: number;
   onAnswer: (input: Omit<LevelTestAnswerInput, "attemptId">) => void;
@@ -117,7 +115,7 @@ function AskedQuestion({
   const isListening = question.skill === "listening";
 
   const out = toListeningOut({
-    audioPending: question.audioPending,
+    hasRecording: Boolean(question.audio) && speech.isAvailable,
     heard,
     playFailed: speech.state.status === "failed",
   });
@@ -139,7 +137,7 @@ function AskedQuestion({
           <ListeningMessage
             language={targetLanguage}
             onHeard={() => setHeard(true)}
-            pending={audioArriving}
+            poll={audioPoll}
             question={question}
             speech={speech}
           />

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   type AlphabetLessonContent,
@@ -13,10 +13,14 @@ import {
 } from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { serveStoredFiles } from "../_test-utils/stored-files";
+import { writeAlphabetLesson as runAlphabetWrite } from "../language/alphabet-lesson";
+import * as initialSteps from "../language/steps/alphabet-lesson-steps";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
+import * as reviewSteps from "./steps/alphabet-review-steps";
 
 const CYRILLIC: AlphabetLessonContent = {
   canDo: "Leia e pronuncie в, х, о e к.",
@@ -149,6 +153,106 @@ describe(alphabetReviewWorkflow, () => {
       url: `https://blob.test/${randomUUID()}/${pathname}`,
     }));
   });
+
+  it.each(["lost", "failed", "committed"] as const)(
+    "settles a %s first save against the cards that survived",
+    async (outcome) => {
+      const user = await userFixture();
+      const workflowRunId = randomUUID();
+      vi.mocked(generateAlphabetLesson).mockResolvedValueOnce(taskResult(CYRILLIC));
+      // Simulate the workflow losing a step result after commit or exhausting its save attempts.
+      const publish = initialSteps.publishAlphabetLessonStep;
+
+      const save = vi
+        .spyOn(initialSteps, "publishAlphabetLessonStep")
+        .mockImplementationOnce(async (input) => {
+          if (outcome === "failed") {
+            throw new Error("Save failed");
+          }
+
+          if (outcome === "lost") {
+            await prisma.lesson.update({
+              data: { contentRunId: randomUUID() },
+              where: { id: input.lessonId },
+            });
+          } else {
+            await publish(input);
+          }
+
+          return publish(input);
+        });
+
+      const run = runAlphabetWrite({
+        analytics: {},
+        learnerLanguage: `x${randomUUID().slice(0, 8)}`,
+        targetLanguage: "ru",
+        userId: user.id,
+        workflowRunId,
+      });
+
+      const { error } = await safeAsync(() => run);
+
+      expect(error?.message).toBe(outcome === "failed" ? "Save failed" : undefined);
+
+      const urls = Object.values(save.mock.calls[0]?.[0].audioUrls ?? {});
+
+      expect(urls).toHaveLength(4);
+
+      expect(new Set(vi.mocked(del).mock.calls.flat())).toStrictEqual(
+        new Set(outcome === "committed" ? [] : urls),
+      );
+    },
+  );
+
+  it.each(["lost", "failed", "committed"] as const)(
+    "settles a %s review save without deleting saved clips",
+    async (outcome) => {
+      const lessonId = await publishCyrillic();
+
+      vi.mocked(checkLessonQuality)
+        .mockResolvedValueOnce(review([SILENT_H]))
+        .mockResolvedValue(review([]));
+
+      fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
+      const publish = reviewSteps.publishAlphabetFixStep;
+
+      const save = vi
+        .spyOn(reviewSteps, "publishAlphabetFixStep")
+        .mockImplementationOnce(async (input) => {
+          if (outcome === "failed") {
+            throw new Error("Save failed");
+          }
+
+          await publish(
+            outcome === "lost"
+              ? { ...input, audioUrls: { хо: "https://blob.test/winner" } }
+              : input,
+          );
+
+          if (outcome === "committed") {
+            await prisma.step.updateMany({
+              data: { retiredAt: new Date() },
+              where: { lessonId, version: 2 },
+            });
+
+            throw new Error("Result lost");
+          }
+
+          return publish(input);
+        });
+
+      const run = alphabetReviewWorkflow({ lessonId, version: 1 });
+      const { data, error } = await safeAsync(() => run);
+      const results = { committed: "Result lost", failed: "Save failed", lost: "replaced" };
+
+      expect(error?.message ?? data).toBe(results[outcome]);
+
+      const urls = Object.values(save.mock.calls[0]?.[0].audioUrls ?? {});
+
+      expect(urls).toHaveLength(1);
+      expect(vi.mocked(del).mock.calls.flat()).toStrictEqual(outcome === "committed" ? [] : urls);
+    },
+  );
 
   it("keeps a published lesson whose review finds nothing wrong", async () => {
     const lessonId = await publishCyrillic();

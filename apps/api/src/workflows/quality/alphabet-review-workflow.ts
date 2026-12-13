@@ -1,6 +1,7 @@
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { voiceAlphabetClips } from "../language/alphabet-lesson";
+import { discardUnsavedAlphabetClipsStep } from "../language/steps/alphabet-lesson-steps";
 import {
   publishAlphabetFixStep,
   reviewAlphabetLessonStep,
@@ -59,8 +60,10 @@ export async function alphabetReviewWorkflow({
     return setAside ? "setAside" : "replaced";
   }
 
+  let audioUrls: Record<string, string> = {};
+
   try {
-    const audioUrls = await voiceAlphabetClips({
+    audioUrls = await voiceAlphabetClips({
       ...(analytics ? { analytics } : {}),
       clips: fix.clips,
       targetLanguage: fix.targetLanguage,
@@ -78,5 +81,11 @@ export async function alphabetReviewWorkflow({
   } catch (error) {
     await setAsidePublishedLessonStep({ lessonId, version });
     throw error;
+  } finally {
+    const urls = Object.values(audioUrls);
+
+    if (urls.length > 0) {
+      await discardUnsavedAlphabetClipsStep({ lessonId, urls });
+    }
   }
 }

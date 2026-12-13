@@ -117,7 +117,7 @@ final class PlacementTestShots: XCTestCase {
         "06-listening", true,
         AnyView(
           LevelTestQuestionScreen(
-            question: listening, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: listening, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )
@@ -127,7 +127,7 @@ final class PlacementTestShots: XCTestCase {
         "07-listening-large-text", false,
         AnyView(
           LevelTestQuestionScreen(
-            question: listening, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: listening, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )
@@ -138,7 +138,7 @@ final class PlacementTestShots: XCTestCase {
         "08-listening-audio-pending", false,
         AnyView(
           LevelTestQuestionScreen(
-            question: pending, number: 5, total: 12, canStop: true, targetLanguage: "pt",
+            question: pending, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )

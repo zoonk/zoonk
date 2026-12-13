@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
-import { type LanguagePair, findBankRow, readBank } from "./_utils/level-test-bank";
+import { AUDIO_FAILURES, type LanguagePair, findBankRow, readBank } from "./_utils/level-test-bank";
 
 /** System workflow capability without a learner session; never call from a render or GET. */
 export async function listLevelTestPassagesToVoice(pair: LanguagePair): Promise<string[]> {
@@ -24,9 +24,6 @@ export async function listLevelTestPassagesToVoice(pair: LanguagePair): Promise<
 
   return listUnvoicedTexts({ language, texts: passages });
 }
-
-/** A run that ends with a passage still silent counts one; three, and the bank owes no more tries. */
-const AUDIO_FAILURES = 3;
 
 const OWED_AUDIO_PER_SWEEP = 100;
 

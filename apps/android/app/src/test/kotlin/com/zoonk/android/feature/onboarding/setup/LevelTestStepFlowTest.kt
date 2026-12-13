@@ -343,6 +343,18 @@ class LevelTestStepFlowTest {
     }
 
     @Test
+    fun anUnavailableMessageSkipsJustThisQuestionWithoutRequestingSpeech() {
+        show(opened = levelTestOf(next = listeningQuestion(), answered = 1, attemptId = ATTEMPT), speech = speech())
+        tap(appString(R.string.placementtest_start))
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsNotEnabled()
+        tap(appString(R.string.onboarding_language_test_skip_question))
+
+        assertEquals(true, api.levelTestAnswers.single().skipped)
+        assertEquals(null, api.levelTestAnswers.single().audioDeferred)
+        assertEquals(emptyList<Pair<String, String>>(), asked)
+    }
+
+    @Test
     fun skippingAListeningQuestionWhoseMessageIsOnItsWayDoesNotScoreIt() {
         show(opened = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT), speech = speech())
         tap(appString(R.string.placementtest_start))

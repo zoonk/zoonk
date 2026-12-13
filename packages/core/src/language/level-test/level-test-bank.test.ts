@@ -509,9 +509,14 @@ describe("placement listening audio", () => {
 
   it("says a listening question's audio is still being made, then gives the clip once it's voiced", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
-    const passage = crypto.randomUUID();
+    const passage = crypto.randomUUID().repeat(21);
     mockWriter(passage);
     await writeLevelTestBank({ pair });
+
+    await prisma.languageLevelTest.updateMany({
+      data: { generatedAt: new Date(Date.now() - 3_600_000) },
+      where: pair,
+    });
 
     await expect(answerReadingQuestions(goalId, 4)).resolves.toMatchObject({
       test: { next: { question: { audio: null, audioPending: true, skill: "listening" } } },
@@ -532,19 +537,57 @@ describe("placement listening audio", () => {
     });
   });
 
-  it("doesn't keep the learner waiting for a clip the bank's run is no longer making", async () => {
+  it("never spends help on a bank passage requested by an older client, even after the last try", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
-    mockWriter(crypto.randomUUID());
+    const passage = crypto.randomUUID();
+    mockWriter(passage);
     await writeLevelTestBank({ pair });
+    const request = { language: pair.targetLanguage, text: `${passage}   A2` };
 
-    await prisma.languageLevelTest.updateMany({
-      data: { generatedAt: new Date(Date.now() - 3_600_000) },
-      where: pair,
-    });
+    await expect(requestSpeechClip(request)).resolves.toMatchObject({ status: "invalid" });
+
+    await prisma.languageLevelTest.updateMany({ data: { audioFailures: 3 }, where: pair });
 
     await expect(answerReadingQuestions(goalId, 4)).resolves.toMatchObject({
       test: { next: { question: { audio: null, audioPending: false, skill: "listening" } } },
     });
+
+    await expect(requestSpeechClip(request)).resolves.toMatchObject({ status: "invalid" });
+    expect(generateLanguageAudio).not.toHaveBeenCalled();
+  });
+
+  it("keeps a confirmation in the bank when an older client sends its other script", async () => {
+    const pair = { language: freshPair().language, targetLanguage: "sr" };
+    const suffix = crypto.randomUUID();
+
+    const confirmation = {
+      answerIndices: [0, 1],
+      id: "check",
+      level: "A2",
+      options: ["1", "2", "3", "4", "5", "6"],
+      passage: `Послушај поруку ${suffix}`,
+      question: "Which two?",
+      skill: "listening",
+    };
+
+    await prisma.languageLevelTest.create({
+      data: {
+        ...pair,
+        content: { ...uncheckedBank(suffix), confirmations: [confirmation] },
+        model: "test",
+        promptVersion: "test",
+        runId: suffix,
+      },
+    });
+
+    const { user } = await languageGoalFixture();
+    mockSession(user.id);
+
+    await expect(
+      requestSpeechClip({ language: pair.targetLanguage, text: `Poslušaj poruku ${suffix}` }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    expect(generateLanguageAudio).not.toHaveBeenCalled();
   });
 
   it("keeps the test usable if a clip fails and retries only the missing audio", async () => {
