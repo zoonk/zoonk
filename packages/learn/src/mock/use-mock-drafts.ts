@@ -233,8 +233,8 @@ export function useMockDrafts({
   }
 
   return {
-    answer: (itemId: string, answer: MockAnswer | null) =>
-      persist(nextEdit({ ...withTimeSpent(itemId), answer })),
+    answer: (itemId: string, answer: MockAnswer | null, blankPicked: boolean) =>
+      persist(nextEdit({ ...withTimeSpent(itemId), answer, blankPicked })),
     drafts,
     failedDrafts,
     flush: () => {

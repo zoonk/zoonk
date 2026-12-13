@@ -25,6 +25,16 @@ struct MockShape: Hashable, Codable, Sendable {
   var kind: Kind
 }
 
+extension PracticeAnswer {
+  var mockAnswer: PracticeAnswer? {
+    switch self {
+    case .dontKnow: nil
+    case .text(let text) where text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty: nil
+    default: self
+    }
+  }
+}
+
 struct MockDraft: Hashable, Codable, Sendable {
   struct Edit: Hashable, Codable, Sendable {
     var base: String?
@@ -56,13 +66,7 @@ struct MockDraft: Hashable, Codable, Sendable {
   }
 
   /// A number counts even when it's zero.
-  var isAnswered: Bool {
-    switch answer {
-    case nil, .dontKnow: false
-    case .text(let text): !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    default: true
-    }
-  }
+  var isAnswered: Bool { answer?.mockAnswer != nil }
 
   static func empty(_ itemId: String) -> MockDraft {
     MockDraft(answer: nil, durationMs: 0, unsure: false, itemId: itemId)

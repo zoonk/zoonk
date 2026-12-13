@@ -26,6 +26,7 @@ data class MockDraft(
     @SerialName("flagged") val unsure: Boolean = false,
     val revision: String? = null,
     val edit: Edit? = null,
+    val blankPicked: Boolean = false,
 ) {
     @Serializable
     data class Edit(

@@ -10,8 +10,19 @@ const AMOUNT =
 const APPROXIMATE =
   /^(?:(?:about|around|approximately|aproximadamente|cerca de|unos|environ|etwa|circa)\s+|[~≈約]\s*)/iu;
 
+const ENGLISH_SCALES = ["thousand", "million", "billion", "trillion"];
+
 function amount(text: string, locale: string): Value | null {
-  const parts = AMOUNT.exec(text.replace(APPROXIMATE, ""))?.groups;
+  const plain = text.replace(APPROXIMATE, "");
+  const split = plain.lastIndexOf(" ");
+
+  const scale =
+    locale.startsWith("en") && split > 0
+      ? ENGLISH_SCALES.indexOf(plain.slice(split + 1).toLowerCase()) + 1
+      : 0;
+
+  const number = scale > 0 ? plain.slice(0, split).replace(/^(?:a|one)$/iu, "1") : plain;
+  const parts = AMOUNT.exec(number)?.groups;
 
   if (!parts?.number || /\d\s+(?!\d{3}(?:\D|$))/u.test(parts.number)) {
     return null;
@@ -23,7 +34,9 @@ function amount(text: string, locale: string): Value | null {
     .replace(/^d[oó]lar(?:es)?$/iu, "dólar")
     .replace(/^dollars$/iu, "dollar");
 
-  return value === null ? null : { unit: `amount:${parts.currency?.trim() ?? ""}:${unit}`, value };
+  return value === null
+    ? null
+    : { unit: `amount:${parts.currency?.trim() ?? ""}:${unit}`, value: value * 1000 ** scale };
 }
 
 function calendarDay(year: number, month: number, day: number): Value | null {

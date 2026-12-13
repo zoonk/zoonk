@@ -9,23 +9,23 @@ import { useMockScreen } from "./mock-context";
 export function MockStatement({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
   const locked = useLocked();
-  const current = runner.drafts[question.itemId]?.answer;
+  const draft = runner.drafts[question.itemId];
+  const current = draft?.answer;
+  const blank = draft?.blankPicked ? { dontKnow: true as const } : null;
 
   return (
     <TrueFalseQuestion
       allowBlank={runner.view.scoring === "net" && !runner.moves.mustAnswer}
       disabled={locked}
       onChange={(next) => {
-        if (next && "isTrue" in next) {
+        if (next || !runner.moves.mustAnswer) {
           runner.answer(next);
-        } else if (!runner.moves.mustAnswer) {
-          runner.answer(null);
         }
       }}
       result={null}
       statement={question.question}
       trueFalseLabels={runner.view.trueFalseLabels}
-      value={current && "isTrue" in current ? current : null}
+      value={current && "isTrue" in current ? current : blank}
     />
   );
 }

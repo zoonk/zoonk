@@ -141,9 +141,13 @@ describe(getPlayableLibraryLesson, () => {
     await expect(readTiles()).resolves.toStrictEqual(first);
   });
 
-  it("keeps a visitor's second guess second when the public page opens the player", async () => {
-    const choices = ["About 100", "About a million", "About a billion", "About 10,000"];
-
+  it.each([
+    {
+      choices: ["About 100", "About a million", "About a billion", "About 10,000"],
+      order: [0, 3, 1, 2],
+    },
+    { choices: ["Very few", "Many", "None", "Some"], order: [0, 1, 2, 3] },
+  ])("keeps the public guess order for $choices in the player", async ({ choices, order }) => {
     const content = {
       options: choices.map((text, index) => ({ id: String(index), isCorrect: index === 1, text })),
       question: "How many meters are in 1,000 kilometers?",
@@ -161,12 +165,14 @@ describe(getPlayableLibraryLesson, () => {
     const player = await getPlayableLibraryLesson({ lessonId });
     const step = player?.status === "ready" ? player.lesson.steps[0] : null;
 
+    const ordered = order.flatMap((index) => content.options[index] ?? []);
+
     expect(page?.firstScreen).toMatchObject({
       kind: "choice",
-      options: content.options.map(({ id, text }) => ({ id, text })),
+      options: ordered.map(({ id, text }) => ({ id, text })),
     });
 
-    expect(step).toMatchObject({ content: { options: content.options } });
+    expect(step).toMatchObject({ content: { options: ordered } });
   });
 
   it("keeps the public check's prices and their option ids in place through a replay", async () => {

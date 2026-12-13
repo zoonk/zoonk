@@ -146,11 +146,11 @@ private fun AnswerInput(
                 words = run.view.trueFalseWords,
                 allowBlank = run.view.scoring == MockExam.Scoring.NET && !run.moves.mustAnswer,
                 check = null,
-                picked = draft?.answer,
+                picked = if (draft?.blankPicked == true) Answer.DontKnow else draft?.answer,
                 enabled = !locked,
                 onAnswer = { answer ->
                     if (answer is Answer.TrueFalse || !run.moves.mustAnswer) {
-                        viewModel.answer(answer as? Answer.TrueFalse)
+                        viewModel.answer(answer)
                     }
                 },
             )

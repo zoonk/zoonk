@@ -280,7 +280,7 @@ final class MockRun {
   /// once per question.
   private func countChange(_ itemId: String, at index: Int, to next: PracticeAnswer?) {
     guard moves.reviewing, moves.canChange(index), index < reached, !changed.contains(index),
-      drafts[itemId]?.answer != next
+      drafts[itemId]?.answer?.mockAnswer != next?.mockAnswer
     else {
       return
     }

@@ -293,9 +293,12 @@ export function useMockRunner({
     return true;
   }
 
-  function answer(next: MockAnswer | null) {
-    if (question && canAnswer(next)) {
-      drafts.answer(question.itemId, next);
+  function answer(next: MockAnswer | { dontKnow: true } | null) {
+    const blankPicked = next !== null && "dontKnow" in next;
+    const saved = blankPicked ? null : next;
+
+    if (question && canAnswer(saved)) {
+      drafts.answer(question.itemId, saved, blankPicked);
     }
   }
 

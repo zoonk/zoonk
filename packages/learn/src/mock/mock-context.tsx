@@ -13,6 +13,7 @@ import { usePreloadBaseMaps } from "../maps/base-map-store";
 import { type DraftSaveStatus } from "./draft-save-queue";
 import { type MockShownQuestion } from "./mock-pace";
 import { type SectionMoves } from "./section-moves";
+import { type PendingMockDraft } from "./unsent-drafts";
 
 export type MockPlanOfferOutcome =
   | { lessonsSkipped: number; status: "applied" }
@@ -52,9 +53,9 @@ export type MockHrefs = {
 export type MockStep = "endBreak" | "finish" | "startSpeaking" | "submit";
 
 export type MockRunner = {
-  answer: (answer: MockAnswer | null) => void;
+  answer: (answer: MockAnswer | { dontKnow: true } | null) => void;
   busy: MockStep | null;
-  drafts: Record<string, MockDraft>;
+  drafts: Record<string, PendingMockDraft>;
   error: boolean;
   essayGrading: MockEssayGradingStatus;
   failedDrafts: Partial<Record<string, MockDraft>>;

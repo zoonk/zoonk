@@ -179,8 +179,10 @@ class MockRunnerViewModel(
 
     fun answer(answer: Answer?) {
         val question = run.value.question ?: return
-        if (!canAnswer(answer)) return
-        persist(withTimeSpent(question.itemId).copy(answer = answer).nextEdit())
+        val saved = answer.takeUnless { it == Answer.DontKnow }
+        if (!canAnswer(saved)) return
+        val draft = withTimeSpent(question.itemId).copy(answer = saved, blankPicked = answer == Answer.DontKnow)
+        persist(draft.nextEdit())
     }
 
     /** The question's [index]th option, tapped or by its number key: picks toggle, and a single pick tapped again clears unless an answer is required. */

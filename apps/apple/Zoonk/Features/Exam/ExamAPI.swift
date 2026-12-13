@@ -481,7 +481,7 @@ private struct MockAnswerRequest: Encodable {
   func encode(to encoder: any Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     // A blank is an explicit null: the API asks for the key.
-    try container.encode(draft.isAnswered ? draft.answer : nil, forKey: .answer)
+    try container.encode(draft.answer?.mockAnswer, forKey: .answer)
     try container.encode(min(max(draft.durationMs, 0), 24 * 60 * 60 * 1000), forKey: .durationMs)
     try container.encodeIfPresent(draft.edit, forKey: .edit)
     try container.encode(draft.unsure, forKey: .flagged)

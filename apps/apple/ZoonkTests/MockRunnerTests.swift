@@ -450,6 +450,27 @@ final class MockRunKeptAnswersTests: XCTestCase {
     XCTAssertTrue(unsent.read().isEmpty)
   }
 
+  func testLeavingABlankStatementBlankPreservesTheLastReviewChange() async throws {
+    let transport = MockTransport(
+      itemIds: [Self.itemOne, Self.itemTwo], review: (allowed: 1, changed: []), format: "trueFalse")
+    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+    run.go(to: 0)
+    let question = try XCTUnwrap(run.question)
+    let answer = run.answerBinding(for: question)
+    answer.wrappedValue = .dontKnow
+    XCTAssertEqual(answer.wrappedValue, .dontKnow)
+    XCTAssertFalse(run.isCountedAsAnswered(Self.itemOne))
+    XCTAssertEqual(run.moves.changesLeft, 1)
+    await run.queue.idle()
+    let saved = await transport.saved
+    XCTAssertNil(try XCTUnwrap(saved.last { $0.itemId == Self.itemOne }).answer)
+
+    answer.wrappedValue = .trueFalse(false)
+    XCTAssertEqual(run.moves.changesLeft, 0)
+    await run.queue.idle()
+    run.queue.stop()
+  }
+
   /// The server charges a review one change per question, so editing a changed answer again
   /// offline leaves the other questions' changes as they were.
   func testAKeptAnswerToAnAlreadyChangedQuestionUsesNoOtherChange() async throws {
@@ -676,7 +697,7 @@ private actor MockTransport: ClientTransport {
         "planItemId": null, "purpose": "practice", "questions": \(itemIds.count),
         "reached": {"energy": null, "level": null}, "result": null, "reusedQuestions": 0,
         "review": [], "scoreNotes": {"counts": "rightAnswers", "noticeScoring": null, "relative": false, "scale": null},
-        "scoring": "raw", "scoringNote": null,
+        "scoring": "\(format == "trueFalse" ? "net" : "raw")", "scoringNote": null,
         "sections": [
           {
             "breakAfterMinutes": null, "colorKey": "general", "essays": 0, "index": 0, "minutes": 30, "name": "Part 1",
