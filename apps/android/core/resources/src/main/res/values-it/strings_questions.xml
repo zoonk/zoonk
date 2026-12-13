@@ -16,6 +16,7 @@
   "questions_entry_integer": "93785f1af66ff8386d8a73e3de2d331e1e9ecb2d07cb6f03505f0a932da67986",
   "questions_entry_round_to_whole": "6862ad152038a1e10f1e909eb500095facf4186fe6acd666bd09446dfd4a91ef",
   "questions_false": "2d905561958e19e5721f71a8d8e545478b8ef87b8491a1dba92b9234f8e48b9c",
+  "questions_hold_step": "71a2acfbee24e67293e1b652ceaaf1ddd162c221c8e85dc9e15f76652fb3758a",
   "questions_invalid_fraction": "2495f053daa82243a59138405d29879e0fb4b539e6c06b3dfa8bf3d7e93c3f9d",
   "questions_invalid_integer": "30e8071284756330100b38c5234f998a91a3295b88ca8fff1880d612ec9e7abf",
   "questions_invalid_number": "9c6f0a137a3754fbc74e339bdc5de5f238d2df8b504cf77e372de3f6665f961c",
@@ -51,6 +52,7 @@
 }
 -->
 <resources>
+    <string name="questions_hold_step">Tieni premuto un passaggio per spostarlo.</string>
     <string name="questions_keep_order">Mantieni questo ordine</string>
     <plurals name="questions_pick_count">
         <item quantity="one">Scegli %d opzione.</item>

@@ -9,6 +9,7 @@ import {
   ANSWER_TAG_TONE,
   ANSWER_TONE,
 } from "../../_components/answer-tone";
+import { focusQuestionMainAction } from "../../_components/question-actions";
 import { SortableList } from "../../_components/sortable-list";
 import { ItemLine } from "../../questions/item-text";
 
@@ -80,7 +81,10 @@ export function OrderQuestion({
       {steps.length === 2 && !order && (
         <Button
           className="self-start"
-          onClick={() => onChange({ order: [...displayed] })}
+          onClick={() => {
+            onChange({ order: [...displayed] });
+            focusQuestionMainAction();
+          }}
           type="button"
           variant="outline"
         >

@@ -16,6 +16,7 @@
   "questions_entry_integer": "6d906c3462f1e5e134c7a4bb2a4046e4de1265808707017fc506aa00cf12a0ca",
   "questions_entry_round_to_whole": "8badea92aeabd11e6427490bbf14a42c73e40cc3e0cfa3f54814af5550ff9b8f",
   "questions_false": "0f42e0117cb2cf0eee51952fd5d10607b6776a15465af7c81a9b170a9a40311a",
+  "questions_hold_step": "b61e2a6c8039f2bf37a3a724b4646ea84adb0c65deb8f620fe7ce02b8a56bb2f",
   "questions_invalid_fraction": "e5602db17cc324332d381540401928608b381fae989b8110f6dbc4327e6581c3",
   "questions_invalid_integer": "0ecfbd9bdb84237ca339c57cc7783678fbb8a7c5b996a70794963f2d7bb889f2",
   "questions_invalid_number": "15fade3da8c42f092727d7010bd4f6535fc6421ceedb2d2c9f5bf954a50a9812",
@@ -51,6 +52,7 @@
 }
 -->
 <resources>
+    <string name="questions_hold_step">Bir adımı taşımak için üzerine basılı tut.</string>
     <string name="questions_keep_order">Bu sırayı koru</string>
     <plurals name="questions_pick_count">
         <item quantity="one">%d seçenek seç.</item>

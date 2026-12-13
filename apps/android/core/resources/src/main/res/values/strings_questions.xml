@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="questions_hold_step">Touch and hold a step to move it.</string>
     <string name="questions_keep_order">Keep this order</string>
     <plurals name="questions_pick_count">
         <item quantity="one">Choose %d option.</item>
