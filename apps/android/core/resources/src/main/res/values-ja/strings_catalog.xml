@@ -60,6 +60,7 @@
   "catalog_load_more_failed": "fcc6d609a47b56ff8c3d007994d65149868f5dc0a9349909c7bae9ce76eb064f",
   "catalog_loading_more": "d82c9c0e7ce1e3da9edb3e10efb6073e994e040ae4c9c1c338c9aa691c8dde43",
   "catalog_open_course": "6cba1067825aa8f5e0e2a0c0200972190ec30ac3a927d0d7e06590332fd7897d",
+  "catalog_optional_chapter": "fe4ca65737d0bdec2fb529ae441c670ff784cb03759b11ced9e4de89602af24b",
   "catalog_outcomes": "fe4bd796741243615fe432bcdf00c1d5170de3fb5d3c5908077656a2cd5ec607",
   "catalog_outline": "6e87665a9ff24b696456c0494893f6c251c3b482ca64646c6cd168a1bc833cdb",
   "catalog_outline_unwritten": "c0ec1469d24adc8aea85baee53375dad9d419a0dc4fec06be1156f9a37b2b665",
@@ -70,6 +71,8 @@
   "catalog_plan_line_chapter": "63250be68f7fd543186a646a3b814b391e6107ee8c33b66df6ee45a363109d42",
   "catalog_plan_line_exam": "ff4468a4abe1dfcea38d3a08b53ff9e33d038fa82582af1f79ad8611eeea0ef1",
   "catalog_quick_question": "5ddecec9769628de7aecfafe7ca35b9570baa3369dcedd584e084e0f6d73310c",
+  "catalog_release": "9eca3e92e94c7541e36bb9f421b34e7305b141450e1c7bd88bde413e11e6a21e",
+  "catalog_release_pinned": "aff72939c2c5d3330b384661ec5d81c19b0e9adae6314142accc5bed21fddb9c",
   "catalog_show_fewer_chapters": "35f061c36fbab033a171d929376e9e1de5c2a448c40a272d991c14e912348bff",
   "catalog_show_more_chapters": "b16dbe8babbfd3b9252381c285e1a845870ce707d8dd12bbb6a09f06698857e1",
   "catalog_start_free": "330ef007ad4296768a4fc8630e9f7b50b22307dd3d752d684ef896e656cab8de",
@@ -237,4 +240,7 @@
     <string name="catalog_goal_example_society">選挙の仕組みを理解する</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
     <string name="catalog_goal_example_tech">データアナリストになる</string>
+    <string name="catalog_release">%1$s に対応</string>
+    <string name="catalog_release_pinned">%1$s に固定</string>
+    <string name="catalog_optional_chapter">任意の章</string>
 </resources>

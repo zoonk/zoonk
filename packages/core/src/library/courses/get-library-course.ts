@@ -47,6 +47,7 @@ async function getCachedLibraryCourse(courseId: string) {
         },
         orderBy: [{ level: "asc" }, { position: "asc" }],
       },
+      productRelease: { select: { name: true } },
     },
     where: { id: courseId },
   });
@@ -99,7 +100,7 @@ async function getVisiblePlacements(
 }
 
 async function toLibraryOutline(course: CachedCourse, visibleRows: VisibleRows) {
-  const { courseChapters, ...details } = course;
+  const { courseChapters, productRelease, ...details } = course;
 
   const levels = await toLevelBands(
     await getVisiblePlacements(courseChapters, visibleRows),
@@ -119,6 +120,7 @@ async function toLibraryOutline(course: CachedCourse, visibleRows: VisibleRows) 
       source: "default",
     }),
     levels,
+    release: productRelease ? { isPinned: course.isPinned, name: productRelease.name } : undefined,
     stats: {
       chapterCount: chapters.length,
       estimatedMinutes: lessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0),

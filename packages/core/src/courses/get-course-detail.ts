@@ -40,6 +40,7 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
       lessonCount: outline?.stats.lessonCount ?? 0,
       levels,
       quickTestMinutes: getCourseQuickTestMinutes(course),
+      release: outline?.release,
     },
     course.targetLanguage,
   );

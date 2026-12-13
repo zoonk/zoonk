@@ -26,6 +26,17 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let title: String
   }
 
+  struct ProductCourse: Decodable, Equatable, Sendable {
+    struct Chapter: Decodable, Equatable, Sendable {
+      let chapterId: String
+      let title: String
+    }
+
+    let chapters: [Chapter]
+    let courseId: String
+    let release: CourseRelease
+  }
+
   struct ExamChoice: Decodable, Hashable, Identifiable, Sendable {
     struct Option: Decodable, Equatable, Hashable, Sendable {
       /// The whole pick a candidate who takes this option takes, itself included: itself alone
@@ -323,6 +334,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   let pendingRedos: [PendingRedo]
   let phases: [PlanPhase]
   let planId: String
+  let productCourses: [ProductCourse]?
   let ready: Bool
   let state: State?
   let steering: Steering

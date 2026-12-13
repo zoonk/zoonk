@@ -132,6 +132,19 @@ private struct EditionNotice: View {
   }
 }
 
+extension CourseRelease {
+  var label: String {
+    if isPinned {
+      return String(
+        localized: "Stays on \(name)", table: "Courses",
+        comment: "This course stays on a specific product version.")
+    }
+    return String(
+      localized: "Written for \(name)", table: "Courses",
+      comment: "The version of the product this course teaches.")
+  }
+}
+
 private struct CourseHeroSection: View {
 
   let detail: CourseDetail
@@ -152,6 +165,12 @@ private struct CourseHeroSection: View {
           Text(promise)
             .typeStyle(.lead)
             .foregroundStyle(.mutedForeground)
+        }
+
+        if let release = detail.course.release {
+          CourseHeroLine(symbol: "book") {
+            Text(release.label)
+          }
         }
 
         if detail.course.contentCountry != nil || detail.course.audience == "practitioner" {

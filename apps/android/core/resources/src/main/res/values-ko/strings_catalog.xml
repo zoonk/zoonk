@@ -60,6 +60,7 @@
   "catalog_load_more_failed": "74fa98ccfbd1dec5334ff8d92ecd6b2dfa0a755df2cbe9a8edd20af8d54c4a9a",
   "catalog_loading_more": "1903ec455add80f3d2bfea131637cdf34949107ce617c028c2e4d98a68a92512",
   "catalog_open_course": "3b43fa2ef13fe5aff789edcb9c27ea7a04237810778840eab5deb34d88d48fa0",
+  "catalog_optional_chapter": "2069bd22aeda334487e33d88fac25a005c3ca4973adff8b75df7fadb36b7464c",
   "catalog_outcomes": "110032a5aaa6aea620d01d7005594c7b07c91cc4baa356876c7ab9a503182fcd",
   "catalog_outline": "9c4de5447d05c85acce8e0ca483a6add9cef1b49ca3290a9f575b97fc651c310",
   "catalog_outline_unwritten": "37a79f68f1c60b381af3fe709c95e8e7369805c65da1aaa4fb804f84182d761c",
@@ -70,6 +71,8 @@
   "catalog_plan_line_chapter": "b115929e0e87eec2811494cf82a88df783f4c52f093958a45470098867e728cb",
   "catalog_plan_line_exam": "caf47eac835534b0f15c2212aa5d169bea263aa28aa916f3c7ab61b43842d2c5",
   "catalog_quick_question": "c48ef591d968fe2ee43ce4f198e48e6085b6e63da2dc016f1c8f18b90228f070",
+  "catalog_release": "4ad5119e89f681b4de2616225999722584d42918433b4f886178aafbf2cdfbfc",
+  "catalog_release_pinned": "344e8f99fb6e989f742c9477723919c0cc58262c7b81714cfa1eda1b3260541e",
   "catalog_show_fewer_chapters": "81ba706eeb778fd818a8bde019746bec27cc837a0dde1a4cec039385d9cd9326",
   "catalog_show_more_chapters": "86f305e17de85046b64e038195c66ed6257535e43fad2a9b7e6e31e0f38ea2f1",
   "catalog_start_free": "f70a90e13ac9c57eb051b3483acd8b08aae4924daeba45a96eb0970f4d6f5426",
@@ -237,4 +240,7 @@
     <string name="catalog_goal_example_society">선거가 진행되는 방식 이해하기</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
     <string name="catalog_goal_example_tech">데이터 분석가 되기</string>
+    <string name="catalog_release">%1$s 기준</string>
+    <string name="catalog_release_pinned">%1$s 버전으로 고정</string>
+    <string name="catalog_optional_chapter">선택 챕터</string>
 </resources>

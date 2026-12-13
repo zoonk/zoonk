@@ -33,7 +33,7 @@ import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
 import { PendingRedoSection } from "./journey-phase-events";
 import { PlanHeader } from "./plan-header";
-import { MoreSection, PathSection } from "./plan-sections";
+import { MoreSection, PathSection, ProductCourses } from "./plan-sections";
 import { PlanSummary } from "./plan-summary";
 import { ResumeGoalBar } from "./resume-goal-bar";
 import { type JourneyStanding } from "./standing-sheet";
@@ -170,6 +170,7 @@ function JourneyBody({
           </div>
 
           <PendingRedoSection />
+          <ProductCourses links={links} />
 
           {syllabus ? (
             <SyllabusSection subjectHref={links.subject} syllabus={syllabus} />

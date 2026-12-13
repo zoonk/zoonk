@@ -9,6 +9,7 @@
     }
   },
   "exports": {
+    "./course/course-release-label": "./src/course/course-release-label.tsx",
     "./_components/account-ask": "./src/_components/account-ask.tsx",
     "./_components/allowance-context": "./src/_components/allowance-context.tsx",
     "./_components/answer-feel": "./src/_components/answer-feel.tsx",

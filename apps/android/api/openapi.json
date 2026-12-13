@@ -31642,6 +31642,14 @@
             "maximum": 9007199254740991,
             "description": "About how long the level question's quick test (\"Not sure\") takes when starting this course: the level test of the language goal it starts, or another goal's placement"
           },
+          "release": {
+            "description": "The release taught by this product course, when known",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourseRelease"
+              }
+            ]
+          },
           "slug": {
             "type": "string"
           },
@@ -31802,6 +31810,24 @@
           "audience",
           "outcomes",
           "valueProposition"
+        ],
+        "additionalProperties": false
+      },
+      "CourseRelease": {
+        "type": "object",
+        "properties": {
+          "isPinned": {
+            "type": "boolean",
+            "description": "The course stays on this release when new versions come out"
+          },
+          "name": {
+            "type": "string",
+            "description": "The release the course teaches"
+          }
+        },
+        "required": [
+          "isPinned",
+          "name"
         ],
         "additionalProperties": false
       },
@@ -51613,6 +51639,13 @@
               "$ref": "#/components/schemas/PathPhase"
             }
           },
+          "productCourses": {
+            "description": "Product courses this plan follows, when their taught releases are known",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanProductCourse"
+            }
+          },
           "state": {
             "nullable": true,
             "type": "string",
@@ -52457,6 +52490,50 @@
           "planItemId",
           "scenarioTitle",
           "state"
+        ],
+        "additionalProperties": false
+      },
+      "PlanProductCourse": {
+        "type": "object",
+        "properties": {
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseChapter"
+            },
+            "description": "Release chapters outside this plan, newest first"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "release": {
+            "$ref": "#/components/schemas/CourseRelease"
+          }
+        },
+        "required": [
+          "chapters",
+          "courseId",
+          "release"
+        ],
+        "additionalProperties": false
+      },
+      "ReleaseChapter": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chapterId",
+          "title"
         ],
         "additionalProperties": false
       },

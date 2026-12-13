@@ -20,6 +20,7 @@ import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { findChapterArea } from "./_utils/chapter-area";
 import { buildChapterLessons, buildChapterSummaries } from "./_utils/chapter-lessons";
 import { loadChapterContent } from "./_utils/load-chapter-content";
+import { releaseChapterLocation } from "./_utils/release-chapter";
 import { type ChapterView } from "./chapter-contract";
 
 export type ChapterViewResult =
@@ -70,7 +71,10 @@ export async function getChapterView({
 
   const { goal } = resolved;
   const map = isUuid(chapterId) ? await loadGoalMap({ goal }) : null;
-  const area = map ? findChapterArea({ chapterId, map }) : null;
+  const planned = map ? findChapterArea({ chapterId, map }) : null;
+
+  const area =
+    planned ?? (map && (await releaseChapterLocation({ chapterId, goal, saved: map.savedPlan })));
 
   if (!map || !area) {
     return { status: "notFound" };
@@ -130,13 +134,22 @@ export async function getChapterView({
         },
         counts: area.counts,
         goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
-        lessonChange: chapterSelection({ chapterId, goal, lessons, plan: map.savedPlan })?.change,
+        lessonChange: chapterSelection({
+          chapterId,
+          goal,
+          includeNewChapter: !planned,
+          lessons,
+          plan: map.savedPlan,
+        })?.change,
         lessons: lessonStates,
         mistakes: { open: openMistakes },
         nextChapterId: area.nextChapterId,
         skills: area.skills,
         summaries: buildChapterSummaries({ lessons, states: lessonStates }),
-        testOut: { available: area.state !== "done" && !blockedTestOutChapters.has(chapterId) },
+        testOut: {
+          available:
+            Boolean(planned) && area.state !== "done" && !blockedTestOutChapters.has(chapterId),
+        },
       },
       status: "ready" as const,
     },

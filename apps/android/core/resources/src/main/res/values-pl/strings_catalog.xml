@@ -60,6 +60,7 @@
   "catalog_load_more_failed": "06d802867aac0e79512b2e3caeed4d298addebe43e72b9aa71bc6c2043be6938",
   "catalog_loading_more": "a0add4b83cb50801a53a5b4b44c979f400f47628d4eac80f126b16b6a290f61a",
   "catalog_open_course": "467ab9ecfba7c3b471e33051dce5ead329c66642276a16a34fa1a5486dab2b15",
+  "catalog_optional_chapter": "ce305b6f1fdee0225d6ca1d9b6d08d6024ff989d96a61a7e5e7f8db867b96efe",
   "catalog_outcomes": "d05e4df00789cef6639c67f01f3911cf2192187f03d106483b469b82c50916ef",
   "catalog_outline": "bcd84f9794684e77c29425fa3ba72c32a09c832645d98d22959c76ac0efee33b",
   "catalog_outline_unwritten": "05b277f50ad4f387f7422e1e388b63c67eb83fad629269b51773b1a637945be3",
@@ -70,6 +71,8 @@
   "catalog_plan_line_chapter": "80861268e2aa561b18de4b6148c2472a3d541658bc476004d56aefbd9c9d3709",
   "catalog_plan_line_exam": "44784fcf0f102a4872ad62f52fd5a14c7678d8eb97850e1fdd243ff6481dfd2b",
   "catalog_quick_question": "5ab9ed42797b6a38a02841e4794e8593cca7b0e963c4e99ed87428e30ed3efd1",
+  "catalog_release": "ccea4ae2b7ed32a5cf89c85afa6ec9a761aeea338c52334b505042c55f9f9f4c",
+  "catalog_release_pinned": "550a451167e9d0e23942ea84617bf0402a5d54f602476fabcbb1d022995d5fa9",
   "catalog_show_fewer_chapters": "3bdfadcb61f42c8bbd8aa72701258c5f65b7af0a28471b543cb6d231f3d2cad8",
   "catalog_show_more_chapters": "72c4b022f0c6d738c814a06b5a3b22e732e03ca1d6d3a5fe13e823bc6c54ed3e",
   "catalog_start_free": "e33db33084fe26cb7eabb09fac70fe9b0eedb0a9149f1ac79b2e61bc9681cbf2",
@@ -252,4 +255,7 @@
     <string name="catalog_goal_example_society">zrozumieć, jak działają wybory</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
     <string name="catalog_goal_example_tech">zostać analitykiem danych</string>
+    <string name="catalog_release">Kurs dla wersji %1$s</string>
+    <string name="catalog_release_pinned">Pozostaje przy wersji %1$s</string>
+    <string name="catalog_optional_chapter">Rozdział opcjonalny</string>
 </resources>

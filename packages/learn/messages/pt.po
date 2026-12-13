@@ -3412,6 +3412,16 @@ msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "Buscar país"
 
+#: src/course/course-release-label.tsx
+msgctxt "MnGxGF"
+msgid "Stays on {release}"
+msgstr "Continua na versão {release}"
+
+#: src/course/course-release-label.tsx
+msgctxt "qrO5op"
+msgid "Written for {release}"
+msgstr "Feito para {release}"
+
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
 msgid "Overview"
@@ -5118,6 +5128,11 @@ msgstr "Suas aulas"
 msgctxt "Z9Sg5E"
 msgid "Mind maps"
 msgstr "Mapas mentais"
+
+#: src/journey/plan-sections.tsx
+msgctxt "-u-w26"
+msgid "Optional chapter"
+msgstr "Capítulo opcional"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx

@@ -218,6 +218,11 @@ private fun CourseHero(
             Text(promise, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
         }
 
+        course.release?.let {
+            Spacer(Modifier.size(8.dp))
+            Text(it.label(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
+
         // Two public courses can share a title: these facts tell them apart.
         val professionals = course.audience?.value == PRACTITIONER
         val country = course.contentCountry?.let { countryDisclosure(it) }

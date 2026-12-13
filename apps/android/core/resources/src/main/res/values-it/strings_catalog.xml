@@ -60,6 +60,7 @@
   "catalog_load_more_failed": "6238a4fdbc4a0bf48994032357f849ec8b04a7741d1c273005327a360b177618",
   "catalog_loading_more": "c3fb2775e1431d99bfcea7e06141aab175f2e0f514700725e6c0cbbc30350bc9",
   "catalog_open_course": "dcc6880b6e9ee57b2f6713d3d0494a2681667e06963ace010ab182e426a6f292",
+  "catalog_optional_chapter": "e9e3b96977a5d18ba25d3a687aa6118ef27aafd25e0c05d5202a247dbbb5415e",
   "catalog_outcomes": "c560aa013140ae432a9c0d7de3354f00e4b14999ffdaa50a4d6f17958e94b1dc",
   "catalog_outline": "90df6ce86319608f5056b261a1af3fd93566b8892f034d8f9d7c59abb57cac1f",
   "catalog_outline_unwritten": "4c96ec203700c020d711729d8c2911b4c73952013c495cf4df3ad4a168b9f66c",
@@ -70,6 +71,8 @@
   "catalog_plan_line_chapter": "11b32ad62c7fc578131dd6848f821a202399d57dd425c9fbfd109faf9c2ac0f5",
   "catalog_plan_line_exam": "92a11e8889f7ac04d20d7c085e04e28ce3270b42290b980918c10668209fe8b5",
   "catalog_quick_question": "dac25b32be702b1a4b70bfe8cd16d373dc5da0734535aab1359f9298306fc19c",
+  "catalog_release": "15415cee8d6409fb27ddd0e0a915ff765b7422956d00312e4733cea9fd9c370e",
+  "catalog_release_pinned": "62356792de373b057ec4f78848ead16fc6d20b6624cf199708508ac8f743ed45",
   "catalog_show_fewer_chapters": "2fd2395af6afa30844b80e2e1653e6ce7bd165456ddd3b470183da00f01d9f82",
   "catalog_show_more_chapters": "ff6b6bf37ec4d0aa62d4d80b9db6019cbc809b7a4699e252f83420d7d23dd3e3",
   "catalog_start_free": "7cd34ca13ae7ca553c35c562f71006c45491d007f96fae7f4d92cb903de7e446",
@@ -247,4 +250,7 @@
     <string name="catalog_goal_example_society">capire come funzionano le elezioni</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
     <string name="catalog_goal_example_tech">diventare data analyst</string>
+    <string name="catalog_release">Scritto per %1$s</string>
+    <string name="catalog_release_pinned">Resta su %1$s</string>
+    <string name="catalog_optional_chapter">Capitolo facoltativo</string>
 </resources>

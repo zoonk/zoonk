@@ -60,6 +60,7 @@
   "catalog_load_more_failed": "51b50bfacf07d6b51352aebaa449ae61a323e377afb2d78a1f564f6f45c4cb67",
   "catalog_loading_more": "3053e5b1300f8faadf65802a50ac45cd7137104fb28efd6aa624a1f5dfd0a3ef",
   "catalog_open_course": "8f698c4e231c46e4dce0c0e9f32bc56cea6f163d485741e7201a08ed47a285d7",
+  "catalog_optional_chapter": "198562d751e645755138b134c744d21b2d69c2ab096fc525b9a76778804b5bba",
   "catalog_outcomes": "7139cca87d62e967f6772512bdc4a4817a58f5be062dbe3b0367fa210f3fcb2a",
   "catalog_outline": "20392136a115e2c5fb8a3baeae0a2469c1dd906847b787448413719d6a93bab8",
   "catalog_outline_unwritten": "a96a7c1921afbddabb523a001c7b509251f27b8b446f2ed822224526a8d2c8c5",
@@ -70,6 +71,8 @@
   "catalog_plan_line_chapter": "ff5fbdd6d1528cda3a03c712b10abe09b9942579bba3393c2c6bea0799255ac0",
   "catalog_plan_line_exam": "19aa19d35cac676566bfc35c4fc0467b7e0414a2c9c79ba58bb2797341905f94",
   "catalog_quick_question": "07cd4b665a08cc110daab18ae9e62c39c1a7f1e30a9b4b8f3b8bc35d702b313a",
+  "catalog_release": "fbc05d3d054763efa59601834d83ea2ced57e1913e66629cdb629b1a12f9c135",
+  "catalog_release_pinned": "39f0522a8bfcb54859fbc525b58e648998932c6e726d58b775533d65922b59d5",
   "catalog_show_fewer_chapters": "fa8a485bd19c7ce75defa12655e70f3548d76556238ec652e1dfe94b86c6efe0",
   "catalog_show_more_chapters": "e63c46970d71efba80a94901357aedb01f8b1e7df8604f7dbd867e9692082ed6",
   "catalog_start_free": "df701108d0948617446fca8616b52b71c14e9dcac83b3821ae62bd7a1c232ef0",
@@ -247,4 +250,7 @@
     <string name="catalog_goal_example_society">entender cómo funcionan las elecciones</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
     <string name="catalog_goal_example_tech">convertirme en analista de datos</string>
+    <string name="catalog_release">Preparado para %1$s</string>
+    <string name="catalog_release_pinned">Se mantiene en %1$s</string>
+    <string name="catalog_optional_chapter">Capítulo opcional</string>
 </resources>

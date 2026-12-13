@@ -60,6 +60,7 @@
   "catalog_load_more_failed": "8605623a8ad46fc40700e65ccf1d3a70358fb5678e34d7e5f95e55044b8ac8d1",
   "catalog_loading_more": "7604c8e429ad41f45f9172a24c2ea662b819ee9edc7bc337ce2f769fae9122f5",
   "catalog_open_course": "82fa99ff137ea5e88543d360dcd9e0c241baddf367df28339b19ee914ebe9af5",
+  "catalog_optional_chapter": "ae96423710242d2df02451fcce2958e3a60bd35209249959dabab276101cbca0",
   "catalog_outcomes": "bcc308f747e08ac3d7970bf6cc7640395fccd1bfa07b21c29fdb69f4265c59f2",
   "catalog_outline": "aab7123a4cbd14672682debae88355b1f57b4bfb7e1b7a2dfc68bea6155773c0",
   "catalog_outline_unwritten": "eb0d7ddf4b60fcc54437b574fb228df664b9369812c69b9b9611a5a18b500d3d",
@@ -70,6 +71,8 @@
   "catalog_plan_line_chapter": "de9722b852078d6ba71364f1d666b69fcfcc89d355ac23969cee8539c764c0ff",
   "catalog_plan_line_exam": "0b95f0016211d14634c04c0157a07c5b8857717cd1239c4c2c16d981ed20ca24",
   "catalog_quick_question": "3774a91bf1228336be9744dd3b014159ad5f967e375bafbd9f32ad0e7540f1fb",
+  "catalog_release": "fb85ec99b8fb0f8eee8e9174d8e77b31fc6fa400a0b975100b63ba2b23e4d5e4",
+  "catalog_release_pinned": "bce8e1cf4676fbb1f033e47ad3e63650daf3640f3efc685e1ea589be3d218734",
   "catalog_show_fewer_chapters": "43ac2f64d0192ee19cc6b37f437340da24104a0964382095044dccc3d5fe740b",
   "catalog_show_more_chapters": "91e15a44e775b905d8cb3772ac5b0882ebde589a31dfe385b34cb5fd6ae2c3ee",
   "catalog_start_free": "a5aef9a48cb06d5ffd1df166de96d0c2c856959b2b168032b7c43d4bcd4c3502",
@@ -247,4 +250,7 @@
     <string name="catalog_goal_example_society">comprendre le fonctionnement des élections</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
     <string name="catalog_goal_example_tech">devenir data analyst</string>
+    <string name="catalog_release">Conçu pour %1$s</string>
+    <string name="catalog_release_pinned">Reste sur %1$s</string>
+    <string name="catalog_optional_chapter">Chapitre facultatif</string>
 </resources>

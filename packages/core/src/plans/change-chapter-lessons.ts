@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { findReleaseChapter } from "../library/products/learner-releases";
 import { replacePreparedSet } from "../sets/_utils/open-set";
 import { settleOpenSet } from "../sets/_utils/settle-stop";
 import { chapterSelection } from "./_utils/chapter-selection";
@@ -94,7 +95,10 @@ async function editLessons({
   const selection = chapterSelection({
     chapterId,
     goal,
-    includeNewChapter: goal.kind === "language",
+    includeNewChapter:
+      goal.kind === "language" ||
+      (!context.items.some((item) => item.chapterId === chapterId) &&
+        Boolean(await findReleaseChapter({ chapterId, db: tx, goal, graph: context.state.graph }))),
     lessons,
     plan: { ...plan, items: context.items, settings: context.state.settings },
   });

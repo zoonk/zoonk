@@ -60,6 +60,7 @@
   "catalog_load_more_failed": "99b37e54d9e0641fa4dc0f342d707bc2867715b3de13bc2aa61e53f94373f78e",
   "catalog_loading_more": "fdacc73dcdecb8d792b276f5f8896bbab37c2879360f04e50bb155276e78e0f8",
   "catalog_open_course": "c8fa13a834e3bc191c3816a37713f5707269bfa96faac4463379d33942acda3a",
+  "catalog_optional_chapter": "99508eac9d368017a7aecd0e68a63220c2d98e293e030b922df84574c792c4e1",
   "catalog_outcomes": "88049953b795e25861e9b673adfa24f88d395816d62dbe05d1b2b22dfd03789b",
   "catalog_outline": "64aeb4ff81b23d7e9c0d781d73873c9e25e72536f22bcc61baa8a8e69cc64b6d",
   "catalog_outline_unwritten": "6fbfd539a387d3673ca364543d27ea92306c2557bd0bca9f9a46aa832820f5d2",
@@ -70,6 +71,8 @@
   "catalog_plan_line_chapter": "e49bd4fb0cf884df79966029567b96659b9f99a7c77fbd50bf5e98ba4ed15c50",
   "catalog_plan_line_exam": "dfee000fcf5125584873da5c9e7072d573454badc6ec80afb5fad5497a1f0b2d",
   "catalog_quick_question": "a42de0c2b91fca06a2a357f2caf7a7ff82bdc4c8afe760ae68cde3ef7bb746bd",
+  "catalog_release": "151bca9c148de315290a40194bc273b29aafa58935c8a95162821c65ab00b0ca",
+  "catalog_release_pinned": "e46b6e3260e1cb5f30c115091d95d816aafd0d552aa7df472839e29235bf4691",
   "catalog_show_fewer_chapters": "f13c04678ccc679e5915b7ddb6aa95eca14918ed94aa868f418a8b9f41d2181e",
   "catalog_show_more_chapters": "41ce82227a7942a06498bbb3b571e5e958b3292de1fa57cd28f3ddc3f74a04d9",
   "catalog_start_free": "11f67af88125391843a47096c951217ccf2766c301dec652c9ab05676d874bcc",
@@ -242,4 +245,7 @@
     <string name="catalog_goal_example_society">seçimlerin nasıl işlediğini anlamak</string>
     <!-- The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”. -->
     <string name="catalog_goal_example_tech">veri analisti olmak</string>
+    <string name="catalog_release">%1$s için hazırlandı</string>
+    <string name="catalog_release_pinned">%1$s sürümünde kalır</string>
+    <string name="catalog_optional_chapter">İsteğe bağlı ünite</string>
 </resources>

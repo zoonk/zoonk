@@ -383,14 +383,30 @@ private struct PlanContent: View {
 
   @ViewBuilder
   private func structureSections(context: PlanContext, structure: GoalSyllabus?) -> some View {
-    let redos = PlanPendingRedoSection(plan: context.plan)
+    PlanPendingRedoSection(plan: context.plan)
+
+    ForEach(context.plan.productCourses ?? [], id: \.courseId) { product in
+      PageSection {
+        ForEach(product.chapters, id: \.chapterId) { chapter in
+          PageLink(route: .chapter(chapterId: chapter.chapterId)) {
+            ListRow(
+              chapter.title,
+              description: Text(
+                "Optional chapter", tableName: "Courses",
+                comment: "A new chapter the learner can choose to add to the plan.")
+            ) {
+              Image(systemName: "book")
+            }
+          }
+        }
+      } header: {
+        SectionTitle(Text(product.release.label))
+      }
+    }
 
     if let structure {
-      redos
       PlanSyllabusSection(goalKind: goal.kind, syllabus: structure)
     } else {
-      redos
-
       PlanPathSection(context: context, course: context.plan.libraryCourse)
     }
   }
