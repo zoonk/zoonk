@@ -121,11 +121,11 @@ export function RecordCue({
   return (
     <div
       aria-hidden="true"
-      className="flex min-h-6 w-full items-center gap-3 text-sm"
+      className="grid min-h-6 w-full grid-cols-1 items-center text-sm *:col-start-1 *:row-start-1"
       data-slot="record-cue"
     >
       {busy && (
-        <>
+        <div className="flex min-w-0 items-center gap-3">
           <span
             className={cn(
               "max-w-full wrap-anywhere transition-colors",
@@ -141,11 +141,11 @@ export function RecordCue({
               : t("Getting ready…")}
           </span>
           <LevelTrack live={status === "recording"} readLevel={readLevel} />
-        </>
+        </div>
       )}
 
-      {!busy && !checking && prompt !== null && (
-        <p className="text-muted-foreground wrap-anywhere">
+      {prompt !== null && (
+        <p className={cn("text-muted-foreground wrap-anywhere", (busy || checking) && "invisible")}>
           {prompt ??
             t({
               description:

@@ -53,11 +53,10 @@ fun TaskActionBar(content: @Composable ColumnScope.() -> Unit) {
 
 /**
  * Main's `TaskActions` (`BottomBarActions`, `bar-actions`): [back] at the start and the main action after the others, followed
- * only by the buddy's ask. On a phone or a book's page, the main action shares its line with icon buttons. Other labeled
- * buttons fill their own lines above it, in order. Two labeled buttons can share a line while their labels fit.
+ * only by the buddy's ask. On a phone or a book's page, icons share the main action's line or sit together above it
+ * when they would crowd its label. Other labels take their own lines above. Two labels alone can share a line if they fit.
  * On a wide bar each keeps its own width, [back] at the start and the rest at the end, the main action at
- * least [MAIN_ACTION_WIDTH]. The buddy's [ask] is the bar's last item on
- * every bar, at its end, after the main action, and alone it still holds the end, so no screen places it.
+ * least [MAIN_ACTION_WIDTH]. The buddy's [ask] holds the end of its line, even alone.
  */
 @Composable
 fun TaskActions(
@@ -238,8 +237,11 @@ internal fun barLines(
     val (row, above) = slots.indices.partition { slots[it].glyph || it == main }
     val lines = above.map { listOf(it to width) }
     if (row.isEmpty()) return lines
-    val icons = row.filter { slots[it].glyph }.sumOf { slots[it].oneLine }
-    val free = width - icons - gap * (row.size - 1)
+    val icons = row.filter { slots[it].glyph }.map { it to slots[it].oneLine }
+    val free = width - icons.sumOf { it.second } - gap * (row.size - 1)
+    if (main >= 0 && icons.size > 1 && free + gap >= 0 && free < slots[main].oneLine) {
+        return lines + listOf(icons, listOf(main to width))
+    }
     if (free <= 0) {
         return lines + row.map { index -> listOf(index to if (slots[index].glyph) slots[index].oneLine else width) }
     }
