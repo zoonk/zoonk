@@ -181,10 +181,7 @@ private struct WeekDayRow: View {
       }
     }
     .accessibilityElement(children: .combine)
-    .accessibilityValue(
-      day.studied
-        ? Text("Studied", tableName: "Session", comment: "[day-status] A day studied this week")
-        : Text(verbatim: ""))
+    .accessibilityValue(StudiedDayRing.status(studied: day.studied, isToday: isToday))
   }
 
   /// Whole minutes, so a day with any time never reads as none.

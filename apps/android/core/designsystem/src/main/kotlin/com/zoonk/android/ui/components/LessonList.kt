@@ -203,6 +203,7 @@ fun LessonProgress(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
 ) {
+    val ahead = studyTrackColor()
     val done = MaterialTheme.colorScheme.tertiary
     MeterParts(
         lessons.map {
@@ -210,7 +211,7 @@ fun LessonProgress(
                 when {
                     it.done -> MeterPart.Fill.Solid(done)
                     it.next -> MeterPart.Fill.Place()
-                    else -> MeterPart.Fill.Track
+                    else -> MeterPart.Fill.Solid(ahead)
                 },
             )
         },

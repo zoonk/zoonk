@@ -367,16 +367,13 @@ private struct WeekRings: View {
             .layoutAnchor("week-ring")
 
           Text(PlanDate.weekdayLetter(day.date))
-            .typeStyle(.small.monospaced())
-            .foregroundStyle(day.studied ? Color(.foreground) : .faint)
+            .typeStyle(.small.weight(day.date == today ? .medium : .regular).monospaced())
+            .foregroundStyle(day.date == today ? Color(.foreground) : .faint)
         }
         .weekDayMark(width: ringSize)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(PlanDate.weekdayName(day.date)))
-        .accessibilityValue(
-          day.studied
-            ? Text("Studied", tableName: "Session", comment: "[day-status] A day studied this week")
-            : Text(verbatim: ""))
+        .accessibilityValue(StudiedDayRing.status(studied: day.studied, isToday: day.date == today))
       }
     }
     .dynamicTypeSize(...DynamicTypeSize.accessibility1)

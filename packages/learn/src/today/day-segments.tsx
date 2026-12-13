@@ -67,7 +67,14 @@ export function DayMeter({
       role={label ? "img" : undefined}
     >
       {parts.map((part) => (
-        <DaySegment key={part.id} share={part.share} state={part.state} />
+        <DaySegment
+          className={
+            part.state === "ahead" ? "bg-foreground/20 contrast-more:bg-foreground/50" : undefined
+          }
+          key={part.id}
+          share={part.share}
+          state={part.state}
+        />
       ))}
     </div>
   );

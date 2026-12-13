@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Main's day segments: one equal part per block of the day, so the meter, the count and the
-/// percent beside it say the same thing.
+/// The lessons of a chapter or unit, one equal part each.
 struct DaySegments: View {
   enum Segment: Equatable {
     case done
@@ -11,6 +10,8 @@ struct DaySegments: View {
 
   static let height = 6.0
   static let gap = 2.0
+
+  @Environment(\.colorSchemeContrast) private var contrast
 
   let segments: [Segment]
   /// The block that just finished, which fills from empty on the moment's first beat.
@@ -33,7 +34,7 @@ struct DaySegments: View {
     switch segment {
     case .done: MeterSegment(share: 1, from: fills ? 0 : nil, color: .success)
     case .current: shape.strokeBorder(.success, lineWidth: 1.5)
-    case .ahead: shape.fill(Color.surface3)
+    case .ahead: shape.fill(Color.studyTrack(contrast))
     }
   }
 }

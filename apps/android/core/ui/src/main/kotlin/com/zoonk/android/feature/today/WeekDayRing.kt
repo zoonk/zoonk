@@ -3,6 +3,7 @@ package com.zoonk.android.feature.today
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DoneMark
@@ -33,15 +34,14 @@ fun WeekDayRing(
     today: LocalDate,
     key: Boolean = false,
     size: Dp = if (key) KEY_RING else WEEK_RING,
-    content: @Composable () -> Unit = {},
 ) {
     GoalRing(
         share = if (day.studied) 1f else 0f,
-        track = if (day.date == today) GoalRingTrack.Today else GoalRingTrack.Default,
+        track = if (day.date == today) GoalRingTrack.Today else GoalRingTrack.Week,
         size = size,
         key = key,
     ) {
-        if (day.studied && !key) DoneMark() else content()
+        if (day.studied) DoneMark(if (key) Modifier.size(10.dp) else Modifier)
     }
 }
 

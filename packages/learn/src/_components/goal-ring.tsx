@@ -1,12 +1,13 @@
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** `reminder` is a day ahead that holds a bell. */
-export type GoalRingTrack = "default" | "reminder" | "today";
+export type GoalRingTrack = "default" | "reminder" | "today" | "week";
 
 const TRACK_CLASS: Readonly<Record<GoalRingTrack, string>> = {
   default: "stroke-foreground/10",
-  reminder: "stroke-success/50",
-  today: "stroke-foreground/25",
+  reminder: "stroke-success/50 contrast-more:stroke-success/80",
+  today: "stroke-foreground/35 contrast-more:stroke-foreground/65",
+  week: "stroke-foreground/20 contrast-more:stroke-foreground/50",
 };
 
 /** One size on every week row, from Today's narrow side panel to the summary. */
@@ -15,10 +16,10 @@ const GOAL_RING_SIZE_CLASS = "size-7.5";
 const BOX = 36;
 const CENTER = BOX / 2;
 
-/** A heavier line at `key` size, where the ring is a mark in a row and holds nothing. */
+/** A heavier line at `key` size, where the ring is a mark in a row. */
 const SIZE = {
   day: { box: GOAL_RING_SIZE_CLASS, stroke: 3 },
-  key: { box: "size-3.5", stroke: 5.5 },
+  key: { box: "size-3.5 [&>svg:not(:first-child)]:size-2.5", stroke: 5.5 },
 } as const;
 
 export function GoalRing({
