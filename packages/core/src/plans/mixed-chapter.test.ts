@@ -25,7 +25,7 @@ describe(createGoalPath, () => {
       courseFixture({ title: "ENEM" }),
       libraryChapterFixture({ title: "Painéis visuais e representações de ondas" }),
       skillFixture({ name: "Ler gráficos e tabelas" }),
-      skillFixture({ name: "Interpretar textos multimodais" }),
+      skillFixture({ name: "Interpretar textos multimodais em contexto" }),
       skillFixture({ name: "Analisar a propagação de ondas" }),
       skillFixture({ name: "Interpretar mapas temáticos e projeções" }),
     ]);
@@ -46,7 +46,7 @@ describe(createGoalPath, () => {
         title: "Período e frequência em gráficos",
       },
       { name: null, title: "Tabelas de frequência" },
-      { name: "Identificar oscilações", title: "Ondas em um fio" },
+      { name: "Interpretar oscilações em cordas", title: "Ondas em um fio" },
     ];
 
     const [{ goal, plan }] = await Promise.all([

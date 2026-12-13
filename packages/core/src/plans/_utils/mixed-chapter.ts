@@ -6,7 +6,7 @@ import { type PlanGraph } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 import { type SkillCourses } from "./skill-courses";
 
-const MIN_REPEATED_WORD = 4;
+const MIN_TOPIC_WORD = 4;
 
 type Topic = { id: string; words: Set<string> };
 
@@ -22,16 +22,17 @@ function matchesTopic({
   words: Set<string>;
 }) {
   const shared = name.intersection(words);
+  const multiword = [...shared].filter((word) => word.length >= MIN_TOPIC_WORD).length >= 2;
 
   if (!tagged) {
-    return shared.size >= 2 && shared.size === name.size;
+    return multiword && shared.size === name.size;
   }
 
   return (
-    shared.size >= 2 ||
+    multiword ||
     [...name.intersection(title)].some(
       (word) =>
-        word.length >= MIN_REPEATED_WORD && [...words].some((other) => isSameNameWord(word, other)),
+        word.length >= MIN_TOPIC_WORD && [...words].some((other) => isSameNameWord(word, other)),
     )
   );
 }
