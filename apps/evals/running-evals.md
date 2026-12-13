@@ -311,6 +311,12 @@ pnpm --filter evals eval:spoken-grading --runs 2 --out /tmp/spoken-grading.jsonl
 - `--concurrency <n>` grades that many recordings at once (8 by default).
 - `--out <file>` saves each grade of a public recording as a JSON line as it lands, to compare runs. Learners' recordings stay out of it.
 
+## Pinned exam documents
+
+The pinned blueprint cases use the [2014 DELE B2 guide](https://pro.cervantes.es/documents/d/global/guia_examen_dele_b2_0?download=true) (NIPO 503-14-011-9) with the 2027 calendar, the five IELTS Academic sources and the [UPSC archive](https://cms.upsc.gov.in/exam-notification/archives/) notice 05/2026-CSE. The case IDs end in `-pinned` so a run saved against the old links cannot fill a new slot. The original names still work with `--case`.
+
+Each document's SHA-256 identifies the full PDF bytes or the full UTF-8 page text returned by `parseDocument`. The first read checks the publisher's copy and keeps it under `~/.local/share/zoonk/exam-documents/<sha256>` for offline reads across worktrees. Keep an authorized backup outside Git. If a publisher removes or replaces a document, restore the matching file there. A different edition needs a new case ID and digest.
+
 ## Removing Test Cases
 
 To rerun some cases from scratch, remove their saved outputs and results for every model. Pass each case id with its run number, as saved:
