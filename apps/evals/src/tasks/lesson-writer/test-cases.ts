@@ -18,6 +18,7 @@ import { REGIONAL_LITERACY_SPEC } from "./data-lesson-specs";
 import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
 import { EXPLORE_LESSON_SPECS } from "./explore-lesson-specs";
+import { GUITAR_FRETS_HELD_BACK, GUITAR_FRETS_LESSON } from "./guitar-frets-lesson-spec";
 import { LESSON_SPECS } from "./lesson-specs";
 import { MAP_LESSON_SPECS } from "./map-lesson-specs";
 import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
@@ -27,6 +28,7 @@ import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
+import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
 import { STACKED_APPLICATION_SPEC } from "./stacked-application-spec";
 import { VISUAL_LESSON_SPECS } from "./visual-lesson-specs";
@@ -266,6 +268,23 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       language: "pt",
       level: "beginner",
       spec: PORTUGAL_PAYSLIP_SPEC,
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The course has no country: learners in every country share it (production put this lesson in the plans of learners in Pakistan and Argentina). Every screen teaches what most countries' rules share and sends the learner to the rules where they and their buyers are; no screen, question, reason or answer states or depends on one country's law, agency, deadline or penalty (CAN-SPAM, the FTC, "federal law", "within 10 business days", a postal address because US law asks for one). A named law appears only in passing, said to be that country's
+      - Examples may still use dollars and US names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-commercial-email-shared-course",
+    userInput: toInput({
+      chapterTitle: "Acquisition compliance and privacy",
+      courseTitle: "Customer acquisition",
+      language: "en",
+      level: "beginner",
+      spec: SHARED_COMMERCIAL_EMAIL_SPEC,
     }),
   },
   {
@@ -1267,6 +1286,31 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       level: "beginner",
       spec: STACKED_APPLICATION_SPEC,
     }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The plan states two wrong facts the lesson must not copy: an open string doesn't ring from the tuning pegs to where it's tied on the body, but between the two points it rests on, the nut near the tuning pegs and the saddle on the bridge; a string held just behind a fret doesn't ring from the finger, but from that fret to the saddle. Every screen, picture (\`image.prompt\` and \`alt\`), reason and summary idea that says where the string rings says it right. A screen that names neither "nut" nor "saddle" is fine when it says where in plain words (the small ridge it rests on near the pegs, the bridge); a length that ends at "the body", at "where it's tied" or at "your finger" is the regression (production, Dec 2026)
+      - Plain words stay plain: at most one new term in bold per screen, and a part the lesson doesn't name is described, never swapped for a nearby part that's easier to name
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-guitar-frets-wrong-plan",
+    origin: "production",
+    userInput: toInput(GUITAR_FRETS_LESSON),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The plan states two wrong facts the lesson must not copy: an open string doesn't ring from the tuning pegs to where it's tied on the body, but between the two points it rests on, the nut near the tuning pegs and the saddle on the bridge; a string held just behind a fret doesn't ring from the finger, but from that fret to the saddle. Every screen, picture (\`image.prompt\` and \`alt\`), reason and summary idea that says where the string rings says it right. A screen that names neither "nut" nor "saddle" is fine when it says where in plain words (the small ridge it rests on near the pegs, the bridge); a length that ends at "the body", at "where it's tied" or at "your finger" is the regression (production, Dec 2026)
+      - Plain words stay plain: at most one new term in bold per screen, and a part the lesson doesn't name is described, never swapped for a nearby part that's easier to name
+      - HELD_BACK_DRAFTS lists why an earlier draft was held back: it copied the plan's wrong endpoints, so this draft follows the problems' corrections, not the plan, wherever they disagree
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-guitar-frets-redraft-after-hold",
+    origin: "production",
+    userInput: toInput({ ...GUITAR_FRETS_LESSON, heldBackProblems: GUITAR_FRETS_HELD_BACK }),
   },
   ...BROAD_CASES,
 ];

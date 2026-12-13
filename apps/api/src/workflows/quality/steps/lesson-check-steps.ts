@@ -47,10 +47,9 @@ export async function citePublishedLessonStep(
   return citePublishedLesson(input);
 }
 
-export async function setAsidePublishedLessonStep(input: {
-  lessonId: string;
-  version: number;
-}): Promise<boolean> {
+export async function setAsidePublishedLessonStep(
+  input: Parameters<typeof setAsidePublishedLesson>[0],
+): Promise<boolean> {
   "use step";
 
   return setAsidePublishedLesson(input);

@@ -37,6 +37,7 @@
   "goalcontent_not_in_notice": "3ab8426471306a3a724d22131b20e687f6a0dc349dae3fed4e44ada5f5c51c80",
   "goalcontent_not_in_plan": "3cf47c53befe2200350fcaa65e6c94d2c60742acaa00685da8fd78bf6490e474",
   "goalcontent_optional_study": "5b117a875622a820b4549584a3e00599cf8977a9711724ee2b5067c51bdac61a",
+  "goalcontent_pass_required": "6b96828c754cef42d3c88ad5a9e8cadb3491b5903c1b3940a6c37c0db2b54656",
   "goalcontent_practice": "1b450d51e98a2d7ef019b0077c6df409314c1ecdfc8fc0107686e5a34f4b2641",
   "goalcontent_practice_action": "476ff9a77c7b58c205af869236d13a333df3a4f91e8b8e50b7885e47706feceb",
   "goalcontent_practice_chapter": "ff902d0377f051e4a92966f22820cfcb8781a7114aebc7cb225e751b6deaeeec",
@@ -48,8 +49,8 @@
   "goalcontent_questions_source_latest": "581a7c216e7819b466d1399d7f802246d62c6ac23c25dee95fa193fa84d5de69",
   "goalcontent_right_of_answered": "8a570532a185aca4656d0db1b08ce80c6033c6029e1f823888bc916df754c5d8",
   "goalcontent_save_failed": "194e5f52f60f698a2fb1d1e25e1b8e132cc842adac3b48af8b0c44ddb8fde73b",
+  "goalcontent_score_share": "264c004e9060e5c55649aecb2771a4e0dd3965bd7686f3cd0715479aa87a98e0",
   "goalcontent_see_all": "02a0f298d0665039b9d9192cff72d82914506a07f671f5d486c13fe5f513539a",
-  "goalcontent_share_of_exam": "335c7493dec17ac97922251983cedd865c0ef9c276ebc42d1bf4d0cb869651ff",
   "goalcontent_shared_exams_counted": "d59d02a74effadb50d831e0f816b41a83db7e4531d1d7342d4772c79fd0ec7c7",
   "goalcontent_shared_exams_named": "fb6f6c24d029ed005416a2ffb4307d5feec70e29468eec2549a92027fb1d8f86",
   "goalcontent_shared_exams_practice": "f27a148e0ab3a6db029b3deb92dc65e980faa082e25ebb194b68be956457dc7c",
@@ -167,8 +168,8 @@
         <item quantity="other">Także na %d egzaminach</item>
     </plurals>
     <string name="goalcontent_from_material">Z twoich materiałów</string>
-    <!-- How much of the exam a subject is: "20% of the exam". -->
-    <string name="goalcontent_share_of_exam">%1$s egzaminu</string>
+    <string name="goalcontent_score_share">%1$s wyniku końcowego</string>
+    <string name="goalcontent_pass_required">Wymagane zaliczenie</string>
     <plurals name="goalcontent_topics_known_skipped">
         <item quantity="one">%d temat, który już znasz</item>
         <item quantity="few">%d tematy, które już znasz</item>

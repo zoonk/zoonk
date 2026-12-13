@@ -41,6 +41,8 @@ import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.StartLanguageLevelTestInput
+import com.zoonk.api.models.StartMaterial
+import com.zoonk.api.models.StartMaterialInput
 import com.zoonk.api.models.UploadTokenRequest
 import com.zoonk.api.models.UploadTokenRequestPayload
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +81,13 @@ interface OnboardingApi {
         session: AuthenticatedSession,
         id: String,
     ): PathOnboardingDraft
+
+    suspend fun startMaterial(session: AuthenticatedSession): StartMaterial
+
+    suspend fun saveStartMaterial(
+        session: AuthenticatedSession,
+        input: StartMaterialInput,
+    ): StartMaterial
 
     suspend fun resume(session: AuthenticatedSession): OnboardingResume
 
@@ -267,6 +276,13 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         id: String,
     ) = perform { api.clients(session).onboarding.getGoalUnderstanding(UUID.fromString(id)) }
+
+    override suspend fun startMaterial(session: AuthenticatedSession) = perform { api.clients(session).onboarding.getStartMaterial() }
+
+    override suspend fun saveStartMaterial(
+        session: AuthenticatedSession,
+        input: StartMaterialInput,
+    ) = perform { api.clients(session).onboarding.saveStartMaterial(input) }
 
     override suspend fun resume(session: AuthenticatedSession) = perform { api.clients(session).onboarding.getOnboardingResume() }
 

@@ -8,7 +8,7 @@ import { FEATURE_PLATES } from "./plate-stills-features.ts";
  * A plate adds 8px around a capture, whose screen keeps its own 16px margin (the design's 24).
  */
 /** `cut` ends a tall screen at its last line above that height, so a row's plates match. */
-type PlateSize = { cut?: number; width: number };
+type PlateSize = { cut?: number; through?: string; width: number };
 
 /**
  * Where the plate shows part of a screen: `part` keeps only the elements it names (with room
@@ -74,11 +74,7 @@ export const PLATES = {
   ),
   careerTutor: plate("tutor-sql", { width: WIDE }),
   examMock: plate("mock-result", { width: SCENE }),
-  examNotebook: plate(
-    "notebook",
-    { cut: 560, width: SCENE },
-    { phone: { cut: 560, width: PHONE }, tablet: { cut: 560, width: TABLET } },
-  ),
+  examNotebook: plate("notebook", { through: "[data-slot=mistake-entry]", width: SCENE }),
   examPlan: plate("plan-exam-0", { width: SCENE }),
   examQuestion: plate("exam-question", { width: SCENE }, { through: LESSON_STAGE }),
   examReview: plate("review-question", { width: CELL }, { through: LESSON_STAGE }),
@@ -142,12 +138,7 @@ export const PLATES = {
     screen: "mock-result",
     tablet: { width: TABLET },
   },
-  featuresNotebook: {
-    laptop: { cut: 340, width: CELL },
-    phone: { cut: 560, width: PHONE },
-    screen: "notebook",
-    tablet: { cut: 560, width: TABLET },
-  },
+  featuresNotebook: FEATURE_PLATES.mistakeHeroNotebook,
   featuresPlan: {
     laptop: { cut: 400, width: NARROW },
     phone: { width: PHONE },
@@ -179,12 +170,10 @@ export const PLATES = {
     screen: "tutor-why",
     tablet: { width: TABLET },
   },
-  featuresUnderstood: {
-    laptop: { cut: 400, width: NARROW },
-    phone: { width: PHONE },
-    screen: "understood-biology",
-    tablet: { width: TABLET },
-  },
+  featuresUnderstood: plate("understood-biology", {
+    through: "[data-slot=demo-content] ul",
+    width: NARROW,
+  }),
   featuresWorked: {
     laptop: { cut: 392, width: CELL },
     phone: { width: PHONE },
@@ -192,12 +181,7 @@ export const PLATES = {
     tablet: { width: TABLET },
     through: LESSON_STAGE,
   },
-  featuresWriting: {
-    laptop: { cut: 500, width: CELL },
-    phone: { cut: 600, width: PHONE },
-    screen: "writing-result",
-    tablet: { cut: 600, width: TABLET },
-  },
+  featuresWriting: FEATURE_PLATES.writingHeroResult,
   homeCertificate: {
     laptop: { width: SCENE },
     part: CERTIFICATE,

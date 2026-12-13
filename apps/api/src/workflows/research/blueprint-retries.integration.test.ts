@@ -98,7 +98,9 @@ describe("blueprint extraction durability", () => {
     const output = hydrateResourceIO(draftStep, observabilityRevivers).output;
 
     expect(output).toMatchObject({
-      documents: [{ contentHash: expect.any(String), id: source.id, text, url: source.url }],
+      documents: [
+        { contentHash: expect.any(String), id: source.id, official: true, text, url: source.url },
+      ],
     });
 
     expect(output).toHaveProperty("documents.0");

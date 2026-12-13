@@ -1,27 +1,6 @@
-import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import {
-  listWrittenGradingInputs,
-  readWrittenGrading,
-} from "@zoonk/ai/tasks/research/read-written-grading";
-import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
+import { readExamWrittenGrading } from "@zoonk/core/library/exams/read-written-grading";
 
-export async function readWrittenGradingStep({
-  extraction,
-  sourceIds,
-  ...input
-}: Omit<Parameters<typeof readWrittenGrading>[0], "documents" | "tasks"> & {
-  extraction: BlueprintExtraction;
-  sourceIds: string[];
-}) {
+export async function readWrittenGradingStep(input: Parameters<typeof readExamWrittenGrading>[0]) {
   "use step";
-  const tasks = listWrittenGradingInputs(extraction);
-
-  if (tasks.length === 0) {
-    return [];
-  }
-
-  const documents = await loadSourceDocuments(sourceIds);
-  const found = await readWrittenGrading({ ...input, documents, tasks });
-
-  return found?.data ?? [];
+  return readExamWrittenGrading(input);
 }

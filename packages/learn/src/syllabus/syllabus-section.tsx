@@ -38,41 +38,14 @@ const ROW_GRID_CLASS = cn(
   QUESTIONS_COLUMNS_CLASS,
 );
 
-const SHARE_CLASS = "w-10 shrink-0 justify-end";
+const NOTE_GRID_CLASS = cn(
+  "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_fit-content(50%)] items-center gap-x-3.5 py-2",
+  "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_fit-content(50%)]",
+);
 
 /** A module's bar holds what was studied and what was known; an exam's is one fill, which needs no key. */
 function BarsMeaning({ syllabus }: { syllabus: SyllabusSectionView }) {
   return syllabus.goal.kind === "exam" ? null : <CoverageLegend />;
-}
-
-/**
- * How far into the subject, as its bar. One the plan leaves out is an empty dashed track; its reason
- * is on the subject's page and said aloud here.
- */
-function SubjectMeter({
-  notPlanned,
-  progress,
-}: {
-  notPlanned: boolean;
-  progress: ReturnType<ReturnType<typeof useSubjectProgress>>;
-}) {
-  if (progress.bar) {
-    return <CoverageBar {...progress.bar} />;
-  }
-
-  if (notPlanned) {
-    return (
-      <span className="flex items-center">
-        <span
-          aria-hidden="true"
-          className="border-foreground/35 rounded-meter h-1.5 w-full border border-dashed"
-        />
-        <span className="sr-only">{progress.label}</span>
-      </span>
-    );
-  }
-
-  return <ListRowDescription>{progress.label}</ListRowDescription>;
 }
 
 function SubjectRow({
@@ -95,7 +68,7 @@ function SubjectRow({
 
   return (
     <ListRowLink href={href}>
-      <span className={ROW_GRID_CLASS}>
+      <span className={progress.bar ? ROW_GRID_CLASS : NOTE_GRID_CLASS}>
         <span className="flex min-w-0 flex-col gap-0.5">
           <ListRowTitle className={cn("wrap-anywhere", notPlanned && "text-muted-foreground")}>
             {subject.shortName ?? subject.name}
@@ -108,12 +81,25 @@ function SubjectRow({
           {subject.questions !== null && subject.questions > 0 && questionCount(subject.questions)}
         </span>
 
-        <SubjectMeter notPlanned={notPlanned} progress={progress} />
+        {progress.bar ? (
+          <CoverageBar {...progress.bar} />
+        ) : (
+          <ListRowDescription
+            className={cn(
+              "text-end text-pretty wrap-anywhere @2xl/subjects:text-start",
+              share === null && "@2xl/subjects:min-w-69",
+            )}
+          >
+            {progress.label}
+          </ListRowDescription>
+        )}
       </span>
 
-      <ListRowTrailing className={SHARE_CLASS}>
-        {share !== null && formatShare(share)}
-      </ListRowTrailing>
+      {share !== null && (
+        <ListRowTrailing className="w-10 shrink-0 justify-end">
+          {formatShare(share)}
+        </ListRowTrailing>
+      )}
     </ListRowLink>
   );
 }

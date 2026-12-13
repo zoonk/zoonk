@@ -1,10 +1,13 @@
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import { getOrCreateStepVariant } from "@zoonk/core/library/variants/get-or-create-step-variant";
 import {
   type LearnerVersionTargets,
   type ToolVersionTarget,
   listLearnerVersionTargets,
 } from "@zoonk/core/library/variants/learner-version-targets";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 
 export async function listLearnerVersionTargetsStep(input: {
   goalId: string;

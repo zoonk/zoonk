@@ -16,10 +16,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
-import {
-  getMindMapRequestToken,
-  mindMapRequestWorkflow,
-} from "../mind-maps/mind-map-request-workflow";
+import { getMindMapRequestToken } from "../mind-maps/map-tokens";
+import { mindMapRequestWorkflow } from "../mind-maps/mind-map-request-workflow";
 import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
 import { registerFollowUpRuns } from "./register-follow-up-runs";
 

@@ -29,6 +29,7 @@ export const BAR_THICKNESS = 14;
 export const VALUE_GAP = 4;
 export const GROUP_SHARE = 0.68;
 export const BAR_GAP = 2;
+const POINT_RADIUS = 3.5;
 const MIN_BAR_VALUE_WIDTH = 30;
 const BAR_SPACING = 2;
 const NAME_GAP = 4;
@@ -51,6 +52,7 @@ export type ColumnLayout = {
   labelCenters: number[];
   left: number;
   orientation: "vertical";
+  showValues: boolean;
   y: LinearScale;
   yTicks: Tick[];
 };
@@ -58,8 +60,6 @@ export type ColumnLayout = {
 type BarRow = { barTops: number[]; bottom: number; lines: string[]; name: string; nameTop: number };
 
 export type RowLayout = {
-  gridBottom: number;
-  gridTop: number;
   height: number;
   orientation: "horizontal";
   origin: number;
@@ -71,7 +71,7 @@ export type RowLayout = {
 };
 
 /** Values beside marks are drawn in medium weight. */
-export function fitsLabel({
+function fitsLabel({
   label,
   room,
   textWidth = estimateTextWidth,
@@ -80,7 +80,7 @@ export function fitsLabel({
   room: number;
   textWidth?: TextWidth;
 }): boolean {
-  return textWidth(label, "medium") <= room;
+  return textWidth(label, "medium") + LABEL_GAP <= room;
 }
 
 function getWidestLabel(labels: string[], labelWidth: LabelWidth): number {
@@ -223,8 +223,6 @@ function getRowLayout({
   const tickY = gridBottom + LABEL_GAP + LABEL_LINE_HEIGHT / 2;
 
   return {
-    gridBottom,
-    gridTop: ROWS_TOP,
     height: tickY + LABEL_LINE_HEIGHT / 2,
     orientation: "horizontal",
     origin,
@@ -281,6 +279,20 @@ export function getLayout({
     return getRowLayout({ axis, formatValue, textWidth, visual, width });
   }
 
+  const showValues =
+    visual.series.length === 1 &&
+    values.every((value) => fitsLabel({ label: formatValue(value), room: band, textWidth }));
+
+  if (!showValues && visual.series.length === 1) {
+    labels.key = labels.key.map((entry, index) => {
+      const value = values[index];
+
+      return value === undefined
+        ? entry
+        : { ...entry, label: `${entry.label}\u2002${formatValue(value)}` };
+    });
+  }
+
   const lines = Math.max(...labels.lines.map((label) => label.length));
   const center = (index: number) => left + band * index + band / 2;
 
@@ -292,7 +304,7 @@ export function getLayout({
       clampLabelCenter({
         labelWidth,
         lines: labels.lines[index] ?? [category],
-        start: left,
+        start: labels.step > 1 ? 0 : left,
         width,
         x: center(index),
       }),
@@ -300,7 +312,30 @@ export function getLayout({
     labels,
     left,
     orientation: "vertical",
+    showValues,
     y: createLinearScale({ domain: axis.domain, range: [HEIGHT - PADDING.bottom, PADDING.top] }),
     yTicks: axis.ticks,
   };
+}
+
+// Measure both slopes at the edge of the label and use the closer side that fits.
+export function pointLabelOffset({
+  band,
+  width,
+  y,
+  previous,
+  next,
+}: {
+  band: number;
+  width: number;
+  y: number;
+  previous?: number;
+  next?: number;
+}): number {
+  const share = (width / 2 + BAR_GAP) / band;
+  const above = (y - Math.min(y, previous ?? y, next ?? y)) * share;
+  const below = (Math.max(y, previous ?? y, next ?? y) - y) * share;
+  const gap = LABEL_GAP + POINT_RADIUS;
+  const bottom = below + gap + LABEL_LINE_HEIGHT;
+  return below < above && y + bottom <= HEIGHT - PADDING.bottom ? bottom : -gap - above;
 }

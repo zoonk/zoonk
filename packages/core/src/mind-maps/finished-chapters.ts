@@ -5,7 +5,6 @@ import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { type FinishedChapter } from "../sessions/completion-contract";
 import { chapterLessonStats } from "./_utils/chapter-lesson-stats";
-import { MIND_MAP_STALE_AFTER_MS } from "./_utils/mind-map-view";
 import { planChapters } from "./_utils/plan-chapters";
 
 type FinishedChapterRow = FinishedChapter & { owesMap: boolean };
@@ -13,8 +12,8 @@ type FinishedChapterRow = FinishedChapter & { owesMap: boolean };
 /**
  * Pass the write's transaction and the plan items it just marked done or tested out: returns the
  * non-language chapters that write finished, and owes the map of each whose lessons are all written
- * or set aside and that has no map ready or being made. The owe claims nothing; the follow-up asks
- * for the map as a tap does.
+ * or set aside and that has no map ready. The follow-up checks the owner's liveness outside the
+ * completion transaction and joins an active run for free, just as a tap does.
  */
 export async function settleFinishedChapters(
   tx: TransactionClient,
@@ -23,8 +22,6 @@ export async function settleFinishedChapters(
   if (planItemIds.length === 0) {
     return [];
   }
-
-  const staleBefore = new Date(Date.now() - MIND_MAP_STALE_AFTER_MS);
 
   const touched = [...planItemIds];
 
@@ -41,7 +38,7 @@ export async function settleFinishedChapters(
       stats.written AND stats.to_write = 0 AND NOT EXISTS (
         SELECT 1 FROM chapter_mind_maps mm
         WHERE mm.chapter_id = pc.chapter_id
-          AND (mm.status = 'completed' OR (mm.status = 'running' AND mm.updated_at > ${staleBefore}))
+          AND (mm.status = 'completed' OR mm.redraw_owed_at IS NOT NULL)
       ) AS "owesMap"
     FROM (${planChapters(goals)}) pc
     JOIN goals g ON g.id = pc.goal_id

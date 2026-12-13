@@ -67,20 +67,6 @@ export const EXCEPTIONS: AlignmentException[] = [
       words,
     })),
   ),
-  ...[...PUBLIC_SIZES, "laptop keys pt", "phone touch pt"].map((configuration) => {
-    const pt = configuration.endsWith(" pt");
-
-    return {
-      configuration,
-      issue: 2896,
-      maxMeasured: 2,
-      piece: "action",
-      reason: 'Pricing fills both "Subscribe" and "Build my plan" on one page, on main too',
-      relation: "one-filled" as const,
-      scenario: pt ? "/pt/pricing" : "/pricing",
-      words: pt ? "Assinar" : "Subscribe",
-    };
-  }),
   {
     configuration: "phone touch en-US",
     issue: 3079,
@@ -154,16 +140,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     reason: "A far topic's row gives its title only the width its start line leaves, on main too",
     relation: "lone-word",
     scenario: "/plan/matematica-e-suas-tecnologias",
-  },
-  {
-    configuration: "laptop keys",
-    issue: 2944,
-    maxMeasured: null,
-    piece: "page",
-    reason:
-      "An out-of-plan subject's facts line wraps in the meter's column on the Plan, on main too",
-    relation: "lone-word",
-    scenario: "/plan",
   },
   {
     configuration: "phone touch pt",

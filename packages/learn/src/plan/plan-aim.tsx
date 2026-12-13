@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { PageSectionTitle } from "../_components/page";
 import { AimChoices } from "../language-aim/aim-picker";
 import { useAimWords } from "../language-aim/use-aim-words";
 import { usePlanScreen } from "./plan-context";
@@ -24,9 +25,7 @@ export function PlanAim() {
 
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium" id={labelId}>
-        {title}
-      </h3>
+      <PageSectionTitle id={labelId}>{title}</PageSectionTitle>
 
       <AimChoices
         label={title}

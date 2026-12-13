@@ -2,7 +2,7 @@
 
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { ClockIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterButton, EnterLink } from "../_components/enter-button";
@@ -12,14 +12,11 @@ import { useWritingTaskName } from "../writing/writing-header";
 import { useGradingReturnsLine } from "../writing/writing-labels";
 import { type WrittenSubject } from "./subject-written-score";
 
-/** A written test's own facts, as its notice states them: "2 questions · 3 h 30 min · 50% of the exam". */
 export function useWrittenFacts({
   minutes,
   questions,
-  share,
-}: Pick<WrittenSubject, "minutes" | "questions" | "share">): string[] {
+}: Pick<WrittenSubject, "minutes" | "questions">): string[] {
   const t = useExtracted();
-  const format = useFormatter();
   const formatDuration = useFormatDuration();
 
   return [
@@ -31,10 +28,6 @@ export function useWrittenFacts({
         values: { count: questions },
       }),
     minutes && formatDuration(minutes),
-    share &&
-      t("{share} of the exam", {
-        share: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
-      }),
   ].filter((fact) => typeof fact === "string");
 }
 

@@ -1,9 +1,9 @@
 import { type DataTableSearchRequest } from "@zoonk/ai/tasks/data-tables/find-data-table";
 import { canLookUpDataTable } from "@zoonk/core/library/data-tables/data-table-request";
+import { type DataTableResearch } from "@zoonk/core/library/data-tables/research-data-table";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import {
-  type DataTableResearch,
   checkDataTableStep,
   findDataTablesStep,
   readDataTableCandidateStep,

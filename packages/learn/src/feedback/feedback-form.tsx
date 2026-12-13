@@ -3,10 +3,11 @@
 import { type FeedbackTopic } from "@zoonk/core/feedback/contract";
 import { MAX_FEEDBACK_MESSAGE_LENGTH } from "@zoonk/core/feedback/feedback-fields";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
 import {
   Field,
   FieldContent,
-  FieldDynamicDescription,
+  FieldDescription,
   FieldError,
   FieldLabel,
 } from "@zoonk/ui/components/field";
@@ -15,7 +16,7 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { parseFormField } from "@zoonk/utils/form";
-import { PaperclipIcon } from "lucide-react";
+import { CheckIcon, PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
@@ -68,7 +69,7 @@ type FeedbackFormLayout = "dialog" | "page";
  * The form's main action, in the dialog and on the page alike. Enter presses it from anywhere but
  * the message, which keeps Enter for a new line, as every text area does.
  */
-function SendButton({ busy, disabled, form }: { busy: boolean; disabled: boolean; form?: string }) {
+function SendButton({ busy, disabled, form }: { busy: boolean; disabled: boolean; form: string }) {
   const t = useExtracted("feedback");
 
   return (
@@ -124,11 +125,14 @@ export function FeedbackForm({
   const hydrated = useIsMounted();
   const sendDisabled = viewerEmail === undefined || (hydrated && draft.trim() === "");
 
-  const [status, formAction, isPending] = useActionState<FormStatus, FormData>(
+  const [edited, setEdited] = useState(false);
+
+  const [outcome, formAction, isPending] = useActionState<FormStatus, FormData>(
     async (_state, formData) => {
       const message = parseFormField(formData, "message") ?? "";
 
       if (!feedback || (!isSaveReport && !email) || !message) {
+        setEdited(false);
         return "error";
       }
 
@@ -145,71 +149,100 @@ export function FeedbackForm({
         onSent?.();
       }
 
+      setEdited(false);
       return result;
     },
     "idle",
   );
 
+  const status = edited || isPending ? "idle" : outcome;
+
+  const form = (
+    <form
+      action={formAction}
+      className="flex w-full flex-col gap-6"
+      id={formId}
+      onChange={() => setEdited(true)}
+    >
+      {topics && <FeedbackTopics onChange={setTopic} value={topic} />}
+
+      <Field>
+        <FieldContent>
+          <FieldLabel className={cn(topics && "sr-only")} htmlFor={messageId}>
+            {t("Message")}
+          </FieldLabel>
+          <Textarea
+            // The box runs to the bar's end; its words still wrap at a width that reads well.
+            className={cn(
+              "field-sizing-fixed scroll-my-2",
+              layout === "page" ? "h-32 lg:pe-[max(0.75rem,100%-42rem)]" : "h-28 sm:h-32",
+            )}
+            id={messageId}
+            maxLength={MAX_FEEDBACK_MESSAGE_LENGTH}
+            name="message"
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={placeholder}
+            readOnly={isPending && layout === "dialog"}
+            required
+            value={draft}
+          />
+
+          {context.contentId && (
+            <FieldDescription>
+              <ScreenAttached />
+            </FieldDescription>
+          )}
+
+          {layout === "page" && (
+            <div
+              role="status"
+              className={cn(
+                "text-success-text -mb-4 text-sm font-medium",
+                status === "error" && "sr-only",
+              )}
+            >
+              <span className={cn("flex items-start gap-2", status !== "success" && "invisible")}>
+                <CheckIcon aria-hidden="true" className="size-5 shrink-0" />
+                {t("Message sent successfully! We'll get back to you soon.")}
+              </span>
+            </div>
+          )}
+
+          {status === "error" && (
+            <FieldError>
+              {t("We couldn't send your message. Try again, or email us at hello@zoonk.com.")}
+            </FieldError>
+          )}
+        </FieldContent>
+      </Field>
+
+      {viewerEmail === null && (
+        <EmailField onChange={setTypedEmail} required={!isSaveReport} value={typedEmail} />
+      )}
+    </form>
+  );
+
+  const send = <SendButton busy={isPending} disabled={sendDisabled} form={formId} />;
+
+  if (layout === "dialog") {
+    return (
+      <>
+        <DrawerContent className="pt-2">
+          {children}
+          {form}
+        </DrawerContent>
+        <DrawerFooter>{send}</DrawerFooter>
+      </>
+    );
+  }
+
   return (
     <>
-      <form action={formAction} className="flex w-full flex-col gap-6" id={formId}>
-        {topics && <FeedbackTopics onChange={setTopic} value={topic} />}
-
-        <Field>
-          <FieldContent>
-            <FieldLabel className={cn(topics && "sr-only")} htmlFor={messageId}>
-              {t("Message")}
-            </FieldLabel>
-            <Textarea
-              // The box runs to the bar's end; its words still wrap at a width that reads well.
-              className={cn("min-h-32", layout === "page" && "lg:pe-[max(0.75rem,100%-42rem)]")}
-              id={messageId}
-              maxLength={MAX_FEEDBACK_MESSAGE_LENGTH}
-              name="message"
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder={placeholder}
-              required
-              value={draft}
-            />
-
-            <FieldDynamicDescription
-              successMessage={
-                status === "success"
-                  ? t("Message sent successfully! We'll get back to you soon.")
-                  : null
-              }
-            >
-              {context.contentId && <ScreenAttached />}
-            </FieldDynamicDescription>
-
-            {status === "error" && (
-              <FieldError>
-                {t("We couldn't send your message. Try again, or email us at hello@zoonk.com.")}
-              </FieldError>
-            )}
-          </FieldContent>
-        </Field>
-
-        {viewerEmail === null && (
-          <EmailField onChange={setTypedEmail} required={!isSaveReport} value={typedEmail} />
-        )}
-
-        {layout === "dialog" && (
-          <div className="flex sm:justify-end">
-            <SendButton busy={isPending} disabled={sendDisabled} />
-          </div>
-        )}
-      </form>
-
+      {form}
       {children}
-
-      {layout === "page" && (
-        <BottomBar>
-          <BottomBarActions>
-            <SendButton busy={isPending} disabled={sendDisabled} form={formId} />
-          </BottomBarActions>
-        </BottomBar>
-      )}
+      <BottomBar>
+        <BottomBarActions>{send}</BottomBarActions>
+      </BottomBar>
     </>
   );
 }
@@ -221,7 +254,7 @@ export function FeedbackForm({
 export function FeedbackFormSkeleton({ topics = false }: { topics?: boolean }) {
   return (
     <>
-      {topics && <Skeleton className="h-11 w-72 rounded-lg sm:h-9" />}
+      {topics && <Skeleton className="h-control w-72 rounded-lg" />}
 
       <div className="flex w-full flex-col gap-2">
         {!topics && <Skeleton className="h-4 w-24" />}

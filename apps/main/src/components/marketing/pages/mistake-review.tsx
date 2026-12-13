@@ -47,7 +47,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
                 name="mistakeHeroAnswered"
               />,
               <Plate
-                alt={t("The mistakes notebook: three fixed, each with a link to its lesson.")}
+                alt={t("The mistakes notebook with three mistakes fixed in the same lesson.")}
                 key="notebook"
                 name="mistakeHeroNotebook"
               />,
@@ -79,10 +79,10 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
           description: "The word beside an idea's number: mistakes made in a mock exam.",
           message: "Mock exams",
         }),
-        lead: t("Every question you got wrong waits in one list, to practice whenever you like."),
+        lead: t("Review questions you missed and answers you marked as guesses."),
         scene: (
           <IdeaPlate
-            alt={t("A mock exam's questions to review, each one a question you got wrong.")}
+            alt={t("Questions to review after a mock exam, including a correct guess.")}
             name="mistakeMockReview"
           />
         ),

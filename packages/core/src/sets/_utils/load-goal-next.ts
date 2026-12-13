@@ -9,6 +9,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
+import { type loadMockPaper } from "./long-task-size";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { loadReviewStop, sizeReviewStop } from "./review-stop";
 import { type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
@@ -27,6 +28,7 @@ export type NextContext = {
   facts: SetFacts;
   goal: Goal;
   now: Date;
+  readMockPaper?: () => ReturnType<typeof loadMockPaper>;
   readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
   readReviewStructure?: () => Promise<ExamStructure | null>;
@@ -150,6 +152,7 @@ export async function loadSetAgenda({
   facts,
   goal,
   now,
+  readMockPaper,
   readReviewClaims,
   readReviewPlan,
   readReviewStructure,
@@ -161,7 +164,7 @@ export async function loadSetAgenda({
     return { status: set };
   }
 
-  const stops = await toStopViews({ client, facts, goal, now, set });
+  const stops = await toStopViews({ client, facts, goal, now, readMockPaper, set });
 
   const review = await loadReviewStop({
     client,

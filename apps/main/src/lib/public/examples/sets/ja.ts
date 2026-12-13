@@ -1,5 +1,7 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "英検2級に合格する";
+
 export const ja: ExampleSet = {
   career: {
     goal: "データアナリストになる",
@@ -16,19 +18,13 @@ export const ja: ExampleSet = {
   exam: {
     goal: "共通テストに備える",
     headline: "共通テスト対策",
+    label: "共通テスト",
     lessons: {
       next: "図形と計量",
       title: "2次関数",
       titles: ["グラフと頂点", "最大値と最小値", "2次不等式の解き方"],
     },
-    mock: {
-      firm: ["図形と計量", "データの分析"],
-      minutes: 70,
-      mistakes: 3,
-      name: "数学Ⅰ・A",
-      review: ["2次関数", "場合の数と確率"],
-      scores: [{ label: "数学Ⅰ・A", range: "62–70点" }],
-    },
+    more: [WRITING_GOAL, "TOEICで800点を取る"],
     topics: [
       "2次関数",
       "図形と計量",
@@ -65,5 +61,13 @@ export const ja: ExampleSet = {
     laterChapters: 7,
     name: "ゼロから学ぶ量子力学",
     subjects: "量子力学、美術史、株式市場のしくみ",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "二次試験の面接",
+      title: "ライティング",
+      titles: ["問題文の読み方", "意見と理由の組み立て", "使えるつなぎの言葉"],
+    },
   },
 };

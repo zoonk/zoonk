@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -15,6 +16,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.bleed
@@ -41,14 +44,16 @@ internal fun PlanActivities(
         page.plan.steering.skippedActivities
             .toSet()
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(stringResource(R.string.plan_what_you_practice))
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(stringResource(R.string.plan_what_you_practice))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             planActivities.forEach { activity ->
                 val isOn = activity !in skipped
+                val selected = askedOn(asked, activity.value) ?: isOn
                 SelectionChip(
                     text = activityName(activity),
-                    selected = askedOn(asked, activity.value) ?: isOn,
+                    selected = selected,
+                    trailingIcon = { MarkIcon(R.drawable.ic_check, modifier = Modifier.alpha(if (selected) 1f else 0f)) },
                     onClick = {
                         val activities = listOf(activity.value)
                         val operation = if (isOn) PlanOp.SkipActivities(activities) else PlanOp.RestoreActivities(activities)

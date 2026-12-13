@@ -85,6 +85,7 @@ export function useLessonClock(adapters: LessonPlayerAdapters) {
     }
 
     return { close, flush, move, resend, runClock };
+    // oxlint-disable-next-line react/memo-dependencies -- Refs never change; oxlint 1.97 reports them when a local function is hoisted (oxc-project/oxc#31223).
   }, [adapters]);
 
   useEffect(() => {
