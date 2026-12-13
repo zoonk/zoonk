@@ -24,6 +24,7 @@ import { BlockBody } from "./block-body";
 import { FinishReadyBody } from "./block-finish-ready";
 import { BlockQuestion, useBlockDrill, useDraftAnswer } from "./block-question";
 import { getBlockTutorItem } from "./block-tutor-item";
+import { isWordBoard } from "./is-word-board";
 import { QuestionBlockClose, QuestionBlockHeader } from "./question-block-header";
 import {
   type QuestionBlockPhase,
@@ -32,7 +33,6 @@ import {
   countSlots,
   getQuestionAt,
 } from "./question-block-state";
-import { isWordBoard } from "./question-feedback";
 import { isNetScoredQuestion } from "./question-view";
 import { getSayItRun } from "./say-it-run";
 import { SwipeScore } from "./swipe-score";

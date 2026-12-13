@@ -8,11 +8,11 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import { ChoiceQuestion, type ChoiceResult } from "./choice-question";
+import { isWordBoard } from "./is-word-board";
 import { MatchPairsQuestion } from "./match-pairs-question";
 import { NumericQuestion } from "./numeric-question";
 import { OrderQuestion, type OrderResult } from "./order-question";
 import { type QuestionBlockPhase } from "./question-block-state";
-import { isWordBoard } from "./question-feedback";
 import { TrueFalseQuestion, type TrueFalseResult } from "./true-false-question";
 import { TypedQuestion } from "./typed-question";
 

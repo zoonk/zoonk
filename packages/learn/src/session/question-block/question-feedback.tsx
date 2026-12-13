@@ -31,6 +31,7 @@ import {
   type StudyQuestion,
   type StudyQuestionAnswer,
 } from "../session-types";
+import { isWordBoard } from "./is-word-board";
 
 /**
  * An answer as feedback shows it: picked options, pairs and numbers as item text with their
@@ -154,10 +155,6 @@ function getVerdict({ answer, feedback }: CheckedQuestion): Verdict {
   }
 
   return "dontKnow" in answer ? "notSure" : "incorrect";
-}
-
-export function isWordBoard(question: { capsuleKey?: string | null }) {
-  return question.capsuleKey === "wordMeanings";
 }
 
 export function correctedMatchTotal({ answer, feedback, question }: CheckedQuestion): number {
