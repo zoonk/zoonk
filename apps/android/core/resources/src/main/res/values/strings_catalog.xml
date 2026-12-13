@@ -81,11 +81,6 @@
     <string name="catalog_quick_question">Quick question</string>
     <string name="catalog_answer_starts_lesson">Your answer starts the lesson.</string>
 
-    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
-    <string name="catalog_example_plan">A few lessons at a time</string>
-    <string name="catalog_plan_how">You study the next few, then a short practice on them. Your plan skips what you already know.</string>
-    <!-- Heading over the first few lessons a new learner of this course studies. -->
-    <string name="catalog_plan_first_lessons">Your first lessons</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="one">%1$d lesson</item>
         <item quantity="other">%1$d lessons</item>
@@ -128,10 +123,9 @@
     <string name="catalog_chapter_closing">Start from this chapter</string>
     <string name="catalog_chapter_closing_steps">You get a plan from this chapter to the end of the course, a few lessons at a time.</string>
     <string name="catalog_lessons">Lessons</string>
+    <string name="catalog_part_of">Part of %1$s</string>
     <string name="catalog_chapter_position">Chapter %1$s of %2$s</string>
-    <string name="catalog_chapter_strip">Where this chapter sits in the course</string>
     <string name="catalog_this_chapter">This chapter</string>
-    <string name="catalog_after_this_chapter">After this chapter</string>
 
     <string name="catalog_start_lesson">Start the lesson</string>
     <string name="catalog_start_this_lesson">Start this lesson</string>

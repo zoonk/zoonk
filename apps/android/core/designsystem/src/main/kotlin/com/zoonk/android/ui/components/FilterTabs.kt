@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.format.currentLocale
@@ -48,7 +47,7 @@ data class FilterTab(
 
 /**
  * Main's row of tabs that scrolls sideways, for a list's groups where there's no room beside it:
- * Material's filter chips, drawn as main's small buttons, the group shown in ink and the others
+ * Material's filter chips, drawn as main's small buttons, the open group on the same tint as in the column and the others
  * outlined. [counts] ends each chip with how many it lists.
  */
 @Composable
@@ -75,7 +74,7 @@ fun FilterChips(
                         val scheme = MaterialTheme.colorScheme
                         Text(
                             formatNumber(tab.count.toDouble(), locale),
-                            color = if (tab.selected) scheme.onPrimary else scheme.onSurfaceVariant,
+                            color = if (tab.selected) scheme.onSurface else scheme.onSurfaceVariant,
                             style = MaterialTheme.zoonkType.data,
                         )
                     }
@@ -86,16 +85,16 @@ fun FilterChips(
                 FilterChipDefaults.filterChipColors(
                     labelColor = MaterialTheme.colorScheme.onSurface,
                     iconColor = MaterialTheme.colorScheme.onSurface,
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onSurface,
                 ),
             border =
                 FilterChipDefaults.filterChipBorder(
                     enabled = true,
                     selected = tab.selected,
                     borderColor = MaterialTheme.colorScheme.outline,
-                    selectedBorderColor = MaterialTheme.colorScheme.primary,
+                    selectedBorderColor = MaterialTheme.colorScheme.onSurface,
                     selectedBorderWidth = 1.dp,
                 ),
         )
@@ -167,8 +166,11 @@ fun FilterList(
     Column(modifier.selectableGroup().semantics { contentDescription = label }) {
         tabs.forEach { tab ->
             ListRow(
-                headline = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                modifier = Modifier.selectable(selected = tab.selected, role = Role.Tab) { onSelect(tab.key) },
+                headline = { Text(tab.label) },
+                modifier =
+                    Modifier
+                        .selectable(selected = tab.selected, role = Role.Tab) { onSelect(tab.key) }
+                        .then(if (tab.selected) Modifier.revealWhenShown(key = tabs.size) else Modifier),
                 highlighted = tab.selected,
                 leading = tab.leading,
                 meta = { Text(formatNumber(tab.count.toDouble(), locale)) },

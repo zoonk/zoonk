@@ -14,7 +14,7 @@ struct AllCoursesView: View {
       Section {
         PageHeader(
           catalogTitle(category),
-          supporting: hasCourses
+          supporting: category == nil && hasCourses
             ? Text(
               "Start from a course, or tell Zoonk what you're getting ready for.",
               tableName: "Courses", comment: "The line under the catalog's title")

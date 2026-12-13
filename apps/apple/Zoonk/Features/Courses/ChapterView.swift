@@ -51,17 +51,17 @@ private struct ChapterLandingList: View {
   let detail: ChapterDetail
 
   var body: some View {
-    // As on main's wide page: the lessons under the chapter, what it teaches beside them.
+    let lessonsBeside = (detail.chapter?.objectives.isEmpty ?? true) && outline.count <= 1
     PaneSplit {
       ZoonkList {
         header
-        lessons
+        if !lessonsBeside { lessons }
       }
     } secondary: {
       ZoonkList {
+        if lessonsBeside { lessons }
         learn
         strip
-        closing
       }
     } single: {
       ZoonkList {
@@ -107,8 +107,6 @@ private struct ChapterLandingList: View {
             .typeStyle(.lead)
             .foregroundStyle(.mutedForeground)
         }
-
-        PlanLine(start: startsHere ? .chapter : .course)
 
         ChapterStart(
           chapter: chapter, hasLesson: hasLesson, startsHere: startsHere,
@@ -193,13 +191,7 @@ private struct ChapterStart: View {
   }
 }
 
-/// Main's `ChapterStrip`: the course's parts on one bar with this chapter's station, then this
-/// chapter and the next ones on the course's line.
 private struct ChapterStrip: View {
-  private static let next = 3
-
-  @Environment(\.colorSchemeContrast) private var contrast
-
   let areas: [String: String]?
   let course: Course
   let index: Int
@@ -207,59 +199,40 @@ private struct ChapterStrip: View {
 
   var body: some View {
     let here = outline[index]
-    let groups = stripGroups
-    let group = groups.first { $0.chapters.contains { $0.id == here.id } }
-    let counted = areas != nil ? group?.chapters ?? outline : outline
-    let number = (counted.firstIndex { $0.id == here.id } ?? index) + 1
-
-    let colors = SubjectColors(course.subject)
-    let line = contrast == .increased ? colors.mark : colors.mark.opacity(0.35)
-    let stretch = [here] + outline.dropFirst(index + 1).prefix(Self.next)
+    let label = areas?[here.id] ?? String(localized: here.level.title(audience: course.audience))
+    let start = max(0, min(index, outline.count - 4))
 
     Section {
-      VStack(alignment: .leading, spacing: 10) {
-        CourseMapBar(
-          parts: groups.map { item in
-            CourseMapBar.Part(
-              id: item.id, count: item.chapters.count,
-              here: item.chapters.firstIndex { $0.id == here.id })
-          }, line: line)
-
-        Text(
-          "Chapter \(number.formatted(.number.locale(.appLanguage))) of \(counted.count.formatted(.number.locale(.appLanguage)))\u{00A0}· \(group?.label ?? "")",
-          tableName: "Courses", comment: "Where a chapter sits in its course, and its level"
-        )
-        .typeStyle(.meta)
-        .foregroundStyle(.mutedForeground)
-      }
-      .padding(.vertical, 4)
-      .accessibilityElement(children: .combine)
+      Text(
+        "Chapter \((index + 1).formatted(.number.locale(.appLanguage))) of \(outline.count.formatted(.number.locale(.appLanguage)))\u{00A0}· \(label)",
+        tableName: "Courses", comment: "Where a chapter sits in its course, and its level"
+      )
+      .typeStyle(.meta)
+      .foregroundStyle(.mutedForeground)
+      .fixedSize(horizontal: false, vertical: true)
+      .layoutSectionText()
       .listRowSeparator(.hidden)
 
-      ForEach(Array(stretch.enumerated()), id: \.element.id) { offset, chapter in
-        let stop = ChapterRouteStop(
-          label: offset == 0
+      ForEach(outline.dropFirst(start).prefix(4)) { chapter in
+        let current = chapter.id == here.id
+        let row = ListRow(
+          chapter.title,
+          description: current
             ? Text(
               "This chapter", tableName: "Courses", comment: "Marks the open chapter in its course")
-            : offset == 1
-              ? Text(
-                "After this chapter", tableName: "Courses",
-                comment: "Over the chapter that comes after the open one")
-              : nil,
-          title: Text(chapter.title), isHere: offset == 0, isLast: offset == stretch.count - 1,
-          line: line, stop: colors.mark)
+            : nil
+        ) {
+          Text(chapter.position + 1, format: .number)
+            .typeStyle(.data)
+        }
 
-        Group {
-          if offset == 0 {
-            stop
-          } else {
-            NavigationLink(value: CourseDestination.chapter(ChapterReference((course, chapter)))) {
-              stop
-            }
+        if current {
+          row.currentRow()
+        } else {
+          NavigationLink(value: CourseDestination.chapter(ChapterReference((course, chapter)))) {
+            row
           }
         }
-        .listRowInsets(.vertical, 0)
-        .listRowSeparator(.hidden)
       }
     } header: {
       SectionTitle(
@@ -268,37 +241,6 @@ private struct ChapterStrip: View {
           comment: "Header of where a chapter sits in its course; the argument is the course's name"
         ), role: .section)
     }
-  }
-
-  private struct StripGroup {
-    let chapters: [CourseChapter]
-    let id: String
-    let label: String
-  }
-
-  private var stripGroups: [StripGroup] {
-    guard let areas else {
-      return courseLevelBands(outline).map {
-        StripGroup(
-          chapters: $0.chapters, id: $0.level.rawValue,
-          label: String(localized: $0.level.title(audience: course.audience)))
-      }
-    }
-
-    var groups: [StripGroup] = []
-
-    for chapter in outline {
-      let area = areas[chapter.id] ?? ""
-
-      if let at = groups.firstIndex(where: { $0.id == area }) {
-        groups[at] = StripGroup(
-          chapters: groups[at].chapters + [chapter], id: area, label: area)
-      } else {
-        groups.append(StripGroup(chapters: [chapter], id: area, label: area))
-      }
-    }
-
-    return groups
   }
 }
 
@@ -327,161 +269,11 @@ private struct ChapterLessonsSection: View {
         Text("Lessons", tableName: "Courses", comment: "Header of a chapter's lessons"),
         role: .section
       ) {
-        FactSegments(facts)
-      }
-    }
-  }
-
-  private var facts: [String] {
-    let lessonsText = String(
-      localized: "\(lessons.count) lessons", table: "Courses",
-      locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
-    let minutes = catalogDurationText(minutes: lessons.reduce(0) { $0 + $1.estimatedMinutes })
-
-    return [lessonsText, minutes]
-  }
-}
-
-/// Main's `CourseMap`: one bar per part of the course, as wide as its chapters, with the course's
-/// line through them and this chapter's station on it.
-private struct CourseMapBar: View {
-  struct Part: Identifiable {
-    let id: String
-    let count: Int
-    /// This chapter's place in the part, when it's in it.
-    let here: Int?
-  }
-
-  let parts: [Part]
-  let line: Color
-
-  // Main's map keeps its size while the words around it grow.
-  private let height: CGFloat = 28
-  private let stationSize: CGFloat = 14
-
-  private static let spacing: CGFloat = 4
-
-  var body: some View {
-    let total = max(parts.reduce(0) { $0 + $1.count }, 1)
-
-    GeometryReader { proxy in
-      let room = proxy.size.width - Self.spacing * CGFloat(max(parts.count - 1, 0))
-
-      HStack(spacing: Self.spacing) {
-        ForEach(parts) { part in
-          let width = room * CGFloat(part.count) / CGFloat(total)
-
-          ZStack(alignment: .leading) {
-            Rectangle()
-              .fill(line)
-              .frame(height: 4)
-
-            if let here = part.here {
-              RouteStation(isHere: true, color: line, fill: Color(.ground))
-                .frame(width: stationSize, height: stationSize)
-                .offset(
-                  x: 4 + (width - 8) * (CGFloat(here) + 0.5) / CGFloat(part.count) - stationSize / 2
-                )
-            }
-          }
-          .frame(width: width, height: height)
-          .background(Color(.ground), in: .rect(cornerRadius: Radius.sm, style: .continuous))
+        let minutes = lessons.reduce(0) { $0 + $1.estimatedMinutes }
+        if minutes > 0 {
+          Text(catalogDurationText(minutes: minutes))
         }
       }
-    }
-    .frame(height: height)
-    .accessibilityHidden(true)
-  }
-}
-
-/// A station on the course's line: this chapter as an ink ring, a stop as a ring in the subject's
-/// color.
-private struct RouteStation: View {
-  let isHere: Bool
-  let color: Color
-  /// What it sits on, so the line doesn't show through it: the page, or the map's bar.
-  var fill = Color(.systemBackground)
-
-  var body: some View {
-    Circle()
-      .strokeBorder(isHere ? Color(.foreground) : color, lineWidth: isHere ? 3 : 2.5)
-      .background(Circle().fill(fill))
-  }
-}
-
-private struct StationAnchorKey: PreferenceKey {
-  static let defaultValue: Anchor<CGPoint>? = nil
-
-  static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) {
-    value = value ?? nextValue()
-  }
-}
-
-/// Main's route stop on the chapter strip: its station on the first line of its words, and the
-/// line running from it to the next stop, fading out after the last.
-private struct ChapterRouteStop: View {
-  let label: Text?
-  let title: Text
-  let isHere: Bool
-  let isLast: Bool
-  let line: Color
-  let stop: Color
-
-  // Main's stations keep their size; the line stays on the words' first line as they grow.
-  private let pageSize: CGFloat = 16
-  private let stopSize: CGFloat = 14
-
-  var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      RouteStation(isHere: isHere, color: stop)
-        .frame(width: isHere ? pageSize : stopSize, height: isHere ? pageSize : stopSize)
-        .markColumn()
-        // On the middle of the first line rather than its baseline.
-        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
-        .anchorPreference(key: StationAnchorKey.self, value: .center) { $0 }
-
-      VStack(alignment: .leading, spacing: 2) {
-        if let label {
-          label
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-
-        title
-          .typeStyle(isHere ? .rowTitle.weight(.semibold) : .rowTitle)
-          .foregroundStyle(Color(.foreground))
-      }
-    }
-    .padding(.vertical, 10)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .backgroundPreferenceValue(StationAnchorKey.self) { anchor in
-      GeometryReader { proxy in
-        if let anchor {
-          let center = proxy[anchor]
-          // Past the row's edges, over the hairline's room a hidden separator keeps between rows.
-          let overlap: CGFloat = 2
-          let top = isHere ? center.y : -overlap
-
-          VStack(spacing: 0) {
-            Rectangle()
-              .fill(line)
-              .frame(height: max(center.y - top, 0))
-
-            Rectangle()
-              .fill(
-                isLast
-                  ? AnyShapeStyle(
-                    LinearGradient(
-                      colors: [line, line.opacity(0)], startPoint: .top, endPoint: .bottom))
-                  : AnyShapeStyle(line)
-              )
-              .frame(height: max(proxy.size.height - center.y + (isLast ? 0 : overlap), 0))
-          }
-          .frame(width: 4)
-          .offset(x: center.x - 2, y: top)
-        }
-      }
-      .accessibilityHidden(true)
     }
   }
 }

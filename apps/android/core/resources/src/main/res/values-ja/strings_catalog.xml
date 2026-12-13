@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_after_this_chapter": "eb90c4c15c94c4486c653164752ce87ca522e1abd7c66554062f67f26f11fb8b",
   "catalog_all": "12900628da83e32f3cb48ca2097ef7954fabf598544f1d279bfd84a2cc0495f5",
   "catalog_answer_starts_lesson": "5a63b417b005a7b72910b65e1146e870716cfc53d0dd4f6c59691bf0121995b5",
   "catalog_audience": "3ff980f7f66abe306a1ffe109ca39bdf0db5b0a24ad21cc33ce5e57cbedcb0f7",
@@ -12,7 +11,6 @@
   "catalog_chapter_closing_steps": "ee26b6b3bda8d7ba4d6606264dbcebdbd5c32679b6b34ee2e0c559ec10f1c975",
   "catalog_chapter_heading": "77b1ac732716d019060ac20fdcae1f84cb51bfb6cc767745a9e00ab9fc597c38",
   "catalog_chapter_position": "9f48459b407d7d7583126c828faa9ab57dcd67f9206a553d0ce8a793cf93c923",
-  "catalog_chapter_strip": "2c6ab6c2f30e90b75d08bcf0ca422e4e5f20f7e051307c7280a75f45385ea0db",
   "catalog_chapter_writes_lessons": "92f7d7749ceab8f1acf15e2f405f3061774a3f909765a433e989a0dcac954897",
   "catalog_chapters": "734d34119b1c7242b20d1605e5e4c62169b0a3f36705c7453c7abf0158991898",
   "catalog_closing_follows": "571afeadc212d19a55a757903ab6fa80e90bb215850bae72920f77c6f2cadd7e",
@@ -25,7 +23,6 @@
   "catalog_edition_notice": "0e2e32f66306bc1d96071af9895579eeef802adfb19f86eff245f5cd157d966f",
   "catalog_empty_description": "e4332fb0d617d2ce635e89ea2aa56cbb2a3bd57539e80cad926abc6918a4361b",
   "catalog_empty_title": "7e3d29a1dfd0f5945584e06e80d35b5ef6402f38cad94c7450dfea9c897d13f6",
-  "catalog_example_plan": "5baf0645de319da281f77a25a993d2b0494bed1746dc536f567e6f3250ef9886",
   "catalog_expand": "3a755161ad2862062b181f3465b90d9ddafa282c58937d1880a72c521326034e",
   "catalog_for_everyone": "9138fc7388e68334b1a0509d4177b001351d7838078f4f49f71235f9de944d09",
   "catalog_for_professionals": "ea7b9c95f90401c96c463de361bd3970dde1fcd6b1086cbbf060bc49f9e65b42",
@@ -63,8 +60,7 @@
   "catalog_outcomes": "fe4bd796741243615fe432bcdf00c1d5170de3fb5d3c5908077656a2cd5ec607",
   "catalog_outline": "6e87665a9ff24b696456c0494893f6c251c3b482ca64646c6cd168a1bc833cdb",
   "catalog_outline_unwritten": "c0ec1469d24adc8aea85baee53375dad9d419a0dc4fec06be1156f9a37b2b665",
-  "catalog_plan_first_lessons": "f107e3b71ecbebed1cb917d33607ea2989e9e63a204c81529b0c79e4fd717eaa",
-  "catalog_plan_how": "6e81be81e5cfca03ffb0cd9446309032f5bb47175d25a6bd812f15a8aa649f3e",
+  "catalog_part_of": "f7711cbb566377a27ced8dfb181605b03509e23a9f835ee79fb35f8c613c657f",
   "catalog_plan_lessons": "3c01a05055d07c7223149edfbc00887e618a2ebeb783b97eab0f2880eb021e69",
   "catalog_plan_line": "e13ee44f6e881051fed72c6ec9e8a0cbdbde0a66ecfb4986d793a90c38c95f66",
   "catalog_plan_line_chapter": "63250be68f7fd543186a646a3b814b391e6107ee8c33b66df6ee45a363109d42",
@@ -146,11 +142,6 @@
     <string name="catalog_guess_chip">予想なので、スコアには影響しません</string>
     <string name="catalog_quick_question">まずは1問</string>
     <string name="catalog_answer_starts_lesson">答えるとレッスンが始まります。</string>
-    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
-    <string name="catalog_example_plan">レッスンを少しずつ</string>
-    <string name="catalog_plan_how">次のレッスンを進めてから、短い練習に取り組みます。学習計画では、すでに知っている内容がスキップされます。</string>
-    <!-- Heading over the first few lessons a new learner of this course studies. -->
-    <string name="catalog_plan_first_lessons">最初のレッスン</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="other">%1$dレッスン</item>
     </plurals>
@@ -186,10 +177,9 @@
     <string name="catalog_chapter_closing">この章から始める</string>
     <string name="catalog_chapter_closing_steps">この章からコースの最後まで、レッスンをいくつかずつ進める学習計画を作ります。</string>
     <string name="catalog_lessons">レッスン</string>
+    <string name="catalog_part_of">「%1$s」の一部</string>
     <string name="catalog_chapter_position">第%1$s章（全%2$s章）</string>
-    <string name="catalog_chapter_strip">コース内でのこの章の位置づけ</string>
     <string name="catalog_this_chapter">この章</string>
-    <string name="catalog_after_this_chapter">次の章</string>
     <string name="catalog_start_lesson">レッスンを始める</string>
     <string name="catalog_start_this_lesson">このレッスンを始める</string>
     <string name="catalog_open_course">コースを開く</string>

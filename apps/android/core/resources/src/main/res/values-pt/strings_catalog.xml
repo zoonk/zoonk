@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_after_this_chapter": "eef22f42b039a4a952dc0490fcded5f9f7bd4e4eda792d7c9c8d3114cd0c9388",
   "catalog_all": "df89c2338c37525ca361de9af2c695e3c0a2f28c83660ec93216e9ab9653d613",
   "catalog_answer_starts_lesson": "596b0f31869255834088be8b3529199bc29a4cc15482e69eb5fb9f397432395f",
   "catalog_audience": "3742c2a59385e9f9983635bf41250465a128f808a7cfc470785425ffdee98c5d",
@@ -12,7 +11,6 @@
   "catalog_chapter_closing_steps": "d772e41f68b5363c8ace6b51fdbc633f814bac00783beadb0c4d2fa471f04742",
   "catalog_chapter_heading": "f2deaceb354415dc9cf94b998049a44e6689edd89fd964bf24afef8c0fd40c26",
   "catalog_chapter_position": "53c3285769e04b33c10864ef76f8aaa237d20ed864beb11d2497fe342bc38e94",
-  "catalog_chapter_strip": "12c3719de9ad61dbd074fc755a7a3bbdea2dfeab96cc5702e20cdd5bbb1ee21e",
   "catalog_chapter_writes_lessons": "dcda3532e050134bf57dfe6e3b0ad5c926df3fbbcd702b33d3fd859a0a5f4e4b",
   "catalog_chapters": "235e5b1b20a51369aa0df78c767208e289703f1d195f9d8a1aee7f550be68897",
   "catalog_closing_follows": "c984a5f67abfb6785729024ed155ca9c6600ab5377fcc98b4e3262cb4725f2cd",
@@ -25,7 +23,6 @@
   "catalog_edition_notice": "ba2b57c042de523e607fed6eb0dea3e190f2397044c1a67c1183abe3508a03b9",
   "catalog_empty_description": "e07339f0b692b33e1220d5856e31be77c2c0212930acffc0f61220b616fc5200",
   "catalog_empty_title": "508dcc5bb59786ab448f3d6524b8e9e27a89e0fa48b12a571bb51b5eccf1a058",
-  "catalog_example_plan": "6c22a8e6f280a16947f84da9ff5705515ce133e925183b7383f962db84b6632d",
   "catalog_expand": "9b58eb9922b245c8ac30dc2a30a56d5a4c91164a2e074509da4daa81db23be47",
   "catalog_for_everyone": "e87b6edcedfa0b55cf2e22fe67bfba5b05604bb137c78c189c302d519ce3fe52",
   "catalog_for_professionals": "92d941ff9818c977684290bf86cdc0b80d59b4424a345603f3d4f157d925171a",
@@ -63,8 +60,7 @@
   "catalog_outcomes": "5abe8bb5d149fd1824cb26bf1c9e1614a6e5aaad3ed52930e05113c37d8307f4",
   "catalog_outline": "0f75dfc5670181d3567f452883e07ca673b21e08cc3e6847cc2fd72959aa289f",
   "catalog_outline_unwritten": "1076b177e81b7cb3679d143119579a48d78b1c3585b865c6d8f3749be6a8f979",
-  "catalog_plan_first_lessons": "c78f36ef7101ce88cb603ca5e19c108a21c71f7cebc7e9239c8857e2aa8253db",
-  "catalog_plan_how": "e9812cadd36e997b762d85de8f5cac3b8b5af0c01425f3a1f3745c5b3c87bbb7",
+  "catalog_part_of": "909c4b28825f6ac2ae84b1d21ec8e19b3bba04c93fddaffc2a685b5c056c8651",
   "catalog_plan_lessons": "bf16385097ceda93052cee31f7af0fad65a5399b4f6abbb19dd3602b6a8b4534",
   "catalog_plan_line": "0bdcb3c5405128eed3f31453200c905919540187ad985d7e20e59b45d54247bc",
   "catalog_plan_line_chapter": "bdb906f2b3c1f7f9533de2ae187b18da8964c47ef2f9aa51ae3f4aa91602faec",
@@ -148,11 +144,6 @@
     <string name="catalog_guess_chip">Só um palpite, não vale ponto</string>
     <string name="catalog_quick_question">Pergunta rápida</string>
     <string name="catalog_answer_starts_lesson">Ao responder, você começa a aula.</string>
-    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
-    <string name="catalog_example_plan">Poucas aulas por vez</string>
-    <string name="catalog_plan_how">Você estuda as próximas aulas e depois faz uma prática rápida sobre elas. Seu plano pula o que você já sabe.</string>
-    <!-- Heading over the first few lessons a new learner of this course studies. -->
-    <string name="catalog_plan_first_lessons">Suas primeiras aulas</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="one">%1$d aula</item>
         <item quantity="many">%1$d aulas</item>
@@ -194,10 +185,9 @@
     <string name="catalog_chapter_closing">Começar por este capítulo</string>
     <string name="catalog_chapter_closing_steps">Você recebe um plano que vai deste capítulo até o fim do curso, com algumas aulas por vez.</string>
     <string name="catalog_lessons">Aulas</string>
+    <string name="catalog_part_of">Parte de %1$s</string>
     <string name="catalog_chapter_position">Capítulo %1$s de %2$s</string>
-    <string name="catalog_chapter_strip">Onde este capítulo fica no curso</string>
     <string name="catalog_this_chapter">Este capítulo</string>
-    <string name="catalog_after_this_chapter">Depois deste capítulo</string>
     <string name="catalog_start_lesson">Começar a aula</string>
     <string name="catalog_start_this_lesson">Começar esta aula</string>
     <string name="catalog_open_course">Abrir o curso</string>

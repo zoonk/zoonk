@@ -53,7 +53,7 @@ fun course(): CourseResource =
 fun chapters(): List<CourseChapter> =
     listOf(
         chapter(CHAPTER_ONE, "Inside the atom", "overview", 0, listOf(LESSON_ONE to "Inside an atom", LESSON_TWO to "The cloud")),
-        chapter(CHAPTER_TWO, "Bonds", "beginner", 1, listOf(LESSON_THREE to "Sharing electrons")),
+        chapter(CHAPTER_TWO, "Bonds", "overview", 1, listOf(LESSON_THREE to "Sharing electrons")),
     )
 
 fun chapter(
@@ -65,7 +65,7 @@ fun chapter(
 ): CourseChapter =
     ApiJson.decodeFromString(
         """{"courseId":"$COURSE","description":"${if (title == "Bonds") "How atoms share or transfer electrons to form bonds." else "The nucleus, electrons, and how they make up an atom."}","generationStatus":"completed","id":"$id","language":"en",
-            "level":"$level","objectives":["Name the parts"],"position":$position,"slug":"c","title":"$title","lessonCount":${lessons.size},
+            "level":"$level","objectives":["${if (id == CHAPTER_TWO) "Explain how atoms form bonds" else "Name the parts of an atom"}"],"position":$position,"slug":"c","title":"$title","lessonCount":${lessons.size},
             "lessons":[${lessons.joinToString(
             ",",
         ) { (lessonId, lessonTitle) -> """{"estimatedMinutes":7,"id":"$lessonId","slug":"l","title":"$lessonTitle"}""" }}]}""",
@@ -73,7 +73,7 @@ fun chapter(
 
 private fun chapterResource(id: String): ChapterResource =
     ApiJson.decodeFromString(
-        """{"courseId":"$COURSE","description":"d","generationStatus":"completed","id":"$id","language":"en","level":"beginner",
+        """{"courseId":"$COURSE","description":"d","generationStatus":"completed","id":"$id","language":"en","level":"overview",
             "objectives":[],"position":1,"slug":"c","title":"Bonds",
             "tryLesson":{"chapterTitle":"Bonds","lessonId":"$LESSON_THREE","number":1,"screen":$QUESTION}}""",
     )

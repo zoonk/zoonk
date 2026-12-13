@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_after_this_chapter": "a4579816e47b60b4d93115dd99cd1ebbd119d1b161759092e0bdf2c90ca7304e",
   "catalog_all": "43b58d2471eeb171aa90d107377c4ca9a5566dd69b083124a42d9667008ba450",
   "catalog_answer_starts_lesson": "c134ef123e1914ebd73794d132b27e9cbd32507212c6395a6f6f5a9e4394b354",
   "catalog_audience": "3e5d64321a24f1e45d65969670642032a160bbcc3a76c1498f051d3d44ee1114",
@@ -12,7 +11,6 @@
   "catalog_chapter_closing_steps": "84efa19dac8541733ccb0f1e8a0174b4bdd25fbe66bff4c8a03b3778d3c0af13",
   "catalog_chapter_heading": "ed7939ecbe30fe3f4e8b63f21b8161dc61feb8fbd2a7a48ae2374fd33f8bd493",
   "catalog_chapter_position": "2cc21a732a236cad6b770b1de7ae952c339608a4d05ca32965b8215b18a5b0f2",
-  "catalog_chapter_strip": "c2cb938ae47f75e79524bec7d4a736c23e3211668a04cdf1bb17d59b56f178ff",
   "catalog_chapter_writes_lessons": "3532f05a87d55307225cf47c3e411c66c2fb20cb1ae84060d5f1f3f246c1901a",
   "catalog_chapters": "200c5a1c03e45cbfca0a838a9c916989c805d33449bc8fd673ab1c5c6e14ffbd",
   "catalog_closing_follows": "73692e9631c28a5d50b7eeff184180212ffc5955cca7f0bdad6adcd8e0b7ac95",
@@ -25,7 +23,6 @@
   "catalog_edition_notice": "7b0119042918f9b0c3b64a66a64c00477270199c5127d73ef140981e73ee928a",
   "catalog_empty_description": "1c536a68d87a44dd237a8f8cd3110419606dbb7691269a8e58d7581eb8ab8c4f",
   "catalog_empty_title": "eeb2fa93245747d791d4829ac6ce9f2813a8c157fa15dfbc760d71047b3d9d40",
-  "catalog_example_plan": "57be7d169a19a2a3f460826d97428b0abd1a97bd1b96ecb8e4d97e7ad35349e6",
   "catalog_expand": "af1fa2c715a6bd10d9f63e9f12aa12b18a77c9cef51e819f722f0b8c86996358",
   "catalog_for_everyone": "1b97cc924d0b7b0f0715c6684d2fadc3c250947062c04fd3a2062ce5214c3298",
   "catalog_for_professionals": "e0d9f656d0f63794f1921b344a49224d82b0aa56619a4176eb3215971e3ca79c",
@@ -63,8 +60,7 @@
   "catalog_outcomes": "88049953b795e25861e9b673adfa24f88d395816d62dbe05d1b2b22dfd03789b",
   "catalog_outline": "64aeb4ff81b23d7e9c0d781d73873c9e25e72536f22bcc61baa8a8e69cc64b6d",
   "catalog_outline_unwritten": "6fbfd539a387d3673ca364543d27ea92306c2557bd0bca9f9a46aa832820f5d2",
-  "catalog_plan_first_lessons": "76256a8875a426be56277393f06680edb385021b8ab3c1be334ba44f2dbd9098",
-  "catalog_plan_how": "26be0e0b0cff400245ba01b4a970de0150781a0aa5067ace36c1fe484e05dfb2",
+  "catalog_part_of": "e25436355259e9058475f8f6cf5fa84b810298b28b98288a8d045c004721d1e2",
   "catalog_plan_lessons": "13db56a2a8bcc1ac336504890a23935cb07d2695a2aefed09eb97954a414b396",
   "catalog_plan_line": "f6fe2cfd2e9708c47ef072e217aface715bab3dce0066988c1ffc225cee2b2fe",
   "catalog_plan_line_chapter": "e49bd4fb0cf884df79966029567b96659b9f99a7c77fbd50bf5e98ba4ed15c50",
@@ -147,11 +143,6 @@
     <string name="catalog_guess_chip">Sadece bir tahmin, puanlanmaz</string>
     <string name="catalog_quick_question">Kısa bir soru</string>
     <string name="catalog_answer_starts_lesson">Cevapladığında ders başlar.</string>
-    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
-    <string name="catalog_example_plan">Her seferinde birkaç ders</string>
-    <string name="catalog_plan_how">Sonraki birkaç dersi çalışırsın, ardından bunlarla ilgili kısa bir alıştırma yaparsın. Planın zaten bildiklerini atlar.</string>
-    <!-- Heading over the first few lessons a new learner of this course studies. -->
-    <string name="catalog_plan_first_lessons">İlk derslerin</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="one">%1$d ders</item>
         <item quantity="other">%1$d ders</item>
@@ -190,10 +181,9 @@
     <string name="catalog_chapter_closing">Bu üniteden başla</string>
     <string name="catalog_chapter_closing_steps">Bu üniteden kursun sonuna kadar olan planını alırsın; dersler sana her seferinde birkaç tane sunulur.</string>
     <string name="catalog_lessons">Dersler</string>
+    <string name="catalog_part_of">%1$s kursunun bir parçası</string>
     <string name="catalog_chapter_position">Ünite %1$s / %2$s</string>
-    <string name="catalog_chapter_strip">Bu ünitenin kurstaki yeri</string>
     <string name="catalog_this_chapter">Bu ünite</string>
-    <string name="catalog_after_this_chapter">Bu üniteden sonra</string>
     <string name="catalog_start_lesson">Derse başla</string>
     <string name="catalog_start_this_lesson">Bu derse başla</string>
     <string name="catalog_open_course">Kursu aç</string>

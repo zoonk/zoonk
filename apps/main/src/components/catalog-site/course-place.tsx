@@ -3,6 +3,7 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { Link } from "@/i18n/navigation";
 import { getChapterHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
+import { getCoursePathExample } from "@zoonk/core/catalog/course-plan-example";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -11,10 +12,6 @@ import { COURSE_OUTLINE_ID } from "./course-outline";
 /** This chapter and the ones after it; at the course's end, the last ones. */
 const SHOWN = 4;
 
-/**
- * Where a chapter sits in its course: a meter with a part per chapter and this one filled, then this
- * chapter and the next ones, each a link, and the way to every chapter.
- */
 export async function CoursePlace({
   params,
   route,
@@ -24,13 +21,18 @@ export async function CoursePlace({
 }) {
   const { chapter, course, number, outline, total } = route;
 
+  if (total < 2) {
+    return null;
+  }
+
   const chapters = outline.levels.flatMap((band) =>
     band.chapters.map((item) => ({ item, level: band.level })),
   );
 
-  const [t, levelLabels] = await Promise.all([
+  const [t, levelLabels, { chapterAreas }] = await Promise.all([
     getExtracted(),
     getLevelLabels({ audience: outline.audience }),
+    getCoursePathExample(course),
   ]);
 
   const level = chapters.find(({ item }) => item.id === chapter.id)?.level;
@@ -47,19 +49,13 @@ export async function CoursePlace({
           <FactSegments
             facts={[
               t("Chapter {number} of {total}", { number: String(number), total: String(total) }),
-              level && levelLabels[level],
+              chapterAreas?.get(chapter.id) ?? (level && levelLabels[level]),
             ]}
           />
         </p>
       </div>
 
-      <div aria-hidden="true" className="st-meter">
-        {chapters.map(({ item }) => (
-          <i data-on={item.id === chapter.id || undefined} key={item.id} />
-        ))}
-      </div>
-
-      <ol className="st-nexts">
+      <ol className="st-nexts" start={start + 1}>
         {shown.map(({ item }, index) => {
           const itemNumber = start + index + 1;
           const here = item.id === chapter.id;

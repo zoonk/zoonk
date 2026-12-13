@@ -1,27 +1,28 @@
 import { Link } from "@/i18n/navigation";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { type ComponentProps, type ReactNode } from "react";
 
 type LinkHref = ComponentProps<typeof Link>["href"];
 
 /** One step of the way back in the line over a headline; the last is where the visitor is. */
-export type Crumb = { href?: LinkHref; label: string };
+export type Crumb = { href?: LinkHref; label: string; subject?: boolean };
 
 /** The line over a catalog headline: where the page sits ("Courses / Science"), the way back in it. */
 function CatalogCrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
   return (
-    <p className="st-eyebrow st-crumbs st-trim">
+    <div className="st-eyebrow st-crumbs st-trim">
       {crumbs.map((crumb) => (
-        <span className="st-crumb-step" key={crumb.label}>
+        <div className="st-crumb-step" key={crumb.label}>
           {crumb.href ? (
             <Link className="st-crumb" href={crumb.href}>
-              {crumb.label}
+              {crumb.subject ? <Eyebrow>{crumb.label}</Eyebrow> : crumb.label}
             </Link>
           ) : (
             crumb.label
           )}
-        </span>
+        </div>
       ))}
-    </p>
+    </div>
   );
 }
 

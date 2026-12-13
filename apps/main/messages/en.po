@@ -1443,6 +1443,7 @@ msgstr "No study"
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog-site/course-outline-section.tsx
+#: src/components/catalog-site/course-outline.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
 #: src/lib/metadata/course-opengraph-image.tsx

@@ -175,7 +175,7 @@
       }
     },
     "%lld lessons" : {
-      "comment" : "How many lessons a course has\nHow many lessons a course has, before how long it takes",
+      "comment" : "How many lessons a course has, before how long it takes",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -620,65 +620,6 @@
         }
       }
     },
-    "A few lessons at a time" : {
-      "comment" : "Heading on a course's page: the learner studies the course in small groups of lessons.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein paar Lektionen auf einmal"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unas cuantas lecciones a la vez"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quelques leçons à la fois"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poche lezioni alla volta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レッスンを少しずつ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한 번에 몇 개씩 레슨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilka lekcji naraz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poucas aulas por vez"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her seferinde birkaç ders"
-          }
-        }
-      }
-    },
     "A few quick questions, then your plan and your first lesson." : {
       "comment" : "Under a course page's last call",
       "localizations" : {
@@ -793,65 +734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İleri seviye"
-          }
-        }
-      }
-    },
-    "After this chapter" : {
-      "comment" : "Over the chapter that comes after the open one",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach diesem Kapitel"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Después de este capítulo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après ce chapitre"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopo questo capitolo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次の章"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 챕터"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Po tym rozdziale"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depois deste capítulo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu üniteden sonra"
           }
         }
       }
@@ -6288,65 +6170,6 @@
         }
       }
     },
-    "You study the next few, then a short practice on them. Your plan skips what you already know." : {
-      "comment" : "Under the lessons a course has",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du lernst die nächsten Lektionen und machst danach eine kurze Übung dazu. Dein Plan überspringt, was du schon kennst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estudia las siguientes lecciones y luego practica un poco con ellas. Tu plan deja fuera lo que ya sabes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu étudies les prochaines leçons, puis tu fais un petit exercice dessus. Ton plan écarte ce que tu connais déjà."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Studia le prossime lezioni, poi fai un breve esercizio su quello che hai imparato. Il piano salta ciò che sai già."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次のレッスンを進めてから、短い練習に取り組みます。学習計画では、すでに知っている内容がスキップされます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 레슨 몇 개를 공부한 뒤 짧은 연습을 해요. 이미 아는 내용은 계획에서 건너뛰어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uczysz się kolejnych lekcji, a potem krótko je powtarzasz. Plan pomija to, co już znasz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você estuda as próximas aulas e depois faz uma prática rápida sobre elas. Seu plano pula o que você já sabe."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki birkaç dersi çalışırsın, ardından bunlarla ilgili kısa bir alıştırma yaparsın. Planın zaten bildiklerini atlar."
-          }
-        }
-      }
-    },
     "You're offline" : {
       "comment" : "Title when catalog content cannot load because the device is offline.",
       "localizations" : {
@@ -6402,65 +6225,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İnternet bağlantın yok"
-          }
-        }
-      }
-    },
-    "Your first lessons" : {
-      "comment" : "Heading over the first few lessons a new learner of this course studies.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine ersten Lektionen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus primeras lecciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes premières leçons"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le tue prime lezioni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初のレッスン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "초반 레슨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pierwsze lekcje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suas primeiras aulas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk derslerin"
           }
         }
       }

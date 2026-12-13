@@ -36,8 +36,8 @@ import com.zoonk.android.feature.country.countryDisclosure
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.Subject
-import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -86,7 +86,6 @@ private fun courseBlocks(
     layout: CatalogPageLayout,
 ): List<CatalogBlock> {
     val course = detail.course
-    val plan = course.examplePlan
     val tryLesson = course.tryLesson
     val courseId = course.id.toString()
     val promise = course.landingPage?.valueProposition?.takeIf { it.isNotBlank() } ?: course.description
@@ -131,10 +130,6 @@ private fun courseBlocks(
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
         }
 
-        if (plan != null && course.format != CourseResource.Format.EXAM) {
-            add(CatalogBlock("plan") { CoursePlanSection(detail, beside) })
-        }
-
         if (audience.isNotEmpty() || outcomes.isNotEmpty()) {
             add(CatalogBlock("fit", trailing = true) { CourseFit(audience, outcomes, beside) })
         }
@@ -155,7 +150,9 @@ private fun courseBlocks(
             },
         )
 
-        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
+        if (!beside && !layout.twoPages) {
+            add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
+        }
     }
 }
 
@@ -206,8 +203,8 @@ private fun CourseHero(
         CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
         Spacer(Modifier.size(20.dp))
 
-        if (subject.label != null) {
-            SubjectLabel(subject)
+        subject.label?.let { label ->
+            Eyebrow(stringResource(label))
             Spacer(Modifier.size(12.dp))
         }
 
@@ -226,8 +223,10 @@ private fun CourseHero(
             CourseDisclosure(professionals, country)
         }
 
-        Spacer(Modifier.size(16.dp))
-        PlanLine(startsHere = false, untilExam = course.format == CourseResource.Format.EXAM)
+        if (promise.isNullOrBlank()) {
+            Spacer(Modifier.size(16.dp))
+            PlanLine(startsHere = false, untilExam = course.format == CourseResource.Format.EXAM)
+        }
         Spacer(Modifier.size(24.dp))
         StartActions(app, navigator, course.id.toString(), onTryLesson = onTryLesson)
     }

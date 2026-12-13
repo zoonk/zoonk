@@ -64,6 +64,7 @@ private struct CourseLandingList: View {
       ZoonkList {
         pitch
         contents
+        CourseClosingSection(courseID: detail.course.id, goal: goal)
       }
     }
     .catalogGoalSwitch()
@@ -76,10 +77,6 @@ private struct CourseLandingList: View {
     }
 
     CourseHeroSection(detail: detail, goal: goal)
-
-    if !detail.course.isExam {
-      CoursePlanSections(detail: detail)
-    }
   }
 
   @ViewBuilder
@@ -94,8 +91,6 @@ private struct CourseLandingList: View {
         signedIn: session.authenticatedSession != nil, summary: learner.summary.state,
         courseID: detail.course.id),
       disclosures: $outline)
-
-    CourseClosingSection(courseID: detail.course.id, goal: goal)
   }
 
   /// The learner's goal that follows this course. Its page offers "Continue your plan" then, since
@@ -105,7 +100,10 @@ private struct CourseLandingList: View {
   }
 
   private var outlineLead: String? {
-    detail.course.landingPage == nil ? nil : catalogText(detail.course.description)
+    guard let promise = catalogText(detail.course.landingPage?.valueProposition),
+      let description = catalogText(detail.course.description), promise != description
+    else { return nil }
+    return description
   }
 }
 
@@ -143,7 +141,7 @@ private struct CourseHeroSection: View {
         CourseMark(detail.course)
 
         if let subject = detail.course.subject {
-          CourseSubjectLabel(subject: subject)
+          Chip(Text(subject.localizedTitle))
         }
 
         HeroTitle(detail.course.title)
@@ -160,7 +158,9 @@ private struct CourseHeroSection: View {
             forProfessionals: detail.course.audience == "practitioner")
         }
 
-        PlanLine(start: detail.course.isExam ? .examCourse : .course)
+        if promise == nil {
+          PlanLine(start: detail.course.isExam ? .examCourse : .course)
+        }
 
         CatalogStartActions(
           courseID: detail.course.id, goal: goal, tryLessonID: detail.course.tryLessonID

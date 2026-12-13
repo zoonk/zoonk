@@ -37,7 +37,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Review screenshots of a course's page, its example plan in view, written only with `-Pzoonk.shots=<folder>`. No goldens. */
+/** Review screenshots of a course's page, its outline in view, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CoursePageScreenshots {
@@ -51,16 +51,16 @@ class CoursePageScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phone() = capture("catalog-course-plan-phone")
+    fun phone() = capture("catalog-course-outline-phone")
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneDark() = capture("catalog-course-plan-phone-dark")
+    fun phoneDark() = capture("catalog-course-outline-phone-dark")
 
     private fun capture(name: String) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val app = AppContainer.preview(RuntimeEnvironment.getApplication())
-        val catalog = CatalogStore(PlanCatalogApi(), AppCache(FakeSession(null), scope))
+        val catalog = CatalogStore(OutlineCatalogApi(), AppCache(FakeSession(null), scope))
 
         compose.setContent {
             ZoonkTheme {
@@ -68,16 +68,15 @@ class CoursePageScreenshots {
             }
         }
         compose.waitForIdle()
-        // The hero, then the plan: the list's second item.
-        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(1)
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(2)
         compose.waitForIdle()
         writeRender(File(folder, "$name.png"), compose.onRoot().captureRender().asAndroidBitmap())
         scope.cancel()
     }
 }
 
-/** The catalog fixture's course without a lesson to try, so the plan follows the hero, as main shows it. */
-private class PlanCatalogApi(
+/** The catalog fixture's course without a lesson to try, so its outline follows the hero and audience. */
+private class OutlineCatalogApi(
     private val base: FakeCatalogApi = FakeCatalogApi(),
 ) : CatalogApi by base {
     override suspend fun course(

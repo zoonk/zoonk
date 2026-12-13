@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -35,7 +33,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,24 +53,15 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ForwardIcon
-import com.zoonk.android.ui.components.KindMark
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.ListDivider
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PickKeyOptions
-import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.layoutTarget
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
@@ -89,9 +77,6 @@ import java.util.UUID
 
 /** Main's readable column (`max-w-column`) on any window. */
 internal val COLUMN_WIDTH = 640.dp
-
-/** Main's `max-w-[30rem]` for a plan's sentences. */
-internal val RESULT_LINE_WIDTH = 480.dp
 
 /** A visitor reads "no account needed" notes; a learner or guest already has one, and while the session is read nobody does. */
 @Composable
@@ -459,39 +444,6 @@ private fun ContinueLesson(
     }
 }
 
-internal enum class DayStepState { Done, Current, Ahead }
-
-internal data class DayStep(
-    val id: String,
-    val title: String,
-    val detail: String?,
-    val state: DayStepState,
-)
-
-/** Main's `DayList`: a day's lessons as the shared list's rows, the current one on its tint, done ones marked. */
-@Composable
-internal fun DayList(
-    steps: List<DayStep>,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier.fillMaxWidth()) {
-        steps.forEachIndexed { index, step ->
-            val done = step.state == DayStepState.Done
-            val current = { at: Int -> steps[at].state == DayStepState.Current }
-
-            if (index > 0) ListDivider(Modifier.bleed(LIST_ITEM_INSET), besideHighlight = current(index) || current(index - 1))
-            ListRow(
-                headline = { Text(step.title, color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified) },
-                modifier = Modifier.bleed(LIST_ITEM_INSET),
-                highlighted = step.state == DayStepState.Current,
-                leading = { if (done) DoneMark() else KindMark(LearnKind.Lesson) },
-                supporting = step.detail?.takeUnless { done }?.let { detail -> { Text(detail) } },
-            )
-        }
-    }
-}
-
-/** A title with its facts beside it ("Lessons · 3 short lessons · 20 min"), as main's section titles. */
 @Composable
 internal fun SectionTitle(
     title: String,

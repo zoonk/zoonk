@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "catalog_after_this_chapter": "7b0f80434295cbbc0b53278a6805294ce46580d64c78815fe324a61d4ef3dd94",
   "catalog_all": "6896cd8657aa1ccea454f4012976fb8a3e47f138400c3541d1081c3cfef93d73",
   "catalog_answer_starts_lesson": "142631cc47f2796bced6b513613851cbd2de44d74f4033ce6462c44cc195a997",
   "catalog_audience": "4464115d8f9030e1949c2353768485ca90a2d3a6e799dd6e91aabe9d51414c6b",
@@ -12,7 +11,6 @@
   "catalog_chapter_closing_steps": "a6ab53459bf2940ca2d218788c68d9c41d8c1d067d464d901ed84c3bf8a56177",
   "catalog_chapter_heading": "0b730f0a28984aa6939bfc8bad7ac4a6a0c330dd1a41ee6f8d9fd6719b0e2408",
   "catalog_chapter_position": "fdf8e6915e945e4291ede05ef04668764182784783e662ce512485c50e51e1bf",
-  "catalog_chapter_strip": "a4945e901df6f26df0de0d88e861191fbdbc5bf76e678daf31e6ddcd27e47efe",
   "catalog_chapter_writes_lessons": "53d82b3031d3c0db3147e1df49dec6fbe4c806d09ce3f0700f5f2e0a6709ade1",
   "catalog_chapters": "c97277d610a4cdafb328dd7100376e862364ca7e55a5307946c6785bd5fc1b65",
   "catalog_closing_follows": "52ccbc4014d59a7fc24baa32b2be1550e1db3bba04ca676638714be7579a89d0",
@@ -25,7 +23,6 @@
   "catalog_edition_notice": "34b1a539949f3dc1600ee224161aceaf77d354acdc8274aab61db8b347456de8",
   "catalog_empty_description": "27a3837cd8a7bc4a00857937554cbca796b767ce9002378a04c827b645b594a5",
   "catalog_empty_title": "c81755b587b28b868800e1e71d337a852eb4f052c48b7d7c33ed1e85a49bafd1",
-  "catalog_example_plan": "b1beaae0688c5b1add511a2a2a55cab09908143cf5d79eec33e898bf0c2c6fbe",
   "catalog_expand": "5a379811e2914ad5372d8a6f1bd55824059f1f486b1345aa9a4131de258138c9",
   "catalog_for_everyone": "95fee8da4ee2b19a7811089aecd3924838bf74936d65b7a876dac2899cbb461e",
   "catalog_for_professionals": "2a8088d7870abcd4825ebc931d591cb92ac76602689faccb704aa2c1f385ac2b",
@@ -63,8 +60,7 @@
   "catalog_outcomes": "110032a5aaa6aea620d01d7005594c7b07c91cc4baa356876c7ab9a503182fcd",
   "catalog_outline": "9c4de5447d05c85acce8e0ca483a6add9cef1b49ca3290a9f575b97fc651c310",
   "catalog_outline_unwritten": "37a79f68f1c60b381af3fe709c95e8e7369805c65da1aaa4fb804f84182d761c",
-  "catalog_plan_first_lessons": "25a3a898a525d9823aad891b871b4c56ca501947917dfcbc84340179aff09066",
-  "catalog_plan_how": "01822befc8362298023e226901244170b5a5a2437347005f29302f1306743419",
+  "catalog_part_of": "143ef24c424aada9c87fd9b0dd24923f29932cf2e617465ea4e607eb635fe1c0",
   "catalog_plan_lessons": "1a0e321284460467751346473d226c75047e7db6c5881c79ec6e4565ff8770c7",
   "catalog_plan_line": "39b31ae2823a5328213b6e7cd6006158d6db29112725ee4d9d01f86b9c86eff0",
   "catalog_plan_line_chapter": "b115929e0e87eec2811494cf82a88df783f4c52f093958a45470098867e728cb",
@@ -146,11 +142,6 @@
     <string name="catalog_guess_chip">예상일 뿐, 점수에는 반영되지 않아요</string>
     <string name="catalog_quick_question">간단한 문제</string>
     <string name="catalog_answer_starts_lesson">문제에 답하면 레슨이 시작돼요.</string>
-    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
-    <string name="catalog_example_plan">한 번에 몇 개씩 레슨</string>
-    <string name="catalog_plan_how">다음 레슨 몇 개를 공부한 뒤 짧은 연습을 해요. 이미 아는 내용은 계획에서 건너뛰어요.</string>
-    <!-- Heading over the first few lessons a new learner of this course studies. -->
-    <string name="catalog_plan_first_lessons">초반 레슨</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="other">레슨 %1$d개</item>
     </plurals>
@@ -186,10 +177,9 @@
     <string name="catalog_chapter_closing">이 챕터부터 시작하기</string>
     <string name="catalog_chapter_closing_steps">이 챕터부터 코스 끝까지 이어지는 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요.</string>
     <string name="catalog_lessons">레슨</string>
+    <string name="catalog_part_of">%1$s의 한 챕터</string>
     <string name="catalog_chapter_position">챕터 %1$s (총 %2$s개)</string>
-    <string name="catalog_chapter_strip">코스에서 이 챕터의 위치</string>
     <string name="catalog_this_chapter">이 챕터</string>
-    <string name="catalog_after_this_chapter">다음 챕터</string>
     <string name="catalog_start_lesson">레슨 시작하기</string>
     <string name="catalog_start_this_lesson">이 레슨 시작하기</string>
     <string name="catalog_open_course">코스 열기</string>

@@ -21,13 +21,13 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,10 +48,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,7 +77,6 @@ import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadMoreFooter
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectGlyph
@@ -90,7 +89,6 @@ import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseCategoryCounts
 import com.zoonk.api.models.CourseResult
@@ -158,7 +156,7 @@ fun CatalogScreen(
                         CatalogHeader(
                             title ?: stringResource(R.string.catalog_title),
                             subjectGoalExample(Subject.of(category)),
-                            hasCourses,
+                            showSubtitle = category == null && hasCourses,
                             goal,
                             isSending = sender.isSending,
                             onGoal = { sender.send(it, language) },
@@ -272,7 +270,15 @@ private fun CategoryList(
 
 @Composable
 private fun List<CategoryLink>.asTabs(): List<FilterTab> =
-    map { link -> FilterTab(link.key, link.label, link.count, link.selected, link.key?.let { { SubjectGlyph(Subject.of(it)) } }) }
+    map { link ->
+        val mark: (@Composable () -> Unit)? =
+            when {
+                link.selected -> ({ Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp)) })
+                link.key != null -> ({ SubjectGlyph(Subject.of(link.key)) })
+                else -> null
+            }
+        FilterTab(link.key, link.label, link.count, link.selected, mark)
+    }
 
 /**
  * Main's catalog header: the page's title and its line, then the goal box with what went wrong
@@ -283,7 +289,7 @@ private fun List<CategoryLink>.asTabs(): List<FilterTab> =
 private fun CatalogHeader(
     title: String,
     @StringRes goalExample: Int,
-    hasCourses: Boolean,
+    showSubtitle: Boolean,
     goal: TextFieldState,
     isSending: Boolean,
     onGoal: (String) -> Unit,
@@ -293,7 +299,7 @@ private fun CatalogHeader(
     Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         PageHeader(
             title = title,
-            supporting = stringResource(R.string.catalog_subtitle).takeIf { hasCourses },
+            supporting = stringResource(R.string.catalog_subtitle).takeIf { showSubtitle },
             modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = COLUMN_WIDTH),
         )
 
@@ -422,7 +428,9 @@ private fun CourseGrid(
             }
 
             is LoadState.Loaded -> {
-                item(key = "courses-top", span = { GridItemSpan(maxLineSpan) }) { HorizontalDivider(Modifier.padding(top = 8.dp)) }
+                item(key = "courses-top", span = {
+                    GridItemSpan(maxLineSpan)
+                }) { HorizontalDivider(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) }
 
                 items(state.value.courses, key = { it.id.toString() }, contentType = { "course" }) { course ->
                     CourseCell(app, course, list.category) { navigator.open(AppRoute.CatalogCourse(course.id.toString())) }
@@ -463,10 +471,9 @@ private fun CourseCell(
             CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
 
             Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         course.title,
-                        modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -479,8 +486,6 @@ private fun CourseCell(
                         promise,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 
@@ -493,7 +498,7 @@ private fun CourseCell(
                 }
             }
         }
-        HorizontalDivider()
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp))
     }
 }
 

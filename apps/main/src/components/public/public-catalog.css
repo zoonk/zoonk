@@ -444,18 +444,19 @@
     line-height: 28px;
     letter-spacing: -0.005em;
     color: var(--st-muted);
-
-    /* Under a finger the lessons are 44px apart, each one's reach ending where the next begins. */
-    @media not (pointer: fine) {
-      padding-block: 8px;
-    }
   }
 
   & a {
-    @apply hit-area;
-    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    overflow-wrap: anywhere;
     border-radius: 4px;
     outline: none;
+
+    @media not (pointer: fine) {
+      min-height: 44px;
+    }
 
     &:hover {
       color: var(--st-ink);
@@ -587,12 +588,7 @@
     margin: 0;
 
     & li {
-      padding: 4px 0;
       line-height: 22px;
-
-      @media not (pointer: fine) {
-        padding-block: 11px;
-      }
     }
   }
 
@@ -723,7 +719,7 @@
 
   @media (width < 64rem) {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     column-gap: 20px;
     row-gap: 0;
     padding-top: 0;
@@ -735,6 +731,7 @@
 }
 
 .st-rail-row {
+  overflow-wrap: anywhere;
   position: relative;
   display: flex;
   justify-content: space-between;
@@ -822,6 +819,7 @@
 }
 
 .st-rail-count {
+  flex: none;
   font: 400 12px/16px var(--font-mono);
   color: var(--st-muted);
 }
@@ -1318,27 +1316,6 @@
 }
 
 /* ================= where a chapter sits in its course ================= */
-.st-meter {
-  display: flex;
-  gap: 4px;
-  margin-top: 48px;
-
-  & i {
-    flex: 1;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--st-fill2);
-
-    &[data-on] {
-      background: var(--st-ink);
-    }
-  }
-
-  @media (width < 64rem) {
-    margin-top: 32px;
-  }
-}
-
 .st-nexts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1355,6 +1332,7 @@
   min-width: 0;
 
   & .st-next-title {
+    overflow-wrap: anywhere;
     display: block;
     width: fit-content;
     margin-top: 14px;

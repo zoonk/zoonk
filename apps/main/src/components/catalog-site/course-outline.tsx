@@ -56,7 +56,14 @@ async function ChapterCell({
         <h3 className="st-och-heading">
           <span className="st-och-title">{chapter.title}</span>
         </h3>
-        <span className="st-och-count">{chapter.lessons.length}</span>
+        <span className="st-och-count">
+          <span aria-hidden="true">{chapter.lessons.length}</span>
+          <span className="sr-only">
+            {t("{count, plural, one {# lesson} other {# lessons}}", {
+              count: chapter.lessons.length,
+            })}
+          </span>
+        </span>
         <PlusIcon aria-hidden="true" className="st-och-plus" />
         <MinusIcon aria-hidden="true" className="st-och-minus" />
       </summary>
