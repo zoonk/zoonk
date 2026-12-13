@@ -19,6 +19,7 @@ import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { PickMark } from "../_components/answer-pick-mark";
 import {
+  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRowBody,
   ListRowContent,
@@ -26,7 +27,7 @@ import {
   ListRowTrailing,
 } from "../_components/list-group";
 import { StatusRegion } from "../_components/status-region";
-import { CHOICE_ROW_CLASS } from "../onboarding/choice-list";
+import { CHOICE_PICKED_ROW_CLASS } from "../onboarding/choice-styles";
 import { type CountryChoice, type SuggestedCountry } from "./country-choice";
 import { foundNoCountry, matchesCountry } from "./country-search";
 import { useCountryCatalog } from "./use-country-catalog";
@@ -61,8 +62,9 @@ function PickerOption({
       }
       aria-selected={selected}
       className={cn(
-        CHOICE_ROW_CLASS,
-        "group/country pointer-fine:data-active:aria-[selected=false]:before:bg-muted/70 in-data-navigating:data-active:aria-[selected=false]:before:bg-muted/70 items-center before:transition-none",
+        LIST_ROW_INTERACTIVE_CLASS,
+        CHOICE_PICKED_ROW_CLASS,
+        "group/country pointer-fine:data-active:aria-[selected=false]:before:bg-muted/70 in-data-navigating:data-active:aria-[selected=false]:before:bg-muted/70 cursor-pointer items-center before:transition-none",
       )}
       onClick={() => onPick(row.country)}
       render={(props, { highlighted }) => (
