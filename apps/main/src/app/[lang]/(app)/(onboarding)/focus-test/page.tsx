@@ -2,8 +2,7 @@ import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goa
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
 import { FOCUS_TEST_GOAL_PARAM } from "@/lib/focus-test/focus-test-href";
-import { type GoalView } from "@zoonk/core/goals/goal-contract";
-import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
@@ -22,27 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Focus test") };
 }
 
-/** A goal named in the address is the one being set up; otherwise the test is the current goal's. */
-function findGoal({
-  goals,
-  named,
-}: {
-  goals: readonly GoalView[];
-  named: string | null;
-}): GoalView | null {
-  return goals.find((goal) => (named ? goal.id === named : goal.isActive)) ?? null;
-}
-
 async function FocusTestContent({ searchParams }: Props) {
-  const [locale, query, list] = await Promise.all([
-    lang(),
-    searchParams,
-    listCurrentUserGoalPaths(),
-  ]);
-
+  const [locale, query] = await Promise.all([lang(), searchParams]);
   const param = query[FOCUS_TEST_GOAL_PARAM];
-  const named = typeof param === "string" && isUuid(param) ? param : null;
-  const goal = findGoal({ goals: list?.goals ?? [], named });
+  const named = typeof param === "string" && isUuid(param) ? param : undefined;
+  const goal = await getTestGoal(named);
 
   if (!goal) {
     const t = await getExtracted();

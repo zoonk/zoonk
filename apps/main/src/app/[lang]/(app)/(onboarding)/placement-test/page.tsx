@@ -1,7 +1,7 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
-import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
@@ -19,8 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function PlacementTestContent() {
-  const [locale, list] = await Promise.all([lang(), listCurrentUserGoalPaths()]);
-  const goal = list?.goals.find((candidate) => candidate.id === list.activeGoalId) ?? null;
+  const [locale, goal] = await Promise.all([lang(), getTestGoal()]);
 
   if (!goal) {
     const t = await getExtracted();

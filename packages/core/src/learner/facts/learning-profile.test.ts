@@ -7,7 +7,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
-import { getActiveGoalId } from "../../goals/get-active-goal-id";
+import { getActiveGoalId, getTestGoal } from "../../goals/get-active-goal-id";
 import { getActiveGoalPractice, getActiveGoalSettings } from "../../goals/get-active-goal-settings";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { loadMemoryExport } from "../../memory/_utils/memory-export";
@@ -68,6 +68,12 @@ describe("learning profile request facts", () => {
       const shown = status === "archived" ? fallback : selected;
 
       await expect(getActiveGoalId()).resolves.toBe(shown.id);
+      await expect(getTestGoal()).resolves.toMatchObject({ id: shown.id });
+      await expect(getTestGoal(fallback.id)).resolves.toMatchObject({ id: fallback.id });
+
+      const named = await getTestGoal(selected.id);
+
+      expect(named?.id).toBe(status === "archived" ? undefined : selected.id);
 
       await expect(getActiveGoalSettings()).resolves.toMatchObject({
         id: shown.id,
@@ -108,6 +114,7 @@ describe("learning profile request facts", () => {
     await expect(getActiveGoalId()).resolves.toBeNull();
     await expect(readActiveGoal(owner.id)).resolves.toBeNull();
     await expect(getActiveGoalSettings()).resolves.toBeNull();
+    await expect(getTestGoal(selected.id)).resolves.toBeNull();
 
     await expect(getActiveGoalPractice(selected.id)).resolves.toStrictEqual({
       lessons: false,

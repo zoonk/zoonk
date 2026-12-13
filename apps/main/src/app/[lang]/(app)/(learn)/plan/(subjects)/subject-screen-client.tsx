@@ -11,6 +11,7 @@ import { namesModules } from "@zoonk/learn/syllabus/names-modules";
 import { SubjectScreen, type SubjectSyllabus } from "@zoonk/learn/syllabus/subject-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
+import { useParams } from "next/navigation";
 import { createContext, use, useMemo } from "react";
 import { changePlanAction } from "../journey-actions";
 
@@ -38,7 +39,8 @@ export function SubjectProvider({
   return <Subjects value={data}>{children}</Subjects>;
 }
 
-export function SubjectScreenClient({ subjectKey }: { subjectKey: string }) {
+export function SubjectScreenClient() {
+  const { subject: key } = useParams<{ subject: string }>();
   const data = use(Subjects);
 
   if (!data) {
@@ -46,6 +48,7 @@ export function SubjectScreenClient({ subjectKey }: { subjectKey: string }) {
   }
 
   const { subjects, missing, fallbackTitle, ...props } = data;
+  const subjectKey = decodeURIComponent(key);
   const subject = subjects.find((item) => item.key === subjectKey);
 
   return (

@@ -9,10 +9,10 @@ import { SubjectScreenClient } from "../subject-screen-client";
 type Props = PageProps<"/[lang]/plan/[subject]">;
 
 async function SubjectBody({ params }: Props) {
-  const [{ subject: key }, goalId] = await Promise.all([params, getActiveGoalId()]);
+  const goalId = await getActiveGoalId();
 
   if (!goalId) {
-    const t = await getExtracted();
+    const [{ subject: key }, t] = await Promise.all([params, getExtracted()]);
 
     return (
       <>
@@ -27,7 +27,7 @@ async function SubjectBody({ params }: Props) {
     );
   }
 
-  return <SubjectScreenClient subjectKey={decodeURIComponent(key)} />;
+  return <SubjectScreenClient />;
 }
 
 export default function SubjectPage(props: Props) {
