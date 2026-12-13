@@ -6,6 +6,7 @@ import { useExtracted } from "next-intl";
 import {
   ListGroup,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -16,21 +17,25 @@ type CourseLink = Extract<NextLevelOffer, { kind: "related" }>["courses"][number
 
 export function RelatedCourses({
   courseHref,
-  related,
+  offer,
 }: {
   courseHref: (course: CourseLink) => string;
-  related: CourseLink[];
+  offer: NextLevelOffer | null;
 }) {
   const t = useExtracted();
 
-  if (related.length === 0) {
+  const field = offer?.kind === "level" ? offer.field : null;
+  const related = offer?.kind === "related" ? offer.courses : [];
+  const courses = field ? [field] : related;
+
+  if (courses.length === 0) {
     return null;
   }
 
   return (
     <nav aria-label={t("Related courses")}>
       <ListGroup>
-        {related.map((course) => (
+        {courses.map((course) => (
           <ListRowLink href={courseHref(course)} key={course.courseId}>
             <ListRowLeading>
               <ListRowIcon>
@@ -39,6 +44,7 @@ export function RelatedCourses({
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{course.title}</ListRowTitle>
+              {field && <ListRowDescription>{t("See the full course")}</ListRowDescription>}
             </ListRowContent>
           </ListRowLink>
         ))}

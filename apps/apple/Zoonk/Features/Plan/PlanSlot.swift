@@ -138,7 +138,7 @@ struct PlanSuggestionSection: View {
             } else {
               resultLine(answer, change: applied.change, sentence: applied.sentence)
             }
-          } else if isInline {
+          } else if isInline || (item == .finished && context.plan.next != nil) {
             slot(item)
             answerFailure(item)
           } else {
@@ -459,8 +459,10 @@ struct PlanSuggestionSection: View {
         .buttonStyle(.outline)
         .controlSize(.small)
     case .finished:
-      PlanFinishedLineActions(context: context) {
-        context.show(.suggestion(item))
+      if let certificates = store.planEnd(goalId: context.goal.id).value?.offeredCertificates {
+        PlanCertificateAction(context: context, certificates: certificates)
+          .buttonStyle(.outline)
+          .controlSize(.small)
       }
     }
   }
@@ -625,28 +627,6 @@ private struct PlanCertificateAction: View {
   }
 }
 
-/// The finished plan's line, as main's: "View" while it offers a way on, else its certificate.
-private struct PlanFinishedLineActions: View {
-  @Environment(PlanStore.self) private var store
-
-  let context: PlanContext
-  let open: () -> Void
-
-  var body: some View {
-    let certificates = store.planEnd(goalId: context.goal.id).value?.offeredCertificates
-
-    HStack(spacing: 8) {
-      if context.plan.next != nil {
-        SuggestionViewButton(action: open)
-      } else if let certificates {
-        PlanCertificateAction(context: context, certificates: certificates)
-      }
-    }
-    .buttonStyle(.outline)
-    .controlSize(.small)
-  }
-}
-
 extension PlanEnd {
   /// The certificates to get or view, once there's one of either.
   fileprivate var offeredCertificates: Certificates? {
@@ -752,12 +732,10 @@ private struct PlanFinishedSlot: View {
 
   /// Main's related courses are list rows, each opening its course.
   @ViewBuilder private var related: some View {
-    if case .related(let related) = context.plan.next {
-      ForEach(related.courses) { course in
+    if let offer = context.plan.next {
+      ForEach(offer.courses) { course in
         PageLink(route: .course(courseId: course.courseId, title: course.title)) {
-          ListRow(Text(course.title)) {
-            Image(systemName: "books.vertical")
-          }
+          offer.courseRow(course)
         }
       }
     }

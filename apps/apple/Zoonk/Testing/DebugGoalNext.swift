@@ -139,7 +139,7 @@
 
     static func nextLevel(round: Int) -> StoryBeat {
       let offers = [
-        #"{"goalId": "g", "kind": "level", "level": "intermediate", "startedGoalId": null, "title": "Living on dividends"}"#,
+        #"{"goalId": "g", "kind": "level", "field": {"courseId": "1", "title": "Stock market"}, "level": "intermediate", "startedGoalId": null, "title": "Living on dividends"}"#,
         #"{"from": "B1", "goalId": "g", "kind": "aim", "to": "B2"}"#,
         #"{"courses": [{"courseId": "1", "title": "Personal finance"}, {"courseId": "2", "title": "Accounting"}], "goalId": "g", "kind": "related"}"#,
       ]

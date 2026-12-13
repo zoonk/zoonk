@@ -59,16 +59,33 @@ fun NextLevelOffer(
 
         is NextLevel.Related -> {
             StageTitle(stringResource(R.string.story_next_level_related))
-            Column(Modifier.padding(top = 16.dp).fillMaxWidth().bleed(LIST_ITEM_INSET)) {
-                offer.courses.forEachIndexed { index, course ->
-                    if (index > 0) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
-                    ListRow(
-                        headline = { Text(course.title) },
-                        onClick = { onCourse(course) },
-                        leading = { MarkIcon(R.drawable.ic_menu_book) },
-                    )
-                }
-            }
+        }
+    }
+    NextCourseRows(offer, Modifier.padding(top = 16.dp), onCourse)
+}
+
+@Composable
+fun NextCourseRows(
+    offer: NextLevel,
+    modifier: Modifier = Modifier,
+    onCourse: (NextLevelCourse) -> Unit,
+) {
+    val courses =
+        when (offer) {
+            is NextLevel.Level -> listOfNotNull(offer.field)
+            is NextLevel.Related -> offer.courses
+            is NextLevel.Aim -> emptyList()
+        }
+    if (courses.isEmpty()) return
+    Column(modifier.fillMaxWidth().bleed(LIST_ITEM_INSET)) {
+        courses.forEachIndexed { index, course ->
+            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
+            ListRow(
+                headline = { Text(course.title) },
+                onClick = { onCourse(course) },
+                leading = { MarkIcon(R.drawable.ic_menu_book) },
+                supporting = if (offer is NextLevel.Level) ({ Text(stringResource(R.string.plan_full_course)) }) else null,
+            )
         }
     }
 }

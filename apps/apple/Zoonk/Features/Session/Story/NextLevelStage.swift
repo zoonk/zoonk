@@ -19,17 +19,15 @@ struct NextLevelStage: View {
 
       words
 
-      if case .related(let related) = offer {
+      if !offer.courses.isEmpty {
         DividedRows {
-          ForEach(related.courses) { course in
+          ForEach(offer.courses) { course in
             Button {
               router.open(.course(courseId: course.courseId, title: course.title))
             } label: {
-              ListRow(course.title) {
-                Image(systemName: "books.vertical")
-              }
-              .disclosureChevron()
-              .paddedAsDividedRow()
+              offer.courseRow(course)
+                .disclosureChevron()
+                .paddedAsDividedRow()
             }
             .padsItselfAsDividedRow()
           }
@@ -85,6 +83,27 @@ private struct StartRoom: ViewModifier {
 }
 
 extension NextLevelOffer {
+  var courses: [Related.Course] {
+    switch self {
+    case .level(let level): level.field.map { [$0] } ?? []
+    case .related(let related): related.courses
+    case .aim: []
+    }
+  }
+
+  @MainActor
+  func courseRow(_ course: Related.Course) -> some View {
+    ListRow(
+      course.title,
+      description: isOneStep
+        ? Text(
+          "See the full course", tableName: "Plan",
+          comment: "Opens the Library course the plan is built from") : nil
+    ) {
+      Image(systemName: "books.vertical")
+    }
+  }
+
   /// What the offer is called wherever it shows: the story, Today and the Plan. The next level is
   /// called by the goal's own name, under the "Next level" chip.
   var title: String {

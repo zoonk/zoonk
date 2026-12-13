@@ -206,6 +206,7 @@ enum NextLevelOffer: OmittableAPIContent, Hashable, Sendable {
   struct Level: Decodable, Hashable, Sendable {
     let goalId: String
     let level: CourseLevel
+    var field: Related.Course?
     let startedGoalId: String?
     let title: String
   }

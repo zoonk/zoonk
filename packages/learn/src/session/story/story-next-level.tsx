@@ -98,7 +98,7 @@ export function NextLevelScreen({
         <FinishLine arrives={arrives} goesOn={false} />
         <StageTitle as={titleLevel}>{t("Related courses")}</StageTitle>
         <div className="row-start-5 mt-4">
-          <RelatedCourses courseHref={courseHref} related={offer.courses} />
+          <RelatedCourses courseHref={courseHref} offer={offer} />
         </div>
       </>
     );
@@ -116,6 +116,11 @@ export function NextLevelScreen({
           message: "Starts where you finished.",
         })}
       </StageLabel>
+      {offer.kind === "level" && offer.field && (
+        <div className="row-start-6 mt-4">
+          <RelatedCourses courseHref={courseHref} offer={offer} />
+        </div>
+      )}
     </>
   );
 }

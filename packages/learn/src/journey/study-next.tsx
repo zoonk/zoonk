@@ -15,7 +15,6 @@ import {
   SuggestionDescription,
   SuggestionHeader,
   SuggestionLine,
-  SuggestionOpen,
   SuggestionSaveError,
   SuggestionSummary,
 } from "../_components/suggestion";
@@ -87,16 +86,6 @@ function NextLevelChip() {
   return <Eyebrow>{useNextLevelChip()}</Eyebrow>;
 }
 
-/** The offer in the line: the next level under its chip, else what the finished plan leads to. */
-function OfferSummary({ offer, title }: { offer: NextLevelOffer | null; title: string }) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-      {offer && offer.kind !== "related" && <NextLevelChip />}
-      <SuggestionSummary>{title}</SuggestionSummary>
-    </div>
-  );
-}
-
 /** A finished goal's way on, the offer Today leads with, beside the certificate it earned. */
 export function StudyNextSuggestion({
   certificates,
@@ -109,25 +98,25 @@ export function StudyNextSuggestion({
   const claimFailed = useCertificateClaimFailed();
   const [startFailed] = useSharedState(START_FAILED, false);
   const level = offer && offer.kind !== "related" ? offer : null;
-  const related = offer?.kind === "related" ? offer.courses : [];
 
   return (
     <Suggestion label={title} mark={claimFailed ? <CircleAlertIcon /> : <DoneMark />}>
-      <SuggestionLine>
-        {claimFailed ? (
-          <SuggestionSaveError className="min-w-0 flex-1" />
-        ) : (
-          <OfferSummary offer={offer} title={title} />
-        )}
-        <SuggestionActions>
-          {offer && <SuggestionOpen />}
-          {!offer && certificates && (
-            <CertificateAction certificates={certificates} primary={false} />
+      {!offer && (
+        <SuggestionLine>
+          {claimFailed ? (
+            <SuggestionSaveError className="min-w-0 flex-1" />
+          ) : (
+            <SuggestionSummary>{title}</SuggestionSummary>
           )}
-        </SuggestionActions>
-      </SuggestionLine>
+          {certificates && (
+            <SuggestionActions>
+              <CertificateAction certificates={certificates} primary={false} />
+            </SuggestionActions>
+          )}
+        </SuggestionLine>
+      )}
 
-      <SlotContent>
+      <SlotContent everyWidth={Boolean(offer)}>
         {level && <NextLevelChip />}
         <SuggestionHeader>{title}</SuggestionHeader>
         {level && (
@@ -140,7 +129,7 @@ export function StudyNextSuggestion({
           </SuggestionDescription>
         )}
 
-        <RelatedCourses courseHref={courseHref} related={related} />
+        <RelatedCourses courseHref={courseHref} offer={offer} />
 
         {(level || certificates) && (
           <SuggestionActions

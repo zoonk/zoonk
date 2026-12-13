@@ -81,6 +81,7 @@ sealed interface NextLevel {
         override val goalId: UUID,
         val title: String,
         val startedGoalId: UUID?,
+        val field: NextLevelCourse? = null,
     ) : NextLevel
 
     data class Aim(
@@ -233,7 +234,7 @@ private fun GoalReviewStop.toSetStop(): SetStop? {
 fun NextLevelOffer.toNextLevel(): NextLevel? =
     when (this) {
         is NextLevelOffer.NextLevelOfferLevelValue -> {
-            NextLevel.Level(value.goalId, value.title, value.startedGoalId)
+            NextLevel.Level(value.goalId, value.title, value.startedGoalId, value.field)
         }
 
         is NextLevelOffer.NextLevelOfferAimValue -> {
@@ -253,7 +254,7 @@ fun NextLevelOffer.toNextLevel(): NextLevel? =
 fun PathNextLevelOffer.toNextLevel(): NextLevel? =
     when (this) {
         is PathNextLevelOffer.NextLevelOfferLevelValue -> {
-            NextLevel.Level(value.goalId, value.title, value.startedGoalId)
+            NextLevel.Level(value.goalId, value.title, value.startedGoalId, value.field)
         }
 
         is PathNextLevelOffer.PathNextLevelAimValue -> {

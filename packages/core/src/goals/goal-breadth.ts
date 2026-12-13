@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Course, type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readStoredUnderstanding } from "./_utils/goal-content-country";
 import { type GoalDraft } from "./goal-contract";
@@ -8,6 +8,20 @@ export const GOAL_BREADTHS = ["field", "bounded"] as const;
 export type GoalBreadth = (typeof GOAL_BREADTHS)[number];
 
 export type GoalReading = Pick<Goal, "subjectIsDiscipline"> & { breadth?: GoalBreadth };
+
+export function isWiderField(
+  goal: Pick<Goal, "details" | "kind">,
+  course: Pick<Course, "format" | "targetLanguage" | "visibility">,
+): boolean {
+  return (
+    goal.kind === "learn" &&
+    isJsonObject(goal.details) &&
+    goal.details.breadth === "bounded" &&
+    course.visibility === "public" &&
+    !course.targetLanguage &&
+    ["coding", "core", "instrument", "practical"].includes(course.format)
+  );
+}
 
 export function readBreadth(value: unknown): GoalBreadth | undefined {
   return GOAL_BREADTHS.find((breadth) => breadth === value);
