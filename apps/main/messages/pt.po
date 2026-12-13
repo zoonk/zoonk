@@ -714,6 +714,12 @@ msgid "Continue your test"
 msgstr "Continuar seu teste"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Ver plano"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Seu plano está pronto"
@@ -738,12 +744,6 @@ msgstr "{count, plural, one {# pergunta restante} other {# perguntas restantes}}
 msgctxt "TZTNNl"
 msgid "See your result"
 msgstr "Ver seu resultado"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Ver plano"
 
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "_pSoTA"
