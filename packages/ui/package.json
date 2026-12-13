@@ -29,6 +29,7 @@
     "./patterns/buttons/submit-button": "./src/patterns/buttons/submit-button.tsx",
     "./patterns/links/pending-link": "./src/patterns/links/pending-link.tsx",
     "./styles/globals.css": "./src/styles/globals.css",
+    "./styles/typography.css": "./src/styles/typography.css",
     "./turbopack": "./src/turbopack.ts"
   },
   "scripts": {

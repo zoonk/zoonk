@@ -9,7 +9,6 @@
     }
   },
   "exports": {
-    "./ai": "./src/ai.ts",
     "./analytics/client": "./src/analytics/client.ts",
     "./analytics/events": "./src/analytics/events.ts",
     "./analytics/onboarding-progress": "./src/analytics/onboarding-progress.ts",
