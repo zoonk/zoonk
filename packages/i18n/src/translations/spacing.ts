@@ -3,11 +3,11 @@ import { type Edit, applyEdits } from "./edits.ts";
 import { tryParse, walk } from "./elements.ts";
 import { type Occurrence } from "./groups.ts";
 
-const POLISH = /(?<=^|[\s(„“«>{*])[awziou] +(?=[^\s}])/giu;
+const POLISH = /(?<=^|[\s([„“«>{*"])[awziou] +(?=[^\s}])/giu;
 const PERCENT = /(?<=(?<![\p{L}\p{N}_])\d+|[}#]) *(?=%%|%(?![\w$@+#-]|\.\d))/gu;
 const CODE = /`[^`]*`|<code>[\s\S]*?<\/code>/gu;
 
-function spaced({ text, locale }: { text: string; locale: string }) {
+export function spaced({ text, locale }: { text: string; locale: string }) {
   const matches = [...text.matchAll(locale === "pl" ? POLISH : PERCENT)];
 
   if (matches.length === 0) {
