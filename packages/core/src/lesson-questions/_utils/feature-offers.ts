@@ -7,7 +7,6 @@ import {
   isLanguageRegion,
 } from "@zoonk/utils/language-regions";
 import { searchCourses } from "../../courses/search-courses";
-import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { hasCountryReading, isCountryGoal } from "../../goals/_utils/goal-content-country";
 import { MAX_GOAL_PROMPT_LENGTH } from "../../goals/goal-input-limits";
@@ -18,22 +17,8 @@ import { getLessonsBetweenEssays } from "../../sets/_utils/due-long-task";
 import { buildSyllabus } from "../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../view-models/syllabus/_utils/load-syllabus";
 import { type TutorToolOffer } from "../tutor-tool-offer-contract";
+import { getStartGoalAccess } from "./start-goal-access";
 import { type TutorToolResult } from "./tutor-tool-result";
-
-type StartGoalOffer = Extract<TutorToolOffer, { kind: "startGoal" }>;
-
-/** Plus offers cannot unlock its own daily cap; leave that refusal to goal creation. */
-function getStartGoalAccess(allowance: Allowance | null): StartGoalOffer["access"] {
-  if (!allowance || allowance.tier === "plus") {
-    return "open";
-  }
-
-  const { limit, used } = allowance.activeGoals;
-  const newGoalsLeft = allowance.items.find((item) => item.kind === "goal")?.remaining;
-  const atGoalLimit = limit !== null && used >= limit;
-
-  return atGoalLimit || newGoalsLeft === 0 ? "plusRequired" : "open";
-}
 
 async function findCatalogCourse({
   language,
