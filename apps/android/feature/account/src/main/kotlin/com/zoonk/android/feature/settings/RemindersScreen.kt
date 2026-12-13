@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -219,18 +218,15 @@ private fun ReminderSettings(
     }
 
     if (reminder.quiet) {
-        Row(
-            Modifier
-                .padding(horizontal = LIST_ITEM_INSET)
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.large)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(NOTICE_PADDING),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MarkIcon(R.drawable.ic_pause, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(R.string.reminders_quiet), style = MaterialTheme.typography.bodyMedium)
+        OutlinedCard(Modifier.padding(horizontal = LIST_ITEM_INSET).fillMaxWidth()) {
+            Row(
+                Modifier.padding(NOTICE_PADDING),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MarkIcon(R.drawable.ic_pause, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.reminders_quiet), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 

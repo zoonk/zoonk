@@ -723,11 +723,11 @@
 
   /*
    * An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves.
-   * A task that scrolls inside the window keeps the full width. When its sidebar folds back into
-   * a scrolling page, keep room for the scrollbar that the extra rows can bring.
+   * A sidebar can fold its rows into the page. Keep the same room from the loading screen on,
+   * even when the first step fits in the window.
    */
   :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])),
-  :root:has([data-slot="task-frame"][data-aside]:not([data-fit])) {
+  :root:has([data-aside]) {
     scrollbar-gutter: stable;
   }
 
