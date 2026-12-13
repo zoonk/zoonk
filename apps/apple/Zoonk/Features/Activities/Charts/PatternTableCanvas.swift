@@ -220,7 +220,7 @@ struct PatternTableCanvas: View {
           HStack(spacing: 2) {
             Text(verbatim: stem)
             RoundedRectangle(cornerRadius: 2)
-              .fill(isActive ? Color.vizAccent.opacity(0.25) : .clear)
+              .fill(isActive ? Color.vizAccentSoft : .clear)
               .overlay(alignment: .bottom) {
                 Rectangle().fill(isActive ? Color.vizAccent : Color.mutedForeground)
                   .frame(height: 2)

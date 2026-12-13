@@ -129,7 +129,7 @@ private struct BeforeAfterCanvas: View {
     .accessibilityElement(children: .contain)
 
     if isAfter {
-      card.background(Color.vizAccent.opacity(0.15), in: .rect(cornerRadius: Radius.xl))
+      card.background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.xl))
     } else {
       card.activityBox()
     }

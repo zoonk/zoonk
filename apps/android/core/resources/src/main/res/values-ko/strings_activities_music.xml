@@ -3,8 +3,6 @@
 {
   "activities_music_answer_on_guitar": "b662190de18bd53d73ccb5dc8642f93e0b4c845546e25647b03ce0ac3f137ab8",
   "activities_music_badge_ear_training": "044b2dd9ee9826f2079d00102e2cf2a530f8889aceed16fe0ca96493c40a9b62",
-  "activities_music_badge_play_it": "caa427e4a3ee9aad391898d6dc471c377f6c6fd3b591b5bfef1ec50f3d019c9b",
-  "activities_music_badge_read_listen": "1f0c96988fbc914f7132bbc9e8e7f9c8229ae5812d65cba3c895f51e0285eb6c",
   "activities_music_badge_tap_along": "3eeb80c7ac58cd7b457f6a9b0aa3fe3454493b42328647f72d3016b5d7a247b9",
   "activities_music_bar_notes": "24c15e91faed705da99e8a1b308a6011089cccc71c8b7b9f272f8717c097f883",
   "activities_music_bar_of": "eac9bae69cc5424e6818a11e3633edacb416c790e653bf444a621dfadd953d97",
@@ -86,10 +84,8 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="activities_music_badge_play_it">연주하기</string>
     <string name="activities_music_badge_ear_training">청음 연습</string>
     <!-- Reading music while it plays. -->
-    <string name="activities_music_badge_read_listen">악보 보며 듣기</string>
     <string name="activities_music_badge_tap_along">박자에 맞춰 누르기</string>
     <string name="activities_music_note_sharp">%1$s 샤프</string>
     <string name="activities_music_note_flat">%1$s 플랫</string>
