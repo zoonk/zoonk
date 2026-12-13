@@ -34,6 +34,7 @@ extension EnvironmentValues {
 /// One that needs a subscription looks like any other; tapping its action shows the gate there.
 struct TutorToolOfferCard: View {
   @Environment(\.tutorPlaces) private var places
+  @Environment(\.tutorPrimaryAction) private var primaryAction
   @State private var isGated = false
 
   let offer: Components.Schemas.TutorToolOffer
@@ -60,7 +61,7 @@ struct TutorToolOfferCard: View {
       } else if let action = content.action {
         switch action {
         case .open(let label, let place):
-          let button = Button {
+          Button {
             if content.gate != nil {
               isGated = true
             } else {
@@ -69,13 +70,7 @@ struct TutorToolOfferCard: View {
           } label: {
             label
           }
-
-          // A card that does what the learner just asked for fills its action, as a plan change does.
-          if case .sendGoal = place {
-            button.buttonStyle(.mainAction)
-          } else {
-            button.buttonStyle(.outline)
-          }
+          .buttonStyle(primaryAction?.toolStyle ?? standaloneStyle)
         case .practiceCall(let label):
           Button {
             if case .TutorToolOfferConversationCall(let call) = offer {
@@ -84,7 +79,7 @@ struct TutorToolOfferCard: View {
           } label: {
             label
           }
-          .buttonStyle(.outline)
+          .buttonStyle(primaryAction?.toolStyle ?? .outline)
         }
       }
 
@@ -92,6 +87,11 @@ struct TutorToolOfferCard: View {
         TutorCatalogCourseRow(course: course)
       }
     }
+  }
+
+  private var standaloneStyle: ZoonkButtonStyle {
+    if case .TutorToolOfferStartGoal = offer { return .mainAction }
+    return .outline
   }
 
   private enum Action {
@@ -525,6 +525,8 @@ private struct TutorHomeCountryApply: View {
 /// value, the button and the description leave, what it did takes the description's place, and
 /// VoiceOver lands there.
 private struct TutorApplyCard: View {
+  @Environment(\.tutorPrimaryAction) private var primaryAction
+
   let heading: TutorOfferHeading
   let isApplied: Bool
   let label: Text
@@ -549,7 +551,7 @@ private struct TutorApplyCard: View {
         BusyButton(isBusy: isSaving, action: run) {
           label
         }
-        .buttonStyle(.outline)
+        .buttonStyle(primaryAction?.toolStyle ?? .outline)
       }
 
       if failed {

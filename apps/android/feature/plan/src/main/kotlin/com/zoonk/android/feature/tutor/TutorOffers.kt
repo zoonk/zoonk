@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -611,21 +612,39 @@ private fun OfferIcon(
     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(OFFER_ICON_SIZE * glyphScale()), tint = tint)
 }
 
-/** [filled] for a card that does what the learner just asked for, as a plan change does. */
 @Composable
-private fun OfferButton(
+internal fun OfferButton(
     label: String,
     busy: Boolean = false,
     @DrawableRes icon: Int? = null,
     filled: Boolean = false,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    focusableWhenDisabled: Boolean = false,
     onClick: () -> Unit,
 ) {
     val leadingIcon: (@Composable () -> Unit)? = icon?.let { { ButtonIcon(it) } }
 
-    if (filled) {
-        Button(onClick = onClick, busy = busy, leadingIcon = leadingIcon, size = ButtonSize.Small) { Text(label) }
+    if (LocalTutorActionFilled.current ?: filled) {
+        Button(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            busy = busy,
+            focusableWhenDisabled = focusableWhenDisabled,
+            leadingIcon = leadingIcon,
+            size = ButtonSize.Small,
+        ) { Text(label, textAlign = TextAlign.Center) }
     } else {
-        OutlinedButton(onClick = onClick, busy = busy, leadingIcon = leadingIcon, size = ButtonSize.Small) { Text(label) }
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            busy = busy,
+            focusableWhenDisabled = focusableWhenDisabled,
+            leadingIcon = leadingIcon,
+            size = ButtonSize.Small,
+        ) { Text(label, textAlign = TextAlign.Center) }
     }
 }
 

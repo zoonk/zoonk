@@ -23,7 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +85,13 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
+internal val LocalTutorActionFilled = compositionLocalOf<Boolean?> { null }
+
+private val TutorTurn.showsCards: Boolean get() = answer != null || status != TutorTurn.Status.Running
+
+private val TutorTurn.hasToolOffer: Boolean
+    get() = toolOffer != null && toolOffer !is TutorToolOffer.TutorToolOfferUnknownValue
+
 class TutorRoutes(
     val createAccount: () -> Unit,
     val signIn: () -> Unit,
@@ -117,6 +126,10 @@ internal fun TutorThreadView(
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
     val clock = LocalClock.current
     val today = remember(clock) { LocalDate.now(clock) }
+    val proposal = liveProposal(thread.turns)?.takeIf { vm.goalId != null }
+    val latestOffer = thread.turns.lastOrNull {
+        it.showsCards && (it.hasToolOffer || (proposal?.canApply == true && it.planChange?.id == proposal.id))
+    }
     val days = thread.turns.map { it.day(clock.zone) }
     // A page opens with its hello, dated by the conversation's first day when that wasn't today.
     val firstDay = days.firstOrNull()?.takeIf { page != null && it != today }
@@ -184,7 +197,8 @@ internal fun TutorThreadView(
                 identity = identity,
                 routes = routes,
                 others = thread.turns.count { it.isInProgress && it.id != turn.id },
-                liveProposal = liveProposal(thread.turns)?.id,
+                liveProposal = proposal?.id,
+                latestOffer = turn.id == latestOffer?.id,
                 day = newDay(days[index], days.getOrNull(index - 1))?.let { { DayLabel(it, today) } },
                 inPanel = page == null,
                 newAbout = turn.topic != thread.turns.getOrNull(index - 1)?.topic,
@@ -342,6 +356,7 @@ private fun TurnView(
     routes: TutorRoutes,
     others: Int,
     liveProposal: java.util.UUID?,
+    latestOffer: Boolean,
     day: (@Composable () -> Unit)? = null,
     inPanel: Boolean = true,
     newAbout: Boolean = true,
@@ -356,28 +371,32 @@ private fun TurnView(
         ) {
             Answer(turn, vm, state, routes, others, answerWords(inPanel))
         }
-        if (turn.answer != null || turn.status != TutorTurn.Status.Running) {
+        if (turn.showsCards) {
             val change = turn.planChange
             if (change != null && vm.goalId != null) {
-                TutorPlanChange(
-                    change = change,
-                    deciding = change.id in state.decidingChanges,
-                    failed = change.id in state.failedDecisions,
-                    repriced = change.id in state.repricedChanges,
-                    live = change.id == liveProposal,
-                    lessonId =
-                        when (val scope = vm.scope) {
-                            is TutorScope.Lesson -> scope.lessonId
-                            is TutorScope.Step -> scope.lessonId
-                            is TutorScope.Answer -> scope.lessonId
-                            else -> null
-                        },
-                    onDecide = { vm.decidePlanChange(change, it) },
-                )
+                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && !turn.hasToolOffer)) {
+                    TutorPlanChange(
+                        change = change,
+                        deciding = change.id in state.decidingChanges,
+                        failed = change.id in state.failedDecisions,
+                        repriced = change.id in state.repricedChanges,
+                        live = change.id == liveProposal,
+                        lessonId =
+                            when (val scope = vm.scope) {
+                                is TutorScope.Lesson -> scope.lessonId
+                                is TutorScope.Step -> scope.lessonId
+                                is TutorScope.Answer -> scope.lessonId
+                                else -> null
+                            },
+                        onDecide = { vm.decidePlanChange(change, it) },
+                    )
+                }
             }
             turn.toolOffer?.let { offer ->
                 val (save, apply) = offerWrite(vm, turn.id, offer, currentLocale().language)
-                TutorOffer(offer, routes, save, apply, goalError = vm.goalNotice?.takeIf { it.turnId == turn.id }?.error)
+                CompositionLocalProvider(LocalTutorActionFilled provides latestOffer) {
+                    TutorOffer(offer, routes, save, apply, goalError = vm.goalNotice?.takeIf { it.turnId == turn.id }?.error)
+                }
             }
         }
         state.memoryChanges[turn.id]?.let { changes ->

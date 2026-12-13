@@ -1,5 +1,31 @@
 import SwiftUI
 
+enum TutorPrimaryAction {
+  case tool, change, neither
+
+  @MainActor var toolStyle: ZoonkButtonStyle { self == .tool ? .mainAction : .outline }
+  @MainActor var changeStyle: ZoonkButtonStyle { self == .change ? .mainAction : .outline }
+}
+
+extension EnvironmentValues {
+  @Entry var tutorPrimaryAction: TutorPrimaryAction?
+}
+
+extension TutorTurn {
+  var showsCards: Bool { answer != nil || status != .running }
+
+  var offerAction: TutorPrimaryAction {
+    guard showsCards else { return .neither }
+    if let toolOffer {
+      switch toolOffer {
+      case .TutorToolOfferUnknown: break
+      default: return .tool
+      }
+    }
+    return planChange?.status == .proposed && planChange?.canApply == true ? .change : .neither
+  }
+}
+
 /// Reading the thread is the only request it makes on its own: an answer (paid AI) comes only after
 /// the learner sends something. A `draft` suggestion waits in the composer for the learner's own
 /// send, unless the tap that opened the panel already asked for it.
@@ -215,6 +241,8 @@ private struct TutorConversationView<Header: View>: View {
     case .loaded, .empty:
       let turns = conversation.turns + [conversation.asking].compactMap(\.self)
 
+      let latestOffer = turns.last { $0.offerAction != .neither }
+
       earlierMessages
 
       ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
@@ -231,6 +259,7 @@ private struct TutorConversationView<Header: View>: View {
             turn: turn, conversation: conversation, buddyName: buddyName, isPage: isPage,
             showsTopic: !turn.sharesTopic(with: index > 0 ? turns[index - 1] : nil))
         }
+        .environment(\.tutorPrimaryAction, turn.id == latestOffer?.id ? turn.offerAction : .neither)
         .id(turn.id)
       }
     }
