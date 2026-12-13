@@ -90,6 +90,7 @@ async function vouchesFor({
     )
     .slice(0, MAX_PRODUCT_LINKS);
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A brand's page that doesn't answer just isn't evidence that it links to the product.
   const visited = await Promise.allSettled(pages.map((url) => inspectPage(url)));
 
   return visited.some(

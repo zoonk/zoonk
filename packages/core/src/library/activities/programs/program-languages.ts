@@ -158,7 +158,7 @@ export const PROGRAM_LANGUAGES = {
   },
   python: {
     aliases: ["py", "python3", "py3"],
-    convention: "Use Python's standard library; there is no input().",
+    convention: "Use Python's standard library.",
     fileName: "main.py",
     name: "Python",
     runs: "device",

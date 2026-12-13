@@ -1,10 +1,6 @@
 "use client";
 
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
-import {
-  type NotPlannedReason,
-  type SyllabusSubject,
-} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { CircleMinusIcon, ListPlusIcon } from "lucide-react";
@@ -12,8 +8,7 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { NoticeCard } from "../_components/notice-card";
 import { useChangeSaveFailed } from "../_components/save-error";
-import { useSentenceSpace } from "../_utils/locale";
-import { LearnLink } from "../learn-link";
+import { type NotPlannedReason, type SyllabusSubject } from "./syllabus-types";
 
 /** Each resolves to whether it was saved. */
 export type SubjectActions = {
@@ -70,18 +65,6 @@ function useReasonLine(isModule: boolean) {
               message: "You took this module out of your plan.",
             })
           : t("You took this subject out of your plan.");
-      case "time":
-        return isModule
-          ? t({
-              description:
-                "Why a module isn't in the learner's plan, on a plan that isn't for an exam: their study time goes to modules that matter more first. Followed by a link to change the plan.",
-              message: "This module isn't in your plan. Other modules come first.",
-            })
-          : t({
-              description:
-                "Why a subject isn't in the learner's plan: their study time goes to subjects that matter more first. Followed by a link to change the plan.",
-              message: "This subject isn't in your plan. Other subjects come first.",
-            });
       case "missing":
         return isModule
           ? t({
@@ -103,18 +86,14 @@ function useReasonLine(isModule: boolean) {
 
 export function NotPlannedCallout({
   actions,
-  adjustHref,
   isModule,
   subject,
 }: {
   actions: SubjectActions;
-  adjustHref: string;
   isModule: boolean;
   subject: SyllabusSubject;
 }) {
-  const t = useExtracted();
   const reason = subject.notPlannedReason;
-  const space = useSentenceSpace();
   const line = useReasonLine(isModule)(reason);
 
   if (!line) {
@@ -125,17 +104,7 @@ export function NotPlannedCallout({
     <NoticeCard>
       <CircleMinusIcon aria-hidden="true" />
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <p>
-          {line}
-          {reason === "time" && (
-            <>
-              {space}
-              <LearnLink className="font-medium underline underline-offset-2" href={adjustHref}>
-                {t("Adjust plan")}
-              </LearnLink>
-            </>
-          )}
-        </p>
+        <p>{line}</p>
         {reason === "skipped" && <RestoreButton areas={subject.areas} restore={actions.restore} />}
       </div>
     </NoticeCard>

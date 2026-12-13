@@ -1,13 +1,3 @@
-{
-  "caseId": "en-es-dele-b1-photo",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f2466686fc122ecd57b4f8b161839573edff1f8035e8e39fcf4b3910d89fd590
+size 197

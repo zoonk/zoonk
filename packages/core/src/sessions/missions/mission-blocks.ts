@@ -1,6 +1,6 @@
 import { type StudySessionBlock } from "@zoonk/db";
+import { isOutsidePlanLesson } from "../block-identity";
 import { isMapReview, isRemedialPractice, readBlockPayload } from "../block-payload";
-import { isOutsidePlanLesson } from "../day-block";
 import { type MissionPick } from "./catalog";
 
 function readPayload(block: Pick<StudySessionBlock, "payload"> & { id?: string }) {

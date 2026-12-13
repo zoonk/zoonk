@@ -1,21 +1,3 @@
-{
-  "categories": [
-    "math",
-    "science"
-  ],
-  "description": "O ENEM reúne questões de Matemática, Ciências da Natureza, Ciências Humanas e Linguagens, além de uma redação dissertativo-argumentativa. A preparação começa com porcentagens, proporções e leitura de dados, e avança por funções, estatística, ondas, ecologia, eletricidade, textos e temas das demais áreas para ajudar você a lidar com as questões e tarefas da prova.",
-  "landingPage": {
-    "audience": [
-      "Alunos do ensino médio",
-      "Quem vai prestar o ENEM",
-      "Quem busca vaga pelo Sisu"
-    ],
-    "outcomes": [
-      "Resolver questões de matemática do ENEM",
-      "Resolver questões de Ciências da Natureza",
-      "Responder questões de Linguagens e Ciências Humanas",
-      "Escrever a redação dissertativo-argumentativa do ENEM"
-    ],
-    "valueProposition": "Resolver questões do ENEM e escrever uma redação dissertativo-argumentativa"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b6d4df80e5c282f9acab395c59645d778fe103201bbfee1bb4a570dad61e2348
+size 967

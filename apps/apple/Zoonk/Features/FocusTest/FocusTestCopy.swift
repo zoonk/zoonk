@@ -6,12 +6,12 @@ enum FocusTestCopy {
   static let name = LocalizedStringResource(
     "Focus test", table: "FocusTest", comment: "Title of an exam goal's Focus test")
 
-  /// One subject, or no date, leaves nothing to focus on: the test only finds what to skip.
+  /// One subject leaves nothing to focus on: the test only finds what to skip.
   static func title(findsFocus: Bool) -> LocalizedStringResource {
     findsFocus
       ? LocalizedStringResource(
         "Find what to study most", table: "FocusTest",
-        comment: "What the Focus test does, for an exam with a date and more than one subject")
+        comment: "What the Focus test does, for an exam with more than one subject")
       : LocalizedStringResource("Already know some of this?", table: "FocusTest")
   }
 
@@ -23,7 +23,7 @@ enum FocusTestCopy {
         table: "FocusTest")
       : LocalizedStringResource(
         "This test shows what you already know, so your plan can skip it.", table: "FocusTest",
-        comment: "What the Focus test is and why, for an exam without a date or with one subject")
+        comment: "What the Focus test is and why, for an exam with one subject")
   }
 
   static let start = LocalizedStringResource("Start the test", table: "FocusTest")

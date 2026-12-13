@@ -2,12 +2,13 @@
 
 import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import {
-  type SourceReadStatus,
-  sourceReadStatusSchema,
-} from "@zoonk/core/library/sources/source-contract";
+  GUEST_MAX_UPLOAD_BYTES,
+  type GuestMaterialBound,
+} from "@zoonk/core/library/sources/guest-material-bounds";
+import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
+import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
-import { getUsageRefusal } from "@zoonk/player/questions/lesson-question-usage";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
@@ -16,16 +17,38 @@ import { getWorkflowAuthHeaders, readBrowserSession } from "../workflow/auth-hea
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_UNPROCESSABLE = 422;
+const HTTP_SERVER_ERROR = 500;
 
 const UPLOAD_ACCESS = "private";
+const UPLOAD_TOKENS_PATH = "/v1/uploads/tokens";
 
 function toReadStatus(source: unknown): SourceReadStatus | null {
-  return (
-    sourceReadStatusSchema.safeParse(isJsonObject(source) ? source.readStatus : null).data ?? null
-  );
+  const readStatus = isJsonObject(source) ? source.readStatus : null;
+  return isSourceReadStatus(readStatus) ? readStatus : null;
 }
 
-async function toOutcome(response: Response): Promise<AttachOutcome> {
+const GUEST_BOUNDS = new Set<unknown>(["characters", "pages"] satisfies GuestMaterialBound[]);
+
+function isGuestBound(value: unknown): value is GuestMaterialBound {
+  return GUEST_BOUNDS.has(value);
+}
+
+/** A guest's file past their bounds is refused whole, with the bound it's past. */
+function readGuestBound(body: unknown): GuestMaterialBound | null {
+  const error = isJsonObject(body) ? body.error : null;
+  const details = isJsonObject(error) ? error.details : null;
+  const bound = isJsonObject(details) ? details.bound : null;
+  return isGuestBound(bound) ? bound : null;
+}
+
+/** `title` names what was sent, so a refusal can say it on the item's chip. */
+async function toOutcome({
+  response,
+  title,
+}: {
+  response: Response;
+  title: string;
+}): Promise<AttachOutcome> {
   const body: unknown = await response.json().catch(() => null);
   const source = isJsonObject(body) ? body.source : null;
   const id = getString(source, "id");
@@ -38,7 +61,18 @@ async function toOutcome(response: Response): Promise<AttachOutcome> {
     };
   }
 
-  const refusal = getUsageRefusal(body);
+  const bound = readGuestBound(body);
+
+  if (bound) {
+    return { bound, status: "overBound", title };
+  }
+
+  // Only a refused upload reads its limit, so that reader loads with the refusal.
+  const { data: refusals } = await safeAsync(
+    () => import("@zoonk/player/questions/lesson-question-refusal"),
+  );
+
+  const refusal = refusals?.getUsageRefusal(body);
 
   if (refusal?.kind === "usageLimit") {
     const { availableAt, period, tier } = refusal;
@@ -59,20 +93,33 @@ async function toOutcome(response: Response): Promise<AttachOutcome> {
   }
 }
 
-/** Onboarding's paperclip attaches before the goal exists. */
-type AttachGoal = { goalId?: string };
+/**
+ * Onboarding's paperclip attaches before the goal exists. A free tool's box takes a guest's photo
+ * or page too (`guest`); the goal box still asks a guest for an account first.
+ */
+type AttachGoal = { goalId?: string; guest?: boolean };
 
-async function registerUpload(body: Record<string, string | undefined>): Promise<AttachOutcome> {
+async function registerUpload({
+  body,
+  title,
+}: {
+  body: Record<string, string | undefined>;
+  title: string;
+}): Promise<AttachOutcome> {
   const response = await postFromBrowser({ body, path: "/v1/uploads" });
-  return response ? toOutcome(response) : { status: "failed" };
+  return response ? toOutcome({ response, title }) : { status: "failed" };
 }
 
 export function attachGoalText({
   goalId,
   language,
   text,
-}: AttachGoal & { language: string; text: string }): Promise<AttachOutcome> {
-  return registerUpload({ goalId, kind: "text", language, text });
+  title,
+}: AttachGoal & { language: string; text: string; title?: string }): Promise<AttachOutcome> {
+  return registerUpload({
+    body: { goalId, kind: "text", language, text, title },
+    title: title ?? "",
+  });
 }
 
 export function attachGoalLink({
@@ -80,51 +127,122 @@ export function attachGoalLink({
   language,
   url,
 }: AttachGoal & { language: string; url: string }): Promise<AttachOutcome> {
-  return registerUpload({ goalId, kind: "link", language, url });
+  return registerUpload({ body: { goalId, kind: "link", language, url }, title: url });
+}
+
+/** The same private, single PUT as the native clients. The SDK's uploadPresigned discards non-2xx bodies. */
+async function putFile({
+  file,
+  pathname,
+  response,
+}: {
+  file: File;
+  pathname: string;
+  response: Response;
+}) {
+  const body: unknown = await response.json();
+  const payload = isJsonObject(body) ? body.presignedUrlPayload : null;
+  const delegation = getString(payload, "delegationToken");
+  const signature = getString(payload, "signature");
+  const params = isJsonObject(payload) ? payload.params : null;
+
+  if (!delegation || !signature || !isJsonObject(params)) {
+    return false;
+  }
+
+  const { parseStoreIdFromDelegationToken } = await import("@vercel/blob");
+  const store = parseStoreIdFromDelegationToken(delegation);
+  const url = new URL("https://vercel.com/api/blob/");
+  url.searchParams.set("pathname", pathname);
+
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value !== "string" || !key.startsWith("vercel-blob-")) {
+      return false;
+    }
+
+    url.searchParams.set(key, value);
+  }
+
+  url.searchParams.set("vercel-blob-delegation", delegation);
+  url.searchParams.set("vercel-blob-signature", signature);
+
+  const { data: uploaded } = await safeAsync(() =>
+    fetch(url, {
+      body: file,
+      headers: {
+        "x-api-blob-request-attempt": "0",
+        "x-api-blob-request-id": `${store}:${Date.now()}:${crypto.randomUUID()}`,
+        "x-api-version": "13",
+        "x-vercel-blob-access": UPLOAD_ACCESS,
+        "x-vercel-blob-store-id": store,
+      },
+      method: "PUT",
+    }),
+  );
+
+  if (uploaded && uploaded.status < HTTP_SERVER_ERROR) {
+    return uploaded.ok;
+  }
+
+  // A lost connection or Blob outage still gets the SDK's retries. Reusing the signed
+  // pathname keeps the same allowance claim, even on the learner's last upload.
+  const { uploadPresigned } = await import("@vercel/blob/client");
+
+  const blob = await uploadPresigned(pathname, file, {
+    access: UPLOAD_ACCESS,
+    handleUploadUrl: `${getBrowserApiUrl()}${UPLOAD_TOKENS_PATH}`,
+    headers: await getWorkflowAuthHeaders(),
+  });
+
+  return blob.pathname === pathname;
 }
 
 export async function attachGoalFile({
   file,
   goalId,
+  guest = false,
   language,
 }: AttachGoal & { file: File; language: string }): Promise<AttachOutcome> {
-  // The auth and Blob clients load with the first file, so the screens with a paperclip don't
-  // ship them (Blob's brings a JWT library along).
-  const { data: loaded, error: loadError } = await safeAsync(() =>
-    Promise.all([readBrowserSession(), import("@vercel/blob/client")]),
-  );
+  const { data: result, error } = await safeAsync(() => readBrowserSession());
 
-  if (loadError) {
+  if (error || result.error) {
     return { status: "failed" };
   }
 
-  const [{ data: session }, { uploadPresigned }] = loaded;
+  const session = result.data;
 
-  if (!session || session.user.isAnonymous) {
+  if (!session || (session.user.isAnonymous && !guest)) {
     return { status: "signInRequired" };
   }
 
-  const headers = await getWorkflowAuthHeaders();
+  // Blob refuses a guest's bigger file anyway; saying so first spares the upload and its count.
+  if (session.user.isAnonymous && file.size > GUEST_MAX_UPLOAD_BYTES) {
+    return { bound: "size", status: "overBound", title: file.name };
+  }
+
   const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
 
-  const { data: blob, error } = await safeAsync(() =>
-    uploadPresigned(pathname, file, {
-      access: UPLOAD_ACCESS,
-      handleUploadUrl: `${getBrowserApiUrl()}/v1/uploads/tokens`,
-      headers,
-    }),
-  );
+  const response = await postFromBrowser({
+    body: {
+      payload: { clientPayload: null, multipart: false, pathname },
+      type: "blob.generate-presigned-url",
+    },
+    path: UPLOAD_TOKENS_PATH,
+  });
 
-  if (error) {
+  if (!response?.ok) {
+    return response ? toOutcome({ response, title: file.name }) : { status: "failed" };
+  }
+
+  const { data: uploaded } = await safeAsync(() => putFile({ file, pathname, response }));
+
+  if (!uploaded) {
     return { status: "failed" };
   }
 
   return registerUpload({
-    fileName: file.name,
-    goalId,
-    kind: "file",
-    language,
-    pathname: blob.pathname,
+    body: { fileName: file.name, goalId, kind: "file", language, pathname },
+    title: file.name,
   });
 }
 

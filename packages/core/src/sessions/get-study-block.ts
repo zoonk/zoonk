@@ -17,10 +17,10 @@ import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
-import { isStudyBlockSkipDayOpen } from "./_utils/block-skip";
+import { getSession } from "../users/get-session";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
-import { loadPreparingMockPositions } from "./_utils/preparing-mock-blocks";
+import { practiceSetView } from "./_utils/practice-sets";
 import { parseSessionItem, toSessionQuestion } from "./_utils/session-items";
 import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
@@ -30,6 +30,7 @@ import {
   type BlockPayload,
   type SayItLesson,
   getBlockItemIds,
+  getBlockOrder,
   readBlockPayload,
   readSayItLesson,
 } from "./block-payload";
@@ -67,7 +68,7 @@ function toAskableBlock({
   payload: BlockPayload;
   questions: number;
 }): StudyBlockView {
-  if (!block.checkpoint || block.status === "pending" || questions >= block.questions) {
+  if (!block.checkpoint || questions >= block.questions) {
     return block;
   }
 
@@ -93,6 +94,22 @@ export async function getStudyBlock({
   }
 
   return { detail: await loadStudyBlock(owned), status: "ready" };
+}
+
+/** The learner's own block, for a task's page addressed by the block alone. */
+export async function getOwnStudyBlock(blockId: string): Promise<StudyBlockResult> {
+  const session = await getSession();
+
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  const block = await prisma.studySessionBlock.findFirst({
+    select: { sessionId: true },
+    where: { id: blockId, session: { userId: session.user.id } },
+  });
+
+  return block ? getStudyBlock({ blockId, sessionId: block.sessionId }) : { status: "notFound" };
 }
 
 function loadSayItAnswer({ payload, userId }: { payload: BlockPayload; userId: string }) {
@@ -159,18 +176,6 @@ function coverSayItAnswers({
   }
 }
 
-/** Caller must supply the authorized block snapshot. */
-function getSkipDay(session: Extract<OwnedStudyBlock, { status: "ready" }>["session"], now: Date) {
-  return {
-    dayOpen: isStudyBlockSkipDayOpen({
-      now,
-      session,
-      timeZone: getAnswerTimeZone({ goal: session.goal }),
-    }),
-    goalKind: session.goal?.kind ?? null,
-  };
-}
-
 export async function loadStudyBlock(
   owned: Extract<OwnedStudyBlock, { status: "ready" }>,
 ): Promise<StudyBlockDetail> {
@@ -195,7 +200,6 @@ export async function loadStudyBlock(
     structure,
     blueprint,
     blockedTestOutChapters,
-    preparing,
     sayItAnswer,
   ] = await Promise.all([
     prisma.item.findMany({
@@ -232,7 +236,6 @@ export async function loadStudyBlock(
           userId: owned.userId,
         })
       : new Set<string>(),
-    loadPreparingMockPositions({ ...owned.session, blocks: [owned.block] }),
     loadSayItAnswer({ payload: storedPayload, userId: owned.userId }),
   ]);
 
@@ -285,7 +288,6 @@ export async function loadStudyBlock(
     const row = rows.find((candidate) => candidate.id === itemId);
     const drill = payload.drills.find((candidate) => candidate.itemIds.includes(itemId));
     const capsule = payload.capsules.find((candidate) => candidate.itemIds.includes(itemId));
-    const placement = payload.placementItemIds.includes(itemId);
 
     return item
       ? [
@@ -293,17 +295,21 @@ export async function loadStudyBlock(
             ...toSessionQuestion({
               blockId,
               item,
-              keepsStoredOrder: !payload.shufflesOptions,
-              revealMatchKey: owned.block.kind === "review" && Boolean(capsule) && !placement,
+              ...getBlockOrder(payload),
+              revealMatchKey: owned.block.kind === "review" && Boolean(capsule),
             }),
             answered: answered.get(itemId) ?? null,
             capsuleKey: capsule?.key ?? null,
             citation: row ? toItemCitation(row) : null,
             drill: drill ? toDrillView({ drill, lessons: drillLessons }) : null,
             mistakeId: drill?.mistakeId ?? null,
-            placement,
             quoted: row ? isQuotedItem(row.content) : false,
-            set: row ? toItemSetView({ item: row, reveal: isSetAnswered(row.setId) }) : null,
+            set: practiceSetView({
+              itemId,
+              members: rows,
+              practiceIds: block.kind === "practice" ? payload.itemIds : [],
+              set: row ? toItemSetView({ item: row, reveal: isSetAnswered(row.setId) }) : null,
+            }),
           },
         ]
       : [];
@@ -322,9 +328,7 @@ export async function loadStudyBlock(
         answeredItemIds: new Set(answered.keys()),
         block,
         blockedTestOutChapters,
-        blocks: owned.session.blocks,
-        ...getSkipDay(owned.session, now),
-        preparing: preparing.has(block.position),
+        goalKind: owned.session.goal?.kind ?? null,
         writingTasks: getBlueprintWritingTasks(blueprint),
       }),
       payload,

@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { getOutlineStaleBefore } from "../lookahead/outline-ahead";
+import { getOutlineStaleBefore } from "../lookahead/_utils/lessons-asked";
 import { findPlanFirstLessonId } from "../plans/_utils/plan-first-lesson";
 import { type FollowUp } from "./follow-up-contract";
 import { oweFollowUps } from "./owe-follow-ups";

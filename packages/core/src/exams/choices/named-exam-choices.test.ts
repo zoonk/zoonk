@@ -90,6 +90,10 @@ describe(findNamedChoices, () => {
     expect(
       named({ followUps: [{ answer: "Biología", question: "¿Qué módulos?" }] }, exani),
     ).toStrictEqual([]);
+
+    expect(
+      named({ followUps: [{ answer: "Premedicina", question: "¿Qué módulos?" }] }, exani),
+    ).toStrictEqual([{ group: MODULES, subjects: ["Premedicina"] }]);
   });
 
   it("asks when a typed answer says more than an option, such as a refusal or a doubt", () => {

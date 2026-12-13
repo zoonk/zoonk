@@ -25,11 +25,10 @@ interface MockApi {
         goalId: UUID,
     ): MockOptions?
 
-    /** The run writing a preparing mock's paper: a scheduled one's with [planItemId], else the one last asked for. */
+    /** The run writing the paper of the mock last asked for. */
     suspend fun writing(
         session: AuthenticatedSession,
         goalId: UUID,
-        planItemId: UUID?,
     ): MockWriting
 
     fun generations(
@@ -49,8 +48,7 @@ class LiveMockApi(
     override suspend fun writing(
         session: AuthenticatedSession,
         goalId: UUID,
-        planItemId: UUID?,
-    ) = perform { api.clients(session).exams.getMockWriting(goalId, planItemId) }
+    ) = perform { api.clients(session).exams.getMockWriting(goalId) }
 
     override fun generations(
         session: AuthenticatedSession?,
@@ -80,13 +78,12 @@ class MockStore(
     fun paperWait(
         scope: CoroutineScope,
         goalId: UUID,
-        planItemId: UUID? = null,
     ): MockPaperWait {
         val owner = cache.session.current
         return MockPaperWait(
             scope,
             { namespace -> api.generations(owner, namespace) },
-        ) { owner?.let { api.writing(it, goalId, planItemId) } }
+        ) { owner?.let { api.writing(it, goalId) } }
     }
 
     fun requested(

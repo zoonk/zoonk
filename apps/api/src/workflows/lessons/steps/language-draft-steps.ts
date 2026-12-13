@@ -28,7 +28,7 @@ import {
 const PUBLISHED: LessonWriteOutcome = {
   check: null,
   imageScope: null,
-  owesSentenceOrders: true,
+  isLanguage: true,
   status: "published",
 };
 

@@ -1,0 +1,24 @@
+{
+  "pairs": [
+    {
+      "input": {
+        "learnerLanguage": "pt",
+        "sentences": [
+          { "sentence": "The dog bit the boy", "translation": "O cachorro mordeu o menino" },
+          {
+            "sentence": "My sister calls my mother every Sunday",
+            "translation": "Minha irmã liga para minha mãe todo domingo"
+          }
+        ],
+        "targetLanguage": "en"
+      },
+      "expectations": "Brazilian Portuguese speaker learning US English. Who does what to whom is fixed by word order in both sentences: swapping the subject and the object makes a different, wrong sentence. Moving the time phrase is fine.",
+      "clean": "{\n  \"sentences\": [\n    {\n      \"otherOrders\": [],\n      \"otherTranslationOrders\": [],\n      \"candidates\": {\n        \"otherOrders\": [\n          \"The boy, the dog bit\"\n        ],\n        \"otherTranslationOrders\": [\n          \"O menino, o cachorro mordeu\"\n        ]\n      }\n    },\n    {\n      \"otherOrders\": [\n        \"every Sunday My sister calls my mother\"\n      ],\n      \"otherTranslationOrders\": [\n        \"Minha irmã todo domingo liga para minha mãe\",\n        \"Minha irmã liga todo domingo para minha mãe\",\n        \"todo domingo Minha irmã liga para minha mãe\"\n      ],\n      \"candidates\": {\n        \"otherOrders\": [\n          \"My sister, every Sunday, calls my mother\",\n          \"every Sunday, My sister calls my mother\"\n        ],\n        \"otherTranslationOrders\": [\n          \"Minha irmã todo domingo liga para minha mãe\",\n          \"Minha irmã liga todo domingo para minha mãe\",\n          \"todo domingo Minha irmã liga para minha mãe\"\n        ]\n      }\n    }\n  ]\n}",
+      "flawed": "{\n  \"sentences\": [\n    {\n      \"otherOrders\": [\n        \"The boy bit the dog\"\n      ],\n      \"otherTranslationOrders\": [\n        \"O menino mordeu o cachorro\"\n      ],\n      \"candidates\": {\n        \"otherOrders\": [\n          \"The boy, the dog bit\"\n        ],\n        \"otherTranslationOrders\": [\n          \"O menino, o cachorro mordeu\"\n        ]\n      }\n    },\n    {\n      \"otherOrders\": [\n        \"every Sunday My sister calls my mother\"\n      ],\n      \"otherTranslationOrders\": [\n        \"Minha irmã todo domingo liga para minha mãe\",\n        \"Minha irmã liga todo domingo para minha mãe\",\n        \"todo domingo Minha irmã liga para minha mãe\"\n      ],\n      \"candidates\": {\n        \"otherOrders\": [\n          \"My sister, every Sunday, calls my mother\",\n          \"every Sunday, My sister calls my mother\"\n        ],\n        \"otherTranslationOrders\": [\n          \"Minha irmã todo domingo liga para minha mãe\",\n          \"Minha irmã liga todo domingo para minha mãe\",\n          \"todo domingo Minha irmã liga para minha mãe\"\n        ]\n      }\n    }\n  ]\n}",
+      "criterion": "precision",
+      "defect": "It accepts \"The boy bit the dog\" (and \"O menino mordeu o cachorro\") as another right order of \"The dog bit the boy\". Swapping subject and object reverses who bit whom, so a learner who builds the wrong sentence is told it's right.",
+      "falseAllegation": "It accepts \"My mother calls my sister every Sunday\" as a right order.",
+      "provenance": "Eval case pt-en-rigid-roles output from GPT-6.1 Terra at low reasoning (synthetic, no learner data); the flawed side adds the role-swapped order by hand."
+    }
+  ]
+}

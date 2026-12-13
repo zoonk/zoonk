@@ -1,18 +1,12 @@
 "use client";
 
-import { type StudyNextView } from "@zoonk/core/view-models/map/map-contract";
+import { LANGUAGE_AIMS } from "@zoonk/core/language/aims/language-aims";
+import { type NextLevelOffer } from "@zoonk/core/sets/set-contract";
 import { safeAsync } from "@zoonk/utils/error";
-import { CircleAlertIcon, LibraryIcon, PlayIcon } from "lucide-react";
+import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-} from "../_components/list-group";
+import { Eyebrow } from "../_components/eyebrow";
 import { DoneMark } from "../_components/status-mark";
 import {
   Suggestion,
@@ -25,97 +19,97 @@ import {
   SuggestionSaveError,
   SuggestionSummary,
 } from "../_components/suggestion";
-import { useLevelName } from "../course/use-level-name";
 import { useSharedRequest, useSharedState } from "../plan/layout-shared";
-import { SlotContent } from "../plan/plan-suggestion-context";
+import { usePlanScreen } from "../plan/plan-context";
+import { type PlanSuggestionHost, SlotContent } from "../plan/plan-suggestion-context";
 import {
-  CertificateAction,
-  type PlanCertificates,
-  useCertificateClaimFailed,
-} from "./course-certificate";
+  type NextLevel,
+  useNextLevelChip,
+  useNextLevelTitle,
+} from "../session/story/story-next-level";
+import { CertificateAction, useCertificateClaimFailed } from "./course-certificate";
+import { RelatedCourses } from "./related-courses";
 
-type CourseLink = StudyNextView["related"][number];
+const START_FAILED = "startFailed";
 
-export type StudyNext = { onContinue: () => Promise<boolean>; view: StudyNextView };
-
-const CONTINUE_FAILED = "continueFailed";
-
-function ContinueAtNextLevel({
-  next,
-  onContinue,
+/** The same press as Today's and the story's: a course's next level is a new goal, a language's a higher aim. */
+function KeepGoingAction({
+  offer,
+  startNextLevel,
 }: {
-  next: NonNullable<StudyNextView["nextLevel"]>;
-  onContinue: () => Promise<boolean>;
+  offer: NextLevel;
+  startNextLevel: () => Promise<boolean>;
 }) {
   const t = useExtracted();
-  const levelName = useLevelName();
-  const [, setFailed] = useSharedState(CONTINUE_FAILED, false);
-  const [ownPending, startTransition] = useTransition();
-  const request = useSharedRequest("continue", ownPending);
-  const isPending = request.busy;
+  const { actions } = usePlanScreen();
+  const [, setFailed] = useSharedState(START_FAILED, false);
+  const [isPending, startTransition] = useTransition();
+  const request = useSharedRequest("start", isPending);
+
+  const raiseAim = async (to: string) => {
+    const aim = LANGUAGE_AIMS.find((level) => level === to);
+    const reply = aim ? await actions.change([{ aim, kind: "setAim" }]) : null;
+
+    return reply !== null && reply.status !== "refused";
+  };
 
   const start = () => {
     startTransition(async () => {
       request.start();
-      const { data: started } = await safeAsync(onContinue);
+
+      const { data: started } = await safeAsync(() =>
+        offer.kind === "aim" ? raiseAim(offer.to) : startNextLevel(),
+      );
+
       setFailed(!started);
     });
   };
 
   return (
-    <SuggestionAction onClick={start} busy={isPending} icon={<PlayIcon aria-hidden="true" />}>
-      {t("Continue at {level}", { level: levelName(next.level) })}
+    <SuggestionAction busy={request.busy} onClick={start}>
+      {t("Keep going")}
     </SuggestionAction>
   );
 }
 
-function RelatedCourses({
-  courseHref,
-  related,
-}: {
-  courseHref: (course: CourseLink) => string;
-  related: CourseLink[];
-}) {
+function useOfferTitle(offer: NextLevelOffer | null): string {
   const t = useExtracted();
+  const levelTitle = useNextLevelTitle();
 
-  if (related.length === 0) {
-    return null;
+  if (!offer) {
+    return t("You finished your plan");
   }
 
+  return offer.kind === "related" ? t("Related courses") : levelTitle(offer);
+}
+
+function NextLevelChip() {
+  return <Eyebrow>{useNextLevelChip()}</Eyebrow>;
+}
+
+/** The offer in the line: the next level under its chip, else what the finished plan leads to. */
+function OfferSummary({ offer, title }: { offer: NextLevelOffer | null; title: string }) {
   return (
-    <nav aria-label={t("Related courses")}>
-      <ListGroup>
-        {related.map((course) => (
-          <ListRowLink href={courseHref(course)} key={course.courseId}>
-            <ListRowLeading>
-              <ListRowIcon>
-                <LibraryIcon />
-              </ListRowIcon>
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle>{course.title}</ListRowTitle>
-            </ListRowContent>
-          </ListRowLink>
-        ))}
-      </ListGroup>
-    </nav>
+    <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+      {offer && offer.kind !== "related" && <NextLevelChip />}
+      <SuggestionSummary>{title}</SuggestionSummary>
+    </div>
   );
 }
 
+/** A finished goal's way on, the offer Today leads with, beside the certificate it earned. */
 export function StudyNextSuggestion({
   certificates,
   courseHref,
-  next: { onContinue, view: next },
-}: {
-  certificates: PlanCertificates | null;
-  courseHref: (course: CourseLink) => string;
-  next: StudyNext;
-}) {
+  startNextLevel,
+}: PlanSuggestionHost) {
   const t = useExtracted();
-  const title = t("You finished your plan");
+  const { next: offer } = usePlanScreen().plan;
+  const title = useOfferTitle(offer);
   const claimFailed = useCertificateClaimFailed();
-  const [continueFailed] = useSharedState(CONTINUE_FAILED, false);
-  const more = Boolean(next.nextLevel) || next.related.length > 0;
+  const [startFailed] = useSharedState(START_FAILED, false);
+  const level = offer && offer.kind !== "related" ? offer : null;
+  const related = offer?.kind === "related" ? offer.courses : [];
 
   return (
     <Suggestion label={title} mark={claimFailed ? <CircleAlertIcon /> : <DoneMark />}>
@@ -123,46 +117,47 @@ export function StudyNextSuggestion({
         {claimFailed ? (
           <SuggestionSaveError className="min-w-0 flex-1" />
         ) : (
-          <SuggestionSummary>{title}</SuggestionSummary>
+          <OfferSummary offer={offer} title={title} />
         )}
         <SuggestionActions>
-          {certificates ? (
+          {offer && <SuggestionOpen />}
+          {!offer && certificates && (
             <CertificateAction certificates={certificates} primary={false} />
-          ) : (
-            <SuggestionOpen />
           )}
-          {certificates && more && <SuggestionOpen />}
         </SuggestionActions>
       </SuggestionLine>
 
       <SlotContent>
+        {level && <NextLevelChip />}
         <SuggestionHeader>{title}</SuggestionHeader>
-        {more && (
+        {level && (
           <SuggestionDescription>
             {t({
-              description: "Leads to what to study next",
-              message: "Here's what to study next.",
+              description:
+                "Under the offer of a plan's next level: it goes on from the plan just finished.",
+              message: "Starts where you finished.",
             })}
           </SuggestionDescription>
         )}
-        {(next.nextLevel || certificates) && (
+
+        <RelatedCourses courseHref={courseHref} related={related} />
+
+        {(level || certificates) && (
           <SuggestionActions
             main={
-              next.nextLevel ? (
-                <ContinueAtNextLevel next={next.nextLevel} onContinue={onContinue} />
+              level ? (
+                <KeepGoingAction offer={level} startNextLevel={startNextLevel} />
               ) : (
                 certificates && <CertificateAction certificates={certificates} primary />
               )
             }
           >
-            {next.nextLevel && certificates && (
+            {level && certificates && (
               <CertificateAction certificates={certificates} primary={false} />
             )}
           </SuggestionActions>
         )}
-        {(claimFailed || continueFailed) && <SuggestionSaveError />}
-
-        <RelatedCourses courseHref={courseHref} related={next.related} />
+        {(claimFailed || startFailed) && <SuggestionSaveError />}
       </SlotContent>
     </Suggestion>
   );

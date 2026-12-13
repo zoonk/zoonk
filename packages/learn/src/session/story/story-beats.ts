@@ -19,11 +19,7 @@ type EarnedResult = {
   finishedChapter?: { chapterId: string; title: string } | null;
   /** Keeps its screens apart from another result's. */
   id: string;
-  missions: {
-    completed: Mission["kind"][];
-    fullMeal: { bonus: number; paid: boolean };
-    missions: Mission[];
-  } | null;
+  missions: { completed: Mission["kind"][]; missions: Mission[] } | null;
   reached: Reached;
 };
 
@@ -32,7 +28,6 @@ type LegacyResult = EarnedResult & {
   brainPower: number;
   correct: number;
   netScore: number | null;
-  seconds: number | null;
   taskKind: DoneBeat["taskKind"];
   total: number;
 };
@@ -63,13 +58,12 @@ function getLegacyMilestone(ceremony: EarnedResult["ceremony"]): MilestoneBeat[]
 }
 
 function getLegacyMissions({ id, missions }: Pick<EarnedResult, "id" | "missions">): StoryBeat[] {
-  if (!missions || (missions.completed.length === 0 && !missions.fullMeal.paid)) {
+  if (!missions || missions.completed.length === 0) {
     return [];
   }
 
   return [
     {
-      bonus: { amount: missions.fullMeal.bonus, paid: missions.fullMeal.paid },
       completed: missions.completed,
       id: `missions:${id}`,
       kind: "missions",
@@ -118,7 +112,6 @@ function getLegacyBeats(result: LegacyResult): StoryBeat[] {
       id: `done:${result.id}`,
       kind: "done",
       netScore: result.netScore,
-      seconds: result.seconds,
       taskKind: result.taskKind,
       total: result.total,
     },
@@ -164,11 +157,6 @@ function getStoryBeats({
   return getShownBeats(story?.beats ?? getLegacyBeats(legacy));
 }
 
-/** Whether a missions screen is the day's last mission landing, which is a peak of its own. */
-export function isEveryMissionDone(beat: Extract<StoryBeat, { kind: "missions" }>): boolean {
-  return beat.bonus.paid && beat.offered.every((mission) => mission.status === "done");
-}
-
 /** The one sound a story screen plays when Continue first opens it. */
 export function getBeatSound(beat: StoryBeat): SoundName {
   switch (beat.kind) {
@@ -178,11 +166,13 @@ export function getBeatSound(beat: StoryBeat): SoundName {
       return getEndingBeat(beat.outcome === "won").sound;
     case "level":
     case "chapter":
+    case "setDone":
+    case "nextLevel":
       return "level";
     case "energy":
-      return "mission";
     case "missions":
-      return isEveryMissionDone(beat) ? "level" : "mission";
+    case "week":
+      return "mission";
     case "milestone":
     case "certificate":
       return "fanfare";
@@ -199,7 +189,6 @@ type BlockResult = {
   completedMissions: Mission["kind"][];
   correct: number;
   finishedChapter: LegacyResult["finishedChapter"];
-  fullMeal: { bonus: number; paid: boolean };
   missions: Mission[];
   netScore: number | null;
   reached: Reached;
@@ -207,26 +196,19 @@ type BlockResult = {
   total: number;
 };
 
-/** A session block's story; `seconds` is a lesson's own time, which an older block result lacks. */
+/** A session block's story. */
 export function getBlockStoryBeats({
   result,
-  seconds = null,
   taskKind,
 }: {
   result: BlockResult;
-  seconds?: number | null;
   taskKind: DoneBeat["taskKind"];
 }): StoryBeat[] {
   return getStoryBeats({
     legacy: {
       ...result,
       id: result.blockId,
-      missions: {
-        completed: result.completedMissions,
-        fullMeal: result.fullMeal,
-        missions: result.missions,
-      },
-      seconds,
+      missions: { completed: result.completedMissions, missions: result.missions },
       taskKind,
     },
     story: result.story,
@@ -239,7 +221,6 @@ type LessonResult = {
   certificates: readonly OwnedCertificateFacts[];
   finishedChapter: LegacyResult["finishedChapter"];
   reached: Reached;
-  seconds: number;
   story?: CompletionStory;
   studyBlock: BlockResult | null;
 };
@@ -265,7 +246,6 @@ export function getLessonStoryBeats({
         story: block.story ?? result.story,
         total: answers.total,
       },
-      seconds: result.seconds,
       taskKind: "learn",
     });
   }
@@ -281,7 +261,6 @@ export function getLessonStoryBeats({
       missions: null,
       netScore: null,
       reached: result.reached,
-      seconds: result.seconds,
       taskKind: "learn",
       total: answers.total,
     },

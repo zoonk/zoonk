@@ -107,16 +107,8 @@ export const accountDataExportSchema = z
       })
       .meta({ description: "Brain Power and Energy totals, daily totals and the learning ledger" }),
     start: z
-      .object({
-        drafts: rowsSchema,
-        instrumentWaitlist: rowsSchema,
-        sources: rowsSchema,
-        suggestedGoals: rowsSchema,
-      })
-      .meta({
-        description:
-          "Goals typed before a plan, goals suggested from earlier courses, added sources and instrument waitlists",
-      }),
+      .object({ drafts: rowsSchema, instrumentWaitlist: rowsSchema, sources: rowsSchema })
+      .meta({ description: "Goals typed before a plan, added sources and instrument waitlists" }),
     study: z
       .object({ examResults: rowsSchema, mockExams: rowsSchema, sessions: rowsSchema })
       .meta({ description: "Study sessions with their blocks, mock exams and exam results" }),

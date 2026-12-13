@@ -1,9 +1,6 @@
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { z } from "zod";
-
-export const LEVEL_WINDOW_ANSWERS = 20;
-export const RISE_ACCURACY = 0.85;
-export const DROP_ACCURACY = 0.5;
+import { DROP_ACCURACY, LEVEL_WINDOW_ANSWERS, RISE_ACCURACY } from "./level-window";
 
 const closedWindowSchema = z.object({
   at: z.iso.datetime(),

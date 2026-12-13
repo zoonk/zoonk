@@ -1,6 +1,6 @@
 import "server-only";
 import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
-import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../daily-minutes";
+import { isPathOperation } from "../path/path-operations";
 import { type PlanOperation } from "../plan-contract";
 import {
   type OpenDeepening,
@@ -15,7 +15,6 @@ import { withTopicPart } from "./focus-topic-part";
 import { type PlanContext } from "./plan-context";
 import { loadSkillHeadings, toPlanEditInput } from "./plan-edit-input";
 import { loadPlanMemory } from "./plan-memory";
-import { getPlanSummaryBasis, readFreshPlanSummary } from "./plan-summary";
 import { toTopicSkills } from "./plan-topics";
 
 type PlanEdit = Awaited<ReturnType<typeof interpretPlanEdit>>;
@@ -31,9 +30,7 @@ type WordOperation = PlanEdit["data"]["operations"][number];
 
 function describeDeferred(operation: WordOperation): string[] {
   if (operation.kind === "addTopics") {
-    return operation.topics.map(({ name }) =>
-      describeTopic({ name, startDate: operation.startDate }),
-    );
+    return operation.topics.map(({ name }) => describeTopic(name));
   }
 
   if (operation.kind === "addExamStrategy") {
@@ -46,15 +43,15 @@ function describeDeferred(operation: WordOperation): string[] {
     ];
   }
 
-  return [describePlanOperation(operation)];
+  return isPathOperation(operation, "exam") ? [describePlanOperation(operation)] : [];
 }
 
-function describeTopic({ name, startDate }: { name: string; startDate: string | null }) {
-  return startDate ? `add lessons on ${name} starting on ${startDate}` : `add lessons on ${name}`;
+function describeTopic(name: string) {
+  return `add lessons on ${name}`;
 }
 
-function describePlannedTopic({ date, title }: PlannedTopic) {
-  return date ? `${title} is already scheduled on ${date}` : `${title} is already in the plan`;
+function describePlannedTopic({ title }: PlannedTopic) {
+  return `${title} is already in the plan`;
 }
 
 async function resolveTopicEdits({
@@ -83,10 +80,10 @@ async function resolveTopicEdits({
     return {
       leftOut: candidates
         .filter((candidate) => candidate !== deepest)
-        .map(({ edit, target, topic }) =>
+        .map(({ target, topic }) =>
           target && "plannedTopic" in target
             ? describePlannedTopic(target.plannedTopic)
-            : describeTopic({ name: topic.name, startDate: edit.startDate }),
+            : describeTopic(topic.name),
         ),
       operations,
     };
@@ -96,12 +93,8 @@ async function resolveTopicEdits({
   const grouped = Map.groupBy(newTopics, ({ edit }) => edit);
 
   const additions = await Promise.all(
-    [...grouped].map(async ([edit, entries]): Promise<PlanOperation[]> => {
-      const skills = await toTopicSkills({
-        context,
-        startDate: edit.startDate,
-        topics: entries.map(({ topic }) => topic),
-      });
+    [...grouped].map(async ([, entries]): Promise<PlanOperation[]> => {
+      const skills = await toTopicSkills({ context, topics: entries.map(({ topic }) => topic) });
 
       return skills.length > 0 ? [{ kind: "addSkills", skills }] : [];
     }),
@@ -150,10 +143,6 @@ async function toPlanOperations({
 
     const objective = explicit.objective ?? revised?.objective ?? target.anchor.title;
 
-    const payFrom = explicit.clearDonorRestriction
-      ? undefined
-      : (explicit.payFrom ?? revised?.payFrom);
-
     return {
       leftOut: edit.data.operations
         .filter((operation) => operation !== explicit)
@@ -164,7 +153,6 @@ async function toPlanOperations({
           count: explicit.lessons ?? (revised?.lessonIds.length || undefined),
           lesson: target,
           objective,
-          payFrom,
         }),
       ],
     };
@@ -199,7 +187,7 @@ async function toPlanOperations({
         return withTopicPart({ context, operation, request });
       }
 
-      return operation;
+      return isPathOperation(operation, context.goal.kind) ? operation : undefined;
     }),
   );
 
@@ -229,17 +217,12 @@ export async function interpretPlanWords({
     loadSkillHeadings(context),
   ]);
 
-  const summary = readFreshPlanSummary({
-    basis: getPlanSummaryBasis(context),
-    value: context.plan.summary,
-  });
+  const skills = context.state.graph.extraSkills?.map((skill) => skill.skillId) ?? [];
 
-  const examStrategy = summary?.advice.extraOffer?.operations.find(
-    (operation) => operation.kind === "setExtras",
-  );
+  const examStrategy =
+    skills.length > 0 ? { kind: "setExtras" as const, skillIds: skills } : undefined;
 
   const edit = await interpretPlanEdit({
-    dailyMinutesLimits: { max: MAX_PICKABLE_DAILY_MINUTES, min: MIN_DAILY_MINUTES },
     examStrategyOffered: examStrategy !== undefined,
     ...toPlanEditInput({ context, headings, lesson, open }),
     memory,

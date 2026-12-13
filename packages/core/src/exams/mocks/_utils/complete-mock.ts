@@ -1,14 +1,15 @@
 import { prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import "server-only";
 import { trackLearnerEvents } from "../../../analytics/track-learner-event";
+import "server-only";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { loadSkillsToRelearn } from "../../../learner/_utils/load-skill-claims";
+import { restorePathLessons } from "../../../learner/_utils/restore-path-lessons";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
-import { bringBackMissedLessons } from "../../../plans/bring-back-missed-lessons";
-import { replanAfterMock } from "../../../plans/replan-after-mock";
+import { grantGlasses } from "../../../milestones/grant-glasses";
+import { replanPathAfterMock } from "../../../plans/path/replan-path-after-mock";
 import { loadPreparationInputs } from "../../../preparation/_utils/load-preparation-inputs";
 import { measurePreparation } from "../../../preparation/section-preparation";
 import { readBlockPayload } from "../../../sessions/block-payload";
@@ -45,7 +46,7 @@ async function measureGoalPreparation({
   return measurePreparation({ ...inputs, asOf: now }).value;
 }
 
-/** Only a placement mock reads these here; any other mock's re-plan reads its own (`replanAfterMock`). */
+/** Only a placement mock reads these here; any other mock's path refresh reads its own. */
 async function loadMockSkillsToRelearn(mock: MockSitting): Promise<Set<string>> {
   if (!mock.goalId || mock.conditions.purpose !== "placement") {
     return new Set();
@@ -182,34 +183,30 @@ async function trackCompletion({
 async function replanForMock({
   graded,
   mock,
-  timeZone,
   toRelearn,
 }: {
   graded: readonly GradedMockAnswer[];
   mock: MockSitting;
-  timeZone: string;
   toRelearn: ReadonlySet<string>;
-}): Promise<string[]> {
+}): Promise<void> {
   if (!mock.goalId) {
-    return [];
+    return;
   }
 
   const now = new Date();
 
   if (mock.conditions.purpose !== "placement") {
-    return replanAfterMock({ goalId: mock.goalId, mockId: mock.id, now, timeZone });
+    await replanPathAfterMock({ goalId: mock.goalId, mockId: mock.id, now });
+    return;
   }
 
-  await bringBackMissedLessons({
+  await restorePathLessons({
     goalId: mock.goalId,
     now,
     skillIds: graded.flatMap((answer) =>
       answer.outcome !== "right" && toRelearn.has(answer.skill.id) ? [answer.skill.id] : [],
     ),
-    timeZone,
   });
-
-  return [];
 }
 
 export async function completeMock({
@@ -250,8 +247,14 @@ export async function completeMock({
   });
 
   const finished = await writeLearnerChange({ userId: mock.userId }, async (tx) => {
+    const glasses = await grantGlasses(tx, { glasses: "goggles", userId: mock.userId });
+
     const { count } = await tx.mockExam.updateMany({
-      data: { finishedAt: new Date(), result: { ...result, reached }, status: "finished" },
+      data: {
+        finishedAt: new Date(),
+        result: { ...result, ...(glasses && { glasses }), reached },
+        status: "finished",
+      },
       where: { id: mock.id, status: "active" },
     });
 
@@ -294,10 +297,10 @@ export async function completeMock({
     return result;
   }
 
-  const movedTopics = await replanForMock({ graded, mock, timeZone, toRelearn });
+  await replanForMock({ graded, mock, toRelearn });
 
   revalidateCacheTags([getLearnerModelCacheTag(mock.userId)]);
   await trackCompletion({ graded, mock, result });
 
-  return movedTopics.length > 0 ? { ...result, movedTopics } : result;
+  return result;
 }

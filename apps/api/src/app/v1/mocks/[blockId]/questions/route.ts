@@ -3,6 +3,7 @@ import { tutorQuestionRoutes } from "@/lib/tutor-question-routes";
 
 const routes = tutorQuestionRoutes({
   pathSchema: mockPathParamsSchema,
+  route: "/v1/mocks/[blockId]/questions",
   toTarget: ({ blockId }) => ({ blockId, kind: "mock" }),
 });
 

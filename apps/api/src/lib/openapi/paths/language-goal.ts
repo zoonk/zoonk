@@ -20,10 +20,8 @@ import {
   goalMistakePatternSchema,
   languageLevelTestGenerationSchema,
   languageLevelTestResultSchema,
-  languageLevelTestSpokenResultSchema,
   languageUnitPathParamsSchema,
   languageUnitQuerySchema,
-  levelTestSpokenAnswerRequestSchema,
   mistakePatternPathParamsSchema,
 } from "../schemas/language";
 import { goalPathParamsSchema } from "../schemas/paths";
@@ -31,13 +29,11 @@ import {
   conflictResponse,
   jsonResponse,
   notFoundResponse,
-  smallAiHelpRefusalResponses,
   unauthorizedResponse,
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
-import { languageLevelTestOutPaths } from "./language-level-test-outs";
 
 const readErrors = {
   "400": validationErrorResponse,
@@ -135,29 +131,6 @@ const levelTestPaths = {
       summary: "Finish the language level test",
     },
   },
-  [`${levelTestPath}/spoken-answers`]: {
-    post: {
-      ...common,
-      deprecated: true,
-      description: "Retired operation for recordings from older versions of the level test.",
-      operationId: "answerLanguageLevelTestOutLoud",
-      requestBody: {
-        content: { "multipart/form-data": { schema: levelTestSpokenAnswerRequestSchema } },
-        required: true,
-      },
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "200": jsonResponse(
-          languageLevelTestSpokenResultSchema,
-          "What we heard and what comes next",
-        ),
-        "409": conflictResponse,
-        ...smallAiHelpRefusalResponses,
-        ...readErrors,
-      },
-      summary: "Say the level test's sentence",
-    },
-  },
 };
 
 export const languageGoalPaths = {
@@ -176,7 +149,7 @@ export const languageGoalPaths = {
     get: {
       ...common,
       description:
-        "A language goal's Progress: each skill's CEFR level with how it moved since the level test, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
+        "A language goal's Progress: each skill's CEFR level with how it moved since the learner started, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
       operationId: "getLanguageProgress",
       requestParams: { path: goalPathParamsSchema },
       responses: {
@@ -243,7 +216,6 @@ export const languageGoalPaths = {
     },
   },
   ...levelTestPaths,
-  ...languageLevelTestOutPaths,
   "/language-units/{chapterId}": {
     get: {
       ...common,

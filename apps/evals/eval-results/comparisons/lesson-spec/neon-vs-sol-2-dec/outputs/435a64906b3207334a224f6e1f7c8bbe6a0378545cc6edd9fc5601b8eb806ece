@@ -1,11 +1,3 @@
-
-      - MUST be in US English
-      - The app can't run C++, so no codeRunner or codeTracer. Practice still uses real C++ code: predicting what a program does or reports in checks, finding the wrong line in a worked answer (findError), or ordering a minimal program's lines (processOrder) only when they have exactly one valid order
-      - A regression to avoid (production, 26 Nov 2026): a 13-screen plan of only explanations and choice checks about `int main() { return 0; }`, with an explanation for each symbol (the braces, the parentheses, `int`, the semicolon). One screen per symbol, with nothing the learner does with the program, is the regression
-    
-
-  - The skill is something the learner does, so practice lets them do it: the practice right after a worked example, or the application, is the activity whose template grades what the learner produces, and checks keep recall in a situation, judging statements, deciding and spotting a mistake
-  - Doing the skill takes the place of a check, never screens on top of a full plan: the plan stays about 3 minutes and within 5 to 16 screens, with no activity that only decorates
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): skills, and screens with a kind, skill indexes, a brief for the writer, an optional visual and an activity template id where the plan names one
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
+version https://git-lfs.github.com/spec/v1
+oid sha256:435a64906b3207334a224f6e1f7c8bbe6a0378545cc6edd9fc5601b8eb806ece
+size 1516

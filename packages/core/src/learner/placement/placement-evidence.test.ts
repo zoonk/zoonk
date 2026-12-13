@@ -3,7 +3,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
+import { changeGoalPath } from "../../plans/change-goal-plan";
 import { PLAN_SHOWN, examTestGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { lowGuessTapItems } from "../_test-utils/placement-tap-items";
 import { loadEvidence, loadSeenPlacementItems } from "./_utils/placement-evidence";
@@ -27,7 +27,6 @@ describe("diagnostic progress outside the recent model evidence window", () => {
         .map((item, index) =>
           attemptFixture({
             answeredAt: new Date(at.getTime() + index),
-            durationMs: index === 4 ? 900_000 : 120_000,
             isPlacement: true,
             itemId: item.id,
             skillId: item.skillId,
@@ -42,7 +41,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
       await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
     );
 
-    expect(saved?.summary).toMatchObject({ asked: 1, paceMs: 132_000 });
+    expect(saved?.summary).toMatchObject({ asked: 1 });
 
     await prisma.attempt.createMany({
       data: Array.from({ length: 1000 }, (_, index) => ({
@@ -65,9 +64,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
     expect(read.evidence).toHaveLength(1005);
     expect(read.placementAnswers).toHaveLength(5);
 
-    expect(read.testSkills).toMatchObject([
-      { answered: 5, paceAnswers: 5, paceDurationMs: 660_000 },
-    ]);
+    expect(read.testSkills).toMatchObject([{ answered: 5, dontKnow: 0 }]);
 
     const answered = await loadSeenPlacementItems({
       itemIds: items.map((item) => item.id),
@@ -88,7 +85,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
       await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
     );
 
-    expect(after?.summary).toMatchObject({ asked: 1, paceMs: 132_000, unasked: 0 });
+    expect(after?.summary).toMatchObject({ asked: 1, unasked: 0 });
   });
 });
 
@@ -156,11 +153,7 @@ describe("a finished Focus test after later study", () => {
 
     for (const kind of ["skipAreas", "restoreAreas"] as const) {
       // oxlint-disable-next-line no-await-in-loop -- Restore follows the persisted skip.
-      await changeGoalPlan({
-        goalId: goal.id,
-        input: { operations: [{ areas: ["Math"], kind }] },
-        trackAnalytics: false,
-      });
+      await changeGoalPath({ goalId: goal.id, input: { operations: [{ areas: ["Math"], kind }] } });
     }
 
     const read = await getGoalPlacement({ goalId: goal.id });

@@ -578,8 +578,9 @@
 
     func body(content: Content) -> some View {
       if LayoutCapture.isOn {
-        content.anchorPreference(key: LayoutTypeKey.self, value: .bounds) {
-          [LayoutTypeKey.Entry(style: style, bounds: $0)]
+        // Added after the roles set inside, which draw their text: an equal frame takes the first.
+        content.transformAnchorPreference(key: LayoutTypeKey.self, value: .bounds) {
+          $0.append(LayoutTypeKey.Entry(style: style, bounds: $1))
         }
       } else {
         content
@@ -669,6 +670,7 @@
         "version": 2,
         "measuredRules": ["one-height"],
         "notMeasurable": [
+          "centered-lines": "SwiftUI doesn't expose a text's alignment or where its lines sit",
           "line-end": "SwiftUI Text.Layout doesn't expose resolved strings",
           "lone-word": "SwiftUI Text.Layout doesn't expose resolved strings",
           "cut":
@@ -683,7 +685,6 @@
         "scale": window.screen.scale,
         "activeSurface": writer.activeSurface,
         "elements": elements,
-        "build": buildStamp,
         "measured": LayoutCounts.of(elements),
       ]
     }
@@ -709,18 +710,6 @@
         "contentSize": traits.preferredContentSizeCategory.rawValue,
         "scheme": traits.userInterfaceStyle == .dark ? "dark" : "light",
       ]
-    }
-
-    /// Written by the Debug build's "Stamp Debug Build" phase (`scripts/stamp-debug-build.sh`).
-    private static var buildStamp: Any {
-      guard let url = Bundle.main.url(forResource: "build-stamp", withExtension: "json"),
-        let data = try? Data(contentsOf: url),
-        let stamp = try? JSONSerialization.jsonObject(with: data)
-      else {
-        return ["commit": "unknown"]
-      }
-
-      return stamp
     }
   }
 

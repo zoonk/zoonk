@@ -1,12 +1,10 @@
 package com.zoonk.android.feature.pattern
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -17,8 +15,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.feature.player.SessionSteps
-import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -62,10 +58,9 @@ class PatternScreenshots {
         sheet: Boolean = false,
         fold: Boolean = false,
         direction: LayoutDirection = LayoutDirection.Ltr,
-        steps: SessionSteps? = null,
         play: () -> Unit = {},
     ) {
-        val viewModel = patternViewModel(steps = steps)
+        val viewModel = patternViewModel()
         viewModel.begin(pattern(kind, translated = translated))
 
         rule.setContent {
@@ -247,26 +242,6 @@ class PatternScreenshots {
     fun bookResultAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         show("result-book-font200", fold = true, play = ::finish)
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneResultContinueFailed() = resultContinueFailed("result-continue-failed-phone")
-
-    @Test
-    @Config(qualifiers = "w852dp-h1030dp-night-xhdpi")
-    fun bookResultContinueFailedAtTwiceTheFontSize() {
-        RuntimeEnvironment.setFontScale(2f)
-        resultContinueFailed("result-continue-failed-book-font200", fold = true)
-    }
-
-    private fun resultContinueFailed(
-        name: String,
-        fold: Boolean = false,
-    ) = show(name, dark = fold, fold = fold, steps = FailingSessionContinuation()) {
-        finish()
-        rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
-        rule.onNodeWithText(appString(R.string.player_next_step_failed)).assertIsDisplayed()
     }
 
     private fun finish() {

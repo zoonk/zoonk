@@ -13,4 +13,4 @@ async function getCurrentUserAllowance() {
   return NextResponse.json({ ...allowance, resets: { day: allowance.resets.day.toISOString() } });
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserAllowance);
+export const GET = withApiErrorBoundary("/v1/me/allowance", getCurrentUserAllowance);

@@ -1,0 +1,1 @@
+export const COMPLETED_LESSON_PAGE_SIZE = 50;

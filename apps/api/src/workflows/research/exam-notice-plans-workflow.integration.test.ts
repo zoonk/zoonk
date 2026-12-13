@@ -59,7 +59,7 @@ describe(examNoticePlansWorkflow, () => {
       `ALTER TABLE plans ADD CONSTRAINT blocked_notice_repair CHECK (id <> '${blocked.id}' OR input_version <= ${blocked.inputVersion}) NOT VALID`,
     );
 
-    const log = vi.spyOn(logger, "logError");
+    const reports = vi.spyOn(logger, "reportFailure");
 
     try {
       const run = await start(examNoticePlansWorkflow, [{ examBlueprintId: blueprint.id }]);
@@ -74,9 +74,9 @@ describe(examNoticePlansWorkflow, () => {
         prisma.plan.findUniqueOrThrow({ where: { id: later.id } }),
       ).resolves.toMatchObject({ graph: { skills: [kept] } });
 
-      expect(log).toHaveBeenCalledWith(
-        expect.stringContaining("notice"),
-        expect.objectContaining({ blueprintId: blueprint.id, goalId: first!.id }),
+      expect(reports).toHaveBeenCalledWith(
+        "Repairing a goal's plan from its notice failed",
+        expect.objectContaining({ details: { examBlueprintId: blueprint.id, goalId: first!.id } }),
       );
 
       const world = await getWorld();
@@ -95,7 +95,7 @@ describe(examNoticePlansWorkflow, () => {
         }),
       );
     } finally {
-      log.mockRestore();
+      reports.mockRestore();
       await prisma.$executeRaw`ALTER TABLE plans DROP CONSTRAINT blocked_notice_repair`;
     }
   });

@@ -1,14 +1,35 @@
-import { type Page } from "@playwright/test";
+import { type Page, expect } from "@playwright/test";
 import { scenarioField } from "./evidence.mts";
 import { type Step } from "./shape.mts";
 
 export const STEP_TIMEOUT_MS = 15_000;
 
+async function followStory({ page, title }: { page: Page; title: string }) {
+  const heading = page.getByRole("heading", { level: 1 }).filter({ visible: true }).first();
+  const target = page.getByRole("heading", { exact: true, level: 1, name: title });
+  const onward = page.getByRole("button", { name: /^(?:Continue|Not now)$/u });
+
+  await expect(async () => {
+    if (await target.isVisible()) {
+      return;
+    }
+
+    const before = await heading.textContent({ timeout: 1000 });
+    await onward.click({ timeout: 1000 });
+    await expect(heading).not.toHaveText(before ?? "", { timeout: 5000 });
+    await expect(target).toBeVisible({ timeout: 1 });
+  }).toPass({ intervals: [0], timeout: STEP_TIMEOUT_MS });
+}
+
 async function take(page: Page, step: Step) {
   if ("click" in step) {
+    // A tab says how many it holds after its name, so its name ends in that count.
+    const tab = new RegExp(`^${RegExp.escape(step.click)} \\d+$`, "u");
+
     const named = page
       .getByRole("button", { exact: true, name: step.click })
-      .or(page.getByRole("link", { exact: true, name: step.click }));
+      .or(page.getByRole("link", { exact: true, name: step.click }))
+      .or(page.getByRole("link", { name: tab }));
 
     await named
       .or(page.getByText(step.click, { exact: true }))
@@ -25,6 +46,8 @@ async function take(page: Page, step: Step) {
     await page.waitForTimeout(step.pause);
   } else if ("press" in step) {
     await page.keyboard.press(step.press);
+  } else if ("storyTo" in step) {
+    await followStory({ page, title: step.storyTo });
   } else if ("fill" in step) {
     await scenarioField(page, step.fill.field).filter({ visible: true }).fill(step.fill.value);
   } else {

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "./divided-rows.css";
 @import "./hand-marks.css";
 @import "./hit-area.css";
@@ -9,9 +9,6 @@
 @import "tw-animate-css";
 
 @plugin "@tailwindcss/typography";
-
-@source "../../../apps/**/src/**/*.{ts,tsx}";
-@source "../../../**/src/**/*.{ts,tsx}";
 
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
@@ -291,6 +288,7 @@
   --page-bottom: 0px;
   --page-dock: 0px;
   --page-safe-bottom: env(safe-area-inset-bottom);
+  --tab-bar-height: calc(4rem + 1px + env(safe-area-inset-bottom));
 
   /*
    * A field, a select, a chip, a row and the button beside them are 44px where a finger presses
@@ -506,12 +504,6 @@
     --viz-step-5: oklch(0.87 0.1 182);
     --belt-black: var(--color-neutral-700);
   }
-}
-
-/* While a dialog, sheet or menu is open, Enter answers only what's in it: Base UI marks the rest `data-base-ui-inert`, and a dialog under another one `data-nested-*-open`. So the ⏎ of a main action under it isn't drawn. */
-:is([data-base-ui-inert], [data-nested-dialog-open], [data-nested-drawer-open])
-  [data-slot="key-hint"] {
-  display: none;
 }
 
 [data-code-visual] span[style] {
@@ -734,7 +726,7 @@
    * A lesson or task fills the window and scrolls inside itself, so it keeps the whole width, also
    * when it opens over a page (`data-task-layer`).
    */
-  :root:has([data-slot="learn-shell"]):not([data-task-layer]) {
+  :root:has([data-slot="learn-shell"]):not(:has([data-task-layer])) {
     scrollbar-gutter: stable;
   }
 
@@ -746,6 +738,15 @@
    */
   :root:has([data-slot="bottom-bar"]):not(:has([data-slot="bottom-bar"]:focus-within)) {
     scroll-padding-bottom: calc(2.75rem + 3 * var(--spacing-frame) + var(--page-safe-bottom));
+  }
+
+  /* On a phone the bar rests on the tab bar, which the shell docks below the root's reach. */
+  @media (width < 64rem) {
+    :root:has([data-slot="bottom-bar"]):has([data-slot="learn-bottom-navigation"]):not(
+        :has([data-slot="bottom-bar"]:focus-within)
+      ) {
+      scroll-padding-bottom: calc(2.75rem + 3 * var(--spacing-frame) + var(--tab-bar-height));
+    }
   }
 
   * {
@@ -883,6 +884,41 @@
  */
 @utility bar-actions {
   @variant max-lg {
+    @container bottom-bar (width < 18rem) {
+      &[data-slot="question-actions"] {
+        gap: 8px;
+
+        & > [data-slot="bottom-bar-back"] > *,
+        & > [data-slot="bottom-bar-ask"] > * {
+          width: max(44px, 1.75rem);
+          height: auto;
+          min-height: max(44px, 1.75rem);
+          align-self: stretch;
+        }
+
+        & > [data-slot="question-main-action"],
+        & > [data-slot="bottom-bar-secondary"] > [data-slot="question-dont-know"] {
+          padding: 8px;
+          height: auto;
+          min-height: 44px;
+        }
+
+        & > [data-slot="question-main-action"]:has(> [data-slot="key-hint"]) {
+          & > [data-slot="key-hint"] {
+            display: none;
+          }
+
+          & > [data-slot="busy-spinner"] {
+            display: flex;
+          }
+
+          &:is([aria-busy="true"], [data-held], :has([data-busy])) > [data-slot="busy-content"] {
+            opacity: 0;
+          }
+        }
+      }
+    }
+
     & > :not([data-size^="icon"], .contents),
     & > .contents:not([data-slot="bottom-bar-ask"]) > :not([data-size^="icon"]) {
       flex-grow: 1;

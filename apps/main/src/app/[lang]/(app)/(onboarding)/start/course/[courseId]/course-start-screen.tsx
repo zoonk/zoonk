@@ -9,7 +9,7 @@ import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { hasAccount } from "@/components/public/no-account-note";
 import { type CourseStartFailure, useCourseStart } from "@/components/public/use-course-start";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
-import { CHAPTER_PARAM, LOCALE_FIELD, MINUTES_PARAM } from "@/lib/public/public-hrefs";
+import { CHAPTER_PARAM, LOCALE_FIELD } from "@/lib/public/public-hrefs";
 import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -38,7 +38,6 @@ import { useId, useState } from "react";
 type StartTarget = {
   chapter: { id: string; title: string } | null;
   course: { id: string; quickTestMinutes: number; title: string };
-  dailyMinutes: number | null;
   languageNote: string | null;
 };
 
@@ -93,7 +92,7 @@ function StartHeading({
   course,
   gate,
   languageNote,
-}: Omit<StartTarget, "dailyMinutes"> & { asksLevel: boolean; gate: LimitWords | null }) {
+}: StartTarget & { asksLevel: boolean; gate: LimitWords | null }) {
   const t = useExtracted();
 
   if (gate) {
@@ -118,9 +117,7 @@ function StartHeading({
         <OnboardingSubject>{course.title}</OnboardingSubject>
         <OnboardingTitle>{chapter.title}</OnboardingTitle>
         <OnboardingDescription>
-          {t(
-            "Your plan starts at this chapter and follows the course from there, in the time you have each day.",
-          )}
+          {t("Your plan starts at this chapter and follows the course from there.")}
         </OnboardingDescription>
       </OnboardingHeading>
     );
@@ -140,7 +137,7 @@ function StartHeading({
     <OnboardingHeading>
       <OnboardingTitle>{course.title}</OnboardingTitle>
       <OnboardingDescription>
-        {languageNote ?? t("Your plan follows this course, in the time you have each day.")}
+        {languageNote ?? t("Your plan follows this course.")}
       </OnboardingDescription>
     </OnboardingHeading>
   );
@@ -151,7 +148,6 @@ function CourseStartForm({
   children,
   chapter,
   course,
-  dailyMinutes,
   initialFailure,
   languageNote,
   level,
@@ -171,7 +167,6 @@ function CourseStartForm({
   const { failure, pending, start, startWithLevel } = useCourseStart({
     chapterId: chapter?.id,
     courseId: course.id,
-    dailyMinutes,
     initialFailure,
   });
 
@@ -230,16 +225,6 @@ function CourseStartForm({
         <input name="courseId" type="hidden" value={course.id} />
         <input name={LOCALE_FIELD} type="hidden" value={locale} />
         {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
-        {dailyMinutes && <input name={MINUTES_PARAM} type="hidden" value={dailyMinutes} />}
-
-        {!blocked && dailyMinutes && (
-          <p className="text-muted-foreground -mt-2 text-sm">
-            {t(
-              "{minutes, plural, one {# minute} other {# minutes}} a day. You can change it later.",
-              { minutes: dailyMinutes },
-            )}
-          </p>
-        )}
 
         {!blocked && children}
 
@@ -255,7 +240,6 @@ function CourseStartForm({
 
 function CourseLevelStart({
   course,
-  dailyMinutes,
   initialFailure,
   languageNote,
   note,
@@ -269,7 +253,6 @@ function CourseLevelStart({
     <CourseStartForm
       chapter={null}
       course={course}
-      dailyMinutes={dailyMinutes}
       initialFailure={initialFailure}
       languageNote={languageNote}
       level={level}
@@ -285,7 +268,6 @@ export function CourseStartScreen({
   chapter,
   chapters,
   course,
-  dailyMinutes,
   initialFailure,
   languageNote,
   note,
@@ -300,7 +282,6 @@ export function CourseStartScreen({
         <CourseStartForm
           chapter={chapter}
           course={course}
-          dailyMinutes={dailyMinutes}
           initialFailure={initialFailure}
           languageNote={languageNote}
           note={note}
@@ -310,7 +291,6 @@ export function CourseStartScreen({
       ) : (
         <CourseLevelStart
           course={course}
-          dailyMinutes={dailyMinutes}
           initialFailure={initialFailure}
           languageNote={languageNote}
           note={note}

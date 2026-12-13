@@ -5,6 +5,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AppLinkTest {
+    @Test
+    fun aLessonWithAnUnopenedStopDoesNotStartOnItsOwn() {
+        assertNull(AppLink.parse("/learn/lesson-1?goal=g&set=s&stop=lesson:l1"))
+        assertNull(AppLink.parse("/learn/lesson-1?goal=g&day=2026-09-30&ref=lesson:l1"))
+    }
+
     private val mainPages: List<Pair<String, AppRoute>> =
         listOf(
             "/" to AppRoute.Today,
@@ -16,20 +22,27 @@ class AppLinkTest {
             "/plan/biology" to AppRoute.Subject("biology"),
             "/content/chapters/chapter-1" to AppRoute.Chapter("chapter-1"),
             "/content/units/unit-1" to AppRoute.LanguageUnit("unit-1"),
-            "/exam" to AppRoute.Exam,
+            "/exam" to AppRoute.Exam(),
             "/mock/new" to AppRoute.MockChooser,
             "/mind-maps" to AppRoute.MindMaps(),
             "/mind-maps#natural-sciences" to AppRoute.MindMaps(subject = "natural-sciences"),
             "/pt/mind-maps#ci%C3%AAncias" to AppRoute.MindMaps(subject = "ciências"),
+            "/mind-maps/d0000000-0000-4000-8000-000000000001" to AppRoute.OwnMindMap("d0000000-0000-4000-8000-000000000001"),
+            "/mind-maps/study?view=lessons" to AppRoute.MindMaps(),
+            "/pt/map/fotossintese" to AppRoute.PublicMindMap("fotossintese"),
+            "/m/K7QF2M9XHD4P" to AppRoute.SharedMindMap("K7QF2M9XHD4P"),
             "/mistakes" to AppRoute.Mistakes,
-            "/saved-lessons" to AppRoute.SavedLessons,
-            "/completed-lessons" to AppRoute.CompletedLessons,
+            "/lessons" to AppRoute.Lessons(),
+            "/lessons?tab=saved" to AppRoute.Lessons(saved = true),
+            "/saved-lessons" to AppRoute.Lessons(saved = true),
+            "/completed-lessons" to AppRoute.Lessons(),
             "/certificates" to AppRoute.Certificates,
             "/c/K7QF2M9XHD4P" to AppRoute.Certificate("K7QF2M9XHD4P"),
             "/speaking" to AppRoute.Speaking(),
             "/speaking?task=2" to AppRoute.Speaking(task = "2"),
             "/buddy/earlier-questions?cursor=old" to AppRoute.Buddy(),
             "/buddy/new" to AppRoute.Buddy(startsNew = true),
+            "/collection" to AppRoute.Collection,
             "/buddy/new?ask=What%20is%20osmosis%3F" to AppRoute.Buddy(ask = "What is osmosis?", startsNew = true),
             "/buddy/0b3c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f" to AppRoute.Buddy(conversationId = "0b3c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"),
             "/settings" to AppRoute.Settings,
@@ -57,12 +70,12 @@ class AppLinkTest {
             "/start?draft=draft-1" to AppRoute.StartGoal(draftId = "draft-1"),
             "/start/goal-1" to AppRoute.GoalSetup("goal-1"),
             "/start/course/course-1" to AppRoute.CourseStart("course-1"),
-            "/start/course/course-1?chapter=chapter-2&minutes=30" to AppRoute.CourseStart("course-1", "chapter-2", 30),
+            "/start/course/course-1?chapter=chapter-2" to AppRoute.CourseStart("course-1", "chapter-2"),
             "/session" to AppRoute.Session(),
             "/session?block=block-1" to AppRoute.Session(blockId = "block-1"),
             "/session?goal=goal-1" to AppRoute.Session(goalId = "goal-1"),
-            "/session?stopped=1" to AppRoute.Session(stopped = true),
-            "/session?goal=goal-1&summary=1" to AppRoute.Session(goalId = "goal-1", summaryRequested = true),
+            "/session?goal=goal-1&stop=practice" to AppRoute.Session(goalId = "goal-1", stopKey = "practice"),
+            "/session?session=session-1&block=block-1" to AppRoute.Session(blockId = "block-1", sessionId = "session-1"),
             "/logbook" to AppRoute.Logbook,
             "/learn/lesson-1" to AppRoute.Lesson("lesson-1"),
             "/learn/lesson-1?session=session-1&answer=b" to AppRoute.Lesson("lesson-1", "session-1", "b"),
@@ -71,8 +84,8 @@ class AppLinkTest {
             "/mistakes/practice?blockId=block-1" to AppRoute.MistakePractice(blockId = "block-1"),
             "/mistakes/practice?mockId=mock-1" to AppRoute.MistakePractice(mockId = "mock-1"),
             "/pattern/pattern-1" to AppRoute.Pattern("pattern-1"),
-            "/test-out/chapter-1" to AppRoute.TestOut("chapter-1"),
-            "/test-out/chapter-1?session=session-1" to AppRoute.TestOut("chapter-1", "session-1"),
+            "/test-out/test-out-1" to AppRoute.TestOut(testOutId = "test-out-1"),
+            "/test-out/test-out-1?session=session-1" to AppRoute.TestOut(testOutId = "test-out-1", sessionId = "session-1"),
             "/focus-test" to AppRoute.FocusTest(),
             "/focus-test?goal=goal-1" to AppRoute.FocusTest("goal-1"),
             "/placement-test" to AppRoute.PlacementTest(),
@@ -102,7 +115,6 @@ class AppLinkTest {
     private val routesWithoutMainPages =
         setOf(
             // An old Buddy stack can restore this key, but links open Buddy directly.
-            AppRoute.EarlierQuestions::class.java,
             AppRoute.QuestionBlock::class.java,
             AppRoute.MindMap::class.java,
             // The study reader opens from the Mind maps page; no link leads to it.
@@ -146,8 +158,8 @@ class AppLinkTest {
 
     @Test
     fun readsMainsHostsOnly() {
-        assertEquals(AppRoute.Exam, AppLink.parse("https://zoonk.com/exam"))
-        assertEquals(AppRoute.Exam, AppLink.parse("http://WWW.ZOONK.COM/exam"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("https://zoonk.com/exam"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("http://WWW.ZOONK.COM/exam"))
         assertNull(AppLink.parse("https://example.com/exam"))
         assertNull(AppLink.parse("https://zoonk.com.example.com/exam"))
         assertNull(AppLink.parse("//example.com/exam"))
@@ -161,9 +173,9 @@ class AppLinkTest {
         assertEquals(AppRoute.Session(blockId = "a"), AppLink.parse("/session?block=a&block=b"))
         assertEquals(AppRoute.Session(blockId = "a"), AppLink.parse("/session?preparing=1&block=a&limit=x"))
         assertEquals(AppRoute.Buddy(ask = "a + b"), AppLink.parse("/buddy?ask=a+%2B+b"))
-        assertEquals(AppRoute.CourseStart("course-1"), AppLink.parse("/start/course/course-1?minutes=often"))
-        assertEquals(AppRoute.Exam, AppLink.parse("/exam#notice"))
-        assertEquals(AppRoute.Exam, AppLink.parse("/exam/"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("/exam#notice"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("/exam/"))
+        assertEquals(AppRoute.Exam(speaking = true), AppLink.parse("/exam?section=speaking"))
     }
 
     @Test
@@ -185,6 +197,7 @@ class AppLinkTest {
             "/content/lessons/lesson-1",
             "/today/extra",
             "/plan/biology/extra",
+            "/mind-maps/1-2-3-4-5",
             "/%zz",
             "/session?block=%zz",
             "https://zoonk.com/exam?x=<script>",

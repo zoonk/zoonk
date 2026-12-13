@@ -1,6 +1,6 @@
 import { type MissionMomentView } from "../completion-contract";
 
-/** Accepts chronological moments; retains the bonus-paying day's state, or the latest state if none paid. */
+/** Accepts chronological moments and keeps the latest one's missions. */
 export function joinMissionMoments(
   moments: readonly (MissionMomentView | null)[],
 ): MissionMomentView | null {
@@ -11,11 +11,5 @@ export function joinMissionMoments(
     return null;
   }
 
-  const { fullMeal, missions } = kept.find((moment) => moment.fullMeal.paid) ?? last;
-
-  return {
-    completed: [...new Set(kept.flatMap((moment) => moment.completed))],
-    fullMeal,
-    missions,
-  };
+  return { ...last, completed: [...new Set(kept.flatMap((moment) => moment.completed))] };
 }

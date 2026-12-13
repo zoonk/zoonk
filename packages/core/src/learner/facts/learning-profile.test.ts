@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getActiveGoalId } from "../../goals/get-active-goal-id";
-import { listCurrentUserGoals } from "../../goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { loadMemoryExport } from "../../memory/_utils/memory-export";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
 import { getCurrentMemoryInsight } from "../../memory/insights/get-current-memory-insight";
@@ -52,7 +52,7 @@ describe("learning profile request facts", () => {
   });
 
   it.each(["paused", "archived"] as const)(
-    "keeps the owned stored %s selection rather than falling back to another active goal",
+    "honors the stored %s selection only while the goal is still listed",
     async (status) => {
       const user = await userFixture();
 
@@ -64,14 +64,16 @@ describe("learning profile request facts", () => {
       await learningProfileFixture({ activeGoalId: selected.id, userId: user.id });
       mockSession(user.id);
 
-      await expect(getActiveGoalId()).resolves.toBe(selected.id);
-      await expect(readActiveGoal(user.id)).resolves.toStrictEqual(selected);
-      expect(selected.id).not.toBe(fallback.id);
+      const shown = status === "archived" ? fallback : selected;
 
-      const list = await countDatabaseStatements(listCurrentUserGoals);
+      await expect(getActiveGoalId()).resolves.toBe(shown.id);
+      await expect(findActiveGoalId(user.id)).resolves.toBe(shown.id);
+      await expect(readActiveGoal(user.id)).resolves.toStrictEqual(shown);
+
+      const list = await countDatabaseStatements(listCurrentUserGoalPaths);
 
       expect(list.writes).toBe(0);
-      expect(list.result?.activeGoalId).toBe(selected.id);
+      expect(list.result?.activeGoalId).toBe(shown.id);
 
       expect(list.result?.goals.some((goal) => goal.id === selected.id)).toBe(
         status !== "archived",
@@ -98,7 +100,7 @@ describe("learning profile request facts", () => {
     await expect(getActiveGoalId()).resolves.toBeNull();
     await expect(readActiveGoal(owner.id)).resolves.toBeNull();
 
-    const list = await countDatabaseStatements(listCurrentUserGoals);
+    const list = await countDatabaseStatements(listCurrentUserGoalPaths);
 
     expect(list.writes).toBe(0);
     expect(list.result?.activeGoalId).toBeNull();
@@ -124,7 +126,7 @@ describe("learning profile request facts", () => {
 
     await expect(getActiveGoalId()).resolves.toBe(first.id);
 
-    const list = await countDatabaseStatements(listCurrentUserGoals);
+    const list = await countDatabaseStatements(listCurrentUserGoalPaths);
 
     expect(list.writes).toBe(0);
     expect(list.result?.activeGoalId).toBe(first.id);
@@ -132,7 +134,7 @@ describe("learning profile request facts", () => {
 
   it("keeps visitors query-free, supports guests, and propagates session failures", async () => {
     const visitor = await countDatabaseStatements(() =>
-      Promise.all([getActiveGoalId(), getLearningProfile(), listCurrentUserGoals()]),
+      Promise.all([getActiveGoalId(), getLearningProfile(), listCurrentUserGoalPaths()]),
     );
 
     expect(visitor).toStrictEqual({ result: [null, null, null], statements: 0, writes: 0 });
@@ -151,7 +153,7 @@ describe("learning profile request facts", () => {
 
     await expect(getActiveGoalId()).rejects.toBe(error);
     await expect(getLearningProfile()).rejects.toBe(error);
-    await expect(listCurrentUserGoals()).rejects.toBe(error);
+    await expect(listCurrentUserGoalPaths()).rejects.toBe(error);
   });
 
   it("keeps write helpers independent of a previously loaded GET fact", async () => {

@@ -28,4 +28,7 @@ async function getUsernameAvailabilityRoute(
   throw error ?? new Error("Username availability returned no result");
 }
 
-export const GET = withApiErrorBoundary(getUsernameAvailabilityRoute);
+export const GET = withApiErrorBoundary(
+  "/v1/usernames/[username]/availability",
+  getUsernameAvailabilityRoute,
+);

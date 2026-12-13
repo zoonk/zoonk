@@ -16,7 +16,6 @@
   "recap_reviews_done": "197a558bac22976d4d9202fc8f2dff63db680e515be202df709140382676d0bc",
   "recap_start": "04eeabbd8a52631b5f802f6c1ff370df66e05b884ebc869eb3decba46f3e12b2",
   "recap_time_more": "0b7f6d17405074ee8cb7034f85b9480fd29e5518e44547f6579bb08e1486fe77",
-  "recap_trap_hunter_badge_count": "e5f42dc61c2a45465ae74a6d12a3fc8e639fdc7db0d3534cac6f4834c123c941",
   "recap_up_next": "105bdbe803032adf469c569607c4bad8f52375893f0ae7431d91b28db766b437",
   "recap_what_a_week": "091936704d213d5f0cbfc711830f990303414b690696cb4d10a04f45a8cdb2fc",
   "recap_what_a_week_name": "60502b4b386ba5c6e61a5331a9cce62cb9ef2e6f4c0867b05da1191c0d7750e5"
@@ -50,12 +49,6 @@
     <string name="recap_new_topics">Nouveaux sujets</string>
     <string name="recap_reviews_done">Révisions terminées</string>
     <string name="recap_mistakes_fixed">Erreurs corrigées</string>
-    <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Badge Chasseur de pièges</item>
-        <item quantity="many">Badges Chasseur de pièges</item>
-        <item quantity="other">Badges Chasseur de pièges</item>
-    </plurals>
     <string name="recap_most_improved">Plus forte progression</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · de %2$s à %3$s</string>

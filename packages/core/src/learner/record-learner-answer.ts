@@ -14,6 +14,7 @@ import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../cache/tags";
+import { grantGlasses } from "../milestones/grant-glasses";
 import { hasPracticeCredit } from "../mistakes/_utils/practice-claim";
 import { fixMistakesAnsweredRight } from "../mistakes/fix-mistakes";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../mistakes/mistake-snapshot";
@@ -263,10 +264,16 @@ export async function persistLearnerAnswer({
   const notebook = await saveNotebookMiss({ attemptId: attempt.id, context, practiceCredit });
   const fixedMistakeIds = fixedMistakes.map(({ id }) => id);
 
+  const glasses =
+    fixedMistakeIds.length > 0
+      ? await grantGlasses(transaction, { glasses: "flipUp", userId: input.userId })
+      : null;
+
   const recordedAttempt = await writeAttemptAttribution({
     attempt,
     cause: notebook?.cause ?? null,
     fixedMistakeIds,
+    glasses,
     notebookMistake: notebook?.mistake,
     replayed: replayed || notebook?.replayed === true,
     transaction,

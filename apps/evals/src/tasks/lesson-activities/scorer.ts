@@ -1,34 +1,30 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { defineScoreCategories } from "@/lib/score-categories";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import { checkWrittenActivities } from "@zoonk/core/library/lessons/_utils/written-activities";
 import { publishedLesson } from "../lesson-activity-plan/published-lessons";
 import { type LessonActivitiesInput } from "./test-cases";
 
-export const LESSON_ACTIVITIES_SCORE_CATEGORIES = defineScoreCategories([
+export const LESSON_ACTIVITIES_CRITERIA: Criterion[] = [
   {
     expectations:
-      "Every answer, output, trace and explanation is correct, and the check grades what the learner did. Score at most 5 for a wrong answer or an explanation that says something false.",
+      "Check every answer, output, trace and explanation, and whether the check grades what the learner did. A wrong answer, or an explanation that says something false, teaches the learner the wrong thing and marks them wrong when they're right.",
     id: "accuracy",
     label: "Accuracy",
-    weight: 40,
   },
   {
     expectations:
-      "The activity follows its brief and fits the lesson as it stands: its situation, names, numbers and notation, using only what earlier screens taught. In a codeRunner, the edited line is the lesson's move, the starter code doesn't already print the expected output, only the right edit prints it, and each likely mistake prints something else with feedback that names that mistake. The prompt says what to do with the content in one sentence, never how to work the screen and never the expected output.",
+      "Check that each activity follows its brief and fits the lesson as it stands: its situation, names, numbers and notation, using only what earlier screens taught. In a codeRunner, the edited line is the lesson's move, the starter code doesn't already print the expected output, only the right edit prints it, and each likely mistake prints something else with feedback that names that mistake. The prompt says what to do with the content in one sentence, never how to work the screen and never the expected output. An activity that drifts from the lesson, or asks for something no earlier screen taught, leaves the learner guessing; one whose starter code already works or whose prompt gives the answer away teaches nothing.",
     id: "fitsLesson",
     label: "Fits the lesson and the template",
-    weight: 40,
   },
   {
     expectations:
-      "Learner-facing text is short, warm and plain, in the lesson's language, with code set as code.",
+      "Notice learner-facing text that is long, cold or technical, in another language than the lesson's, or code not set as code. Each one makes the screen harder to take in on a phone.",
     id: "style",
     label: "Language and style",
-    weight: 20,
   },
-]);
+];
 
 type Output = Awaited<ReturnType<typeof writeLessonActivities>>["data"];
 
@@ -60,10 +56,10 @@ export const checkLessonActivities: TaskCodeChecks = async ({ output, testCase }
   };
 };
 
-export const scoreLessonActivities: TaskScorer = ({ output, testCase }) =>
+export const scoreLessonActivities: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkLessonActivities({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: LESSON_ACTIVITIES_SCORE_CATEGORIES,
     testCase,
   });

@@ -23,7 +23,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import { analytics } from "../../_test-utils/test-boundaries";
 import * as ownedGoalFact from "../../learner/facts/owned-goal";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import { skipAlphabetIntro } from "../alphabet/skip-alphabet-intro";
 import { showLevelTestOptions } from "./_utils/level-test-shown-order";
 import { readLevelTestProgress } from "./_utils/level-test-state";
@@ -974,12 +974,11 @@ describe("a post-start level test", () => {
     const session = await studySessionFixture({
       goalId: goal.id,
       startedAt: new Date(),
-      status: "active",
       userId: user.id,
     });
 
     const blocks = await Promise.all(
-      (["active", "pending"] as const).map((status, position) =>
+      (["active", "skipped"] as const).map((status, position) =>
         studySessionBlockFixture({
           lessonId: lowLesson.id,
           position,
@@ -1040,7 +1039,7 @@ describe("a post-start level test", () => {
     ).resolves.toBe(1);
 
     await expect(
-      decidePlanChange({ changeId, goalId: goal.id, input: { status: "undone" } }),
+      decidePathChange({ changeId, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "updated" });
 
     await expect(prisma.planItem.findUnique({ where: { id: lowItem.id } })).resolves.toMatchObject({
@@ -1075,7 +1074,7 @@ async function completeTapTest({
   goalId: string;
   test: LanguageLevelTestView;
 }): Promise<void> {
-  if (test.status !== "ready" || test.next.kind === "speaking") {
+  if (test.status !== "ready") {
     throw new Error("Expected a tap question or a completed test");
   }
 

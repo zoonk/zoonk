@@ -753,12 +753,26 @@ describe(writeLanguageLessonDraft, () => {
     expect(laterWords.map((row) => row.word.word)).not.toContain(draft.words[0]!.word);
   });
 
-  it("holds back a draft with too few sentences and ends the claim as failed", async () => {
+  it.each([
+    {
+      problem: "too few sentences",
+      written: (draft: Draft): Draft => ({ ...draft, sentences: draft.sentences.slice(0, 1) }),
+    },
+    {
+      problem: "a grammar tip with no usable step",
+      written: (draft: Draft): Draft => ({
+        ...draft,
+        tip: {
+          ...draft.tip,
+          steps: draft.tip.steps.map((step) => ({ ...step, translation: " " })),
+        },
+      }),
+    },
+  ])("holds back a draft with $problem and ends the claim as failed", async ({ written }) => {
     await aiOrganizationFixture();
     const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
-    const draft = uniqueDraft(crypto.randomUUID());
 
-    mockDraft({ ...draft, sentences: draft.sentences.slice(0, 1) });
+    mockDraft(written(uniqueDraft(crypto.randomUUID())));
 
     await expect(
       writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId }),

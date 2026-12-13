@@ -17,6 +17,7 @@ import { type SqlStatement } from "./sql-setup";
 
 type CodeJob<TLanguage extends ProgramLanguage> = {
   code: string;
+  input?: readonly string[];
   kind: TLanguage;
   watch?: readonly string[];
 };
@@ -193,7 +194,7 @@ export async function runPrograms(jobs: readonly ProgramJob[]): Promise<ProgramR
     } else if (job.kind === "javascript" || job.kind === "python") {
       local.push({ id, job: { ...job, kind: job.kind } });
     } else {
-      cloud.push({ id, job: { code: job.code, kind: job.kind } });
+      cloud.push({ id, job: { code: job.code, input: job.input ?? [], kind: job.kind } });
     }
   });
 

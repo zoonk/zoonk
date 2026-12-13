@@ -24,10 +24,33 @@ public struct CodeTracerFields: Decodable, Sendable {
   }
 
   public let code: String
+  private let input: [String]?
   public let language: String
   public let pauses: [Pause]
   public let trace: [Step]
   public let watch: [String]
+
+  /// The lines the program reads, one per typed line; most programs read none.
+  public var inputLines: [String] { input ?? [] }
+
+  /// The input lines the step's own line reads, after the ones read before it.
+  public func inputRead(at step: Int) -> Range<Int> {
+    guard step >= 0, trace.indices.contains(step) else {
+      return 0..<0
+    }
+
+    let reads = ProgramInput.readByStep(
+      code: code, language: language, lines: trace.prefix(step + 1).map(\.line))
+    let count = inputLines.count
+    let before = min(step > 0 ? reads[step - 1] : 0, count)
+    return before..<max(before, min(reads[step], count))
+  }
+
+  /// Where stepping starts: before the first line when that line asks a question or reads input,
+  /// so the learner sees it run.
+  public var firstStep: Int {
+    pauses.contains { $0.step == 0 } || !inputRead(at: 0).isEmpty ? -1 : 0
+  }
 
   /// Pause position to the option equal to the traced value, as core's `expected`.
   public var expectedPairs: [String: String] {

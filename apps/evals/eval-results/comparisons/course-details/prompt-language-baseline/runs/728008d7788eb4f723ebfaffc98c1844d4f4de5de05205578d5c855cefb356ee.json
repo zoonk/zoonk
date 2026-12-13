@@ -1,13 +1,3 @@
-{
-  "caseId": "en-quantum-physics-from-scratch",
-  "challenger": {
-    "costUsd": 0.00074093,
-    "durationMs": 10297.890624999985,
-    "hash": "daf4e322408f401fcb5e7c255248d3545b26cc0118fd11bcba95ccf9d4ab3c1b",
-    "systemPromptHash": "782cebffd04f74e4a27023e27678685d5ac6ee34a8481cb679d4f0909e3b41c8",
-    "userPromptHash": "7c784b624e7cd53c69da9156a9e626952037c94f09a2847dc787e069aee82e9e"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2da2a3a8c8d895d0ce769227fadb932d7dc90df96ec99836908fd80b1ecb30d4
+size 450

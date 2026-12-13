@@ -10,18 +10,19 @@ import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { logInfo } from "@zoonk/utils/logger";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../../cache/tags";
 import { readStoredFile } from "../../files/read-stored-file";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { drawImage, reviewImage } from "./_utils/draw-image";
 import { type ImageAnalytics } from "./_utils/draw-library-image";
-import { uploadImageFile } from "./_utils/save-image-asset";
+import { type ImageAssetFile, uploadImageFile } from "./_utils/save-image-asset";
+import { discardUnshownFile } from "./media-checks";
 
 const CHECK_TIER = chooseServiceTier({ wait: "later" });
 
-export type PictureRedraw = Awaited<ReturnType<typeof uploadImageFile>> & {
+export type PictureRedraw = ImageAssetFile & {
   provenance: LibraryProvenance;
   reuseKey: string;
   scene: ImageScene;
@@ -190,6 +191,12 @@ export async function redrawImageAsset({
   };
 }
 
+/**
+ * Writes the redraw to the picture, and to the screens and questions that show it so they're read
+ * again. The row lock makes a concurrent redraw wait for this one to commit, so each deletes the
+ * file it replaced. A private picture's old file is deleted once nothing shows it: one moved from a
+ * guest stays in the guest's folder, which deleting the account only finds through the picture's url.
+ */
 export async function replaceImageAsset({
   assetId,
   redraw,
@@ -200,8 +207,19 @@ export async function replaceImageAsset({
   const lessonTags = await findLessonTags(assetId);
   const now = new Date();
 
-  await prisma.$transaction([
-    prisma.mediaAsset.updateMany({
+  const replaced = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM media_assets WHERE id = ${assetId}::uuid FOR UPDATE`;
+
+    const current = await tx.mediaAsset.findUnique({
+      select: { ownerId: true, url: true },
+      where: { id: assetId },
+    });
+
+    if (!current) {
+      return null;
+    }
+
+    await tx.mediaAsset.update({
       data: {
         ...toProvenanceData(redraw.provenance),
         checkOwedAt: null,
@@ -213,12 +231,22 @@ export async function replaceImageAsset({
         width: redraw.width,
       },
       where: { id: assetId },
-    }),
-    prisma.step.updateMany({ data: { updatedAt: now }, where: usesPicture(assetId) }),
-    prisma.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } }),
-  ]);
+    });
 
-  revalidateCacheTags([getMediaAssetCacheTag(assetId), ...lessonTags]);
+    await tx.step.updateMany({ data: { updatedAt: now }, where: usesPicture(assetId) });
+    await tx.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } });
+    return current;
+  });
+
+  if (!replaced) {
+    return;
+  }
+
+  revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
+
+  if (replaced.ownerId && replaced.url !== redraw.url) {
+    await discardUnshownFile({ url: replaced.url });
+  }
 }
 
 /**
@@ -257,5 +285,5 @@ export async function removeImageAsset({ assetId }: { assetId: string }): Promis
     await tx.mediaAsset.deleteMany({ where: { id: assetId } });
   });
 
-  revalidateCacheTags([getMediaAssetCacheTag(assetId), ...lessonTags]);
+  revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
 }

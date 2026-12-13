@@ -1,13 +1,13 @@
 "use client";
 
-import { MAX_MATERIAL_QUESTION_LENGTH } from "@zoonk/core/library/sources/material-question-contract";
+import { MAX_MATERIAL_QUESTION_LENGTH } from "@zoonk/core/library/sources/material-question-length";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowUpIcon, FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { toHelpLimit } from "../../_components/comes-back-words";
 import { HelpLimitNotice } from "../../_components/help-limit-notice";
 import { SURFACE_CLASS } from "../../_components/surface";
@@ -147,18 +147,29 @@ function TurnAnswer({
   );
 }
 
+/** `firstQuestion` is asked as the screen opens, once: the learner already sent it. */
 export function MaterialQuestions({
   ask,
   buddy,
+  firstQuestion,
+  input,
   sources,
 }: {
   ask: OnboardingActions["askMaterial"];
   buddy: LearnBuddy | null | undefined;
+  firstQuestion?: string;
+  input: React.Ref<HTMLTextAreaElement>;
   sources: AttachedSource[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const inputId = useId();
+
+  const label = t({
+    description: "Label of the field where the learner types a question.",
+    message: "Your question",
+  });
+
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const trimmed = question.trim();
@@ -179,18 +190,13 @@ export function MaterialQuestions({
     }
   };
 
-  const submit = () => {
-    if (!trimmed || waiting) {
-      return;
-    }
-
+  const askQuestion = (asked: string) => {
     const id = crypto.randomUUID();
-    setQuestion("");
-    setTurns((previous) => [...previous, { id, outcome: null, question: trimmed }]);
+    setTurns((previous) => [...previous, { id, outcome: null, question: asked }]);
 
     void askWhenRead({
       language: locale,
-      question: trimmed,
+      question: asked,
       sourceIds: sources.map((source) => source.id),
     }).then((outcome) => {
       if (outcome) {
@@ -203,17 +209,37 @@ export function MaterialQuestions({
 
       // Left before the material was read: the question goes back to the box to be asked on return.
       setTurns((previous) => previous.filter((turn) => turn.id !== id));
-      setQuestion((typed) => typed || trimmed);
+      setQuestion((typed) => typed || asked);
     });
   };
+
+  const submit = () => {
+    if (!trimmed || waiting) {
+      return;
+    }
+
+    setQuestion("");
+    askQuestion(trimmed);
+  };
+
+  const askedFirst = useRef(false);
+
+  const askFirst = useEffectEvent(() => {
+    if (firstQuestion && !askedFirst.current) {
+      askedFirst.current = true;
+      askQuestion(firstQuestion);
+    }
+  });
+
+  useEffect(() => {
+    askFirst();
+  }, []);
 
   return (
     <OnboardingColumn>
       <OnboardingHeading>
         <OnboardingTitle>{t("Ask about your material")}</OnboardingTitle>
-        <OnboardingDescription>
-          {t("Answers come from your pages and show where they came from.")}
-        </OnboardingDescription>
+        <OnboardingDescription>{t("Answers show where they came from")}</OnboardingDescription>
       </OnboardingHeading>
 
       <div aria-live="polite" className="flex flex-col gap-4">
@@ -246,10 +272,7 @@ export function MaterialQuestions({
         ref={formRef}
       >
         <label className="sr-only" htmlFor={inputId}>
-          {t({
-            description: "Label of the field where the learner types a question.",
-            message: "Your question",
-          })}
+          {label}
         </label>
         <Textarea
           autoFocus
@@ -263,7 +286,8 @@ export function MaterialQuestions({
               submit();
             }
           }}
-          placeholder={t("E.g., why does glycolysis net only 2 ATP?")}
+          placeholder={label}
+          ref={input}
           rows={1}
           value={question}
         />

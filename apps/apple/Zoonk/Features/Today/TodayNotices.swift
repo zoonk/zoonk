@@ -29,132 +29,6 @@ struct TodaySourceChangeSection: View {
   }
 }
 
-/// A course the learner took before goals existed, offered as a goal to plan. On a Today with a goal
-/// it's a card with its buttons; for a learner with no goal its buttons are the page's bottom bar.
-struct SuggestedGoalSection: View {
-  let suggestion: SuggestedGoal
-  @Bindable var answer: SuggestedGoalAnswer
-  var buttonsInBar = false
-
-  var body: some View {
-    Section {
-      TodaySuggestionCard {
-        VStack(alignment: .leading, spacing: 4) {
-          SuggestionHeader(
-            Text(
-              "Continue \(suggestion.title)?", tableName: "Today",
-              comment: "Offers a goal from the learner's last course"))
-
-          SuggestionDescription(
-            Text(
-              "Build a plan in 1 minute.", tableName: "Today", comment: "Suggested goal's promise"))
-        }
-
-        if !buttonsInBar {
-          // A card's answers under its words, small, as main's suggestion panel draws them.
-          ButtonRow {
-            SuggestedGoalButtons(suggestion: suggestion, answer: answer)
-          }
-          .controlSize(.small)
-        }
-        if answer.failed, !buttonsInBar {
-          FailureLine(message: SuggestedGoalAnswer.failure)
-        }
-      }
-    }
-  }
-}
-
-/// Not now, then Start: the order the bottom bar puts them in, main action last.
-struct SuggestedGoalButtons: View {
-  @Environment(AppRouter.self) private var router
-  @Environment(TodayStore.self) private var store
-
-  let suggestion: SuggestedGoal
-  let answer: SuggestedGoalAnswer
-
-  var body: some View {
-    BusyButton(isBusy: answer.answering == false) {
-      respond(accepted: false)
-    } label: {
-      Text("Not now", tableName: "Today", comment: "Dismisses the suggested goal")
-    }
-    .buttonStyle(.outline)
-    .disabled(answer.answering == true)
-
-    BusyButton(isBusy: answer.answering == true) {
-      respond(accepted: true)
-    } label: {
-      Text("Start", tableName: "Today", comment: "[start-button] Accepts the suggested goal")
-    }
-    .buttonStyle(.mainAction)
-    .keyboardShortcut(.defaultAction)
-    .disabled(answer.answering == false)
-  }
-
-  private func respond(accepted: Bool) {
-    answer.respond(to: suggestion, accepted: accepted, store: store, router: router)
-  }
-}
-
-@MainActor
-@Observable
-final class SuggestedGoalAnswer {
-  static let failure = LocalizedStringResource(
-    "We couldn't save your answer. Try again.", table: "Today",
-    comment: "Answering the suggested goal failed")
-
-  private(set) var answering: Bool?
-  private(set) var failed = false
-  @ObservationIgnored private var sent: Task<Void, Never>?
-
-  /// The answer is the visit's, not the buttons': they're drawn again when Today splits into panes
-  /// or joins them, and setup still opens. The screen that owns it calls `leave()` as it closes.
-  func respond(
-    to suggestion: SuggestedGoal, accepted: Bool, store: TodayStore, router: AppRouter
-  ) {
-    sent = Task {
-      await send(suggestion, accepted: accepted, store: store, router: router)
-    }
-  }
-
-  /// Leaving keeps the answer, which the store still saves, and shows nothing of it, whether it
-  /// worked or failed: the next visit starts clean, and its own answer is the only one it shows.
-  func leave() {
-    sent?.cancel()
-    answering = nil
-    failed = false
-  }
-
-  private func send(
-    _ suggestion: SuggestedGoal, accepted: Bool, store: TodayStore, router: AppRouter
-  ) async {
-    answering = accepted
-    failed = false
-
-    let result = await store.answer(suggestion, accepted: accepted)
-
-    guard !Task.isCancelled else {
-      return
-    }
-
-    answering = nil
-
-    switch result {
-    case .done where accepted:
-      if let courseID = suggestion.courseId {
-        router.open(.courseStart(courseId: courseID))
-      } else {
-        router.open(.startGoal(goal: suggestion.title))
-      }
-    case .failed:
-      failed = true
-    case .done, .obsolete:
-      break
-    }
-  }
-}
-
 /// Main's `TodayExamChoice`: equal options, one under the other in their order. Once picked, it
 /// says what the plan studies, with Undo.
 struct TodayExamChoiceSection: View {
@@ -228,6 +102,8 @@ struct TodayExamChoiceSection: View {
           comment: "A change couldn't be saved")
       )
       .typeStyle(.note)
+    } else if editor?.undoRefused == true {
+      UndoRefusedLine()
     }
   }
 
@@ -246,30 +122,6 @@ struct TodayExamChoiceSection: View {
 
 }
 
-/// Main sends a learner who fell behind to the Plan with its editor open; here it opens over Today.
-struct TodayAdjustPlanSheet: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(PlanStore.self) private var plans
-
-  let goalID: String
-  let section: AdjustPlanSheet.Section
-
-  var body: some View {
-    let plan = plans.plan(goalId: goalID)
-
-    Group {
-      if let goal = learner.summary.value?.followedGoals.first(where: { $0.id == goalID }),
-        let read = plan.value, read.plan.ready
-      {
-        AdjustPlanSheet(goal: goal, plan: read.plan, section: section, store: plans)
-      } else {
-        ProgressView()
-      }
-    }
-    .loads(plan, refreshable: false)
-  }
-}
-
 /// What the learner answered the upload request with, kept by Today while they stay, with what
 /// reading it found.
 struct AnsweredUpload: Equatable {
@@ -285,13 +137,18 @@ struct AnsweredUpload: Equatable {
 struct TodayUploadRequestSection: View {
   @Environment(TodayStore.self) private var store
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
   @Environment(\.scenePhase) private var scenePhase
 
   let request: TodayView.UploadRequest
   /// Answered here, it thanks the learner while they stay and it's being read, whatever Today
   /// reads since.
   let answer: AnsweredUpload?
-  @Binding var draft: MaterialDraft
+  /// Today's, with room for one piece: typed words, or one file, photo, link or long paste.
+  let composer: MaterialComposer
+  /// Beside Today's own filled action in its bar, the card's send gives way to it.
+  let besideMainAction: Bool
   /// Today's, ended as its visit ends; true once Not now saved.
   let dismissal: VisitRequest<Bool>
   let onAnswered: (AttachedSource) -> Void
@@ -300,6 +157,10 @@ struct TodayUploadRequestSection: View {
 
   private var answered: Bool {
     answer.map { !$0.isUnreadable } ?? false
+  }
+
+  private var atUploadsLimit: Bool {
+    learner.atUploadsLimit(for: composer, allowance: settings.allowance.value)
   }
 
   /// The upload that last answered it with nothing to read on it, by name.
@@ -319,10 +180,12 @@ struct TodayUploadRequestSection: View {
         TodaySuggestionCard {
           VStack(alignment: .leading, spacing: 4) {
             SuggestionHeader(Text(title))
-            SuggestionDescription(Text(description))
+            if !atUploadsLimit {
+              SuggestionDescription(Text(description))
+            }
 
             // A newer upload's failure takes its place.
-            if !answered, draft.error == nil, let unreadableTitle {
+            if !answered, composer.failure == nil, let unreadableTitle {
               let line = LocalizedStringResource.unreadableMaterial(title: unreadableTitle)
 
               SuggestionDescription(Text(line), color: .destructiveText)
@@ -348,35 +211,38 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  /// The ways to add the document and Not now, then what adding it said, under them as main's.
+  /// The composer whose words or one piece are the answer, sent by the card's own action at its
+  /// end, then what adding it said and Not now.
   @ViewBuilder private var actions: some View {
-    ButtonRow(wraps: true) {
-      MaterialAttachMenu(goal: (request.goalId, request.language), draft: $draft) {
-        Label {
-          Text(action)
-        } icon: {
-          Image(systemName: "arrow.up.doc")
-        }
-      } save: { source in
-        try await answer(with: source)
-      } onAttached: { source in
-        onAnswered(source)
-      }
-      .menuStyle(.button)
-      .buttonStyle(.outline)
+    let words = Binding {
+      composer.words
+    } set: {
+      composer.words = $0
+    }
 
+    MaterialBox(
+      words: words, composer: composer, language: request.language,
+      // Its words are the material itself, so they take as much as a pasted text does.
+      label: Text(action), limit: PastedMaterial.maxTextLength, style: .body, returnKey: .send,
+      onSubmit: send
+    ) {
+      BusyButton(isBusy: composer.isSending, action: send) {
+        Text(action)
+      }
+      .buttonStyle(besideMainAction ? .outline : .mainAction)
+      .controlSize(.small)
+      .disabled(!canSend)
+    }
+
+    MaterialBoxNotes(composer: composer)
+
+    ButtonRow(wraps: true) {
       BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
         Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
       }
       .buttonStyle(.outline)
     }
     .controlSize(.small)
-
-    MaterialAttachProgress(goal: (request.goalId, request.language), draft: $draft) { source in
-      try await answer(with: source)
-    } onAttached: { source in
-      onAnswered(source)
-    }
 
     if dismissal.outcome == false {
       FailureLine(
@@ -385,6 +251,31 @@ struct TodayUploadRequestSection: View {
           comment: "A change couldn't be saved")
       )
       .typeStyle(.note)
+    }
+  }
+
+  private var canSend: Bool {
+    !composer.items.isEmpty || !composer.words.trimmingCharacters(in: .whitespaces).isEmpty
+  }
+
+  /// The words or the one piece answer the ask once added.
+  private func send() {
+    guard canSend else {
+      return
+    }
+
+    // Added with no goal: the answer links it, so removing it or Not now leaves nothing linked.
+    composer.send(
+      words: composer.words, wordsAreMaterial: true, language: request.language,
+      onboarding: onboarding
+    ) { sources in
+      guard let source = sources.first else {
+        return
+      }
+
+      try await answer(with: source)
+      composer.clear()
+      onAnswered(source)
     }
   }
 
@@ -489,21 +380,11 @@ struct TodayUploadRequestSection: View {
       String(
         localized: "Upload the official text or guide you study from so your lessons follow it.",
         table: "Today", comment: "Why the goal's official source is asked for")
-    case (.unverified, _):
+    case (.unverified, _), (.noOfficialSource, _):
       isNotice
         ? String(
-          localized:
-            "What we found didn't match the exam's details. Upload the official notice so your plan follows the real exam.",
+          localized: "Upload the official notice so your plan follows the real exam.",
           table: "Today", comment: "Why the exam notice is asked for")
-        : String(
-          localized:
-            "What we found didn't match the exam's details. Upload the official guide so your plan follows the real exam.",
-          table: "Today", comment: "Why a language certificate's official guide is asked for")
-    case (.noOfficialSource, _):
-      isNotice
-        ? String(
-          localized: "Upload the notice so your plan follows the real exam.", table: "Today",
-          comment: "Why the exam notice is asked for")
         : String(
           localized: "Upload the official guide so your plan follows the real exam.",
           table: "Today", comment: "Why a language certificate's official guide is asked for")
@@ -511,6 +392,10 @@ struct TodayUploadRequestSection: View {
   }
 
   private var action: String {
+    if atUploadsLimit {
+      return String(localized: "Send", table: "Tutor")
+    }
+
     if request.reason == .classMaterial {
       return String(
         localized: "Upload your material", table: "Today",
@@ -677,7 +562,7 @@ struct TodayExamMomentSection: View {
           } actions: {
             Button {
               isOpen = false
-              router.open(.exam)
+              router.open(.exam())
             } label: {
               openLabel
             }

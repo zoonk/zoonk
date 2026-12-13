@@ -1,4 +1,3 @@
-import { sql } from "@zoonk/db";
 import { type PlanOperation } from "../plan-contract";
 
 const FOLLOW_NOTICE = "followNotice";
@@ -9,11 +8,7 @@ export const noticeGraphPayload = {
   path: operationsPath,
 };
 
-export const waitingPlanProposal = sql`
-  change.status = 'proposed'
-  AND (change.payload #> ${operationsPath}::text[] @> ${JSON.stringify(noticeGraphPayload.array_contains)}::jsonb) IS NOT TRUE
-`;
-
+/** A notice's graph lands by itself when the notice is read: it is never a card to answer. */
 export function proposesNoticeGraph(operations: readonly PlanOperation[]): boolean {
   return operations.some(({ kind }) => kind === FOLLOW_NOTICE);
 }

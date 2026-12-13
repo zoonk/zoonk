@@ -7,7 +7,7 @@ import {
   toListeningItem,
 } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type ItemSetToStore, type WrittenSetItem } from "../items/create-item-set";
 import { toListeningContent } from "./listening-content";
 
@@ -70,7 +70,7 @@ export async function writeExamListeningSet({
   const { problems, set } = written.data;
 
   if (problems.length > 0) {
-    logError("A listening draft has flaws:", problems);
+    logWarning("A listening draft has flaws:", problems);
     return "flawed";
   }
 

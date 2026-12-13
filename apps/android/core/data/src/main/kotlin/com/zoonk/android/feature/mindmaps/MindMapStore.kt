@@ -68,9 +68,9 @@ interface MindMapApi {
         key: ChapterKey,
     ): ChapterMindMapStatus.Status
 
-    /** The picture's file as stored; only the API's own files get the session's bearer. */
+    /** The picture's file as stored; only the API's own files get the session's bearer, and a visitor reads public ones. */
     suspend fun picture(
-        session: AuthenticatedSession,
+        session: AuthenticatedSession?,
         url: String,
     ): ByteArray
 
@@ -134,11 +134,11 @@ class LiveMindMapApi(
     ) = perform { api.clients(session).learner.createGoalMindMapGenerations(goalId) }
 
     override suspend fun picture(
-        session: AuthenticatedSession,
+        session: AuthenticatedSession?,
         url: String,
     ): ByteArray {
         val parsed = url.toHttpUrlOrNull() ?: throw ApiException(ApiError.NotFound)
-        val client = if (images.isPrivate(parsed)) api.http.withBearer(session.bearerToken) else api.http
+        val client = if (session != null && images.isPrivate(parsed)) api.http.withBearer(session.bearerToken) else api.http
         return withContext(Dispatchers.IO) {
             try {
                 client.newCall(Request.Builder().url(parsed).build()).execute().use { response ->
@@ -208,7 +208,7 @@ class MindMapStore(
         target: MindMapTarget,
         saved: Boolean,
     ): MutationResult<SavedMindMapState> {
-        val result = cache.mutate(invalidating = setOf(DataDomain.SavedMindMaps)) { api.save(it, goalId, target, saved) }
+        val result = cache.mutate(invalidating = SAVED) { api.save(it, goalId, target, saved) }
         if (result is MutationResult.Done) showSaved(goalId, target, result.value.saved)
         return result
     }
@@ -341,7 +341,10 @@ class MindMapStore(
 
     /** Null when the session changed meanwhile. The reads say what came of it; a refusal that stops every map is written into the offer. */
     suspend fun create(key: ChapterKey): MindMapCreated? =
-        when (val result = cache.mutate(invalidating = setOf(DataDomain.Allowance)) { api.create(it, key) }) {
+        when (
+            val result =
+                cache.mutate(invalidating = setOf(DataDomain.Allowance), explained = { it.status == UNPROCESSABLE }) { api.create(it, key) }
+        ) {
             is MutationResult.Done -> readAgain(key)
             is MutationResult.Failed -> refused(result, key)
             MutationResult.Obsolete -> null
@@ -411,7 +414,7 @@ class MindMapStore(
     }
 
     suspend fun picture(
-        session: AuthenticatedSession,
+        session: AuthenticatedSession?,
         url: String,
     ): ByteArray? =
         try {
@@ -426,6 +429,9 @@ class MindMapStore(
         // Subscribing lifts the free lesson limit that writing a map's lessons counts against.
         val DOMAINS = setOf(DataDomain.Goals, DataDomain.UserProgress, DataDomain.UserSubscription, DataDomain.SavedMindMaps)
         const val UNPROCESSABLE = 422
+
+        /** The learner's first saved map earns the Hexagon glasses, which the collection and the buddy count read as progress. */
+        val SAVED = setOf(DataDomain.SavedMindMaps, DataDomain.UserProgress)
     }
 }
 

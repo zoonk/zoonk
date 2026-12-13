@@ -1,15 +1,19 @@
 import "server-only";
 import { type StaffJobItemStatus, type TransactionClient } from "@zoonk/db";
+import { type LessonDraftKind } from "../../library/lessons/add-lesson-activities";
 import { MAX_BATCH_FIXES } from "../content-fixes/batches";
 import { readStaffJob } from "./staff-job";
 
 /** The staff job kind these lesson drafting jobs are. */
 export const LESSON_ACTIVITIES = "lessonActivities";
 
+export const TIP_JOB_PREFIX = "tip:";
+
 type Counts = Record<Exclude<StaffJobItemStatus, "clean" | "flagged">, number>;
 
 export type LessonActivitiesJob = {
   id: string;
+  kind: LessonDraftKind;
   createdAt: Date;
   endedAt: Date | null;
   lessons: number;
@@ -47,6 +51,7 @@ export async function readJob(
     createdAt: job.createdAt,
     endedAt: job.endedAt,
     id: job.id,
+    kind: job.key.startsWith(TIP_JOB_PREFIX) ? "tip" : "activities",
     lessons: targets,
     proposals: job.endedAt ? Math.ceil(counts.drafted / MAX_BATCH_FIXES) : 0,
   };

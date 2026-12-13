@@ -9,7 +9,7 @@ import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../pr
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import taskPrompt from "./read-subject-topics.prompt.md";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
-import { type SubjectTopics, type TopicSubject } from "./subject-topics";
+import { type SubjectTopics, type TopicSubject, toReadableTopics } from "./subject-topics";
 
 /**
  * Each subject's syllabus is read on its own: a long notice's whole syllabus (787 topics in the
@@ -56,6 +56,7 @@ function describeSubject(subject: TopicSubject): string {
   const details = [
     subject.group ? `group: ${subject.group}` : null,
     subject.choiceGroup ? `choiceGroup: ${subject.choiceGroup}` : null,
+    subject.onlyFor?.length ? `onlyFor: ${subject.onlyFor.join(", ")}` : null,
   ].filter(Boolean);
 
   return details.length > 0 ? `${subject.name} (${details.join("; ")})` : subject.name;
@@ -165,6 +166,6 @@ async function readTopics({
   });
 
   failFilteredAnswer(result);
-  const data: SubjectTopics = result.output;
+  const data: SubjectTopics = toReadableTopics(result.output);
   return { data, provenance, systemPrompt: taskPrompt, usage: result.usage, userPrompt: intro };
 }

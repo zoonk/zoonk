@@ -1,1 +1,3 @@
-{"accents":["Castilian Spanish","Mexican Spanish"],"count":5,"exam":"DELE B2","formats":["multipleChoice"],"language":"pt","level":"B2","optionCount":3,"plays":2,"scriptLanguage":"es","skills":[{"description":"Entender la idea principal y los detalles de una charla o un testimonio","name":"Comprender monólogos extensos"},{"description":"Distinguir lo que afirma el hablante de lo que solo menciona","name":"Identificar la postura del hablante"}],"task":"Tarea 5: un monólogo (conferencia, testimonio o charla de radio) de unos 3 minutos; preguntas de selección múltiple con tres opciones. Se escucha dos veces."}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3d0a105c8c8d24d7537c2722d965bcc3e43fce6d274d4d250e2791f30a866b91
+size 618

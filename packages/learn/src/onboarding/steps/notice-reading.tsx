@@ -18,7 +18,7 @@ import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { getDetailLine } from "../../generation/_utils/detail-line";
 import { GenerationFailureNotice } from "../../generation/generation-wait";
-import { type PlanNext, PlanReadyHeading } from "./plan-building";
+import { PlanReadyHeading } from "./plan-building";
 import { WaitHeading } from "./wait-parts";
 import { type WaitStop } from "./wait-run";
 
@@ -88,7 +88,6 @@ export function NoticeReading({
   document,
   holding,
   lastNotice,
-  next,
   since,
   stopped,
 }: {
@@ -96,7 +95,6 @@ export function NoticeReading({
   document: ExamDocument;
   holding: boolean;
   lastNotice: boolean;
-  next: PlanNext;
   since: number;
   stopped: WaitStop | null;
 }) {
@@ -111,7 +109,7 @@ export function NoticeReading({
     <GenerationTimeline data-paused={stop ? "" : undefined}>
       <GenerationTimelineHeader>
         {holding ? (
-          <PlanReadyHeading next={next} />
+          <PlanReadyHeading />
         ) : (
           <WaitHeading
             description={
@@ -164,17 +162,5 @@ export function NoticeReading({
         </GenerationTimelineStep>
       </GenerationTimelineSteps>
     </GenerationTimeline>
-  );
-}
-
-export function UsualStructureNote() {
-  const t = useExtracted();
-
-  return (
-    <p className="text-muted-foreground text-xs">
-      {t(
-        "This plan follows the exam's usual structure while we finish reading its official documents. If they change your plan, you'll decide on Today.",
-      )}
-    </p>
   );
 }

@@ -1,6 +1,6 @@
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { examEditionSchema } from "../../library/exams/blueprint-contract";
-import { addDays, fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
+import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { findMeantExamDays } from "../kept-month";
 import {
   type EditionExamDays,
@@ -8,6 +8,8 @@ import {
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
+import { SITTING_CHOICES, hasSeveralSittings, listOpenSittings } from "./exam-sittings";
 
 export function getExamCalendarDay({ edition, now }: { edition: unknown; now: Date }): {
   today: string;
@@ -20,16 +22,16 @@ export function getExamCalendarDay({ edition, now }: { edition: unknown; now: Da
 }
 
 export function getPlanExamDays({
-  edition,
+  blueprint: { edition, structure },
   details,
   goalDate,
   today,
 }: {
-  edition: unknown;
+  blueprint: { edition: unknown; structure: unknown };
   details: unknown;
   goalDate: string | null;
   today: string;
-}): EditionExamDays {
+}): EditionExamDays & { choices: string[] } {
   const from = toIsoDate(addDays(fromIsoDate(today), 1));
 
   const found = getExamEditionDays({
@@ -38,9 +40,15 @@ export function getPlanExamDays({
     examYear: readExamYear(details),
     from,
     registrationFrom: today,
+    sittingDays: countSittingDays(structure),
   });
 
+  const choices = hasSeveralSittings(found.days)
+    ? listOpenSittings({ count: SITTING_CHOICES, days: found.days, from }).map((day) => day.date)
+    : [];
+
   return {
+    choices,
     days: findMeantExamDays({ days: found.days, details, from, goalDate }),
     estimated: found.estimated,
   };

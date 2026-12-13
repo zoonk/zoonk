@@ -9,9 +9,12 @@ import officialPrompt from "./cite-material-official.prompt.md";
 import ownMaterialPrompt from "./cite-material-own-material.prompt.md";
 import basePrompt from "./cite-material.prompt.md";
 
-/** Luna cited every screen right on the cite-material eval at the lower cost (8 Oct 2026). */
+/**
+ * On 6 cases × 2 runs (9 Dec 2026), Luna, Haiku 5.5 and Flash Lite cited every screen right, at
+ * $0.20, $0.31 and $0.60 per 1k.
+ */
 const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.5-flash-lite", "anthropic/claude-haiku-5.5"] as const;
+const fallbackModels = ["anthropic/claude-haiku-5.5", "google/gemini-3.5-flash-lite"] as const;
 
 const schema = z.object({
   citations: z.array(z.object({ ref: z.string().nullable(), screen: z.number().int() })),

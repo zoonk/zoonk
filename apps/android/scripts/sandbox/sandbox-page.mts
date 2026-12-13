@@ -7,7 +7,13 @@ import { testRegex } from "../../../../packages/player/src/activities/pattern-te
 
 type Request =
   | { id: number; kind: ProgramKind; type: "warmUp" }
-  | { code: string; id: number; language: "javascript" | "python"; type: "runProgram" }
+  | {
+      code: string;
+      id: number;
+      input: string[];
+      language: "javascript" | "python";
+      type: "runProgram";
+    }
   | { id: number; query: string; tables: SqlTable[]; type: "runQuery" }
   | {
       id: number;

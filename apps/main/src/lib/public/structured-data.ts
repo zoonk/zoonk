@@ -89,7 +89,6 @@ export function lessonJsonLd({
   description,
   language,
   level,
-  minutes,
   name,
   teaches,
   url,
@@ -98,7 +97,6 @@ export function lessonJsonLd({
   description: string;
   language: string;
   level: string;
-  minutes: number;
   teaches: string[];
 }): JsonLdObject {
   return {
@@ -113,7 +111,6 @@ export function lessonJsonLd({
     name,
     provider: PROVIDER,
     teaches: teaches.length > 0 ? teaches : undefined,
-    timeRequired: toIsoDuration(minutes),
     url,
   };
 }

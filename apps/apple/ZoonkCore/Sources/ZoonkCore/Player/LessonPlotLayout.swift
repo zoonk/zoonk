@@ -88,6 +88,11 @@ public struct LessonPlotLayout {
   public struct KeyEntry: Equatable {
     public let marker: String
     public let label: String
+
+    public init(marker: String, label: String) {
+      self.marker = marker
+      self.label = label
+    }
   }
 
   public struct Box {

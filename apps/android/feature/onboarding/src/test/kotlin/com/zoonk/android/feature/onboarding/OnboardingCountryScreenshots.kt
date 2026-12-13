@@ -37,10 +37,10 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalContentCountry
-import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.LearningProfileSuggestedInner
-import com.zoonk.api.models.OnboardingContentCountry
-import com.zoonk.api.models.OnboardingContentCountryDefaultCountry
+import com.zoonk.api.models.PathGoalUnderstandingGoals
+import com.zoonk.api.models.PathOnboardingContentCountry
+import com.zoonk.api.models.PathOnboardingContentCountryDefaultCountry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,8 +82,8 @@ class OnboardingCountryScreenshots {
     }
 
     private val question =
-        OnboardingContentCountry(
-            OnboardingContentCountryDefaultCountry("BR", "Brasil"),
+        PathOnboardingContentCountry(
+            PathOnboardingContentCountryDefaultCountry("BR", "Brasil"),
             listOf(
                 LearningProfileSuggestedInner("PT", "Portugal", LearningProfileSuggestedInner.Tag.HOME),
                 LearningProfileSuggestedInner("BR", "Brasil", null),
@@ -92,12 +92,12 @@ class OnboardingCountryScreenshots {
             ),
         )
 
-    private fun review(): GoalUnderstandingGoals {
-        val understanding: GoalUnderstandingGoals = ApiJson.decodeFromString(goalsUnderstanding(title = "Declarar o imposto de renda"))
+    private fun review(): PathGoalUnderstandingGoals {
+        val understanding: PathGoalUnderstandingGoals = ApiJson.decodeFromString(goalsUnderstanding(title = "Declarar o imposto de renda"))
         val goal =
             understanding.goals.single().let {
                 it.copy(
-                    draft = it.draft.copy(kind = com.zoonk.api.models.GoalDraftOutput.Kind.LEARN, language = "pt"),
+                    draft = it.draft.copy(kind = com.zoonk.api.models.PathGoalDraftOutput.Kind.LEARN, language = "pt"),
                     countryDependent = true,
                     contentCountry =
                         GoalContentCountry(

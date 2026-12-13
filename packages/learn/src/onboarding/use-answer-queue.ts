@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  type OnboardingAnswerInput,
-  type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { goBackToApp } from "../shell/app-history";
@@ -20,9 +17,13 @@ import {
   retryAnswers,
   saveAnswer,
 } from "./_utils/answered-step";
-import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
+import {
+  type OnboardingActions,
+  type OnboardingAnswer,
+  type OnboardingNavigation,
+} from "./onboarding-actions";
 
-type LeaveControl = "close" | "lesson" | "menu";
+type LeaveControl = "close" | "menu";
 
 /**
  * The steps' state with their answers on their way: an answer shows the next screen at once and goes
@@ -34,8 +35,8 @@ export function useAnswerQueue({
   onboarding,
 }: {
   actions: Pick<OnboardingActions, "answer">;
-  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toLesson" | "toToday">;
-  onboarding: OnboardingView;
+  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
+  onboarding: PathOnboardingView;
 }) {
   const [state, setState] = useState<FlowState>(() => ({
     current: onboarding.steps[0] ?? "plan",
@@ -46,14 +47,12 @@ export function useAnswerQueue({
 
   const [leaving, setLeaving] = useState<LeaveControl | null>(null);
   const leaveRequested = useRef(false);
-  const leaveTo = useRef<string | null>(null);
 
   // The router can keep this screen hidden for the next visit.
   useLayoutEffect(
     () => () => {
       if (leaveRequested.current) {
         leaveRequested.current = false;
-        leaveTo.current = null;
         setLeaving(null);
       }
     },
@@ -92,16 +91,10 @@ export function useAnswerQueue({
       }
 
       leaveRequested.current = false;
-      leaveTo.current = null;
       setLeaving(null);
 
-      if (outcome?.status === "dayTooShort" || outcome?.status === "refused") {
-        const dayTooShort =
-          outcome.status === "dayTooShort"
-            ? { goals: outcome.goals, minutes: outcome.minutes }
-            : null;
-
-        setState((previous) => refuseAnswer({ dayTooShort, id: answer.id, state: previous }));
+      if (outcome?.status === "refused") {
+        setState((previous) => refuseAnswer({ id: answer.id, state: previous }));
         return;
       }
 
@@ -122,9 +115,7 @@ export function useAnswerQueue({
   }, [state.queue, state.view.goal.id]);
 
   const leave = useEffectEvent(() => {
-    if (leaveTo.current) {
-      navigation.toLesson(leaveTo.current);
-    } else if (!goBackToApp()) {
+    if (!goBackToApp()) {
       navigation.toToday();
     }
   });
@@ -152,7 +143,7 @@ export function useAnswerQueue({
 
   return {
     /** Takes the answer for the screen shown; one that decides what follows keeps its screen until it's saved. */
-    answer: (input: OnboardingAnswerInput) => {
+    answer: (input: OnboardingAnswer) => {
       if (leaveRequested.current) {
         return;
       }
@@ -186,18 +177,6 @@ export function useAnswerQueue({
       },
     }),
     leaving: leaving !== null,
-    /** Lesson 1 opens from a question once the answers before it are saved, as leaving does. */
-    lessonOpening: {
-      busy: leaving === "lesson",
-      open: (href: string) => {
-        if (leaveRequested.current) {
-          return;
-        }
-
-        leaveTo.current = href;
-        requestLeave("lesson");
-      },
-    },
     retry: () => setState(retryAnswers),
     setState,
     state,

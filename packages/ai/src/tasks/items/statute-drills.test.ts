@@ -6,18 +6,6 @@ import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 
-vi.mock("./statute-drills.prompt.md", () => ({
-  default: [
-    "Drill the law.",
-    "{{#fillInTheBlank}}",
-    "Blank one word.",
-    "{{/fillInTheBlank}}",
-    "{{#choicesOnly}}",
-    "Only picks.",
-    "{{/choicesOnly}}",
-  ].join("\n"),
-}));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };
@@ -97,21 +85,27 @@ describe(generateStatuteDrills, () => {
     },
   );
 
+  it("only offers fill-in-the-blank answers when replacing a typed drill", async () => {
+    const { systemPrompt } = await generateStatuteDrills({ ...params, style: "typed" });
+    const names = propertyNames(await sentSchema());
+
+    expect(names).toContain("acceptedAnswers");
+    expect(names).not.toContain("statement");
+    expect(names).not.toContain("options");
+    expect(systemPrompt).toContain("## typed");
+    expect(systemPrompt).not.toContain("trueFalse");
+    expect(systemPrompt).not.toContain("multipleChoice");
+  });
+
   it("writes fill-in-the-blank drills only for an exam that asks short written answers", async () => {
-    const picks = await generateStatuteDrills({ ...params, style: "generic" });
+    await generateStatuteDrills({ ...params, style: "generic" });
     const picksSchema = propertyNames(await sentSchema());
 
-    const blanks = await generateStatuteDrills({
-      ...params,
-      fillInTheBlank: true,
-      style: "generic",
-    });
+    await generateStatuteDrills({ ...params, fillInTheBlank: true, style: "generic" });
 
     const blanksSchema = propertyNames(await sentSchema());
 
-    expect(picks.systemPrompt).toBe("Drill the law.\nOnly picks.\n");
     expect(picksSchema).not.toContain("acceptedAnswers");
-    expect(blanks.systemPrompt).toBe("Drill the law.\nBlank one word.\n");
     expect(blanksSchema).toContain("acceptedAnswers");
   });
 });

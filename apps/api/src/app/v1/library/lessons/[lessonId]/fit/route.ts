@@ -15,4 +15,4 @@ async function getLibraryLessonFit(
   return fit ? NextResponse.json(fit) : errors.notFound();
 }
 
-export const GET = withApiErrorBoundary(getLibraryLessonFit);
+export const GET = withApiErrorBoundary("/v1/library/lessons/[lessonId]/fit", getLibraryLessonFit);

@@ -47,7 +47,7 @@ async function createToolGoal(userId: string) {
     ]),
   );
 
-  const goal = await goalFixture({ dailyMinutes: 12, userId });
+  const goal = await goalFixture({ userId });
 
   const plan = await planFixture({
     goalId: goal.id,

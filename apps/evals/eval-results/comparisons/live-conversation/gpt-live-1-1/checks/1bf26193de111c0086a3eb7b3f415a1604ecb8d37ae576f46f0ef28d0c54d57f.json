@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-en-a2-memory-friend",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b437c30891a6d44c8f8f84da95241cea2f68a15d7348f7f0b479c66ce22bdef9
+size 184

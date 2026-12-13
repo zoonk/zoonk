@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-percent-change-beginner",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 10,
-  "problems": [
-    "Screen 10: Uses an em dash: \"A 10% cut takes $3,000 to $2,700, and a 10% raise adds $270 to reach $2,970—$30 short. Recovering $300 from $2,700 takes 300 ÷ 2,700 × 100 ≈ 11.1%.\". Write it without one."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:28c9773484cb4a4131c6c58ebe0249a2e00269f41e12ff775b77c86ea0e97559
+size 415

@@ -199,6 +199,25 @@ function phoneLines({
   };
 }
 
+/** The bar's one line: a failure first, then why approving waits. */
+function barNote({
+  notice,
+  waiting,
+}: {
+  notice: keyof typeof NOTICES | null;
+  waiting?: React.ReactNode;
+}): React.ReactNode {
+  if (notice) {
+    return (
+      <p className="text-destructive-text" role="alert">
+        {NOTICES[notice]}
+      </p>
+    );
+  }
+
+  return waiting;
+}
+
 /**
  * The page's one decision, in the shared bottom bar: reject, then approve with a passkey (the way
  * to add one, without a passkey). Approving applies only the fixes the approver read here: the
@@ -247,17 +266,7 @@ export function ReviewBar({
   const { approveClass, sharedLine } = phoneLines({ finishing, fixIds, reject });
 
   return (
-    <BottomBar
-      note={
-        notice ? (
-          <p className="text-destructive-text" role="alert">
-            {NOTICES[notice]}
-          </p>
-        ) : (
-          waiting
-        )
-      }
-    >
+    <BottomBar note={barNote({ notice, waiting })}>
       <BottomBarActions>
         {reject && "fixId" in reject && <RejectForm className={sharedLine} fixId={reject.fixId} />}
         {reject && "label" in reject && (
@@ -310,22 +319,23 @@ export function ReviewBar({
   );
 }
 
-/** Holds the bar's room while the page streams, so nothing in it moves when the bar lands. */
+/**
+ * Holds the bar's room while the page streams. A batch's bar rejects only when two or more fixes
+ * wait, and most batches hold one, so its skeleton holds only the approve control.
+ */
 export function ReviewBarSkeleton({ batch = false }: { batch?: boolean }) {
   const approveLabel = batch ? "Approve all with passkey" : "Approve with passkey";
 
-  const { approveClass, sharedLine } = phoneLines({
-    finishing: 0,
-    fixIds: [],
-    reject: batch ? { batchId: "", label: "" } : undefined,
-  });
+  const { approveClass, sharedLine } = phoneLines({ finishing: 0, fixIds: [], reject: undefined });
 
   return (
     <BottomBar aria-hidden="true">
       <BottomBarActions>
-        <ButtonSkeleton className={sharedLine} size="xl" variant="outline">
-          {batch ? "Reject all" : "Reject"}
-        </ButtonSkeleton>
+        {batch ? null : (
+          <ButtonSkeleton className={sharedLine} size="xl" variant="outline">
+            Reject
+          </ButtonSkeleton>
+        )}
         {/* The approve control itself, busy until the page knows which words it shows. */}
         <EnterButton busy className={approveClass} size="xl" tabIndex={-1} type="button">
           <ApproveWords approveLabel={approveLabel} shown={approveLabel} />

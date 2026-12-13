@@ -171,7 +171,7 @@ private fun wrongAnswer(right: String): StudyAnswerFeedback =
     ApiJson.decodeFromString(
         StudyAnswerFeedback.serializer(),
         """{"blank":false,"correctAnswer":$right,"explanation":null,
-        |"hyperdrive":{"level":1,"streak":0},"isCorrect":false,"mistakeFixed":false,"pauseSuggested":false,"reinforcementLessons":null,
+        |"hyperdrive":{"level":1,"streak":0},"isCorrect":false,"mistakeFixed":false,"reinforcementLessons":null,
         |"savedToNotebook":true,"transcript":null,"trap":null,"workedSteps":[]}
         """.trimMargin(),
     )

@@ -7,6 +7,7 @@ import {
 import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminTabs } from "@/components/admin-tabs";
 import { type ContentFixListItem, listContentFixes } from "@/data/content-fixes/list-content-fixes";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { readQueryParam } from "@/lib/query-param";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -88,6 +89,8 @@ function groupByBatch(fixes: readonly ContentFixListItem[]): ContentFixListItem[
 }
 
 export async function ContentFixList({ searchParams }: { searchParams: SearchParams }) {
+  const timeZone = await getAdminTimeZone();
+
   const [view, { decided, pending }] = await Promise.all([
     readView(searchParams),
     listContentFixes(),
@@ -107,7 +110,7 @@ export async function ContentFixList({ searchParams }: { searchParams: SearchPar
               <ContentFixStatusMark state={contentFixState(fix)} />
             </TableCell>
             <TableCell>{fix.decider?.name}</TableCell>
-            <TableCell>{fix.decidedAt ? formatDate(fix.decidedAt) : null}</TableCell>
+            <TableCell>{fix.decidedAt ? formatDate(fix.decidedAt, { timeZone }) : null}</TableCell>
           </AdminTableRow>
         ))}
       </AdminTableColumns>
@@ -127,7 +130,7 @@ export async function ContentFixList({ searchParams }: { searchParams: SearchPar
           <AdminTableRow key={first.id}>
             {fixes.length > 1 ? <BatchCell fixes={fixes} /> : <FixCell fix={first} />}
             <TableCell>{first.proposer?.name ?? "Deleted account"}</TableCell>
-            <TableCell>{formatDate(first.createdAt)}</TableCell>
+            <TableCell>{formatDate(first.createdAt, { timeZone })}</TableCell>
           </AdminTableRow>
         ) : null;
       })}

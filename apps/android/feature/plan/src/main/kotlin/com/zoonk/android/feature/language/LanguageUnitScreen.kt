@@ -69,6 +69,8 @@ import com.zoonk.android.feature.goalcontent.FinishedActions
 import com.zoonk.android.feature.goalcontent.PracticeOutcome
 import com.zoonk.android.feature.goalcontent.PracticeState
 import com.zoonk.android.feature.plan.planGoal
+import com.zoonk.android.feature.player.steps.GrammarTipSteps
+import com.zoonk.android.feature.player.steps.TipScale
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
@@ -117,7 +119,7 @@ import com.zoonk.api.models.LanguageUnit
 import com.zoonk.api.models.LanguageUnitLessonsInner
 import com.zoonk.api.models.LanguageUnitMistakesInner
 import com.zoonk.api.models.LanguageUnitPattern
-import com.zoonk.api.models.PlanPhaseChaptersInner
+import com.zoonk.api.models.PathChapter
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -165,7 +167,7 @@ private fun UnitEntry(
             ?.phases
             .orEmpty()
             .flatMap { it.chapters }
-            .any { it.chapterId == chapterId && it.state == PlanPhaseChaptersInner.State.CURRENT }
+            .any { it.chapterId == chapterId && it.state == PathChapter.State.CURRENT }
 
     UnitFrame(
         navigator = navigator,
@@ -413,7 +415,7 @@ private fun UnitPractice(
     val rows =
         buildList<@Composable () -> Unit> {
             add { PracticeConversation(unit.conversation, chapterId, unit.goalId, actions.start, actions.open, state = practiceCall) }
-            if (unit.canTestOut) add { TestOutRow(onOpen = { actions.open(AppRoute.TestOut(chapterId.toString())) }) }
+            if (unit.canTestOut) add { TestOutRow(onOpen = { actions.open(AppRoute.TestOut(chapterId = chapterId.toString())) }) }
             if (unit.mistakes.isNotEmpty()) {
                 add {
                     DisclosureRow(
@@ -513,11 +515,18 @@ private fun UnitReference(
                         leading = { MarkIcon(R.drawable.ic_menu_book) },
                         count = unit.grammarTips.size,
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             unit.grammarTips.forEach { tip ->
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(tip.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-                                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        tip.title,
+                                        Modifier.semantics { heading() },
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    )
+                                    val steps = tip.tip
+                                    if (steps != null) {
+                                        GrammarTipSteps(steps.language, steps.steps, scale = TipScale.Row)
+                                    } else {
                                         RichText(tip.text, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
@@ -581,12 +590,7 @@ private fun LanguageUnitLessonsInner.listed() =
         minutes = minutes.toInt(),
         done = done,
         next = state == LanguageUnitLessonsInner.State.NEXT,
-        plan =
-            when (plan) {
-                LanguageUnitLessonsInner.Plan.SET_ASIDE -> LessonPlan.SetAside
-                LanguageUnitLessonsInner.Plan.NOT_PLANNED -> LessonPlan.NotPlanned
-                else -> LessonPlan.Planned
-            },
+        plan = if (plan == LanguageUnitLessonsInner.Plan.NOT_PLANNED) LessonPlan.NotPlanned else LessonPlan.Planned,
     )
 
 private fun SnapshotStateList<String>.show(

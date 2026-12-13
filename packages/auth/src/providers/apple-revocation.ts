@@ -1,3 +1,4 @@
+import { reportFailure } from "@zoonk/utils/logger";
 import { decodeJwt } from "jose";
 import { getAppleConfiguration } from "./apple";
 import { revokeAppleToken } from "./apple-rest";
@@ -40,7 +41,8 @@ export async function revokeStoredAppleAuthorization({
 
     await revokeAppleToken({ clientIdentifier, token: refreshToken, tokenType: "refresh_token" });
     return true;
-  } catch {
+  } catch (error) {
+    reportFailure("Revoking a deleted account's Apple sign-in failed", { error });
     return false;
   }
 }

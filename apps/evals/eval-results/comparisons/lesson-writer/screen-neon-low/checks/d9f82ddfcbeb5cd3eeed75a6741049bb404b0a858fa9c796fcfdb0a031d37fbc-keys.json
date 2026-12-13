@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-glicolise-from-slides",
-  "costUsd": 0.030463999999999998,
-  "name": "answer keys",
-  "passed": 1,
-  "problems": [
-    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"No citoplasma\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed location is correct, but the explanation incorrectly defines the cytoplasm as the liquid part of the cell. Glycolysis occurs in the cytosol, the fluid component of the cytoplasm.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7eca2e471c04e3fa2657ca70d3301c08185fa7c9022874007a4ac5de249633f8
+size 498

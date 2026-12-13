@@ -1,6 +1,6 @@
 "use client";
 
-import { type LearnerPlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
@@ -11,11 +11,8 @@ import { useReportEditorChange } from "./plan-editor-change-context";
 
 type PlanChangeAnswer = (outcome: PlanChangeOutcome | null) => void;
 
-/**
- * A refused change reaches `answer` as one that didn't save. `offer`: the change is an offer the
- * plan made, so a refusal says nothing, since the plan read again offers what it allows now.
- */
-export function usePlanChange({ offer = false }: { offer?: boolean } = {}) {
+/** A refused change reaches `answer` as one that didn't save, unless `onRefused` shows the plan as it now is. */
+export function usePlanChange() {
   const { actions, keepFocus } = usePlanScreen();
   const editor = useReportEditorChange();
   const [isPending, startTransition] = useTransition();
@@ -29,8 +26,9 @@ export function usePlanChange({ offer = false }: { offer?: boolean } = {}) {
    * learner closed doesn't close the one they opened since.
    */
   const change = (
-    operations: LearnerPlanOperation[],
+    operations: PathLearnerOperation[],
     answer?: PlanChangeAnswer,
+    { onRefused }: { onRefused?: () => void } = {},
   ): Promise<PlanChangeOutcome | null> => {
     keepFocus();
     const done = Promise.withResolvers<PlanChangeOutcome | null>();
@@ -38,12 +36,19 @@ export function usePlanChange({ offer = false }: { offer?: boolean } = {}) {
     startTransition(async () => {
       request.start();
       const { data: reply } = await safeAsync(() => actions.change(operations));
-      const refused = reply?.status === "refused";
-      const outcome = refused ? null : (reply ?? null);
+      const outcome = !reply || reply.status === "refused" ? null : reply;
 
       // Updates after an `await` join the transition only when started in one again.
       startTransition(() => {
-        if (!outcome && !(refused && offer)) {
+        if (reply?.status === "refused" && onRefused) {
+          if (isMounted()) {
+            onRefused();
+          }
+
+          return;
+        }
+
+        if (!outcome) {
           saveFailed();
         }
 

@@ -8,7 +8,10 @@ export function readSavedPracticeAnswer(value: unknown): JsonObject {
   return Object.fromEntries(
     Object.entries(value).filter(
       ([key]) =>
-        key !== "practiceMistakeId" && key !== "practiceShowing" && key !== "fixedMistakeIds",
+        key !== "earnedGlasses" &&
+        key !== "practiceMistakeId" &&
+        key !== "practiceShowing" &&
+        key !== "fixedMistakeIds",
     ),
   );
 }

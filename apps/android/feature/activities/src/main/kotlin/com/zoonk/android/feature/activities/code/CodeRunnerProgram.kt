@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.activities.code
 
 import com.zoonk.android.ui.code.SPACE_CHARS
+import kotlinx.serialization.Serializable
 import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFieldsMistakesInner as CodeRunnerMistake
 
 private val TRAILING_LINE_SPACE = Regex("""[\t ]+(?=[\n\r  ]|\z)""")
@@ -112,3 +113,64 @@ internal fun programWithEdits(
         .split("\n")
         .mapIndexed { index, line -> edits[index + 1] ?: line }
         .joinToString("\n")
+
+/** What a run ran: the code and the lines it read. */
+@Serializable
+data class RunSource(
+    val code: String,
+    val input: List<String> = emptyList(),
+)
+
+/** A run counts only for the code and input it ran, so either one changing makes it stale. */
+internal fun runKey(source: RunSource): String = sandboxJson.encodeToString(RunSource.serializer(), source)
+
+/** Core's `MAX_INPUT_LINES` and `MAX_INPUT_LINE_LENGTH`: the most input a run may send. */
+internal const val MAX_INPUT_LINES = 100
+internal const val MAX_INPUT_LINE_LENGTH = 1000
+
+/**
+ * The input field holds one line per row, cut to what a run may send, so an activity that reads nothing has no lines at
+ * all. Blank rows at the end, such as a Return pressed after the last line, leave the activity's own lines.
+ */
+internal fun inputLines(
+    text: String,
+    activityInput: List<String>,
+): List<String> {
+    if (activityInput.isEmpty()) return activityInput
+    val lines = text.split("\n").take(MAX_INPUT_LINES).map { it.take(MAX_INPUT_LINE_LENGTH) }
+    return if (lines.dropLastWhile(String::isEmpty) == activityInput.dropLastWhile(String::isEmpty)) activityInput else lines
+}
+
+private const val WORD = "A-Za-z0-9_"
+
+/** Core's `READ_CALLS`, with JavaScript's ASCII `\w` and Unicode `\s` spelled out, since ICU's differ on a device. */
+private val READ_CALLS =
+    mapOf(
+        "javascript" to Regex("""(?<![$WORD$.])prompt[$SPACE_CHARS]*\("""),
+        "python" to Regex("""(?<![$WORD.])input[$SPACE_CHARS]*\("""),
+    )
+
+/** Core's `STRINGS` and `COMMENTS`: a read call written in a string or a comment reads nothing. */
+private val STRINGS = Regex(""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`""")
+private val COMMENTS = mapOf("javascript" to Regex("//.*"), "python" to Regex("#.*"))
+
+/**
+ * Core's `inputReadByStep`: how many input lines the program has read once each trace step's line has run, one per
+ * `input(` (Python) or `prompt(` (JavaScript) call on it outside its strings and comments, and none past the last of
+ * the `available` lines. The checker holds every trace to it.
+ */
+internal fun inputReadByStep(
+    code: String,
+    language: String,
+    lines: List<Long>,
+    available: Int,
+): List<Int> {
+    val calls = READ_CALLS[language] ?: return lines.map { 0 }
+    val source = code.split("\n")
+    return lines
+        .map { line ->
+            val text = source.getOrNull(line.toInt() - 1)?.replace(STRINGS, "\"\"") ?: ""
+            calls.findAll(COMMENTS[language]?.replace(text, "") ?: text).count()
+        }.runningReduce(Int::plus)
+        .map { it.coerceAtMost(available) }
+}

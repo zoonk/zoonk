@@ -1,5 +1,6 @@
 import { AdminNameCell } from "@/components/admin-name-cell";
 import { AdminTableRow } from "@/components/admin-table-row";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { type DisputedTakeRow } from "@zoonk/core/spoken-takes/spoken-take-contract";
@@ -8,7 +9,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { RECORDING_LABELS, formatDaysLeft, isDeletedSoon } from "./_utils/recording-labels";
 
 /** A row leads with the sentence the learner read, so staff can tell one recording from the next. */
-export function RecordingRow({
+export async function RecordingRow({
   now,
   showLabel,
   take,
@@ -17,6 +18,8 @@ export function RecordingRow({
   showLabel: boolean;
   take: DisputedTakeRow;
 }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminTableRow>
       <AdminNameCell
@@ -25,7 +28,7 @@ export function RecordingRow({
         title={take.sentence}
       />
       {showLabel ? <TableCell>{take.label ? RECORDING_LABELS[take.label] : "—"}</TableCell> : null}
-      <TableCell>{formatDate(take.disputedAt)}</TableCell>
+      <TableCell>{formatDate(take.disputedAt, { timeZone })}</TableCell>
       <TableCell
         className={cn("tabular-nums", isDeletedSoon(take.expiresAt, now) && "text-warning-text")}
       >

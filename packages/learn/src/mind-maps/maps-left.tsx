@@ -37,7 +37,7 @@ export function MapsLeft({ allowance }: { allowance: Allowance }) {
   return (
     <span className="flex items-center gap-3" data-slot="maps-left">
       <AllowanceCells allowance={allowance} />
-      {t("{count, plural, one {# left today} other {# left today}}", { count: allowance.left })}
+      {t("{count, plural, one {# map left} other {# maps left}}", { count: allowance.left })}
     </span>
   );
 }

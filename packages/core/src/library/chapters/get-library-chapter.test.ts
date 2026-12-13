@@ -8,7 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { getCourseCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { getLibraryChapter } from "./get-library-chapter";
 
 describe(getLibraryChapter, () => {
@@ -43,6 +43,7 @@ describe(getLibraryChapter, () => {
 
     expect(vi.mocked(cacheTag).mock.calls.flat()).toStrictEqual(
       expect.arrayContaining([
+        getCourseCacheTag(course.id),
         getLibraryLessonCacheTag(first.id),
         getLibraryLessonCacheTag(second.id),
       ]),

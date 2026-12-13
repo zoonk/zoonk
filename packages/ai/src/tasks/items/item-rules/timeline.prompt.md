@@ -1,0 +1,1 @@
+- A `timeline` is for dated events in order: a short `title` and 2 to 8 `events`, each with its `date` as the learner reads it, a short `label` and a `detail` or null. Real events keep their real dates.

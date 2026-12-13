@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Locator, type Page, expect } from "@playwright/test";
-import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
 import {
   goalFixture,
@@ -30,14 +30,7 @@ const PHASES = [
 ];
 
 /** The questions about the learner count as skipped, so these goals open past them. */
-export const ANSWERED = [
-  "purpose",
-  "targetDate",
-  "level",
-  "schedule",
-  "buddy",
-  ...PROFILE_QUESTIONS,
-];
+export const ANSWERED = ["purpose", "targetDate", "level", "buddy", ...PROFILE_QUESTIONS];
 
 export function testQuestion(page: Page, number: number, total?: number): Locator {
   return page
@@ -57,6 +50,17 @@ export async function questionOnScreen(page: Page): Promise<Locator> {
   }
 
   return page.getByRole("progressbar", { exact: true, name: label });
+}
+
+/**
+ * Onboarding's last screen. These plans' topics have no lessons written for them, so it can still be
+ * choosing the first ones.
+ */
+export function planReveal(page: Page): Locator {
+  return page.getByRole("heading", {
+    level: 1,
+    name: /^(?:Your plan is ready|Choosing your first lessons)$/u,
+  });
 }
 
 export function testLeave(page: Page): Locator {
@@ -89,6 +93,8 @@ export async function sortSteps(page: Page, steps: readonly string[]) {
   const rows = list.getByRole("button");
   await expect(rows).toHaveCount(steps.length);
   await expect(rows.first()).toBeEnabled();
+  // The rows draw before their drag code arrives; a drag before then moves nothing.
+  await expect(rows.first()).toHaveAttribute("aria-roledescription", "sortable");
 
   /* oxlint-disable no-await-in-loop -- Each drag starts from the order the last one left. */
   for (const [target, step] of steps.entries()) {
@@ -145,7 +151,6 @@ export async function createMappedGoal(userId: string, { exam = false } = {}) {
   const blueprint = exam ? await examBlueprintFixture() : null;
 
   const goal = await goalFixture({
-    dailyMinutes: 30,
     details: { answered: ANSWERED, subject: "algebra" },
     ...(blueprint && { examBlueprintId: blueprint.id, kind: "exam" }),
     planRevealedAt: null,

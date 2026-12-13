@@ -98,7 +98,7 @@ private func makeActivityProgress(
 }
 
 private func makeActivityProgressDay(
-  _ payload: Components.Schemas.CurrentUserActivityResponse.ActivityPayload.DaysPayloadPayload
+  _ payload: Components.Schemas.CurrentUserActivityResponseActivityDaysInner
 ) throws -> ActivityProgressDay {
   ActivityProgressDay(
     date: try makeProgressDate(payload.date),

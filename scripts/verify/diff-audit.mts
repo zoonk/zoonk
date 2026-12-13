@@ -1,7 +1,7 @@
 import { DESIGN_RULES } from "./rules/design.mts";
 import { ENGINEERING_RULES } from "./rules/engineering.mts";
 import { SECURITY_RULES } from "./rules/security.mts";
-import { type Role, type Rule } from "./rules/shared.mts";
+import { type Role, type Rule, TEST_FILE } from "./rules/shared.mts";
 
 const RULES = [...SECURITY_RULES, ...ENGINEERING_RULES, ...DESIGN_RULES];
 
@@ -83,6 +83,46 @@ export function auditDiff(files: ChangedFile[], isClient: (path: string) => bool
       ];
     });
   });
+}
+
+const CODE_FILE = /\.(?:[cm]?[jt]sx?|swift|kts?)$/u;
+const NOT_WRITTEN_BY_HAND = /(?:^|\/)(?:generated|fixtures)\//u;
+const TEST_WEIGHT_FLOOR = 150;
+
+function writtenLines(file: ChangedFile): number {
+  return file.added.filter((added) => added.text.trim()).length;
+}
+
+export function auditTestWeight(files: ChangedFile[]): Flag[] {
+  const code = files.filter(
+    (file) => CODE_FILE.test(file.path) && !NOT_WRITTEN_BY_HAND.test(file.path),
+  );
+
+  const tests = code.filter((file) => TEST_FILE.test(file.path));
+  const testLines = tests.reduce((sum, file) => sum + writtenLines(file), 0);
+
+  const sourceLines = code
+    .filter((file) => !TEST_FILE.test(file.path))
+    .reduce((sum, file) => sum + writtenLines(file), 0);
+
+  const largest = tests.toSorted((a, b) => writtenLines(b) - writtenLines(a))[0];
+
+  if (!largest || testLines < TEST_WEIGHT_FLOOR || testLines * 2 <= sourceLines) {
+    return [];
+  }
+
+  return [
+    {
+      lines: [largest.added[0]?.line ?? 1],
+      path: largest.path,
+      rule: {
+        name: "Tests for more than half the change",
+        question: `${testLines} new test lines for ${sourceLines} of source. Ask each new test the keep bar's question (\`.agents/skills/zoonk-testing/SKILL.md\`): when it fails, what goes wrong for a learner, and does no other test already fail for it? Fold the rest into the test that covers the behavior, or prove the fix with \`pnpm pr:prove\` and leave them out.`,
+        role: "engineering",
+      },
+      sample: "",
+    },
+  ];
 }
 
 const ROLES: { role: Role; title: string }[] = [

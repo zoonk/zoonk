@@ -20,7 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,7 +30,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.questionsLeftCount
@@ -56,10 +58,14 @@ import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
 import com.zoonk.android.feature.onboarding.setup.rememberTodayReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
-import com.zoonk.android.feature.onboarding.start.MaterialButton
+import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
+import com.zoonk.android.feature.onboarding.start.SignUpPrompt
+import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
-import com.zoonk.android.feature.session.StudyBlockSkipViewModel
+import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.StopKind
+import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.LearnerAccess
@@ -79,12 +85,10 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionCard
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
-import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
@@ -102,10 +106,10 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.launch
 
@@ -116,7 +120,7 @@ fun TodayScreen(
     navigator: AppNavigator,
 ) {
     val access by app.learnerAccess.collectAsStateWithLifecycle()
-    val viewModel = viewModel { TodayViewModel(app.studyOpener, app.today, app.plans, app.focusTests) }
+    val viewModel = viewModel { TodayViewModel(app.goalStops, app.today, app.plans, app.focusTests) }
     // A visitor's send signs a guest in, which would swap the welcome out while the words are read: its send belongs to
     // Today, and the welcome stays until goal setup opens from it or its failure shows under its box.
     val welcome = viewModel(key = "visitor-welcome") { GoalSenderViewModel(app.onboarding, app.analytics) }
@@ -132,7 +136,7 @@ fun TodayScreen(
     ActOn(viewModel.route) { tapped ->
         // A goal switch or a new day since the tap: what it opened belongs to the day no longer shown.
         val shown = app.today.today.state.value.value as? TodayRead.Day
-        val same = tapped.goalId == null || (shown?.today?.goal?.id == tapped.goalId && shown.day.localDate == tapped.localDate)
+        val same = tapped.goalId == null || (shown?.today?.goal?.id == tapped.goalId && shown.week.today == tapped.localDate)
         if (same && app.goalSwitch.pending.value == null) navigator.open(tapped.route)
     }
 
@@ -147,6 +151,7 @@ fun TodayScreen(
                     isSending = welcome.isSending,
                     error = welcome.error,
                     onSend = { words -> welcome.send(words, language) },
+                    onPasteMaterial = { welcome.pasteToStart(it, welcomeWords.text.toString()) },
                 )
             }
 
@@ -177,7 +182,7 @@ private fun TodayRead(
     reveal: RevealViewModel,
     padding: PaddingValues,
 ) {
-    val blockSkips = viewModel(key = "today-block-skip") { StudyBlockSkipViewModel(app) }
+    val skips = viewModel(key = "today-stop-skip") { StopSkipViewModel(app) }
     val state by app.today.today.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
     val switchingTo by app.goalSwitch.pending.collectAsStateWithLifecycle()
@@ -219,11 +224,12 @@ private fun TodayRead(
                         } else {
                             null
                         }
-                    TodayDay(
+                    TodayGoalPage(
                         read = read,
                         today = app.today.today,
                         switching = behind,
                         viewModel = viewModel,
+                        skips = skips,
                         navigator = navigator,
                         padding = padding,
                         buddy = buddy,
@@ -235,28 +241,22 @@ private fun TodayRead(
                                 read.today.goal.id,
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
                                 isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
-                                completedLessons = summary.value?.places?.completedLessons == true,
-                                savedLessons = summary.value?.places?.savedLessons == true,
+                                lessons = summary.value?.places?.lessons == true,
+                                mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
                         },
                         snackbars = app.snackbars,
-                        schedule = app.mockSchedule,
-                        blockSkips = blockSkips,
                         refreshIfChanged = app.today::refreshIfChanged,
                         refreshIfLessonsMoved = app.today::refreshIfLessonsMoved,
+                        examOver = examOver(app.plans, read),
                         language = language,
                         onboarding = app.onboarding,
                     )
                 }
 
-                is TodayRead.NoGoal -> {
-                    val suggestion = read.suggestedGoal
-                    if (suggestion != null) {
-                        WelcomeBack(suggestion, viewModel, padding, summary.value?.buddy?.look() ?: BuddyLook())
-                    } else {
-                        FirstGoal(summary.value, app, navigator, padding)
-                    }
+                TodayRead.NoGoal -> {
+                    FirstGoal(summary.value, app, navigator, padding)
                 }
 
                 is TodayRead.Preparing -> {
@@ -271,43 +271,21 @@ private fun TodayRead(
     }
 }
 
+/**
+ * Whether Today asks if the learner goes on after their exam: its day passed and they haven't said. Only the plan knows, so it's
+ * read only then; null while it is.
+ */
 @Composable
-internal fun WelcomeBack(
-    suggestion: SuggestedGoal,
-    viewModel: TodayViewModel,
-    padding: PaddingValues,
-    buddy: BuddyLook = BuddyLook(),
-) {
-    TodayPage(
-        padding,
-        note = if (viewModel.answerFailed) ({ BarError(stringResource(R.string.today_save_failed)) }) else null,
-        bottomBar = {
-            TaskActions(
-                back = {
-                    OutlinedButton(
-                        enabled = !viewModel.isAnswering,
-                        onClick = { viewModel.answer(suggestion, accepted = false, hasGoal = false) },
-                    ) {
-                        Text(stringResource(R.string.today_not_now))
-                    }
-                },
-            ) { main ->
-                Button(
-                    enabled = !viewModel.isAnswering,
-                    onClick = { viewModel.answer(suggestion, accepted = true, hasGoal = false) },
-                    modifier = main,
-                ) {
-                    Text(stringResource(R.string.today_suggested_goal_accept))
-                }
-            }
-        },
-    ) {
-        TodayPageHeader(stringResource(R.string.today_welcome_back), buddy = buddy)
-        TodayStatusLine(
-            icon = R.drawable.ic_explore,
-            sentence = stringResource(R.string.today_suggested_goal_question, suggestion.title),
-            clause = stringResource(R.string.today_suggested_goal_detail),
-        )
+private fun examOver(
+    plans: PlanStore,
+    read: TodayRead.Day,
+): Boolean? {
+    if (read.today.exam?.stage != ExamMoment.Stage.AFTER_EXAM) return false
+    val plan by plans.plan[read.today.goal.id].collectShown()
+    return when (val shown = plan) {
+        is LoadState.Loaded -> shown.value.plan.keepsStudying != true
+        LoadState.Idle, LoadState.Loading -> null
+        is LoadState.Failed, LoadState.Empty -> false
     }
 }
 
@@ -344,6 +322,7 @@ private fun FirstGoal(
         isSending = sender.isSending,
         error = sender.error,
         onSend = { words -> sender.send(words, language) },
+        onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
         navigate = navigator::open,
         unfinished = { UnfinishedGoal(app.onboarding, navigator::open) },
     )
@@ -351,7 +330,8 @@ private fun FirstGoal(
 
 /**
  * Main's Today before any goal: the box and an example both read the words at their tap. The paperclip takes the
- * words to Start with the material panel open, since material is added there.
+ * words to Start with its menu open (a guest's says under the box that material needs an account), and a long paste or
+ * a lone link takes them there with it, since material is added there.
  */
 @Composable
 internal fun FirstGoalPage(
@@ -365,7 +345,10 @@ internal fun FirstGoalPage(
     onSend: (String) -> Unit,
     navigate: (AppRoute) -> Unit,
     unfinished: @Composable () -> Unit = {},
+    onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
+    // A guest's material needs an account: their paperclip says so under the box, as main's does.
+    var signUpAsked by rememberSaveable { mutableStateOf(false) }
     PageWithSupportingPane(
         atFoldOnly = true,
         supportingPane = {
@@ -388,16 +371,22 @@ internal fun FirstGoalPage(
                     onSubmit = onSend,
                     note = if (guest) stringResource(R.string.onboarding_start_free) else null,
                     isSubmitting = isSending,
+                    onPasteMaterial = onPasteMaterial,
                     leading = {
-                        MaterialButton(
+                        PaperclipButton(
                             onClick = {
-                                val words = goal.text.trim().toString()
-                                navigate(AppRoute.StartGoal(goal = words.ifEmpty { null }, attach = true))
+                                if (guest) {
+                                    signUpAsked = true
+                                } else {
+                                    val words = goal.text.trim().toString()
+                                    navigate(AppRoute.StartGoal(goal = words.ifEmpty { null }, attach = true))
+                                }
                             },
                             enabled = !isSending,
                         )
                     },
                 )
+                if (guest && signUpAsked) SignUpPrompt { navigate(AppRoute.Login) }
             }
             GoalErrorAlert(
                 error,
@@ -464,8 +453,7 @@ private fun GoalAtRest(
 ) {
     GoalAtRestPage(
         goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
-        completedLessons = summary?.places?.completedLessons == true,
-        savedLessons = summary?.places?.savedLessons == true,
+        lessons = summary?.places?.lessons == true,
         viewModel = viewModel,
         today = app.today,
         mocks = app.mocks,
@@ -480,7 +468,7 @@ private fun GoalAtRest(
 @Composable
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
-    completedLessons: Boolean,
+    lessons: Boolean,
     viewModel: TodayViewModel,
     today: TodayStore,
     mocks: MockStore,
@@ -488,7 +476,6 @@ internal fun GoalAtRestPage(
     navigate: (AppRoute) -> Unit,
     banner: @Composable () -> Unit = {},
     buddy: BuddyLook = BuddyLook(),
-    savedLessons: Boolean = false,
 ) {
     val newGoal = { navigate(AppRoute.StartGoal()) }
 
@@ -525,8 +512,7 @@ internal fun GoalAtRestPage(
                 goal.id,
                 isExam = false,
                 isLanguage = false,
-                completedLessons = completedLessons,
-                savedLessons = savedLessons,
+                lessons = lessons,
                 navigate = navigate,
             )
         }

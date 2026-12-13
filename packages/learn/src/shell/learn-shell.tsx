@@ -9,7 +9,8 @@ export function LearnShell({ children, className, ...props }: React.ComponentPro
   return (
     <div
       className={cn(
-        "bg-background text-foreground flex min-h-dvh flex-col in-data-task-layer:hidden lg:has-[>[data-slot=sidebar]]:flex-row",
+        "bg-background text-foreground flex min-h-dvh flex-col lg:has-[>[data-slot=sidebar]]:flex-row",
+        "has-data-task-layer:[&>:not([data-slot=learn-shell-content])]:hidden",
         className,
       )}
       data-slot="learn-shell"
@@ -31,7 +32,8 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
       className={cn(
         "flex min-w-0 flex-1 flex-col [--page-bottom:--spacing(12)] lg:[--page-bottom:--spacing(16)]",
         FRAME_GUTTER_CLASS,
-        "max-lg:has-data-[slot=learn-bottom-navigation]:[--page-dock:calc(4rem+1px+env(safe-area-inset-bottom))] max-lg:has-data-[slot=learn-bottom-navigation]:[--page-safe-bottom:0px]",
+        "has-data-task-layer:contents has-data-task-layer:[&>:not([data-slot=learn-shell-main])]:hidden",
+        "max-lg:has-data-[slot=learn-bottom-navigation]:[--page-dock:var(--tab-bar-height)] max-lg:has-data-[slot=learn-bottom-navigation]:[--page-safe-bottom:0px]",
         className,
       )}
       data-slot="learn-shell-content"
@@ -112,7 +114,7 @@ export function LearnShellMain({ children, className, ...props }: React.Componen
     <main
       className={cn(
         FRAME_COLUMN_CLASS,
-        "flex flex-1 flex-col pb-(--page-bottom) outline-none",
+        "flex flex-1 flex-col pb-(--page-bottom) outline-none has-data-task-layer:contents",
         className,
       )}
       data-slot="learn-shell-main"
@@ -134,6 +136,8 @@ export function LearnShellMain({ children, className, ...props }: React.Componen
 const WITH_BAR_COLUMN_CLASS =
   "max-[72rem]:contents [&>[data-slot=bottom-bar]]:mt-auto max-[72rem]:[&>[data-slot=bottom-bar]]:order-last";
 
+const ASIDE_WIDTH_CLASS = "min-[72rem]:w-[300px] xl:w-80";
+
 /**
  * At desktop widths the aside's first card starts on the frame's first row, 12px from the top, level
  * with the sidebar's first row and the page's bar or title, wherever in its column the page draws
@@ -147,6 +151,7 @@ export function PageWithAside({
   bottomBar,
   children,
   className,
+  keepsAsideRoom = false,
 }: {
   aside?: React.ReactNode;
   asideClassName?: string;
@@ -155,6 +160,8 @@ export function PageWithAside({
   bottomBar?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** Without an aside, keeps its room empty: a view of a page whose other view has one. */
+  keepsAsideRoom?: boolean;
 }) {
   return (
     <div
@@ -177,7 +184,8 @@ export function PageWithAside({
           aria-label={asideLabel}
           className={cn(
             "flex min-w-0 flex-col gap-7 outline-none min-[72rem]:gap-9",
-            "min-[72rem]:border-border min-[72rem]:bg-background min-[72rem]:px-frame min-[72rem]:sticky min-[72rem]:top-0 min-[72rem]:z-30 min-[72rem]:-mt-(--frame-bar) min-[72rem]:flex min-[72rem]:h-dvh min-[72rem]:w-[300px] min-[72rem]:overflow-y-auto min-[72rem]:border-l min-[72rem]:pt-3 min-[72rem]:pb-8 xl:w-80",
+            "min-[72rem]:border-border min-[72rem]:bg-background min-[72rem]:px-frame min-[72rem]:sticky min-[72rem]:top-0 min-[72rem]:z-30 min-[72rem]:-mt-(--frame-bar) min-[72rem]:flex min-[72rem]:h-dvh min-[72rem]:overflow-y-auto min-[72rem]:border-l min-[72rem]:pt-3 min-[72rem]:pb-8",
+            ASIDE_WIDTH_CLASS,
             asideClassName,
           )}
           data-slot="page-aside"
@@ -188,6 +196,8 @@ export function PageWithAside({
           {aside}
         </aside>
       )}
+
+      {!aside && keepsAsideRoom && <div className={cn("max-[72rem]:hidden", ASIDE_WIDTH_CLASS)} />}
     </div>
   );
 }

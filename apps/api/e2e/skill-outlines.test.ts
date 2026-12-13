@@ -9,7 +9,6 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { skillOutlineGenerationSchema } from "../src/lib/openapi/schemas/skill-outlines";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
@@ -42,12 +41,7 @@ async function createFarGoal({ userId }: { userId: string }) {
     },
   });
 
-  await planItemFixture({
-    planId: plan.id,
-    position: 0,
-    scheduledFor: new Date(Date.now() + 60 * MS_PER_DAY),
-    skillId: skill.id,
-  });
+  await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
 
   return { first: { course, skill }, goal };
 }

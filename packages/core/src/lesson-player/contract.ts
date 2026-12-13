@@ -8,11 +8,6 @@ import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";
 import { finishedChapterSchema, studyBlockCompletionSchema } from "../sessions/completion-contract";
 import { completionStorySchema } from "../sessions/completion-story-contract";
-import {
-  openStudyBlockInputSchema,
-  studyBlockOpeningSchema,
-} from "../sessions/open-block-contract";
-import { openStudyDayInputSchema } from "../sessions/open-day-contract";
 import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
@@ -68,7 +63,6 @@ export type LessonStepCheckInput = z.infer<typeof lessonStepCheckInputSchema>;
 
 export const libraryLessonStartInputSchema = z
   .object({
-    opening: z.union([openStudyBlockInputSchema, openStudyDayInputSchema]).optional(),
     runId: lessonRunIdSchema
       .optional()
       .describe("Refresh this open run, including after a long pause"),
@@ -239,14 +233,6 @@ export const libraryLessonRunSchema = z
     startedAt: z.iso.datetime(),
   })
   .meta({ id: "LibraryLessonRun" });
-
-export const libraryLessonRetryableSchema = z
-  .object({ status: z.literal("retryable") })
-  .meta({ id: "LibraryLessonRetryable" });
-
-export const libraryLessonOpenedSchema = z
-  .object({ opening: studyBlockOpeningSchema, status: z.literal("opened") })
-  .meta({ id: "LibraryLessonOpened" });
 
 export type LibraryLessonRun = z.infer<typeof libraryLessonRunSchema>;
 

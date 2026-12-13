@@ -63,8 +63,16 @@ export async function ContentMetrics({
 
   if (view.id === "content-creation") {
     const [currentContent, previousContent] = await Promise.all([
-      getDailyContentCreated(statsPeriod.current.start, statsPeriod.current.end),
-      getDailyContentCreated(statsPeriod.previous.start, statsPeriod.previous.end),
+      getDailyContentCreated(
+        statsPeriod.current.start,
+        statsPeriod.current.end,
+        statsPeriod.timeZone,
+      ),
+      getDailyContentCreated(
+        statsPeriod.previous.start,
+        statsPeriod.previous.end,
+        statsPeriod.timeZone,
+      ),
     ]);
 
     return (
@@ -83,7 +91,7 @@ async function ContentTotalsAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod
   const { current } = statsPeriod;
 
   const [dailyContent, totals] = await Promise.all([
-    getDailyContentCreated(current.start, current.end),
+    getDailyContentCreated(current.start, current.end, statsPeriod.timeZone),
     countLibraryContent(),
   ]);
 
@@ -116,8 +124,8 @@ async function ContentMetricAnalysis({
   const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentContent, previousContent] = await Promise.all([
-    getDailyContentCreated(current.start, current.end),
-    getDailyContentCreated(previous.start, previous.end),
+    getDailyContentCreated(current.start, current.end, statsPeriod.timeZone),
+    getDailyContentCreated(previous.start, previous.end, statsPeriod.timeZone),
   ]);
 
   const created = sumContentCounts(currentContent);

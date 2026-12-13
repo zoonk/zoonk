@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-en-cambridge-b2-long-turn-photos",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3839049c8c37d7305903926b0b128f07ad7da35b8c5ce83f4163cc63e5500817
+size 196

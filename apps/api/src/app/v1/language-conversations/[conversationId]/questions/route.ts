@@ -3,6 +3,7 @@ import { tutorQuestionRoutes } from "@/lib/tutor-question-routes";
 
 const routes = tutorQuestionRoutes({
   pathSchema: languageConversationPathParamsSchema,
+  route: "/v1/language-conversations/[conversationId]/questions",
   toTarget: ({ conversationId }) => ({ callId: conversationId, kind: "call" }),
 });
 

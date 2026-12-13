@@ -107,21 +107,4 @@ export async function mergeLearningProfile({
         THEN user_learning_profiles.buddy_glasses ELSE EXCLUDED.buddy_glasses END,
       updated_at = clock_timestamp()
   `;
-
-  // The sweep can dispatch the ask for the account. A new ID or revision prevents an in-flight
-  // run that read the pre-merge profile from consuming it.
-  await transaction.$executeRaw`
-    WITH guest_ask AS (
-      DELETE FROM follow_ups
-      WHERE user_id = ${guestUserId}::uuid AND kind = 'suggest_profile_tools' AND failed_at IS NULL
-      RETURNING kind, key, input, requested_at
-    )
-    INSERT INTO follow_ups (user_id, kind, key, input, requested_at)
-    SELECT ${userId}::uuid, kind, key, input, requested_at FROM guest_ask
-    ON CONFLICT (user_id, kind, key) DO UPDATE SET
-      input = CASE WHEN follow_ups.failed_at IS NULL THEN follow_ups.input ELSE EXCLUDED.input END,
-      requested_at = LEAST(follow_ups.requested_at, EXCLUDED.requested_at),
-      failed_at = NULL,
-      revision = follow_ups.revision + 1
-  `;
 }

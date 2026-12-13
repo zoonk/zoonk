@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { startSentry } from "./sentry-browser-sdk";
 
 /** The SDK sends to Sentry's servers. */
-vi.mock("@sentry/nextjs", () => ({ httpClientIntegration: vi.fn(), init: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({
+  httpClientIntegration: vi.fn(() => ({ name: "HttpClient" })),
+  init: vi.fn(),
+}));
 
 function httpClientError({
   headers,
@@ -39,7 +42,7 @@ describe("Sentry in the browser", () => {
     vi.mocked(init).mockClear();
   });
 
-  it("reports a write the firewall stopped, without its query", () => {
+  it("reports a write the firewall stopped, by its origin alone", () => {
     const event = httpClientError({
       headers: { "x-vercel-mitigated": "challenge" },
       method: "POST",
@@ -48,7 +51,7 @@ describe("Sentry in the browser", () => {
     expect(send(event)).toMatchObject({
       contexts: event.contexts,
       exception: event.exception,
-      request: { method: "POST", url: "https://www.zoonk.com/start/goal" },
+      request: { method: "POST", url: "https://www.zoonk.com" },
     });
   });
 
@@ -58,6 +61,16 @@ describe("Sentry in the browser", () => {
       type: undefined,
     };
 
-    expect(send(event)).toBe(event);
+    expect(send(event)).toStrictEqual(event);
+  });
+
+  it("leaves out the browser's tracing, which names events by the page's address", () => {
+    startSentry();
+    const integrations = vi.mocked(init).mock.calls[0]?.[0].integrations;
+    const defaults = [{ name: "BrowserTracing" }, { name: "Dedupe" }];
+
+    const kept = typeof integrations === "function" ? integrations(defaults) : integrations;
+
+    expect(kept?.map(({ name }) => name)).toStrictEqual(["Dedupe", "HttpClient"]);
   });
 });

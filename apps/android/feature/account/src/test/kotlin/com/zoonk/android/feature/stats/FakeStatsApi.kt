@@ -67,7 +67,7 @@ internal class FakeStatsApi(
         ApiJson.decodeFromString(
             """{$activityTotals,"days":[${yearOf { day, ago ->
                 val count = completionsByDay.getOrElse(ago) { 0 }
-                """{"date":"$day","lessonCompletions":$count,"timeSpentSeconds":${count * secondsPerLesson}}"""
+                """{"date":"$day","lessonCompletions":$count,"studied":${count > 0},"timeSpentSeconds":${count * secondsPerLesson}}"""
             }}]}""",
         )
 

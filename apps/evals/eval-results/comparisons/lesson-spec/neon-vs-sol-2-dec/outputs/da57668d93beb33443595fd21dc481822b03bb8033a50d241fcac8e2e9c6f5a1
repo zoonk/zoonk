@@ -1,15 +1,3 @@
-
-      - MUST be in Brazilian Portuguese
-      - Written for candidates of the exam in EXAMS, finishing secondary school: checks are planned like that exam's contextualized multiple-choice questions on proteins and enzymes
-      - "Mesmo em causa própria" belongs to incompatibilidade (art. 28); no brief ties it to impedimento or to art. 27, which only says incompatibilidade forbids all advocacy and impedimento part of it (a regression: an earlier plan cited it as art. 27)
-      - The scene comes first and asks nothing, an explanation comes next, and the guess right after it; no check comes before that explanation
-      - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
-      - The explanation of how an enzyme works in steps (the substrate fits the active site, the reaction, the products leave and the enzyme is free again) shows them with a template to explore, such as the steps of a process in order, rather than a strip of drawings or text alone; a picture plans only what no template draws (a protein's folded shape, the active site's fit)
-      - An activity, if any, is one whose interaction is the skill (ordering the enzyme's steps, sorting changes that do or don't alter a protein's shape), never decoration
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:da57668d93beb33443595fd21dc481822b03bb8033a50d241fcac8e2e9c6f5a1
+size 1755

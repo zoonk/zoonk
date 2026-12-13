@@ -3,14 +3,14 @@ import { NoObjectGeneratedError } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { hearClipEnding } from "./hear-clip-ending";
 
-const { checkClipEndingMock, logErrorMock } = vi.hoisted(() => ({
+const { checkClipEndingMock, logWarningMock } = vi.hoisted(() => ({
   checkClipEndingMock: vi.fn(),
-  logErrorMock: vi.fn(),
+  logWarningMock: vi.fn(),
 }));
 
 vi.mock("./check-clip-ending", () => ({ checkClipEnding: checkClipEndingMock }));
 
-vi.mock("@zoonk/utils/logger", () => ({ logError: logErrorMock }));
+vi.mock("@zoonk/utils/logger", () => ({ logWarning: logWarningMock }));
 
 const audio = new Uint8Array([1, 2, 3]);
 
@@ -62,9 +62,9 @@ describe(hearClipEnding, () => {
       "unchecked",
     );
 
-    expect(logErrorMock).toHaveBeenCalledOnce();
+    expect(logWarningMock).toHaveBeenCalledOnce();
 
-    const [args = []] = logErrorMock.mock.calls;
+    const [args = []] = logWarningMock.mock.calls;
 
     expect(format(...args)).not.toContain("vivo in");
   });

@@ -1,12 +1,3 @@
-{
-  "caseId": "en-ux-goals-spot-ai",
-  "costUsd": 0.053216,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"step2: UX goal: show the delivery fee on the home screen.\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Step 2 mistakes a design choice for a UX goal. Step 1 is also defensible as an error: it says the fee surprises shoppers on the final screen, but the notes say only that people abandon orders when the fee appears late. They identify neither a specific screen nor the shoppers’ reaction as surprise.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ce771a6869271a7a0e672adcdb9bd6157e6768460f7d8c46b3d87f4ab74eb2ad
+size 638

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { evaluationRunFixture } from "@zoonk/testing/fixtures/evaluation-runs";
 import {
@@ -34,8 +35,9 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { assert, describe, expect, it } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -47,15 +49,16 @@ import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-wo
 import { sentenceOrdersWorkflow } from "../language/sentence-orders-workflow";
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
+import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import {
   getGoalConnectionsToken,
   goalConnectionsWorkflow,
 } from "../plans/goal-connections-workflow";
-import { getMemberCheckToken, memberCheckWorkflow } from "../plans/member-check-workflow";
 import { courseReleaseWorkflow } from "../products/course-release-workflow";
 import { examNoticePlansWorkflow } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { dailySweepsWorkflow } from "./daily-sweeps-workflow";
+import * as sweepSteps from "./steps/sweep-steps";
 
 const LEARNERS_TO_RECALIBRATE = 20;
 
@@ -109,6 +112,25 @@ function bankRow(checkedAt: Date | null, model = "test") {
 }
 
 describe(dailySweepsWorkflow, () => {
+  it("reports a sweep that failed under its name, once the others are done, and counts it as nothing done", async () => {
+    const error = new Error("Database unavailable");
+    const sent = recordFailureReports();
+    vi.spyOn(sweepSteps, "purgeMemoryFactsStep").mockRejectedValueOnce(error);
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+
+    expect(result).toMatchObject({ memoryFactsPurged: 0, status: "swept" });
+
+    expect(sent).toStrictEqual([
+      {
+        error,
+        key: "facts",
+        operation: "Workflow branch failed",
+        tags: { "workflow.name": undefined, "workflow.run_id": "test-run-id" },
+      },
+    ]);
+  });
+
   it("starts independent wording runs for each language still owed to existing goals", async () => {
     const [first, second, user] = await Promise.all([
       examBlueprintFixture({ language: "ru" }),
@@ -479,6 +501,59 @@ describe(dailySweepsWorkflow, () => {
     }
   });
 
+  it("starts a token-owned run for each lesson with a screen still owing its clips", async () => {
+    const [owed, voiced, failing, retired] = await Promise.all([
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+    ]);
+
+    const screen = {
+      content: activityContentFixtures.dialogueSimulator,
+      kind: "activity",
+    } as const;
+
+    await Promise.all([
+      libraryStepFixture({ ...screen, clipsOwedAt: new Date(), lessonId: owed.id, position: 0 }),
+      libraryStepFixture({ ...screen, clipsOwedAt: null, lessonId: voiced.id, position: 0 }),
+      libraryStepFixture({
+        ...screen,
+        clipFailures: 3,
+        clipsOwedAt: new Date(),
+        lessonId: failing.id,
+        position: 0,
+      }),
+      libraryStepFixture({
+        ...screen,
+        clipsOwedAt: new Date(),
+        lessonId: retired.id,
+        position: 0,
+        retiredAt: new Date(),
+      }),
+    ]);
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const runs = getStartMock().mock.calls.filter(([workflow]) => workflow === lessonClipsWorkflow);
+    const started = runs.map(([, args]) => (args as [{ lessonId: string }])[0].lessonId);
+
+    expect(started).toContain(owed.id);
+    expect(started).not.toContain(voiced.id);
+    expect(started).not.toContain(failing.id);
+    expect(started).not.toContain(retired.id);
+    expect(result.lessonClips).toBe(started.length);
+
+    expect(
+      runs.find(([, args]) => (args as [{ lessonId: string }])[0].lessonId === owed.id),
+    ).toStrictEqual([
+      lessonClipsWorkflow,
+      [{ lessonId: owed.id }],
+      { hook: { token: getLessonClipsToken(owed.id) } },
+    ]);
+  });
+
   it("prioritizes the lessons learners played most recently over older debt and unplayed lessons", async () => {
     const [recent, older, unplayed, user] = await Promise.all([
       languageLessonFixture(),
@@ -606,39 +681,6 @@ describe(dailySweepsWorkflow, () => {
     expect(wait).toBe("later");
     expect(options).toStrictEqual({ hook: { token: "skill-levels:sweep" } });
     expect(result.skillLevels).toBe(skillIds.length);
-  });
-
-  it("starts the member check of each active learn plan that still owes one, once per plan", async () => {
-    const user = await userFixture();
-    const skill = await skillFixture();
-    const graph = { skills: plannedSkills([skill]) };
-
-    const [owedGoal, checkedGoal, examGoal] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      goalFixture({ userId: user.id }),
-      goalFixture({ kind: "exam", userId: user.id }),
-    ]);
-
-    const [owed, checked, exam] = await Promise.all([
-      planFixture({ goalId: owedGoal.id, graph }),
-      planFixture({ goalId: checkedGoal.id, graph, membersCheckedAt: new Date() }),
-      planFixture({ goalId: examGoal.id, graph }),
-    ]);
-
-    const result = await dailySweepsWorkflow(scheduledRun());
-    assert(result.status === "swept");
-
-    const planIds = getStartMock()
-      .mock.calls.filter(([workflow]) => workflow === memberCheckWorkflow)
-      .map(([, args]) => (args as [{ planId: string }])[0].planId);
-
-    expect(planIds).toContain(owed.id);
-    expect(planIds).not.toContain(checked.id);
-    expect(planIds).not.toContain(exam.id);
-
-    expect(getStartMock()).toHaveBeenCalledWith(memberCheckWorkflow, [{ planId: owed.id }], {
-      hook: { token: getMemberCheckToken(owed.id) },
-    });
   });
 
   it("starts writing the sentences each narrow goal's plan still owes, once per goal", async () => {

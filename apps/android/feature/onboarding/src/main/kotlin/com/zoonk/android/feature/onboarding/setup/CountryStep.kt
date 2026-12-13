@@ -25,9 +25,9 @@ import com.zoonk.android.feature.onboarding.LocalOnboardingAnnounce
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingAnswerInputContentCountry
-import com.zoonk.api.models.OnboardingContentCountry
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInputContentCountry
+import com.zoonk.api.models.PathOnboardingContentCountry
 
 /**
  * Which country a country-dependent course is about, or for an [exam], whose exam it is, since
@@ -38,11 +38,11 @@ import com.zoonk.api.models.OnboardingContentCountry
 @Composable
 internal fun ColumnScope.CountryStep(
     subject: String,
-    country: OnboardingContentCountry,
+    country: PathOnboardingContentCountry,
     exam: Boolean,
     language: String,
     pending: Boolean,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     var picked by rememberSaveable(stateSaver = ChoiceSaver) { mutableStateOf<CountryChoice?>(null) }
     var choosing by rememberSaveable { mutableStateOf(false) }
@@ -57,8 +57,8 @@ internal fun ColumnScope.CountryStep(
     val title = stringResource(R.string.onboarding_variety_title)
     val answer = { code: String? ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputContentCountryValue(
-                OnboardingAnswerInputContentCountry(OnboardingAnswerInputContentCountry.Question.CONTENT_COUNTRY, code),
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue(
+                PathOnboardingAnswerInputContentCountry(PathOnboardingAnswerInputContentCountry.Question.CONTENT_COUNTRY, code),
             ),
         )
     }

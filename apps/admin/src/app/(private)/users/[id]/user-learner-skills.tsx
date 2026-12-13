@@ -3,6 +3,7 @@ import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-tab
 import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
 import { MasteryMark, MasteryMeter } from "@/components/mastery-meter";
 import { getUserLearnerSkills } from "@/data/users/get-user-learner-skills";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDate } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 
@@ -18,6 +19,7 @@ const COLUMNS: AdminTableColumn[] = [
 export async function UserLearnerSkills({ userId }: { userId: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const { recent, states, total } = await getUserLearnerSkills(userId);
 
   return (
@@ -39,7 +41,9 @@ export async function UserLearnerSkills({ userId }: { userId: string }) {
             <TableCell>
               <MasteryMark state={learnerSkill.state} />
             </TableCell>
-            <TableCell className="text-foreground">{formatDate(learnerSkill.due)}</TableCell>
+            <TableCell className="text-foreground">
+              {formatDate(learnerSkill.due, { timeZone })}
+            </TableCell>
             <TableCell numeric>{learnerSkill.reps}</TableCell>
             <TableCell numeric>{learnerSkill.lapses}</TableCell>
             <TableCell numeric>{formatCount(learnerSkill.recallDays, "day")}</TableCell>

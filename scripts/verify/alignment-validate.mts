@@ -21,6 +21,7 @@ const MEASURE = z.union([z.number(), NOT_MEASURED]);
 /** The optional fields the evaluator reads, with their types: a string where it reads a flag or a number is refused. */
 const OPTIONAL = z
   .object({
+    align: z.enum(["center", "end", "justify", "start"]),
     anchor: z.string(),
     baseline: MEASURE,
     capBottom: MEASURE,

@@ -1,12 +1,3 @@
-{
-  "caseId": "en-python-range-beginner",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [
-    "Screen 2: Shows emphasis marks the app can't pair, so learners see them: \"`range(1, 5)` gives you 1, 2, 3, and 4. With **`range()`**, you begin at the start and leave out the stop. To reach 5, set the stop to 6. When you count up by ones, subtract the start from the stop to find how many numbers you get.\"."
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a49d20a1df893bf55eb53e2b331ab9d8b82d2dde7017f8504ad659f79a8dc8cd
+size 486

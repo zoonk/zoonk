@@ -1,16 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for candidates of the exam in EXAMS
-      
-  - Right after the first explanation, one guess predicts something a beginner could get wrong, followed by another explanation or worked example
-  - Someone who reads only the guess's question, knowing nothing the lesson teaches, can't answer it: its setup never settles the answer by itself, and the right option is never the only one that echoes the question's words
-  - No option but the tempting one is right under another common reading, and a later screen says why the tempting one's reasoning doesn't give the answer
-
-      - The guess's brief gives its question, its options, the right one and the tempting one
-      - A regression to avoid (production, 8 Nov 2026): the plan's guess asked how the high origin's advantage changed from period A (10 and 50 of 100 reach the top) to B (25 and 75), with "diminui", "permanece igual" (right) and "aumenta". By the ratio of the shares it falls (5 to 3), by the gap it grows (40 to 50 points), and only by the odds the lesson teaches it stays at 9, while no later screen said why dividing the shares doesn't give the lesson's answer. When the planned guess compares how much one group leads another, no option but the tempting one comes out right under another common measure, and a later brief says why the tempting one's measure doesn't give the lesson's answer
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:8837f2ead849375e9fdbbfaead485043179ec231104060470616f102deb96dd1
+size 1880

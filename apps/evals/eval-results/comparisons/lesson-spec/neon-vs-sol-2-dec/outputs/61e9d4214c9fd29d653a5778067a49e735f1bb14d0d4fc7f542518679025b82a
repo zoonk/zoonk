@@ -1,12 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for candidates of the exam in EXAMS, who studied law
-      - With no SOURCES, briefs state each rule by what it says, without its article, paragraph or item number. A regression to avoid (production, 8 Nov 2026): this lesson's plan cited "Lei nº 12.813/2013, art. 4º, § 1º" for the rule that a conflict of interest doesn't depend on harm to public property or on an advantage received, which is in § 2º, and the wrong paragraph reached learners. A brief that names any article, paragraph or item number is the regression, even a right one
-      - The rules are right: a conflict of interest needs no harm to public property and no advantage received; working for a company interested in one's own decision is a conflict; a direct or indirect interest in the matter is an impedimento, which the servant communicates and then stops acting; amizade íntima or inimizade notória with an interested party allows suspeição, which mere acquaintance doesn't
-      - No screen names the exam, its board or its notice
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:61e9d4214c9fd29d653a5778067a49e735f1bb14d0d4fc7f542518679025b82a
+size 1538

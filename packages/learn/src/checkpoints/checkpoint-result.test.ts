@@ -2,7 +2,7 @@ import { type CompletionStory } from "@zoonk/core/sessions/completion-story-cont
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
 import { type StoryBeat } from "../session/story/story-beats";
-import { getDuelResultBeats, getEarnedBrainPower } from "./checkpoint-result";
+import { getDuelResultBeats } from "./checkpoint-result";
 
 const DONE: StoryBeat = {
   brainPower: 10,
@@ -10,7 +10,6 @@ const DONE: StoryBeat = {
   id: "done:block",
   kind: "done",
   netScore: null,
-  seconds: 45,
   taskKind: "checkpoint",
   total: 5,
 };
@@ -24,7 +23,6 @@ const SHOWDOWN: StoryBeat = {
   kind: "duelOutcome",
   outcome: "won",
   passMark: 5,
-  seconds: null,
 };
 
 const GLASSES: StoryBeat = {
@@ -43,6 +41,7 @@ const WON = {
   correct: 5,
   outcome: "won",
   passMark: 5,
+  wins: 5,
 } as const;
 
 const LOST = {
@@ -52,6 +51,7 @@ const LOST = {
   brainPower: 2,
   correct: 1,
   outcome: "lost",
+  wins: undefined,
 } as const;
 
 function complete(beats?: StoryBeat[]) {
@@ -88,14 +88,15 @@ describe(getDuelResultBeats, () => {
   });
 
   it("keeps the paid win's showdown and its glasses", () => {
-    const beats = [SHOWDOWN, GLASSES];
+    const showdown = { ...SHOWDOWN, wins: 5 };
+    const beats = [showdown, GLASSES];
 
     expect(
       getDuelResultBeats({ blockId: "block", completion: complete(beats), facts: WON }),
     ).toStrictEqual(beats);
 
     expect(getDuelResultBeats({ blockId: "block", completion: null, facts: WON })).toStrictEqual([
-      SHOWDOWN,
+      showdown,
     ]);
   });
 
@@ -116,13 +117,5 @@ describe(getDuelResultBeats, () => {
     expect(
       getDuelResultBeats({ blockId: "block", completion: null, facts: { ...LOST, brainPower: 0 } }),
     ).toStrictEqual([{ ...showdown, brainPower: 0 }]);
-  });
-});
-
-describe(getEarnedBrainPower, () => {
-  const completion = { brainPower: 50, fullMeal: { bonus: 20, paid: true } };
-
-  it("leaves out the missions' bonus the duel paid", () => {
-    expect(getEarnedBrainPower({ completion, savedBrainPower: 30, won: true })).toBe(30);
   });
 });

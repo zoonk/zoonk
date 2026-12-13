@@ -4,9 +4,8 @@ import { pointsMinimumSchema } from "../../library/exams/blueprint-contract";
 import { writingZeroKindSchema, writtenGradingSchema } from "../../library/exams/written-grading";
 import { getWritingRowDecimals } from "./_utils/writing-decimals";
 import { withSavedNextStep } from "./_utils/writing-next-step";
+import { MAX_ESSAY_CHARACTERS } from "./essay-limits";
 import { WRITING_CHARACTERS_PER_LINE, WRITING_MAX_CHARACTERS_PER_LINE } from "./writing-lines";
-
-export const MAX_ESSAY_CHARACTERS = 48_000;
 
 const taskKey = z.string().min(1);
 const lines = z.int().positive().nullable();

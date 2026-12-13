@@ -12,7 +12,6 @@ import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
 import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
-import { levelTestOutPreparationWorkflow } from "../language/level-test-out-preparation-workflow";
 import { replenishLevelTestChecksWorkflow } from "../language/replenish-level-test-checks";
 import {
   getSentenceOrdersToken,
@@ -20,8 +19,10 @@ import {
 } from "../language/sentence-orders-workflow";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
-import { getChapterMindMapToken, toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
+import { toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
+import { getChapterMindMapToken, getMindMapRequestToken } from "../mind-maps/map-tokens";
+import { mindMapRequestWorkflow } from "../mind-maps/mind-map-request-workflow";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import {
@@ -42,10 +43,8 @@ import {
   requestOwedMindMapStep,
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
-import { refreshPlanSuggestionStep } from "./steps/refresh-plan-suggestion-step";
-import { refreshStudyDayStep } from "./steps/refresh-study-day-step";
-import { refreshTestedOutPlanStep } from "./steps/refresh-tested-out-plan-step";
-import { settleSessionPlanStep } from "./steps/settle-session-plan-step";
+import { refreshPathStep } from "./steps/refresh-path-step";
+import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
 
@@ -60,6 +59,14 @@ function startSentenceOrders(lessonId: string) {
     sentenceOrdersWorkflow,
     [{ lessonId, wait: "soon" }],
     getSentenceOrdersToken(lessonId),
+  );
+}
+
+function startMindMapRequest(learnerMapId: string) {
+  return startOnce(
+    mindMapRequestWorkflow,
+    [{ learnerMapId }],
+    getMindMapRequestToken(learnerMapId),
   );
 }
 
@@ -96,35 +103,23 @@ async function placeExamSkills({
 
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
 // oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind start its workflow.
-async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
+async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
   const { userId } = followUp;
 
   switch (followUp.kind) {
     case "placeExamSkills":
-      await placeExamSkills(followUp);
-      return;
-    case "refreshStudyDay":
-      await retryPlanConflicts(refreshStudyDayStep, { ...followUp.input, userId });
-      return;
-    case "refreshPlanSuggestion":
-      await retryPlanConflicts(refreshPlanSuggestionStep, { ...followUp.input, userId });
-      return;
+      return placeExamSkills(followUp);
+    case "settleTestOutPlans":
+      return settleTestOutPlansStep({ ...followUp.input, userId });
+    case "refreshPath":
+      return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":
-      await retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
-      return;
-    case "settleSessionPlan":
-      await settleSessionPlanStep({ ...followUp.input, userId });
-      return;
+      return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
     case "prepareMockSupply":
-      await startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
-      return;
-    case "prepareSession":
-      await start(sessionPreparationWorkflow, [{ sessionId: followUp.input.sessionId, userId }]);
-      return;
+      return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
     case "prepareGoalLessons":
-      await refreshTestedOutPlanStep({ goalId: followUp.input.goalId, userId });
-      await start(sessionPreparationWorkflow, [{ ...followUp.input, userId }]);
-      return;
+      await retryPlanConflicts(refreshPathStep, { goalId: followUp.input.goalId });
+      return start(sessionPreparationWorkflow, [{ ...followUp.input, userId }]);
     case "prepareLevelTestBank":
       await startLevelTestBank({
         analytics: { distinctId: userId, goalId: followUp.input.goalId },
@@ -145,14 +140,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
 
       return;
     }
-    case "prepareLevelTestOut":
-      await startOnce(
-        levelTestOutPreparationWorkflow,
-        [{ ...followUp.input, userId }],
-        `prepare-level-test-out:${followUp.id}:${followUp.revision}`,
-      );
-
-      return;
     case "rebuildGoalCurriculum": {
       const ask = getGoalRebuildAsk({ followUp, goalId: followUp.input.goalId });
 
@@ -173,8 +160,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "writeLesson":
       return startLessonContent(await requestLessonWritingStep(followUp.input, userId));
     case "writeSentenceOrders":
-      await startSentenceOrders(followUp.input.lessonId);
-      return;
+      return startSentenceOrders(followUp.input.lessonId);
     case "makeChapterMindMap": {
       const { chapterId, goalId, launch } = followUp.input;
 
@@ -190,6 +176,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
 
       return;
     }
+    case "makeMindMap":
+      return startMindMapRequest(followUp.input.learnerMapId);
     case "askToCancelSecondStorePlus":
     case "checkFactSensitivity":
     case "classifyMistakeCause":
@@ -209,9 +197,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "rememberOnboarding":
     case "suggestProfileTools":
     case "updateLessonsShowing": {
-      const token = getBackgroundTaskToken(followUp);
-      const delayedOffer = followUp.kind === "judgeGoalAudience" && followUp.input.offerAt;
-      const ask = delayedOffer ? token : `${token}:${followUp.id}:${followUp.revision}`;
+      const ask = `${getBackgroundTaskToken(followUp)}:${followUp.id}:${followUp.revision}`;
       await startOnce(backgroundTaskWorkflow, [followUp], ask);
       return;
     }

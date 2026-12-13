@@ -1,4 +1,5 @@
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 
 function toRequest(body: unknown): RequestInit {
   if (body instanceof FormData) {
@@ -12,7 +13,10 @@ function toRequest(body: unknown): RequestInit {
   };
 }
 
-/** Null when the request didn't get through: offline, or a server error. */
+/**
+ * Null when the request didn't get through: offline, or a server error, which the route reports
+ * itself. The screen shows it as unsent.
+ */
 export async function postToApp<Outcome>({
   body,
   keepalive,
@@ -22,7 +26,7 @@ export async function postToApp<Outcome>({
   keepalive?: boolean;
   path: `/api/${string}`;
 }): Promise<Outcome | null> {
-  const { data } = await safeAsync(async () => {
+  const { data, error } = await safeAsync(async () => {
     const response = await fetch(path, { ...toRequest(body), keepalive });
 
     if (!response.ok) {
@@ -32,6 +36,10 @@ export async function postToApp<Outcome>({
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Main's own route answers with this shape.
     return (await response.json()) as Outcome;
   });
+
+  if (error) {
+    logWarning(`[postToApp] ${path} didn't get through:`, error);
+  }
 
   return data ?? null;
 }

@@ -6,10 +6,19 @@ import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut, markSkillsKnown } from "../learner/_utils/known-skills";
 import { NEW_SKILL_MEMORY } from "../learner/fsrs-scheduler";
-import { readPlan } from "./_test-utils/kept-end-plan";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
+
+async function readPlan(planId: string) {
+  const items = await prisma.planItem.findMany({
+    orderBy: { position: "asc" },
+    select: { kind: true, lessonId: true, skillId: true, status: true },
+    where: { planId },
+  });
+
+  return { items };
+}
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -25,20 +34,12 @@ async function setup(status: "active" | "paused" = "active") {
   });
 
   const [source, other] = await Promise.all([
-    unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    }),
-    unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    }),
+    unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
+    unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
   ]);
 
-  await createGoalPlan({ goalId: source.goal.id, graph: library.graph });
-  await createGoalPlan({ goalId: other.goal.id, graph: library.graph });
+  await createGoalPath({ goalId: source.goal.id, graph: library.graph });
+  await createGoalPath({ goalId: other.goal.id, graph: library.graph });
   await prisma.goal.update({ data: { status }, where: { id: other.goal.id } });
   mockSession(user.id);
 
@@ -58,7 +59,6 @@ async function setup(status: "active" | "paused" = "active") {
   const known = await memory();
 
   const skipped = await markPlanItemsTestedOut({
-    followToday: false,
     goalId: source.goal.id,
     items,
     knownSkillIds: new Set([skillId]),
@@ -82,16 +82,16 @@ async function setup(status: "active" | "paused" = "active") {
     readSource: () => readPlan(source.plan.id),
     sourceShown,
     undoOther: () =>
-      decidePlanChange({
+      decidePathChange({
         changeId: otherChange.id,
+        decision: { status: "undone" },
         goalId: other.goal.id,
-        input: { status: "undone" },
       }),
     undoSource: () =>
-      decidePlanChange({
+      decidePathChange({
         changeId: skipped.changeId ?? "",
+        decision: { status: "undone" },
         goalId: source.goal.id,
-        input: { status: "undone" },
       }),
     user,
   };

@@ -42,8 +42,8 @@ async function GoalsReachedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod 
   const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentRows, previousRows, statuses] = await Promise.all([
-    getGoalsReachedTrend(current.start, current.end, chartPeriod),
-    getGoalsReachedTrend(previous.start, previous.end, chartPeriod),
+    getGoalsReachedTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
+    getGoalsReachedTrend(previous.start, previous.end, chartPeriod, statsPeriod.timeZone),
     countGoalsByStatus(),
   ]);
 
@@ -85,8 +85,20 @@ async function MockExamAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentRows, previousRows] = await Promise.all([
-    getCheckpointOutcomeTrend("mock", current.start, current.end, chartPeriod),
-    getCheckpointOutcomeTrend("mock", previous.start, previous.end, chartPeriod),
+    getCheckpointOutcomeTrend(
+      "mock",
+      current.start,
+      current.end,
+      chartPeriod,
+      statsPeriod.timeZone,
+    ),
+    getCheckpointOutcomeTrend(
+      "mock",
+      previous.start,
+      previous.end,
+      chartPeriod,
+      statsPeriod.timeZone,
+    ),
   ]);
 
   const score = getScore(currentRows);
@@ -119,8 +131,20 @@ async function CheckpointAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
   const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentRows, previousRows] = await Promise.all([
-    getCheckpointOutcomeTrend("checkpoint", current.start, current.end, chartPeriod),
-    getCheckpointOutcomeTrend("checkpoint", previous.start, previous.end, chartPeriod),
+    getCheckpointOutcomeTrend(
+      "checkpoint",
+      current.start,
+      current.end,
+      chartPeriod,
+      statsPeriod.timeZone,
+    ),
+    getCheckpointOutcomeTrend(
+      "checkpoint",
+      previous.start,
+      previous.end,
+      chartPeriod,
+      statsPeriod.timeZone,
+    ),
   ]);
 
   const passed = sumRows({ rows: currentRows, value: (row) => row.passed });
@@ -153,7 +177,11 @@ async function CheckpointAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
 const DECIMALS = 1;
 
 async function ExamResultsAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const rows = await getExamResults(statsPeriod.current.start, statsPeriod.current.end);
+  const rows = await getExamResults(
+    statsPeriod.current.start,
+    statsPeriod.current.end,
+    statsPeriod.timeZone,
+  );
 
   return (
     <AdminAnalysisTable description="Official results learners reported in the period, by exam. Inside estimate counts reports whose score landed in the range shown before the exam, on the same scale; the error is the official score minus the middle of that range. Estimates are calibrated per exam once five reports have both.">

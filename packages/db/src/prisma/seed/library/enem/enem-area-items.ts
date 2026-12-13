@@ -6,6 +6,64 @@ export const enemAreaItems: SeedItem[] = [
   {
     content: {
       context: t(
+        "Volunteers wanted! The city library needs help on Saturdays to read stories to children aged 4 to 8. No experience needed. Sign up at the front desk by May 10.",
+        "Volunteers wanted! The city library needs help on Saturdays to read stories to children aged 4 to 8. No experience needed. Sign up at the front desk by May 10.",
+      ),
+      options: [
+        bankOption(
+          t("Invite people to help the library", "Convidar pessoas a ajudar a biblioteca"),
+          t(
+            '"Volunteers wanted" opens the ad, and the rest says when, who for and how to sign up.',
+            '"Volunteers wanted" abre o anúncio, e o resto diz quando, para quem e como se inscrever.',
+          ),
+        ),
+        bankOption(
+          t("Announce a new library opening", "Anunciar a inauguração de uma biblioteca"),
+          t(
+            "The library already exists: it needs help on Saturdays.",
+            "A biblioteca já existe: ela precisa de ajuda aos sábados.",
+          ),
+          t("Guessed from the word library alone", "Chutou só pela palavra library"),
+        ),
+        bankOption(
+          t("Offer a paid job reading stories", "Oferecer um emprego pago para ler histórias"),
+          t(
+            "Volunteers work for free, and the text never mentions pay.",
+            "Voluntários trabalham de graça, e o texto não fala em pagamento.",
+          ),
+          t("Read volunteers as workers", "Entendeu voluntários como funcionários"),
+        ),
+        bankOption(
+          t("Ask experienced teachers to apply", "Pedir que professores experientes se inscrevam"),
+          t(
+            '"No experience needed" says anyone can help.',
+            '"No experience needed" diz que qualquer pessoa pode ajudar.',
+          ),
+          t('Misread "no experience needed"', 'Entendeu errado "no experience needed"'),
+        ),
+        bankOption(
+          t("Sell children's books on Saturdays", "Vender livros infantis aos sábados"),
+          t(
+            "The children listen to stories; nothing is sold.",
+            "As crianças ouvem histórias; nada é vendido.",
+          ),
+          t("Mixed up the activity in the ad", "Confundiu a atividade do anúncio"),
+        ),
+      ],
+      question: t(
+        "What is the main purpose of this ad?",
+        "Qual é o principal objetivo desse anúncio?",
+      ),
+    },
+    difficulty: -1,
+    exam: "enem",
+    format: "multipleChoice",
+    key: "english-library-ad-purpose",
+    skill: "english-reading",
+  },
+  {
+    content: {
+      context: t(
         "In a pasture, grass is eaten by grasshoppers, grasshoppers by frogs, and frogs by snakes.",
         "Num pasto, o capim é comido por gafanhotos, os gafanhotos por sapos e os sapos por cobras.",
       ),

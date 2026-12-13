@@ -16,6 +16,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { toBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { loadAnytimeMockSetup, resolveAnytimeOption } from "./_utils/anytime-mock-setup";
 import { completeMock } from "./_utils/complete-mock";
 import { createAnytimeMock } from "./_utils/create-anytime-mock";
@@ -25,7 +26,6 @@ import { endMockBreak } from "./end-mock-break";
 import { finishMock } from "./finish-mock";
 import { type MockConditions, mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startMock } from "./start-mock";
 import { submitMockSection } from "./submit-mock-section";
 
 const EMPTY_SECTION = {

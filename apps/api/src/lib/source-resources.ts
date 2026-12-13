@@ -2,7 +2,7 @@ import {
   type SourceReadStatus,
   reusePolicySchema,
 } from "@zoonk/core/library/sources/source-contract";
-import { type Source, type SourceChangeNotice } from "@zoonk/db";
+import { type Source } from "@zoonk/db";
 
 type SourceRow = Pick<
   Source,
@@ -39,16 +39,5 @@ export function toSourceResource(source: SourceRow) {
     url: source.url,
     validUntil: source.validUntil?.toISOString() ?? null,
     visibility: source.visibility,
-  };
-}
-
-export function toChangeNoticeResource(notice: SourceChangeNotice) {
-  return {
-    createdAt: notice.createdAt.toISOString(),
-    examBlueprintId: notice.examBlueprintId,
-    fields: notice.fields,
-    id: notice.id,
-    message: notice.message,
-    sourceId: notice.sourceId,
   };
 }

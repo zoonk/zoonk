@@ -12,7 +12,7 @@ export function getFocusTestActions(goalId: string): FocusTestActions {
     answer: (input) => answerPlacementAction({ ...input, goalId, timeZone: getLocalTimeZone() }),
     finish: () =>
       finishPlacementAction({ fromScratch: false, goalId, timeZone: getLocalTimeZone() }),
-    get: () => getPlacementAction({ goalId, timeZone: getLocalTimeZone() }),
+    get: () => getPlacementAction({ goalId }),
     start: () => startPlacementSittingAction({ goalId, timeZone: getLocalTimeZone() }),
   };
 }

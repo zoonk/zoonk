@@ -1,19 +1,3 @@
-{
-  "caseId": "es-responsabilidad-menor-trastorno-mental",
-  "challenger": {
-    "costUsd": 0.0003308,
-    "durationMs": 3094.7479170000006,
-    "hash": "7b0bc3542e0eb1c1efd43f353334e42c5a389bba5228b51595454a94beb1406e",
-    "systemPromptHash": "675ed9960892961bc060c6e1472c0e805d82a6c3a9d9099bcc7fce036fef91f8",
-    "userPromptHash": "460fb6cea4079336407e21c2e527e6fa43e42b20dcffad6ccc65ea206934c175"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.0004163,
-    "durationMs": 4444.355166000001,
-    "hash": "388f564c1a40d6a8a6b2adf6cdb0504527b75332a936d3be55eaefb2627caaa6",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "460fb6cea4079336407e21c2e527e6fa43e42b20dcffad6ccc65ea206934c175"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4df86c60c68302738f6c8ae654a40d6377e6ef59ee09654214733a6c8ae1fb17
+size 784

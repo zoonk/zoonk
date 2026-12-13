@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-precisao-sensores",
-  "costUsd": 0.062152,
-  "name": "answer keys",
-  "passed": 5,
-  "problems": [
-    "{\"itemLocator\":\"screens[10]\",\"keyedAnswer\":\"Sensor B: 50,0 ± 0,2 mm; ele atende às duas condições.\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"The question asks for the sensor choice and both results. Using the midpoint and half-range, A gives 49.6 ± 0.1 mm; its center misses the reference by 0.4 mm, exceeding the 0.2 mm limit. B gives 50.0 ± 0.2 mm and meets both limits. The keyed option correctly selects B but omits A’s result. The only option reporting both results incorrectly selects neither sensor.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a45372c4db1acd93626685c3f99e50c3f6c20946d27bbbd28d3d617bfdb10d94
+size 712

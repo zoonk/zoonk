@@ -13,6 +13,11 @@ export const listUserGoals = cacheAdminData(async (userId: string) => {
         omit: { graph: true, phases: true, settings: true },
       },
       primaryCourse: { select: { id: true, title: true } },
+      sets: {
+        include: { stops: { orderBy: { position: "asc" } } },
+        take: 1,
+        where: { finishedAt: null },
+      },
     },
     orderBy: { createdAt: "desc" },
     where: { userId },
@@ -24,7 +29,7 @@ export const listUserGoals = cacheAdminData(async (userId: string) => {
   const itemCounts = await prisma.planItem.groupBy({
     _count: { id: true },
     by: ["planId", "status"],
-    where: { kind: "lesson", planId: { in: planIds }, status: { not: "testedOut" } },
+    where: { kind: "lesson", planId: { in: planIds } },
   });
 
   const countItems = (planId: string, statuses?: readonly string[]) =>
@@ -32,10 +37,12 @@ export const listUserGoals = cacheAdminData(async (userId: string) => {
       .filter((row) => row.planId === planId && (!statuses || statuses.includes(row.status)))
       .reduce((total, row) => total + row._count.id, 0);
 
-  return goals.map((goal) => ({
+  return goals.map(({ sets: [openSet = null], ...goal }) => ({
     ...goal,
-    lessonsDone: goal.plan ? countItems(goal.plan.id, ["done"]) : 0,
+    /** Studied, or found known by a test: what the learner's own measure counts. */
+    lessonsDone: goal.plan ? countItems(goal.plan.id, ["done", "testedOut"]) : 0,
     lessonsTotal: goal.plan ? countItems(goal.plan.id) : 0,
+    openSet,
   }));
 });
 

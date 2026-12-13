@@ -1,19 +1,18 @@
 import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { asStoredJson } from "../_utils/stored-json";
 import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing-contract";
 import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
+import { mockIdentitySchema, returningLessonSchema } from "./block-identity";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
-import { mockIdentitySchema, returningLessonSchema } from "./day-block";
 import { studyMapRefSchema } from "./map-review-contract";
 import { missionSchema } from "./mission-contract";
 import { savedMissionKindsSchema } from "./missions/catalog";
@@ -22,7 +21,7 @@ import { storyFactsSchema } from "./story-facts";
 const capsuleSchema = z.object({
   format: z.enum(CAPSULE_FORMATS),
   itemIds: z.array(z.string()),
-  /** The lesson that taught the capsule's ideas, or `skill:<id>` for a skill without one. */
+  /** The lesson that taught the capsule's ideas, or `skill:<id>` for a skill without one and for a claim to confirm. */
   key: z.string(),
   lessonId: z.string().nullable(),
   skillIds: z.array(z.string()),
@@ -48,19 +47,18 @@ export const unitCallBlockSchema = z.object({
 });
 
 const checkpointSchema = z.object({
-  /** A weekly challenge built as a live call, decided when its day was built. */
+  /** A `weekly` challenge played as a live call: a language unit's call, or an older plan's weekly call. */
   call: z.literal(true).optional(),
   callLevel: z.enum(CEFR_LEVELS).optional(),
   callRegion: z.string().optional(),
   chapterId: uuidSchema().optional(),
   kind: z.enum(["boss", "finalBoss", "weekly"]),
-  /** Weekly Big Challenges of exam goals are mock exams: they feed the estimated score. */
+  /** A mock of the exam, which feeds the estimated score. */
   mock: z.boolean(),
   mockIdentity: mockIdentitySchema.optional(),
   mockQuestions: z.number().int().nonnegative().optional(),
   passMark: z.number().int(),
   phase: z.number().int().nullable(),
-  /** A boss lost on an earlier day, back after reinforcement lessons. */
   rematch: z.boolean().default(false),
   timeLimitMinutes: z.number().int().nullable(),
   unitCall: unitCallBlockSchema.optional(),
@@ -88,7 +86,6 @@ const sayItSchema = z.object({
 /** Freeze question ids at build time so revisits ask the same questions. */
 const blockPayloadSchema = z.object({
   /** A put-off phase challenge: the day's order keeps it behind the lessons. */
-  afterLessons: z.boolean().default(false),
   /** A chapter's "Practice now": the area it practices, so a second tap finds it. */
   areaId: z.string().nullable().default(null),
   /** The areas most of a practice block asks about, at most two: what its row is named after. */
@@ -103,11 +100,10 @@ const blockPayloadSchema = z.object({
   checkpointAnswers: z
     .array(z.object({ attemptId: uuidSchema(), itemId: uuidSchema() }))
     .default([]),
-  creditedMinutes: z.number().nonnegative().optional(),
-  deferredLessonsCount: z.number().int().nonnegative().default(0),
+  /** The goal's one Review of its local day: mistakes first, then the claims to confirm, then the skills due. */
+  daily: z.literal(true).optional(),
   drills: z.array(drillSchema).default([]),
   /** The retained locked calls whose freed time this once-only entitlement replacement filled. */
-  entitlementReplacementFor: z.array(uuidSchema()).default([]),
   /** Extra study earns capped Brain Power. */
   extra: z.boolean().default(false),
   /** Stands in for a missing mock as preparation's test in real conditions. */
@@ -124,14 +120,8 @@ const blockPayloadSchema = z.object({
   missionResult: z
     .object({
       completed: savedMissionKindsSchema,
-      fullMealPaid: z.boolean(),
-      glasses: z.array(z.string()).optional(),
       story: z
-        .object({
-          bonus: z.object({ amount: z.int().nonnegative(), paid: z.boolean() }),
-          completed: savedMissionKindsSchema,
-          offered: z.array(missionSchema),
-        })
+        .object({ completed: savedMissionKindsSchema, offered: z.array(missionSchema) })
         .optional(),
     })
     .nullable()
@@ -141,9 +131,6 @@ const blockPayloadSchema = z.object({
   /** Wrong answers cancel right ones and blanks are allowed; swipe capsules score net separately. */
   netScored: z.boolean().default(false),
   patternId: uuidSchema().nullable().default(null),
-  /** Unsettled placement questions lead the first week's sessions. */
-  placementItemIds: z.array(z.string()).default([]),
-  placementRecheckItemIds: z.array(z.string()).optional(),
   planItemId: z.string().nullable().default(null),
   planItemKey: z.string().nullable().default(null),
   /** Retain the subject when re-planning removes the original plan item. */
@@ -155,6 +142,7 @@ const blockPayloadSchema = z.object({
   replacedOnlyLesson: z.literal(true).optional(),
   returning: returningLessonSchema.nullable().default(null),
   sayIt: sayItSchema.optional(),
+  separatesMatches: z.literal(true).optional(),
   settledBySkip: z.literal(true).optional(),
   /** Lays out its questions' options in an order of its own. Unset on blocks made before that, whose answers point into the stored order. */
   shufflesOptions: z.literal(true).optional(),
@@ -195,13 +183,6 @@ export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
 export type BlockSayIt = z.infer<typeof sayItSchema>;
 
-export function isLearnerSkipped(block: { status: string; payload?: unknown }): boolean {
-  return (
-    block.status === "skipped" &&
-    readBlockPayload({ payload: block.payload ?? {} }).skippedAt !== undefined
-  );
-}
-
 export function isCallCheckpoint({
   checkpoint,
   goalKind,
@@ -235,27 +216,31 @@ export function getUnservedMistakeIds({
   return mistakeIds.filter((id) => !uncheckedMistakeIds.includes(id));
 }
 
-export function hasWritingProgress({ writing }: BlockPayload): boolean {
-  return Boolean(writing?.admissionId || writing?.draft);
+/** Answers are saved as shown indexes. Each block keeps the shuffle it opened with. */
+export function getBlockOrder(payload: BlockPayload) {
+  return {
+    keepsStoredOrder: !payload.shufflesOptions,
+    separatesMatches: payload.separatesMatches === true,
+  };
 }
 
 const EMPTY_BLOCK_PAYLOAD: BlockPayload = blockPayloadSchema.parse({});
 
 export function toBlockPayload(fields: Partial<BlockPayload>): BlockPayload {
-  return { ...EMPTY_BLOCK_PAYLOAD, shufflesOptions: true, ...fields };
+  return { ...EMPTY_BLOCK_PAYLOAD, separatesMatches: true, shufflesOptions: true, ...fields };
 }
 
-/** Logs invalid stored payloads and returns an empty payload rather than interrupting the day. */
+/** Reports invalid stored payloads and returns an empty payload rather than interrupting the day. */
 export function readBlockPayload(
   block: Pick<StudySessionBlock, "payload"> & { id?: string },
 ): BlockPayload {
   const parsed = blockPayloadSchema.safeParse(block.payload);
 
   if (!parsed.success) {
-    logError(
-      `Study block ${block.id ?? "(unstarted)"} has a payload that doesn't match its schema.`,
-      parsed.error,
-    );
+    reportFailure("Study block payload doesn't match its schema", {
+      error: parsed.error,
+      ...(block.id && { tags: { "block.id": block.id } }),
+    });
 
     return EMPTY_BLOCK_PAYLOAD;
   }
@@ -268,15 +253,13 @@ export function readSayItLesson(sayIt: BlockSayIt): SayItLesson {
   return sayItLessonSchema.parse(sayIt.lesson);
 }
 
-export function toStoredSayItLesson(lesson: SayItLesson): BlockSayIt["lesson"] {
-  return z.json().parse(asStoredJson(lesson));
-}
-
+/** In the order the block asks them: the day's Review leads with the learner's mistakes. */
 export function getBlockItemIds(payload: BlockPayload): string[] {
+  const capsules = payload.capsules.flatMap((capsule) => capsule.itemIds);
+  const drills = payload.drills.flatMap((drill) => drill.itemIds);
+
   return [
-    ...payload.placementItemIds,
-    ...payload.capsules.flatMap((capsule) => capsule.itemIds),
-    ...payload.drills.flatMap((drill) => drill.itemIds),
+    ...(payload.daily ? [...drills, ...capsules] : [...capsules, ...drills]),
     ...payload.itemIds,
   ];
 }

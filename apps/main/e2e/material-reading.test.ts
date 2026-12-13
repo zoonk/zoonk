@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { type SourceReadState } from "@zoonk/db/enums";
+import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
 import { asPersona } from "./learn-personas";
+import { LONG_NOTES, LONG_NOTES_TITLE, pasteInto } from "./paste";
 
 const PHOTO = "Cell cycle notes.jpg";
 const NOTES = "Interphase: G1, S and G2.\n\nMitosis: prophase, metaphase, anaphase, telophase.";
@@ -66,7 +68,11 @@ async function addUnderstoodDraft({ sourceIds, userId }: { sourceIds: string[]; 
         goals: [
           {
             draft: {
-              details: { onboardingId: draft.id, subject: "the cell cycle" },
+              details: {
+                examSubjects: ["국어", "수학"],
+                onboardingId: draft.id,
+                subject: "the cell cycle",
+              },
               displayName: "Cell cycle",
               kind: "exam",
               language: "en",
@@ -77,7 +83,6 @@ async function addUnderstoodDraft({ sourceIds, userId }: { sourceIds: string[]; 
             subjectIsDiscipline: false,
           },
         ],
-        schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
         status: "goals",
       },
     },
@@ -92,7 +97,7 @@ async function editGoal(page: Page) {
   await back.click();
 }
 
-/** Pastes notes on Start and sends a goal while they're still being added, until `finishAdding`. */
+/** Pastes notes on Start and sends a goal, which waits while they're added, until `finishAdding`. */
 async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<void>) {
   const words = `test on Friday ${uniqueTag()}`;
   const { promise: added, resolve } = Promise.withResolvers<null>();
@@ -106,17 +111,11 @@ async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<voi
 
   await page.goto("/start");
 
-  const attach = page.getByRole("button", { name: "Study your own material" });
-  const send = page.getByRole("button", { name: "Build my plan" });
+  const goalBox = page.getByRole("textbox", { name: "I want to" });
+  const send = page.getByRole("button", { name: "Continue" });
 
-  await attach.click();
-  await page.getByRole("button", { name: "Paste text" }).click();
-  await page.getByRole("textbox", { name: "Your text" }).fill(NOTES);
-  await page.getByRole("button", { name: "Add text" }).click();
-
-  await expect(page.getByText("Adding your material…")).toBeVisible();
-
-  await page.getByRole("textbox", { name: "I want to" }).fill(words);
+  await goalBox.fill(words);
+  await pasteInto(goalBox, LONG_NOTES);
   await send.click();
 
   await expect(send).toHaveAttribute("aria-busy", "true");
@@ -124,7 +123,52 @@ async function sendWhileAdding(page: Page, answer: (route: Route) => Promise<voi
   return { finishAdding: () => resolve(null), words };
 }
 
+async function refuseFile(
+  page: Page,
+  period: "day" | "rolling30Days",
+  release?: () => Promise<void>,
+) {
+  const signs: string[] = [];
+  const availableAt = new Date(Date.now() + 86_400_000).toISOString();
+  const limit = { availableAt, period, resource: "upload", tier: "free" };
+
+  await page.route("**/v1/uploads/tokens", (route) => {
+    signs.push(route.request().url());
+
+    return route.fulfill({
+      json: { error: { code: "USAGE_LIMIT_REACHED", details: { limit } } },
+      status: 402,
+    });
+  });
+
+  await page
+    .getByLabel("Add a file or a photo")
+    .setInputFiles({
+      buffer: Buffer.from("%PDF-1.4"),
+      mimeType: "application/pdf",
+      name: "notes.pdf",
+    });
+
+  await release?.();
+
+  await expect(
+    page.getByText(period === "day" ? "No more material today" : "You've used your uploads"),
+  ).toBeVisible();
+
+  await expect(page.getByText("We couldn't add that", { exact: false })).toBeHidden();
+  await expect(page.locator('[data-slot="uploads-left"]')).toHaveCount(0);
+  await expect(page.getByLabel("Add a file or a photo")).toHaveCount(0);
+  expect(signs).toHaveLength(1);
+}
+
 test.describe("Material that's read after it's added", () => {
+  test("a PDF at the daily limit is refused just once", async ({ userWithoutProgress: page }) => {
+    const release = await holdScripts(page);
+
+    await page.goto("/start", { waitUntil: "domcontentloaded" });
+    await refuseFile(page, "day", release);
+  });
+
   test("a question sent while the material is read waits for it, then gets its answer", async ({
     noProgressUser: user,
     userWithoutProgress: page,
@@ -149,8 +193,18 @@ test.describe("Material that's read after it's added", () => {
 
     await page.goto(`/start?draft=${draft.id}`);
     await editGoal(page);
+    const field = page.getByRole("textbox", { name: "I want to" });
+
+    await expect(field).toHaveValue(draft.prompt);
+
+    await page.reload();
+
+    await expect(page.getByRole("button", { name: `Remove ${PHOTO}` })).toBeVisible();
+    await expect(field).toHaveValue(draft.prompt);
+
+    await field.fill("");
+    await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("radio", { name: /^Ask questions/u }).click();
-    await page.getByRole("button", { name: "Build my plan" }).click();
 
     await page.getByRole("textbox", { name: "Your question" }).fill("What happens in S?");
     await page.getByRole("button", { exact: true, name: "Ask" }).click();
@@ -176,6 +230,9 @@ test.describe("Material that's read after it's added", () => {
   }) => {
     const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
 
+    // The words it went with can't change while it waits.
+    await expect(page.getByRole("textbox", { name: "I want to" })).toHaveAttribute("readonly");
+
     finishAdding();
 
     await expect(page).toHaveURL(DRAFT_URL);
@@ -186,6 +243,188 @@ test.describe("Material that's read after it's added", () => {
     ]);
 
     expect(draft.sourceIds).toEqual([upload.sourceId]);
+  });
+
+  test("nothing tapped while the goal waits for its material changes what it goes with", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
+    const attached = page.getByRole("list", { name: "Your material" });
+
+    await expect(page.getByRole("button", { name: "Understand quantum physics" })).toBeHidden();
+
+    await attached.getByRole("button", { exact: true, name: LONG_NOTES_TITLE }).click();
+
+    const sheet = page.getByRole("dialog", { name: "Your text" });
+
+    await expect(sheet.getByRole("button", { name: "Remove" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Put back in the box" })).toBeHidden();
+
+    await sheet.getByRole("button", { exact: true, name: "Close" }).click();
+    await page.getByRole("textbox", { name: "I want to" }).press("ControlOrMeta+z");
+
+    await expect(
+      attached.getByRole("button", { exact: true, name: LONG_NOTES_TITLE }),
+    ).toBeVisible();
+
+    finishAdding();
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const [draft, upload] = await Promise.all([
+      prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } }),
+      prisma.learnerSource.findFirstOrThrow({ where: { origin: "upload", userId: user.id } }),
+    ]);
+
+    expect(draft.sourceIds).toEqual([upload.sourceId]);
+  });
+
+  test("a file recovers from a storage outage on the same claim, survives reload and stays removed", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const source = await addUpload({ extractedText: NOTES, readState: "read", userId: user.id });
+    const uploads: string[] = [];
+    const claims: string[] = [];
+    const puts: string[] = [];
+
+    await page.route("**/v1/uploads/tokens", (route) => {
+      claims.push(route.request().postDataJSON().payload.pathname);
+
+      return route.fulfill({
+        json: {
+          presignedUrlPayload: {
+            delegationToken: `${btoa(JSON.stringify({ storeId: "store_sample" }))}.test`,
+            params: {},
+            signature: "test",
+          },
+          type: "blob.generate-presigned-url",
+        },
+      });
+    });
+
+    await page.route("https://vercel.com/api/blob/**", (route) => {
+      const pathname = new URL(route.request().url()).searchParams.get("pathname") ?? "";
+      puts.push(pathname);
+
+      return puts.length === 1
+        ? route.fulfill({ status: 503 })
+        : route.fulfill({ json: { pathname } });
+    });
+
+    await page.route("**/v1/uploads", (route) => {
+      uploads.push(route.request().url());
+
+      return route.fulfill({
+        json: { source: { id: source.id, readStatus: "readable", title: PHOTO } },
+      });
+    });
+
+    await page.goto("/start");
+    const field = page.getByRole("textbox", { name: "I want to" });
+    await field.fill("test on Friday");
+    const saved = page.waitForResponse("**/v1/onboarding/material");
+
+    await page
+      .getByLabel("Add a file or a photo")
+      .setInputFiles({
+        buffer: Buffer.from("synthetic photo"),
+        mimeType: "image/jpeg",
+        name: PHOTO,
+      });
+
+    const savedResponse = await saved;
+
+    expect(savedResponse.ok()).toBe(true);
+
+    await page.reload();
+
+    await expect(field).toHaveValue("test on Friday");
+
+    const remove = page.getByRole("button", { name: `Remove ${PHOTO}` });
+
+    await expect(remove).toBeVisible();
+    expect(uploads).toHaveLength(1);
+    expect(puts).toStrictEqual([claims[0], claims[0]]);
+    expect(claims).toStrictEqual(puts);
+
+    const elsewhere = await page.context().newPage();
+    await elsewhere.goto("/start");
+
+    await expect(elsewhere.getByRole("button", { name: `Remove ${PHOTO}` })).toBeVisible();
+    await expect(elsewhere.getByRole("textbox", { name: "I want to" })).toHaveValue("");
+
+    await elsewhere.close();
+    const removed = page.waitForResponse("**/v1/onboarding/material");
+    await remove.click();
+    const removedResponse = await removed;
+
+    expect(removedResponse.ok()).toBe(true);
+
+    await page.reload();
+
+    await expect(remove).toBeHidden();
+    await expect(field).toHaveValue("");
+  });
+
+  test("replaces unreadable material on the card and keeps the words and intent", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const source = await addUpload({ readState: "failed", userId: user.id });
+
+    const kept = await addUpload({
+      extractedText: "Week 1",
+      readState: "read",
+      title: "Syllabus.txt",
+      userId: user.id,
+    });
+
+    const draft = await addUnderstoodDraft({ sourceIds: [source.id, kept.id], userId: user.id });
+    await stopRuns({ page });
+    const release = await holdScripts(page);
+    await page.goto(`/start?draft=${draft.id}`, { waitUntil: "domcontentloaded" });
+
+    await expect(page.getByText(/국어.*수학/u)).toBeVisible();
+
+    await page.getByRole("button", { name: "Edit Your material" }).click();
+    await release();
+
+    const editor = page.getByRole("dialog", { name: "Your material" });
+
+    await expect(editor.getByRole("button", { name: "Save" })).toBeDisabled();
+    await expect(editor.getByText("Syllabus.txt")).toBeVisible();
+
+    await editor.getByRole("textbox").fill(NOTES);
+    await editor.getByRole("button", { name: "Save" }).click();
+
+    await expect(page).not.toHaveURL(new RegExp(draft.id, "u"));
+
+    const next = await prisma.onboardingDraft.findFirstOrThrow({
+      where: { id: { not: draft.id }, userId: user.id },
+    });
+
+    expect(next.prompt).toBe(draft.prompt);
+    expect(next.materialIntent).toBe("exam");
+    expect(next.sourceIds).toHaveLength(2);
+    expect(next.sourceIds).toContain(kept.id);
+    expect(next.sourceIds).not.toContain(source.id);
+  });
+
+  test("material taken out of the box while the goal waits for it doesn't go with the goal", async ({
+    userWithoutProgress: page,
+  }) => {
+    const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
+
+    await page.getByRole("button", { name: /^Remove Interphase/u }).click();
+    finishAdding();
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const draft = await prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } });
+
+    expect(draft.sourceIds).toStrictEqual([]);
   });
 
   test("a goal sent while its material fails to be added stays in the box to show why", async ({
@@ -200,6 +439,24 @@ test.describe("Material that's read after it's added", () => {
     await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
     await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
     await expect(page).toHaveURL(/\/start$/u);
+  });
+
+  test("a link that can't be added after the learner left Start and came back leaves the box", async ({
+    userWithoutProgress: page,
+  }) => {
+    await page.goto("/start");
+    await page.getByRole("link", { exact: true, name: "Level" }).click();
+
+    await expect(page).toHaveURL(/\/level$/u);
+
+    await page.goBack();
+    await page.route("**/v1/uploads", (route) => route.fulfill({ json: {}, status: 503 }));
+
+    const goalBox = page.getByRole("textbox", { name: "I want to" });
+    await pasteInto(goalBox, "https://example.com/syllabus");
+
+    await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Your material" })).toBeHidden();
   });
 
   test("a goal sent while its material is being added isn't sent once the learner leaves and comes back", async ({
@@ -225,7 +482,7 @@ test.describe("Material that's read after it's added", () => {
 
     await expect(page.getByRole("list", { name: "Your material" })).toBeVisible();
 
-    const send = page.getByRole("button", { name: "Build my plan" });
+    const send = page.getByRole("button", { name: "Continue" });
 
     await expect(send).toBeEnabled();
     await expect(send).not.toHaveAttribute("aria-busy", "true");
@@ -251,9 +508,7 @@ async function pasteNotes(page: Page) {
     await open.click();
   }
 
-  await upload.click();
-  await page.getByRole("button", { name: "Paste text" }).click();
-  await page.getByRole("textbox", { name: "Your text" }).fill("My notes");
+  await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
 }
 
 /** The upload and the answer are faked, so the card follows a seeded source; its reads are real. */
@@ -273,6 +528,48 @@ async function attachAs(page: Page, source: { id: string; readStatus: string }) 
 }
 
 test.describe("Today's upload request with material that's read after it's added", () => {
+  test("a PDF for an existing goal shows the rolling upload limit", async ({ browser }) => {
+    await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
+      await prisma.goal.update({
+        data: { researchUploadReason: "noOfficialSource" },
+        where: { id: user.goalId },
+      });
+
+      await openUploads(page);
+      await refuseFile(page, "rolling30Days");
+
+      const field = page.getByRole("textbox", { name: "Your material" });
+
+      await expect(field).toHaveAttribute("placeholder", "Your text");
+
+      await field.fill("");
+      await pasteInto(field, LONG_NOTES);
+
+      await expect(page.getByRole("button", { exact: true, name: "Send" })).toBeEnabled();
+      await expect(page.getByText("You've used your uploads")).toBeVisible();
+    });
+  });
+
+  test("keeps notes typed before the page's code arrives and sends them", async ({ browser }) => {
+    await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
+      await prisma.goal.update({
+        data: { researchUploadReason: "noOfficialSource" },
+        where: { id: user.goalId },
+      });
+
+      const notes = await addUpload({ readState: "read", userId: user.id });
+      const answers = await attachAs(page, { id: notes.id, readStatus: "readable" });
+      const release = await holdScripts(page);
+
+      await page.goto("/today", { waitUntil: "domcontentloaded" });
+      await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
+      await release();
+      await page.getByRole("button", { name: "Upload a document" }).click();
+
+      await expect.poll(() => answers.length).toBe(1);
+    });
+  });
+
   test("doesn't answer with an upload that has nothing to read", async ({ browser }) => {
     await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
       await prisma.goal.update({
@@ -284,7 +581,7 @@ test.describe("Today's upload request with material that's read after it's added
       const answers = await attachAs(page, { id: photo.id, readStatus: "unreadable" });
 
       await openUploads(page);
-      await page.getByRole("button", { name: "Add text" }).click();
+      await page.getByRole("button", { name: "Upload a document" }).click();
 
       await expect(page.getByText(UNREADABLE_LINE).filter({ visible: true }).first()).toBeVisible();
       await expect(page.getByRole("button", { name: "Upload a document" })).toBeVisible();

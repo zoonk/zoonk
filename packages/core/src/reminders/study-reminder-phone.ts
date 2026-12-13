@@ -4,9 +4,13 @@ import { getStudyReminderCacheTag } from "../cache/tags";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getSession } from "../users/get-session";
 import { getReminderPhone } from "./_utils/reminder-phone";
-import { findDefaultReminderTime, findStudyReminderView } from "./_utils/study-reminder-view";
+import { findStudyReminderView } from "./_utils/study-reminder-view";
 import { NO_PHONE } from "./clear-study-reminder-phone";
-import { type StudyReminderPhoneInput, type StudyReminderView } from "./study-reminder-contract";
+import {
+  DEFAULT_REMINDER_TIME,
+  type StudyReminderPhoneInput,
+  type StudyReminderView,
+} from "./study-reminder-contract";
 
 type PhoneResult = { reminder: StudyReminderView; status: "ready" } | { status: "unauthorized" };
 
@@ -33,8 +37,6 @@ export async function selectStudyReminderPhone(
     pushToken: input.token,
   };
 
-  const defaultTime = await findDefaultReminderTime(userId);
-
   const previousOwners = await writeLearnerChange({ userId }, async (tx) => {
     const current = await tx.studyReminder.findUnique({
       include: { pushSession: { select: { expiresAt: true } } },
@@ -48,7 +50,7 @@ export async function selectStudyReminderPhone(
     });
 
     await tx.studyReminder.upsert({
-      create: { ...phone, locale: input.locale, time: defaultTime, userId },
+      create: { ...phone, locale: input.locale, time: DEFAULT_REMINDER_TIME, userId },
       update: {
         ...phone,
         locale: input.locale,

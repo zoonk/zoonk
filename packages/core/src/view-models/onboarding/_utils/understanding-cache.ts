@@ -51,13 +51,9 @@ const storedUnderstandingSchema = z.discriminatedUnion("route", [
   z.object({ instrument: z.string(), route: z.literal("instrument") }),
   z.object({ route: z.enum(["unclear", "unsafe"]) }),
   z.object({
-    dailyMinutes: z.number().optional(),
     followUps: z.array(z.string()),
     goals: z.array(understoodGoalSchema).min(1),
     route: z.literal("goals"),
-    studyDays: z.array(z.number()).optional(),
-    studyTime: z.string().optional(),
-    studyTimeNote: z.string().optional(),
   }),
 ]) satisfies z.ZodType<GoalUnderstanding>;
 

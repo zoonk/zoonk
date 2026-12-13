@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
+import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import { parseLesson } from "../language-lesson/scorer";
 import { type LanguageLessonFixExpected, type LanguageLessonFixInput } from "./test-cases";
 
 /** A fix changes the item a finding names and what quotes it, never the rest of the lesson. */
@@ -28,7 +28,7 @@ export const scoreLanguageLessonFix: TaskScorer<LanguageLessonFixExpected> = ({
 }) => {
   const { expected } = testCase;
   const input = testCase.userInput as LanguageLessonFixInput;
-  const fixed = parseLesson(output);
+  const fixed = parseSavedLanguageLesson(output);
 
   if (!expected || !fixed) {
     return createFixedScore({ conclusion: "The output isn't a lesson.", score: 0 });

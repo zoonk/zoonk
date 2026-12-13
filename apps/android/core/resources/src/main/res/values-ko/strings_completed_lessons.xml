@@ -4,11 +4,17 @@
   "completed_lessons_all": "afae92bebb5d140bbbc55f0a9dac43c21d8efb1e71b6af43b070c1a65620a427",
   "completed_lessons_empty_description": "5ead7a491f286a9bc136378e348cebf72f0bd68fb493b22eef64dff03a46c251",
   "completed_lessons_load_more_failed": "5cd06d3ca71281c503251320f1e5587564f455edd0db794dd685db2f97cc1065",
-  "completed_lessons_loading_more": "bb7952a098165370902902193a8304921700debc5b710a1ba19c3eaf379ff2bf"
+  "completed_lessons_loading_more": "bb7952a098165370902902193a8304921700debc5b710a1ba19c3eaf379ff2bf",
+  "lessons_tab_completed": "0d92947794d78bbbb9c9486c446998b2aeac06f5705ac66d65152b1f81228c76",
+  "lessons_tab_saved": "8455ddcd11e98cc093651a4a4df7b2472dad7ecc855633b70f8b5a75362a4212"
 }
 -->
 <resources>
-    <!-- [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson. -->
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
+    <string name="lessons_tab_completed">완료</string>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
+    <string name="lessons_tab_saved">저장됨</string>
+    <!-- [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">전체</string>
     <string name="completed_lessons_empty_description">레슨을 완료하면 여기에 표시돼요. 언제든 다시 해 볼 수 있어요.</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->

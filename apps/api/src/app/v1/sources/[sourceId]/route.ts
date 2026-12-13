@@ -21,4 +21,4 @@ async function getSourceResource(
   return NextResponse.json(toSourceResource(source));
 }
 
-export const GET = withApiErrorBoundary(getSourceResource);
+export const GET = withApiErrorBoundary("/v1/sources/[sourceId]", getSourceResource);

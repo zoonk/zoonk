@@ -84,7 +84,6 @@
   "essay_see_comments": "45ff064961126445ebcc40fb0f16058f5c534529fc565a9a15cdb419ee6b6b1a",
   "essay_send_failed": "6103739fa46423f41d3ec88391e813c93b91128927789d103e88c6cf2982ac23",
   "essay_short_exercise": "4735e90adf0deeaa71227d8acd10c88861c890b80022d850fba12cc808fbe6b8",
-  "essay_short_exercise_detail": "4883ff7cb14c1e30de0560deedd7001c080011965be40aa87a9a7c910c8256f2",
   "essay_short_text": "ca8dc3577f5ac99f3d68592f7140f20c0a4fb62dd21535938d0bc1080f6638f0",
   "essay_short_title": "ae993fc3e3359850b58156030d6dc9b6fb6ce639ea76b8dbf3ff09a31861af0f",
   "essay_skip_rewrite": "c7f58d81124222f7a808640ad23d61b6226a0e8bd6053fc0aaba58ca20c6ee26",
@@ -128,8 +127,6 @@
     <string name="essay_writing_practice">Esercitazione di scrittura</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Breve esercizio di scrittura</string>
-    <!-- Under a short writing exercise after a lesson: what it's for. -->
-    <string name="essay_short_exercise_detail">Per mettere in pratica quello che hai appena imparato</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_write_lines_question">Scrivi la domanda da %1$d righe</string>
     <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->

@@ -10,6 +10,7 @@ export const POST = appPostRoute<{ blockId: string; sessionId: string }>(
     const input = await readStudyAnswer({
       params: { blockId, sessionId },
       request,
+      route: "sayItAnswerRoute",
       schema: sayItListeningInputSchema,
     });
 

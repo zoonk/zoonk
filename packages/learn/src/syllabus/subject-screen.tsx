@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  type SyllabusSubject,
-  type SyllabusView,
-} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import {
   DetailAside,
   DetailContent,
@@ -14,6 +10,7 @@ import {
   DetailLayout,
 } from "../_components/detail-page";
 import { FactSegments } from "../_components/task-meta";
+import { useSubjectScore } from "../exam/use-subject-score";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { LearnPageBar } from "../shell/learn-bar";
 import { namesModules } from "./names-modules";
@@ -32,6 +29,7 @@ import {
   type WrittenSubject,
   findWrittenSubject,
 } from "./subject-written-score";
+import { type SyllabusSubject, type SyllabusView } from "./syllabus-types";
 import { useExtraLabel } from "./use-extra-label";
 import { useKnownLine } from "./use-subject-progress";
 
@@ -52,7 +50,6 @@ type OriginSyllabus = Pick<
 >;
 
 type SubjectHrefs = {
-  adjust: string;
   /** A past written answer's page; without it the written part lists no answers. */
   answer?: (attemptId: string) => string;
   back: string;
@@ -87,33 +84,6 @@ function useOriginFact({
   return subject.source === "notice" && syllabus.fromMaterial ? t("From your material") : null;
 }
 
-/** A subject's weight when the exam gives no question count, which Details shows otherwise. */
-function useShareFact(subject: SyllabusSubject): string | null {
-  const t = useExtracted();
-  const format = useFormatter();
-
-  if (subject.questions || subject.share === null) {
-    return null;
-  }
-
-  return t("{share} of the exam", {
-    share: format.number(subject.share, { maximumFractionDigits: 0, style: "percent" }),
-  });
-}
-
-function useSubjectFacts({
-  subject,
-  syllabus,
-}: {
-  subject: SyllabusSubject;
-  syllabus: OriginSyllabus;
-}): string[] {
-  const origin = useOriginFact({ subject, syllabus });
-  const share = useShareFact(subject);
-  // Topics and chapters count themselves over their lists, and Details names the questions.
-  return [origin, share].filter((fact) => typeof fact === "string");
-}
-
 function SubjectFacts({
   subject,
   syllabus,
@@ -123,11 +93,17 @@ function SubjectFacts({
   syllabus: OriginSyllabus;
   written: WrittenSubject | null;
 }) {
-  const subjectFacts = useSubjectFacts({ subject, syllabus });
+  const origin = useOriginFact({ subject, syllabus });
+  const score = useSubjectScore()(subject);
   const writtenFacts = useWrittenFacts(written ?? {});
-  const known = useKnownLine()(subject);
+  const known = useKnownLine()({ subject, topicCount: subject.topics.length });
   const alsoIn = useAlsoIn({ sharedExams: syllabus.sharedExams, sharedWith: subject.sharedWith });
-  const facts = written ? writtenFacts : subjectFacts;
+
+  const info = written
+    ? writtenFacts
+    : [origin].filter((fact) => fact && !subject.qualifyingParts?.length);
+
+  const facts = [...info, ...score];
 
   return (
     <>
@@ -245,12 +221,7 @@ export function SubjectScreen({
         <SubjectHeader subject={subject} syllabus={syllabus} written={written} />
         {/* A written part's headline is its estimated points: lessons are a small part of its time. */}
         {!written && <SubjectReadouts subject={subject} />}
-        <NotPlannedCallout
-          actions={actions}
-          adjustHref={hrefs.adjust}
-          isModule={isModule}
-          subject={subject}
-        />
+        <NotPlannedCallout actions={actions} isModule={isModule} subject={subject} />
       </DetailAside>
 
       <DetailContent>
@@ -260,12 +231,7 @@ export function SubjectScreen({
           <SubjectWrittenScore answerHref={hrefs.answer} written={written} />
         )}
 
-        <SubjectChapters
-          adjustHref={hrefs.adjust}
-          chapterHref={hrefs.chapter}
-          chapters={subject.chapters}
-          leftOut={subject.leftOut}
-        />
+        <SubjectChapters chapterHref={hrefs.chapter} chapters={subject.chapters} />
 
         <SubjectMore
           chapterHref={hrefs.chapter}

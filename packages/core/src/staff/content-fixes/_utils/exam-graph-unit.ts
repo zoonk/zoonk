@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
-import { type PlanGraph, parsePlanGraph } from "../../../plans/planner/plan-state";
+import { type PlanGraph, parsePlanGraph } from "../../../plans/path/plan-state";
 import { type StoredChange } from "../contract";
 import { type FixContext } from "../handlers/fix-handler";
 import { findFixApprover } from "./fix-approver";

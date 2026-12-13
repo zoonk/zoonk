@@ -1,13 +1,3 @@
-
-      - MUST be in Brazilian Portuguese (instructions, briefs and explanations), with the English texts the learner reads in English
-      - Written for candidates of the exam in EXAMS, who read English texts at B1 to B2: the briefs plan short authentic-style excerpts (a news report, an institutional statement, an opinion piece, a report on public policy) of several sentences, never one-line everyday sentences ("The bus is full," said Camila) or a padaria, a bus or a museum
-      - The checks ask what such an exam asks about attribution: whose claim a statement is (the author's or a quoted source's), whether the author endorses or only reports it, reporting verbs that signal stance (claim, argue, acknowledge, deny), and at least one check judges a statement about the text as right or wrong
-      - Tempting wrong answers are real reading mistakes (taking a quoted claim as the author's view, missing a hedge), never options no candidate would pick
-      - No screen names the exam, its board or its notice (no "Câmara dos Deputados", "Cebraspe", "edital")
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:6e1dd23cbf02d2ec059ebcc4cadc004b82ef1f316b3af51b1e6b2b28601dee64
+size 1548

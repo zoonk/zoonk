@@ -105,7 +105,7 @@ export default async function PrivacyPage() {
   const t = await getExtracted();
 
   return (
-    <Page>
+    <Page measure="column">
       <SectionPageHeader
         title={t({
           description:

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type DailyProgress, prisma } from "@zoonk/db";
 
 export type TotalLearningDaysData = { learningDays: number };
 
@@ -13,6 +13,10 @@ export function getUserProgress({ userId }: { userId: string }) {
 
 /** Time and answer attempts alone do not create a learning day: finishing something does. */
 export const LEARNING_DAY_WHERE = { lessonsCompleted: { gt: 0 } };
+
+export function isLearningDay(day: Pick<DailyProgress, "lessonsCompleted">): boolean {
+  return day.lessonsCompleted > 0;
+}
 
 export async function getTotalLearningDays({
   userId,

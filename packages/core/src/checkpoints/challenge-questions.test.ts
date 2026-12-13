@@ -1,25 +1,16 @@
 import { prisma } from "@zoonk/db";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import {
   SESSION_NOW,
-  SESSION_TODAY,
   checkpointItemFixture,
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
-import {
-  requestChallengeQuestions,
-  requestUpcomingChallengeQuestionsFor,
-} from "./challenge-questions";
+import { requestChallengeQuestions } from "./challenge-questions";
 
-async function thinChallengeSetup({
-  done = true,
-  scheduledFor = SESSION_TODAY,
-}: { done?: boolean; scheduledFor?: Date | null } = {}) {
+async function thinChallengeSetup({ done = true }: { done?: boolean } = {}) {
   const user = await userFixture();
   const fixture = await sessionGoalFixture({ itemsPerSkill: 1, lessons: 3, userId: user.id });
   const [first, second, third] = fixture.planItems;
@@ -32,12 +23,7 @@ async function thinChallengeSetup({
     }),
   ]);
 
-  const boss = await checkpointItemFixture({
-    kind: "boss",
-    planId: fixture.plan.id,
-    position: 2,
-    scheduledFor,
-  });
+  const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
 
   mockSession(user.id);
 
@@ -98,104 +84,13 @@ describe(requestChallengeQuestions, () => {
   });
 });
 
-describe(requestUpcomingChallengeQuestionsFor, () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("writes a reached challenge's questions now, for the learner who may open it any minute", async () => {
-    const { boss, goal, skills, user } = await thinChallengeSetup();
-
-    await expect(
-      requestUpcomingChallengeQuestionsFor({ goalId: goal.id, userId: user.id }),
-    ).resolves.toMatchObject({
-      challenges: [
-        {
-          later: false,
-          planItemId: boss.id,
-          writes: [{ questionsPerSkill: 4, skillIds: [skills[0]?.id, skills[1]?.id], target: 5 }],
-        },
-      ],
-      quickFormat: "multipleChoice",
-      status: "start",
-    });
-  });
-
-  it("writes a challenge's questions in the background days before it, and none for one further away", async () => {
-    const soon = await thinChallengeSetup({
-      done: false,
-      scheduledFor: new Date(SESSION_TODAY.getTime() + 3 * MS_PER_DAY),
-    });
-
-    await expect(
-      requestUpcomingChallengeQuestionsFor({ goalId: soon.goal.id, userId: soon.user.id }),
-    ).resolves.toMatchObject({
-      challenges: [{ later: true, planItemId: soon.boss.id }],
-      status: "start",
-    });
-
-    const far = await thinChallengeSetup({
-      done: false,
-      scheduledFor: new Date(SESSION_TODAY.getTime() + 20 * MS_PER_DAY),
-    });
-
-    await expect(
-      requestUpcomingChallengeQuestionsFor({ goalId: far.goal.id, userId: far.user.id }),
-    ).resolves.toStrictEqual({ status: "ready" });
-  });
-
-  it("writes the week's mixed challenge the day before, on the skills the week studied", async () => {
-    const { goal, items, plan, skills, user } = await thinChallengeSetup({
-      done: false,
-      scheduledFor: new Date(SESSION_TODAY.getTime() + 20 * MS_PER_DAY),
-    });
-
-    await Promise.all(
-      items
-        .slice(0, 2)
-        .map((item) =>
-          attemptFixture({
-            answeredAt: new Date(SESSION_NOW.getTime() - MS_PER_DAY),
-            itemId: item.id,
-            skillId: item.skillId,
-            userId: user.id,
-          }),
-        ),
-    );
-
-    const weekly = await checkpointItemFixture({
-      kind: "checkpoint",
-      planId: plan.id,
-      position: 10,
-      scheduledFor: new Date(SESSION_TODAY.getTime() + MS_PER_DAY),
-    });
-
-    const request = await requestUpcomingChallengeQuestionsFor({
-      goalId: goal.id,
-      userId: user.id,
-    });
-
-    expect(request).toMatchObject({
-      challenges: [{ later: true, planItemId: weekly.id, writes: [{ questionsPerSkill: 4 }] }],
-      status: "start",
-    });
-
-    expect(
-      request.status === "start" && request.challenges[0]?.writes[0]?.skillIds.toSorted(),
-    ).toStrictEqual([skills[0]?.id ?? "", skills[1]?.id ?? ""].toSorted());
-  });
-
+describe(requestChallengeQuestions, () => {
   it("counts a challenge's writing once, however many ask for it at once", async () => {
-    const { boss, goal, user } = await thinChallengeSetup();
+    const { boss, user } = await thinChallengeSetup();
 
     const requests = await Promise.all([
-      requestUpcomingChallengeQuestionsFor({ goalId: goal.id, userId: user.id }),
-      requestUpcomingChallengeQuestionsFor({ goalId: goal.id, userId: user.id }),
+      requestChallengeQuestions({ planItemId: boss.id }),
+      requestChallengeQuestions({ planItemId: boss.id }),
       requestChallengeQuestions({ planItemId: boss.id }),
     ]);
 
@@ -204,7 +99,7 @@ describe(requestUpcomingChallengeQuestionsFor, () => {
         throw new Error(`Expected a write, got ${request.status}`);
       }
 
-      return "challenges" in request ? request.challenges[0]?.key : request.key;
+      return request.key;
     });
 
     expect(new Set(keys).size).toBe(1);

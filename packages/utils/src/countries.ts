@@ -261,6 +261,9 @@ const CONTENT_CURRENCIES: Readonly<Record<string, string | null>> = {
 
 const COUNTRY_CODES: readonly string[] = Object.keys(CONTENT_CURRENCIES);
 
+/** What an exam, a research topic or a source that fits every country is stored under. */
+export const ANY_COUNTRY = "ZZ";
+
 export type CountryChoice = { code: string; name: string };
 
 export function isCountryCode(code: string): boolean {

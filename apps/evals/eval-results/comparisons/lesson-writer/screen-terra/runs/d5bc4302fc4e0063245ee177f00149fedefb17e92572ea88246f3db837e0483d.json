@@ -1,13 +1,3 @@
-{
-  "caseId": "en-python-range-beginner",
-  "challenger": {
-    "costUsd": 0.0137925,
-    "durationMs": 30573.71225000001,
-    "hash": "c8c8939c5a3a98c5321711e6144cd791294df4100e69bc7cbc2bd0fe95def3a6",
-    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
-    "userPromptHash": "6024b313cf493af6d57ecf1185ea481570f9970fa57c99916f34ff392fa25cd8"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1908cc133fd91a9cc423f4a644aab36c4cb65727717875162c73c1745df35e91
+size 441

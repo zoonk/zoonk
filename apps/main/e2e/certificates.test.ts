@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
   courseChapterFixture,
@@ -10,13 +10,12 @@ import {
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
-import { pressThrough } from "./study-day";
+import { ANSWERED } from "./onboarding-fixtures";
+import { openAs, pressThrough, storyOnward } from "./study-flow";
 
 const COURSE_TITLE = "Atoms up close";
-const MOCK_POSITION = 10_000;
 
 /**
  * A plan of a Library course's whole Beginner level, its challenge won and one lesson left:
@@ -40,14 +39,7 @@ async function createLastLessonGoal(userId: string, kind: "exam" | "learn" = "le
   const [plan] = await Promise.all([
     planFixture({
       goalId: goal.id,
-      items: [
-        {
-          chapterId: chapter.id,
-          lessonId: lesson.id,
-          scheduledFor: new Date(Date.now() + MS_PER_DAY),
-          skillId: skill.id,
-        },
-      ],
+      items: [{ chapterId: chapter.id, lessonId: lesson.id, skillId: skill.id }],
     }),
     learningProfileFixture({ activeGoalId: goal.id, userId }),
   ]);
@@ -57,26 +49,17 @@ async function createLastLessonGoal(userId: string, kind: "exam" | "learn" = "le
     where: { kind: "boss", planId: plan.id },
   });
 
-  return { goal, lesson, plan };
+  return { course, goal, lesson, plan };
 }
 
-/** An exam's Beginner level finished, its certificate unclaimed, and a mock exam still ahead. */
+/** An exam's Beginner level finished and its certificate unclaimed. */
 async function createFinishedLevelExamGoal(userId: string) {
   const { goal, plan } = await createLastLessonGoal(userId, "exam");
 
-  await Promise.all([
-    prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { kind: { in: ["chapter", "lesson"] }, planId: plan.id },
-    }),
-    planItemFixture({
-      kind: "mock",
-      planId: plan.id,
-      position: MOCK_POSITION,
-      scheduledFor: new Date(Date.now() + 7 * MS_PER_DAY),
-      titleSnapshot: "",
-    }),
-  ]);
+  await prisma.planItem.updateMany({
+    data: { status: "done" },
+    where: { kind: { in: ["chapter", "lesson"] }, planId: plan.id },
+  });
 
   return goal;
 }
@@ -87,14 +70,13 @@ async function finishLastLesson(page: Page, lessonId: string) {
 
   await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
 
-  const next = page.getByRole("button", { name: /^Continue/u });
-  await next.click();
+  await page.getByRole("button", { name: /^Continue/u }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Lesson complete" })).toBeVisible();
 
   await pressThrough(
     page,
-    () => next.click({ timeout: 1000 }),
+    () => storyOnward(page).click({ timeout: 1000 }),
     page.getByRole("heading", { level: 1, name: "Beginner complete!" }),
   );
 }
@@ -227,4 +209,65 @@ test.describe("Course certificates", () => {
     await expect(readCertificate(goal.id)).resolves.toMatchObject({ shownAt: null });
     await expect(page).toHaveURL(/\/today$/u);
   });
+});
+
+test("a finished goal offers its next level from Today and the Plan", async ({
+  browser,
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { course, goal, plan } = await createLastLessonGoal(noProgressUser.id);
+  const chapter = await libraryChapterFixture({ level: "intermediate", title: "Electron shells" });
+
+  await Promise.all([
+    courseChapterFixture({ chapterId: chapter.id, courseId: course.id, level: "intermediate" }),
+    prisma.goal.update({
+      data: {
+        audience: "practitioner",
+        details: { answered: [...ANSWERED, "placement"], courseLevel: "beginner", purpose: "deep" },
+        subjectIsDiscipline: true,
+      },
+      where: { id: goal.id },
+    }),
+    prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } }),
+  ]);
+
+  const other = await openAs(browser, noProgressUser);
+  await Promise.all([page.goto("/plan"), other.goto("/today")]);
+
+  await expect(
+    page.getByText("Next level", { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+
+  await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
+  await expect(page.getByText("For professionals", { exact: true })).toBeHidden();
+  await expect(other.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+
+  const keepGoing = other.getByRole("button", { exact: true, name: "Keep going" });
+
+  await expect(keepGoing).toBeVisible();
+
+  await keepGoing.click();
+  const readNext = () => prisma.goal.findUnique({ where: { replacesGoalId: goal.id } });
+
+  await expect
+    .poll(readNext)
+    .toMatchObject({ details: { courseLevel: "intermediate" }, status: "active" });
+
+  const next = await readNext();
+
+  await expect(other).toHaveURL(/\/today$/u);
+  await expect(other.getByRole("button", { name: /^Atoms up close\b/u })).toBeVisible();
+
+  await expect(
+    prisma.userLearningProfile.findUnique({ where: { userId: noProgressUser.id } }),
+  ).resolves.toMatchObject({ activeGoalId: next?.id });
+
+  const planOffer = page
+    .getByRole("button", { exact: true, name: "Keep going" })
+    .filter({ visible: true });
+
+  await planOffer.click();
+
+  await expect.poll(() => prisma.goal.count({ where: { userId: noProgressUser.id } })).toBe(2);
 });

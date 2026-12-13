@@ -7,7 +7,6 @@ import {
   type generateStatuteDrills,
 } from "@zoonk/ai/tasks/items/statute-drills";
 import { toCheckedItem } from "@zoonk/core/library/items/item-checks";
-import { STATUTE_DRILLS_SCORE_CATEGORIES } from "./score-categories";
 
 type StatuteDrillsOutput = Awaited<ReturnType<typeof generateStatuteDrills>>["data"];
 
@@ -89,10 +88,10 @@ export const checkStatuteDrillsOutput: TaskCodeChecks = ({ output, testCase }) =
   };
 };
 
-export const scoreStatuteDrills: TaskScorer = ({ output, testCase }) =>
+export const scoreStatuteDrills: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkStatuteDrillsOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: STATUTE_DRILLS_SCORE_CATEGORIES,
     testCase,
   });

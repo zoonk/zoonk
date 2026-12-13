@@ -4,8 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +16,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,23 +32,19 @@ import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.SpeechPlayer
-import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.livecall.LiveCall
 import com.zoonk.android.feature.livecall.LiveCallFailure
 import com.zoonk.android.feature.livecall.LiveCallPhase
 import com.zoonk.android.feature.livecall.LiveConversationCalls
 import com.zoonk.android.feature.story.Earned
-import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.earnedBeats
-import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
-import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -258,6 +251,7 @@ private fun Conversation(
                                 level = done.reached.level,
                                 energy = done.reached.energy,
                                 missions = done.missionMoment?.storyMissions(id),
+                                week = done.week,
                             ),
                         )
                     }.orEmpty()

@@ -10,7 +10,7 @@ Rules about looks (spacing, sizes, alignment, type, color, the words on a screen
 - what you shipped instead and why it serves the rule's goal better, with a picture of each when you have them
 - the change to the rule you'd propose
 
-The user keeps it, overrules it or changes the rule. A departure you don't list is a defect, and so is one that only suits your taste: say what the learner sees that is better.
+The user keeps it, overrules it or changes the rule. A departure you don't list is a defect, and so is one that only suits your taste: say what the learner sees that is better. What a reader's scan found on what the change drew is no departure: it [closes by a redraw](../skills/zoonk-design/references/show-first.md#the-scan).
 
 When the rule is about a shared piece or a role (a page's top, the way back, the main action), serving its goal means changing the piece, so every screen gets it. One screen never draws its own version.
 
@@ -33,4 +33,4 @@ A task with lanes keeps every case in one file outside the repository, so none i
 
 - A lane adds a line: the screen or the code, the rule, what it shipped or asks to keep, and what it does if the answer is no.
 - The lead answers under it. A case the rule was never about (a marketing page under an app-screen rule) is answered as scope, and the rule's text is changed to say so. The lead decides the rest and says why.
-- The pull request lists every line and its answer, beside the read's findings closed without a fix ([the picture gate](../skills/zoonk-commit/references/picture-gate.md)).
+- The pull request lists every line and its answer.

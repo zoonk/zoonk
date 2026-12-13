@@ -1,7 +1,6 @@
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type ExamSpeakingCardOutput } from "@zoonk/ai/tasks/language/exam-speaking-card";
-import { EXAM_SPEAKING_CARD_SCORE_CATEGORIES } from "./score-categories";
 import { type ExamSpeakingCardInput } from "./test-cases";
 
 const MAX_INSTRUCTIONS = 4;
@@ -113,10 +112,10 @@ function checkCard({
 export const checkExamSpeakingCardOutput: TaskCodeChecks = ({ output, testCase }) =>
   checkCard({ input: testCase.userInput as ExamSpeakingCardInput, output });
 
-export const scoreExamSpeakingCardOutput: TaskScorer = ({ output, testCase }) =>
+export const scoreExamSpeakingCardOutput: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkExamSpeakingCardOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: EXAM_SPEAKING_CARD_SCORE_CATEGORIES,
     testCase,
   });

@@ -1,9 +1,8 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { SignpostIcon, Undo2Icon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   Suggestion,
@@ -17,10 +16,8 @@ import {
   SuggestionSaveError,
   SuggestionSummary,
 } from "../_components/suggestion";
-import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { ExamChoiceAnswers, useExamChoiceQuestion } from "../plan/exam-choice-question";
-import { useTodayChangeWords } from "./today-change-sentence";
-import { useTodayScreen } from "./today-context";
+import { type ExamChoiceChange, useTodayScreen } from "./today-context";
 
 type ExamChoice = NonNullable<ReturnType<typeof useTodayScreen>["today"]["examChoice"]>;
 
@@ -28,7 +25,7 @@ function useSave() {
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
-  function save<T>(action: () => Promise<T | null>, onSaved: (result: T) => void) {
+  function save<T>(action: () => Promise<T | false | null>, onSaved: (result: T) => void) {
     setFailed(false);
 
     startTransition(async () => {
@@ -78,19 +75,25 @@ function ChoiceQuestion({
   );
 }
 
-function ChoicePicked({ change, onUndone }: { change: PlanChangeView; onUndone: () => void }) {
+type Picked = { change: ExamChoiceChange | null; subjects: string[] };
+
+function ChoicePicked({ onUndone, picked }: { onUndone: () => void; picked: Picked }) {
   const t = useExtracted();
-  const words = useTodayChangeWords();
-  const sentence = (shown: PlanChangeView) => words(shown).title;
+  const format = useFormatter();
   const { actions } = useTodayScreen();
   const { failed, isPending, save } = useSave();
+  const { change, subjects } = picked;
 
-  const undo = () =>
-    save(() => actions.decidePlanChange({ changeId: change.id, status: "undone" }), onUndone);
+  const result = t({
+    description:
+      "After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.",
+    message: "{subjects} is in your plan.",
+    values: { subjects: format.list(subjects, { type: "conjunction" }) },
+  });
 
-  const undoButton = change.canUndo && (
+  const undoButton = change?.canUndo && (
     <SuggestionAction
-      onClick={undo}
+      onClick={() => save(() => actions.undoExamChoice(change.id), onUndone)}
       busy={isPending}
       icon={<Undo2Icon aria-hidden="true" />}
       variant="outline"
@@ -102,13 +105,12 @@ function ChoicePicked({ change, onUndone }: { change: PlanChangeView; onUndone: 
   return (
     <>
       <SuggestionLine>
-        <SuggestionResult>{sentence(change)}</SuggestionResult>
+        <SuggestionResult>{result}</SuggestionResult>
         {undoButton}
       </SuggestionLine>
 
       <SuggestionContent>
-        <SuggestionResult>{sentence(change)}</SuggestionResult>
-        <PlanEffectDiff dateKind="exam" effect={change.effect} />
+        <SuggestionResult>{result}</SuggestionResult>
         {undoButton && <SuggestionActions>{undoButton}</SuggestionActions>}
         {failed && <SuggestionSaveError />}
       </SuggestionContent>
@@ -119,7 +121,7 @@ function ChoicePicked({ change, onUndone }: { change: PlanChangeView; onUndone: 
 export function TodayExamChoice() {
   const t = useExtracted();
   const { actions, today } = useTodayScreen();
-  const [picked, setPicked] = useState<PlanChangeView | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
   const { failed, isPending, save } = useSave();
   const choice = today.examChoice;
 
@@ -130,20 +132,18 @@ export function TodayExamChoice() {
   const pick = (input: { group: string; subjects: string[] }) =>
     save(
       () => actions.chooseExamOption(input),
-      (change) => {
-        setPicked(change);
-      },
+      ({ change }) => setPicked({ change, subjects: input.subjects }),
     );
 
   return (
     <Suggestion
-      answered={picked ? picked.id : false}
+      answered={picked ? (picked.change?.id ?? true) : false}
       data-slot="exam-choice-notice"
       label={t("Exam choice")}
       mark={<SignpostIcon />}
     >
       {picked ? (
-        <ChoicePicked change={picked} onUndone={() => setPicked(null)} />
+        <ChoicePicked onUndone={() => setPicked(null)} picked={picked} />
       ) : (
         choice && (
           <ChoiceQuestion choice={choice} failed={failed} isPending={isPending} onPick={pick} />

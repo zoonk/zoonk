@@ -26,6 +26,7 @@ export const memoryRelevanceClassifier = {
     instructions,
     type: "boolean",
   } as const,
+  threshold: RELEVANT_AT,
   toInput: ({ fact, need }: MemoryRelevanceInput) => ({ FACT: formatMemoryFact(fact), NEED: need }),
 };
 

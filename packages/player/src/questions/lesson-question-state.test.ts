@@ -90,6 +90,78 @@ describe(lessonQuestionReducer, () => {
     expect(replayed.questions).toStrictEqual([question]);
   });
 
+  it("keeps an answer that started streaming before the thread's first read landed", () => {
+    const question = questionResource();
+
+    const created = lessonQuestionReducer(INITIAL_LESSON_QUESTION_STATE, {
+      question,
+      type: "questionCreated",
+    });
+
+    const started = lessonQuestionReducer(created, {
+      questionId: question.id,
+      type: "answerStarted",
+    });
+
+    const loaded = lessonQuestionReducer(started, {
+      hasMore: false,
+      nextCursor: null,
+      questions: [{ ...question, status: "running" }],
+      type: "threadLoaded",
+    });
+
+    const chunk = lessonQuestionReducer(loaded, {
+      chunk: "Gravity bends its path.",
+      questionId: question.id,
+      type: "answerChunkReceived",
+    });
+
+    const completed = lessonQuestionReducer(chunk, {
+      questionId: question.id,
+      type: "answerCompleted",
+    });
+
+    expect(completed.questions).toStrictEqual([
+      { ...question, answer: "Gravity bends its path.", status: "completed" },
+    ]);
+  });
+
+  it("keeps a retried answer when a read from before the retry still shows it failed", () => {
+    const question = questionResource({ status: "failed" });
+
+    const created = lessonQuestionReducer(INITIAL_LESSON_QUESTION_STATE, {
+      question,
+      type: "questionCreated",
+    });
+
+    const retried = lessonQuestionReducer(created, {
+      questionId: question.id,
+      type: "answerStarted",
+    });
+
+    const loaded = lessonQuestionReducer(retried, {
+      hasMore: false,
+      nextCursor: null,
+      questions: [question],
+      type: "threadLoaded",
+    });
+
+    const chunk = lessonQuestionReducer(loaded, {
+      chunk: "Try the second step first.",
+      questionId: question.id,
+      type: "answerChunkReceived",
+    });
+
+    const completed = lessonQuestionReducer(chunk, {
+      questionId: question.id,
+      type: "answerCompleted",
+    });
+
+    expect(completed.questions).toStrictEqual([
+      { ...question, answer: "Try the second step first.", status: "completed" },
+    ]);
+  });
+
   it("keeps earlier pages and their cursor when reopening refreshes the latest page", () => {
     const older = questionResource({ id: "older" });
     const latest = questionResource({ id: "latest" });
@@ -647,24 +719,20 @@ describe("a question the tutor limit refuses", () => {
 
 function planChange(overrides: Partial<PlanChangeView>): PlanChangeView {
   return {
-    behind: null,
     canApply: true,
     canUndo: false,
     createdAt: "2026-08-21T12:00:00.000Z",
-    days: null,
     effect: null,
     examDocument: "notice",
     id: "0198ca70-9c50-7000-8000-0000000000c1",
     kind: "edited",
-    lessonsSkipped: 0,
+    lessonsKnown: 0,
     officialDate: null,
-    operations: [{ kind: "setDailyMinutes", minutes: 60 }],
+    operations: [{ areas: ["Redação"], kind: "skipAreas" }],
     quote: "quote",
     reason: "One hour a day.",
-    seen: false,
     source: "planEdit",
     status: "proposed",
-    todaySession: null,
     ...overrides,
   };
 }

@@ -34,8 +34,14 @@ export function AdminTechnicalDetails({
     <AdminDisclosure
       label={
         <span>
-          <span className="group-open/disclosure:hidden">Show</span>
-          <span className="hidden group-open/disclosure:inline">Hide</span> technical details
+          {/* Both words hold one cell, so opening it doesn't move the chevron. */}
+          <span className="inline-grid">
+            <span className="col-start-1 row-start-1 group-open/disclosure:invisible">Show</span>
+            <span className="invisible col-start-1 row-start-1 group-open/disclosure:visible">
+              Hide
+            </span>
+          </span>{" "}
+          technical details
         </span>
       }
       open={open}

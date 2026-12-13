@@ -76,7 +76,11 @@ private struct LessonRecapContent: View {
   private var content: some View {
     switch recap.step.content {
     case .explanation(let explanation):
-      LessonTextBlocks(explanation.text, mark: recap.mark)
+      if let tip = explanation.tip {
+        GrammarTipSteps(tip: tip, size: .row)
+      } else {
+        LessonTextBlocks(explanation.text, mark: recap.mark)
+      }
       visual(explanation.visual)
     case .workedExample(let example):
       workedExample(example)

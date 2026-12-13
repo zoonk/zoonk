@@ -1,27 +1,18 @@
 import "server-only";
-import { type StudySessionStatus, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { inWaves } from "@zoonk/utils/waves";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
-import { getSeenChange } from "../../plans/planner/plan-effect";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
-import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
-import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
+import { PLAN_REFRESHES_AT_ONCE } from "../../plans/plan-refresh-waves";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type HeldBackDraft, getLessonDraftLimit, parseHeldBackDrafts } from "./held-back-drafts";
 
-const OPEN_SESSION_STATUSES: StudySessionStatus[] = ["planned", "active"];
-
-const PLAN_REFRESH_BATCH_SIZE = 4;
-
 class LessonClaimLostError extends Error {
   override name = "LessonClaimLostError";
-}
-
-function countSavedLessons(item: { lessonId: string | null; lessons?: number | null }): number {
-  return item.lessonId ? 1 : (item.lessons ?? 1);
 }
 
 export async function moveOnWithoutLesson(
@@ -36,36 +27,10 @@ export async function moveOnWithoutLesson(
 
   const planIds = [...new Set(items.map((item) => item.planId))];
 
-  const plans = await tx.plan.findMany({
-    select: {
-      graph: true,
-      id: true,
-      items: {
-        select: {
-          chapterId: true,
-          id: true,
-          kind: true,
-          lessonId: true,
-          lessons: true,
-          phase: true,
-          scheduledFor: true,
-          skillId: true,
-          status: true,
-          titleSnapshot: true,
-        },
-      },
-    },
-    where: { id: { in: planIds } },
-  });
-
-  const planById = new Map(plans.map((plan) => [plan.id, plan]));
-
   /** Queue changes lock blocks before plan items; use the same order to avoid a cycle. */
   const blocks = await tx.$queryRaw<{ id: string; sessionId: string }[]>`
     SELECT block.id, block.session_id AS "sessionId" FROM study_session_blocks AS block
-    JOIN study_sessions AS session ON session.id = block.session_id
-    WHERE block.kind = 'learn' AND block.lesson_id = ${lessonId}::uuid
-      AND session.status IN ('planned', 'active') AND block.status IN ('active', 'pending')
+    WHERE block.kind = 'learn' AND block.lesson_id = ${lessonId}::uuid AND block.status = 'active'
     ORDER BY block.id FOR UPDATE OF block
   `;
 
@@ -75,12 +40,9 @@ export async function moveOnWithoutLesson(
       id: { in: blocks.map((block) => block.id) },
       kind: "learn",
       lessonId,
-      session: { status: { in: OPEN_SESSION_STATUSES } },
-      status: { in: ["active", "pending"] },
+      status: "active",
     },
   });
-
-  await oweStartedDaySettlements(tx, blocks);
 
   await tx.planItem.updateMany({
     data: { status: "skipped" },
@@ -88,31 +50,25 @@ export async function moveOnWithoutLesson(
   });
 
   await Promise.all(
-    [...Map.groupBy(items, (item) => item.planId)].map(async ([planId, removed]) => {
-      const plan = planById.get(planId);
-      const before = plan?.items ?? [];
-      const ids = new Set(removed.map((item) => item.id));
-
-      const effect = getSeenChange({
-        after: before.map((item) =>
-          ids.has(item.id) ? { ...item, status: "skipped" as const } : item,
-        ),
-        before,
-        graph: parsePlanGraph(plan?.graph),
-        lessonsAfter: countSavedLessons,
-        lessonsBefore: countSavedLessons,
-      });
-
-      await tx.planChange.create({
+    [...Map.groupBy(items, (item) => item.planId)].map(([planId, removed]) =>
+      tx.planChange.create({
         data: {
-          kind: "estimateUpdated",
-          payload: toPlanChangePayload({ effect, lessonHoldKey: holdKey, source: "system" }),
+          kind: "coverageChanged",
+          payload: toPlanChangePayload({
+            lessonHoldKey: holdKey,
+            pathEffect: {
+              lessonsAdded: 0,
+              lessonsRemoved: removed.length,
+              topics: [...new Set(removed.flatMap((item) => item.titleSnapshot ?? []))],
+            },
+            source: "system",
+          }),
           planId,
-          reason: "An unplayable lesson was set aside.",
+          reason: "",
           status: "applied",
         },
-      });
-    }),
+      }),
+    ),
   );
 
   return planIds;
@@ -121,7 +77,7 @@ export async function moveOnWithoutLesson(
 export async function readHeldPlanIds(tx: TransactionClient, holdKey: string): Promise<string[]> {
   const losses = await tx.planChange.findMany({
     select: { planId: true },
-    where: { kind: "estimateUpdated", payload: { equals: holdKey, path: ["lessonHoldKey"] } },
+    where: { kind: "coverageChanged", payload: { equals: holdKey, path: ["lessonHoldKey"] } },
   });
 
   return [...new Set(losses.map((loss) => loss.planId))];
@@ -133,26 +89,12 @@ export async function refreshPlansWithoutLesson(planIds: readonly string[]): Pro
     where: { id: { in: [...planIds] } },
   });
 
-  const failures: Error[] = [];
+  // Every affected plan settles before a failure is thrown for the step to retry.
+  const refreshed = await inWaves(plans, PLAN_REFRESHES_AT_ONCE, (plan) =>
+    safeAsync(() => refreshGoalPath({ goalId: plan.goalId, keepsOpenUndo: true })),
+  );
 
-  for (let offset = 0; offset < plans.length; offset += PLAN_REFRESH_BATCH_SIZE) {
-    // oxlint-disable-next-line no-await-in-loop -- Bound planning work while every affected plan settles before retry.
-    const results = await Promise.allSettled(
-      plans
-        .slice(offset, offset + PLAN_REFRESH_BATCH_SIZE)
-        .map((plan) => refreshGoalPlan({ goalId: plan.goalId })),
-    );
-
-    for (const result of results) {
-      if (result.status === "rejected") {
-        failures.push(
-          result.reason instanceof Error ? result.reason : new Error(String(result.reason)),
-        );
-      }
-    }
-  }
-
-  const [failure] = failures;
+  const failure = refreshed.find((result) => result.error)?.error;
 
   if (failure) {
     throw failure;
@@ -240,7 +182,7 @@ export async function holdBackLessonDraft({
 
   const userIds = heldBack.setAside ? await refreshPlansWithoutLesson(heldBack.planIds) : [];
 
-  revalidateCacheTags([
+  revalidateCourseContent([
     getLibraryLessonCacheTag(lessonId),
     ...userIds.map((userId) => getGoalsCacheTag(userId)),
   ]);

@@ -1,4 +1,4 @@
-import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
+import { createErrorResponse, errors, httpStatus, serverErrorCausedBy } from "@/lib/api-errors";
 import { type StaffResult } from "@zoonk/core/staff/read";
 import { NextResponse } from "next/server";
 
@@ -24,18 +24,8 @@ export function staffResponse<T extends object>(result: StaffResult<T>) {
     }
 
     case "error":
-      return errors.internal();
+      return serverErrorCausedBy(errors.internal(), result.error);
     default:
       return errors.internal();
   }
-}
-
-/** A login approved before every staff login carried repair access; logging in again adds it. */
-export function repairScopeRequired() {
-  return createErrorResponse({
-    code: "REPAIR_SCOPE_REQUIRED",
-    message:
-      "This login was approved before staff logins could apply repairs. Run `pnpm zoonk login` again.",
-    status: httpStatus.forbidden,
-  });
 }

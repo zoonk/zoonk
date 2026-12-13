@@ -76,46 +76,12 @@ class CoursePageScreenshots {
     }
 }
 
-/** The catalog fixture's course, its first day holding all three of its lessons. */
+/** The catalog fixture's course without a lesson to try, so the plan follows the hero, as main shows it. */
 private class PlanCatalogApi(
     private val base: FakeCatalogApi = FakeCatalogApi(),
 ) : CatalogApi by base {
     override suspend fun course(
         session: AuthenticatedSession?,
         courseId: String,
-    ): CourseResource {
-        val course = ApiJson.encodeToJsonElement(CourseResource.serializer(), base.course(session, courseId)).jsonObject
-        // The fixture's three lessons fill a 15-minute day, in minutes that don't round evenly.
-        val lessons = base.chapters(session, courseId).flatMap { chapter -> chapter.lessons.map { chapter.id to it } }
-        val firstDay =
-            lessons.zip(listOf(6.5, 5.0, 3.5)).map { (lesson, minutes) ->
-                JsonObject(
-                    mapOf(
-                        "chapterId" to JsonPrimitive(lesson.first.toString()),
-                        "dayMinutes" to JsonPrimitive(minutes),
-                        "estimatedMinutes" to JsonPrimitive(minutes),
-                        "lessonId" to JsonPrimitive(lesson.second.id.toString()),
-                        "title" to JsonPrimitive(lesson.second.title),
-                    ),
-                )
-            }
-        val estimate = listOf("examplePlan", "pace", "estimate")
-        // A course this small takes a week. Without a lesson to try, the plan follows the hero, as main shows it.
-        val changed =
-            JsonObject(
-                course
-                    .with(estimate + "firstDay", JsonArray(firstDay))
-                    .with(estimate + "weeks", JsonPrimitive(1)) - "tryLesson",
-            )
-        return ApiJson.decodeFromJsonElement(CourseResource.serializer(), changed)
-    }
-}
-
-private fun JsonObject.with(
-    path: List<String>,
-    value: JsonElement,
-): JsonObject {
-    val key = path.first()
-    val next = if (path.size == 1) value else getValue(key).jsonObject.with(path.drop(1), value)
-    return JsonObject(this + (key to next))
+    ): CourseResource = base.course(session, courseId).copy(tryLesson = null)
 }

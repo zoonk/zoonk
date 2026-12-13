@@ -1,10 +1,3 @@
-{
-  "caseId": "en-yue-a1-ordering",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e55bfcc3d1a3acfd72c1437db362a6df0538100f32a1afba90ac39e13f053b6e
+size 161

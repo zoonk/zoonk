@@ -2,6 +2,7 @@ import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { isExerciseKind } from "../../player/contracts/exercise-content";
+import { withoutTip } from "./handlers/explanation-tip";
 
 type FieldClass = "answerKey" | "prose" | "question" | "structure";
 
@@ -224,7 +225,11 @@ export function checkScreenContentChange({
   keyedElsewhere?: boolean;
   kind: StepKind;
 }): ScreenContentVerdict {
-  const diff = diffValues(before, after, []);
+  const diff = diffValues(
+    withoutTip({ content: before, kind }),
+    withoutTip({ content: after, kind }),
+    [],
+  );
 
   if ("problem" in diff) {
     return { ok: false, problem: diff.problem };

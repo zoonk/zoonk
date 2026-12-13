@@ -18,18 +18,7 @@ import { type ExamResultView } from "../results/exam-result-contract";
 import { type ExamScale } from "../scoring/exam-scales";
 import { type WrittenProjection } from "../scoring/written-points-contract";
 
-export const DAY_BEFORE_PLANS = ["learn", "learnAndMock", "light", "mock", "review"] as const;
-
-export type DayBeforePlan = (typeof DAY_BEFORE_PLANS)[number];
-
 export type ExamDay = { date: string; label: string | null; startTime: string | null };
-
-export type ExamNextMock = {
-  date: string | null;
-  fullLength: boolean;
-  planItemId: string;
-  questions: number;
-};
 
 export type ExamRunningMock = {
   answered: number;
@@ -82,7 +71,6 @@ export type ExamView = {
   calibration: MockResult["calibration"];
   checklist: ExamDayChecklistKey[];
   cutoff: TargetCutoff | null;
-  dayBefore: DayBeforePlan;
   days: ExamDay[];
   daysEstimated: boolean;
   daysLeft: number | null;
@@ -100,14 +88,14 @@ export type ExamView = {
   noticeDay: NoticeDay | null;
   noSitting: NoSitting | null;
   mocksRequirePlus: boolean;
-  nextMock: ExamNextMock | null;
   progress:
     | (Omit<ExamMockProgress, "subjects"> & { subjects: ColoredExamArea<ExamSubjectTrend>[] })
     | null;
   passMarks: PassMarks | null;
-  remainingPlannedMocks?: number | null;
   result: ExamResultView | null;
   runningMocks: ExamRunningMock[];
+  /** Days the learner studied this goal. */
+  sessionsDone: number;
   scoring: {
     method: MockScoring;
     note: string | null;
@@ -117,8 +105,6 @@ export type ExamView = {
     stated: boolean;
     wrongPenalty: number;
   };
-  prepared: boolean;
-  sessionsDone: number;
   targetScore: string | null;
   speaking: SpeakingPaperView | null;
   speakingMock: SpeakingMockExam | null;
@@ -131,12 +117,11 @@ export type ExamView = {
 export type ExamMomentView = {
   checklist: ExamDayChecklistKey[];
   tools: string[];
-  dayBefore: DayBeforePlan;
   day: ExamDay | null;
   examName: string;
   mocksTaken: number;
-  prepared: boolean;
   resultReported: boolean;
+  /** Days the learner studied this goal. */
   sessionsDone: number;
   stage: Exclude<ExamStage, "preparing">;
   timeZone: string | null;

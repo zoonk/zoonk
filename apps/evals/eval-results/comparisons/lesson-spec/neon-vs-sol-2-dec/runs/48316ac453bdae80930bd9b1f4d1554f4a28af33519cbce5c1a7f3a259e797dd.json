@@ -1,7 +1,3 @@
-{
-  "caseId": "pt-entidade-contabil-cold-start",
-  "challenger": null,
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:62334452668c82ac8350726706907dbd01873e9b8d1f97cc4309bb26f641687f
+size 123

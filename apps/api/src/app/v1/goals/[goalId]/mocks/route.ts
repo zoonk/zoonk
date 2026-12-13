@@ -55,5 +55,5 @@ async function startMock(request: NextRequest, context: MocksContext) {
     : NextResponse.json({ id: result.id, status: result.status });
 }
 
-export const GET = withApiErrorBoundary(listMocks);
-export const POST = withApiErrorBoundary(startMock);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/mocks", listMocks);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/mocks", startMock);

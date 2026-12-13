@@ -15,9 +15,8 @@ import {
   ListRowTitle,
 } from "../../_components/list-group";
 import { ChangeSaveError } from "../../_components/save-error";
-import { useFormatDuration } from "../../_utils/time-format";
 
-export type AlphabetLink = { href: string; minutes: number; pending: boolean; title: string };
+export type AlphabetLink = { href: string; pending: boolean; title: string };
 
 export function AlphabetRow({
   alphabet,
@@ -28,7 +27,6 @@ export function AlphabetRow({
   onSkip: () => Promise<boolean>;
 }) {
   const t = useExtracted();
-  const formatDuration = useFormatDuration();
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -50,9 +48,7 @@ export function AlphabetRow({
           <ListRowContent>
             <ListRowTitle>{alphabet.title}</ListRowTitle>
             <ListRowDescription>
-              {alphabet.pending
-                ? t("Your first lesson · {time}", { time: formatDuration(alphabet.minutes) })
-                : t("Practice anytime · {time}", { time: formatDuration(alphabet.minutes) })}
+              {alphabet.pending ? t("Your first lesson") : t("Practice anytime")}
             </ListRowDescription>
           </ListRowContent>
         </ListRowLink>

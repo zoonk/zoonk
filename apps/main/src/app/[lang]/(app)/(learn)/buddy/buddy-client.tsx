@@ -23,7 +23,12 @@ import { type BuddyPageRead } from "./buddy-first-page";
 import { useBuddyPages } from "./buddy-pages";
 import { useBuddyConversations } from "./use-buddy-conversations";
 
-const HREFS: BuddyHrefs = { energy: "/energy", logbook: "/logbook", memory: "/settings/memory" };
+const HREFS: BuddyHrefs = {
+  collection: "/collection",
+  energy: "/energy",
+  logbook: "/logbook",
+  memory: "/settings/memory",
+};
 
 type ThreadPage = ReturnType<ReturnType<typeof useBuddyPages>["readOf"]>;
 

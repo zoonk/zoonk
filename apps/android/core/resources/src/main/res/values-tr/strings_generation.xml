@@ -4,14 +4,14 @@
   "generation_connection_lost": "744522c5aa4b807009fac622f166fcea91f22e04f51531a24a55a5aa5b516d7c",
   "generation_connection_lost_description": "0ab176b8ba6dfb5f00c74b6a65f949f4976561b8113027cfc4488f1b7286c6da",
   "generation_curriculum": "8c596c484908aa8002b3ebc3da360455a8a913c0bf5e85274d94e1e869c4141c",
-  "generation_curriculum_plan": "1d3422425e6a9fbe37080bce93032bf01d823c6a2e479f035de9d604af38710e",
+  "generation_curriculum_plan": "736e70150b840ad616eae4321d8e615d80e1c17799bef77c9b7397ad03614123",
   "generation_curriculum_plan_line_1": "12b88e92faadd8d8a65593fdc479c818be54766b9abc77d5b64bd1ea6f66b457",
-  "generation_curriculum_plan_line_2": "522cc114d104248c055cb2966d61d55c97ebca5db89b83236ca42df3af29ec3b",
+  "generation_curriculum_plan_line_2": "b136dd3fee338a9a07dc2dbf16aa535851941066b94fa296dc9b14e999458c81",
   "generation_curriculum_plan_line_3": "bf34330cf6d21f5b81d1fcf9bf9324430f39aa33bd5a00d08ad2643aef82437c",
   "generation_failed_description": "c625b5a5e73cecba0d76b158600a20044ed8ea283b32da8f0692350056ac6876",
   "generation_failed_ours": "e2bb7ce5272a1873d407f6d7c85402dd5ea0ba00767df69020c4eb47133bd86d",
-  "generation_first_lesson": "01391a7a647084301230c1f44ca8a4e8b2404ff814022b6ec1bfc3b82550c21e",
-  "generation_first_lesson_day": "352dc57424e5c7d3027fe69b11841886bd765586590bcfbb9c1d9fb43b9adbff",
+  "generation_first_lesson": "f10da85f1325fe41abeab010c68a6cc127d53af2c1db6591cada53af74c72074",
+  "generation_first_lesson_day": "fe5538e489c9b54e8c2a711fa19c5529874642c52850a4707d22686ae012eef6",
   "generation_first_lesson_day_line_1": "7901a5b28bb448c9c29dffcefb841653e2d8105bc4925cf22aeee95e8a45ab5b",
   "generation_first_lesson_day_line_2": "84b194a811f31389a031aeb9f2afe4e94e0d36861fbbf22b017581ad39cfbf80",
   "generation_goal": "7495ff612fa1a62016861b00c72e81e8f90a58b80f887af50c24648b64c26d82",
@@ -88,15 +88,15 @@
     <string name="generation_understanding_dates_line_1">Sınav takvimine bakıyoruz…</string>
     <string name="generation_understanding_dates_line_2">Sınava gireceğin yılın sınav takvimini buluyoruz…</string>
     <string name="generation_curriculum">Planını hazırlıyoruz</string>
-    <string name="generation_curriculum_plan">Planını günlük düzenine uyarlıyoruz</string>
+    <string name="generation_curriculum_plan">Derslerini sıraya koyuyoruz</string>
     <string name="generation_curriculum_plan_line_1">Hedefine uygun dersler buluyoruz…</string>
-    <string name="generation_curriculum_plan_line_2">Becerileri çalışma günlerine dağıtıyoruz…</string>
+    <string name="generation_curriculum_plan_line_2">Becerileri, her biri bir öncekini tamamlayacak şekilde sıralıyoruz…</string>
     <string name="generation_curriculum_plan_line_3">Planını kaydediyoruz…</string>
     <string name="generation_placement">Testini hazırlıyoruz</string>
     <string name="generation_placement_questions">Sorularını hazırlıyoruz</string>
     <string name="generation_placement_questions_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
-    <string name="generation_first_lesson">İlk gününü hazırlıyoruz</string>
-    <string name="generation_first_lesson_day">İlk gününü planlıyoruz</string>
+    <string name="generation_first_lesson">İlk derslerini hazırlıyoruz</string>
+    <string name="generation_first_lesson_day">İlk derslerini planlıyoruz</string>
     <string name="generation_first_lesson_day_line_1">Hedefine uygun dersler buluyoruz…</string>
     <string name="generation_first_lesson_day_line_2">Nereden başlayacağını seçiyoruz…</string>
     <string name="generation_level_test">Seviye tespit testini hazırlıyoruz</string>

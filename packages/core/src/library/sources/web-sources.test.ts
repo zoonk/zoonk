@@ -13,8 +13,10 @@ import {
   uniqueWord,
 } from "../identity/_test-utils/identity-mocks";
 import { splitLawArticles } from "./law-articles";
-import { hashFirstReading } from "./parse-document";
+import { hashPreviousReading } from "./parse-document";
 import { recordSourceChangeNotice } from "./source-change-notices";
+import { citedSourceSelect, toSourceCitation } from "./source-citation";
+import { SOURCE_READ_VERSION } from "./source-contract";
 import { getOwedSourceChange } from "./unnoticed-changes";
 import {
   findWebSourceCopy,
@@ -45,6 +47,10 @@ function newUrl() {
 
 const EDITAL = { kind: "official", language: "pt", publisher: null, title: "Edital" } as const;
 
+function guidelinePage(year: number) {
+  return `<html><body><h1>Recurrent pregnancy loss</h1><p>Recommendations of ${year}: offer progesterone to women with a history of loss and bleeding in early pregnancy.</p></body></html>`;
+}
+
 /** Planalto serves its laws in windows-1252 and declares no charset. */
 function latin1Page(body: string): Uint8Array {
   return Buffer.from(`<html><body>${body}</body></html>`, "latin1");
@@ -71,7 +77,10 @@ async function storeAsFirstReader({
   sourceId: string;
   text: string;
 }) {
-  const contentHash = await hashFirstReading({ bytes, contentType: "text/html" });
+  const contentHash = await hashPreviousReading({
+    document: { bytes, contentType: "text/html" },
+    version: 0,
+  });
 
   await prisma.source.update({
     data: { contentHash, extractedText: text, readVersion: 0 },
@@ -326,6 +335,35 @@ describe(refreshWebSource, () => {
     });
   });
 
+  it("cites a guideline revised at its address without the edition its old text belonged to", async () => {
+    servePage(guidelinePage(2022));
+
+    const { id } = await storeWebSource({
+      edition: "Update 2022",
+      kind: "official",
+      language: "en",
+      publisher: "ESHRE",
+      title: "Recurrent pregnancy loss",
+      topic: "guideline",
+      url: newUrl(),
+    });
+
+    const readCitation = async () =>
+      toSourceCitation(
+        await prisma.source.findUniqueOrThrow({ select: citedSourceSelect, where: { id } }),
+      );
+
+    await expect(readCitation()).resolves.toMatchObject({
+      title: "Recurrent pregnancy loss (Update 2022)",
+    });
+
+    servePage(guidelinePage(2026));
+
+    await expect(refreshWebSource(id)).resolves.toMatchObject({ status: "changed" });
+
+    await expect(readCitation()).resolves.toMatchObject({ title: "Recurrent pregnancy loss" });
+  });
+
   it("re-reads a law stored by an older reader without telling learners it changed", async () => {
     const page = latin1Page("<p>Art. 1º O prazo é de <s>dez</s> quinze dias.</p>");
     const law = await storeLawPage(page);
@@ -339,7 +377,7 @@ describe(refreshWebSource, () => {
     await expect(refreshWebSource(law.id)).resolves.toMatchObject({ status: "changed" });
 
     await expect(prisma.source.findUniqueOrThrow({ where: { id: law.id } })).resolves.toMatchObject(
-      { contentHash: law.contentHash, readVersion: 1, unnoticedChanges: null },
+      { contentHash: law.contentHash, readVersion: SOURCE_READ_VERSION, unnoticedChanges: null },
     );
   });
 
@@ -370,7 +408,7 @@ describe(refreshWebSource, () => {
     await expect(refreshWebSource(law.id)).resolves.toMatchObject({ status: "unchanged" });
 
     await expect(prisma.source.findUniqueOrThrow({ where: { id: law.id } })).resolves.toMatchObject(
-      { readVersion: 1 },
+      { readVersion: SOURCE_READ_VERSION },
     );
   });
 

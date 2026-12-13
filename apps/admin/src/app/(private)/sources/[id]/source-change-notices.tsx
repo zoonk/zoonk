@@ -16,10 +16,7 @@ export async function SourceChangeNotices({ sourceId }: { sourceId: string }) {
   }
 
   return (
-    <AdminSection
-      description="What learners were told each time a check found the source changed."
-      title="What changed"
-    >
+    <AdminSection title="What changed">
       <ChangeNoticeTable emptyLabel="No check has found a change yet." notices={notices} showExam />
     </AdminSection>
   );

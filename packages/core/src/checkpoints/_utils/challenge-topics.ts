@@ -54,7 +54,7 @@ export async function loadChallengeTopics({
   call: boolean;
   challenge: OwnedChallenge;
 }): Promise<ChallengeTopic[]> {
-  if (challenge.item.kind === "mock" || call) {
+  if (call) {
     return [];
   }
 

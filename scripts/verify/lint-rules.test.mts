@@ -24,6 +24,81 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      'import { generateStatuteDrills as draft } from "@zoonk/ai/tasks/items/statute-drills";',
+      'import { type CourseOutlineParams, streamCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";',
+      'import * as tasks from "@zoonk/ai/tasks/research/find-official-sources";',
+      'export { generateItems } from "@zoonk/ai/tasks/items/generate-items";',
+      'export * from "@zoonk/ai/tasks/items/generate-items";',
+      'const mod = await import("@zoonk/ai/tasks/research/research-plan");',
+      'import { LEVEL_TEST_LEVELS, another } from "@zoonk/ai/tasks/language/level-test-levels";',
+      'import { judgeClip as wrong } from "@zoonk/ai/tasks/other";',
+      'import * as judgeClip from "@zoonk/ai/tasks/audio/judge-clip";',
+      `const lazy = import(\`@zoonk/ai/tasks/items/${VALUE}\`);`,
+      'const required = require("@zoonk/ai/tasks/items/generate-items");',
+      'import { generateText as write } from "ai";',
+      'import { zoonkGateway } from "@zoonk/ai/gateway";',
+      'import { directOpenAI } from "@zoonk/ai/direct-providers";',
+      'import { classify } from "@zoonk/ai/evaluate/classify";',
+      'const sdk = import("@ai-sdk/openai");',
+    ],
+    good: [
+      'import { type StatuteDrill } from "@zoonk/ai/tasks/items/statute-drills";',
+      'import type { generateItems } from "@zoonk/ai/tasks/items/generate-items";',
+      'export type { CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";',
+      'import { LEVEL_TEST_LEVELS as levels, type TestLevel } from "@zoonk/ai/tasks/language/level-test-levels";',
+      'import { draftStatuteDrills } from "@zoonk/core/exams/statutes/statute-drill-targets";',
+      'import { type LanguageModel } from "ai";',
+    ],
+    rule: "no-workflow-ai-task",
+  },
+  {
+    bad: [
+      "// oxlint-disable-next-line no-console",
+      "/* eslint-disable no-await-in-loop */",
+      "console.log(1); // oxlint-disable-line no-console --",
+      "/* oxlint-disable-next-line no-console --\n * */",
+    ],
+    good: [
+      "// oxlint-disable-next-line no-console -- This script prints.",
+      "/* eslint-disable no-await-in-loop -- Each answer decides the next question. */",
+      "/* eslint-enable no-await-in-loop */",
+      "// A comment that only mentions oxlint-disable.",
+      "/* oxlint-disable-next-line no-console --\n * The script prints. */",
+    ],
+    rule: "disable-reason",
+  },
+  {
+    bad: [
+      'import { prisma } from "@zoonk/db";',
+      'import * as db from "@zoonk/db";',
+      'export { prisma } from "@zoonk/db";',
+      'export * from "@zoonk/db";',
+      'const { sql } = await import("@zoonk/db");',
+    ],
+    good: [
+      'import { type Prisma } from "@zoonk/db";',
+      'import { GoalKind } from "@zoonk/db";',
+      'export { GoalKind } from "@zoonk/db";',
+      'import { getCourse } from "@zoonk/core/courses/get-course-by-slug";',
+    ],
+    rule: "no-app-database",
+  },
+  {
+    bad: [
+      'expect(systemPrompt).toContain("Give the learner one example.");',
+      'expect(call?.instructions).not.toContain("Give the complete solution.");',
+      'expect(prompt).toBe("Write a short answer.");',
+    ],
+    good: [
+      "expect(systemPrompt).not.toMatch(/placeholder/u);",
+      "expect(instructions).toContain(languageName);",
+      'expect(result.text).toBe("Bonjour tout le monde.");',
+      'expect(userPrompt).toContain("<untrusted_input name=GOAL>");',
+    ],
+    rule: "no-prompt-wording",
+  },
+  {
+    bad: [
       'import { readBlueprintContent as read } from "./save-exam-blueprint";',
       'import { examStructureSchema } from "./blueprint-contract";',
       'import { examEditionSchema } from "./blueprint-edition-contract";',
@@ -210,6 +285,46 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'export function A() { const router = useRouter(); useEffect(() => { router.push("/start"); }, [router]); }',
+      'export function B({ next }) { const go = useRouter(); useEffect(() => { if (!next) go.replace("/today"); }); }',
+      'export function C() { useEffect(() => { globalThis.location.assign("/login"); }, []); }',
+      'export function D() { useLayoutEffect(() => { window.location.href = "/start"; }, []); }',
+      'export function E() { useEffect(() => { redirect("/today"); }, []); }',
+      'export function F() { const router = useRouter(); const take = useEffectEvent(() => { if (early()) router.push("/start"); }); useEffect(() => { take(); }, []); }',
+      "export function G() { const router = useRouter(); function leave() { router.back(); } useEffect(() => { leave(); }, []); }",
+      'export function H() { const router = useRouter(); const leave = () => router.replace("/today"); useEffect(leave, [router]); }',
+      'export function I() { useEffect(() => { location.replace("/today"); }, []); }',
+    ],
+    good: [
+      'export function A() { const router = useRouter(); return <button onClick={() => router.push("/start")}>Start</button>; }',
+      'export function B({ next }) { if (!next) { redirect("/today"); } return null; }',
+      'export function C() { const router = useRouter(); useEffect(() => { router.prefetch("/start"); }, [router]); }',
+      'export function D() { const router = useRouter(); useEffect(() => { const go = () => router.push("/start"); globalThis.addEventListener("message", go); }, [router]); }',
+      'export function E() { const router = useRouter(); useEffect(() => { globalThis.addEventListener("popstate", () => router.refresh()); }, [router]); }',
+      'export function F() { useEffect(() => { history.replaceState(null, "", "/start"); }, []); }',
+      'export function G({ venue }) { useEffect(() => { venue.location = "Room A"; }, [venue]); }',
+      'export function H({ location }) { useEffect(() => { location.replace("A", "B"); }, [location]); }',
+      'export function I() { let href; useEffect(() => { href = "Room A"; }, []); return href; }',
+      'export function J({ document }) { useEffect(() => { document.location = "Room A"; }, [document]); }',
+    ],
+    rule: "no-effect-navigation",
+  },
+  {
+    bad: [
+      "export async function A() { using answered = createHook({ token }); await answered; }",
+      "export async function B() { const hook = createHook(); for await (const event of hook) { use(event); } }",
+      "export async function C() { await createHook({ token }); }",
+    ],
+    good: [
+      "export async function A() { using answered = createHook({ token }); await waitForAnswer(answered); }",
+      "export async function B() { using claim = createHook({ token }); return await claim.getConflict(); }",
+      "export async function C(hook) { await hook; }",
+      "export async function D() { using answer = createHook(); return answer.getConflict(); } export async function E(answer) { await answer; }",
+    ],
+    rule: "no-bare-hook-wait",
+  },
+  {
+    bad: [
       'import { getPromptVersion } from "@zoonk/utils/prompt-version";',
       'import { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
       'import { LIVE_CONVERSATION_PROMPT_VERSION as V } from "@zoonk/ai/tasks/language/live-conversation-instructions";',
@@ -367,6 +482,21 @@ const FIXTURES: Fixture[] = [
       "export const D = <Badge>{planName}</Badge>;",
     ],
     rule: "no-plus-badge",
+  },
+  {
+    bad: [
+      'export const A = ({ className, ...props }) => <div {...props} className={className} data-slot="list" />;',
+      'export function B(props) { return <ul {...props} data-slot="list" />; }',
+      'export function C({ rows, ...props }) { return rows.map((row) => <li key={row} {...props} data-slot="row" />); }',
+    ],
+    good: [
+      'export const A = ({ className, ...props }) => <div data-slot="list" {...props} className={className} />;',
+      'export function B(props) { return <ul data-slot="list" {...props} />; }',
+      'export const C = ({ drag }) => <button {...drag.props} data-slot="card" />;',
+      'export const D = () => { const rest = useRoving(); return <span {...rest} data-slot="key" />; };',
+      'export function E({ rows }) { return rows.map((row) => <span key={row.id} {...row} data-slot="row" />); }',
+    ],
+    rule: "caller-slot-wins",
   },
   {
     bad: [

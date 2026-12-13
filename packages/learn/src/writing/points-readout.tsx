@@ -1,12 +1,10 @@
 "use client";
 
-import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
+import { MeterPart, MeterParts, MeterTick } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { useFormatScore } from "../essay/essay-labels";
 import { useFormatPointsRange } from "./writing-labels";
-
-const PERCENT = 100;
 
 type Range = { high: number; low: number };
 
@@ -79,13 +77,7 @@ export function PointsMeter({
         {high > low && <MeterPart className="bg-success/40" weight={high - low} />}
         {high < 1 && <MeterPart weight={1 - high} />}
       </MeterParts>
-      {minimumShare !== null && (
-        <span
-          aria-hidden="true"
-          className="bg-foreground absolute -top-1 h-3.5 w-0.5 -translate-x-1/2 rounded-full"
-          style={{ left: `${minimumShare * PERCENT}%` }}
-        />
-      )}
+      {minimumShare !== null && <MeterTick share={minimumShare} />}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { prisma } from "../index";
 import { seedAccounts } from "./seed/accounts";
 import { seedOrganizations } from "./seed/orgs";
@@ -20,7 +20,7 @@ main()
     process.exit(0);
   })
   .catch(async (error: unknown) => {
-    logError(error);
+    reportFailure("Seeding the local database failed", { error });
     await prisma.$disconnect();
     process.exit(1);
   });

@@ -66,8 +66,18 @@ export type ImageIdentityRequest = IdentityRequestBase & {
   textAllowed: boolean;
 };
 
+/** A public topic map: only the title and scope the request reader wrote, never anyone's words. */
+export type MindMapIdentityRequest = {
+  kind: "mindMap";
+  language: string;
+  ownerId?: null;
+  scope: string;
+  title: string;
+};
+
 export type LibraryIdentityRequest =
   | ChapterIdentityRequest
+  | MindMapIdentityRequest
   | CourseIdentityRequest
   | ImageIdentityRequest
   | LessonIdentityRequest

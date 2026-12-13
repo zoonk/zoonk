@@ -11,8 +11,8 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.api.models.MemoryChangeReference
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
 import java.util.UUID
 
 class TutorStore(
@@ -23,7 +23,7 @@ class TutorStore(
     val setRegion: suspend (goalId: UUID, region: String?) -> MutationResult<Unit>,
     val setContentCountry: suspend (goalId: UUID, country: String) -> MutationResult<Unit>,
     val setHomeCountry: suspend (CountryChoice) -> Boolean,
-    val decidePlanChange: suspend (goalId: UUID, PlanChange, PlanChangeDecisionInput.Status) -> MutationResult<PlanChange>,
+    val decidePlanChange: suspend (goalId: UUID, PlanChange, PathPlanChangeDecisionInput.Status) -> MutationResult<PlanChange>,
 ) {
     /** Before its first question a conversation reads as an empty thread, so a sent one can be added to it. */
     val threads: KeyedResources<TutorThreadKey, TutorThread> =

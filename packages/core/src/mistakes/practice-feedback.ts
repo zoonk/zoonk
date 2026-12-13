@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonStepCheckResultSchema } from "../lesson-player/contract";
 import { studyAnswerInputSchema } from "../sessions/contract";
-import { reachedSchema } from "../sessions/reached";
+import { reachedSchema } from "../sessions/reached-schema";
 
 const mistakeStatusSchema = z.enum(MistakeStatus);
 export const mistakePracticeFeedbackSchema = z

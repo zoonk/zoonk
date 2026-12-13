@@ -119,7 +119,7 @@ struct CourseStartScreen: View {
         subject: course?.course.title,
         title: Text(course?.chapters.first { $0.id == chapterId }?.title ?? ""),
         description: Text(
-          "Your plan starts at this chapter and follows the course from there, in the time you have each day.",
+          "Your plan starts at this chapter and follows the course from there.",
           tableName: "Onboarding", comment: "Under a chapter's title when a plan starts from it"))
     } else {
       StepHeader(

@@ -7,8 +7,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getEstimatedCostMicros } from "../../entitlements/limits";
-import { createGoals } from "../../goals/create-goals";
+import { createPathGoals } from "../../goals/create-goals";
 import { recordGoalGeneration } from "../../goals/record-goal-generation";
+import { declineExplanation } from "../../library/explanations/explain-goal";
 import { getExplanation } from "./get-explanation";
 
 async function explainGoalFixture({
@@ -54,6 +55,19 @@ describe(getExplanation, () => {
         status: "preparing",
         title: "How a microwave works",
       },
+      status: "ready",
+    });
+  });
+
+  it("says a question too harmful to explain was declined, once its run said so", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const goal = await explainGoalFixture({ userId: user.id });
+
+    await declineExplanation(goal.id);
+
+    await expect(getExplanation({ goalId: goal.id })).resolves.toMatchObject({
+      explanation: { lesson: null, status: "declined" },
       status: "ready",
     });
   });
@@ -166,13 +180,11 @@ describe("asking a quick question", () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    const followed = await createGoals({
-      dailyMinutes: 15,
+    const followed = await createPathGoals({
       goals: [{ kind: "learn", language: "en", prompt: "physics", title: "Physics" }],
     });
 
-    const asked = await createGoals({
-      dailyMinutes: 5,
+    const asked = await createPathGoals({
       goals: [
         {
           details: { question: "how does a microwave work?" },

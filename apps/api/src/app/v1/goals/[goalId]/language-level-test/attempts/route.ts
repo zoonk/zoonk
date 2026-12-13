@@ -20,4 +20,7 @@ async function startLevelTest(
   return result.status === "ready" ? NextResponse.json(result.test) : levelTestError(result.status);
 }
 
-export const POST = withApiErrorBoundary(startLevelTest);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/language-level-test/attempts",
+  startLevelTest,
+);

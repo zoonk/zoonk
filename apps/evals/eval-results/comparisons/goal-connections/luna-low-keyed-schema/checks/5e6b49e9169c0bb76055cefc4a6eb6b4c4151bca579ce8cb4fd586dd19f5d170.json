@@ -1,11 +1,3 @@
-{
-  "caseId": "de-schuldenbremse",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2568e692d2d97582aafcd2cf860ba7f6f311685a3bdb2fc8745d16f4056ac517
+size 180

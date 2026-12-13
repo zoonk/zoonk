@@ -70,15 +70,7 @@ struct TodayRebuildRow: View {
     .layoutRow(.listGroup)
     .paddedAsDividedRow()
     .accessibilityElement(children: .contain)
-    .alert(
-      Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
-      isPresented: retryFailed
-    ) {
-    } message: {
-      Text(
-        "Check your connection and try again.", tableName: "Plan",
-        comment: "Explains a failed save")
-    }
+    .saveFailedAlert(isPresented: retryFailed)
   }
 
   private func startAgain() {

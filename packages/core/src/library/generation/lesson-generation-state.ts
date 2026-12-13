@@ -1,6 +1,6 @@
 import "server-only";
 import { type Lesson, prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { parseHeldBackDrafts } from "./held-back-drafts";
@@ -91,6 +91,30 @@ export async function isLessonSavedByRun({
   return saved > 0;
 }
 
+/** The run that holds the lesson's plan claim, so a claim whose run has died can be released. */
+export async function readLessonSpecRunId(lessonId: string): Promise<string | null> {
+  const lesson = await prisma.lesson.findUnique({
+    select: { specRunId: true },
+    where: { id: lessonId },
+  });
+
+  return lesson?.specRunId ?? null;
+}
+
+export async function isLessonSpecSavedByRun({
+  lessonId,
+  workflowRunId,
+}: {
+  lessonId: string;
+  workflowRunId: string;
+}): Promise<boolean> {
+  const saved = await prisma.lesson.count({
+    where: { id: lessonId, specRunId: workflowRunId, specStatus: "completed" },
+  });
+
+  return saved > 0;
+}
+
 /** Internal workflow bridge: true once the run's lesson is ready, also when it already was. */
 export async function completeLessonContent({
   lessonId,
@@ -105,7 +129,7 @@ export async function completeLessonContent({
   });
 
   if (count > 0) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
     return true;
   }
 
@@ -144,7 +168,7 @@ export async function releaseStaleLessonClaims({
   const released = content.count + spec.count > 0;
 
   if (released) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return released;

@@ -937,8 +937,7 @@
         "answer": {
           "declined": false,
           "needs": [
-            "stepByStep",
-            "shorterDays"
+            "stepByStep"
           ],
           "note": "I understand diagrams better than text",
           "soundEffects": false
@@ -969,11 +968,6 @@
             "label": "Examples first"
           },
           {
-            "description": "We'll suggest a shorter daily time. You still choose.",
-            "id": "shorterDays",
-            "label": "Shorter study days"
-          },
-          {
             "description": "Turns off sounds for right answers and finishing.",
             "id": "noSoundEffects",
             "label": "No sound effects"
@@ -982,7 +976,6 @@
         "saved": {
           "picks": [
             "stepByStep",
-            "shorterDays",
             "noSoundEffects"
           ],
           "studies": [],
@@ -1024,11 +1017,6 @@
             "description": "We show a worked example before the rule.",
             "id": "examplesFirst",
             "label": "Examples first"
-          },
-          {
-            "description": "We'll suggest a shorter daily time. You still choose.",
-            "id": "shorterDays",
-            "label": "Shorter study days"
           },
           {
             "description": "Turns off sounds for right answers and finishing.",
@@ -1189,11 +1177,6 @@
             "description": "We show a worked example before the rule.",
             "id": "examplesFirst",
             "label": "Examples first"
-          },
-          {
-            "description": "We'll suggest a shorter daily time. You still choose.",
-            "id": "shorterDays",
-            "label": "Shorter study days"
           },
           {
             "description": "Turns off sounds for right answers and finishing.",

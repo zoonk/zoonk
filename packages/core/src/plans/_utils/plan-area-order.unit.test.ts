@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
 import { listPlanAreaNames } from "./plan-area-order";
 
 const GRAPH: PlanGraph = {

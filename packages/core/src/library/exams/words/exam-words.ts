@@ -15,14 +15,10 @@ export class MissingExamWordsError extends Error {
   }
 }
 
+type Languages = { blueprintLanguage: string; language: string };
+
 /** An exam whose documents are in the learner's own language is read as it is. */
-export function needsExamWords({
-  blueprintLanguage,
-  language,
-}: {
-  blueprintLanguage: string;
-  language: string;
-}): boolean {
+export function needsExamWords({ blueprintLanguage, language }: Languages): boolean {
   return getBaseLanguage(blueprintLanguage) !== getBaseLanguage(language);
 }
 
@@ -61,6 +57,25 @@ export function listExamWords(exam: ExamText): ExamWord[] {
   return [...found.values()];
 }
 
+/**
+ * In the documents' own language each text is its own wording, except the one the documents never
+ * give: the name of a written part that shares its paper's.
+ */
+export function fillOfficialWords({
+  list,
+  stored,
+  ...languages
+}: Languages & { list: readonly ExamWord[]; stored: ExamWords }): ExamWords {
+  return needsExamWords(languages)
+    ? stored
+    : {
+        ...Object.fromEntries(
+          list.flatMap(({ kind, text }) => (kind === "writtenPart" ? [] : [[text, text]])),
+        ),
+        ...stored,
+      };
+}
+
 export function missingExamWords({
   list,
   words,
@@ -73,7 +88,8 @@ export function missingExamWords({
 
 /**
  * A name with no wording yet stays as the documents word it, so the exam still reads whole; a
- * sentence with none (a rule, a section's tools, the scoring note, a date's label) is left out.
+ * sentence with none (a rule, a section's tools, the scoring note, a date's label) is left out. A
+ * written part with no name of its own yet isn't missing one: it reads by its paper's.
  */
 export function localizeExamText({ exam, words }: { exam: ExamText; words: ExamWords }): {
   exam: ExamText;
@@ -86,7 +102,10 @@ export function localizeExamText({ exam, words }: { exam: ExamText; words: ExamW
       return words[word.text] ?? null;
     }
 
-    missing.set(word.text, word);
+    if (word.kind !== "writtenPart") {
+      missing.set(word.text, word);
+    }
+
     return null;
   });
 

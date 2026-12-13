@@ -1,6 +1,5 @@
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
-import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -9,36 +8,14 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
-import { getOnboarding } from "./get-onboarding";
+import { getPathOnboarding } from "./get-onboarding";
 
 async function readFirstLesson(goalId: string) {
-  const result = await getOnboarding({ goalId });
+  const result = await getPathOnboarding({ goalId });
   return result.status === "ready" ? result.onboarding.firstLesson : undefined;
 }
 
-describe(getOnboarding, () => {
-  it.each([null, 45])(
-    "suggests shorter days while preserving a course's chosen time: %s",
-    async (dailyMinutes) => {
-      const user = await userFixture();
-      await learningProfileFixture({ learningNeeds: ["shorterDays"], userId: user.id });
-
-      const goal = await goalFixture({
-        details: dailyMinutes === null ? {} : { courseStart: { dailyMinutes } },
-        userId: user.id,
-      });
-
-      mockSession(user.id);
-
-      await expect(getOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-        onboarding: {
-          recommendedMinutes: dailyMinutes ?? 10,
-          startsOnRecommended: dailyMinutes === null,
-        },
-      });
-    },
-  );
-
+describe(getPathOnboarding, () => {
   it("never offers a booked exam a notice's day: only the day the learner booked is theirs", async () => {
     const user = await userFixture();
     const citation = { passage: "Test dates", sourceId: "notice" };
@@ -65,8 +42,8 @@ describe(getOnboarding, () => {
 
     mockSession(user.id);
 
-    await expect(getOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-      onboarding: { bookedExam: true, examDays: null, goal: { targetDate: null } },
+    await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
+      onboarding: { bookedExam: true, examDays: null, goal: { examDate: null } },
     });
   });
 
@@ -74,7 +51,7 @@ describe(getOnboarding, () => {
     const user = await userFixture();
     const goal = await goalFixture({ details: { answered: [] }, userId: user.id });
     mockSession(user.id);
-    const counts = await countDatabaseStatements(() => getOnboarding({ goalId: goal.id }));
+    const counts = await countDatabaseStatements(() => getPathOnboarding({ goalId: goal.id }));
 
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
@@ -90,7 +67,7 @@ describe(getOnboarding, () => {
     });
 
     mockSession(user.id);
-    const result = await getOnboarding({ goalId: goal.id });
+    const result = await getPathOnboarding({ goalId: goal.id });
 
     expect(result.status === "ready" && result.onboarding.decidesWhatFollows).toStrictEqual([
       "purpose",
@@ -218,7 +195,7 @@ describe(getOnboarding, () => {
 
     mockSession(user.id);
 
-    const reads = await Promise.all(goals.map((goal) => getOnboarding({ goalId: goal.id })));
+    const reads = await Promise.all(goals.map((goal) => getPathOnboarding({ goalId: goal.id })));
 
     expect(
       reads.map((read) => (read.status === "ready" ? read.onboarding.warmUp : "unread")),

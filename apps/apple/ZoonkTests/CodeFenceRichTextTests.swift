@@ -47,4 +47,16 @@ final class CodeFenceRichTextTests: XCTestCase {
       "Match codes like 350000 or 94103-1234.")
     XCTAssertNotEqual(LessonRichText.plain(task), "Match codes like 350000 or 94103-1234.")
   }
+
+  @MainActor
+  func testQuotingAnAnswerPreservesLiteralInputAndSpokenMath() {
+    let answer = RichInline(text: AttributedString("**x**"))
+    let formula = LessonMath.typeset("x^2")
+    let quote = RichInline(
+      localized: "\(placeholder: .object) → \(placeholder: .object)",
+      inserting: [answer, formula])
+
+    XCTAssertEqual(String(quote.text.characters), "**x** → " + String(formula.text.characters))
+    XCTAssertEqual(quote.spoken, "**x** → " + formula.said)
+  }
 }

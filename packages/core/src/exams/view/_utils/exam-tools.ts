@@ -1,8 +1,9 @@
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
+import { getSectionName } from "../../../library/exams/written-tasks";
 
 export function listExamTools(structure: ExamStructure | null): string[] {
   const sections = (structure?.mock?.sections ?? []).flatMap((section) =>
-    section.tools ? [{ name: section.name, tools: section.tools }] : [],
+    section.tools ? [{ name: getSectionName(section), tools: section.tools }] : [],
   );
 
   const sentences = [...new Set(sections.map((section) => section.tools))];

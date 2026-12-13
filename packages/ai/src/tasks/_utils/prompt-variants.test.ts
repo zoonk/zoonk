@@ -1,4 +1,7 @@
+import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { fillPromptLanguages } from "./prompt-language";
 import { selectPromptVariants } from "./prompt-variants";
 
 describe(selectPromptVariants, () => {
@@ -63,5 +66,66 @@ describe(selectPromptVariants, () => {
     expect(() =>
       selectPromptVariants({ template: "{{#exm}}Exam rule.{{/exm}}", variants: { exam: true } }),
     ).toThrow("exm");
+  });
+
+  it("renders each prompt template's variant blocks and fills its language placeholders", () => {
+    const tasks = join(import.meta.dirname, "..");
+    const paths = globSync("**/*.prompt.md", { cwd: tasks });
+    const tag = /\{\{(?<directive>[#^/])(?<name>\w+)\}\}/gu;
+
+    for (const path of paths) {
+      const stack: [string, boolean][] = [];
+      const blocks: { marker: string; conditions: [string, boolean][] }[] = [];
+      const source = readFileSync(join(tasks, path), "utf8");
+
+      const template = source.replaceAll(tag, (token, directive: string, name: string) => {
+        if (directive === "/") {
+          if (stack.pop()?.[0] !== name) {
+            throw new Error(`Unmatched variant ${name} in ${path}`);
+          }
+
+          return token;
+        }
+
+        stack.push([name, directive === "#"]);
+        const marker = `\0${blocks.length}\0`;
+        blocks.push({ conditions: [...stack], marker });
+        return token + marker;
+      });
+
+      const defaults = Object.fromEntries(blocks.flatMap(({ conditions }) => conditions));
+
+      const selections = [
+        defaults,
+        ...blocks.flatMap(({ conditions }) => [
+          { ...defaults, ...Object.fromEntries(conditions) },
+          {
+            ...defaults,
+            ...Object.fromEntries(conditions.map(([name, enabled]) => [name, !enabled])),
+          },
+        ]),
+      ];
+
+      for (const variants of selections) {
+        const text = selectPromptVariants({ template, variants });
+
+        const rendered = fillPromptLanguages({
+          learnerLanguage: "pt",
+          targetLanguage: "en",
+          template: text,
+        });
+
+        expect({
+          path,
+          unfilled: /\{\{(?:[#^/]\w+|(?:LEARNER|TARGET)_LANGUAGE)\}\}/u.exec(rendered),
+        }).toStrictEqual({ path, unfilled: null });
+
+        expect(blocks.filter(({ marker }) => rendered.includes(marker))).toStrictEqual(
+          blocks.filter(({ conditions }) =>
+            conditions.every(([name, enabled]) => variants[name] === enabled),
+          ),
+        );
+      }
+    }
   });
 });

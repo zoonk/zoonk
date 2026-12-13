@@ -1,5 +1,6 @@
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
+import { reportUnplayableStep } from "../../lesson-player/_utils/report-unplayable-step";
 import {
   type StepContentByKind,
   parseStepContent,
@@ -11,6 +12,7 @@ import {
   buildWordBankOptions,
 } from "./build-word-bank-options";
 import { type ExerciseKind, isExerciseKind } from "./exercise-content";
+import { hideMatchPairs } from "./match-order";
 import { type ReadingPromptWord, buildReadingPromptWords } from "./reading-prompt-words";
 import { stableOrder } from "./stable-order";
 import {
@@ -183,11 +185,13 @@ function buildMatchColumnsRightItems(step: SerializedStep): string[] {
 
   const content = parseStepContent("matchColumns", step.content);
 
-  return stableOrder({
+  const right = stableOrder({
     items: content.pairs.map((pair) => pair.right),
     key: `${step.id}:matchColumns`,
-    text: (right) => right,
+    text: (label) => label,
   });
+
+  return hideMatchPairs({ pairs: content.pairs, right });
 }
 
 function buildStepReadingPromptWords({
@@ -238,7 +242,8 @@ function serializeStep(step: StepDataInput): SerializedStep | null {
       word: step.word ? serializeWord(step.word) : null,
       wordBankOptions: [],
     };
-  } catch {
+  } catch (error) {
+    reportUnplayableStep({ defect: "invalidContent", error, row: step });
     return null;
   }
 }

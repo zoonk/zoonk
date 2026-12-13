@@ -1,5 +1,5 @@
-import { getSkillArea } from "../planner/graph-areas";
-import { type PlanGraph } from "../planner/plan-state";
+import { getSkillArea } from "../path/graph-areas";
+import { type PlanGraph } from "../path/plan-state";
 
 export function listPlanAreaNames({
   focusAreas,

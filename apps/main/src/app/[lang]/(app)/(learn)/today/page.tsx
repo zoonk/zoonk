@@ -3,11 +3,8 @@ import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view"
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   CURRENT_ROW_CLASS,
@@ -19,8 +16,8 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { Page, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
+import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { TodayShell } from "@zoonk/learn/today/today-shell";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
@@ -29,28 +26,22 @@ import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { LearnNotFound } from "../_components/learn-not-found";
-import { type ReminderGoal, ReminderGoalNotice } from "./reminder-goal-notice";
-import { SuggestedGoalClient, TodayClient } from "./today-client";
+import {
+  LazyReminderGoalNotice,
+  LazyTodayClient,
+  LazyTodayPreparingClient,
+} from "./lazy-today-client";
+import { PrefetchStudyFrame } from "./prefetch-study-frame";
+import { type ReminderGoal } from "./reminder-goal-notice";
 import { TodayGoalPaused } from "./today-goal-paused";
 import { TodayOnboardingLeft, readOnboardingLeft } from "./today-onboarding-left";
-import { TodayPreparingClient } from "./today-preparing-client";
 import { loadTodayScreen } from "./today-view";
 import { type UnfinishedGoal, UnfinishedGoalNotice } from "./unfinished-goal-notice";
+import { nextLessonHref } from "./written-lesson-href";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t("Today") };
-}
-
-async function WelcomeBack({ suggestion }: { suggestion: SuggestedGoalView }) {
-  const [t, buddy] = await Promise.all([getExtracted(), getLearnerBuddy()]);
-
-  return (
-    <Page className="gap-5">
-      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={t("Welcome back")} />
-      <SuggestedGoalClient suggestion={suggestion} />
-    </Page>
-  );
 }
 
 type Explanation = { id: string; title: string };
@@ -86,7 +77,7 @@ async function ExplanationContinue({ explanation }: { explanation: Explanation }
 }
 
 async function loadOpenExplanation(): Promise<Explanation | null> {
-  const list = await listCurrentUserGoals();
+  const list = await listCurrentUserGoalPaths();
 
   const explanation = list?.goals.findLast(
     (goal) => goal.kind === "explain" && goal.status !== "completed" && goal.status !== "archived",
@@ -141,7 +132,7 @@ async function TodaySessionEnded() {
 
   return (
     <AuthGatePage
-      description={t("Each day's lessons, reviews and practice for your goal.")}
+      description={t("Your next lessons, reviews and practice for your goal.")}
       ended
       next="/today"
       title={t("Today")}
@@ -160,7 +151,7 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
     return null;
   }
 
-  const list = await listCurrentUserGoals();
+  const list = await listCurrentUserGoalPaths();
   const goal = list?.goals.find((candidate) => candidate.id === goalId);
 
   return goal?.status === "active" && !goal.isActive
@@ -171,11 +162,11 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
 async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "searchParams">) {
   const { goal } = await searchParams;
 
-  // Read beside the day, but the day never waits for it.
+  // Read beside Today, which never waits for it.
   const unfinishedGoal = getUnfinishedOnboardingDraft();
   const [result, reminderGoal] = await Promise.all([loadTodayScreen(), findReminderGoal(goal)]);
 
-  const reminder = reminderGoal && <ReminderGoalNotice goal={reminderGoal} />;
+  const reminder = reminderGoal && <LazyReminderGoalNotice goal={reminderGoal} />;
 
   const unfinished = (
     <Suspense>
@@ -183,17 +174,13 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
     </Suspense>
   );
 
-  // With no day to show, the card leads the page.
+  // With no set to show, the card leads the page.
   const banner = (
     <>
       {reminder}
       {unfinished}
     </>
   );
-
-  if (result.status === "noGoal" && result.suggestedGoal) {
-    return <WelcomeBack suggestion={result.suggestedGoal} />;
-  }
 
   if (result.status === "noGoal") {
     const draft = await unfinishedGoal;
@@ -225,17 +212,22 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
     );
   }
 
+  const { today } = result.data;
+  const lessonHref = nextLessonHref(today);
+
   return (
     <>
-      <ReadAgainAtDayEnd dayEndsAt={result.data.today.session.dayEndsAt} readAt={result.readAt} />
-      <TodayClient
-        data={result.data}
-        key={result.day}
-        banner={reminder}
-        readAt={result.readAt}
-        unfinishedGoal={unfinished}
-        userId={result.userId}
-      />
+      <PrefetchStudyFrame goalId={today.goal.id} lessonHref={lessonHref} />
+      <Suspense fallback={<TodayShell />}>
+        <LazyTodayClient
+          banner={reminder}
+          data={result.data}
+          key={today.goal.id}
+          readAt={result.readAt}
+          unfinishedGoal={unfinished}
+        />
+      </Suspense>
+      {lessonHref && <LessonPlayerPreload />}
     </>
   );
 }
@@ -255,7 +247,7 @@ async function TodayPreparingState({
     return <TodayOnboardingLeft banner={banner} goal={goal} left={left} />;
   }
 
-  return <TodayPreparingClient banner={banner} goalId={goal.id} goalTitle={goal.displayName} />;
+  return <LazyTodayPreparingClient banner={banner} goalId={goal.id} goalTitle={goal.displayName} />;
 }
 
 export default function TodayPage({ searchParams }: PageProps<"/[lang]/today">) {

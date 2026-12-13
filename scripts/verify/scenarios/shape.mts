@@ -21,6 +21,7 @@ export type Step =
   | { pause: number }
   | { press: string }
   | { scroll: "end" }
+  | { storyTo: string }
   | { wait: string };
 
 /** An element a state pair compares: its id is the same on every platform. */
@@ -64,10 +65,7 @@ export type Scenario = {
   pair?: { change: string[]; placeholder?: boolean; with: string };
 };
 
-export const PINNED_ACTION: Anchor = {
-  id: "pinned-action",
-  web: "[data-slot=task-action-bar], [data-slot=bottom-bar]",
-};
+export const PINNED_ACTION: Anchor = { id: "pinned-action", web: "[data-slot=bottom-bar]" };
 
 export const PHONE_AND_LAPTOP: Scenario["sizes"] = [
   { pointer: "touch", size: "phone" },

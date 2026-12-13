@@ -72,4 +72,7 @@ async function createOutlineGeneration(
   return writing(run.runId);
 }
 
-export const POST = withApiErrorBoundary(createOutlineGeneration);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/skills/[skillId]/outline/generations",
+  createOutlineGeneration,
+);

@@ -10,13 +10,13 @@ import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSentenceSpace } from "@zoonk/utils/locale";
-import { CirclePlayIcon, SparklesIcon } from "lucide-react";
+import { CirclePlayIcon, DicesIcon, SparklesIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { LessonProgressSwitch } from "./course-progress";
 import { FirstScreenChoices } from "./first-screen-choices";
 
-export type FirstChoiceScreen = Extract<
+type FirstChoiceScreen = Extract<
   NonNullable<PublicLibraryLesson["firstScreen"]>,
   { kind: "choice" }
 >;
@@ -39,28 +39,27 @@ function StartNote({ children, className }: { children: ReactNode; className?: s
 
 type FirstQuestionProps = {
   lessonId: string;
-  minutes: number;
   origin: string;
   playerPath: string;
   screen: FirstChoiceScreen;
 };
 
-/** Inside "Try a lesson" the card's own chip says what this is and how long the lesson takes. */
+/** Inside "Try a lesson" the card's own chip says what this is. */
 async function QuestionScreen({
   lessonId,
-  minutes,
   origin,
   playerPath,
   screen,
-  timed,
-}: FirstQuestionProps & { timed: boolean }) {
+  titled,
+}: FirstQuestionProps & { titled: boolean }) {
   const t = await getExtracted();
   const space = getSentenceSpace(await getAppLocale());
+  const Icon = screen.guess ? DicesIcon : SparklesIcon;
 
   return (
     <>
-      {timed && (
-        <Eyebrow icon={<SparklesIcon aria-hidden="true" />}>
+      {titled && (
+        <Eyebrow icon={<Icon aria-hidden="true" />}>
           {screen.guess
             ? t({
                 description:
@@ -89,9 +88,7 @@ async function QuestionScreen({
       />
 
       <StartNote>
-        {timed
-          ? t("Your answer starts the {minutes}-minute lesson.", { minutes: String(minutes) })
-          : t("Your answer starts the lesson.")}
+        {t("Your answer starts the lesson.")}
         {space}
         <NoSessionNote>{t("No account needed.")}</NoSessionNote>
       </StartNote>
@@ -134,7 +131,7 @@ export function FirstQuestion({
       continueLesson={
         <ContinueLesson href={withOrigin(props.playerPath, props.origin)} secondary={secondary} />
       }
-      question={<QuestionScreen {...props} timed={!secondary} />}
+      question={<QuestionScreen {...props} titled={!secondary} />}
     />
   );
 }

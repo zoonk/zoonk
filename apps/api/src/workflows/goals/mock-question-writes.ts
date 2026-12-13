@@ -1,13 +1,11 @@
 import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { settle } from "../_shared/workflow-report";
 import { preparePartSet } from "../listening/steps/listening-sets-steps";
 import { voiceListeningRecording } from "../listening/voice-listening-recording";
 import { type PlacementItemsWritten } from "./placement-items";
 import { prepareSkillExamFormatItems } from "./steps/exam-format-items-step";
-import {
-  loadMockWritingSkillsStep,
-  reportMockSupplyFailureStep,
-} from "./steps/mock-question-steps";
+import { loadMockWritingSkillsStep } from "./steps/mock-question-steps";
 
 function countItemWrites(results: readonly PromiseSettledResult<number>[]): PlacementItemsWritten {
   return {
@@ -97,21 +95,9 @@ export async function writeMockQuestions(
 ): Promise<PlacementItemsWritten> {
   const skills = new Set(input.writes.flatMap((write) => write.skillIds));
 
-  const results = await Promise.allSettled(
+  const results = await settle(
+    "mockSkillQuestions",
     [...skills].map((skillId) => writeSkillBatches({ ...input, skillId })),
-  );
-
-  await Promise.all(
-    results.flatMap((result) =>
-      result.status === "rejected"
-        ? [
-            reportMockSupplyFailureStep({
-              error: result.reason,
-              workflowRunId: input.workflowRunId,
-            }),
-          ]
-        : [],
-    ),
   );
 
   return countItemWrites(results);

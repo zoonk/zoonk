@@ -1,3 +1,4 @@
+import { programInputFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import {
   blockingPause,
@@ -73,9 +74,22 @@ describe(upcomingPause, () => {
 });
 
 describe(firstStep, () => {
+  const program = { code: "lo = 0\nhi = 7", language: "python" as const, trace };
+
   it("starts before the first line when the first line itself is a pause", () => {
-    expect(firstStep([{ step: 3 }])).toBe(0);
-    expect(firstStep([{ step: 0 }])).toBe(-1);
+    expect(firstStep({ ...program, pauses: [{ step: 3 }] })).toBe(0);
+    expect(firstStep({ ...program, pauses: [{ step: 0 }] })).toBe(-1);
+  });
+
+  it("starts before the first line when that line reads input, so the read shows", () => {
+    const fields = { ...programInputFixtures.codeTracer.fields, language: "python" as const };
+
+    expect(firstStep(fields)).toBe(-1);
+    expect(firstStep({ ...fields, input: [] })).toBe(0);
+
+    expect(
+      firstStep({ ...fields, code: `size = 2\n${fields.code}`, trace: [{ line: 1, values: [] }] }),
+    ).toBe(0);
   });
 });
 

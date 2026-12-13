@@ -8,12 +8,10 @@ import com.zoonk.api.models.LanguageConversationIntro
 import com.zoonk.api.models.MatchAnswer
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
 import com.zoonk.api.models.MistakeSnapshot
-import com.zoonk.api.models.PlanChangeOperationsInner
+import com.zoonk.api.models.PathPlanOperationOutput
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationGradedPiece
 import com.zoonk.api.models.StudyBlock
-import com.zoonk.api.models.StudyCheckpoint
-import com.zoonk.api.models.StudyCheckpointRef
 import com.zoonk.api.models.StudyMissionOpens
 import com.zoonk.api.models.WrittenTestShape
 import kotlinx.serialization.Serializable
@@ -67,39 +65,6 @@ class ApiJsonTest {
     }
 
     @Test
-    fun aMockCannotDecodeAsALessonCheckpoint() {
-        val ref = """"kind":"boss","phase":null,"rematch":false"""
-        val details = """"call":false,"passMark":75,"timeLimitMinutes":null"""
-        val identity = """"mockIdentity":{"day":1,"fullLength":true}"""
-
-        assertThrows(SerializationException::class.java) {
-            val _ = ApiJson.decodeFromString<StudyCheckpointRef>("{$ref,\"mock\":true}")
-        }
-        assertThrows(SerializationException::class.java) {
-            val _ = ApiJson.decodeFromString<StudyCheckpoint>("{$ref,$details,\"mock\":true}")
-        }
-        assertTrue(
-            ApiJson.decodeFromString<StudyCheckpointRef>(
-                "{$ref,$identity,\"mock\":true}",
-            ) is StudyCheckpointRef.StudyCheckpointRefMockValue,
-        )
-        assertTrue(
-            ApiJson.decodeFromString<StudyCheckpoint>(
-                "{$ref,$details,$identity,\"mock\":true}",
-            ) is StudyCheckpoint.StudyCheckpointMockValue,
-        )
-    }
-
-    @Test
-    fun aLessonCheckpointIgnoresAnAddedMockIdentity() {
-        val ref = """"kind":"boss","mock":false,"phase":null,"rematch":false,"mockIdentity":{"day":1,"fullLength":true}"""
-        val details = """"call":false,"passMark":75,"timeLimitMinutes":null"""
-
-        assertTrue(ApiJson.decodeFromString<StudyCheckpointRef>("{$ref}") is StudyCheckpointRef.StudyCheckpointRefLessonValue)
-        assertTrue(ApiJson.decodeFromString<StudyCheckpoint>("{$ref,$details}") is StudyCheckpoint.StudyCheckpointLessonValue)
-    }
-
-    @Test
     fun aMistakeSnapshotPreservesRawVisualFields() {
         val visual = """{"kind":"newVisual","size":3}"""
         val snapshot = ApiJson.decodeFromString<MistakeSnapshot>("""{"answer":"answer","question":"question","visual":$visual}""")
@@ -128,8 +93,8 @@ class ApiJsonTest {
     @Test
     fun aNestedPlanOperationLeavesTheOuterNoticeRouteAlone() {
         val request = """{"kind":"followNotice"}"""
-        val operation = ApiJson.decodeFromString<PlanChangeOperationsInner>(request)
-        assertEquals(request, ApiRequestJson.encodeToString(PlanChangeOperationsInner.serializer(), operation))
+        val operation = ApiJson.decodeFromString<PathPlanOperationOutput>(request)
+        assertEquals(request, ApiRequestJson.encodeToString(PathPlanOperationOutput.serializer(), operation))
     }
 
     @Test

@@ -4,7 +4,6 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -14,7 +13,6 @@ import { POST as writeOutline } from "./route";
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
 /** Past the two weeks the plan writes ahead. */
-const FAR_DAYS = 60;
 
 async function farTopic() {
   const [user, course, skill] = await Promise.all([
@@ -43,12 +41,7 @@ async function farTopic() {
     },
   });
 
-  await planItemFixture({
-    planId: plan.id,
-    position: 0,
-    scheduledFor: new Date(Date.now() + FAR_DAYS * MS_PER_DAY),
-    skillId: skill.id,
-  });
+  await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
 
   mockSession(user.id);
 

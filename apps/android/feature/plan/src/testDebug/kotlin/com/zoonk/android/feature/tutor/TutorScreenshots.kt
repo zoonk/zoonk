@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.tutor
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -439,26 +438,21 @@ class TutorScreenshots {
             planChange(
                 operations = """[{"kind":"focusAreas","areas":["Administrative law","Mathematics"]}]""",
                 status = "proposed",
-                effect =
-                    effect(
-                        """"areaStarts":[{"area":"Mathematics","after":"2026-11-20","before":"2026-11-17"}],
-                        "areaEnds":[{"area":"Administrative law","after":"2026-11-28","before":"2026-11-27","lessonsGained":1},
-                        {"area":"Mathematics","after":"2026-12-02","before":"2026-11-28","lessonsGained":1}]""",
-                    ),
+                effect = effect(added = 2, topics = listOf("Mathematics")),
             ),
             planChange(
-                operations = """[{"kind":"setDailyMinutes","minutes":40}]""",
+                operations = """[{"kind":"setPracticeBias","bias":"morePractice"}]""",
                 status = "proposed",
-                effect = effect(""""lessonsAdded":4,"endDateBefore":"2027-01-31","endDateAfter":"2027-01-10""""),
+                effect = effect(added = 4, topics = listOf("Sets", "Tuples")),
             ),
             planChange(
-                operations = """[{"kind":"addLightWeek","startDate":"2026-11-02"}]""",
+                operations = """[{"kind":"skipAreas","areas":["Loops"]}]""",
                 status = "proposed",
-                effect = effect(""""lessonsRemoved":3,"lessonsLeftOut":["Sets","Tuples","Loops"]"""),
+                effect = effect(removed = 3, topics = listOf("Loops")),
             ),
-            planChange(operations = """[{"kind":"setDailyMinutes","minutes":40}]""", extra = """"todaySession":"changed""""),
-            planChange(operations = """[{"kind":"setDailyMinutes","minutes":20}]""", status = "declined"),
-            planChange(operations = """[{"kind":"setDailyMinutes","minutes":30}]""", status = "replaced"),
+            planChange(operations = """[{"kind":"setPracticeBias","bias":"morePractice"}]"""),
+            planChange(operations = """[{"kind":"setDifficultyBias","bias":"harder"}]""", status = "declined"),
+            planChange(operations = """[{"kind":"setDifficultyBias","bias":"easier"}]""", status = "replaced"),
             planChange(
                 operations = """[{"kind":"setTargetDate","targetDate":"2026-11-30"}]""",
                 status = "proposed",
@@ -519,7 +513,7 @@ class TutorScreenshots {
                 )
             }, { _, _ -> MutationResult.Done(Unit) }, { true }) { _, _, _ -> MutationResult.Obsolete },
             SavedStateHandle(),
-        ) { MutationResult.Obsolete }
+        ) { _, _ -> MutationResult.Obsolete }
     }
 
     private fun offer(json: String) = ApiJson.decodeFromString<TutorToolOffer>(json)
@@ -571,8 +565,8 @@ class TutorScreenshots {
                     """"minutes":[3],"paused":false,"plusMinutes":[5,10]}}""",
                 """{"kind":"mockExam","access":"open","goalId":"$ID","subjects":["Math"]}""",
                 """{"kind":"mockExam","access":"plusRequired","goalId":"$ID","subjects":[]}""",
-                """{"kind":"essay","access":"open","cadence":"weekly","goalId":"$ID","subject":"Essay","subjectKey":"essay"}""",
-                """{"kind":"essay","access":"plusRequired","cadence":"finalWeeks","goalId":"$ID","subject":"Essay","subjectKey":"essay"}""",
+                """{"kind":"essay","cadence":"weekly","goalId":"$ID","lessonsBetween":15,"subject":"Essay","subjectKey":"essay"}""",
+                """{"kind":"essay","cadence":"finalWeeks","goalId":"$ID","lessonsBetween":null,"subject":"Essay","subjectKey":"essay"}""",
                 """{"kind":"mistakes","goalId":"$ID","open":4}""",
                 """{"kind":"pronunciation","count":3,"goalId":"$ID","words":["perro","ferrocarril","arroz"]}""",
                 """{"kind":"stats"}""",

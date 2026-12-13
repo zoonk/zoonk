@@ -121,7 +121,7 @@ struct TutorTurnView: View {
             }
           } else {
             if failure != nil {
-              FailureLine(message: failureLine)
+              FailureLine(message: failureLine, reports: failure == .failed ? .line : nil)
                 .typeStyle(.body)
             } else {
               // An answer that failed before this visit is part of the thread, not news to announce.

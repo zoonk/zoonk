@@ -1,7 +1,7 @@
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { getWrittenTaskOptions } from "../../exams/_utils/written-tasks";
 import { listChoiceGroups } from "../../exams/choices/choice-groups";
-import { getExamDomainGroups } from "../../plans/planner/exam-domain-size";
+import { getExamDomainGroups } from "../../plans/path/exam-domain-size";
 import { type ExamStructure, topicFrequencySchema } from "../exams/blueprint-contract";
 import { getGroupLabel } from "../exams/group-label";
 import { getSubjectQuestions } from "../exams/subject-questions";
@@ -48,6 +48,7 @@ export function toExamOutline(
           ...takenOf(subject.choiceGroup),
           group: getGroupLabel({ structure, subject }),
           name: subject.name,
+          ...(subject.onlyFor && { onlyFor: subject.onlyFor }),
           questions: getSubjectQuestions({ structure, subject }),
           shortName: subject.shortName ?? null,
           ...(topicGroups.length > 0 && { topicGroups }),

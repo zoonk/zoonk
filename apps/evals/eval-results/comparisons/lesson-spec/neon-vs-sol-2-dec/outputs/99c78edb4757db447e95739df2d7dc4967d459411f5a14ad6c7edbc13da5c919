@@ -1,9 +1,3 @@
-
-      - MUST be in US English, an overview with no formulas
-      - Perspective is something to see: the screens about the vanishing point and the horizon line show a painting or drawing with them marked
-    
-
-  - A visual only where the learner would otherwise have to picture something to follow or to answer, questions included; every other screen stays text only, the opening scene included unless it shows something the learner needs to see
-  - No decorative visual: no picture of a person or an everyday scene that shows nothing to see, no table that restates its sentence, no picture repeated with nothing new
-  - Each teaching brief states its idea in a plain sentence with the concrete case that shows it, and plans a comparison only where it truly maps
-  - The output is a list of lesson specs; estimated minutes are computed by code; don't evaluate JSON formatting
+version https://git-lfs.github.com/spec/v1
+oid sha256:99c78edb4757db447e95739df2d7dc4967d459411f5a14ad6c7edbc13da5c919
+size 877

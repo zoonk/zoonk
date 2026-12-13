@@ -11,12 +11,13 @@ import { getChallengeEditableTexts } from "../../../library/challenges/challenge
 import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
-import { toSourceVersions } from "../../../library/sources/content-review-flags";
+import { type SourceRead } from "../../../library/sources/content-review-flags";
 import {
   describeContentIssues,
   safeParseStepContent,
 } from "../../../library/steps/contract/step-contract";
 import { type Json } from "../_utils/resolved-change";
+import { resolveExplanationTip } from "./explanation-tip";
 import { romanizationProblem, screenScriptProblem } from "./screen-language";
 
 function field(content: unknown, key: string) {
@@ -28,23 +29,76 @@ function challengeNodes(content: unknown): unknown[] {
   return Array.isArray(nodes) ? nodes : [];
 }
 
-export function screenTableSources({ content, tables }: { content: Json; tables: DataTables }) {
-  const bindings = [
-    field(content, "data"),
-    field(field(content, "explore"), "data"),
-    field(content, "visual"),
-    ...challengeNodes(content).map((node) => field(node, "visual")),
-  ];
+function drawnTableSources({
+  contents,
+  tables,
+}: {
+  contents: readonly unknown[];
+  tables: DataTables;
+}) {
+  return contents.flatMap((content) =>
+    [
+      field(content, "data"),
+      field(field(content, "explore"), "data"),
+      field(content, "visual"),
+      ...challengeNodes(content).map((node) => field(node, "visual")),
+    ].flatMap((binding) => {
+      const drawnFrom = field(binding, "drawnFrom");
+      const sourceHash = field(drawnFrom, "sourceHash");
+      const table = tables.find(({ id }) => id === field(drawnFrom, "table"));
 
-  const drawn = bindings.map((binding) => field(binding, "drawnFrom"));
-
-  return toSourceVersions(
-    tables.filter(({ id, sourceHash }) =>
-      drawn.some(
-        (binding) => field(binding, "table") === id && field(binding, "sourceHash") === sourceHash,
-      ),
-    ),
+      return table && typeof sourceHash === "string"
+        ? [{ sourceHash, sourceId: table.sourceId }]
+        : [];
+    }),
   );
+}
+
+/**
+ * What a screen reads once its contents (its own and its variants') change from `before` to
+ * `after`: each table `after` draws from replaces every read of a table either one draws from,
+ * read at its drawn version (any version, when the contents draw it at more than one), and its
+ * other reads stay, in the order a lesson snapshot loads them. A screen with no reads is read from
+ * its citation, so that read is kept once a table read joins it.
+ */
+export function redrawTableReads({
+  after,
+  before,
+  citedSourceId,
+  reads,
+  tables,
+}: {
+  after: readonly unknown[];
+  before: readonly unknown[];
+  citedSourceId: string | null;
+  reads: readonly SourceRead[];
+  tables: DataTables;
+}): SourceRead[] {
+  const drawn = Map.groupBy(
+    drawnTableSources({ contents: after, tables }),
+    (read) => read.sourceId,
+  );
+
+  const redrawn = new Set([
+    ...drawnTableSources({ contents: before, tables }).map(({ sourceId }) => sourceId),
+    ...drawn.keys(),
+  ]);
+
+  const cited =
+    reads.length === 0 && drawn.size > 0 && citedSourceId
+      ? [{ contentHash: null, sourceId: citedSourceId }]
+      : reads;
+
+  return [
+    ...cited.filter(({ sourceId }) => !redrawn.has(sourceId)),
+    ...[...drawn].map(([sourceId, versions]) => ({
+      contentHash:
+        new Set(versions.map((read) => read.sourceHash)).size === 1
+          ? (versions[0]?.sourceHash ?? null)
+          : null,
+      sourceId,
+    })),
+  ].toSorted((a, b) => a.sourceId.localeCompare(b.sourceId));
 }
 
 function screenSourceCredit({
@@ -147,6 +201,33 @@ function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null 
   return problems.length > 0 ? problems.join(" ") : null;
 }
 
+type ScreenContentEdit<TContent extends Json> = Omit<DataCheck, "content"> & {
+  content: TContent;
+  kind: StepKind;
+  language?: string | null;
+};
+
+export function prepareScreenContent(edit: ScreenContentEdit<Record<string, Json>>): {
+  content: Record<string, Json>;
+  problem: string | null;
+};
+export function prepareScreenContent(edit: ScreenContentEdit<Json>): {
+  content: Json;
+  problem: string | null;
+};
+export function prepareScreenContent(edit: ScreenContentEdit<Json>) {
+  const tip = isJsonObject(edit.content)
+    ? resolveExplanationTip({ ...edit, content: edit.content })
+    : { content: edit.content };
+
+  if ("problem" in tip) {
+    return { content: edit.content, problem: tip.problem };
+  }
+
+  const { content } = tip;
+  return { content, problem: screenContentProblem({ ...edit, content }) };
+}
+
 /** `language` is the lesson's language learned, which a language lesson's exercises are written in. */
 export function screenContentProblem({
   before,
@@ -154,13 +235,7 @@ export function screenContentProblem({
   kind,
   language,
   tables,
-}: {
-  before?: Json;
-  content: Json;
-  kind: StepKind;
-  language?: string | null;
-  tables: DataTables;
-}): string | null {
+}: ScreenContentEdit<Json>): string | null {
   const parsed = safeParseStepContent(kind, content);
 
   if (!parsed.success) {

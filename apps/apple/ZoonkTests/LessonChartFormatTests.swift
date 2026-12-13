@@ -16,6 +16,7 @@ final class LessonChartFormatTests: XCTestCase {
     let format = LessonChartFormat(chart: chart) { _, text in Double(text.count) * 8 }
 
     XCTAssertFalse(format.barsFitUpright(65))
-    XCTAssertTrue(format.barsFitUpright(80))
+    XCTAssertFalse(format.barsFitUpright(80))
+    XCTAssertTrue(format.barsFitUpright(100))
   }
 }

@@ -116,7 +116,7 @@ struct PlacementTestFlow: View {
   @ViewBuilder
   private func test(_ read: Resource<GoalPlacement>) -> some View {
     if reached == nil, case .failed(let error) = read.state {
-      PracticeLoadFailureView(error: error) { Task { await read.refresh() } }
+      PracticeLoadFailureView(error: error, reports: nil) { Task { await read.refresh() } }
     } else {
       testContent
     }
@@ -521,7 +521,7 @@ struct PlacementTestScreen: View {
           // A new session opens the test again from its own read.
           .id(session.authenticatedSession)
         } else if case .failed(let error) = plan.state {
-          PracticeLoadFailureView(error: error) { Task { await plan.refresh() } }
+          PracticeLoadFailureView(error: error, reports: nil) { Task { await plan.refresh() } }
         } else {
           StepLoading()
         }

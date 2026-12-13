@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { ANSWER_GRADE_CLAIM_TTL_MS } from "./answer-grade-rules";
+import { releaseWorkClaim, takeWorkClaim } from "./work-claim";
 import { unchanged, writeLearnerChange } from "./write-learner-change";
 
 export async function runAnswerGrade({
@@ -21,10 +22,9 @@ export async function runAnswerGrade({
   userId: string;
 }): Promise<{ result: JsonObject; status: "ready" } | { status: "retryable" }> {
   const key = `mistake-grade:${attemptId}`;
-  const claimedAt = new Date();
 
   const claim = await writeLearnerChange<
-    { status: "claimed" },
+    { claimedAt: Date; status: "claimed" },
     { status: "saved"; result: JsonObject } | { status: "taken" }
   >({ userId }, async (tx) => {
     const saved = await tx.modelGrade.findUnique({ where: { id: attemptId } });
@@ -33,20 +33,11 @@ export async function runAnswerGrade({
       return unchanged({ result: saved.result, status: "saved" as const });
     }
 
-    const liveSince = new Date(claimedAt.getTime() - ANSWER_GRADE_CLAIM_TTL_MS);
-    const existing = await tx.testSubmissionClaim.findUnique({ where: { key } });
+    const claimedAt = await takeWorkClaim(tx, { key, ttlMs: ANSWER_GRADE_CLAIM_TTL_MS, userId });
 
-    if (existing && existing.createdAt > liveSince) {
-      return unchanged({ status: "taken" as const });
-    }
-
-    await tx.testSubmissionClaim.upsert({
-      create: { createdAt: claimedAt, key, userId },
-      update: { createdAt: claimedAt },
-      where: { key },
-    });
-
-    return { status: "claimed" as const };
+    return claimedAt
+      ? { claimedAt, status: "claimed" as const }
+      : unchanged({ status: "taken" as const });
   });
 
   if (claim.status === "saved") {
@@ -57,10 +48,11 @@ export async function runAnswerGrade({
     return { status: "retryable" };
   }
 
+  const { claimedAt } = claim;
   const { data, error } = await safeAsync(grade);
 
   if (error) {
-    await prisma.testSubmissionClaim.deleteMany({ where: { createdAt: claimedAt, key, userId } });
+    await releaseWorkClaim(prisma, { claimedAt, key });
     throw error;
   }
 
@@ -69,11 +61,7 @@ export async function runAnswerGrade({
   }
 
   return writeLearnerChange({ userId }, async (tx) => {
-    const owned = await tx.testSubmissionClaim.deleteMany({
-      where: { createdAt: claimedAt, key, userId },
-    });
-
-    if (owned.count === 0) {
+    if (!(await releaseWorkClaim(tx, { claimedAt, key }))) {
       return unchanged({ status: "retryable" as const });
     }
 

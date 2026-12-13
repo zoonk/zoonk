@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-en-contour-lines",
-  "costUsd": 0.07999200000000001,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[6]\",\"keyedAnswer\":\"3 = Cliff; 4 = Flat ground\",\"kind\":\"factualError\",\"workedAnswer\":\"Nearly touching contours indicate a very steep slope, not necessarily a cliff. A contour-free area can slope gently without crossing a contour elevation, so it is not necessarily flat. The spacing alone does not establish either feature.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[12]\",\"keyedAnswer\":\"Wrong: Map B climbs five times as much height over the same distance, making it much steeper.\",\"kind\":\"factualError\",\"workedAnswer\":\"The verdict is correct, but the explanation assumes equal map scales. Map B rises five times as much per contour interval. If its line spacing also represents five times the horizontal ground distance, the slopes are equally steep.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5df220e6931473b41c8d2f4ac52d4d70b9f8b84bdc1a3b6ca8387e755679d858
+size 1014

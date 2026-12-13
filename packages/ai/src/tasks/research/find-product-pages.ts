@@ -29,6 +29,21 @@ const schema = z.object({
 
 export type ProductPages = z.infer<typeof schema>;
 
+/** A known product's call asks for its release page alone, and a call with no named release never asks for one. */
+function getPagesSchema({
+  known,
+  release,
+}: {
+  known: boolean;
+  release: boolean;
+}): z.ZodType<Partial<ProductPages>> {
+  if (known) {
+    return schema.pick({ releaseUrl: true });
+  }
+
+  return release ? schema : schema.omit({ releaseUrl: true });
+}
+
 export type FindProductPagesParams = {
   hints: ProductHints;
   officialDomains: readonly string[];
@@ -57,10 +72,7 @@ function toUserPrompt({
     .join("\n");
 }
 
-/**
- * Addresses on sites no search returned are dropped, since the model invented them. Models return
- * a release's page even when the learner named no release, so it's kept only when they did.
- */
+/** Addresses on sites no search returned are dropped, since the model invented them. */
 export async function findProductPages({
   analytics,
   hints,
@@ -73,19 +85,15 @@ export async function findProductPages({
   useFallback,
 }: FindProductPagesParams) {
   const userPrompt = toUserPrompt({ hints, knownWebsite, officialDomains });
-  const namedRelease = hints.release !== null;
-
-  const systemPrompt = selectPromptVariants({
-    template: promptTemplate,
-    variants: { known: Boolean(knownWebsite), release: namedRelease },
-  });
+  const variants = { known: Boolean(knownWebsite), release: hints.release !== null };
+  const systemPrompt = selectPromptVariants({ template: promptTemplate, variants });
 
   const { isSearched, output, provenance, searchCalls, usage } = await runSearchTask({
     analytics,
     fallbackModels,
     model,
     reasoning,
-    schema,
+    schema: getPagesSchema(variants),
     searchTool,
     serviceTier,
     systemPrompt,
@@ -94,14 +102,14 @@ export async function findProductPages({
     userPrompt,
   });
 
-  const keep = (url: string | null) => (url && isSearched(url) ? url : null);
+  const keep = (url?: string | null) => (url && isSearched(url) ? url : null);
 
   return {
     data: {
       brandUrl: keep(output.brandUrl),
       docsUrl: keep(output.docsUrl),
       productUrl: keep(output.productUrl),
-      releaseUrl: namedRelease ? keep(output.releaseUrl) : null,
+      releaseUrl: keep(output.releaseUrl),
       releasesUrl: keep(output.releasesUrl),
       searchCalls,
     },

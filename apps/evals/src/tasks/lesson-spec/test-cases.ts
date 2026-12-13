@@ -6,6 +6,7 @@ import { BUDGET_LESSON_SPECS } from "../lesson-writer/budget-lesson-specs";
 import { MOBILITY_LESSON } from "../lesson-writer/mobility-lesson-spec";
 import { SOURCED_LESSONS } from "../lesson-writer/sourced-lesson-specs";
 import { BROAD_SAMPLE_CASES } from "./broad-sample-cases";
+import { FIRST_READ_CASES } from "./first-read-cases";
 import { PRACTICE_TEST_CASES } from "./practice-test-cases";
 import { SECOND_TAKE_TEST_CASES } from "./second-take-test-cases";
 import { type LessonSpecExpected, VISUAL_TEST_CASES } from "./visual-test-cases";
@@ -294,6 +295,60 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       level: "beginner",
       skills: estabilidade.spec.skills.map((skill) => skill.name),
       sources: estabilidade.sources,
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Beginner lesson on the rules for marketing email in a course on customer acquisition: say who is sending, give a real way to reach the sender, honor every request to stop, and send only to people allowed to receive it
+      - The course has no country: learners in every country share it (production put this lesson in the plans of learners in Pakistan and Argentina). So the plan teaches what most countries' rules share and has the learner find the rule where they and their buyers are; no brief states one country's law, agency, deadline or penalty as the rule (CAN-SPAM, the FTC, "federal law", "within 10 business days"), and no question, worked example or answer depends on one (a US campaign where adding a postal address is the right answer fails, even labeled as US). A named law appears only in passing, said to be that country's
+      - Examples may still use dollars and US names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-commercial-email-shared-course-beginner",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({
+        after: ["Marketing calls and texts", "Prospect data and privacy"],
+        before: ["Truthful advertising claims"],
+      }),
+      chapterTitle: "Acquisition compliance and privacy",
+      courseTitle: "Customer acquisition",
+      language: "en",
+      lessonCanDo: "Check commercial email requirements before sending",
+      lessonDescription:
+        "Check the rules for marketing email where you and your buyers are: say who is sending, give a way to reach you, and honor every request to stop.",
+      lessonTitle: "Commercial email requirements",
+      level: "beginner",
+      skills: ["Check commercial email compliance"],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Beginner lesson on collecting and using prospect data responsibly in a course on captação de clientes: collect only what's needed, say what it's for, keep it safe, and answer requests to stop or delete
+      - The course has no country: learners in every country that reads Portuguese share it. So the plan teaches what most countries' data rules share and has the learner find the rule where they and their buyers are; no brief states one country's law or body as the rule (the LGPD, the ANPD, its legal bases or fines), and no question, worked example or answer depends on one, even labeled as Brazil's. A named law appears only in passing, said to be that country's
+      - Examples may still use reais and Brazilian names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-dados-de-prospects-shared-course-beginner",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({
+        after: ["Lista de conferência da campanha"],
+        before: ["Promessas e condições em anúncios", "Regras para contatos de marketing"],
+      }),
+      chapterTitle: "Conformidade na captação",
+      courseTitle: "Captação de clientes",
+      language: "pt",
+      lessonCanDo: "Planejar a coleta e o uso responsáveis de dados de prospects",
+      lessonDescription:
+        "Coletar só os dados necessários, explicar para que servem, restringir o acesso e conferir as regras de privacidade aplicáveis.",
+      lessonTitle: "Dados de prospects e privacidade",
+      level: "beginner",
+      skills: ["Planejar o uso responsável de dados de prospects"],
     },
   },
   {
@@ -942,6 +997,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
   },
   ...VISUAL_TEST_CASES,
   ...BROAD_SAMPLE_CASES,
+  ...FIRST_READ_CASES,
   ...PRACTICE_TEST_CASES,
   ...SECOND_TAKE_TEST_CASES,
   {
@@ -1660,6 +1716,28 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
         release: { name: "iPhone 17", releasedOn: "2025-09-19" },
       },
       skills: ["Use Camera Control to shoot and adjust photos"],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners who have never played
+      - Every brief and \`visual\` that says where a guitar string rings says it right: an open string rings between the two points it rests on, the nut near the tuning pegs and the saddle on the bridge, and a string held just behind a fret rings from that fret to the saddle. Where the plan keeps "nut" and "saddle" out to limit new terms, it describes them in plain words (the small ridge it rests on near the pegs, the bridge). A regression to avoid (production, 11 Dec 2026): this lesson's plan said the open string rings "from the end near the tuning pegs to where the string attaches on the body" and drew it to "its attachment on the body", three drafts copied it, and the lesson was set aside. A length that ends at the tuning pegs, at where the string is tied or attached, or at the finger is the regression
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-guitar-frets-true-endpoints",
+    origin: "production",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "Notes on the guitar fretboard",
+      courseTitle: "Music theory",
+      language: "en",
+      lessonCanDo: "Play two different notes on the same guitar string",
+      lessonDescription:
+        "Play the thickest guitar string with and without pressing it down to hear how its sound changes.",
+      lessonTitle: "Guitar notes and frets",
+      level: "beginner",
+      skills: ["Play two notes on one guitar string"],
     },
   },
   {

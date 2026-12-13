@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-termo-taxa-selic",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 16,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 16
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d70444b6d7ead567783c46a06e78305eef9821f6ebd4a9cbb8a6493bc26e1284
+size 182

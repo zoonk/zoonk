@@ -7,17 +7,17 @@ import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.feature.story.StoryTask
-import com.zoonk.android.feature.story.queue
 import com.zoonk.android.feature.story.storyBeats
+import com.zoonk.android.feature.story.storyNext
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.StudyBlockCompletion
 
+/** A finished block's story, which ends on what comes next in its goal; [onLeave] goes there when it isn't ready to start. */
 @Composable
 fun BlockStory(
     completion: StudyBlockCompletion,
     task: StoryTask,
-    move: SessionMove,
-    onContinue: () -> Unit,
+    onLeave: (AppRoute) -> Unit,
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit,
     beats: List<StoryBeat> = remember(completion, task) { completion.storyBeats(task) },
@@ -26,6 +26,7 @@ fun BlockStory(
     opening: (@Composable (StoryOpening) -> Unit)? = null,
     secondAction: (@Composable (StoryBeat) -> Unit)? = null,
 ) {
+    val next = remember(completion) { completion.storyNext }
     Story(
         beats = beats,
         live = true,
@@ -34,10 +35,8 @@ fun BlockStory(
         testedOut = testedOut,
         headerActions = headerActions,
         opening = opening,
-        queue = completion.queue,
-        onDone = onContinue,
-        doneBusy = move.busy,
-        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        next = next,
+        onDone = { onLeave(next.route) },
         secondAction = secondAction,
     )
 }

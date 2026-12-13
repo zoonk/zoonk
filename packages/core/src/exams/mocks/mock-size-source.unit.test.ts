@@ -154,8 +154,6 @@ describe(toMockStructure, () => {
     expect(listSizes({ structure })).toStrictEqual([
       { area: null, day: 1, kind: "full", questions: 300 },
       { area: null, day: 2, kind: "full", questions: 300 },
-      { area: null, day: 1, kind: "half", questions: 150 },
-      { area: null, day: 2, kind: "half", questions: 150 },
       { area: "Medicine", day: null, kind: "area", questions: 300 },
       { area: "Surgery", day: null, kind: "area", questions: 300 },
     ]);
@@ -192,9 +190,7 @@ describe(toMockStructure, () => {
       subjects: [subject("Direito Civil", 40), subject("Direito Penal", 40_000)],
     };
 
-    expect(listSizes({ structure }).map((option) => option.questions)).toStrictEqual([
-      45, 23, 20, 20,
-    ]);
+    expect(listSizes({ structure }).map((option) => option.questions)).toStrictEqual([45, 20, 20]);
   });
 
   it("sizes the mock as for a notice that says nothing when its sittings describe more than any exam", () => {
@@ -217,7 +213,6 @@ describe(toMockStructure, () => {
 
     expect(listSizes({ structure })).toStrictEqual([
       { area: null, day: null, kind: "full", questions: 45 },
-      { area: null, day: null, kind: "half", questions: 23 },
       { area: "Direito Civil", day: null, kind: "area", questions: 20 },
       { area: "Direito Penal", day: null, kind: "area", questions: 20 },
     ]);

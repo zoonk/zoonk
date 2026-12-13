@@ -1,4 +1,6 @@
-export const PYTHON_HARNESS = `
+import { PYTHON_INPUT_SOURCE } from "./program-input";
+
+export const PYTHON_HARNESS = `${PYTHON_INPUT_SOURCE}
 import json
 import sys
 
@@ -36,7 +38,7 @@ def _trace(frame, event, arg):
     if event in ("line", "return"):
         line = _state["pending"].pop(id(frame), None)
         if line is not None:
-            _state["events"].append([line, [_read(frame, name) for name in _state["watch"]]])
+            _state["events"].append([line, [_read(frame, name) for name in _state["watch"]], read_count()])
             if len(_state["events"]) > _state["limit"]:
                 raise TooManySteps()
         if event == "line":

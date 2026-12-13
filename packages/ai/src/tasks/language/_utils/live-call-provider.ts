@@ -5,7 +5,9 @@ import { directOpenAI } from "../../../direct-providers";
 import { LIVE_CONVERSATION_MODEL } from "../live-conversation-models";
 
 export function isLiveCallAvailable(): boolean {
-  return !isAiSpendDisabled() && Boolean(process.env.OPENAI_API_KEY?.trim());
+  return (
+    (isTestEnvironment() || !isAiSpendDisabled()) && Boolean(process.env.OPENAI_API_KEY?.trim())
+  );
 }
 
 /**
@@ -19,11 +21,11 @@ export function getLiveCallModel(model: string = LIVE_CONVERSATION_MODEL) {
 }
 
 function getLiveCallFetch(): typeof fetch {
-  if (isAiSpendDisabled()) {
-    return blockAiSpendFetch;
+  if (isTestEnvironment()) {
+    return blockTestProviderFetch;
   }
 
-  return isTestEnvironment() ? blockTestProviderFetch : fetch;
+  return isAiSpendDisabled() ? blockAiSpendFetch : fetch;
 }
 
 export const liveCallFetch = getLiveCallFetch();

@@ -178,7 +178,7 @@ internal fun SpeakingContent(
         is LoadState.Loaded -> {
             when (val read = state.value) {
                 // Main sends a goal that isn't a language's to its exam page, where its speaking is.
-                SpeakingRead.NotLanguage -> LaunchedEffect(Unit) { actions.open(AppRoute.Exam) }
+                SpeakingRead.NotLanguage -> LaunchedEffect(Unit) { actions.open(AppRoute.Exam()) }
 
                 is SpeakingRead.Paper -> Paper(read.paper, goalId, openTask, actions)
             }

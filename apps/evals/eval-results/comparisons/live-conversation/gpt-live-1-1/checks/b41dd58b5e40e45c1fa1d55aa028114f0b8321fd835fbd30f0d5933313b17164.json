@@ -1,15 +1,3 @@
-{
-  "caseId": "en-pt-b1-memory-barista",
-  "costUsd": 0,
-  "criteria": [
-    "role"
-  ],
-  "name": "code checks",
-  "passed": 9,
-  "problems": [
-    "The character spoke while the learner was still writing: \"Quer sentar aqui dentro ou lá fora?\""
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:19c53393d1b701904b059241a0d5aab8a49cb67cd834522004dc2e0e3d3cbc34
+size 306

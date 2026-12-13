@@ -1,13 +1,3 @@
-{
-  "caseId": "en-en-a1-ielts-consonant-contrasts",
-  "costUsd": 0,
-  "criteria": [
-    "pairAwareness"
-  ],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:35b3cc2d5361f567bb37be240335c3ad5e4cbe7f730d3a1c0a69ed0eefb16240
+size 218

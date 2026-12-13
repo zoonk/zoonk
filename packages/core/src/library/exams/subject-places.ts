@@ -59,7 +59,12 @@ function getWrittenPoints({ part, structure, subject }: SubjectPart): number | n
   }
 
   const siblings = structure.subjects.filter((member) => listSubjectParts(member).includes(part));
-  const members = listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects: siblings });
+
+  const members = listCountedSubjects({
+    all: structure.subjects,
+    choiceGroups: structure.choiceGroups,
+    subjects: siblings,
+  });
 
   const valued = members.map((member) => {
     const input = { part, structure, subject: member };

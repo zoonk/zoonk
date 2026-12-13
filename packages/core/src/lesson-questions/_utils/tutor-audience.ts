@@ -1,7 +1,6 @@
 import "server-only";
 import { type Goal, type LessonQuestion, type TransactionClient } from "@zoonk/db";
 import { getLessonAudience } from "../../library/content-country";
-import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 
 type AudienceQuestion = Pick<LessonQuestion, "goalId" | "threadId">;
 
@@ -12,13 +11,10 @@ type AudienceGoal = Pick<
   "audience" | "audienceChoice" | "audienceJudgedPractitioner" | "primaryCourseId"
 >;
 
-type AudienceSwitch = { audience: "general" | "practitioner"; id: string; open: boolean };
-
 export type TutorAudience = {
   practitioner: boolean;
   /** Written at practitioner depth on a screen written for everyone, so it's never shared. */
   private: boolean;
-  switchId: string | null;
 };
 
 const audienceCourseSelect = { audience: true, id: true } as const;
@@ -62,88 +58,12 @@ async function findScreen({
     : null;
 }
 
-async function findAudienceSwitch({
-  goalId,
-  transaction,
-}: {
-  goalId: string;
-  transaction: TransactionClient;
-}): Promise<AudienceSwitch | null> {
-  const change = await transaction.planChange.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, payload: true, status: true },
-    where: {
-      payload: { array_contains: [{ kind: "setAudience" }], path: ["operations"] },
-      plan: { goalId },
-      status: { in: ["proposed", "declined"] },
-    },
-  });
-
-  const operation = change
-    ? parsePlanChangePayload(change.payload).operations.find((item) => item.kind === "setAudience")
-    : undefined;
-
-  return change && operation
-    ? { audience: operation.audience, id: change.id, open: change.status === "proposed" }
-    : null;
-}
-
-/** An open switch shows under the first answer in a thread after it's proposed, not under every one. */
-async function toShownSwitch({
-  audienceSwitch,
-  threadId,
-  transaction,
-}: {
-  audienceSwitch: AudienceSwitch | null;
-  threadId: string;
-  transaction: TransactionClient;
-}): Promise<string | null> {
-  if (!audienceSwitch?.open) {
-    return null;
-  }
-
-  const shown = await transaction.lessonQuestion.findFirst({
-    select: { id: true },
-    where: { planChangeId: audienceSwitch.id, threadId },
-  });
-
-  return shown ? null : audienceSwitch.id;
-}
-
-export async function findAudienceSwitchToShow({
-  question,
-  transaction,
-}: {
-  question: AudienceQuestion;
-  transaction: TransactionClient;
-}): Promise<string | null> {
-  const audienceSwitch = question.goalId
-    ? await findAudienceSwitch({ goalId: question.goalId, transaction })
-    : null;
-
-  return toShownSwitch({ audienceSwitch, threadId: question.threadId, transaction });
-}
-
-function leansPractitioner({
-  audienceSwitch,
-  goal,
-}: {
-  audienceSwitch: AudienceSwitch | null;
-  goal: AudienceGoal;
-}): boolean {
+function leansPractitioner(goal: AudienceGoal): boolean {
   if (goal.audienceChoice) {
     return goal.audienceChoice === "practitioner";
   }
 
-  if (goal.audience === "practitioner") {
-    return true;
-  }
-
-  if (audienceSwitch?.audience === "practitioner") {
-    return audienceSwitch.open;
-  }
-
-  return goal.audienceJudgedPractitioner === true;
+  return goal.audience === "practitioner" || goal.audienceJudgedPractitioner === true;
 }
 
 async function isInField({
@@ -171,21 +91,16 @@ async function isInField({
 }
 
 async function decide({
-  audienceSwitch,
   goal,
   screen,
   transaction,
 }: {
-  audienceSwitch: AudienceSwitch | null;
   goal: AudienceGoal | null;
   screen: Screen | null;
   transaction: TransactionClient;
-}): Promise<Omit<TutorAudience, "switchId">> {
+}): Promise<TutorAudience> {
   if (!screen) {
-    return {
-      practitioner: goal ? leansPractitioner({ audienceSwitch, goal }) : false,
-      private: false,
-    };
+    return { practitioner: goal ? leansPractitioner(goal) : false, private: false };
   }
 
   if (screen.practitioner) {
@@ -195,7 +110,7 @@ async function decide({
   const privatePractitioner =
     goal?.primaryCourseId &&
     goal.audience !== "practitioner" &&
-    leansPractitioner({ audienceSwitch, goal }) &&
+    leansPractitioner(goal) &&
     (await isInField({ courseId: goal.primaryCourseId, screen, transaction }));
 
   return privatePractitioner
@@ -217,7 +132,7 @@ export async function decideTutorAudience({
 }): Promise<TutorAudience> {
   const { goalId } = question;
 
-  const [screen, goal, audienceSwitch] = await Promise.all([
+  const [screen, goal] = await Promise.all([
     findScreen({ threadId: question.threadId, transaction }),
     goalId
       ? transaction.goal.findUnique({
@@ -230,13 +145,7 @@ export async function decideTutorAudience({
           where: { id: goalId },
         })
       : null,
-    goalId ? findAudienceSwitch({ goalId, transaction }) : null,
   ]);
 
-  const [audience, switchId] = await Promise.all([
-    decide({ audienceSwitch, goal, screen, transaction }),
-    toShownSwitch({ audienceSwitch, threadId: question.threadId, transaction }),
-  ]);
-
-  return { ...audience, switchId };
+  return decide({ goal, screen, transaction });
 }

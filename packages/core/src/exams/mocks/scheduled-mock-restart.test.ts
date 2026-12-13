@@ -7,11 +7,11 @@ import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { mockConditionsSchema } from "./mock-contract";
-import { startMock } from "./start-mock";
 
-describe("starting a persisted scheduled mock", () => {
+describe("starting a mock linked to a study block", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
@@ -35,15 +35,15 @@ describe("starting a persisted scheduled mock", () => {
 
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
 
-    expect.soft(block).toMatchObject({ startedAt: null, status: "pending" });
+    expect.soft(block).toMatchObject({ startedAt: null, status: "active" });
     expect.soft(getBlockElapsedMs({ block, now: new Date(Date.now() + MS_PER_MINUTE) })).toBe(0);
 
     await expect(
       startStudyBlock({ blockId, input: {}, sessionId: block.sessionId }),
-    ).resolves.toStrictEqual({ status: "preparing" });
+    ).resolves.toMatchObject({ status: "preparing" });
   });
 
-  it("finishes a legacy block with an equally long list of different questions", async () => {
+  it("finishes a legacy block with the questions its sitting served", async () => {
     const { blockId, skills } = await scheduledMockSetup();
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
 
@@ -66,8 +66,8 @@ describe("starting a persisted scheduled mock", () => {
       .parse(sitting.conditions)
       .sections.flatMap((part) => part.itemIds);
 
-    expect(picked).toHaveLength(legacy.length);
-    expect(picked).not.toStrictEqual(legacy.map((item) => item.id));
+    expect(picked).toHaveLength(9);
+    expect(picked).not.toStrictEqual(expect.arrayContaining(legacy.map((item) => item.id)));
 
     await answerRight({ blockId, count: picked.length });
 

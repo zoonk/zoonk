@@ -7,11 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInPlacement } from "../_test-utils/shown-choice";
 import { findCourseWeightsLookup, recordCourseWeights } from "../goals/course-weights-research";
-import { submitChapterTestOut } from "../learner/test-out/submit-chapter-test-out";
+import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
+import { takeTestOut } from "../learner/_test-utils/test-out";
 import { holdBackLessonDraft } from "../library/generation/hold-back-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import * as refresh from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import * as refresh from "./refresh-goal-path";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -27,7 +28,6 @@ async function setup(examBlueprintId?: string) {
   ]);
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     details: {
       answered: ["purpose", "target", "level", "targetDate", "buddy", "placement", "schedule"],
       institution: "Test university",
@@ -42,7 +42,7 @@ async function setup(examBlueprintId?: string) {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
   const read = () => prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
   return { goal, library, read, user };
@@ -99,43 +99,34 @@ describe("saved input writers", () => {
 
     const saved = await read();
 
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
+    expect(saved.inputVersion).toBeGreaterThan(before.inputVersion);
   });
 
   it("refreshes once at the end of a failed standalone test-out", async () => {
     const { goal, library, read } = await setup();
 
-    const questions = await Promise.all(
-      library.skills.map((skill) =>
+    await Promise.all(
+      library.skills.flatMap((skill) => [
         itemFixture({ content: choiceItemContent(), skillId: skill.id }),
-      ),
+        lowGuessTapItems(skill.id),
+      ]),
     );
 
     const before = await read();
 
-    const result = await submitChapterTestOut({
-      chapterId: library.chapters[0]!.id,
+    const { finished } = await takeTestOut({
+      answer: (question, index) => pickInPlacement({ itemId: question.itemId, right: index === 0 }),
+      answered: 2,
+      durationMs: 10_000,
       goalId: goal.id,
-      input: {
-        answers: await Promise.all(
-          questions.map(async (item, index) => ({
-            answer: await pickInPlacement({ itemId: item.id, right: index === 0 }),
-            durationMs: 10_000,
-            itemId: item.id,
-          })),
-        ),
-        requestId: randomUUID(),
-        timeZone: "UTC",
-      },
+      scope: { chapterId: library.chapters[0]!.id },
     });
 
-    expect(result).toMatchObject({ outcome: { passed: false }, status: "ready" });
+    expect(finished).toMatchObject({ status: "ready", testOut: { result: { passed: false } } });
 
     const saved = await read();
 
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
+    expect(saved.inputVersion).toBeGreaterThan(before.inputVersion);
   });
 
   it("retries a saved hold-back whose plan refresh failed", async () => {
@@ -149,7 +140,7 @@ describe("saved input writers", () => {
     });
 
     const renew = vi
-      .spyOn(refresh, "refreshGoalPlan")
+      .spyOn(refresh, "refreshGoalPath")
       .mockRejectedValueOnce(new Error("Refresh interrupted"));
 
     const input = {
@@ -169,7 +160,7 @@ describe("saved input writers", () => {
     expect(renew).toHaveBeenCalledTimes(2);
   });
 
-  it("names a held-back lesson's loss and updates its saved summary", async () => {
+  it("records a held-back lesson's loss as a plan change", async () => {
     const { library, read, user } = await setup();
     const lesson = library.lessons[0]!;
     const runId = randomUUID();
@@ -192,8 +183,7 @@ describe("saved input writers", () => {
 
     const saved = await read();
 
-    expect(saved.inputsKey).not.toBe(before.inputsKey);
-    expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
+    expect(saved.inputVersion).toBeGreaterThan(before.inputVersion);
 
     const changes = await prisma.planChange.findMany({ where: { planId: saved.id } });
 
@@ -201,7 +191,7 @@ describe("saved input writers", () => {
       expect.arrayContaining([
         expect.objectContaining({
           payload: expect.objectContaining({
-            effect: expect.objectContaining({ lessonsLeftOut: [lesson.title] }),
+            pathEffect: expect.objectContaining({ lessonsRemoved: 1 }),
           }),
         }),
       ]),

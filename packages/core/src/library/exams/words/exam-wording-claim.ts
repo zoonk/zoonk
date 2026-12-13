@@ -1,6 +1,7 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { prisma } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning, reportFailure } from "@zoonk/utils/logger";
+import { loadMissing, owesOnlyPartNames } from "./exam-wording-input";
 
 const CLAIM_HEARTBEAT_MS = 30_000;
 const CLAIM_ABANDONED_MS = 300_000;
@@ -43,7 +44,7 @@ export async function withExamWordingClaim(
   const heartbeat = setInterval(() => {
     void prisma.examBlueprintWords
       .updateMany({ data: { updatedAt: new Date() }, where: owned })
-      .catch((error: unknown) => logError("Exam wording claim renewal failed", error));
+      .catch((error: unknown) => logWarning("Exam wording claim renewal failed", error));
   }, CLAIM_HEARTBEAT_MS);
 
   try {
@@ -55,8 +56,11 @@ export async function withExamWordingClaim(
   }
 }
 
-/** Only the owner whose final attempt failed can close its claim. */
-export async function finishFailedExamWording(owner: string, unusable: boolean) {
+/**
+ * Only the owner whose final attempt failed can close its claim. True when its exams already read
+ * whole without what it couldn't write, so whoever asked can carry on.
+ */
+export async function finishFailedExamWording(owner: string, unusable: boolean): Promise<boolean> {
   const rows = await prisma.examBlueprintWords.updateManyAndReturn({
     data: { wordingOwner: null, ...(unusable && { wordingFailedAt: new Date() }) },
     select: { examBlueprintId: true, language: true },
@@ -65,7 +69,12 @@ export async function finishFailedExamWording(owner: string, unusable: boolean) 
 
   for (const row of rows) {
     if (unusable) {
-      logError("Exam wording was refused or failed validation after its final attempt", row);
+      reportFailure("Exam wording was refused or failed validation after its final attempt", {
+        tags: { "exam.id": row.examBlueprintId, "exam.language": row.language },
+      });
     }
   }
+
+  const states = await Promise.all(rows.map((row) => loadMissing(row, prisma)));
+  return states.length > 0 && states.every((state) => state !== null && owesOnlyPartNames(state));
 }

@@ -184,7 +184,7 @@ test.describe("public Library lesson page", () => {
       page.getByRole("heading", { level: 1, name: `How do electrons fill the shells ${id}` }),
     ).toBeVisible();
 
-    const start = page.getByRole("button", { name: "Start this lesson" });
+    const start = page.getByRole("button", { name: "Start the lesson" });
 
     await expect(start).toBeVisible();
 
@@ -258,7 +258,7 @@ test.describe("public Library lesson page", () => {
 
     const release = await holdScripts(page);
     await page.goto(unwrittenPath, { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: "Start this lesson" }).click();
+    await page.getByRole("button", { name: "Start the lesson" }).click();
     await release();
 
     await expect(page).toHaveURL(

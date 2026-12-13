@@ -34,7 +34,7 @@ function toCourseOrganization(organization: CourseSummary["organization"] | null
   };
 }
 
-export function toCourseSummary(
+function toCourseSummary(
   course: Pick<CourseSummary, "description" | "id" | "imageUrl" | "language" | "slug" | "title"> & {
     organization: CourseSummary["organization"] | null;
   },
@@ -77,8 +77,12 @@ export function toCourseResource(course: CourseResource) {
     contentCountry: course.contentCountry,
     description: course.description,
     editions: course.editions.map(({ id, language, title }) => ({ id, language, title })),
-    exam: course.exam,
-    examplePlan: course.examplePlan,
+    estimatedMinutes: course.estimatedMinutes,
+    examplePlan: course.examplePlan && {
+      chapterAreas:
+        course.examplePlan.chapterAreas &&
+        [...course.examplePlan.chapterAreas].map(([chapterId, area]) => ({ area, chapterId })),
+    },
     format: course.format,
     generationId: course.outlineRunId,
     generationStatus: course.outlineStatus ?? "pending",
@@ -87,6 +91,7 @@ export function toCourseResource(course: CourseResource) {
     landingPage: parseCourseLandingPageContent(course.landingPage),
     language: course.language,
     languageFlag: toLanguageFlag(course.targetLanguage),
+    lessonCount: course.lessonCount,
     levels: course.levels,
     organization: toCourseOrganization(course.organization),
     quickTestMinutes: course.quickTestMinutes,
@@ -179,7 +184,6 @@ export function toCatalogSearchResponse(results: CatalogSearch) {
 export function toCatalogLesson(lesson: PublicLesson) {
   return {
     description: lesson.description,
-    estimatedMinutes: lesson.estimatedMinutes,
     firstScreen: lesson.firstScreen,
     id: lesson.id,
     language: lesson.language,

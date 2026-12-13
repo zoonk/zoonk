@@ -46,7 +46,7 @@ class LessonWritingViewModelTest {
     private val ana = AuthenticatedSession(ANA, "token", "local")
     private val bia = AuthenticatedSession("bia", "token-b", "local-b")
     private val session = FakeSession(ana)
-    private val api = FakeLessonPlayerApi(LessonLoad.NotGenerated(LessonOutline(LESSON_ID, "Clouds", "Why they float.", 5)))
+    private val api = FakeLessonPlayerApi(LessonLoad.NotGenerated(LessonOutline(LESSON_ID, "Clouds", "Why they float.")))
     private val events = mutableListOf<GenerationEvent>()
     private var runStatus = Generation.Status.COMPLETED
     private var following: Job? = null

@@ -25,10 +25,11 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalAudience
 
-private const val PRACTITIONER = "practitioner"
+internal const val PRACTITIONER = "practitioner"
 private const val GENERAL = "general"
 
 private class AudienceChoice(
@@ -111,7 +112,7 @@ internal fun PlanAudienceChoice(
     val pending = edits.isPending(PlanPart.Audience)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(stringResource(R.string.plan_audience_section))
+        SectionHeader(stringResource(R.string.plan_audience_section))
         ChoiceRows(AUDIENCE_CHOICES, selected = { it.audience == audience.shown }) { choice ->
             ChoiceRow(
                 label = audienceName(practitioner = choice.audience == PRACTITIONER),

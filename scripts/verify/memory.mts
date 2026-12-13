@@ -9,7 +9,7 @@ import { LOAD_TIMEOUT_MS, tapTo } from "./tap.mts";
 
 const BYTES_PER_MB = 1024 * 1024;
 
-export type MemorySample = {
+type MemorySample = {
   documents: number;
   heapMb: number;
   listeners: number;

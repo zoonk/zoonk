@@ -20,13 +20,13 @@ const slotContent = {
 };
 
 const interestContent = {
-  exampleLineSlot: { idea: "Interest on an installment plan the learner pays." },
+  exampleLineSlot: { line: "Renting a bike for longer costs more, even though it's one bike." },
   text: "Paying in installments with interest costs more than the price: 10 payments of R$ 110 for R$ 1.000 add R$ 100.",
   title: "Interest",
 };
 
 const discountScreen = { idea: slotContent.exampleLineSlot.idea, text: slotContent.text };
-const interestScreen = { idea: interestContent.exampleLineSlot.idea, text: interestContent.text };
+const interestScreen = { line: interestContent.exampleLineSlot.line, text: interestContent.text };
 
 function lineResult(lines: (string | null)[]) {
   return {

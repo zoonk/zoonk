@@ -15,7 +15,8 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { isClassTest } from "../../view-models/onboarding/onboarding-steps";
 import { loadProfileQuestionState } from "./_utils/profile-question-state";
 import { writeProfileAnswer } from "./_utils/write-profile-answer";
-import { MAX_PROFILE_JOB_LENGTH, type ProfileAnswerInput } from "./profile-question-contract";
+import { type ProfileAnswerInput } from "./profile-question-contract";
+import { MAX_PROFILE_JOB_LENGTH } from "./profile-question-rules";
 
 type WorkAnswer = Extract<ProfileAnswerInput, { question: "work" }>;
 

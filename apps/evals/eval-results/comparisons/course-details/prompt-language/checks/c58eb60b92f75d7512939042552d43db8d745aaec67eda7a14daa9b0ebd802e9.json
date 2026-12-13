@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-enem-exam",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2eb5ee741b09fd4cde9754c1a061cfe8d7c5fc50cf311aadbe95bb71b346eca3
+size 172

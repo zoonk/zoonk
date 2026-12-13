@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -22,14 +21,20 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.placementtest.TestStop
+import com.zoonk.android.feature.placementtest.TestWaysOut
+import com.zoonk.android.feature.placementtest.rememberWaysOut
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
+import com.zoonk.android.feature.questions.ListeningStimulus
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -66,33 +71,11 @@ internal fun UndoButton(
 }
 
 /**
- * The answers that match the questions in order, short of the last one, so reopening a run while
- * it was being graded asks the last question again instead of finishing on its own.
- */
-fun resumableAnswers(
-    answers: List<GradedAnswer>,
-    questionIds: List<String>,
-    total: Int,
-): List<GradedAnswer> =
-    answers
-        .zip(questionIds)
-        .takeWhile { (answer, id) -> answer.itemId == id }
-        .map { it.first }
-        .take(maxOf(0, total - 1))
-
-/** Questions still being written: [total] counts them too, and [ended] says the rest won't come. */
-@Immutable
-data class UpcomingQuestions(
-    val total: Int,
-    val ended: Boolean,
-)
-
-/**
  * Main's `ChoiceQuestionsRun`: one question at a time with no feedback until the end. "I don't know
- * yet" is an answer too. [onAnswer] takes each one; the host sends them all after the last, and
- * [onSend] sends them again after a failed send or, once the [upcoming] ones won't come, as they are.
- * [hint] shows over each question, unless [aside] shows beside it on a wide window; [waiting] shows
- * while the next questions are written.
+ * yet" is an answer too. [onAnswer] takes each one as it's given and the host saves it while the next
+ * shows; [answered] counts them. [onRetry] sends again what failed. Behind ✕, [stop] offers to end the
+ * test with the answers given, beside leaving. [hint] shows over each question, unless [aside] shows
+ * beside it on a wide window; a question's recording plays above it, kept apart by [askedIn].
  */
 @Composable
 internal fun ChoiceQuestionsRun(
@@ -102,28 +85,27 @@ internal fun ChoiceQuestionsRun(
     words: TrueFalseWords,
     app: AppContainer,
     screen: String,
+    askedIn: String,
     pending: Boolean,
     failures: Int,
     onAnswer: (Question, Answer) -> Unit,
-    onSend: () -> Unit,
+    onRetry: () -> Unit,
     onClose: () -> Unit,
+    stop: TestStop? = null,
     hint: (Question) -> String? = { null },
     aside: (@Composable ColumnScope.() -> Unit)? = null,
-    upcoming: UpcomingQuestions? = null,
-    waiting: @Composable ColumnScope.() -> Unit = {},
 ) {
     val saveReport = rememberSaveFailureReport(app, screen)
-    val total = maxOf(questions.size, upcoming?.total ?: 0)
-    val waitingForMore = answered >= questions.size && answered < total
-    val finishNow = waitingForMore && upcoming?.ended == true
+    val waysOut = rememberWaysOut()
+    val total = questions.size
     // The last question stays while the answers are sent, with its Finish, or Try again when that failed.
-    val shown = if (waitingForMore) -1 else minOf(answered, questions.size - 1)
+    val shown = minOf(answered, questions.size - 1)
     val sent = answered >= total
     val question = questions.getOrNull(shown)
     var saved by rememberDraft()
     val pick = saved.answerFor(shown, question)
     val locked = pending || failures > 0 || sent
-    var sender by rememberSaveable { mutableStateOf<AnswerSender?>(null) }
+    var sender by rememberSaveable { mutableStateOf(if (sent) AnswerSender.Check else null) }
 
     fun send(
         by: AnswerSender,
@@ -135,38 +117,38 @@ internal fun ChoiceQuestionsRun(
 
     val next: (() -> Unit)? =
         when {
-            (sent || finishNow) && !pending -> ({ send(AnswerSender.Check, onSend) })
             question != null && pick != null && !locked -> ({ send(AnswerSender.Check) { onAnswer(question, pick) } })
             else -> null
         }
+    val stopping = stop?.takeIf { answered in 1 until total }
+
+    TestWaysOut(stopping, waysOut, leave = onClose)
 
     RunFrame(
         title = title,
         question = question,
         place = shown,
         app = app,
-        onClose = onClose,
+        onClose = { if (stopping != null) waysOut.value = true else onClose() },
         mainAction = next,
         report = question?.let { FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(it.itemId)) },
         progress = { if (total > 0) RunMeter(answered, total, answeredSegments(answered, total)) },
         actions =
-            if (question == null && !finishNow) {
+            if (question == null) {
                 null
             } else {
                 {
-                    if (failures > 0 && !pending) SaveErrorText(failures, onSend, onReport = saveReport::open)
+                    if (failures > 0 && !pending) SaveErrorText(failures, onRetry, onReport = saveReport::open)
                     TaskActions { width ->
-                        if (question != null) {
-                            NotSureButton(
-                                onClick = { send(AnswerSender.NotSure) { onAnswer(question, Answer.DontKnow) } },
-                                enabled = !locked,
-                                busy = pending && sender == AnswerSender.NotSure,
-                                focusableWhenDisabled = pending,
-                                dontKnowYet = true,
-                            )
-                        }
+                        NotSureButton(
+                            onClick = { send(AnswerSender.NotSure) { onAnswer(question, Answer.DontKnow) } },
+                            enabled = !locked,
+                            busy = pending && sender == AnswerSender.NotSure,
+                            focusableWhenDisabled = pending,
+                            dontKnowYet = true,
+                        )
                         Button(
-                            busy = pending && (question == null || sender == AnswerSender.Check),
+                            busy = pending && sender == AnswerSender.Check,
                             onClick = { next?.invoke() },
                             modifier = width,
                             enabled = next != null,
@@ -174,11 +156,7 @@ internal fun ChoiceQuestionsRun(
                         ) {
                             Text(
                                 stringResource(
-                                    when {
-                                        question == null -> R.string.practice_finish_now
-                                        shown + 1 >= total -> R.string.practice_finish
-                                        else -> R.string.practice_next
-                                    },
+                                    if (shown + 1 >= total) R.string.practice_finish else R.string.practice_next,
                                 ),
                             )
                         }
@@ -187,10 +165,7 @@ internal fun ChoiceQuestionsRun(
             },
         aside = aside,
     ) { part, inlineSet, asideShown ->
-        if (question == null) {
-            if (waitingForMore && part.showsScreen) waiting()
-            return@RunFrame
-        }
+        if (question == null) return@RunFrame
         key(shown) {
             if (part.showsScreen) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -207,7 +182,13 @@ internal fun ChoiceQuestionsRun(
                         style = MaterialTheme.typography.labelMedium.withTabularFigures(),
                     )
                 }
-                question.set?.let { set -> if (inlineSet) ItemSetText(set) }
+                question.set?.let { set ->
+                    if (set.listening != null) {
+                        ListeningSet(set, "$askedIn:${question.itemId}", app)
+                    } else if (inlineSet) {
+                        ItemSetText(set)
+                    }
+                }
                 ItemSupport(question)
                 if (question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question)
             }
@@ -237,3 +218,22 @@ private fun answeredSegments(
             else -> TaskSegment.Ahead
         }
     }
+
+/** A question's recording, with its place among the set's questions. */
+@Composable
+private fun ListeningSet(
+    set: ItemSet,
+    playsKey: String,
+    app: AppContainer,
+) {
+    val listening = set.listening ?: return
+    val session = app.sessions.current ?: return
+    SetPlace(set)
+    ListeningStimulus(
+        listening = listening,
+        playsKey = "$playsKey:${set.id}",
+        session = session,
+        speech = app.speech,
+        plays = app.listeningPlays,
+    )
+}

@@ -14,22 +14,15 @@ import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
 } from "../../certificates/_utils/load-certificate-units";
-import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
-import { finishChallengesFixture } from "../../plans/_test-utils/finish-challenges";
-import { decidePlanChange } from "../../plans/decide-plan-change";
-import { getGoalPlan } from "../../plans/get-goal-plan";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { decidePathChange } from "../../plans/decide-plan-change";
+import { getGoalPath } from "../../plans/get-goal-plan";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
-import { dueSkillFixture } from "../../sessions/_test-utils/session-goal";
-import { planSignals } from "../../sessions/_utils/living-plan-session";
 import { completeLessonPlanItems } from "../../sessions/_utils/plan-items";
 import { answerStudyQuestion } from "../../sessions/answer-study-question";
-import { readBlockPayload } from "../../sessions/block-payload";
-import { openStudyDay } from "../../sessions/open-study-day";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { coursePlacementSitting } from "../_test-utils/course-placement-sitting";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
-import { loadPlacementPlan } from "../_utils/goal-skill-graph";
 import { loadClaimEvents } from "../_utils/load-skill-claims";
 import { listKnownSkills } from "../_utils/skill-claims";
 import { finishGoalPlacement } from "./finish-goal-placement";
@@ -56,45 +49,6 @@ async function setup(phases = [5]) {
   };
 
   return { ...fixture, finish, goalId, user };
-}
-
-async function prepareCoursePractice(dailyMinutes: number) {
-  const { finish, goalId, plan, skills, user } = await setup();
-  await finish();
-  const studied = skills[4]!.id;
-  const needed = skills[3]!.id;
-  await layOutPlanFixture(plan.id);
-  await finishChallengesFixture(plan.id);
-  await prisma.goal.update({ data: { dailyMinutes, timezone: "UTC" }, where: { id: goalId } });
-  await dueSkillFixture({ skillId: studied, userId: user.id });
-
-  await Promise.all(
-    skills.flatMap(({ id }) => Array.from({ length: 4 }, () => itemFixture({ skillId: id }))),
-  );
-
-  const first = new Date();
-  first.setUTCDate(first.getUTCDate() + ((3 - first.getUTCDay() + 7) % 7));
-
-  const practice = async (week: number) => {
-    const now = new Date(first.getTime() + week * 7 * 86_400_000);
-    const shownDate = now.toISOString().slice(0, 10);
-    const opened = await openStudyDay({ goalId, shownDate, timeZone: "UTC" }, now);
-
-    if (opened.status !== "opened") {
-      throw new Error(`Expected the study day to open, received ${opened.status}`);
-    }
-
-    const blocks = await prisma.studySessionBlock.findMany({
-      where: { kind: "practice", sessionId: opened.sessionId },
-    });
-
-    expect(opened.session.minutes.planned).toBeLessThanOrEqual(dailyMinutes);
-    expect(blocks).toHaveLength(1);
-
-    return readBlockPayload(blocks[0]!);
-  };
-
-  return { goalId, needed, practice, skills, studied };
 }
 
 describe("course placement after completion", () => {
@@ -142,7 +96,7 @@ describe("course placement after completion", () => {
 
       await refreshTestedOutPlan({ goalId, userId: user.id });
 
-      await expect(getGoalPlan(goalId)).resolves.toMatchObject({
+      await expect(getGoalPath(goalId)).resolves.toMatchObject({
         plan: { currentPhase: 1, phases: stops },
       });
 
@@ -154,15 +108,15 @@ describe("course placement after completion", () => {
         expect(after).toContainEqual(expect.objectContaining({ id: item.id, phase: item.phase }));
       }
 
-      await decidePlanChange({
+      await decidePathChange({
         changeId: finished.completion.changeId,
+        decision: { status: "undone" },
         goalId,
-        input: { status: "undone" },
       });
 
       await expect(items()).resolves.toStrictEqual(before);
 
-      await expect(getGoalPlan(goalId)).resolves.toMatchObject({
+      await expect(getGoalPath(goalId)).resolves.toMatchObject({
         plan: { currentPhase: 0, phases: stops },
       });
     },
@@ -393,59 +347,4 @@ describe("course placement after completion", () => {
 
     expect(afterStudy.units.every((unit) => unit.finished)).toBe(true);
   });
-
-  it("builds practice from the next prerequisites and rotates unasked starts across sessions", async () => {
-    const { goalId, needed, practice, skills, studied } = await prepareCoursePractice(9);
-
-    const signals = planSignals({
-      plan: await loadPlacementPlan(goalId),
-      prerequisites: await loadSkillPrerequisites(skills.map((skill) => skill.id)),
-      windows: [
-        { at: new Date().toISOString(), missedSkillIds: [studied], result: "hard", streak: 1 },
-      ],
-    });
-
-    expect(signals.hardRecheckSkillIds).toStrictEqual([needed]);
-
-    const seen = new Set<string>();
-
-    const takeWeek = async (week: number) => {
-      const payload = await practice(week);
-
-      expect(payload.itemIds).toHaveLength(2);
-      expect(payload.skillIds).toContain(studied);
-
-      const skipped = payload.skillIds.find((id) => id !== studied)!;
-
-      expect(seen.has(skipped)).toBe(false);
-
-      seen.add(skipped);
-    };
-
-    await takeWeek(0);
-    await takeWeek(1);
-
-    expect(seen.has(needed)).toBe(true);
-
-    await takeWeek(2);
-    await takeWeek(3);
-
-    expect(seen.size).toBe(4);
-  });
-
-  it.each([true, false])(
-    "opens a single practice question when the next lesson needs a started-past topic: %s",
-    async (requiresStart) => {
-      const { needed, practice, studied } = await prepareCoursePractice(8);
-
-      if (!requiresStart) {
-        await prisma.skillPrerequisite.deleteMany({ where: { skillId: studied } });
-      }
-
-      const payload = await practice(0);
-
-      expect(payload.itemIds).toHaveLength(1);
-      expect(payload.skillIds).toStrictEqual([requiresStart ? needed : studied]);
-    },
-  );
 });

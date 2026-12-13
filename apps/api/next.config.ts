@@ -4,6 +4,7 @@ import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { AUTH_LOGIN_EXPIRED_ERROR } from "@zoonk/utils/origin";
 import { type NextConfig } from "next";
@@ -91,6 +92,7 @@ const PROGRAM_RUNTIMES = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  cacheLife: appCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
   env: {
     NEXT_PUBLIC_AUTH_BASE_PATH: AUTH_BASE_PATH,
@@ -104,10 +106,13 @@ const nextConfig: NextConfig = {
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
     agentUpgrade: false,
     authInterrupts: true,
+    // The root layouts sit under `auth/[locale]`, so URLs no route matches need `app/global-not-found.tsx`.
+    globalNotFound: true,
     // Apps open the auth pages in a new document, so a navigation between them has no instant bar to meet.
     instantInsights: { validationLevel: "manual-warning" },
     prerenderEarlyExit: false,
     requestInsights: true,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },

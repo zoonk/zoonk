@@ -3,7 +3,7 @@ import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activit
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { publishedLesson } from "./published-lessons";
 import {
-  LESSON_ACTIVITY_PLAN_SCORE_CATEGORIES,
+  LESSON_ACTIVITY_PLAN_CRITERIA,
   checkLessonActivityPlan,
   scoreLessonActivityPlan,
 } from "./scorer";
@@ -21,6 +21,7 @@ export const lessonActivityPlanTask: Task<
   LessonActivityPlanExpected
 > = {
   codeChecks: checkLessonActivityPlan,
+  criteria: LESSON_ACTIVITY_PLAN_CRITERIA,
   description:
     "Pick which practice screens of a lesson planned before activities were common become the activity built for the skill, or none for a lesson about ideas",
   generate: ({ lessonId, model, reasoning, useFallback }) =>
@@ -41,6 +42,5 @@ export const lessonActivityPlanTask: Task<
     waits: "A staff person drafting a batch of fixes",
   },
   score: scoreLessonActivityPlan,
-  scoreCategories: LESSON_ACTIVITY_PLAN_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

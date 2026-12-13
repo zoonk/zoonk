@@ -11,35 +11,42 @@ import { goalProgressStep } from "./steps/goal-progress-step";
 const RESEARCH_POLL = "3s";
 
 const LEARN_RESEARCH_POLLS = 40;
+const EXAM_RESEARCH_POLLS = 100;
 
 /** Research reads a new exam's notice in a minute or two, and a learn goal's references within one. */
 const MAX_RESEARCH_POLLS: Partial<Record<GoalKind, number>> = {
-  exam: 100,
+  exam: EXAM_RESEARCH_POLLS,
   learn: LEARN_RESEARCH_POLLS,
 };
 
 const ANSWERS_POLL = "3s";
 const MAX_ANSWERS_POLLS = 60;
 
-/** Reconciling blocks nothing the learner waits on, so it keeps checking on slow research longer. */
 const LATE_RESEARCH_POLL = "30s";
 const MAX_LATE_RESEARCH_POLLS = 60;
 
 function waitForResearch({
+  isActive,
   poll = RESEARCH_POLL,
-  researchId,
   times,
 }: {
+  isActive: () => Promise<boolean>;
   poll?: typeof LATE_RESEARCH_POLL | typeof RESEARCH_POLL;
-  researchId: string;
   times: number;
 }): Promise<boolean> {
-  return repeatUntil({
-    done: (active) => !active,
-    run: () => isRunActiveStep(researchId),
-    times,
-    wait: () => sleep(poll),
-  });
+  return repeatUntil({ done: (active) => !active, run: isActive, times, wait: () => sleep(poll) });
+}
+
+/**
+ * For work the learner doesn't wait on, such as reconciling a plan with an exam's notice or
+ * rebuilding it, so slow research is checked on longer.
+ */
+export async function waitOutResearch(isActive: () => Promise<boolean>): Promise<void> {
+  const active = await waitForResearch({ isActive, times: EXAM_RESEARCH_POLLS });
+
+  if (active) {
+    await waitForResearch({ isActive, poll: LATE_RESEARCH_POLL, times: MAX_LATE_RESEARCH_POLLS });
+  }
 }
 
 async function waitForAnswers({
@@ -108,11 +115,13 @@ export async function loadResearchedInputs({
   late?: boolean;
   researchId: string;
 }): Promise<GoalCurriculumInputs | null> {
+  const isActive = () => isRunActiveStep(researchId);
   const times = MAX_RESEARCH_POLLS[inputs.goal.kind];
-  const active = times ? await waitForResearch({ researchId, times }) : false;
 
-  if (active && late) {
-    await waitForResearch({ poll: LATE_RESEARCH_POLL, researchId, times: MAX_LATE_RESEARCH_POLLS });
+  if (late) {
+    await waitOutResearch(isActive);
+  } else if (times) {
+    await waitForResearch({ isActive, times });
   }
 
   return loadGoalCurriculumStep(inputs.goal.id);

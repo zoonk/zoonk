@@ -1,32 +1,3 @@
-{
-  "instructions": [
-    "Preséntese y hable sobre los siguientes puntos durante unos dos minutos."
-  ],
-  "prompts": [
-    "Su nombre.",
-    "Su edad.",
-    "Su nacionalidad.",
-    "Dónde vive.",
-    "Su trabajo o sus estudios.",
-    "Cómo es su personalidad.",
-    "Qué idiomas habla."
-  ],
-  "text": null,
-  "table": null,
-  "photos": [],
-  "summary": "Introduce yourself to the examiner using the seven points. You speak without interruption.",
-  "character": {
-    "name": "Iván",
-    "role": "examiner",
-    "place": "Sala de examen"
-  },
-  "characterBrief": "Give the instruction: «Preséntese y hable sobre los puntos de la ficha. Puede empezar cuando quiera». Then listen without interrupting while the candidate speaks for about two minutes. Do not ask questions, correct, praise or grade.",
-  "openingLine": "Preséntese y hable sobre los puntos de la ficha. Puede empezar cuando quiera.",
-  "hints": [
-    "Me llamo...",
-    "Tengo ... años.",
-    "Soy de...",
-    "Vivo en...",
-    "Hablo..."
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7ffbb10537f8ac927bcf622eefe92b0947728f6295cf0bb80e89837b4a3dc02e
+size 1020

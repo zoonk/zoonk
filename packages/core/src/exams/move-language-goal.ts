@@ -13,7 +13,7 @@ import {
 import { loadGoalViews } from "../goals/_utils/goal-view";
 import { type GoalView } from "../goals/goal-contract";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { toIsoDate } from "../plans/planner/plan-calendar";
+import { toIsoDate } from "../plans/path/plan-date";
 import { getSession } from "../users/get-session";
 import { detectLanguageExam } from "./language-exam";
 
@@ -44,7 +44,6 @@ async function replaceWithExamGoal({
 
   await insertGoalWithPlan(tx, {
     card: getCardPlace(goal),
-    dailyMinutes: goal.dailyMinutes,
     draft: {
       details: { ...details, examName, examTarget: "score" },
       kind: "exam",
@@ -55,7 +54,7 @@ async function replaceWithExamGoal({
       title: examName,
     },
     id,
-    input: { studyTime: goal.studyTime ?? undefined, timeZone: goal.timezone ?? undefined },
+    input: { timeZone: goal.timezone ?? undefined },
     replacesGoal: goal,
     testedLanguage: null,
     userId: goal.userId,

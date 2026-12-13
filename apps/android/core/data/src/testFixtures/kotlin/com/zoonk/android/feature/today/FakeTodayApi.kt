@@ -8,7 +8,6 @@ import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MistakeListAvailability
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
@@ -48,13 +47,6 @@ class FakeTodayApi(
         return (if (answers.size > 1) answers.removeAt(0) else answers.single())()
     }
 
-    override suspend fun brainPower(session: AuthenticatedSession): Long? = null
-
-    override suspend fun prepareLessons(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) = Unit
-
     override suspend fun mistakes(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -77,9 +69,6 @@ class FakeTodayApi(
         resumeFailure?.let { throw it }
     }
 
-    /** The quotes insight answers sent, in order. */
-    val insightQuotes = mutableListOf<String?>()
-
     /** What an insight answer comes back as; the answered insight when null. */
     var insightAnswer: MemoryInsight? = null
 
@@ -90,22 +79,9 @@ class FakeTodayApi(
     override suspend fun answerInsight(
         session: AuthenticatedSession,
         insightId: UUID,
-        accepted: Boolean,
-        quote: String?,
     ): MemoryInsight {
-        insightQuotes += quote
         insightGate?.await()
         insightFailure?.let { throw it }
-        return insightAnswer
-            ?: decodeFixture("memory-insight", "id" to insightId.toString(), "status" to if (accepted) "accepted" else "dismissed")
+        return insightAnswer ?: decodeFixture("memory-insight", "id" to insightId.toString(), "status" to "accepted")
     }
-
-    /** The answer a suggested goal's Start or Not now saves; held as long as it suspends. */
-    var suggestedGoalAnswer: suspend (UUID, Boolean) -> SuggestedGoal = { _, _ -> error("Not used") }
-
-    override suspend fun answerSuggestedGoal(
-        session: AuthenticatedSession,
-        suggestionId: UUID,
-        accepted: Boolean,
-    ): SuggestedGoal = suggestedGoalAnswer(suggestionId, accepted)
 }

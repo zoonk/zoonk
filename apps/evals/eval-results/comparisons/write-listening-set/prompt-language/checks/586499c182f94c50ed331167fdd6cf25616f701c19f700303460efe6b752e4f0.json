@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-computing-lecture-spoken-notation",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:aa86b9d659d3208daf791b956d568c0397fe3ceb0990bbadb1a581e3122cdad1
+size 205

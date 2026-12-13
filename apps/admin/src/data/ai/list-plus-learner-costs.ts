@@ -56,8 +56,8 @@ async function loadMonthlyPrices(): Promise<Record<PlusBilling, number> | null> 
   };
 }
 
-export const listPlusLearnerCosts = cacheAdminData(async () => {
-  const since = await getAiSpendMonthStart();
+export const listPlusLearnerCosts = cacheAdminData(async (timeZone: string) => {
+  const since = await getAiSpendMonthStart(timeZone);
 
   const [rows, prices] = await Promise.all([
     prisma.$queryRaw<PlusLearnerRow[]>`

@@ -36,4 +36,7 @@ async function createGooglePlayNotification(request: NextRequest) {
   return new Response(null, { status: 204 });
 }
 
-export const POST = withApiErrorBoundary(createGooglePlayNotification);
+export const POST = withApiErrorBoundary(
+  "/v1/subscriptions/google/notifications",
+  createGooglePlayNotification,
+);

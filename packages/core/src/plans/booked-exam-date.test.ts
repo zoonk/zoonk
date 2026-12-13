@@ -4,7 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const citation = { passage: "", sourceId: "notice" };
@@ -37,7 +37,7 @@ async function plannedExam(examDay: "booked" | "official") {
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
   return saved.targetDate?.toISOString().slice(0, 10) ?? null;

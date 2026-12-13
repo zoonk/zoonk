@@ -40,13 +40,13 @@ function prepareAppleUnion({
   resolve,
   isTagged,
   schemas,
-  swiftDispatchOverrides,
+  checkpoint,
 }: {
   node: Node;
+  checkpoint: unknown;
   resolve: Resolve;
   isTagged: (node: Node) => boolean;
   schemas: Node;
-  swiftDispatchOverrides: Set<unknown>;
 }) {
   const variants = node.oneOf ?? node.anyOf;
 
@@ -57,7 +57,7 @@ function prepareAppleUnion({
   const tagged = isTagged(node);
   const branches = closedObjects(variants, resolve);
 
-  if (!tagged && !swiftDispatchOverrides.has(node) && hasOverlappingBranches(branches)) {
+  if (!tagged && node !== checkpoint && hasOverlappingBranches(branches)) {
     const name = Object.keys(schemas).find((key) => schemas[key] === node);
 
     throw new Error(
@@ -82,14 +82,8 @@ export function openAppleResponses({
   isTagged: (node: Node) => boolean;
   schemas: Node;
 }) {
-  const swiftDispatchOverrides = new Set([
-    schemas.StudyDay,
-    schemas.StudyCheckpoint,
-    schemas.StudyCheckpointRef,
-  ]);
-
   for (const node of responseNodes) {
-    prepareAppleUnion({ isTagged, node, resolve, schemas, swiftDispatchOverrides });
+    prepareAppleUnion({ checkpoint: schemas.StudyCheckpoint, isTagged, node, resolve, schemas });
   }
 
   for (const node of responseNodes) {

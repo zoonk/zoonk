@@ -5,12 +5,11 @@ import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/b
 import { type UsageDecision } from "../../entitlements/contract";
 import { getCertificateLanguage } from "../../exams/language-exam";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
 import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
-import { fromIsoDate } from "../../plans/planner/plan-calendar";
+import { fromIsoDate } from "../../plans/path/plan-date";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
@@ -19,7 +18,8 @@ import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
-import { newPlanSettings } from "./new-plan-settings";
+import { findActiveGoalId } from "./goal-view";
+import { newPathSettings } from "./new-plan-settings";
 
 export type CourseGoalOrigin = {
   audience?: Goal["audience"];
@@ -45,17 +45,18 @@ function toCardColumns(card?: CardPlace) {
 type GoalRecord = {
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
-  dailyMinutes: number;
+
   draft: GoalDraft;
   id: string;
-  input: Pick<GoalCreateInput, "studyDays" | "studyTime" | "timeZone">;
+  input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
   testedLanguage: string | null;
   userId: string;
 };
 
 type NewGoalRecord = GoalRecord & {
-  input: GoalCreateInput;
+  input: Partial<GoalCreateInput>;
+  select: boolean;
   /** Material a request sent for its main goal, read only when the goal's card kept none. */
   sentSourceIds?: readonly string[];
   viewer: EntitlementViewer;
@@ -67,7 +68,7 @@ export async function insertGoalWithPlan(
   {
     card,
     courseStart,
-    dailyMinutes,
+
     draft,
     id,
     input,
@@ -82,7 +83,6 @@ export async function insertGoalWithPlan(
     replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
   },
 ): Promise<void> {
-  const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
   const { examSubjects, ...details } = draft.details ?? {};
   const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
 
@@ -112,7 +112,7 @@ export async function insertGoalWithPlan(
       audience: courseStart ? courseStart.audience : audience,
       audienceChoice,
       contentCountry: country.contentCountry,
-      dailyMinutes,
+
       details: {
         ...withoutCoreDetails(details),
         ...getCountryDetails(country, details),
@@ -131,9 +131,9 @@ export async function insertGoalWithPlan(
       prompt: draft.prompt,
       replacesGoalId,
       sourceCourseId: courseStart?.sourceCourseId,
-      studyTime: input.studyTime,
+
       subjectIsDiscipline,
-      targetDate: draft.targetDate ? fromIsoDate(draft.targetDate) : null,
+      targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
       targetLanguage:
         (examBlueprintId ? testedLanguage : null) ??
         draft.targetLanguage ??
@@ -148,28 +148,17 @@ export async function insertGoalWithPlan(
   await saveDraftReadingScript(tx, { draft, userId });
 
   await tx.plan.create({
-    data: {
-      goalId: id,
-      settings: newPlanSettings({
-        dailyMinutes,
-        examSubjects,
-        kind: draft.kind,
-        studyDays: input.studyDays,
-        timeZone,
-      }),
-    },
+    data: { goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) },
   });
 }
 
 async function pauseGoal(
   tx: TransactionClient,
-  { goalId, userId }: { goalId?: string; userId: string },
+  { goalId, userId }: { goalId: string; userId: string },
 ): Promise<void> {
-  const goal = goalId
-    ? await tx.goal.findFirst({
-        where: { id: goalId, kind: { not: "explain" }, status: "active", userId },
-      })
-    : null;
+  const goal = await tx.goal.findFirst({
+    where: { id: goalId, kind: { not: "explain" }, status: "active", userId },
+  });
 
   if (goal) {
     await saveMetadataInTransaction(tx, { goal, input: { status: "paused" }, userId });
@@ -238,7 +227,7 @@ async function linkMaterial(
 }
 
 /**
- * Claims the goal in its own write, under the plan→user lock, so the claim's active-goal count is
+ * Claims the goal in its own write, under the learner lock, so the claim's active-goal count is
  * the one the insert sees and a refused start charges nothing and leaves the goal it would have
  * paused active. The same lock makes the card lookup and the insert one step, so a card confirmed
  * twice, at once or after a lost response, gets the goal the first confirm made.
@@ -249,8 +238,10 @@ export async function createGoal(
   const { draft, id, input, sentSourceIds = [], userId, viewer } = record;
   const isExplanation = draft.kind === "explain";
 
+  const pauseGoalId = record.select && !isExplanation ? input.pauseGoalId : undefined;
+
   return writeLearnerChange<UsageDecision, UsageDecision | { goalId: string; status: "existing" }>(
-    { planInputs: true, userId },
+    { ...(pauseGoalId && { goalIds: [pauseGoalId], planInputs: true }), userId },
     async (transaction) => {
       if (record.courseStart) {
         const goals = await getCourseGoalIds(transaction, userId);
@@ -269,8 +260,8 @@ export async function createGoal(
         return unchanged({ goalId, status: "existing" });
       }
 
-      if (!isExplanation) {
-        await pauseGoal(transaction, { goalId: input.pauseGoalId, userId });
+      if (pauseGoalId) {
+        await pauseGoal(transaction, { goalId: pauseGoalId, userId });
       }
 
       const claims = [
@@ -296,6 +287,14 @@ export async function createGoal(
         userId,
       });
 
+      if (record.select) {
+        const activeGoalId = isExplanation
+          ? ((await findActiveGoalId(userId, undefined, transaction)) ?? id)
+          : id;
+
+        await setActiveGoal(transaction, { activeGoalId, userId });
+      }
+
       return decision;
     },
   );
@@ -318,16 +317,4 @@ export async function setActiveGoal(
   });
 
   return true;
-}
-
-export async function selectCreatedGoal({
-  activeGoalId,
-  userId,
-}: {
-  activeGoalId: string;
-  userId: string;
-}): Promise<void> {
-  await writeLearnerChange({ planInputs: true, userId }, async (tx) =>
-    (await setActiveGoal(tx, { activeGoalId, userId })) ? null : unchanged(null),
-  );
 }

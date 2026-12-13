@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-biology-beginner-deep",
-  "challenger": {
-    "costUsd": 0.07028825,
-    "durationMs": 146528.925375,
-    "hash": "ee28727533a36a10fc81f7ed2c2ab4fe0107b5cfb95293c3651a03fcc37ec93a",
-    "systemPromptHash": "245c358b957b37cd81aa3ae6b896adc4beba96f94646f17f3389ab23f66175a0",
-    "userPromptHash": "dea69ec5d27d0aabc8f97bb8bdc307cc04a3fe0d482eb0d1f2bcfe9b569071e0"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:eb11f21b427d18c7dde2f35dad76ff731f42db35c6f3e4b42c00be226ce72f32
+size 438

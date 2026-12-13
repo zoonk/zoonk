@@ -1,10 +1,11 @@
 import { type UsageKind, prisma } from "@zoonk/db";
 import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
+import { writeAnaPhasedExam } from "@zoonk/db/prisma/seed/learners/personas/ana-phased-exam";
 import { buildPedroNarrowGoal } from "@zoonk/db/prisma/seed/learners/personas/pedro-narrow";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getUsageRule } from "../entitlements/limits";
-import { parsePlanGraph } from "../plans/planner/plan-state";
-import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
+import { parsePlanGraph } from "../plans/path/plan-state";
+import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-rules";
 import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
 
 function isSeedLanguage(language: string): language is SeedLanguage {
@@ -22,8 +23,6 @@ export const SCENARIO_STATES = [
   "onboarding-level",
   "plan-building",
   "lesson-writing",
-  "day-done",
-  "rest-day",
   "mock-ready",
   "mock-in-progress",
   "mock-answered",
@@ -32,6 +31,8 @@ export const SCENARIO_STATES = [
   "maps-used-up",
   "foreign-exam",
   "narrow-goal",
+  "notice-unconfirmed",
+  "phased-exam",
 ] as const;
 
 export type ScenarioState = (typeof SCENARIO_STATES)[number];
@@ -137,7 +138,14 @@ export async function writeScenarioState({
   userId,
 }: {
   goalId: string;
-  state: "reveal" | "placement" | "lessons-used-up" | "maps-used-up" | "narrow-goal";
+  state:
+    | "reveal"
+    | "placement"
+    | "lessons-used-up"
+    | "maps-used-up"
+    | "narrow-goal"
+    | "notice-unconfirmed"
+    | "phased-exam";
   userId: string;
 }): Promise<void> {
   if (state === "reveal") {
@@ -153,6 +161,20 @@ export async function writeScenarioState({
 
   if (state === "narrow-goal") {
     await makeGoalNarrow(goalId);
+    return;
+  }
+
+  if (state === "phased-exam") {
+    await writeAnaPhasedExam(prisma, { goalId, userId });
+    return;
+  }
+
+  if (state === "notice-unconfirmed") {
+    await prisma.goal.update({
+      data: { researchUploadReason: "unverified" },
+      where: { id: goalId },
+    });
+
     return;
   }
 

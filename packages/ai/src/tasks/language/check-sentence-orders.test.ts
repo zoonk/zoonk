@@ -55,14 +55,18 @@ describe(checkSentenceOrders, () => {
       targetLanguage: "en",
     });
 
-    expect(sameLanguage.systemPrompt).toBe("Review US English.\nOne language.\n");
+    expect(sameLanguage.systemPrompt.match(/US English|Português Brasileiro/gu)).toStrictEqual([
+      "US English",
+    ]);
+
     expect(sameLanguage.data).toStrictEqual(sameLanguageVerdicts);
     expect(sameLanguage.userPrompt).toContain('sentenceCandidates: ["In many places plants grow"]');
     expect(sameLanguage.userPrompt).not.toContain("translation");
 
-    expect(bilingual.systemPrompt).toBe(
-      "Review US English.\nTranslations in Português Brasileiro too.\n",
-    );
+    expect(bilingual.systemPrompt.match(/US English|Português Brasileiro/gu)).toStrictEqual([
+      "US English",
+      "Português Brasileiro",
+    ]);
 
     expect(bilingual.data).toStrictEqual(bilingualVerdicts);
 

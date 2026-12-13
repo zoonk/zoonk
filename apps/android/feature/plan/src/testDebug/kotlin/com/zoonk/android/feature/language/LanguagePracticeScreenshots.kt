@@ -93,7 +93,7 @@ class LanguagePracticeScreenshots {
                 cache,
             )
 
-        fun alphabet(pending: Boolean) = LanguageUnitsAlphabet(null, UUID.randomUUID(), 10, pending, "Hiragana")
+        fun alphabet(pending: Boolean) = LanguageUnitsAlphabet(null, UUID.randomUUID(), pending, "Hiragana")
         val words = LanguageTodayPronunciation(3, listOf("hola", "gracias", "perro"))
 
         compose.setContent {

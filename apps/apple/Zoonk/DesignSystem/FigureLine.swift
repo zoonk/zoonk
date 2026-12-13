@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Main's `BigQuantity` in a sentence: the strong run (Markdown `**…**`) is the figure, in `figure`
-/// and the foreground color, and the rest are muted words beside it ("**16%** prepared", "**347**
-/// days left"), so a translation places the number where its language does.
+/// and the foreground color, and the rest are muted words beside it at the quantity's unit size
+/// ("**16%** prepared", "**347** days left"), so a translation places the number where its language
+/// does.
 struct FigureLine: View {
   let text: AttributedString
   var figure: TypeStyle = .momentReadout
@@ -20,7 +21,8 @@ struct FigureLine: View {
     environment.dynamicTypeSize = dynamicTypeSize
     environment.legibilityWeight = legibilityWeight
     let figureFont = figure.font(in: environment)
-    let wordsFont = TypeStyle.smallButton.font(in: environment)
+    let wordsFont = BigQuantity.unitFont(
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, beside: figure)
 
     return text.runs[\.inlinePresentationIntent].reduce(Text(verbatim: "")) { line, run in
       let (intent, range) = run

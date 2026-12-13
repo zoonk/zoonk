@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.mistakes
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -23,8 +22,6 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.player.SessionSteps
-import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.feature.practice.IDEAS_LESSON
 import com.zoonk.android.feature.practice.asksZu
 import com.zoonk.android.feature.practice.signedInApp
@@ -126,7 +123,6 @@ class MistakePracticeScreenshots {
         },
         hasMorePractice: Boolean = false,
         block: Boolean = false,
-        steps: SessionSteps = com.zoonk.android.feature.practice.UnusedSessionSteps,
         finish: suspend (com.zoonk.api.models.MistakePracticeFinishInput) -> com.zoonk.api.models.MistakePracticeCompletion = {
             completion(correct = 1, total = 2, hasMorePractice = hasMorePractice)
         },
@@ -161,8 +157,7 @@ class MistakePracticeScreenshots {
                     cache,
                     api,
                     key = PracticeKey(goalId = null, blockId = java.util.UUID.randomUUID()),
-                    sessionId = java.util.UUID.randomUUID(),
-                    steps = steps,
+                    leadsOn = true,
                 )
             } else {
                 practiceViewModel(cache, api)
@@ -192,7 +187,6 @@ class MistakePracticeScreenshots {
         name: String,
         dark: Boolean = false,
         retried: Boolean = false,
-        steps: SessionSteps = com.zoonk.android.feature.practice.UnusedSessionSteps,
         play: () -> Unit = {},
     ) {
         val api = FakeMistakesApi(practice(), finish = { throw ApiException(ApiError.Network) })
@@ -206,8 +200,7 @@ class MistakePracticeScreenshots {
                 cache,
                 api,
                 key = PracticeKey(goalId = null, blockId = java.util.UUID.randomUUID()),
-                sessionId = java.util.UUID.randomUUID(),
-                steps = steps,
+                leadsOn = true,
             )
         viewModel.beginEmpty()
         if (retried) {
@@ -238,11 +231,6 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneEmptyBlockRetried() = emptyBlock("phone-empty-block-retried", retried = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneEmptyBlockContinueFailed() =
-        emptyBlock("phone-empty-block-continue-failed", retried = true, steps = FailingSessionContinuation(), play = ::failContinue)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -466,22 +454,6 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun needsUpdateBlock() = show("needs-update-block", entry = unplayableLessonEntry(), block = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun needsUpdateBlockContinueFailed() =
-        show(
-            "needs-update-block-continue-failed",
-            entry = unplayableLessonEntry(),
-            block = true,
-            steps = FailingSessionContinuation(),
-            play = ::failContinue,
-        )
-
-    private fun failContinue() {
-        rule.onNodeWithText(appString(R.string.mistakes_practice_done)).tapForRender()
-        rule.onNodeWithText(appString(R.string.player_next_step_failed)).assertIsDisplayed()
-    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

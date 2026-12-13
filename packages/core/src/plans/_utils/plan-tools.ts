@@ -13,9 +13,11 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
+import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { type PlanToolView } from "../plan-view-contract";
-import { type PlanGraph, type PlanSettings } from "../planner/plan-state";
-import { type PlanReadContext } from "./plan-read-projection";
+import { type PlanReadItem } from "./plan-read-projection";
+
+type ToolItem = Pick<PlanReadItem, "chapterId" | "phase" | "status">;
 
 export type PlanTool = {
   chapterIds: string[];
@@ -28,7 +30,7 @@ export type PlanTool = {
 
 const LEFT_OUT: ReadonlySet<PlanItemStatus> = new Set(["skipped", "testedOut"]);
 
-function getPlanChapters(items: PlanReadContext["items"]) {
+function getPlanChapters(items: readonly ToolItem[]) {
   const phaseByChapter = items
     .filter((item) => !LEFT_OUT.has(item.status))
     .reduce(
@@ -84,7 +86,7 @@ export async function loadPlanTools({
 }: {
   currentPhase: number | null;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
-  items: PlanReadContext["items"];
+  items: readonly ToolItem[];
 }): Promise<PlanTool[]> {
   if (!(await goalUsesTools(goal))) {
     return [];

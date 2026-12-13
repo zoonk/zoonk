@@ -37,6 +37,7 @@ function subject(name: string, group: string, passage: string) {
     group,
     matrix: [],
     name,
+    onlyFor: [],
     otherGroups: [],
     partOf: null,
     passages: cite(passage),

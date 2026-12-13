@@ -25,20 +25,6 @@ export function read() {
   });
 }
 
-/** What the document shows at a point: one element everywhere, or one per point. */
-type Hit = Element | null | ((x: number, y: number) => Element | null);
-
-let hit: Hit = null;
-let hitStack: Element[] = [];
-
-export function setHit(value: Hit) {
-  hit = value;
-}
-
-export function setHitStack(elements: Element[]) {
-  hitStack = elements;
-}
-
 /** jsdom set up as a page the probe reads: boxes, fonts, a canvas, what shows at a point. */
 export function setUpProbeDom(
   textInk: (text: string) => {
@@ -115,15 +101,9 @@ export function setUpProbeDom(
 
     Object.defineProperty(document, "fonts", { configurable: true, value: [] });
 
-    Object.defineProperty(document, "elementFromPoint", {
-      configurable: true,
-      value: (x: number, y: number) => (typeof hit === "function" ? hit(x, y) : hit),
-    });
+    Object.defineProperty(document, "elementFromPoint", { configurable: true, value: () => null });
 
-    Object.defineProperty(document, "elementsFromPoint", {
-      configurable: true,
-      value: () => hitStack,
-    });
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: () => [] });
 
     // After the mocks, so the helpers' canvas is the one that draws colors.
     installPageHelpers();
@@ -132,7 +112,5 @@ export function setUpProbeDom(
   afterEach(() => {
     vi.restoreAllMocks();
     document.body.replaceChildren();
-    hit = null;
-    hitStack = [];
   });
 }

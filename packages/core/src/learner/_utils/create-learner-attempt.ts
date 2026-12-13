@@ -1,5 +1,6 @@
 import {
   type Attempt,
+  type BuddyGlasses,
   type Mistake,
   type MistakeCause,
   type TransactionClient,
@@ -19,10 +20,14 @@ export function createLearnerAttempt({
   input: LearnerAnswer;
   transaction?: TransactionClient;
 }) {
+  const answer = Object.fromEntries(
+    Object.entries(input.answer).filter(([key]) => key !== "earnedGlasses"),
+  );
+
   return transaction.attempt.create({
     data: {
       ...(input.attemptId && { id: input.attemptId }),
-      answer: input.answer,
+      answer,
       answeredAt,
       durationMs: input.graded.durationMs,
       evidence: input.evidence ?? null,
@@ -47,6 +52,7 @@ export function writeAttemptAttribution({
   attempt,
   cause,
   fixedMistakeIds,
+  glasses,
   notebookMistake,
   replayed,
   transaction,
@@ -54,6 +60,7 @@ export function writeAttemptAttribution({
   attempt: Attempt;
   cause: MistakeCause | null;
   fixedMistakeIds: string[];
+  glasses: BuddyGlasses | null;
   notebookMistake?: Pick<Mistake, "id" | "attemptId">;
   replayed: boolean;
   transaction: TransactionClient;
@@ -69,6 +76,7 @@ export function writeAttemptAttribution({
   const mockReplay = Boolean(attempt.mockExamId && replayed);
 
   const recorded = {
+    ...(glasses && { earnedGlasses: glasses }),
     ...(fixedMistakeIds.length > 0 || "fixedMistakeIds" in answer ? { fixedMistakeIds } : {}),
     ...(mockMistakeId ? { mockMistakeId } : {}),
     ...(mockReplay ? { mockReplay } : {}),

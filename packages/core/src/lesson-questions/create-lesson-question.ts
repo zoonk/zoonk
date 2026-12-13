@@ -1,6 +1,6 @@
 import { type LessonQuestionContextSnapshot } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -12,10 +12,11 @@ import {
 import { type UsageDecision } from "../entitlements/contract";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { grantGlasses } from "../milestones/grant-glasses";
 import { type MissionMomentView } from "../sessions/completion-contract";
-import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
 import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
+import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { admitQuestion } from "./_utils/admit-question";
 import { toDatabaseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { ensureTutorThread } from "./_utils/ensure-tutor-thread";
@@ -222,6 +223,8 @@ async function persistLessonQuestion({
     if (admission.status !== "admitted") {
       return unchanged(admission);
     }
+
+    await grantGlasses(transaction, { glasses: "diamond", userId });
 
     const event = getTutorAskedEvent({ input, subject, suggestion: asked.suggestion });
     after(() => trackLearnerEvents({ events: [event], userId }));

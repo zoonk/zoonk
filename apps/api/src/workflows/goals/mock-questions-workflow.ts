@@ -2,6 +2,7 @@ import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-qu
 import { safeAsync } from "@zoonk/utils/error";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRunToken } from "../_shared/run-token";
+import { reportFromWorkflow, settle } from "../_shared/workflow-report";
 import { endFollowUpStep } from "../follow-ups/steps/follow-up-steps";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { writeMockWritingPrompts } from "../sessions/writing-prompt-workflow";
@@ -12,7 +13,6 @@ import {
   checkMockSupplyStep,
   listExamSupplyGoalsStep,
   listMockPrepWritesStep,
-  reportMockSupplyFailureStep,
 } from "./steps/mock-question-steps";
 
 type SupplyRequest = {
@@ -49,17 +49,10 @@ async function prepareSets({
     writes: supply.writes,
   });
 
-  const stored = await Promise.allSettled(
+  const stored = await settle(
+    "mockItemSets",
     sets.map((target) =>
       prepareItemSet({ goalId, target, wait: supply.later ? "later" : "learner", workflowRunId }),
-    ),
-  );
-
-  await Promise.all(
-    stored.flatMap((result) =>
-      result.status === "rejected"
-        ? [reportMockSupplyFailureStep({ error: result.reason, workflowRunId })]
-        : [],
     ),
   );
 
@@ -89,7 +82,7 @@ async function preparePaperSets({
       prepareSets({ goalId, supply, workflowRunId }),
     );
   } catch (error) {
-    await reportMockSupplyFailureStep({ error, workflowRunId });
+    await reportFromWorkflow("Preparing a mock paper failed", { error });
     return false;
   }
 }
@@ -143,7 +136,7 @@ async function writePaper({
   );
 
   if (questions.error) {
-    await reportMockSupplyFailureStep({ error: questions.error, workflowRunId });
+    await reportFromWorkflow("Preparing a mock paper failed", { error: questions.error });
   }
 
   const { data, error } = await safeAsync(() =>
@@ -151,15 +144,16 @@ async function writePaper({
   );
 
   if (error) {
-    await reportMockSupplyFailureStep({ error, workflowRunId });
+    await reportFromWorkflow("Preparing a mock paper failed", { error });
   }
 
   const [left] = data?.papers ?? [];
   const asked = countQuestions(supply);
 
   // Writing that doesn't shorten a paper would be paid for again on every later pass. A paper a
-  // learner waits on is written before the scheduled papers the planner reserves first, which can
-  // take what was just written for it, so only papers written ahead are measured this way.
+  // learner waits on is written before the papers written ahead, which the planner reserves first
+  // and which can take what was just written for it, so only papers written ahead are measured
+  // this way.
   if (
     supply.later &&
     questions.data?.written &&
@@ -167,9 +161,8 @@ async function writePaper({
     asked > 0 &&
     countQuestions(left) >= asked
   ) {
-    await reportMockSupplyFailureStep({
-      error: new Error(`Mock paper ${supply.key} is as short after its questions were written`),
-      workflowRunId,
+    await reportFromWorkflow("A mock paper is as short after its questions were written", {
+      details: { paper: supply.key },
     });
   }
 

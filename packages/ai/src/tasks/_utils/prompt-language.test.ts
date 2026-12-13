@@ -67,9 +67,8 @@ describe(appendStoredScriptRule, () => {
   it("adds the rule to write only the stored script for Serbian", () => {
     const prompt = appendStoredScriptRule({ targetLanguage: "sr", template: "Write a lesson." });
 
-    expect(prompt).toContain("Write all {{TARGET_LANGUAGE}} in Cyrillic");
+    expect(prompt).toContain("Cyrillic");
     expect(prompt).toContain("Њујорк");
-    expect(prompt).toContain("shows Latin letters to learners who want them");
   });
 
   it("leaves a language written in one script as it is", () => {

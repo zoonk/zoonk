@@ -1,109 +1,52 @@
 import SwiftUI
 
-func studyBlockOptionsLabel(_ block: StudyBlock) -> Text {
-  Text("More options for \(block.displayTitle)", tableName: "Today")
-}
-
-/// What a skip takes off the day, named as its screen names it (main's `SkipNoun`), so "this"
-/// never reads as one question.
-enum StudySkipNoun: Equatable, Sendable {
-  case call, challenge, lesson, practice, review, unitCall, writing
-
-  init(_ block: StudyBlock) {
-    // A unit's call skipped is settled: it doesn't come back another day.
-    if block.checkpoint?.unitCall != nil {
-      self = .unitCall
-    } else if block.isCall {
-      self = .call
-    } else if block.challenge != nil {
-      self = .challenge
-    } else if block.fullReview {
-      self = .review
-    } else {
-      self =
-        switch block.kind {
-        case .checkpoint: .challenge
-        case .learn: .lesson
-        case .practice: .practice
-        case .produce: .writing
-        case .review: .review
-        }
-    }
-  }
-}
-
-struct StudySkipButton: View {
-  let noun: StudySkipNoun
-  var putBack = false
-  let action: () -> Void
-
-  var body: some View {
-    Button(action: action) {
-      if putBack {
-        Label {
-          Text("Put back today", tableName: "Today")
-        } icon: {
-          Image(systemName: "calendar.badge.plus")
-        }
-      } else {
-        Label {
-          skipLabel
-        } icon: {
-          Image(systemName: "calendar.badge.minus")
-        }
-      }
-    }
-  }
-
-  private var skipLabel: Text {
-    switch noun {
-    case .call:
-      Text("Skip this call for today", tableName: "Today")
-    case .challenge:
-      Text("Skip this challenge for today", tableName: "Today")
-    case .lesson:
-      Text("Skip this lesson for today", tableName: "Today")
-    case .practice:
-      Text(
-        "Skip this practice for today", tableName: "Today",
-        comment: "A menu item that takes a practice block off today's study plan.")
-    case .review:
-      Text(
-        "Skip this review for today", tableName: "Today",
-        comment: "A menu item that takes a review block off today's study plan.")
-    case .unitCall:
-      Text(
-        "Skip this call", tableName: "Today",
-        comment:
-          "A menu item that skips the short live call after a unit. It doesn't come back another day."
-      )
-    case .writing:
-      Text(
-        "Skip this writing for today", tableName: "Today",
-        comment:
-          "A menu item that takes a writing exercise, or an exam's written answer, off today's study plan."
-      )
-    }
-  }
-}
-
-struct StopForTodayButton: View {
+private struct StudySkipButton: View {
+  let kind: GoalStop.Kind
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
       Label {
-        Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
+        label
       } icon: {
-        Image(systemName: "stop.circle")
+        Image(systemName: "forward")
       }
+    }
+  }
+
+  /// Named as its screen names it, so "this" never reads as one question.
+  private var label: Text {
+    switch kind {
+    case .call:
+      Text("Skip this call", tableName: "Today")
+    case .trickster:
+      Text("Skip this challenge", tableName: "Today")
+    case .lesson:
+      Text("Skip this lesson", tableName: "Today")
+    case .mock:
+      Text("Skip this mock exam", tableName: "Today")
+    case .practice:
+      Text(
+        "Skip this practice", tableName: "Today",
+        comment: "A menu item that skips a set of practice questions.")
+    case .review:
+      Text(
+        "Skip this review", tableName: "Today",
+        comment: "A menu item that skips a review of what the learner studied before.")
+    case .test:
+      Text("Skip this test", tableName: "Today")
+    case .essay:
+      Text(
+        "Skip this writing", tableName: "Today",
+        comment: "A menu item that skips a writing exercise, or an exam's written answer.")
     }
   }
 }
 
 enum StudySkipSource {
-  case task(StudySkipTarget, sessionID: String? = nil)
-  case next(StudySkipRequest, sessionID: String?)
+  case task(blockID: String)
+  /// The stop Up next shows, which draws what came back itself.
+  case next(StopRequest, GoalStop, skipped: (StopSkip) -> Void)
 }
 
 extension View {
@@ -129,11 +72,10 @@ extension View {
 
 private struct StudySkipOptions<Options: View>: ViewModifier {
   @Environment(TodayStore.self) private var today
-  @Environment(StudySessionStore.self) private var sessions
   @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var identity
   @Environment(\.isCoveredByTask) private var isCovered
-  @State private var action = VisitRequest<MutationResult<StudySkipResult>>()
+  @State private var action = VisitRequest<MutationResult<StopSkip>>()
 
   let source: StudySkipSource?
   let beforeSkip: (() async -> Bool)?
@@ -142,40 +84,36 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
   let options: Options
 
   func body(content: Content) -> some View {
-    let session = sessionResource
-    let resource = taskResource(session: session)
-    let skip = skipRequest(session: session)
+    let offer = offer
 
     content
       .disabled(action.isRunning)
       .safeAreaInset(edge: .top, spacing: 0) {
         if case .failed = action.outcome {
-          FailureLine(message: TodayMainAction.saveFailure)
+          FailureLine(message: SuggestionSaveError.message)
             .typeStyle(.note)
             .scenePadding(.horizontal)
             .padding(.vertical, 8)
         }
       }
-      .taskOptions(isShown: showsOptions || skip != nil, label: label) {
+      .taskOptions(isShown: showsOptions || offer != nil, label: label) {
         if showsOptions {
           options
             .disabled(action.isRunning)
         }
 
-        if let skip {
+        if let offer {
           Section {
-            StudySkipButton(noun: skip.noun, putBack: !skip.skipped) {
-              submit(skip, session: session)
+            StudySkipButton(kind: offer.stop.kind) {
+              skip(offer.request, kind: offer.stop.kind)
             }
             .disabled(action.isRunning)
           }
         }
       }
-      .task(
-        id: Read(
-          resource: resource.map(ObjectIdentifier.init), owner: identity.authenticatedSession)
-      ) {
-        await resource?.show()
+      // An answer invalidates Today. The task needs one read on entry, rather than one for each.
+      .task(id: isTask ? identity.authenticatedSession : nil) {
+        if isTask { await today.today.show() }
       }
       .onChange(of: isCovered) { _, covered in
         if covered { action.leave() }
@@ -184,85 +122,59 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       .onDisappear { action.leave() }
   }
 
-  private var sessionResource: Resource<StudyDay>? {
-    let id: String? =
-      switch source {
-      case .task(_, let sessionID): sessionID
-      case .next(_, let sessionID): sessionID
-      case nil: nil
-      }
-
-    return id.map { sessions.session(id: $0) }
+  private var isTask: Bool {
+    if case .task = source { true } else { false }
   }
 
-  private struct Read: Equatable {
-    let resource: ObjectIdentifier?
-    let owner: AuthenticatedSession?
-  }
-
-  // An answer invalidates the day. The task needs one read on entry and one after a skip,
-  // rather than reloading the whole day on each answer.
-  private func taskResource(session: Resource<StudyDay>?) -> (any CachedResource)? {
-    guard case .task = source else { return nil }
-    if let session { return session }
-    return today.today
-  }
-
-  private func skipRequest(session: Resource<StudyDay>?) -> StudySkipRequest? {
+  private var offer: (stop: GoalStop, request: StopRequest)? {
     switch source {
-    case .task(let target, _):
-      let todayView = today.day
-      let day = session == nil ? todayView?.session : session?.value
-      guard let day, let goalID = day.goalId ?? todayView?.goal.id,
-        let block = day.blocks.first(where: { target.matches($0, in: day, goalID: goalID) }),
-        block.skip == .offer
-      else { return nil }
-
-      return StudySkipRequest(block, on: day, goalID: goalID, timeZone: TimeZone.current.identifier)
-    case .next(let skip, _):
-      return skip
+    case .task(let blockID):
+      today.stop(blockID: blockID).flatMap { $0.stop.canSkip ? $0 : nil }
+    case .next(let request, let stop, _):
+      (stop, request)
     case nil:
-      return nil
+      nil
     }
   }
 
-  private func submit(_ skip: StudySkipRequest, session: Resource<StudyDay>?) {
+  private func skip(_ request: StopRequest, kind: GoalStop.Kind) {
     guard !action.isRunning else { return }
 
-    let owner = identity.authenticatedSession
+    let source = source
     action.run {
       if let beforeSkip, !(await beforeSkip()) { return nil }
-      guard !Task.isCancelled, identity.authenticatedSession == owner else { return nil }
+      guard !Task.isCancelled else { return nil }
 
-      let outcome = await today.setBlockSkipped(skip)
-      guard !Task.isCancelled, identity.authenticatedSession == owner else { return nil }
-      if case .obsolete = outcome { return nil }
-      guard case .done(let result) = outcome else { return outcome }
+      let result = await today.skip(request)
+      if case .obsolete = result { return nil }
+      return result
+    } then: { result in
+      guard case .done(let skip) = result else { return }
 
-      switch source {
-      case .task:
-        skip.track(result, surface: .task)
-        if result.removedBlock { return outcome }
-      case .next:
-        skip.track(result, surface: .nextStop)
-      case nil:
-        break
+      if skip.skipped {
+        UsageAnalytics.track(
+          .studyBlockSkipped(kind: kind.blockKind, surface: isTask ? .task : .nextStop))
       }
 
-      await session?.load()
-      return identity.authenticatedSession == owner ? outcome : nil
-    } then: { outcome in
-      guard case .done(let result) = outcome, result.removedBlock else { return }
-
-      if case .next = source {
-        let refreshed = session == nil ? today.freshDay?.session : session?.freshValue
-        if let refreshed, refreshed.nextBlock != nil {
-          router.playback.show(blockID: nil)
-          return
-        }
+      if case .next(_, _, let skipped) = source {
+        skipped(skip)
+      } else if let story = skip.story {
+        router.tell(story, goalID: request.goalID, next: skip.next)
+      } else {
+        router.openStudy(.today)
       }
+    }
+  }
+}
 
-      router.openStudy(.today)
+extension GoalStop.Kind {
+  var blockKind: StudyBlockKind {
+    switch self {
+    case .call, .mock, .trickster: .checkpoint
+    case .essay: .produce
+    case .lesson: .learn
+    case .practice, .test: .practice
+    case .review: .review
     }
   }
 }

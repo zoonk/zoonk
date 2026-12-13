@@ -52,6 +52,8 @@ const TAG = {
 
 const TRUE = 255;
 
+type PublishedFile = { body?: Buffer | string; location?: string; onServe?: () => void };
+
 type TestCertificate = { certificate: X509Certificate; key: KeyObject; name: string; pem: string };
 
 function inBase(value: number, base: number): number[] {
@@ -179,7 +181,7 @@ function close(server: HttpServer | HttpsServer): Promise<void> {
 
 describe(fetchCompletingChain, () => {
   const headers = { "user-agent": "ZoonkBot test" };
-  const published = new Map<string, { body?: Buffer | string; location?: string }>();
+  const published = new Map<string, PublishedFile>();
   const downloads: string[] = [];
   const leafContexts = new Map<string, SecureContext>();
 
@@ -233,6 +235,7 @@ describe(fetchCompletingChain, () => {
     caServer = createHttpServer((request, response) => {
       const file = published.get(request.url ?? "");
       downloads.push(request.url ?? "");
+      file?.onServe?.();
 
       if (file?.location) {
         response.writeHead(302, { location: file.location }).end();
@@ -289,22 +292,131 @@ describe(fetchCompletingChain, () => {
     await expect(response.text()).resolves.toBe("Edital for ZoonkBot test");
   });
 
-  it("still fails when the issuer doesn't lead to a trusted root", async () => {
-    published.set("/untrusted.crt", { body: untrustedIntermediate.certificate.raw });
+  it("completes a chain missing two certificates", async () => {
+    const lowerIntermediate = issueCertificate({
+      ca: true,
+      issuer: intermediate,
+      issuerUrl: `http://ca.example.com:${caPort}/two-hops-upper.crt`,
+      name: "Test Lower Intermediate",
+    });
+
+    published.set("/two-hops-upper.crt", { body: intermediate.certificate.raw });
+    published.set("/two-hops-lower.crt", { body: lowerIntermediate.certificate.raw });
 
     const leaf = issueLeaf({
-      dnsName: "untrusted.example.com",
-      issuer: untrustedIntermediate,
-      issuerPath: "/untrusted.crt",
+      dnsName: "two-hops.example.com",
+      issuer: lowerIntermediate,
+      issuerPath: "/two-hops-lower.crt",
     });
 
-    const url = serveLeaf({ host: "untrusted.example.com", leaf });
+    const response = await fetchLeafOnly(serveLeaf({ host: "two-hops.example.com", leaf }));
 
-    await expect(fetchLeafOnly(url)).rejects.toMatchObject({
-      cause: { code: "UNABLE_TO_GET_ISSUER_CERT" },
+    expect(response.status).toBe(200);
+  });
+
+  it("stops downloading issuers once the caller's deadline passes", async () => {
+    const deadline = new AbortController();
+
+    const lowerIntermediate = issueCertificate({
+      ca: true,
+      issuer: intermediate,
+      issuerUrl: `http://ca.example.com:${caPort}/deadline-upper.crt`,
+      name: "Deadline Lower Intermediate",
     });
 
-    expect(downloads).toContain("/untrusted.crt");
+    published.set("/deadline-upper.crt", { body: intermediate.certificate.raw });
+
+    published.set("/deadline-lower.crt", {
+      body: lowerIntermediate.certificate.raw,
+      onServe: () => deadline.abort(new Error("deadline")),
+    });
+
+    const leaf = issueLeaf({
+      dnsName: "deadline.example.com",
+      issuer: lowerIntermediate,
+      issuerPath: "/deadline-lower.crt",
+    });
+
+    const url = serveLeaf({ host: "deadline.example.com", leaf });
+
+    await expect(
+      fetchCompletingChain({ headers, lookup, signal: deadline.signal, url }),
+    ).rejects.toThrow("deadline");
+
+    expect(downloads).toContain("/deadline-lower.crt");
+    expect(downloads).not.toContain("/deadline-upper.crt");
+  });
+
+  it.each([
+    {
+      problem: "issuers that climb to a root that isn't trusted",
+      signer: () => {
+        const untrustedRoot = issueCertificate({ ca: true, name: "Other Root" });
+        published.set("/Other-Root.crt", { body: untrustedRoot.certificate.raw });
+
+        return issueCertificate({
+          ca: true,
+          issuer: untrustedRoot,
+          issuerUrl: `http://ca.example.com:${caPort}/Other-Root.crt`,
+          name: "Other Intermediate",
+        });
+      },
+    },
+    {
+      problem: "a self-signed issuer that isn't a trusted root",
+      signer: () => issueCertificate({ ca: true, name: "Self-Made Root" }),
+    },
+  ])("refuses $problem, so it can't become a trusted root", async ({ signer }) => {
+    const issuer = signer();
+    const path = `/${issuer.name.replaceAll(" ", "-")}.crt`;
+    published.set(path, { body: issuer.certificate.raw });
+
+    const host = `${issuer.name.replaceAll(" ", "-").toLowerCase()}.example.com`;
+    const leaf = issueLeaf({ dnsName: host, issuer, issuerPath: path });
+
+    await expect(fetchLeafOnly(serveLeaf({ host, leaf }))).rejects.toThrow(
+      "don't lead to a trusted root",
+    );
+
+    expect(downloads).toContain(path);
+  });
+
+  it("stops following issuers that name each other", async () => {
+    const keyA = generateKeyPairSync("ec", { namedCurve: "prime256v1" }).privateKey;
+    const keyB = generateKeyPairSync("ec", { namedCurve: "prime256v1" }).privateKey;
+
+    const cycleA = issueCertificate({
+      ca: true,
+      issuer: { ...intermediate, key: keyB, name: "Cycle B" },
+      issuerUrl: `http://ca.example.com:${caPort}/cycle-B.crt`,
+      key: keyA,
+      name: "Cycle A",
+    });
+
+    const cycleB = issueCertificate({
+      ca: true,
+      issuer: { ...intermediate, key: keyA, name: "Cycle A" },
+      issuerUrl: `http://ca.example.com:${caPort}/cycle-A.crt`,
+      key: keyB,
+      name: "Cycle B",
+    });
+
+    published.set("/cycle-A.crt", { body: cycleA.certificate.raw });
+    published.set("/cycle-B.crt", { body: cycleB.certificate.raw });
+
+    const leaf = issueLeaf({
+      dnsName: "cycle.example.com",
+      issuer: cycleA,
+      issuerPath: "/cycle-A.crt",
+    });
+
+    const downloadsBefore = downloads.length;
+
+    await expect(fetchLeafOnly(serveLeaf({ host: "cycle.example.com", leaf }))).rejects.toThrow(
+      "don't lead to a trusted root",
+    );
+
+    expect(downloads.length - downloadsBefore).toBe(3);
   });
 
   it("still checks the host name", async () => {

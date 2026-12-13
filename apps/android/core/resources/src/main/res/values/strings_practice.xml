@@ -9,7 +9,6 @@
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Next</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
-    <string name="practice_finish_now">Finish with these answers</string>
     <string name="practice_undo">Undo</string>
     <string name="practice_undo_failed">That didn\'t save. Try again.</string>
     <string name="practice_count">%1$d of %2$d</string>

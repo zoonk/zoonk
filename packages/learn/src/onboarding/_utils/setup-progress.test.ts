@@ -6,21 +6,35 @@ describe(getSetupProgress, () => {
     const before = getSetupProgress({
       current: "level",
       history: ["targetDate"],
-      view: { steps: ["level", "buddy", "placement", "schedule", "plan"] },
+      view: { steps: ["level", "buddy", "placement", "plan"] },
     });
 
     const after = getSetupProgress({
       current: "buddy",
       history: ["targetDate", "level"],
-      view: { steps: ["buddy", "schedule", "plan"] },
+      view: { steps: ["buddy", "plan"] },
     });
 
     expect(before).toStrictEqual({ current: 1, total: 4 });
     expect(after).toStrictEqual({ current: 2, total: 4 });
   });
 
+  it("ends on the plan, with no dashes for a plan no question led to", () => {
+    expect(
+      getSetupProgress({
+        current: "plan",
+        history: ["level", "buddy", "placement"],
+        view: { steps: ["plan"] },
+      }),
+    ).toStrictEqual({ current: 2, total: 3 });
+
+    expect(
+      getSetupProgress({ current: "plan", history: [], view: { steps: ["plan"] } }),
+    ).toBeNull();
+  });
+
   it("shows no dashes while a question that can add another is current or ahead", () => {
-    const steps = ["contentCountry", "purpose", "level", "targetDate", "schedule", "plan"] as const;
+    const steps = ["contentCountry", "purpose", "level", "plan"] as const;
 
     expect(
       getSetupProgress({ current: "contentCountry", history: [], view: { steps } }),
@@ -38,34 +52,24 @@ describe(getSetupProgress, () => {
       getSetupProgress({
         current: "level",
         history: ["contentCountry", "purpose"],
-        view: { steps: ["level", "role", "targetDate", "schedule", "plan"] },
+        view: { steps: ["level", "role", "plan"] },
       }),
-    ).toStrictEqual({ current: 2, total: 6 });
+    ).toStrictEqual({ current: 2, total: 5 });
   });
 
-  it("keeps an earlier question's place when a later screen opens it again", () => {
+  it("keeps a question's place when its refused answer brings it back", () => {
     expect(
       getSetupProgress({
         current: "targetDate",
-        history: ["purpose", "targetDate", "level", "schedule"],
-        view: { steps: ["schedule", "plan"] },
+        history: ["target"],
+        view: { steps: ["targetDate", "level", "plan"] },
       }),
     ).toStrictEqual({ current: 1, total: 4 });
-  });
-
-  it("adds a question the learner never saw before the screen that opened it", () => {
-    expect(
-      getSetupProgress({
-        current: "targetDate",
-        history: ["target", "level", "schedule"],
-        view: { steps: ["schedule", "plan"] },
-      }),
-    ).toStrictEqual({ current: 2, total: 4 });
   });
 });
 
 describe("profile steps", () => {
-  const steps = ["work", "tools", "conditions", "learningSupport", "schedule", "plan"] as const;
+  const steps = ["work", "tools", "conditions", "learningSupport", "plan"] as const;
 
   it("share one dash of the setup's dashes", () => {
     expect(
@@ -74,9 +78,9 @@ describe("profile steps", () => {
 
     expect(
       getSetupProgress({
-        current: "schedule",
+        current: "plan",
         history: ["level", "work", "tools", "conditions", "learningSupport"],
-        view: { steps: ["schedule", "plan"] },
+        view: { steps: ["plan"] },
       }),
     ).toStrictEqual({ current: 2, total: 3 });
   });
@@ -94,7 +98,7 @@ describe("profile steps", () => {
       getProfileProgress({
         current: "conditions",
         history: ["level"],
-        view: { steps: ["conditions", "learningSupport", "schedule", "plan"] },
+        view: { steps: ["conditions", "learningSupport", "plan"] },
       }),
     ).toStrictEqual({ canSkipAll: true, current: 1, total: 2 });
 
@@ -102,10 +106,10 @@ describe("profile steps", () => {
       getProfileProgress({
         current: "learningSupport",
         history: ["conditions"],
-        view: { steps: ["learningSupport", "schedule", "plan"] },
+        view: { steps: ["learningSupport", "plan"] },
       }),
     ).toStrictEqual({ canSkipAll: false, current: 2, total: 2 });
 
-    expect(getProfileProgress({ current: "schedule", history: [], view: { steps } })).toBeNull();
+    expect(getProfileProgress({ current: "plan", history: [], view: { steps } })).toBeNull();
   });
 });

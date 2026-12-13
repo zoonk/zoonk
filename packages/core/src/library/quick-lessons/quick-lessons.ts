@@ -130,14 +130,20 @@ export async function ensureQuickLessons({
   return toRefMap(entries);
 }
 
-/** Internal: authorize the plan's skills first; creates no rows, unlike `ensureQuickLessons`. */
+/**
+ * Internal: authorize the plan's skills first; creates no rows, unlike `ensureQuickLessons`.
+ * `standIns` answers what `ensureQuickLessons` would, for a preview of the change that creates
+ * them: a skill with no quick lesson yet gets one under the skill's own id, which no lesson has.
+ */
 export async function findQuickLessons({
   skillIds,
+  standIns = false,
 }: {
   skillIds: readonly string[];
+  standIns?: boolean;
 }): Promise<Map<string, QuickLessonRef>> {
   const skills = await prisma.skill.findMany({
-    select: { id: true, language: true, ownerId: true, visibility: true },
+    select: { id: true, language: true, name: true, ownerId: true, visibility: true },
     where: { id: { in: [...new Set(skillIds)] } },
   });
 
@@ -168,7 +174,17 @@ export async function findQuickLessons({
           candidate.identityKey === identityKey && candidate.language === skill.language,
       );
 
-      return [skill.id, lesson ? toQuickLessonRef(lesson) : null] as const;
+      if (lesson) {
+        return [skill.id, toQuickLessonRef(lesson)] as const;
+      }
+
+      const standIn = {
+        estimatedMinutes: QUICK_LESSON_MINUTES,
+        lessonId: skill.id,
+        title: getQuickLessonTitle(skill),
+      };
+
+      return [skill.id, standIns ? standIn : null] as const;
     }),
   );
 }

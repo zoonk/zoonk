@@ -6,7 +6,6 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.StepState
 import com.zoonk.android.feature.onboarding.DONE_NEXT
-import com.zoonk.android.feature.onboarding.SPEAKING_NEXT
 import com.zoonk.android.feature.onboarding.levelTestOf
 import com.zoonk.android.feature.onboarding.preparingTestOf
 import com.zoonk.api.models.LanguageLevelTest
@@ -74,7 +73,6 @@ class LevelTestTest {
         assertEquals(3f / 12, (question as LevelTestPhase.Question).progress)
         assertEquals("reading-1", question.question.id)
 
-        assertEquals(LevelTestPhase.Done, phase(LoadState.Loaded(levelTestOf(next = SPEAKING_NEXT))))
         assertEquals(LevelTestPhase.Done, phase(LoadState.Loaded(levelTestOf(next = DONE_NEXT))))
     }
 

@@ -4,13 +4,16 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
-import { preparePlacementItems, preparePlacementWeekItems } from "../goals/placement-items";
+import { startMockSupply } from "../goals/mock-questions-workflow";
+import { prepareFocusTestItems, preparePlacementItems } from "../goals/placement-items";
 import {
   listLessonFieldItemTargetsStep,
   prepareSkillFieldItems,
   readGoalField,
 } from "../goals/steps/field-items-steps";
+import { loadGoalCurriculumStep } from "../goals/steps/goal-curriculum-steps";
 import { endLessonsAskStep } from "../goals/steps/goal-lookahead-steps";
 import { startChallengeQuestions } from "./challenge-question-starts";
 import { prepareExampleLines } from "./prepare-example-lines";
@@ -21,7 +24,6 @@ import {
   selectPlanLessons,
 } from "./prepare-plan-lessons";
 import { prepareToolVersion } from "./prepare-tool-version";
-import { prepareWriting } from "./prepare-writing";
 import { writeLanguageCalls } from "./steps/language-call-steps";
 import { listLearnerVersionTargetsStep } from "./steps/personal-versions-steps";
 import {
@@ -62,7 +64,7 @@ async function preparePersonalLayer({
     listLearnerVersionTargetsStep({ goalId, lessonIds }),
   ]);
 
-  await Promise.allSettled([
+  await settle("personalLayer", [
     ...fieldItems.map((target) => prepareSkillFieldItems({ ...context, target })),
     ...versions.tools.map((target) => prepareToolVersion({ ...context, target })),
     ...versions.challenges.map((target) => prepareFieldChallenge({ ...context, target })),
@@ -89,7 +91,7 @@ async function personalizeLessons({
   preparation,
 }: {
   analytics: ContentAnalytics;
-  input: SessionPreparationInput;
+  input: PlanLessonPreparationInput;
   preparation: SessionPreparation;
 }) {
   using claim = await claimRunToken(`session-personal:${input.userId}`);
@@ -108,32 +110,11 @@ async function personalizeLessons({
   });
 }
 
-async function writeClaimQuestions({
-  analytics,
-  input,
-}: {
-  analytics: ContentAnalytics;
-  input: SessionPreparationInput;
-}) {
-  const { claimQuestions } = input;
-
-  if (!claimQuestions || claimQuestions.skillIds.length === 0) {
-    return;
-  }
-
-  const { workflowRunId } = getWorkflowMetadata();
-
-  await preparePlacementItems({
-    analytics,
-    exceptAnswered: true,
-    formats: ["tap"],
-    goalId: input.goalId,
-    skillIds: claimQuestions.skillIds,
-    workflowRunId,
-  });
-}
-
-async function writePlacementWeekQuestions({
+/**
+ * The goal's placement questions and the questions that confirm its claims are the skills' own tap
+ * questions, so one run at a time writes them: a second preparation of the same goal writes none.
+ */
+async function writePlacementQuestions({
   analytics,
   input,
 }: {
@@ -148,12 +129,21 @@ async function writePlacementWeekQuestions({
 
   const { workflowRunId } = getWorkflowMetadata();
 
-  await preparePlacementWeekItems({
-    analytics,
-    goalId: input.goalId,
-    timeZone: input.timeZone,
-    workflowRunId,
-  });
+  await prepareFocusTestItems({ analytics, goalId: input.goalId, workflowRunId });
+
+  const { claimQuestions } = input;
+
+  if (claimQuestions && claimQuestions.skillIds.length > 0) {
+    await preparePlacementItems({
+      analytics,
+      exceptAnswered: true,
+      formats: ["tap"],
+      goalId: input.goalId,
+      later: true,
+      skillIds: claimQuestions.skillIds,
+      workflowRunId,
+    });
+  }
 }
 
 async function prepareLessons({
@@ -186,10 +176,8 @@ async function prepareLessons({
     selected.then((preparation) =>
       preparation
         ? startAll([
-            prepareWriting(input),
             writeLanguageCalls({ goalId: input.goalId, userId: input.userId }),
-            writeClaimQuestions({ analytics, input }),
-            writePlacementWeekQuestions({ analytics, input }),
+            writePlacementQuestions({ analytics, input }),
           ])
         : null,
     ),
@@ -199,6 +187,16 @@ async function prepareLessons({
 
   if (!preparation) {
     return { status: "alreadyRunning" };
+  }
+
+  if (preparation.mockAhead) {
+    const curriculum = await loadGoalCurriculumStep(input.goalId);
+
+    await startMockSupply({
+      examBlueprintId: curriculum?.goal.examBlueprintId ?? null,
+      goalId: input.goalId,
+      later: true,
+    });
   }
 
   return {
@@ -214,11 +212,11 @@ export async function sessionPreparationWorkflow(
   "use workflow";
 
   const { platform, userId } = request;
-  const lessonsAskedAt = "goalId" in request ? request.lessonsAskedAt : null;
+  const { lessonsAskedAt } = request;
   const decision = await decidePreparationStep(request);
 
   if (decision.status === "skipped") {
-    if ("goalId" in request && lessonsAskedAt) {
+    if (lessonsAskedAt) {
       await endLessonsAskStep({
         askedAt: lessonsAskedAt,
         goalId: request.goalId,
@@ -233,7 +231,7 @@ export async function sessionPreparationWorkflow(
   const analytics = { distinctId: userId, goalId, platform };
 
   if (decision.status === "ready") {
-    await Promise.allSettled([
+    await settle("sessionStarts", [
       decision.listening ? startListeningSets({ analytics, goalId, userId, wait: "later" }) : null,
       ...startChallengeQuestions(decision),
     ]);
@@ -245,10 +243,7 @@ export async function sessionPreparationWorkflow(
       claimQuestions: decision.status === "ready" ? decision.claimQuestions : null,
       goalId,
       guest: decision.status === "guest",
-      guestSessionId:
-        decision.status === "guest" && "sessionId" in request ? request.sessionId : undefined,
       lessonsAskedAt,
-      timeZone: decision.timeZone,
       userId,
     },
   });

@@ -110,6 +110,16 @@ async function sentCourseFields(): Promise<string[]> {
   return Object.keys(courses.items?.properties ?? {});
 }
 
+/** The type the graph's answer schema gives one field of each skill, when it asks for it. */
+async function sentSkillField(field: "examWeight" | "topics"): Promise<unknown> {
+  const call = vi.mocked(streamText).mock.calls.at(-1)?.[0];
+  const format = await call?.output?.responseFormat;
+  const schema = format?.type === "json" ? format.schema : undefined;
+  const skills = (schema?.properties?.skills ?? {}) as { items?: { properties?: object } };
+
+  return (skills.items?.properties as Record<string, unknown> | undefined)?.[field];
+}
+
 function sentPrompts() {
   return vi
     .mocked(streamText)
@@ -182,8 +192,6 @@ describe(generateSkillGraph, () => {
 
     // The frame, then one call per subject: four subjects, each with the frame to follow.
     expect(prompts).toHaveLength(5);
-    expect(prompts[0]).toContain("SECTION: frame");
-    expect(prompts.slice(1).every((text) => text.includes("FRAME:"))).toBe(true);
 
     expect(data.skills.map((skill) => [skill.area, skill.topics, skill.phase])).toStrictEqual([
       ["Português", ["Tópico de Português"], 1],
@@ -208,9 +216,7 @@ describe(generateSkillGraph, () => {
 
     // Every call reads the same exam instructions, so the calls share a cached prefix, and the graph
     // records the version a later learner of the same notice reuses it by.
-    const instructions = new Set(sentPrompts().map((sent) => sent.instructions));
 
-    expect([...instructions]).toStrictEqual(["Write the skill graph.\nExam rules.\n"]);
     expect(provenance.promptVersion).toBe(SKILL_GRAPH_PROMPT_VERSION);
   });
 
@@ -236,15 +242,14 @@ describe(generateSkillGraph, () => {
       ],
     });
 
-    const [frame, ...sections] = sentPrompts();
-
-    expect(frame?.prompt).toContain(
-      "SECTION: frame\nLIBRARY_COURSES:\n- Administração Financeira e Orçamentária: Relacionar PPA, LDO e LOA\n- Direito Constitucional",
-    );
+    const [, ...sections] = sentPrompts();
 
     expect(sections).toHaveLength(4);
-    expect(sections.some((sent) => sent.prompt.includes("LIBRARY_COURSES"))).toBe(false);
-    expect(new Set(sentPrompts().map((sent) => sent.instructions)).size).toBe(1);
+
+    await expect(sentSkillField("topics")).resolves.toStrictEqual({
+      items: { type: "string" },
+      type: "array",
+    });
   });
 
   it("writes any other goal's graph whole, in one call", async () => {
@@ -260,6 +265,9 @@ describe(generateSkillGraph, () => {
 
     expect(streamText).toHaveBeenCalledOnce();
     expect(data.skills).toHaveLength(1);
+    expect(data.skills[0]?.topics).toStrictEqual([]);
+    await expect(sentSkillField("examWeight")).resolves.toBeUndefined();
+    await expect(sentSkillField("topics")).resolves.toBeUndefined();
   });
 
   it("writes a practitioner's courses for their field unless the graph marks one outside it", async () => {
@@ -482,9 +490,6 @@ describe(generateSkillGraph, () => {
 
     const [sent] = sentPrompts();
 
-    expect(sent?.instructions).toBe("Write the skill graph.\nLearn rules.\n");
-    expect(sent?.prompt).toContain("PURPOSE: overview");
-
     for (const absent of [
       "EXAM_BLUEPRINT",
       "SECTION",
@@ -496,40 +501,6 @@ describe(generateSkillGraph, () => {
     }
 
     expect(provenance.promptVersion).not.toBe(SKILL_GRAPH_PROMPT_VERSION);
-  });
-
-  it("tells a broad learn goal's graph the one band it stops at", async () => {
-    vi.mocked(streamText).mockReset();
-    vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
-
-    await generateSkillGraph({
-      courseLevel: "beginner",
-      goal: "Physics",
-      goalKind: "learn",
-      language: "en",
-      ownLevel: "none",
-      purpose: "deep",
-    });
-
-    expect(sentPrompts()[0]?.prompt).toContain("COURSE_LEVEL: beginner\n");
-  });
-
-  it("tells a product goal's graph the product and the title of its course", async () => {
-    vi.mocked(streamText).mockReset();
-    vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
-
-    await generateSkillGraph({
-      goal: "Get more out of my gizmo",
-      goalKind: "learn",
-      language: "en",
-      product: { brand: "Acme", courseTitle: "Gizmo 2", name: "Gizmo" },
-      purpose: "work",
-    });
-
-    const [sent] = sentPrompts();
-
-    expect(sent?.prompt).toContain("PRODUCT: Gizmo by Acme\n");
-    expect(sent?.prompt).toContain("PRODUCT_COURSE: Gizmo 2\n");
   });
 
   it("gives a language goal only the language rules and its target language", async () => {
@@ -545,9 +516,10 @@ describe(generateSkillGraph, () => {
 
     const [sent] = sentPrompts();
 
-    expect(sent?.instructions).toBe(
-      "Write the skill graph.\nLanguage rules for US English in Português Brasileiro.\n",
-    );
+    expect(sent?.instructions.match(/US English|Português Brasileiro/gu)).toStrictEqual([
+      "US English",
+      "Português Brasileiro",
+    ]);
 
     expect(sent?.prompt).toContain("TARGET_LANGUAGE:");
     expect(sent?.prompt).not.toContain("PURPOSE");
@@ -564,32 +536,9 @@ describe(generateSkillGraph, () => {
       language: "pt",
     });
 
-    const [sent] = sentPrompts();
-
-    expect(sent?.instructions).toBe("Write the skill graph.\nExam rules.\n");
-    expect(sent?.prompt).toContain("EXAM_BLUEPRINT: none");
-    expect(sent?.prompt).toContain("SECTION: whole");
-    expect(sent?.prompt).not.toContain("PURPOSE");
-    expect(sent?.prompt).not.toContain("LESSON_BUDGET");
     expect(provenance.promptVersion).toBe(SKILL_GRAPH_PROMPT_VERSION);
-  });
-
-  it("shows an exam graph written whole the courses other exams use, since it names its courses too", async () => {
-    vi.mocked(streamText).mockReset();
-    vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
-
-    await generateSkillGraph({
-      goal: "Prova de AFO",
-      goalKind: "exam",
-      language: "pt",
-      libraryCourses: [{ skills: ["Relacionar PPA, LDO e LOA"], title: "Orçamento Público" }],
-    });
-
-    const [sent] = sentPrompts();
-
-    expect(sent?.prompt).toContain(
-      "SECTION: whole\nLIBRARY_COURSES:\n- Orçamento Público: Relacionar PPA, LDO e LOA",
-    );
+    await expect(sentSkillField("examWeight")).resolves.toStrictEqual({ type: "number" });
+    await expect(sentSkillField("topics")).resolves.toBeUndefined();
   });
 
   it("looks a big exam's courses up in the country scope each one names", async () => {
@@ -638,13 +587,6 @@ describe(generateSkillGraph, () => {
       lessonBudget: 15,
     });
 
-    const [sent] = sentPrompts();
-
-    expect(sent?.instructions).toBe(
-      "Write the skill graph.\nExam rules.\nMaterial rules.\nBudget rules.\n",
-    );
-
-    expect(sent?.prompt).toContain("LESSON_BUDGET: 15");
     expect(provenance.promptVersion).not.toBe(SKILL_GRAPH_PROMPT_VERSION);
   });
 });

@@ -22,6 +22,13 @@ export function estimateCostPer1000Runs({
 }
 
 /**
+ * OpenAI's Batch API bills half the standard rate, cached input included (pricing page, 10 Dec
+ * 2026). The gateway's list carries a batch price for only some models, and batch calls go to
+ * OpenAI directly, so no gateway charge applies.
+ */
+const OPENAI_BATCH_PRICE_SCALE = 0.5;
+
+/**
  * A call the gateway's credits paid for costs what it debited. Otherwise an unknown model price
  * throws, so missing pricing cannot make a model look free.
  */
@@ -33,6 +40,10 @@ export function getCallCost({
   speed,
   usage,
 }: Omit<ModelCall, "usage"> & { prices: GatewayPrices; usage: TokenUsage }): number {
+  if (serviceTier === "batch") {
+    return OPENAI_BATCH_PRICE_SCALE * getCallCost({ modelId, prices, usage });
+  }
+
   const pricing = findServedPricing({
     findPricing: (model) => prices.models[model],
     model: modelId,

@@ -11,6 +11,12 @@ const DATASET_IMAGES_DIR = path.join(process.cwd(), "datasets", "images");
 
 const capturedImages = new AsyncLocalStorage<Map<string, Buffer>>();
 
+/**
+ * Image cases are Library scenes and course titles, which production draws as shared content, so
+ * a model that trains on prompts can draw them as it would for the Library.
+ */
+export const SHARED_LIBRARY_IMAGE = { contentScope: "shared" } as const;
+
 export function captureEvalImages<T>(run: () => Promise<T>) {
   return capturedImages.run(new Map(), run);
 }
@@ -30,17 +36,19 @@ function evalImageFile(relativePath: string) {
 }
 
 export async function saveEvalImage({
+  background,
   image,
   modelId,
   runId,
   taskId,
 }: {
+  background?: string;
   image: Uint8Array;
   modelId: string;
   runId: string;
   taskId: string;
 }): Promise<string> {
-  const { data: optimized, error } = await optimizeImage({ image: Buffer.from(image) });
+  const { data: optimized, error } = await optimizeImage({ background, image: Buffer.from(image) });
 
   if (error) {
     throw error;

@@ -4,16 +4,14 @@ import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { recordLearningEvent } from "../../stats/record-learning-event";
+import { type ProgressLock, creditActivity } from "../../stats/credit-activity";
 import { readBlockPayload } from "../block-payload";
-import { getBlockMinutes } from "../daily-goal";
 import { type FinishStudyBlockResult } from "../finish-study-block";
-import { oweDaySettlement } from "../settle-owed-session-day";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
-import { pausedBlockTiming, readFocusedBlockSeconds } from "./block-timing";
+import { getCreditedBlockMinutes, pausedBlockTiming } from "./block-timing";
 import { finishEmptyBlock, finishNeutralMoment } from "./finish-empty-block";
-import { completePlanItem, isPlanItemFinished } from "./plan-items";
-import { type ProgressLock, applySessionProgress } from "./session-progress";
+import { completePlanItem } from "./plan-items";
 import { type StudySessionRow } from "./study-session-access";
 
 type MapFinish = {
@@ -32,7 +30,7 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
   const payload = readBlockPayload(block);
   const timing = pausedBlockTiming({ block, now: lock.completedAt });
 
-  const minutes = getBlockMinutes({
+  const minutes = getCreditedBlockMinutes({
     completedAt: lock.completedAt,
     estimatedMinutes: block.estimatedMinutes ?? 0,
     startedAt: new Date(lock.completedAt.getTime() - timing.elapsedMs),
@@ -45,29 +43,32 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
     where: { id: block.id },
   });
 
-  const delta = { brainPower: 0, correctAnswers: 0, energyDelta: 0, incorrectAnswers: 0, seconds };
-
-  await applySessionProgress(tx, { completion: true, delta, lock, userId });
-
-  await recordLearningEvent(tx, {
-    ...delta,
-    contentIds: { studySessionBlockId: block.id, studySessionId: session.id },
-    endedAt: lock.completedAt,
-    goalId: session.goalId,
-    kind: "review",
-    lessonKind: "mapReview",
-    startedAt: block.startedAt ?? lock.completedAt,
+  await creditActivity(tx, {
+    lock,
+    rows: [
+      {
+        brainPower: 0,
+        contentIds: { studySessionBlockId: block.id, studySessionId: session.id },
+        correctAnswers: 0,
+        energyDelta: 0,
+        goalId: session.goalId,
+        incorrectAnswers: 0,
+        kind: "review",
+        lessonKind: "mapReview",
+        seconds,
+        startedAt: block.startedAt ?? lock.completedAt,
+        titleSnapshot: null,
+      },
+    ],
     timeZone,
-    titleSnapshot: null,
     userId,
   });
 
   const { planItemId } = payload;
 
-  const planItem =
-    planItemId && (await isPlanItemFinished(tx, { block, planItemId }))
-      ? await completePlanItem(tx, { now: lock.completedAt, planItemId, userId })
-      : null;
+  const planItem = planItemId
+    ? await completePlanItem(tx, { now: lock.completedAt, planItemId, userId })
+    : null;
 
   const storyFacts = {
     brainPower: { after: 0, before: 0 },
@@ -77,7 +78,6 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
       brainPower: 0,
       completionId: block.id,
       correct: 0,
-      seconds: readFocusedBlockSeconds(block, lock.completedAt) === null ? null : seconds,
       taskKind: block.kind,
       total: 0,
     }),
@@ -89,7 +89,7 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
     WHERE id = ${block.id}::uuid
   `;
 
-  await oweDaySettlement(tx, { block, rewardMissions: false, timeZone, userId });
+  await oweBlockCompletion(tx, { block, rewardMissions: false, timeZone, userId });
 }
 
 export async function finishMapReview({

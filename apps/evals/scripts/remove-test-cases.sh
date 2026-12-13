@@ -14,6 +14,8 @@ ROOT="apps/evals/eval-results"
 OUTPUTS_DIR="$ROOT/outputs/$TASK_ID"
 RESULTS_DIR="$ROOT/results/$TASK_ID"
 
+git lfs pull --include "$OUTPUTS_DIR,$RESULTS_DIR" --exclude ""
+
 outputs_cond=""
 results_cond=""
 for id in "${IDS[@]}"; do

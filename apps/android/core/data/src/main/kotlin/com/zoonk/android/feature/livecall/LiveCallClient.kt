@@ -151,7 +151,10 @@ class LiveConversationCalls(
         var reserved: LanguageConversationSetup? = null
         // The call holds the plan's call time from its reservation.
         val reservation =
-            cache.mutate(invalidating = setOf(DataDomain.Allowance)) { session ->
+            cache.mutate(
+                invalidating = setOf(DataDomain.Allowance),
+                explained = { CallReservation.refused(it.code, it.details) != CallReservation.Failed },
+            ) { session ->
                 owner = session
                 perform {
                     api.clients(session).language.connectLanguageConversation(conversationId, LanguageConversationConnectInput(takeover))
@@ -216,7 +219,7 @@ class LiveConversationCalls(
         turns: List<LanguageConversationTurn>,
     ): LanguageConversationObjectiveCheck? {
         val check =
-            cache.mutate { session ->
+            cache.mutate(shows = null) { session ->
                 perform {
                     api.clients(session).language.checkLanguageConversationObjectives(
                         conversationId,

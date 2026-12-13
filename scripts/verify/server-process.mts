@@ -12,7 +12,7 @@ const USER_TICKS = 11;
 const SYSTEM_TICKS = 12;
 
 /** `ps -o time=` output (`1:02.34` on macOS, `01:02:03` on Linux) in milliseconds. */
-export function parseCpuTime(text: string): number {
+function parseCpuTime(text: string): number {
   const seconds = text
     .trim()
     .split(":")
@@ -55,7 +55,7 @@ function findPort(url: URL): string | undefined {
 }
 
 /** The pid in `ss -ltnpH`'s process column: `users:(("next-server (v1",pid=4297,fd=21))`. */
-export function parseListeningPid(listing: string): number | null {
+function parseListeningPid(listing: string): number | null {
   const pid = Number(/\bpid=(?<pid>\d+)/u.exec(listing)?.groups?.pid);
   return pid > 0 ? pid : null;
 }

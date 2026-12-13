@@ -9,7 +9,7 @@ import XCTest
 /// practice with nothing open, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/UnsupportedStepShots`.
 /// With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the light phone pictures are also measured into the
-/// folder's `measured/`, as `pr:media adopt` takes a render.
+/// folder's `measured/`, as `pnpm verify:alignment` reads a render.
 @MainActor
 final class UnsupportedStepShots: XCTestCase {
   func testWritesPictures() async throws {
@@ -127,7 +127,7 @@ private struct UnsupportedStepServer: ClientTransport {
   private static let lesson = #"""
     {"status": "ready", "tutorSuggestions": [], "lesson": {
       "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers in code",
-      "description": "", "estimatedMinutes": 5, "language": "en", "canDo": null, "chapter": null,
+      "description": "", "language": "en", "canDo": null, "chapter": null,
       "level": "beginner", "skills": [], "summary": null, "targetLanguage": null,
       "readingScript": null, "scriptChoices": [], "steps": [
         {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0, \#(futureCanvas)},

@@ -1,13 +1,3 @@
-{
-  "caseId": "en-tax-deadlines-sourced",
-  "costUsd": 0.08022399999999999,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[9]\",\"keyedAnswer\":\"Sending a $400 partial payment when you cannot afford the full bill: “Must happen by April 15, 2026.”\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"The full balance is due April 15. Paying $400 by then reduces the overdue balance, but $400 is not a required installment, and Form 4868 does not defer it to October. Neither category accurately describes that specific partial payment.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[12]\",\"keyedAnswer\":\"File Form 4868 and pay $700 by April 15, then file the return and pay the rest by October 15, 2026.\",\"kind\":\"factualError\",\"workedAnswer\":\"Filing Form 4868 and paying $700 by April 15 is the best initial step offered. But the remaining $500 is also due April 15. To minimize charges, Keisha should pay it as soon as she can, not use October 15 as her payment target. October 15 is the deadline for the return only.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ba2d329d29c3a20ee2cbe5229f16ed986b7f3c22816a88c8e7910a120b57a097
+size 1145

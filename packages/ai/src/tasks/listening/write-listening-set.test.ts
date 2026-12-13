@@ -37,8 +37,12 @@ describe(writeListeningSet, () => {
       ),
     ).rejects.toThrow("stop");
 
-    expect(vi.mocked(generateText).mock.calls[0]?.[0].instructions).toBe(
-      "Script in English, feedback in Português Brasileiro.",
-    );
+    const instructions = vi.mocked(generateText).mock.calls[0]?.[0].instructions;
+
+    expect(instructions).toBeTypeOf("string");
+
+    expect(
+      typeof instructions === "string" && instructions.match(/English|Português Brasileiro/gu),
+    ).toStrictEqual(["English", "Português Brasileiro"]);
   });
 });

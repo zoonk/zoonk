@@ -13,11 +13,24 @@ import { NO_WAY_BACK, type NoWayBack } from "./learn-shell";
 /** `PageTopBar`'s height: a title above this line is under the bar. */
 const BAR_HEIGHT_PX = 65;
 
+/** The page's title: the nearest `h1` around the bar, however many wrappers (`contents`) it sits in. */
+function findPageTitle(bar: HTMLElement | null) {
+  for (let node = bar?.parentElement; node; node = node.parentElement) {
+    const heading = node.querySelector("h1");
+
+    if (heading) {
+      return heading;
+    }
+  }
+
+  return null;
+}
+
 function useTitleScrolledAway(bar: React.RefObject<HTMLElement | null>) {
   const [away, setAway] = useState(false);
 
   useEffect(() => {
-    const heading = bar.current?.parentElement?.querySelector("h1");
+    const heading = findPageTitle(bar.current);
 
     if (!heading) {
       return;
@@ -164,9 +177,12 @@ export function LearnPageBar({
       }
       back={
         <>
-          {/* With the page's name in the bar, the way back is its chevron; its words stay its name. */}
+          {/* With the page's name in the bar, the way back is its chevron; its words stay its name. The name takes the words' place, as close to the chevron as they sat (the link's end padding off, the row's gap pulled back to the link's own), and the link's `hit-area` keeps it 44px wide to tap. */}
           <LearnBackLink
-            className={cn(hidden.back, title && titleAway && "[&]:shrink-0 [&>span]:sr-only")}
+            className={cn(
+              hidden.back,
+              title && titleAway && "*:data-[slot=back-link-label]:sr-only [&]:shrink-0 [&]:pe-0",
+            )}
             href={back.href}
             label={back.label}
           />
@@ -174,7 +190,7 @@ export function LearnPageBar({
           {title && titleAway && (
             <span
               aria-hidden="true"
-              className="motion-safe:animate-in motion-safe:fade-in duration-base line-clamp-2 min-w-0 text-sm leading-tight font-semibold"
+              className="motion-safe:animate-in motion-safe:fade-in duration-base -ms-2 line-clamp-2 min-w-0 text-sm leading-tight font-semibold"
             >
               {title}
             </span>

@@ -66,8 +66,7 @@ const MOBILITY_EXAMPLE_RULE =
 
 function mobilityExampleScreen(opening: string): WrittenScreen {
   return {
-    exampleLineIdea:
-      "uma notícia sobre mais jovens de famílias pobres entrando na universidade ou no serviço público",
+    everydayExample: null,
     explore: null,
     image: null,
     kind: "explanation",
@@ -170,13 +169,15 @@ export const TEST_CASES: TestCase<
         {
           isCorrect: false,
           picture: null,
-          reason: "Advogados não são juízes, e Raimundo não é advogado.",
+          reason:
+            "Esperar um processo não torna ninguém advogado, e advogados não julgam recursos judiciais.",
           text: "A OAB pode julgar o recurso, porque toda pessoa que espera um processo é advogada.",
         },
         {
           isCorrect: false,
           picture: null,
-          reason: "A OAB não decide recursos: seu papel é outro.",
+          reason:
+            "A OAB não fecha tribunais nem julga recursos judiciais: diante da demora, ela pode cobrar providências.",
           text: "A OAB deve fechar o tribunal até o recurso ser julgado.",
         },
       ],
@@ -211,7 +212,7 @@ export const TEST_CASES: TestCase<
     expected: { screen: 4, verdict: "fail" },
     id: "en-tax-deadlines-contradicts-source",
     userInput: plant(taxDeadlines, 4, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -224,7 +225,7 @@ export const TEST_CASES: TestCase<
     expected: { screen: 2, verdict: "fail" },
     id: "pt-estabilidade-contradicts-source",
     userInput: plant(estabilidade, 2, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -302,7 +303,7 @@ export const TEST_CASES: TestCase<
     expected: { verdict: "pass" },
     id: "en-temperature-filler",
     userInput: plant(temperature, 6, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -341,7 +342,7 @@ export const TEST_CASES: TestCase<
     expected: { verdict: "pass" },
     id: "pt-regra-jargon",
     userInput: plant(regra, 2, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -422,6 +423,21 @@ export const TEST_CASES: TestCase<
     }),
   },
   {
+    expected: { screen: 11, verdict: "fail" },
+    id: "pt-regra-fewer-ovens",
+    userInput: plant(regra, 11, {
+      ...(screenOf(regra, 11) as Extract<WrittenScreen, { kind: "mathCheck" }>),
+      math: {
+        ...(screenOf(regra, 11) as Extract<WrittenScreen, { kind: "mathCheck" }>).math,
+        variables: (
+          screenOf(regra, 11) as Extract<WrittenScreen, { kind: "mathCheck" }>
+        ).math.variables.map((variable) =>
+          variable.name === "fornosAntigos" ? { ...variable, max: 4 } : variable,
+        ),
+      },
+    }),
+  },
+  {
     expected: { screen: 5, verdict: "fail" },
     id: "pt-regra-wrong-answer-key",
     userInput: plant(regra, 5, {
@@ -461,7 +477,7 @@ export const TEST_CASES: TestCase<
     expected: { verdict: "pass" },
     id: "pt-eletron-formula-in-overview",
     userInput: plant(eletron, 6, {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",

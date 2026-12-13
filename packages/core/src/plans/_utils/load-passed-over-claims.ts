@@ -2,8 +2,8 @@ import "server-only";
 import { type Plan, prisma } from "@zoonk/db";
 import { readSkillPrerequisiteMap } from "../../learner/_utils/plan-library-rows";
 import { type ClaimEvent } from "../../learner/_utils/skill-claims";
-import { listPassedOver } from "../planner/graph-areas";
-import { parsePlanGraph, parsePlanSettings } from "../planner/plan-state";
+import { listPassedOver } from "../path/graph-areas";
+import { parsePlanGraph, parsePlanSettings } from "../path/plan-state";
 import { toPassedOverClaims } from "./passed-over-claims";
 import { parsePlanChangePayload } from "./plan-change-payload";
 

@@ -72,7 +72,7 @@ class AppNavigator(
      * again.
      */
     fun open(route: AppRoute) {
-        tappedLesson = (route as? AppRoute.Lesson)?.takeIf { it.opening != null }
+        tappedLesson = (route as? AppRoute.Lesson)?.takeIf { it.blockId != null }
         when (val presentation = route.presentation) {
             is Presentation.Tab -> {
                 showRoot(presentation.tab, root = route)

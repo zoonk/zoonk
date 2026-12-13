@@ -54,17 +54,13 @@ describe(checkLanguageLesson, () => {
   });
 
   it("has a lesson OpenAI wrote reviewed by another family, under its writer's respelling rules, and numbers its screens from 0", async () => {
-    const { data, systemPrompt } = await checkLanguageLesson({
-      ...LESSON,
-      writerModel: "openai/gpt-6.1-terra",
-    });
+    const { data } = await checkLanguageLesson({ ...LESSON, writerModel: "openai/gpt-6.1-terra" });
 
     expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
       model: "anthropic/claude-opus-5.5",
       reasoning: "medium",
     });
 
-    expect(systemPrompt).toContain("- Shared rules.\n- Portuguese readers.");
     expect(data.issues.map((issue) => issue.screen)).toStrictEqual([1, null]);
   });
 

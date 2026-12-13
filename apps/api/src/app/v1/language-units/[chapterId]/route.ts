@@ -25,4 +25,4 @@ async function getLanguageUnit(
   return NextResponse.json(result.unit);
 }
 
-export const GET = withApiErrorBoundary(getLanguageUnit);
+export const GET = withApiErrorBoundary("/v1/language-units/[chapterId]", getLanguageUnit);

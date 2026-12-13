@@ -4,18 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LearningProfileApi
 import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.plan.learnerSummary
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.MissionOpens
-import com.zoonk.android.feature.session.SESSION
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.opening
 import com.zoonk.android.feature.tutor.BuddyConversation
 import com.zoonk.android.feature.tutor.BuddyConversationList
 import com.zoonk.android.feature.tutor.FakeTutorApi
@@ -30,7 +23,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.BuddyStatus
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -1,7 +1,7 @@
 import { PostList } from "@/components/post-list";
 
 const INTRO = {
-  text: "Zoonk builds you a study plan for each day, from any goal. Here's what we're building, and why.",
+  text: "Zoonk turns your goal into a plan of short lessons. Here's what we're building, and why.",
   title: "Zoonk blog",
 };
 

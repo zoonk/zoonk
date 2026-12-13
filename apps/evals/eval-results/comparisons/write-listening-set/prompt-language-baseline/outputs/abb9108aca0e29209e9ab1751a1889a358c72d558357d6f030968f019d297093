@@ -1,1 +1,3 @@
-A C1 placement test with one single-answer question and three questions that each put at least four distinct decisions or events in order. The audio alone establishes the order, and each question checks different information. A learner cannot answer by relying on a familiar sequence.
+version https://git-lfs.github.com/spec/v1
+oid sha256:abb9108aca0e29209e9ab1751a1889a358c72d558357d6f030968f019d297093
+size 284

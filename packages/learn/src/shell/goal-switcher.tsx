@@ -1,5 +1,6 @@
 "use client";
 
+import { FINAL_STRETCH_DAYS } from "@zoonk/core/exams/final-stretch/final-stretch-rules";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,22 +14,22 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { ChevronDownIcon, LayoutGridIcon, LightbulbIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useOptimistic, useSyncExternalStore, useTransition } from "react";
 import { DaysLeft } from "../_components/days-left";
-import { FactSegments } from "../_components/task-meta";
-import { useFormatDuration } from "../_utils/time-format";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
 import { type GoalKind, type WaitingGoal, WaitingOption } from "./goal-menu-row";
 import { hasNothingToSwitch } from "./goal-switch-options";
-import { MakeRoomSheet, type WaitingStart, useMakeRoom } from "./make-room-sheet";
+import { type WaitingStart, useMakeRoom } from "./make-room";
+
+const makeRoomSheet = createOnDemand(() => import("./make-room-sheet"));
 
 type SwitcherGoal = {
-  dailyMinutes: number;
   daysLeft: number | null;
   id: string;
   kind: GoalKind;
@@ -82,37 +83,29 @@ export function useGoalSwitchPending(): boolean {
   );
 }
 
-function GoalLine({ goal }: { goal: SwitcherGoal }) {
+function useGoalLine(goal: SwitcherGoal): React.ReactNode {
   const t = useExtracted("goalSwitcher");
-  const formatDuration = useFormatDuration();
+  const { daysLeft, kind, status, targetDateEstimated } = goal;
 
-  const facts = {
-    active: [t("{time} a day", { time: formatDuration(goal.dailyMinutes) })],
-    completed: [t("Finished")],
-    paused: [
-      t({
-        description: "[goal-tag] Status beside a paused goal in the goal picker.",
-        message: "Paused",
-      }),
-    ],
-  }[goal.status];
+  if (status === "completed") {
+    return t("Finished");
+  }
 
-  return (
-    <span className="text-muted-foreground text-2xs font-mono tabular-nums">
-      <FactSegments
-        extra={
-          goal.status === "active" &&
-          goal.daysLeft !== null && (
-            <DaysLeft days={goal.daysLeft} estimated={goal.targetDateEstimated} />
-          )
-        }
-        facts={facts}
-      />
-    </span>
-  );
+  if (status === "paused") {
+    return t({
+      description: "[goal-tag] Status beside a paused goal in the goal picker.",
+      message: "Paused",
+    });
+  }
+
+  return kind === "exam" && daysLeft !== null && daysLeft <= FINAL_STRETCH_DAYS ? (
+    <DaysLeft days={daysLeft} estimated={targetDateEstimated} />
+  ) : null;
 }
 
 function GoalOption({ goal }: { goal: SwitcherGoal }) {
+  const line = useGoalLine(goal);
+
   return (
     <DropdownMenuRadioItem closeOnClick value={goal.id}>
       <GoalMark goal={goal} />
@@ -121,7 +114,9 @@ function GoalOption({ goal }: { goal: SwitcherGoal }) {
           {goal.displayName}
           <GoalCountryName goal={goal} />
         </span>
-        <GoalLine goal={goal} />
+        {line && (
+          <span className="text-muted-foreground text-2xs font-mono tabular-nums">{line}</span>
+        )}
       </span>
     </DropdownMenuRadioItem>
   );
@@ -143,7 +138,12 @@ const TRIGGER_CLASS = {
   // The end's padding plus the chevron's blank side match the start's padding, so the fill is even by ink.
   bar: "hover:bg-muted aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative -ml-2.5 flex h-9 max-w-[calc(100%+0.625rem)] min-w-0 items-center gap-1 rounded-lg ps-2.5 pe-1.5 text-reading font-semibold outline-none focus-visible:ring-[3px]",
   sidebar:
-    "hover:bg-muted/60 aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 w-full min-w-0 items-center gap-1 rounded-md px-2 text-compact font-semibold outline-none focus-visible:ring-[3px]",
+    "hover:bg-muted/60 aria-expanded:bg-muted data-held:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 w-full min-w-0 items-center gap-1 rounded-md ps-2 pe-0.5 text-compact font-semibold outline-none focus-visible:ring-[3px]",
+} as const;
+
+const TITLE_CLASS = {
+  bar: "min-w-0 flex-1 truncate text-left",
+  sidebar: "line-clamp-2 min-w-0 flex-1 text-left leading-4 text-balance wrap-anywhere",
 } as const;
 
 type SwitcherPlacement = keyof typeof TRIGGER_CLASS;
@@ -201,6 +201,7 @@ export function GoalSwitcher({
   const explanations = goals.filter((goal) => goal.kind === "explain");
   const [selectedId, setSelectedId] = useOptimistic(activeGoalId);
   const room = useMakeRoom({ isStarting: isPending, onStartWaiting, startTransition });
+  const MakeRoomSheet = makeRoomSheet.useModule({ enabled: room.state !== null })?.MakeRoomSheet;
   const selected = followed.find((goal) => goal.id === selectedId);
   const hasGoalOptions = followed.length > 0 || waitingGoals.length > 0;
   const unselectedLabel = hasGoalOptions ? t("Your goals") : t("Quick explanations");
@@ -208,6 +209,15 @@ export function GoalSwitcher({
   if (hasNothingToSwitch({ goals, waitingGoals })) {
     return <NoGoalLink newGoalHref={newGoalHref} placement={placement} />;
   }
+
+  /** The sheet opens once its code is here, so the closing menu never leaves nothing behind it. */
+  const openMakeRoom = async (goal: WaitingGoal) => {
+    if (await makeRoomSheet.load()) {
+      room.open(goal);
+    } else {
+      showErrorToast(startFailed);
+    }
+  };
 
   const select = (goalId: string) => {
     if (goalId === selectedId) {
@@ -227,20 +237,24 @@ export function GoalSwitcher({
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu
+        onOpenChange={(open) => {
+          if (open && hasAccount && waitingGoals.some((goal) => goal.locked)) {
+            void makeRoomSheet.load();
+          }
+        }}
+      >
         <DropdownMenuTrigger
           aria-busy={isPending}
           className={TRIGGER_CLASS[placement]}
           title={selected?.displayName}
         >
           {selected && (
-            <span className={cn("flex shrink-0", placement === "bar" ? "me-2" : "me-1.5")}>
+            <span className={cn("flex shrink-0", placement === "bar" ? "me-2" : "me-1")}>
               <GoalMark goal={selected} />
             </span>
           )}
-          <span className="min-w-0 flex-1 truncate text-left">
-            {selected?.displayName ?? unselectedLabel}
-          </span>
+          <span className={TITLE_CLASS[placement]}>{selected?.displayName ?? unselectedLabel}</span>
           {/* After the title, so the trigger's name starts with the words on screen. */}
           {selected && <GoalCountryName goal={selected} />}
           {selected && <span className="sr-only">{t(", current goal. Switch goal")}</span>}
@@ -263,7 +277,7 @@ export function GoalSwitcher({
                   goal={goal}
                   isStarting={isPending}
                   key={goal.id}
-                  onMakeRoom={hasAccount ? () => room.open(goal) : null}
+                  onMakeRoom={hasAccount ? () => void openMakeRoom(goal) : null}
                   onStart={(waitingGoalId) =>
                     startTransition(async () => {
                       const { data: started } = await safeAsync(() =>
@@ -309,11 +323,13 @@ export function GoalSwitcher({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <MakeRoomSheet
-        goals={followed.filter((goal) => goal.status === "active")}
-        isStarting={isPending}
-        room={room}
-      />
+      {MakeRoomSheet && (
+        <MakeRoomSheet
+          goals={followed.filter((goal) => goal.status === "active")}
+          isStarting={isPending}
+          room={room}
+        />
+      )}
     </>
   );
 }

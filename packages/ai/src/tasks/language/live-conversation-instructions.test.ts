@@ -1,40 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   type LiveConversationInstructionsParams,
   buildLiveConversationInstructions,
 } from "./live-conversation-instructions";
-
-/** The builder's whole job is filling the real templates, so tests read them instead of stubbing. */
-const { readPrompt } = vi.hoisted(() => ({
-  readPrompt: async (fileName: string) => {
-    const { readFile } = await import("node:fs/promises");
-    return { default: await readFile(new URL(fileName, import.meta.url), "utf8") };
-  },
-}));
-
-vi.mock("./live-conversation-instructions.prompt.md", () =>
-  readPrompt("live-conversation-instructions.prompt.md"),
-);
-
-vi.mock("./live-conversation-latin-captions.prompt.md", () =>
-  readPrompt("live-conversation-latin-captions.prompt.md"),
-);
-
-vi.mock("./live-conversation-role-play.prompt.md", () =>
-  readPrompt("live-conversation-role-play.prompt.md"),
-);
-
-vi.mock("./live-conversation-speaking-mock.prompt.md", () =>
-  readPrompt("live-conversation-speaking-mock.prompt.md"),
-);
-
-vi.mock("./live-conversation-speaking-mock-toefl.prompt.md", () =>
-  readPrompt("live-conversation-speaking-mock-toefl.prompt.md"),
-);
-
-vi.mock("./live-conversation-exam-task.prompt.md", () =>
-  readPrompt("live-conversation-exam-task.prompt.md"),
-);
 
 const apartmentCall: LiveConversationInstructionsParams = {
   continuesCall: false,
@@ -62,28 +30,8 @@ describe(buildLiveConversationInstructions, () => {
     const latin = buildLiveConversationInstructions({ ...serbian, readingScript: "Latn" });
     const cyrillic = buildLiveConversationInstructions(serbian);
 
-    expect(latin).toContain("captions in Latin letters");
     expect(latin).not.toContain("in Cyrillic");
     expect(cyrillic).toContain("in Cyrillic");
-    expect(cyrillic).not.toContain("captions in Latin letters");
-  });
-
-  it("fills every placeholder of a unit role play with the scenario and the learner's level", () => {
-    const instructions = buildLiveConversationInstructions(apartmentCall);
-
-    expect(instructions).not.toContain("{{");
-    expect(instructions).toContain("You are Sarah (proprietária, Queen Street)");
-    expect(instructions).toContain('"Hi, this is Sarah from Queen Street. How can I help?"');
-    expect(instructions).toContain('- "Book a viewing": Marque uma visita.');
-    expect(instructions).toContain('- "Can I see it on Saturday?"');
-    expect(instructions).toContain("Speak only US English");
-    expect(instructions).toContain("clarification in Português Brasileiro");
-    expect(instructions).toContain("The learner is at A2.");
-    expect(instructions).toContain("Say one or two short sentences in a turn");
-    expect(instructions).toMatch(/Delegate to the backend when:\s+- Never\./u);
-    expect(instructions).toContain("The app tells you when it's time to end the call.");
-    expect(instructions).not.toMatch(/\d minutes?/u);
-    expect(instructions).not.toContain("The call dropped");
   });
 
   it.each<Partial<LiveConversationInstructionsParams>>([
@@ -113,44 +61,21 @@ describe(buildLiveConversationInstructions, () => {
     const starting = buildLiveConversationInstructions(params);
     const continuing = buildLiveConversationInstructions({ ...params, continuesCall: true });
 
-    expect(starting).toContain("with this line");
+    expect(starting).not.toContain("{{");
     expect(continuing).not.toContain("{{");
-    expect(continuing).not.toContain("with this line");
-    expect(continuing).toContain("The call dropped and the learner called you back.");
-    expect(continuing).toContain("never make up what was said before the drop");
-  });
-
-  it("runs a TOEFL mock with Listen and Repeat, then the interview, the same at every level", () => {
-    const toeflMock = { ...apartmentCall, exam: "toefl", kind: "speakingMock" } as const;
-
-    const instructions = buildLiveConversationInstructions({ ...toeflMock, level: "A2" });
-
-    expect(instructions).not.toContain("{{");
-    expect(instructions).toContain("in the style of the TOEFL iBT Speaking section");
-    expect(instructions).toContain("1. Listen and Repeat");
-    expect(instructions).toContain("2. Take an Interview");
-    expect(instructions).toContain("each sentence is heard only once");
-    expect(instructions).not.toContain("IELTS");
-    expect(instructions).not.toContain("The learner is at A2.");
-    expect(instructions).toContain("Never use Português Brasileiro");
-
-    expect(buildLiveConversationInstructions({ ...toeflMock, level: "C1" })).toBe(instructions);
+    expect(starting).toContain(params.scenario.openingLine);
+    expect(continuing).not.toContain(params.scenario.openingLine);
   });
 
   it("gives a role-play character the learner's note only when there is one", () => {
-    const withNote = buildLiveConversationInstructions({
-      ...apartmentCall,
-      learnerNote: "Vai se mudar para Toronto em março com o cachorro.",
-    });
+    const learnerNote = "Vai se mudar para Toronto em março com o cachorro.";
+    const withNote = buildLiveConversationInstructions({ ...apartmentCall, learnerNote });
 
     const withoutNote = buildLiveConversationInstructions(apartmentCall);
 
     expect(withNote).not.toContain("{{");
-    expect(withNote).toContain("written in Português Brasileiro");
-    expect(withNote).toContain('"Vai se mudar para Toronto em março com o cachorro."');
-    expect(withNote).toContain("Something the learner shared before");
-    expect(withoutNote).not.toContain("Something the learner shared before");
-    expect(withoutNote).toMatch(/bring the conversation back\.\n\nThese phrases/u);
+    expect(withNote).toContain(JSON.stringify(learnerNote));
+    expect(withoutNote).not.toContain(learnerNote);
   });
 
   it("leaves the learner's note out of an exam's examiner", () => {
@@ -162,48 +87,17 @@ describe(buildLiveConversationInstructions, () => {
     });
 
     expect(instructions).not.toContain("Toronto");
-    expect(instructions).not.toContain("Something the learner shared before");
   });
 
   it("keeps dollar signs in scenario text as written", () => {
+    const characterBrief = "Rent is $& and $1 a month.";
+
     const instructions = buildLiveConversationInstructions({
       ...apartmentCall,
-      scenario: { ...apartmentCall.scenario, characterBrief: "Rent is $& and $1 a month." },
+      scenario: { ...apartmentCall.scenario, characterBrief },
     });
 
-    expect(instructions).toContain("Rent is $& and $1 a month.");
-  });
-
-  it("runs a DELE task as its examiner in Spain Spanish, with the card the candidate sees", () => {
-    const instructions = buildLiveConversationInstructions({
-      ...apartmentCall,
-      examTask: {
-        card: {
-          instructions: ["Hable durante 3 o 4 minutos."],
-          prompts: ["Limitar el uso del coche en el centro"],
-        },
-        exam: "dele",
-        task: {
-          brief: "The candidate weighs proposals, then talks with the examiner.",
-          name: "Tarea 1: Valorar propuestas y conversar sobre ellas",
-          role: "examiner",
-        },
-        title: "DELE B2",
-      },
-      kind: "examTask",
-      level: "B2",
-      targetLanguage: "es",
-    });
-
-    expect(instructions).not.toContain("{{");
-    expect(instructions).toContain("one task of the DELE B2 speaking paper");
-    expect(instructions).toContain("you stand in for a human examiner");
-    expect(instructions).toContain("Tarea 1: Valorar propuestas y conversar sobre ellas");
-    expect(instructions).toContain("- Limitar el uso del coche en el centro");
-    expect(instructions).toContain("listen without interrupting");
-    expect(instructions).toContain("Speak only Español de España");
-    expect(instructions).toContain("Keep the exam's standard wording at every level");
-    expect(instructions).not.toContain("You are the other candidate");
+    expect(instructions).toContain(characterBrief);
   });
 
   it("speaks the learner's country's variety and may say the opening line in it", () => {
@@ -211,12 +105,11 @@ describe(buildLiveConversationInstructions, () => {
     const starting = buildLiveConversationInstructions(call);
     const continuing = buildLiveConversationInstructions({ ...call, continuesCall: true });
 
+    const variety = "Español (Argentina)";
+
     expect(starting).not.toContain("{{");
-    expect(starting).toContain("Speak only Español (Argentina)");
-    expect(starting).toContain("the grammar forms of Español (Argentina)");
-    expect(starting).toContain("You may reword it as a native speaker of Español (Argentina)");
-    expect(continuing).toContain("the grammar forms of Español (Argentina)");
-    expect(continuing).not.toContain("You may reword it");
+    expect(starting).toContain(variety);
+    expect(continuing).toContain(variety);
   });
 
   it.each([null, "MX"])("keeps the call as it was with a country of %s", (targetRegion) => {

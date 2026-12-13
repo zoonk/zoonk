@@ -9,18 +9,19 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { prepareNoticeGraphRepair } from "../library/curriculum/exam-graph-repair";
 import { loadLearnerExamCaptionReader } from "../library/exams/words/learner-exam";
-import { proposeChange } from "./_utils/apply-plan-change";
 import { noticeGraphPayload } from "./_utils/notice-graph-proposal";
 import { type PlanContext } from "./_utils/plan-context";
 import { endPlanSetupTask, endPlanSetupTaskWith } from "./_utils/plan-setup-tasks";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { revalidatePlanTags } from "./_utils/replan";
 import { applyNoticeGraph } from "./apply-notice-graph";
+import { applyPathEdit } from "./path/edit-path";
+import { toIsoDate } from "./path/plan-date";
+import { parsePlanSettings, planGraphSchema } from "./path/plan-state";
 import { NOTICE_SOURCE } from "./plan-change-contract";
 import { withPlanRetry } from "./plan-conflict";
 import { type NoticeDay } from "./plan-view-contract";
-import { toIsoDate } from "./planner/plan-calendar";
-import { parsePlanSettings, planGraphSchema } from "./planner/plan-state";
+import { proposePathChange } from "./propose-plan-change";
 
 const NOTICE_GOALS_PAGE = 50;
 
@@ -152,13 +153,22 @@ async function proposeForGoal({
     return "none";
   }
 
-  const proposed = await proposeChange({
-    approval: (await isExpectedSittingDay({ context, day })) ? "never" : "always",
-    context,
+  const kind = "setNoticeDate";
+  const operations = [{ estimated: day.estimated, kind, targetDate: day.date }] as const;
+
+  const reason = await loadNoticeMessage({ language: context.goal.language, noticeId });
+
+  if (await isExpectedSittingDay({ context, day })) {
+    await applyPathEdit({ context, extraWrites, operations, reason, source: NOTICE_SOURCE });
+    return "none";
+  }
+
+  const proposed = await proposePathChange({
     extraWrites,
+    goalId,
     noticeId,
-    operations: [{ estimated: day.estimated, kind: "setNoticeDate", targetDate: day.date }],
-    reason: await loadNoticeMessage({ language: context.goal.language, noticeId }),
+    operations,
+    reason,
     source: NOTICE_SOURCE,
   });
 

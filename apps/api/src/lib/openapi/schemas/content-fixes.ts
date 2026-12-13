@@ -1,8 +1,6 @@
 import { passkeyAssertionSchema } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { MAX_BATCH_FIXES } from "@zoonk/core/staff/content-fixes/batches";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { passkeyApprovalOptionsSchema } from "./staff-approval";
 
 export const contentFixPathParamsSchema = z
   .object({ fixId: uuidSchema().meta({ description: "Content fix ID" }) })
@@ -51,33 +49,6 @@ const decidedSchema = z.object({
   status: z.literal("decided"),
 });
 
-export const contentFixApprovalOptionsRequestSchema = z
-  .object({
-    fixIds: z
-      .array(uuidSchema())
-      .min(1)
-      .max(MAX_BATCH_FIXES)
-      .meta({ description: "The batch's proposed fixes the approver read and selected" }),
-  })
-  .strict()
-  .meta({ id: "ContentFixApprovalOptionsRequest" });
-
-export const contentFixApprovalOptionsResponseSchema = z
-  .discriminatedUnion("status", [
-    z.object({ options: passkeyApprovalOptionsSchema, status: z.literal("ready") }),
-    z
-      .object({ status: z.literal("needsPasskey") })
-      .meta({
-        description: "The staff person has no passkey yet; they add one in Main's settings",
-      }),
-    z
-      .object({ status: z.literal("changed") })
-      .meta({
-        description: "The selection no longer matches the batch's proposed fixes; read it again",
-      }),
-  ])
-  .meta({ id: "ContentFixApprovalOptionsResponse" });
-
 export const contentFixBatchDecisionRequestSchema = z
   .discriminatedUnion("decision", [
     z
@@ -100,11 +71,6 @@ export const contentFixBatchDecisionRequestSchema = z
       }),
   ])
   .meta({ id: "ContentFixBatchDecisionRequest" });
-
-export const contentFixDecisionRequestSchema = z
-  .object({ decision: z.literal("reject") })
-  .strict()
-  .meta({ id: "ContentFixDecisionRequest" });
 
 export const contentFixDecisionResponseSchema = z
   .discriminatedUnion("status", [

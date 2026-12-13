@@ -1,7 +1,8 @@
 "use server";
 
-import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
-import { updateGoal } from "@zoonk/core/goals/update-goal";
+import { logRefusedInput } from "@/lib/refused-input";
+import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { changeOwnLevel } from "@zoonk/core/plans/change-own-level";
@@ -14,13 +15,14 @@ export async function setGoalStatusAction(
   goalId: string,
   status: unknown,
 ): Promise<GoalStatusOutcome> {
-  const input = goalUpdateInputSchema.safeParse({ status });
+  const input = pathGoalUpdateInputSchema.safeParse({ status });
 
   if (!input.success) {
+    await logRefusedInput("setGoalStatusAction", input.error);
     return "failed";
   }
 
-  const result = await unlessPlanConflict(() => updateGoal({ goalId, input: input.data }));
+  const result = await unlessPlanConflict(() => updatePathGoal({ goalId, input: input.data }));
 
   if (result?.status === "limitReached") {
     return "limitReached";
@@ -30,13 +32,14 @@ export async function setGoalStatusAction(
 }
 
 async function saveGoalUpdate(goalId: string, update: unknown): Promise<boolean> {
-  const input = goalUpdateInputSchema.safeParse(update);
+  const input = pathGoalUpdateInputSchema.safeParse(update);
 
   if (!input.success) {
+    await logRefusedInput("saveGoalUpdate", input.error);
     return false;
   }
 
-  const result = await unlessPlanConflict(() => updateGoal({ goalId, input: input.data }));
+  const result = await unlessPlanConflict(() => updatePathGoal({ goalId, input: input.data }));
   return result?.status === "updated";
 }
 
@@ -73,6 +76,7 @@ export async function setGoalAudienceAction(goalId: string, audience: unknown): 
   const input = ownLevelChangeInputSchema.safeParse({ audience });
 
   if (!input.success) {
+    await logRefusedInput("setGoalAudienceAction", input.error);
     return false;
   }
 
@@ -86,12 +90,13 @@ export async function retryGoalRebuildAction(goalId: string): Promise<boolean> {
 }
 
 export async function renameGoalAction(goalId: string, displayName: unknown): Promise<boolean> {
-  const input = goalUpdateInputSchema.safeParse({ displayName });
+  const input = pathGoalUpdateInputSchema.safeParse({ displayName });
 
   if (!input.success) {
+    await logRefusedInput("renameGoalAction", input.error);
     return false;
   }
 
-  const result = await unlessPlanConflict(() => updateGoal({ goalId, input: input.data }));
+  const result = await unlessPlanConflict(() => updatePathGoal({ goalId, input: input.data }));
   return result?.status === "updated";
 }

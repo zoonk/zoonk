@@ -1,11 +1,3 @@
-{
-  "caseId": "en-quantum-physics-from-scratch",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1f2e7bbc9ad00709c42db9b0ea2e21cbdf4afe5cf35607b47b7ed3e622e414af
+size 191

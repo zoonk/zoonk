@@ -3,14 +3,12 @@
 import { useRouter } from "@/i18n/navigation";
 import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
-import {
-  type SkillOutline,
-  skillOutlineSchema,
-} from "@zoonk/core/lookahead/skill-outline-contract";
+import { type SkillOutline } from "@zoonk/core/lookahead/skill-outline-contract";
 import {
   type TopicOutlineActions,
   type TopicOutlineRequestOutcome,
 } from "@zoonk/learn/topic-outline/topic-outline-actions";
+import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { useMemo } from "react";
 
@@ -60,14 +58,16 @@ async function readOutline({
   goalId: string;
   skillId: string;
 }): Promise<SkillOutline | null> {
+  const contract = safeAsync(() => import("@zoonk/core/lookahead/skill-outline-contract"));
   const response = await getFromBrowser(outlinePath({ goalId, skillId }));
 
   if (!response?.ok) {
     return null;
   }
 
-  const parsed = skillOutlineSchema.safeParse(await response.json().catch(() => null));
-  return parsed.success ? parsed.data : null;
+  const body: unknown = await response.json().catch(() => null);
+  const { data: schemas } = await contract;
+  return schemas?.skillOutlineSchema.safeParse(body).data ?? null;
 }
 
 /** From the browser: a topic's first chapter takes about half a minute, which would hold up the page's Server Actions. */

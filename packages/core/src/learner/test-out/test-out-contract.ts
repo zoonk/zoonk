@@ -1,22 +1,32 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { levelTestOutLevelSchema } from "../../language/level-test/level-test-contract";
 import { tapAnswerSchema } from "../../sessions/tap-answer-contract";
 import { answerTimeZoneSchema, itemAnswerInputSchema } from "../contract";
-import { TEST_OUT_MAX_QUESTIONS } from "./test-out-rules";
 
-export const chapterTestOutInputSchema = z
-  .object({
-    answers: z
-      .array(itemAnswerInputSchema.extend({ answer: tapAnswerSchema }))
-      .min(1)
-      .max(TEST_OUT_MAX_QUESTIONS),
-    requestId: uuidSchema().meta({
-      description:
-        "The test's own id, made when it starts. Sending it again (a retry) returns what it already recorded instead of grading and counting it twice, and `GET .../test-out/results/{requestId}` reads that result back.",
-    }),
-    timeZone: answerTimeZoneSchema,
-  })
+export const testOutScopeSchema = z
+  .union([
+    z
+      .object({ chapterId: uuidSchema().meta({ description: "A chapter in the goal's plan" }) })
+      .strict(),
+    z
+      .object({
+        level: levelTestOutLevelSchema.meta({
+          description: "A level of a language goal's language",
+        }),
+      })
+      .strict(),
+  ])
+  .meta({
+    description: "What the test covers: a chapter's topics, or a language level's",
+    id: "TestOutScope",
+  });
+
+export type TestOutScope = z.infer<typeof testOutScopeSchema>;
+
+export const testOutAnswerInputSchema = itemAnswerInputSchema
+  .extend({ answer: tapAnswerSchema, timeZone: answerTimeZoneSchema })
   .strict()
-  .meta({ id: "ChapterTestOutInput" });
+  .meta({ id: "TestOutAnswerInput" });
 
-export type ChapterTestOutInput = z.infer<typeof chapterTestOutInputSchema>;
+export type TestOutAnswerInput = z.infer<typeof testOutAnswerInputSchema>;

@@ -11,6 +11,30 @@ const CF88 = {
 
 export const TEST_CASES: TestCase<unknown, StatuteDrillsInput>[] = [
   {
+    expectations:
+      "Replace one flagged fill-in-the-blank drill with exactly one typed passage. Keep the words of the updated article, remove one meaningful word or number such as the deadline, and give the answer as written. Write the key point in European Portuguese.",
+    id: "pt-typed-rewrite-deadline",
+    userInput: {
+      articles: [
+        {
+          reference: "Art. 13",
+          text: "Art. 13. A posse ocorrerá no prazo de quinze dias contados da publicação do ato de provimento.",
+        },
+      ],
+      count: 1,
+      country: "PT",
+      fillInTheBlank: true,
+      language: "pt",
+      law: {
+        shortName: "Lei nº 8.112",
+        title: "Lei nº 8.112, de 11 de dezembro de 1990",
+        url: null,
+      },
+      practitioner: true,
+      style: "typed",
+    },
+  },
+  {
     expectations: `Cebraspe-style right/wrong statements in Brazilian Portuguese on article 5 of the Brazilian Constitution (caput and items II, III, XI and XLII). True statements repeat or faithfully paraphrase the given text; false ones change exactly one element, as Cebraspe does (for example "todos" to "quase todos", "durante o dia" to "a qualquer hora", "determinação judicial" to "determinação policial", "inafiançável" to "afiançável"), and their misconception names that trap. Check every statement against the given text, not memory, and that roughly half are false.`,
     id: "pt-cebraspe-cf88-art5-direitos-fundamentais",
     userInput: {

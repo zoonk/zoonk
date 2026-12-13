@@ -1,9 +1,3 @@
-{
-  "model": "openai/gpt-6.1-sol",
-  "pipeline": [
-    "openai/gpt-6.1-sol"
-  ],
-  "reasoning": "provider-default",
-  "settingsHash": "f9c66c8caee1822ecdf853a2e2f75ec6fb8d274a583be6ee0d4dc55b9b016665",
-  "systemPromptHash": "5bea72d42567fbb36913603b151661da90f96b621b92ac5637f6f95367acebef"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3822587f575b1f470cc89608f860d1553ea9c3cc5d3349e02f88718694817410
+size 293

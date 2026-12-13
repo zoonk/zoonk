@@ -11,4 +11,4 @@ async function getQuestions(request: Request) {
 
   return profile ? NextResponse.json(profile) : errors.unauthorized();
 }
-export const GET = withApiErrorBoundary(getQuestions);
+export const GET = withApiErrorBoundary("/v1/me/profile-questions", getQuestions);

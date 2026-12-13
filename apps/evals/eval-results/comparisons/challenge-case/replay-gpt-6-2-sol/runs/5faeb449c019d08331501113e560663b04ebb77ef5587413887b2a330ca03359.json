@@ -1,17 +1,3 @@
-{
-  "caseId": "en-ab-test-work",
-  "challenger": {
-    "costUsd": 0.13963950000000003,
-    "durationMs": 140268.07991700002,
-    "hash": "a1993c4dce4af9c0aed187c8953332171f6100d545e3891c0de0198d5e2b3b3e",
-    "userPromptHash": "4a5ba0ba78b6f6ae343ec85a12a9ac1500a15eed55e50de18d2ce4636d4ec4fd"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.118678,
-    "durationMs": 156420.648708,
-    "hash": "cb370277e247f7ff66dba6f0d51941dcdafb9adc0e05a6c6ebd654a7f3755479",
-    "userPromptHash": "4a5ba0ba78b6f6ae343ec85a12a9ac1500a15eed55e50de18d2ce4636d4ec4fd"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:233cb1ca54b3cbe986e15b0a1504125f584c9e2c6a6294fd0dd23d58cbdd712e
+size 579

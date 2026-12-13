@@ -84,7 +84,7 @@ private struct ChapterLandingList: View {
   }
 
   private var areas: [String: String]? {
-    course?.course.examplePlan?.chapterAreas
+    course?.course.examplePlan?.areaByChapter
   }
 
   private var hasLesson: Bool {
@@ -161,7 +161,7 @@ private struct ChapterLandingList: View {
     ) {
       if startsHere {
         Text(
-          "You get a plan for each day, from this chapter to the end of the course.",
+          "You get a plan from this chapter to the end of the course, a few lessons at a time.",
           tableName: "Courses", comment: "Under a chapter page's last call")
       } else {
         Text(
@@ -314,13 +314,11 @@ private struct ChapterLessonsSection: View {
           value: CourseDestination.lesson(
             LessonReference(
               chapter: chapter, chapterNumber: number, id: lesson.id, lessonCount: lessons.count,
-              minutes: lesson.estimatedMinutes, number: offset + 1, title: lesson.displayTitle()))
+              number: offset + 1, title: lesson.displayTitle()))
         ) {
           ListRow(Text(lesson.displayTitle())) {
             Text(offset + 1, format: .number)
               .typeStyle(.data)
-          } trailing: {
-            Text(studyDuration(minutes: lesson.estimatedMinutes))
           }
         }
       }

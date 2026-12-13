@@ -1,19 +1,15 @@
 "use client";
 
 import { type Mission } from "@zoonk/core/sessions/missions";
-import { BEAT_MS, STAGGER_MS } from "@zoonk/ui/lib/motion";
+import { STAGGER_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { Readout } from "../../_components/finish-readout";
-import { StageLabel, StageObject, StageReadouts, StageTitle } from "../../_components/stage";
-import { BrainPowerCount } from "../../_components/stage-readouts";
-import { BuddyArt } from "../../buddies/buddy-art";
+import { StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useMissionName } from "../../missions/mission-copy";
 import { MissionMark } from "../../missions/mission-mark";
-import { type StoryBeat, isEveryMissionDone } from "./story-beats";
-import { StageBurst } from "./story-burst";
+import { type StoryBeat } from "./story-beats";
 
 type MissionsFacts = Extract<StoryBeat, { kind: "missions" }>;
 
@@ -73,17 +69,15 @@ function MissionDiscs({
   arrives,
   beat,
   buddy,
-  className,
 }: {
   arrives: boolean;
   beat: MissionsFacts;
   buddy: LearnBuddy | null;
-  className?: string;
 }) {
   const size = beat.offered.length > ROOMY_MISSIONS ? "tight" : "roomy";
 
   return (
-    <ul aria-hidden="true" className={cn("flex items-center gap-3", className)}>
+    <ul aria-hidden="true" className="flex max-w-full flex-wrap items-center justify-center gap-3">
       {beat.offered.map((mission, index) => (
         <MissionDisc
           arrives={arrives}
@@ -99,21 +93,7 @@ function MissionDiscs({
   );
 }
 
-/** The day's bonus, outlined until every mission is done. */
-function BonusBox({ amount }: { amount: number }) {
-  const format = useFormatter();
-
-  return (
-    <span
-      className="text-brain-text ring-brain/40 text-readout flex h-16 items-center justify-center rounded-2xl px-3 text-xl ring-2 ring-inset [@media(width<20em)]:h-12 [@media(width<20em)]:text-base"
-      data-slot="story-missions-bonus"
-    >
-      {`+${format.number(amount)}`}
-    </span>
-  );
-}
-
-function useMissionsLabel(buddy: LearnBuddy | null) {
+function useMissionsTitle(buddy: LearnBuddy | null) {
   const format = useFormatter();
   const name = useMissionName(buddy);
 
@@ -126,50 +106,7 @@ function useMissionsLabel(buddy: LearnBuddy | null) {
     );
 }
 
-function EveryMissionDone({
-  arrives,
-  beat,
-  buddy,
-}: {
-  arrives: boolean;
-  beat: MissionsFacts;
-  buddy: LearnBuddy | null;
-}) {
-  const t = useExtracted();
-  const format = useFormatter();
-
-  return (
-    <>
-      <StageObject className="flex-col items-center justify-end gap-4">
-        <BuddyArt
-          buddy={buddy}
-          className="[--buddy-height:--spacing(40)] lg:[--buddy-height:--spacing(52)] [@media(height<36em)]:[--buddy-height:--spacing(20)]"
-          expression="cheer"
-          fit="ink"
-          reaction={arrives ? { act: "cheer", delayMs: BEAT_MS } : undefined}
-          studiedToday
-        />
-        <MissionDiscs arrives={arrives} beat={beat} buddy={buddy} className="[&>li]:size-11" />
-        <StageBurst />
-      </StageObject>
-      <StageTitle>{t("Today's missions done")}</StageTitle>
-      <StageReadouts>
-        <Readout label={t("Brain Power")} size="stage">
-          {arrives ? (
-            <BrainPowerCount delayMs={2 * BEAT_MS} points={beat.bonus.amount} />
-          ) : (
-            <span className="text-brain-text">{`+${format.number(beat.bonus.amount)}`}</span>
-          )}
-        </Readout>
-      </StageReadouts>
-    </>
-  );
-}
-
-/**
- * What a task did to the day's missions: the ones offered as discs with the new one landing and
- * the bonus outlined, or, when it finished the last one, the buddy over full discs with the bonus.
- */
+/** The mission a task completed, landing among the ones the day offers. */
 export function MissionsBeat({
   arrives,
   beat,
@@ -180,30 +117,19 @@ export function MissionsBeat({
   buddy: LearnBuddy | null;
 }) {
   const t = useExtracted();
-  const label = useMissionsLabel(buddy);
-  const landed = beat.completed.length;
-
-  if (isEveryMissionDone(beat)) {
-    return <EveryMissionDone arrives={arrives} beat={beat} buddy={buddy} />;
-  }
+  const title = useMissionsTitle(buddy);
 
   return (
     <>
       <StageObject className="items-center pb-0">
-        <div className="flex max-w-full flex-wrap items-center justify-center gap-3">
-          <MissionDiscs arrives={arrives} beat={beat} buddy={buddy} />
-          {beat.bonus.amount > 0 && (
-            <>
-              <ChevronRightIcon aria-hidden="true" className="text-brain/60 size-5 shrink-0" />
-              <BonusBox amount={beat.bonus.amount} />
-            </>
-          )}
-        </div>
+        <MissionDiscs arrives={arrives} beat={beat} buddy={buddy} />
       </StageObject>
-      <StageTitle>
-        {t("{count, plural, one {Mission done} other {# missions done}}", { count: landed })}
-      </StageTitle>
-      <StageLabel>{label(beat)}</StageLabel>
+      <StageTitle>{title(beat)}</StageTitle>
+      <StageLabel>
+        {t("{count, plural, one {Mission done} other {# missions done}}", {
+          count: beat.completed.length,
+        })}
+      </StageLabel>
     </>
   );
 }

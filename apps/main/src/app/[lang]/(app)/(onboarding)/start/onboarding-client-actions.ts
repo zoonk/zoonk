@@ -1,11 +1,9 @@
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { getCourseHref } from "@/data/courses/course-href";
-import { getPageLanguage } from "@/i18n/page-language";
 import { switchLanguage } from "@/i18n/switch-language";
 import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { answerOnboarding } from "@/lib/goals/answer-onboarding";
 import { askMaterialQuestion } from "@/lib/goals/goal-material-questions";
-import { findGoalTimeToCover, getGoalTimeAdvice } from "@/lib/goals/goal-time-advice";
 import {
   attachGoalFile,
   attachGoalLink,
@@ -23,6 +21,7 @@ import {
 import { isValidLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
+import { readFirstLessonAction } from "./first-lesson-action";
 import { getFocusTestActions } from "./focus-test-client-actions";
 import { getLanguagePlanTestActions } from "./language-plan-test-client-actions";
 import {
@@ -32,7 +31,6 @@ import {
   joinWaitlistAction,
   startOverAction,
 } from "./onboarding-actions";
-import { changeOnboardingAimAction, readFirstLessonAction } from "./onboarding-aim-actions";
 import { getPlacementTestActions } from "./placement-test-client-actions";
 import { createGoalsFromPlanLinkAction } from "./plan-link-actions";
 import { markPlanRevealedAction } from "./plan-reveal-action";
@@ -72,14 +70,11 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
     readStatus: readUploadStatus,
     text: attachGoalText,
   },
-  changeAim: ({ aim, goalId }) => changeOnboardingAimAction(goalId, aim, getPageLanguage()),
   createGoals: (input) => createAsGuest(() => createOnboardingGoalsAction(input)),
-  findTimeToCover: findGoalTimeToCover,
   finishPlacement: async (input) =>
     (await finishPlacementAction({ ...input, timeZone: getLocalTimeZone() })) !== null,
   focusTest: getFocusTestActions,
   getPlan: getPlanAction,
-  getTimeAdvice: getGoalTimeAdvice,
   joinWaitlist: joinWaitlistAction,
   languagePlanTest: getLanguagePlanTestActions,
   markPlanRevealed: markPlanRevealedAction,
@@ -99,7 +94,6 @@ const WEB_ONBOARDING_ROUTES = {
   course: getCourseHref,
   focusTest: getGoalFocusTestHref,
   lesson: (lessonId) => `/learn/${lessonId}`,
-  planLink: (planId) => `/plan-link/${planId}`,
   today: "/today",
 } satisfies Omit<OnboardingRoutes, "signUp">;
 

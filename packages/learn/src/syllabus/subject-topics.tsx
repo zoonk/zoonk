@@ -1,10 +1,6 @@
 "use client";
 
 import {
-  type SyllabusChapter,
-  type SyllabusTopic,
-} from "@zoonk/core/view-models/syllabus/syllabus-contract";
-import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -26,6 +22,7 @@ import {
 import { PageSectionLabel } from "../_components/page";
 import { FrequencyChip, setsApart } from "./frequency-chip";
 import { TopicChapters } from "./subject-topic-chapters";
+import { type SyllabusChapter, type SyllabusTopic } from "./syllabus-types";
 import { TopicMark, type TopicMarkState } from "./topic-mark";
 import { TopicNote } from "./topic-note";
 import { type TopicGroup, groupTopics } from "./topic-number";

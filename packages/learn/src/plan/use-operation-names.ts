@@ -1,11 +1,11 @@
 "use client";
 
-import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
+import { type PathOperation } from "@zoonk/core/plans/path-plan-contract";
 import { useFormatter } from "next-intl";
 import { useActivityName } from "./plan-activities";
 
-type AreaOperation = Extract<PlanOperation, { areas: unknown }>;
-type ActivityOperation = Extract<PlanOperation, { kind: "restoreActivities" | "skipActivities" }>;
+type AreaOperation = Extract<PathOperation, { areas: unknown }>;
+type ActivityOperation = Extract<PathOperation, { kind: "restoreActivities" | "skipActivities" }>;
 
 export function useAreaNames() {
   const format = useFormatter();

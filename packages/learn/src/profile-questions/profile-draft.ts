@@ -1,10 +1,10 @@
 import { splitProfileFavorites } from "@zoonk/core/profile/questions/profile-favorites";
 import {
-  MAX_PROFILE_JOB_LENGTH,
   type ProfileAnswerInput,
   type ProfileQuestionView,
   profileAnswerInputSchema,
 } from "@zoonk/core/profile/questions/profile-question-contract";
+import { MAX_PROFILE_JOB_LENGTH } from "@zoonk/core/profile/questions/profile-question-rules";
 import { TYPED_SEPARATOR, addTypedTools } from "./typed-tools";
 
 export type ProfileQuestion = ProfileQuestionView["id"];
@@ -35,7 +35,7 @@ const NO_SOUND_EFFECTS = "noSoundEffects";
 
 /** Which supports often help with each condition, checked when the supports screen follows. */
 const PRECHECKS: Partial<Record<string, string[]>> = {
-  adhd: ["stepByStep", "shortAnswers", "shorterDays"],
+  adhd: ["stepByStep", "shortAnswers"],
   autism: ["plainWords", "stepByStep", NO_SOUND_EFFECTS],
   dyscalculia: ["stepByStep", "examplesFirst"],
   dyslexia: ["shortAnswers"],

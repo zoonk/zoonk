@@ -12,7 +12,6 @@ import { finishExplanations } from "../../goals/_utils/finish-explanations";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSecondTakeSkillId } from "../../library/second-takes/second-take-identity";
-import { clampEnergy } from "../../progress/energy";
 import {
   type CompletedLessonItems,
   completeLessonPlanItems,
@@ -20,9 +19,9 @@ import {
 } from "../../sessions/_utils/plan-items";
 import { trackBlockCompleted } from "../../sessions/_utils/session-events";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
+import { keepLessonFinishFacts } from "../../sets/_utils/finish-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { upsertDailyProgress } from "../../stats/daily-progress";
-import { finishLearningEvent } from "../../stats/record-learning-event";
+import { creditActivity } from "../../stats/credit-activity";
 import { lessonPlacementOfferSchema } from "../contract";
 import { type LessonRunTally } from "../lesson-run";
 import { scoreLibraryLesson } from "../lesson-score";
@@ -35,7 +34,6 @@ import {
   isAskedRedoRun,
   isOutsidePlanReplay,
   lockRunBlock,
-  refitAfterMainBlock,
 } from "./lesson-study-block";
 import { reviewLessonPlanSkills } from "./plan-skill-review";
 import { getLessonCompletionSeconds } from "./session-lesson-duration";
@@ -132,11 +130,8 @@ export async function finishLessonRun({
   userId,
 }: FinishLessonRunInput) {
   return writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const { completedAt, completionDate, currentEnergy } = await getCompletionEnergyContext({
-      timeZone,
-      transaction: tx,
-      userId,
-    });
+    const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
+    const { completedAt } = lock;
 
     const isReplay =
       isAskedRedoRun(run) ||
@@ -148,14 +143,7 @@ export async function finishLessonRun({
       return unchanged(null);
     }
 
-    const block = await lockRunBlock({
-      lessonId,
-      now: completedAt,
-      run: currentRun,
-      timeZone,
-      tx,
-      userId,
-    });
+    const block = await lockRunBlock({ lessonId, run: currentRun, tx, userId });
 
     const secondTakeSkillId = getSecondTakeSkillId(identityKey);
     const isFirstCompletion = !isReplay;
@@ -178,17 +166,12 @@ export async function finishLessonRun({
       seconds,
     };
 
-    const closed = await finishLearningEvent(tx, {
-      endedAt: completedAt,
-      eventId: run.id,
-      kind: isReview ? "review" : "lesson",
-      outcome,
+    const { progress } = await creditActivity(tx, {
+      lock,
+      rows: [{ ...outcome, endedAt: null, id: run.id, kind: isReview ? "review" : "lesson" }],
       timeZone,
+      userId,
     });
-
-    if (!closed) {
-      return unchanged(null);
-    }
 
     await markTeachingBoundary({
       block,
@@ -202,30 +185,6 @@ export async function finishLessonRun({
 
     await recordSkippedWritingSteps({ run: currentRun, skippedWritingStepIds, tx });
 
-    const clampedEnergy = clampEnergy(currentEnergy + score.energyDelta);
-
-    const progress = await tx.userProgress.update({
-      data: {
-        currentEnergy: clampedEnergy,
-        lastActiveAt: completedAt,
-        totalBrainPower: { increment: score.brainPower },
-      },
-      where: { userId },
-    });
-
-    await upsertDailyProgress(tx, {
-      clampedEnergy,
-      date: completionDate,
-      durationSeconds: seconds,
-      finished: true,
-      score: {
-        brainPower: score.brainPower,
-        correctCount: tally.correctCount,
-        incorrectCount: tally.incorrectCount,
-      },
-      userId,
-    });
-
     const changed = await reviewLessonPlanSkills({
       answers,
       planSkillIds,
@@ -235,10 +194,7 @@ export async function finishLessonRun({
       userId,
     });
 
-    const brainPower = {
-      after: Number(progress.totalBrainPower),
-      before: Number(progress.totalBrainPower) - score.brainPower,
-    };
+    const { brainPower } = progress;
 
     const blockDone =
       block !== null &&
@@ -252,14 +208,20 @@ export async function finishLessonRun({
     await recordLessonStoryFacts(tx, {
       block: blockDone ? block : null,
       earned: { brainPower, certificateCodes, outcome },
-      energy: { after: clampedEnergy, before: currentEnergy },
+      energy: progress.energy,
       goalId: block?.session.goalId ?? null,
       planItemIds,
       runId: run.id,
       userId,
     });
 
-    await (blockDone && block ? refitAfterMainBlock(tx, { block }) : null);
+    await keepLessonFinishFacts(tx, {
+      blockId: blockDone ? block.id : null,
+      lessonId,
+      runId: run.id,
+      since: completedAt,
+      userId,
+    });
 
     const explanationsFinished = await finishExplanations(tx, { lessonId, userId });
 
@@ -271,7 +233,7 @@ export async function finishLessonRun({
         incorrectCount: tally.incorrectCount,
         isFirstCompletion,
         seconds,
-        totalBrainPower: Number(progress.totalBrainPower),
+        totalBrainPower: brainPower.after,
       },
       explanationsFinished,
       languageGoals,
@@ -279,7 +241,7 @@ export async function finishLessonRun({
       placementOffer: isJsonObject(currentRun.contentIds)
         ? lessonPlacementOfferSchema.safeParse(currentRun.contentIds.placementOffer).data
         : undefined,
-      progress: { brainPower, energy: { after: clampedEnergy, before: currentEnergy } },
+      progress,
     };
   });
 }
@@ -312,12 +274,7 @@ export function announceFinishedRun({
 
   scheduleLessonCanDos({ goals: finished.languageGoals, lessonId, userId });
 
-  trackLessonCompleted({
-    isFirstCompletion: finished.completion.isFirstCompletion,
-    lessonId,
-    run,
-    seconds: finished.completion.seconds,
-  });
+  trackLessonCompleted({ completion: finished.completion, lessonId, run });
 
   if (finished.completedBlock) {
     trackBlockCompleted({

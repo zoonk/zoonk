@@ -1,7 +1,8 @@
 import "server-only";
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { type LanguageConversation } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { toError, withoutPayload } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { type ConversationTurn } from "../conversation-contract";
 import { type SavedScenario } from "./conversation-view";
 
@@ -57,7 +58,7 @@ export async function runObjectiveCheck({
       met: [...new Set(data.met.map((objective) => objective.label))],
     };
   } catch (error) {
-    logError("Checking a call's objectives failed", error);
+    logWarning("Checking a call's objectives failed", withoutPayload(toError(error)));
     return NOTHING_FOUND;
   }
 }

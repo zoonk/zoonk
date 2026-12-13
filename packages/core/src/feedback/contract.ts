@@ -1,8 +1,7 @@
 import { type FeedbackContentKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-
-export const MAX_FEEDBACK_MESSAGE_LENGTH = 5000;
+import { FEEDBACK_TOPICS, MAX_FEEDBACK_MESSAGE_LENGTH } from "./feedback-fields";
 
 const MAX_FEEDBACK_SCREEN_LENGTH = 100;
 const MAX_FEEDBACK_URL_LENGTH = 2000;
@@ -26,7 +25,7 @@ const feedbackContentKindSchema = z.enum(feedbackContentKinds);
 const feedbackPlatformSchema = z.enum(["android", "ios", "web"]);
 export const feedbackReportTypeSchema = z.enum(["saveFailure"]);
 /** What a message sent from Help is: the learner picks it beside the message. */
-export const feedbackTopicSchema = z.enum(["question", "problem", "idea"]);
+export const feedbackTopicSchema = z.enum(FEEDBACK_TOPICS);
 
 const feedbackContextSchema = z.object({
   appVersion: z.string().trim().max(MAX_APP_VERSION_LENGTH).optional(),

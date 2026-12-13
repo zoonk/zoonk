@@ -3,6 +3,7 @@ import { AdminTableRow } from "@/components/admin-table-row";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { StateMark } from "@/components/state-mark";
 import { type AdminPrompt } from "@/data/prompts/get-prompt";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime, toWords } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -14,7 +15,9 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Created", size: "text" },
 ];
 
-export function PromptGoals({ prompt }: { prompt: AdminPrompt }) {
+export async function PromptGoals({ prompt }: { prompt: AdminPrompt }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminTableColumns
       columns={columns}
@@ -47,7 +50,7 @@ export function PromptGoals({ prompt }: { prompt: AdminPrompt }) {
           <TableCell>
             <StateMark state={goal.status} />
           </TableCell>
-          <TableCell>{formatDateTime(goal.createdAt)}</TableCell>
+          <TableCell>{formatDateTime(goal.createdAt, { timeZone })}</TableCell>
         </AdminTableRow>
       ))}
     </AdminTableColumns>

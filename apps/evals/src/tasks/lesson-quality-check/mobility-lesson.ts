@@ -10,7 +10,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -33,7 +33,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -42,7 +42,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -105,8 +105,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea:
-        "uma notícia sobre mais jovens de famílias pobres entrando na universidade ou no serviço público",
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -144,7 +143,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",
@@ -153,7 +152,7 @@ const lesson: WrittenLesson = {
       visual: null,
     },
     {
-      exampleLineIdea: null,
+      everydayExample: null,
       explore: null,
       image: null,
       kind: "explanation",

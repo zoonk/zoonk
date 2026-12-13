@@ -207,66 +207,6 @@ describe("a mock's listening section", () => {
     await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
   });
 
-  it("reserves a voiced part for the first scheduled paper even when another part is missing", async () => {
-    const { goal, parts, plan } = await listeningSetup({ voiced: [true, false] });
-    const dates = ["2026-11-22", "2026-11-29"];
-
-    await prisma.plan.update({
-      data: {
-        settings: {
-          mockFunding: dates.map((date) => ({
-            contributions: [],
-            date,
-            day: null,
-            fullLength: true,
-            minutes: 90,
-          })),
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    await Promise.all(
-      dates.map((date, index) =>
-        planItemFixture({
-          kind: "mock",
-          planId: plan.id,
-          position: index + 1,
-          scheduledFor: new Date(date),
-        }),
-      ),
-    );
-
-    await prisma.goal.update({
-      data: { requestedMock: { papers: [], shape: FULL } },
-      where: { id: goal.id },
-    });
-
-    const priority = await listMockPrepWrites({ goalId: goal.id, priority: mockPaperKey(FULL) });
-
-    expect(
-      priority.papers
-        .filter((paper) => !paper.later)
-        .flatMap((paper) => paper.recordings?.parts ?? [])
-        .map((part) => part.task),
-    ).toStrictEqual(parts.map((part) => part.task));
-
-    const request = await listMockPrepWrites({ goalId: goal.id });
-
-    expect(
-      request.papers
-        .filter((paper) => !paper.alternative)
-        .flatMap((paper) => paper.recordings?.parts ?? [])
-        .map((part) => part.task),
-    ).toStrictEqual([
-      parts[1]?.task,
-      parts[0]?.task,
-      parts[1]?.task,
-      parts[0]?.task,
-      parts[1]?.task,
-    ]);
-  });
-
   it("a repeated task needs a different recording even within the same paper", async () => {
     const { blueprint, goal, parts, recordings } = await listeningSetup({ readingQuestions: 0 });
     const [part] = parts;

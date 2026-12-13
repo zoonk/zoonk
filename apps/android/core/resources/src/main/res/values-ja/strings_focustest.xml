@@ -20,8 +20,6 @@
   "focustest_not_in_test": "9bfcef696f5d3e4b3795022a6315af61fd8b163bc9e6fc6e1401aa6f57282344",
   "focustest_not_known_yet": "67e0bfc22973d70dc646853714c1d74f8af62af0ba47e07f23e3a0c50041accc",
   "focustest_not_now": "3497046a36a99ff43b97424fd27a6180d44fba16c081efe1022c59239c0b04b1",
-  "focustest_not_today": "cb6837887cfd8bdeaa316f60df98930a8a52cf6851e25778f8895d61e1ab2bcd",
-  "focustest_not_today_failed": "58d5cd4e4127a3f8a818233fe6c62724cc9fcac9f03194f3affab020b69b42f2",
   "focustest_offer_line": "45d6bf9676841fd41446b1dbcda11962b2efb97fc38a2d9e984f62177f8a2969",
   "focustest_offer_sentence": "9ad11e00db26f8e0c9d86d8797a19671cdcda7c6cbdca14d0ed7d8bfa9d29ff9",
   "focustest_other_subjects": "45ae4b30bbc3935fdfecf6d9788537f6b0ac60513d19698cdff6678c954c9030",
@@ -38,8 +36,6 @@
   "focustest_right_of": "ca79c4a560bc268bbe850c9abb016073e2bc54e329de7873c466e7d241b218e3",
   "focustest_see_my_result": "9b5a59f1de7fcffc72098e0da27808e6fc91ff5c335fd5c017a7627e25ddf057",
   "focustest_see_your_result": "aa8d9ff8e7f12c89b3e3dc7735827faf94fd17c3105eaa9ef3ccb3b478892484",
-  "focustest_session_questions": "3f56780aba0196d8e169b11bf8a986dc55f5ab80795041c64bf24cb286f0b319",
-  "focustest_session_questions_when": "d59099207f830d8a844f9494ca40044c8a254700bc0d4cddcf0ddcbd7bcaad87",
   "focustest_skip_note": "15aa1704095a99c11ba66db9285b071dcd445c51fcce1ef8957bbc74b1bfb21b",
   "focustest_speaking_not_checked": "17613384c33a6bc8356feb2e6fbce37c4551a369d193bfd40df914a1601bfbc1",
   "focustest_start": "981a3c1cfb728429a2883cf8ea0ae8cbc0b194368ed546ebb1eb7368c863039d",
@@ -48,7 +44,6 @@
   "focustest_suggestion_body": "0e5fe18b5eaa42a6f04768ddc8f804f219066d8e9e59b5c07915541dc347ae26",
   "focustest_suggestion_dismissed": "96a78b6c56613c2893aed99666ff7e4a75f720c94462568781cea867cdcfda96",
   "focustest_suggestion_line": "2587e1497523100687c1e95f8b274a069b2046701ba0927398532f1ba27adf1a",
-  "focustest_take_test": "7482ed96225451fcb20235826af639281e5795364d3fbdb143050bce65e1067b",
   "focustest_title": "1b4fd48f572eddb9253b2d0d3cd76728287d14f0c970493538b4ddb5bf72c29a",
   "focustest_title_basics": "7d9745f349b38e7769bc07494b9d3f08b019952017dcf0451a4e02975f15e9d6",
   "focustest_title_focus": "a1305527a885986fa43eb8f5fb456fecc6ef669dd84f02263010d9851b8fbdab",
@@ -82,9 +77,6 @@
     <string name="focustest_result_declined">学習計画は今のままです。</string>
     <string name="focustest_change_focus">重点科目を変える</string>
     <string name="focustest_subjects">科目</string>
-    <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
-    <string name="focustest_session_questions">学習中に問題をもう少し出す</string>
-    <string name="focustest_session_questions_when">最初の1週間だけ</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">完了</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -111,15 +103,11 @@
     <string name="focustest_practical_not_checked">実技：このテストの対象外</string>
     <string name="focustest_in_progress">進行中</string>
     <string name="focustest_see_your_result">結果を見る</string>
-    <!-- Link that opens the Focus test, for a learner who has not taken it. -->
-    <string name="focustest_take_test">重点診断を受ける</string>
     <string name="focustest_suggestion_line">重点診断で、重点的に学ぶ科目がわかります。</string>
     <!-- %1$s is a duration with its unit, such as "15 min". -->
     <string name="focustest_suggestion_body">%1$sのテストですでに知っている内容がわかるので、特に学習が必要な内容にもっと時間を使えます。科目が学習計画から外れることはありません。</string>
     <!-- After "Not now" on Today's suggestion: it won't be suggested again. -->
     <string name="focustest_suggestion_dismissed">わかりました。テストは学習計画から受けられます。</string>
-    <string name="focustest_not_today">今日はスキップ</string>
-    <string name="focustest_not_today_failed">保存できませんでした。もう一度お試しください。</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="other">この%d科目を重点的に学びます</item>

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ import com.zoonk.android.ui.format.pluralQuantity
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.MockPoints
 import com.zoonk.api.models.MockPointsUnjudgedInner
+import com.zoonk.api.models.MockScoreNotes
 import com.zoonk.api.models.PointsMinimum
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
@@ -47,17 +49,15 @@ internal data class TestRow(
     val qualifying: Boolean,
 )
 
-/**
- * Misses first, so what would eliminate the learner is read before what went fine. The total joins
- * the tests when it has a minimum to judge, or when a missed minimum takes the result's headline,
- * which is where the total showed.
- */
+/** The exam's tests in its order; the total joins them when it has a minimum of its own. */
 internal fun testRows(points: MockPoints): List<TestRow> {
     val parts =
         points.parts.map {
             TestRow(it.name, it.asked, it.earned, it.max, it.met, it.minimum, it.projected, it.short, it.qualifying)
         }
-    val headlineTaken = points.parts.any { it.met == false }
+    val only = parts.singleOrNull()
+    if (only != null && !only.qualifying && only.asked == points.asked && only.minimum == points.minimum) return parts
+    val showObjective = parts.isEmpty() && points.asked > 0 && writtenRows(points).isNotEmpty()
     val together =
         TestRow(
             null,
@@ -69,9 +69,8 @@ internal fun testRows(points: MockPoints): List<TestRow> {
             points.projected,
             points.short,
             qualifying = false,
-        ).takeIf { points.minimum != null || headlineTaken }
-    val rows = parts + listOfNotNull(together)
-    return rows.filter { it.met == false } + rows.filter { it.met != false }
+        ).takeIf { points.minimum != null || showObjective }
+    return parts + listOfNotNull(together)
 }
 
 internal fun writtenRows(points: MockPoints): List<WrittenPartPoints> =
@@ -92,45 +91,12 @@ internal fun reachedEveryMinimum(points: MockPoints?): Boolean {
     return rows.any { it.met == true } && rows.none { it.met == false } && points?.written.orEmpty().none { it.minimum != null }
 }
 
-/** What the result leads with when a test's minimum is missed, instead of the score. */
-internal class MissedMinimum(
-    val title: String,
-    val line: String,
-)
-
-@Composable
-internal fun missedMinimum(points: MockPoints?): MissedMinimum? {
-    val first = points?.let(::testRows)?.firstOrNull() ?: return null
-    val minimum = first.minimum?.takeIf { first.met == false } ?: return null
-    val needed = minimumText(minimum)
-    val name = first.name
-    return MissedMinimum(
-        title =
-            name?.let {
-                stringResource(
-                    R.string.mock_result_below_minimum_named,
-                    it,
-                )
-            } ?: stringResource(R.string.mock_result_below_minimum),
-        line =
-            if (minimum.unit == PointsMinimum.Unit.PERCENT) {
-                stringResource(R.string.mock_result_below_minimum_percent, percent(scorePercent(first)), needed)
-            } else {
-                val short = first.short ?: 0.0
-                pointsText(
-                    R.plurals.mock_result_below_minimum_points,
-                    R.string.mock_result_below_minimum_points_decimal,
-                    short,
-                    points(short),
-                    needed,
-                )
-            },
-    )
-}
-
 /** Main's `MockResultPoints`: each test against its minimum, the whole exam's projection and the minimums it couldn't check. */
 @Composable
-internal fun PointsByTest(points: MockPoints) {
+internal fun PointsByTest(
+    points: MockPoints,
+    notes: MockScoreNotes,
+) {
     val rows = testRows(points)
     val written = writtenRows(points)
     if (rows.isEmpty() && written.isEmpty() && points.unjudged.isEmpty()) return
@@ -140,11 +106,33 @@ internal fun PointsByTest(points: MockPoints) {
             Column {
                 rows.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider()
-                    TestRowItem(row)
+                    TestRowItem(row, points.parts.isEmpty())
                 }
                 written.forEachIndexed { index, part ->
                     if (rows.isNotEmpty() || index > 0) HorizontalDivider()
                     WrittenRowItem(part)
+                }
+                notes.total?.let {
+                    HorizontalDivider()
+                    val range = if (it.low == it.high) points(it.low) else scoreRange(it.low, it.high)
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 12.dp).semantics(mergeDescendants = true) {
+                        },
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.mock_chooser_full_exam),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            stringResource(R.string.mock_result_points_of, range, points(it.max)),
+                            style = MaterialTheme.typography.labelLarge.withTabularFigures(),
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
             }
         }
@@ -153,10 +141,13 @@ internal fun PointsByTest(points: MockPoints) {
 }
 
 @Composable
-private fun TestRowItem(row: TestRow) {
+private fun TestRowItem(
+    row: TestRow,
+    single: Boolean,
+) {
     val lines =
         listOfNotNull(
-            row.minimum?.let { requirementLine(row, it) },
+            row.minimum?.let { minimumLine(it) },
             stringResource(R.string.mock_result_qualifying).takeIf { row.qualifying },
         )
 
@@ -171,15 +162,15 @@ private fun TestRowItem(row: TestRow) {
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                row.name ?: stringResource(R.string.mock_result_tests_together),
+                row.name ?: stringResource(if (single) R.string.plan_written_objective else R.string.mock_result_tests_together),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
             )
             if (lines.isNotEmpty()) {
                 MarkedLine(
                     text = lines.factsLine(),
-                    color = if (row.met == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    icon = row.met?.let { if (it) R.drawable.ic_check else R.drawable.ic_close },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    icon = R.drawable.ic_check.takeIf { row.met == true },
                 )
             }
         }
@@ -214,7 +205,7 @@ private fun WrittenRowItem(part: WrittenPartPoints) {
             } else {
                 Text(
                     listOfNotNull(
-                        part.minimum?.let { requirementLine(it.toPointsMinimum()) },
+                        part.minimum?.let { minimumLine(it.toPointsMinimum()) },
                         stringResource(R.string.mock_result_written_no_estimate),
                     ).factsLine(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -227,6 +218,8 @@ private fun WrittenRowItem(part: WrittenPartPoints) {
                 stringResource(R.string.mock_result_points_of, pointsRange(range.low, range.high, decimals), points(max)),
                 style = MaterialTheme.typography.labelLarge.withTabularFigures(),
             )
+        } else {
+            Text("—", modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }
@@ -237,47 +230,13 @@ private fun WrittenPartPointsMinimum.toPointsMinimum(): PointsMinimum =
         value = value,
     )
 
+/** Main's `useMinimumLine`: the least a test asks for, said the same way whether or not the mock exam reached it. */
 @Composable
-private fun requirementLine(
-    row: TestRow,
-    minimum: PointsMinimum,
-): String {
-    val needed = minimumText(minimum)
-    val inPercent = minimum.unit == PointsMinimum.Unit.PERCENT
-
-    return when (row.met) {
-        false -> {
-            if (inPercent) {
-                stringResource(R.string.mock_result_below_percent, percent(scorePercent(row)), needed)
-            } else {
-                pluralPoints(R.plurals.mock_result_short_points, R.string.mock_result_short_points_decimal, row.short ?: 0.0, needed)
-            }
-        }
-
-        true -> {
-            if (inPercent) {
-                stringResource(R.string.mock_result_reached_percent, needed)
-            } else {
-                pluralPoints(R.plurals.mock_result_reached_points, R.string.mock_result_reached_points_decimal, minimum.value)
-            }
-        }
-
-        null -> {
-            requirementLine(minimum)
-        }
-    }
-}
-
-@Composable
-private fun requirementLine(minimum: PointsMinimum): String =
-    if (minimum.unit == PointsMinimum.Unit.PERCENT) {
-        stringResource(R.string.mock_result_needs_percent, minimumText(minimum))
-    } else {
-        pluralPoints(R.plurals.mock_result_needs_points, R.string.mock_result_needs_points_decimal, minimum.value)
-    }
+internal fun minimumLine(minimum: PointsMinimum): String = stringResource(R.string.mock_result_minimum, minimumText(minimum))
 
 @Composable
 private fun projectedLine(points: MockPoints): String? {
+    if (!points.written.isNullOrEmpty()) return null
     val projected = points.projected ?: return null
     val max = points.max ?: return null
     return stringResource(R.string.mock_result_projected_total, points(projected.roundToLong().toDouble()), points(max))

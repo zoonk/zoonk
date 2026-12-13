@@ -4,7 +4,7 @@ import {
   PROFILE_QUESTIONS,
   isBiographyQuestion,
   isProfileQuestion,
-} from "@zoonk/core/profile/questions/profile-question-contract";
+} from "@zoonk/core/profile/questions/profile-question-rules";
 import { Page } from "@zoonk/learn/_components/page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

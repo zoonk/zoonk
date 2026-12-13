@@ -16,7 +16,6 @@
   "recap_reviews_done": "6b7e94669003b9b10f8feb12be76fc26c0093abbae23e5c7e4b1b64a8f0f8026",
   "recap_start": "11f3ea31f0c5ed9c1504e87fc316c7a80c8446a22f537682a01a8a4f255a310e",
   "recap_time_more": "e622aafa87fc94e2ba55e330d76da49ea91644a18cacedc9554791fcdb47271a",
-  "recap_trap_hunter_badge_count": "54e454f02f294e518cac5aa5f0613f2c437299c2c0bab726b9e8f83e81747310",
   "recap_up_next": "fe84cb14cbd066f42ba119c94adc6a7d15dd9fb0cc24800e577cdc7343f399b1",
   "recap_what_a_week": "67acad84e0e7f2a898936e510aa16f5d99295e66420a1f2de9ebbfbcca472f24",
   "recap_what_a_week_name": "10b789ec31c17f36769823e5d96b770bbc5101efbddd4ddd1210d3249d835545"
@@ -46,10 +45,6 @@
     <string name="recap_new_topics">新しく学んだトピック</string>
     <string name="recap_reviews_done">完了した復習</string>
     <string name="recap_mistakes_fixed">克服した間違い</string>
-    <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
-        <item quantity="other">ひっかけハンターバッジ</item>
-    </plurals>
     <string name="recap_most_improved">いちばん伸びたトピック</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s・%2$sから%3$sへ</string>

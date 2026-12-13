@@ -36,6 +36,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TestTimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MockRunnerViewModelTest {
@@ -74,6 +76,28 @@ class MockRunnerViewModelTest {
         }, writingWaits = writingWaits(source, session))
 
     private suspend fun MockRunStore.kept() = unsent(ana, RUN_BLOCK).value.first().orEmpty()
+
+    @Test
+    fun theQuestionOnScreenCountsItsTimeSoFar() =
+        runTest(dispatcher) {
+            api.mock = runningMock()
+            val time = TestTimeSource()
+            val store = store()
+            val viewModel =
+                MockRunnerViewModel(
+                    store,
+                    session,
+                    RUN_BLOCK,
+                    store.opened(),
+                    reread = {},
+                    writingWaits = writingWaits(runs, session),
+                    time = time,
+                )
+            runCurrent()
+            time += 30.minutes
+            assertEquals(30.minutes.inWholeMilliseconds, viewModel.timeOnQuestionMs(ITEM_ONE))
+            assertEquals(0L, viewModel.timeOnQuestionMs(ITEM_TWO))
+        }
 
     @Test
     fun aMockWithAnUnsupportedRequiredQuestionCannotOpen() =

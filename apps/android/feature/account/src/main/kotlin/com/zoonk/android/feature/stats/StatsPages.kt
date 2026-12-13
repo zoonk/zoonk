@@ -53,6 +53,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.navigation.StatsPage
 import com.zoonk.android.ui.components.BatterySize
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.BeltMark

@@ -3,7 +3,6 @@ import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isPhaseChallengeLocked } from "../../../checkpoints/_utils/phase-challenge-access";
 import { readBlockPayload } from "../../../sessions/block-payload";
-import { getStoredBlockWait } from "../../../sessions/block-wait";
 import { type StartStudyBlockResult, startStudyBlock } from "../../../sessions/start-study-block";
 import { type PreparingCall } from "../call-writing-contract";
 import { type ConversationScenario } from "../conversation-contract";
@@ -135,19 +134,12 @@ async function createCheckpointConversation({
 /** What starting the block would refuse, read without starting it. */
 async function findCheckpointRefusal({
   block,
-  session,
 }: Extract<
   Awaited<ReturnType<typeof findCheckpointBlock>>,
   { status: "ready" }
 >): Promise<CheckpointRefusal | null> {
   if (block.status === "completed" || block.status === "skipped") {
     return { status: "blockFinished" };
-  }
-
-  const reason = getStoredBlockWait({ block, blocks: session.blocks });
-
-  if (reason) {
-    return { reason, status: "earlierFirst" };
   }
 
   return null;

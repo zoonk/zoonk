@@ -1,11 +1,3 @@
-{
-  "caseId": "pl-prawo-pracy-beginner",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3c91ff2b784f91b4c3d87ba55228ef9af84dea00bceb0b14f0fea7e01894ae18
+size 183

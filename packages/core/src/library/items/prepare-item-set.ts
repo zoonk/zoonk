@@ -1,6 +1,7 @@
 import { type WrittenItemSet, toSetItem } from "@zoonk/ai/tasks/items/write-item-set";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { type DataTables, toTableSourceVersion } from "../quality/_utils/table-cells";
+import { type SourceVersion } from "../sources/content-review-flags";
 import { type ItemSetToStore, type WrittenSetItem } from "./create-item-set";
 import {
   type DrawnItemSet,
@@ -30,6 +31,7 @@ export function prepareWrittenItemSet({
   tables = [],
   optionLanguage = null,
   written,
+  writtenFrom = null,
 }: {
   examBlueprintId: string | null;
   format: "multipleChoice" | "trueFalse";
@@ -40,6 +42,8 @@ export function prepareWrittenItemSet({
   optionLanguage?: string | null;
   tables?: DataTables;
   written: WrittenItemSet;
+  /** The guideline edition the set was written from; a table the set draws flags it instead. */
+  writtenFrom?: SourceVersion | null;
 }): ItemSetToStore<WrittenSetItem> | null {
   const drawn = drawWrittenItemSet({
     set: repairWrittenItemSet({ language, set: written }),
@@ -67,6 +71,6 @@ export function prepareWrittenItemSet({
     optionCount,
     optionLanguage,
     provenance,
-    source: drawn.table ? toTableSourceVersion(drawn.table) : null,
+    source: drawn.table ? toTableSourceVersion(drawn.table) : writtenFrom,
   };
 }

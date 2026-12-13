@@ -26,4 +26,4 @@ async function getConversations(request: Request, context: { params: Promise<unk
   });
 }
 
-export const GET = withApiErrorBoundary(getConversations);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/buddy/conversations", getConversations);

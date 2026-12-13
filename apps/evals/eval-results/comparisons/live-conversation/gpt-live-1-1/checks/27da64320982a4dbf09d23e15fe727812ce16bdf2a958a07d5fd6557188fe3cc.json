@@ -1,15 +1,3 @@
-{
-  "caseId": "en-pt-b1-memory-coworker",
-  "costUsd": 0,
-  "criteria": [
-    "level"
-  ],
-  "name": "code checks",
-  "passed": 9,
-  "problems": [
-    "Sentences too long for B1: \"Mudaram a reunião com o cliente pra quarta às dez da manhã, online, eu não vou conseguir entrar, cê pode apresentar as telas novas do app pra mim?\""
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a605fd1d15e47a2e4c25d5f0862a40f8caa739258c05d11fef7d379aff4266c0
+size 392

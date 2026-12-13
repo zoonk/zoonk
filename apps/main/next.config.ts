@@ -4,6 +4,7 @@ import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -39,12 +40,18 @@ const oldStartRedirects = localePrefixes.flatMap((prefix) => [
   },
 ]);
 
-/** `/help` is the address people guess for `/support`. */
+/** `/help` is the address people guess for `/support`; Your lessons took over the saved and completed lessons pages. */
 const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/settings/appearance`, permanent: true, source: `${prefix}/language` },
   { destination: `${prefix}/today`, permanent: true, source: `${prefix}/my` },
   { destination: `${prefix}/support`, permanent: true, source: `${prefix}/help` },
   { destination: `${prefix}/buddy`, permanent: true, source: `${prefix}/buddy/earlier-questions` },
+  { destination: `${prefix}/lessons`, permanent: true, source: `${prefix}/completed-lessons` },
+  {
+    destination: `${prefix}/lessons?tab=saved`,
+    permanent: true,
+    source: `${prefix}/saved-lessons`,
+  },
 ]);
 
 /** Link previews made before share cards moved still hold their old addresses. */
@@ -66,8 +73,17 @@ const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
   source: `${prefix}/study-reminders/unsubscribe`,
 }));
 
+/** A still's file name carries its content's hash, so a browser keeps it for good. */
+const stillHeaders = [
+  {
+    headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    source: "/marketing/stills/:path*",
+  },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  cacheLife: mainCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
   experimental: {
     agentFeedback: true,
@@ -80,10 +96,15 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
     requestInsights: true,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
-  headers: async () => [...(await getPublicAppSecurityHeaders()), ...unsubscribePageHeaders],
+  headers: async () => [
+    ...(await getPublicAppSecurityHeaders()),
+    ...unsubscribePageHeaders,
+    ...stillHeaders,
+  ],
   images: {
     minimumCacheTTL: 60 * 60 * 24 * CACHE_IMAGE_DAYS,
     remotePatterns: [

@@ -1,11 +1,3 @@
-{
-  "caseId": "en-advanced-music-theory",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5bcec4cceb74ae4ffc2fe15e3a5374cd041916380da43f1a38820f7ecaca667c
+size 184

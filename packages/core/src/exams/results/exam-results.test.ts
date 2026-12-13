@@ -5,7 +5,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { getGoalPreparation } from "../../preparation/get-goal-preparation";
+import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { getExamView } from "../view/get-exam-view";
 import { examResultInputSchema } from "./exam-result-contract";
 import { reportExamResult } from "./report-exam-result";
@@ -137,7 +137,7 @@ describe("how did it go", () => {
     vi.setSystemTime(new Date("2026-10-25T12:00:00Z"));
     await irtMock({ goalId: goal.id, theta: 1.6, userId: user.id });
 
-    const before = await getGoalPreparation(goal.id);
+    const before = await getPathGoalPreparation(goal.id);
     const uncalibrated = before.status === "ready" ? before.preparation.estimatedScore : null;
 
     expect(uncalibrated).toMatchObject({ calibrated: false, mocks: 1, scale: "irt" });
@@ -164,7 +164,7 @@ describe("how did it go", () => {
     ]);
 
     mockSession(user.id);
-    const after = await getGoalPreparation(goal.id);
+    const after = await getPathGoalPreparation(goal.id);
     const calibrated = after.status === "ready" ? after.preparation.estimatedScore : null;
 
     expect(calibrated).toMatchObject({ calibrated: true, scale: "irt" });
@@ -223,7 +223,7 @@ describe("how did it go", () => {
     });
 
     mockSession(user.id);
-    const preparation = await getGoalPreparation(goal.id);
+    const preparation = await getPathGoalPreparation(goal.id);
     const estimate = preparation.status === "ready" ? preparation.preparation.estimatedScore : null;
 
     expect(estimate).toMatchObject({ calibrated: true, scale: "percent" });

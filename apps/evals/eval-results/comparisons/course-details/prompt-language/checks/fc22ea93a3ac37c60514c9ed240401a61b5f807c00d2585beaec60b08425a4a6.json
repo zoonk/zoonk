@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-economia-overview",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f522591b7dc85b6851c9dcd149acd65b7f6812af1515a25c05fafbe778c18491
+size 180

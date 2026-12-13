@@ -33,7 +33,7 @@ import {
 } from "../library/items/item-writing-skill";
 import { loadUsedSituations } from "../library/items/used-situations";
 import { loadSkillPrerequisites } from "../library/skills/skill-prerequisites";
-import { parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
 import { type PlacementChoice, type PlacementItemExam, getPickingExam } from "./item-exam";
 
 export type PlacementItemSkill = ItemWritingSkill & {
@@ -339,6 +339,15 @@ export async function pickPlacementItemSkills({
 export async function readPlacementPlanRunId(goalId: string): Promise<string | null> {
   const plan = await prisma.plan.findUnique({ select: { runId: true }, where: { goalId } });
   return plan?.runId ?? null;
+}
+
+export async function isPlacementPrepared(goalId: string): Promise<boolean> {
+  const plan = await prisma.plan.findUnique({
+    select: { placementPreparedAt: true },
+    where: { goalId },
+  });
+
+  return Boolean(plan?.placementPreparedAt);
 }
 
 export { recordPlacementPrepared } from "../learner/placement/_utils/record-placement-prepared";

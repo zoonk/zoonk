@@ -17,4 +17,4 @@ async function getCurrentInsight(request: Request) {
   return NextResponse.json({ insight: result.insight });
 }
 
-export const GET = withApiErrorBoundary(getCurrentInsight);
+export const GET = withApiErrorBoundary("/v1/me/memory/insights/current", getCurrentInsight);

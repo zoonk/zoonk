@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -27,9 +28,13 @@ import com.zoonk.android.ui.characters.BuddyActor
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyGlasses
+import com.zoonk.android.ui.characters.BuddyGlassesMark
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.ChallengeMedal
 import com.zoonk.android.ui.characters.CharacterActor
+import com.zoonk.android.ui.characters.GlassesTone
+import com.zoonk.android.ui.characters.MedalTier
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterArt
@@ -66,6 +71,24 @@ internal fun Buddies() {
         Samples("Glasses") {
             BuddyGlasses.entries.forEach { Sample(it.name) { Buddy(BuddyLook(BuddyKind.Otto, it, Belt.Purple), Modifier.size(64.dp)) } }
         }
+        Samples("Glasses on every buddy and stage") {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                BuddyGlasses.entries.forEach { glasses ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
+                        BuddyKind.entries.forEach { kind ->
+                            listOf(Belt.White, Belt.Orange, Belt.Blue).forEach { belt ->
+                                Buddy(BuddyLook(kind, glasses, belt, energy = 60.0), Modifier.size(28.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Samples("Glasses alone: earned, then not yet") {
+            GlassesTone.entries.forEach { tone ->
+                BuddyGlasses.entries.forEach { glasses -> BuddyGlassesMark(glasses, Modifier.width(44.dp), tone) }
+            }
+        }
         Samples("Faces at icon sizes: 24, 32 and 48 dp") {
             BuddyKind.entries.forEach { kind ->
                 listOf(24, 32, 48).forEach { size ->
@@ -78,12 +101,25 @@ internal fun Buddies() {
 
 @Composable
 internal fun Tricksters() {
-    Samples("Sly, smug, defeated, behind his shield") {
-        TricksterExpression.entries.forEach { Sample(it.name) { Trickster(Modifier.size(72.dp), it) } }
-        Sample("One crack") { TricksterArt(Modifier.size(72.dp), cracks = 1) }
-        Sample("Two cracks") { TricksterArt(Modifier.size(72.dp), cracks = 2) }
-        Sample("He won") { TricksterArt(Modifier.size(72.dp), won = true, cracks = 2) }
-        Sample("Mark") { Trickster(Modifier.size(20.dp)) }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Samples("Sly, smug, defeated, behind his shield") {
+            TricksterExpression.entries.forEach { Sample(it.name) { Trickster(Modifier.size(72.dp), it) } }
+            Sample("One crack") { TricksterArt(Modifier.size(72.dp), cracks = 1) }
+            Sample("Two cracks") { TricksterArt(Modifier.size(72.dp), cracks = 2) }
+            Sample("He won") { TricksterArt(Modifier.size(72.dp), won = true, cracks = 2) }
+            Sample("Mark") { Trickster(Modifier.size(20.dp)) }
+        }
+        Samples("Challenge wins medal at 16, 20, 44 and 96 dp: reached, then not yet") {
+            GlassesTone.entries.forEach { tone ->
+                MedalTier.entries.forEach { tier ->
+                    Sample(tier.name) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                            listOf(16, 20, 44, 96).forEach { size -> ChallengeMedal(tier, Modifier.size(size.dp), tone) }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -1,10 +1,9 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import {
   getExamBlueprintCacheTag,
   getGoalsCacheTag,
@@ -12,11 +11,13 @@ import {
 } from "../../../cache/tags";
 import { type FollowUp } from "../../../follow-ups/follow-up-contract";
 import { writePlanInputs } from "../../_utils/plan-input-write";
+import { readGraphCoverage } from "../../curriculum/check-graph-coverage";
 import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
 import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
 import { loadLearnerBlueprint } from "./learner-exam";
 import { inLanguage, lockExamLanguagePlans } from "./lock-exam-language";
-import { settleStoredAreas, storedSkills } from "./settle-stored-areas";
+import { renameSettingNames } from "./rename-stored-names";
+import { listSettledAreaNames, settleStoredAreas, storedSkills } from "./settle-stored-areas";
 
 type Target = Extract<FollowUp, { kind: "placeExamSkills" }>["input"];
 
@@ -65,21 +66,25 @@ async function placeRemainingSkills(
 
   const descriptions = new Map(stored.map((skill) => [skill.id, skill.description]));
 
-  const { data } = await checkCoverage({
-    analytics: { contentScope: "personal", distinctId: userId },
-    courses: [],
-    examOutline: outline,
-    goal: outline.name,
-    goalKind: "exam",
-    language,
+  const { data } = await readGraphCoverage({
+    graph: {
+      courses: [],
+      skills: skills.map(({ key, area, topics, name }) => ({
+        area,
+        description: descriptions.get(key) ?? name,
+        key,
+        name,
+        topics,
+      })),
+    },
+    params: {
+      analytics: { contentScope: "personal", distinctId: userId },
+      examBlueprint: outline,
+      goal: outline.name,
+      goalKind: "exam",
+      language,
+    },
     references: [],
-    skills: skills.map(({ key, area, topics, name }) => ({
-      area,
-      description: descriptions.get(key) ?? name,
-      key,
-      name,
-      topics,
-    })),
   });
 
   return data.placements.filter((place) => outside.has(place.key));
@@ -153,14 +158,31 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
         });
       }
 
+      const { settings } = await tx.plan.findUniqueOrThrow({
+        select: { settings: true },
+        where: { id: target.id },
+      });
+
+      const renamed = renameSettingNames(
+        settings,
+        listSettledAreaNames({ after: updated, before: graph }),
+      );
+
       // A new version retires the Undo of the change before, whose snapshot keeps the old groups.
-      await tx.plan.update({ ...change, data: { ...change.data, version: { increment: 1 } } });
+      await tx.plan.update({
+        ...change,
+        data: {
+          ...change.data,
+          settings: z.record(z.string(), z.json()).parse(renamed),
+          version: { increment: 1 },
+        },
+      });
     } else {
       await tx.examSkillGraph.update(change);
     }
   });
 
-  revalidateCacheTags([
+  revalidateCourseContent([
     getGoalsCacheTag(userId),
     getLearnerModelCacheTag(userId),
     getExamBlueprintCacheTag(target.examBlueprintId),

@@ -1,46 +1,39 @@
 package com.zoonk.android.feature.onboarding.start
 
-import com.zoonk.api.models.GoalCreateInput
-import com.zoonk.api.models.GoalCreateInputOutput
-import com.zoonk.api.models.GoalDraft
-import com.zoonk.api.models.GoalDraftOutput
-import com.zoonk.api.models.GoalUnderstandingGoals
-import com.zoonk.api.models.OnboardingDraft
-import com.zoonk.api.models.UnderstoodGoal
+import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathGoalCreateInputOutput
+import com.zoonk.api.models.PathGoalDraft
+import com.zoonk.api.models.PathGoalDraftOutput
+import com.zoonk.api.models.PathGoalUnderstandingGoals
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathUnderstoodGoal
 import kotlinx.serialization.json.JsonPrimitive
 import java.util.TimeZone
 import java.util.UUID
 
-private const val EXPLANATION_MINUTES = 5L
-private const val MUSICIANSHIP_MINUTES = 15L
-
 /** The card's goals past the [activeGoalsLeft] the learner's plan can still follow are Plus's: shown locked, never sent. */
-internal fun GoalUnderstandingGoals.startableGoals(activeGoalsLeft: Long?): List<UnderstoodGoal> =
+internal fun PathGoalUnderstandingGoals.startableGoals(activeGoalsLeft: Long?): List<PathUnderstoodGoal> =
     goals.take(activeGoalsLeft?.toInt() ?: goals.size)
 
 internal fun understoodGoalsInput(
-    understanding: GoalUnderstandingGoals,
+    understanding: PathGoalUnderstandingGoals,
     activeGoalsLeft: Long?,
     timeZone: String,
-): GoalCreateInput =
-    GoalCreateInput(
-        dailyMinutes = understanding.schedule.dailyMinutes,
+): PathGoalCreateInput =
+    PathGoalCreateInput(
         goals = understanding.startableGoals(activeGoalsLeft).map { it.draft.toGoalDraft() },
-        studyDays = understanding.schedule.studyDays,
-        studyTime = understanding.schedule.studyTime,
         timeZone = timeZone,
     )
 
 internal fun explanationInput(
-    draft: OnboardingDraft,
+    draft: PathOnboardingDraft,
     question: String,
     language: String,
-) = GoalCreateInput(
-    dailyMinutes = EXPLANATION_MINUTES,
+) = PathGoalCreateInput(
     goals =
         listOf(
-            GoalDraft(
-                kind = GoalDraft.Kind.EXPLAIN,
+            PathGoalDraft(
+                kind = PathGoalDraft.Kind.EXPLAIN,
                 language = language,
                 prompt = draft.prompt,
                 title = question,
@@ -51,17 +44,16 @@ internal fun explanationInput(
 )
 
 internal fun musicianshipInput(
-    draft: OnboardingDraft,
+    draft: PathOnboardingDraft,
     instrument: String,
     title: String,
     subject: String,
     language: String,
-) = GoalCreateInput(
-    dailyMinutes = MUSICIANSHIP_MINUTES,
+) = PathGoalCreateInput(
     goals =
         listOf(
-            GoalDraft(
-                kind = GoalDraft.Kind.LEARN,
+            PathGoalDraft(
+                kind = PathGoalDraft.Kind.LEARN,
                 language = language,
                 prompt = draft.prompt,
                 title = title,
@@ -77,25 +69,21 @@ internal fun musicianshipInput(
 )
 
 /** A goal its card left waiting starts as the card read it; [pauseGoalId] is the goal paused to make room for it. */
-fun GoalCreateInputOutput.toGoalCreateInput(pauseGoalId: UUID? = null) =
-    GoalCreateInput(
-        dailyMinutes = dailyMinutes,
+fun PathGoalCreateInputOutput.toGoalCreateInput(pauseGoalId: UUID? = null) =
+    PathGoalCreateInput(
         goals = goals.map { it.toGoalDraft() },
         pauseGoalId = pauseGoalId,
         sourceIds = sourceIds,
-        studyDays = studyDays,
-        studyTime = studyTime,
         timeZone = TimeZone.getDefault().id,
     )
 
-private fun GoalDraftOutput.toGoalDraft() =
-    GoalDraft(
-        kind = GoalDraft.Kind.valueOf(kind.name),
+private fun PathGoalDraftOutput.toGoalDraft() =
+    PathGoalDraft(
+        kind = PathGoalDraft.Kind.valueOf(kind.name),
         language = language,
         prompt = prompt,
         title = title,
         displayName = displayName,
-        dailyMinutes = dailyMinutes,
         details = details,
         examBlueprintId = examBlueprintId,
         primaryCourseId = primaryCourseId,

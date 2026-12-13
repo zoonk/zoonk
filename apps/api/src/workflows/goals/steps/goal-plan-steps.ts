@@ -11,15 +11,14 @@ import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph"
 import { linkResolvedCourseEdition } from "@zoonk/core/library/curriculum/link-resolved-course-edition";
 import { type AudienceOpening } from "@zoonk/core/library/curriculum/opening-graph";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
-import { createGoalPlan } from "@zoonk/core/plans/create-goal-plan";
+import { createGoalPath } from "@zoonk/core/plans/create-goal-plan";
 import { isNoticeLandingExpiredError } from "@zoonk/core/plans/notice-wait";
 import {
   type PlanSetupTask,
-  fitPlanToRoutine,
   listPlanSetupTasks,
   runPlanSetupTask,
-  selectRoutineMemory,
 } from "@zoonk/core/plans/plan-setup";
+import { refreshGoalPath } from "@zoonk/core/plans/refresh-goal-path";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 
@@ -32,6 +31,7 @@ export async function prepareCourseGoalPlanStep(input: {
   "use step";
 
   await prepareCourseGoalPlan(input);
+  await refreshGoalPath({ goalId: input.goalId });
 }
 
 type GraphPlanInput = {
@@ -70,14 +70,12 @@ function toGraphPlan({
 export async function createGoalPlanStep({
   followUp,
   initialCourseStart,
-  membersChecked,
   replacementOpening,
   waitsForNotice,
   ...input
 }: GraphPlanInput & {
   followUp?: GoalRebuildFollowUp;
   initialCourseStart?: boolean;
-  membersChecked: boolean;
   replacementOpening?: AudienceOpening;
   waitsForNotice: boolean;
 }): Promise<PlanStepOutcome<PlanSetupTask[]>> {
@@ -86,11 +84,10 @@ export async function createGoalPlanStep({
   return catchPlanConflict(async () => {
     const plan = toGraphPlan(input);
 
-    const { setupTasks, status } = await createGoalPlan({
+    const { setupTasks, status } = await createGoalPath({
       ...plan,
       followUp,
       graph: initialCourseStart ? { ...plan.graph, editionCandidate: true } : plan.graph,
-      membersCheckedAt: membersChecked ? new Date() : null,
       replacementOpening,
       waitsForNotice,
     });
@@ -110,8 +107,9 @@ export async function followNoticeStep({
   "use step";
 
   return catchPlanConflict(async () => {
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Every rejection is rethrown below except a notice landing that expired, which is expected.
     const [built] = await Promise.allSettled([
-      createGoalPlan({ ...toGraphPlan(input), droppedNoticeSkillIds, followNotice: true }),
+      createGoalPath({ ...toGraphPlan(input), droppedNoticeSkillIds, followNotice: true }),
     ]);
 
     if (built.status === "fulfilled") {
@@ -140,21 +138,6 @@ export async function runPlanSetupTaskStep(
   "use step";
 
   await runPlanSetupTask(input);
-}
-
-export async function selectRoutineMemoryStep(goalId: string): Promise<string[] | null> {
-  "use step";
-
-  return selectRoutineMemory(goalId);
-}
-
-export async function fitPlanToRoutineStep(input: {
-  goalId: string;
-  memory: string[];
-}): Promise<void> {
-  "use step";
-
-  await fitPlanToRoutine(input);
 }
 
 export async function listPlanSetupTasksStep(goalId: string): Promise<PlanSetupTask[]> {

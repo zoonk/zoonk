@@ -233,8 +233,8 @@ function useMovedTitle() {
   return () =>
     t({
       description:
-        "On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.",
-      message: "What you missed now comes sooner",
+        "On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line.",
+      message: "These topics now come sooner",
     });
 }
 

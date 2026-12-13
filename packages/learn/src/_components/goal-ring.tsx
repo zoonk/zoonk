@@ -1,16 +1,16 @@
 import { cn } from "@zoonk/ui/lib/utils";
 
-export type GoalRingTrack = "default" | "missed" | "rest" | "today";
+/** `reminder` is a day ahead that holds a bell. */
+export type GoalRingTrack = "default" | "reminder" | "today";
 
 const TRACK_CLASS: Readonly<Record<GoalRingTrack, string>> = {
   default: "stroke-foreground/10",
-  missed: "stroke-foreground/25 [stroke-dasharray:3_3.3]",
-  rest: "stroke-foreground/6",
+  reminder: "stroke-success/50",
   today: "stroke-foreground/25",
 };
 
 /** One size on every week row, from Today's narrow side panel to the summary. */
-export const GOAL_RING_SIZE_CLASS = "size-7.5";
+const GOAL_RING_SIZE_CLASS = "size-7.5";
 
 const BOX = 36;
 const CENTER = BOX / 2;

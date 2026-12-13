@@ -5,11 +5,8 @@ import {
   changesAudienceAnswers,
   releaseGoalAudienceWaits,
 } from "../../../goals/_utils/release-goal-audience-waits";
-import {
-  PROFILE_QUESTION_VERSIONS,
-  type ProfileAnswerInput,
-  isBiographyQuestion,
-} from "../profile-question-contract";
+import { type ProfileAnswerInput } from "../profile-question-contract";
+import { PROFILE_QUESTION_VERSIONS, isBiographyQuestion } from "../profile-question-rules";
 import { oweProfileTools } from "./owe-profile-tools";
 import { type ProfileQuestionState, getQuestionFacts } from "./profile-question-state";
 import { replaceProfileFacts } from "./save-profile-facts";

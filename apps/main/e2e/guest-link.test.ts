@@ -16,7 +16,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { startCourseWithLevel } from "./course-start";
 import { expect, test } from "./fixtures";
-import { pressThrough } from "./study-day";
+import { pressThrough, storyOnward } from "./study-flow";
 
 async function createPublicLesson() {
   const id = uniqueTag();
@@ -122,11 +122,7 @@ test.describe("A visitor from a public lesson page", () => {
 
     const build = page.getByRole("button", { name: "Build my plan" });
 
-    await pressThrough(
-      page,
-      () => page.getByRole("button", { name: /^Continue/u }).click({ timeout: 1000 }),
-      build,
-    );
+    await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), build);
 
     await build.click();
 

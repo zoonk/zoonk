@@ -206,4 +206,29 @@ export const TEST_CASES: TestCase<MistakePatternExpected, MistakePatternInput>[]
       targetLanguage: "it",
     },
   },
+  {
+    expectations: `A learner preparing for IELTS reads the app in English and mixes up "since" and "for" (mistakes 1, 2 and 3). Mistake 4 (a missing "to" after "next") is unrelated. The rule explains "for" with a length of time and "since" with a starting point without comparing English with any other language, and the drill mixes both answers. Everything is in US English.`,
+    expected: { kind: "pattern", mistakeNumbers: [1, 2, 3] },
+    id: "en-en-since-for",
+    userInput: {
+      learnerLanguage: "en",
+      mistakes: [
+        mistake("fillBlank", "I've lived in Chicago ___ 2019.", "for", "since"),
+        mistake("multipleChoice", "She has worked at the hospital ___ six months.", "since", "for"),
+        mistake(
+          "typed",
+          "Rewrite with 'have been': 'I started studying English three years ago.'",
+          "I have been studying English since three years.",
+          "I have been studying English for three years.",
+        ),
+        mistake(
+          "typed",
+          "Describe where the museum is: next to the station.",
+          "The museum is next the station.",
+          "The museum is next to the station.",
+        ),
+      ],
+      targetLanguage: "en",
+    },
+  },
 ];

@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-enem",
-  "costUsd": 0.027504,
-  "name": "answer keys",
-  "passed": 9,
-  "problems": [
-    "{\"itemLocator\":\"cards[1]\",\"keyedAnswer\":\"Energia disponível\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Available energy decreases at each trophic transfer, but “matéria dos organismos” can mean biomass. In a grass → rabbit → fox chain, biomass also tends to decrease at higher levels. The stem asks for a tendency, so both answers fit; matter cycling does not imply equal biomass at each level.\"}"
-  ],
-  "run": 2,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:428e787d5f30531491d6a46f5f123e1e48dec5dff2ea058b3ef8156c8a637176
+size 586

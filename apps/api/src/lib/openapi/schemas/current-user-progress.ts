@@ -1,3 +1,4 @@
+import { studiedDaySchema } from "@zoonk/core/progress/studied-day-contract";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 
@@ -101,24 +102,27 @@ export const currentUserActivityResponseSchema = z
   .object({
     activity: learningActivityTotalsSchema.extend({
       days: z.array(
-        z.object({
-          date: logicalDateSchema,
-          lessonCompletions: z
-            .number()
-            .int()
-            .min(0)
-            .meta({
-              description:
-                "Everything finished that day (lessons, replays, reviews, practice, calls, mocks and tests); above zero exactly on a learning day",
-            }),
-          timeSpentSeconds: z
-            .number()
-            .int()
-            .min(0)
-            .meta({
-              description: "Seconds studied that day; zero on a day that isn't a learning day",
-            }),
-        }),
+        z
+          .object({
+            date: logicalDateSchema,
+            lessonCompletions: z
+              .number()
+              .int()
+              .min(0)
+              .meta({
+                description:
+                  "Everything finished that day (lessons, replays, reviews, practice, calls, mocks and tests); above zero exactly on a learning day",
+              }),
+            studied: studiedDaySchema.shape.studied,
+            timeSpentSeconds: z
+              .number()
+              .int()
+              .min(0)
+              .meta({
+                description: "Seconds studied that day; zero on a day that isn't a learning day",
+              }),
+          })
+          .meta({ id: "CurrentUserActivityResponseActivityDaysInner" }),
       ),
     }),
   })

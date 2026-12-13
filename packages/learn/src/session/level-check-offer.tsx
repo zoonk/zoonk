@@ -69,7 +69,7 @@ export function LevelCheckOfferCard({
         <p className="text-muted-foreground text-sm text-pretty">
           {level
             ? t("A short test can skip {level} if you already know it.", { level })
-            : t("A quick test can skip lessons you already know.")}
+            : t("A quick test of the whole course can skip lessons you already know.")}
         </p>
       </div>
 

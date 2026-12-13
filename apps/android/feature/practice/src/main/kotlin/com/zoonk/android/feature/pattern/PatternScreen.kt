@@ -53,12 +53,8 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.catalog.toUuidOrNull
-import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonTitle
-import com.zoonk.android.feature.player.SessionMove
-import com.zoonk.android.feature.player.SessionMoveEffects
-import com.zoonk.android.feature.player.SessionMoveFailure
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunFinished
 import com.zoonk.android.feature.practice.RunFrame
@@ -73,7 +69,6 @@ import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.ChoiceCheck
 import com.zoonk.android.feature.questions.ChoiceQuestion
-import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.Verdict
 import com.zoonk.android.feature.questions.verdict
@@ -82,7 +77,6 @@ import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.Earned
-import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions
@@ -90,7 +84,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
@@ -131,26 +124,21 @@ fun PatternScreen(
                 patternId,
                 app.patterns,
                 createSavedStateHandle(),
-                sessionId = route.sessionId?.let { runCatching { UUID.fromString(it) }.getOrNull() },
-                steps = app.studyOpener,
+                leadsOn = route.sessionId != null,
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
-    SessionMoveEffects(viewModel.sessionMover, navigator::leaveTaskFor)
     BackHandler(onBack = viewModel::leave)
 
     val skip =
-        route.sessionId?.toUuidOrNull()?.let { sessionId ->
-            val blockId = route.blockId?.toUuidOrNull()
-            studyBlockSkip(app, navigator, sessionId, select = { if (blockId != null) it.id == blockId else it.patternId == patternId })
-        }
+        route.blockId?.toUuidOrNull()?.let { blockId -> studyBlockSkip(app, navigator) { it.blockId == blockId } }
     CompositionLocalProvider(LocalStudyBlockSkip provides (skip ?: StudyBlockSkipAction())) {
         when (val drill = state) {
             null -> PatternRead(viewModel, navigator, onClose = viewModel::leave)
-            else -> PatternContent(drill, viewModel, app, navigator::open)
+            else -> PatternContent(drill, viewModel, app, navigator::open) { navigator.leaveTaskFor(AppRoute.Session()) }
         }
     }
 }
@@ -191,6 +179,7 @@ internal fun PatternContent(
     viewModel: PatternViewModel,
     app: AppContainer,
     navigate: (AppRoute) -> Unit = {},
+    onNext: () -> Unit = {},
 ) {
     val step = drill.step
     val onClose = viewModel::leave
@@ -204,7 +193,7 @@ internal fun PatternContent(
                 drill.pattern.title,
                 drill.pattern.id.toString(),
                 step.result,
-                viewModel,
+                onNext = onNext.takeIf { viewModel.leadsOn },
                 onClose,
                 navigate,
             )
@@ -475,11 +464,10 @@ private fun PatternResult(
     title: String,
     patternId: String,
     result: MistakePatternPracticeResult,
-    viewModel: PatternViewModel,
+    onNext: (() -> Unit)?,
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit,
 ) {
-    val move = viewModel.sessionMover?.move ?: SessionMove()
     val beats =
         remember(result) {
             earnedBeats(
@@ -493,9 +481,8 @@ private fun PatternResult(
                 ),
             )
         }
-    // From its row on Today, the drill ends as the day's other blocks do, on the next stop.
-    val wayOn = if (viewModel.leadsOn) viewModel::continueSession else onClose
-    val wayOnLabel = if (viewModel.leadsOn) R.string.player_action_continue else R.string.pattern_done
+    val wayOn = onNext ?: onClose
+    val wayOnLabel = if (onNext != null) R.string.player_action_continue else R.string.pattern_done
 
     Story(
         beats = beats,
@@ -518,8 +505,6 @@ private fun PatternResult(
             }
         },
         onDone = wayOn,
-        doneBusy = move.busy,
-        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
-        lastActions = { main -> Button(onClick = wayOn, modifier = main, busy = move.busy) { Text(stringResource(wayOnLabel)) } },
+        lastActions = { main -> Button(onClick = wayOn, modifier = main) { Text(stringResource(wayOnLabel)) } },
     )
 }

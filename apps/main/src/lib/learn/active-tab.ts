@@ -18,13 +18,16 @@ export function getActiveTab(pathname: string): LearnTab | null {
 }
 
 /**
- * A phone has no sidebar to mark the exam's own row, so the tab bar marks the Plan, where the exam
- * page and the mock chooser open from.
+ * A phone has no sidebar to mark these pages' own rows, so the tab bar marks the Plan, whose
+ * "More" opens them.
  */
 const PHONE_TAB_BY_PATH: Record<string, LearnTab> = {
   ...TAB_BY_PATH,
+  "completed-lessons": "journey",
   exam: "journey",
+  "mind-maps": "journey",
   mock: "journey",
+  "saved-lessons": "journey",
 };
 
 export function getPhoneTab(pathname: string): LearnTab | null {

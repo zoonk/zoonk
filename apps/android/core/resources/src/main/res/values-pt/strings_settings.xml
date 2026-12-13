@@ -20,7 +20,6 @@
   "settings_download": "cb81e59ace03621a9cc2a68e43d84b385d3d0061a17a077a672b01f467b48e85",
   "settings_download_data": "9bc296b3949cd29eab6a3b5360f1c146bd89ce8f4c3a92f344bbb1b3e854dc7d",
   "settings_download_failed": "f249ba7b566b29e301be50d4c097b0c452bc626ac3f3c63623a69503d23fedfa",
-  "settings_download_your_data": "dff276ba6ee7096e8dd0eafec41303f838fa2cda54f6a7ee8ecc88c90aed2d66",
   "settings_home_country": "625f4beb2ffca149a760dc9785692d4157a127d9b83b55294a79c91c8bb9114b",
   "settings_home_country_none": "a6143b5fc5b513f09316b1ab80f4e53346c8b832a33420abfed4c9bb3da02ce0",
   "settings_licenses": "3f23ae170af001ac0ebc41a308407a3ea3dd762aad0d113c6869d383ca309771",
@@ -64,7 +63,6 @@
     <string name="settings_saved">Salvo.</string>
     <string name="settings_your_data">Seus dados</string>
     <string name="settings_download_data">Uma cópia dos seus dados</string>
-    <string name="settings_download_your_data">Baixar seus dados</string>
     <string name="settings_download">Baixar</string>
     <string name="settings_download_failed">A gente não conseguiu preparar o download. Tente de novo.</string>
     <string name="settings_your_account">Sua conta</string>

@@ -8,3 +8,4 @@
 - Every request goes through `sendRequest` in `src/http.ts`, which never follows a redirect and never prints a request's own error text: either could carry a token.
 - Every read-then-write of a login goes through `changeLogin` in `src/credentials.ts`, one SQLite `BEGIN IMMEDIATE` transaction from the read to the save. A rotated refresh token sent again past the provider's reuse window ends every CLI login of that person; within it, the provider answers with the same new pair. The CLI resends one only within the window the server's last token response gave (`refresh_token_reuse_seconds`).
 - The OAuth client id, scopes and endpoint paths live in `src/oauth.ts`; the staff routes in `src/args.ts` match the API's `apps/api/src/app/staff` routes.
+- Remove a one-time repair in the first PR after it has run.

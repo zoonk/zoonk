@@ -11,4 +11,4 @@ async function listCountries(request: Request) {
   });
 }
 
-export const GET = withApiErrorBoundary(listCountries);
+export const GET = withApiErrorBoundary("/v1/countries", listCountries);

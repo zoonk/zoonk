@@ -18,12 +18,8 @@ struct DetailsSheet<Content: View, Footer: View>: View {
       ZoonkList {
         content
       }
-      // The title's bar is the list's top inset; the footer's bar is in its bottom one.
-      .onScrollGeometryChange(for: CGFloat.self) { geometry in
-        geometry.contentSize.height + geometry.contentInsets.top
-      } action: { _, height in
-        listHeight = height
-      }
+      // The footer's bar is in the list's bottom inset.
+      .sheetListHeight($listHeight)
       .onScrollGeometryChange(for: CGFloat.self) {
         $0.contentInsets.bottom
       } action: { _, inset in
@@ -115,6 +111,20 @@ extension SheetRow where Footer == EmptyView {
       leading: leading, trailing: trailing, content: content
     ) {
       EmptyView()
+    }
+  }
+}
+
+extension View {
+  /// On the list a sheet holds under its title bar: how tall the sheet must be to show the bar and
+  /// every row, for its `.presentationDetents`. The bar is the list's top inset.
+  func sheetListHeight(_ height: Binding<CGFloat?>) -> some View {
+    onScrollGeometryChange(for: CGFloat?.self) { geometry in
+      // The bar's inset leaves for a moment while the keyboard comes up.
+      geometry.contentInsets.top > 0
+        ? geometry.contentSize.height + geometry.contentInsets.top : nil
+    } action: { _, next in
+      if let next { height.wrappedValue = next }
     }
   }
 }

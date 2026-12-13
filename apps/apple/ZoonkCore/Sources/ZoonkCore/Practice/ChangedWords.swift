@@ -1,52 +1,116 @@
-/// Main's `getChangedWords`: where two sentences differ, by whole words. The words they share at
-/// the start and at the end stay plain, and what's between is the change, as "live" in "I live
-/// here" against "I've lived here". Each side comes back with its own changed words.
-public struct ChangedWords: Equatable {
-  public let before: String
-  public let changed: String
-  public let after: String
+/// Main's `getChangedWords`.
+public struct ChangedWords: Equatable, Sendable {
+  public struct Segment: Equatable, Sendable {
+    public let text: String
+    public let changed: Bool
+
+    public init(text: String, changed: Bool) {
+      self.text = text
+      self.changed = changed
+    }
+  }
+
+  public let segments: [Segment]
+
+  public var sentence: String { segments.map(\.text).joined() }
+
+  public init(_ segments: [Segment]) {
+    self.segments = segments
+  }
 
   public static func of(answer: String, correct: String) -> (
     answer: ChangedWords, correct: ChangedWords
   ) {
-    let answerWords = words(answer)
-    let correctWords = words(correct)
-    let head = shared(answerWords, correctWords)
-    let tail = shared(
-      Array(answerWords.dropFirst(head).reversed()), Array(correctWords.dropFirst(head).reversed()))
+    let byCharacter =
+      !answer.contains(where: \.isWhitespace)
+      && !correct.contains(where: \.isWhitespace)
+    let answerUnits = units(answer, byCharacter: byCharacter)
+    let correctUnits = units(correct, byCharacter: byCharacter)
+    let (answerKept, correctKept) = common(
+      answerUnits.filter { !$0.isSpace }.map(\.text),
+      correctUnits.filter { !$0.isSpace }.map(\.text))
 
-    func split(_ words: [String]) -> ChangedWords {
-      ChangedWords(
-        before: words.prefix(head).joined(),
-        changed: words[head..<(words.count - tail)].joined(),
-        after: words.suffix(tail).joined())
-    }
-
-    return (split(answerWords), split(correctWords))
+    return (
+      ChangedWords(segments(answerUnits, kept: answerKept)),
+      ChangedWords(segments(correctUnits, kept: correctKept))
+    )
   }
 
-  /// Each word with the space after it, so joining them gives the sentence back.
-  private static func words(_ text: String) -> [String] {
-    var words: [String] = []
-    var current = ""
+  private struct Unit {
+    let text: String
+    let isSpace: Bool
+  }
+
+  private static func units(_ text: String, byCharacter: Bool) -> [Unit] {
+    var units: [Unit] = []
 
     for character in text {
-      current.append(character)
+      let isSpace = character.isWhitespace
 
-      if character.isWhitespace {
-        words.append(current)
-        current = ""
+      if !byCharacter, let last = units.last, last.isSpace == isSpace {
+        units[units.count - 1] = Unit(text: last.text + String(character), isSpace: isSpace)
+      } else {
+        units.append(Unit(text: String(character), isSpace: isSpace))
       }
     }
 
-    if !current.isEmpty {
-      words.append(current)
-    }
-
-    return words
+    return units
   }
 
-  private static func shared(_ one: [String], _ other: [String]) -> Int {
-    zip(one, other).prefix { $0 == $1 }.count
+  /// Of two equally long common runs, it keeps the one that changes the earlier words of `correct`,
+  /// so a word that moved is marked on both lines.
+  private static func common(_ one: [String], _ other: [String]) -> ([Bool], [Bool]) {
+    var lengths = Array(
+      repeating: Array(repeating: 0, count: other.count + 1), count: one.count + 1)
+
+    for i in stride(from: one.count - 1, through: 0, by: -1) {
+      for j in stride(from: other.count - 1, through: 0, by: -1) {
+        lengths[i][j] =
+          one[i] == other[j]
+          ? lengths[i + 1][j + 1] + 1 : max(lengths[i + 1][j], lengths[i][j + 1])
+      }
+    }
+
+    var oneKept = Array(repeating: false, count: one.count)
+    var otherKept = Array(repeating: false, count: other.count)
+    var i = 0
+    var j = 0
+
+    while i < one.count, j < other.count {
+      if one[i] == other[j] {
+        oneKept[i] = true
+        otherKept[j] = true
+        i += 1
+        j += 1
+      } else if lengths[i][j + 1] >= lengths[i + 1][j] {
+        j += 1
+      } else {
+        i += 1
+      }
+    }
+
+    return (oneKept, otherKept)
+  }
+
+  /// A space between two changed words joins their mark; any other space stays plain.
+  private static func segments(_ units: [Unit], kept: [Bool]) -> [Segment] {
+    var words = kept.makeIterator()
+    let changed = units.map { $0.isSpace ? nil : !(words.next() ?? true) }
+    var segments: [Segment] = []
+
+    for (index, unit) in units.enumerated() {
+      let isChanged =
+        changed[index]
+        ?? (changed[..<index].last { $0 != nil } == true
+          && changed[(index + 1)...].first { $0 != nil } == true)
+
+      if let last = segments.last, last.changed == isChanged {
+        segments[segments.count - 1] = Segment(text: last.text + unit.text, changed: isChanged)
+      } else {
+        segments.append(Segment(text: unit.text, changed: isChanged))
+      }
+    }
+
+    return segments
   }
 }

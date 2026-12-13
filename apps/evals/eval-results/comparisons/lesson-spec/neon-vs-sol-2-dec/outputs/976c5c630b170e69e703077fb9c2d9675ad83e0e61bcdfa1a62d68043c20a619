@@ -1,12 +1,3 @@
-
-      - MUST be in US English
-      - A practice screen lets the learner write or fix a `print` line in a codeRunner, and the app checks what the program prints: its brief names the editable line (a message missing, misspelled or in the wrong order) and the exact output once it's right
-      - A regression to avoid (production, 26 Nov 2026): this lesson planned a codeRunner with "the same code as starter and solution, no editable lines", so the learner only pressed Run, and its application was a choice about ordering print statements. A codeRunner the learner only runs, or a starter that already equals its solution, is the regression
-      - Ideally the application is that activity in a realistic situation: a short program for a real task (a sign, a check-in desk, a receipt) the learner completes so it prints what the task asks
-    
-
-  - The skill is something the learner does, so practice lets them do it: the practice right after a worked example, or the application, is the activity whose template grades what the learner produces, and checks keep recall in a situation, judging statements, deciding and spotting a mistake
-  - Doing the skill takes the place of a check, never screens on top of a full plan: the plan stays about 3 minutes and within 5 to 16 screens, with no activity that only decorates
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): skills, and screens with a kind, skill indexes, a brief for the writer, an optional visual and an activity template id where the plan names one
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
+version https://git-lfs.github.com/spec/v1
+oid sha256:976c5c630b170e69e703077fb9c2d9675ad83e0e61bcdfa1a62d68043c20a619
+size 1698

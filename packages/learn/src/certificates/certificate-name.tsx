@@ -10,14 +10,13 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { NameHint } from "../_components/name-hint";
-import { useChangeSaveErrorMessage } from "../_components/save-error";
+import { useChangeSaveFailed } from "../_components/save-error";
 import { SheetHeader } from "../_components/sheet-header";
 
 /** Resolves false when it didn't save. The profile name is the one every certificate shows. */
@@ -40,7 +39,7 @@ function useNameSave({
   save: SaveCertificateName;
 }) {
   const [name, setName] = useState(current ?? "");
-  const saveError = useChangeSaveErrorMessage();
+  const saveFailed = useChangeSaveFailed();
   const [pending, startTransition] = useTransition();
   const { isTooLong, valid } = checkName({ current, name });
   const canSave = !pending && valid;
@@ -58,7 +57,7 @@ function useNameSave({
       if (saved) {
         onSaved?.(check.trimmed);
       } else {
-        showErrorToast(saveError);
+        saveFailed();
       }
     });
   };

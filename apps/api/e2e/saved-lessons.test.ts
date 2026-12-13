@@ -8,7 +8,6 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { completedLessonListResponseSchema } from "../src/lib/openapi/schemas/completed-lessons";
-import { learnerSummaryResponseSchema } from "../src/lib/openapi/schemas/learner-summary";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
@@ -19,7 +18,7 @@ test.describe("Saved lessons API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test("sets and reads a save across the goal list, summary, completed lessons and player", async () => {
+  test("sets and reads a save across the goal list, completed lessons and player", async () => {
     const [{ api, userId }, { lesson }] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "saved-lessons" }),
       playableLessonFixture({ steps: ["check"] }),
@@ -49,14 +48,7 @@ test.describe("Saved lessons API", () => {
         schema: savedLessonStateSchema,
       });
 
-    const readSummary = async () =>
-      readBody({ response: await api.get("/v1/me/summary"), schema: learnerSummaryResponseSchema });
-
     await expect(list()).resolves.toStrictEqual({ lessons: [] });
-
-    await expect(readSummary()).resolves.toMatchObject({
-      summary: { places: { savedLessons: false } },
-    });
 
     await expect(Promise.all([save(true), save(true)])).resolves.toStrictEqual([
       { lessonId: lesson.id, saved: true },
@@ -65,10 +57,6 @@ test.describe("Saved lessons API", () => {
 
     await expect(list()).resolves.toStrictEqual({
       lessons: [{ available: true, chapterTitle: null, lessonId: lesson.id, title: lesson.title }],
-    });
-
-    await expect(readSummary()).resolves.toMatchObject({
-      summary: { places: { savedLessons: true } },
     });
 
     const [completed, run] = await Promise.all([
@@ -86,10 +74,6 @@ test.describe("Saved lessons API", () => {
 
     await expect(save(false)).resolves.toStrictEqual({ lessonId: lesson.id, saved: false });
     await expect(list()).resolves.toStrictEqual({ lessons: [] });
-
-    await expect(readSummary()).resolves.toMatchObject({
-      summary: { places: { savedLessons: false } },
-    });
 
     await api.dispose();
   });

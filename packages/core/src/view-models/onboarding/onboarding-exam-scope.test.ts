@@ -9,9 +9,9 @@ import {
   MATH_I_A,
   commonTestBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
-import { createGoals } from "../../goals/create-goals";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
-import { getOnboarding } from "./get-onboarding";
+import { createPathGoals } from "../../goals/create-goals";
+import { parsePlanSettings } from "../../plans/path/plan-state";
+import { getPathOnboarding } from "./get-onboarding";
 
 async function startCommonTestGoal({
   examSubjects,
@@ -24,8 +24,7 @@ async function startCommonTestGoal({
   const blueprint = await commonTestBlueprintFixture();
   mockSession(user.id);
 
-  const result = await createGoals({
-    dailyMinutes: 60,
+  const result = await createPathGoals({
     goals: [
       {
         details: { examName: "共通テスト", ...(examSubjects ? { examSubjects } : {}) },
@@ -45,7 +44,7 @@ async function startCommonTestGoal({
     throw new Error(`The goal wasn't created: ${result.status}`);
   }
 
-  const onboarding = await getOnboarding({ goalId });
+  const onboarding = await getPathOnboarding({ goalId });
 
   if (onboarding.status !== "ready") {
     throw new Error(`Onboarding isn't ready: ${onboarding.status}`);

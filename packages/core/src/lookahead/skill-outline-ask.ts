@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { getOutlineStaleBefore } from "./outline-ahead";
+import { getOutlineStaleBefore } from "./_utils/lessons-asked";
 
 /** `askedAt` tells this ask from a later one, so an earlier run ending never clears a new ask. */
 export type SkillOutlineAskRef = { askedAt: number; goalId: string; skillId: string };

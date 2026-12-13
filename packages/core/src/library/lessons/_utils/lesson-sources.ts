@@ -2,21 +2,26 @@ import "server-only";
 import { DbNull, type Source, prisma } from "@zoonk/db";
 import { listProductPageIds } from "../../products/product-pages";
 import { lessonGoalsFilter, loadLessonMaterialPages } from "../../sources/goal-material";
-import { pickLawPages, toLawPages } from "../../sources/law-pages";
+import { toLawPages, toLinkedSourcePages } from "../../sources/law-pages";
+import { readLinkedPages } from "../../sources/linked-pages";
 import {
   type MaterialPage,
   type MaterialSource,
   selectSourcePages,
   toSourcePages,
 } from "../../sources/material-pages";
-import { type SourceTopic, sourceStructureSchema } from "../../sources/source-contract";
+import {
+  type SourceTopic,
+  sourceStructureSchema,
+  toSourceTitle,
+} from "../../sources/source-contract";
 
 const MAX_LESSON_SOURCES = 6;
 const LESSON_SOURCE_CHARACTERS = 6000;
 const MIN_SHARED_TERMS = 3;
 
 /** Exam notices describe one exam's syllabus; using them as factual sources would leak that context into shared lessons. */
-const FACT_TOPICS = ["product", "regulation", "software"] satisfies SourceTopic[];
+const FACT_TOPICS = ["guideline", "product", "regulation", "software"] satisfies SourceTopic[];
 
 const SOURCE_SELECT = {
   contentHash: true,
@@ -33,20 +38,20 @@ type FactSource = MaterialSource & { topic: SourceTopic | null };
 
 function toFactSource(source: LessonSourceRow): FactSource[] {
   const topic = sourceStructureSchema.safeParse(source.structure).data?.topic ?? null;
-  return source.extractedText ? [{ ...source, text: source.extractedText, topic }] : [];
+
+  return source.extractedText
+    ? [{ ...source, text: source.extractedText, title: toSourceTitle(source), topic }]
+    : [];
 }
 
-/** Linked laws, read only in the articles picked for the lesson, whatever the other sources hold. */
 async function findLinkedLaws(lessonId: string) {
   const links = await prisma.lessonSource.findMany({
     orderBy: { createdAt: "asc" },
-    select: { articles: true, source: { select: SOURCE_SELECT } },
+    select: { articles: true, searchTerms: true, source: { select: SOURCE_SELECT } },
     where: { lessonId, source: { extractedText: { not: null } } },
   });
 
-  return links.flatMap((link) =>
-    toFactSource(link.source).map((source) => ({ articles: link.articles, source })),
-  );
+  return links.flatMap((link) => toFactSource(link.source).map((source) => ({ ...link, source })));
 }
 
 async function findFactSources({
@@ -82,6 +87,8 @@ async function findFactSources({
       extractedText: { not: null },
       kind: { not: "upload" },
       lessons: { none: { lessonId } },
+      // A withdrawn edition's steps still point at it; the lesson reads its successor through its link.
+      replacedById: null,
       visibility: "public",
     },
   });
@@ -119,9 +126,19 @@ async function loadLessonSourcePages({
     }),
   ]);
 
-  const lawPages = laws.flatMap(({ articles, source }, index) =>
-    pickLawPages({ labels: articles, pages: toLawPages({ index, source }) }),
-  );
+  const lawPages = readLinkedPages({
+    linked: laws.map(({ articles, searchTerms, source }, index) => {
+      const isGuideline = source.topic === "guideline";
+
+      return {
+        articles,
+        isGuideline,
+        pages: toLinkedSourcePages({ index, isGuideline, source }),
+        terms: searchTerms,
+      };
+    }),
+    query,
+  });
 
   const pages = sources.flatMap((source, index) =>
     toFactPages({ index: laws.length + index, source }),

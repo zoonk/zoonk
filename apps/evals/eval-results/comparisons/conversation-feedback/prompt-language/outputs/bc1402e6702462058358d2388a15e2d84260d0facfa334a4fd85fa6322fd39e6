@@ -1,1 +1,3 @@
-{"learnerLanguage":"pt","level":"A2","objectivesMet":["Is it available?"],"scenario":{"characterName":"Linda","objectives":["Is it available?","Book a viewing","Ask about the deposit"],"situation":"Você viu um anúncio de apartamento na Queen Street e liga para a proprietária, Linda, para saber se ainda está disponível, perguntar sobre o depósito e marcar uma visita.","title":"Ligar para marcar uma visita"},"targetLanguage":"en","turns":[{"speaker":"character","text":"Hi! Are you calling about the apartment on Queen Street?"},{"speaker":"learner","text":"Yes! Is it still available?"},{"speaker":"character","text":"Yes, it is still available."},{"speaker":"character","text":"Are you still there?"},{"speaker":"character","text":"Sorry, I have to go now. Goodbye."}]}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bc1402e6702462058358d2388a15e2d84260d0facfa334a4fd85fa6322fd39e6
+size 779

@@ -9,10 +9,12 @@ final class LessonChartGeometryTests: XCTestCase {
     XCTAssertEqual(regions.ticks, [0, 20, 40, 60, 80])
     XCTAssertEqual(regions.origin, 0)
 
-    let cut = LessonChartScale(try chart(values: [35, 36, 40], axisStart: 30))
-    XCTAssertEqual(cut.domain, 30...40)
-    XCTAssertEqual(cut.ticks, [30, 35, 40])
-    XCTAssertEqual(cut.origin, 30)
+    let cut = LessonChartScale(try chart(values: [35, 36, 40], axisStart: 31))
+    XCTAssertEqual(cut.domain, 31...40)
+    XCTAssertEqual(cut.ticks, [31, 35, 40])
+    XCTAssertEqual(cut.origin, 31)
+    XCTAssertEqual(
+      LessonChartScale(try chart(values: [40, 100], axisStart: 19)).ticks, [19, 50, 75, 100])
 
     let negative = LessonChartScale(try chart(values: [-12, 8]))
     XCTAssertEqual(negative.domain, -15...10)

@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-ru-cyrillic",
-  "costUsd": 0.012391999999999999,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3f8060105f82f223550bb2ea53c6f45d2934aeccb3d1dbc1a5d38b7f60e1e00b
+size 176

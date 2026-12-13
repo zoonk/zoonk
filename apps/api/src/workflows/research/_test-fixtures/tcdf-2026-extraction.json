@@ -211,7 +211,8 @@
         "Domínio da estrutura morfossintática do período",
         "Reescrita de frases e parágrafos do texto"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Lei Orgânica do Distrito Federal",
@@ -229,7 +230,8 @@
         "Tributação e orçamento do Distrito Federal",
         "Ordem econômica do Distrito Federal"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Conhecimentos do Distrito Federal e Política para Mulheres",
@@ -245,7 +247,8 @@
         "Plano Distrital de Política para Mulheres (2020–2023)",
         "Lei Federal nº 11.340/2006 – Lei Maria Penha"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Noções de Primeiros Socorros",
@@ -259,7 +262,8 @@
       "topics": [
         "Cuidados iniciais com a vítima, reconhecimento de situações de urgência e emergência, acionamento do socorro especializado e condutas básicas em casos de engasgo, sangramento, fratura, queimadura, desmaio, convulsão e intoxicação"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Raciocínio Lógico e Matemática Financeira",
@@ -279,7 +283,8 @@
         "Operações com conjuntos",
         "Matemática financeira"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Lei Orgânica do TCDF e Regimento Interno",
@@ -291,7 +296,8 @@
       ],
       "questions": null,
       "topics": ["Lei Orgânica do TCDF", "Regimento Interno do TCDF"],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Direito Constitucional",
@@ -313,7 +319,8 @@
         "Poder Judiciário",
         "Funções essenciais à justiça"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Direito Previdenciário",
@@ -331,7 +338,8 @@
         "Regime Próprio de Previdência Social do Distrito Federal – RPPS/DF",
         "Previdência complementar"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Noções de Direito Civil",
@@ -350,7 +358,8 @@
         "Atos jurídicos lícitos e ilícitos",
         "Prescrição e decadência"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Noções de Direito Tributário",
@@ -362,7 +371,8 @@
       ],
       "questions": null,
       "topics": ["Direito tributário", "Sistema Tributário Nacional", "Tributo"],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Análise de Dados, Noções de Estatística e Inteligência Artificial",
@@ -380,7 +390,8 @@
         "Inteligência artificial generativa",
         "Utilização de Excel (Microsoft 365) para análise de dados"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Direito Administrativo",
@@ -405,7 +416,8 @@
         "Licitações e contratos administrativos",
         "Lei de Acesso à Informação e LGPD"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Administração Financeira e Orçamentária",
@@ -427,7 +439,8 @@
         "Transferências voluntárias",
         "Decreto distrital nº 32.598/2010"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Administração Geral e Pública",
@@ -449,7 +462,8 @@
         "Gestão de pessoas por competências",
         "Gestão de projetos e portfólios"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Regime Jurídico dos Servidores Públicos Civis do Distrito Federal",
@@ -461,7 +475,8 @@
       ],
       "questions": null,
       "topics": ["Lei Complementar nº 840/2011"],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     },
     {
       "name": "Gestão de Contratos",
@@ -476,7 +491,8 @@
         "Legislação aplicável à contratação de bens e serviços",
         "Elaboração e fiscalização de contratos"
       ],
-      "weight": null
+      "weight": null,
+      "onlyFor": []
     }
   ],
   "topicFrequency": []

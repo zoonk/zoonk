@@ -307,17 +307,17 @@ describe(hearSpokenSentence, () => {
   );
 
   it.each([
-    ["fast", "", new Error("unavailable")],
-    ["thorough", new Error("unavailable"), new Error("unavailable")],
-    ["fast", "Uno.", new Error("unavailable")],
+    ["fast", "", new Error("unavailable"), "vin"],
+    ["thorough", new Error("unavailable"), new Error("unavailable"), "Abito a Milano."],
+    ["fast", "Uno.", new Error("unavailable"), "Abito a Milano."],
   ] as const)(
     "doesn't grade a recording the no-speech check couldn't hear (%s, first %s)",
-    async (check, first, second) => {
+    async (check, first, second, expected) => {
       transcribers({ first, second });
-      verdict("Abito a Milano.", true);
+      verdict(expected, true);
 
       await expect(
-        hearSpokenSentence({ ...recording, check, expected: "Abito a Milano.", language: "it" }),
+        hearSpokenSentence({ ...recording, check, expected, language: "it" }),
       ).rejects.toThrow("couldn't listen");
     },
   );

@@ -1,6 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { type StudySessionBlock } from "@zoonk/db";
 import { after } from "next/server";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -8,14 +7,9 @@ import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outc
 import { type BlockPayload } from "../block-payload";
 import { getHyperdriveLevel, scoreAnswers } from "../brain-power";
 import { trackCapsulesOpened } from "./capsule-events";
-import { getGoalDayMinutes } from "./day-minutes";
 import { type SessionAnswer, loadSessionAnswers } from "./session-answers";
-import { sumSessionSeconds } from "./session-ledger";
-import { getSessionBar } from "./session-view";
 import { type QuestionBlockSettlement } from "./settle-question-block";
 import { type StudySessionRow } from "./study-session-access";
-
-const SECONDS_PER_MINUTE = 60;
 
 type SessionRef = Pick<StudySessionRow, "goalId" | "id" | "userId">;
 
@@ -24,21 +18,6 @@ function trackSessionEvent({ event, session }: { event: AnalyticsEvent; session:
   after(() =>
     trackLearnerEvents({ events: [event], goalId: session.goalId, userId: session.userId }),
   );
-}
-
-/** Call on the first block start; later starts count as resumes. */
-export function trackSessionStarted(session: StudySessionRow): void {
-  trackSessionEvent({
-    event: {
-      name: "Session Started",
-      properties: {
-        blocks: session.blocks.length,
-        planned_minutes: session.plannedMinutes,
-        session_id: session.id,
-      },
-    },
-    session,
-  });
 }
 
 /** Call once after the block is marked done. */
@@ -63,57 +42,6 @@ export function trackBlockCompleted({
     },
     session,
   });
-}
-
-async function isDailyGoalMet({
-  minutes,
-  session,
-}: {
-  minutes: number;
-  session: StudySessionRow;
-}): Promise<boolean> {
-  if (!session.goal) {
-    return false;
-  }
-
-  const plan = await prisma.plan.findUnique({
-    select: { settings: true },
-    where: { goalId: session.goal.id },
-  });
-
-  const dailyGoal = getGoalDayMinutes({
-    date: session.localDate,
-    goal: session.goal,
-    planSettings: plan?.settings,
-  });
-
-  return minutes >= dailyGoal;
-}
-
-/** Pass the completed session with final block states; stopping for the day does not count as completion. */
-export function trackSessionCompleted(session: StudySessionRow): void {
-  after(() =>
-    safeAsync(async () => {
-      const seconds = await sumSessionSeconds(prisma, {
-        sessionId: session.id,
-        userId: session.userId,
-      });
-
-      const minutes = Math.round(seconds / SECONDS_PER_MINUTE);
-
-      const event: AnalyticsEvent = {
-        name: "Session Completed",
-        properties: {
-          blocks_completed: getSessionBar(session.blocks).completed,
-          daily_goal_met: await isDailyGoalMet({ minutes, session }),
-          minutes,
-          session_id: session.id,
-        },
-      };
-
-      await trackLearnerEvents({ events: [event], goalId: session.goalId, userId: session.userId });
-    }),
-  );
 }
 
 function trackCheckpointCompleted({

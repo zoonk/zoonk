@@ -39,7 +39,6 @@ export function switcherGoals(lang: Lang): ComponentProps<typeof GoalSwitcher>["
   const s = story[lang];
   return [
     {
-      dailyMinutes: s.exam.minutesPerDay,
       displayName: s.exam.title,
       id: "exam",
       kind: "exam",
@@ -51,7 +50,6 @@ export function switcherGoals(lang: Lang): ComponentProps<typeof GoalSwitcher>["
       targetLanguage: null,
     },
     {
-      dailyMinutes: 20,
       displayName: s.language.title,
       id: "language",
       kind: "language",
@@ -63,12 +61,11 @@ export function switcherGoals(lang: Lang): ComponentProps<typeof GoalSwitcher>["
       targetLanguage: s.language.target,
     },
     {
-      dailyMinutes: s.career.minutesPerDay,
       displayName: s.career.title,
       id: "career",
       kind: "learn",
       status: "active",
-      daysLeft: daysLeft(s.career.date),
+      daysLeft: null,
       languageFlag: null,
       targetDateEstimated: false,
       targetRegion: null,

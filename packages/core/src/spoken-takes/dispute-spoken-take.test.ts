@@ -197,11 +197,7 @@ describe(disputeSpokenTake, () => {
     const user = await userFixture();
     const { mistake, step } = await spokenMistake(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",
@@ -335,11 +331,7 @@ describe(disputeSpokenTake, () => {
     const [first, second] = [await spokenMistake(user.id), await spokenMistake(user.id)];
     mockSession(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",
@@ -388,11 +380,7 @@ describe(disputeSpokenTake, () => {
     const [first, second] = [await spokenMistake(user.id), await spokenMistake(user.id)];
     mockSession(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",
@@ -473,7 +461,7 @@ describe(disputeSpokenTake, () => {
 
     await expect(sayReview({ ...take, heard: "hent" })).rejects.toThrow("slowDown");
 
-    await prisma.testSubmissionClaim.updateMany({
+    await prisma.workClaim.updateMany({
       data: { createdAt: new Date(Date.now() - MS_PER_HOUR) },
       where: { userId: user.id },
     });
@@ -618,7 +606,7 @@ describe(disputeSpokenTake, () => {
 
     await expect(
       finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
-    ).resolves.toMatchObject({ result: { correct: 0, total: 2 }, status: "ready" });
+    ).resolves.toMatchObject({ result: { correct: 0, total: 1 }, status: "ready" });
 
     await expect(
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
@@ -715,8 +703,8 @@ function expireGradeClaimOnceHeld(userId: string) {
       return callback(
         new Proxy(tx, {
           get: (target, key, receiver): unknown =>
-            key === "testSubmissionClaim"
-              ? { ...target.testSubmissionClaim, deleteMany: async () => ({ count: 0 }) }
+            key === "workClaim"
+              ? { ...target.workClaim, deleteMany: async () => ({ count: 0 }) }
               : Reflect.get(target, key, receiver),
         }),
       );

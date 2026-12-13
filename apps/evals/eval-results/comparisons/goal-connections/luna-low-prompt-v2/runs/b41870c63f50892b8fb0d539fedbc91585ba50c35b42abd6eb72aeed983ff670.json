@@ -1,19 +1,3 @@
-{
-  "caseId": "pt-tesouro-ipca-ou-prefixado",
-  "challenger": {
-    "costUsd": 0.0002695,
-    "durationMs": 2685.936250000006,
-    "hash": "a228891a4f884a5e380402fdd90823bbfbd4c9a18c86721f7a17f4132cb41a54",
-    "systemPromptHash": "f024cbadfa051521c92b40f3d342c25cf7030b38e88a163d68eb2b3814f84ab3",
-    "userPromptHash": "f3874eb7b8b32e92b002a29d8e3a08edeb0dffacc66e911a6d5d0dcd0f0f323a"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.0002464,
-    "durationMs": 2706.3592499999977,
-    "hash": "ed7331926d411c8c329b4e71d80b1879e83900d218e5e30a61d3ae8330a5d90e",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "f3874eb7b8b32e92b002a29d8e3a08edeb0dffacc66e911a6d5d0dcd0f0f323a"
-  },
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0179f4c3c6b047b549bd06d6ad5e656b7871644a8dfaf3ed0cf00cd680a25283
+size 771

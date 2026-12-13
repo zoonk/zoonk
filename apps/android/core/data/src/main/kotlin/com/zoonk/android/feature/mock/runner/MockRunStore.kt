@@ -11,6 +11,7 @@ import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.Written
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.performWritten
@@ -258,7 +259,7 @@ class MockRunStore(
     suspend fun save(
         blockId: String,
         draft: MockDraft,
-    ): MutationResult<SaveOutcome> = cache.mutate { api.save(it, blockId, draft) }
+    ): MutationResult<SaveOutcome> = cache.mutate(shows = ShownFailure.AnswersNotSent) { api.save(it, blockId, draft) }
 
     suspend fun play(
         blockId: String,
@@ -271,7 +272,7 @@ class MockRunStore(
         section: Int,
     ): MutationResult<MockExam?> = step(blockId, FINISHING) { api.submitSection(it, blockId, section, timeZone()) }
 
-    suspend fun endBreak(blockId: String): MutationResult<MockExam?> = step(blockId) { api.endBreak(it, blockId) }
+    suspend fun endBreak(blockId: String): MutationResult<MockExam?> = step(blockId, FINISHING) { api.endBreak(it, blockId) }
 
     /** The mock read again once the part started, or the run writing its paper first. */
     suspend fun startSpeaking(blockId: String): MutationResult<Written<MockExam?>> =
@@ -307,7 +308,7 @@ class MockRunStore(
         }
 
     private companion object {
-        /** A graded mock completes its block in the day's session, moves progress and the learner model, and can bring lessons back into the plan. */
+        /** A graded mock (its last section handed in, finished, or its break ending on a mock out of time) completes its block in the day's session, moves progress and the learner model, and can bring lessons back into the plan. */
         val FINISHING = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)
     }
 }

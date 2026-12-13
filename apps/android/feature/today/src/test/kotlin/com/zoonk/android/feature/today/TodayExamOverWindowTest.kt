@@ -25,17 +25,14 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.EventTracker
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanOp
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.SESSION
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.decodeFixture
-import com.zoonk.android.feature.session.fixture
-import com.zoonk.android.feature.session.toDayView
+import com.zoonk.android.feature.session.FakeGoalStopApi
+import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.StopSkipViewModel
+import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.testing.appString
@@ -45,10 +42,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -82,18 +75,14 @@ class TodayExamOverWindowTest {
         val plans = FakePlanApi().apply { gates[PlanOp.FullCourse(true)] = held }
         val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), main)
-        val today = decodeFixture<Today>("today", "goal" to EXAM_GOAL, "session" to PAST_DATE_DAY, "progress" to PAST_DATE)
+        val today = todayResponse("mid-set")
         val store = TodayStore(FakeTodayApi(listOf(today)), cache, main, timeZone = { "UTC" })
         ExamOverTest.app = AppContainer.preview(application)
         ExamOverTest.store = store
-        ExamOverTest.read = TodayRead.Day(today, today.session.toDayView())
+        ExamOverTest.read = today.toRead()
         ExamOverTest.viewModel =
-            TodayViewModel(
-                StudyOpener(FakeStudyApi(), { _, _ -> error("Not used") }, cache, timeZone = { "UTC" }),
-                store,
-                PlanStore(plans, cache),
-                unusedFocusTests(cache),
-            )
+            todayViewModel(cache, store, plans)
+        ExamOverTest.skips = StopSkipViewModel(GoalStopStore(FakeGoalStopApi(), cache, store) { "UTC" }, EventTracker {})
         scenario = ActivityScenario.launch(ExamOverTestActivity::class.java)
 
         rule.onNodeWithText(appString(R.string.plan_keep_studying)).performClick()
@@ -103,59 +92,6 @@ class TodayExamOverWindowTest {
 
         rule.onNodeWithText(appString(R.string.today_save_failed)).assertIsDisplayed()
     }
-
-    internal companion object {
-        val EXAM_GOAL =
-            buildJsonObject {
-                put("dateEstimated", false)
-                put("daysLeft", null as Int?)
-                put("id", "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00")
-                put("kind", "exam")
-                put("targetDate", "2026-11-01")
-                put("title", "ENEM")
-                put("displayName", "ENEM")
-            }
-
-        val PAST_DATE =
-            buildJsonObject {
-                put("measure", "preparation")
-                put(
-                    "status",
-                    buildJsonObject {
-                        put("kind", "pastDate")
-                        put("lessons", 4)
-                    },
-                )
-                put("value", 0.6)
-                put("weekGain", 0.0)
-            }
-
-        val PAST_DATE_DAY =
-            JsonObject(
-                fixture(
-                    "study-session",
-                    "id" to SESSION.toString(),
-                    "status" to "active",
-                    "state" to "rest",
-                    "blocks" to JsonArray(emptyList()),
-                    "nextPosition" to null,
-                    "minutes" to
-                        buildJsonObject {
-                            put("dailyGoal", 0)
-                            put("left", 0)
-                            put("done", 0)
-                            put("planned", 0)
-                        },
-                ) +
-                    (
-                        "sessionBar" to
-                            buildJsonObject {
-                                put("completed", 0)
-                                put("total", 0)
-                            }
-                    ),
-            )
-    }
 }
 
 /** What outlives [ExamOverTestActivity]'s recreations, as the app's container and a navigation entry's view model do. */
@@ -164,6 +100,7 @@ object ExamOverTest {
     lateinit var store: TodayStore
     lateinit var read: TodayRead.Day
     lateinit var viewModel: TodayViewModel
+    lateinit var skips: StopSkipViewModel
 }
 
 class ExamOverTestActivity : ComponentActivity() {
@@ -175,11 +112,12 @@ class ExamOverTestActivity : ComponentActivity() {
 
                 CompositionLocalProvider(LocalSnackbarHostState provides snackbars) {
                     Box {
-                        TodayDay(
+                        TodayGoalPage(
                             ExamOverTest.read,
                             ExamOverTest.store.today,
                             false,
                             ExamOverTest.viewModel,
+                            ExamOverTest.skips,
                             rememberAppNavigator(),
                             PaddingValues(),
                             buddy = BuddyLook(),
@@ -187,6 +125,7 @@ class ExamOverTestActivity : ComponentActivity() {
                             snackbars = ExamOverTest.app.snackbars,
                             refreshIfChanged = { false },
                             refreshIfLessonsMoved = {},
+                            examOver = true,
                         )
                         SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
                     }

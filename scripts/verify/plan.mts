@@ -72,7 +72,7 @@ export function planChecks(input: PlanInput): Plan {
             "verify-diff",
             `pnpm verify:diff --base ${shellQuote(input.base)}`,
             "the whole branch's diff, once, before the PR is marked ready",
-            { evidence: "each item fixed or answered in the PR", stage: "ready" },
+            { evidence: "each item fixed or answered in your handoff", stage: "ready" },
           ),
         ]
       : []),

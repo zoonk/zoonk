@@ -63,7 +63,7 @@ Every read the app shows goes through one pattern in `data/`, so screens are ins
 
 ## Localization contract
 
-- Author app-owned UI copy in English in `core/resources/src/main/res/values/`: one `strings_<feature>.xml` per feature, with every name prefixed by its feature (`today_blocks_left`) because Android merges all files into one namespace, and shared words in `strings.xml`. Use `stringResource` or `pluralStringResource`, positional placeholders, and locale-aware formatting; avoid inline UI text and concatenated sentences. Use `translatable="false"` for intentional fixed product names.
+- Author app-owned UI copy in English in `core/resources/src/main/res/values/`: one `strings_<feature>.xml` per feature, with every name prefixed by its feature (`today_exam_in_days`) because Android merges all files into one namespace, and shared words in `strings.xml`. Use `stringResource` or `pluralStringResource`, positional placeholders, and locale-aware formatting; avoid inline UI text and concatenated sentences. Use `translatable="false"` for intentional fixed product names.
 - Text the app sends or parses (an `HH:mm` time, a date, an id) never goes through the device's locale, whose digits may not be ASCII: use `java.time`'s ISO text or `Locale.ROOT`. Lint's `ImplicitLocaleFormat` reports Kotlin's `format` without a locale.
 - Join a line of facts with `factsLine()`, never by hand with `" · "`.
 - A screen says what main's says and no more ([Words](../../.agents/skills/zoonk-design/references/words.md)): a Material slot with room for a sentence (supporting text under a control or a list item, a dialog's body, an empty state's line) stays empty unless main has that line.

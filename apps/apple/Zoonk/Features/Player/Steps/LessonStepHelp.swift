@@ -25,25 +25,42 @@ struct ExplainFirstButton: View {
   }
 }
 
+/// The learner's own example when it's ready as the screen shows, otherwise the everyday one every
+/// learner reads, which then stays: a sentence never changes under someone reading it.
 struct LessonExampleLine: View {
-  let line: String?
+  let everyday: String?
+  let own: String?
+  @State private var showsOwn: Bool
+
+  init(everyday: String?, own: String?) {
+    self.everyday = everyday
+    self.own = own
+    _showsOwn = State(initialValue: own != nil || everyday == nil)
+  }
 
   var body: some View {
-    if let line {
+    if let line = showsOwn ? own : everyday {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Image(systemName: "person")
+        Image(systemName: showsOwn ? "person" : "lightbulb")
           .foregroundStyle(.mutedForeground)
+          .frame(minWidth: 16)
         LessonRichText(line)
       }
-      .padding(.leading, 12)
+      .typeStyle(.lessonContext)
+      .foregroundStyle(Color(.foreground))
+      .padding(.leading, 18)
       .overlay(alignment: .leading) {
         Rectangle().fill(.border).frame(width: 2)
       }
       .accessibilityElement(children: .combine)
       .accessibilityLabel(
-        Text(
-          "Your example: \(LessonRichText.spoken(line))", tableName: "Player",
-          comment: "VoiceOver label of the learner's personal example"))
+        showsOwn
+          ? Text(
+            "Your example: \(LessonRichText.spoken(line))", tableName: "Player",
+            comment: "VoiceOver label of the learner's personal example")
+          : Text(
+            "Everyday example: \(LessonRichText.spoken(line))", tableName: "Player",
+            comment: "VoiceOver label of a lesson's example from daily life"))
     }
   }
 }

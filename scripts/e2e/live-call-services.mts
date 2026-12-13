@@ -165,6 +165,8 @@ async function build(): Promise<boolean> {
       "turbo",
       "run",
       "build:e2e",
+      // The build bakes in this checkout's ports and E2E env, so no other machine can replay it.
+      "--cache=local:rw",
       "--filter",
       "main",
       "--filter",

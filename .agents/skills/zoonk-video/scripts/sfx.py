@@ -1,4 +1,5 @@
 """UI sounds for the mix: the app's own sounds and small synthesized taps, keys and swipes."""
+import json
 import wave
 from pathlib import Path
 
@@ -30,9 +31,17 @@ class Track:
         self.sfx[s0:e] += sig[: e - s0] * db(gain)
 
 
+def repo_root():
+    """The repository: studio.json names it in a studio; in the skill's folder it's four levels up."""
+    studio = Path(__file__).resolve().parents[1] / "studio.json"
+    if studio.exists():
+        return Path(json.loads(studio.read_text())["repo"])
+    return Path(__file__).resolve().parents[4]
+
+
 def app_sound(name):
     """One of the app's own sounds, read from apps/main/public/sounds (`pnpm sounds` renders them)."""
-    path = Path(__file__).resolve().parents[4] / "apps/main/public/sounds" / f"{name}.wav"
+    path = repo_root() / "apps/main/public/sounds" / f"{name}.wav"
     with wave.open(str(path)) as file:
         rate = file.getframerate()
         data = np.frombuffer(file.readframes(file.getnframes()), np.int16).astype(np.float32) / 32768

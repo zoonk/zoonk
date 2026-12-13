@@ -98,6 +98,8 @@ struct GoalError: Equatable {
   let message: LocalizedStringResource
   var needsAccount = false
   var limit: GoalLimitReason?
+  /// Failed on our side, rather than a limit or a pace the message explains.
+  var isFailure = false
 
   /// The entry keeps the words to send again.
   static func starting(_ error: Error) -> GoalError {
@@ -133,7 +135,7 @@ struct GoalError: Equatable {
       return GoalError(
         message: LocalizedStringResource(
           "We couldn't read your goal. Try again in a moment.", table: "Onboarding",
-          comment: "Sending a typed goal failed"))
+          comment: "Sending a typed goal failed"), isFailure: true)
     }
   }
 
@@ -150,7 +152,7 @@ struct GoalError: Equatable {
       return GoalError(
         message: LocalizedStringResource(
           "We couldn't save your goal. Try again in a moment.", table: "Onboarding",
-          comment: "Creating the confirmed goals failed"))
+          comment: "Creating the confirmed goals failed"), isFailure: true)
     }
 
     return GoalError(
@@ -177,7 +179,7 @@ struct GoalErrorSection: View {
       }
     } else {
       Section {
-        FailureLine(message: error.message)
+        FailureLine(message: error.message, reports: error.isFailure ? .line : nil)
       }
     }
   }

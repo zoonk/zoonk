@@ -11,6 +11,8 @@ struct PlanTestRow: View {
 
   let goalId: String
   let test: Test
+  /// A language goal's language, which names its level test.
+  let language: String?
 
   @Environment(AppRouter.self) private var router
 
@@ -25,6 +27,7 @@ struct PlanTestRow: View {
     }
 
     self.goalId = goalId
+    language = plan.languageAim?.targetLanguage
   }
 
   var body: some View {
@@ -50,7 +53,9 @@ struct PlanTestRow: View {
   private var name: LocalizedStringResource {
     switch test {
     case .focus: FocusTestCopy.name
-    case .placement(let test): PlacementTestCopy.name(test.kind)
+    case .placement(let test):
+      test.kind == .language
+        ? PlacementTestCopy.levelTestName(language) : PlacementTestCopy.learnName
     }
   }
 

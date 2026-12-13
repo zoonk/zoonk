@@ -1,10 +1,10 @@
 import { listExamParts } from "@zoonk/ai/tasks/research/exam-parts";
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
-import { listChoiceGroups } from "../../exams/choices/choice-groups";
+import { type ChoiceGroup, listChoiceGroups } from "../../exams/choices/choice-groups";
 import { type ReusePolicy } from "../sources/source-contract";
 import { findConfirmedChoices, toChoiceGroups } from "./blueprint-choices";
-import { type BlueprintContent, type ExamStructure } from "./blueprint-contract";
+import { type BlueprintContent, type ExamStructure, examDateSchema } from "./blueprint-contract";
 import { type FactEntry } from "./blueprint-fact-claims";
 import { type KeptFacts, keptOr, toKeptFacts } from "./blueprint-kept";
 import { toTestedLanguage } from "./blueprint-language";
@@ -22,7 +22,6 @@ import { isObjectiveTestUnread } from "./objective-test";
 
 type Extraction = BlueprintExtraction;
 
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 const CLOCK_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 
 function keepItems<T>({ items, kept, prefix }: { items: T[]; kept: KeptFacts; prefix: string }) {
@@ -33,8 +32,9 @@ function keepItems<T>({ items, kept, prefix }: { items: T[]; kept: KeptFacts; pr
   });
 }
 
-function isValidDate(value: string): boolean {
-  return ISO_DATE_PATTERN.test(value) && !Number.isNaN(Date.parse(value));
+/** The stored contract's own check, which also refuses a day the month doesn't have. */
+export function isValidDate(value: string): boolean {
+  return examDateSchema.shape.date.safeParse(value).success;
 }
 
 function toStartTime(value: string | null): string | null {
@@ -57,13 +57,37 @@ function keepRealChoices({
   const isReal = (name: string) => choices.some((choice) => choice.name === name);
 
   return {
-    choiceGroups: choiceGroups?.filter((group) => isReal(group.name)),
-    subjects: subjects.map(({ choiceGroup, partOf, ...subject }) => ({
-      ...subject,
-      ...(choiceGroup && isReal(choiceGroup) && { choiceGroup }),
-      ...(partOf && partOf !== subject.name && names.has(partOf) && { partOf }),
-    })),
+    choiceGroups: choiceGroups?.flatMap(({ name, take }) => {
+      const fixedPicks = choices.find((choice) => choice.name === name)?.fixedPicks ?? [];
+      return isReal(name) ? [{ ...(fixedPicks.length > 0 && { fixedPicks }), name, take }] : [];
+    }),
+    subjects: subjects.map(({ choiceGroup, onlyFor, partOf, ...subject }) => {
+      const options = choiceGroup ? [] : keepRealOptions({ choices, onlyFor: onlyFor ?? [] });
+
+      return {
+        ...subject,
+        ...(choiceGroup && isReal(choiceGroup) && { choiceGroup }),
+        ...(options.length > 0 && { onlyFor: options }),
+        ...(partOf && partOf !== subject.name && names.has(partOf) && { partOf }),
+      };
+    }),
   };
+}
+
+/** Options of the exam's choices only, and none when they name every option: then every candidate sits it. */
+function keepRealOptions({
+  choices,
+  onlyFor,
+}: {
+  choices: readonly ChoiceGroup<ExamStructure["subjects"][number]>[];
+  onlyFor: readonly string[];
+}): string[] {
+  const named = new Set(onlyFor);
+  const touched = choices.filter((choice) => choice.options.some(({ name }) => named.has(name)));
+  const options = touched.flatMap((choice) => choice.options.map(({ name }) => name));
+  const isEveryone = options.every((name) => named.has(name));
+
+  return isEveryone ? [] : options.filter((name) => named.has(name));
 }
 
 function withFormatShares({ extraction, kept }: { extraction: Extraction; kept: KeptFacts }) {
@@ -74,6 +98,7 @@ function withFormatShares({ extraction, kept }: { extraction: Extraction; kept: 
           ? (format.count ?? null)
           : null,
       kind: format.kind,
+      sections: format.sections,
     })),
   );
 
@@ -103,6 +128,23 @@ function countFormatQuestions({ extraction, kept }: { extraction: Extraction; ke
     citations: [...new Map(citations.map((item) => [JSON.stringify(item), item])).values()],
     questions: counts.reduce((sum, count) => sum + (count?.value ?? 0), 0),
   };
+}
+
+/** A section stored as its modules is named by them, so a format tied to it stays tied. */
+function toModuleParts({
+  mock,
+  sections,
+}: {
+  mock: ExamStructure["mock"];
+  sections: readonly string[];
+}): string[] {
+  return sections.flatMap((name) => {
+    const modules = (mock?.sections ?? [])
+      .map((section) => section.name)
+      .filter((section) => section.startsWith(`${name}, module `));
+
+    return modules.length > 0 ? modules : [name];
+  });
 }
 
 function toStructure({
@@ -152,7 +194,13 @@ function toStructure({
           : keptOr({ gap: "", id: `${id}.description`, kept, value: item.description }),
       kind: item.kind,
       options: keptOr({ gap: null, id: `${id}.options`, kept, value: item.options }),
-      ...toFormatDetails({ ...item, sections: keepExamParts({ parts, sections: item.sections }) }),
+      ...toFormatDetails({
+        ...item,
+        sections: keepExamParts({
+          parts,
+          sections: toModuleParts({ mock, sections: item.sections }),
+        }),
+      }),
       ...(item.partialCredit && kept.has(`${id}.partialCredit`)
         ? { partialCredit: item.partialCredit }
         : {}),
@@ -214,6 +262,7 @@ export function toBlueprintContent({
           }),
         })),
       noticeUrl,
+      oneDatePerCandidate: edition.oneDatePerCandidate,
       questionCount: keptOr({
         gap: formatTotal?.questions ?? null,
         id: "edition.questionCount",

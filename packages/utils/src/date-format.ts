@@ -5,9 +5,17 @@ import { getFormattingLocale } from "./locale";
 /**
  * Where a date sits decides how it's written, so a screen asks by role and every screen writes it
  * one way: a data row or a facts line ("Nov 14"), a sentence ("November 14"), a month in either
- * ("Jan", "January"), a year alone ("2031"), or a weekday's name.
+ * ("Jan", "January"), a year alone ("2031"), a weekday's name, or a chart's axis in figures
+ * ("11/14", "14/11"), whose year the chart sets on a line of its own.
  */
-export type DateRole = "row" | "rowMonth" | "sentence" | "sentenceMonth" | "weekday" | "year";
+export type DateRole =
+  | "axis"
+  | "row"
+  | "rowMonth"
+  | "sentence"
+  | "sentenceMonth"
+  | "weekday"
+  | "year";
 
 export type DateFormat = {
   role?: DateRole;
@@ -20,13 +28,14 @@ export type DateFormat = {
 /** Narrower than `Intl.DateTimeFormatOptions`, so next-intl's formatter takes it too. */
 type IsoDateOptions = {
   day?: "numeric";
-  month?: "long" | "short";
+  month?: "long" | "numeric" | "short";
   timeZone: "UTC";
   weekday?: "long" | "short";
   year?: "numeric";
 };
 
 const ROLE_OPTIONS: Record<DateRole, Omit<IsoDateOptions, "timeZone">> = {
+  axis: { day: "numeric", month: "numeric" },
   row: { day: "numeric", month: "short" },
   rowMonth: { month: "short" },
   sentence: { day: "numeric", month: "long" },
@@ -48,7 +57,7 @@ function showsYear({
   today: string;
   year: DateFormat["year"];
 }): boolean {
-  if (role === "weekday" || year === "never") {
+  if (role === "weekday" || role === "axis" || year === "never") {
     return false;
   }
 

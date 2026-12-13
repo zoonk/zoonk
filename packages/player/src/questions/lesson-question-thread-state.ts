@@ -66,6 +66,65 @@ function mergeServerQuestions({
   return { questions, streamedAnswerIds: state.streamedAnswerIds.filter((id) => !settled.has(id)) };
 }
 
+/**
+ * A read starts only while no answer streams, but an answer can start before the read lands: it
+ * keeps streaming unless the read already holds its saved answer. A failure the read holds is the
+ * attempt before this one.
+ */
+function getStillStreamingId({
+  action,
+  state,
+}: {
+  action: Extract<LessonQuestionAction, { type: "threadLoaded" }>;
+  state: LessonQuestionState;
+}): string | null {
+  const server = action.questions.find(({ id }) => id === state.activeQuestionId);
+  return server?.status === "completed" ? null : state.activeQuestionId;
+}
+
+function reduceThreadLoaded({
+  action,
+  state,
+}: {
+  action: Extract<LessonQuestionAction, { type: "threadLoaded" }>;
+  state: LessonQuestionState;
+}): LessonQuestionState {
+  const pagination = getRefreshedPagination({ action, state });
+
+  if (action.fromPage && state.loadStatus === "ready") {
+    return {
+      ...state,
+      ...pagination,
+      ...mergeServerQuestions({
+        latestQuestions: action.questions.filter(({ id }) => id !== state.activeQuestionId),
+        state,
+      }),
+    };
+  }
+
+  const streamingId = getStillStreamingId({ action, state });
+
+  return {
+    ...state,
+    ...pagination,
+    activeQuestionId: streamingId,
+    answerError: getReconciledAnswerError({
+      answerError: state.answerError,
+      questions: action.questions,
+    }),
+    earlierLoadFailed: false,
+    error: null,
+    isLoadingEarlier: false,
+    isRefreshing: false,
+    loadStatus: "ready",
+    ...mergeServerQuestions({
+      latestQuestions: action.questions.filter(({ id }) => id !== streamingId),
+      state,
+    }),
+    requestError: null,
+  };
+}
+
 export function isLessonQuestionThreadAction(
   action: LessonQuestionAction,
 ): action is LessonQuestionThreadAction {
@@ -90,33 +149,7 @@ export function reduceLessonQuestionThreadAction({
         requestError: null,
       };
     case "threadLoaded":
-      if (action.fromPage && state.loadStatus === "ready") {
-        return {
-          ...state,
-          ...getRefreshedPagination({ action, state }),
-          ...mergeServerQuestions({
-            latestQuestions: action.questions.filter(({ id }) => id !== state.activeQuestionId),
-            state,
-          }),
-        };
-      }
-
-      return {
-        ...state,
-        ...getRefreshedPagination({ action, state }),
-        activeQuestionId: null,
-        answerError: getReconciledAnswerError({
-          answerError: state.answerError,
-          questions: action.questions,
-        }),
-        earlierLoadFailed: false,
-        error: null,
-        isLoadingEarlier: false,
-        isRefreshing: false,
-        loadStatus: "ready",
-        ...mergeServerQuestions({ latestQuestions: action.questions, state }),
-        requestError: null,
-      };
+      return reduceThreadLoaded({ action, state });
     case "threadLoadFailed":
       return state.loadStatus === "ready"
         ? { ...state, isRefreshing: false }

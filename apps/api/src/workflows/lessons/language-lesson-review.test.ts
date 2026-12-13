@@ -11,12 +11,14 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { start } from "workflow/api";
 import {
   languageDialogue,
   languageLessonDraft,
   languagePatternTable,
 } from "../../../../../packages/core/src/library/language/_test-utils/language-lesson-draft";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { getLessonClipsToken, lessonClipsWorkflow } from "./lesson-clips-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 
 /**
@@ -192,14 +194,18 @@ describe("a language lesson's review", () => {
 
     const activities = await prisma.step.findMany({
       orderBy: { position: "asc" },
-      select: { content: true },
+      select: { clipsOwedAt: true, content: true },
       where: { kind: "activity", lessonId },
     });
 
-    expect(activities.map((step) => step.content)).toMatchObject([
-      { template: "patternTable" },
-      { template: "dialogueSimulator" },
+    expect(activities).toMatchObject([
+      { clipsOwedAt: null, content: { template: "patternTable" } },
+      { clipsOwedAt: expect.any(Date), content: { template: "dialogueSimulator" } },
     ]);
+
+    expect(start).toHaveBeenCalledWith(lessonClipsWorkflow, [{ analytics: undefined, lessonId }], {
+      hook: { token: getLessonClipsToken(lessonId) },
+    });
 
     expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({

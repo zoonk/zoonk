@@ -12,4 +12,4 @@ async function getCatalogSearch(request: Request) {
   return NextResponse.json(toCatalogSearchResponse(results));
 }
 
-export const GET = withApiErrorBoundary(getCatalogSearch);
+export const GET = withApiErrorBoundary("/v1/catalog/search", getCatalogSearch);

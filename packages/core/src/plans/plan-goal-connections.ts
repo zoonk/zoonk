@@ -8,7 +8,7 @@ import { prisma, sql } from "@zoonk/db";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { type CurriculumAnalytics } from "../library/curriculum/curriculum-scope";
 import { revalidatePlanTags } from "./_utils/replan";
-import { type PlanGraph, planGraphSchema } from "./planner/plan-state";
+import { type PlanGraph, planGraphSchema } from "./path/plan-state";
 
 const OWED_PLANS_PER_SWEEP = 200;
 

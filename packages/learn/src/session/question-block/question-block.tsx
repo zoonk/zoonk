@@ -1,5 +1,6 @@
 "use client";
 
+import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
@@ -12,7 +13,7 @@ import { type LessonHref } from "../../mistakes/drill/drill-types";
 import { type QuestionTutor } from "../../questions/question-tutor";
 import { usePreloadMath } from "../../rich-text/use-preload-math";
 import { SessionFrame } from "../session-frame";
-import { type SayItRenderer, type StudyBlockDetail } from "../session-types";
+import { type SayItRenderer, type StoryMoment, type StudyBlockDetail } from "../session-types";
 import { SessionStory } from "../story/session-story";
 import { getBlockStoryBeats } from "../story/story-beats";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-skip-menu";
@@ -54,7 +55,7 @@ function getQuestionSegments({
       return index === state.index ? "current" : "ahead";
     }
 
-    if (question?.placement || (answer && "blank" in answer && answer.blank)) {
+    if ("blank" in answer && answer.blank) {
       return "read";
     }
 
@@ -63,8 +64,7 @@ function getQuestionSegments({
 }
 
 type SessionActions = QuestionBlockActions & {
-  continueSession: () => Promise<boolean>;
-  stop: () => Promise<boolean>;
+  continueSession: (moment: StoryMoment) => Promise<boolean>;
 };
 
 function FinishedBlock({
@@ -91,13 +91,13 @@ function FinishedBlock({
   );
 }
 
-/** A placement question and a blank answer give no verdict, so their check is quiet. */
-function useBlockFeel({ phase, placement }: { phase: QuestionBlockPhase; placement: boolean }) {
+/** A blank answer gives no verdict, so its check is quiet. */
+function useBlockFeel({ phase }: { phase: QuestionBlockPhase }) {
   const check = phase.kind === "feedback" ? phase : null;
 
   return useQuestionRunFeel({
     check,
-    isCorrect: !check || check.feedback.blank || placement ? null : check.feedback.isCorrect,
+    isCorrect: !check || check.feedback.blank ? null : check.feedback.isCorrect,
   });
 }
 
@@ -137,6 +137,7 @@ export function QuestionBlock({
   exitHref,
   lessonHref = null,
   renderSayIt,
+  title = null,
   tutor,
 }: {
   actions: SessionActions;
@@ -145,6 +146,8 @@ export function QuestionBlock({
   exitHref: string;
   lessonHref?: LessonHref | null;
   renderSayIt?: SayItRenderer;
+  /** What the stop these questions are is called; without one they go by what they practice. */
+  title?: string | null;
   tutor?: QuestionTutor | null;
 }) {
   const blockTitle = useBlockTitle();
@@ -155,7 +158,7 @@ export function QuestionBlock({
   usePreloadMath(detail);
   const { phase } = run.state;
   const { question } = run;
-  const feel = useBlockFeel({ phase, placement: Boolean(question?.placement) });
+  const feel = useBlockFeel({ phase });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
   const draft = useDraftAnswer(run.state.index, question);
   const aside = useBlockAside({ question, tutor });
@@ -192,7 +195,7 @@ export function QuestionBlock({
             />
           }
           segments={getQuestionSegments({ detail, sayIt, state: run.state })}
-          title={blockTitle(detail.block)}
+          title={title ?? blockTitle(detail.block)}
           total={run.total}
         />
 
@@ -244,7 +247,7 @@ function QuestionBlockBody({
   run: ReturnType<typeof useQuestionBlock>;
 }) {
   return (
-    <>
+    <BottomBarBandSlot>
       <BlockBody phase={phase}>
         <FinishReadyBody phase={phase} />
         {isNetScoredQuestion({ detail, question }) && (
@@ -274,6 +277,6 @@ function QuestionBlockBody({
           run={run}
         />
       )}
-    </>
+    </BottomBarBandSlot>
   );
 }

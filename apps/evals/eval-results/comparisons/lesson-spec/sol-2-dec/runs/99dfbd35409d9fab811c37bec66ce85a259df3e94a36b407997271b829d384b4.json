@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-pt-circuito-serie-paralelo",
-  "challenger": {
-    "costUsd": 0.040215100000000004,
-    "durationMs": 59583.276333000045,
-    "hash": "8abb56975b2b08a18416d5f78972e3200feb03a786aebe3108db95a836ba46b5",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "4f848e201ddbeb482531ddeaf39a438df771c02d2e2eacd6e931d2f736e2ab7e"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b7fbe17e67268df5217def4bffbf98bdbabaf8642ae6126e7b6dc50a62f363e9
+size 462

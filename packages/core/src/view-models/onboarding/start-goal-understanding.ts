@@ -14,6 +14,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getSession } from "../../users/get-session";
 import { completeDraft, toDraftView } from "./_utils/onboarding-draft";
+import { toPathDraftView } from "./_utils/path-draft-view";
 import { findCompletableUnderstanding } from "./_utils/understanding-cache";
 import { type GoalUnderstandingInput, type OnboardingDraftView } from "./onboarding-contract";
 
@@ -197,4 +198,11 @@ export async function startGoalUnderstanding(
   });
 
   return { draft: await toDraftView({ draft: understood, goalId: null }), status: "understood" };
+}
+
+export async function startPathGoalUnderstanding(
+  input: Parameters<typeof startGoalUnderstanding>[0],
+) {
+  const result = await startGoalUnderstanding(input);
+  return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
 }

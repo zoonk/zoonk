@@ -19,6 +19,18 @@ describe("register", () => {
     expect(loads.database).toBe(0);
   });
 
+  it("sends what the code reports as a failure to Sentry in production, since nothing else does", async () => {
+    vi.resetModules();
+    globalThis.zoonkFailureReporter = undefined;
+    vi.stubEnv("NEXT_RUNTIME", "nodejs");
+    vi.stubEnv("NODE_ENV", "production");
+
+    const { register } = await import("./instrumentation");
+    await register();
+
+    expect(globalThis.zoonkFailureReporter).toBeTypeOf("function");
+  });
+
   it("loads no Node file system module on the edge, since Next builds it for the edge runtime too", async () => {
     vi.resetModules();
 

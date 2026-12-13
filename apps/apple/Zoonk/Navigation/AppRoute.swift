@@ -6,11 +6,12 @@ enum AppRoute: Hashable, Identifiable {
   case languageUnit(chapterId: String)
   /// `subjectKey` opens it at that subject's maps.
   case mindMaps(subjectKey: String? = nil)
-  case exam
+  /// `speaking` opens it at its Speaking section.
+  case exam(speaking: Bool = false)
   case mockChooser
   case mistakes
-  case completedLessons
-  case savedLessons
+  /// `saved` opens it on its Saved tab.
+  case lessons(saved: Bool = false)
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
@@ -20,27 +21,26 @@ enum AppRoute: Hashable, Identifiable {
   case course(courseId: String, title: String)
 
   case session
-  case sessionSummary(sessionId: String)
   case logbook
+  /// The buddy's glasses and Challenge wins, pushed over the buddy.
+  case collection
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
-  /// course or chapter), where main asks its first question.
+  /// course or chapter), where main asks its first question. `stop`: a set's stop the lesson opens,
+  /// started with its run, so the lesson opens before its block exists.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
-    opening: LessonOpening? = nil, activated: Bool = false, blockId: String? = nil)
+    activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
-  /// `inDay`: opened from its row on Today, so it ends by going on into the day.
-  case pattern(
-    patternId: String, inDay: Bool = false, sessionId: String? = nil, blockId: String? = nil)
-  /// `resultId` opens a test-out already sent, as it was recorded.
-  case testOut(chapterId: String, resultId: String? = nil)
+  case pattern(patternId: String)
+  case testOut(TestOutOpening)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
   case focusTest(goalId: String, startsTest: Bool = false)
   /// A learn course's test of what the learner knows, or a language course's walk through its
   /// topics.
   case placementTest(goalId: String)
-  /// A language course's level test and its level test-outs; `testOutFirst` picks the test-out,
-  /// as a lesson's "Test out of" offer does.
+  /// A language course's level test, beside the next level's test-out; `testOutFirst` picks the
+  /// test-out, as a lesson's "Test out of" offer does.
   case levelTest(goalId: String, testOutFirst: Bool = false)
   case challenge(planItemId: String, sessionId: String? = nil, blockId: String? = nil)
   case checkpoint(blockId: String, sessionId: String? = nil)
@@ -54,7 +54,12 @@ enum AppRoute: Hashable, Identifiable {
   /// The Mind maps page's reader: a goal's tab of maps one per screen, from `start` or this device's
   /// place.
   case mindMapStudy(goalId: String, tab: GoalMindMaps.Tab, start: MindMapPosition? = nil)
-  case mindMapReview(MindMapReview)
+  /// A map the learner asked for, at its one address: its wait, then the map.
+  case ownMindMap(id: String)
+  /// A public map's page, anyone's to open.
+  case publicMindMap(slug: String)
+  /// A private map someone shared by link.
+  case sharedMindMap(code: String)
   case pronunciation(goalId: String? = nil)
   case conversation(conversationId: String)
   /// `goal` only fills the box: reading the words waits for the learner's tap. `draftId` opens a
@@ -81,8 +86,8 @@ enum AppRoute: Hashable, Identifiable {
   var presentation: Presentation {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
-      .completedLessons, .savedLessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course:
+      .lessons, .speaking, .statistics, .certificates, .certificate,
+      .catalog, .course, .collection:
       .push
     default:
       .task
@@ -93,10 +98,11 @@ enum AppRoute: Hashable, Identifiable {
   /// `AuthGateScreen`).
   var requirement: Requirement {
     switch self {
-    case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .completedLessons, .savedLessons,
-      .speaking:
+    case .subject, .exam, .mockChooser, .mistakes, .lessons, .speaking:
       .goal
-    case .chapter, .languageUnit, .statistics, .certificates, .certificate:
+    // Every learner makes maps of their own, whatever their goal.
+    case .chapter, .languageUnit, .mindMaps, .statistics, .certificates, .certificate,
+      .collection, .ownMindMap:
       .account
     default:
       .none
@@ -105,11 +111,5 @@ enum AppRoute: Hashable, Identifiable {
 
   var studyTab: AppTab? {
     AppTab.sidebarPlaces.first { $0.studyRoute == self }
-  }
-
-  /// The sidebar row this page is: its own, and Level's for the statistics overview, which opens
-  /// with Level beside it.
-  var sidebarTab: AppTab? {
-    self == .statistics() ? .stats(.level) : studyTab
   }
 }

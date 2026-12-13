@@ -1,6 +1,5 @@
 import {
   certificateListResponseSchema,
-  certificateSchema,
   goalCertificatesResponseSchema,
 } from "../schemas/certificates";
 import { certificatePathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
@@ -10,30 +9,11 @@ import {
   unauthorizedResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY, PUBLIC_SECURITY } from "../security";
+import { AUTHENTICATED_SECURITY } from "../security";
 
 const TAGS = ["Certificates"];
 
 export const certificatePaths = {
-  "/certificates/{code}": {
-    get: {
-      description:
-        "What a certificate's public link shows anyone, signed in or not: the learner's profile name, what they completed and when, and the pictures to show or share. Nothing else about the learner. Not for indexing.",
-      operationId: "getCertificate",
-      requestParams: { path: certificatePathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: certificateSchema } },
-          description: "The certificate",
-        },
-        "400": validationErrorResponse,
-        "404": notFoundResponse,
-      },
-      security: PUBLIC_SECURITY,
-      summary: "Get a certificate",
-      tags: TAGS,
-    },
-  },
   "/goals/{goalId}/certificates": {
     post: {
       description:

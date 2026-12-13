@@ -7,7 +7,7 @@ import {
   topicFrequencySchema,
 } from "../../../library/exams/blueprint-contract";
 import { toDateColumns } from "../../../library/exams/save-exam-blueprint";
-import { courseWeightSubjectsSchema } from "../../../plans/planner/course-weights";
+import { courseWeightSubjectsSchema } from "../../../plans/path/course-weights";
 import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
 import { sharedRowHandler } from "./shared-row";

@@ -1,6 +1,5 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHash } from "node:crypto";
 import { type PractitionerAudienceParams } from "@zoonk/ai/tasks/profile/practitioner-audience";
-import { getAuthSecret } from "@zoonk/auth/auth-secret";
 import { AnyNull, type Goal, type MemoryFact, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
@@ -42,20 +41,6 @@ export async function findAudienceGoal(tx: TransactionClient, goalId: string) {
 }
 
 export type AudienceGoal = NonNullable<Awaited<ReturnType<typeof findAudienceGoal>>>;
-
-export function getAudienceVerdictKey({ goalId, hash }: { goalId: string; hash: string }) {
-  const secret = getAuthSecret();
-
-  if (!secret) {
-    throw new Error("BETTER_AUTH_SECRET is required to identify audience verdicts.");
-  }
-
-  const key = createHmac("sha256", secret)
-    .update(`goal-audience-verdict:${goalId}:${hash}`)
-    .digest("hex");
-
-  return `verdict:${key}` as const;
-}
 
 export function hasAudienceQuestions({
   goal,

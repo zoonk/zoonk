@@ -10,7 +10,7 @@ A feature demo is a silent clip of one feature in one continuous shot, 15 to 25 
 
 ## The shot
 
-- **One shot, no cuts.** Each change of screen is carried by something both screens share: the goal box lifts and the plan comes out from under it; the plan's "45 min" and Today's "45 min left" are the same number, so Today is placed where its digits land (`digits`) and the number holds still while everything else changes.
+- **One shot, no cuts.** Each change of screen is carried by something both screens share: the goal box lifts and the plan comes out from under it; the plan's first lessons and Today's are the same rows, so Today is placed where its rows land and they hold still while everything else changes.
 - **The camera never stops** (`camera`): it leans in while the sentence is written, travels while rows arrive, and opens out slowly before the end. When it rests, something else moves.
 - **Parts arrive one after another** (`arrive`): things of one kind 0.06 to 0.09 s apart, sentences such as a path's phases about 0.24 s apart. An arrival starts before the move before it ends.
 - **Three easings, no overshoot** (`EASE`): `out` for what arrives, `inOut` for the camera and carried elements, `swing` or `linear` for drifts over seconds. A demo isn't an earned moment, so nothing springs ([zoonk-motion](../../zoonk-motion/SKILL.md)).

@@ -1,9 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, advanced, with precise terms after the intuition
-      - Clonal selection and expansion are something to see: where they're taught, a picture or a process template shows one lymphocyte's receptor matching the antigen and that cell multiplying
-    
-
-  - A visual only where the learner would otherwise have to picture something to follow or to answer, questions included; every other screen stays text only, the opening scene included unless it shows something the learner needs to see
-  - No decorative visual: no picture of a person or an everyday scene that shows nothing to see, no table that restates its sentence, no picture repeated with nothing new
-  - Each teaching brief states its idea in a plain sentence with the concrete case that shows it, and plans a comparison only where it truly maps
-  - The output is a list of lesson specs; estimated minutes are computed by code; don't evaluate JSON formatting
+version https://git-lfs.github.com/spec/v1
+oid sha256:b3d22182e1c85c64e18c0a3be4a65966a8699453e914dbef139827e96aff3cfb
+size 957

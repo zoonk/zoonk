@@ -41,7 +41,13 @@ export function blueprintExtraction(
         startTime: "1h30",
       },
     ],
-    edition: { passages: [], questionCount: null, timeZone: "America/Sao_Paulo", year: null },
+    edition: {
+      oneDatePerCandidate: false,
+      passages: [],
+      questionCount: null,
+      timeZone: "America/Sao_Paulo",
+      year: null,
+    },
     formats: [
       {
         count: null,
@@ -82,6 +88,7 @@ export function blueprintExtraction(
           day: 1,
           kind: "objective",
           minutes: 330,
+          modules: null,
           name: "Linguagens",
           navigation: null,
           passages: [],
@@ -94,6 +101,7 @@ export function blueprintExtraction(
           day: 2,
           kind: "objective",
           minutes: null,
+          modules: null,
           name: "Matemática",
           navigation: null,
           passages: [],
@@ -124,6 +132,7 @@ export function blueprintExtraction(
         group: null,
         matrix: [],
         name: "Linguagens",
+        onlyFor: [],
         otherGroups: [],
         partOf: null,
         passages: [
@@ -141,6 +150,7 @@ export function blueprintExtraction(
         group: null,
         matrix: [],
         name: "Matemática",
+        onlyFor: [],
         otherGroups: [],
         partOf: null,
         passages: [{ document: 2, passage: "Cada prova objetiva terá 45 questões." }],

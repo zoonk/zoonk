@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-de-goethe-b1-presentation",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:29e425fbe62b0c3af2f54669fb1ddc765ce4f9d8bf2625134e71e6b0b4cb2d61
+size 206

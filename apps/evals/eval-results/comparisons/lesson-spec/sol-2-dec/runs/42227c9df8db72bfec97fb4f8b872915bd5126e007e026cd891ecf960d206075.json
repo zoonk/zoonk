@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-pt-mapa-imperio-romano",
-  "challenger": {
-    "costUsd": 0.07005710000000001,
-    "durationMs": 152343.57883399993,
-    "hash": "88f32a6338517d4359952d8c7dd19f19e168402859995d5647e312caf05d403a",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "61448c3fe3d5359b5276fd1a9e782a92a34e154a2230e9a3fe0096115b59cbbe"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:82ab57f1bc2285aa41c863057085413cd6669f59014ffc585c6daf868efa1d14
+size 457

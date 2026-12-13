@@ -10,7 +10,6 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useFormatDuration } from "../_utils/time-format";
 import {
   CURRENT_ROW_CLASS,
   LIST_ROW_INTERACTIVE_CLASS,
@@ -28,10 +27,7 @@ import {
 import { PageSection, PageSectionHeader, PageSectionTitle } from "./page";
 import { StatusMark } from "./status-mark";
 
-type ListedLesson = Pick<
-  ChapterLessonView,
-  "lessonId" | "minutes" | "plan" | "state" | "title" | "written"
-> &
+type ListedLesson = Pick<ChapterLessonView, "lessonId" | "plan" | "state" | "title" | "written"> &
   Partial<Pick<ChapterLessonView, "goalConnection">>;
 
 const LESSONS_TITLE_ID = "lesson-list-title";
@@ -68,25 +64,6 @@ function LessonMark({ isNext, lesson }: { isNext: boolean; lesson: ListedLesson 
   return <StatusMark label={t("Coming up")} status="todo" />;
 }
 
-function LessonTrailing({ lesson }: { lesson: ListedLesson }) {
-  const t = useExtracted();
-  const formatDuration = useFormatDuration();
-  const duration = lesson.minutes > 0 ? formatDuration(lesson.minutes) : null;
-
-  const anytime =
-    lesson.plan === "setAside" &&
-    lesson.state !== "done" &&
-    t({
-      description:
-        "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it",
-      message: "Anytime",
-    });
-
-  const parts = [anytime, duration].filter(Boolean);
-
-  return parts.length > 0 ? <ListRowTrailing>{parts.join(" · ")}</ListRowTrailing> : null;
-}
-
 function LessonRow({
   href,
   isNext,
@@ -115,7 +92,6 @@ function LessonRow({
             <ListRowDescription className="text-pretty">{lesson.goalConnection}</ListRowDescription>
           )}
         </ListRowContent>
-        <LessonTrailing lesson={lesson} />
       </ListRowBody>
     </ListRowLink>
   );

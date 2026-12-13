@@ -1,1 +1,3 @@
-{"chapterDescription":"Find and fix the problems in real-world data before analyzing it.","chapterTitle":"Cleaning messy data","courseTitle":"Data analysis","language":"en","level":"beginner","skills":[{"description":"Spot duplicates, blanks and inconsistent entries.","name":"Find problems in a data set"},{"description":"Fix or remove bad rows and say what you changed.","name":"Clean data safely"},{"description":"Check an AI assistant's output before using it.","name":"Check what AI produced"}],"variant":"work"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:396b799b5d966a67349a9357a0e28a48d2bcce4b580e8b9ac64a21102deda4ab
+size 517

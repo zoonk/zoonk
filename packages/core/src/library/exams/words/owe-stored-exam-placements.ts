@@ -6,6 +6,7 @@ import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
 import { MissingExamWordsError } from "./exam-words";
 import { readPlacementTarget } from "./place-stored-exam-skills";
 import { storedSkills } from "./settle-stored-areas";
+import { toWrittenPartText } from "./written-part-word";
 
 /** A pre-wording plan in the notice language never passes through a translation write. */
 export async function oweStoredExamPlacements(after: string | null): Promise<string | null> {
@@ -16,7 +17,7 @@ export async function oweStoredExamPlacements(after: string | null): Promise<str
     FROM plans p JOIN goals g ON g.id=p.goal_id JOIN exam_blueprints b ON b.id=g.exam_blueprint_id
     CROSS JOIN LATERAL (SELECT lower(split_part(replace(g.language,'_','-'),'-',1)) AS goal,
       lower(split_part(replace(b.language,'_','-'),'-',1)) AS documents) locale
-    LEFT JOIN exam_blueprint_words w ON w.exam_blueprint_id=b.id AND w.language=locale.goal AND locale.goal<>locale.documents
+    LEFT JOIN exam_blueprint_words w ON w.exam_blueprint_id=b.id AND w.language=locale.goal
     WHERE g.kind='exam' AND locale.goal=ANY(${[...SUPPORTED_LOCALES]}::text[])
       AND (locale.goal=locale.documents OR w.worded_at IS NOT NULL)
       AND (${after}::uuid IS NULL OR p.id>${after}::uuid)
@@ -28,7 +29,8 @@ export async function oweStoredExamPlacements(after: string | null): Promise<str
         WHERE skill ? 'skillId' AND NOT EXISTS (
           SELECT 1 FROM jsonb_array_elements(jsonb_path_query_array(b.structure,'$.subjects[*].name') ||
             jsonb_path_query_array(b.structure,'$.mock.sections[*] ? (@.kind == "written").name')) section
-          WHERE skill->>'area'=coalesce(w.words->>(section #>> '{}'),section #>> '{}')
+          WHERE skill->>'area'=coalesce(
+            w.words->>((section #>> '{}') || ${toWrittenPartText("")}::text),w.words->>(section #>> '{}'),section #>> '{}')
         )
       )
     ORDER BY p.id LIMIT 50

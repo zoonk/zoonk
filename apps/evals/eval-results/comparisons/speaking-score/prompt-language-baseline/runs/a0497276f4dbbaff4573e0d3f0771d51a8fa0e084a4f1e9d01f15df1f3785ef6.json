@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-fr-delf-b2-monologue-at-level",
-  "challenger": {
-    "costUsd": 0.001155725,
-    "durationMs": 10498.022125000003,
-    "hash": "85d6736985dcacecbd87421782a7aaa75015bb5f9614eb7f6ba718bf440d9410",
-    "systemPromptHash": "8e76d38d4900fcc47aa56f516a1e6700265dab3bb7b9485e61ad408f650212df",
-    "userPromptHash": "62e8b72434233c74d0ae07b6fcc410a70fe51bbb0bb8b63c0686cff5ef01c46e"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e26baf85431a3786661a46c7e24f2f11edd1cc5bb5eb6881ae455933433f5495
+size 452

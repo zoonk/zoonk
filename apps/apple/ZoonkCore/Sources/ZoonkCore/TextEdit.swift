@@ -42,6 +42,22 @@ public nonisolated struct TextEdit {
     after = old[oldEnd...]
   }
 
+  /// `inserted` in place of `range` of `old`, as a paste says it: what it held and what it
+  /// replaced, never a guess from the text on either side.
+  public init(_ old: String, replacing range: Range<String.Index>, with inserted: String) {
+    let new = String(old[..<range.lowerBound]) + inserted + String(old[range.upperBound...])
+    let start = old[..<range.lowerBound].utf16.count
+
+    before = old[..<range.lowerBound]
+    removed = old[range]
+    self.inserted =
+      new[
+        String.Index(
+          utf16Offset: start, in: new)..<String.Index(
+            utf16Offset: start + inserted.utf16.count, in: new)]
+    after = old[range.upperBound...]
+  }
+
   public func fitted(to limit: Int, digitsOnly: Bool = false) -> (text: String, caret: Int) {
     let proposed = inserted.base
     var room = limit - before.utf16.count - after.utf16.count
@@ -71,5 +87,16 @@ public nonisolated struct TextEdit {
 
   public static func isDigit(_ character: Character) -> Bool {
     character.asciiValue.map { (48...57).contains($0) } ?? false
+  }
+}
+
+/// Main's near-limit count: a capped field says how many characters it still takes once the
+/// learner is within its last fifth, 100 at most, counted in UTF-16 units as the cap counts them.
+public nonisolated enum CharactersLeft {
+  public static func shown(in text: String, limit: Int) -> Int? {
+    let left = max(0, limit - text.utf16.count)
+    let window = min(100, (limit + 4) / 5)
+
+    return left <= window ? left : nil
   }
 }

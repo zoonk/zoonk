@@ -1,15 +1,10 @@
 import { materialQuestionInputSchema } from "@zoonk/core/library/sources/material-question-contract";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
-  changeNoticesQuerySchema,
-  changeNoticesResponseSchema,
   createResearchRequestSchema,
   createUploadRequestSchema,
   freshnessCommandRequestSchema,
   freshnessCommandResponseSchema,
-  goalUploadRequestResponseSchema,
-  learnerSourcesQuerySchema,
-  learnerSourcesResponseSchema,
   materialQuestionAnswerSchema,
   researchPathParamsSchema,
   researchResourceSchema,
@@ -76,24 +71,6 @@ export const researchSourcePaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Dismiss what research asked to upload",
-      tags: TAGS,
-    },
-    get: {
-      description:
-        "What research is waiting for on one of the learner's goals: the official notice or source it couldn't find or verify, or the class's material for a teacher's test. Plan and Today show it until the learner answers with `POST /v1/research` and the uploaded `sourceIds`, which clears it and rebuilds the goal's curriculum once research has read the upload.",
-      operationId: "getGoalUploadRequest",
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: goalUploadRequestResponseSchema } },
-          description: "The upload research asked for, or null",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get what research asked to upload",
       tags: TAGS,
     },
   },
@@ -175,41 +152,6 @@ export const researchSourcePaths = {
       tags: TAGS,
     },
   },
-  "/source-change-notices": {
-    get: {
-      operationId: "listSourceChangeNotices",
-      requestParams: { query: changeNoticesQuerySchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: changeNoticesResponseSchema } },
-          description: "Recent changes to what the goal studies, one line each",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "List change notices for a goal",
-      tags: TAGS,
-    },
-  },
-  "/sources": {
-    get: {
-      operationId: "listLearnerSources",
-      requestParams: { query: learnerSourcesQuerySchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: learnerSourcesResponseSchema } },
-          description: "The learner's uploads and the sources research found for their goals",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "List the learner's material",
-      tags: TAGS,
-    },
-  },
   "/sources/{sourceId}": {
     get: {
       operationId: "getSource",
@@ -230,7 +172,7 @@ export const researchSourcePaths = {
   "/uploads": {
     post: {
       description:
-        "Counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, a link already stored, or text registered before counts nothing more. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use.",
+        "A file or a link counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, or a link already stored, counts nothing more. Pasted text never counts for an account; a guest's counts as one of their uploads, as a file does. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use. A guest's material is one photo or one page of at most 12,000 characters: past that the whole upload is refused with 403 `SIGN_UP_REQUIRED` and `details.bound` (`pages` or `characters`), and nothing is stored or cut.",
       operationId: "createUpload",
       requestBody: {
         content: { "application/json": { schema: createUploadRequestSchema } },
@@ -257,7 +199,7 @@ export const researchSourcePaths = {
   "/uploads/tokens": {
     post: {
       description:
-        "Counts as one of the plan's uploads, whether or not the file is then sent: signing the same path again, and registering its file with POST /uploads, count nothing more. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
+        "Counts as one of the plan's uploads, whether or not the file is then sent: signing the same path again, and registering its file with POST /uploads, count nothing more. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. A guest's file may be at most 5 MiB; an account's 20 MiB. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
       operationId: "createUploadToken",
       requestBody: {
         content: { "application/json": { schema: uploadTokenRequestSchema } },

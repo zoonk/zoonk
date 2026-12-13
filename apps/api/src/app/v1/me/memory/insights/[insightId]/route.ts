@@ -33,4 +33,4 @@ async function answerInsight(
   return result.status === "unauthorized" ? errors.unauthorized() : errors.notFound();
 }
 
-export const PATCH = withApiErrorBoundary(answerInsight);
+export const PATCH = withApiErrorBoundary("/v1/me/memory/insights/[insightId]", answerInsight);

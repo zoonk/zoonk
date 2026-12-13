@@ -20,4 +20,4 @@ async function getExam(request: Request, context: RouteContext<"/v1/goals/[goalI
   return NextResponse.json(result.exam);
 }
 
-export const GET = withApiErrorBoundary(getExam);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/exam", getExam);

@@ -49,19 +49,26 @@ function keepTogether(text: string): string {
   return text.replaceAll(" ", "\u00A0");
 }
 
-export function formatDate(date: Date | string | null | undefined): string {
+/** A moment's day as staff live it: pass `getAdminTimeZone()`, since the server runs in UTC. */
+export function formatDate(
+  date: Date | string | null | undefined,
+  { timeZone }: { timeZone: string },
+): string {
   return date
-    ? keepTogether(new Date(date).toLocaleDateString("en", { dateStyle: "medium" }))
+    ? keepTogether(new Date(date).toLocaleDateString("en", { dateStyle: "medium", timeZone }))
     : "—";
 }
 
-export function formatDateTime(date: Date | string | null | undefined): string {
+export function formatDateTime(
+  date: Date | string | null | undefined,
+  { timeZone }: { timeZone: string },
+): string {
   if (!date) {
     return "—";
   }
 
-  const time = new Date(date).toLocaleTimeString("en", { timeStyle: "short" });
-  return `${formatDate(date)}, ${keepTogether(time)}`;
+  const time = new Date(date).toLocaleTimeString("en", { timeStyle: "short", timeZone });
+  return `${formatDate(date, { timeZone })}, ${keepTogether(time)}`;
 }
 
 /** Takes a time of day as "21:00", as reminders store it. */

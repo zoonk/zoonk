@@ -1,8 +1,8 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type noticeSubjects } from "../../library/curriculum/prune-notice-skills";
-import { addSharedOptionSkills, joinOptionSkills } from "../planner/option-skills";
-import { type PlanGraph, type PlanGraphSkill } from "../planner/plan-state";
+import { addSharedOptionSkills, joinOptionSkills } from "../path/option-skills";
+import { type PlanGraph, type PlanGraphSkill } from "../path/plan-state";
 
 type SharedNotice = {
   skills: readonly PlanGraphSkill[];

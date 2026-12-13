@@ -1,22 +1,37 @@
+import { readFile } from "node:fs/promises";
 import { createDeterministicStringFieldScorer } from "@/lib/deterministic-string-field-scorer";
 import { type Task } from "@/lib/types";
 import {
   type UploadVisibility,
-  type UploadVisibilityParams,
   classifyUploadVisibility,
 } from "@zoonk/ai/tasks/research/upload-visibility";
-import { TEST_CASES } from "./test-cases";
+import { TEST_CASES, type UploadVisibilityInput } from "./test-cases";
 
 export type UploadVisibilityExpected = { visibility: "public" | "private" };
 
+const FIXTURES = new URL("../../../data/upload-visibility/", import.meta.url);
+
+async function classifyUpload({ pdf, ...input }: UploadVisibilityInput) {
+  if (!pdf) {
+    return classifyUploadVisibility(input);
+  }
+
+  const data = new Uint8Array(await readFile(new URL(pdf, FIXTURES)));
+
+  return classifyUploadVisibility({
+    ...input,
+    document: { ...input.document, file: { data, mediaType: "application/pdf" } },
+  });
+}
+
 export const uploadVisibilityTask: Task<
-  UploadVisibilityParams,
+  UploadVisibilityInput,
   UploadVisibility,
   UploadVisibilityExpected
 > = {
   description:
     "Decide whether an upload is a document its publisher made public or must stay private",
-  generate: classifyUploadVisibility,
+  generate: classifyUpload,
   id: "upload-visibility",
   name: "Upload visibility",
   priorities: {

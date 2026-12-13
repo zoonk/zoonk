@@ -38,9 +38,7 @@ async function setup() {
   await Promise.all(goals.map((goal) => planFixture({ goalId: goal.id })));
 
   const [source, other] = await Promise.all(
-    goals.map((goal) =>
-      studySessionFixture({ goalId: goal.id, startedAt: NOW, status: "active", userId: user.id }),
-    ),
+    goals.map((goal) => studySessionFixture({ goalId: goal.id, startedAt: NOW, userId: user.id })),
   );
 
   if (!source || !other) {
@@ -252,15 +250,10 @@ describe("shared daily skill reviews", () => {
 
     await expect(
       loadReviewCapsules({
-        dailyMinutes: 20,
+        cap: 10,
         examBlueprintId: null,
         field: null,
-        horizon: getReviewHorizon({
-          finalStretchStart: null,
-          goal: { kind: "learn", targetDate: null },
-          localDate: TODAY,
-          timeZone: "UTC",
-        }),
+        horizon: getReviewHorizon({ localDate: TODAY, timeZone: "UTC" }),
         netScoring: false,
         picks: [1],
         planLessons: [],
@@ -288,15 +281,10 @@ describe("shared daily skill reviews", () => {
     ]);
 
     const capsules = await loadReviewCapsules({
-      dailyMinutes: 20,
+      cap: 10,
       examBlueprintId: null,
       field: null,
-      horizon: getReviewHorizon({
-        finalStretchStart: null,
-        goal: { kind: "learn", targetDate: null },
-        localDate: TODAY,
-        timeZone: "UTC",
-      }),
+      horizon: getReviewHorizon({ localDate: TODAY, timeZone: "UTC" }),
       netScoring: false,
       picks: [1],
       planLessons: [],

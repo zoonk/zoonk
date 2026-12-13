@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-en-a2-barely-spoke",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 3,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6773a016e817da4542700d4a143486357ba9a70caa2466893ba103946efb067f
+size 181

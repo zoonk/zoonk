@@ -80,7 +80,7 @@ struct MistakePracticeScreen: View {
   private var skipSource: StudySkipSource? {
     switch state.phase {
     case .ending, .ended: nil
-    default: isFinishing ? nil : scope.blockId.map { .task(.block($0)) }
+    default: isFinishing ? nil : scope.blockId.map { .task(blockID: $0) }
     }
   }
 
@@ -698,7 +698,7 @@ private struct PracticeDoneView: View {
       .done(
         StoryBeat.Done(
           id: "done:mistakes", brainPower: summary?.brainPower ?? 0, correct: right,
-          total: answered, netScore: nil, seconds: nil, taskKind: .practice))
+          total: answered, netScore: nil, taskKind: .practice))
     ]
   }
 

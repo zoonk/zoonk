@@ -41,10 +41,14 @@ struct ExamView: Hashable, Decodable, Sendable {
     struct Subject: Hashable, Decodable, Sendable, Identifiable {
       struct Topic: Hashable, Decodable, Sendable {
         var appearances: Int?
+        var frequency: String?
         var name: String
       }
 
+      var frequency: String?
+      var group: String?
       var name: String
+      var qualifyingParts: [QualifyingPart]?
       var questions: Int?
       var share: Double?
       var topics: [Topic]
@@ -52,15 +56,28 @@ struct ExamView: Hashable, Decodable, Sendable {
       var id: String { name }
     }
 
-    var hasFrequency: Bool
-    var subjects: [Subject]
-  }
+    struct QuestionsSource: Hashable, Decodable, Sendable {
+      var edition: String?
+      var url: String
+    }
 
-  struct NextMock: Hashable, Decodable, Sendable {
-    var date: String?
-    var fullLength: Bool
-    var planItemId: String
-    var questions: Int
+    var hasFrequency: Bool
+    var questionsSource: QuestionsSource?
+    var subjects: [Subject]
+
+    /// Main's `groupSubjects` without modules: subjects with no group first, so none reads as part
+    /// of the group above it, then the notice's groups in its order.
+    var groups: [(name: String?, subjects: [Subject])] {
+      var keys: [String] = []
+
+      for subject in subjects where !keys.contains(subject.group ?? "") {
+        keys.append(subject.group ?? "")
+      }
+
+      return (keys.filter(\.isEmpty) + keys.filter { !$0.isEmpty }).map { key in
+        (key.isEmpty ? nil : key, subjects.filter { ($0.group ?? "") == key })
+      }
+    }
   }
 
   struct NoticeDay: Hashable, Decodable, Sendable {
@@ -156,18 +173,16 @@ struct ExamView: Hashable, Decodable, Sendable {
   var mocks: [ExamMockSummary]
   var mocksRequirePlus: Bool
   var namedMonth: Bool
-  var nextMock: NextMock?
   var noSitting: NoSitting?
   var noticeDay: NoticeDay?
   var passMarks: PassMarks?
-  var prepared: Bool
   var progress: Progress?
-  /// The mocks the plan still holds before the exam, after the next one.
-  var remainingPlannedMocks: Int?
   var result: Result?
   var runningMocks: [RunningMock]
   var scoring: Scoring
   var sessionsDone: Int
+  /// DELE, DELF or DALF, Goethe-Zertifikat and Cambridge English: the exam's speaking paper.
+  var speaking: Components.Schemas.SpeakingPaper?
   var speakingMock: SpeakingMock?
   var speakingMockPaused: Bool
   var stage: Stage
@@ -176,4 +191,10 @@ struct ExamView: Hashable, Decodable, Sendable {
   var writtenProjection: WrittenProjection?
 
   var takesResult: Bool { stage == .examDay || stage == .afterExam }
+}
+
+struct QualifyingPart: Hashable, Decodable, Sendable {
+  let max: Double?
+  let minimum: PointsMinimum?
+  let name: String
 }

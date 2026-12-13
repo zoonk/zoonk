@@ -1,39 +1,36 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
-import {
-  type UpcomingChallengeQuestionsRequest,
-  requestUpcomingChallengeQuestionsFor,
-} from "@zoonk/core/checkpoints/challenge-questions";
+import { type UpcomingChallengeQuestionsRequest } from "@zoonk/core/checkpoints/challenge-questions";
 import { listListeningPartsToPrepare } from "@zoonk/core/exams/listening/prepare-listening-part";
 import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import {
   type GoalPreparationAccess,
-  type SessionPreparationAccess,
   getGoalPreparationAccessFor,
-  getSessionPreparationAccessFor,
 } from "@zoonk/core/lookahead/session-preparation";
+import { requestSetQuestionsFor } from "@zoonk/core/sets/set-questions";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
 import { ensureGoalExamWordsStep } from "../../research/steps/exam-words-steps";
 
-/** For a session the learner works on, or for a goal's lessons; `platform` only from a client's ask. */
-export type SessionPreparationRequest = { platform?: AnalyticsPlatform | null; userId: string } & (
-  | { sessionId: string }
-  | { goalId: string; lessonsAskedAt: number | null }
-);
+export type SessionPreparationRequest = {
+  goalId: string;
+  lessonsAskedAt: number | null;
+  platform?: AnalyticsPlatform | null;
+  userId: string;
+};
 
 export type ClaimQuestions = { skillIds: string[] };
 
 type ChallengeQuestions = Extract<UpcomingChallengeQuestionsRequest, { status: "start" }>;
 
-type Access = GoalPreparationAccess | SessionPreparationAccess;
+type Access = GoalPreparationAccess;
 
-type ReadyAccess = Extract<Access, { status: "ready" }>;
+type ReadyAccess = Extract<Access, { goalId: string }>;
 
 export type PreparationDecision =
-  | { goalId: string; status: "guest"; timeZone: string }
+  | { goalId: string; status: "guest" }
   | { status: "skipped" }
   | {
       challengeQuestions: ChallengeQuestions | null;
@@ -41,7 +38,6 @@ export type PreparationDecision =
       goalId: string;
       listening: boolean;
       status: "ready";
-      timeZone: string;
     };
 
 async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions | null> {
@@ -49,7 +45,11 @@ async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions |
   const { data, error } = await safeAsync(() => requestClaimQuestionsFor({ goalId, userId }));
 
   if (error) {
-    logError(`Could not decide the practice questions of goal ${goalId}.`, error);
+    logWarning(
+      `Could not decide the claim questions of goal ${goalId}; the next session decides.`,
+      error,
+    );
+
     return null;
   }
 
@@ -59,12 +59,14 @@ async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions |
 async function readChallengeQuestions(access: ReadyAccess): Promise<ChallengeQuestions | null> {
   const { goalId, userId } = access;
 
-  const { data, error } = await safeAsync(() =>
-    requestUpcomingChallengeQuestionsFor({ goalId, userId }),
-  );
+  const { data, error } = await safeAsync(() => requestSetQuestionsFor({ goalId, userId }));
 
   if (error) {
-    logError(`Could not decide the challenge questions of goal ${goalId}.`, error);
+    logWarning(
+      `Could not decide the challenge questions of goal ${goalId}; the next session decides.`,
+      error,
+    );
+
     return null;
   }
 
@@ -105,14 +107,12 @@ export async function requestGuestLessonStep({
 async function readAccessStep(request: SessionPreparationRequest): Promise<Access> {
   "use step";
 
-  return "sessionId" in request
-    ? getSessionPreparationAccessFor(request)
-    : getGoalPreparationAccessFor(request);
+  return getGoalPreparationAccessFor(request);
 }
 
 /**
- * Decides by the learner's id what their write left to prepare. Only a session's preparation
- * writes the questions their claims and the upcoming challenges need.
+ * Decides by the learner's id what their write left to prepare. Only a signed-in learner's
+ * preparation writes the questions their claims and the upcoming challenges need.
  */
 export async function decidePreparationStep(
   request: SessionPreparationRequest,
@@ -120,7 +120,7 @@ export async function decidePreparationStep(
   const access = await readAccessStep(request);
 
   if (access.status === "guest") {
-    return { goalId: access.goalId, status: "guest", timeZone: access.timeZone };
+    return { goalId: access.goalId, status: "guest" };
   }
 
   if (access.status !== "ready") {
@@ -128,27 +128,17 @@ export async function decidePreparationStep(
   }
 
   await ensureGoalExamWordsStep(access.goalId, access.userId);
-  return decideReadyStep(access, "sessionId" in request);
+  return decideReadyStep(access);
 }
 
-async function decideReadyStep(
-  access: ReadyAccess,
-  forSession: boolean,
-): Promise<PreparationDecision> {
+async function decideReadyStep(access: ReadyAccess): Promise<PreparationDecision> {
   "use step";
 
   const [claimQuestions, challengeQuestions, listening] = await Promise.all([
-    forSession ? readClaimQuestions(access) : null,
-    forSession ? readChallengeQuestions(access) : null,
+    readClaimQuestions(access),
+    readChallengeQuestions(access),
     hasListeningToPrepare(access),
   ]);
 
-  return {
-    challengeQuestions,
-    claimQuestions,
-    goalId: access.goalId,
-    listening,
-    status: "ready",
-    timeZone: access.timeZone,
-  };
+  return { challengeQuestions, claimQuestions, goalId: access.goalId, listening, status: "ready" };
 }

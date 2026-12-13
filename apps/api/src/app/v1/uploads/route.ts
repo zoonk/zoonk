@@ -1,6 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { usageDecisionError } from "@/lib/lesson-player-errors";
+import { signUpRequiredError, usageDecisionError } from "@/lib/lesson-player-errors";
 import { createUploadRequestSchema } from "@/lib/openapi/schemas/research-sources";
 import { readBody } from "@/lib/request-input";
 import { toSourceResource } from "@/lib/source-resources";
@@ -31,6 +31,10 @@ async function createUpload(request: NextRequest) {
     );
   }
 
+  if (result.status === "guestBounds") {
+    return signUpRequiredError({ bound: result.bound });
+  }
+
   if (isRefusedUsage(result)) {
     return usageDecisionError(result);
   }
@@ -41,4 +45,4 @@ async function createUpload(request: NextRequest) {
   );
 }
 
-export const POST = withApiErrorBoundary(createUpload);
+export const POST = withApiErrorBoundary("/v1/uploads", createUpload);

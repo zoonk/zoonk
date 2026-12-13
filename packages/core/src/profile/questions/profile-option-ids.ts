@@ -23,14 +23,7 @@ export const PROFILE_OPTION_IDS = {
     "anxiety",
     "other",
   ],
-  learningSupport: [
-    "stepByStep",
-    "plainWords",
-    "shortAnswers",
-    "examplesFirst",
-    "shorterDays",
-    "noSoundEffects",
-  ],
+  learningSupport: ["stepByStep", "plainWords", "shortAnswers", "examplesFirst", "noSoundEffects"],
   listen: [
     "pop",
     "rock",

@@ -10,10 +10,9 @@ describe("seeded answers", () => {
     const drift = listSeedPersonas({ now: FRIDAY }).flatMap(({ attempts, key }) =>
       attempts.flatMap((attempt) => {
         const seeded = getSeedAnswerEvidence(attempts, attempt);
-        const review = attempt.item && seeded !== "replay";
+        const review = attempt.item && !attempt.placement && seeded !== "replay";
 
-        return review &&
-          seeded !== getStudyAnswerEvidence({ blank: false, placement: Boolean(attempt.placement) })
+        return review && seeded !== getStudyAnswerEvidence({ blank: false })
           ? [`${key}: ${attempt.key}`]
           : [];
       }),

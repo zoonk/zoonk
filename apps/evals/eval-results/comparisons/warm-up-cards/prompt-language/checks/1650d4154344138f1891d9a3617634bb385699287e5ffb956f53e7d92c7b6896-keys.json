@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-reforma-tributaria",
-  "costUsd": 0.026128,
-  "name": "answer keys",
-  "passed": 9,
-  "problems": [
-    "{\"itemLocator\":\"cards[7]\",\"keyedAnswer\":\"Rendas menores\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"A broad consumption tax can weigh more heavily on lower-income households because they tend to spend a larger share of their income. But the stem asks what *can* happen without specifying a broad tax. A tax on luxury goods can take a larger share of higher-income households’ income, so “Rendas maiores” is also defensible.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f1629e3731db974abd1036ded8b499a382058ecc73b1e740938a8aedefefc071
+size 625

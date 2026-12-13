@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
 import { CHARACTER_REPLY, answerLiveCalls } from "./live-peer";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 const SPEAKING = "Prueba 4: Expresión e interacción orales";
 

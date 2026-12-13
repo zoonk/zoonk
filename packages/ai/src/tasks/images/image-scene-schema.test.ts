@@ -16,19 +16,16 @@ const discountScene: ImageScene = {
 describe(normalizeImageScene, () => {
   it("keeps at most two supporting objects and six labels of up to four words", () => {
     const scene = normalizeImageScene({
-      scene: {
-        ...discountScene,
-        labels: [
-          ...discountScene.labels,
-          { target: "on the badge", text: "-25%" },
-          { target: "next to the shelf", text: "this label is too long" },
-          { target: "next to the receipt", text: "total" },
-          { target: "on the wallet", text: "carteira" },
-          { target: "next to the bag", text: "sacola" },
-          { target: "next to the door", text: "saída" },
-        ],
-      },
-      textAllowed: true,
+      ...discountScene,
+      labels: [
+        ...discountScene.labels,
+        { target: "on the badge", text: "-25%" },
+        { target: "next to the shelf", text: "this label is too long" },
+        { target: "next to the receipt", text: "total" },
+        { target: "on the wallet", text: "carteira" },
+        { target: "next to the bag", text: "sacola" },
+        { target: "next to the door", text: "saída" },
+      ],
     });
 
     expect(scene.supportingObjects).toStrictEqual(["a -25% badge", "a receipt"]);
@@ -43,14 +40,14 @@ describe(normalizeImageScene, () => {
     ]);
   });
 
-  it("removes every label where text isn't allowed", () => {
-    expect(normalizeImageScene({ scene: discountScene, textAllowed: false }).labels).toStrictEqual(
-      [],
-    );
+  it("gives a scene asked for no labels an empty list", () => {
+    const { labels: _labels, ...unlabeled } = discountScene;
+
+    expect(normalizeImageScene(unlabeled).labels).toStrictEqual([]);
   });
 
   it("treats blank fields as missing and drops trailing periods", () => {
-    const scene = normalizeImageScene({ scene: discountScene, textAllowed: true });
+    const scene = normalizeImageScene(discountScene);
 
     expect(scene).toMatchObject({
       focalObject: "Two price tags",
@@ -62,7 +59,7 @@ describe(normalizeImageScene, () => {
 
 describe(describeImageScene, () => {
   it("says when an image has no text", () => {
-    const scene = normalizeImageScene({ scene: discountScene, textAllowed: false });
+    const scene = normalizeImageScene({ ...discountScene, labels: [] });
 
     expect(describeImageScene(scene)).toMatch(/No text\.$/u);
   });

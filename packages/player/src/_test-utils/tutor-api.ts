@@ -7,7 +7,7 @@ import {
 } from "@zoonk/core/lesson-questions/contract";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { onTestFinished, vi } from "vitest";
-import { getContextSummary, getThreadPage } from "./tutor-api-requests";
+import { getContextSummary, getThreadPage } from "../questions/example-tutor";
 
 const UNANSWERED = { planChange: null, toolOffer: null } as const;
 

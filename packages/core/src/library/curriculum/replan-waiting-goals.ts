@@ -1,9 +1,11 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
+import { inWaves } from "@zoonk/utils/waves";
 import { oweAskedLessons } from "../../follow-ups/owe-asked-lessons";
-import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
+import { PLAN_REFRESHES_AT_ONCE } from "../../plans/plan-refresh-waves";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 
 export type WaitingGoalsReplan = { failedGoalIds: string[]; goalIds: string[] };
 
@@ -37,8 +39,8 @@ export async function listGoalsWaitingOnSkills({
 }
 
 /**
- * Background refreshes yield during setup; the learner's next answer re-plans. Lessons a learner's
- * ask waited on start being written as they come in. Throws if another plan write wins afterward.
+ * Lessons a learner's ask waited on start being written as they come in, during onboarding too: a
+ * path needs no answer to be complete. Throws if another plan write wins afterward.
  * Returns the ask this re-plan served, so a later workflow step can end it without ending a newer one.
  */
 export async function replanWaitingGoal(goalId: string): Promise<number | null> {
@@ -47,13 +49,11 @@ export async function replanWaitingGoal(goalId: string): Promise<number | null> 
     where: { goalId },
   });
 
-  await refreshGoalPlan({
+  await refreshGoalPath({
     extraWrites: (tx) => oweAskedLessons({ db: tx, goalId }),
     goalId,
     keepsOpenUndo: true,
     onConflict: "throw",
-    settleMissedDays: false,
-    whenSetup: "skip",
   });
 
   return plan?.lessonsAskedAt?.getTime() ?? null;
@@ -63,19 +63,16 @@ export async function replanGoalsWaitingOnSkills(
   query: WaitingGoalsQuery,
 ): Promise<WaitingGoalsReplan> {
   const goalIds = await listGoalsWaitingOnSkills(query);
-  const failed: { goalId: string; reason: unknown }[] = [];
 
-  for (const goalId of goalIds) {
-    // oxlint-disable-next-line no-await-in-loop -- Re-planning owns a transaction; a popular band must not exhaust the pool.
+  const replanned = await inWaves(goalIds, PLAN_REFRESHES_AT_ONCE, async (goalId) => {
     const { error } = await safeAsync(() => replanWaitingGoal(goalId));
+    return { goalId, reason: error };
+  });
 
-    if (error) {
-      failed.push({ goalId, reason: error });
-    }
-  }
+  const failed = replanned.filter(({ reason }) => reason);
 
   failed.forEach(({ goalId, reason }) => {
-    logError(`Could not re-plan goal ${goalId} with the lessons it waited for.`, reason);
+    logWarning(`Could not re-plan goal ${goalId} with the lessons it waited for.`, reason);
   });
 
   const failedGoalIds = failed.map(({ goalId }) => goalId);

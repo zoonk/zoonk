@@ -14,8 +14,8 @@ import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { toBlockPayload } from "../sessions/block-payload";
 import { markPlanInputsUntil } from "./_test-utils/mark-plan-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -31,13 +31,12 @@ describe("shared test-out notices", () => {
       unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
     ]);
 
-    await createGoalPlan({ goalId: source.goal.id, graph: library.graph });
-    await createGoalPlan({ goalId: other.goal.id, graph: library.graph });
+    await createGoalPath({ goalId: source.goal.id, graph: library.graph });
+    await createGoalPath({ goalId: other.goal.id, graph: library.graph });
 
     const day = await studySessionFixture({
       goalId: other.goal.id,
       startedAt: NOW,
-      status: "active",
       userId: user.id,
     });
 
@@ -117,10 +116,10 @@ describe("shared test-out notices", () => {
     mockSession(user.id);
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: announced[0]?.id ?? "",
+        decision: { status: "undone" },
         goalId: other.goal.id,
-        input: { status: "undone" },
       }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
@@ -142,14 +141,13 @@ describe("shared test-out notices", () => {
       unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
     ]);
 
-    await createGoalPlan({ goalId: source.goal.id, graph: library.graph });
-    await createGoalPlan({ goalId: other.goal.id, graph: library.graph });
+    await createGoalPath({ goalId: source.goal.id, graph: library.graph });
+    await createGoalPath({ goalId: other.goal.id, graph: library.graph });
     const { items } = await loadGoalPlan(source.goal.id);
     const stop = new AbortController();
     const marking = markPlanInputsUntil({ planId: other.plan.id, signal: stop.signal });
 
     const testOut = markPlanItemsTestedOut({
-      followToday: false,
       goalId: source.goal.id,
       items,
       knownSkillIds: new Set([library.skills[0]?.id ?? ""]),
@@ -181,8 +179,8 @@ describe("shared test-out notices", () => {
       unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
     ]);
 
-    await createGoalPlan({ goalId: source.goal.id, graph: library.graph });
-    await createGoalPlan({ goalId: other.goal.id, graph: library.graph });
+    await createGoalPath({ goalId: source.goal.id, graph: library.graph });
+    await createGoalPath({ goalId: other.goal.id, graph: library.graph });
     const { items } = await loadGoalPlan(source.goal.id);
 
     const input = {

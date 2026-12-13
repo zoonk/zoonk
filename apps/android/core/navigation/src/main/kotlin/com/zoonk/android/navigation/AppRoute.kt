@@ -33,6 +33,10 @@ sealed interface AppRoute : NavKey {
         val startsNew: Boolean = false,
     ) : AppRoute
 
+    /** The buddy's glasses and the Challenge wins trophy, pushed from the buddy. */
+    @Serializable
+    data object Collection : AppRoute
+
     @Serializable
     data class Subject(
         val subjectKey: String,
@@ -48,8 +52,11 @@ sealed interface AppRoute : NavKey {
         val chapterId: String,
     ) : AppRoute
 
+    /** [speaking] opens it at its Speaking section, as main's `?section=speaking` does. */
     @Serializable
-    data object Exam : AppRoute
+    data class Exam(
+        val speaking: Boolean = false,
+    ) : AppRoute
 
     @Serializable
     data object MockChooser : AppRoute
@@ -63,11 +70,11 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object Mistakes : AppRoute
 
+    /** [saved] opens it on its Saved tab, as main's `?tab=saved` does. */
     @Serializable
-    data object SavedLessons : AppRoute
-
-    @Serializable
-    data object CompletedLessons : AppRoute
+    data class Lessons(
+        val saved: Boolean = false,
+    ) : AppRoute
 
     @Serializable
     data object Certificates : AppRoute
@@ -88,10 +95,6 @@ sealed interface AppRoute : NavKey {
     data class Speaking(
         val task: String? = null,
     ) : AppRoute
-
-    // A Buddy stack saved by an older app can still contain this key.
-    @Serializable
-    data object EarlierQuestions : AppRoute
 
     @Serializable
     data object Settings : AppRoute
@@ -174,8 +177,8 @@ sealed interface AppRoute : NavKey {
 
     /**
      * `goal` fills the box (reading it waits for the learner's tap); `planId` starts from a shared
-     * plan; `draftId` shows a goal already sent, which opening only reads; `attach` opens the box's
-     * material, for a paperclip pressed on a goal box outside it.
+     * plan; `draftId` shows a goal already sent, which opening only reads; `attach` opens the paperclip's
+     * menu, for a paperclip pressed on a goal box outside it.
      */
     @Serializable
     data class StartGoal(
@@ -190,26 +193,26 @@ sealed interface AppRoute : NavKey {
         val goalId: String,
     ) : AppRoute
 
-    /** `dailyMinutes` is the time a day the course's example plan showed. */
     @Serializable
     data class CourseStart(
         val courseId: String,
         val chapterId: String? = null,
-        val dailyMinutes: Int? = null,
     ) : AppRoute
 
     /**
-     * `blockId` opens one of today's blocks; `goalId` shows that goal's day before it has a saved
-     * block; `sessionId` shows that session's day. `stopped` follows Stop for today, whose summary
-     * offers to keep going.
+     * What's next in a goal: the active one without [goalId], and its next stop without [stopKey]. [writing] is what that
+     * stop waits for, written by the run [generationId]. [storyId] plays a story a tap handed over first, and [blockId] with
+     * [sessionId] reads back a finished block's.
      */
     @Serializable
     data class Session(
-        val blockId: String? = null,
         val goalId: String? = null,
+        val stopKey: String? = null,
+        val writing: String? = null,
+        val generationId: String? = null,
+        val storyId: String? = null,
+        val blockId: String? = null,
         val sessionId: String? = null,
-        val stopped: Boolean = false,
-        val summaryRequested: Boolean = false,
     ) : AppRoute
 
     /** A practice or review block of a session, which main plays inside its session screen. */
@@ -233,9 +236,7 @@ sealed interface AppRoute : NavKey {
         val sessionId: String? = null,
         val firstAnswer: String? = null,
         val fromCatalog: Boolean = false,
-        val opening: String? = null,
         val blockId: String? = null,
-        val shownDate: String? = null,
     ) : AppRoute
 
     /**
@@ -258,9 +259,15 @@ sealed interface AppRoute : NavKey {
         val blockId: String? = null,
     ) : AppRoute
 
+    /**
+     * `/test-out/{testOutId}`: a test-out's sitting. An offer's tap opens it by what it covers instead, a [chapterId] or a
+     * language [level], which starts it (or goes on with the open one of that scope).
+     */
     @Serializable
     data class TestOut(
-        val chapterId: String,
+        val testOutId: String? = null,
+        val chapterId: String? = null,
+        val level: String? = null,
         val sessionId: String? = null,
     ) : AppRoute
 
@@ -342,6 +349,24 @@ sealed interface AppRoute : NavKey {
         val goalId: String,
         val tab: String,
         val start: String? = null,
+    ) : AppRoute
+
+    /** One of the learner's own maps (main's `/mind-maps/{id}`): its wait and then the map, at one address. */
+    @Serializable
+    data class OwnMindMap(
+        val mindMapId: String,
+    ) : AppRoute
+
+    /** A public map anyone opens by its address (main's `/map/{slug}`). */
+    @Serializable
+    data class PublicMindMap(
+        val slug: String,
+    ) : AppRoute
+
+    /** A private map its owner shared by a link (main's `/m/{code}`). */
+    @Serializable
+    data class SharedMindMap(
+        val code: String,
     ) : AppRoute
 
     @Serializable
@@ -442,9 +467,9 @@ val AppRoute.presentation: Presentation
 
             is AppRoute.Buddy -> Presentation.Tab(AppTab.Buddy)
 
-            is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, AppRoute.Exam,
-            AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons,
-            is AppRoute.Speaking, AppRoute.EarlierQuestions,
+            is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, is AppRoute.Exam,
+            AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
+            is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
@@ -468,7 +493,8 @@ val AppRoute.presentation: Presentation
             is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
-            is AppRoute.MindMapStudy, is AppRoute.Pronunciation, is AppRoute.Conversation, is AppRoute.Explain,
+            is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
+            is AppRoute.Pronunciation, is AppRoute.Conversation, is AppRoute.Explain,
             is AppRoute.PlanLink, AppRoute.Login,
             -> Presentation.Task
 
@@ -479,14 +505,15 @@ val AppRoute.requirement: Requirement
     get() =
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
-            AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.MindMap, is AppRoute.MindMapStudy,
-            AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons, is AppRoute.Speaking, is AppRoute.TestOut,
+            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMap, is AppRoute.MindMapStudy,
+            AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.Speaking, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.Goal
 
-            // Main's Plan without a goal offers its own goal box.
-            is AppRoute.Plan,
-            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Memory, AppRoute.PrivacySettings, AppRoute.Reminders, AppRoute.Profile,
+            // Main's Plan without a goal offers its own goal box; every learner can make mind maps of their own.
+            is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,
+            is AppRoute.Buddy, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
+            AppRoute.Reminders, AppRoute.Profile,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
@@ -510,10 +537,11 @@ val AppRoute.homeTab: AppTab
     get() =
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
-            AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps,
+            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
+            is AppRoute.SharedMindMap,
             -> AppTab.Plan
 
-            is AppRoute.Buddy, AppRoute.EarlierQuestions -> AppTab.Buddy
+            is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy
 
             else -> AppTab.Today
         }

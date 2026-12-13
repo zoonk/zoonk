@@ -3,8 +3,8 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getGoal } from "./get-goal";
-import { updateGoal } from "./update-goal";
+import { listCurrentUserGoalPaths } from "./list-current-user-goals";
+import { updatePathGoal } from "./update-goal";
 
 describe("country views", () => {
   it("shows the picked country and rebuild status while preserving its old plan", async () => {
@@ -17,21 +17,23 @@ describe("country views", () => {
     });
 
     mockSession(user.id);
-    await updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
+    await updatePathGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
 
-    await expect(getGoal(goal.id)).resolves.toMatchObject({
-      goal: {
-        contentCountry: {
-          code: "PT",
-          editable: true,
-          kind: "content",
-          name: "Portugal",
-          rebuild: "preparing",
-          source: "picked",
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+      goals: [
+        {
+          contentCountry: {
+            code: "PT",
+            editable: true,
+            kind: "content",
+            name: "Portugal",
+            rebuild: "preparing",
+            source: "picked",
+          },
+          countryDependent: true,
+          languageCountry: { code: "BR", name: "Brasil" },
         },
-        countryDependent: true,
-        languageCountry: { code: "BR", name: "Brasil" },
-      },
+      ],
     });
 
     await prisma.followUp.updateMany({
@@ -39,8 +41,8 @@ describe("country views", () => {
       where: { key: goal.id, userId: user.id },
     });
 
-    await expect(getGoal(goal.id)).resolves.toMatchObject({
-      goal: { contentCountry: { rebuild: "failed" } },
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+      goals: [{ contentCountry: { rebuild: "failed" } }],
     });
   });
 });

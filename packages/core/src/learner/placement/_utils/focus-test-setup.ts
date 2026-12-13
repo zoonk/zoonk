@@ -11,7 +11,7 @@ import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
-import { type PlanGraph, type PlanSettings } from "../../../plans/planner/plan-state";
+import { type PlanGraph, type PlanSettings } from "../../../plans/path/plan-state";
 import { type GoalSkillNode } from "../../_utils/goal-skill-graph";
 import { type TestProgress, getAreaOrder, getTestProgress } from "../focus-test-progress";
 import { type FocusTestRecord, readFocusTestRecord } from "../focus-test-state";
@@ -29,7 +29,7 @@ export type TestSetup = {
   colorFor: ExamAreaColor;
   goal: TestGoal;
   inputsKey: string;
-  plan: { coveredShare: number | null; focusAreas: string[]; id: string };
+  plan: { focusAreas: string[]; id: string };
   record: FocusTestRecord | null;
   subjects: TestSubject[];
 };
@@ -69,7 +69,6 @@ export function summaryInputsKey({ goal, graph, settings }: SummaryInputs): stri
         ),
       ),
     ].toSorted(),
-    dated: goal.targetDate !== null,
     examBlueprintId: goal.examBlueprintId,
     focusAreas: settings.focusAreas,
     knownAreas: [...new Set(getKnownSubjects(goal))].toSorted(),
@@ -94,7 +93,7 @@ export function toTestSetup({
 }: {
   goal: TestGoal;
   graph: PlanGraph;
-  plan: { coveredShare: number | null; id: string };
+  plan: { id: string };
   settings: PlanSettings;
   structure: ExamStructure | null;
 }): TestSetup | null {
@@ -109,7 +108,7 @@ export function toTestSetup({
     colorFor,
     goal,
     inputsKey: summaryInputsKey({ goal, graph, settings }),
-    plan: { coveredShare: plan.coveredShare, focusAreas: settings.focusAreas, id: plan.id },
+    plan: { focusAreas: settings.focusAreas, id: plan.id },
     record: readFocusTestRecord(goal),
     subjects: listGoalSubjects({ colorFor, goal, graph, settings, structure }),
   };
@@ -167,6 +166,11 @@ export function startTestTurn({
     skills: skills.map((skill) => ({ ...skill, sectionTitle: places.get(skill.id)?.area ?? null })),
     subjectOf: (skillId) => places.get(skillId)?.subject ?? null,
   };
+}
+
+/** An exam goal's Focus test asks only inside a sitting, until its promised count. */
+export function isAskable(turn: TestTurn | null): boolean {
+  return turn ? (turn.progress.sitting?.left ?? 0) > 0 : true;
 }
 
 /** The subjects quick questions can check that still have something to ask; none left settles the test. */

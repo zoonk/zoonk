@@ -1,7 +1,7 @@
 import "server-only";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
 import { type TTSVoice } from "@zoonk/utils/languages";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { type ClipAddition, hearClipEnding } from "./hear-clip-ending";
@@ -97,7 +97,7 @@ async function voiceAndHear({
 
 /**
  * Walks the models in order. When every model adds to its clip, the first such clip is kept, so a
- * checker's false alarm never leaves a word silent. When none voices it, the log names each
+ * checker's false alarm never leaves a word silent. When none voices it, the error names each
  * model's failure, since the last one alone reads like that model's fault.
  */
 async function voiceWithFallback({
@@ -114,7 +114,7 @@ async function voiceWithFallback({
 
   if (!model) {
     if (firstAdded) {
-      logError(
+      logWarning(
         "Every speech model added to its clip; keeping the first:",
         addedReason({ added: firstAdded.added, model: firstAdded.clip.provenance.model }),
       );
@@ -122,8 +122,7 @@ async function voiceWithFallback({
       return firstAdded.clip;
     }
 
-    logError("All TTS providers failed after retries:", failures.join("; "));
-    throw new Error(failures.at(-1)?.split(": ").slice(1).join(": ") ?? "No speech model");
+    throw new Error(`Every speech model failed: ${failures.join("; ") || "none to try"}`);
   }
 
   const outcome = await voiceAndHear({ ...input, model });

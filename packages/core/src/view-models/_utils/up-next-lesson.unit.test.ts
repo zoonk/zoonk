@@ -9,46 +9,46 @@ const UNIT = [
 ];
 
 describe(findUpNextLessonId, () => {
-  it("takes the lesson today's session opens next, as Today shows it", () => {
+  it("takes the lesson the learner started", () => {
     expect(
       findUpNextLessonId({
+        activeLessonIds: ["resumo", "apresentacao"],
         lessons: UNIT,
         planLessonIds: ["apresentacao", "resumo"],
-        sessionLessonIds: ["resumo", "apresentacao"],
       }),
     ).toBe("resumo");
   });
 
-  it("follows the plan's order when today's session doesn't reach the page", () => {
+  it("follows the plan's order when no started lesson is on the page", () => {
     expect(
       findUpNextLessonId({
+        activeLessonIds: ["other-chapter"],
         lessons: UNIT,
         planLessonIds: ["other-chapter", "resumo", "apresentacao"],
-        sessionLessonIds: ["other-chapter"],
       }),
     ).toBe("resumo");
   });
 
-  it("skips a lesson done since the session listed it", () => {
+  it("skips a started lesson the page shows as done", () => {
     expect(
       findUpNextLessonId({
+        activeLessonIds: ["pedidos", "apresentacao"],
         lessons: UNIT,
         planLessonIds: [],
-        sessionLessonIds: ["pedidos", "apresentacao"],
       }),
     ).toBe("apresentacao");
   });
 
-  it("takes the first lesson not done when neither the session nor the plan has one here", () => {
-    expect(findUpNextLessonId({ lessons: UNIT, planLessonIds: [], sessionLessonIds: [] })).toBe(
+  it("takes the first lesson not done when neither a started lesson nor the plan has one here", () => {
+    expect(findUpNextLessonId({ activeLessonIds: [], lessons: UNIT, planLessonIds: [] })).toBe(
       "apresentacao",
     );
 
     expect(
       findUpNextLessonId({
+        activeLessonIds: [],
         lessons: UNIT.map((lesson) => ({ ...lesson, done: true })),
         planLessonIds: [],
-        sessionLessonIds: [],
       }),
     ).toBeNull();
   });

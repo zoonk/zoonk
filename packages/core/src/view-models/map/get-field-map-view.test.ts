@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -8,7 +7,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signedInCourseGoal } from "../_test-utils/course-goal";
-import { getFieldMapView } from "./get-field-map-view";
+import { getFieldPathMapView } from "./get-field-map-view";
 
 function fadingSkill({ skillId, userId }: { skillId: string; userId: string }) {
   return learnerSkillFixture({
@@ -22,22 +21,22 @@ function fadingSkill({ skillId, userId }: { skillId: string; userId: string }) {
   });
 }
 
-describe(getFieldMapView, () => {
+describe(getFieldPathMapView, () => {
   it("requires a session, the learner's own goal, and says when there's no goal yet", async () => {
     const { goal } = await signedInCourseGoal();
 
     mockSession(null);
 
-    await expect(getFieldMapView()).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(getFieldPathMapView()).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(getFieldMapView({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(getFieldPathMapView({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",
     });
 
-    await expect(getFieldMapView()).resolves.toStrictEqual({ status: "noGoal" });
+    await expect(getFieldPathMapView()).resolves.toStrictEqual({ status: "noGoal" });
   });
 
   it("draws every skill by chapter and phase with its state, links and where the learner is", async () => {
@@ -55,7 +54,7 @@ describe(getFieldMapView, () => {
       userId: user.id,
     });
 
-    const result = await getFieldMapView();
+    const result = await getFieldPathMapView();
     const map = result.status === "ready" ? result.map : null;
 
     expect(
@@ -98,7 +97,7 @@ describe(getFieldMapView, () => {
       skills.slice(0, 2).map((skill) => fadingSkill({ skillId: skill.id, userId: user.id })),
     );
 
-    const result = await getFieldMapView();
+    const result = await getFieldPathMapView();
     const refresh = result.status === "ready" ? result.map.refresh : null;
 
     expect(refresh?.emphasized).toBe(true);
@@ -130,7 +129,7 @@ describe(getFieldMapView, () => {
       level: "overview",
     });
 
-    const result = await getFieldMapView({ goalId: goal.id });
+    const result = await getFieldPathMapView({ goalId: goal.id });
     const map = result.status === "ready" ? result.map : null;
 
     expect(map?.next).toStrictEqual({
@@ -151,36 +150,5 @@ describe(getFieldMapView, () => {
     });
 
     expect(map?.areas.map((area) => area.courseId)).toStrictEqual([course.id, course.id]);
-  });
-
-  it("suggests nothing next while lessons are left past the plan's date", async () => {
-    const { goal } = await signedInCourseGoal({ statuses: ["done", "done", "done", "skipped"] });
-
-    await prisma.goal.update({
-      data: { targetDate: new Date(Date.now() - 2 * MS_PER_DAY) },
-      where: { id: goal.id },
-    });
-
-    const result = await getFieldMapView({ goalId: goal.id });
-
-    expect(result.status === "ready" && result.map.next).toBeNull();
-  });
-
-  it("suggests what's next once an exam studied past its date is finished", async () => {
-    const { goal, plan } = await signedInCourseGoal({
-      statuses: ["done", "done", "done", "skipped"],
-    });
-
-    await Promise.all([
-      prisma.goal.update({
-        data: { kind: "exam", targetDate: new Date(Date.now() - 2 * MS_PER_DAY) },
-        where: { id: goal.id },
-      }),
-      prisma.plan.update({ data: { settings: { fullCourse: true } }, where: { id: plan.id } }),
-    ]);
-
-    const result = await getFieldMapView({ goalId: goal.id });
-
-    expect(result.status === "ready" && result.map.next).not.toBeNull();
   });
 });

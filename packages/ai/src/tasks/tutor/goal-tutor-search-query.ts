@@ -1,7 +1,9 @@
 import { type PlanScopeContext } from "../lessons/lesson-question-context";
 import { collectPublicText } from "./goal-tutor-search-public-text";
 import {
+  SEARCH_CLINICAL_WORDS,
   SEARCH_FUNCTION_WORDS,
+  SEARCH_HEALTH_BODIES,
   SEARCH_LAW_WORDS,
   SEARCH_MODIFIERS,
   SEARCH_REFERENCE_WORDS,
@@ -43,6 +45,15 @@ const NOT_DIGIT = /\D/gu;
 const WHITESPACE = /\s+/u;
 const SPACED = /(?<space>\s+)/u;
 const PLAIN_NUMBER = /^\d+$/u;
+
+/**
+ * A word written all in lowercase Latin letters, as a condition, a drug or a test is, and a name
+ * isn't. Compatible forms ("ｍａｒｉａ") and look-alike letters of other scripts don't match.
+ */
+const LOWERCASE_WORD = /^(?:(?=\p{Script=Latin})\p{Ll})+(?:-(?:(?=\p{Script=Latin})\p{Ll})+)*$/u;
+
+/** A condition's name is a few words ("diabetes mellitus gestacional"), never a sentence. */
+const MAX_CLINICAL_TERMS = 4;
 
 /** Invisible characters (zero-width spaces, joiners, direction marks) that would hide a word. */
 const FORMAT_CHARACTERS = /\p{Cf}/gu;
@@ -288,13 +299,56 @@ function isAllowedLawNumber({
   );
 }
 
+function toCore(word: string): string {
+  return word.replaceAll(DROPPED_CHARACTERS, "").replaceAll(EDGE_PUNCTUATION, "");
+}
+
+/**
+ * A query that names a health body by its acronym ("ASRM", not "who") or uses a word only clinical
+ * questions do ("diretriz", "screening") asks about clinical care, whose conditions, tests and
+ * drugs no vocabulary could list.
+ */
+function isClinicalQuery(words: readonly string[]): boolean {
+  return words.some((word) => {
+    const core = toCore(word);
+    const run = normalizeSearchWord(core);
+
+    return (
+      SEARCH_CLINICAL_WORDS.has(run) ||
+      (core === core.toUpperCase() && SEARCH_HEALTH_BODIES.has(run))
+    );
+  });
+}
+
+/**
+ * In a clinical query, a lowercase word goes out as the condition, test or drug it names, unless
+ * it's the learner's own; a capitalized one (a name, a place, an employer) needs the vocabulary.
+ */
+function isClinicalTerm({
+  allowed,
+  core,
+  runs,
+}: {
+  allowed: Allowed;
+  core: string;
+  runs: readonly string[];
+}): boolean {
+  return (
+    core.normalize("NFKC") === core &&
+    LOWERCASE_WORD.test(core) &&
+    runs.every((run) => !allowed.personal.has(run))
+  );
+}
+
 /**
  * The query's words that may go out, in order: a law's number as it's written, the section sign,
- * or a word every run of which is allowed (`isAllowedRun`), read right after the word before it. A
- * word that stays in breaks the reference, so a number after it can't lean on a word before it.
+ * a word every run of which is allowed (`isAllowedRun`), read right after the word before it, or
+ * up to `MAX_CLINICAL_TERMS` of a clinical query's lowercase terms (`isClinicalTerm`). A word that
+ * stays in breaks the reference, so a number after it can't lean on a word before it.
  */
 function keepWords({ allowed, words }: { allowed: Allowed; words: readonly string[] }): string[] {
   const kept: string[] = [];
+  let clinicalTerms = isClinicalQuery(words) ? MAX_CLINICAL_TERMS : 0;
   let previous: string | null = null;
   let afterLaw = false;
 
@@ -305,13 +359,17 @@ function keepWords({ allowed, words }: { allowed: Allowed; words: readonly strin
     const section = core === "§";
     const lawNumber = isAllowedLawNumber({ afterLaw, allowed, core, previous, runs });
 
-    const keep: boolean =
-      core !== "" &&
-      !isPersonalWord(cleaned) &&
-      (section || lawNumber || (runs.length > 0 && areAllowedRuns({ allowed, previous, runs })));
+    const listed: boolean =
+      section || lawNumber || (runs.length > 0 && areAllowedRuns({ allowed, previous, runs }));
+
+    const clinicalTerm: boolean =
+      !listed && clinicalTerms > 0 && isClinicalTerm({ allowed, core, runs });
+
+    const keep: boolean = core !== "" && !isPersonalWord(cleaned) && (listed || clinicalTerm);
 
     if (keep) {
       kept.push(cleaned);
+      clinicalTerms -= clinicalTerm ? 1 : 0;
     }
 
     const last = section ? "§" : (runs.at(-1) ?? null);
@@ -366,7 +424,8 @@ function dedupe(queries: readonly string[]): string[] {
  *
  * Accepted residual (14 Oct 2026): a name made only of vocabulary words, or an ID shaped like a
  * law's number after a law's name, can go out when the model copies it. The request carries no
- * learner identity, so neither can be tied to a person.
+ * learner identity, so neither can be tied to a person. Since 11 Dec 2026, so can a name the model
+ * writes in lowercase in a clinical query: a condition's words can't be listed ahead.
  */
 export function buildSearchQueries({
   queries,

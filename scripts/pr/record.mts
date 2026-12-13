@@ -16,22 +16,9 @@ import { evaluateFile } from "../verify/alignment.mts";
 import { openPage, waitForQuiet } from "../verify/browser.mts";
 import { screenshot } from "../verify/screenshot.mts";
 import { type Scheme, VIEWPORTS, type ViewportName } from "../verify/viewports.mts";
-import { carryReads } from "./carry.mts";
-import { type BuildInputs, INPUTS, outdatedSince, readInputs } from "./inputs.mts";
-import {
-  type CaptureItem,
-  type Side,
-  fileName,
-  pathShotName,
-  readCapture,
-  writeManifest,
-} from "./media.mts";
-import { BUILD_META, type CheckoutBuild, bindBuild, sha256File } from "./provenance.mts";
-import { sameCodeSince } from "./redraw.mts";
+import { type Side, fileName, pathShotName } from "./media.mts";
 
 const DEFAULT_TEXT_PX = 16;
-
-const REPOSITORY = join(import.meta.dirname, "../..");
 
 const run = promisify(execFile);
 
@@ -92,39 +79,16 @@ export function visitPaths(paths: string[]): Steps {
 }
 
 type Scene = {
+  app: string;
   baseUrl: string;
   browser: Browser;
-  checkout: CheckoutBuild;
-  inputs?: BuildInputs;
   side: Side;
   steps: Steps;
-  stepsDigest: string;
   storageState?: BrowserContextOptions["storageState"];
   video?: VideoFormat;
 };
 
-type WithoutHash<T> = T extends unknown ? Omit<T, "sha256"> : never;
-type Unhashed = WithoutHash<CaptureItem>;
-type Screen = { captures: Capture[]; items: Unhashed[] };
-
-/**
- * The HTML of the newest full page load, which names the build that served it; the page itself
- * drops that payload once it hydrates.
- */
-function watchDocuments(page: Page): () => Promise<string> {
-  const loads: Promise<string>[] = [];
-
-  page.on("response", (response) => {
-    if (response.request().resourceType() === "document" && response.frame() === page.mainFrame()) {
-      loads.push(response.text().catch(() => ""));
-    }
-  });
-
-  return async () => {
-    const pages = await Promise.all(loads);
-    return pages.findLast((html) => html.length > 0) ?? "";
-  };
-}
+type Screen = { captures: Capture[]; files: string[] };
 
 /** The browser's default text size, which a steps file may raise (`Page.setFontSizes`). */
 function readTextScale(defaultTextPx: number) {
@@ -137,14 +101,12 @@ function readTextScale(defaultTextPx: number) {
 }
 
 async function captureScreen({
+  app,
   baseUrl,
   browser,
-  checkout,
   folder,
   scheme,
-  side,
   steps,
-  stepsDigest,
   storageState,
   video,
   viewport,
@@ -160,34 +122,8 @@ async function captureScreen({
   });
 
   const screen = posix.join(viewport, scheme);
-  const items: Unhashed[] = [];
+  const files: string[] = [];
   const captures: Capture[] = [];
-  const { deviceScaleFactor = 1, hasTouch = false } = VIEWPORTS[viewport];
-
-  const lastDocument = watchDocuments(page);
-
-  const describe = async () => {
-    const [html, lang, written] = await Promise.all([
-      lastDocument(),
-      page.evaluate(() => document.documentElement.lang),
-      page.evaluate(
-        (name) => document.querySelector(`meta[name="${name}"]`)?.getAttribute("content") ?? null,
-        BUILD_META,
-      ),
-    ]);
-
-    return {
-      build: bindBuild({ checkout, html, written }),
-      locale: lang || "unknown",
-      platform: "web" as const,
-      pointer: hasTouch ? ("coarse" as const) : ("fine" as const),
-      scale: deviceScaleFactor,
-      scheme,
-      side,
-      steps: stepsDigest,
-      viewport,
-    };
-  };
 
   if (video) {
     await page.screencast.start({
@@ -202,7 +138,7 @@ async function captureScreen({
     const name = fileName(text);
     const file = posix.join(screen, `${name}.png`);
 
-    if (!name || items.some((item) => item.file === file)) {
+    if (!name || files.includes(file)) {
       throw new Error(
         `Give each shot on ${screen} its own name with letters or digits: "${text}".`,
       );
@@ -229,18 +165,18 @@ async function captureScreen({
     const path = new URL(page.url()).pathname;
 
     captures.push({
-      ...webCapture({ app: checkout.app, page: layout, path, scheme, textScale, viewport }),
+      ...webCapture({ app, page: layout, path, scheme, textScale, viewport }),
       scenario: scenario ?? null,
     });
 
-    items.push({ ...(await describe()), file, kind: "shot", name, scenario });
+    files.push(file);
   };
 
   try {
     await steps({ page, scheme, shot, viewport });
 
     if (video) {
-      items.push({ ...(await describe()), file: `${screen}.${video}`, kind: "video" });
+      files.push(`${screen}.${video}`);
     }
   } finally {
     if (video) {
@@ -254,73 +190,41 @@ async function captureScreen({
     await saveAsMp4(join(folder, screen));
   }
 
-  return { captures, items };
-}
-
-async function hashItems({
-  folder,
-  items,
-}: {
-  folder: string;
-  items: Unhashed[];
-}): Promise<CaptureItem[]> {
-  return Promise.all(
-    items.map(async (item) => ({ ...item, sha256: await sha256File(join(folder, item.file)) })),
-  );
+  return { captures, files };
 }
 
 /**
  * Captures into a scratch folder that replaces the side's only once every screen worked, so a
- * failed run keeps the last good capture and `media.md` still matches it.
+ * failed run keeps the last good capture. Each shot's layout is judged in the side's
+ * `alignment.json`, the verdict this returns.
  */
 export async function captureSide({
   out,
   schemes,
   viewports,
   ...scene
-}: Scene & { out: string; schemes: Scheme[]; viewports: ViewportName[] }): Promise<CaptureItem[]> {
+}: Scene & { out: string; schemes: Scheme[]; viewports: ViewportName[] }) {
   const folder = join(out, scene.side);
   const scratch = join(out, `${scene.side}.partial`);
   await rm(scratch, { force: true, recursive: true });
   await mkdir(scratch, { recursive: true });
 
-  const unhashed: Unhashed[] = [];
+  const files: string[] = [];
   const captures: Capture[] = [];
 
   for (const viewport of viewports) {
     for (const scheme of schemes) {
       const screen = await captureScreen({ ...scene, folder: scratch, scheme, viewport });
-      unhashed.push(...screen.items);
+      files.push(...screen.files);
       captures.push(...screen.captures);
     }
   }
 
-  // `pr:media check` fails an after folder on what this leaves unresolved.
-  const alignment = { captures, ...evaluateFile({ captures }) };
+  const verdict = evaluateFile({ captures });
+  const alignment = { captures, ...verdict };
   await writeFile(join(scratch, "alignment.json"), `${JSON.stringify(alignment, null, 2)}\n`);
 
-  // What the build compiled, so a later commit outdates these pictures only if it changes that.
-  if (scene.inputs) {
-    await writeFile(join(scratch, INPUTS), `${JSON.stringify(scene.inputs)}\n`);
-  }
-
-  // The earlier pictures' inputs, before this capture's replace them.
-  const inputs = await readInputs(folder);
-  const outdated = outdatedSince(REPOSITORY);
-
-  const items = await carryReads({
-    folder: scratch,
-    items: await hashItems({ folder: scratch, items: unhashed }),
-    previous: (await readCapture(folder)) ?? [],
-    previousFolder: folder,
-    sameCode: sameCodeSince({
-      outdatedBy: async (item) => outdated(item, inputs),
-      repository: REPOSITORY,
-    }),
-  });
-
-  await writeManifest(scratch, items);
   await rm(folder, { force: true, recursive: true });
   await rename(scratch, folder);
-  return items;
+  return { files, verdict };
 }

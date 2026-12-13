@@ -53,7 +53,8 @@ function useCourseCard(offer: CourseTestOffer): TestOfferCard<"test"> {
 
   return texts.test({
     label: t({
-      description: "The name of a course's placement test, on the card that offers it.",
+      description:
+        "[placement-test] The name of a course's placement test, on the card that offers it.",
       message: "Test",
     }),
     minutes: offer?.estimatedMinutes ?? null,

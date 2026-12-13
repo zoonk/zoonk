@@ -44,7 +44,7 @@ final class PlacementTestRenderTests: XCTestCase {
       ]),
     nextLesson: .init(
       id: "00000000-0000-4000-8000-0000000000a1", title: "News, results and expectations",
-      estimatedMinutes: 5, chapter: "Why prices move"),
+      chapter: "Why prices move"),
     attemptId: "00000000-0000-4000-8000-0000000000a1")
 }
 

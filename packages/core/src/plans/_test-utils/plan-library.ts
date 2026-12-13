@@ -7,7 +7,7 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
 
 type SkillSpec = {
   area?: string;

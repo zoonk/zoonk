@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-precisao-sensores",
-  "costUsd": 0.054287999999999996,
-  "name": "answer keys",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5a904e2dad3f6e6bed61c6091af40320522a758e62f71c2101c2c81cbe8000fd
+size 181

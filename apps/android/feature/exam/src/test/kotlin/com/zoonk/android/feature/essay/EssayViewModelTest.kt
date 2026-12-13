@@ -12,7 +12,6 @@ import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.WritingRuns
-import com.zoonk.android.feature.practice.UnusedSessionSteps
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
@@ -83,7 +82,7 @@ class EssayViewModelTest {
 
         suspend fun TestScope.open(): EssayViewModel {
             advanceUntilIdle()
-            val viewModel = EssayViewModel(ESSAY_BLOCK, ESSAY_SESSION, store, kept, UnusedSessionSteps, app, network, clock)
+            val viewModel = EssayViewModel(ESSAY_BLOCK, ESSAY_SESSION, store, kept, { AppRoute.Today }, app, network, clock)
             viewModel.essay.prepare()
             viewModel.arrive((viewModel.essay.state.value as LoadState.Loaded<*>).value as Essay)
             advanceUntilIdle()

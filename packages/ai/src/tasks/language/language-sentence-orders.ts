@@ -20,7 +20,9 @@ import basePrompt from "./language-sentence-orders.prompt.md";
  * keep 1 wrong order against 8 at its default, and kept 127 of 147 right orders against 135 on the
  * 47 runs both finished, at $7.89 against $16.57 per 1k lessons and a 14 s p95 against 48 s. A
  * wrong order a learner is told is right counts three times a right one refused, so low runs.
- * Carbon stays at high, its default, where it was measured.
+ * Carbon stays at high, its default, where it was measured. Haiku 5.5 at low (9 Dec 2026, 8
+ * lessons × 2 runs through the review) passed 44 of 56 order checks to Terra's 41 of 48 and kept 2
+ * wrong orders in one run at $6.37 per 1k against $8.88, too small a saving to risk one.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

@@ -28,6 +28,8 @@ struct BusyButton<Title: View>: View {
 }
 
 private struct BusyButtonLabel<Title: View>: View {
+  @Environment(\.buttonIconBox) private var buttonIconBox
+
   let isBusy: Bool
   let icon: ActionIcon?
   let isRow: Bool
@@ -54,11 +56,25 @@ private struct BusyButtonLabel<Title: View>: View {
     }
   }
 
+  /// In a styled button the icon keeps the button's icon box, so the button's gap stays between it
+  /// and the words; elsewhere, such as a list row, it takes the row's mark column.
+  @ViewBuilder
   private func image(_ icon: ActionIcon) -> some View {
-    Image(systemName: icon.rawValue)
-      .accessibilityHidden(true)
-      .markColumn()
-      .coveredBySpinner(isBusy)
+    if let buttonIconBox {
+      // A symbol wider than the box, such as one with a badge, shrinks into it as main's 16px icons
+      // fit theirs.
+      Image(systemName: icon.rawValue)
+        .resizable()
+        .scaledToFit()
+        .frame(width: buttonIconBox, height: buttonIconBox)
+        .accessibilityHidden(true)
+        .coveredBySpinner(isBusy)
+    } else {
+      Image(systemName: icon.rawValue)
+        .accessibilityHidden(true)
+        .markColumn()
+        .coveredBySpinner(isBusy)
+    }
   }
 }
 
@@ -97,6 +113,9 @@ extension EnvironmentValues {
   /// A `BusyButton`'s action is running: a press does nothing, and its style shows neither the press
   /// nor a disabled look.
   @Entry var isBusy = false
+  /// The room a styled button with words keeps for its icon (main's 16px, grown with its words); nil
+  /// outside one.
+  @Entry var buttonIconBox: CGFloat? = nil
 }
 
 extension View {

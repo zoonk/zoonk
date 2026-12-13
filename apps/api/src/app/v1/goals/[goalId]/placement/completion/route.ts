@@ -33,4 +33,7 @@ async function completePlacement(
   return NextResponse.json(result.completion);
 }
 
-export const POST = withApiErrorBoundary(completePlacement);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/placement/completion",
+  completePlacement,
+);

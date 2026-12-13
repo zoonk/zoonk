@@ -77,26 +77,6 @@ async function learnerWithGoal({
   return { goal, plan, user };
 }
 
-function proposeAudience({
-  audience,
-  planId,
-  status,
-}: {
-  audience: "general" | "practitioner";
-  planId: string;
-  status: "declined" | "proposed";
-}) {
-  return prisma.planChange.create({
-    data: {
-      kind: "edited",
-      payload: { operations: [{ audience, kind: "setAudience" }], source: "audience" },
-      planId,
-      reason: "Lessons written for practitioners",
-      status,
-    },
-  });
-}
-
 async function tapDeeper({
   onNextStep = false,
   screen,
@@ -191,27 +171,18 @@ describe("who the tutor writes for on a screen", () => {
   });
 
   it.each([
-    { case: "the judge's verdict", judgedPractitioner: true, proposal: false },
-    { case: "an open switch", judgedPractitioner: null, proposal: true },
-    { case: "a newer choice after declining", choice: "practitioner", judgedPractitioner: false },
+    { case: "the judge's verdict", judgedPractitioner: true },
+    { case: "their own choice", choice: "practitioner", judgedPractitioner: false },
   ] as const)(
     "answers an in-field general screen privately at practitioner depth after $case",
     async (setup) => {
       const screen = await screenIn(null);
 
-      const { plan, user } = await learnerWithGoal({
+      const { user } = await learnerWithGoal({
         audienceChoice: "choice" in setup ? setup.choice : null,
         judgedPractitioner: setup.judgedPractitioner,
         primaryCourseId: screen.course.id,
       });
-
-      if ("proposal" in setup && setup.proposal) {
-        await proposeAudience({ audience: "practitioner", planId: plan.id, status: "proposed" });
-      }
-
-      if ("choice" in setup) {
-        await proposeAudience({ audience: "practitioner", planId: plan.id, status: "declined" });
-      }
 
       const asked = await tapDeeper({ screen, userId: user.id });
 
@@ -229,83 +200,17 @@ describe("who the tutor writes for on a screen", () => {
     },
   );
 
-  it.each([
-    { case: "declined the switch", choice: null, declined: true },
-    { case: "chose general", choice: "general", declined: false },
-  ] as const)(
-    "goes back to the general shared answer once the learner $case",
-    async ({ choice, declined }) => {
-      const screen = await screenIn(null);
-
-      const { plan, user } = await learnerWithGoal({
-        audienceChoice: choice,
-        judgedPractitioner: true,
-        primaryCourseId: screen.course.id,
-      });
-
-      if (declined) {
-        await proposeAudience({ audience: "practitioner", planId: plan.id, status: "declined" });
-      }
-
-      const warm = await tapDeeper({ screen, userId: user.id });
-
-      expect(warm).toMatchObject({ answer: SHARED_ANSWER, status: "completed" });
-    },
-  );
-});
-
-describe("an open audience switch under the tutor's answer", () => {
-  beforeEach(() => {
-    vi.mocked(findMemoryForTask).mockResolvedValue([]);
-    mockSession(null);
-  });
-
-  it("rides on the shared answer of the warm cache, once per thread", async () => {
-    const [screen, field] = await Promise.all([screenIn(null), courseFixture()]);
-    const { plan, user } = await learnerWithGoal({ primaryCourseId: field.id });
-
-    const change = await proposeAudience({
-      audience: "practitioner",
-      planId: plan.id,
-      status: "proposed",
-    });
-
-    const first = await tapDeeper({ screen, userId: user.id });
-    const again = await tapDeeper({ onNextStep: true, screen, userId: user.id });
-
-    expect(first).toMatchObject({ answer: SHARED_ANSWER, planChange: { id: change.id } });
-    expect(again).toMatchObject({ answer: SHARED_ANSWER, planChange: null });
-  });
-
-  it("comes back with a generated answer, for the stream to show", async () => {
+  it("goes back to the general shared answer once the learner chose general", async () => {
     const screen = await screenIn(null);
 
-    const { plan, user } = await learnerWithGoal({ primaryCourseId: screen.course.id });
-
-    const change = await proposeAudience({
-      audience: "practitioner",
-      planId: plan.id,
-      status: "proposed",
+    const { user } = await learnerWithGoal({
+      audienceChoice: "general",
+      judgedPractitioner: true,
+      primaryCourseId: screen.course.id,
     });
-
-    const asked = await tapDeeper({ screen, userId: user.id });
-    const claim = await claimReady(asked.id);
-    const saved = await answer({ questionId: asked.id, revision: claim.revision });
-
-    expect(saved).toMatchObject({ planChange: { id: change.id }, status: "updated" });
-
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.id } });
-
-    expect(stored.planChangeId).toBe(change.id);
-  });
-
-  it("leaves the answer alone when the learner has no open switch", async () => {
-    const screen = await screenIn(null);
-    const { plan, user } = await learnerWithGoal({ primaryCourseId: screen.course.id });
-    await proposeAudience({ audience: "practitioner", planId: plan.id, status: "declined" });
 
     const warm = await tapDeeper({ screen, userId: user.id });
 
-    expect(warm).toMatchObject({ answer: SHARED_ANSWER, planChange: null });
+    expect(warm).toMatchObject({ answer: SHARED_ANSWER, status: "completed" });
   });
 });

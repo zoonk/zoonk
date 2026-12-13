@@ -21,7 +21,7 @@ data class MatchSpot(
  * What the learner did on a match board (main's `useMatchBoard`): the [pairs] made, left place to right place; every
  * wrong try in the order it happened; the card picked first, waiting for its partner; the cues showing, a [wrong] try's
  * and, on their own clock, the left place of a pair just [locked] ([cue] counts the tries, so the same miss twice cues
- * twice); and the last try while it was a [missed] one, until a pair is made or undone.
+ * twice); and the [missed] try until the next tap or drop.
  */
 @Immutable
 data class MatchWork(
@@ -44,10 +44,6 @@ data class MatchWork(
 
     /** Every left place in a pair. */
     fun isComplete(count: Int): Boolean = count > 0 && (0 until count).all { it in pairs }
-
-    /** Each left place's first try: the right place of its first miss, or of its pair. */
-    val firstTries: Map<Int, Int>
-        get() = pairs + misses.reversed().associate { it.left to it.right }
 
     /**
      * How [spot]'s card shows: a held pair; on the [ended] board a pair kept, marked missed when its left card had a wrong
@@ -102,7 +98,7 @@ fun MatchWork.tap(
     }
 
     val first = picked
-    if (first == null || first.side == spot.side) return copy(picked = spot.takeUnless { it == first }, wrong = null)
+    if (first == null || first.side == spot.side) return copy(picked = spot.takeUnless { it == first }, wrong = null, missed = null)
 
     val attempt = if (spot.side == MatchSide.Left) MatchTry(spot.index, first.index) else MatchTry(first.index, spot.index)
     if (goesWith == null) return copy(pairs = pairs + (attempt.left to attempt.right), picked = null, wrong = null, missed = null)
@@ -120,7 +116,7 @@ fun MatchWork.tap(
 }
 
 /** Lets go of the picked card (Back, or Esc on a hardware keyboard). */
-fun MatchWork.drop(): MatchWork = copy(picked = null, wrong = null)
+fun MatchWork.drop(): MatchWork = copy(picked = null, wrong = null, missed = null)
 
 /** The board as it was, for a process Android reclaimed: its pairs, misses and pick, without a cue or a note that already ended. */
 val MatchWorkSaver: Saver<MatchWork, Any> =

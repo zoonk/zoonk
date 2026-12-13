@@ -9,6 +9,7 @@ import {
   getSitemapPageIds,
 } from "../../apps/main/src/data/sitemaps/sitemap-page-ids.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
+import { PAGE_SHARE_CARDS, getPageShareCardPaths } from "./page-share-cards.mts";
 
 const run = promisify(execFile);
 const script = resolve(import.meta.dirname, "check-static-routes.mts");
@@ -44,6 +45,7 @@ export async function fixture() {
       getSitemapPageIds(resource).map((id) => `/sitemaps/${resource}/sitemap/${id}.xml`),
     ]),
     ["/[lang]/share-card", SUPPORTED_LOCALES.map((locale) => `/${locale}/share-card`)],
+    [PAGE_SHARE_CARDS, getPageShareCardPaths()],
   ];
 
   const routes = Object.fromEntries(

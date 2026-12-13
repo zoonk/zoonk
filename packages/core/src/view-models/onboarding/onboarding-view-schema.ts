@@ -3,13 +3,12 @@ import { z } from "zod";
 import { examChoiceViewSchema } from "../../exams/choices/exam-choice-contract";
 import { noSittingSchema } from "../../exams/notice-date-schemas";
 import { countryChoiceSchema, suggestedCountriesSchema } from "../../goals/country-contract";
-import { goalSchema } from "../../goals/goal-view-schema";
+import { pathGoalSchema } from "../../goals/goal-view-schema";
 import {
   languageAimViewSchema,
   languageReasonViewSchema,
 } from "../../language/aims/language-aim-schemas";
-import { daySplitSchema, planReadinessSchema } from "../../plans/time-advice-contract";
-import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { profileQuestionsResponseSchema } from "../../profile/questions/profile-question-view-schemas";
 import {
   ONBOARDING_QUESTIONS,
@@ -17,9 +16,11 @@ import {
   onboardingPlacementSchema,
 } from "./onboarding-contract";
 
+const planReadinessSchema = z.object({ readingNotice: z.boolean(), ready: z.boolean() });
+
 const onboardingStepSchema = z
   .enum([...ONBOARDING_QUESTIONS, ...PROFILE_QUESTIONS, "buddy", "placement", "plan"])
-  .meta({ id: "OnboardingStep" });
+  .meta({ id: "PathOnboardingStep" });
 
 const dateProblemSchema = z
   .discriminatedUnion("kind", [
@@ -74,6 +75,12 @@ export const onboardingViewSchema = z
       }),
     examDays: z
       .object({
+        choices: z
+          .array(z.iso.date())
+          .meta({
+            description:
+              "The first day of each sitting still open for registration, in order, for the learner to pick theirs when the exam is held on several dates; empty when there is one to confirm",
+          }),
         days: z
           .array(z.iso.date())
           .min(1)
@@ -131,10 +138,8 @@ export const onboardingViewSchema = z
         description:
           "The run writing the goal's curriculum, followed live at `GET /v1/generations/{generationId}/events`; null until it starts",
       }),
-    goal: goalSchema,
-    goalIds: z
-      .array(uuidSchema())
-      .meta({ description: "Goals created in the same onboarding, which share the day's time" }),
+    goal: pathGoalSchema,
+    goalIds: z.array(uuidSchema()).meta({ description: "Goals created in the same onboarding" }),
     languageAim: languageAimViewSchema
       .extend({
         reasons: z
@@ -145,10 +150,7 @@ export const onboardingViewSchema = z
           }),
       })
       .nullable()
-      .meta({
-        description:
-          "Language goals only: the `reason` question's choices, and the aim the `schedule` screen shows with the aims to change it to, which a plan change `setAim` applies. Null for other goals",
-      }),
+      .meta({ description: "The language goal’s aim and the choices for the reason question" }),
     libraryCourse: z
       .object({
         brandSlug: z.string(),
@@ -164,8 +166,7 @@ export const onboardingViewSchema = z
       }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({
-      description:
-        "Whether the plan can answer the time question yet, as the time answers (`POST /goals/{goalId}/plan/time-to-cover` and `time-advice`) say it: the `schedule` screen opens on the plan's wait while `ready` is false (the notice reading's while `readingNotice` is true) and on the question once it's true, so it never switches screens before the plan's first answer. Those answers say when it changes",
+      description: "Whether the plan is ready and whether the exam notice is being read",
     }),
     planRevealed: z
       .boolean()
@@ -181,30 +182,11 @@ export const onboardingViewSchema = z
         description:
           "About how long the level question's quick test (\"Not sure\") takes: a language goal's level test, or another goal's placement",
       }),
-    recommendedMinutes: z
-      .int()
-      .positive()
-      .meta({
-        description:
-          "The daily minutes the time question picks first: the time a day picked on a course's page when the goal started there, otherwise from how big the goal is and how soon its or its exam's date is. Only a starting pick; the plan says what that time covers",
-      }),
-    startsOnRecommended: z
-      .boolean()
-      .meta({
-        description:
-          "Whether the time question opens on recommendedMinutes instead of the plan's suggestion, which keeps its suggested mark and coverage.",
-      }),
     steps: z
       .array(onboardingStepSchema)
       .meta({
         description:
           "The screens still ahead, in order, always ending with the plan. `dateProblem` says why `targetDate` is back after an answer",
-      }),
-    timeChoices: z
-      .array(z.object({ minutes: z.int().positive(), split: daySplitSchema }))
-      .meta({
-        description:
-          "The daily times the time question offers, in order, `recommendedMinutes` among them, each with how it splits among the goals typed together",
       }),
     warmUp: z
       .object({
@@ -224,4 +206,4 @@ export const onboardingViewSchema = z
           "The goal's quiz deck for its waits. Null when none is coming (a private goal, or a deck that failed): open a wait on its progress. A deck that fails while a wait shows its skeleton turns the wait to its progress, the one switch it makes by itself",
       }),
   })
-  .meta({ id: "Onboarding" }) satisfies z.ZodType<OnboardingView>;
+  .meta({ id: "PathOnboarding" }) satisfies z.ZodType<OnboardingView>;

@@ -30,11 +30,10 @@ export function directory(taskId: string, id: string) {
 function absent(entry: unknown) {
   return entry instanceof Error && "code" in entry && entry.code === "ENOENT";
 }
-export async function readOptional<T>(file: string, schema: z.ZodType<T>): Promise<T | null> {
-  let raw: string;
-
+/** A saved file's text, or null when it doesn't exist. Any other failure throws. */
+export async function readOptionalText(file: string): Promise<string | null> {
   try {
-    raw = await fs.readFile(file, "utf8");
+    return await fs.readFile(file, "utf8");
   } catch (error) {
     if (absent(error)) {
       return null;
@@ -42,8 +41,10 @@ export async function readOptional<T>(file: string, schema: z.ZodType<T>): Promi
 
     throw error;
   }
-
-  return parseRecord(file, raw, schema);
+}
+export async function readOptional<T>(file: string, schema: z.ZodType<T>): Promise<T | null> {
+  const raw = await readOptionalText(file);
+  return raw === null ? null : parseRecord(file, raw, schema);
 }
 
 async function parseRecord<T>(file: string, raw: string, schema: z.ZodType<T>) {
@@ -118,7 +119,8 @@ export async function writeRecord<T>(
   await writeBytes(file, `${JSON.stringify(stored, null, 2)}\n`, replace);
   return parsed;
 }
-async function entries(dir: string) {
+/** A folder's entries, or none when it doesn't exist. Any other failure throws. */
+export async function entries(dir: string) {
   try {
     return await fs.readdir(dir, { withFileTypes: true });
   } catch (error) {

@@ -1,10 +1,3 @@
-{
-  "caseId": "en-ja-hiragana",
-  "costUsd": 0.012568,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2e7f83b88a20ec61acb22540e57e47dec2ee0157b4f6e25bc010a26836682c04
+size 163

@@ -22,4 +22,4 @@ async function postWritingBlock(
     : examError(result);
 }
 
-export const POST = withApiErrorBoundary(postWritingBlock);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/writing-blocks", postWritingBlock);

@@ -25,7 +25,7 @@ function checkout(root: string, name: string): string {
 }
 
 describe(copyEnvironment, () => {
-  it("gives a worktree the primary checkout's Vercel link and keeps the worktree's own files", () => {
+  it("gives a worktree the primary checkout's Vercel and Turbo links and keeps the worktree's own files", () => {
     const root = mkdtempSync(join(tmpdir(), "zoonk-environment-"));
     const primary = checkout(root, "primary");
     const worktree = checkout(root, "worktree");
@@ -35,10 +35,16 @@ describe(copyEnvironment, () => {
     writeFileSync(join(primary, "apps/main/.vercel/project.json"), link);
     writeFileSync(join(primary, "apps/main/.env"), "BLOB_STORE_ID=store_primary\n");
     writeFileSync(join(worktree, "apps/main/.env"), "BLOB_STORE_ID=store_worktree\n");
+    mkdirSync(join(primary, ".turbo"));
+    writeFileSync(join(primary, ".turbo/config.json"), '{"teamId":"team_test"}');
 
     copyEnvironment({ primary, worktree });
 
     expect(readFileSync(join(worktree, "apps/main/.vercel/project.json"), "utf8")).toBe(link);
+
+    expect(readFileSync(join(worktree, ".turbo/config.json"), "utf8")).toBe(
+      '{"teamId":"team_test"}',
+    );
 
     expect(readFileSync(join(worktree, "apps/main/.env"), "utf8")).toBe(
       "BLOB_STORE_ID=store_worktree\n",

@@ -1,13 +1,9 @@
 import { join } from "node:path";
 import sharp from "sharp";
-import { type Sides, pairItems } from "./media.mts";
+import { type Sides, pairShots } from "./media.mts";
 
 const BYTES_PER_PIXEL = 4;
 
-/**
- * Chromium can redraw the same SVG with anti-aliasing a level off from one paint to the next; no
- * eye or reader sees a channel move this little, so a retake keeps its read.
- */
 const UNSEEN_LEVELS = 2;
 
 type Box = { height: number; width: number; x: number; y: number };
@@ -54,10 +50,7 @@ function differs(first: Pixels, second: Pixels, x: number, y: number): boolean {
 }
 
 /** Shots of different sizes compare from their top-left corner: what only one covers changed. */
-export async function compareShots(
-  before: Buffer | string,
-  after: Buffer | string,
-): Promise<ShotChange> {
+async function compareShots(before: Buffer | string, after: Buffer | string): Promise<ShotChange> {
   const [first, second] = await Promise.all([readPixels(before), readPixels(after)]);
   const width = Math.max(first.width, second.width);
   const height = Math.max(first.height, second.height);
@@ -101,7 +94,7 @@ type PairChange = { change: ShotChange; row: string };
 export async function compareSides(out: string, sides: Sides): Promise<PairChange[]> {
   const changes: PairChange[] = [];
 
-  for (const { after, before, row } of pairItems(sides, "shot")) {
+  for (const { after, before, row } of pairShots(sides, "shot")) {
     if (after && before) {
       // oxlint-disable-next-line no-await-in-loop -- A full-page shot decodes to tens of megabytes, so pairs compare one at a time.
       const change = await compareShots(

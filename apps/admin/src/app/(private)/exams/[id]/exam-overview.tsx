@@ -3,21 +3,25 @@ import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { ProvenanceFields } from "@/components/provenance";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
+import { StateMark } from "@/components/state-mark";
 import { type AdminExam } from "@/data/exams/get-exam";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { countryName } from "@/lib/country-name";
 import { formatCount, formatDateTime, formatDay } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
-import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { BrainCircuitIcon, CalendarIcon, ListChecksIcon, TargetIcon } from "lucide-react";
 import Link from "next/link";
 import { formatExamDate } from "../_utils/format-exam-date";
 
-/** How far the exam's day is from today, in whole calendar days. */
-function daysAway(examDate: Date): string {
-  const days = Math.round((examDate.getTime() - toUTCMidnight(new Date()).getTime()) / MS_PER_DAY);
+/** How far the exam's day is from staff's today, in whole calendar days. */
+function daysAway({ examDate, timeZone }: { examDate: Date; timeZone: string }): string {
+  const today = getDateInTimeZone({ date: new Date(), timeZone });
+  const days = Math.round((examDate.getTime() - today.getTime()) / MS_PER_DAY);
 
   if (days === 0) {
     return "Today";
@@ -27,27 +31,26 @@ function daysAway(examDate: Date): string {
 }
 
 /** Who depends on the exam and when it is: the four numbers staff open it for. */
-export function ExamTotals({ exam }: { exam: AdminExam }) {
+export async function ExamTotals({ exam }: { exam: AdminExam }) {
+  const timeZone = await getAdminTimeZone();
   const skills = exam.skillGraph ? parsePlanGraph(exam.skillGraph.graph).skills.length : 0;
 
   return (
     <div className={STAT_TILES_CLASS}>
       <StatTile
-        detail="Learners studying for it"
         icon={<TargetIcon />}
         title="Goals"
         value={exam._count.goals.toLocaleString("en")}
       />
 
       <StatTile
-        detail="Written for this exam"
         icon={<ListChecksIcon />}
         title="Practice questions"
         value={exam._count.items.toLocaleString("en")}
       />
 
       <StatTile
-        detail={exam.skillGraph ? "In its skill graph" : "No skill graph yet"}
+        detail={exam.skillGraph ? null : <StateMark state="planned">Not written yet</StateMark>}
         href={exam.skillGraph ? `/exams/${exam.id}?tab=graph` : undefined}
         icon={<BrainCircuitIcon />}
         title="Skills"
@@ -55,7 +58,13 @@ export function ExamTotals({ exam }: { exam: AdminExam }) {
       />
 
       <StatTile
-        detail={exam.examDate ? daysAway(exam.examDate) : "The notice gives no date"}
+        detail={
+          exam.examDate ? (
+            daysAway({ examDate: exam.examDate, timeZone })
+          ) : (
+            <StateMark state="planned">No date</StateMark>
+          )
+        }
         icon={<CalendarIcon />}
         title="Exam date"
         value={exam.examDate ? formatDay(exam.examDate) : "—"}
@@ -64,10 +73,17 @@ export function ExamTotals({ exam }: { exam: AdminExam }) {
   );
 }
 
-/** The dates the notice gives, in its own words; the two stored dates when it lists none. */
+/**
+ * The dates the notice gives, in its own words. When it lists none, the registration deadline:
+ * the exam's own date is the tile above.
+ */
 export function ExamEditionDates({ exam }: { exam: AdminExam }) {
   const edition = examEditionSchema.safeParse(exam.edition).data;
   const dates = edition?.dates ?? [];
+
+  if (dates.length === 0 && !exam.registrationEndsAt) {
+    return null;
+  }
 
   return (
     <AdminSection title={edition?.year ? `The ${edition.year} edition` : "This edition"}>
@@ -84,14 +100,9 @@ export function ExamEditionDates({ exam }: { exam: AdminExam }) {
             </DetailField>
           ))
         ) : (
-          <>
-            <DetailField label="Exam date" mono={false}>
-              {formatExamDate(exam.examDate)}
-            </DetailField>
-            <DetailField label="Registration ends" mono={false}>
-              {formatExamDate(exam.registrationEndsAt)}
-            </DetailField>
-          </>
+          <DetailField label="Registration ends" mono={false}>
+            {formatExamDate(exam.registrationEndsAt)}
+          </DetailField>
         )}
       </DetailFields>
     </AdminSection>
@@ -119,7 +130,9 @@ export function ExamChecking({ exam }: { exam: AdminExam }) {
   );
 }
 
-export function ExamDetails({ exam }: { exam: AdminExam }) {
+export async function ExamDetails({ exam }: { exam: AdminExam }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminSection title="Details">
       <DetailFields>
@@ -129,13 +142,13 @@ export function ExamDetails({ exam }: { exam: AdminExam }) {
         <DetailField label="Country">{countryName(exam.country)}</DetailField>
         <DetailField label="Language">{languageName(exam.language)}</DetailField>
         <DetailField label="Good until" mono={false}>
-          {exam.validUntil ? formatDateTime(exam.validUntil) : null}
+          {exam.validUntil ? formatDateTime(exam.validUntil, { timeZone }) : null}
         </DetailField>
         <DetailField label="Created" mono={false}>
-          {formatDateTime(exam.createdAt)}
+          {formatDateTime(exam.createdAt, { timeZone })}
         </DetailField>
         <DetailField label="Updated" mono={false}>
-          {formatDateTime(exam.updatedAt)}
+          {formatDateTime(exam.updatedAt, { timeZone })}
         </DetailField>
       </DetailFields>
     </AdminSection>

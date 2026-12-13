@@ -1,1 +1,3 @@
-{"chapters":[{"description":"Organize raw numbers into tables you can sort, filter and sum.","level":"beginner","title":"Spreadsheets for analysis"},{"description":"Fix duplicates, blanks and inconsistent formats before trusting a result.","level":"beginner","title":"Cleaning messy data"},{"description":"Summarize a column with the right average and see how much values vary.","level":"beginner","title":"Averages and spread"},{"description":"Pick the chart that fits the question and avoid misleading scales.","level":"beginner","title":"Charts that tell the truth"},{"description":"Ask an AI assistant for an analysis and verify its numbers and claims.","level":"beginner","title":"Checking AI's analysis"}],"courseTitle":"Data analysis","language":"en"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:de36f22b26ab190e514d2116d69110859ae7c6054a6d084d21086cb318847b1d
+size 758

@@ -4,8 +4,7 @@ import { prisma } from "@zoonk/db";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { getStoredBlockWait } from "../../sessions/block-wait";
-import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
+import { saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { getSession } from "../../users/get-session";
 import { findLearnerLanguageGoal } from "../_utils/language-goal";
 import { startExamTask } from "../exam-speaking/_utils/start-exam-task";
@@ -107,13 +106,8 @@ async function readCheckpointCall({
     return found;
   }
 
-  const { block, session } = found;
+  const { block } = found;
   const { goal, targetLanguage, unit } = found.checkpoint;
-  const reason = getStoredBlockWait({ block, blocks: session.blocks });
-
-  if (reason) {
-    return { reason, status: "earlierFirst" };
-  }
 
   const existing = await findBlockConversation(blockId);
 

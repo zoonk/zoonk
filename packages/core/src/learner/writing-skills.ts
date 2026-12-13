@@ -7,8 +7,9 @@ import {
   toLearnerBlueprint,
   toLearnerExamGoal,
 } from "../library/exams/words/learner-exam";
-import { getSkillArea, getWrittenTestAreas } from "../plans/planner/graph-areas";
-import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
+import { getPaperName, getSectionName } from "../library/exams/written-tasks";
+import { getSkillArea, getWrittenTestAreas } from "../plans/path/graph-areas";
+import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
 
 export function getWritingSkillIds({
   graph,
@@ -28,7 +29,8 @@ export function getWritingSkillIds({
   const names = new Set([
     ...(structure.mock?.sections ?? [])
       .filter(({ kind }) => kind === "written")
-      .map(({ name }) => normalizeString(name)),
+      .flatMap((written) => [written.name, getSectionName(written)])
+      .map((name) => normalizeString(name)),
     ...essayFormats.flatMap(({ sections }) =>
       (sections ?? []).map((name) => normalizeString(name)),
     ),
@@ -44,12 +46,16 @@ export function getWritingSkillIds({
 
   const writtenAreas = new Set([...names, ...writtenSubjects]);
 
-  const bySection = section ? normalizeString(section) : null;
+  const bySection = new Set(
+    section
+      ? [section, getPaperName({ part: section, structure })].map((name) => normalizeString(name))
+      : [],
+  );
 
   const sectionNames = new Set([
-    bySection,
+    ...bySection,
     ...structure.subjects.flatMap(({ group, name }) =>
-      group && normalizeString(group) === bySection ? [normalizeString(name)] : [],
+      group && bySection.has(normalizeString(group)) ? [normalizeString(name)] : [],
     ),
   ]);
 
@@ -61,7 +67,7 @@ export function getWritingSkillIds({
     return !skill.extra && (writtenAreas.has(normalizeString(area)) || outcomes.has(area));
   });
 
-  const inSection = bySection
+  const inSection = section
     ? matches.filter((skill) => sectionNames.has(normalizeString(getSkillArea({ graph, skill }))))
     : [];
 

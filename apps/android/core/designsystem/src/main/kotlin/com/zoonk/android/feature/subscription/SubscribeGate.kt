@@ -95,6 +95,17 @@ fun SubscribeGate(
     }
 }
 
+/** [SubscribeGate]'s place for a guest, whose one way on is an account: what stopped, and "Create a free account". */
+@Composable
+fun CreateAccountGate(
+    title: String?,
+    onCreateAccount: () -> Unit,
+    modifier: Modifier = Modifier,
+    line: String? = null,
+) {
+    GateLayout(title, line, modifier) { CreateAccountButton(onCreateAccount) }
+}
+
 /** [GateWords] over the gate's buttons, read out when it appears. */
 @Composable
 private fun GateLayout(

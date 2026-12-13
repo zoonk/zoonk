@@ -77,12 +77,16 @@ For each skill:
 - `description`: the idea in one plain sentence: what being able to do it means.
 - `course`: the key of the course that teaches it.
 - `area`: the part of the learner's path it belongs to (see "Areas").
-- `topics`: for an exam with a blueprint, the ids of the blueprint topics it teaches, such as `S2.5`; an empty list otherwise.
+{{#topics}}
+- `topics`: the ids of the `EXAM_BLUEPRINT` topics it teaches, such as `S2.5`.
+{{/topics}}
 - `level`: the course level band that teaches it: `overview`, `beginner`, `intermediate` or `advanced` (see "Level bands").
 - `phase`: the phase number, starting at 1.
 - `prerequisites`: keys of the skills this one can't be learned without: its lessons use what each of them teaches, so a learner who skipped one couldn't follow them. Hard dependencies only, and direct ones: never a skill that is merely related, comes earlier in the subject or in a school syllabus, or would be good to know first. A plan short on time teaches every prerequisite of each topic it keeps, so one too many costs the learner a topic: compound interest needs percentages and electrolysis needs oxidation and reduction, while probability doesn't need plane geometry. Most skills have none, one or two. Never list the skill itself or create a cycle. Foundations have none.
 - `estimatedLessons`: a whole number, as described above.
-- `examWeight`: for exam goals, 1 to 5 for how much of the exam depends on this skill, from its subject's questions or weight (a group's questions shared among its subjects when only the group has a count) and how often the topic appears (5 = a large share of the points). For a prerequisite the exam doesn't test directly, use 1. Null for every other goal.
+{{#exam}}
+- `examWeight`: 1 to 5 for how much of the exam depends on this skill, from its subject's questions or weight (a group's questions shared among its subjects when only the group has a count) and how often the topic appears (5 = a large share of the points). For a prerequisite the exam doesn't test directly, use 1.
+{{/exam}}
 {{#writtenOptions}}
 - `subject`: for a skill that practices a written task whose candidates pick an option (see "Areas"), the exact option name it serves, or null.
 {{/writtenOptions}}

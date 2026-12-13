@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { resolveNewGoalCountry } from "../../goals/_utils/goal-content-country";
 import { type GoalDraft } from "../../goals/goal-contract";
-import { updateGoal } from "../../goals/update-goal";
+import { updatePathGoal } from "../../goals/update-goal";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 
 describe("content country question", () => {
@@ -180,7 +180,7 @@ describe("content country question", () => {
     ).resolves.toMatchObject([{ input: { goalId: current.id }, revision: 0 }]);
 
     mockSession(user.id);
-    await updateGoal({ goalId: current.id, input: { contentCountry: "ES" } });
+    await updatePathGoal({ goalId: current.id, input: { contentCountry: "ES" } });
 
     await expect(
       prisma.goal.findUniqueOrThrow({ where: { id: current.id } }),

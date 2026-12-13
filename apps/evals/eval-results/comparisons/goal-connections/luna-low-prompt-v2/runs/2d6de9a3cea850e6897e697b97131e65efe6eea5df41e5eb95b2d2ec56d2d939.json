@@ -1,19 +1,3 @@
-{
-  "caseId": "pt-anemia-ic-abre-na-pergunta",
-  "challenger": {
-    "costUsd": 0.0004793,
-    "durationMs": 5780.363207999999,
-    "hash": "bbd855e9611f64c50b9b0d41a80989a845c8d4187fb976fb2632e5a68afb4953",
-    "systemPromptHash": "f024cbadfa051521c92b40f3d342c25cf7030b38e88a163d68eb2b3814f84ab3",
-    "userPromptHash": "29a8cef6df4c1cd1f347acaf8fdc6a8d2ca35c0cfc9ac5c6a8d3d2efb4e9e46a"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.00048269999999999997,
-    "durationMs": 5004.314875,
-    "hash": "8d8fca3701e9516795d8a1c2c0c1a071f27230ab748fdb8132bceb3ace58f2e0",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "29a8cef6df4c1cd1f347acaf8fdc6a8d2ca35c0cfc9ac5c6a8d3d2efb4e9e46a"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b886f883813aa78400f6a3644ff4064fed3cd9b5a45eef32f7bef4096deece0b
+size 778

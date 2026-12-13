@@ -52,20 +52,6 @@ export const SOUNDS = {
     room: 0.1,
     use: "A right answer in a duel",
   },
-  day: {
-    haptics: [{ at: 0, kind: "success" }],
-    level: 0.5,
-    notes: [
-      { at: 0, decay: 1.1, gain: 0.6, pitch: "C4", voice: "mallet" },
-      { at: 0.025, decay: 1.1, gain: 0.6, pitch: "G4", voice: "mallet" },
-      { at: 0.05, decay: 1.1, gain: 0.7, pitch: "C5", voice: "mallet" },
-      { at: 0.075, decay: 1.1, gain: 0.7, pitch: "E5", voice: "mallet" },
-      { at: 0.1, decay: 1.1, gain: 0.8, pitch: "G5", voice: "mallet" },
-      { at: 0.1, decay: 0.9, gain: 0.08, pitch: "E6", voice: "bell" },
-    ],
-    room: 0.22,
-    use: "Done for today",
-  },
   done: {
     haptics: [
       { at: 0, kind: "light" },

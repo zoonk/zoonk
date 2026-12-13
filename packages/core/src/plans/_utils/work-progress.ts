@@ -1,5 +1,5 @@
 import { type PlanItemStatus } from "@zoonk/db";
-import { type ExistingPlanItem } from "../planner/plan-items";
+import { type ExistingPlanItem } from "../path/plan-items";
 import { countLessons } from "./stand-in-lessons";
 
 export type WorkProgress = "setAside" | "studied" | "testedOut" | "todo";

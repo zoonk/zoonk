@@ -277,13 +277,11 @@ export async function loadPreparationInputs({
   subscription?: Subscription | null;
   userId: string;
 }) {
-  const [
-    { fullCourse, graph, picks, plan, skills: measured, survivorOf },
-    { goal: measuredGoal, test },
-  ] = await Promise.all([
-    loadMeasuredSkills({ goalId, readPlan, savedPlan }),
-    loadGoalWithTest({ goal, goalId, subscription, userId }),
-  ]);
+  const [{ graph, picks, plan, skills: measured, survivorOf }, { goal: measuredGoal, test }] =
+    await Promise.all([
+      loadMeasuredSkills({ goalId, readPlan, savedPlan }),
+      loadGoalWithTest({ goal, goalId, subscription, userId }),
+    ]);
 
   const evidenceIds = [...new Set(measured.flatMap((skill) => skill.memberSkillIds))];
 
@@ -331,7 +329,6 @@ export async function loadPreparationInputs({
     mocks: tests.tests,
     sectionWeights: weights.sectionWeights,
     skills,
-    studiesPastTarget: measuredGoal?.kind === "exam" && fullCourse,
     testKind: test.kind,
   };
 }

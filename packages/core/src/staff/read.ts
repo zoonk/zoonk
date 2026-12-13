@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
+import { type SafeReturn, safeAsync, toError } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
 import { type ZodType } from "zod";
@@ -8,8 +8,10 @@ import { getStaffActor } from "./get-staff-actor";
 import { StaffInputError, parseStaffInput } from "./input";
 import { readableFields, readableModels } from "./registry";
 
+/** `error` carries the failure it holds, for the route to report. */
 type ReadFailure =
-  | { status: "unauthorized" | "forbidden" | "error" }
+  | { status: "unauthorized" | "forbidden" }
+  | { error?: Error; status: "error" }
   | { status: "invalid" | "timeout" | "notFound"; message: string };
 export type StaffResult<T> = ({ status: "ready" } & T) | ReadFailure;
 type Call = {
@@ -81,7 +83,7 @@ function failedRead(error: unknown): ReadFailure {
     return { message: "A value in this request doesn't fit its column.", status: "invalid" };
   }
 
-  return { status: "error" };
+  return { error: toError(error), status: "error" };
 }
 
 function logCall({
@@ -138,7 +140,7 @@ export async function staffRead<T extends object, Input extends object>(
   }
 
   if (actorError || !actor || actor.status !== "ready") {
-    const result = toActorFailure(actor);
+    const result = toActorFailure(actor, actorError);
     logCall({ actor: actor ?? undefined, call, result, rows: 0, started });
     return result;
   }
@@ -153,9 +155,12 @@ export async function staffRead<T extends object, Input extends object>(
   return result;
 }
 
-function toActorFailure(actor: Awaited<ReturnType<typeof getStaffActor>> | null): ReadFailure {
+function toActorFailure(
+  actor: Awaited<ReturnType<typeof getStaffActor>> | null,
+  error: Error | null,
+): ReadFailure {
   if (!actor) {
-    return { status: "error" };
+    return error ? { error, status: "error" } : { status: "error" };
   }
 
   return { status: actor.status === "unauthorized" ? "unauthorized" : "forbidden" };

@@ -247,6 +247,6 @@ class LessonWaitScreenshots {
     private companion object {
         const val BOOK = "w852dp-h883dp-xhdpi"
         const val SMALL_BOOK = "w707dp-h823dp-xhdpi"
-        val OUTLINE = LessonOutline("lesson-1", "Inside the hive", "Who does what among the queen, the workers and the drones.", 5)
+        val OUTLINE = LessonOutline("lesson-1", "Inside the hive", "Who does what among the queen, the workers and the drones.")
     }
 }

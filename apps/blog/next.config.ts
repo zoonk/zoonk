@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
     agentUpgrade: false,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
     turbopackRustReactCompiler: true,
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],

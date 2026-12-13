@@ -17,12 +17,14 @@ import promptTemplate from "./write-warm-up-cards.prompt.md";
  * of Gemini 3.8 Flash (7.03), Flash Lite (6.82, 5 s) and Haiku (6.76, 72 s). On 8 cases (11 Nov
  * 2026), Luna scored 8.40 at $0.75/1k, and Muse Ember 7.46 at 6 s p50 for $1.71/1k; Ember won a
  * blind read 6 to 1 against Flash Lite (7.10, $3.63/1k), so it falls back first.
+ * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: at low reasoning, 7.27 against 7.23 on 11 cases at
+ * 11 s against 23 s p50 for $1.21 against $1.66/1k at list price.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "low";
 
 const fallbackModels = [
-  "meta/muse-ember",
+  "meta/muse-ember-1.1",
   "google/gemini-3.5-flash-lite",
   "anthropic/claude-haiku-5.5",
 ] as const;

@@ -24,4 +24,7 @@ async function answerLevelTest(
   return NextResponse.json(result.test);
 }
 
-export const POST = withApiErrorBoundary(answerLevelTest);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/language-level-test/answers",
+  answerLevelTest,
+);

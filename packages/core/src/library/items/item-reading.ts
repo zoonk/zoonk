@@ -35,18 +35,12 @@ function readOptions(content: unknown): { isCorrect: boolean; text: string }[] {
   );
 }
 
-/** A question read at a glance: a short setup and options of a word, a phrase or a short sentence. */
-export function isLightQuestion(content: unknown): boolean {
-  if (!isJsonObject(content)) {
-    return false;
-  }
-
-  const setup =
-    countGraphemes(content.context) +
-    countGraphemes(content.question) +
-    countGraphemes(content.statement);
-
-  const options = readOptions(content).map((option) => countGraphemes(option.text));
+function measureQuestion(
+  content: Record<string, unknown>,
+  count: (text: unknown) => number,
+): boolean {
+  const setup = count(content.context) + count(content.question) + count(content.statement);
+  const options = readOptions(content).map((option) => count(option.text));
   const total = options.reduce((sum, length) => sum + length, setup);
 
   return (
@@ -54,6 +48,22 @@ export function isLightQuestion(content: unknown): boolean {
     setup <= MAX_SETUP_LENGTH &&
     total <= MAX_TOTAL_LENGTH &&
     options.every((length) => length <= MAX_OPTION_LENGTH)
+  );
+}
+
+function countCodeUnits(text: unknown): number {
+  return typeof text === "string" ? text.length : 0;
+}
+
+/**
+ * A question read at a glance: a short setup and options of a word, a phrase or a short sentence.
+ * A text never holds more graphemes than code units, so one short enough by its code units is
+ * short enough without splitting it into graphemes.
+ */
+export function isLightQuestion(content: unknown): boolean {
+  return (
+    isJsonObject(content) &&
+    (measureQuestion(content, countCodeUnits) || measureQuestion(content, countGraphemes))
   );
 }
 

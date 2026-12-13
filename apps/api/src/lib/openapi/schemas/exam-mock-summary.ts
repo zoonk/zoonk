@@ -13,7 +13,7 @@ export const examMockSummarySchema = z
       .nullable()
       .meta({
         description:
-          "The id its result opens by (GET /v1/mocks/{blockId}): its session block's for a mock the plan scheduled, its own for one taken any time",
+          "The id its result opens by (GET /v1/mocks/{blockId}): its study block's for a mock in the goal's plan, its own for one taken any time",
       }),
     correct: z
       .number()
@@ -35,7 +35,7 @@ export const examMockSummarySchema = z
     number: z.number().int().min(1),
     purpose: z
       .enum(MOCK_PURPOSES)
-      .meta({ description: "The plan's weekly mock, one taken any time, or placement" }),
+      .meta({ description: "The plan's mock, one taken any time, or placement" }),
     scoring: z.enum(MOCK_SCORINGS),
     shape: mockShapeSchema
       .nullable()

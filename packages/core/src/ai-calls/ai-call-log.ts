@@ -1,7 +1,7 @@
 import "server-only";
 import { waitUntil } from "@vercel/functions";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type AiCallRow, toAiCallRow, writeAiCalls } from "./write-ai-calls";
 
 const FLUSH_DELAY_MS = 1000;
@@ -27,7 +27,7 @@ async function flushQueue(): Promise<void> {
   }
 
   await writeAiCalls(rows).catch((error: unknown) => {
-    logError(`[ai-calls] Could not save ${rows.length} AI calls:`, error);
+    reportFailure("Could not save AI calls", { details: { rows: rows.length }, error });
   });
 }
 

@@ -3,7 +3,7 @@ import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
@@ -31,7 +31,8 @@ export type ExamDaysChange = "basis" | "days" | null;
 
 const GOALS_CHECKED = 50;
 const RESEARCH_INTERVAL_DAYS = 7;
-const WEEKLY_INTERVAL_DAYS = 1;
+/** How long a Check now or daily sweep lookup holds its claim. */
+export const WEEKLY_INTERVAL_DAYS = 1;
 
 /** Learners booking their own day get nothing from the organizer's timetable. */
 async function hasOrganizerDayGoals(examBlueprintId: string): Promise<boolean> {
@@ -79,6 +80,29 @@ async function claimExamDaysLookup({
   return claimed === 1;
 }
 
+/** Why a lookup wouldn't run whatever the claim says, read the same way by the workflow and staff. */
+export type ExamDaysSkip = "dayAhead" | "noOrganizerDays" | "ownExam";
+
+export async function findLookupSkip({
+  blueprint,
+  edition,
+  now,
+}: {
+  blueprint: { id: string; ownerId: string | null };
+  edition: ExamEdition;
+  now: Date;
+}): Promise<ExamDaysSkip | null> {
+  if (blueprint.ownerId) {
+    return "ownExam";
+  }
+
+  if (!hasNoExamDayAhead({ edition, now })) {
+    return "dayAhead";
+  }
+
+  return (await hasOrganizerDayGoals(blueprint.id)) ? null : "noOrganizerDays";
+}
+
 /**
  * Internal workflow bridge. Null when the shared exam's notice already has a day ahead, no learner
  * waits on the organizer's days, or another run looked the days up lately.
@@ -92,15 +116,14 @@ export async function findExamDaysLookup({
 }): Promise<ExamDaysLookup | null> {
   const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
 
-  if (!blueprint || blueprint.ownerId) {
+  if (!blueprint) {
     return null;
   }
 
   const { edition } = readBlueprintContent(blueprint);
 
   if (
-    !hasNoExamDayAhead({ edition, now: new Date() }) ||
-    !(await hasOrganizerDayGoals(examBlueprintId)) ||
+    (await findLookupSkip({ blueprint, edition, now: new Date() })) ||
     !(await claimExamDaysLookup({ examBlueprintId, weekly }))
   ) {
     return null;
@@ -132,6 +155,22 @@ function hasSameDays(first: readonly ExamDate[], second: readonly ExamDate[]): b
   return first.length > 0 && listDays(first) === listDays(second);
 }
 
+type ExamDaysFound = NonNullable<NonNullable<ExamEdition["expectedFrom"]>["found"]>;
+
+function toFound({
+  sourceId,
+  stated,
+}: {
+  sourceId: string | null;
+  stated: StatedExamDays | null;
+}): ExamDaysFound {
+  if (!stated || !sourceId) {
+    return "nothing";
+  }
+
+  return stated.status === "official" ? "official" : "estimate";
+}
+
 /** A replayed recording reports what it found again, so the plans it owes still follow it. */
 function applyFinding({
   checkedAt,
@@ -146,9 +185,11 @@ function applyFinding({
 }): { change: ExamDaysChange; edition: ExamEdition } {
   const basis = edition.expectedFrom?.dates ?? [];
 
+  const found = toFound({ sourceId, stated });
+
   const checked = {
     ...edition,
-    expectedFrom: { ...edition.expectedFrom, checkedAt, dates: basis },
+    expectedFrom: { ...edition.expectedFrom, checkedAt, dates: basis, found },
   };
 
   const examDays = edition.dates.filter((date) => date.kind === "exam");
@@ -169,8 +210,12 @@ function applyFinding({
       ],
     };
 
+    // The basis stands in for the notice's days only while the notice has none of its own.
+    const grouping =
+      examDays.length === 0 ? { oneDatePerCandidate: stated.oneDatePerCandidate } : {};
+
     if (isNewer) {
-      return { change: "basis", edition: { ...edition, expectedFrom } };
+      return { change: "basis", edition: { ...edition, ...grouping, expectedFrom } };
     }
 
     return { change: hasSameDays(stated.days, basis) ? "basis" : null, edition: checked };
@@ -187,7 +232,10 @@ function applyFinding({
   const sourceIds = [...new Set([...(edition.sourceIds ?? []), sourceId])];
   const dates = withExamDays({ days: stated.days, edition });
 
-  return { change: "days", edition: { ...checked, dates, sourceIds } };
+  return {
+    change: "days",
+    edition: { ...checked, dates, oneDatePerCandidate: stated.oneDatePerCandidate, sourceIds },
+  };
 }
 
 /** The document's text, when it's on the exam's own sites or a government's; else nothing vouches. */
@@ -273,6 +321,6 @@ export async function recordExamDays({
     return applied.change;
   });
 
-  revalidateCacheTags([getExamBlueprintCacheTag(examBlueprintId)]);
+  revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);
   return change;
 }

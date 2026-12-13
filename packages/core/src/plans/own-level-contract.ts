@@ -3,8 +3,6 @@ import { answerTimeZoneSchema } from "../learner/contract";
 import { ownLevelSchema } from "../learner/placement/placement-contract";
 import { type PlanChangeView } from "./plan-view-contract";
 
-export const OWN_LEVEL_SOURCE = "ownLevel";
-
 export const ownLevelChangeInputSchema = z
   .object({
     audience: z

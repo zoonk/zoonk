@@ -1,6 +1,6 @@
 # The buddy
 
-Who the buddy is, its page and its conversations, and where else the learner asks it. The page is the [app patterns](app-patterns.md#page-templates)' conversation template.
+Who the buddy is, its page and its conversations, and where else the learner asks it. Its page is a conversation, the one app page outside the [page templates](app-pages.md).
 
 ## The buddy's page
 

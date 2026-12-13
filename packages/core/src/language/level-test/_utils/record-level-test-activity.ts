@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { type ProgressLock } from "../../../sessions/_utils/session-progress";
 import { settleAnsweredActivity } from "../../../stats/_utils/settle-answered-activity";
+import { type ProgressLock } from "../../../stats/credit-activity";
 import {
   type LevelTestBank,
   type LevelTestProgress,

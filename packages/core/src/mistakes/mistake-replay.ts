@@ -63,7 +63,7 @@ type LoadedReplay = MistakeReplay & { tutorAvailable: boolean };
 
 type PlayableStepRows = Awaited<ReturnType<typeof findPlayableStepRows>>;
 
-export async function loadLessonReplays(
+async function loadLessonReplays(
   rows: PlayableStepRows,
   tx: TransactionClient = prisma,
 ): Promise<Map<string, MistakeLessonReplay[]>> {

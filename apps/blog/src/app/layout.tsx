@@ -6,12 +6,12 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { BLOG_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
-import "@zoonk/ui/styles/globals.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "./" },
   description:
-    "Product news and release notes from Zoonk, the app that builds you a study plan for each day, from any goal.",
+    "Product news and release notes from Zoonk, the app that turns your goal into a plan of short lessons.",
   metadataBase: new URL(BLOG_URL),
   title: { default: "Zoonk Blog", template: "%s | Zoonk Blog" },
 };

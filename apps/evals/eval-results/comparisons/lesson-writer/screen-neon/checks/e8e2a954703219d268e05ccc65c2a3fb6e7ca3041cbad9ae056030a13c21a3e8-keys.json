@@ -1,12 +1,3 @@
-{
-  "caseId": "en-python-range-beginner",
-  "costUsd": 0.056631999999999995,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"expectedOutput: \\\"1\\\\n2\\\\n3\\\\n4\\\\n5\\\"\",\"kind\":\"wrongKey\",\"workedAnswer\":\"The loop prints 1 through 5, but each print(n) adds a newline, including after 5. For an exact match, expectedOutput must be \\\"1\\\\n2\\\\n3\\\\n4\\\\n5\\\\n\\\".\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:69bce6264f6c483c0821726e3e532201312c5a8053b9125184a82fa501bb1a79
+size 506

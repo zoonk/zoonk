@@ -118,6 +118,38 @@ function findMismatchedSections({
   });
 }
 
+/** A written part named as its paper or a subject would be taken for that paper or subject. */
+function findUnclearWrittenParts({
+  exam,
+  localized,
+  words,
+}: {
+  exam: ExamText;
+  localized: ExamStructure;
+  words: ExamWords;
+}): string[] {
+  const parts = listExamWords(exam).flatMap(({ kind, sameAs, text }) => {
+    const name = kind === "writtenPart" ? words[text] : undefined;
+    return name ? [{ name, sameAs, text }] : [];
+  });
+
+  return parts.flatMap(({ name, sameAs, text }) => {
+    if (sameAs) {
+      return name === (words[sameAs] ?? sameAs) ? [] : [`"${text}" isn't worded as "${sameAs}"`];
+    }
+
+    const others = [
+      ...listSections(localized),
+      ...localized.subjects.flatMap((subject) => namesOf(subject)),
+      ...parts.flatMap((part) => (part.text === text ? [] : [part.name])),
+    ];
+
+    return others.some((other) => normalizeString(other) === normalizeString(name))
+      ? [`"${text}" is written "${name}", which names another part of the exam`]
+      : [];
+  });
+}
+
 function findMergedTopics({
   localized,
   official,
@@ -159,6 +191,7 @@ function findExamWordProblems({ exam, words }: { exam: ExamText; words: ExamWord
     ...findMergedTopics({ localized: localized.subjects, official: official.subjects }),
     ...findLostSubjects({ localized: localized.subjects, official: official.subjects }),
     ...findMismatchedSections({ localized, official, words }),
+    ...findUnclearWrittenParts({ exam, localized, words }),
   ];
 }
 

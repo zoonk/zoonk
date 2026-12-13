@@ -33,8 +33,9 @@ function keepPartGroups({
   subject: Subject;
 }): Subject {
   const [group, ...others] = listSubjectGroups(subject).filter((name) => parts.includes(name));
-  const { otherGroups: _others, partNumbers, ...rest } = subject;
+  const { otherGroups: _others, partNumbers, partShares, ...rest } = subject;
   const numbers = partNumbers?.filter(({ part }) => parts.includes(part));
+  const shares = partShares?.filter(({ part }) => parts.includes(part));
   const questionGroup = getQuestionGroup({ structure, subject });
 
   return {
@@ -43,6 +44,7 @@ function keepPartGroups({
     questions: questionGroup === null || parts.includes(questionGroup) ? subject.questions : null,
     ...(others.length > 0 && { otherGroups: others }),
     ...(numbers && numbers.length > 0 && { partNumbers: numbers }),
+    ...(shares && shares.length > 0 && { partShares: shares }),
   };
 }
 

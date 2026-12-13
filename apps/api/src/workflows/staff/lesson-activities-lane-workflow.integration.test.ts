@@ -11,38 +11,50 @@ import {
 } from "./lesson-activities-lane-workflow";
 
 describe(lessonActivitiesLaneWorkflow, () => {
-  it("drafts each of a job's lessons once across its lanes, and ends the job", async () => {
-    const [proposer, ...lessons] = await Promise.all([
-      userFixture({ role: "admin" }),
-      ...Array.from({ length: 4 }, () => libraryLessonFixture({ contentStatus: "pending" })),
-    ]);
+  it.each(["activities", "tip"] as const)(
+    "drafts a %s job across its lanes and ends it",
+    async (kind) => {
+      const [proposer, ...lessons] = await Promise.all([
+        userFixture({ role: "admin" }),
+        ...Array.from({ length: 4 }, () =>
+          libraryLessonFixture({ contentStatus: "pending", targetLanguage: null }),
+        ),
+      ]);
 
-    const job = await prisma.staffJob.create({
-      data: {
-        items: { create: lessons.map((lesson, position) => ({ position, targetId: lesson.id })) },
-        key: randomUUID(),
-        kind: "lessonActivities",
-        proposerId: proposer.id,
-      },
-    });
+      const job = await prisma.staffJob.create({
+        data: {
+          items: { create: lessons.map((lesson, position) => ({ position, targetId: lesson.id })) },
+          key: randomUUID(),
+          kind: "lessonActivities",
+          proposerId: proposer.id,
+        },
+      });
 
-    const startLane = (lane: number) =>
-      startOnce(
-        lessonActivitiesLaneWorkflow,
-        [{ jobId: job.id, lane }],
-        getLessonActivitiesLaneToken({ jobId: job.id, lane }),
-      );
+      const startLane = (lane: number) =>
+        startOnce(
+          lessonActivitiesLaneWorkflow,
+          [{ jobId: job.id, kind, lane }],
+          getLessonActivitiesLaneToken({ jobId: job.id, lane }),
+        );
 
-    const runs = await Promise.all([startLane(0), startLane(1)]);
-    await Promise.all(runs.map((runId) => getRun(runId).returnValue));
+      const runs = await Promise.all([startLane(0), startLane(1)]);
+      await Promise.all(runs.map((runId) => getRun(runId).returnValue));
 
-    const items = await prisma.staffJobItem.findMany({ where: { jobId: job.id } });
+      const items = await prisma.staffJobItem.findMany({ where: { jobId: job.id } });
 
-    expect(items).toHaveLength(4);
-    expect(items.every(({ status }) => status === "skipped")).toBe(true);
+      expect(items).toHaveLength(4);
 
-    await expect(
-      prisma.staffJob.findUniqueOrThrow({ where: { id: job.id } }),
-    ).resolves.toMatchObject({ endedAt: expect.any(Date) });
-  });
+      expect(
+        items.every(
+          ({ reason, status }) =>
+            status === "skipped" &&
+            reason === (kind === "tip" ? "Not a language lesson." : "Not written yet."),
+        ),
+      ).toBe(true);
+
+      await expect(
+        prisma.staffJob.findUniqueOrThrow({ where: { id: job.id } }),
+      ).resolves.toMatchObject({ endedAt: expect.any(Date) });
+    },
+  );
 });

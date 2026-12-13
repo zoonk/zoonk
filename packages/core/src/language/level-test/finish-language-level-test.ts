@@ -199,30 +199,6 @@ export async function finishLanguageLevelTest(
       return unchanged(null);
     }
 
-    const { placement } = progress;
-    const legacyItemIds = placement?.unannounced;
-
-    if (!attemptId && placement && legacyItemIds?.length) {
-      const migrated = { ...progress, placement: { placed: placement.placed } };
-
-      await transaction.goal.update({
-        data: { details: levelTestDetailsWithProgress(current, migrated) },
-        where: { id: goalId },
-      });
-
-      await recordTestOutChange({
-        goalId,
-        itemIds: legacyItemIds,
-        now: new Date(),
-        receipt: levelTestReceipt(null),
-        timeZone,
-        tx: transaction,
-        userId,
-      });
-
-      return { newResult: false, progress: migrated };
-    }
-
     if (progress.result || progress.placement || !canWriteLevelTest(current, progress)) {
       return unchanged({ newResult: false, progress });
     }

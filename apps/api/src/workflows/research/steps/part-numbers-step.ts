@@ -1,8 +1,7 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type BlueprintReading } from "@zoonk/core/library/exams/extract-blueprint";
 import { readPartNumbers } from "@zoonk/core/library/exams/read-part-numbers";
-import { logError } from "@zoonk/utils/logger";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
-import { type BlueprintReading } from "./extract-blueprint-step";
 
 export async function readPartNumbersStep({
   analytics,
@@ -28,14 +27,4 @@ export async function readPartNumbersStep({
   });
 
   return { ...reading, content };
-}
-
-export async function logPartNumbersFailureStep(failure: {
-  error: string;
-  exam: string;
-  sourceIds: string[];
-}): Promise<void> {
-  "use step";
-
-  logError("[readExamBlueprint] Could not read the numbers of subjects in several parts:", failure);
 }

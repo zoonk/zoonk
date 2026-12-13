@@ -3,7 +3,6 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import * as skillUpdates from "../../learner/_utils/update-learner-skill";
-import { BRAIN_POWER_BONUS } from "../../sessions/brain-power";
 import { setupPlayableLesson } from "../_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "../check-lesson-step";
 import { completeLibraryLesson } from "../complete-library-lesson";
@@ -118,7 +117,7 @@ describe("atomic plan-skill reviews on lesson completion", () => {
     ]);
 
     expect(run.endedAt).not.toBeNull();
-    expect(Number(progress.totalBrainPower)).toBe(run.brainPower + BRAIN_POWER_BONUS.fullMeal);
+    expect(Number(progress.totalBrainPower)).toBe(run.brainPower);
     expect(day.lessonsCompleted).toBe(1);
   });
 

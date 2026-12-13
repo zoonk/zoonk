@@ -1,20 +1,3 @@
-{
-  "categories": [
-    "communication"
-  ],
-  "description": "Almanca, Almanya ve diğer Almanca konuşulan yerlerde iletişim kurmanı sağlayan dildir. Tanışma, alışveriş, randevu ve yolculuk konuşmalarından başlayıp eğitim ve iş ortamlarında sohbet etmeye, günlük metinleri takip etmeye ve kendini daha incelikli anlatmaya uzanır; seyahat, eğitim ve işte iletişim kurmanı kolaylaştırır.",
-  "landingPage": {
-    "audience": [
-      "Almancaya sıfırdan başlayanlar",
-      "Almanya’ya seyahat etmeyi planlayanlar",
-      "Almanca konuşulan ülkelerde okumayı düşünenler"
-    ],
-    "outcomes": [
-      "Almanca kendini tanıtıp basit sorular sormak",
-      "Kafede sipariş verip hesabı ödemek",
-      "Doktor randevusu alıp tren istasyonunda yolunu bulmak",
-      "Almanca sohbetleri sürdürüp düşüncelerini açıklamak"
-    ],
-    "valueProposition": "Almanca konuşulan yerlerde gündelik işlerini konuşarak halletmek"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d7c144139cb8c9bc485648f52b28fdd056c7dee5b81097e90d0981f9d74f6312
+size 973

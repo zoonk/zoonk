@@ -16,6 +16,7 @@ import {
   TaskAsideContent,
   TaskAsideSection,
 } from "@zoonk/learn/_components/task-layout";
+import { GrammarTipSteps } from "@zoonk/learn/language/grammar-tip/grammar-tip-steps";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
@@ -94,6 +95,18 @@ function WorkedExampleRecap({
   );
 }
 
+function RecapText({ mark, step }: { mark: string | null; step: RecapStep }) {
+  if (step.kind === "workedExample") {
+    return <WorkedExampleRecap mark={mark} step={step} />;
+  }
+
+  if (step.content.tip) {
+    return <GrammarTipSteps size="row" tip={step.content.tip} />;
+  }
+
+  return <RichTextBlocks className={RECAP_TEXT_CLASS} mark={mark} text={step.content.text} />;
+}
+
 function RecapBody({ mark, step }: { mark: string | null; step: RecapStep }) {
   const { title } = step.content;
 
@@ -107,11 +120,7 @@ function RecapBody({ mark, step }: { mark: string | null; step: RecapStep }) {
         </h3>
       )}
 
-      {step.kind === "workedExample" ? (
-        <WorkedExampleRecap mark={mark} step={step} />
-      ) : (
-        <RichTextBlocks className={RECAP_TEXT_CLASS} mark={mark} text={step.content.text} />
-      )}
+      <RecapText mark={mark} step={step} />
 
       <LessonVisual visual={step.content.visual} />
     </>

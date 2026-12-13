@@ -64,7 +64,6 @@ data class LessonOutline(
     val id: String,
     val title: String,
     val description: String,
-    val estimatedMinutes: Long,
 )
 
 @Immutable
@@ -72,7 +71,6 @@ data class PlayableLesson(
     val id: String,
     val title: String,
     val description: String,
-    val estimatedMinutes: Long,
     val language: String,
     val targetLanguage: String?,
     val chapterId: String?,
@@ -105,7 +103,6 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     id = lesson.id.toString(),
                     title = lesson.title,
                     description = lesson.description,
-                    estimatedMinutes = lesson.estimatedMinutes,
                     language = lesson.language,
                     targetLanguage = lesson.targetLanguage,
                     chapterId = lesson.chapter?.id?.toString(),
@@ -136,7 +133,6 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
         id = id.toString(),
         title = title,
         description = description,
-        estimatedMinutes = estimatedMinutes,
         language = language,
         targetLanguage = targetLanguage,
         chapterId = chapter?.id?.toString(),
@@ -148,7 +144,7 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
 private fun LessonMap?.withIdeas() = this?.takeIf { it.ideas.isNotEmpty() }
 
 private fun PlayableLibraryLessonResponseNotGeneratedLesson.toOutline() =
-    LessonOutline(id = id.toString(), title = title, description = description, estimatedMinutes = estimatedMinutes)
+    LessonOutline(id = id.toString(), title = title, description = description)
 
 private fun List<PlayableLibraryStep>.toLessonSteps() = mapIndexed { index, step -> step.toLessonStep(index) }
 

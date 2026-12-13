@@ -42,11 +42,11 @@ describe("words that prove a scenario", () => {
     expect(countProof).toHaveBeenCalledTimes(2);
   });
 
-  it("uses the completed-lessons title when the visible sidebar repeats it", async () => {
-    const scenario = SCENARIOS.find(({ id }) => id === "completed-lessons");
+  it("uses the lessons page's title when the visible sidebar repeats it", async () => {
+    const scenario = SCENARIOS.find(({ id }) => id === "lessons");
 
     if (!scenario) {
-      throw new Error("Expected the completed-lessons scenario.");
+      throw new Error("Expected the lessons scenario.");
     }
 
     const { proof: words } = scenario;

@@ -49,7 +49,7 @@ export function PlacementUnavailable({
       continueLabel={continueLabel}
       failed={failed}
       onContinue={onContinue}
-      title={t("We'll see what you know in your first few days")}
+      title={t("Let's start with your lessons")}
     />
   );
 }

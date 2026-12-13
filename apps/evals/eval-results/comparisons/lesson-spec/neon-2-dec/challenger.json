@@ -1,9 +1,3 @@
-{
-  "model": "google/gemini-4-neon",
-  "pipeline": [
-    "google/gemini-4-neon"
-  ],
-  "reasoning": "provider-default",
-  "settingsHash": "b3eb2742a443cc1f1eaa321a41310d0a4e9fd800329770616872ec880d876305",
-  "systemPromptHash": "5bea72d42567fbb36913603b151661da90f96b621b92ac5637f6f95367acebef"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:08370f954b283a9cfb91930560e1cffb237fa82faf52fb4b1e2b5fd4cbb35cf7
+size 297

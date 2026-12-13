@@ -34,7 +34,6 @@
   "questions_pick_count": "19c7e25d95bc10f24bda080bac04176be841890abbbe27f253c72db96f743c88",
   "questions_place_right": "ea40b8c702c32cb2469b90ecd499f9e770a6e98e0c4d488ef830e4499c0c4fdd",
   "questions_place_wrong": "544cc054f4f75010fe608f6c3828ef0343c09aea0ea91f91397b68d037cef6e4",
-  "questions_placement_note": "aa43b2f140cc967980f49ec54d754365bd80197329a7fbf8f3d65f07a7353a34",
   "questions_quoted_source": "7dba51bea84a04c54f92091b762ee6c6a46d510cdb3cd2b3ea5e580409bb776b",
   "questions_read_again": "8a13de5c38a297d1aec818a781d0aaac2d277034f8026c71886de59b6a329c2f",
   "questions_result": "f2a4506856cfcddec6ad7c8b8ebb3e032568f3e5aa73fea9ad659136d443e582",
@@ -108,7 +107,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Bu grafikle ilgili soru %1$d / %2$d</string>
     <string name="questions_set_place_map">Bu haritadaki soru: %1$d / %2$d</string>
     <string name="questions_set_place_text">Bu metinle ilgili soru %1$d / %2$d</string>
-    <string name="questions_placement_note">Planını ayarlıyoruz. Buradaki hatalar yanlış defterine kaydedilmez.</string>
     <string name="questions_quoted_source">Çıkmış sınav sorusu · %1$s</string>
     <string name="questions_drill_spot_the_trap">Burada bir tuzak var. Cevaplamadan önce onu bul.</string>
     <string name="questions_drill_no_guessing">Sadece eminsen cevapla. Emin olmadığını söylemen de sorun değil.</string>

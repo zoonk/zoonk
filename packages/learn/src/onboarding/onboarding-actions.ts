@@ -1,32 +1,25 @@
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
-import { type LanguageAim } from "@zoonk/core/language/aims/language-aims";
+import { type PathGoalCreateInput } from "@zoonk/core/goals/goal-path-contract";
+import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
 import { type FocusTestView } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlacementAnswerInput } from "@zoonk/core/learner/placement/placement-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
+import { type GuestMaterialBound } from "@zoonk/core/library/sources/guest-material-bounds";
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
-import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
-import {
-  type PlanTimeAdvice,
-  type PlanTimeAdviceInput,
-  type PlanTimeToCover,
-  type PlanTimeToCoverInput,
-} from "@zoonk/core/plans/time-advice-contract";
+import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
+import { type GoalNext } from "@zoonk/core/sets/set-contract";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import {
   type OnboardingAnswerInput,
   type OnboardingDraftView,
-  type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
-import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reveal-today";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
-import { type PlanActions, type PlanAudience } from "../plan/plan-context";
 import { type ItemPictureData } from "../questions/item-picture";
 import { type OptionSelect } from "../questions/pick-rule";
 
@@ -88,10 +81,12 @@ export type CreateGoalsOutcome =
   | { status: "failed" }
   | ({ status: "limitReached" } & GoalLimit);
 
+/** An exam's `targetDate` is null while the learner doesn't know it. */
+export type OnboardingAnswer = Exclude<OnboardingAnswerInput, { question: "schedule" }>;
+
 /** `refused`: the server won't take that answer as sent; `failed`: it didn't get it, so sending again can work. */
 export type AnswerOutcome =
-  | { onboarding: OnboardingView; status: "saved" }
-  | { goals: number; minutes: number; status: "dayTooShort" }
+  | { onboarding: PathOnboardingView; status: "saved" }
   | { status: "failed" | "refused" };
 
 export type WaitlistOutcome = "failed" | "joined" | "signInRequired";
@@ -108,9 +103,13 @@ export type UsageCap = {
   tier: EntitlementTier;
 };
 
+/** What a guest's file is past: their pages or text, or `size` before it's sent. */
+export type AttachBound = GuestMaterialBound | "size";
+
 export type AttachOutcome =
   | { source: AttachedSource; status: "attached" }
   | ({ status: "limitReached" } & UsageCap)
+  | { bound: AttachBound; status: "overBound"; title: string }
   | { status: "failed" | "signInRequired" | "slowDown" | "unsupported" };
 
 export type GoalAttachActions = {
@@ -118,7 +117,8 @@ export type GoalAttachActions = {
   link: (input: { language: string; url: string }) => Promise<AttachOutcome>;
   /** Null when it couldn't be checked. */
   readStatus: (sourceId: string) => Promise<SourceReadStatus | null>;
-  text: (input: { language: string; text: string }) => Promise<AttachOutcome>;
+  /** `title` names it, such as a paste's first line. */
+  text: (input: { language: string; text: string; title?: string }) => Promise<AttachOutcome>;
 };
 
 export type MaterialQuestionOutcome =
@@ -143,7 +143,7 @@ export type PlacementQuestion = {
 
 export type PlacementAnswer = PlacementAnswerInput["answer"];
 
-type LearnPlacementTest = Extract<NonNullable<PlanView["placementTest"]>, { kind: "learn" }>;
+type LearnPlacementTest = Extract<NonNullable<PlanPathView["placementTest"]>, { kind: "learn" }>;
 
 export type PlacementAttemptView = NonNullable<LearnPlacementTest["attempt"]>;
 
@@ -171,35 +171,29 @@ export type PlacementOutcome =
   /** With an `attempt`, its questions couldn't be written: starting it again retries. */
   | { attempt?: PlacementAttemptView | null; status: "generationFailed" };
 
+export type InitialTest =
+  | { kind: "language"; view: LanguageLevelTestView }
+  | { kind: "placement"; view: PlacementOutcome };
+
 export type RevealedPlan = {
-  plan: PlanView;
-  /** The day Start opens the first step of; null while Today can't be read. */
-  reveal: PlanRevealDays | null;
-  /** The plan's subjects with their topics and chapters (`toSyllabusOutline`); null when it can't be read. */
-  syllabus: SyllabusView | null;
+  /** What Start opens: the first set. Null when it can't be read. */
+  next: GoalNext | null;
+  plan: Pick<PlanPathView, "examDate" | "examDocument" | "notice" | "phases" | "ready">;
+  /** An exam's subjects with their topics; null for a goal drawn by its phases. */
+  subjects: { key: string; kind: "topics" | "chapters"; name: string; names: string[] }[] | null;
 };
 
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
 
 export type OnboardingActions = {
-  readFirstLesson: (goalId: string) => Promise<OnboardingView["firstLesson"]>;
-  answer: (input: { goalId: string; input: OnboardingAnswerInput }) => Promise<AnswerOutcome>;
+  readFirstLesson: (goalId: string) => Promise<PathOnboardingView["firstLesson"]>;
+  answer: (input: { goalId: string; input: OnboardingAnswer }) => Promise<AnswerOutcome>;
   attach: GoalAttachActions;
-  /** The onboarding as it is after the aim moved; null when it couldn't be changed. */
-  changeAim: (input: { aim: LanguageAim; goalId: string }) => Promise<OnboardingView | null>;
-  createGoals: (input: GoalCreateInput) => Promise<CreateGoalsOutcome>;
+  createGoals: (input: PathGoalCreateInput) => Promise<CreateGoalsOutcome>;
   /** `fromScratch`: the learner starts with a first lesson instead of a test. */
   finishPlacement: (input: { fromScratch: boolean; goalId: string }) => Promise<boolean>;
   focusTest: (goalId: string) => FocusTestActions;
   getPlan: (goalId: string) => Promise<PlanOutcome>;
-  /** `studyDays` count Sunday as 0. Null when it couldn't be read. */
-  getTimeAdvice: (
-    input: PlanTimeAdviceInput & { goalId: string; studyDays: number[] },
-  ) => Promise<PlanTimeAdvice | null>;
-  /** Null when it couldn't be found. */
-  findTimeToCover: (
-    input: PlanTimeToCoverInput & { goalId: string; studyDays: number[] },
-  ) => Promise<PlanTimeToCover | null>;
   joinWaitlist: (input: { instrument: string; language: string }) => Promise<WaitlistOutcome>;
   languagePlanTest: (goalId: string) => LanguagePlanTestActions;
   placementTest: (goalId: string) => PlacementTestActions;
@@ -222,10 +216,16 @@ export type OnboardingRoutes = {
   course: (course: { brandSlug: string; courseSlug: string }) => string;
   focusTest: (goalId: string) => string;
   lesson: (lessonId: string) => string;
-  planLink: (planId: string) => string;
   signUp: string;
   today: string;
 };
+
+/** Starts a stop and opens it. False only for a failure to show. */
+export type OpenStop = (input: {
+  goalId: string;
+  setId: string;
+  stopKey: string;
+}) => Promise<boolean>;
 
 export type OnboardingNavigation = {
   /**
@@ -241,13 +241,7 @@ export type OnboardingNavigation = {
    */
   showDraft: (draftId: string | null) => void;
   toExplanation: (goalId: string) => void;
-  toLesson: (href: string) => void;
   toStart: () => void;
   toSteps: (goalId: string) => void;
   toToday: () => void;
-};
-
-/** What the plan reveal changes beside the plan itself: whom the lessons are for, and a stopped rebuild. */
-export type RevealPlanActions = Omit<PlanActions, "readPlanAgain"> & {
-  audience?: Pick<PlanAudience, "onChange" | "onRetry">;
 };

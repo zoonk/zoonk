@@ -1,6 +1,6 @@
 import { type Goal } from "@zoonk/db";
 import { CEFR_LEVELS, parseCefrScore } from "@zoonk/utils/cefr";
-import { isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readCourseStart } from "../../goals/course-start-details";
@@ -85,12 +85,7 @@ export const placementResultSchema = z
       }),
     lessonsSkipped: z.number().int().nonnegative(),
     nextLesson: z
-      .object({
-        chapter: z.string().nullable(),
-        estimatedMinutes: z.int().positive(),
-        id: uuidSchema(),
-        title: z.string(),
-      })
+      .object({ chapter: z.string().nullable(), id: uuidSchema(), title: z.string() })
       .nullable(),
   })
   .meta({ id: "PlacementResult" });
@@ -106,10 +101,6 @@ const attemptFields = {
     .optional()
     .meta({ description: "The part number in the saved attempt" }),
 };
-
-export const placementQuerySchema = z
-  .object({ level: ownLevelSchema.optional(), timeZone: answerTimeZoneSchema })
-  .strict();
 
 export const placementStatusSchema = z
   .enum(["preparing", "asking", "waitingForQuestions", "done", "unavailable", "failed"])
@@ -227,7 +218,5 @@ export function isLevelNoneOpen(
 export function getKnownSubjects(goal: Pick<Goal, "details">): string[] {
   const known = isJsonObject(goal.details) ? goal.details.knownSubjects : null;
 
-  return Array.isArray(known)
-    ? known.filter((item): item is string => typeof item === "string")
-    : [];
+  return readStringArray(known);
 }

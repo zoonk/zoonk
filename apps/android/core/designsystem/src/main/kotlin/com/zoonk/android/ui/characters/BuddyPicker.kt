@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.CardDefaults
@@ -32,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.answerTone
-import com.zoonk.android.ui.components.fitTo
+import com.zoonk.android.ui.components.ringInView
 
 /**
  * Main's `BuddyPicker`: the four buddies, each with its art, name and tagline, then an optional
@@ -69,8 +68,8 @@ fun BuddyPicker(
 
         OutlinedTextField(
             state = name,
-            inputTransformation = InputTransformation.fitTo(MAX_NAME_LENGTH),
-            modifier = Modifier.fillMaxWidth(),
+            maxLength = MAX_NAME_LENGTH,
+            modifier = Modifier.fillMaxWidth().ringInView(whole = true),
             label = stringResource(R.string.buddy_picker_name),
             placeholder = { Text(buddyName(kind, null)) },
             lineLimits = TextFieldLineLimits.SingleLine,

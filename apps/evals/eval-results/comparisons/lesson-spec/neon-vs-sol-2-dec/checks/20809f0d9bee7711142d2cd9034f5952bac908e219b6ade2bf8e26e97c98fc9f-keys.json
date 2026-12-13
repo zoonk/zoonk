@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-pt-mapa-imperio-romano",
-  "costUsd": 0.05916,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3ec5dafd13411bf5a6bb8927f7fd69b147a976db22229ba35629c0d7ecdeabb1
+size 177

@@ -11,6 +11,7 @@ import {
 } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
 import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
+import { TimeZoneCookieScript } from "@zoonk/ui/components/time-zone-cookie-script";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { getBaseUrl } from "@zoonk/utils/origin";
@@ -26,7 +27,6 @@ import { AuthChangeReload } from "./auth-change-reload";
 import { LearnerSummarySync } from "./learner-summary-sync";
 import { PaletteRequestReset } from "./palette-request-reset";
 import { SignedInHintScript } from "./signed-in-hint-script";
-import { TimeZoneCookieScript } from "./time-zone-cookie-script";
 import { UsageNoticeScript } from "./usage-notice-script";
 import "../globals.css";
 
@@ -60,6 +60,7 @@ export const instant = {
         courseId: "sample",
         courseSlug: "sample",
         goalId: "sample",
+        id: "sample",
         lang: "en",
         lessonId: "sample",
         lessonSlug: "sample",
@@ -67,7 +68,9 @@ export const instant = {
         planId: "sample",
         planItemId: "sample",
         question: "sample",
+        slug: "sample",
         subject: "sample",
+        testOutId: "sample",
       },
       searchParams: {
         again: null,
@@ -92,6 +95,7 @@ export const instant = {
         session: null,
         skill: null,
         status: null,
+        stop: null,
         stripe_checkout: null,
         task: null,
         token: null,
@@ -148,7 +152,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             confirmation of a deleted account, shown as the home page loads). */}
         <Toaster />
         <NuqsAdapter>
-          <ClientMessagesProvider scope="site">
+          <ClientMessagesProvider scope="shell">
             <MainFeedbackProvider>
               <MainSpeechProvider>{children}</MainSpeechProvider>
               <AppCommandPaletteSlot />

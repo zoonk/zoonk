@@ -6,7 +6,7 @@ import {
   generateNamedData,
 } from "@zoonk/ai/tasks/data-tables/name-data";
 import { canLookUpDataTable } from "@zoonk/core/library/data-tables/data-table-request";
-import { isOfficialSite } from "@zoonk/core/library/sources/law-identity";
+import { isOfficialSite } from "@zoonk/core/library/sources/source-lookup-identity";
 import { normalizeString } from "@zoonk/utils/string";
 
 type NamedExpectation = { domain: string; measure: string; period: string; publication: string };

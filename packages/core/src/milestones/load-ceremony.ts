@@ -1,14 +1,24 @@
 import "server-only";
-import { type Milestone, prisma } from "@zoonk/db";
+import { type BuddyGlasses, type Milestone, prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { loadUnshownCertificates } from "../certificates/_utils/unshown-certificates";
 import { type OwnedCertificateFacts } from "../certificates/certificate-contract";
 import { type MilestoneView, serializeMilestone } from "../sessions/completion-contract";
 import { pickCeremony } from "./milestone-rules";
 
 /** Returns the highest-priority unshown milestone, or null. */
-export async function loadCeremony(userId: string): Promise<Milestone | null> {
-  const unshown = await prisma.milestone.findMany({ where: { shownAt: null, userId } });
-  return pickCeremony(unshown);
+export async function loadCeremony(
+  userId: string,
+  preferredGlasses?: BuddyGlasses,
+): Promise<Milestone | null> {
+  const unshown = await prisma.milestone.findMany({
+    where: { kind: { not: "badge" }, shownAt: null, userId },
+  });
+
+  return (
+    unshown.find(({ key, kind }) => kind === "glasses" && key === preferredGlasses) ??
+    pickCeremony(unshown)
+  );
 }
 
 export type ResultMoments = {
@@ -19,11 +29,18 @@ export type ResultMoments = {
 export const NO_RESULT_MOMENTS: ResultMoments = { ceremony: null, certificates: [] };
 
 /** What a result shows before itself: the unshown certificates, then the one milestone. */
-export async function loadResultMoments(userId: string): Promise<ResultMoments> {
+export async function loadResultMoments(
+  userId: string,
+  preferredGlasses?: BuddyGlasses,
+): Promise<ResultMoments> {
   const [ceremony, certificates] = await Promise.all([
-    loadCeremony(userId),
+    loadCeremony(userId, preferredGlasses),
     loadUnshownCertificates(userId),
   ]);
 
   return { ceremony: ceremony ? serializeMilestone(ceremony) : null, certificates };
+}
+
+export function prefersGlasses(content: unknown, glasses: BuddyGlasses): BuddyGlasses | undefined {
+  return isJsonObject(content) && content.glasses === glasses ? glasses : undefined;
 }

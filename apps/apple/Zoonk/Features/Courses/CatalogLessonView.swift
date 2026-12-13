@@ -115,7 +115,7 @@ private struct CatalogLessonList: View {
                 "Quick question", tableName: "Courses", comment: "Over a lesson's first question")
             }
           } icon: {
-            Image(systemName: "sparkles")
+            Image(systemName: guess ? "dice" : "sparkles")
               .accessibilityHidden(true)
           }
           .sectionTitleStyle()
@@ -146,17 +146,11 @@ private struct CatalogLessonList: View {
         .controlSize(.large)
         .layoutFillsCell()
       } footer: {
-        SectionFooter {
-          VStack(alignment: .leading, spacing: 2) {
+        if session.authenticatedSession == nil {
+          SectionFooter {
             Text(
-              "\(value.estimatedMinutes) minutes", tableName: "Courses",
-              comment: "How long a lesson takes")
-
-            if session.authenticatedSession == nil {
-              Text(
-                "No sign-up needed.", tableName: "Courses",
-                comment: "Under a lesson's length for someone who isn't signed in")
-            }
+              "No account needed.", tableName: "Courses",
+              comment: "Under a lesson's start button for someone who isn't signed in")
           }
         }
       }
@@ -201,14 +195,8 @@ private struct LessonPlanDay: View {
       Section {
         DisclosureGroup {
           ForEach(Array(chapterLessons.enumerated()), id: \.element.id) { offset, item in
-            let row = LabeledContent {
-              Text(studyDuration(minutes: item.estimatedMinutes))
-                .monospacedDigit()
-                .layoutPart(.value)
-            } label: {
-              Text(item.displayTitle())
-                .layoutPart(.label)
-            }
+            let row = Text(item.displayTitle())
+              .layoutPart(.label)
 
             if item.id == lesson.id {
               row.currentRow()
@@ -217,8 +205,8 @@ private struct LessonPlanDay: View {
                 value: CourseDestination.lesson(
                   LessonReference(
                     chapter: lesson.chapter, chapterNumber: lesson.chapterNumber, id: item.id,
-                    lessonCount: chapterLessons.count, minutes: item.estimatedMinutes,
-                    number: offset + 1, title: item.displayTitle()))
+                    lessonCount: chapterLessons.count, number: offset + 1,
+                    title: item.displayTitle()))
               ) {
                 row
               }
@@ -242,8 +230,6 @@ private struct LessonPlanDay: View {
       }
     }
 
-    // Main's `StartPlanLink`, secondary beside the lesson's own start: past the first chapter
-    // the plan starts from this one.
     CatalogClosing(title: closingTitle) {
       if goal == nil {
         PlanLine(start: startsAtChapter ? .chapter : .course)
@@ -251,7 +237,7 @@ private struct LessonPlanDay: View {
     } start: {
       CatalogStartActions(
         courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-        goal: goal, tryLessonID: nil, isSecondary: true)
+        goal: goal, tryLessonID: nil)
     }
   }
 

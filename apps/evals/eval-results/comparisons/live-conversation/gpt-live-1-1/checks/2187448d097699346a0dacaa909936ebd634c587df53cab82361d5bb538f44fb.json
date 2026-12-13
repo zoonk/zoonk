@@ -1,11 +1,3 @@
-{
-  "caseId": "en-es-a1-memory-host",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9dda3c1fd31e2b6001da7fa1972a5b4fe438d1d132c308a384e695a27cc1ca7b
+size 183

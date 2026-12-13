@@ -28,5 +28,5 @@ async function updateSettings(request: NextRequest) {
   return NextResponse.json({ enabled: result.enabled });
 }
 
-export const GET = withApiErrorBoundary(getMemory);
-export const PATCH = withApiErrorBoundary(updateSettings);
+export const GET = withApiErrorBoundary("/v1/me/memory", getMemory);
+export const PATCH = withApiErrorBoundary("/v1/me/memory", updateSettings);

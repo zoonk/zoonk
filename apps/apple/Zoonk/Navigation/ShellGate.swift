@@ -77,7 +77,7 @@ struct ShellGate<Content: View>: View {
       }
     } description: {
       Text(
-        "Tell us what you want to learn, and we'll plan every day until you get there.",
+        "Tell us what you want to learn, and we'll plan your lessons until you get there.",
         tableName: "Navigation",
         comment: "Explains what starting a goal does, on a page that needs one")
     }
@@ -95,7 +95,7 @@ struct ShellGate<Content: View>: View {
   }
 
   /// An open book faces the box with the goal's examples, as Today's first goal does; the box keeps
-  /// what's typed in it as they come and go.
+  /// what's typed in it as they come and go. Under it, the Plan's "More" with what needs no goal.
   private var goalBox: some View {
     PaneBeside(atHingeOnly: true, paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
@@ -107,12 +107,15 @@ struct ShellGate<Content: View>: View {
           PageHeader(
             title,
             supporting: Text(
-              "Tell us what you want to learn, and we'll plan every day until you get there.",
+              "Tell us what you want to learn, and we'll plan your lessons until you get there.",
               tableName: "Navigation",
               comment: "Explains what starting a goal does, on a page that needs one"))
         }
 
         GoalStartEntry(part: .box, goal: $goal)
+
+        // Only the Plan starts a goal here; on a phone it leads to Mind maps too, as main's does.
+        PlanNoGoalMoreSection()
       }
     }
   }

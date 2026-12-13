@@ -111,7 +111,10 @@ export const stepCitationSet = sharedRowHandler({
     }),
 });
 
-const lessonCitations = z.array(z.object({ articles: z.array(text), sourceId: idSchema }));
+const lessonCitations = z.array(
+  z.object({ articles: z.array(text), searchTerms: z.array(text).default([]), sourceId: idSchema }),
+);
+
 const stepCitations = z.array(z.object({ contentHash: text.nullable(), sourceId: idSchema }));
 
 async function publicCitations(db: TransactionClient, ids: string[]) {
@@ -131,7 +134,10 @@ export const lessonSourcesSet = sharedRowHandler({
   load: async (db, id) => {
     const row = await db.lesson.findUnique({
       include: {
-        sources: { orderBy: { sourceId: "asc" }, select: { articles: true, sourceId: true } },
+        sources: {
+          orderBy: { sourceId: "asc" },
+          select: { articles: true, searchTerms: true, sourceId: true },
+        },
       },
       where: { id },
     });
@@ -146,7 +152,7 @@ export const lessonSourcesSet = sharedRowHandler({
   },
   model: "LessonSource",
   rules:
-    "id is the lesson id; set.citations is the full list of { sourceId, articles }. Public sources and published public lessons only.",
+    "id is the lesson id; set.citations is the full list of { sourceId, articles, searchTerms }: a law's articles, or a guideline's searchTerms that pick its pages when read. Public sources and published public lessons only.",
   table: sql`library_lessons`,
   validate: (_row, next, db) =>
     publicCitations(

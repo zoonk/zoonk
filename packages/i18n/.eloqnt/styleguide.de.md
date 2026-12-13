@@ -48,6 +48,7 @@
 ## Feature names and states
 
 - “Buddy”: “Buddy”, the English word German already uses (“dein Buddy”, “deines Buddys”); “study buddy”: “Lernbuddy”; “AI study buddy”: “KI-Lernbuddy”. Never “Kumpel”, “Freund” or “Partner”
+- “personal tutor” (what marketing pages call the buddy): “persönlicher Tutor”; the feature’s name: “Persönlicher Tutor”. Never “Lehrkraft” or “Lernhilfe”
 - “Content”: “Inhalte”
 - Mission names and unlock conditions (missions list, first steps, rewards): infinitive: “Deine erste Lektion abschließen”
 - “call” (speaking practice): “Gespräch”, not “Anruf”
@@ -60,7 +61,6 @@
 - “the Trickster”: “der Trickser”
 - “Broken” / “Held” (shield): “Zerbrochen” / “Gehalten”
 - “Phase challenge”: “Phasen-Herausforderung”
-- “Weekly challenge”: “Wöchentliche Herausforderung”
 - “Mock exam”, including speaking mocks: “Probeprüfung”, not “Probeklausur”, “Probetest”, or “Simulation”
 - A mock exam's “Not sure” (the button and the mark it leaves on an answer): “Unsicher”
 - “Logbook”: “Logbuch”
@@ -74,15 +74,8 @@
 
 ## Plan terminology
 
-- “Pace”: “Tempo”; the “Up to date” status (formerly “On pace” / “Keeping pace”): “Im Zeitplan”
 - “Finished”: “Abgeschlossen”
-- “Date passed”, “Exam date passed” (formerly “Past date”): “Nach dem Zieldatum”, not “Beendet” or “Abgelaufen”
-- “Needs adjusting”: “Anpassung nötig”
-- “Too tight”: “Zu knapp”
-- “left out”: “ausgelassen”, not “übersprungen”
 - “Skip” (the learner's choice) and “skipped” (a test showed it's known): “überspringen” / “übersprungen”, not “ausgelassen”
-- “Time a day” as a label or a setting's name (how long the learner studies each day; formerly “Daily time”): “Tägliche Lernzeit”, not “Zeitbudget”
-- “rest day”: “Pausentag”, not “Ruhetag”
 
 ## Buddy names
 

@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-toefl-campus-conversation",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d34d434f6589298ff727cc944674465a0dd531d7833961667224fa2157caac4b
+size 197

@@ -9,6 +9,7 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { areaPracticeResponseSchema } from "../src/lib/openapi/schemas/learn-views";
@@ -21,10 +22,19 @@ async function createGoal(userId: string) {
     skillFixture({ name: "Percentages" }),
   ]);
 
-  const lesson = await libraryLessonFixture({ homeChapterId: chapter.id });
+  const lesson = await libraryLessonFixture({
+    contentStatus: "completed",
+    homeChapterId: chapter.id,
+  });
 
   await Promise.all([
     chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+    libraryStepFixture({
+      content: { text: "A percent is a share of 100.", variant: "text" },
+      kind: "hook",
+      lessonId: lesson.id,
+      position: 0,
+    }),
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
     planFixture({
       goalId: goal.id,
@@ -59,12 +69,11 @@ test.describe("Learning tab views API", () => {
 
     const unauthorized = await Promise.all([
       anonymous.get(`/v1/goals/${goalId}/progress`),
-      anonymous.get(`/v1/goals/${goalId}/content`),
       anonymous.get(`/v1/goals/${goalId}/syllabus`),
       anonymous.post(`/v1/goals/${goalId}/area-practice`, { data: { areaId: "any" } }),
     ]);
 
-    expect(unauthorized.map((response) => response.status())).toStrictEqual([401, 401, 401, 401]);
+    expect(unauthorized.map((response) => response.status())).toStrictEqual([401, 401, 401]);
 
     await anonymous.dispose();
 
@@ -75,16 +84,15 @@ test.describe("Learning tab views API", () => {
 
     const { goal } = await createGoal(owner.id);
 
-    const [progress, content, syllabus, invalid] = await Promise.all([
+    const [progress, syllabus, invalid] = await Promise.all([
       apiContext.get(`/v1/goals/${goal.id}/progress`),
-      apiContext.get(`/v1/goals/${goal.id}/content`),
       apiContext.get(`/v1/goals/${goal.id}/syllabus`),
       apiContext.get("/v1/goals/not-a-uuid/syllabus"),
     ]);
 
-    expect(
-      [progress, content, syllabus, invalid].map((response) => response.status()),
-    ).toStrictEqual([404, 404, 404, 400]);
+    expect([progress, syllabus, invalid].map((response) => response.status())).toStrictEqual([
+      404, 404, 400,
+    ]);
 
     await apiContext.dispose();
   });
@@ -114,8 +122,6 @@ test.describe("Learning tab views API", () => {
     expect(first.status()).toBe(201);
 
     const created = areaPracticeResponseSchema.parse(await first.json());
-
-    expect(created.block.extra).toBe(true);
 
     const again = await apiContext.post(`/v1/goals/${goal.id}/area-practice`, {
       data: { areaId: chapter.id, timeZone: "UTC" },

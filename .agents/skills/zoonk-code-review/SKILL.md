@@ -21,7 +21,7 @@ Classify concerns before reporting:
 
 Try to break the change rather than read it for flaws. A concern becomes a finding only with evidence:
 
-- **Shown:** a request, a command or a screen in the running app that shows it, or a failing test. A read-only review puts the test in the finding, for the author to run and keep as the regression test.
+- **Shown:** a request, a command or a screen in the running app that shows it, or a failing test. A read-only review puts the test in the finding for the author to run; it's committed only when it clears [the keep bar](../zoonk-testing/SKILL.md#the-keep-bar).
 - **Traced:** when it can't run here (a deploy window, a race only production timing hits), the path from an entry point (a route, an action, a tap, a workflow step) through each caller to the consequence, with a file and line at each hop.
 
 Before reporting a race, stale state or a missing guard, look for what already prevents it: a lock, a unique constraint, a transaction, a component remounted by its key, the only caller. A concern with neither kind of evidence is behavior-dependent at best.

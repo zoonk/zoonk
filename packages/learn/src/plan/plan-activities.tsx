@@ -5,7 +5,10 @@ import {
   type LanguageActivityType,
 } from "@zoonk/core/language/activities/language-activities";
 import { Toggle } from "@zoonk/ui/components/toggle";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
+import { PageSectionTitle } from "../_components/page";
 import { usePlanScreen } from "./plan-context";
 import { usePlanChange } from "./use-plan-change";
 import { useTappedChoice } from "./use-tapped-choice";
@@ -25,6 +28,7 @@ export function useActivityName() {
 
 export function PlanActivities() {
   const t = useExtracted();
+  const titleId = useId();
   const activityName = useActivityName();
   const { goal, plan } = usePlanScreen();
   const { change, isPending } = usePlanChange();
@@ -37,8 +41,8 @@ export function PlanActivities() {
   const skipped = new Set(plan.steering.skippedActivities);
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{t("What you practice")}</legend>
+    <section aria-labelledby={titleId} className="flex flex-col gap-2">
+      <PageSectionTitle id={titleId}>{t("What you practice")}</PageSectionTitle>
 
       <div className="flex flex-wrap gap-2">
         {LANGUAGE_ACTIVITY_TYPES.map((activity) => {
@@ -59,11 +63,15 @@ export function PlanActivities() {
               pressed={tapped.shown?.activity === activity ? tapped.shown.isOn : isOn}
               variant="outline"
             >
+              <CheckIcon
+                aria-hidden="true"
+                className="invisible group-aria-pressed/toggle:visible"
+              />
               {activityName(activity)}
             </Toggle>
           );
         })}
       </div>
-    </fieldset>
+    </section>
   );
 }

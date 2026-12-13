@@ -4,11 +4,10 @@ import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   type LessonScreenSuggestion,
   buddyConversationsSchema,
-  createdLessonQuestionSchema,
   lessonQuestionResourceSchema,
   lessonQuestionThreadResponseSchema,
 } from "@zoonk/core/lesson-questions/contract";
-import { syllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import {
@@ -26,9 +25,9 @@ import {
 } from "@zoonk/testing/fixtures/library-courses";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { createdLessonQuestionResponseSchema } from "../src/lib/openapi/schemas/lesson-questions";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
-import { createExamGoal } from "./helpers/exams";
-import { openStudyDay } from "./helpers/open-study-day";
+import { MOCK_QUESTIONS, createExamGoal, startFullMock } from "./helpers/exams";
 
 const SUGGESTION = "Explain it more simply";
 
@@ -51,7 +50,7 @@ function ask({
 async function readCreated(response: APIResponse) {
   expect(response.status(), await response.text()).toBe(201);
 
-  return createdLessonQuestionSchema.parse(await response.json());
+  return createdLessonQuestionResponseSchema.parse(await response.json());
 }
 
 async function createPlannedGoal(userId: string) {
@@ -143,19 +142,6 @@ function callFixture({ status, userId }: { status: "completed" | "ready"; userId
       userId,
     },
   });
-}
-
-async function createMockBlock({ api, userId }: { api: APIRequestContext; userId: string }) {
-  const { goal } = await createExamGoal(userId);
-
-  const session = await openStudyDay({ api, goalId: goal.id });
-  const block = session.blocks.find((candidate) => candidate.checkpoint?.mock);
-
-  if (!block) {
-    throw new Error("Expected today's mock");
-  }
-
-  return { blockId: block.id, sessionId: session.id };
 }
 
 test.describe("Tutor threads beyond lessons", () => {
@@ -350,8 +336,8 @@ test.describe("Tutor threads beyond lessons", () => {
     const change = await planChangeFixture({
       kind: "edited",
       payload: {
-        effect: { endDateAfter: null, endDateBefore: null, lessonsAdded: 0, lessonsRemoved: 0 },
-        operations: [{ kind: "setDailyMinutes", minutes: 20 }],
+        effect: { lessonsAdded: 0, lessonsRemoved: 0, topics: [] },
+        operations: [{ bias: "morePractice", kind: "setPracticeBias" }],
         previewBasis: {
           inputVersion: plan.inputVersion,
           planVersion: plan.version,
@@ -361,7 +347,7 @@ test.describe("Tutor threads beyond lessons", () => {
         source: "planEdit",
       },
       planId: plan.id,
-      reason: "Twenty minutes a day.",
+      reason: "More practice between lessons.",
       status: "proposed",
     });
 
@@ -377,7 +363,7 @@ test.describe("Tutor threads beyond lessons", () => {
 
     const proposal = {
       id: change.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 20 }],
+      operations: [{ bias: "morePractice", kind: "setPracticeBias" }],
       reason: null,
       status: "proposed",
     };
@@ -401,7 +387,7 @@ test.describe("Tutor threads beyond lessons", () => {
 
     const goal = await createModulesGoal(userId);
     const syllabus = await api.get(`/v1/goals/${goal.id}/syllabus`);
-    const { subjects } = syllabusViewSchema.parse(await syllabus.json());
+    const { subjects } = pathSyllabusViewSchema.parse(await syllabus.json());
 
     expect(subjects.map((subject) => subject.key)).toStrictEqual(["user-research", "prototyping"]);
 
@@ -439,16 +425,11 @@ test.describe("Tutor threads beyond lessons", () => {
 
   test("asks about a question of the item bank, never while it's on a mock being sat", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "tutor-item" });
-    const { blockId, sessionId } = await createMockBlock({ api, userId });
+    const { goal } = await createExamGoal(userId, 4 * MOCK_QUESTIONS);
+    const { id: blockId } = await startFullMock(api, goal.id);
     const mockPath = `/v1/mocks/${blockId}`;
 
-    const started = await api.post(`/v1/study-sessions/${sessionId}/blocks/${blockId}/starts`, {
-      data: { timeZone: "UTC" },
-    });
-
-    expect(started.status()).toBe(200);
-
-    const mock = await prisma.mockExam.findFirstOrThrow({ where: { blockId, userId } });
+    const mock = await prisma.mockExam.findFirstOrThrow({ where: { id: blockId ?? "", userId } });
     const [itemId] = mockConditionsSchema.parse(mock.conditions).sections[0]?.itemIds ?? [];
     const path = `/v1/items/${itemId}/questions`;
     const context = { answered: false, kind: "item" };
@@ -526,15 +507,10 @@ test.describe("Tutor threads beyond lessons", () => {
 
   test("asks about a mock only once it's finished", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "tutor-mock" });
-    const { blockId, sessionId } = await createMockBlock({ api, userId });
+    const { goal } = await createExamGoal(userId, 4 * MOCK_QUESTIONS);
+    const { id: blockId } = await startFullMock(api, goal.id);
     const mockPath = `/v1/mocks/${blockId}`;
     const path = `${mockPath}/questions`;
-
-    const started = await api.post(`/v1/study-sessions/${sessionId}/blocks/${blockId}/starts`, {
-      data: { timeZone: "UTC" },
-    });
-
-    expect(started.status()).toBe(200);
 
     const [running, runningThread] = await Promise.all([
       ask({ api, context: { kind: "mock" }, path }),

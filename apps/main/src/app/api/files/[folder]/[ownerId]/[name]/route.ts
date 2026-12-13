@@ -21,5 +21,5 @@ export async function GET(
     return new Response(null, { status: STATUS[file.status] });
   }
 
-  return toOwnFileResponse(file);
+  return toOwnFileResponse({ file, range: request.headers.get("range") });
 }

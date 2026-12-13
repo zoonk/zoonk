@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-en-water-cycle",
-  "challenger": {
-    "costUsd": 0.407358,
-    "durationMs": 230488.8208329999,
-    "hash": "5890049aaeb46cf27ee122c7badbe771290c2275844cbeae953c62ca7aea482f",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "f7cc9d342e30041deeccd734c4d2e8d56fb50b617f5dd1ca0244f82a62797654"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f0677cb91ad426135e8c75b683d333b97749289c05a2f8e73675113b6e3c90a4
+size 437

@@ -3,6 +3,7 @@ import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { findOwedMediaCheckStep, recordFailedMediaCheckStep } from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   checkSpeechClipEndingStep,
   keepSpeechClipStep,
@@ -14,7 +15,14 @@ import { voiceClip } from "./voice-clip";
 /** Each of the other two speech models gets one try, so a clip is voiced at most three times. */
 const NEW_VOICINGS = 2;
 
-export type SpeechClipCheckStatus = "kept" | "missing" | "passed" | "replaced" | "skipped";
+/** `failed`: the check gave up and its failure was counted, so the daily sweep retries it or stops. */
+export type SpeechClipCheckStatus =
+  | "failed"
+  | "kept"
+  | "missing"
+  | "passed"
+  | "replaced"
+  | "skipped";
 
 /**
  * A clip that says more than its text is voiced again by the models that haven't voiced it. A new
@@ -99,7 +107,10 @@ export async function checkSpeechClip(input: {
   try {
     return await checkOwedClip(input);
   } catch (error) {
-    await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId });
-    throw error;
+    if (await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId })) {
+      await reportFromWorkflow("Checking a speech clip ran out of tries", { error });
+    }
+
+    return "failed";
   }
 }

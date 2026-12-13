@@ -2,7 +2,6 @@ import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { getNumber, getString, isJsonObject } from "@zoonk/utils/json";
-import { z } from "zod";
 
 const HTTP_PAYMENT_REQUIRED = 402;
 const HTTP_FORBIDDEN = 403;
@@ -10,21 +9,14 @@ const HTTP_TOO_MANY_REQUESTS = 429;
 const DEFAULT_RETRY_SECONDS = 60;
 const REFUSED_STATUSES = new Set([HTTP_PAYMENT_REQUIRED, HTTP_FORBIDDEN, HTTP_TOO_MANY_REQUESTS]);
 
-const TIERS = ["free", "guest", "plus"] as const;
-
-export const refusedLimitSchema = z.object({
-  availableAt: z.string().nullish(),
-  period: z.enum(USAGE_PERIODS),
-  resource: z.string(),
-  tier: z.enum(TIERS),
-});
+export const REFUSED_LIMIT_TIERS = ["free", "guest", "plus"] as const;
 
 function pick<Value extends string>(value: string | null, values: readonly Value[]) {
   return values.find((candidate) => candidate === value) ?? null;
 }
 
 function readTier({ limit, status }: { limit: unknown; status: number }) {
-  const tier = pick(getString(limit, "tier"), TIERS);
+  const tier = pick(getString(limit, "tier"), REFUSED_LIMIT_TIERS);
 
   if (tier) {
     return tier;

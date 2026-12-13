@@ -1,6 +1,5 @@
 "use client";
 
-import { type PlanUnitCallView } from "@zoonk/core/plans/plan-view-contract";
 import {
   Drawer,
   DrawerContent,
@@ -27,11 +26,14 @@ import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 import { LearnLink } from "../learn-link";
 import { type JourneyPathLinks } from "./journey-links";
 import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS, PathRowBody } from "./journey-phase-events";
+import { type PathChapterView } from "./path-phases";
 import { type RailState, railProps } from "./rail";
+
+type UnitCall = NonNullable<PathChapterView["unitCall"]>;
 
 const OPEN_ROW_CLASS = cn(PATH_ROW_CLASS, "hover:bg-muted/70");
 
-function UnitCallMark({ call }: { call: PlanUnitCallView }) {
+function UnitCallMark({ call }: { call: UnitCall }) {
   if (call.state === "done") {
     return (
       <span className="bg-background rounded-full">
@@ -58,7 +60,7 @@ function UnitCallMark({ call }: { call: PlanUnitCallView }) {
 function useStateLabel() {
   const t = useExtracted();
 
-  return function stateLabel(call: PlanUnitCallView): string | null {
+  return function stateLabel(call: UnitCall): string | null {
     if (call.state === "done") {
       return t(", done");
     }
@@ -67,7 +69,7 @@ function useStateLabel() {
   };
 }
 
-function UnitCallContent({ call }: { call: PlanUnitCallView }) {
+function UnitCallContent({ call }: { call: UnitCall }) {
   const name = useUnitCallName()(call);
   const formatDuration = useFormatDuration();
   const stateLabel = useStateLabel()(call);
@@ -102,7 +104,7 @@ function UnitCallContent({ call }: { call: PlanUnitCallView }) {
   );
 }
 
-function LockedUnitCallRow({ call, rail }: { call: PlanUnitCallView; rail: RailState | null }) {
+function LockedUnitCallRow({ call, rail }: { call: UnitCall; rail: RailState | null }) {
   const title = useChallengeCallGateTitle();
 
   return (
@@ -145,15 +147,15 @@ export function UnitCallRow({
   links,
   rail,
 }: {
-  call: PlanUnitCallView;
-  links: JourneyPathLinks | null;
+  call: UnitCall;
+  links: JourneyPathLinks;
   rail: RailState | null;
 }) {
   if (call.locked && call.state === "todo") {
     return <LockedUnitCallRow call={call} rail={rail} />;
   }
 
-  if (links && call.block && call.state === "todo") {
+  if (call.block && call.state === "todo") {
     return (
       <LearnLink
         className={OPEN_ROW_CLASS}

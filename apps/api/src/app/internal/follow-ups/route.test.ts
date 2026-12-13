@@ -1,5 +1,6 @@
 import { followUpsWorkflow } from "@/workflows/follow-ups/follow-ups-workflow";
 import { chapterMindMapWorkflow } from "@/workflows/mind-maps/chapter-mind-map-workflow";
+import { standaloneMindMapWorkflow } from "@/workflows/mind-maps/standalone-mind-map-workflow";
 import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -74,6 +75,18 @@ describe("POST /internal/follow-ups", () => {
       chapterMindMapWorkflow,
       [{ chapterId: USER_ID, redraw: true }],
       { hook: { token: `mind-map:${USER_ID}` } },
+    );
+  });
+
+  it("starts a fixed topic map's owed redraw with the same token as its drawing run", async () => {
+    const response = await askToStart({ body: { mindMapId: USER_ID }, secret: "expected" });
+
+    expect(response.status).toBe(202);
+
+    expect(start).toHaveBeenCalledExactlyOnceWith(
+      standaloneMindMapWorkflow,
+      [{ mindMapId: USER_ID, redraw: true }],
+      { hook: { token: `standalone-mind-map:${USER_ID}` } },
     );
   });
 

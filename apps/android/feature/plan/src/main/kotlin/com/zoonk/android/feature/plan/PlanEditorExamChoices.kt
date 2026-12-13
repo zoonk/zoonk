@@ -10,9 +10,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -21,21 +23,24 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
@@ -44,39 +49,12 @@ import com.zoonk.android.ui.components.statusLink
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.GoalAudience
 
-/**
- * Main's `PlanExamChoices`: the choices of one as a list's rows, each opening its options; a choice of several under
- * its group's name, its options saved together.
- */
+/** Main's `OneOptionChoice`: an exam's choice of one as a row of Adjust plan's list, which picks its option from the row. */
 @Composable
-internal fun PlanExamChoices(
-    page: PlanEditorState,
-    edits: PlanEdits,
-    modifier: Modifier = Modifier,
-) {
-    val choices = page.plan.examChoices
-    if (choices.isEmpty()) return
-    val (single, many) = choices.partition { it.take <= 1 }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        if (single.isNotEmpty()) {
-            Column(Modifier.bleed(LIST_ITEM_INSET)) {
-                single.forEachIndexed { index, choice ->
-                    key(choice.group) {
-                        if (index > 0) ListDivider()
-                        OneOptionChoice(choice, edits)
-                    }
-                }
-            }
-        }
-        many.forEach { choice -> key(choice.group) { ManyOptionsChoice(choice, edits) } }
-        if (edits.hasFailed(PlanPart.ExamChoices)) SaveFailedText()
-    }
-}
-
-@Composable
-private fun OneOptionChoice(
+internal fun ExamChoiceRow(
     choice: ExamChoice,
     edits: PlanEdits,
+    modifier: Modifier = Modifier,
 ) {
     val shown = edits.askedExamChoice(choice.group)?.subjects ?: choice.subjects
     val picked = choice.options.firstOrNull { it.name in shown }
@@ -88,27 +66,31 @@ private fun OneOptionChoice(
         options = choice.options,
         optionLabel = { it.shortName ?: it.name },
         onPick = { if (it.name !in shown) edits.chooseExamOption(choice.group, listOf(it.name), null) },
+        modifier = modifier,
         pending = edits.isPending(PlanPart.ExamChoices),
     )
 }
 
+/** Main's `ManyOptionsChoice`: an exam's choice of several as its own section, with its options in sight and one Save. */
 @Composable
-private fun ManyOptionsChoice(
+internal fun ExamChoiceSection(
     choice: ExamChoice,
     edits: PlanEdits,
+    modifier: Modifier = Modifier,
 ) {
-    val pending = edits.isPending(PlanPart.ExamChoices)
     val asked = edits.askedExamChoice(choice.group)
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(choice.group)
-        ExamPickLimit(choice.take)
-        ExamChoicePicks(
-            choice,
-            saving = asked != null,
-            enabled = !pending || asked != null,
-            onSave = { edits.chooseExamOption(choice.group, it, null) },
-        )
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(choice.group)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ExamPickLimit(choice.take)
+            ExamChoicePicks(
+                choice,
+                saving = asked != null,
+                enabled = !edits.isPending(PlanPart.ExamChoices) || asked != null,
+                onSave = { edits.chooseExamOption(choice.group, it, null) },
+            )
+        }
     }
 }
 
@@ -124,34 +106,78 @@ fun ExamChoicePicks(
     onSave: (subjects: List<String>) -> Unit,
     enabled: Boolean = true,
     save: @Composable (onClick: () -> Unit, enabled: Boolean) -> Unit = { onClick, canSave ->
-        Button(busy = saving, onClick = onClick, enabled = canSave) { Text(stringResource(R.string.plan_save)) }
+        Button(busy = saving, onClick = onClick, enabled = canSave, size = ButtonSize.Large) { Text(stringResource(R.string.plan_save)) }
     },
 ) {
     var draft by rememberSaveable(choice.subjects) { mutableStateOf(choice.subjects) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CheckList(
-            choices = choice.options.map { Choice(it.name, it.shortName ?: it.name) },
-            value = draft,
-            label = choice.group,
-            onToggle = { draft = choice.toggled(draft, it) },
-            max = choice.take.toInt(),
-            readOnly = !enabled || saving,
-        )
+        ExamOptionChecks(choice, draft, onChange = { draft = it }, readOnly = !enabled || saving)
         save({ onSave(draft) }, enabled && choice.canSave(draft))
     }
 }
 
-/** [picked] with [option] ticked or unticked, in the notice's order. */
+/**
+ * Main's `ExamOptionChecks`: one check row per pick a tap makes, up to `take` that combine or one fixed pick whole,
+ * which a tap swaps for the rest. Options taken only together share a row ("A + B"), and an option that fills every
+ * place alone says so.
+ */
+@Composable
+fun ExamOptionChecks(
+    choice: ExamChoice,
+    value: List<String>,
+    onChange: (List<String>) -> Unit,
+    readOnly: Boolean,
+) {
+    val fillsAll =
+        if (choice.take == 2L) {
+            stringResource(R.string.exam_choice_counts_as_both)
+        } else {
+            stringResource(R.string.exam_choice_counts_as_all, choice.take)
+        }
+    val labelOf = { name: String -> choice.options.find { it.name == name }?.let { it.shortName ?: it.name } ?: name }
+
+    CheckList(
+        choices =
+            choice.options.mapNotNull { option ->
+                val pick = option.fixedPick
+                when {
+                    pick != null && pick.size > 1 -> {
+                        Choice(option.name, pick.joinToString(" + ") { labelOf(it) }).takeIf { pick.first() == option.name }
+                    }
+
+                    else -> {
+                        Choice(option.name, labelOf(option.name), description = fillsAll.takeIf { pick != null })
+                    }
+                }
+            },
+        value = value,
+        label = choice.group,
+        onToggle = { name -> choice.toggled(value, name)?.let(onChange) },
+        readOnly = readOnly,
+        canPick = { choice.toggled(value, it) != null },
+    )
+}
+
+/**
+ * Main's `toggleExamOption`: [picked] after a tap on [option], in the notice's order. An option taken only in a fixed
+ * pick ticks or unticks that whole pick in place of the rest; one that combines joins the others that combine, up to
+ * `take`, and is null once they're full.
+ */
 fun ExamChoice.toggled(
     picked: List<String>,
     option: String,
-): List<String> =
-    when {
-        option in picked -> picked - option
-        picked.size >= take -> picked
-        else -> options.map { it.name }.filter { it in picked || it == option }
+): List<String>? {
+    val fixedPickOf = { name: String -> options.find { it.name == name }?.fixedPick }
+    val fixed = fixedPickOf(option)
+    if (fixed != null) return if (picked.containsAll(fixed)) emptyList() else fixed
+    val combined = picked.filter { fixedPickOf(it) == null }
+    return when {
+        option in combined -> combined - option
+        combined.size >= take -> null
+        else -> options.map { it.name }.filter { it in combined || it == option }
     }
+}
 
 internal fun ExamChoice.canSave(draft: List<String>) = draft.isNotEmpty() && draft.toSet() != subjects.toSet()
 
@@ -270,7 +296,9 @@ internal fun ExamChoiceSuggestion(
         }
         ExamChoiceDescription(choice)
         if (choice.take > 1) {
-            ExamChoicePicks(choice, saving, onChoose, enabled = !pending || saving)
+            ExamChoicePicks(choice, saving, onChoose, enabled = !pending || saving) { save, enabled ->
+                SuggestionMainAction(stringResource(R.string.plan_save), save, enabled, busy = saving)
+            }
         } else {
             ExamChoiceButtons(choice, enabled = !pending, onChoose = onChoose)
         }

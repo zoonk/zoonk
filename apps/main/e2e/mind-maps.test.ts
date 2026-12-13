@@ -11,7 +11,7 @@ import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixture
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 /** A one-pixel picture, so the map has a thumbnail without a file to serve. */
 const PICTURE =
@@ -116,10 +116,7 @@ test.describe("Mind maps", () => {
     const savedCount = () => prisma.savedMindMap.count({ where: { userId: user.id } });
 
     try {
-      await page.goto("/mind-maps");
-      const row = page.getByRole("link", { name: new RegExp(second.chapter.title, "u") });
-      await expectHydrated(row);
-
+      // The row's link prefetches as soon as it's on screen, which can be before it hydrates.
       const prefetched = page.waitForResponse(async (response) => {
         const url = new URL(response.url());
 
@@ -134,6 +131,10 @@ test.describe("Mind maps", () => {
         const content = await response.text();
         return content.includes(STRUCTURE.summary);
       });
+
+      await page.goto("/mind-maps");
+      const row = page.getByRole("link", { name: new RegExp(second.chapter.title, "u") });
+      await expectHydrated(row);
 
       await row.hover();
       await prefetched;

@@ -63,15 +63,14 @@ export function findExamQuestions({
 }
 
 function sizeMock({
-  dayMinutes,
   noticeQuestions,
   ownerId,
   structure,
-}: MockSizing & { dayMinutes?: number | null; ownerId: string | null }): ExamStructure {
+}: MockSizing & { ownerId: string | null }): ExamStructure {
   const found = findExamQuestions({ noticeQuestions, structure });
 
   if (!found) {
-    return withClassTestMock({ dayMinutes, ownerId, structure });
+    return withClassTestMock({ ownerId, structure });
   }
 
   if (getStatedQuestions(structure)) {
@@ -200,19 +199,13 @@ export function findPlausibleSizing({
 }
 
 export function toMockStructure({
-  dayMinutes,
   noticeQuestions,
   ownerId,
   structure,
 }: {
-  dayMinutes?: number | null;
   noticeQuestions: number | null;
   ownerId: string | null;
   structure: ExamStructure;
 }): ExamStructure {
-  return sizeMock({
-    dayMinutes,
-    ownerId,
-    ...findPlausibleSizing({ noticeQuestions, ownerId, structure }),
-  });
+  return sizeMock({ ownerId, ...findPlausibleSizing({ noticeQuestions, ownerId, structure }) });
 }

@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-demanda-ovos-deslocamento",
-  "challenger": {
-    "costUsd": 0.4424986,
-    "durationMs": 556385.916,
-    "hash": "673092de945963004605dc141e8e2ef09c3574584b1aecfaa9b1977909d42c51",
-    "systemPromptHash": "14eea4eace6baa4b4d86fed8e3b67493612d2d27cc3274c4e39741757838c535",
-    "userPromptHash": "b02219c1825486a612a032f667ff06f51e41280a1b622cde9561f18dd9bdd140"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ec3d2181b5ae84b022023eae2020fd15d34b3b8f19123fe4780d9f4d86ca6dfb
+size 438

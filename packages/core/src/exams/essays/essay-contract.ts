@@ -2,8 +2,8 @@ import { type StudySessionBlock } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
+import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "./essay-limits";
 import {
-  MAX_ESSAY_CHARACTERS,
   type WritingDraft,
   type WritingPacing,
   type WritingPrompt,
@@ -22,11 +22,6 @@ export const writingAttemptSchema = z
     writingTask: writingTaskSchema.optional(),
   })
   .meta({ id: "WritingAttempt" });
-
-export { MAX_ESSAY_CHARACTERS } from "./writing-contract";
-
-// Saved drafts can accumulate active writing time across several days.
-export const MAX_WRITING_MS = 24 * 60 * 60 * 1000;
 
 export const essaySubmissionInputSchema = z
   .object({

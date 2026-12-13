@@ -30,6 +30,7 @@
     <string name="pattern_rule">Kural</string>
     <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Şöyle dedin</string>
+    <!-- [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one. -->
     <string name="pattern_correct_version">Doğru hâli</string>
     <string name="pattern_see_rule">Kuralı gör</string>
     <string name="pattern_see_how_it_went">Sonucu gör</string>

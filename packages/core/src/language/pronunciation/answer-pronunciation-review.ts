@@ -13,7 +13,7 @@ import {
   isValidSpokenAudio,
 } from "../../library/language/_utils/hear-spoken-sentence";
 import { hasMissedStart } from "../../library/language/spoken-answer-match";
-import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
+import { saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
 import {
   DISPUTED_REVIEW_GRADE,

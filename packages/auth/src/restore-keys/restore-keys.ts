@@ -38,6 +38,7 @@ function isAuthenticatorData(authenticatorData: string): boolean {
     );
 
     return flags.be || !flags.bs;
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Authenticator data a client sent that doesn't parse is refused as invalid input.
   } catch {
     return false;
   }
@@ -225,6 +226,7 @@ export async function registerRestoreKey({
     return "challengeInvalid";
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A registration that fails verification is refused as the client's claim.
   const { data: verification } = await safeAsync(() =>
     verifyRegistrationResponse({
       ...SILENT_REGISTRATION,
@@ -295,6 +297,7 @@ export async function redeemRestoreKey(
     return { refusal: "keyInvalid" };
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- An assertion that fails verification is refused as the client's claim.
   const { data: verification } = await safeAsync(() =>
     verifyAuthenticationResponse({
       ...SILENT_ASSERTION,

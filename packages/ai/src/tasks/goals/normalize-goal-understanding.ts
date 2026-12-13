@@ -1,5 +1,4 @@
 import { isCountryCode } from "@zoonk/utils/countries";
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import {
@@ -12,75 +11,46 @@ import {
 
 const MAX_GOALS = 3;
 const MAX_FOLLOW_UPS = 2;
-/** The learner's app sends the title back to POST /goals, which takes up to 120 characters. */
-const MAX_TITLE_LENGTH = 120;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2200;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
-const STUDY_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 
-function cleanText(value: string | null): string | undefined {
+function cleanText(value: string | undefined): string | undefined {
   const text = value?.trim();
   return text || undefined;
 }
 
 /** A copied "medicina" made a plan line read "medicina na UFMG…" (Oct 2026). */
-function cleanCourseName(value: string | null): string | undefined {
+function cleanCourseName(value: string): string | undefined {
   const text = cleanText(value);
   return text && `${text.charAt(0).toLocaleUpperCase()}${text.slice(1)}`;
 }
 
-function cleanTexts(values: string[] | null): string[] | undefined {
-  const texts = [...new Set((values ?? []).flatMap((value) => cleanText(value) ?? []))];
+function cleanTexts(values: string[]): string[] | undefined {
+  const texts = [...new Set(values.flatMap((value) => cleanText(value) ?? []))];
   return texts.length > 0 ? texts : undefined;
 }
 
-function cleanDailyMinutes({
-  limits,
-  value,
-}: {
-  limits: { min: number; max: number };
-  value: number | null;
-}): number | undefined {
-  if (value === null || !Number.isFinite(value)) {
-    return undefined;
-  }
-
-  return Math.min(limits.max, Math.max(limits.min, Math.round(value)));
-}
-
-function cleanStudyDays(days: number[] | null): number[] | undefined {
-  if (!days) {
-    return undefined;
-  }
-
-  const valid = [...new Set(days)]
-    .filter((day) => Number.isInteger(day) && day >= 0 && day < DAYS_PER_WEEK)
-    .toSorted((a, b) => a - b);
-
-  return valid.length > 0 ? valid : undefined;
-}
-
-function cleanTargetDate({ date, today }: { date: string | null; today: string }) {
-  if (!date || !ISO_DATE_PATTERN.test(date) || Number.isNaN(Date.parse(date))) {
+function cleanTargetDate({ date, today }: { date: string; today: string }) {
+  if (!ISO_DATE_PATTERN.test(date) || Number.isNaN(Date.parse(date))) {
     return;
   }
 
   return date > today ? date : undefined;
 }
 
-function cleanLanguageCode(code: string | null): string | undefined {
-  const trimmed = code?.trim();
+function cleanLanguageCode(code: string): string | undefined {
+  const trimmed = code.trim();
   return trimmed && LANGUAGE_CODE_PATTERN.test(trimmed) ? trimmed : undefined;
 }
 
-function cleanNativeLanguage(code: string | null): string | undefined {
+function cleanNativeLanguage(code: string): string | undefined {
   const tag = cleanLanguageCode(code);
   return tag && toCanonicalLanguage(tag);
 }
 
-function cleanCountry(code: string | null): string | undefined {
-  const upper = code?.trim().toUpperCase();
+function cleanCountry(code: string): string | undefined {
+  const upper = code.trim().toUpperCase();
   return upper && isCountryCode(upper) ? upper : undefined;
 }
 
@@ -93,9 +63,7 @@ function cleanExamCountries(goal: RawUnderstoodGoal): string[] | undefined {
     return undefined;
   }
 
-  const codes = [
-    ...new Set((goal.examCountries ?? []).flatMap((code) => cleanCountry(code) ?? [])),
-  ];
+  const codes = [...new Set(goal.examCountries.flatMap((code) => cleanCountry(code) ?? []))];
 
   return codes.length > 0 ? codes : undefined;
 }
@@ -105,7 +73,7 @@ function cleanTargetLanguage({
   code,
   kind,
 }: {
-  code: string | null;
+  code: string;
   kind: UnderstoodGoalKind;
 }): Pick<UnderstoodGoal, "targetLanguage" | "targetRegion"> {
   const tag = cleanLanguageCode(code);
@@ -213,7 +181,7 @@ function normalizeGoal({
   today: string;
 }): UnderstoodGoal | null {
   const goal = { ...read, countryDependent: isCountryDependent(read) };
-  const title = cleanText(goal.title.slice(0, MAX_TITLE_LENGTH));
+  const title = cleanText(goal.title);
 
   const { targetLanguage, targetRegion } = cleanTargetLanguage({
     code: goal.targetLanguage,
@@ -230,7 +198,7 @@ function normalizeGoal({
     breadth: goal.kind === "learn" ? (goal.breadth ?? undefined) : undefined,
     contentCountry: hasOwnCountry(goal) ? cleanCountry(goal.contentCountry) : undefined,
     countryDependent: goal.countryDependent,
-    displayName: cleanText(goal.displayName ?? null),
+    displayName: cleanText(goal.displayName),
     examCountries: cleanExamCountries(goal),
     ...cleanExamFields({ goal, targetDate }),
     institution: cleanText(goal.institution),
@@ -272,12 +240,10 @@ function withChosenKind({
 }
 
 function normalizeGoals({
-  dailyMinutesLimits,
   materialIntent,
   raw,
   today,
 }: {
-  dailyMinutesLimits: { min: number; max: number };
   materialIntent: MaterialIntent;
   raw: RawGoalUnderstanding;
   today: string;
@@ -295,20 +261,13 @@ function normalizeGoals({
     return { route: "unclear" };
   }
 
-  const studyTime =
-    raw.studyTime && STUDY_TIME_PATTERN.test(raw.studyTime) ? raw.studyTime : undefined;
-
   return {
-    dailyMinutes: cleanDailyMinutes({ limits: dailyMinutesLimits, value: raw.dailyMinutes }),
     // Onboarding asks these while setting up the main goal, so another goal's would land on it.
     followUps: main.followUps
       .flatMap((question) => cleanText(question) ?? [])
       .slice(0, MAX_FOLLOW_UPS),
     goals: kept.map(({ goal }) => goal),
     route: "goals",
-    studyDays: cleanStudyDays(raw.studyDays),
-    studyTime,
-    studyTimeNote: cleanText(raw.studyTimeNote),
   };
 }
 
@@ -317,12 +276,10 @@ function normalizeGoals({
  * getting a broken plan.
  */
 export function normalizeGoalUnderstanding({
-  dailyMinutesLimits,
   materialIntent = null,
   raw,
   today,
 }: {
-  dailyMinutesLimits: { min: number; max: number };
   /** What the learner chose to do with the material they attached, which sets the main goal's kind. */
   materialIntent?: MaterialIntent;
   raw: RawGoalUnderstanding;
@@ -338,7 +295,7 @@ export function normalizeGoalUnderstanding({
       return instrument ? { instrument, route: "instrument" } : { route: "unclear" };
     }
     case "goals":
-      return normalizeGoals({ dailyMinutesLimits, materialIntent, raw, today });
+      return normalizeGoals({ materialIntent, raw, today });
     case "unclear":
     case "unsafe":
       return { route: raw.route };

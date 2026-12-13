@@ -14,13 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ButtonDefaults
@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,6 +110,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.MissingPicture
+import com.zoonk.android.ui.components.NumberedLine
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -118,7 +120,6 @@ import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.format.currentLocale
@@ -150,7 +151,7 @@ internal fun QuestionScene(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING), content = content)
 }
 
-private val QUESTION_SPACING = 24.dp
+private val QUESTION_SPACING = 16.dp
 private val BUDDY_FACE = 24.dp
 private val QUESTION_PART_SPACING = 12.dp
 private val MIN_YIELDED_PICTURE = 140.dp
@@ -218,7 +219,7 @@ internal fun WordBankScene(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         QuestionScene(question)
-        Box(Modifier.padding(top = QUESTION_SPACING)) { bank() }
+        Box(Modifier.padding(top = QUESTION_SPACING, bottom = 8.dp)) { bank() }
     }
 }
 
@@ -351,7 +352,13 @@ internal fun ExplanationView(
     ReadScene {
         if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
         if (part.showsTurn) StepPicture(step, PictureFrame.Hero)
-        if (part.showsScreen) {
+        val tip = explanation.tip
+        if (part.showsScreen && tip != null) {
+            Column {
+                explanation.title?.let { TeachingTitle(it, Modifier.padding(bottom = 4.dp)) }
+                GrammarTipSteps(tip.language, tip.steps)
+            }
+        } else if (part.showsScreen) {
             TeachingText(
                 explanation.title,
                 explanation.text,
@@ -371,7 +378,9 @@ internal fun ExplanationView(
                 )
             }
         }
-        if (part.showsScreen && explanation.exampleLineSlot != null) actions.exampleLine(step.id)?.let { ExampleLine(it) }
+        explanation.exampleLineSlot?.takeIf { part.showsScreen }?.let { slot ->
+            key(step.id) { ExampleLine(everyday = slot.line, own = actions.exampleLine(step.id)) }
+        }
         if (part.showsScreen && marking != null) DidntGetItButton()
     }
 }
@@ -387,11 +396,17 @@ private fun DidntGetItButton() {
     )
 }
 
-/** Main's `ExampleLine`: the explanation's idea in the learner's own life, once it's written; nothing when none fits. */
+/**
+ * Main's `ExampleLine`: the learner's own example when it's ready as the screen shows, otherwise the everyday one every
+ * learner reads, which then stays: a sentence never changes under someone reading it.
+ */
 @Composable
-private fun ExampleLine(line: Resource<String>) {
-    val state by line.collectShown()
-    val text = state.value ?: return
+private fun ExampleLine(
+    everyday: String?,
+    own: Resource<String>?,
+) {
+    val showsOwn = remember { everyday == null || own?.state?.value?.value != null }
+    val text = (if (showsOwn) own?.collectShown()?.value?.value else everyday) ?: return
     val style = MaterialTheme.typography.bodyLarge
 
     Row(
@@ -400,9 +415,9 @@ private fun ExampleLine(line: Resource<String>) {
     ) {
         VerticalDivider(Modifier.fillMaxHeight().padding(end = 4.dp), thickness = 2.dp)
         Icon(
-            painter = painterResource(R.drawable.ic_person),
-            contentDescription = stringResource(R.string.player_your_example),
-            modifier = Modifier.size(with(LocalDensity.current) { style.lineHeight.toDp() }),
+            painter = painterResource(if (showsOwn) R.drawable.ic_person else R.drawable.ic_lightbulb),
+            contentDescription = stringResource(if (showsOwn) R.string.player_your_example else R.string.player_everyday_example),
+            modifier = with(LocalDensity.current) { Modifier.height(style.lineHeight.toDp()).width(style.fontSize.toDp()) },
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         RichInlineText(text = text, modifier = Modifier.weight(1f), style = style)
@@ -471,19 +486,12 @@ internal fun WorkedExampleView(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     steps.forEachIndexed { index, line ->
-                        Row(
+                        NumberedLine(
+                            index + 1,
                             Modifier.then(if (index == steps.lastIndex && !isDone) Modifier.bringIntoViewRequester(newest) else Modifier),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(
-                                text = count(index + 1),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
-                            )
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                RichText(text = line.text, style = MaterialTheme.typography.bodyLarge, marksTerms = marksTerms)
-                                line.math?.let { MathText(it) }
-                            }
+                            RichText(text = line.text, style = MaterialTheme.zoonkType.lessonText, marksTerms = marksTerms)
+                            line.math?.let { MathText(it) }
                         }
                     }
                 }
@@ -499,9 +507,9 @@ internal fun WorkedExampleView(
                         Text(
                             text = stringResource(R.string.player_worked_example_result),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.titleSmall,
                         )
-                        RichText(text = worked.result, style = MaterialTheme.typography.bodyLarge, marksTerms = marksTerms)
+                        RichText(text = worked.result, style = MaterialTheme.zoonkType.lessonText, marksTerms = marksTerms)
                     }
                 }
             }
@@ -628,7 +636,16 @@ internal fun TypedAnswerView(
             }
         }
 
-        if (part.showsTurn) AnswerField(text, { actions.select(it?.let(LessonAnswer::Typed)) }, state, actions, isNumber)
+        if (part.showsTurn) {
+            AnswerField(
+                plainText(typed.question),
+                text,
+                { actions.select(it?.let(LessonAnswer::Typed)) },
+                state,
+                actions,
+                isNumber,
+            )
+        }
 
         if (part.showsTurn && !locked && writingOptions) ExplainFirstButton(screen, actions)
     }
@@ -637,7 +654,7 @@ internal fun TypedAnswerView(
 /**
  * Main's spoken screen: said into L8's recorder, or built from the heard sentence when the learner can't talk today and the step
  * has its listening exercise; both are graded by the server. One that can be neither has no answer here: the lesson leaves it out,
- * and practice keeps only "I can talk now". An answered screen shows its answer the way it was given, typed by an older app too.
+ * and practice keeps only "I can talk now". An answered screen shows its saved answer as given.
  */
 @Composable
 internal fun SpokenAnswerView(
@@ -681,7 +698,7 @@ internal fun SpokenAnswerView(
         if (part.showsTurn) {
             when (mode) {
                 SpokenMode.Typed -> {
-                    AnswerField((answer as? LessonAnswer.Spoken)?.text.orEmpty(), {}, state, actions, readOnly = true)
+                    AnswerField(spoken.targetText, (answer as? LessonAnswer.Spoken)?.text.orEmpty(), {}, state, actions, readOnly = true)
                 }
 
                 SpokenMode.Speak -> {
@@ -792,6 +809,7 @@ private fun TargetText(spoken: SpokenAnswerStepContent) {
  */
 @Composable
 private fun AnswerField(
+    question: String,
     text: String,
     onChange: (String?) -> Unit,
     state: LessonPlayerState,
@@ -809,12 +827,12 @@ private fun AnswerField(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             state = field,
-            inputTransformation = InputTransformation.fitTo(MAX_TYPED_ANSWER_LENGTH),
+            maxLength = MAX_TYPED_ANSWER_LENGTH,
             modifier =
-                if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit),
+                (if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit))
+                    .semantics { contentDescription = question },
             readOnly = readOnly,
-            label = stringResource(R.string.player_your_answer),
-            placeholder = { if (!isNumber) Text(stringResource(R.string.player_write_your_answer)) },
+            placeholder = { Text(stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)) },
             lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
             keyboardOptions =
                 KeyboardOptions(
@@ -949,9 +967,9 @@ fun ChoiceOptions(
             ShownOption(index + 1, option, picked, result)
         }
 
-    AnswerOptionGroup(Modifier.semantics { contentDescription = label }) {
+    AnswerOptionGroup(Modifier.semantics { contentDescription = label }, stacked = stacked) {
         shown.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { item ->
                     AnswerOption(
                         marker = item.marker,

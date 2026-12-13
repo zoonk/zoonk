@@ -1,16 +1,16 @@
 import { type StudySessionBlock, prisma } from "@zoonk/db";
-import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import "server-only";
 import { getAllowanceCacheTag } from "../cache/tags";
 import { isPhaseChallengeLocked } from "../checkpoints/_utils/phase-challenge-access";
 import { type UsageDecision } from "../entitlements/contract";
 import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
+import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
+import { oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
+import { type MockShape } from "../exams/mocks/mock-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { ensureGoalExamWords } from "../library/exams/words/ensure-exam-words";
-import { captureSessionSnapshot } from "./_utils/capture-snapshot";
 import { loadMapReview } from "./_utils/load-map-review";
-import { trackSessionStarted } from "./_utils/session-events";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
@@ -30,17 +30,16 @@ export type LessonBlockRefusal = Exclude<UsageDecision, { status: "allowed" }>;
 export type StartStudyBlockResult =
   | { block: StartedStudyBlock; status: "ready" }
   | { status: "blockFinished" }
-  | { reason: "challenge" | "lessons"; status: "earlierFirst" }
   | { refusal: LessonBlockRefusal; status: "lessonRefused" }
   | { status: "notFound" }
   | { status: "plusRequired" }
-  | { status: "preparing" }
+  | { paper: MockShape; status: "preparing" }
   | { status: "questionsNeeded" }
   | { status: "signUpRequired" }
   | { status: "unauthorized" }
   | WritingNeedsChoice;
 
-/** Requires ownership; fills checkpoint questions before starting, and owes the session's preparation. */
+/** Starts or resumes a block the learner owns. */
 export async function startStudyBlock({
   blockId,
   expectedLessonId,
@@ -62,7 +61,7 @@ export async function startStudyBlock({
 
   const { block, session, userId } = owned;
 
-  if (block.status === "completed" || block.status === "skipped") {
+  if (block.status !== "active") {
     return { status: "blockFinished" };
   }
 
@@ -73,39 +72,41 @@ export async function startStudyBlock({
     return { status: "plusRequired" };
   }
 
-  if (session.goal && readBlockPayload(block).checkpoint?.mock) {
-    await ensureGoalExamWords(session.goal);
-  }
-
   const snapshotAt = new Date();
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
-  /** These reads use the global client; finish them before owning any transition locks. */
-  const snapshot = session.startedAt
-    ? null
-    : await captureSessionSnapshot({ goalId: session.goalId, now: snapshotAt, timeZone, userId });
-
   const startsMapReview =
-    showsMapReview && block.status === "pending" && isMapReview(readBlockPayload(block));
+    showsMapReview && !block.startedAt && isMapReview(readBlockPayload(block));
 
   const reviewMaps = startsMapReview
     ? await (session.goal ? loadMapReview({ goal: session.goal, now: snapshotAt }) : [])
     : null;
 
+  const mockSetup =
+    session.goal && readBlockPayload(block).checkpoint?.mock
+      ? await loadAnytimeMockSetup({ goal: session.goal, wording: "store" })
+      : undefined;
+
   const attempt = await safeAsync(() =>
-    prisma.$transaction(async (tx) =>
-      startBlockInTransaction({
+    prisma.$transaction(async (tx) => {
+      const result = await startBlockInTransaction({
         blockId,
         expectedLessonId,
         input,
+        mockSetup,
         reviewMaps,
         session,
-        snapshot,
         timeZone,
         tx,
         userId,
-      }),
-    ),
+      });
+
+      if (result.status === "preparing" && session.goal) {
+        await oweMockPaper({ goal: session.goal, paper: result.paper, tx });
+      }
+
+      return result;
+    }),
   );
 
   if (attempt.error instanceof StudyBlockStartUnchangedError) {
@@ -120,10 +121,6 @@ export async function startStudyBlock({
 
   if (result.status !== "ready") {
     return result;
-  }
-
-  if (result.opened) {
-    trackSessionStarted(result.session);
   }
 
   if ("lessonClaimed" in result && result.lessonClaimed) {

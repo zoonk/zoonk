@@ -20,11 +20,8 @@ enum class PlaceIcon(
     /** lucide NotebookPen, SF square.and.pencil. */
     Mistakes(R.drawable.ic_edit_square, R.drawable.ic_edit_square_filled),
 
-    /** lucide Bookmark, SF bookmark. */
-    SavedLessons(R.drawable.ic_bookmark, R.drawable.ic_bookmark_filled),
-
     /** lucide History, SF clock.arrow.circlepath; Material's filled history is the same drawing. */
-    CompletedLessons(R.drawable.ic_history, R.drawable.ic_history),
+    Lessons(R.drawable.ic_history, R.drawable.ic_history),
 
     /** lucide Award, SF rosette. */
     Certificates(R.drawable.ic_workspace_premium, R.drawable.ic_workspace_premium_filled),
@@ -43,4 +40,19 @@ enum class PlaceIcon(
 
     /** lucide ChartNoAxesColumn, SF chart.bar. */
     Statistics(R.drawable.ic_bar_chart, R.drawable.ic_bar_chart_filled),
+
+    /** lucide Brain, SF brain. */
+    Level(R.drawable.ic_neurology, R.drawable.ic_neurology),
+
+    /** lucide Zap, SF bolt; Material's filled bolt is the same drawing. */
+    Energy(R.drawable.ic_bolt, R.drawable.ic_bolt),
+
+    /** lucide CalendarCheck, SF calendar.badge.checkmark: the days studied, as its row on the overview. */
+    Activity(R.drawable.ic_event_available, R.drawable.ic_event_available),
+
+    /** lucide Target, SF target; Material has no filled target. */
+    Score(R.drawable.ic_target, R.drawable.ic_target),
+
+    /** lucide ChartSpline, SF chart.xyaxis.line; Material's show chart has no filled drawing. */
+    Patterns(R.drawable.ic_show_chart, R.drawable.ic_show_chart),
 }

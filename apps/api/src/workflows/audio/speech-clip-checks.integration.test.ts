@@ -3,17 +3,25 @@ import { del } from "@vercel/blob";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { uploadAudio } from "@zoonk/core/audio/upload-audio";
+import { findOwedMediaCheck } from "@zoonk/core/library/media/media-checks";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { STORED, serveStoredFiles } from "../_test-utils/stored-files";
 import { speechClipChecksWorkflow } from "./speech-clip-checks-workflow";
+import type * as MediaChecks from "@zoonk/core/library/media/media-checks";
 
 vi.mock("@vercel/blob", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   del: vi.fn(),
 }));
+
+vi.mock("@zoonk/core/library/media/media-checks", async (importOriginal) => {
+  const original = await importOriginal<typeof MediaChecks>();
+  return { ...original, findOwedMediaCheck: vi.fn(original.findOwedMediaCheck) };
+});
 
 vi.mock("@zoonk/ai/tasks/audio/check-clip-ending", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -181,12 +189,14 @@ describe("checking a clip a learner waited on", () => {
   });
 
   it("records a check that failed after its retries, and checks the clip again in a later run", async () => {
+    const sent = recordFailureReports();
     const clip = await owedClip();
     vi.mocked(checkClipEnding).mockRejectedValue(new Error("Gateway unavailable"));
 
     const failed = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);
 
     await expect(failed.returnValue).resolves.toStrictEqual({ kept: 0, passed: 0, replaced: 0 });
+    expect(sent).toStrictEqual([]);
 
     await expect(storedClip(clip.id)).resolves.toMatchObject({
       checkFailures: 1,
@@ -197,6 +207,26 @@ describe("checking a clip a learner waited on", () => {
     const later = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);
 
     await expect(later.returnValue).resolves.toStrictEqual({ kept: 0, passed: 1, replaced: 0 });
+  });
+
+  it("reports a check that couldn't read what the clip owes, which no failure count records", async () => {
+    const sent = recordFailureReports();
+    const clip = await owedClip();
+    const failure = new Error("Database unavailable");
+    vi.mocked(findOwedMediaCheck).mockRejectedValue(failure);
+
+    const run = await start(speechClipChecksWorkflow, [{ assetIds: [clip.id] }]);
+
+    await expect(run.returnValue).resolves.toStrictEqual({ kept: 0, passed: 0, replaced: 0 });
+    expect(checkClipEnding).not.toHaveBeenCalled();
+
+    expect(sent).toMatchObject([
+      {
+        error: { message: expect.stringContaining(failure.message) },
+        key: "speechClipChecks",
+        operation: "Workflow branch failed",
+      },
+    ]);
   });
 
   it("checks no clip that owes no check or whose checks kept failing", async () => {

@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-en-lever",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ef1a9fb0cbe394cf1f948c3a79bf054c65b43fdb120cf66a11ea41136af8cf24
+size 158

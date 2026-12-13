@@ -211,10 +211,7 @@ extension TutorScope {
       ]
     case .plan:
       return [
-        TutorSuggestion(
-          id: "today",
-          label: String(
-            localized: "Why am I studying this today?", table: "Tutor")),
+        .whyStudying,
         TutorSuggestion(
           id: "next",
           label: String(

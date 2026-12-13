@@ -1,6 +1,7 @@
 import { namesMatch } from "../../exams/_utils/name-match";
 import { getWrittenSections } from "../../exams/_utils/written-tasks";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
+import { getScoringName } from "../../exams/scoring/written-points";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listTermShares } from "../../library/exams/subject-shares";
 
@@ -18,9 +19,11 @@ export function getWrittenPartShare({
   structure: ExamStructure;
 }): number | null {
   const terms = structure.mock?.scoring.finalShares ?? [];
+  const names = terms.flatMap(({ parts }) => parts);
+  const scoringName = getScoringName({ names, part, structure });
 
   const index = terms.findIndex(
-    ({ parts }) => parts.length === 1 && parts.some((name) => namesMatch(name, part)),
+    ({ parts }) => parts.length === 1 && parts.some((name) => namesMatch(name, scoringName)),
   );
 
   const term = terms[index];

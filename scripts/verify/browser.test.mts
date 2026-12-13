@@ -66,16 +66,6 @@ test("names the tap-target rule separately from axe and includes its required an
   assert.ok(accessibility.includes('Zoonk tap target (44 px): <button> "Day" is 90×38 px'));
 });
 
-test("leaves out the parts of Today's day bar and only them", () => {
-  const dayBarPart = { ...target, slot: "today-day-segment" };
-
-  assert.deepEqual(findSmallTargets([dayBarPart]), []);
-
-  assert.deepEqual(findSmallTargets([{ ...dayBarPart, slot: "today-day-progress" }]), [
-    'Zoonk tap target (44 px): <button data-slot="today-day-progress"> "Day" is 90×38 px',
-  ]);
-});
-
 test("lets a control be 36 px with a mouse, never on touch", () => {
   const field = { ...target, finePointer: true, height: 36, role: "input", slot: "input" };
 

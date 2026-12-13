@@ -6,6 +6,7 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.api.models.MistakePattern
 import com.zoonk.api.models.MistakePatternPracticeInput
@@ -66,7 +67,10 @@ class PatternStore(
         answers: List<String>,
         requestId: UUID,
     ): MutationResult<MistakePatternPracticeResult> =
-        cache.mutate(invalidating = setOf(DataDomain.UserProgress, DataDomain.UserSession)) { session ->
+        cache.mutate(
+            invalidating = setOf(DataDomain.UserProgress, DataDomain.UserSession),
+            shows = ShownFailure.AnswersNotSent,
+        ) { session ->
             api.practice(session, patternId, MistakePatternPracticeInput(answers, requestId, timeZone()))
         }
 

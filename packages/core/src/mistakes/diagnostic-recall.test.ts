@@ -8,10 +8,9 @@ import { mockSession } from "../_test-utils/mock-session";
 import { examTestGoalFixture, startSitting } from "../learner/_test-utils/exam-test-goal";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
+import { openTestOut, takeTestOut } from "../learner/_test-utils/test-out";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { answerPlacementQuestion } from "../learner/placement/answer-placement-question";
-import { getChapterTestOut } from "../learner/test-out/get-chapter-test-out";
-import { submitChapterTestOut } from "../learner/test-out/submit-chapter-test-out";
 
 async function picturedMistake({ itemId, userId }: { itemId: string; userId: string }) {
   const asset = await mediaAssetFixture();
@@ -70,30 +69,19 @@ describe("diagnostic recall of notebook originals", () => {
     const answers = new Map(bank!.map(({ answer, item }) => [item.id, answer]));
 
     mockSession(user.id);
-    const scope = { chapterId: chapters[0]!.id, goalId: goal.id };
-    const read = await getChapterTestOut(scope);
-
-    if (read.status !== "ready") {
-      throw new Error(`Expected a ready chapter test, got ${read.status}`);
-    }
-
-    const { questions } = read.testOut;
+    const scope = { chapterId: chapters[0]!.id };
+    const { questions } = await openTestOut({ goalId: goal.id, scope });
 
     expect(questions.find((question) => question.itemId === itemId)?.image?.url).toBe(asset.url);
 
     await expect(
-      submitChapterTestOut({
-        ...scope,
-        input: {
-          answers: questions.map((question) => ({
-            answer: answers.get(question.itemId)!,
-            durationMs: 5000,
-            itemId: question.itemId,
-          })),
-          requestId: crypto.randomUUID(),
-        },
+      takeTestOut({
+        answer: (question) => answers.get(question.itemId)!,
+        durationMs: 5000,
+        goalId: goal.id,
+        scope,
       }),
-    ).resolves.toMatchObject({ outcome: { passed: true }, status: "ready" });
+    ).resolves.toMatchObject({ finished: { testOut: { result: { passed: true } } } });
 
     await expectFixed(mistake);
   });

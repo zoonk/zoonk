@@ -1,9 +1,11 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "fazer uma boa redação no Enem";
+
 export const pt: ExampleSet = {
   career: {
-    goal: "virar analista de dados em 6 meses",
-    name: "Analista de dados em 6 meses",
+    goal: "virar analista de dados",
+    name: "Analista de dados",
     skipped: "SQL básico",
     topics: [
       { lessons: 6, title: "JOINs em SQL" },
@@ -14,41 +16,26 @@ export const pt: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      {
-        detail: "Revisão do que mais cai",
-        kind: "review",
-        minutes: 6,
-        title: "Concordância verbal",
-      },
-      {
-        detail: "Direito Administrativo",
-        kind: "practice",
-        minutes: 7,
-        title: "Questões de atos administrativos",
-      },
-      {
-        detail: "Revisão do que mais cai",
-        kind: "review",
-        minutes: 4,
-        title: "Direitos fundamentais",
-      },
-      { detail: "Discursiva", kind: "essay", minutes: 8, title: "Introdução e tese" },
-    ],
     goal: "passar no concurso do INSS",
     headline: "Passar no concurso",
-    mock: {
-      firm: ["Concordância verbal", "Direitos fundamentais", "Raciocínio lógico"],
-      minutes: 210,
-      mistakes: 9,
-      name: "Técnico do INSS",
-      questions: "120 questões",
-      review: ["Direito Previdenciário", "Atos administrativos"],
-      scores: [
-        { label: "Conhecimentos básicos", range: "68–76%" },
-        { label: "Conhecimentos específicos", range: "61–70%" },
+    label: "Concurso do INSS",
+    lessons: {
+      next: "Crase",
+      title: "Concordância verbal",
+      titles: [
+        "Sujeito simples e composto",
+        "Sujeito posposto ao verbo",
+        "Haver e fazer impessoais",
       ],
     },
+    mock: {
+      sections: [
+        { correct: 45, name: "Conhecimentos básicos", questions: 50 },
+        { correct: 41, name: "Conhecimentos específicos", questions: 70 },
+      ],
+      wrongPenalty: 1,
+    },
+    more: [WRITING_GOAL, "passar na OAB"],
     topics: [
       "Concordância verbal",
       "Atos administrativos",
@@ -85,5 +72,13 @@ export const pt: ExampleSet = {
     laterChapters: 7,
     name: "Física quântica do zero",
     subjects: "Física quântica, história da arte, como funciona a bolsa de valores",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "Repertório sociocultural",
+      title: "Redação do Enem",
+      titles: ["As cinco competências", "Como montar a tese", "A proposta de intervenção"],
+    },
   },
 };

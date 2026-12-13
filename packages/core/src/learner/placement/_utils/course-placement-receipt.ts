@@ -2,99 +2,56 @@ import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { savePlacementAttempt } from "./placement-attempt";
 import { type readAttemptQuestions } from "./placement-attempt-questions";
-import { type PlacementRecord } from "./placement-attempt-record";
-import { readPlacementCourse } from "./placement-result";
+import { type PlacementAttempt, type PlacementResult } from "./placement-attempt-record";
+
+export type PlacementReceipt = ReturnType<typeof makeReceipt>["receipt"];
 
 export async function storeFinishedResult({
   attempt,
   attemptQuestions,
   current,
   finish,
-  goalId,
-  held,
-  lessonsSkipped,
   now,
-  receipt,
-  record,
-  testedOutPlanItemIds,
   tx,
 }: {
-  attempt: NonNullable<PlacementRecord["attempt"]>;
+  attempt: PlacementAttempt;
   attemptQuestions: ReturnType<typeof readAttemptQuestions>;
   current: Goal;
-  finish: NonNullable<PlacementRecord["finishedParts"][number]["finish"]>;
-  goalId: string;
-  held: { heldUntilTomorrow?: true };
-  lessonsSkipped: number;
+  finish: PlacementReceipt["finish"];
   now: Date;
-  receipt: PlacementRecord["finishedParts"][number];
-  record: PlacementRecord;
-  testedOutPlanItemIds: string[];
   tx: TransactionClient;
 }) {
-  const result = { attemptId: attempt.id, finish, finishedAt: now.toISOString() };
-
-  if (attempt.search) {
-    const first = attempt.search.topics?.find(
-      (topic) => !attemptQuestions.startedPastSkillIds.includes(topic.id),
-    );
-
-    await savePlacementAttempt({
-      goal: current,
-      record: {
-        attempt: null,
-        result: { ...result, chapter: first?.chapter ?? null, courseStart: true },
-      },
-      tx,
-    });
-
-    return;
-  }
-
-  const { chapter, course, nextLesson } = await readPlacementCourse(
-    goalId,
-    new Set(testedOutPlanItemIds),
-    tx,
+  const first = attempt.search.topics?.find(
+    (topic) => !attemptQuestions.startedPastSkillIds.includes(topic.id),
   );
 
   await savePlacementAttempt({
     goal: current,
     record: {
       attempt: null,
-      finishedParts: [...record.finishedParts, receipt],
-      result: { ...held, ...result, chapter, course, lessonsSkipped, nextLesson },
+      result: {
+        attemptId: attempt.id,
+        chapter: first?.chapter ?? null,
+        finish,
+        finishedAt: now.toISOString(),
+      },
     },
     tx,
   });
 }
 
 export function makeReceipt({
-  attempt,
   attemptQuestions,
-  confirmed,
   heldUntilTomorrow,
-  last,
-  part,
   partLessonsSkipped,
   testedOutPlanItemIds,
 }: {
-  attempt: NonNullable<PlacementRecord["attempt"]>;
   attemptQuestions: ReturnType<typeof readAttemptQuestions>;
-  confirmed: ReadonlySet<string>;
-  last: PlacementRecord["finishedParts"][number] | undefined;
   heldUntilTomorrow: boolean;
-  part: number;
   partLessonsSkipped: number;
   testedOutPlanItemIds: string[];
 }) {
-  const newTopics = attempt.search
-    ? null
-    : new Set(attemptQuestions.partAnswers.slice(last?.finish?.answered));
-
-  const lessonsSkipped = attempt.lessonsSkipped + partLessonsSkipped;
-  const held = heldUntilTomorrow ? { heldUntilTomorrow: true as const } : {};
-
-  const finish = {
+  const finish: NonNullable<PlacementResult["finish"]> = {
     answered: attemptQuestions.answered,
     end: attemptQuestions.end,
     lessonsSkipped: partLessonsSkipped,
@@ -102,13 +59,13 @@ export function makeReceipt({
   };
 
   const receipt = {
-    ...held,
+    ...(heldUntilTomorrow && { heldUntilTomorrow: true as const }),
     finish,
-    knownSkillIds: newTopics ? [...confirmed].filter((id) => newTopics.has(id)) : [],
+    knownSkillIds: [] as string[],
     lessonsSkipped: partLessonsSkipped,
-    part,
+    part: 1,
     testedOutPlanItemIds,
   };
 
-  return { finish, held, lessonsSkipped, receipt };
+  return { finish, receipt };
 }

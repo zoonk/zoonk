@@ -89,7 +89,6 @@ private struct Fold: View {
       // A style's content gets the system's style back, so a fold inside one keeps this one.
       configuration.content
         .disclosureGroupStyle(.fold)
-        .modifier(ListRowTrailingScope())
         .padding(.leading, contentIndent)
         .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
         .environment(\.rowIndent, rowIndent + contentIndent)

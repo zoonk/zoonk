@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -14,6 +16,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.bleed
@@ -40,14 +44,16 @@ internal fun PlanActivities(
         page.plan.steering.skippedActivities
             .toSet()
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(stringResource(R.string.plan_what_you_practice))
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(stringResource(R.string.plan_what_you_practice))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             planActivities.forEach { activity ->
                 val isOn = activity !in skipped
+                val selected = askedOn(asked, activity.value) ?: isOn
                 SelectionChip(
                     text = activityName(activity),
-                    selected = askedOn(asked, activity.value) ?: isOn,
+                    selected = selected,
+                    trailingIcon = { MarkIcon(R.drawable.ic_check, modifier = Modifier.alpha(if (selected) 1f else 0f)) },
                     onClick = {
                         val activities = listOf(activity.value)
                         val operation = if (isOn) PlanOp.SkipActivities(activities) else PlanOp.RestoreActivities(activities)
@@ -75,10 +81,14 @@ internal fun PlanWrittenPractice(
         pending = edits.isPending(PlanPart.Writing),
         failed = edits.hasFailed(PlanPart.Writing),
         onChange = { edits.change(PlanPart.Writing, listOf(PlanOp.WrittenCadence(it.value)), null) },
+        inList = true,
     )
 }
 
-/** Main's choice of when to practice the written tests, on the Plan and on a written test's page; [asked] shows while it saves. */
+/**
+ * Main's choice of when to practice the written tests, on the Plan and on a written test's page; [asked] shows while it
+ * saves. [inList] is a row of a list that reaches the edges and says a failed save under it.
+ */
 @Composable
 internal fun WrittenCadenceChoice(
     practice: WrittenPractice,
@@ -87,6 +97,7 @@ internal fun WrittenCadenceChoice(
     failed: Boolean,
     onChange: (WrittenPractice.Cadence) -> Unit,
     modifier: Modifier = Modifier,
+    inList: Boolean = false,
 ) {
     val shown = asked ?: practice.cadence
     val cadences =
@@ -100,29 +111,37 @@ internal fun WrittenCadenceChoice(
         SelectRow(
             icon = R.drawable.ic_edit,
             label = stringResource(R.string.plan_when_to_practice_writing),
-            shown = cadenceLabel(shown),
+            shown = cadenceLabel(shown, practice),
             options = cadences,
             optionLabel = {
-                if (it == WrittenPractice.Cadence.WEEKLY) stringResource(R.string.plan_cadence_weekly_recommended) else cadenceLabel(it)
+                if (it == WrittenPractice.Cadence.WEEKLY) {
+                    val lessons = practice.lessonsBetween.weekly.toInt()
+                    pluralStringResource(R.plurals.plan_cadence_lessons_recommended, lessons, lessons)
+                } else {
+                    cadenceLabel(it, practice)
+                }
             },
             onPick = { if (it != shown) onChange(it) },
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            modifier = if (inList) Modifier else Modifier.bleed(LIST_ITEM_INSET),
             pending = pending,
         )
-        if (failed) SaveFailedText()
+        if (failed && !inList) SaveFailedText()
     }
 }
 
 @Composable
-private fun cadenceLabel(cadence: WrittenPractice.Cadence): String {
-    return stringResource(
+private fun cadenceLabel(
+    cadence: WrittenPractice.Cadence,
+    practice: WrittenPractice,
+): String {
+    val lessons =
         when (cadence) {
             WrittenPractice.Cadence.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            WrittenPractice.Cadence.WEEKLY -> R.string.plan_cadence_weekly
-            WrittenPractice.Cadence.BIWEEKLY -> R.string.plan_cadence_biweekly
-            WrittenPractice.Cadence.FINAL_WEEKS -> R.string.plan_cadence_final_weeks
-        },
-    )
+            WrittenPractice.Cadence.FINAL_WEEKS -> return stringResource(R.string.plan_cadence_final_weeks)
+            WrittenPractice.Cadence.WEEKLY -> practice.lessonsBetween.weekly.toInt()
+            WrittenPractice.Cadence.BIWEEKLY -> practice.lessonsBetween.biweekly.toInt()
+        }
+    return pluralStringResource(R.plurals.plan_cadence_lessons, lessons, lessons)
 }
 
 /** Whether a change saving turns [activity] on or off; null while none asks about it. */

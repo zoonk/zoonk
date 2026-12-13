@@ -152,3 +152,102 @@ describe("a mock of an exam with a choice of subject", () => {
     ).toStrictEqual([4, 0, 1, 0]);
   });
 });
+
+describe("a mock of an exam whose general part changes by specialty", () => {
+  const specialty = (name: string) => ({
+    choiceGroup: "Especialidade",
+    citation,
+    name,
+    questions: 40,
+    topics: [],
+    weight: null,
+  });
+
+  const tjpb: ExamStructure = {
+    formats: [],
+    mock: {
+      ...enemDay(1).mock!,
+      sections: [
+        { day: 1, kind: "objective", minutes: 180, name: "Prova Objetiva", questions: 60 },
+      ],
+      timeLimitMinutes: 180,
+      totalQuestions: 60,
+    },
+    rules: [],
+    subjects: [
+      { citation, name: "Português", questions: 10, topics: [], weight: null },
+      { citation, name: "Ética", onlyFor: ["Judiciária"], questions: 10, topics: [], weight: null },
+      {
+        citation,
+        name: "Lógica",
+        onlyFor: ["Contabilidade"],
+        questions: 10,
+        topics: [],
+        weight: null,
+      },
+      specialty("Judiciária"),
+      specialty("Contabilidade"),
+    ],
+  };
+
+  const candidates = ["Português", "Ética", "Lógica", "Judiciária", "Contabilidade"].flatMap(
+    (area) => bank(area, { count: 65, skills: 5 }),
+  );
+
+  /** The essay sits in the same afternoon, and the notice names the sitting after both tests. */
+  const sameSitting: ExamStructure = {
+    ...tjpb,
+    mock: {
+      ...tjpb.mock!,
+      sections: [
+        {
+          day: 1,
+          kind: "objective",
+          minutes: 300,
+          name: "Prova Objetiva e Prova Discursiva",
+          questions: 60,
+        },
+      ],
+      timeLimitMinutes: 300,
+    },
+    subjects: [
+      ...tjpb.subjects,
+      {
+        citation,
+        group: "Prova Discursiva",
+        name: "Prova Discursiva",
+        questions: null,
+        topics: [],
+        weight: null,
+      },
+    ],
+  };
+
+  function seat(choices: readonly ExamChoice[], structure = tjpb) {
+    const chosen = toChosenStructure({
+      picks: { examChoices: choices, examSubjects: [] },
+      structure,
+    });
+
+    const [full] = listMockOptions({
+      goalAreas: chosen.subjects.map(({ name }) => name),
+      structure: chosen,
+    });
+
+    if (!full) {
+      throw new Error("Expected the full mock");
+    }
+
+    const plan = planOptionMock({ candidates, option: full, structure: chosen });
+    return [full.questions, plan.sections.flatMap((section) => section.itemIds).length];
+  }
+
+  it("offers before the pick only what every candidate sits, so the mock can start", () => {
+    expect(seat([])).toStrictEqual([10, 10]);
+    expect(seat([{ group: "Especialidade", subjects: ["Contabilidade"] }])).toStrictEqual([60, 60]);
+  });
+
+  it("offers before the pick only what every candidate sits when the essay names the sitting", () => {
+    expect(seat([], sameSitting)).toStrictEqual([10, 10]);
+  });
+});

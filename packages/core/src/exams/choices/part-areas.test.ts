@@ -2,8 +2,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../../plans/create-goal-plan";
-import { getGoalPlan } from "../../plans/get-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import {
   ENGLISH,
@@ -12,7 +12,7 @@ import {
   MATH,
   choiceBlueprintFixture,
 } from "./_test-utils/choice-blueprint";
-import { chooseExamOption } from "./choose-exam-option";
+import { choosePathExamOption } from "./choose-exam-option";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TIME_ZONE = "America/Sao_Paulo";
@@ -28,7 +28,6 @@ async function setup({
   ]);
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     examBlueprintId: blueprint.id,
     kind: "exam",
     language: blueprint.language,
@@ -37,9 +36,9 @@ async function setup({
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-  await chooseExamOption({
+  await choosePathExamOption({
     goalId: goal.id,
     input: { group: FOREIGN, subjects: [ENGLISH], timeZone: TIME_ZONE },
   });
@@ -65,7 +64,7 @@ describe("the language an ENEM learner takes, in their plan's areas", () => {
 
   it("is part of the languages area, never an area of its own", async () => {
     const goal = await setup();
-    const result = await getGoalPlan(goal.id);
+    const result = await getGoalPath(goal.id);
     const areas = result.status === "ready" ? result.plan.areas : [];
 
     expect(areas.map(({ name, partOf }) => [name, partOf])).toStrictEqual([

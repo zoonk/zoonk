@@ -1,4 +1,4 @@
-import { isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { getReadingScripts, getStoredScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { segmentWords } from "@zoonk/utils/string";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
@@ -50,10 +50,6 @@ function getMatchTiles(exercise: SerializedStep) {
   };
 }
 
-function readStrings(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
-}
-
 /**
  * What an activity's learner picks and sends back as text: a pattern table's endings. Glosses in
  * the learner's own language stay out, so one that reads like a tile ("a") can't stand in for it.
@@ -68,8 +64,8 @@ function getActivityTiles(content: unknown): string[] {
   const rows = Array.isArray(fields.rows) ? fields.rows : [];
 
   return [
-    ...readStrings(fields.choices),
-    ...rows.flatMap((row) => (isJsonObject(row) ? readStrings([row.answer]) : [])),
+    ...readStringArray(fields.choices),
+    ...rows.flatMap((row) => (isJsonObject(row) ? readStringArray([row.answer]) : [])),
   ];
 }
 

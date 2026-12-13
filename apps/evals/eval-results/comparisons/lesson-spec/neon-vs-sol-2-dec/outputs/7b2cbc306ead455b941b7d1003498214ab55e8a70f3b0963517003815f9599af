@@ -1,12 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for one HR analyst learning the LGPD for their job
-      - With no SOURCES, briefs state each rule by what it says, without its article, paragraph or item number, although the lesson isn't for an exam: a brief that names any article, paragraph or item number of the LGPD is the regression, even a right one
-      - The rules are right: an employee's personal data can be processed without consent to fulfil the employment contract, to comply with a legal obligation (such as payroll reporting) or for the employer's legitimate interest; sensitive data (health, biometrics, union membership) has its own narrower list, with no legitimate interest, so a medical certificate is processed to comply with a legal obligation, not on legitimate interest
-      - Checks plan confusions an HR analyst really makes: asking consent for everything, treating sensitive data like any other, or using legitimate interest for health data
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:7b2cbc306ead455b941b7d1003498214ab55e8a70f3b0963517003815f9599af
+size 1443

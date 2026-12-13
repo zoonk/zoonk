@@ -1,11 +1,3 @@
-{
-  "caseId": "ja-eiyogaku-beginner",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a1fa2f43e5b40d08127dea28e9d55f756a424d3825010c83ef3e245ad6d6e617
+size 180

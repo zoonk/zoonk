@@ -3,25 +3,22 @@
 {
   "reminders_cancel": "dfab330f2362178954a8d22eb7a0a93a55f2b61ca8d68aa018ae435abb9e8c22",
   "reminders_change": "28820cd587270ec0ea959cf996c6d56b9f00fd216de67806e22dbf3f9408aae3",
-  "reminders_channel_description": "319bf32b02cce6f8883cced0815335d92079606ae394ffa9b8c1bd29712b7e7b",
+  "reminders_channel_description": "b522f0eb3dd3116fed53c477a21cf309343bc322394e62ea3536ca43bb62f6aa",
   "reminders_channel_name": "9c4729c07ea2ee7852fcbc42bf3ab2972a9d591962a9c426cacd415b173a40fe",
   "reminders_email": "5d77925e1bb1ddf5f0b5c8fffdde0046d70a86e9cfbeba03bd5c38a66a29b98e",
-  "reminders_email_instead": "ac5df0ad3f573fa522fc291df708e6490155a77e9f82d0c08f19577c55196ad7",
   "reminders_email_needs_account": "ca660944c04c846bb09ffe419b3f5cfec820f852b1558a6859bb338b9ff92b4d",
+  "reminders_every_day": "40e801ccc035dbc7dda1e79cf004762c6f8c7b92b454e31d473f279669155e3b",
   "reminders_not_now": "7b72b93670c30ecacd5be7ec7f99f4a5bf6b819cbce062f6eba5bbd5ca3b251c",
   "reminders_notifications_off": "e091d5dde5f351d152cb3784d8362005a03c9ebabf1d30a64ad414c9ed0776d6",
   "reminders_open_settings": "b78fbcea9a9bf0afac4d91f69566043cd66713ed3304ba90dc48a145745fb49e",
-  "reminders_permission_body": "ddfeb83175f036774a4cde6bc2b35ff0396e4a988f41d1949b2fb664a5507e71",
+  "reminders_permission_body": "917304ebd37ba8c754fadbe0d421161cc619fb87f3a87b93c155983c5e06d8db",
   "reminders_permission_continue": "75f5702b7df59f81237f0f5d97268d7cc064e4459303356cdf0bce0196c9a57b",
   "reminders_permission_title": "f6dbd6dabc1191b110f03ce8f1933db585651cdb7036e9c78fe4d39de481ecf5",
   "reminders_push": "a5d2f5bf0a6d7df325007a39410f9e85c6d2b7fddaac9535521c0d21850af6b0",
   "reminders_quiet": "b9b48fe74b275ca066fb83b3ed46e500d3dde9b6febc6a901e828f8f7e7896af",
   "reminders_remind_me": "80eed86aad52145aefc609f369592f1bb38edc2e3e616ab52f9bd2b80774baa5",
-  "reminders_row_detail": "86523a59692c0d11666b96aa474bd61d12a7e34a7bd778c07cbbadaec7cc18a9",
   "reminders_save": "037f893322600786ef0b87f08a4ca2f69da6b71b2228fa482b23f6757f7f7eb6",
   "reminders_save_failed": "c66dfd0a0a60130123778609d44d2901bdfd6ef708bb65ea3ebc698cc259aaa2",
-  "reminders_study_days_label": "613f572a3b94e84acd04de5eb8cf3f3d5636f2df804b0d106d07033d985d5ea7",
-  "reminders_study_days_open": "016e8aef73c1ed1fb1422022ff67952178b8cf33504c48e0a4581d495f860e43",
   "reminders_this_device": "311658f314c1dc368fbe8daf17e135b500d909aa8a4bba864ef7cf9912b93e72",
   "reminders_time": "159ac45b15ca3b495d7bc65c1c73b0eb650e73c3ec5596227e0fed29b8aeb747",
   "reminders_time_title": "bc37c431c9f756da5b57a3bcac15185ad0e883ae20e5830d72c6a96d4d4bd326",
@@ -33,19 +30,15 @@
     <!-- The name of the app's notification channel in Android's settings. -->
     <string name="reminders_channel_name">Lernerinnerungen</string>
     <!-- Under the channel's name in Android's settings. -->
-    <string name="reminders_channel_description">Eine Erinnerung an deinen Lerntagen, wenn du für den Tag noch nicht fertig bist.</string>
+    <string name="reminders_channel_description">Eine Erinnerung pro Tag, wenn du noch nicht gelernt hast.</string>
     <string name="reminders_remind_me">Erinnerung aktivieren</string>
-    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
-    <string name="reminders_row_detail">An deinen Lerntagen</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Benachrichtigungen für Zoonk sind deaktiviert.</string>
     <!-- [system-settings] Opens Android's notification settings for Zoonk. -->
     <string name="reminders_open_settings">Einstellungen öffnen</string>
-    <!-- Turns on email reminders when the phone's notifications are off. -->
-    <string name="reminders_email_instead">Stattdessen per E-Mail erinnern lassen</string>
     <!-- Before Android asks to allow notifications again, after the learner said no once. -->
     <string name="reminders_permission_title">Benachrichtigungen erlauben?</string>
-    <string name="reminders_permission_body">Zoonk schickt dir an deinen Lerntagen eine Erinnerung, wenn du für den Tag noch nicht fertig bist.</string>
+    <string name="reminders_permission_body">Zoonk schickt dir eine Erinnerung pro Tag, wenn du noch nicht gelernt hast.</string>
     <string name="reminders_permission_continue">Weiter</string>
     <string name="reminders_not_now">Jetzt nicht</string>
     <!-- The title of the clock that changes the reminder's time. -->
@@ -58,10 +51,6 @@
     <string name="reminders_time">Uhrzeit</string>
     <!-- Opens the list of times to pick when the study reminder goes out. -->
     <string name="reminders_change">Ändern</string>
-    <!-- Small label over the seven weekday marks on Reminders: the days the learner's plan has them study. -->
-    <string name="reminders_study_days_label">Lerntage</string>
-    <!-- Names the row of study day marks on Reminders, which opens the plan to change them, such as "Study days: Monday, Tuesday. Change them in your plan". -->
-    <string name="reminders_study_days_open">Lerntage: %1$s. Ändere sie in deinem Plan</string>
     <string name="reminders_email">E-Mail-Erinnerungen</string>
     <!-- Guests have no email address yet. -->
     <string name="reminders_email_needs_account">Konto erstellen, um E-Mail-Erinnerungen zu bekommen</string>
@@ -72,4 +61,6 @@
     <string name="reminders_use_this_device">Dieses Gerät verwenden</string>
     <string name="reminders_quiet">Pausiert, solange du weg bist. Sobald du wieder lernst, sind die Erinnerungen wieder aktiv.</string>
     <string name="reminders_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
+    <!-- Under the time a study reminder goes out: how often it does. -->
+    <string name="reminders_every_day">Jeden Tag</string>
 </resources>

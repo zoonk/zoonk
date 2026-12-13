@@ -151,6 +151,7 @@ function ErrorOutput({ run }: { run: ProgramRun }) {
 
 function OutputComparison({
   expected,
+  isNeutral,
   isStale,
   matches,
   run,
@@ -158,6 +159,7 @@ function OutputComparison({
   status,
 }: {
   expected: string | null;
+  isNeutral: boolean;
   isStale: boolean;
   matches: boolean;
   run: ProgramRun | null;
@@ -186,7 +188,7 @@ function OutputComparison({
       >
         <PrintedOutput
           difference={difference?.output}
-          hasTarget={expected !== null && !isStale}
+          hasTarget={expected !== null && !isNeutral}
           matches={matches}
           run={run}
         />
@@ -201,9 +203,42 @@ function OutputComparison({
   );
 }
 
+/** A run answers the note, which comes back only if the code or input changes again after it. */
+function RunNote({
+  changed,
+  isForOwnInput,
+  isStale,
+}: {
+  changed: "code" | "input";
+  isForOwnInput: boolean;
+  isStale: boolean;
+}) {
+  const t = useExtracted();
+
+  const note = (() => {
+    if (isStale) {
+      return changed === "input"
+        ? t("You changed the input. Run it again to see the new output.")
+        : t("You changed the code. Run it again to see the new output.");
+    }
+
+    return isForOwnInput
+      ? t("This output is for your input. Reset the input to check your answer.")
+      : null;
+  })();
+
+  return note && <p className="text-muted-foreground text-xs">{note}</p>;
+}
+
+/**
+ * `changed` is what the learner changed since the last run. A run on their own input
+ * (`isForOwnInput`) is shown as it is, never against the expected output.
+ */
 export function CodeRunnerOutput({
+  changed,
   comparesOutput,
   expectedOutput,
+  isForOwnInput,
   isRunning,
   isStale,
   language,
@@ -213,8 +248,10 @@ export function CodeRunnerOutput({
   run,
   status,
 }: {
+  changed: "code" | "input";
   comparesOutput: boolean;
   expectedOutput: string | null;
+  isForOwnInput: boolean;
   isRunning: boolean;
   isStale: boolean;
   language: ProgramLanguage;
@@ -224,7 +261,6 @@ export function CodeRunnerOutput({
   run: ProgramRun | null;
   status: string | null;
 }) {
-  const t = useExtracted();
   const expected = expectedOutput === null ? null : displayedOutput(expectedOutput);
 
   const settled = !isStale && !isRunning;
@@ -233,6 +269,7 @@ export function CodeRunnerOutput({
     <div className="@container flex flex-col gap-3">
       <OutputComparison
         expected={expected}
+        isNeutral={isStale || isForOwnInput}
         isStale={isStale}
         matches={matches}
         run={run}
@@ -240,11 +277,8 @@ export function CodeRunnerOutput({
         status={status}
       />
 
-      {/* A run answers the note, which comes back only if the code changes again after it. */}
-      {isStale && run && !isRunning && (
-        <p className="text-muted-foreground text-xs">
-          {t("You changed the code. Run it again to see the new output.")}
-        </p>
+      {run && !isRunning && (
+        <RunNote changed={changed} isForOwnInput={isForOwnInput} isStale={isStale} />
       )}
 
       {problem && (

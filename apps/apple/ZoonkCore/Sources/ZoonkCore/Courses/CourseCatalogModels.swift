@@ -115,8 +115,12 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   public var supportsEditions: Bool? = nil
   /// The course's published editions in every language, itself included.
   public let editions: [CourseEdition]
+  public var estimatedMinutes: Int
+  public var lessonCount: Int
   /// The page's example plan; nil for a learner's private course.
   public let examplePlan: CoursePlanExample?
+  /// An exam's course: its page gets the learner ready for that exam.
+  public var isExam = false
   public let generationStatus: CatalogGenerationStatus
   public let id: String
   public let imageURL: URL?
@@ -144,7 +148,10 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     description: String?,
     supportsEditions: Bool? = nil,
     editions: [CourseEdition],
+    estimatedMinutes: Int,
+    lessonCount: Int,
     examplePlan: CoursePlanExample?,
+    isExam: Bool = false,
     generationStatus: CatalogGenerationStatus,
     id: String,
     imageURL: URL?,
@@ -165,7 +172,10 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     self.description = description
     self.supportsEditions = supportsEditions
     self.editions = editions
+    self.estimatedMinutes = estimatedMinutes
+    self.lessonCount = lessonCount
     self.examplePlan = examplePlan
+    self.isExam = isExam
     self.generationStatus = generationStatus
     self.id = id
     self.imageURL = imageURL
@@ -260,12 +270,10 @@ public struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
 }
 
 public struct CourseOutlineLesson: Codable, Equatable, Identifiable, Sendable {
-  public let estimatedMinutes: Int
   public let id: String
   public let title: String
 
-  public init(estimatedMinutes: Int, id: String, title: String) {
-    self.estimatedMinutes = estimatedMinutes
+  public init(id: String, title: String) {
     self.id = id
     self.title = title
   }
@@ -377,7 +385,6 @@ public struct CatalogLesson: Decodable, Equatable, Sendable {
   }
 
   public let description: String
-  public let estimatedMinutes: Int
   /// Nil until the lesson is written.
   public let firstScreen: FirstScreen?
   public let id: String
@@ -387,14 +394,12 @@ public struct CatalogLesson: Decodable, Equatable, Sendable {
 
   public init(
     description: String,
-    estimatedMinutes: Int,
     firstScreen: FirstScreen?,
     id: String,
     summary: LessonSummary?,
     title: String
   ) {
     self.description = description
-    self.estimatedMinutes = estimatedMinutes
     self.firstScreen = firstScreen
     self.id = id
     self.summary = summary

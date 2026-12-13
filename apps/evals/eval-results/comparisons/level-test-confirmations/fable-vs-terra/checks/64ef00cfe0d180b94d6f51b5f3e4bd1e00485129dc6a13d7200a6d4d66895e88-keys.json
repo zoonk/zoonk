@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-en-a1-retake",
-  "costUsd": 0.009624,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:59b467d7ec765bba7134d704b8674f1b356527b0b38a303f6a482c7df99e7914
+size 165

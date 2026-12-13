@@ -1,5 +1,5 @@
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { daysBetween } from "../../plans/planner/plan-calendar";
+import { daysBetween } from "../../plans/path/plan-date";
 
 const QUIET_AFTER_DAYS = 7;
 

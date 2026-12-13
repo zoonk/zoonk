@@ -7,9 +7,7 @@ import { getGoalLimit } from "@/lib/goals/goal-limit-reason";
 import {
   CHAPTER_PARAM,
   COURSE_START_ERROR_PARAM,
-  MINUTES_PARAM,
   getCourseStartHref,
-  readDailyMinutes,
 } from "@/lib/public/public-hrefs";
 import {
   COURSE_LIST_CACHE_TAG,
@@ -21,7 +19,7 @@ import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
 import { getCourseQuickTestMinutes } from "@zoonk/core/goals/course-quick-test";
 import { resolveCourseStartLanguage } from "@zoonk/core/goals/resolve-course-start-language";
-import { findCourseGoalStart } from "@zoonk/core/goals/start-course-goal";
+import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import { getSession } from "@zoonk/core/users/get-session";
 import { type GoalLimitReason } from "@zoonk/learn/onboarding/onboarding-actions";
@@ -117,7 +115,7 @@ async function loadCourseStart(courseId: string, language: string) {
       (found) => found && { ...found, quickTestMinutes: getCourseQuickTestMinutes(found) },
     ),
     listPublishedCourseEditions({ courseId }),
-    findCourseGoalStart(courseId),
+    findCoursePathStart(courseId),
     findGoalStartLimit(),
   ]);
 
@@ -149,7 +147,7 @@ async function FreshCourseStart({ locale, ...view }: CourseStartViewProps & { lo
   await connection();
 
   const [existing, limit] = await Promise.all([
-    findCourseGoalStart(view.screen.course.id),
+    findCoursePathStart(view.screen.course.id),
     findGoalStartLimit(),
   ]);
 
@@ -185,13 +183,8 @@ async function CourseStartContent({ params, searchParams }: Props) {
     });
   }
 
-  const dailyMinutes = readDailyMinutes(query[MINUTES_PARAM]);
-
   if (start.kind === "edition") {
-    redirect({
-      href: getCourseStartHref({ courseId: start.edition.id, minutes: dailyMinutes }),
-      locale: lang,
-    });
+    redirect({ href: getCourseStartHref({ courseId: start.edition.id }), locale: lang });
   }
 
   const chapterId = start.kind === "same" ? readParam(query[CHAPTER_PARAM]) : null;
@@ -207,7 +200,6 @@ async function CourseStartContent({ params, searchParams }: Props) {
       title: item.title,
     })),
     course: { id: course.id, quickTestMinutes: course.quickTestMinutes, title: course.title },
-    dailyMinutes,
     initialFailure: toLimitFailure(limit) ?? toFailure(readParam(query[COURSE_START_ERROR_PARAM])),
     languageNote:
       start.kind === "learnerLanguage"

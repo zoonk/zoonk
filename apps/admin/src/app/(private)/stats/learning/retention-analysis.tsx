@@ -9,7 +9,11 @@ import { type StatsPeriod } from "../_utils/stats-period";
 /** Signup weeks are UTC dates, so they're shown in UTC to name the same Monday everywhere. */
 
 export async function RetentionAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const rows = await getSignupRetention(statsPeriod.current.start, statsPeriod.current.end);
+  const rows = await getSignupRetention(
+    statsPeriod.current.start,
+    statsPeriod.current.end,
+    statsPeriod.timeZone,
+  );
 
   return (
     <AdminAnalysisTable description="Learners who signed up each week and were active exactly 1, 7 and 30 days later (any finished activity or study time). A day counts only once it has passed, so young cohorts show a dash instead of a false zero.">

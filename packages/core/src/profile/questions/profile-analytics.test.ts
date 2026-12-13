@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { trackServerEvent } from "../../analytics/server";
-import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
+import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { profileAnswerInputSchema } from "./profile-question-contract";
 
@@ -140,8 +140,8 @@ describe("profile write analytics", () => {
       input: profileAnswerInputSchema.parse({ answer: { declined: true }, question: "watch" }),
     } as const;
 
-    await answerOnboardingQuestion(request);
-    await answerOnboardingQuestion(request);
+    await answerPathOnboardingQuestion(request);
+    await answerPathOnboardingQuestion(request);
     await flush();
 
     expect(events("Profile Question Saved")).toStrictEqual([
@@ -194,8 +194,8 @@ describe("profile write analytics", () => {
       input: { forever: false, question: "skipProfile" },
     } as const;
 
-    await answerOnboardingQuestion(request);
-    await answerOnboardingQuestion(request);
+    await answerPathOnboardingQuestion(request);
+    await answerPathOnboardingQuestion(request);
     await flush();
 
     expect(events("Profile Questions Skipped")).toStrictEqual([
@@ -220,7 +220,7 @@ describe("profile write analytics", () => {
       locale: "en",
     });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { forever: false, question: "skipProfile" },
     });

@@ -4,7 +4,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { getGoalPlacement } from "./get-goal-placement";
@@ -64,7 +64,6 @@ describe("the Focus test ranking acceptance examples", () => {
     { expected: "Other", source: "learner" },
   ])("uses the incumbent margin only for a $source focus", async ({ expected, source }) => {
     const { goal, items, plan, subjectOf, user } = await examTestGoalFixture({
-      coveredShare: 0.5,
       goal: { ...PLAN_SHOWN, timezone: "UTC" },
       subjects: [
         { name: "Target", questions: 100 },

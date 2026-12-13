@@ -55,7 +55,15 @@ function CheckpointVisit({ buddy, checkpoint, continueHref, soundsEnabled }: Che
     };
   }, [blockId, router, sessionId]);
 
-  const hrefs = useMemo(() => ({ continue: continueHref, exit: "/today" }), [continueHref]);
+  const hrefs = useMemo(
+    () => ({
+      challenge: (planItemId: string) => `/challenge/${planItemId}`,
+      continue: continueHref,
+      exit: "/today",
+    }),
+    [continueHref],
+  );
+
   const waiting = useReadAgainAfterWrites(checkpoint);
 
   if (waiting) {

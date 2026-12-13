@@ -2,7 +2,6 @@
 
 import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import { type StepStreamMessage } from "@zoonk/core/workflows/steps";
-import { createParser } from "eventsource-parser";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { getWorkflowAuthHeaders } from "./auth-headers";
 
@@ -54,7 +53,15 @@ export function useGenerationEvents({
         const url = `${getBrowserApiUrl()}/v1/generations/${encodeURIComponent(runId)}/events?${query}`;
         const headers = await getWorkflowAuthHeaders();
 
-        const response = await fetch(url, { headers, signal: controller.signal });
+        const [response, { createParser }] = await Promise.all([
+          fetch(url, { headers, signal: controller.signal }),
+          import("eventsource-parser"),
+        ]);
+
+        // A connection closed while its parser loaded must not answer for the run that replaced it.
+        if (controller.signal.aborted) {
+          return;
+        }
 
         if (!response.ok) {
           onErrorEvent(response.status);
@@ -96,7 +103,7 @@ export function useGenerationEvents({
 
         onCompleteEvent(runId);
       } catch (error) {
-        if (error instanceof Error && error.name !== "AbortError") {
+        if (!controller.signal.aborted && error instanceof Error && error.name !== "AbortError") {
           onErrorEvent();
         }
       }

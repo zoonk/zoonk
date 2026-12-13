@@ -50,6 +50,7 @@ export async function sendNativeAuthRequest({
     }),
   );
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A body that isn't JSON is carried as null; the status decides the failure.
   const responseBody: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {

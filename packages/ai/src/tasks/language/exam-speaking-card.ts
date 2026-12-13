@@ -21,6 +21,7 @@ import {
  * Not GPT-6 Luna, though cheaper: it wrote the learner's summary, role or a photo's alt in the
  * exam's language, such as a Brazilian learner's Goethe summary in German. Gemini 4 Hydrogen scored
  * 9.03 to Terra's 9.40 (18 Nov 2026), with a 31 s p95 against 17 s, at $27.87/1k against $4.06/1k.
+ * Haiku 5.5 scored 8.15 at $1.64/1k on 13 cases × 2 runs (9 Dec 2026), well below Terra.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
@@ -58,14 +59,18 @@ const TOPIC_AREAS = [
 /** Each photo is drawn, so code keeps the first five rather than paying for more. */
 const MAX_PHOTOS = 5;
 
+type Stimulus = GenerateExamSpeakingCardParams["task"]["stimulus"];
+
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the card before the script that runs it. */
-const cardOutputSchema = z.object({
+const cardSchema = z.object({
   instructions: z.array(z.string()),
   prompts: z.array(z.string()),
-  text: z.object({ title: z.string(), body: z.string() }).nullable(),
-  table: z
-    .object({ title: z.string(), columns: z.array(z.string()), rows: z.array(z.array(z.string())) })
-    .nullable(),
+  text: z.object({ title: z.string(), body: z.string() }),
+  table: z.object({
+    title: z.string(),
+    columns: z.array(z.string()),
+    rows: z.array(z.array(z.string())),
+  }),
   photos: z.array(z.object({ scene: z.string(), alt: z.string() })),
   summary: z.string(),
   character: z.object({ name: z.string(), role: z.string(), place: z.string() }),
@@ -75,7 +80,23 @@ const cardOutputSchema = z.object({
 });
 /* oxlint-enable eslint/sort-keys */
 
-export type ExamSpeakingCardOutput = z.infer<typeof cardOutputSchema>;
+type Card = z.infer<typeof cardSchema>;
+type Material = "photos" | "table" | "text";
+
+/** Only the material the task's stimulus needs is asked for, so no card writes material it drops. */
+function cardOutputSchema(stimulus: Stimulus) {
+  return cardSchema.omit({
+    ...(stimulus !== "text" && { text: true }),
+    ...(stimulus !== "data" && { table: true }),
+    ...(stimulus !== "photos" && { photos: true }),
+  });
+}
+
+export type ExamSpeakingCardOutput = Omit<Card, Material> & {
+  photos: Card["photos"];
+  table: Card["table"] | null;
+  text: Card["text"] | null;
+};
 
 type PreviousCard = Pick<
   ExamSpeakingCardOutput,
@@ -149,21 +170,23 @@ function buildUserPrompt(params: GenerateExamSpeakingCardParams): string {
   `;
 }
 
-/** Only the material the task uses stays: a task without photos gets none drawn. */
+/** Material the task has no stimulus for stays empty. */
 function repairCard({
   card,
   stimulus,
 }: {
-  card: ExamSpeakingCardOutput;
-  stimulus: GenerateExamSpeakingCardParams["task"]["stimulus"];
+  card: unknown;
+  stimulus: Stimulus;
 }): ExamSpeakingCardOutput {
-  const repaired = cardOutputSchema.parse(mapJsonStrings(card, replaceEmDashes));
+  const repaired: Omit<Card, Material> & Partial<Pick<Card, Material>> = cardOutputSchema(
+    stimulus,
+  ).parse(mapJsonStrings(card, replaceEmDashes));
 
   return {
     ...repaired,
-    photos: stimulus === "photos" ? repaired.photos.slice(0, MAX_PHOTOS) : [],
-    table: stimulus === "data" ? repaired.table : null,
-    text: stimulus === "text" ? repaired.text : null,
+    photos: repaired.photos?.slice(0, MAX_PHOTOS) ?? [],
+    table: repaired.table ?? null,
+    text: repaired.text ?? null,
   };
 }
 
@@ -173,6 +196,7 @@ export async function generateExamSpeakingCard(params: GenerateExamSpeakingCardP
   const systemPrompt = buildSystemPrompt(params);
   const userPrompt = buildUserPrompt(params);
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+  const schema = cardOutputSchema(params.task.stimulus);
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
@@ -180,7 +204,7 @@ export async function generateExamSpeakingCard(params: GenerateExamSpeakingCardP
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: cardOutputSchema }),
+        output: Output.object({ schema }),
         prompt: userPrompt,
         providerOptions,
         reasoning,

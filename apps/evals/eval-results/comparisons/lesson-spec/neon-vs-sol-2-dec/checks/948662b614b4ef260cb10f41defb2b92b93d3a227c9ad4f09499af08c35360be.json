@@ -1,12 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "visual-en-contour-lines",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 3,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b80e716155f9bad725a197abfb8d9162b75ac7ec3e81637c25e9bba28ba30263
+size 210

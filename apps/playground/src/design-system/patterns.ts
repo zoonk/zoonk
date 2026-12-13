@@ -12,9 +12,9 @@ export const PATTERNS: readonly Pattern[] = [
       "A second paragraph, or the same fact twice on a screen.",
       "How Zoonk picks, counts, saves or schedules, where the learner needs what they get.",
       "A caveat on the screen where the learner decides to start: say it where and when it applies.",
-      "A button that names the next screen, a duration or a consequence (Continue to daily time).",
+      "A button that names the next screen, a duration or a consequence (Continue to reminders).",
       "A count or a system state shown because we have it (Questions on 2 of 18 subjects).",
-      "A word no earlier screen taught (sitting, checked, daily time).",
+      "A word no earlier screen taught (sitting, checked, capsule).",
     ],
     follow: [
       "The title says the screen's one message: what the learner gets or does here. One thing leads; everything else supports it or leaves.",
@@ -143,7 +143,7 @@ export const PATTERNS: readonly Pattern[] = [
     follow: [
       "One big number per block (`BigQuantity`), its unit small and muted.",
       "Under it a meter of parts sized by what they measure (`MeterParts`): progress blue, the learner's place as a blue ring, a kind in its hue, the rest on the track.",
-      "The day's blocks are equal parts (`DayMeter`), the same meter on Today and at every block's end inside a session, where only the block just finished fills.",
+      "A set's stops are equal parts (`SetMeter`), the same meter on Today and over a task: done filled, the next a ring that fills as it's answered, later ones on the track.",
       "At a task's end, under its title (`MomentHeader`), `MomentReadouts`: the score and the Brain Power earned (`BrainPowerReadout`, its violet number large and its words small).",
     ],
     id: "readouts",

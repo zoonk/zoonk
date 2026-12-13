@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-ar-letters",
-  "costUsd": 0,
-  "criteria": [
-    "accuracy"
-  ],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f97e668cf0d83c000215e909a47a24ffcec61c7c7c2b56e6cdf9fc14a18cfe04
+size 218

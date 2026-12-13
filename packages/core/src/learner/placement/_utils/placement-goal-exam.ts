@@ -15,7 +15,7 @@ import {
   type PlanSettings,
   parsePlanGraph,
   parsePlanSettings,
-} from "../../../plans/planner/plan-state";
+} from "../../../plans/path/plan-state";
 import { getKnownSubjects, getOwnLevel } from "../placement-contract";
 import { isOwnMaterialTest } from "../placement-material";
 import { getPlacementQuickFormat } from "../placement-quick-format";
@@ -41,10 +41,7 @@ export async function loadGoalExam(goalId: string, tx: TransactionClient) {
     tx,
     () => tx.goal.findUnique({ include: { examBlueprint: true }, where: { id: goalId } }),
     () =>
-      tx.plan.findUnique({
-        select: { coveredShare: true, graph: true, id: true, settings: true },
-        where: { goalId },
-      }),
+      tx.plan.findUnique({ select: { graph: true, id: true, settings: true }, where: { goalId } }),
   );
 
   const goal = storedGoal && (await toLearnerExamGoal(storedGoal, tx));

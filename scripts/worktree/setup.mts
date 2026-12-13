@@ -2,6 +2,7 @@
 // it imports may come from node_modules.
 import { realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { startLoadRecorder } from "../dev/load-record.mts";
 import { generatePrismaClient } from "../dev/prisma-generate.mts";
 import { getPnpmCommand } from "../dev/process.mts";
 import { configureAndroidDebugSigning } from "./android-debug-signing.mts";
@@ -57,6 +58,29 @@ function installDependencies(): Promise<string> {
     command: pnpm.command,
     cwd: worktree,
   });
+}
+
+async function setUpGitLfs(): Promise<void> {
+  const installed = await run({ args: ["lfs", "version"], command: "git", cwd: worktree }).then(
+    () => true,
+    () => false,
+  );
+
+  if (!installed) {
+    log(
+      "Git LFS isn't installed, so saved eval results stay pointers. Install it (brew install git-lfs) before running evals.",
+    );
+
+    return;
+  }
+
+  await run({ args: ["lfs", "install", "--local"], command: "git", cwd: worktree }).catch(
+    (error: unknown) => {
+      log(
+        `Git LFS couldn't set up this checkout, so pushes may leave saved eval results behind: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    },
+  );
 }
 
 async function cleanUpRemovedWorktrees(source: URL): Promise<void> {
@@ -134,6 +158,7 @@ async function main(): Promise<void> {
 
   const primary = realpathSync(dirname(commonDirectory));
   copyEnvironment({ primary, worktree });
+  await setUpGitLfs();
   configureAndroidDebugSigning(worktree);
   const sdkLocation = writeAndroidSdkLocation({ worktree });
 
@@ -169,6 +194,7 @@ async function main(): Promise<void> {
   if (!process.env.CI) {
     // Each new worktree makes room for itself by clearing what idle ones left behind.
     startSweep();
+    startLoadRecorder();
   }
 
   log(`Ready in ${((performance.now() - started) / 1000).toFixed(2)}s.`);

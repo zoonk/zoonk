@@ -1,11 +1,16 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 import buddyInAsk from "./rules/buddy-in-ask.js";
+import callerSlotWins from "./rules/caller-slot-wins.js";
+import disableReason from "./rules/disable-reason.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
 import motionReducedForm from "./rules/motion-reduced-form.js";
+import noAppDatabase from "./rules/no-app-database.js";
+import noBareHookWait from "./rules/no-bare-hook-wait.js";
 import noCurrentPromptVersion from "./rules/no-current-prompt-version.js";
 import noCustomRetry from "./rules/no-custom-retry.js";
 import noDynamicTranslationKey from "./rules/no-dynamic-translation-key.js";
+import noEffectNavigation from "./rules/no-effect-navigation.js";
 import noGetExtractedInPromise from "./rules/no-get-extracted-in-promise.js";
 import noHandMadeFold from "./rules/no-hand-made-fold.js";
 import noHandMadeFormat from "./rules/no-hand-made-format.js";
@@ -17,8 +22,11 @@ import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
+import noPromptWording from "./rules/no-prompt-wording.js";
+import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
 import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
+import noWorkflowAiTask from "./rules/no-workflow-ai-task.js";
 import oneAnswerOption from "./rules/one-answer-option.js";
 import oneGlyphButton from "./rules/one-glyph-button.js";
 import oneQuestionActionBar from "./rules/one-question-action-bar.js";
@@ -26,6 +34,7 @@ import oneSoundPlayer from "./rules/one-sound-player.js";
 import oneStage from "./rules/one-stage.js";
 import paddingAroundMultilineStatements from "./rules/padding-around-multiline-statements.js";
 import shortcutKeys from "./rules/shortcut-keys.js";
+import staticFailureOperation from "./rules/static-failure-operation.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
 import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
@@ -36,12 +45,19 @@ export default eslintCompatPlugin({
   meta: { name: "zoonk" },
   rules: {
     "buddy-in-ask": buddyInAsk,
+    "caller-slot-wins": callerSlotWins,
+    "disable-reason": disableReason,
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
     "motion-reduced-form": motionReducedForm,
+    "no-app-database": noAppDatabase,
+    "no-prompt-wording": noPromptWording,
+    "no-bare-hook-wait": noBareHookWait,
+    "no-workflow-ai-task": noWorkflowAiTask,
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
     "no-dynamic-translation-key": noDynamicTranslationKey,
+    "no-effect-navigation": noEffectNavigation,
     "no-get-extracted-in-promise": noGetExtractedInPromise,
     "no-hand-made-fold": noHandMadeFold,
     "no-hand-made-format": noHandMadeFormat,
@@ -51,6 +67,7 @@ export default eslintCompatPlugin({
     "no-instant-opt-out": noInstantOptOut,
     "no-page-top-spacing": noPageTopSpacing,
     "no-plus-badge": noPlusBadge,
+    "no-silent-catch": noSilentCatch,
     "no-official-exam-text": noOfficialExamText,
     "no-object-params-in-cache": noObjectParamsInCache,
     "no-t-function-as-argument": noTFunctionAsArgument,
@@ -61,6 +78,7 @@ export default eslintCompatPlugin({
     "one-sound-player": oneSoundPlayer,
     "one-stage": oneStage,
     "shortcut-keys": shortcutKeys,
+    "static-failure-operation": staticFailureOperation,
     "story-not-dialog": storyNotDialog,
     "padding-around-multiline-statements": paddingAroundMultilineStatements,
     "tailwind-canonical-classes": tailwindCanonicalClasses,

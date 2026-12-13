@@ -1,66 +1,116 @@
 "use client";
 
 import { type NoSitting } from "@zoonk/core/plans/plan-view-contract";
-import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
-import {
-  type OnboardingAnswerInput,
-  type OnboardingDateProblem,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { getTargetDateBounds } from "@zoonk/core/plans/target-date-bounds";
+import { type OnboardingDateProblem } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { Input, InputError } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useFormatIsoDate, useTodayInZone } from "../../_utils/iso-date";
-import { useSentenceSpace } from "../../_utils/locale";
+import { useAppLocale } from "../../_utils/locale";
 import { NoSittingWords } from "../../plan/notice-day";
+import { ChoiceList } from "../choice-list";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
-type StepProps = {
-  onAnswer: (input: OnboardingAnswerInput) => void;
-  pending: boolean;
-  subject: string;
-};
+type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean; subject: string };
 
-type DateStepProps = StepProps & { passedNote: string | null };
+type FoundExamDays = { choices: string[]; days: string[]; estimated: boolean };
 
-function ExamDateStep({
-  exam,
+function SittingChoiceStep({
+  choices,
+  estimated,
+  initialDate,
   onAnswer,
   onOtherDate,
-  passedNote,
   pending,
   subject,
-}: DateStepProps & { exam: { days: string[]; estimated: boolean }; onOtherDate: () => void }) {
+}: StepProps & {
+  choices: string[];
+  estimated: boolean;
+  initialDate: string | null;
+  onOtherDate: () => void;
+}) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
-  const [first = "", second] = exam.days;
-  const space = useSentenceSpace();
-  const date = formatDate(first);
+
+  const [picked, setPicked] = useState(
+    initialDate && choices.includes(initialDate) ? initialDate : (choices[0] ?? null),
+  );
 
   return (
     <StepForm
-      description={[
-        passedNote,
-        exam.estimated && t("This is the expected date until the notice confirms it."),
-      ]
-        .filter(Boolean)
-        .join(space)}
+      canContinue={picked !== null}
+      description={
+        estimated
+          ? t(
+              "These are the expected dates until the notice confirms them. You take the exam on one of them.",
+            )
+          : t("This exam is held several times a year. You take it on one of these dates.")
+      }
+      onContinue={() => picked && onAnswer({ question: "targetDate", targetDate: picked })}
+      onSkip={onOtherDate}
+      pending={pending}
+      skipIcon={<CalendarIcon aria-hidden="true" />}
+      skipLabel={t("Another date")}
+      subject={subject}
+      title={t("Which date is yours?")}
+    >
+      <ChoiceList
+        choices={choices.map((date) => ({
+          label: formatDate(date, "row", { year: "always" }),
+          value: date,
+        }))}
+        label={t("Exam date")}
+        onChange={setPicked}
+        readOnly={pending}
+        value={picked}
+      />
+    </StepForm>
+  );
+}
+
+function FoundDateStep({
+  exam,
+  onAnswer,
+  onOtherDate,
+  pending,
+  subject,
+  today,
+}: StepProps & { exam: FoundExamDays; onOtherDate: () => void; today: string }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const [first = ""] = exam.days;
+
+  return (
+    <StepForm
+      description={
+        exam.estimated ? t("This is the expected date until the notice confirms it.") : undefined
+      }
       onContinue={() => onAnswer({ question: "targetDate", targetDate: first })}
       onSkip={onOtherDate}
       pending={pending}
       skipIcon={<CalendarIcon aria-hidden="true" />}
       skipLabel={t("Another date")}
       subject={subject}
-      title={
-        second === undefined
-          ? t("Your exam is on {date}", { date })
-          : t("Your exam is on {date} (and {second})", { date, second: formatDate(second) })
-      }
-    />
+      title={t(
+        "{count, plural, one {Is this your exam date?} other {Are these your exam dates?}}",
+        { count: exam.days.length },
+      )}
+    >
+      <div className="flex flex-wrap gap-3">
+        {exam.days.map((day) => (
+          <DateLeaf isoDate={day} key={day} locale={locale} size="page" today={today} />
+        ))}
+      </div>
+    </StepForm>
   );
 }
 
+/** An exam's day: the one its calendar gives, to confirm, or the learner's own. */
 export function DateStep({
   booked,
   dateProblem,
@@ -72,36 +122,33 @@ export function DateStep({
   /** An exam the learner books their own day for: not having booked it yet is the other answer. */
   booked: boolean;
   dateProblem: OnboardingDateProblem | null;
-  exam: { days: string[]; estimated: boolean } | null;
+  exam: FoundExamDays | null;
   initialDate: string | null;
   timeZone: string | null;
 }) {
-  const t = useExtracted();
-  const formatDate = useFormatIsoDate();
   const today = useTodayInZone(timeZone);
-  const gone = dateProblem?.kind === "passed" || dateProblem?.kind === "today";
-  const kept = gone ? null : initialDate;
-
-  const passedNote =
-    gone && initialDate
-      ? t(
-          "{when, select, today {Your date is today, so there are no days left to plan.} other {Your date, {date}, has passed.}}",
-          { date: formatDate(initialDate, "sentence"), when: dateProblem.kind },
-        )
-      : null;
 
   const [otherDate, setOtherDate] = useState(
-    () => !exam || (kept !== null && kept !== exam.days[0]),
+    () =>
+      !exam ||
+      (initialDate !== null && initialDate !== exam.days[0] && !exam.choices.includes(initialDate)),
   );
+
+  if (exam && !otherDate && exam.choices.length > 1) {
+    return (
+      <SittingChoiceStep
+        {...props}
+        choices={exam.choices}
+        estimated={exam.estimated}
+        initialDate={initialDate}
+        onOtherDate={() => setOtherDate(true)}
+      />
+    );
+  }
 
   if (exam && !otherDate) {
     return (
-      <ExamDateStep
-        {...props}
-        exam={exam}
-        onOtherDate={() => setOtherDate(true)}
-        passedNote={passedNote}
-      />
+      <FoundDateStep {...props} exam={exam} onOtherDate={() => setOtherDate(true)} today={today} />
     );
   }
 
@@ -109,9 +156,8 @@ export function DateStep({
     <DateFieldStep
       {...props}
       booked={booked}
-      initialDate={kept}
+      initialDate={initialDate}
       noSitting={dateProblem?.kind === "noSitting" ? dateProblem : null}
-      passedNote={passedNote}
       today={today}
     />
   );
@@ -124,11 +170,10 @@ function DateFieldStep({
   initialDate,
   noSitting,
   onAnswer,
-  passedNote,
   pending,
   subject,
   today,
-}: DateStepProps & {
+}: StepProps & {
   booked: boolean;
   initialDate: string | null;
   noSitting: NoSitting | null;
@@ -154,15 +199,14 @@ function DateFieldStep({
   return (
     <StepForm
       canContinue={!passed}
-      description={passedNote ?? undefined}
       onContinue={() =>
         onAnswer({ question: "targetDate", targetDate: date > today ? date : null })
       }
       onSkip={() => onAnswer({ question: "targetDate", targetDate: null })}
       pending={pending}
-      skipLabel={booked ? t("Not booked yet") : undefined}
+      skipLabel={booked ? t("Not booked yet") : t("I don't know yet")}
       subject={subject}
-      title={booked ? t("When is your exam?") : t("Is there a date you're aiming for?")}
+      title={t("When is your exam?")}
     >
       <div className="flex flex-col gap-2">
         <Label htmlFor={inputId}>{t("Date")}</Label>

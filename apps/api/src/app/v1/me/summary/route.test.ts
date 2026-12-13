@@ -13,7 +13,7 @@ describe("GET /v1/me/summary consent", () => {
     vi.useRealTimers();
   });
 
-  it("returns an estimated exam date and its days left in the public goal summary", async () => {
+  it("returns the exam date in the public goal summary", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-01T01:30:00Z"));
 
@@ -36,8 +36,7 @@ describe("GET /v1/me/summary consent", () => {
     const body = learnerSummaryResponseSchema.parse(await response.json());
 
     expect(body.summary.goals.find((item) => item.id === goal.id)).toMatchObject({
-      daysLeft: 1,
-      targetDateEstimated: true,
+      examDate: "2026-11-01",
     });
   });
 

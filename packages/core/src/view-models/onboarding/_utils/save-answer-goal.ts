@@ -8,7 +8,7 @@ import { saveMetadataInTransaction } from "../../../goals/_utils/goal-metadata";
 import { oweGoalCurriculumRebuild } from "../../../goals/goal-rebuild-follow-up";
 import { getPlacementPreparation } from "../../../learner/placement/_utils/placement-preparation";
 import { oweExamCountryResearch } from "../../../library/exams/exam-country";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 import { getAnsweredQuestions } from "../onboarding-steps";
 

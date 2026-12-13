@@ -1,9 +1,11 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "sacar buena nota en el TOEFL";
+
 export const es: ExampleSet = {
   career: {
-    goal: "convertirme en analista de datos en 6 meses",
-    name: "Analista de datos en 6 meses",
+    goal: "convertirme en analista de datos",
+    name: "Analista de datos",
     skipped: "SQL básico",
     topics: [
       { lessons: 6, title: "JOINs en SQL" },
@@ -14,38 +16,15 @@ export const es: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      {
-        detail: "Repaso de lo que más viene",
-        kind: "review",
-        minutes: 6,
-        title: "Ecuaciones de primer grado",
-      },
-      {
-        detail: "Comprensión lectora",
-        kind: "practice",
-        minutes: 7,
-        title: "Preguntas de inferencias",
-      },
-      { detail: "Repaso de lo que más viene", kind: "review", minutes: 4, title: "Proporciones" },
-      { detail: "Redacción indirecta", kind: "lesson", minutes: 8, title: "Concordancia" },
-    ],
-    goal: (month) => `estudiar para el EXANI-II de ${month}`,
+    goal: "estudiar para el EXANI-II",
     headline: "Pasar el EXANI-II",
-    mock: {
-      firm: ["Inferencias", "Concordancia", "Ecuaciones"],
-      mistakes: 8,
-      name: "EXANI-II",
-      review: ["Proporciones", "Estequiometría"],
-      scores: [
-        { label: "Pensamiento matemático", range: "1060–1120" },
-        { label: "Comprensión lectora", range: "1100–1160" },
-      ],
-      total: "1080–1140",
+    label: "EXANI-II",
+    lessons: {
+      next: "Porcentajes",
+      title: "Proporciones",
+      titles: ["Qué es una razón", "Regla de tres directa", "Regla de tres inversa"],
     },
-    // The UANL's sittings; each university sets its own.
-    sittings: ["2026-11-07"],
-    timeZone: "America/Monterrey",
+    more: [WRITING_GOAL, "aprobar las oposiciones a maestro"],
     topics: [
       "Ecuaciones",
       "Inferencias",
@@ -82,5 +61,13 @@ export const es: ExampleSet = {
     laterChapters: 7,
     name: "Física cuántica desde cero",
     subjects: "Física cuántica, historia del arte, cómo funciona la bolsa de valores",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "Speaking",
+      title: "Writing del TOEFL",
+      titles: ["Cómo leer la consigna", "Ordenar tus ideas", "Conectores que suman puntos"],
+    },
   },
 };

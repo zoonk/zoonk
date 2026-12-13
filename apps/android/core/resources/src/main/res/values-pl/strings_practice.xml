@@ -8,7 +8,6 @@
   "practice_done_review": "1ed13b519da905b3fb4656fb564c9efe801fa340b0771ba53aa90bb7f02edbec",
   "practice_done_title": "77addb99a3e2b45e3e59c989ad7771ae1d062cfc6ad2bddbdf9ab0faba6e9a1b",
   "practice_finish": "4766a2dc3852a7b8dcd2cf53d2e0d73287b3953a60e03b11fc45722807670261",
-  "practice_finish_now": "acbf7f9b2c8d89efafcb5915f00a3921343952073618a20ca041995d94db4f24",
   "practice_finish_ready_detail": "3e344f92fee2f266a78b440843498b52cfec88e58373512998be91c220e32709",
   "practice_finish_ready_title": "2fa7e45f6756edae65197e01da7cecd532699c33220887a08ab589c0c4de5139",
   "practice_leave_saved": "88537234695c5c03a12ce9b37b67b964752b08a5b5d1ab8db5b724227a6a8e57",
@@ -36,7 +35,6 @@
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Dalej</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
-    <string name="practice_finish_now">Zakończ z tymi odpowiedziami</string>
     <string name="practice_undo">Cofnij</string>
     <string name="practice_undo_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
     <string name="practice_count">%1$d z %2$d</string>

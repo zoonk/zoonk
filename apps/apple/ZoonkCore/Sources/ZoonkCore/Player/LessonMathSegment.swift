@@ -142,10 +142,29 @@ private struct MathSpan {
 
     let isClose =
       !isCurrencySign(text, index) && !isWhitespace(text, index - 1)
-      && !isDigit(text, index + 1)
+      && !isDigit(text, index + 1) && !opensFormulaAfterPunctuation(text, index)
 
     return isClose ? index : nil
   }
+
+  /// A `$` right after a bracket, quote or dash that starts a formula of its own opens that
+  /// formula, so in `$200 ($B > 0$)` and `$5 "$x$"` the price stays text, while `$]0, 1[$` still
+  /// closes.
+  private static func opensFormulaAfterPunctuation(_ text: [Character], _ index: Int) -> Bool {
+    guard index > 0, let before = text[index - 1].unicodeScalars.first else {
+      return false
+    }
+
+    let isBeforeFormula =
+      beforeFormula.contains(before.properties.generalCategory)
+      || "\"'\u{2212}".unicodeScalars.contains(before)
+
+    return isBeforeFormula && inlineMath(text, at: index) != nil
+  }
+
+  private static let beforeFormula: Set<Unicode.GeneralCategory> = [
+    .openPunctuation, .initialPunctuation, .dashPunctuation,
+  ]
 
   private static func isDelimiter(_ text: [Character], _ index: Int) -> Bool {
     !isEscaped(text, index) && !isCurrencySign(text, index)

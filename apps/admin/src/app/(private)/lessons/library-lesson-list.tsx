@@ -10,6 +10,7 @@ import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminPagination } from "@/components/pagination";
 import { StateMark } from "@/components/state-mark";
 import { type ListedLibraryLesson, listLibraryLessons } from "@/data/lessons/list-library-lessons";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDate, toWords } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { type LibraryLessonStatus, libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
@@ -36,7 +37,8 @@ function LessonState({ lesson }: { lesson: ListedLibraryLesson }) {
   );
 }
 
-function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
+async function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
+  const timeZone = await getAdminTimeZone();
   const chapters = lesson._count.chapters;
 
   return (
@@ -63,7 +65,7 @@ function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
         <LessonState lesson={lesson} />
       </TableCell>
       <AdminTableCount count={lesson._count.steps} one="screen" />
-      <TableCell>{formatDate(lesson.updatedAt)}</TableCell>
+      <TableCell>{formatDate(lesson.updatedAt, { timeZone })}</TableCell>
     </AdminTableRow>
   );
 }

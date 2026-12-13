@@ -89,8 +89,8 @@ export async function ActivityUseAnalysis({ statsPeriod }: { statsPeriod: StatsP
   const { comparisonLabel, current, previous } = statsPeriod;
 
   const [now, before] = await Promise.all([
-    getActivityUse(current.start, current.end),
-    comparisonLabel ? getActivityUse(previous.start, previous.end) : null,
+    getActivityUse(current.start, current.end, statsPeriod.timeZone),
+    comparisonLabel ? getActivityUse(previous.start, previous.end, statsPeriod.timeZone) : null,
   ]);
 
   const compared = (before?.all.lessons ?? 0) > 0;

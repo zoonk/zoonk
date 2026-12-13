@@ -1,68 +1,14 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import { type ExamStructure, type SectionNavigation } from "./blueprint-contract";
+import { type ExamStructure } from "./blueprint-contract";
 import { type KeptFacts, keptOr } from "./blueprint-kept";
 import { toPointsScoring } from "./blueprint-points-content";
+import { toModules, toSectionDetails } from "./blueprint-section-content";
 import { toWrittenGrading } from "./blueprint-written-facts";
 import { normalizePenalty } from "./marking-penalty";
 import { findTaskSubjects } from "./written-task-subjects";
 
 type Extraction = BlueprintExtraction;
 type MockConditions = NonNullable<ExamStructure["mock"]>;
-
-function toSectionDetails({
-  id,
-  kept,
-  section,
-}: {
-  id: string;
-  kept: KeptFacts;
-  section: NonNullable<Extraction["mock"]>["sections"][number];
-}): { breakAfterMinutes?: number; navigation?: SectionNavigation; tools?: string } {
-  const breakAfterMinutes = keptOr({
-    gap: null,
-    id: `${id}.breakAfterMinutes`,
-    kept,
-    value: section.breakAfterMinutes,
-  });
-
-  const tools = keptOr({ gap: null, id: `${id}.tools`, kept, value: section.tools });
-
-  const navigation = keptOr({
-    gap: null,
-    id: `${id}.navigation`,
-    kept,
-    value: toNavigation(section),
-  });
-
-  return {
-    ...(breakAfterMinutes ? { breakAfterMinutes } : {}),
-    ...(navigation ? { navigation } : {}),
-    ...(tools ? { tools } : {}),
-  };
-}
-
-function toNavigation(
-  section: NonNullable<Extraction["mock"]>["sections"][number],
-): SectionNavigation | null {
-  const { navigation } = section;
-
-  if (!navigation) {
-    return null;
-  }
-
-  const rules = {
-    answerChanges:
-      navigation.forwardOnly && navigation.answerChanges && navigation.answerChanges > 0
-        ? navigation.answerChanges
-        : null,
-    forwardOnly: navigation.forwardOnly,
-    itemSeconds:
-      navigation.itemSeconds && navigation.itemSeconds > 0 ? navigation.itemSeconds : null,
-    mustAnswer: navigation.mustAnswer,
-  };
-
-  return rules.forwardOnly || rules.mustAnswer || rules.itemSeconds ? rules : null;
-}
 
 function toPlays({
   id,
@@ -122,56 +68,61 @@ function toSections({
     (section, index) => section.day === null || kept.has(`${ids[index]}.day`),
   );
 
-  return mock.sections.map((section, index) => ({
-    day: daysKept ? section.day : null,
-    kind: section.kind,
-    minutes: keptOr({ gap: null, id: `${ids[index]}.minutes`, kept, value: section.minutes }),
-    name: section.name,
-    ...(section.session?.trim() && kept.has(`${ids[index]}.session`)
-      ? { session: section.session.trim() }
-      : {}),
-    questions:
-      section.kind === "written"
-        ? null
-        : keptOr({ gap: null, id: `${ids[index]}.questions`, kept, value: section.questions }),
-    tasks: (section.tasks ?? []).flatMap((task, taskIndex) => {
-      const id = `${ids[index]}.tasks.${taskIndex}`;
+  return mock.sections.flatMap((section, index) =>
+    toModules({
+      modules: kept.has(`${ids[index]}.modules`) ? section.modules : null,
+      section: {
+        day: daysKept ? section.day : null,
+        kind: section.kind,
+        minutes: keptOr({ gap: null, id: `${ids[index]}.minutes`, kept, value: section.minutes }),
+        name: section.name,
+        ...(section.session?.trim() && kept.has(`${ids[index]}.session`)
+          ? { session: section.session.trim() }
+          : {}),
+        questions:
+          section.kind === "written"
+            ? null
+            : keptOr({ gap: null, id: `${ids[index]}.questions`, kept, value: section.questions }),
+        tasks: (section.tasks ?? []).flatMap((task, taskIndex) => {
+          const id = `${ids[index]}.tasks.${taskIndex}`;
 
-      if (task.count <= 0 || !kept.has(id)) {
-        return [];
-      }
+          if (task.count <= 0 || !kept.has(id)) {
+            return [];
+          }
 
-      const plays = toPlays({ id, kept, task });
+          const plays = toPlays({ id, kept, task });
 
-      const description =
-        section.kind === "listening"
-          ? keptOr({ gap: "", id: `${id}.description`, kept, value: task.description })
-          : task.description;
+          const description =
+            section.kind === "listening"
+              ? keptOr({ gap: "", id: `${id}.description`, kept, value: task.description })
+              : task.description;
 
-      const { handwritten, lines, officialIdentifier, points } = task;
-      const grading = toWrittenGrading({ grading: task.grading, id, kept });
-      const verifiedPoints = points && points > 0 && kept.has(`${id}.points`) ? points : null;
+          const { handwritten, lines, officialIdentifier, points } = task;
+          const grading = toWrittenGrading({ grading: task.grading, id, kept });
+          const verifiedPoints = points && points > 0 && kept.has(`${id}.points`) ? points : null;
 
-      return [
-        {
-          count: task.count,
-          description,
-          ...(plays ? { plays } : {}),
-          ...(grading ? { grading } : {}),
-          ...(typeof handwritten === "boolean" && kept.has(`${id}.handwritten`)
-            ? { handwritten }
-            : {}),
-          ...(lines && lines > 0 && kept.has(`${id}.lines`) ? { lines } : {}),
-          ...(verifiedPoints ? { points: verifiedPoints } : {}),
-          ...(officialIdentifier?.trim() && kept.has(`${id}.officialIdentifier`)
-            ? { officialIdentifier: officialIdentifier.trim() }
-            : {}),
-          ...toTaskSubjects({ id, kept, names: task.subjects, subjects }),
-        },
-      ];
+          return [
+            {
+              count: task.count,
+              description,
+              ...(plays ? { plays } : {}),
+              ...(grading ? { grading } : {}),
+              ...(typeof handwritten === "boolean" && kept.has(`${id}.handwritten`)
+                ? { handwritten }
+                : {}),
+              ...(lines && lines > 0 && kept.has(`${id}.lines`) ? { lines } : {}),
+              ...(verifiedPoints ? { points: verifiedPoints } : {}),
+              ...(officialIdentifier?.trim() && kept.has(`${id}.officialIdentifier`)
+                ? { officialIdentifier: officialIdentifier.trim() }
+                : {}),
+              ...toTaskSubjects({ id, kept, names: task.subjects, subjects }),
+            },
+          ];
+        }),
+        ...toSectionDetails({ id: ids[index] ?? "", kept, section }),
+      },
     }),
-    ...toSectionDetails({ id: ids[index] ?? "", kept, section }),
-  }));
+  );
 }
 
 /**
@@ -219,15 +170,55 @@ function toScoring({
   };
 }
 
+type ReadScale = NonNullable<NonNullable<Extraction["mock"]>["scoring"]["scale"]>;
+
+function toScoreTable({ kept, scale }: { kept: KeptFacts; scale: ReadScale }) {
+  const { table } = scale;
+  const citations = kept.get("mock.scoring.scale.table");
+
+  const verified =
+    table &&
+    citations &&
+    kept.has("edition.year") &&
+    table.scores.length >= 2 &&
+    table.scores.every(
+      (score, index, scores) =>
+        score >= scale.min && score <= scale.max && score >= (scores[index - 1] ?? scale.min),
+    );
+
+  return verified ? { citations, scores: table.scores, year: table.year } : null;
+}
+
 function toScale({
   kept,
   scale,
 }: {
   kept: KeptFacts;
-  scale: NonNullable<Extraction["mock"]>["scoring"]["scale"];
+  scale: ReadScale | null;
 }): { scale: NonNullable<MockConditions["scoring"]["scale"]> } | null {
-  if (!scale || !kept.has("mock.scoring.scale") || scale.max <= scale.min) {
+  if (!scale || scale.max <= scale.min) {
     return null;
+  }
+
+  const chart = toScoreTable({ kept, scale });
+
+  // The checked rows can establish both endpoints even if the notice never names the scale.
+  if (!kept.has("mock.scoring.scale")) {
+    if (!chart || chart.scores[0] !== scale.min || chart.scores.at(-1) !== scale.max) {
+      return null;
+    }
+
+    return {
+      scale: {
+        fromPercent: null,
+        max: scale.max,
+        min: scale.min,
+        name: null,
+        passScore: null,
+        step: null,
+        table: chart,
+      },
+    };
   }
 
   const { fromPercent } = scale;
@@ -241,7 +232,8 @@ function toScale({
 
   return {
     scale: {
-      fromPercent: landsOnScale ? fromPercent : null,
+      fromPercent: landsOnScale && !chart ? fromPercent : null,
+      ...(chart && { table: chart }),
       max: scale.max,
       min: scale.min,
       name: scale.name,

@@ -15,8 +15,8 @@ import {
 } from "../../library/curriculum/chapter-taught-lessons";
 import { QUICK_LESSON_KEY_WHERE } from "../../library/quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
-import { type PlanGraph } from "../planner/plan-state";
-import { type PlannerLesson } from "../planner/plan-units";
+import { type PlanGraph } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
 import { withCourseLessonOrder } from "./course-lesson-order";
 import { goalUsesTools } from "./plan-tools";
 import { type SkillCourses, getSkillCourses, pickSkillPlaces } from "./skill-courses";

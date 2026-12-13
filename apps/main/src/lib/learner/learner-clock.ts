@@ -1,8 +1,8 @@
 import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { type LearnerClockSnapshot } from "@zoonk/learn/_utils/learner-clock";
+import { IP_TIME_ZONE_HEADER, TIME_ZONE_COOKIE, pickTimeZone } from "@zoonk/utils/time-zone";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
-import { IP_TIME_ZONE_HEADER, TIME_ZONE_COOKIE, pickLearnerTimeZone } from "./learner-time-zone";
 
 /**
  * One snapshot per request, so every date the server draws counts from the same zone and moment.
@@ -16,8 +16,9 @@ export const getLearnerClock = cache(async (): Promise<LearnerClockSnapshot> => 
     getRequestInstant(),
   ]);
 
-  const timeZone = pickLearnerTimeZone({
+  const timeZone = pickTimeZone({
     cookie: cookieStore.get(TIME_ZONE_COOKIE)?.value,
+    fallback: "UTC",
     header: headerList.get(IP_TIME_ZONE_HEADER),
   });
 

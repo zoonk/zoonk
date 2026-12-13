@@ -40,10 +40,9 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.api.models.FocusTestSitting
 import kotlinx.coroutines.launch
 
-/** The test opened on a plan the learner already has: its focus sheet, the switch for its questions in sessions, and whether Today's "Start the test" opened it. */
+/** The test opened on a plan the learner already has: its focus sheet once the goal is set up, and whether Today's "Start the test" opened it. */
 internal class OnPlan(
-    val onChangeFocus: () -> Unit,
-    val questions: SessionQuestionsModel,
+    val onChangeFocus: (() -> Unit)?,
     val startOnOpen: Boolean,
 )
 
@@ -213,7 +212,6 @@ internal fun ColumnScope.FocusTestFlow(
                             vm.decisionFailed,
                             vm::decide,
                             it.onChangeFocus,
-                            it.questions,
                         )
                     },
                 canContinue = shown.test.offer != null,

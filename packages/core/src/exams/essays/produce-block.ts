@@ -3,8 +3,6 @@ import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload"
 import { type WritingPacing } from "./writing-contract";
 import { type WritingRequest } from "./writing-supply";
 
-export const WRITING_DRILL_MINUTES = 8;
-
 export type PlannedProduce = {
   minutes: number;
   pacing?: WritingPacing["source"];
@@ -19,10 +17,6 @@ type ProduceBlock = Pick<StudySessionBlock, "canDo" | "kind" | "lessonId"> & {
   estimatedMinutes: number;
   payload: BlockPayload;
 };
-
-export function getProduceMinutes(produces: readonly PlannedProduce[]): number {
-  return produces.reduce((sum, { minutes }) => sum + minutes, 0);
-}
 
 export function toProduceBlock(produce: PlannedProduce): ProduceBlock {
   return {

@@ -109,7 +109,7 @@ private actor SlowAnswerServer: ClientTransport {
       response,
       HTTPBody(
         #"""
-        {"isCorrect":false,"placement":{"answered":1,"areas":[],"complete":false,"dayBudgetSpent":0,"dayBudgetUsed":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"asking","next":null,"attempt":null}}
+        {"isCorrect":false,"placement":{"answered":1,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"asking","next":null,"attempt":null}}
         """#)
     )
   }

@@ -17,7 +17,6 @@ import { mockConditionsSchema } from "../exams/mocks/mock-contract";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { recordLearnerAnswer } from "../learner/record-learner-answer";
 import { finishStudyBlock } from "../sessions/finish-study-block";
-import { getStudySession } from "../sessions/get-study-session";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { finishMistakePractice } from "./finish-mistake-practice";
 import { getMistakePractice } from "./get-mistake-practice";
@@ -95,13 +94,13 @@ async function staleTabRun(scope: "block" | "mock") {
 }
 
 async function practiceBlock({ mistakeId, userId }: { mistakeId: string; userId: string }) {
-  const session = await studySessionFixture({ startedAt: new Date(), status: "active", userId });
+  const session = await studySessionFixture({ startedAt: new Date(), userId });
 
   const block = await studySessionBlockFixture({
     kind: "review",
     payload: { mistakeIds: [mistakeId] },
     sessionId: session.id,
-    status: "pending",
+    status: "active",
   });
 
   return block.id;
@@ -145,7 +144,7 @@ describe("Scoped mistake practice", () => {
 
     const [assigned, session] = await Promise.all([
       questions(user.id),
-      studySessionFixture({ startedAt: new Date(), status: "active", userId: user.id }),
+      studySessionFixture({ startedAt: new Date(), userId: user.id }),
     ]);
 
     const [first, last, retired, outside] = assigned;
@@ -154,7 +153,7 @@ describe("Scoped mistake practice", () => {
       kind: "review",
       payload: { mistakeIds: [last!.mistake.id, retired!.mistake.id, first!.mistake.id] },
       sessionId: session.id,
-      status: "pending",
+      status: "active",
     });
 
     await prisma.item.update({ data: { retiredAt: new Date() }, where: { id: retired!.item.id } });
@@ -192,7 +191,7 @@ describe("Scoped mistake practice", () => {
 
     await expect(answer(outside!)).resolves.toStrictEqual({ status: "notFound" });
     await expect(answer(last!)).resolves.toMatchObject({ status: "ready" });
-    await expect(blockRow()).resolves.toMatchObject({ completedAt: null, status: "pending" });
+    await expect(blockRow()).resolves.toMatchObject({ completedAt: null, status: "active" });
 
     await expect(
       finishStudyBlock({ blockId: block.id, input, sessionId: session.id }),
@@ -211,7 +210,10 @@ describe("Scoped mistake practice", () => {
     await expect(finishMistakePractice(finish)).resolves.toMatchObject({
       result: {
         story: {
-          beats: [{ brainPower: 6, correct: 2, kind: "done", mistakesFixed: 0, total: 2 }],
+          beats: [
+            { brainPower: 6, correct: 2, kind: "done", mistakesFixed: 0, total: 2 },
+            { kind: "week", reminder: null },
+          ],
           completionId: block.id,
         },
       },
@@ -229,20 +231,14 @@ describe("Scoped mistake practice", () => {
     const user = await userFixture();
     const [played, unplayable, outside] = await questions(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",
       payload: { mistakeIds: [played!.mistake.id, unplayable!.mistake.id] },
       sessionId: session.id,
-      status: "pending",
+      status: "active",
     });
-
-    const next = await studySessionBlockFixture({ kind: "review", sessionId: session.id });
 
     mockSession(user.id);
 
@@ -266,10 +262,7 @@ describe("Scoped mistake practice", () => {
     const blockRow = () => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
     const finish = { answerIds: [answered.feedback.answerId], blockId: block.id, timeZone: "UTC" };
 
-    await expect(finishMistakePractice(finish)).resolves.toMatchObject({
-      result: { queue: null },
-      status: "ready",
-    });
+    await expect(finishMistakePractice(finish)).resolves.toMatchObject({ status: "ready" });
 
     await expect(blockRow()).resolves.toMatchObject({ completedAt: null });
 
@@ -279,22 +272,7 @@ describe("Scoped mistake practice", () => {
         ended: true,
         unplayableMistakeIds: [outside!.mistake.id, unplayable!.mistake.id],
       }),
-    ).resolves.toMatchObject({
-      result: {
-        queue: {
-          localDate: session.localDate.toISOString().slice(0, 10),
-          next: {
-            availability: { status: "allowed" },
-            target: { blockId: next.id, kind: "block" },
-          },
-          nextBlockId: next.id,
-          sessionBar: { completed: 1, total: 2 },
-          sessionId: session.id,
-        },
-        total: 1,
-      },
-      status: "ready",
-    });
+    ).resolves.toMatchObject({ result: { total: 1 }, status: "ready" });
 
     await expect(blockRow()).resolves.toMatchObject({
       completedAt: expect.any(Date),
@@ -320,17 +298,13 @@ describe("Scoped mistake practice", () => {
     const all = await questions(user.id);
     const assigned = all.slice(0, 2);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "practice",
       payload: { mistakeIds: assigned.map(({ mistake }) => mistake.id) },
       sessionId: session.id,
-      status: "pending",
+      status: "active",
     });
 
     await prisma.mistake.updateMany({
@@ -354,25 +328,9 @@ describe("Scoped mistake practice", () => {
 
     const input = { blockId: block.id, timeZone: "UTC" };
     const read = () => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
-    const day = () => getStudySession({ input, sessionId: session.id });
 
     await expect(fix(assigned[0]!)).resolves.toMatchObject({
       feedback: { fixed: true },
-      status: "ready",
-    });
-
-    await expect(day()).resolves.toMatchObject({
-      session: {
-        blocks: [
-          {
-            estimatedMinutes: 1,
-            id: block.id,
-            questions: 1,
-            screen: "mistakesPractice",
-            status: "pending",
-          },
-        ],
-      },
       status: "ready",
     });
 
@@ -380,21 +338,6 @@ describe("Scoped mistake practice", () => {
 
     await expect(fix(assigned[1]!)).resolves.toMatchObject({
       feedback: { fixed: true },
-      status: "ready",
-    });
-
-    await expect(day()).resolves.toMatchObject({
-      session: {
-        blocks: [
-          {
-            estimatedMinutes: 0,
-            id: block.id,
-            questions: 0,
-            screen: "mistakesPractice",
-            status: "pending",
-          },
-        ],
-      },
       status: "ready",
     });
 

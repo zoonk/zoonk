@@ -12,7 +12,6 @@
   "left": null,
   "mistakeId": null,
   "options": ["Mars", "Moon"],
-  "placement": false,
   "question": "Which is a planet?",
   "quoted": false,
   "right": null,

@@ -1,11 +1,3 @@
-{
-  "caseId": "es-language-english-hotel",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:33d9f9f556f18398943e8b2174ae3e462291d8de69b81fe58a9368f0a2ebe6b7
+size 186

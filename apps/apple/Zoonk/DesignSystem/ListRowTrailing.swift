@@ -1,62 +1,34 @@
 import SwiftUI
 
 extension EnvironmentValues {
-  @Entry fileprivate var rowTrailingGroup: Namespace.ID?
-  @Entry fileprivate var rowTrailingChevronGroups: Set<Namespace.ID> = []
+  @Entry fileprivate var keepsChevronColumn = false
   @Entry var rowHasChevron = false
 }
 
-/// The groups that hold a row with a chevron. It's all that's read back: a row's room never is,
-/// so the column a row keeps can't change what the rows report.
-private struct RowChevronGroups: PreferenceKey {
-  static var defaultValue: Set<Namespace.ID> { [] }
-
-  static func reduce(value: inout Set<Namespace.ID>, nextValue: () -> Set<Namespace.ID>) {
-    value.formUnion(nextValue())
+extension View {
+  /// Main's `ListRowChevronSpace` for every row in here: a row that opens nothing keeps the
+  /// chevron's column, unseen, so its value ends where a sibling's that opens somewhere does. Say
+  /// it where the rows mix the two, as main's screens do. A list's rows can't report their own
+  /// chevrons to it, so the screen that knows says so.
+  func keepsChevronColumn(_ keeps: Bool = true) -> some View {
+    environment(\.keepsChevronColumn, keeps)
   }
 }
 
-struct ListRowTrailingScope: ViewModifier {
-  @Namespace private var block
-
-  func body(content: Content) -> some View {
-    content.environment(\.rowTrailingGroup, block)
-  }
-}
-
-struct ListRowTrailingHost: ViewModifier {
-  @State private var chevronGroups: Set<Namespace.ID> = []
-
-  func body(content: Content) -> some View {
-    content
-      .environment(\.rowTrailingChevronGroups, chevronGroups)
-      .onPreferenceChange(RowChevronGroups.self) {
-        chevronGroups = $0
-      }
-  }
-}
-
-/// Native links and custom disclosures take the chevron's column from the row's content. A sibling
-/// without one keeps that same column, holding the chevron unseen as main's `ListRowChevronSpace`
-/// does; a group with no disclosure keeps its full width.
+/// Native links and custom disclosures take the chevron's column from the row's content. In a group
+/// that keeps the column (`keepsChevronColumn()`), a row without one holds it unseen.
 struct ListRowTrailing: ViewModifier {
-  @Environment(\.rowTrailingGroup) private var group
-  @Environment(\.rowTrailingChevronGroups) private var chevronGroups
+  @Environment(\.keepsChevronColumn) private var keepsColumn
   @Environment(\.rowHasChevron) private var hasChevron
   @Environment(\.stacksContent) private var isStacked
 
   func body(content: Content) -> some View {
-    let keepsColumn = !isStacked && !hasChevron && group.map(chevronGroups.contains) == true
-
     HStack(spacing: 12) {
       content
 
-      if keepsColumn {
+      if keepsColumn, !isStacked, !hasChevron {
         DisclosureChevron(holdsRoom: true)
       }
     }
-    .preference(
-      key: RowChevronGroups.self,
-      value: hasChevron && !isStacked ? Set([group].compactMap(\.self)) : [])
   }
 }

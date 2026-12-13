@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "collection_challenge_wins": "42e7287089174c4dc6f071fe0b72b2b34f7af98ff5f0e6dc8611d3028ae0b6dd",
+  "collection_do_aviator": "71f51bfb2993f1cc57d1aca5aeb89cdaa179a773fc19b7da9e755cfc86652d21",
+  "collection_do_cat_eye": "9f5d5445123f9054cbf52dd95bc2ab6248b1367448f17eb4c9e31ec04c0e2d55",
+  "collection_do_diamond": "dcab707a351d9264b6289b944e63fda0da5cd2c4f96efb31fbf9fb3a3a585dff",
+  "collection_do_flip_up": "f2bc858c44e767fd462b360e70f968c72b4c0a716659e16f13995f317d6825e4",
+  "collection_do_goggles": "219db724f00769ebba68575e98143890100e1378bd457e9832e28dd4feb1a22b",
+  "collection_do_half_moon": "9794996790b80c7a86ddce580e2ada74422ead6acdb5a02f95455f575852370d",
+  "collection_do_heart": "fcada42481d26fa0f98e0986ecd8219492121052a1b48732f99628f7d2d43d49",
+  "collection_do_hexagon": "bf1e588bad4aee836d9b30438f12864bc4f26961a5922e3eb58c960915331d6b",
+  "collection_do_monocle": "e6fac6b53ce2d7b94f6db2aa01570c6e95b58fa63b5f3b953f3f89a98d027560",
+  "collection_do_retro": "9097f79addfb5dfba451396d657c636330249d33b289d304f7708f4a4d4f6804",
+  "collection_do_round": "aa3d82c36c174d3ac4e1c44cc80e7073c41a6f31371b5977ed41a457debd3d6c",
+  "collection_do_shutter": "7bc3634c5461350b77d0b6acaedaeaa835228034b2a535b1eda2e6cbd5d47089",
+  "collection_do_star": "a5f05e0854a0fd214ec51e32ab2e4e3e3927b6fd9fa698e590c72a07e0e1815d",
+  "collection_kind_boss": "969f474958b2b91e8f51293efc80b8db66445ca3ff491e0e0c9742d02d8446d8",
+  "collection_kind_final_boss": "38c971ce3527d8ee50bdd5ac52d257a0b898db8253618c2af97fba43d1c9e50e",
+  "collection_kind_trickster": "a131da8f731cac3288d36e4a8adea703a0a4c82ef2caf31f1eef437b4baaba69",
+  "collection_more_wins_failed": "c1255ed1451e7584f828b73d02ca39f71cc73ce2ea5b2c7d7d77f5b1bc4a0ff7",
+  "collection_open_failed": "745fdd87fb758b2df25ef0d5fc18e90b69e9b6d553cf63575b7f8c3043c712dd",
+  "collection_pair_count": "ae9d56961aee3090e956de3f3cd4dc97eb68db356ca333cddab47c0477057114",
+  "collection_pairs_said": "40c684a339168734430530be34db70d2f6a46a89ab60e7f83b60b55703e234cf",
+  "collection_preview": "0231ed76a5f581d272e3d3610759de1ecce9385c201b82897a153c2e8cf25239",
+  "collection_save_failed": "e7e921acc40ae3f22cb83ab4ab28d30cb45be60225bef71404cf4a07d55b99c2",
+  "collection_show_earlier_wins": "eb4137c901aed6f8bcf78f06086461f373bcb4862236a6650560e1f6062b3a2f",
+  "collection_title": "1d13faea229d6a23705acd0a508f61930b106d05f7511b1b709a5496e0702dca",
+  "collection_wins_failed": "bac9dc6de1d84e576d81b0636e5c5d463d64eb2c0b28009811b92f611f3994a9",
+  "collection_wins_needed": "8d778d4b75f62e18e43eccd793334d826692bce446cec9ddac0ba9bddbc745c5",
+  "collection_wins_said": "b2559cfcb0b9cefe133623e5513d2193c4557ecf3253f1e93e892361a3fbb151"
+}
+-->
+<resources>
+    <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
+    <string name="collection_title">Coleção</string>
+    <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
+    <string name="collection_preview">Visualizar %1$s</string>
+    <!-- The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count. -->
+    <string name="collection_challenge_wins">Vitórias em desafios</string>
+    <!-- A medal of the Challenge wins trophy not reached yet, with the wins it needs. -->
+    <plurals name="collection_wins_needed">
+        <item quantity="one">%1$s vitória</item>
+        <item quantity="many">%1$s vitórias</item>
+        <item quantity="other">%1$s vitórias</item>
+    </plurals>
+    <!-- How many pairs of glasses the buddy owns, read out on the collection's button. -->
+    <plurals name="collection_pairs_said">
+        <item quantity="one">%1$s par de óculos</item>
+        <item quantity="many">%1$s pares de óculos</item>
+        <item quantity="other">%1$s pares de óculos</item>
+    </plurals>
+    <!-- How many challenges the learner has won, read out on the collection's button. -->
+    <plurals name="collection_wins_said">
+        <item quantity="one">%1$s vitória em desafio</item>
+        <item quantity="many">%1$s vitórias em desafios</item>
+        <item quantity="other">%1$s vitórias em desafios</item>
+    </plurals>
+    <string name="collection_kind_trickster">O Pegadinha</string>
+    <string name="collection_kind_boss">Desafio</string>
+    <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
+    <string name="collection_kind_final_boss">Último desafio</string>
+    <!-- A button under the list of challenge wins that loads older wins. -->
+    <string name="collection_show_earlier_wins">Ver vitórias anteriores</string>
+    <string name="collection_more_wins_failed">Não foi possível carregar mais vitórias. Tente de novo.</string>
+    <string name="collection_wins_failed">Algo deu errado. Tente de novo.</string>
+    <string name="collection_save_failed">Não deu para salvar. Tente de novo.</string>
+    <string name="collection_open_failed">A gente não conseguiu abrir este passo. Tente de novo.</string>
+    <!-- Progress toward a pair of glasses, under its meter. -->
+    <string name="collection_pair_count">%1$s de %2$s</string>
+    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
+    <string name="collection_do_star">Começar o desafio</string>
+    <string name="collection_do_aviator">Vencer o Pegadinha</string>
+    <string name="collection_do_cat_eye">Fazer as missões de hoje</string>
+    <!-- [action] Opens today's review, where the learner reviews what they studied. -->
+    <string name="collection_do_retro">Revisar</string>
+    <string name="collection_do_monocle">Começar o último desafio</string>
+    <!-- %1$s is the buddy's name. -->
+    <string name="collection_do_diamond">Fazer uma pergunta para %1$s</string>
+    <string name="collection_do_heart">Começar uma conversa</string>
+    <string name="collection_do_shutter">Praticar a pronúncia</string>
+    <!-- A mission to practice an essay. -->
+    <string name="collection_do_half_moon">Praticar redação</string>
+    <string name="collection_do_goggles">Fazer um simulado</string>
+    <string name="collection_do_hexagon">Abrir mapas mentais</string>
+    <string name="collection_do_flip_up">Corrigir erros</string>
+    <string name="collection_do_round">Continuar</string>
+</resources>

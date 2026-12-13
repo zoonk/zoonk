@@ -1,0 +1,82 @@
+"use client";
+
+import { CODE_EDITOR_TEXT, EDITABLE_CODE_CLASS } from "@zoonk/learn/code/code-listing";
+import { Button } from "@zoonk/ui/components/button";
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
+import { cn } from "@zoonk/ui/lib/utils";
+import { Undo2 } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId } from "react";
+import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
+import { CODE_INPUT_TEXT } from "../_components/activity-code";
+
+/**
+ * The lines the program reads, one per row, which Run feeds to it, outlined like a code line the
+ * learner edits. The header holds Reset input's room, so nothing moves when it comes and goes.
+ */
+export function CodeRunnerInput({
+  isEdited,
+  isLocked,
+  onChange,
+  onReset,
+  value,
+}: {
+  isEdited: boolean;
+  isLocked: boolean;
+  onChange: (value: string) => void;
+  onReset: () => void;
+  value: string;
+}) {
+  const t = useExtracted();
+  const id = useId();
+  const kept = useKeptTyping({ value });
+
+  return (
+    <div
+      className={cn(ACTIVITY_BOX_CLASS, "flex flex-col gap-1 px-3 pt-1 pb-3")}
+      data-slot="code-runner-input"
+    >
+      <div className="flex min-h-7.5 items-center justify-between gap-3">
+        <label className="text-muted-foreground text-xs font-medium" htmlFor={id}>
+          {t("Input")}
+        </label>
+
+        {isEdited && !isLocked && (
+          <Button edge="end" onClick={onReset} size="sm" variant="ghost">
+            <Undo2 aria-hidden="true" />
+            {t("Reset input")}
+          </Button>
+        )}
+      </div>
+
+      <div
+        className={cn(
+          "relative -ms-1.5 grid rounded-lg px-1.5 py-2.5",
+          CODE_EDITOR_TEXT,
+          !isLocked && EDITABLE_CODE_CLASS,
+        )}
+      >
+        {/* The text drawn at code size sets the field's height; the field over it takes the typing. */}
+        <span aria-hidden="true" className="invisible wrap-anywhere whitespace-pre-wrap">
+          {`${value}​`}
+        </span>
+
+        <textarea
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect="off"
+          className={cn(
+            CODE_INPUT_TEXT,
+            "m-0 resize-none overflow-hidden border-0 bg-transparent px-[calc(0.375rem/0.875)] py-[calc(0.625rem/0.875)] wrap-anywhere whitespace-pre-wrap outline-none",
+          )}
+          id={id}
+          onChange={(event) => onChange(event.target.value)}
+          readOnly={isLocked}
+          spellCheck={false}
+          value={value}
+          {...kept}
+        />
+      </div>
+    </div>
+  );
+}

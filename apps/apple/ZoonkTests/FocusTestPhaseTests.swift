@@ -96,7 +96,7 @@ final class FocusTestPhaseTests: XCTestCase {
     sitting: String = "null", offer: String = "null", checkpoint: String = "null"
   ) throws -> FocusTest {
     let json = #"""
-      {"checkpoint":\#(checkpoint),"offer":\#(offer),"sessionQuestions":"off",
+      {"checkpoint":\#(checkpoint),"offer":\#(offer),
       "sitting":\#(sitting),"subjects":[],"suggestsFocus":true}
       """#
 

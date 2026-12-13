@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
-import { type ScenarioState, seedPersonaCopy } from "@zoonk/core/seed/seed";
+import { type ScenarioState, seedPathPersonaCopy } from "@zoonk/core/seed/seed";
 import { prisma } from "@zoonk/db";
 import { seedPlus } from "@zoonk/db/prisma/seed";
 import { type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
@@ -67,7 +67,7 @@ export async function createPersona({ name, ...options }: PersonaRequest) {
     throw new Error(`There's no persona "${name}". Pick one of: ${listPersonaNames().join(", ")}.`);
   }
 
-  return seedPersonaCopy({ ...options, ...newPersonaAccount(name), persona });
+  return seedPathPersonaCopy({ ...options, ...newPersonaAccount(name), persona });
 }
 
 function getCloneName(email: string): string {

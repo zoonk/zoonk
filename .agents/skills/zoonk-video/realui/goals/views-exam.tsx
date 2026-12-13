@@ -21,9 +21,9 @@ function Scrolled({ children, q }: { children: React.ReactNode; q: URLSearchPara
 }
 
 export const views: Record<string, View> = {
-  "exam-plan": ({ lang, q, state }) => (
+  "exam-plan": ({ lang, q }) => (
     <Scrolled q={q}>
-      <ExamPlan lang={lang} state={state} />
+      <ExamPlan lang={lang} />
     </Scrolled>
   ),
   "exam-subject": ({ lang, q }) => (

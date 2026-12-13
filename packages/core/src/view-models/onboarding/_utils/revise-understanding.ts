@@ -14,7 +14,7 @@ import { type OnboardingDraftEdit } from "../onboarding-draft-edit-contract";
 import { getUnderstoodAim } from "./understanding-view";
 
 type GoalsUnderstanding = Extract<GoalUnderstandingView, { status: "goals" }>;
-type GoalEdit = Exclude<OnboardingDraftEdit, { field: "studyTime" }>;
+type GoalEdit = OnboardingDraftEdit;
 type Details = NonNullable<GoalDraft["details"]>;
 type TextEdit = Extract<GoalEdit, { value: string | null; field: string }>;
 
@@ -177,23 +177,6 @@ function setTextDetail({
   return { ...goal, draft: { ...goal.draft, details } };
 }
 
-function reviseStudyTime({
-  understanding,
-  value,
-}: {
-  understanding: GoalsUnderstanding;
-  value: string;
-}): GoalsUnderstanding {
-  return {
-    ...understanding,
-    goals: understanding.goals.map((goal) => ({
-      ...goal,
-      draft: { ...goal.draft, details: withoutKey(goal.draft.details ?? {}, "studyTimeNote") },
-    })),
-    schedule: { ...understanding.schedule, studyTime: value, studyTimeNote: null },
-  };
-}
-
 /** Recomputes dependent fields; returns null for an inapplicable fix. */
 export async function reviseUnderstanding({
   edit,
@@ -202,10 +185,6 @@ export async function reviseUnderstanding({
   edit: OnboardingDraftEdit;
   understanding: GoalsUnderstanding;
 }): Promise<GoalsUnderstanding | null> {
-  if (edit.field === "studyTime") {
-    return reviseStudyTime({ understanding, value: edit.value });
-  }
-
   const goal = understanding.goals[edit.goal];
   const revised = goal ? reviseAnyGoal({ edit, goal }) : null;
 

@@ -7,7 +7,6 @@ import {
   type writeListeningSet,
 } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { toCheckedItem } from "@zoonk/core/library/items/item-checks";
-import { WRITE_LISTENING_SET_SCORE_CATEGORIES } from "./score-categories";
 
 type WriteListeningSetOutput = Awaited<ReturnType<typeof writeListeningSet>>["data"];
 
@@ -76,10 +75,10 @@ export const checkWriteListeningSetOutput: TaskCodeChecks = ({ output, testCase 
   };
 };
 
-export const scoreWriteListeningSet: TaskScorer = ({ output, testCase }) =>
+export const scoreWriteListeningSet: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkWriteListeningSetOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: WRITE_LISTENING_SET_SCORE_CATEGORIES,
     testCase,
   });

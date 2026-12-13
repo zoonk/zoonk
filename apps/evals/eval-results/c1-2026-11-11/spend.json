@@ -1,14 +1,3 @@
-{
-  "totalUsdCliRounded": 23.72,
-  "runs": {
-    "c1-writer.log": 4.73,
-    "c1-writer-incumbents.log": 1.73,
-    "c1-writer-final.log": 1.56,
-    "c1-review-real.log": 1.55,
-    "c1-review-planted.log": 2.29,
-    "c1-fix.log": 1.85,
-    "c1-spec.log": 5.16,
-    "c1-challenge.log": 4.85
-  },
-  "readerBilling": "Claude subscription readers, no AI Gateway charges"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:49287f6798d9f38cb4130a1a72e08a6bdbe540160660ef6444c42f08621a83ee
+size 366

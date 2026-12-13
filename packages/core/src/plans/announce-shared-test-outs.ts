@@ -34,7 +34,6 @@ export async function announceSharedTestOuts({
     plans.map((plan) =>
       unlessPlanConflict(() =>
         announceTestedOutItems({
-          followToday: false,
           goalId: plan.goalId,
           now,
           planItemIds: plan.items.map((item) => item.id),

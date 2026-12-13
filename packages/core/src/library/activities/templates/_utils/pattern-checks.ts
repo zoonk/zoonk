@@ -93,6 +93,7 @@ export function compileSafeRegex(pattern: string): RegExp | null {
 
   try {
     return new RegExp(pattern, "u");
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A pattern the model wrote that doesn't compile is a failed check, not a failure.
   } catch {
     return null;
   }

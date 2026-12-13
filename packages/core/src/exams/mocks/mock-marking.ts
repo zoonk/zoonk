@@ -310,6 +310,7 @@ function toMockMarking({
 
   const missing = [...Map.groupBy(placements, ({ name }) => name)].map(([name, members]) => {
     const places = listCountedSubjects({
+      all: structure.subjects,
       choiceGroups: structure.choiceGroups,
       subjects: members.map(({ questions, subject }) => ({ ...subject, questions })),
     });

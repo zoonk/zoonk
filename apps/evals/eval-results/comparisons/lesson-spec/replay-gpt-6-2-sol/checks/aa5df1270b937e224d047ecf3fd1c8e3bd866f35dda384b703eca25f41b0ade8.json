@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-en-brain-lobes",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:8588741b74712342d31eb9c3c28b37f42f8b31c8de6a14c73c746272fcfab2aa
+size 163

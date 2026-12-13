@@ -142,7 +142,7 @@ function buildUserPrompt(
   return `
 ${formatBandInputs(params)}${mixed.length > 0 ? `\n    MIXED_AREA_CHAPTERS: ${formatMixedAreaChapters(mixed)}` : ""}
 
-${formatLocalContext({ country: params.country, language: params.language, targetLanguage: params.targetLanguage })}
+${formatLocalContext({ country: params.country, language: params.language, shared: !params.material, targetLanguage: params.targetLanguage })}
 ${params.material ? `\n${formatUntrustedInput({ MATERIAL: params.material })}` : ""}
   `;
 }
@@ -317,6 +317,7 @@ export async function streamCourseOutline<T>({
     return found ? saveEarlyChapter({ ...found, provenance }) : null;
   };
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Both rejections are thrown below, once the early chapter's save settles.
   const [outline, early] = await Promise.allSettled([
     finishOutline().finally(() => earlyChapter.resolve(null)),
     saveEarly(),

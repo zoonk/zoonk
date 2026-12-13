@@ -7,7 +7,7 @@ import {
 } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { MASTERY_LEVELS } from "../../library/courses/course-levels";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { type CourseOutlineChapter } from "./course-plan-graph";
 import { getExamCourseSkills } from "./exam-course-skills";
 

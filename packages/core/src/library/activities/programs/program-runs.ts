@@ -29,10 +29,13 @@ const resultSchema = z.object({
     .union([z.object({ line: z.number().nullable(), message: z.string() }), z.string()])
     .nullish(),
   logs: z.array(z.tuple([z.enum(["stderr", "stdout"]), z.array(z.unknown())])).optional(),
+  read: z.number().int().optional(),
   status: statusSchema,
   stderr: z.string().optional(),
   stdout: z.string().optional(),
-  steps: z.array(z.tuple([z.number().int(), z.array(tracedWireSchema)])).optional(),
+  steps: z
+    .array(z.tuple([z.number().int(), z.array(tracedWireSchema), z.number().int()]))
+    .optional(),
   table: z.object({ columns: z.array(z.string()), rows: z.array(z.array(z.unknown())) }).optional(),
 });
 
@@ -49,11 +52,14 @@ export type TracedValue =
   | { kind: "string"; value: string }
   | { kind: "text"; text: string };
 
-export type TraceStep = { line: number; values: (TracedValue | null)[] };
+/** `read` is how many input lines the program has read once the line has run. */
+export type TraceStep = { line: number; read: number; values: (TracedValue | null)[] };
 
 export type ProgramRun = {
   error: { line: number | null; message: string } | null;
   output: string;
+  /** How many input lines the program read, when its runtime can tell. */
+  read: number | null;
   status: z.infer<typeof statusSchema>;
   steps: TraceStep[];
   table: { columns: string[]; rows: ActivityCell[][] } | null;
@@ -114,9 +120,11 @@ export function toProgramRun(kind: ProgramKind, result: RunnerResult): ProgramRu
   return {
     error: errorOf(kind, result.error),
     output: capProgramText(stdout),
+    read: result.read ?? null,
     status: flooded && result.status === "done" ? "tooMuchOutput" : result.status,
-    steps: (result.steps ?? []).map(([line, values]) => ({
+    steps: (result.steps ?? []).map(([line, values, read]) => ({
       line,
+      read,
       values: values.map((value) => toTracedValue(value)),
     })),
     table: result.table

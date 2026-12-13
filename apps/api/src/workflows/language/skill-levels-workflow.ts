@@ -1,6 +1,7 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { settle } from "../_shared/workflow-report";
 import { findSkillLevelBatchesStep, tagSkillLevelsStep } from "./steps/skill-levels-steps";
 
 type SkillLevelsInput = { analytics?: ContentAnalytics; skillIds: string[]; wait: CallWait };
@@ -21,7 +22,8 @@ export async function skillLevelsWorkflow({
   const { workflowRunId } = getWorkflowMetadata();
   const batches = await findSkillLevelBatchesStep(skillIds);
 
-  const tagged = await Promise.allSettled(
+  const tagged = await settle(
+    "skillLevelBatches",
     batches.map((batch) => tagSkillLevelsStep({ analytics, batch, wait, workflowRunId })),
   );
 

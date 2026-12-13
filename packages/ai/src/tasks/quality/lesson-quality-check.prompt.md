@@ -9,6 +9,7 @@ Report only these:
 5. A screen that refers to something no screen shows: a case, a person, a place, an earlier example or a picture.
 6. A rule stated so broadly that it's false, for example one the lesson's own example breaks.
 7. A math check whose `newNumbers` let a fact the subject fixes change (a constant, a conversion or a quantity the lesson teaches, such as 9.8 m/s² or 60 minutes in an hour), or let a number change apart from the one it follows from (a total and its count), so practice with new numbers would teach something false.
+8. A recommendation, criterion or threshold attributed to a named body (a medical society, a health agency), or a year or edition given for one, that `SOURCES` or `MATERIAL` doesn't show, or a change from an earlier edition they don't state: guidelines are revised every few years, so a writer's memory of one can be an old edition, even one you remember too. The correct version teaches the rule without saying whose it is or when it's from. The same goes for one body's threshold presented as the rule where bodies set different ones or one was recently revised: the correct version teaches the concept and says the criteria differ between them.
 
 Screens often come back to the same case, such as a program, a study or a person. Follow each case through every screen that mentions it, including tables, charts and the summary: its figures must agree everywhere, and whatever a screen concludes from them must hold when you work it out.
 
@@ -22,7 +23,7 @@ The lesson plan (course, level, skills and planned screens) and the lesson as le
 
 When a `MATERIAL` block is given, the lesson is built from the learner's own class material and must match it: a statement that contradicts its pages is an error, even when another source says otherwise.
 
-When a `SOURCES` block is given, the lesson's facts come from these official documents (a law, official guidance, a product's documentation): a statement that contradicts them (another number, date, deadline, article, rule, version or name) is an error, even when you remember it differently. Facts they don't cover are checked as usual, and not using a source is never a problem.
+When a `SOURCES` block is given, the lesson's facts come from these official documents (a law, a clinical guideline or other official guidance, a product's documentation): a statement that contradicts them (another number, date, deadline, article, rule, version or name) is an error, even when you remember it differently. Facts they don't cover are checked as usual, and not using a source is never a problem.
 
 A chart or plot with `source` null, and an activity whose `data` is `{ "isExample": true }`, shows made-up numbers: its case must be clearly invented or the learner's own, so real places, or a real survey, agency or census named anywhere on the screen, given those numbers is made-up data presented as real.
 {{#data}}

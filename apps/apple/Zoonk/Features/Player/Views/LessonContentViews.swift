@@ -51,20 +51,67 @@ struct LessonSummaryIdeas: View {
   let ideas: [String]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      ForEach(Array(ideas.enumerated()), id: \.offset) { index, idea in
-        if index > 0 { Divider() }
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-          Text(index + 1, format: .number)
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
-          LessonRichText(idea)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    NumberedRows(ideas, numbered: ideas.count > 1) { idea in
+      LessonRichText(idea)
+    }
+  }
+}
+
+enum NumberedRowSize {
+  case lesson, row
+}
+
+struct NumberedRows<Item, Row: View>: View {
+  let items: [Item]
+  var size = NumberedRowSize.lesson
+  var divided = true
+  var numbered = true
+  @ViewBuilder let row: (Item) -> Row
+
+  init(
+    _ items: [Item], size: NumberedRowSize = .lesson, divided: Bool = true, numbered: Bool = true,
+    @ViewBuilder row: @escaping (Item) -> Row
+  ) {
+    self.items = items
+    self.size = size
+    self.divided = divided
+    self.numbered = numbered
+    self.row = row
+  }
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @ScaledMetric(relativeTo: .subheadline) private var numberWidth = 16
+
+  var body: some View {
+    // Main's lines are boxes as tall as their line height, so the space above, below and between a
+    // row's lines counts the share `typeStyle` only puts between the lines of one text.
+    let lineGap = textStyle.rowGap(dynamicTypeSize)
+
+    VStack(alignment: .leading, spacing: divided ? 0 : 12) {
+      ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+        if divided, index > 0 { Divider() }
+        HStack(alignment: .firstTextBaseline, spacing: size == .row ? 8 : 12) {
+          if numbered {
+            Text(index + 1, format: .number)
+              .typeStyle(size == .row ? .data : .body.monospaced())
+              .foregroundStyle(.mutedForeground)
+              .frame(minWidth: numberWidth, alignment: .leading)
+          }
+          VStack(alignment: .leading, spacing: 4 + lineGap) {
+            row(item)
+          }
+          .typeStyle(textStyle)
+          .foregroundStyle(Color(.foreground))
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, divided ? (size == .row ? 8 : 12) + lineGap / 2 : 0)
         .accessibilityElement(children: .combine)
       }
     }
+  }
+
+  private var textStyle: TypeStyle {
+    size == .row ? .body : .lessonText
   }
 }
 

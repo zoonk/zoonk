@@ -17,7 +17,6 @@ import { readLastLessonFinish } from "../learner/facts/lesson-progress-runs";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { getLearnerLessonPlanCacheTags } from "../library/_utils/learner-lesson-plan";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
-import { getDefaultLessonMinutes } from "../library/lessons/lesson-minutes";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { getSession } from "../users/get-session";
 import { withLearnerLessonVersions } from "./_utils/learner-lesson-versions";
@@ -27,10 +26,7 @@ import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { getLessonSitting, showStepOptions } from "./_utils/shown-step-options";
 import { type PlayableLibraryLesson } from "./playable-lesson";
 
-type LessonOutline = Pick<
-  PlayableLibraryLesson,
-  "description" | "estimatedMinutes" | "id" | "language" | "title"
->;
+type LessonOutline = Pick<PlayableLibraryLesson, "description" | "id" | "language" | "title">;
 
 export type PlayableLibraryLessonResult =
   | { lesson: PlayableLibraryLesson & ReaderScriptView; status: "ready" }
@@ -70,7 +66,6 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
 
   const outline = {
     description: lesson.description,
-    estimatedMinutes: getDefaultLessonMinutes(lesson),
     id: lesson.id,
     language: lesson.language,
     title: lesson.title,
@@ -156,8 +151,8 @@ async function getCurrentPlayableLesson(lessonId: string): Promise<LoadedPlayabl
 }
 
 function toOutline(lesson: PlayableLibraryLesson): LessonOutline {
-  const { description, estimatedMinutes, id, language, title } = lesson;
-  return { description, estimatedMinutes, id, language, title };
+  const { description, id, language, title } = lesson;
+  return { description, id, language, title };
 }
 
 /** Returns no screens; null means absent or inaccessible to the viewer. */

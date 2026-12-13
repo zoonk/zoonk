@@ -27,4 +27,7 @@ async function createPlacementAnswer(
   );
 }
 
-export const POST = withApiErrorBoundary(createPlacementAnswer);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/placement/answers",
+  createPlacementAnswer,
+);

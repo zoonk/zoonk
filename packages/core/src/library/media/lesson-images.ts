@@ -1,8 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { reportFailure } from "@zoonk/utils/logger";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPreparedSteps } from "../lessons/lesson-versions";
 import {
@@ -126,7 +126,7 @@ async function updatePictureScreens({
     },
   });
 
-  revalidateCacheTags([getLibraryLessonCacheTag(step.lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(step.lessonId)]);
 }
 
 function linkStepImage({ mediaAssetId, step }: { mediaAssetId: string; step: StepForImage }) {
@@ -173,7 +173,7 @@ export async function createStepImage({
   const { error } = await safeAsync(() => linkStepImage({ mediaAssetId: picture.assetId, step }));
 
   if (error) {
-    logError("The optional lesson picture could not be linked", error);
+    reportFailure("Lesson picture could not be saved", { error, key: "linkStep" });
     return { status: "failed" };
   }
 
@@ -279,11 +279,11 @@ export async function createStepOptionPicture({
   );
 
   if (error) {
-    logError("The optional lesson option picture could not be linked", error);
+    reportFailure("Lesson picture could not be saved", { error, key: "linkOption" });
     return { status: "failed" };
   }
 
-  revalidateCacheTags([getLibraryLessonCacheTag(lesson.id)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lesson.id)]);
 
   return toOutcome(picture);
 }

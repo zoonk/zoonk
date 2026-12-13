@@ -3,7 +3,7 @@
 import { LoginSocial, LoginWithApple, LoginWithGoogle } from "@/components/login";
 import { authClient } from "@zoonk/auth/client";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { getCallbackHref } from "../../_utils/auth-redirect";
@@ -28,7 +28,7 @@ export function SocialLogin() {
     });
 
     if (error) {
-      logError("Social login error:", error);
+      reportFailure("Social login failed", { error, key: provider });
       setState("initial");
       showErrorToast(t("We couldn't log you in. Try again."));
     }

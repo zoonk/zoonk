@@ -1,7 +1,7 @@
 "use client";
 
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
-import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getLessonShare } from "@zoonk/core/view-models/syllabus/lesson-share";
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -11,7 +11,7 @@ import { SheetHeader } from "../_components/sheet-header";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { useLanguageNameInSentence } from "../_utils/use-language-name";
 import { type CallStartOutcome } from "../language/conversation/use-call-start";
-import { SpeakingPracticeRow } from "../language/exam-speaking/speaking-practice-screen";
+import { SpeakingPracticeRow } from "../language/exam-speaking/speaking-practice-row";
 import { CanDoList } from "../language/progress/can-do-list";
 import { SkillLevelsCard } from "../language/progress/skill-levels-card";
 import { SpeakingMockCard } from "../language/progress/speaking-mock-card";
@@ -23,8 +23,8 @@ export type JourneyStanding =
       forExam: boolean;
       kind: "preparation";
       lessons: SyllabusView["lessons"] | null;
-      preparation: NonNullable<ProgressView["preparation"]>;
-      stillNeeded: ProgressView["stillNeeded"];
+      preparation: NonNullable<PathProgressView["preparation"]>;
+      stillNeeded: PathProgressView["stillNeeded"];
       topics: PlanTopics | null;
     }
   | {

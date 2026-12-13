@@ -1,7 +1,7 @@
 import "server-only";
 import { getApiDeploymentHeaders } from "@zoonk/core/security/api-deployment";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { API_URL } from "@zoonk/utils/url";
 import { headers } from "next/headers";
 
@@ -11,7 +11,11 @@ export type LearnerApiResponse =
   | { json: unknown; ok: true; status: number }
   | { json: unknown; ok: false; status: number | null };
 
-/** Forwards the learner's cookie and browser, so the API acts as them and counts the work as web. */
+/**
+ * Forwards the learner's cookie and browser, so the API acts as them and counts the work as web.
+ * Refusals aren't logged here: screens answer the expected ones, and the API reports its own
+ * failures and the input it refuses.
+ */
 export async function postAsLearner({
   body,
   locale,
@@ -38,16 +42,14 @@ export async function postAsLearner({
       method: "POST",
     });
 
+    // oxlint-disable-next-line zoonk/no-silent-catch -- An answer without a JSON body is read by its status alone.
     const json: unknown = await response.json().catch(() => null);
 
-    if (!response.ok) {
-      logError("[postAsLearner] The API refused:", { path, status: response.status });
-      return { json, ok: false, status: response.status };
-    }
-
-    return { json, ok: true, status: response.status };
+    return response.ok
+      ? { json, ok: true, status: response.status }
+      : { json, ok: false, status: response.status };
   } catch (error) {
-    logError("[postAsLearner] Failed to reach the API:", error);
+    reportFailure("Main couldn't reach the API for a learner", { error });
     return { json: null, ok: false, status: null };
   }
 }

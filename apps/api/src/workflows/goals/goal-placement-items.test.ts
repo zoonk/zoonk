@@ -3,12 +3,14 @@ import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-ter
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import {
   type PlacementItemsParams,
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
 import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
+import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { listFollowUps } from "@zoonk/core/follow-ups/follow-up-rows";
 import { uploadImage } from "@zoonk/core/images/upload-image";
@@ -19,11 +21,12 @@ import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph"
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
@@ -39,7 +42,6 @@ import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
 import { preparePlanPlacement } from "./goal-placement-items";
 import { preparePlacementItems } from "./placement-items";
 import { placementItemsWorkflow } from "./placement-items-workflow";
-import { shortPlanPracticeWorkflow } from "./short-plan-practice-workflow";
 import { pickPlacementBatchesStep, writePlacementBatchStep } from "./steps/placement-items-steps";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
@@ -158,6 +160,7 @@ function writtenFor(
         skill.quickCount > 0
           ? Array.from({ length: skill.quickCount }, () => quick(params.quickFormat)).flat()
           : [],
+      requests: [],
       taps: TAP_ITEMS.slice(0, skill.tapCount),
     })),
   });
@@ -220,31 +223,6 @@ function oneCoursePerSkill(keys: string[]): GoalSkillGraph {
     })),
   };
 }
-
-describe(shortPlanPracticeWorkflow, () => {
-  beforeEach(() => {
-    vi.mocked(generatePlacementItems).mockReset();
-    vi.mocked(generatePlacementItems).mockImplementation(async (params) => writtenFor(params));
-  });
-
-  it("asks the bank's share of questions for every skill short of it", async () => {
-    const { goal, skillIds } = await goalWithSkills({ count: 2 });
-
-    await shortPlanPracticeWorkflow({
-      analytics: context.analytics,
-      goalId: goal.id,
-      need: { questionsPerSkill: 6, skillIds },
-    });
-
-    expect(
-      vi
-        .mocked(generatePlacementItems)
-        .mock.calls.map(([params]) =>
-          params.skills.map((skill) => [skill.quickCount, skill.tapCount]),
-        ),
-    ).toStrictEqual([[[6, 0]], [[6, 0]]]);
-  });
-});
 
 describe(preparePlanPlacement, () => {
   it("picks from answers saved after the graph gate opened", async () => {
@@ -360,6 +338,55 @@ describe(placementItemsWorkflow, () => {
         assetIds: [item.mediaAssetId],
       },
     ]);
+  });
+
+  it("writes a quick question its batch asked to draw in a call of its own, at high reasoning, for that skill", async () => {
+    const { goal, skillIds } = await goalWithSkills({ count: 1, kind: "exam" });
+    const reading = "The month the bakery sold the most";
+
+    const chart = {
+      axisStart: null,
+      categories: ["Jan", "Feb"],
+      categoryLabel: "Month",
+      chart: "bar" as const,
+      kind: "chart" as const,
+      series: [{ name: "Loaves", values: [300, 500] }],
+      title: "A bakery's sales",
+      unit: null,
+      valueLabel: "Loaves",
+    };
+
+    vi.mocked(generatePlacementItems).mockImplementation(async (params) =>
+      taskResult({
+        skills: params.skills.map((skill) => ({
+          quick: [],
+          requests: skill.quickCount > 0 ? [{ kind: "chart" as const, reading }] : [],
+          taps: [],
+        })),
+      }),
+    );
+
+    vi.mocked(generateItems).mockResolvedValue(
+      taskResult({ items: [{ ...QUICK_ITEMS.multipleChoice, visual: chart }], requests: [] }),
+    );
+
+    await expect(
+      placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds }),
+    ).resolves.toMatchObject({ failed: 0, written: 1 });
+
+    expect(generateItems).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        drawing: { family: "chart", readings: [reading] },
+        format: "multipleChoice",
+        reasoning: "high",
+      }),
+    );
+
+    const item = await prisma.item.findFirstOrThrow({
+      where: { format: "multipleChoice", skillId: { in: skillIds } },
+    });
+
+    expect(item.content).toMatchObject({ visual: { kind: "chart", title: chart.title } });
   });
 
   it("never stores a quick question whose key a blind solve doesn't reach, and keeps the one written beside it", async () => {
@@ -521,6 +548,51 @@ describe(placementItemsWorkflow, () => {
     expect(trackServerEvent).not.toHaveBeenCalled();
   });
 
+  it("writes a skill's placement questions from the guideline its lesson reads, with no call to name it", async () => {
+    const { goal, skillIds } = await goalWithSkills({ count: 1, kind: "exam" });
+    const [skillId = ""] = skillIds;
+
+    const [lesson, guideline] = await Promise.all([
+      libraryLessonFixture({ language: "en" }),
+      sourceFixture({
+        extractedText:
+          "Definition. Recurrent pregnancy loss is two pregnancy losses confirmed by hCG; ultrasound is not required.",
+        language: "en",
+        structure: { images: 0, pages: null, topic: "guideline" },
+      }),
+    ]);
+
+    await Promise.all([
+      lessonSkillFixture({ lessonId: lesson.id, skillId }),
+      prisma.lessonSource.create({
+        data: {
+          articles: [],
+          lessonId: lesson.id,
+          searchTerms: ["recurrent pregnancy loss definition"],
+          sourceId: guideline.id,
+        },
+      }),
+    ]);
+
+    await placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds });
+
+    const calls = vi.mocked(generatePlacementItems).mock.calls.map(([params]) => params);
+
+    expect(calls.length).toBeGreaterThan(0);
+
+    expect(calls.every((params) => params.sources?.includes("ultrasound is not required"))).toBe(
+      true,
+    );
+
+    expect(generateLessonLaws).not.toHaveBeenCalled();
+
+    const stored = await prisma.item.findMany({ where: { skillId } });
+
+    expect(stored.length).toBeGreaterThan(0);
+
+    expect(stored.every((item) => item.sourceId === guideline.id)).toBe(true);
+  });
+
   it("never stores a tap question a guess passes too often", async () => {
     const { goal, skillIds } = await goalWithSkills({ count: 1, kind: "exam" });
     const [pairs, order, selectAll] = TAP_ITEMS as [GeneratedItem, GeneratedItem, GeneratedItem];
@@ -543,6 +615,7 @@ describe(placementItemsWorkflow, () => {
       taskResult({
         skills: params.skills.map((skill) => ({
           quick: skill.quickCount > 0 ? [QUICK_ITEMS.multipleChoice] : [],
+          requests: [],
           taps: skill.tapCount > 0 ? [fewPairs, order, fewOptions] : [],
         })),
       }),
@@ -597,68 +670,6 @@ describe(placementItemsWorkflow, () => {
     ).resolves.toStrictEqual({ failed: 0, status: "written", written: 0 });
 
     expect(generatePlacementItems).not.toHaveBeenCalled();
-  });
-
-  it("then starts a class test's practice, sized to its days, and nothing for a longer plan", async () => {
-    // A test run across midnight still stays two days away.
-    vi.useFakeTimers({ toFake: ["Date"] });
-
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-
-    const user = await userFixture();
-    const skills = await Promise.all([skillFixture(), skillFixture()]);
-    const inTwoDays = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
-    inTwoDays.setUTCDate(inTwoDays.getUTCDate() + 2);
-
-    const goal = await goalFixture({
-      dailyMinutes: 30,
-      kind: "exam",
-      targetDate: inTwoDays,
-      timezone: "UTC",
-      userId: user.id,
-    });
-
-    await planFixture({
-      goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "Células" }],
-        skills: skills.map((skill) => ({
-          area: "Biologia",
-          lessons: 1,
-          name: skill.name,
-          phase: 0,
-          skillId: skill.id,
-        })),
-      },
-    });
-
-    const skillIds = skills.map((skill) => skill.id);
-    const longer = await goalWithSkills({ count: 2 });
-    vi.mocked(start).mockClear();
-
-    await placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds });
-
-    await placementItemsWorkflow({
-      analytics: context.analytics,
-      goalId: longer.goal.id,
-      skillIds: longer.skillIds,
-    });
-
-    expect(vi.mocked(start).mock.calls).toStrictEqual([
-      [
-        shortPlanPracticeWorkflow,
-        [
-          {
-            analytics: context.analytics,
-            goalId: goal.id,
-            need: { questionsPerSkill: 8, skillIds },
-          },
-        ],
-        { hook: { token: `short-plan-practice:${goal.id}` } },
-      ],
-    ]);
   });
 
   it("waits for a language exam's blueprint, so listening skills get no text questions", async () => {

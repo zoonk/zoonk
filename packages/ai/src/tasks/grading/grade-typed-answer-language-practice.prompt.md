@@ -12,6 +12,7 @@
 `corrections` lists the answer's form mistakes, or is an empty list when it has none.
 
 - List each form mistake: a wrong word ("you" for "your") or a spelling or form that changes the word's meaning, gender, number, tense or agreement.
+- List only mistakes, never a wording you'd prefer: a form a fluent {{TARGET_LANGUAGE}} speaker writes is right, even when another order or word would also work. Before listing a correction, check that the learner's form is actually wrong in {{TARGET_LANGUAGE}}.
 - Leave out slips that don't change which word was meant, such as a missing or swapped letter ("availabilty" for "availability"), and capital letters, punctuation and spacing. A change of gender, number or tense is never a slip ("bonito" for "bonita").
 - `wrong`: the learner's words exactly as written, just enough to find the mistake (one word or a short phrase). `right`: the same words corrected, with nothing else changed.
 

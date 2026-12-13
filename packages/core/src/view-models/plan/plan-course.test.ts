@@ -3,10 +3,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { courseGoalFixture, signedInCourseGoal } from "../_test-utils/course-goal";
-import { getPlanTabView } from "./get-plan-view";
+import { getPlanTabPathView } from "./get-plan-view";
 
 async function readPlan() {
-  const result = await getPlanTabView();
+  const result = await getPlanTabPathView();
   return result.status === "ready" ? result.view.plan : null;
 }
 
@@ -25,7 +25,7 @@ describe("the plan's course", () => {
 
     const plan = await readPlan();
 
-    expect(plan?.end).toBeNull();
+    expect(plan?.state).toBeNull();
 
     expect(plan?.course).toMatchObject({
       brandSlug: organization.slug,
@@ -43,7 +43,7 @@ describe("the plan's course", () => {
     await setStatuses(["done", "testedOut", "testedOut", "done"]);
     const finished = await readPlan();
 
-    expect(finished?.end).toStrictEqual({ finishedOn: null, kind: "finished" });
+    expect(finished?.state).toBe("finished");
 
     await Promise.all([
       setStatuses(["done", "skipped", "testedOut", "done"]),
@@ -55,8 +55,7 @@ describe("the plan's course", () => {
 
     const left = await readPlan();
 
-    expect(left?.end).toBeNull();
-    expect(left?.status).toStrictEqual({ kind: "pastDate", lessons: 1 });
+    expect(left?.state).toBeNull();
   });
 
   it("has no levels or public page for a private course", async () => {
@@ -69,7 +68,7 @@ describe("the plan's course", () => {
     });
 
     mockSession(user.id);
-    const result = await getPlanTabView({ goalId: goal.id });
+    const result = await getPlanTabPathView({ goalId: goal.id });
     const plan = result.status === "ready" ? result.view.plan : null;
 
     expect(plan?.course).toMatchObject({ brandSlug: null, levels: [], nextLevel: null });

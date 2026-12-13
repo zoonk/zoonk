@@ -1,15 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 10: Puts {oldEnergy} inside $…$. Write a value's placeholder outside the formula."
-  ],
-  "caseId": "en-particle-in-a-box-advanced",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 11,
-  "problems": [
-    "Screen 10: Puts {oldEnergy} inside $…$. Write a value's placeholder outside the formula."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:203f92db6a7e6d5a735e8354127b6064d1702969f18817ce178f98818b34bcad
+size 400

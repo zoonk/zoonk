@@ -10,7 +10,7 @@ import {
   type ServiceTier,
   buildProviderOptions,
 } from "../../provider-options";
-import { readsNoviceRules } from "../_utils/novice-rules";
+import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import typedQuestionRules from "../items/item-rules/typed-question.prompt.md";
@@ -26,15 +26,17 @@ import { normalizeLessonMap } from "./lesson-map";
 import rulesTemplate from "./lesson-writer.prompt.md";
 import voiceRules from "./voice.prompt.md";
 import { fitWrittenBounds } from "./written-lesson-bounds";
-import { type WrittenLesson, writtenLessonSchema } from "./written-lesson-schema";
+import {
+  type WrittenLesson,
+  type WrittenLessonScope,
+  writtenLessonSchemaOf,
+} from "./written-lesson-schema";
 
 const systemPrompt = rulesTemplate
   .replace("{{TYPED_QUESTION}}", () => typedQuestionRules.trim().replaceAll(/^/gmu, "  "))
   .replace("{{VOICE}}", () => voiceRules.trimEnd())
   .replace("{{ACTIVITY}}", () => activityRules.trimEnd())
   .replace("{{FORMATTING}}", () => formattingRules.trimEnd());
-
-const lessonOutput = schemaInPrompt(writtenLessonSchema, { repair: fitWrittenBounds });
 
 /**
  * `getLessonWriterModel` picks the first writer; each model falls back to the others, all from other
@@ -97,16 +99,14 @@ export type WriteLessonDraftParams = LessonWritingContext & {
 export const FIND_ERROR_TEMPLATE = "findError";
 
 function buildSystemPrompt(params: WriteLessonDraftParams): string {
-  const novice = readsNoviceRules(params);
-
   const rules = selectPromptVariants({
     template: systemPrompt,
     variants: {
+      ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
       exams: (params.exams?.length ?? 0) > 0,
       material: Boolean(params.material),
       noData: !params.data?.length,
-      novice,
       practitioner: Boolean(params.practitioner),
       setup: Boolean(params.setup),
       shortAnswers: Boolean(params.shortAnswers),
@@ -115,6 +115,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
       usedSituations: Boolean(params.usedSituations?.length),
+      writesTemplate: true,
     },
   });
 
@@ -133,15 +134,25 @@ function formatWriterPrompt(params: WriteLessonDraftParams): string {
 
   return `${plan}
 HELD_BACK_DRAFTS:
-Earlier drafts of this lesson were held back for these problems (screen numbers refer to the draft that had them). Write a new draft that has none of them.
+Earlier drafts of this lesson were held back for these problems (screen numbers refer to the draft that had them). Write a new draft that has none of them. When a problem says a fact is wrong and a brief or its \`Visual\` states that fact, the brief is wrong: write the corrected fact instead, in everyday words when its term isn't one the lesson teaches.
 ${formatLessonProblems(problems)}
 `;
+}
+
+/** Both already pick prompt variants, so this adds no new system prompt to cache. */
+export function getWrittenLessonScope(params: LessonWritingContext): WrittenLessonScope {
+  return { data: Boolean(params.data?.length), shortAnswers: Boolean(params.shortAnswers) };
 }
 
 /** Callers run the lesson checks in `@zoonk/core` and send what fails to `fixLessonDraft`. */
 export async function writeLessonDraft(params: WriteLessonDraftParams) {
   const { analytics, model = defaultModel, reasoning, serviceTier, speed } = params;
   const { useFallback = true } = params;
+
+  const lessonOutput = schemaInPrompt(writtenLessonSchemaOf(getWrittenLessonScope(params)), {
+    repair: fitWrittenBounds,
+  });
+
   const instructions = `${buildSystemPrompt(params)}\n\n${lessonOutput.outputRules}`;
   const userPrompt = formatWriterPrompt(params);
 

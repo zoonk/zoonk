@@ -7,6 +7,7 @@ import { vi } from "vitest";
 import { type getRequestProgressDateContext } from "../progress/get-request-date-context";
 
 export const nextCache = {
+  cacheLife: vi.fn(),
   cacheTag: vi.fn(),
   // Outside a request, Next.js' `io()` resolves at once, as it does here.
   io: async () => null,
@@ -50,7 +51,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/audio/check-clip-ending": {
     checkClipEnding: vi.fn(async () => ({ data: { added: "none" as const, heard: "" } })),
   },
-  "@zoonk/ai/tasks/audio/check-clip-reading": { checkClipReading: vi.fn() },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
   "@zoonk/ai/tasks/audio/voice-clip-with-model": { voiceClipWithModel: vi.fn() },
   "@zoonk/ai/tasks/audio/voice-listening-script": {
@@ -130,10 +130,10 @@ export const boundaries = {
   "@zoonk/ai/tasks/memory/memory-relevance": { selectRelevantMemoryFacts: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-check": { checkMindMapImage: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-image": { generateMindMapImage: vi.fn() },
+  "@zoonk/ai/tasks/mind-maps/mind-map-request": { readMindMapRequest: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-structure": { generateMindMapStructure: vi.fn() },
   "@zoonk/ai/tasks/mistakes/mistake-cause": { classifyMistakeCause: vi.fn() },
   "@zoonk/ai/tasks/plans/plan-edit-intent": { interpretPlanEdit: vi.fn() },
-  "@zoonk/ai/tasks/plans/plan-routine-fit": { fitPlanToRoutineFacts: vi.fn() },
   "@zoonk/ai/tasks/plans/topic-skill-names": { nameTopicSkills: vi.fn() },
   "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
   "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },
@@ -145,7 +145,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/warm-up/check-warm-up-cards": { checkWarmUpCards: vi.fn() },
   "@zoonk/ai/tasks/warm-up/write-warm-up-cards": { generateWarmUpCards: vi.fn() },
   "@zoonk/mailer": { sendEmail: vi.fn() },
-  "@zoonk/utils/logger": { logError: vi.fn(), logInfo: vi.fn() },
+  "@zoonk/utils/logger": { logInfo: vi.fn(), logWarning: vi.fn() },
   "posthog-node": { PostHog: vi.fn() },
   undici: { fetch: vi.fn() },
 };

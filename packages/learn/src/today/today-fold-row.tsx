@@ -1,10 +1,8 @@
 "use client";
 
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
-import { useExtracted } from "next-intl";
 import { ListRowTitle } from "../_components/list-group";
-import { DoneMark, SkippedMark } from "../_components/status-mark";
-import { type getFoldedRows } from "./today-queue";
+import { DoneMark } from "../_components/status-mark";
 
 /** Opened rows land above the fold row, so focus moves to the first of them. */
 export function focusRevealedRow(row: Element | null | undefined) {
@@ -37,7 +35,7 @@ export function FoldRow({
 }: {
   controls: string;
   label: string;
-  mark?: "done" | "skipped";
+  mark?: "done";
   onToggle: () => void;
   open: boolean;
   ref?: React.Ref<HTMLButtonElement>;
@@ -53,7 +51,6 @@ export function FoldRow({
     >
       <span aria-hidden="true" className="flex w-4 shrink-0 justify-center">
         {mark === "done" && <DoneMark className="size-3.5" />}
-        {mark === "skipped" && <SkippedMark />}
         {!mark && <FoldChevron inline />}
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5 font-medium">
@@ -62,18 +59,4 @@ export function FoldRow({
       </span>
     </button>
   );
-}
-
-/** What the fold row says while it hides the rest of a day. */
-export function useMoreLabel({ count, lessonsOnly }: ReturnType<typeof getFoldedRows>): string {
-  const t = useExtracted();
-
-  return lessonsOnly
-    ? t({
-        description:
-          "[fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded.",
-        message: "{count, plural, one {# more lesson} other {# more lessons}}",
-        values: { count },
-      })
-    : t("{count, plural, one {# more} other {# more}}", { count });
 }

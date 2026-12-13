@@ -6,20 +6,17 @@ import { readLanguageAim } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type SavedPlan } from "../../learner/facts/saved-plan";
-import { fromIsoDate, toIsoDate } from "../planner/plan-calendar";
-import { type ExistingPlanItem } from "../planner/plan-items";
+import { fromIsoDate, toIsoDate } from "../path/plan-date";
+import { type ExistingPlanItem } from "../path/plan-items";
 import {
   type PlanState,
   parsePlanGraph,
   parsePlanPhases,
   parsePlanSettings,
-} from "../planner/plan-state";
+} from "../path/plan-state";
 import { readSelectedItemFacts } from "./selected-item-contract";
 
-export type ContextPlanItem = ExistingPlanItem & {
-  facts?: PlanItem["facts"];
-  minutes?: number | null;
-};
+export type ContextPlanItem = ExistingPlanItem & { facts?: PlanItem["facts"] };
 
 export type PlanContext = {
   goal: Goal;
@@ -27,8 +24,6 @@ export type PlanContext = {
   plan: Pick<
     Plan,
     | "buildFailedAt"
-    | "coveredShare"
-    | "estimateHours"
     | "id"
     | "inputsKey"
     | "lessonsAskedAt"
@@ -36,7 +31,6 @@ export type PlanContext = {
     | "noticeWaitUntil"
     | "sourceVersion"
     | "sourceSkillIds"
-    | "summary"
     | "version"
   >;
   phases: ReturnType<typeof parsePlanPhases>;
@@ -53,10 +47,8 @@ const itemSelect = {
   kind: true,
   lessonId: true,
   lessons: true,
-  minutes: true,
   phase: true,
   position: true,
-  scheduledFor: true,
   skillId: true,
   status: true,
   titleSnapshot: true,
@@ -72,10 +64,8 @@ function toContextItem(item: Pick<PlanItem, keyof typeof itemSelect>): ContextPl
     kind: item.kind,
     lessonId: item.lessonId,
     lessons: item.lessons,
-    minutes: item.minutes,
     phase: item.phase,
     position: item.position,
-    scheduledFor: item.scheduledFor,
     skillId: item.skillId,
     status: item.status,
     titleSnapshot: item.titleSnapshot,
@@ -86,7 +76,7 @@ export function getPlanState({
   goal,
   plan,
 }: {
-  goal: Pick<Goal, "dailyMinutes" | "details" | "kind" | "targetDate">;
+  goal: Pick<Goal, "details" | "kind" | "targetDate">;
   plan: Pick<Plan, "graph" | "settings">;
 }): PlanState {
   return {
@@ -95,9 +85,8 @@ export function getPlanState({
         goal.kind === "language" && isJsonObject(goal.details)
           ? readLanguageAim(goal.details)
           : null,
-      dailyMinutes: goal.dailyMinutes,
       languageFocus: readGoalLanguageFocus(goal),
-      targetDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
+      targetDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
     },
     graph: parsePlanGraph(plan.graph),
     settings: parsePlanSettings(plan.settings),
@@ -143,8 +132,6 @@ export async function loadPlanContext({
     phases: parsePlanPhases(plan.phases),
     plan: {
       buildFailedAt: plan.buildFailedAt,
-      coveredShare: plan.coveredShare,
-      estimateHours: plan.estimateHours,
       id: plan.id,
       inputVersion: plan.inputVersion,
       inputsKey: plan.inputsKey,
@@ -152,7 +139,6 @@ export async function loadPlanContext({
       noticeWaitUntil: plan.noticeWaitUntil,
       sourceSkillIds: plan.sourceSkillIds,
       sourceVersion: plan.sourceVersion,
-      summary: plan.summary,
       version: plan.version,
     },
     state: getPlanState({ goal, plan }),

@@ -1,21 +1,3 @@
-{
-  "categories": [
-    "business",
-    "tech"
-  ],
-  "description": "Data analysis uses numbers to answer practical questions. It covers organizing and cleaning data, summarizing and comparing results, spotting patterns and trends, choosing honest charts, and checking whether a conclusion holds up, including claims made by AI. These skills help you make clearer decisions at work, in school, and in everyday life.",
-  "landingPage": {
-    "audience": [
-      "Office workers who handle spreadsheets",
-      "Students using data for school projects",
-      "Curious beginners working with numbers"
-    ],
-    "outcomes": [
-      "Sort and clean data in a spreadsheet",
-      "Summarize data and compare groups",
-      "Choose charts that show patterns honestly",
-      "Check findings and explain what the data supports"
-    ],
-    "valueProposition": "Turn messy numbers into clear answers you can check and explain"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ee06639edb788360b2e59ca08a695b6f11033b409740933fb815f5c3e6db641d
+size 925

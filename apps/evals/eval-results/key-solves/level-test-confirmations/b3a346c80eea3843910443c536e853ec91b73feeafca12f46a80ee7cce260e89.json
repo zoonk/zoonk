@@ -1,11 +1,3 @@
-{
-  "costUsd": 0.022600000000000002,
-  "keyFlaws": [
-    {
-      "itemLocator": "confirmations[0]",
-      "keyedAnswer": "[2, 3]",
-      "kind": "wrongKey",
-      "workedAnswer": "Only option 2 is supported. The writer says tutorials help a lot at first but does not compare their usefulness across stages. Option 3 adds that comparison with “primarily.”"
-    }
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f32cbc5c584ec13c1b9e1f9a71799503c14876ad00da3d17d1dc144bbc488c5f
+size 372

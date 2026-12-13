@@ -10,6 +10,8 @@ import {
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
+import { startOnce } from "../_shared/run-token";
+import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import { markAndDraw } from "../lessons/mark-and-draw";
 import {
   checkPublishedDraftStep,
@@ -118,6 +120,7 @@ async function settlePublishedLesson({
 
   if (settled.status === "republished") {
     const { analytics, lessonId } = context;
+    await startOnce(lessonClipsWorkflow, [{ analytics, lessonId }], getLessonClipsToken(lessonId));
     const imageScope = await readLessonImageScopeStep(lessonId);
 
     if (imageScope) {
@@ -127,8 +130,15 @@ async function settlePublishedLesson({
     await publishFixedVersionStep({ lessonId, version: settled.version });
   }
 
-  if (settled.status === "heldBack" && outcome.status === "heldBack") {
-    await setAsidePublishedLessonStep({ lessonId: context.lessonId, version });
+  if (settled.status === "heldBack" && redrafted) {
+    const heldBackDrafts = redrafted.drafts.map(({ heldBackAt, model, problems, runId }) => ({
+      heldBackAt,
+      model,
+      problems,
+      runId,
+    }));
+
+    await setAsidePublishedLessonStep({ heldBackDrafts, lessonId: context.lessonId, version });
     return "setAside";
   }
 
@@ -161,6 +171,7 @@ export async function lessonCheckWorkflow({
   // Citations are extra: the version goes without them once their step gives up, and a fix
   // doesn't wait for them before its marks and pictures start.
   const [cited, status] = await Promise.all([
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Citations are optional: the version goes without them.
     plan.cite ? citePublishedLessonStep({ ...context, plan }).catch(() => 0) : 0,
     checkAndSettle({ context, plan }),
   ]);

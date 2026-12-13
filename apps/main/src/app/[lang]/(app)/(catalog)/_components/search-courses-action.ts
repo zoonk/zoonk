@@ -2,7 +2,7 @@
 
 import { searchCatalog } from "@zoonk/core/catalog/search-catalog";
 import { getExamView } from "@zoonk/core/exams/view/get-exam-view";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 
@@ -34,7 +34,7 @@ function rankCatalogResults<Result extends { title: string }>({
 
 /** A chapter whose lessons are still being written has no page yet. */
 async function loadPlanNames(goalId: string) {
-  const result = await getSyllabusView({ goalId });
+  const result = await getPathSyllabusView({ goalId });
 
   if (result.status !== "ready") {
     return { chapters: [], subjects: [] };

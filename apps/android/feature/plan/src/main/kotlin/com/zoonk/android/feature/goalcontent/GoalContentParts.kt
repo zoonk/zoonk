@@ -202,7 +202,7 @@ internal fun topicMarkWords(mark: TopicMark?): String? =
 
 /** "Asked a lot": a few words on a soft amber tint, never color alone. */
 @Composable
-internal fun FrequencyChip(modifier: Modifier = Modifier) {
+fun FrequencyChip(modifier: Modifier = Modifier) {
     Text(
         text = stringResource(R.string.goalcontent_asked_a_lot),
         modifier =
@@ -215,7 +215,7 @@ internal fun FrequencyChip(modifier: Modifier = Modifier) {
 }
 
 /** Annotates [parts] found in [text] in order: links open their site, styles mark their words. */
-internal fun annotate(
+fun annotate(
     text: String,
     vararg parts: Pair<String, Any>,
 ): AnnotatedString =
@@ -244,12 +244,12 @@ internal fun annotate(
         append(text.substring(from))
     }
 
-internal data class LinkTarget(
+data class LinkTarget(
     val url: String,
 )
 
 /** A source's site as people say it: "inep.gov.br". */
-internal fun sourceHost(url: String): String =
+fun sourceHost(url: String): String =
     runCatching { URI(url).host }
         .getOrNull()
         ?.removePrefix("www.")

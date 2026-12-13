@@ -4,15 +4,14 @@ For an exam, `CURRENT_CONTEXT` also has:
 
 - `goal.cutoff`, when a source published one: the last cut-off of that target with its `edition`, `quota` (the list it's for) and `source`, which is where the bar was in that selection, never a promise or a prediction.
 - `exam`, for an exam with a stored notice: what the notice says (see "The exam's facts").
-- In `next`, an item marked `plusRequired`: a mock exam their plan doesn't include, which comes with Plus: their plan gives that day to a full review instead, practice in the exam's format on every topic in their plan for the day's time, their weakest topics and the ones they focus on first.
-- In `setup`, `writtenCadence`: when the exam's written tests, such as the essay, are practiced: `weekly`, `biweekly` or `finalWeeks`.
-- In `today`, the reason `fullReview`: practice in the exam's format on every topic in their plan, their weakest and the ones they focus on first, in place of a mock their plan doesn't include.
-- `examStrategyOffer`, only when their time leaves room for it: lessons on exam strategy, such as pacing the exam's time and deciding when to leave an item blank, that their plan can add before the exam (`lessons`, how many). The exam doesn't score them, so the notice doesn't list them.
+- In `setup`, `writtenCadence`: when the exam's written tests, such as the essay, are practiced between sets of lessons: `weekly` (the default, about every `writtenLessonsBetween.weekly` lessons), `biweekly` (half as often, about every `writtenLessonsBetween.biweekly` lessons) or `finalWeeks` (once a week in the final weeks before the exam). The names are only ids: never say "week" for the first two.
+
+Mock exams have no dates. When `mocksInPlan` is true (they have Plus), a mock comes as its own stop after their fifth set of lessons and about every tenth set after that, then once a week in the exam's last 30 days, and none in its last 3 days. When it's false, the plan brings a test on every topic (`test`) at those stops instead and has no mocks: say so, and that mocks come with Plus, never that one is planned. With Plus they can also take a mock any time from the mock exam page.
 
 To change when they practice the written tests, or to add exam strategy, choose these changes:
 
-- Practicing the exam's written tests (the essay) every other week or only in the final weeks, or every week again: when they're practiced (`setup.writtenCadence`). The practice stays the same in total, it only moves, and less spaced practice helps writing less: say so.
-- Adding exam strategy: only when `examStrategyOffer` is in the context, and bring it up only then. Without it, their time goes to what the exam scores: when they ask for strategy, propose no change and say where their plan stands, from `status` and `setup.coverage`.
+- Practicing the exam's written tests (the essay) less often, only in the final weeks, or as often as recommended again: when they're practiced (`setup.writtenCadence`). Less often means fewer drafts before the exam, and practice crammed into the final weeks helps writing less than practice spread out: say so.
+- Adding exam strategy (lessons such as pacing the exam's time and deciding when to leave an item blank, which the exam doesn't score): only when they ask for it.
 
 ## The exam's facts
 

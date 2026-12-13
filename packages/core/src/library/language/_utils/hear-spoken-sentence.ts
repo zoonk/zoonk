@@ -11,8 +11,8 @@ import {
   type TranscriptionModelId,
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { safeAsync, toError, withoutPayload } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import {
   MAX_SPOKEN_ANSWER_DURATION_MS,
   MAX_SPOKEN_AUDIO_BYTES,
@@ -71,7 +71,7 @@ async function transcribe(
   });
 
   if (error) {
-    logError(`Transcription with ${model ?? "the default model"} failed`, error);
+    logWarning(`Transcription with ${model ?? "the default model"} failed`, withoutPayload(error));
     return null;
   }
 
@@ -99,7 +99,7 @@ async function recognize({
   );
 
   if (error) {
-    logError("Azure Speech couldn't transcribe the recording", error);
+    logWarning("Azure Speech couldn't transcribe the recording", withoutPayload(error));
     return null;
   }
 
@@ -128,7 +128,9 @@ function withWords(words: SpokenWordResult[], normalizedHeard: string): SpokenAn
  * speech: each transcriber alone misses some real one-syllable words. Without the check's answer
  * nothing tells silence from speech, so the answer isn't graded.
  */
-function spoke(check: string | null): boolean {
+async function spoke(noSpeechCheck: Promise<string | null>): Promise<boolean> {
+  const check = await noSpeechCheck;
+
   if (check === null) {
     throw new Error("The no-speech check couldn't listen to the recording");
   }
@@ -203,6 +205,7 @@ function isKinder(listen: AssessPronunciationSchema, than: AssessPronunciationSc
 }
 
 async function listenTwice(input: HearInput & { transcriberHeard?: string }) {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Every rejection is read below: thrown when no listen answered, warned when another did.
   const settled = await Promise.allSettled(
     Array.from({ length: JUDGE_LISTENS }, async () => {
       const { data } = await assessPronunciation({
@@ -228,6 +231,13 @@ async function listenTwice(input: HearInput & { transcriberHeard?: string }) {
 
   if (listens.length === 0 && failure) {
     throw failure.reason;
+  }
+
+  if (failure) {
+    logWarning(
+      "A pronunciation listen failed; grading with the other",
+      toError(failure.reason).name,
+    );
   }
 
   return listens;
@@ -289,16 +299,16 @@ async function hearWithModels({
 }: {
   check: SentenceCheck;
   input: HearInput;
-  noSpeechCheck: string | null;
+  noSpeechCheck: Promise<string | null>;
   transcript: string | null;
   verifyExactReading: boolean;
 }): Promise<HeardSentence> {
-  if (!transcript) {
-    if (!spoke(noSpeechCheck) || (transcript === "" && !isOneWord(input))) {
-      return noSpeech(input);
-    }
+  if (transcript === "" && !isOneWord(input)) {
+    return noSpeech(input);
+  }
 
-    return assessWordByWord(input);
+  if (!transcript) {
+    return (await spoke(noSpeechCheck)) ? assessWordByWord(input) : noSpeech(input);
   }
 
   const { heard, listen } = await compareTranscript({ ...input, transcript, verifyExactReading });
@@ -307,7 +317,7 @@ async function hearWithModels({
     return heard;
   }
 
-  if (heard.match.score === 0 && !spoke(noSpeechCheck)) {
+  if (heard.match.score === 0 && !(await spoke(noSpeechCheck))) {
     return noSpeech(input);
   }
 
@@ -323,7 +333,11 @@ async function hearWithModels({
     throw judged.error;
   }
 
-  logError("The thorough speech check failed; grading the transcript", judged.error);
+  logWarning(
+    "The thorough speech check failed; grading the transcript",
+    withoutPayload(judged.error),
+  );
+
   return heard;
 }
 
@@ -337,25 +351,26 @@ export async function hearSpokenSentence({
   check = "fast",
   ...input
 }: HearInput & { check?: SentenceCheck }): Promise<HeardSentence> {
-  const transcribing = Promise.all([transcribe(input), transcribe(input, NO_SPEECH_CHECK_MODEL)]);
+  const transcribing = transcribe(input);
+  const noSpeechCheck = transcribe(input, NO_SPEECH_CHECK_MODEL);
+
+  // Started calls are paid for, so they finish and their cost is recorded even when the grade
+  // doesn't wait for them.
+  waitUntil(Promise.all([transcribing, noSpeechCheck]));
 
   // A transcript can spell a surname correctly even when the speaker used its ordinary reading.
   const verifyExactReading = await needsSurnameCheck(input);
   const recognizer = verifyExactReading ? null : await recognize(input);
 
   if (recognizer?.match.isCorrect) {
-    // The transcriptions already started are paid for, so they finish and their cost is recorded.
-    waitUntil(transcribing);
     return recognizer;
   }
-
-  const [transcript, noSpeechCheck] = await transcribing;
 
   const heard = await hearWithModels({
     check,
     input,
     noSpeechCheck,
-    transcript,
+    transcript: await transcribing,
     verifyExactReading,
   });
 

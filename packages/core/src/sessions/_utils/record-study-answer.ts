@@ -1,12 +1,10 @@
 import { type AttemptEvidence, type StudySessionBlock } from "@zoonk/db";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { applyPlacement } from "../../learner/placement/_utils/apply-placement";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
 import { type applyDrillRules } from "../../mistakes/drill-answer";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { readBlockPayload } from "../block-payload";
 import { type StudyAnswerInput } from "../contract";
 import { recordSessionAttempt } from "./record-session-attempt";
-import { refreshAfterPlacementAnswer } from "./refresh-plan";
 import { type GradedSessionAnswer, type SessionItem } from "./session-items";
 import { settleSavedSessionRecheck } from "./settle-saved-session-recheck";
 import { type StudySessionRow } from "./study-session-access";
@@ -20,23 +18,19 @@ type StudyAnswerRecord = {
   input: StudyAnswerInput;
   item: SessionItem;
   passedOverMiss: boolean;
-  /** A placement question of the goal's first week, rather than a learning question. */
-  placement: boolean;
-  recheck: boolean;
   session: StudySessionRow;
   sessionId: string;
   userId: string;
 };
 
-/** A placement question or a net-scored blank says nothing about what the learner can do alone. */
+/** A net-scored blank says nothing about what the learner can do alone. */
 export function getStudyAnswerEvidence({
   blank,
-  placement,
-}: Pick<StudyAnswerRecord, "blank" | "placement">): AttemptEvidence | null {
-  return blank || placement ? null : "independent";
+}: Pick<StudyAnswerRecord, "blank">): AttemptEvidence | null {
+  return blank ? null : "independent";
 }
 
-/** Placement answers skip notebook writes; learning misses on unconfirmed known topics restore their lessons. */
+/** Learning misses on unconfirmed known topics restore their lessons. */
 export async function recordStudyAnswer({
   blank,
   block,
@@ -45,27 +39,31 @@ export async function recordStudyAnswer({
   input,
   item,
   passedOverMiss,
-  placement,
-  recheck,
   session,
   sessionId,
   userId,
 }: StudyAnswerRecord) {
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
+  const corrected =
+    graded.correction !== undefined &&
+    block.kind === "review" &&
+    readBlockPayload(block).capsules.some((capsule) => capsule.itemIds.includes(item.id));
+
+  const restore = passedOverMiss && !corrected;
+
   const learnerAnswer = {
-    answer: {
-      ...graded.recorded,
-      ...(passedOverMiss && { passedOverMiss: true }),
-      ...(recheck && { placementRecheck: true }),
+    answer: { ...graded.recorded, ...(restore && { passedOverMiss: true }) },
+    evidence: corrected ? "guided" : getStudyAnswerEvidence({ blank }),
+    graded: {
+      durationMs: input.durationMs,
+      isCorrect: drilled.isCorrect || corrected,
+      score: corrected ? graded.correction : null,
     },
-    evidence: getStudyAnswerEvidence({ blank, placement }),
-    graded: { durationMs: input.durationMs, isCorrect: drilled.isCorrect },
-    isPlacement: placement,
     itemId: item.id,
     language: item.language,
     mistake: getAnswerMistake({ blank, graded }),
-    purpose: placement ? "diagnostic" : "learning",
+    purpose: "learning",
     skillId: item.skillId,
     studySessionId: sessionId,
     timeZone,
@@ -83,30 +81,9 @@ export async function recordStudyAnswer({
   }
 
   const { recorded } = claimed;
-  const livingPlanDay = toIsoDate(session.localDate);
 
-  if (placement && !recheck && session.goalId) {
-    const { changeId } = await applyPlacement({
-      followToday: false,
-      goalId: session.goalId,
-      livingPlanDay,
-      now: new Date(),
-      timeZone,
-      userId,
-    });
-
-    if (!changeId && item.skillId) {
-      refreshAfterPlacementAnswer({
-        answeredAt: recorded.attempt.answeredAt,
-        goalId: session.goalId,
-        skillId: item.skillId,
-        userId,
-      });
-    }
-  }
-
-  if (recheck || passedOverMiss) {
-    await settleSavedSessionRecheck({ attempt: recorded.attempt, session, timeZone });
+  if (restore) {
+    await settleSavedSessionRecheck({ attempt: recorded.attempt, session });
   }
 
   return { created: true, recorded, status: "ready" as const };

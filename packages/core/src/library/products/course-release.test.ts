@@ -30,7 +30,7 @@ import {
   loadReleaseComparison,
   recordUncomparableRelease,
 } from "./release-advance";
-import { saveWhatsNewChapter, saveWhatsNewSkills } from "./release-offers";
+import { saveWhatsNewChapter, saveWhatsNewSkills } from "./whats-new-chapter";
 
 const NOW = new Date("2026-11-06T12:00:00Z");
 

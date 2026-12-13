@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { BlobNotFoundError, get, put } from "@vercel/blob";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import {
@@ -14,6 +15,7 @@ import {
   type BlueprintExtraction,
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
 import {
@@ -26,9 +28,12 @@ import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content"
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
+import { hashPreviousReading } from "@zoonk/core/library/sources/parse-document";
+import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION } from "@zoonk/core/library/sources/source-contract";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
-import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { prisma } from "@zoonk/db";
+import { blobStoreFixture } from "@zoonk/testing/fixtures/blobs";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -43,7 +48,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { NoObjectGeneratedError } from "ai";
 import { Response as PageResponse, fetch } from "undici";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { followWithOutdatedSummary, readFollowerDetails } from "../_test-utils/focus-test-follower";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -95,6 +100,7 @@ const NEXT_NOTICE_PLAN: ExamResearchPlan = {
 };
 
 const ANNEX_TEXT = "ANEXO II – QUADRO DE PROVAS\nP1 Conhecimentos básicos: 50 itens.";
+const OLD_PDF_ANNEX_TEXT = "| Physics Chemistry Biology | 141313 |";
 
 async function readFixture(name: string) {
   return readFile(new URL(`../research/_test-fixtures/${name}`, import.meta.url), "utf8");
@@ -108,6 +114,35 @@ function serveNotice(notice: string) {
   vi.mocked(fetch).mockImplementation(
     async () => new PageResponse(notice, { headers: { "content-type": "text/plain" } }),
   );
+}
+
+function usePdfCopyStore() {
+  vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+  const store = blobStoreFixture(BlobNotFoundError);
+
+  vi.mocked(put).mockImplementation(store.put);
+
+  vi.mocked(get).mockImplementation(async (pathname) => {
+    const result = await store.get(pathname);
+    return result && { ...result, blob: { ...result.blob, contentType: PDF_CONTENT_TYPE } };
+  });
+
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+}
+
+async function markAsOlderPdfAnnex({ contentHash, id }: { contentHash: string; id: string }) {
+  return prisma.source.update({
+    data: {
+      contentHash,
+      extractedText: OLD_PDF_ANNEX_TEXT,
+      fetchedAt: new Date("2026-11-01T12:00:00Z"),
+      mimeType: PDF_CONTENT_TYPE,
+      readVersion: 1,
+    },
+    where: { id },
+  });
 }
 
 function withExamDate({
@@ -327,6 +362,7 @@ describe(freshnessWorkflow, () => {
     );
 
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
+    vi.mocked(extractQuestionFormats).mockResolvedValue({ ...TASK, data: [] });
 
     vi.mocked(checkExamReading).mockResolvedValue({
       ...TASK,
@@ -568,6 +604,138 @@ describe(freshnessWorkflow, () => {
     expect(saved.noticeRereadSource).toBe(edition.sourceHash ?? saved.sourceId);
     expect(saved.noticeRereadSource).toBeTruthy();
     await expect(readFollowerDetails(goal.id)).resolves.toMatchObject(RECOUNTED);
+  });
+
+  it("extracts corrected counts from a previously stored PDF annex when staff read the notice again", async () => {
+    const { annex, blueprint, extraction } = await examWithLearner();
+    usePdfCopyStore();
+
+    const bytes = await readFile(
+      new URL(
+        "../../../../../packages/core/src/library/sources/_test-fixtures/stacked-counts.pdf",
+        import.meta.url,
+      ),
+    );
+
+    const contentHash = await hashPreviousReading({
+      document: { bytes, contentType: PDF_CONTENT_TYPE },
+      topic: "exam",
+      version: 1,
+    });
+
+    const kept = await markAsOlderPdfAnnex({ contentHash, id: annex.id });
+    await put(`public-sources/${annex.id}/${contentHash}`, bytes, { access: "private" });
+
+    vi.mocked(fetch)
+      .mockClear()
+      .mockImplementation(async () => new PageResponse("Publisher unavailable", { status: 503 }));
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
+      data: withExamDate({ extraction, line: OLD_DATE_LINE }),
+    });
+
+    await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).resolves.toStrictEqual(
+      { status: "read" },
+    );
+
+    await expect(
+      prisma.source.findUniqueOrThrow({ where: { id: annex.id } }),
+    ).resolves.toMatchObject({
+      extractedText: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
+      fetchedAt: kept.fetchedAt,
+      readVersion: SOURCE_READ_VERSION,
+    });
+
+    expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].documents[1]).toMatchObject({
+      file: { data: new Uint8Array(bytes), mediaType: PDF_CONTENT_TYPE },
+      text: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
+    });
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("reads a notice again with the saved text of a PDF annex with no kept copy when its publisher serves an error page", async () => {
+    const { annex, blueprint, extraction } = await examWithLearner();
+    usePdfCopyStore();
+    const kept = await markAsOlderPdfAnnex(annex);
+
+    vi.mocked(fetch)
+      .mockClear()
+      .mockImplementation(
+        async () =>
+          new PageResponse("<p>Service temporarily unavailable</p>", {
+            headers: { "content-type": "text/html" },
+          }),
+      );
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
+      data: withExamDate({ extraction, line: OLD_DATE_LINE }),
+    });
+
+    await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).resolves.toStrictEqual(
+      { status: "read" },
+    );
+
+    await expect(
+      prisma.source.findUniqueOrThrow({ where: { id: annex.id } }),
+    ).resolves.toStrictEqual(kept);
+
+    expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].documents[1]).toMatchObject({
+      file: null,
+      text: OLD_PDF_ANNEX_TEXT,
+    });
+  });
+
+  it("downloads again a PDF annex stored before its bytes were kept, so its stacked counts read apart", async () => {
+    const { annex, blueprint, extraction } = await examWithLearner();
+    usePdfCopyStore();
+
+    const bytes = await readFile(
+      new URL(
+        "../../../../../packages/core/src/library/sources/_test-fixtures/stacked-counts.pdf",
+        import.meta.url,
+      ),
+    );
+
+    const contentHash = await hashPreviousReading({
+      document: { bytes, contentType: PDF_CONTENT_TYPE },
+      topic: "exam",
+      version: 1,
+    });
+
+    await markAsOlderPdfAnnex({ contentHash, id: annex.id });
+
+    vi.mocked(fetch)
+      .mockClear()
+      .mockImplementation(
+        async () => new PageResponse(bytes, { headers: { "content-type": PDF_CONTENT_TYPE } }),
+      );
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
+      data: withExamDate({ extraction, line: OLD_DATE_LINE }),
+    });
+
+    await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).resolves.toStrictEqual(
+      { status: "read" },
+    );
+
+    const saved = await prisma.source.findUniqueOrThrow({ where: { id: annex.id } });
+
+    expect(saved).toMatchObject({
+      extractedText: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
+      readVersion: SOURCE_READ_VERSION,
+    });
+
+    await expect(
+      get(`public-sources/${annex.id}/${saved.contentHash}`, { access: "private" }),
+    ).resolves.toBeTruthy();
+
+    expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].documents[1]).toMatchObject({
+      text: expect.stringContaining("| Physics Chemistry Biology | 14 13 13 |"),
+    });
   });
 
   it("searches for the next notice once the stored edition passed, and proposes its exam day to the learners preparing for it", async () => {
@@ -1048,26 +1216,6 @@ describe(freshnessWorkflow, () => {
     await expect(readNoticeAgainWorkflow({ examBlueprintId: randomUUID() })).resolves.toStrictEqual(
       { status: "notFound" },
     );
-  });
-
-  it("writes one line when a law learners rely on changed", async () => {
-    const source = await lawWithLearner(LAW_BEFORE);
-    serveNotice(LAW_AFTER);
-    writeLawNotice();
-
-    await freshnessWorkflow({ kind: "source", sourceId: source.id });
-
-    expect(generateSourceChangeNotice).toHaveBeenCalledWith(
-      expect.objectContaining({
-        changes: LAW_CHANGES,
-        serviceTier: chooseServiceTier({ wait: "later" }),
-        source: "Lei nº 99.999/2026",
-      }),
-    );
-
-    await expect(
-      prisma.sourceChangeNotice.findMany({ where: { sourceId: source.id } }),
-    ).resolves.toMatchObject([{ examBlueprintId: null, message: LAW_NOTICE }]);
   });
 
   it("writes the line at the next check when the run that saw the law change failed", async () => {

@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
-import { getCatalogChapterProgress, getCatalogCourseProgress } from "./progress";
+import { getCatalogCourseProgress } from "./progress";
 
 describe(getCatalogCourseProgress, () => {
   beforeEach(() => {
@@ -83,34 +83,5 @@ describe(getCatalogCourseProgress, () => {
     ]);
 
     expect(results).toStrictEqual([{ chapters: [], percentComplete: null }, null]);
-  });
-});
-
-describe(getCatalogChapterProgress, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
-  it("marks the chapter's finished lessons in order", async () => {
-    const [learner, { chapters, lessons }] = await Promise.all([
-      userFixture(),
-      catalogCourseFixture({ lessonCounts: [3] }),
-    ]);
-
-    await learningEventFixture({
-      contentIds: { lessonId: lessons[0]![1]!.id },
-      userId: learner.id,
-    });
-
-    mockSession(learner.id);
-
-    await expect(getCatalogChapterProgress({ chapterId: chapters[0]!.id })).resolves.toStrictEqual({
-      lessons: [
-        { isCompleted: false, lessonId: lessons[0]![0]!.id },
-        { isCompleted: true, lessonId: lessons[0]![1]!.id },
-        { isCompleted: false, lessonId: lessons[0]![2]!.id },
-      ],
-      percentComplete: 33,
-    });
   });
 });

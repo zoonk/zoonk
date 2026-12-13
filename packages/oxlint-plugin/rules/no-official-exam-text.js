@@ -49,6 +49,7 @@ const OFFICIAL_FILES = [
   "exams/estimates/load-goal-estimate.ts",
   "goals/_utils/course-exam.ts",
   "goals/create-goals.ts",
+  "library/exams/exam-days-lookup-view.ts",
   "library/warm-ups/claim-warm-up.ts",
   "plans/_utils/plan-exam-target.ts",
   // Rows handed to the learner reader (toLearnerBlueprint, toLearnerExamGoal) in the same function.

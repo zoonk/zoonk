@@ -17,10 +17,10 @@ const chapterLessonSchema = z
     lessonId: uuidSchema(),
     minutes: z.int().min(0),
     plan: z
-      .enum(["planned", "setAside", "notPlanned"])
+      .enum(["planned", "notPlanned"])
       .meta({
         description:
-          "Where the learner's plan has it: `planned` counts in the Plan's chapter row; `setAside` still counts there but has no day, to keep the plan's date; `notPlanned` is a lesson the plan leaves out, which the learner can still study. Every lesson is `planned` when the goal has no plan or plans the whole chapter",
+          "Whether the lesson counts in the Plan's chapter row. Every lesson counts when the goal has no plan or plans the whole chapter.",
       }),
     skillIds: z
       .array(uuidSchema())

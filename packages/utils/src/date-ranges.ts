@@ -117,18 +117,26 @@ function getFullPeriodDateRanges({
 }
 
 /**
- * While a period is in progress, the previous range covers the same elapsed duration, so cumulative
+ * `today` is a calendar day as a UTC-midnight Date, so the caller decides whose day it is. While a
+ * period is in progress, the previous range covers the same elapsed duration, so cumulative
  * comparisons stay fair.
  */
-export function calculateDateRanges(period: HistoryPeriod, offset: number): DateRanges {
-  const now = new Date();
-  const ranges = getFullPeriodDateRanges({ now, offset, period });
+export function calculateDateRanges({
+  offset,
+  period,
+  today,
+}: {
+  offset: number;
+  period: HistoryPeriod;
+  today: Date;
+}): DateRanges {
+  const ranges = getFullPeriodDateRanges({ now: today, offset, period });
 
   if (period === "all" || offset !== 0) {
     return ranges;
   }
 
-  return clampPreviousEnd(ranges, now);
+  return clampPreviousEnd(ranges, today);
 }
 
 export function formatPeriodLabel(

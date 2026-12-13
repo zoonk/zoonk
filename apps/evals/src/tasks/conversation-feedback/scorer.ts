@@ -5,7 +5,6 @@ import {
   type WriteConversationFeedbackSchema,
 } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { normalizeString } from "@zoonk/utils/string";
-import { CONVERSATION_FEEDBACK_SCORE_CATEGORIES } from "./score-categories";
 
 const MIN_WORD_COVERAGE = 0.8;
 const PUNCTUATION = /[^\p{L}\p{N}'\s]/gu;
@@ -96,10 +95,10 @@ function getTurns(userInput: Record<string, unknown>): ConversationTurn[] {
 export const checkConversationFeedbackOutput: TaskCodeChecks = ({ output, testCase }) =>
   checkFeedback({ output, turns: getTurns(testCase.userInput) });
 
-export const scoreConversationFeedback: TaskScorer = ({ output, testCase }) =>
+export const scoreConversationFeedback: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkConversationFeedbackOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: CONVERSATION_FEEDBACK_SCORE_CATEGORIES,
     testCase,
   });

@@ -11,7 +11,7 @@ import { type WritingPrompt, writtenItemSchema } from "../../exams/essays/writin
 import { getWrittenPartMinimum } from "../../exams/scoring/written-points";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { getWritingSkillIds } from "../../learner/writing-skills";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { toProvenanceData } from "../_utils/library-rows";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { findExamSkillGraph } from "../curriculum/exam-skill-graph";
@@ -47,7 +47,7 @@ function getAnswerWordFloor({
   );
 }
 
-type Task = Omit<ReturnType<typeof listPracticeWritingTasks>[number], "subjects">;
+type Task = Omit<ReturnType<typeof listPracticeWritingTasks>[number], "paper" | "subjects">;
 
 function stepAwards(points: number, steps: readonly string[]) {
   const last = steps.length - 1;
@@ -246,7 +246,7 @@ export async function writeWritingItem({
     taskKey: task.key,
   });
 
-  const { subjects: _subjects, ...writtenTask } = task;
+  const { paper: _paper, subjects: _subjects, ...writtenTask } = task;
 
   const { data, provenance } = await writeWritingPrompt({
     analytics: { distinctId: input.userId, goalId: input.goalId },

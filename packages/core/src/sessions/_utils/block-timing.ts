@@ -1,6 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
-import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 
 /** Includes legacy active-block start time when no focus clock was recorded. */
@@ -15,17 +15,6 @@ export function getBlockElapsedMs({
   const activeAt = timing ? timing.activeAt : block.startedAt?.toISOString();
   const elapsed = activeAt ? Math.max(0, now.getTime() - new Date(activeAt).getTime()) : 0;
   return (timing?.elapsedMs ?? 0) + elapsed;
-}
-
-export function readFocusedBlockSeconds(
-  block: StudySessionBlock,
-  endedAt: Date | null = block.completedAt,
-): number | null {
-  if (!endedAt || (!block.startedAt && !readBlockPayload(block).timing)) {
-    return null;
-  }
-
-  return Math.round(getBlockElapsedMs({ block, now: endedAt }) / MS_PER_SECOND);
 }
 
 export function pausedBlockTiming({
@@ -103,4 +92,25 @@ export async function pauseOtherStudyBlocks({
       }),
     ),
   );
+}
+
+export function getCreditedBlockMinutes({
+  completedAt,
+  estimatedMinutes,
+  startedAt,
+}: {
+  completedAt: Date | null;
+  estimatedMinutes: number;
+  startedAt: Date | null;
+}): number {
+  if (!completedAt) {
+    return 0;
+  }
+
+  if (!startedAt) {
+    return estimatedMinutes;
+  }
+
+  const minutes = (completedAt.getTime() - startedAt.getTime()) / MS_PER_MINUTE;
+  return Math.min(Math.max(0, minutes), estimatedMinutes * 2);
 }

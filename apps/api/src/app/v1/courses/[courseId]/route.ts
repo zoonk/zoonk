@@ -22,4 +22,4 @@ async function getCourse(_request: Request, context: RouteContext<"/v1/courses/[
   return NextResponse.json({ ...toCourseResource(course), tryLesson });
 }
 
-export const GET = withApiErrorBoundary(getCourse);
+export const GET = withApiErrorBoundary("/v1/courses/[courseId]", getCourse);

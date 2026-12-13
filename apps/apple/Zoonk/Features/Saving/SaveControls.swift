@@ -134,6 +134,7 @@ private struct SaveVisitOwner<Target: Saveable>: ViewModifier {
             }
           })
       ) {}
+      .reportsShownFailure(.change, when: message != nil)
       .onChange(of: isCovered) {
         if isCovered {
           visit.leave()

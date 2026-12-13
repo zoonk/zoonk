@@ -32,14 +32,23 @@ describe(readProductPages, () => {
   });
 
   it("reads only releases for a known product, with no brand or product claims", async () => {
-    const { data, systemPrompt } = await readProductPages({
-      hints: HINTS,
-      known: true,
-      pages: [PAGE],
-    });
+    const { data } = await readProductPages({ hints: HINTS, known: true, pages: [PAGE] });
 
-    expect(systemPrompt).toBe("Read.\nReleases only.\n");
     expect(data).toStrictEqual({ brand: null, learnerRelease: null, product: null, releases: [] });
+  });
+
+  it.each([
+    { expected: false, release: null },
+    { expected: true, release: "Orbit Notes 5" },
+  ])("asks a new product's reading for the learner's release: $expected", async (params) => {
+    await readProductPages({ hints: { ...HINTS, release: params.release }, pages: [PAGE] });
+
+    const [options] = vi.mocked(generateText).mock.calls[0] ?? [];
+    const format = await options?.output?.responseFormat;
+    const schema = JSON.stringify(format?.type === "json" ? format.schema : null);
+
+    expect(schema).toContain('"product"');
+    expect(schema.includes('"learnerRelease"')).toBe(params.expected);
   });
 
   it("sends each page as a numbered document", async () => {

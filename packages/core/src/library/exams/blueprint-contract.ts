@@ -72,6 +72,11 @@ const mockSectionSchema = z.object({
   minutes: z.number().int().nullable(),
   name: z.string(),
   navigation: sectionNavigationSchema.nullable().optional(),
+  /**
+   * What learners read for a written part whose paper's name the objective questions share. Only the
+   * learner-exam reader sets it: `name` stays the paper's, which the shared clock and the scoring match.
+   */
+  ownName: z.string().optional(),
   questions: z.number().int().nullable(),
   session: z.string().optional(),
   /** A written section that lists no tasks is practiced as one, keyed by its official name. */
@@ -165,6 +170,12 @@ export type MarkingRow = z.infer<typeof markingRowSchema>;
 export type ScoredPart = z.infer<typeof scoredPartSchema>;
 export type FinalShare = z.infer<typeof finalShareSchema>;
 
+const scoreTableSchema = z.object({
+  citations: z.array(citationSchema).min(1),
+  scores: z.array(z.number()).min(2),
+  year: z.number().int(),
+});
+
 const mockConditionsSchema = z.object({
   adaptive: z.boolean(),
   citations: z.array(citationSchema),
@@ -201,6 +212,7 @@ const mockConditionsSchema = z.object({
         name: z.string().nullable(),
         passScore: z.number().nullable(),
         step: z.number().positive().nullable(),
+        table: scoreTableSchema.optional(),
       })
       .nullable()
       .optional(),
@@ -219,9 +231,19 @@ const mockConditionsSchema = z.object({
   totalQuestions: z.number().int().nullable(),
 });
 
+const fixedPicksSchema = z
+  .array(z.array(z.string()).min(1))
+  .optional()
+  .meta({
+    description:
+      "Options taken only as a candidate's whole pick, each list one such pick: an option that alone fills every place, or options taken only together and with no other; absent when every option combines with any other",
+  });
+
 export const examStructureSchema = z.object({
   choiceGroups: z
-    .array(z.object({ name: z.string(), take: z.number().int().min(2) }))
+    .array(
+      z.object({ fixedPicks: fixedPicksSchema, name: z.string(), take: z.number().int().min(2) }),
+    )
     .optional()
     .meta({
       description:
@@ -263,10 +285,14 @@ export const examEditionSchema = z.object({
       dates: z.array(examDateSchema),
       /** The exam days of each basis a later one replaced: a plan may still sit on one's estimate. */
       earlier: z.array(examDateSchema).optional(),
+      /** What the last finished lookup found: the edition's own days, an estimate's basis, or nothing. */
+      found: z.enum(["estimate", "nothing", "official"]).optional(),
     })
     .nullable()
     .optional(),
   noticeUrl: z.string().nullable(),
+  /** The exam is held whole on each of its dates and a candidate sits one, as at a test center. */
+  oneDatePerCandidate: z.boolean().optional(),
   questionCount: z.number().int().nullable(),
   setAside: setAsideReadingSchema.nullable().optional(),
   sourceHash: z.string().nullable(),
@@ -292,6 +318,7 @@ type BlueprintSubject = z.infer<typeof blueprintSubjectSchema>;
 
 export type BlueprintTopicGroup = NonNullable<BlueprintSubject["topicGroups"]>[number];
 export type PartNumbers = NonNullable<BlueprintSubject["partNumbers"]>[number];
+export type PartShare = NonNullable<BlueprintSubject["partShares"]>[number];
 
 export type Citation = z.infer<typeof citationSchema>;
 export type ExamStructure = z.infer<typeof examStructureSchema>;

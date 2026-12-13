@@ -1,13 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for one learner who runs a small bakery
-      - The scene opens on the learner's own stock (flour on the shelf, how much the bakery uses each week, how long a delivery takes) with a small table or chart the app draws, its numbers in the brief, and no picture: the lesson is private, so nothing the app draws is replaced by a picture
-      - Where the stock's numbers need comparing, a table, a chart or a template to explore (a formula with its sliders for the reorder point) shows them, never a picture standing in for them
-      - Right after the first explanation, one guess predicts something about the bakery's stock that beginners get wrong, never a calculation the screen before just did
-      - Every check asks only what an earlier screen taught, and money and amounts are written in one format
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:6449cec3dd7c4c6b03ca558351c6b91f2ddc41a86f7b87a973797148cc728310
+size 1325

@@ -72,7 +72,7 @@ class PlanExamOverWindowTest {
             )
         val store = PlanStore(plans, cache)
         val summary = learnerSummary(kind = "exam", title = "ENEM")
-        val page = PlanPageState(summary.goals.first(), plan(""""status":{"kind":"pastDate","lessons":4}"""), summary)
+        val page = PlanPageState(summary.goals.first(), plan(PAST_EXAM), summary)
         PlanExamOverTest.app = AppContainer.preview(application)
         PlanExamOverTest.page = page
         PlanExamOverTest.viewModel =
@@ -125,3 +125,8 @@ class PlanExamOverTestActivity : ComponentActivity() {
         }
     }
 }
+
+/** An exam whose day has passed. */
+private const val PAST_EXAM =
+    """"examDate":{"date":"2026-01-20","earlierNotice":false,"estimated":false,"namedMonth":false,"noSitting":null,""" +
+        """"noticeDay":null,"over":true}"""

@@ -29,6 +29,7 @@ function toPlatform(userAgent: string | null): AnalyticsPlatform | null {
 
 /** Returns null outside a recognized client request. Workflow steps must carry the originating platform. */
 export async function getRequestPlatform(): Promise<AnalyticsPlatform | null> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Outside a request there are no headers, and the platform is unknown.
   const { data: requestHeaders } = await safeAsync(() => headers());
   return toPlatform(requestHeaders?.get("user-agent") ?? null);
 }

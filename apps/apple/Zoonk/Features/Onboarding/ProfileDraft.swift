@@ -15,7 +15,7 @@ extension ProfileQuestion {
   }
 }
 
-extension Components.Schemas.OnboardingStep {
+extension Components.Schemas.PathOnboardingStep {
   var profileQuestion: ProfileQuestion? {
     self == .unrecognized ? nil : ProfileQuestion(rawValue: rawValue)
   }
@@ -229,7 +229,7 @@ struct ProfileDraft: Equatable {
   }
 
   private static let helps: [String: [String]] = [
-    "adhd": ["stepByStep", "shortAnswers", "shorterDays"],
+    "adhd": ["stepByStep", "shortAnswers"],
     "autism": ["plainWords", "stepByStep", noSoundEffects],
     "dyslexia": ["shortAnswers"],
     "dyscalculia": ["stepByStep", "examplesFirst"],

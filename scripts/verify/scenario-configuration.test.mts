@@ -37,11 +37,6 @@ const PROOF_SOURCE_FILES = new Map([
   ["settings.conditions.end", "packages/core/src/profile/questions/profile-options.ts"],
 ]);
 
-const FORMATTED_PROOFS = new Map([
-  ["Half of day 1", "Half of day {day}"],
-  ["Practice 2", "Practice {number, number}"],
-]);
-
 function proofInFixture({ id, proof }: { id: string; proof: string }): boolean {
   const path = PROOF_SOURCE_FILES.get(id);
 
@@ -63,7 +58,7 @@ describe("scenario proofs match the web source", () => {
         !reach ||
         firstPaint ||
         reach.some((step) => "fill" in step && step.fill.value === proof) ||
-        messages.has(FORMATTED_PROOFS.get(proof) ?? proof) ||
+        messages.has(proof) ||
         proofInFixture({ id, proof })
       ) {
         return [];
@@ -84,8 +79,8 @@ describe("scenario proofs match the web source", () => {
       .map(({ content }) => content)
       .join("\n");
 
-    const missing = SCENARIOS.flatMap(({ evidence = [], id, proofWithin = "" }) =>
-      [...evidence, proofWithin].flatMap((selector) =>
+    const missing = SCENARIOS.flatMap(({ anchors, evidence = [], id, proofWithin = "" }) =>
+      [...evidence, proofWithin, ...anchors.flatMap(({ web }) => web ?? [])].flatMap((selector) =>
         [
           ...selector.matchAll(
             /\[(?<attribute>data-slot|aria-describedby)=["']?(?<value>[\w-]+)["']?\]/gu,
@@ -94,7 +89,10 @@ describe("scenario proofs match the web source", () => {
           const attribute = groups?.attribute;
           const value = groups?.value ?? "";
           const literal = `["']${RegExp.escape(value)}["']`;
-          const pattern = attribute === "data-slot" ? `\\bdata-slot=\\{?${literal}` : literal;
+
+          const pattern =
+            attribute === "data-slot" ? `\\b(?:data-slot=\\{?|slot:\\s*)${literal}` : literal;
+
           return new RegExp(pattern, "u").test(source) ? [] : [`${id}: ${attribute}=${value}`];
         }),
       ),

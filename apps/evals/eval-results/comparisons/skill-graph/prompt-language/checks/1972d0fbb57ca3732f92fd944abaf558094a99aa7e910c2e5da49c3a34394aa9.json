@@ -1,11 +1,3 @@
-{
-  "caseId": "en-product-nextjs",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:23faef047b17297e8e16f11db58bfc47947e7797db98a78b761556f8a963fd27
+size 178

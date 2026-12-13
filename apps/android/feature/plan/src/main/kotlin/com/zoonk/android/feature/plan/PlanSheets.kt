@@ -25,7 +25,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
-import kotlinx.datetime.toJavaLocalDate
 
 /** A sheet the Plan opens over the editor or the page, as main's plan drawers. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,19 +89,11 @@ internal fun ColumnScope.PlanChangeApplied(
         title = title,
         description = description,
         body = {
-            PlanChangeSummary(
-                change = latest.change,
-                targetDate =
-                    page.plan.schedule.targetDate
-                        ?.toJavaLocalDate(),
-                fullCourse = page.plan.schedule.fullCourse,
-                icon = icon,
-                dateKind = page.dateKind,
-            )
+            PlanChangeSummary(change = latest.change, icon = icon)
         },
         actions = {
             Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.plan_sheet_done)) }
-            if (latest.change.canUndo) {
+            if (latest.canUndo) {
                 TextButton(
                     busy = latest.undoing,
                     onClick = onUndo,
@@ -113,6 +104,7 @@ internal fun ColumnScope.PlanChangeApplied(
                 }
             }
             if (latest.undoFailed) SaveFailedText()
+            if (latest.undoRefused) UndoRefusedText()
         },
     )
 }

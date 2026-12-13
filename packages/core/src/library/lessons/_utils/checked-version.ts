@@ -5,6 +5,7 @@ import { type writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writ
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CitedDocuments, citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { type LessonWritingContext, runLessonQualityGate } from "../../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../../quality/lesson-repairs";
 import { type SourceVersion, toSourceVersions } from "../../sources/content-review-flags";
@@ -151,7 +152,12 @@ export async function citeScreens({
 export async function citeScreensIfPossible(
   input: CiteScreensInput,
 ): Promise<(ScreenCitation | null)[]> {
-  const { data } = await safeAsync(() => citeScreens(input));
+  const { data, error } = await safeAsync(() => citeScreens(input));
+
+  if (error) {
+    logWarning("Citing a lesson's screens failed; they're kept without citations", error.name);
+  }
+
   return data ?? [];
 }
 

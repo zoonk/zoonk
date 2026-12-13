@@ -6,7 +6,7 @@ import XCTest
 /// Review pictures of the catalog's course, chapter and lesson pages, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/CatalogPageShots`.
 /// With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, each light picture is measured too, for
-/// `pr:media adopt`.
+/// `pnpm verify:alignment`.
 @MainActor
 final class CatalogPageShots: XCTestCase {
   func testWritesPictures() async throws {
@@ -20,10 +20,10 @@ final class CatalogPageShots: XCTestCase {
     let lessons = ShotsCatalog.lessons
     let lesson = LessonReference(
       chapter: chapter, chapterNumber: 1, id: lessons[0].id, lessonCount: lessons.count,
-      minutes: 6, number: 1, title: lessons[0].displayTitle())
+      number: 1, title: lessons[0].displayTitle())
     let question = LessonReference(
       chapter: chapter, chapterNumber: 1, id: lessons[1].id, lessonCount: lessons.count,
-      minutes: 5, number: 2, title: lessons[1].displayTitle())
+      number: 2, title: lessons[1].displayTitle())
 
     for (name, scheme, size) in [
       ("light", ColorScheme.light, DynamicTypeSize.large),
@@ -122,25 +122,15 @@ final class CatalogPageShots: XCTestCase {
     return view.subviews.lazy.compactMap { list(in: $0) }.first
   }
 
-  /// The catalog fixture's course, whose 15-minute first day holds four of its chapter's lessons,
-  /// more than the page shows, so it folds.
+  /// The catalog fixture's course.
   private static let course: Course = {
     let fixture = Course.testFixture
-    let chapter = ShotsCatalog.chapter.id
-    let lessons = zip(ShotsCatalog.lessons, [5.5, 4, 3, 2.5]).map { lesson, minutes in
-      CoursePlanEstimate.FirstDayLesson(
-        chapterID: chapter, dayMinutes: minutes, id: lesson.id, title: lesson.displayTitle())
-    }
 
     return Course(
       categories: fixture.categories, description: fixture.description, editions: [],
-      examplePlan: CoursePlanExample(
-        exam: nil,
-        pace: CoursePlanExample.Pace(
-          estimate: CoursePlanEstimate(
-            reach: .toEnd(weeks: 1, firstDay: lessons),
-            chapters: [CoursePlanEstimate.ChapterPlace(area: nil, chapterID: chapter)]),
-          minutes: 15)),
+      estimatedMinutes: ShotsCatalog.lessons.reduce(0) { $0 + $1.estimatedMinutes },
+      lessonCount: ShotsCatalog.lessons.count,
+      examplePlan: CoursePlanExample(chapterAreas: nil),
       generationStatus: .completed, id: fixture.id, imageURL: nil,
       landingPage: fixture.landingPage, language: "en", languageFlag: nil,
       levels: fixture.levels, organization: fixture.organization,
@@ -161,7 +151,12 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     CourseCatalogPage(courses: Self.healthCourses, hasMore: false, nextCursor: nil)
   }
 
-  func getCourse(id: String) async throws -> Course { course }
+  func getCourse(id: String) async throws -> Course {
+    var result = course
+    result.lessonCount = chapters.flatMap(\.lessons).count
+    result.estimatedMinutes += (result.lessonCount - course.lessonCount) * 4
+    return result
+  }
 
   func getChapter(_ key: CatalogChapterKey) async throws -> CourseChapter { Self.chapter }
 
@@ -186,7 +181,7 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
         courseID: Course.testFixture.id, description: item.0, generationStatus: .completed,
         id: id, language: "en", lessonCount: item.1.count,
         lessons: item.1.enumerated().map { lesson, title in
-          CourseOutlineLesson(estimatedMinutes: 5, id: "\(id)-\(lesson)", title: title)
+          CourseOutlineLesson(id: "\(id)-\(lesson)", title: title)
         },
         level: .beginner, objectives: [], position: position, slug: item.0.lowercased(),
         title: item.0)
@@ -225,8 +220,7 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     generationStatus: .completed, id: CourseChapter.testFixture.id, language: "en",
     lessonCount: lessons.count,
     lessons: lessons.map {
-      CourseOutlineLesson(
-        estimatedMinutes: $0.estimatedMinutes, id: $0.id, title: $0.displayTitle())
+      CourseOutlineLesson(id: $0.id, title: $0.displayTitle())
     },
     level: .beginner, objectives: CourseChapter.testFixture.objectives, position: 0,
     slug: CourseChapter.testFixture.slug, title: CourseChapter.testFixture.title)
@@ -238,7 +232,7 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     let json =
       key.lessonID == Self.questionLessonID
       ? """
-      {"description": "Why it changes shape.", "estimatedMinutes": 6,
+      {"description": "Why it changes shape.",
        "firstScreen": {"kind": "choice", "guess": true,
          "context": "Every night the Moon looks a little different.",
          "question": "Why does the Moon change shape?",
@@ -247,7 +241,7 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
        "id": "\(Self.questionLessonID)", "title": "The Moon"}
       """
       : """
-      {"description": "A first look at our star.", "estimatedMinutes": 6,
+      {"description": "A first look at our star.",
        "firstScreen": {"kind": "text", "text": "The Sun holds the planets in their paths."},
        "id": "\(CourseLesson.testFixture.id)", "title": "The Sun"}
       """

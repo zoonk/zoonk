@@ -1,13 +1,13 @@
 "use client";
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PageSectionTitle } from "../../_components/page";
-import { ExamPickLimit } from "../../plan/exam-choice-picks";
-import { CheckList, ChoiceList } from "../choice-list";
+import { ExamOptionChecks, ExamPickLimit } from "../../plan/exam-choice-picks";
+import { ChoiceList } from "../choice-list";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
 type Picks = Record<string, string[]>;
@@ -19,7 +19,7 @@ export function ExamChoiceStep({
   subject,
 }: {
   choices: ExamChoiceView[];
-  onAnswer: (input: OnboardingAnswerInput) => void;
+  onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   subject: string;
 }) {
@@ -75,10 +75,8 @@ export function ExamChoiceStep({
               <>
                 <ExamPickLimit take={choice.take} />
 
-                <CheckList
-                  choices={options}
-                  label={choice.group}
-                  max={choice.take}
+                <ExamOptionChecks
+                  choice={choice}
                   numberKeys={choices.length === 1}
                   onChange={(names) => setPicks({ ...picks, [choice.group]: names })}
                   readOnly={pending}

@@ -31,10 +31,9 @@ fun WrittenPartPoints.minimumPoints(): Double? {
 }
 
 /**
- * A written part's estimate against its own minimum, as Main's `WrittenStandingLine` says it. Each verdict is
- * "likely": it comes from how closely graders' marks match the board's, never a promise, so it never says by how
- * much; the estimate beside it shows the gap. Without one, an estimate beside a minimum would read as a pass, so the
- * line says it can't tell.
+ * A written part's estimate beside its own minimum, as Main's `WrittenStandingLine` says it. Reaching it is only ever
+ * "likely": the estimate comes from how closely graders' marks match the board's. An estimate that doesn't surely reach
+ * it gets the minimum alone, and one that can't be judged says so, since it would read as a pass.
  */
 @Composable
 fun WrittenStandingLine(part: WrittenPartPoints) {
@@ -48,14 +47,8 @@ fun WrittenStandingLine(part: WrittenPartPoints) {
             MarkedLine(stringResource(R.string.plan_written_above_minimum, points), muted, R.drawable.ic_check)
         }
 
-        WrittenPartPoints.Standing.BELOW -> {
-            val error = MaterialTheme.colorScheme.error
-            MarkedLine(stringResource(R.string.plan_written_likely_below, points), error, R.drawable.ic_close)
-        }
-
-        WrittenPartPoints.Standing.OVERLAPS -> {
-            val warning = MaterialTheme.zoonk.warningText
-            MarkedLine(stringResource(R.string.plan_written_close_to_minimum, points), warning, R.drawable.ic_warning)
+        WrittenPartPoints.Standing.BELOW, WrittenPartPoints.Standing.OVERLAPS -> {
+            MarkedLine(stringResource(R.string.plan_written_minimum, points), muted)
         }
 
         WrittenPartPoints.Standing.UNMEASURED -> {

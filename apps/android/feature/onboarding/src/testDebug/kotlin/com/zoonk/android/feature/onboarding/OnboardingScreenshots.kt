@@ -21,22 +21,19 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
@@ -62,6 +59,9 @@ import com.zoonk.android.feature.catalog.CHAPTER_ONE
 import com.zoonk.android.feature.catalog.COURSE
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.FakeCatalogApi
+import com.zoonk.android.feature.onboarding.MaterialKind
+import com.zoonk.android.feature.onboarding.PastedMaterial
+import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.course.CourseStartScreen
 import com.zoonk.android.feature.onboarding.noAllowance
 import com.zoonk.android.feature.onboarding.placementAttemptOf
@@ -70,7 +70,7 @@ import com.zoonk.android.feature.onboarding.setup.LocalSetupBuddy
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
 import com.zoonk.android.feature.onboarding.setup.PlanRevealStep
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
-import com.zoonk.android.feature.onboarding.start.AttachPanel
+import com.zoonk.android.feature.onboarding.start.AttachFailure
 import com.zoonk.android.feature.onboarding.start.MaterialAnswer
 import com.zoonk.android.feature.onboarding.start.MaterialIntent
 import com.zoonk.android.feature.onboarding.start.StartGoalScreen
@@ -84,21 +84,21 @@ import com.zoonk.android.feature.planlink.PlanLinkRoom
 import com.zoonk.android.feature.planlink.PlanLinkScreen
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
+import com.zoonk.android.feature.session.FakeGoalStopApi
+import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.goalNext
 import com.zoonk.android.feature.subscription.ShownAllowance
+import com.zoonk.android.feature.today.FakeTodayApi
+import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.Limit
-import com.zoonk.android.ui.components.LimitPeriod
-import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.SuggestionLayout
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.languageName
-import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.testing.appLocale
-import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.captureScreenRender
@@ -112,11 +112,7 @@ import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.OnboardingDraft
-import com.zoonk.api.models.PlanFinishPrecision
-import com.zoonk.api.models.PlanFinishReason
-import com.zoonk.api.models.PlanPhaseChaptersInner
-import com.zoonk.api.models.PlanTimeAdvice
+import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
@@ -141,11 +137,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.util.ReflectionHelpers
 import java.io.File
-import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 import java.util.UUID
 
 /**
@@ -221,62 +215,6 @@ class OnboardingScreenshots {
         write("reveal-buddy-ready-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun revealWritingChapters() {
-        val end = LocalDate.now().plusDays(30)
-        val precision = PlanFinishPrecision.MONTH
-        val plan = undatedPlan(end, precision, ends = listOf(end to precision))
-        val chapter = ApiJson.decodeFromString<PlanPhaseChaptersInner>(chapterOf("Variables")).copy(writing = true)
-        val writingPhase =
-            plan.phases.single().copy(
-                milestone = "Write small Python programs",
-                chapters = listOf(chapter),
-            )
-        val api = setupPlanApi().apply { shownPlan = plan.copy(phases = listOf(writingPhase)) }
-        val scenario = "reveal-writing-chapters"
-
-        compose.setContent {
-            ZoonkTheme { Surface { Reveal(api, goal = learnGoal()) } }
-        }
-        write("$scenario-phone-screen", compose.onRoot().captureRender(scenario = scenario).asAndroidBitmap())
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun revealTopicsLeftOutPhone() = revealTopicsLeftOut("phone")
-
-    @Test
-    @Config(qualifiers = "w700dp-h900dp-xhdpi")
-    fun revealTopicsLeftOutMedium() = revealTopicsLeftOut("medium")
-
-    @Test
-    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
-    fun revealTopicsLeftOutExpanded() = revealTopicsLeftOut("expanded")
-
-    private fun revealTopicsLeftOut(name: String) {
-        val today = LocalDate.now()
-        val end = today.plusDays(53)
-        val precision = PlanFinishPrecision.MONTH
-        val ends = listOf(today.plusDays(14), today.plusDays(30), end).map { it to precision }
-        val base = planOf(phases = learnPhases(ends), targetDate = end, endDate = end)
-        val topics = listOf("User authentication", "Database migrations")
-        val chapter = ApiJson.decodeFromString<PlanPhaseChaptersInner>(chapterOf("Flask"))
-        val partial = base.phases.last().copy(chapters = listOf(chapter), chapterCount = 1, leftOut = topics)
-        val api = setupPlanApi().apply { shownPlan = base.copy(phases = base.phases.dropLast(1) + partial) }
-        compose.setContent { ZoonkTheme { Surface { Reveal(api, goal = learnGoal()) } } }
-
-        val count = appPlural(R.plurals.plan_left_out_topics, 2, 2)
-        compose.onNodeWithText(count).assertIsDisplayed()
-        write("reveal-topics-left-out-$name", compose.onRoot().captureRender().asAndroidBitmap())
-        compose.onNode(hasText(count) and hasClickAction()).tapForRender()
-        compose.onNode(hasText(count) and hasClickAction()).tapForRender()
-        compose.onNodeWithText(topics.last()).assertIsDisplayed()
-        write("reveal-topics-left-out-open-$name", compose.onRoot().captureRender().asAndroidBitmap())
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun profileQuestionMenu() {
         val questions =
             listOf(ProfileQuestion.WATCH, ProfileQuestion.READ).map {
@@ -312,6 +250,120 @@ class OnboardingScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun levelTestWaiting() = captureLevelTestWaiting("phone-screen")
 
+    /** Start's goal box with nothing in it yet. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerEmpty() {
+        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal()) } } }
+        compose.waitForIdle()
+        write("start-composer-empty-phone-screen", compose.onRoot().captureRender(scenario = "composer-empty").asAndroidBitmap())
+    }
+
+    /** The box with a pasted syllabus, a photo and a link under the words, and the one upload left under it. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerMaterial() = captureComposerMaterial("phone-screen")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun composerMaterialDarkMoreContrast() = captureComposerMaterial("phone-dark-more-contrast", dark = true, moreContrast = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun composerMaterialAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureComposerMaterial("phone-font200")
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun composerMaterialTablet() = captureComposerMaterial("tablet")
+
+    private fun captureComposerMaterial(
+        name: String,
+        dark: Boolean = false,
+        moreContrast: Boolean = false,
+    ) {
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
+                Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal(), uploadsLeft = 1) }
+            }
+        }
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.words.setTextAndPlaceCursorAtEnd("pass my bio exam on May 12")
+            vm.setAttached(COMPOSER_MATERIAL)
+        }
+        compose.waitForIdle()
+        write("start-composer-material-$name", compose.onRoot().captureRender(scenario = "composer-material").asAndroidBitmap())
+    }
+
+    /** A pasted syllabus opened from its chip: all of it, Put back while it fits, and Remove. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerTextSheet() {
+        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal()) } } }
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.words.setTextAndPlaceCursorAtEnd("pass my bio exam")
+            vm.paste(PastedMaterial.Text(SYLLABUS), hasAccount = true, canUpload = true, language = "en")
+        }
+        compose.waitForIdle()
+        write("start-composer-held-text-phone-screen", compose.onRoot().captureRender(scenario = "composer-held-text").asAndroidBitmap())
+        compose.onNode(hasText(SYLLABUS_TITLE) and hasClickAction()).tapForRender()
+        compose.waitForIdle()
+        val sheet = compose.onAllNodes(isRoot()).onLast()
+        write("start-composer-text-sheet-phone-screen", sheet.captureRender(scenario = "composer-text-sheet").asAndroidBitmap())
+    }
+
+    /** Material sent with no words: what the learner wants from it. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerIntent() = captureComposerIntent("phone-screen")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun composerIntentDark() = captureComposerIntent("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun composerIntentAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureComposerIntent("phone-font200")
+    }
+
+    private fun captureComposerIntent(
+        name: String,
+        dark: Boolean = false,
+    ) {
+        compose.setContent { ZoonkTheme(darkTheme = dark) { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal()) } } }
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.setAttached(COMPOSER_MATERIAL.take(2))
+            vm.submit("", "en")
+        }
+        compose.waitForIdle()
+        write("start-composer-intent-$name", compose.onRoot().captureRender(scenario = "composer-intent").asAndroidBitmap())
+    }
+
+    /** A guest's long paste: held in the box, with what an account adds under it. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerGuest() {
+        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal(), guest = true) } } }
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.words.setTextAndPlaceCursorAtEnd("pass my bio exam")
+            vm.paste(PastedMaterial.Text(SYLLABUS), hasAccount = false, canUpload = true, language = "en")
+        }
+        compose.waitForIdle()
+        write("start-composer-guest-phone-screen", compose.onRoot().captureRender(scenario = "composer-guest").asAndroidBitmap())
+    }
+
     /** The card names the draft's material; back on the entry, five sources leave the paperclip off. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -323,7 +375,7 @@ class OnboardingScreenshots {
             FakeOnboardingApi().apply {
                 draft =
                     understoodDraft(prompt = "test on Friday").copy(
-                        materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                         sources = sources,
                     )
             }
@@ -398,7 +450,7 @@ class OnboardingScreenshots {
             FakeOnboardingApi().apply {
                 draft =
                     understoodDraft(prompt = "test on Friday").copy(
-                        materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                         materialMissing = true,
                         sources = titles.map { draftSource(it) },
                     )
@@ -421,7 +473,7 @@ class OnboardingScreenshots {
             FakeOnboardingApi().apply {
                 draft =
                     understoodDraft(prompt = "test on Friday").copy(
-                        materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                         sources = sources,
                     )
             }
@@ -493,7 +545,6 @@ class OnboardingScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.setAttached(listOf(AttachedSource(UUID.randomUUID().toString(), "IMG_2041.jpg", status)))
-            vm.setIntent(MaterialIntent.Exam)
         }
         compose.waitForIdle()
         write("start-material-photo-$name", compose.onRoot().captureRender().asAndroidBitmap())
@@ -517,7 +568,79 @@ class OnboardingScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun materialSomeRead() = captureMaterialNote("some-read", "phone-screen")
+    fun materialSomeRead() {
+        captureMaterialNote("some-read", "phone-screen")
+        compose
+            .onNodeWithContentDescription(
+                appString(R.string.onboarding_edit_fact, appString(R.string.onboarding_row_material)),
+            ).tapForRender()
+        compose.waitForIdle()
+        val sheet = compose.onAllNodes(isRoot()).onLast()
+        write("understood-material-editor-phone-screen", sheet.captureRender().asAndroidBitmap())
+        compose.onNode(hasSetTextAction()).performTextInput("Mitosis has four phases.")
+        compose.waitForIdle()
+        write("understood-material-editor-text-phone-screen", sheet.captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun materialEditorRefused() {
+        val api =
+            FakeOnboardingApi().apply {
+                draft =
+                    understoodDraft(prompt = "test tomorrow").copy(
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
+                        sources = listOf(draftSource("Cell cycle.pdf"), draftSource("IMG_2041.jpg", SourceReadStatus.UNREADABLE)),
+                    )
+                uploadFailure =
+                    ApiException(
+                        ApiError.Unavailable,
+                        "USAGE_LIMIT_REACHED",
+                        status = 402,
+                        details =
+                            ApiJson
+                                .parseToJsonElement(
+                                    """{"limit":{"resource":"upload","tier":"free","period":"day","availableAt":null}}""",
+                                ).jsonObject,
+                    )
+            }
+        compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID), uploadsLeft = 1) } } }
+        compose.waitForIdle()
+        compose
+            .onNodeWithContentDescription(
+                appString(R.string.onboarding_edit_fact, appString(R.string.onboarding_row_material)),
+            ).tapForRender()
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.addFile(PickedFile("Notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en")
+        }
+        compose.waitForIdle()
+        write(
+            "understood-material-editor-refused-phone-screen",
+            compose
+                .onAllNodes(isRoot())
+                .onLast()
+                .captureRender()
+                .asAndroidBitmap(),
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun examSubjects() {
+        val api =
+            FakeOnboardingApi().apply {
+                draft =
+                    understoodDraft(
+                        prompt = "수능 국어 수학 1등급 받고 싶어요",
+                        understanding = goalsUnderstanding(title = "수능", details = """{"examSubjects":["국어","수학"],"targetScore":"1등급"}"""),
+                    )
+            }
+        compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
+        compose.waitForIdle()
+        write("understood-exam-subjects-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -586,7 +709,6 @@ class OnboardingScreenshots {
                     AttachedSource(UUID.randomUUID().toString(), "IMG_2043.jpg", SourceReadStatus.UNREADABLE),
                 ),
             )
-            vm.setIntent(MaterialIntent.Exam)
         }
         compose.waitForIdle()
         write("start-material-chips-$name", compose.onRoot().captureRender().asAndroidBitmap())
@@ -606,12 +728,11 @@ class OnboardingScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.words.setTextAndPlaceCursorAtEnd("test on Friday")
-            vm.toggleAttach()
-            vm.attachText("Mitosis has four phases.", "en")
+            vm.addFile(PickedFile("Cell cycle notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en")
         }
         compose.waitForIdle()
         compose.runOnUiThread {
-            vm.submit("test on Friday", "", "en")
+            vm.submit("test on Friday", "en")
             focus.clearFocus()
         }
         compose.waitForIdle()
@@ -638,7 +759,7 @@ class OnboardingScreenshots {
             FakeOnboardingApi().apply {
                 draft =
                     understoodDraft(prompt = "test tomorrow").copy(
-                        materialIntent = OnboardingDraft.MaterialIntent.EXAM,
+                        materialIntent = PathOnboardingDraft.MaterialIntent.EXAM,
                         sources = sources,
                     )
             }
@@ -689,8 +810,7 @@ class OnboardingScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.setAttached(listOf(AttachedSource(UUID.randomUUID().toString(), "IMG_2041.jpg", SourceReadStatus.READING)))
-            vm.setIntent(MaterialIntent.Questions)
-            vm.submit("", "", "en")
+            vm.pick(MaterialIntent.Questions, "", "en")
         }
         compose.waitForIdle()
         compose.runOnUiThread {
@@ -713,8 +833,7 @@ class OnboardingScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.setAttached(listOf(AttachedSource(UUID.randomUUID().toString(), "Cell cycle.pdf")))
-            vm.setIntent(MaterialIntent.Questions)
-            vm.submit("", "", "en")
+            vm.pick(MaterialIntent.Questions, "", "en")
         }
         compose.waitForIdle()
         write("start-material-questions-$name", compose.onRoot().captureRender().asAndroidBitmap())
@@ -759,75 +878,27 @@ class OnboardingScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun uploadAskOpen() {
         compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
-        compose.onNodeWithText(appString(R.string.research_notice_action)).tapForRender()
         compose.waitForIdle()
-        write("research-upload-open-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+        write("research-upload-open-phone-screen", compose.onRoot().captureRender(scenario = "upload-ask").asAndroidBitmap())
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun timeQuestionPicks() = captureTimePicks("phone-screen", appLocale())
-
-    @Test
-    @Config(qualifiers = "pt-rBR-w411dp-h891dp-xxhdpi")
-    fun timeQuestionPicksInPortuguese() = captureTimePicks("pt-phone-screen", Locale.forLanguageTag("pt-BR"))
-
-    /** German's longer units ("2 Std. 30 Min.") at the largest text, where they must stay small beside the number. */
-    @Test
-    @Config(qualifiers = "de-w411dp-h891dp-xxhdpi", fontScale = 2f)
-    fun timeQuestionPicksInGermanAtTwiceTheFontSize() = captureTimePicks("de-phone-screen-font200", Locale.GERMANY)
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun timeQuestionPicksTablet() = captureTimePicks("tablet", appLocale())
-
-    /**
-     * The time question as a learner picks: on a goal whose suggestion covers everything, that time, then shorter ones
-     * that offer it; on one no time covers, the suggestion, then a shorter one.
-     */
-    private fun captureTimePicks(
-        name: String,
-        locale: Locale,
-    ) {
-        val covers =
-            FakeOnboardingApi().apply {
-                setup = { setupView(listOf("schedule", "plan"), kind = "exam", details = ENEM_DETAILS, targetDate = "2030-11-08") }
-                cover = { coverOf(recommended = 150) }
-            }
-        val none =
-            FakeOnboardingApi().apply {
-                setup = { setupView(listOf("schedule", "plan"), kind = "exam", details = ENEM_DETAILS, targetDate = "2030-11-08") }
-                cover = { coverOf(recommended = 805, focus = 240) }
-            }
-        var api by mutableStateOf(covers)
-        compose.setContent { ZoonkTheme { Surface { key(api) { Setup(api) } } } }
+    fun uploadAskAtLimit() {
+        compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel, allowance = uploadAllowance(0)) } } }
         compose.waitForIdle()
-        write("time-question-default-$name", compose.onRoot().captureRender(scenario = "default").asAndroidBitmap())
-        listOf(15, 60).forEach { minutes ->
-            pickTime(minutes, locale)
-            write("time-question-$minutes-$name", compose.onRoot().captureRender(scenario = "picked $minutes").asAndroidBitmap())
-        }
-
-        compose.activity.viewModelStore.clear()
-        api = none
-        compose.waitForIdle()
-        write("time-question-none-default-$name", compose.onRoot().captureRender(scenario = "none default").asAndroidBitmap())
-        pickTime(60, locale)
-        write("time-question-none-60-$name", compose.onRoot().captureRender(scenario = "none picked 60").asAndroidBitmap())
+        write("research-upload-capped-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    private fun pickTime(
-        minutes: Int,
-        locale: Locale,
-    ) {
-        compose
-            .onAllNodes(
-                SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList),
-            ).onFirst()
-            .tapForRender()
+    /** The ask's box holding a pasted notice: the chip takes the words' place, and the send names the ask. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun uploadAskWithPaste() {
+        compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
         compose.waitForIdle()
-        compose.onNodeWithText(formatMinutes(minutes, locale)).tapForRender()
+        compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput(SYLLABUS)
         compose.waitForIdle()
+        write("research-upload-paste-phone-screen", compose.onRoot().captureRender(scenario = "upload-ask-paste").asAndroidBitmap())
     }
 
     @Test
@@ -927,41 +998,6 @@ class OnboardingScreenshots {
         write("level-test-writing-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    /** When an undated plan finishes, beside the time question's minutes and in the reveal: a month, a year, past ten years, an aim. */
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun finishPhone() = capture("phone-screen", screens = FINISH_SCREENS)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun finishPhoneDark() = capture("phone-dark", dark = true, screens = FINISH_SCREENS)
-
-    @Test
-    @Config(qualifiers = "w411dp-h1800dp-xxhdpi")
-    fun finishPhoneAtTwiceTheFontSize() {
-        RuntimeEnvironment.setFontScale(2f)
-        capture("phone-font200", screens = FINISH_SCREENS)
-    }
-
-    /** Every study day switched off on an undated plan's time question: it asks for one instead of a finish. */
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun noStudyDaysPhone() {
-        compose.setContent { ZoonkTheme { Surface { FINISH_SCREENS.first().second() } } }
-        compose.waitForIdle()
-        listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
-            .map {
-                weekdayNames(appLocale()).full.getValue(it)
-            }.forEach {
-                compose.onNodeWithContentDescription(it).tapForRender()
-                compose.waitForIdle()
-            }
-        // The days fade as each is switched off; the picture is of where they settle.
-        compose.mainClock.advanceTimeBy(1_000)
-        compose.waitForIdle()
-        write("time-no-days-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
-    }
-
     private fun capture(
         name: String,
         dark: Boolean = false,
@@ -993,6 +1029,32 @@ class OnboardingScreenshots {
     }
 
     private companion object {
+        const val SYLLABUS_TITLE = "BIO 110 — Introductory Biology"
+
+        val SYLLABUS =
+            SYLLABUS_TITLE + "\n" +
+                listOf(
+                    "Final exam: May 12. Midterm: March 20. Labs every Thursday.",
+                    "Week 1: Unit 1 — Cell structure: prokaryotic and eukaryotic cells, organelles, membranes and transport.",
+                    "Week 2: Unit 2 — Cell cycle: interphase, mitosis, cytokinesis, checkpoints and cancer.",
+                    "Week 3: Unit 3 — Meiosis and inheritance: crossing over, Mendel's laws, Punnett squares, pedigrees.",
+                    "Week 4: Unit 4 — Molecular genetics: DNA replication, transcription, translation, mutations.",
+                    "Week 5: Unit 5 — Evolution: natural selection, Hardy-Weinberg, speciation.",
+                    "Week 6: Unit 6 — Ecology: populations, communities, energy flow and nutrient cycles.",
+                    "Week 7: Unit 7 — Plant biology: structure, transport, photosynthesis and reproduction.",
+                    "Week 8: Unit 8 — Animal physiology: nervous, endocrine, immune and circulatory systems.",
+                    "Week 9: Review sessions before the final, with practice questions from every unit.",
+                    "Grading: labs 25%, midterm 30%, final 45%. Office hours Tuesdays 2 to 4 pm in Hall B, room 210.",
+                    "Textbook: OpenStax Biology 2e, free online. Bring a lab notebook to every Thursday session.",
+                ).joinToString("\n")
+
+        val COMPOSER_MATERIAL =
+            listOf(
+                AttachedSource(UPLOAD_ID, SYLLABUS_TITLE, kind = MaterialKind.Text),
+                AttachedSource(UUID.randomUUID().toString(), "IMG_2041.jpg", kind = MaterialKind.Photo),
+                AttachedSource(UUID.randomUUID().toString(), "openstax.org", kind = MaterialKind.Link),
+            )
+
         const val ATTEMPT = "0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d"
         const val WAIT_MS = 5_000L
 
@@ -1003,21 +1065,21 @@ class OnboardingScreenshots {
         val SPECIALTY =
             """
             [{"group":"Specialty","leftOut":{"examPoints":360,"examQuestions":null,"name":"Specialty knowledge (P3)","points":180,"questions":null},
-              "options":[{"name":"Auditing and control","shortName":null},{"name":"Information technology","shortName":null}],"subjects":[],"take":1,"required":false}]
+              "options":[{"fixedPick":null,"name":"Auditing and control","shortName":null},{"fixedPick":null,"name":"Information technology","shortName":null}],"subjects":[],"take":1,"required":false}]
             """.trimIndent()
 
         val MODULES =
             """
             [{"group":"Knowledge modules","leftOut":{"examPoints":null,"examQuestions":null,"name":"Knowledge modules","points":null,"questions":48},
-              "options":[{"name":"Biology","shortName":null},{"name":"Chemistry","shortName":null},{"name":"Law","shortName":null},
-               {"name":"Social sciences and humanities","shortName":null}],"subjects":["Biology","Chemistry"],"take":2,"required":false}]
+              "options":[{"fixedPick":null,"name":"Biology","shortName":null},{"fixedPick":null,"name":"Chemistry","shortName":null},{"fixedPick":null,"name":"Law","shortName":null},
+               {"fixedPick":null,"name":"Social sciences and humanities","shortName":null}],"subjects":["Biology","Chemistry"],"take":2,"required":false}]
             """.trimIndent()
 
         val DISCIPLINES =
             """
             [{"group":"Discipline","leftOut":{"examPoints":null,"examQuestions":110,"name":"Discipline","points":null,"questions":110},
-              "options":[{"name":"FE Chemical","shortName":"Chemical"},{"name":"FE Civil","shortName":"Civil"},
-               {"name":"FE Electrical and Computer","shortName":"Electrical and Computer"},{"name":"FE Mechanical","shortName":"Mechanical"}],
+              "options":[{"fixedPick":null,"name":"FE Chemical","shortName":"Chemical"},{"fixedPick":null,"name":"FE Civil","shortName":"Civil"},
+               {"fixedPick":null,"name":"FE Electrical and Computer","shortName":"Electrical and Computer"},{"fixedPick":null,"name":"FE Mechanical","shortName":"Mechanical"}],
               "subjects":[],"take":1,"required":true}]
             """.trimIndent()
 
@@ -1037,6 +1099,15 @@ class OnboardingScreenshots {
                                     steps = mapOf("readGoal" to StepState.Completed, "findExamDates" to StepState.Started),
                                     stepTimes = mapOf("readGoal" to StepTimes(started = 0, completed = 6_000)),
                                 ),
+                            onRetry = null,
+                        )
+                    }
+                },
+                "first-lesson" to {
+                    Column(Modifier.padding(24.dp)) {
+                        GenerationWait(
+                            kind = GenerationKind.FirstLesson,
+                            run = GenerationRun(status = GenerationRun.Status.Following, steps = mapOf("createPlan" to StepState.Started)),
                             onRetry = null,
                         )
                     }
@@ -1061,9 +1132,9 @@ class OnboardingScreenshots {
                                             details = ENEM_DETAILS,
                                             examDates =
                                                 """
-                                                [{"date":"2026-11-08","estimated":false,"label":"Day 1","registrationClosed":false,
+                                                [{"date":"2026-11-08","estimated":false,"label":"Day 1","registrationClosed":false,"sitting":0,
                                                   "source":{"title":"Edital ENEM 2026","url":"https://www.gov.br/inep"}},
-                                                 {"date":"2026-11-15","estimated":false,"label":"Day 2","registrationClosed":false,"source":null}]
+                                                 {"date":"2026-11-15","estimated":false,"label":"Day 2","registrationClosed":false,"sitting":0,"source":null}]
                                                 """.trimIndent(),
                                         ),
                                 )
@@ -1139,8 +1210,7 @@ class OnboardingScreenshots {
                 "reveal" to {
                     Reveal(
                         setupPlanApi().apply {
-                            shownPlan =
-                                planOf(feasibility = feasibilityOf(coreFits = true, deepensMostAsked = true), numbers = numbersOf(1_380.0))
+                            shownPlan = planOf()
                             shownSyllabus =
                                 syllabusOf(
                                     listOf(
@@ -1153,20 +1223,9 @@ class OnboardingScreenshots {
                         },
                     )
                 },
-                "reveal-focus-trade-off" to {
-                    Reveal(setupPlanApi().apply { shownPlan = focusedPlan(FOCUS_CHECKED, focused = true) })
-                },
-                "reveal-focus-test-offer" to {
-                    Reveal(setupPlanApi().apply { shownPlan = focusedPlan(FOCUS_NOT_STARTED, focused = false) })
-                },
-                "reveal-exam-choice" to {
-                    Reveal(
-                        setupPlanApi().apply {
-                            shownPlan = planOf(examChoices = specialtyChoice("Tecnologia da Informação – Desenvolvimento de Sistemas"))
-                        },
-                    )
-                },
-                "reveal-exam-choice-later" to { Reveal(setupPlanApi().apply { shownPlan = planOf(examChoices = specialtyChoice()) }) },
+                "reveal-preparing" to { Reveal(setupPlanApi(), next = "preparing") },
+                "reveal-continue" to { Reveal(setupPlanApi(), next = "lesson-under-way") },
+                "reveal-without-set" to { Reveal(setupPlanApi(), next = null) },
                 "reveal-chapters" to {
                     Reveal(
                         setupPlanApi().apply {
@@ -1174,10 +1233,9 @@ class OnboardingScreenshots {
                             shownPlan =
                                 planOf(
                                     targetDate = null,
-                                    endDate = LocalDate.now().plusDays(90),
                                     phases =
                                         listOf(
-                                            phaseOf(0, "learn", "current", LocalDate.now(), LocalDate.now().plusDays(90), chapters),
+                                            phaseOf(0, "learn", "current", chapters),
                                         ),
                                 )
                         },
@@ -1241,51 +1299,17 @@ class OnboardingScreenshots {
                     Setup(
                         FakeOnboardingApi().apply {
                             setup =
-                                { setupView(listOf("reason", "level", "schedule", "plan"), kind = "language", targetLanguage = "fr") }
-                        },
-                    )
-                },
-                "setup-language-schedule" to {
-                    Setup(
-                        FakeOnboardingApi().apply {
-                            setup =
-                                {
-                                    setupView(
-                                        listOf("schedule", "plan"),
-                                        kind = "language",
-                                        targetLanguage = "fr",
-                                        languageAim = languageAimOf("B1", targetLanguage = "fr"),
-                                    )
-                                }
-                            advice = { adviceOf(null, endDate = kotlinx.datetime.LocalDate(2029, 11, 6), targetDate = null) }
+                                { setupView(listOf("reason", "level", "plan"), kind = "language", targetLanguage = "fr") }
                         },
                     )
                 },
                 "setup-purpose" to
-                    { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("purpose", "level", "schedule", "plan")) } }) },
-                "setup-level" to { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("level", "schedule", "plan")) } }) },
+                    { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("purpose", "level", "plan")) } }) },
+                "setup-level" to { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("level", "plan")) } }) },
                 "setup-exam-date" to {
                     Setup(
                         FakeOnboardingApi().apply {
-                            setup = { setupView(listOf("targetDate", "schedule", "plan"), kind = "exam", details = ENEM_DETAILS) }
-                        },
-                    )
-                },
-                "setup-schedule" to {
-                    Setup(
-                        FakeOnboardingApi().apply {
-                            setup = {
-                                setupView(listOf("schedule", "plan"), kind = "exam", details = ENEM_DETAILS, targetDate = "2030-11-08")
-                            }
-                            cover = { coverOf(recommended = 805, focus = 240) }
-                        },
-                    )
-                },
-                "setup-schedule-undated" to {
-                    Setup(
-                        FakeOnboardingApi().apply {
-                            setup = { setupView(listOf("schedule", "plan")) }
-                            advice = { adviceOf(null, endDate = kotlinx.datetime.LocalDate(2027, 3, 15), targetDate = null) }
+                            setup = { setupView(listOf("targetDate", "plan"), kind = "exam", details = ENEM_DETAILS) }
                         },
                     )
                 },
@@ -1294,7 +1318,7 @@ class OnboardingScreenshots {
                         FakeOnboardingApi().apply {
                             setup = {
                                 setupView(
-                                    listOf("examChoice", "schedule", "plan"),
+                                    listOf("examChoice", "plan"),
                                     kind = "exam",
                                     details = ENEM_DETAILS,
                                     examChoices = SPECIALTY,
@@ -1306,14 +1330,14 @@ class OnboardingScreenshots {
                 "setup-exam-modules" to {
                     Setup(
                         FakeOnboardingApi().apply {
-                            setup = { setupView(listOf("examChoice", "schedule", "plan"), kind = "exam", examChoices = MODULES) }
+                            setup = { setupView(listOf("examChoice", "plan"), kind = "exam", examChoices = MODULES) }
                         },
                     )
                 },
                 "setup-exam-required" to {
                     Setup(
                         FakeOnboardingApi().apply {
-                            setup = { setupView(listOf("examChoice", "schedule", "plan"), kind = "exam", examChoices = DISCIPLINES) }
+                            setup = { setupView(listOf("examChoice", "plan"), kind = "exam", examChoices = DISCIPLINES) }
                         },
                     )
                 },
@@ -1322,7 +1346,7 @@ class OnboardingScreenshots {
                         FakeOnboardingApi().apply {
                             setup = {
                                 setupView(
-                                    listOf("targetDate", "schedule", "plan"),
+                                    listOf("targetDate", "plan"),
                                     kind = "exam",
                                     details = BOOKED_DETAILS,
                                     bookedExam = true,
@@ -1334,7 +1358,7 @@ class OnboardingScreenshots {
                 "setup-exam-country" to {
                     Setup(
                         FakeOnboardingApi().apply {
-                            setup = { setupView(listOf("contentCountry", "targetDate", "schedule", "plan"), kind = "exam") }
+                            setup = { setupView(listOf("contentCountry", "targetDate", "plan"), kind = "exam") }
                         },
                     )
                 },
@@ -1342,7 +1366,7 @@ class OnboardingScreenshots {
                 "plan-link" to { PlanLink(FakeOnboardingApi()) },
                 "plan-link-at-limit" to { PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(heldGoals()) { true }) },
                 "course-start" to { CourseStart(AppRoute.CourseStart(COURSE)) },
-                "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE, dailyMinutes = 15)) },
+                "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE)) },
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
                 "course-start-monthly-goals" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE), MONTHLY_GOALS_USED) },
                 "material-notices" to { MaterialNotices() },
@@ -1386,7 +1410,7 @@ class OnboardingScreenshots {
                         setupView(
                             listOf("placement", "plan"),
                             kind = "language",
-                            details = """{"answered":["level","schedule"],"nativeLanguage":"$native"$levelDetails}""",
+                            details = """{"answered":["level"],"nativeLanguage":"$native"$levelDetails}""",
                             targetLanguage = targetLanguage,
                         )
                     }
@@ -1449,6 +1473,7 @@ class OnboardingScreenshots {
         private fun ResearchNotices(
             layout: SuggestionLayout,
             request: TodayUploadRequest = uploadAskOf(),
+            allowance: AllowanceResponse? = null,
         ) {
             val store = rememberStore(FakeOnboardingApi())
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -1458,6 +1483,7 @@ class OnboardingScreenshots {
                     store,
                     visit = 0,
                     layout = layout,
+                    allowance = allowance,
                     onCreateAccount = {},
                     onSubscribe = {},
                 )
@@ -1476,18 +1502,7 @@ class OnboardingScreenshots {
                 availableAt: String?,
             ) = WriteOutcome.Refused(Refusal.Limit(UsageLimit(period, resource, "free", availableAt).received(Instant.now())))
             Column(Modifier.padding(horizontal = pageMargin(), vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                AttachPanel(false, refused("upload", "rolling30Days", opens), {}, {}, {}, onCreateAccount = {}, onSubscribe = {})
-                AttachPanel(false, null, {}, {}, {}, onCreateAccount = {}, onSubscribe = {}, uploads = ShownAllowance(2, 3, null))
-                AttachPanel(
-                    false,
-                    null,
-                    {},
-                    {},
-                    {},
-                    onCreateAccount = {},
-                    onSubscribe = {},
-                    uploads = ShownAllowance(0, 3, Limit.Reached(LimitTier.Free, LimitPeriod.Day)),
-                )
+                AttachFailure(refused("upload", "rolling30Days", opens), onCreateAccount = {}, onSubscribe = {})
                 MaterialAnswer(refused("materialQuestion", "rolling30Days", opens), onCreateAccount = {}, onSubscribe = {})
                 MaterialAnswer(refused("materialQuestion", "day", null), onCreateAccount = {}, onSubscribe = {})
             }
@@ -1535,6 +1550,8 @@ class OnboardingScreenshots {
             api: FakeOnboardingApi,
             route: AppRoute.StartGoal,
             visitor: Boolean = false,
+            guest: Boolean = false,
+            uploadsLeft: Int? = null,
         ) {
             val session = remember { FakeSession(AuthenticatedSession("ana", "token-a", "local-a")) }
             val cache = remember { AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
@@ -1542,12 +1559,27 @@ class OnboardingScreenshots {
             StartGoalScreen(
                 route,
                 store,
-                remember { cache.noAllowance() },
+                remember {
+                    uploadsLeft?.let { left ->
+                        cache.resource(Audience.SignedIn) { uploadAllowance(left) }
+                    } ?: cache.noAllowance()
+                },
                 sessionKey = if (visitor) null else "local-a",
-                canAttach = !visitor,
+                canAttach = !visitor && !guest,
                 rememberAppNavigator(),
             )
         }
+
+        /** A free learner with [left] of three uploads left today. */
+        private fun uploadAllowance(left: Int): AllowanceResponse =
+            ApiJson.decodeFromString(
+                """
+                {"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,
+                  "resets":{"day":"2026-10-29T00:00:00Z"},
+                  "items":[{"kind":"upload","dailyLimit":3,"fairUseDailyLimit":null,"remaining":$left,"totalLimit":null,
+                    "usedToday":${3 - left},"usedTotal":${3 - left},"availableAt":null,"rollingLimit":null,"usedLast30Days":${3 - left}}]}
+                """.trimIndent(),
+            )
 
         @Composable
         private fun Placement(api: FakeOnboardingApi) {
@@ -1573,15 +1605,18 @@ class OnboardingScreenshots {
         const val COURSE_OFFER =
             """{"mode":"offer","test":{"kind":"course","offer":{"estimatedMinutes":4,"questions":8}}}"""
 
+        /** The setup's last screen; [next] names the goal's first set, read from core's fixtures, or none for a reveal without one. */
         @Composable
         private fun Reveal(
             api: FakePlanApi,
             isGuest: Boolean = false,
             run: GenerationRun = GenerationRun(status = GenerationRun.Status.Following),
-            goal: com.zoonk.api.models.Goal = examGoal(),
+            goal: com.zoonk.api.models.PathGoal = examGoal(),
             buddy: BuddyLook? = BuddyLook(),
+            next: String? = "first-set",
         ) {
-            val store = rememberStore(FakeOnboardingApi().apply { revealDay = { revealTodayOf() } })
+            val store = rememberStore(FakeOnboardingApi())
+            val stops = next?.let { rememberStops(it) }
             CompositionLocalProvider(LocalSetupBuddy provides buddy) {
                 SetupColumn {
                     PlanRevealStep(
@@ -1593,122 +1628,24 @@ class OnboardingScreenshots {
                         store,
                         rememberAppNavigator(),
                         com.zoonk.android.feature.onboarding.setup
-                            .RevealDoors(),
+                            .RevealDoors(stops = stops),
                     )
                 }
             }
         }
-
-        private fun undatedAdvice(
-            endDate: kotlinx.datetime.LocalDate?,
-            precision: PlanFinishPrecision? = null,
-            reason: PlanFinishReason? = null,
-        ) = adviceOf(null, endDate = endDate, targetDate = null).copy(precision = precision, finishReason = reason)
-
-        /** An undated Python plan whose phases end as [ends] say, each by its precision; a phase with no end has no place yet. */
-        private fun undatedPlan(
-            endDate: LocalDate?,
-            precision: PlanFinishPrecision? = null,
-            reason: PlanFinishReason? = null,
-            ends: List<Pair<LocalDate?, PlanFinishPrecision?>>,
-        ) = planOf(targetDate = null, endDate = endDate, phases = learnPhases(ends)).let {
-            it.copy(estimate = it.estimate.copy(precision = precision, finishReason = reason))
-        }
-
-        private fun learnPhases(ends: List<Pair<LocalDate?, PlanFinishPrecision?>>): List<String> {
-            val named =
-                listOf(
-                    "Python basics" to "Write small programs with variables and types",
-                    "Data structures" to "Organize data with lists and dictionaries",
-                    "Web apps" to "Build a small web app with Flask",
-                )
-            return ends.mapIndexed { index, (end, precision) ->
-                val start = if (index == 0) LocalDate.now() else ends[index - 1].first?.plusDays(1)
-                val later = end == null || start == null
-                val startDate = start?.takeUnless { later }?.let { "\"$it\"" }
-                val endDate = end?.takeUnless { later }?.let { "\"$it\"" }
-                val endPrecision = precision?.takeUnless { later }?.let { "\"${it.value}\"" }
-                """
-                {"chapterCount":0,"chapters":[],"hours":20,"index":$index,"kind":"learn","lessonsDone":0,"lessonsTotal":12,
-                 "mocks":{"count":0,"nextDate":null},"milestone":"${named[index].second}","name":"${named[index].first}",
-                 "checkpoint":{"date":$endDate,"later":$later,"locked":false,"planItemId":null,"precision":$endPrecision,"state":"upcoming","when":"date"},
-                 "notPlannedReason":null,"state":"${if (index == 0) "current" else "upcoming"}",
-                 "startDate":$startDate,"endDate":$endDate,"later":$later,"precision":$endPrecision}
-                """.trimIndent()
-            }
-        }
-
-        private fun learnGoal() =
-            examGoal().copy(kind = com.zoonk.api.models.Goal.Kind.LEARN, title = "Learn Python", displayName = "Learn Python")
 
         @Composable
-        private fun UndatedSchedule(
-            advice: PlanTimeAdvice,
-            languageAim: String? = null,
-        ) = Setup(
-            FakeOnboardingApi().apply {
-                setup = {
-                    if (languageAim == null) {
-                        setupView(listOf("schedule", "plan"))
-                    } else {
-                        setupView(listOf("schedule", "plan"), kind = "language", targetLanguage = "fr", languageAim = languageAim)
-                    }
-                }
-                this.advice = { advice }
-            },
-        )
-
-        val FINISH_SCREENS: List<Pair<String, @Composable () -> Unit>> =
-            listOf(
-                "time-month" to { UndatedSchedule(undatedAdvice(kotlinx.datetime.LocalDate(2027, 3, 15), PlanFinishPrecision.MONTH)) },
-                "time-year" to { UndatedSchedule(undatedAdvice(kotlinx.datetime.LocalDate(2031, 5, 2), PlanFinishPrecision.YEAR)) },
-                "time-beyond" to { UndatedSchedule(undatedAdvice(null, reason = PlanFinishReason.BEYOND_HORIZON)) },
-                "time-language" to {
-                    UndatedSchedule(
-                        undatedAdvice(kotlinx.datetime.LocalDate(2027, 11, 6), PlanFinishPrecision.MONTH),
-                        languageAim = languageAimOf("B1", targetLanguage = "fr"),
-                    )
-                },
-                "reveal-month" to {
-                    val today = LocalDate.now()
-                    val ends =
-                        listOf(
-                            today.plusDays(30) to PlanFinishPrecision.MONTH,
-                            today.plusDays(75) to PlanFinishPrecision.MONTH,
-                            today.plusDays(120) to PlanFinishPrecision.MONTH,
-                        )
-                    Reveal(
-                        setupPlanApi().apply { shownPlan = undatedPlan(today.plusDays(120), PlanFinishPrecision.MONTH, ends = ends) },
-                        goal = learnGoal(),
-                    )
-                },
-                "reveal-year" to {
-                    val today = LocalDate.now()
-                    val ends =
-                        listOf(
-                            today.plusDays(60) to PlanFinishPrecision.MONTH,
-                            today.plusYears(2) to PlanFinishPrecision.YEAR,
-                            today.plusYears(5) to PlanFinishPrecision.YEAR,
-                        )
-                    Reveal(
-                        setupPlanApi().apply { shownPlan = undatedPlan(today.plusYears(5), PlanFinishPrecision.YEAR, ends = ends) },
-                        goal = learnGoal(),
-                    )
-                },
-                "reveal-beyond" to {
-                    val today = LocalDate.now()
-                    val ends =
-                        listOf(
-                            today.plusDays(60) to PlanFinishPrecision.MONTH,
-                            today.plusYears(4) to PlanFinishPrecision.YEAR,
-                            null to null,
-                        )
-                    Reveal(
-                        setupPlanApi().apply { shownPlan = undatedPlan(null, reason = PlanFinishReason.BEYOND_HORIZON, ends = ends) },
-                        goal = learnGoal(),
-                    )
-                },
-            )
+        private fun rememberStops(next: String) =
+            remember(next) {
+                val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
+                val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+                val cache = AppCache(session, scope)
+                GoalStopStore(
+                    FakeGoalStopApi().apply { this.next = { goalNext(next) } },
+                    cache,
+                    TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" }),
+                ) { "UTC" }
+            }
 
         private fun setupPlanApi() =
             FakePlanApi().apply {
@@ -1737,30 +1674,10 @@ class OnboardingScreenshots {
 }
 
 private const val ENEM_DETAILS =
-    """{"targetCourse":"Medicine","institution":"USP","reason":"I want to be a doctor","answered":["schedule"]}"""
+    """{"targetCourse":"Medicine","institution":"USP","reason":"I want to be a doctor","answered":[]}"""
 private const val EXPLAIN = """{"status":"explain","question":"How does inflation work?"}"""
 private const val INSTRUMENT = """{"status":"instrument","instrument":"guitar"}"""
 private const val UNSAFE = """{"status":"unsafe"}"""
-
-private const val FOCUS_NOT_STARTED =
-    """{"state":"notStarted","offer":{"minutes":15,"questions":12},"sessionQuestions":"off","suggestsFocus":true}"""
-private const val FOCUS_CHECKED =
-    """{"state":"checked","offer":{"minutes":10,"questions":12},"sessionQuestions":"on","suggestsFocus":true}"""
-
-/** A short exam plan whose first three subjects get more time when [focused]. */
-private fun focusedPlan(
-    focusTest: String,
-    focused: Boolean,
-): com.zoonk.api.models.Plan {
-    val areas =
-        listOf("Administrative law", "Constitutional law", "Portuguese", "Logical reasoning", "Statistics").mapIndexed { index, name ->
-            """{"focusPart":null,"focused":${focused && index < 3},"name":"$name","partOf":null,"pastBasics":false,"reduced":false,"skillCount":4,"skipped":false}"""
-        }
-    return planOf(feasibility = feasibilityOf(coreFits = false, deepensMostAsked = false), numbers = numbersOf(1_380.0)).copy(
-        areas = ApiJson.decodeFromString("[${areas.joinToString(",")}]"),
-        focusTest = ApiJson.decodeFromString(focusTest),
-    )
-}
 
 /** At the goals-at-once limit: three goals studied at once. */
 private val AT_THE_LIMIT: AllowanceResponse =

@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { type CourseOutlineChapter, toCoursePlanGraph } from "../../goals/_utils/course-plan-graph";
-import { buildPlan } from "../planner/build-plan";
-import { addDays, fromIsoDate, toIsoDate } from "../planner/plan-calendar";
-import { parsePlanSettings } from "../planner/plan-state";
-import { type PlannerLesson } from "../planner/plan-units";
+import { buildPath } from "../path/build-path";
+import { parsePlanSettings } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
 import { withCourseLessonOrder } from "./course-lesson-order";
-import { getPhaseStates } from "./phase-states";
 
-const TODAY = fromIsoDate("2026-11-02");
 const TAG = { id: "shared-skill", name: "Shared skill" };
 
 function outlineChapter(
@@ -40,8 +37,8 @@ describe(withCourseLessonOrder, () => {
       startChapterId: "start",
     });
 
-    const plan = buildPlan({
-      goal: { dailyMinutes: 6, kind: "learn", targetDate: addDays(TODAY, 30) },
+    const plan = buildPath({
+      goal: { kind: "learn" },
       graph: {
         phases: [{ milestone: null, name: "Basics" }],
         skills: [
@@ -50,25 +47,19 @@ describe(withCourseLessonOrder, () => {
       },
       items: [],
       lessons,
-      mockMinutes: 150,
-      mode: "forced",
-      paceFactor: 1,
       prerequisites: new Map(),
       readiness: new Map(),
-      settings: parsePlanSettings({ startDate: toIsoDate(TODAY) }),
-      today: TODAY,
+      settings: parsePlanSettings({}),
     });
 
     expect(
       plan.items.flatMap((item) =>
-        item.kind === "lesson" && item.lessonId
-          ? [[item.lessonId, item.chapterId, toIsoDate(item.scheduledFor ?? TODAY)]]
-          : [],
+        item.kind === "lesson" && item.lessonId ? [[item.lessonId, item.chapterId]] : [],
       ),
     ).toStrictEqual([
-      ["start-0", "start", "2026-11-02"],
-      ["shared", "start", "2026-11-02"],
-      ["start-2", "start", "2026-11-03"],
+      ["start-0", "start"],
+      ["shared", "start"],
+      ["start-2", "start"],
     ]);
   });
 });
@@ -105,15 +96,15 @@ describe("a course level whose chapters only repeat earlier skills", () => {
     },
   ];
 
-  function planCourseStart(targetDate: Date | null) {
+  function planCourseStart() {
     const graph = toCoursePlanGraph({
       chapters,
       course: { id: "course", language: "en", title: "Course" },
       startChapterId: null,
     });
 
-    const plan = buildPlan({
-      goal: { dailyMinutes: 10, kind: "learn", targetDate },
+    const plan = buildPath({
+      goal: { kind: "learn" },
       graph,
       items: [],
       lessons: withCourseLessonOrder({
@@ -130,35 +121,20 @@ describe("a course level whose chapters only repeat earlier skills", () => {
         levels: graph.courseOutline?.levels,
         startChapterId: null,
       }),
-      mockMinutes: 150,
-      mode: "forced",
-      paceFactor: 1,
       prerequisites: new Map(),
       readiness: new Map(),
-      settings: parsePlanSettings({ startDate: toIsoDate(TODAY) }),
-      today: TODAY,
+      settings: parsePlanSettings({}),
     });
 
     return {
       levels: plan.items.flatMap((item) =>
         item.kind === "lesson" || item.kind === "boss" ? [`${item.key}@${item.phase}`] : [],
       ),
-      states: getPhaseStates({
-        currentPhase: 0,
-        goalKind: "learn",
-        items: plan.items,
-        phases: plan.phases,
-        targetDate,
-        today: TODAY,
-      }),
     };
   }
 
-  it.each([
-    ["with a target date", addDays(TODAY, 60)],
-    ["without a target date", null],
-  ])("keeps that level's lessons and challenge in it %s", (_mode, targetDate) => {
-    expect(planCourseStart(targetDate)).toStrictEqual({
+  it("keeps each level's lessons and challenge in it", () => {
+    expect(planCourseStart()).toStrictEqual({
       levels: [
         "lesson:b-0@0",
         "lesson:b-1@0",
@@ -168,7 +144,6 @@ describe("a course level whose chapters only repeat earlier skills", () => {
         "lesson:a-0@2",
         "boss:2@2",
       ],
-      states: ["current", "upcoming", "upcoming"],
     });
   });
 });

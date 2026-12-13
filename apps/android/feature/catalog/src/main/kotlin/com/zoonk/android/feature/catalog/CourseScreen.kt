@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.catalog
 
-import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -21,7 +20,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -38,18 +36,15 @@ import com.zoonk.android.feature.country.countryDisclosure
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseResource
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
-import kotlinx.datetime.toJavaLocalDate
 
 @Composable
 fun CourseScreen(
@@ -95,7 +90,6 @@ private fun courseBlocks(
     val tryLesson = course.tryLesson
     val courseId = course.id.toString()
     val promise = course.landingPage?.valueProposition?.takeIf { it.isNotBlank() } ?: course.description
-    val pace = plan?.pace?.minutes
     val audience = course.landingPage?.audience.orEmpty()
     val outcomes = course.landingPage?.outcomes.orEmpty()
     val beside = layout.beside
@@ -111,7 +105,6 @@ private fun courseBlocks(
                         navigator = navigator,
                         course = course,
                         promise = promise,
-                        pace = pace,
                         onTryLesson = tryLesson?.takeUnless { beside }?.let { { scope.launch { showBlock("try") } } },
                         modifier = modifier,
                     )
@@ -138,8 +131,8 @@ private fun courseBlocks(
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
         }
 
-        if (plan?.pace != null) {
-            add(CatalogBlock("plan") { CoursePlanSection(plan, detail.chapters, beside) })
+        if (plan != null && course.format != CourseResource.Format.EXAM) {
+            add(CatalogBlock("plan") { CoursePlanSection(detail, beside) })
         }
 
         if (audience.isNotEmpty() || outcomes.isNotEmpty()) {
@@ -153,20 +146,16 @@ private fun courseBlocks(
                 val hasSession = session is SessionState.SignedIn || session == SessionState.Restoring
                 CourseOutline(
                     navigator,
-                    courseId,
-                    detail.chapters,
-                    plan,
+                    detail,
                     lead = course.description.takeIf { it != promise },
                     openLevel = outlineLevel(detail.chapters, courseId, hasSession, summary),
-                    levels = course.levels,
                     goal = summary.value?.goals?.firstOrNull { it.courseId?.toString() == courseId },
                     disclosures = layout.disclosures,
-                    audience = course.audience?.value,
                 )
             },
         )
 
-        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId, pace) })
+        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
     }
 }
 
@@ -176,7 +165,6 @@ private fun CourseHero(
     navigator: AppNavigator,
     course: CourseResource,
     promise: String?,
-    pace: Long?,
     onTryLesson: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -188,7 +176,6 @@ private fun CourseHero(
                 language
         }
     val subject = Subject.of(course.categories.firstOrNull()?.value)
-    val exam = course.examplePlan?.exam
 
     Column(modifier.widthIn(max = COLUMN_WIDTH)) {
         if (edition != null) {
@@ -219,26 +206,8 @@ private fun CourseHero(
         CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
         Spacer(Modifier.size(20.dp))
 
-        if (subject.label != null || exam != null) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                SubjectLabel(subject)
-                if (exam != null) {
-                    val dates = ListFormatter.getInstance(locale).format(exam.days.map { formatDate(it.toJavaLocalDate(), locale) })
-                    val days = exam.daysLeft.toInt()
-                    val text =
-                        when {
-                            days == 0 && exam.estimated -> stringResource(R.string.catalog_exam_around_today, dates)
-                            days == 0 -> stringResource(R.string.catalog_exam_on_today, dates)
-                            exam.estimated -> pluralStringResource(R.plurals.catalog_exam_around, days, dates, days)
-                            else -> pluralStringResource(R.plurals.catalog_exam_on, days, dates, days)
-                        }
-                    Eyebrow(text)
-                }
-            }
+        if (subject.label != null) {
+            SubjectLabel(subject)
             Spacer(Modifier.size(12.dp))
         }
 
@@ -258,9 +227,9 @@ private fun CourseHero(
         }
 
         Spacer(Modifier.size(16.dp))
-        PlanLine(startsHere = false, untilExam = exam != null)
+        PlanLine(startsHere = false, untilExam = course.format == CourseResource.Format.EXAM)
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, course.id.toString(), dailyMinutes = pace, onTryLesson = onTryLesson)
+        StartActions(app, navigator, course.id.toString(), onTryLesson = onTryLesson)
     }
 }
 
@@ -352,7 +321,6 @@ private fun CourseClosing(
     app: AppContainer,
     navigator: AppNavigator,
     courseId: String,
-    pace: Long?,
 ) {
     val follows = followsCourse(app, courseId)
 
@@ -369,6 +337,6 @@ private fun CourseClosing(
         }
 
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, courseId, dailyMinutes = pace, secondary = true)
+        StartActions(app, navigator, courseId)
     }
 }

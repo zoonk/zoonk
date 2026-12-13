@@ -1,17 +1,19 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { owePlanStartLessons } from "../follow-ups/owe-goal-lessons";
-import { keepOpenSessionSelection } from "../sessions/_utils/skip-tested-out-blocks";
+import { writeOpenLessonStates } from "../sets/_utils/open-lesson-states";
 import { listChangeTopics } from "./_utils/living-plan-change";
 import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanContext } from "./_utils/plan-context";
 import { savePlanSnapshot } from "./_utils/plan-snapshot";
 import { countLessons } from "./_utils/stand-in-lessons";
+import { type OnPathLessonStates, readOpenPathLessonStates } from "./path/open-lesson-states";
 
 type Input = {
   goalId: string;
   itemIds: readonly string[];
   now: Date;
+  onLessonStates?: OnPathLessonStates;
   receipt: string;
   lineSkillIds?: readonly string[];
   startedPastSkillIds?: readonly string[];
@@ -79,19 +81,16 @@ export async function recordTestOutChange(input: Input): Promise<void> {
           createdAt: now,
           kind: "testedOut",
           payload: toPlanChangePayload({
-            effect: {
-              endDateAfter: null,
-              endDateBefore: null,
-              lessonsAdded: 0,
-              lessonsRemoved: lessonsSkipped,
-              topicsLeftOut,
-            },
             lessonsSkipped,
+            pathEffect: {
+              lessonsAdded: 0,
+              lessonsRemoved: 0,
+              topics: [...new Set(topicsLeftOut.flatMap(({ topics }) => topics))],
+            },
             planItemIds: items.map(({ id }) => id),
             testReceipt: receipt,
             ...(input.lineSkillIds && { lineSkillIds: [...input.lineSkillIds] }),
             ...(starts && { startedPastSkillIds: [...starts] }),
-            todaySession: "unchanged",
             versionAfter,
           }),
           planId: context.plan.id,
@@ -105,7 +104,9 @@ export async function recordTestOutChange(input: Input): Promise<void> {
 
       // Undo restores tested-out snapshot items named in the change to todo, including new stand-ins.
       await savePlanSnapshot({ changeId: change.id, context, tx });
-      await keepOpenSessionSelection(tx, { goalId: goal.id, planVersion: versionAfter });
+
+      const write = input.onLessonStates ?? writeOpenLessonStates;
+      await write(tx, { goalId: goal.id, lessons: await readOpenPathLessonStates(tx, goal.id) });
 
       if (goal.id !== goalId) {
         await owePlanStartLessons({ db: tx, goalId: goal.id, userId });

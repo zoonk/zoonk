@@ -84,7 +84,6 @@
   "essay_see_comments": "21b1a1d0e3ef9265d2f00f5331234d78e983549ffdb94fc037bf3a8d393aad70",
   "essay_send_failed": "620484cfceb1898f324c6765faf8d4332fd15f2d7221626e77235863d80b6fb6",
   "essay_short_exercise": "29e5157a52bd62f2879e664ea0d616eaf469823076699493c3c7fad34e41e5d9",
-  "essay_short_exercise_detail": "3463c52d8c77781fdf786b6df0a02dd9b8c6754196f6f6d552f271e51eefe3bc",
   "essay_short_text": "291deee197099c721350af8a263c39f589ce9d24540cd144503a2d71234893cb",
   "essay_short_title": "f8198944218b8d1bbf1e1229d2972a2ada0130b78e3ad181bc26a323bcd271c9",
   "essay_skip_rewrite": "4dbeca0cff4ab5310d602e45ddc68a2303e94a0810e326b175e42efd7be31853",
@@ -128,8 +127,6 @@
     <string name="essay_writing_practice">Yazma alıştırması</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Kısa yazma alıştırması</string>
-    <!-- Under a short writing exercise after a lesson: what it's for. -->
-    <string name="essay_short_exercise_detail">Az önce öğrendiklerini kullanmak için</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_write_lines_question">%1$d satır uzunluğundaki soruyu yaz</string>
     <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->

@@ -1,4 +1,5 @@
 import "server-only";
+import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { getExtracted } from "next-intl/server";
 import { formatCount } from "./certificate-format";
 import {
@@ -9,7 +10,6 @@ import {
   getShareGraphKind,
   getSheetOverflow,
 } from "./certificate-layout";
-import { CERTIFICATE_COLORS } from "./certificate-palette";
 import { SHARE, SHEET, TEXT, type TextSpec } from "./certificate-spec";
 import { type CertificateView } from "./certificate-view";
 import {
@@ -80,10 +80,7 @@ function getName(shaping: Shaping, spec: TextSpec) {
   const { name } = shaping.view;
 
   const runs = [
-    {
-      color: name.isPlaceholder ? CERTIFICATE_COLORS.faint : CERTIFICATE_COLORS.ink,
-      text: name.text,
-    },
+    { color: name.isPlaceholder ? PAPER_COLORS.faint : PAPER_COLORS.ink, text: name.text },
   ];
 
   const weight = name.isPlaceholder ? TEXT.placeholderWeight : spec.weight;
@@ -246,7 +243,7 @@ export async function fitLink({
   const name = getName(shaping, SHARE.link.name);
 
   const runs = view.title.map((run) =>
-    run.color === CERTIFICATE_COLORS.ink ? { ...run, color: CERTIFICATE_COLORS.muted } : run,
+    run.color === PAPER_COLORS.ink ? { ...run, color: PAPER_COLORS.muted } : run,
   );
 
   const { largest, smallest } = SHARE.link.title;

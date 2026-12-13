@@ -7,7 +7,6 @@ import {
   canScreenGetIcon,
   normalizeLessonMarks,
 } from "@zoonk/ai/tasks/lesson-marks/lesson-marks-schema";
-import { LESSON_MARKS_SCORE_CATEGORIES } from "./score-categories";
 
 type RawOutput = Parameters<typeof normalizeLessonMarks>[0]["output"];
 
@@ -180,10 +179,10 @@ export const checkLessonMarks: TaskCodeChecks = ({ output, testCase }) => {
   };
 };
 
-export const scoreLessonMarks: TaskScorer = ({ output, testCase }) =>
+export const scoreLessonMarks: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkLessonMarks({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: LESSON_MARKS_SCORE_CATEGORIES,
     testCase,
   });

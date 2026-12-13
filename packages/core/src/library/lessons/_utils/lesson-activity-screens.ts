@@ -1,12 +1,7 @@
 import "server-only";
 import { readSavedStepMarks } from "../../marks/step-marks";
 import { getStepImageRequest } from "../../media/_utils/step-image-request";
-import { type LessonActivitiesDraft } from "../add-lesson-activities";
-
-type ScreenEntry = Extract<
-  LessonActivitiesDraft,
-  { status: "drafted" }
->["setScreens"]["screens"][number];
+import { type ScreenEntry } from "../add-lesson-activities";
 
 type Step = { id: string; marks: unknown; skillId: string | null };
 

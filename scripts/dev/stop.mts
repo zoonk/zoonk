@@ -3,6 +3,7 @@ import { readdirSync, realpathSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { isProcessRunning } from "../../packages/utils/src/process.ts";
 
 const LAUNCHER_EXIT_MS = 60_000;
 const SERVICE_EXIT_MS = 15_000;
@@ -146,17 +147,8 @@ function listAppPids(checkout: string): number[] {
   );
 }
 
-function isRunning(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 async function waitForExit(pids: number[], deadline: number): Promise<number[]> {
-  const running = pids.filter((pid) => isRunning(pid));
+  const running = pids.filter((pid) => isProcessRunning(pid));
 
   if (running.length === 0 || Date.now() >= deadline) {
     return running;

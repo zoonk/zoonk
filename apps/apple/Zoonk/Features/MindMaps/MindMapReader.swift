@@ -9,33 +9,17 @@ struct MindMapReader: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(AppRouter.self) private var router
   @Environment(MindMapsStore.self) private var store
-  @Environment(PracticeStore.self) private var practice
-  @Environment(StudySessionStore.self) private var sessions
 
   let goalId: String
-  let source: MindMapDeckSource
+  let tab: GoalMindMaps.Tab
   let start: MindMapPosition?
 
   @State private var openedDeck: (maps: GoalMindMaps, cards: [MindMapCard])?
   @State private var current: MindMapCard?
   @State private var pageWidth: CGFloat?
   @State private var zoomed: ZoomedMap?
-  @State private var finishing = VisitRequest<MapReviewFinish>()
   /// Kept from map to map, so a learner who reads the text keeps reading it.
-  @State private var shown = ChapterMapPage.Shown.map
-
-  private var review: MindMapReview? {
-    guard case .review(let review) = source else { return nil }
-    return review
-  }
-
-  private var activeReview: MindMapReview? {
-    review?.canFinish == true ? review : nil
-  }
-
-  private var skipSource: StudySkipSource? {
-    activeReview.map { .task(.block($0.blockId), sessionID: $0.sessionId) }
-  }
+  @State private var shown = MindMapPage.Shown.map
 
   var body: some View {
     let list = store.list(goalId: goalId)
@@ -57,10 +41,9 @@ struct MindMapReader: View {
         }
       }
       .mindMapSaveVisit()
-      .onDisappear { finishing.leave() }
       .toolbarTitleDisplayMode(.inline)
       .taskClose {
-        Button(role: .close, action: close) {
+        Button(role: .close, action: { dismiss() }) {
           Label {
             Text("Close", tableName: "MindMaps")
           } icon: {
@@ -77,10 +60,9 @@ struct MindMapReader: View {
   }
 
   private func open(_ value: GoalMindMaps) {
-    let cards = MindMapDeck.cards(source: source, maps: value)
+    let cards = MindMapDeck.cards(tab: tab, maps: value)
     openedDeck = (value, cards)
-    let saved = review?.canFinish == false ? nil : store.position(goalId: goalId, source: source)
-    current = MindMapDeck.start(in: cards, at: start ?? saved)
+    current = MindMapDeck.start(in: cards, at: start ?? store.position(goalId: goalId, tab: tab))
   }
 
   @ViewBuilder
@@ -98,18 +80,11 @@ struct MindMapReader: View {
         }
       }
       .lonePage()
-      .taskTitle(Text(MindMapReviewCopy.title))
-      .studySkipOptions(skipSource)
-      .bottomBar(note: finishFailure) {
-        if review != nil {
-          doneButton
-        }
-      }
+      .taskTitle(Text("Mind maps", tableName: "MindMaps"))
     } else {
       let title = title(current, maps: maps)
       let save = current.flatMap { saveTarget($0, maps: maps) }
       let lessons = lessonResources(cards, around: index)
-      let unavailable = review == nil ? [] : unavailableCards(in: cards)
 
       ScrollViewReader { proxy in
         ScrollView(.horizontal) {
@@ -137,20 +112,9 @@ struct MindMapReader: View {
       }
       // The chapter of the map shown and the next one, read ahead.
       .loads(lessons, refreshable: false)
-      .onChange(of: unavailable, initial: true) { _, unavailable in
-        guard !unavailable.isEmpty else { return }
-        let remaining = MindMapDeck.remaining(in: cards, afterDropping: unavailable, at: current)
-        openedDeck = (maps, remaining.cards)
-        current = remaining.current
-
-        if activeReview != nil {
-          store.remember(
-            remaining.current.map(MindMapPosition.init), goalId: goalId, source: source)
-        }
-      }
       .onChange(of: current, initial: true) { _, card in
-        if let card, review?.canFinish != false {
-          store.remember(MindMapPosition(card), goalId: goalId, source: source)
+        if let card {
+          store.remember(MindMapPosition(card), goalId: goalId, tab: tab)
         }
       }
       .onKeyPress(.rightArrow) {
@@ -161,18 +125,9 @@ struct MindMapReader: View {
         move(to: cards[index + 1])
         return .handled
       }
-      .bottomBar(note: finishFailure) {
+      .bottomBar {
         actionBar(cards, index: index)
       }
-      .taskProgressBar(
-        review.map { _ in
-          Meter(value: Double(index + 1), total: Double(cards.count), height: 4)
-            .accessibilityLabel(
-              Text(
-                "Map \(index + 1) of \(cards.count)", tableName: "MindMaps",
-                comment: "VoiceOver reads the current map and the number of maps in a review"))
-        }
-      )
       .taskTitle(Text(title))
       .announcesStatus(title)
       .taskAction(isShown: save != nil) {
@@ -181,23 +136,12 @@ struct MindMapReader: View {
             .keyboardShortcut("s", modifiers: [])
         }
       }
-      .studySkipOptions(
-        skipSource, showsOptions: true,
+      .taskOptions(
         label: Text("Screen options", tableName: "MindMaps", comment: "The reader's menu")
       ) {
         menuItems(cards)
       }
     }
-  }
-
-  private func unavailableCards(in cards: [MindMapCard]) -> Set<MindMapCard> {
-    let chapterIds = Set(
-      cards.compactMap { card in
-        if case .lesson(let chapterId, _) = card { return chapterId }
-        return nil
-      })
-    return MindMapDeck.unavailable(
-      in: cards, lessons: store.knownLessonMaps(goalId: goalId, chapterIds: chapterIds))
   }
 
   private func lessonResources(_ cards: [MindMapCard], around index: Int) -> [any CachedResource] {
@@ -223,9 +167,12 @@ struct MindMapReader: View {
     switch card {
     case .chapter(let chapterId):
       if let map = maps.chapter(chapterId) {
-        ChapterMapPage(map: map, shown: $shown) { image in
+        MindMapPage(
+          content: MindMapContent(title: map.title, outline: map.outline, image: map.image),
+          shown: $shown
+        ) { image in
           zoomed = ZoomedMap(
-            url: image,
+            picture: image,
             target: SaveTarget(
               key: MindMapKey(kind: .chapter, targetId: chapterId), title: map.title,
               chapterId: chapterId))
@@ -271,19 +218,6 @@ struct MindMapReader: View {
 
   @ViewBuilder
   private func menuItems(_ cards: [MindMapCard]) -> some View {
-    if let review = activeReview {
-      Button {
-        finish(review)
-      } label: {
-        Label {
-          Text("Finish review", tableName: "MindMaps")
-        } icon: {
-          Image(systemName: "checkmark.circle")
-        }
-      }
-      .disabled(finishing.isRunning)
-    }
-
     Button {
       move(to: cards.first)
     } label: {
@@ -353,62 +287,13 @@ struct MindMapReader: View {
   }
 
   private var doneButton: some View {
-    BusyButton(isBusy: finishing.isRunning) {
-      if let review = activeReview {
-        finish(review)
-      } else {
-        close()
-      }
+    Button {
+      dismiss()
     } label: {
       Text("Done", tableName: "MindMaps", comment: "[button] Closes the reader after the last map")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
-  }
-
-  private func close() {
-    if review != nil {
-      router.showRoot(of: .today)
-    } else {
-      dismiss()
-    }
-  }
-
-  private var finishFailure: BarNote? {
-    finishing.outcome == .failed
-      ? BarNote(
-        LocalizedStringResource(
-          "We couldn't finish the review. Try again.", table: "MindMaps",
-          comment: "Completing a map review failed"))
-      : nil
-  }
-
-  private func finish(_ review: MindMapReview) {
-    guard !finishing.isRunning else { return }
-
-    finishing.run {
-      let result = await practice.write(.finished, onPurpose: true) { identity in
-        let completion = try await practice.api.finishStudyBlock(
-          token: identity.bearerToken, sessionId: review.sessionId, blockId: review.blockId)
-        return try StudyJSON.recode(completion, as: BlockMoment.self)
-      }
-
-      switch result {
-      case .done(let moment):
-        store.remember(nil, goalId: goalId, source: source)
-        sessions.apply(moment, sessionID: review.sessionId)
-        return .finished(moment)
-      case .refused, .failed:
-        return .failed
-      case .obsolete:
-        return nil
-      }
-    } then: { outcome in
-      if case .finished(let moment) = outcome {
-        router.playback.finish(moment)
-        dismiss()
-      }
-    }
   }
 
   private func show(_ card: MindMapCard?, with proxy: ScrollViewProxy) {
@@ -473,31 +358,30 @@ struct MindMapReader: View {
   }
 }
 
-/// A chapter's map: its picture or its text, one at a time, as main's study screen. The picture is
-/// as big as the page shows it whole; the text reads as one column. Tapping the picture zooms it.
-private struct ChapterMapPage: View {
+/// A map's picture or its text, one at a time, as main's study screen, whichever map it is: a
+/// chapter's, the learner's own or one opened from a link. The picture is as big as the page shows
+/// it whole; the text reads as one column. Tapping the picture zooms it.
+struct MindMapPage: View {
   enum Shown: Hashable {
     case map
     case text
   }
 
-  let map: ChapterMindMap
+  let content: MindMapContent
   @Binding var shown: Shown
-  let zoom: (URL) -> Void
+  let zoom: (MindMapContent.Picture) -> Void
 
   var body: some View {
-    let url = map.image.flatMap { URL(string: $0.url) }
+    let source = content.picture
+    let outline = content.outline
 
-    if let outline = map.outline, let url {
+    if let outline, let source {
       ScrollView {
         switch shown {
         case .map:
           VStack(spacing: 12) {
-            picture(url)
-              // Whole on the page, under the switch and above the bar, with room for the line.
-              .containerRelativeFrame([.horizontal, .vertical]) { length, axis in
-                length - (axis == .vertical ? 64 : 32)
-              }
+            picture(source)
+              .wholeOnPage()
 
             Text(
               "Tap the map to zoom in", tableName: "MindMaps"
@@ -530,7 +414,7 @@ private struct ChapterMapPage: View {
         .padding(.vertical, 8)
       }
       .lonePage()
-    } else if let outline = map.outline {
+    } else if let outline {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           Text(
@@ -544,34 +428,28 @@ private struct ChapterMapPage: View {
         .taskColumn(alignment: .leading)
       }
       .lonePage()
-    } else if let url {
+    } else if let source {
       ScrollView {
-        picture(url)
+        picture(source)
           .scenePadding()
       }
     }
   }
 
-  private func picture(_ url: URL) -> some View {
+  private func picture(_ source: MindMapContent.Picture) -> some View {
     Button {
-      zoom(url)
+      zoom(source)
     } label: {
-      AsyncImage(url: url) { image in
-        image.resizable().scaledToFit()
-      } placeholder: {
-        Color.muted
-      }
-      .aspectRatio(
-        CGFloat(map.image?.width ?? 1) / CGFloat(max(1, map.image?.height ?? 1)), contentMode: .fit
-      )
-      .clipShape(.rect(cornerRadius: Radius.lg, style: .continuous))
-      .overlay(
-        RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.border))
+      MindMapPicture(url: source.url, thumbnail: source.thumbnail)
+        .aspectRatio(source.aspectRatio, contentMode: .fit)
+        .clipShape(.rect(cornerRadius: Radius.lg, style: .continuous))
+        .overlay(
+          RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.border))
     }
     .buttonStyle(.plain)
     .accessibilityLabel(
       Text(
-        "Mind map of \(map.title)", tableName: "MindMaps")
+        "Mind map of \(content.title)", tableName: "MindMaps")
     )
     .accessibilityHint(
       Text(
@@ -580,11 +458,26 @@ private struct ChapterMapPage: View {
   }
 }
 
+extension MindMapContent.Picture {
+  var aspectRatio: CGFloat {
+    CGFloat(width) / CGFloat(max(1, height))
+  }
+}
+
+extension View {
+  /// Whole on the page, under the switch over it and above its bar, with room for a line under it.
+  func wholeOnPage() -> some View {
+    containerRelativeFrame([.horizontal, .vertical]) { length, axis in
+      length - (axis == .vertical ? 64 : 32)
+    }
+  }
+}
+
 private struct ZoomedMap: Identifiable {
-  let url: URL
+  let picture: MindMapContent.Picture
   let target: SaveTarget
 
-  var id: URL { url }
+  var id: URL { picture.url }
 }
 
 /// The existing zoom viewer over the reader, which keeps the deck's swipes and keys until it
@@ -602,7 +495,7 @@ private struct MindMapZoom: View {
       ?? false
 
     NavigationStack {
-      ZoomableRemoteImage(url: map.url, title: map.target.title)
+      ZoomableRemoteImage(picture: map.picture, title: map.target.title)
         .taskTitle(Text(map.target.title))
         .taskClose {
           Button(role: .close) {
@@ -623,9 +516,4 @@ private struct MindMapZoom: View {
         .mindMapSaveVisit()
     }
   }
-}
-
-private enum MapReviewFinish: Equatable {
-  case finished(BlockMoment)
-  case failed
 }

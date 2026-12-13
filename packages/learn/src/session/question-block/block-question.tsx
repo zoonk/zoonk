@@ -28,7 +28,6 @@ import {
   type StudyQuestion,
   type StudyQuestionAnswer,
 } from "../session-types";
-import { PlacementNote } from "./placement-note";
 import { type QuestionBlockPhase } from "./question-block-state";
 import { QuestionView, drawsOwnTitle } from "./question-view";
 import { QuotedSource } from "./quoted-source";
@@ -166,17 +165,14 @@ function QuestionMaterial({
 function QuestionText({
   continued,
   graded,
-  onSkipTestQuestions,
   question,
 }: {
   continued: boolean;
   graded: boolean;
-  onSkipTestQuestions?: () => Promise<boolean>;
   question: StudyQuestion;
 }) {
   return (
     <>
-      <PlacementNote onSkipToday={graded ? undefined : onSkipTestQuestions} question={question} />
       <QuotedSource question={question} />
       <QuestionMaterial continued={continued} question={question} />
       {!drawsOwnTitle(question.format) && <QuestionTitle muted={graded} text={question.question} />}
@@ -235,7 +231,6 @@ export function BlockQuestion({
         <QuestionText
           continued={isSetContinued({ detail, index: run.state.index })}
           graded={phase.kind === "feedback"}
-          onSkipTestQuestions={run.skipTestQuestions}
           question={question}
         />
         <QuestionView
@@ -307,10 +302,7 @@ export function BlockQuestionActions({
   const noGuessing = drill?.kind === "noGuessing";
 
   const notSureFits =
-    noGuessing ||
-    props.question.placement ||
-    props.question.format === "typed" ||
-    Boolean(props.question.key);
+    noGuessing || props.question.format === "typed" || Boolean(props.question.key);
 
   return (
     <QuestionActions

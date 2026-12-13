@@ -3,14 +3,17 @@ import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminUserCell } from "@/components/admin-user-cell";
 import { StateMark } from "@/components/state-mark";
 import { type listUsers } from "@/data/users/list-users";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { capitalize, formatDate } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 
-export function UserRow({
+export async function UserRow({
   user,
 }: {
   user: Awaited<ReturnType<typeof listUsers>>["users"][number];
 }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminTableRow>
       <AdminUserCell note={user.banned && "Banned"} user={user} userId={user.id} />
@@ -30,10 +33,12 @@ export function UserRow({
       />
 
       <TableCell className="text-muted-foreground">
-        {user.progress ? formatDate(user.progress.lastActiveAt) : "Never"}
+        {user.progress ? formatDate(user.progress.lastActiveAt, { timeZone }) : "Never"}
       </TableCell>
 
-      <TableCell className="text-muted-foreground">{formatDate(user.createdAt)}</TableCell>
+      <TableCell className="text-muted-foreground">
+        {formatDate(user.createdAt, { timeZone })}
+      </TableCell>
     </AdminTableRow>
   );
 }

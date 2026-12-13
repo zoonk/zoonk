@@ -29,13 +29,17 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,10 +60,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -72,6 +79,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StatusMark
@@ -112,6 +120,7 @@ internal fun MockRunnerView(
     onClose: () -> Unit,
 ) {
     val question = run.question ?: return
+    val pace = rememberMockPace(run, viewModel::timeOnQuestionMs)
     var confirming by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val handIn = { confirming = true }
@@ -139,7 +148,7 @@ internal fun MockRunnerView(
             if (taskAsideBeside()) {
                 Text(mockTitle(run.view.number), Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
-                SectionClock(current.deadline)
+                SectionClock(current.deadline, pace)
             }
         },
         actions = {
@@ -158,7 +167,7 @@ internal fun MockRunnerView(
                 footer = { SheetHandIn(run, onClick = handIn) },
             ) {
                 SheetCounts(run)
-                SectionClock(current.deadline, large = true)
+                SectionClock(current.deadline, pace, large = true)
                 AnswerSheet(run, onPick = viewModel::go)
             },
     ) { padding ->
@@ -176,7 +185,7 @@ internal fun MockRunnerView(
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(Modifier.taskColumn()) {
-                RunnerProgress(run, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion)
+                RunnerProgress(run, pace, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion)
                 Column(Modifier.padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                     key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
                     // The runner's number keys pick the options (`runnerKey`), so they show their keys.
@@ -298,6 +307,7 @@ private fun runnerKey(
 @Composable
 private fun RunnerProgress(
     run: MockRun,
+    pace: State<MockPaceReading?>,
     titled: Boolean,
     onQuestionTimeUp: () -> Unit,
 ) {
@@ -309,13 +319,23 @@ private fun RunnerProgress(
     val progressLabel = stringResource(R.string.mock_progress_label)
 
     Column(Modifier.fillMaxWidth()) {
-        LinearProgressIndicator(
-            progress = { if (counts.total > 0) counts.answered / counts.total.toFloat() else 0f },
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = progressLabel },
-            color = MaterialTheme.colorScheme.tertiary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            drawStopIndicator = {},
-        )
+        // The scroll clips what's drawn above the pane, so the pace mark's top needs this room.
+        Box(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            LinearProgressIndicator(
+                progress = { if (counts.total > 0) counts.answered / counts.total.toFloat() else 0f },
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = progressLabel },
+                color = MaterialTheme.colorScheme.tertiary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                drawStopIndicator = {},
+            )
+            pace.value?.let {
+                MeterTick(
+                    it.mark,
+                    Modifier.matchParentSize(),
+                    if (it.speedUp) MaterialTheme.zoonk.warning else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
         Row(
             Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {
                 contentDescription =
@@ -361,33 +381,63 @@ private fun questionPlace(
     }
 }
 
-/** A timer isn't a live region, so it never reads every second. */
+/** A timer isn't a live region, so it never reads every second; only a change of pace is announced. */
 @Composable
 internal fun SectionClock(
     deadline: Instant,
+    pace: State<MockPaceReading?>? = null,
     large: Boolean = false,
 ) {
     val now by rememberNow(1.seconds)
     val remaining = (deadline - now).inWholeMilliseconds.coerceAtLeast(0)
     val label = stringResource(R.string.mock_time_left_label)
     val text = formatClock(remaining)
+    val reading = pace?.value
+    val paceLine =
+        reading?.let { stringResource(if (it.speedUp) R.string.mock_pace_speed_up else R.string.mock_pace_on_time) }
 
-    Column(
-        Modifier.clearAndSetSemantics { contentDescription = "$label $text" },
-        horizontalAlignment = if (large) Alignment.Start else Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text,
-            style = (if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge).withTabularFigures(),
-        )
-        // At large fonts the top bar keeps only the time; TalkBack still hears what it is.
-        if (large || LocalDensity.current.fontScale < LARGE_FONT_SCALE) {
+    Box {
+        Column(
+            Modifier.clearAndSetSemantics { contentDescription = listOfNotNull("$label $text", paceLine).joinToString(", ") },
+            horizontalAlignment = if (large) Alignment.Start else Alignment.CenterHorizontally,
+        ) {
             Text(
-                stringResource(R.string.mock_time_left_caption),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall,
+                text,
+                style = (if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge).withTabularFigures(),
             )
+            // At large fonts the top bar keeps only the time and a call to speed up; TalkBack still hears the rest.
+            if (large || LocalDensity.current.fontScale < LARGE_FONT_SCALE || reading?.speedUp == true) {
+                Text(
+                    paceLine ?: stringResource(R.string.mock_time_left_caption),
+                    color = if (reading?.speedUp == true) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style =
+                        if (reading?.speedUp == true) {
+                            MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium)
+                        } else {
+                            MaterialTheme.typography.labelSmall
+                        },
+                )
+            }
         }
+        Box(
+            Modifier.matchParentSize().semantics {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = paceLine.orEmpty()
+            },
+        )
+    }
+}
+
+/** Read again each second and after every answer, keeping "speed up" until the learner is within a question. */
+@Composable
+private fun rememberMockPace(
+    run: MockRun,
+    timeOnQuestionMs: (String) -> Long,
+): State<MockPaceReading?> {
+    val latest = rememberUpdatedState(run)
+    val now = rememberNow(1.seconds)
+    return produceState<MockPaceReading?>(null) {
+        snapshotFlow { latest.value to now.value }.collect { (run, at) -> value = run.paceAt(at, previous = value, timeOnQuestionMs) }
     }
 }
 

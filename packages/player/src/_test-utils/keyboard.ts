@@ -81,7 +81,12 @@ export async function moveWithKeyboard({
   const status = page.getByRole("status").filter({ hasText: item });
   const direction = Math.sign(to - from);
 
-  await focusOn(page.getByRole("button", { exact: true, name: item }));
+  const handle = page.getByRole("button", { exact: true, name: item });
+
+  // The rows draw before their drag code arrives; a press before then moves nothing.
+  await expect.element(handle).toHaveAttribute("aria-roledescription", "sortable");
+
+  await focusOn(handle);
   await press("Space");
 
   await expect.element(status).toMatchTextContent(`${item} is over position ${from}.`);

@@ -1,7 +1,9 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
-import { isConversationGoal } from "../../language/conversations/_utils/planned-unit-calls";
+import {
+  getSpeakingLevel,
+  isConversationGoal,
+} from "../../language/conversations/_utils/conversation-goal";
 import { getScenarioRegion } from "../../language/conversations/_utils/unit-scenario";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
@@ -16,7 +18,7 @@ export async function readPlanUnitCalls({
   session,
 }: {
   goal: Goal;
-  items: readonly PlanReadItem[];
+  items: readonly Pick<PlanReadItem, "chapterId" | "facts" | "id" | "kind" | "phase" | "status">[];
   session: StudySessionRow | null;
 }) {
   const { targetLanguage, userId } = goal;
@@ -63,9 +65,7 @@ export async function readPlanUnitCalls({
     const scenario = scenariosByChapter.get(chapterId);
 
     const block =
-      saved && (saved.status === "active" || saved.status === "pending")
-        ? { blockId: saved.id, sessionId: saved.sessionId }
-        : undefined;
+      saved?.status === "active" ? { blockId: saved.id, sessionId: saved.sessionId } : undefined;
 
     views.set(`${item.phase}:${chapterId}`, {
       ...(block && { block }),

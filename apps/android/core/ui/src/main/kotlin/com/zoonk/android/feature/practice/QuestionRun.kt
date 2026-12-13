@@ -114,7 +114,7 @@ data class QuestionRun(
     }
 }
 
-/** A placement question or a blank statement is read, neither right nor wrong. */
+/** A blank statement is read, neither right nor wrong. */
 fun segments(
     questions: List<Question>,
     run: QuestionRun,
@@ -123,7 +123,7 @@ fun segments(
         val graded = run.answers[index] ?: question.answered?.let { Graded(it.isCorrect, it.blank) }
         when {
             graded == null -> if (index == run.index) TaskSegment.Current else TaskSegment.Ahead
-            question.placement || graded.blank -> TaskSegment.Read
+            graded.blank -> TaskSegment.Read
             graded.isCorrect -> TaskSegment.Right
             else -> TaskSegment.Wrong
         }
@@ -157,6 +157,6 @@ fun notSureOffer(
 ): NotSure? =
     when {
         question.drill?.kind == Drill.Kind.NoGuessing -> NotSure.Drill
-        every || question.placement || question.format == QuestionFormat.Typed || question.key != null -> NotSure.DontKnowYet
+        every || question.format == QuestionFormat.Typed || question.key != null -> NotSure.DontKnowYet
         else -> null
     }

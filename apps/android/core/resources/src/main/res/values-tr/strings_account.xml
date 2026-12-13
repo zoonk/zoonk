@@ -4,7 +4,6 @@
   "account_agreement": "61659e9d2c422de0c030ee2ce07f6f7154913a6cebfc968f9c4bf7af7f2f9658",
   "account_change": "29dd8da7a4002acc4fe052562d52aacdcf32f8a90fcb1afa9e3bfa885990d982",
   "account_change_email": "faf054401856f18184782a14cd71f4544dfa3c511a691573fd78038c08328086",
-  "account_change_username": "2b7c3193793da2d886c15b82d987ac33ff2f4250a219b70886461ed1dec24827",
   "account_check_email_description": "ddc486bd193302a01f439da92edd9b036b79d04a16a4f6b8e13955e4411ca693",
   "account_check_email_title": "c2b7d0098802ba27ada7b2ad54652f58d9e1ac909e913cc506c92104e04b5b10",
   "account_code_label": "53967a6d0dae8be1a597e90932c3e684f4ab01a04455576bd6a024550fe7f55e",
@@ -51,14 +50,10 @@
   "account_username_required": "c467b3bdc2ebc311a0435b97458b6fcc22d8e97dfe2277fbfb475f35627a2e00",
   "account_username_rules": "ac20034fdf3c0ee63800c1a46e737f829eec67adc6509310e254d157f30d06c6",
   "account_username_taken": "9f6364387f52f361dc8ea70286611ec00425b2d19eb5a039025da05d3f9895b4",
-  "account_welcome_description": "313d5f83ce56ea798caa3a756f3ca9160f3f1b2a704eded5d121cdff9862d374",
-  "account_welcome_note": "3c841f12937fd075a1fa99c59a10b2fc48d580e4430362a7857ba7617d80245a",
-  "account_welcome_title": "6278d555305e942521c70bdc14410b8fba17260f4c5f2d6fe2b66032926dbf6c"
+  "account_welcome_note": "3c841f12937fd075a1fa99c59a10b2fc48d580e4430362a7857ba7617d80245a"
 }
 -->
 <resources>
-    <string name="account_welcome_title">Büyük güne kadar her gün ne çalışacağın belli olsun.</string>
-    <string name="account_welcome_description">Zoonk’a hedefini ve tarihini söyle. Planın programına uyar ve bir gün çalışamazsan yeniden düzenlenir.</string>
     <string name="account_welcome_note">Ücretsiz başla, hesap gerekmez.</string>
     <string name="account_terms">Hizmet Koşulları</string>
     <string name="account_privacy">Gizlilik Politikası</string>
@@ -101,7 +96,6 @@
     <!-- %1$s is a username. -->
     <string name="account_username_line">Kullanıcı adın: @%1$s</string>
     <string name="account_change">Değiştir</string>
-    <string name="account_change_username">Kullanıcı adını değiştir</string>
     <string name="account_username_checking">Kontrol ediyoruz…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$s kullanılabilir</string>

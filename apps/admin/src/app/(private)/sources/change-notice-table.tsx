@@ -2,19 +2,20 @@ import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-tab
 import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
 import { ProvenanceLine } from "@/components/provenance";
 import { type AdminChangeNotice } from "@/data/sources/list-change-notices";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 
 const NOTICE_COLUMNS: AdminTableColumn[] = [
   { label: "Date" },
-  { fill: true, label: "Message" },
+  { fill: true, label: "Told learners" },
   { label: "Changed fields" },
   { label: "Provenance" },
 ];
 
 const SOURCE_NOTICE_COLUMNS: AdminTableColumn[] = [...NOTICE_COLUMNS, { label: "Exam" }];
 
-export function ChangeNoticeTable({
+export async function ChangeNoticeTable({
   emptyLabel,
   notices,
   showExam,
@@ -23,6 +24,8 @@ export function ChangeNoticeTable({
   notices: AdminChangeNotice[];
   showExam: boolean;
 }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminTableColumns
       columns={showExam ? SOURCE_NOTICE_COLUMNS : NOTICE_COLUMNS}
@@ -32,7 +35,7 @@ export function ChangeNoticeTable({
       {notices.map((notice) => (
         <AdminTableRow key={notice.id}>
           <TableCell className="text-muted-foreground">
-            {formatDateTime(notice.createdAt)}
+            {formatDateTime(notice.createdAt, { timeZone })}
           </TableCell>
           <TableCell className="max-w-120 min-w-72 whitespace-normal">{notice.message}</TableCell>
           <TableCell className="max-w-64 font-mono text-xs whitespace-normal">

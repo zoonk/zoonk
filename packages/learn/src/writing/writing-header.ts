@@ -3,7 +3,6 @@
 import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import { useExtracted } from "next-intl";
 import { type StudyBlock } from "../session/session-types";
-import { useGradingReturnsLine } from "./writing-labels";
 
 type WritingUnit = WritingPrompt["unit"];
 
@@ -94,36 +93,6 @@ export function useWritingTaskName() {
     return task
       ? t({ description: "The only question of an exam's written test.", message: "The question" })
       : title;
-  };
-}
-
-/**
- * A writing block's line under its name: when the day's grading is used up, that its draft is kept,
- * or what a drill is for, since its name is the same after every lesson.
- */
-export function useWritingLine() {
-  const t = useExtracted();
-  const gradingReturns = useGradingReturnsLine();
-
-  return function writingLine({
-    hasWritingDraft,
-    writingAvailability,
-    writingUnit,
-  }: Pick<StudyBlock, "hasWritingDraft" | "writingAvailability" | "writingUnit">): string | null {
-    if (writingAvailability?.status === "tomorrow") {
-      return gradingReturns(writingAvailability.returnsOn);
-    }
-
-    if (hasWritingDraft) {
-      return t("Your draft is saved");
-    }
-
-    return writingUnit === "drill"
-      ? t({
-          description: "Under a short writing exercise after a lesson: what it's for.",
-          message: "To use what you just learned",
-        })
-      : null;
   };
 }
 

@@ -2,12 +2,12 @@ import { waitForSleep } from "@workflow/vitest";
 import { generateWholeSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
-import { getGoal } from "@zoonk/core/goals/get-goal";
-import { updateGoal } from "@zoonk/core/goals/update-goal";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { updatePathGoal } from "@zoonk/core/goals/update-goal";
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
-import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
-import { answerOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
+import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
+import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
@@ -18,7 +18,7 @@ import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type Run, getRun } from "workflow/api";
+import { getRun } from "workflow/api";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { createSetUpGoalPlan } from "../../../../../packages/core/src/plans/_test-utils/set-up-plan";
 import { POST as retryGoal } from "../../app/v1/goals/[goalId]/generations/route";
@@ -26,6 +26,7 @@ import { stopStalledRun } from "../_shared/run-activity";
 import { startOnce } from "../_shared/run-token";
 import { heldInitialCurriculum } from "../_test-utils/held-initial-curriculum";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { getGoalContentToken } from "../goals/goal-content-workflow";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
@@ -148,7 +149,7 @@ async function savedGoal() {
 }
 
 async function editPurpose(goalId: string) {
-  await answerOnboardingQuestion({ goalId, input: { purpose: "deep", question: "purpose" } });
+  await answerPathOnboardingQuestion({ goalId, input: { purpose: "deep", question: "purpose" } });
 
   const row = await prisma.followUp.findFirstOrThrow({
     where: { key: goalId, kind: "rebuildGoalCurriculum" },
@@ -186,24 +187,6 @@ async function retry(goalId: string) {
 
   const result = await response.json();
   return getRun(result.generationId);
-}
-
-async function drive(run: Run<unknown>) {
-  for (let index = 0; index < 400; index += 1) {
-    const status = await run.status;
-
-    if (status !== "pending" && status !== "running") {
-      return;
-    }
-
-    const id = await waitForSleep(run, { timeout: 1000 }).catch(() => null);
-
-    if (id) {
-      await run.wakeUp({ correlationIds: [id] });
-    }
-  }
-
-  throw new Error("The rebuild did not finish");
 }
 
 describe("a learner's owed rebuild", () => {
@@ -270,18 +253,18 @@ describe("a learner's owed rebuild", () => {
       const { course, goal, lesson, user } = await savedGoal();
 
       expect(goal.primaryCourseId).toBeNull();
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       await editPurpose(goal.id);
 
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
 
       await dispatch(user.id);
       const rebuild = await goalRun(goal.id);
 
       await expect(rebuild.returnValue).resolves.toMatchObject({ status: "built" });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       await expect(
         prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
@@ -304,7 +287,7 @@ describe("a learner's owed rebuild", () => {
       const failed = await goalRun(goal.id);
 
       await expect(failed.returnValue).rejects.toThrow();
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
 
       vi.mocked(classifyGoalSpecificity).mockResolvedValue(
@@ -315,7 +298,7 @@ describe("a learner's owed rebuild", () => {
 
       expect(retried.runId).not.toBe(failed.runId);
       await expect(retried.returnValue).resolves.toMatchObject({ status: "built" });
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
 
@@ -340,19 +323,19 @@ describe("a learner's owed rebuild", () => {
       });
 
       const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-      await updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
+      await updatePathGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
 
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       vi.mocked(classifyGoalSpecificity).mockRejectedValue(new Error("refused"));
       await dispatch(user.id);
       const failed = await goalRun(goal.id);
 
       await expect(failed.returnValue).rejects.toThrow();
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
-      await expect(getGoal(goal.id)).resolves.toMatchObject({
-        goal: { contentCountry: { rebuild: "failed" } },
+      await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+        goals: [{ contentCountry: { rebuild: "failed" } }],
       });
 
       await expect(
@@ -364,10 +347,10 @@ describe("a learner's owed rebuild", () => {
       );
 
       const retried = await retry(goal.id);
-      await drive(retried);
+      await wakeUntilEnded(retried);
 
       await expect(retried.returnValue).resolves.toMatchObject({ status: "built" });
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
     },
   );
@@ -399,7 +382,7 @@ describe("a learner's owed rebuild", () => {
       expect(before.placementPreparedAt).toBeNull();
 
       const first = await retry(goal.id);
-      await drive(first);
+      await wakeUntilEnded(first);
 
       await expect(first.returnValue).resolves.toMatchObject({ status: "prepared" });
 
@@ -410,10 +393,10 @@ describe("a learner's owed rebuild", () => {
       }, WAIT);
 
       const second = await retry(goal.id);
-      await drive(second);
+      await wakeUntilEnded(second);
 
       await expect(second.returnValue).resolves.toMatchObject({ status: "ready" });
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
 
       await expect(
@@ -458,10 +441,10 @@ describe("a learner's owed rebuild", () => {
 
       vi.mocked(requestGoalPlacement).mockReset();
       const retried = await retry(goal.id);
-      await drive(retried);
+      await wakeUntilEnded(retried);
 
       await expect(retried.returnValue).resolves.toMatchObject({ status: "prepared" });
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
       expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
     },
   );
@@ -485,7 +468,7 @@ describe("a learner's owed rebuild", () => {
       const first = await goalRun(goal.id);
       await waitForSleep(first);
 
-      await answerOnboardingQuestion({
+      await answerPathOnboardingQuestion({
         goalId: goal.id,
         input: { purpose: "refresh", question: "purpose" },
       });
@@ -502,10 +485,10 @@ describe("a learner's owed rebuild", () => {
       await waitForSleep(second);
       await held.wakeUp({ correlationIds: [hold] });
       await held.returnValue;
-      await Promise.all([drive(first), drive(second)]);
+      await Promise.all([wakeUntilEnded(first), wakeUntilEnded(second)]);
 
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
-      await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       expect(generateWholeSkillGraph).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ purpose: "refresh" }),
@@ -552,7 +535,7 @@ describe("a learner's owed rebuild", () => {
         await rebuild.wakeUp({ correlationIds: [waiting] });
 
         await expect(rebuild.returnValue).resolves.toMatchObject({ status: "built" });
-        await expect(getGoalPlan(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
+        await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
         expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
       } finally {
         await first.wakeUp({ correlationIds: [firstSleep] });

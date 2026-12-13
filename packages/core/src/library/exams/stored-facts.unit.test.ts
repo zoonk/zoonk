@@ -14,19 +14,30 @@ function format(kind: Format["kind"], description: string): Format {
 
 function content({
   conditions = null,
+  dates = [],
   formats = [],
+  oneDatePerCandidate,
   sourceHash = "hash-1",
 }: {
   conditions?: Mock | null;
+  dates?: string[];
   formats?: Format[];
+  oneDatePerCandidate?: boolean;
   sourceHash?: string;
 }) {
   return {
     edition: {
       check: null,
       citations: [],
-      dates: [],
+      dates: dates.map((date) => ({
+        citation: CITATION,
+        date,
+        kind: "exam" as const,
+        label: "MCAT",
+        startTime: null,
+      })),
       noticeUrl: null,
+      oneDatePerCandidate,
       questionCount: null,
       sourceHash,
       timeZone: null,
@@ -95,6 +106,24 @@ describe(keepStoredFacts, () => {
     ).toStrictEqual(corrected.structure.mock);
   });
 
+  it("counts a conversion chart as one fact when comparing two readings of the same notice", () => {
+    const scale = { fromPercent: null, max: 5, min: 2, name: null, passScore: 3, step: 1 };
+    const conditions = mock([LISTENING]);
+    const table = { citations: [CITATION], scores: [2, 2, 3, 4, 5], year: 2027 };
+
+    const stored = content({
+      conditions: { ...conditions, scoring: { ...conditions.scoring, scale: { ...scale, table } } },
+    });
+
+    const read = content({
+      conditions: { ...conditions, scoring: { ...conditions.scoring, relative: true, scale } },
+    });
+
+    expect(keepStoredFacts({ isCited: () => false, read, stored }).structure.mock).toBe(
+      read.structure.mock,
+    );
+  });
+
   it("keeps both essays when a re-read of the same notice found only one", () => {
     const formats = [format("essay", "Letter"), format("essay", "Report")];
     const stored = content({ formats });
@@ -141,5 +170,23 @@ describe(keepStoredFacts, () => {
 
     expect(silent.structure.formats).toBe(read.structure.formats);
     expect(quoted.structure.mock).toBe(read.structure.mock);
+  });
+
+  it("keeps whether candidates sit one date with the test dates it keeps from the stored reading", () => {
+    const stored = content({
+      dates: ["2027-01-15", "2027-01-16", "2027-01-21"],
+      oneDatePerCandidate: true,
+    });
+
+    const withoutDates = content({ oneDatePerCandidate: false });
+    const withDates = content({ dates: ["2027-01-15"], oneDatePerCandidate: false });
+
+    const restored = keepStoredFacts({ isCited: () => true, read: withoutDates, stored });
+    const reread = keepStoredFacts({ isCited: () => true, read: withDates, stored });
+    const saved = mergeBlueprintContent({ current: stored, next: restored }).content;
+
+    expect(restored.edition.dates).toStrictEqual(stored.edition.dates);
+    expect(saved.edition.oneDatePerCandidate).toBe(true);
+    expect(reread.edition.oneDatePerCandidate).toBe(true);
   });
 });

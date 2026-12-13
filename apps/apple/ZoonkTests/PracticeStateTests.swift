@@ -163,6 +163,19 @@ final class CheckpointDuelTests: XCTestCase {
     XCTAssertTrue(state.isResult)
   }
 
+  func testAReopenedWonDuelKeepsTheMedalTierItsWinsReached() throws {
+    let load = try makeCheckpoint(
+      passMark: 2, answered: ["a": true, "b": true, "c": true], status: "completed",
+      result: #"{"correct":3,"passed":true,"total":3,"wins":25}"#)
+    let state = CheckpointDuelState(load: load)
+
+    guard case .duelOutcome(let duel) = state.resultBeats(for: load.checkpoint, moment: nil).first
+    else { return XCTFail("a won duel reopens on its showdown") }
+
+    XCTAssertEqual(duel.wins, 25)
+    XCTAssertEqual(MedalTier(wins: duel.wins ?? 1), .gold)
+  }
+
   func testCoreSuppliedDoneAndEarnedBeatsKeepTheirOrder() throws {
     let load = try makeCheckpoint(passMark: 2, answered: ["a": true, "b": true])
     var state = CheckpointDuelState(load: load)
@@ -191,14 +204,14 @@ final class CheckpointDuelTests: XCTestCase {
         .done(
           .init(
             id: "recap", brainPower: 13, correct: 2, total: 3,
-            netScore: nil, seconds: 60, taskKind: .checkpoint)),
+            netScore: nil, taskKind: .checkpoint)),
         .level(.init(id: "level", brainPower: 400, color: "yellow", level: 2)),
       ])
   }
 
   private func makeCheckpoint(
     passMark: Int, answered: [String: Bool], status: String = "active", kind: String = "boss",
-    weekly: String? = nil
+    weekly: String? = nil, result: String = "null"
   ) throws
     -> CheckpointLoad
   {
@@ -212,7 +225,7 @@ final class CheckpointDuelTests: XCTestCase {
     let weeklyField = weekly.map { #""weeklyActivity":"\#($0)","# } ?? ""
     let json = #"""
       {"blockId":"b","checklist":[],"kind":"\#(kind)",\#(weeklyField)"mock":false,"nextPhase":null,"passMark":\#(passMark),
-       "phase":null,"planItemId":null,"questions":[],"reinforcementLessons":0,"rematch":false,"result":null,
+       "phase":null,"planItemId":null,"questions":[],"reinforcementLessons":0,"rematch":false,"result":\#(result),
        "retry":null,"reward":{"badge":true,"brainPower":500,"glasses":null,"phaseComplete":true},
        "sessionId":"s","status":"\#(status)","timeLimitMinutes":null,"title":null,"trueFalseLabels":"trueFalse"}
       """#
@@ -242,37 +255,7 @@ private func makeGrade(isCorrect: Bool) -> MistakePracticeGrade {
     trap: nil)
 }
 
-final class GradedRunTests: XCTestCase {
-  func testAFullDraftReopensReadyToSubmit() {
-    let saved = ["a", "b"].map {
-      PracticeChoiceAnswer(answer: .choice(0), durationMs: 1, itemId: $0)
-    }
-    let resumed = PracticeAnswerDraft.resumable(saved, questionIds: ["a", "b"])
-
-    XCTAssertEqual(resumed.count, 2)
-    XCTAssertEqual(GradedRunStage(answered: resumed.count, asked: 2, total: 2), .readyToSubmit)
-  }
-
-  func testADraftForOtherQuestionsStartsOver() {
-    let saved = [PracticeChoiceAnswer(answer: .dontKnow, durationMs: 1, itemId: "old")]
-    XCTAssertEqual(PracticeAnswerDraft.resumable(saved, questionIds: ["a", "b"]), [])
-  }
-
-  func testAResumedDraftKeepsItsRequestIdAndOneForOtherQuestionsGetsANewOne() {
-    let key = "test.\(UUID().uuidString)"
-    defer { PracticeAnswerDraft.clear(key: key) }
-
-    PracticeAnswerDraft.write(
-      [PracticeChoiceAnswer(answer: .choice(0), durationMs: 1, itemId: "a")], key: key)
-    let sent = PracticeAnswerDraft.requestId(key: key)
-
-    XCTAssertEqual(PracticeAnswerDraft.resume(key: key, questionIds: ["a", "b"]).count, 1)
-    XCTAssertEqual(PracticeAnswerDraft.requestId(key: key), sent)
-
-    XCTAssertEqual(PracticeAnswerDraft.resume(key: key, questionIds: ["c", "d"]), [])
-    XCTAssertNotEqual(PracticeAnswerDraft.requestId(key: key), sent)
-  }
-
+final class PracticeAnswerTests: XCTestCase {
   func testTextAsTypedStaysOnTheDeviceAndOnlyItsAnswerIsSent() {
     let unfinished = PracticeAnswer.typing("2/", reads: nil)
     let typed = PracticeAnswer.typing("1.", reads: .number(1))
@@ -280,12 +263,6 @@ final class GradedRunTests: XCTestCase {
     XCTAssertNil(unfinished.complete, "nothing to check yet")
     XCTAssertEqual(typed.complete, .number(1))
     XCTAssertThrowsError(try JSONEncoder().encode(typed))
-  }
-
-  func testStages() {
-    XCTAssertEqual(GradedRunStage(answered: 1, asked: 2, total: 2), .asking)
-    XCTAssertEqual(GradedRunStage(answered: 2, asked: 2, total: 5), .waiting)
-    XCTAssertEqual(GradedRunStage(answered: 0, asked: 0, total: 0), .waiting)
   }
 }
 

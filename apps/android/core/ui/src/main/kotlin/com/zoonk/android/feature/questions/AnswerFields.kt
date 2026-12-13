@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -41,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.readOnlyFieldState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -70,6 +68,7 @@ fun NumericAnswerField(
     modifier: Modifier = Modifier,
     initialText: String = "",
     checkedText: String? = null,
+    question: String? = null,
 ) {
     val locale = currentLocale()
     val field = rememberTextFieldState(initialText)
@@ -89,13 +88,11 @@ fun NumericAnswerField(
     }
     val rule = entry?.takeIf { it.kind != NumericEntry.Kind.Number }?.let { entryRule(it) }
     val hint = invalidHint(entry, locale)
-    // Main's label is for TalkBack only; the question over the field already says what goes in it.
-    val yourAnswer = stringResource(R.string.questions_your_answer)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // A typing error takes the rule's line; with no rule it goes under the field, so the field stays put.
         rule?.let { EntryNote(it, hint, invalid) }
-        NumericBox(shown, unit, mark, locked, invalid, hint.takeIf { rule == null && invalid }, entry, yourAnswer, ::submit)
+        NumericBox(shown, unit, mark, locked, invalid, hint.takeIf { rule == null && invalid }, entry, question, ::submit)
     }
 }
 
@@ -128,15 +125,17 @@ private fun NumericBox(
     invalid: Boolean,
     hint: String?,
     entry: NumericEntry?,
-    label: String,
+    question: String?,
     submit: () -> Unit,
 ) {
     // A degree closes up on its number, as main's does ("180°"); any other unit stands at the field's edge.
     val degree = unit?.takeIf { it.position == NumericUnit.Position.Suffix && it.symbol == DEGREE }
     val unitColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val yourAnswer = stringResource(R.string.questions_your_answer)
     OutlinedTextField(
         state = field,
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = question ?: yourAnswer },
+        placeholder = question?.let { { Text(yourAnswer) } },
         outputTransformation =
             degree?.let {
                 OutputTransformation {
@@ -200,7 +199,7 @@ fun TypedAnswerField(
     field.ObserveEdits { onAnswer(it.trim().takeIf(String::isNotEmpty)?.let(Answer::Text)) }
     OutlinedTextField(
         state = field,
-        inputTransformation = InputTransformation.fitTo(MAX_TYPED_ANSWER),
+        maxLength = MAX_TYPED_ANSWER,
         modifier = modifier.fillMaxWidth(),
         readOnly = locked,
         textStyle = MaterialTheme.typography.titleLarge,

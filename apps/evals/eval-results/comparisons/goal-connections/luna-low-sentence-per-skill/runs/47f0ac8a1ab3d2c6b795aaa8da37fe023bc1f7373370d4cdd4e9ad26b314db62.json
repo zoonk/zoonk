@@ -1,19 +1,3 @@
-{
-  "caseId": "en-shallow-foundations-expansive-clay-seismic",
-  "challenger": {
-    "costUsd": 0.0004031,
-    "durationMs": 4255.634292,
-    "hash": "9fb49ff17b3bf9b370a56a018fb623f408f97dacfa709153c0385b5d71cd64c0",
-    "systemPromptHash": "c88a52ba681d448d28adf0def737eef8f0da0b2147400dd54ac01bd099e1daa2",
-    "userPromptHash": "dc51d458e066a3aa40d025e43e358618cc0e5fe3b96146e72747801273901530"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.0004302,
-    "durationMs": 4676.405042,
-    "hash": "62e7bb7836bc644859694073078cab7d1352362bed78012694dad98bc01c88c8",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "dc51d458e066a3aa40d025e43e358618cc0e5fe3b96146e72747801273901530"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0073e793755ecded4fa945fedd5d90df878695770cfb3e2031013f897be1b31b
+size 775

@@ -28,18 +28,22 @@ final class GenerationWaitTests: XCTestCase {
     XCTAssertTrue(wait.isDone)
   }
 
+  /// Onboarding's plan wait and Today's wait for the first lessons both end once the plan is saved.
   func testAPlanIsReadyOnceItIsSavedWhileOutlinesGoOn() {
-    var wait = GenerationWait(kind: .curriculum)
+    for (kind, last) in [(GenerationWait.Kind.curriculum, "plan"), (.firstLesson, "day")] {
+      var wait = GenerationWait(kind: kind)
 
-    wait.apply(GenerationEvent(status: "completed", step: "buildSkillGraph"))
-    wait.apply(GenerationEvent(status: "started", step: "createPlan"))
+      wait.apply(GenerationEvent(status: "completed", step: "buildSkillGraph"))
+      wait.apply(GenerationEvent(status: "started", step: "createPlan"))
 
-    XCTAssertFalse(wait.isDone)
-    XCTAssertEqual(wait.visiblePhases.map(\.state), [.done, .done, .working])
+      XCTAssertFalse(wait.isDone)
+      XCTAssertEqual(wait.visiblePhases.map(\.id), ["goal", "skills", last])
+      XCTAssertEqual(wait.visiblePhases.map(\.state), [.done, .done, .working])
 
-    wait.apply(GenerationEvent(status: "completed", step: "createPlan"))
+      wait.apply(GenerationEvent(status: "completed", step: "createPlan"))
 
-    XCTAssertTrue(wait.isDone)
+      XCTAssertTrue(wait.isDone)
+    }
   }
 
   func testAnExplanationCanBeReadOnceItIsWritten() {

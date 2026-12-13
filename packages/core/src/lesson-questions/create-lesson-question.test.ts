@@ -134,6 +134,12 @@ describe(createLessonQuestion, () => {
     await createLessonQuestion({ input, target: { kind: "lesson", lessonId: lesson.id } });
     await flush();
 
+    await expect(
+      prisma.milestone.count({
+        where: { key: "diamond", kind: "glasses", shownAt: null, userId: user.id },
+      }),
+    ).resolves.toBe(1);
+
     expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         distinctId: user.id,

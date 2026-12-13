@@ -3,7 +3,7 @@ import { z } from "zod";
 import { toExamOutline } from "../../../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../../../library/curriculum/prune-plan-notice-graph";
 import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
-import { type PlanGraph, planGraphSchema } from "../../../plans/planner/plan-state";
+import { type PlanGraph, planGraphSchema } from "../../../plans/path/plan-state";
 import { type Json, toJson } from "../_utils/resolved-change";
 import { examGraphEffect, languageGraphEffect } from "../graph-effects";
 import { collectionHandler } from "./collection-handler";

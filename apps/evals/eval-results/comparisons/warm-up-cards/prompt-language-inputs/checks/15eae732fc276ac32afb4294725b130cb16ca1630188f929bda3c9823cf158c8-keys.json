@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-enem",
-  "costUsd": 0.019743999999999998,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b0bd0979a92a4123dbb5ec9017d13f256bb8b7e65cee07930bf81f7c1db7ba71
+size 171

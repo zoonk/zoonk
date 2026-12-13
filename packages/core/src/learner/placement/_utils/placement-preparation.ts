@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type Plan, type TransactionClient } from "@zoonk/db";
 import { type FollowUp } from "../../../follow-ups/follow-up-contract";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { readCourseProbes } from "./course-placement-bank";
 
 /**

@@ -1,13 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for one law student, built from their own class notes
-      - Follows MATERIAL: only purchases made outside the store (internet, phone, at home), 7 days counted from signing or from receiving the product, no reason needed, and everything paid returned with correction, freight included; nothing contradicts them, never business days or counting from the purchase when the product arrives later
-      - Checks plan the notes' two traps: a purchase in a physical store has no right of withdrawal under art. 49, and the 7 days aren't the 30 or 90 days for a defect (art. 26)
-      - The application is a realistic purchase with its dates and asks whether, and until when, the buyer can withdraw
-      - No teaching picture, since the material has its own: a timeline or a small table the app draws fits for counting the days
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:378cef77c92ecb30d5ef22df344fefc5510b5de3b415961b75b591f9b32c68c0
+size 1343

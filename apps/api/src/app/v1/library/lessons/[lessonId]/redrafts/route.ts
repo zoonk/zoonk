@@ -45,4 +45,7 @@ async function createLessonRedraft(
   return NextResponse.json({ lessonId }, { status: httpStatus.accepted });
 }
 
-export const POST = withApiErrorBoundary(createLessonRedraft);
+export const POST = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/redrafts",
+  createLessonRedraft,
+);

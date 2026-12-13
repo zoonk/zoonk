@@ -1,6 +1,6 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { checkWordPronunciation } from "../language/check-word-pronunciation";
 import { type ClipReading } from "./judge-clip";
@@ -40,7 +40,7 @@ export async function hearClipReading({
   );
 
   if (error) {
-    logError("Checking a word's pronunciation failed:", error.name);
+    logWarning("Checking a word's pronunciation failed:", error.name);
     return "noAnswer";
   }
 

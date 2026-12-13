@@ -23,7 +23,7 @@ type StudyBlockKind = "checkpoint" | "learn" | "practice" | "produce" | "review"
 type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";
 type MemoryCategory = "background" | "context" | "goals" | "learning" | "preferences" | "routine";
-type InsightKind = "plan_change" | "tip";
+type InsightKind = "tip";
 type SpokenTakeSurface = "lesson" | "replay" | "review";
 type ConversationKind = "checkpoint" | "exam_speaking" | "practice" | "speaking_mock";
 
@@ -59,12 +59,7 @@ type OnboardingEvents = {
   "Goal Typed": { has_attachment: boolean; attempt_id?: string; submitted_at?: number };
   "Onboarding Progressed": OnboardingProgress;
   "Buddy Chosen": { buddy: BuddyKind; renamed: boolean };
-  "Plan Created": {
-    estimate_hours: number | null;
-    from_plan_link: boolean;
-    goal_id: string;
-    phases: number;
-  };
+  "Plan Created": { lessons?: number; from_plan_link: boolean; goal_id: string; phases: number };
   /** `position` is the card's place in the deck, from 1. Both carry `goal_kind` as a shared property. */
   "Warm-Up Answered": {
     card_id: string;
@@ -95,13 +90,6 @@ type DailyEvents = {
     seconds: number;
     session_id: string;
   };
-  "Session Completed": {
-    blocks_completed: number;
-    daily_goal_met: boolean;
-    minutes: number;
-    session_id: string;
-  };
-  "Session Started": { blocks: number; planned_minutes: number; session_id: string };
   "Today Viewed": NoProperties;
 };
 
@@ -116,7 +104,13 @@ type LearningEvents = {
   /** The learner opened Explain under a checked answer. `verdict` is the check's, such as `incorrect`. */
   "Answer Explained": { lesson_id: string; step_kind: string; verdict: string };
   /** Every closed run, replays included; the first finish of a lesson has `first_completion`. */
-  "Lesson Completed": LessonEventProperties & { first_completion: boolean; seconds: number };
+  "Lesson Completed": LessonEventProperties & {
+    /** Questions right on the first answer, out of `questions`. Lessons aim for about nine in ten. */
+    correct: number;
+    first_completion: boolean;
+    questions: number;
+    seconds: number;
+  };
   /** A new run: resuming one started in the last half hour doesn't send it again. */
   "Lesson Started": LessonEventProperties & { stepCount: number };
   "Mistake Fixed": { cause: MistakeCause | null; skill_id: string | null };
@@ -180,8 +174,6 @@ type LearningEvents = {
     skill_id: string;
   };
   "Skill Level Changed": { from_state: MasteryState; skill_id: string; to_state: MasteryState };
-  /** `score` is the percent of answers right. */
-  "Test-out Taken": { chapter_id: string; passed: boolean; score: number };
   "Tutor Asked":
     | { chapter_id: string; scope: "chapter" }
     | { goal_id: string; scope: "plan" }
@@ -200,7 +192,6 @@ type LearningEvents = {
 
 type MemoryEvents = {
   "Insight Shown": { insight: InsightKind };
-  "Insight Undone": { insight: InsightKind };
   "Memory Updated": {
     category: MemoryCategory;
     change: "added" | "deleted" | "updated";
@@ -216,7 +207,7 @@ type MechanicsEvents = {
   "Hyperdrive Reached": { multiplier: number };
   "Logbook Viewed": NoProperties;
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
-  "Mission Completed": { full_meal: boolean; mission: MissionKind | "new" };
+  "Mission Completed": { mission: MissionKind | "new" };
   /**
    * One per screen of the story after a task, the first time it's drawn: an earned beat, Up next
    * (`next`) or the day's end. `length` counts the story's screens and `position` starts at 1.
@@ -237,7 +228,10 @@ type MechanicsEvents = {
       | "level"
       | "milestone"
       | "missions"
-      | "next";
+      | "next"
+      | "nextLevel"
+      | "setDone"
+      | "week";
   };
   "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };
 };
@@ -328,7 +322,7 @@ export type ServerAnalyticsEvent =
 
 export type TrackEvent = (event: AnalyticsEvent, options?: TrackOptions) => void;
 
-export const INSIGHT_EVENT_KINDS = { planChange: "plan_change", tip: "tip" } as const;
+export const INSIGHT_EVENT_KINDS = { tip: "tip" } as const;
 
 /** A call's kind as its events name it. */
 export const CONVERSATION_EVENT_KINDS = {

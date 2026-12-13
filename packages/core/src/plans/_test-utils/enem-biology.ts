@@ -5,7 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { vi } from "vitest";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
 import { planLibraryFixture, unplannedGoalFixture } from "./plan-library";
 
 const TODAY = new Date("2026-10-09T00:00:00Z");
@@ -74,15 +74,11 @@ function withTopics(graph: PlanGraph): PlanGraph {
   };
 }
 
-const ENEM_DAILY_MINUTES = 15;
-
 export async function enemBiologyGoal({
-  dailyMinutes = ENEM_DAILY_MINUTES,
   days,
   edition = null,
   size = 30,
 }: {
-  dailyMinutes?: number;
   days: number;
   edition?: object | null;
   size?: number;
@@ -103,7 +99,6 @@ export async function enemBiologyGoal({
   }
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes,
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
     kind: "exam",

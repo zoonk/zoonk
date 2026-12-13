@@ -18,8 +18,8 @@ import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { createGoalPlan } from "../../plans/create-goal-plan";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { findExamLibrary } from "./exam-library-skills";
 import {
   type GoalSkillGraph,
@@ -403,7 +403,7 @@ describe("reusing another exam's skills", () => {
     );
 
     const graph = toPlanGraph([{ course, lessons: 2, skill: shared! }]);
-    await Promise.all(goals.map((goal) => createGoalPlan({ goalId: goal.id, graph })));
+    await Promise.all(goals.map((goal) => createGoalPath({ goalId: goal.id, graph })));
 
     const planned = await Promise.all(
       goals.map((goal) =>

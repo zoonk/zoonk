@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { EGE_PHYSICS, EGE_PHYSICS_WRITTEN_MOCK } from "./ege-physics-exam";
+import { EGE_PHYSICS, EGE_PHYSICS_SHARED_PAPER } from "./ege-physics-exam";
 
 const MATH = "Mathematical Methods";
 const EXPERIMENTS = "Experimental Methods";
@@ -78,7 +78,7 @@ export async function writeForeignExamPlan({
       ownerId: userId,
       promptVersion: "seed-v2",
       runId: "seed-v2",
-      structure: { ...EGE_PHYSICS.structure, mock: EGE_PHYSICS_WRITTEN_MOCK },
+      structure: { ...EGE_PHYSICS.structure, ...EGE_PHYSICS_SHARED_PAPER },
     },
   });
 

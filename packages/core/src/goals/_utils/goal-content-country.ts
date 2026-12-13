@@ -1,6 +1,6 @@
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
-import { isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type GoalDraft } from "../goal-contract";
 
@@ -54,9 +54,7 @@ type NewGoalCountry = {
 };
 
 export function getCountryDetails(country: NewGoalCountry, details: Record<string, unknown>) {
-  const answered = Array.isArray(details.answered)
-    ? details.answered.filter((value): value is string => typeof value === "string")
-    : [];
+  const answered = readStringArray(details.answered);
 
   return country.countryDependent === null
     ? {}

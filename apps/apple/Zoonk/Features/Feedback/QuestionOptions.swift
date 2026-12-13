@@ -2,18 +2,15 @@ import SwiftUI
 
 extension View {
   /// Main's `ContentFeedbackMenu` on a question's screen: its "…" with Report a problem about the
-  /// question in view. `stop` ends the day from inside a task of a day already begun.
-  func questionOptions(
-    _ target: FeedbackContext?, skip: StudySkipSource? = nil, stop: (() -> Void)? = nil
-  ) -> some View {
-    modifier(QuestionOptions(target: target, skip: skip, stop: stop))
+  /// question in view.
+  func questionOptions(_ target: FeedbackContext?, skip: StudySkipSource? = nil) -> some View {
+    modifier(QuestionOptions(target: target, skip: skip))
   }
 }
 
 private struct QuestionOptions: ViewModifier {
   let target: FeedbackContext?
   let skip: StudySkipSource?
-  let stop: (() -> Void)?
 
   /// What the open form reports, kept while it's open, so the next question doesn't change it.
   @State private var reporting: FeedbackContext?
@@ -21,7 +18,7 @@ private struct QuestionOptions: ViewModifier {
   func body(content: Content) -> some View {
     content
       .studySkipOptions(
-        skip, showsOptions: target != nil || stop != nil,
+        skip, showsOptions: target != nil,
         label: Text("Question options", tableName: "Practice")
       ) {
         if target != nil {
@@ -34,10 +31,6 @@ private struct QuestionOptions: ViewModifier {
               Image(systemName: "flag")
             }
           }
-        }
-
-        if let stop {
-          StopForTodayButton(action: stop)
         }
       }
       .feedbackSheet(

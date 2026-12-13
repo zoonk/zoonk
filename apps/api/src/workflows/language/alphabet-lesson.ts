@@ -18,6 +18,7 @@ export async function voiceAlphabetClips({
   clips: readonly string[];
   targetLanguage: string;
 }): Promise<Record<string, string>> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A clip that fails fails the lesson below, with its error, for the lesson's caller to report.
   const voiced = await Promise.allSettled(
     clips.map((text) =>
       voiceClip({
@@ -38,7 +39,8 @@ export async function voiceAlphabetClips({
 
   if (candidates.length < clips.length) {
     await discardClipCandidatesStep(candidates.map(({ url }) => url));
-    throw new Error("An alphabet card's clip couldn't be voiced");
+    const rejected = voiced.find((result) => result.status === "rejected");
+    throw rejected?.reason ?? new Error("An alphabet card's clip couldn't be voiced");
   }
 
   return Object.fromEntries(clips.map((text, index) => [text, candidates[index]?.url ?? ""]));

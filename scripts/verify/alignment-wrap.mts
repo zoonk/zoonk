@@ -13,8 +13,12 @@ function texts(context: Context): CaptureElement[] {
   return context.capture.elements.filter((element) => element.part === "text" && element.lineTexts);
 }
 
+export function missesLines(rule: string, text: CaptureElement) {
+  return !text.lineTexts || (rule === "centered-lines" && !text.align);
+}
+
 /** A line never ends with a separator. */
-export function lineEndLeads(context: Context): AlignmentFinding[] {
+function lineEndLeads(context: Context): AlignmentFinding[] {
   return texts(context).flatMap((text) => {
     if (!text.textRole || (text.lineTexts?.length ?? 0) < 2) {
       return [];
@@ -52,7 +56,7 @@ const BALANCED_LAST_LINE = 0.5;
  * better. A last line at least half as wide as the widest is a balanced wrap (`text-balance`), not
  * a lone word.
  */
-export function loneWordLeads(context: Context): AlignmentFinding[] {
+function loneWordLeads(context: Context): AlignmentFinding[] {
   return texts(context).flatMap((text) => {
     const lines = text.lineTexts ?? [];
     const last = wordsOf(lines.at(-1) ?? "");
@@ -79,4 +83,78 @@ export function loneWordLeads(context: Context): AlignmentFinding[] {
       }),
     ];
   });
+}
+
+/**
+ * Narrower than this, a screen lays out one column: the app's frame and the public site switch to
+ * their laptop layout at 64rem.
+ */
+const ONE_COLUMN_WIDTH = 1024;
+
+/** A text at least this share of the screen's width runs across its column, not in a narrow form or card. */
+const FULL_WIDTH = 0.6;
+
+/** Whether another text or control shares the text's band of the screen: a tile in a grid, a cell in a row. */
+function beside(text: CaptureElement, elements: CaptureElement[]) {
+  const [x, y, width, height] = text.bounds;
+
+  return elements.some((other) => {
+    const [left, top, across, down] = other.bounds;
+
+    return (
+      other !== text &&
+      (other.part === "text" || other.part === "control") &&
+      (other.surface ?? "page") === (text.surface ?? "page") &&
+      top < y + height &&
+      y < top + down &&
+      (left + across <= x || x + width <= left)
+    );
+  });
+}
+
+/**
+ * In a one-column layout, a text that wraps is left-aligned: centered lines start and end in a
+ * different place each, ragged on both sides, so the eye hunts for every line's start. What stays
+ * centered: a button's label, a dialog's or a sheet's text, a single line (a readout, an empty
+ * state's title), a text in a narrow form or card, and a text with another beside it (a tile in a
+ * grid). A laptop's hero may center.
+ */
+function centeredLeads(context: Context): AlignmentFinding[] {
+  const { elements } = context.capture;
+  const { width } = context.capture.configuration;
+
+  if (width >= ONE_COLUMN_WIDTH) {
+    return [];
+  }
+
+  return texts(context).flatMap((text) => {
+    const lines = text.lineTexts?.length ?? 0;
+
+    if (
+      text.align !== "center" ||
+      lines < 2 ||
+      text.textRole === "button" ||
+      (text.surface ?? "page") !== "page" ||
+      text.bounds[2] < width * FULL_WIDTH ||
+      beside(text, elements)
+    ) {
+      return [];
+    }
+
+    return [
+      finding(context, {
+        detail: `${text.name ?? text.id}: ${lines} centered lines`,
+        level: "fail",
+        measured: lines,
+        message:
+          "a text that wraps is centered in a one-column layout: left-align it there; only a laptop layout's hero may center",
+        piece: "page",
+        rule: "centered-lines",
+      }),
+    ];
+  });
+}
+
+export function wrapLeads(context: Context): AlignmentFinding[] {
+  return [...lineEndLeads(context), ...loneWordLeads(context), ...centeredLeads(context)];
 }

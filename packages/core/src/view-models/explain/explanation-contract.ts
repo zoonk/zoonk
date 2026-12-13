@@ -10,7 +10,10 @@ type ExplanationCourse = {
   title: string;
 };
 
-/** lesson excludes the summary card, which becomes recap; null while status is preparing. */
+/**
+ * lesson excludes the summary card, which becomes recap; null while status is preparing, and for a
+ * question too harmful to explain (`declined`), which never gets one.
+ */
 export type ExplanationView = {
   goFurther: { course: ExplanationCourse | null; questions: string[] };
   /** The run writing the explanation, to follow live; null until it starts. */
@@ -23,6 +26,6 @@ export type ExplanationView = {
   outline: string[];
   question: string;
   recap: string[];
-  status: "preparing" | "ready";
+  status: "declined" | "preparing" | "ready";
   title: string;
 };

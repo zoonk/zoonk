@@ -1,13 +1,9 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
-import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
+import { readBody, readPathParams } from "@/lib/request-input";
 import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete-library-lesson";
-import {
-  libraryLessonCompletionInputSchema,
-  libraryLessonStoryQuerySchema,
-} from "@zoonk/core/lesson-player/completion-input-contract";
-import { getLibraryLessonStory } from "@zoonk/core/lesson-player/get-library-lesson-story";
+import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createLibraryLessonCompletion(
@@ -35,21 +31,7 @@ async function createLibraryLessonCompletion(
   }
 }
 
-export const POST = withApiErrorBoundary(createLibraryLessonCompletion);
-
-async function readStory(
-  request: NextRequest,
-  context: RouteContext<"/v1/library/lessons/[lessonId]/completions">,
-) {
-  const path = await readPathParams(context, lessonPathParamsSchema);
-  const query = readQueryParams(request, libraryLessonStoryQuerySchema);
-  const outcome = await getLibraryLessonStory({ ...path, ...query });
-
-  if (outcome.status !== "ready") {
-    return outcome.status === "unauthorized" ? errors.unauthorized() : errors.notFound();
-  }
-
-  return NextResponse.json(outcome.story);
-}
-
-export const GET = withApiErrorBoundary(readStory);
+export const POST = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/completions",
+  createLibraryLessonCompletion,
+);

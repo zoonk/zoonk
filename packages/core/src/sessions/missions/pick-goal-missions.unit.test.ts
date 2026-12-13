@@ -1,0 +1,133 @@
+import { describe, expect, it } from "vitest";
+import fixtures from "../../../fixtures/goal-next.json";
+import { type PathItem } from "../../plans/path/path-items";
+import { goalNextSchema } from "../../sets/set-contract";
+import { type MissionKind, type MissionPick } from "./catalog";
+import { toGoalMission } from "./goal-mission-view";
+import { type GoalMissionFacts, pickGoalMissions } from "./pick-goal-missions";
+
+const GOAL_ID = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001";
+const CHAPTER_ID = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5401";
+
+function outside(kind: MissionKind): MissionPick {
+  return { anchor: {}, kind, opens: { kind: "buddy" }, total: 1 };
+}
+
+function readNext(state: keyof typeof fixtures) {
+  return goalNextSchema.parse(fixtures[state]);
+}
+
+function pick(state: keyof typeof fixtures, facts: Partial<GoalMissionFacts> = {}) {
+  return pickGoalMissions({
+    firstStepsLeft: [],
+    items: [],
+    next: readNext(state),
+    outside: ["askBuddy", "weakSpot", "pronunciation"].map((kind) => outside(kind as MissionKind)),
+    recentPicks: [],
+    ...facts,
+  });
+}
+
+function kinds(...input: Parameters<typeof pick>) {
+  return pick(...input).map((mission) => mission.kind);
+}
+
+function pathLesson(lessonId: string): PathItem {
+  return {
+    chapterId: CHAPTER_ID,
+    id: lessonId,
+    key: `lesson:${lessonId}`,
+    kind: "lesson",
+    lessonId,
+    lessons: 1,
+    phase: 0,
+    skillId: null,
+    status: "todo",
+    title: "A lesson",
+  };
+}
+
+describe(pickGoalMissions, () => {
+  it("picks three from the open set, the day's Review and what's outside the set", () => {
+    expect(kinds("first-set")).toStrictEqual(["somethingNew", "pronunciation", "askBuddy"]);
+
+    expect(kinds("mid-set-review-later")).toStrictEqual(["somethingNew", "review", "practice"]);
+
+    expect(kinds("lesson-being-written")).toStrictEqual([
+      "somethingNew",
+      "challenge",
+      "pronunciation",
+    ]);
+
+    expect(kinds("mock-next")[0]).toBe("mock");
+  });
+
+  it("offers only what's outside while the next lessons are prepared, and nothing once finished", () => {
+    expect(kinds("preparing")).toStrictEqual(["pronunciation", "askBuddy", "weakSpot"]);
+    expect(kinds("finished", { outside: [] })).toStrictEqual([]);
+  });
+
+  it("finishes a chapter whose last lessons are all in the set", () => {
+    const left = ["5102", "5103"].map((end) =>
+      pathLesson(`2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f${end}`),
+    );
+
+    expect(pick("mid-set-review-later", { items: left })[0]).toMatchObject({
+      anchor: { chapterId: CHAPTER_ID, lessonIds: left.map((item) => item.lessonId) },
+      kind: "finishChapter",
+      total: 2,
+    });
+
+    expect(
+      kinds("mid-set-review-later", { items: [...left, pathLesson(crypto.randomUUID())] })[0],
+    ).toBe("somethingNew");
+  });
+
+  it("gives turns to what wasn't offered lately, after a first step never taken", () => {
+    const recentPicks: MissionKind[][] = [["pronunciation"], ["weakSpot"]];
+
+    expect(kinds("first-set", { recentPicks })).toStrictEqual([
+      "somethingNew",
+      "askBuddy",
+      "weakSpot",
+    ]);
+
+    expect(pick("first-set", { firstStepsLeft: ["askBuddy"] })[1]).toMatchObject({
+      firstStep: true,
+      kind: "askBuddy",
+    });
+  });
+
+  it("never offers the set's practice and a weak topic's on the same day", () => {
+    const found = kinds("lesson-under-way", { outside: [outside("weakSpot")] });
+
+    expect(found).toStrictEqual(["somethingNew", "practice"]);
+  });
+});
+
+describe(toGoalMission, () => {
+  const review: MissionPick = { anchor: {}, kind: "review", total: 1 };
+
+  function view(state: keyof typeof fixtures, { done = 0, mission = review } = {}) {
+    return toGoalMission({ done, goalId: GOAL_ID, next: readNext(state), pick: mission });
+  }
+
+  it("opens the stop that completes it, and only once that stop can start", () => {
+    expect(view("mid-set-review-later")).toStrictEqual({
+      detail: { count: 8 },
+      done: 0,
+      kind: "review",
+      status: "todo",
+      total: 1,
+    });
+
+    expect(view("review-next")).toMatchObject({
+      opens: { goalId: GOAL_ID, kind: "stop", stopKey: "review:2026-12-10" },
+    });
+  });
+
+  it("leaves out a mission nothing can complete, and keeps one already done", () => {
+    expect(view("first-set")).toBeNull();
+    expect(view("first-set", { done: 1 })).toMatchObject({ done: 1, status: "done" });
+  });
+});

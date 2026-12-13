@@ -2,11 +2,12 @@ import { followsNotice, matchAreasToSubjects } from "../../exams/_utils/match-ar
 import { getSubjectShareFallback } from "../../exams/_utils/subject-share-fallback";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listPlanShares } from "../../library/exams/subject-shares";
-import { getSkillArea } from "../planner/graph-areas";
-import { type PlanGraph } from "../planner/plan-state";
-import { type ExamSubjectShare } from "../planner/selected-coverage";
+import { getSkillArea } from "../path/graph-areas";
+import { type PlanGraph } from "../path/plan-state";
 
 const MIN_STATED_SHARE = 1 / 2;
+
+export type ExamSubjectShare = { areas: string[]; share: number };
 
 type SubjectShare = ExamSubjectShare & { stated: boolean };
 

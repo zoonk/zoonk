@@ -82,14 +82,12 @@ function idsOf(...disciplines: Discipline[]): string[] {
 function enemInput(request: string, { subjects = true } = {}): PlanEditInput {
   return {
     areas: [MATEMATICA, NATUREZA, HUMANAS],
-    dailyMinutes: 180,
     goalKind: "exam",
     language: "pt",
     request,
     skills: subjects ? SKILLS : SKILLS.map(({ subject: _subject, ...skill }) => skill),
     targetDate: "2026-11-08",
     today: TODAY,
-    weekdayMinutes: [180, 180, 180, 180, 180, 180, 180],
   };
 }
 
@@ -159,14 +157,12 @@ const CELL_SKILLS = [
 function classTestInput(request: string): PlanEditInput {
   return {
     areas: ["Biologia"],
-    dailyMinutes: 30,
     goalKind: "exam",
     language: "pt",
     request,
     skills: CELL_SKILLS,
     targetDate: "2026-10-10",
     today: CLASS_TEST_TODAY,
-    weekdayMinutes: [30, 30, 30, 30, 30, 30, 30],
   };
 }
 

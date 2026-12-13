@@ -139,6 +139,7 @@ import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.player.steps.count
+import com.zoonk.android.feature.player.steps.drawsTurn
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.offersDontKnow
@@ -175,6 +176,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.VerdictExplainSheet
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.revealPage
@@ -424,7 +426,7 @@ fun LessonPlayer(
                 ?.takeUnless { screen.step?.isUnsupported == true }
                 ?.askButton
                 ?.invoke(
-                    state.tutorScope(screen),
+                    remember(state, screen) { state.tutorContext(screen) },
                     asking && (spread || !askedOnSpread),
                     tutor.suggestions.firstOrNull { it.id == offerId }?.let { TutorOffer(it, offerAsked) },
                     nudged,
@@ -464,9 +466,11 @@ fun LessonPlayer(
         return
     }
 
+    // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
+    val turnShows = screen?.step?.let { it.drawsTurn || (help != null && it.teachesInText) } != false
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
-        spreads = state?.run !is LessonRun.Refused,
+        spreads = state?.run !is LessonRun.Refused && turnShows,
     ) {
         TaskScaffold(
             onClose = exits::close,
@@ -617,7 +621,7 @@ fun LessonPlayer(
                     state,
                     screen,
                     actions,
-                    remember { TaskBarKeys() },
+                    barKeys = null,
                     dontKnow = false,
                     prompt = language.prompt,
                     primaryFocus = remember { FocusRequester() },
@@ -1027,7 +1031,7 @@ private fun ActionBar(
     state: LessonPlayerState,
     screen: LessonScreen,
     actions: StepActions,
-    barKeys: TaskBarKeys,
+    barKeys: TaskBarKeys?,
     dontKnow: Boolean,
     prompt: PromptAudio?,
     primaryFocus: FocusRequester,
@@ -1065,6 +1069,7 @@ private fun ActionBar(
                     onClick = onPrimary,
                     modifier = width.focusRequester(primaryFocus),
                     enabled = primary.enabled,
+                    trailingIcon = if (barKeys != null) enterHint() else null,
                 ) { Text(stringResource(primary.label.text())) }
             }
         }

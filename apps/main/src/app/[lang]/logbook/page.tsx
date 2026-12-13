@@ -45,7 +45,7 @@ async function LogbookContent() {
   return (
     <MainLearnProvider>
       <LogbookScreen
-        hrefs={{ close: "/buddy", start: "/today" }}
+        hrefs={{ close: "/buddy", collection: "/collection", start: "/today" }}
         // A guest has no name of their own: their placeholder would read "What a week, Guest!".
         learnerName={(!session?.user.isAnonymous && session?.user.name.split(" ")[0]) || null}
         recap={result.recap}

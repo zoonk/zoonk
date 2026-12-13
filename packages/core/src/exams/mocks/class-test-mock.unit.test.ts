@@ -4,19 +4,15 @@ import { withClassTestMock } from "./class-test-mock";
 
 const STRUCTURE = examStructureSchema.parse({ formats: [], mock: null, rules: [], subjects: [] });
 
-function mockOf(dayMinutes?: number | null) {
-  return withClassTestMock({ dayMinutes, ownerId: "learner", structure: STRUCTURE }).mock;
-}
-
 describe(withClassTestMock, () => {
-  it("fits a shorter day at the same pace, never below a checkpoint's questions", () => {
-    expect(mockOf(15)).toMatchObject({ timeLimitMinutes: 15, totalQuestions: 5 });
-    expect(mockOf(10)).toMatchObject({ timeLimitMinutes: 10, totalQuestions: 5 });
+  it("uses a ten-question, thirty-minute fallback for the learner's class test", () => {
+    expect(withClassTestMock({ ownerId: "learner", structure: STRUCTURE }).mock).toMatchObject({
+      timeLimitMinutes: 30,
+      totalQuestions: 10,
+    });
   });
 
   it("keeps a public exam's own conditions", () => {
-    const structure = withClassTestMock({ dayMinutes: 15, ownerId: null, structure: STRUCTURE });
-
-    expect(structure.mock).toBeNull();
+    expect(withClassTestMock({ ownerId: null, structure: STRUCTURE }).mock).toBeNull();
   });
 });

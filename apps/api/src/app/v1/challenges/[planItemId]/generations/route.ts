@@ -63,4 +63,7 @@ async function createChallengeGeneration(
   );
 }
 
-export const POST = withApiErrorBoundary(createChallengeGeneration);
+export const POST = withApiErrorBoundary(
+  "/v1/challenges/[planItemId]/generations",
+  createChallengeGeneration,
+);

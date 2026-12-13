@@ -1,0 +1,585 @@
+/*
+ * The tool and feature pages' own pieces, on the public site's tokens (`public-site.css`): the
+ * tool's bar, the note on the stem, the example tabs, the feature at work under the box with
+ * margin notes joined to their spot, "See also" and the questions. Scoped to the frame's root.
+ */
+
+/* ================= a tool's box as the bar ================= */
+.st .st-tool-form {
+  & .st-bar-controls {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* The paperclip: a 72px square ringed by a hairline, concentric with the bar's corners. */
+  & .st-bar-controls > :not(.st-bar-go) {
+    width: 72px;
+    height: 72px;
+    margin: 0;
+    border-radius: 12px;
+    color: var(--st-ink);
+    box-shadow: inset 0 0 0 1px var(--st-line);
+
+    & svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 1.75;
+    }
+  }
+
+  /* What the learner attached sits after their words, before the paperclip. */
+  & [data-slot="goal-material"] {
+    flex: none;
+    max-width: 40%;
+    min-width: 0;
+  }
+}
+
+@container (width <= 640px) {
+  .st .st-tool-form {
+    & .st-bar-controls {
+      gap: 8px;
+    }
+
+    & .st-bar-controls > :not(.st-bar-go) {
+      width: 56px;
+      height: 56px;
+    }
+
+    & .st-bar-controls > .st-bar-go {
+      flex: 1;
+    }
+
+    & [data-slot="goal-material"] {
+      max-width: none;
+      padding: 0 4px 4px;
+    }
+  }
+}
+
+/* ================= the note on the stem under a hero's box ================= */
+.st-onstem,
+.st-tool-hero [data-slot="tool-note"] {
+  position: relative;
+  padding: 20px 0 28px;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 0.5px);
+    width: 1px;
+    background: var(--st-line2);
+  }
+
+  &::before {
+    top: 0;
+    height: 20px;
+  }
+
+  &::after {
+    bottom: 0;
+    height: 28px;
+  }
+
+  & .st-note {
+    line-height: 32px;
+  }
+
+  @media (width < 64rem) {
+    padding: 16px 0 0;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    & .st-note {
+      line-height: 20px;
+    }
+  }
+}
+
+/* What a tool says under its box (the note, a refusal, a file it can't read) sits on the stem. */
+.st-tool-hero {
+  & [data-slot="map-maker"],
+  & [data-slot="ask-box"] {
+    gap: 0;
+  }
+
+  & [data-slot="tool-note"] {
+    min-height: 80px;
+    align-items: var(--st-align-flex);
+    gap: 8px;
+    text-align: var(--st-align);
+  }
+}
+
+/* ================= example tabs ================= */
+.st-tabs-row {
+  display: flex;
+  justify-content: center;
+
+  @media (width < 64rem) {
+    margin-top: 28px;
+
+    & .st-tabs {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      & > * {
+        justify-content: flex-start;
+      }
+    }
+  }
+}
+
+.st-tabs > button {
+  cursor: pointer;
+}
+
+/* The stem from the tabs down to what they show. */
+.st-drop {
+  display: block;
+  width: 1px;
+  height: 24px;
+  margin-inline: auto;
+  background: var(--st-line2);
+
+  @media (width < 64rem) {
+    display: none;
+  }
+}
+
+/* Every example's stage sits in one cell, so switching tabs never moves what follows. */
+.st-panels {
+  display: grid;
+  text-align: left;
+
+  & > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  & > [data-hidden] {
+    visibility: hidden;
+  }
+
+  /* Stacked, a phone's examples differ too much in height to share a cell. */
+  @media (width < 64rem) {
+    margin-top: 24px;
+
+    & > [data-hidden] {
+      display: none;
+    }
+  }
+}
+
+/* ================= the feature at work: 8 columns, notes in the side columns ================= */
+.st-stage-row {
+  text-align: left;
+
+  @media (width < 64rem) {
+    display: block;
+
+    .st-hero > & {
+      margin-top: 24px;
+    }
+  }
+}
+
+.st-stage {
+  --st-note-w: calc((100cqw - 168px) / 4);
+  position: relative;
+  grid-column: 3 / span 8;
+  container-type: inline-size;
+  min-width: 0;
+
+  &[data-solo] {
+    grid-column: 5 / span 4;
+    --st-note-w: calc((100cqw - 72px) / 2);
+  }
+}
+
+/* Two pieces joined by a hairline that the stem from the bar comes down to meet. */
+.st-pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+  align-items: stretch;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 0.5px);
+    top: 0;
+    height: 50%;
+    width: 1px;
+    background: var(--st-line2);
+  }
+
+  & > i {
+    align-self: center;
+    height: 1px;
+    background: var(--st-line2);
+  }
+
+  & > .st-plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  @media (width < 64rem) {
+    display: flex;
+    flex-direction: column;
+
+    &::before {
+      display: none;
+    }
+
+    & > i {
+      width: 1px;
+      height: 32px;
+      margin-left: calc(50% - 0.5px);
+    }
+  }
+}
+
+/* What the learner asked, on the stem over the pieces it became. */
+.st-asked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  &::after {
+    content: "";
+    width: 1px;
+    height: 32px;
+    background: var(--st-line2);
+  }
+
+  @media (width < 64rem) {
+    align-items: flex-start;
+
+    &::after {
+      margin-left: 48px;
+      align-self: flex-start;
+    }
+  }
+}
+
+/* A chip over a centered piece sits on the stem's line. */
+.st-stage .st-scene > .st-said,
+.st-asked > .st-said {
+  align-self: center;
+  max-width: none;
+  white-space: nowrap;
+
+  @media (width < 64rem) {
+    align-self: flex-start;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+/* A row of three pieces, each joined to the next. */
+.st-pair[data-three] {
+  grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+
+  &::before {
+    display: none;
+  }
+}
+
+/* A map in the hero: never framed, cropped or scaled past its pixels. */
+.st-stage .st-map {
+  display: block;
+  outline: none;
+  border-radius: 20px;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+/*
+ * A margin note: two columns wide, 48px off the stage, its hairline running to the spot it
+ * describes, with the cobalt dot on it. `--at` is where the spot sits down the stage (0 to 1) and
+ * `--x` where it sits across (0 is the stage's left edge, 1 its right).
+ */
+.st-mnote {
+  --x: 0;
+  --at: 0;
+  position: absolute;
+  top: calc(var(--at) * 100% - 10px);
+  display: flex;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+
+  & > span {
+    width: var(--st-note-w);
+  }
+
+  /* The hairline, from 16px past the note to the spot. */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    height: 1px;
+    margin-top: -0.5px;
+    background: var(--st-lead);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 6.5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-accent);
+  }
+
+  &[data-side="left"] {
+    left: calc(-48px - var(--st-note-w));
+    width: calc(48px + var(--st-note-w) + var(--x) * 100%);
+    text-align: right;
+
+    &::before {
+      left: calc(var(--st-note-w) + 16px);
+      right: 0;
+    }
+
+    &::after {
+      right: -3.5px;
+    }
+  }
+
+  &[data-side="right"] {
+    left: calc(var(--x) * 100%);
+    right: calc(-48px - var(--st-note-w));
+    justify-content: flex-end;
+
+    &::before {
+      left: 0;
+      right: calc(var(--st-note-w) + 16px);
+    }
+
+    &::after {
+      left: -3.5px;
+    }
+  }
+}
+
+/* Under 64rem the notes become a list under the picture, each with its dot. */
+.st-mnotes-list {
+  display: none;
+}
+
+@media (width < 64rem) {
+  .st-stage > .st-mnote {
+    display: none;
+  }
+
+  .st-mnotes-list {
+    display: block;
+    margin-top: 24px;
+
+    & > li {
+      position: relative;
+      padding: 14px 0 14px 20px;
+      border-top: 1px solid var(--st-line);
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 21px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--st-accent);
+      }
+    }
+  }
+}
+
+/* ================= an idea: its text beside one plate, the two centered on each other ================= */
+.st-idea {
+  align-items: center;
+
+  & > .st-txt {
+    padding-top: 0;
+  }
+
+  & .st-num + .st-h2 {
+    margin-top: 36px;
+  }
+
+  & .st-h2 {
+    margin-top: 0;
+  }
+
+  & .st-more {
+    margin-top: 40px;
+  }
+
+  @media (width < 64rem) {
+    & .st-num + .st-h2 {
+      margin-top: 28px;
+    }
+
+    & .st-more {
+      margin-top: 32px;
+    }
+  }
+}
+
+/* ================= see also ================= */
+.st-also {
+  & > .st-h2 {
+    grid-column: 1 / span 5;
+  }
+
+  & .st-cells {
+    margin-top: 64px;
+  }
+
+  @media (width < 64rem) {
+    & .st-cells {
+      margin-top: 0;
+    }
+  }
+}
+
+/* As link rows, beside the heading like the questions. */
+.st-also[data-rows] {
+  align-items: start;
+
+  & > .st-links {
+    grid-column: 7 / span 6;
+    margin-top: 0;
+  }
+
+  @media (width < 64rem) {
+    & > .st-links {
+      margin-top: 32px;
+    }
+  }
+}
+
+/* ================= questions: the page's native details, in the design's rows ================= */
+.st-faq {
+  grid-template-rows: auto 1fr;
+
+  & .st-faq-help {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+    margin-top: 24px;
+
+    & a {
+      color: var(--st-ink);
+    }
+  }
+
+  & > .st-qs {
+    grid-row: 1 / span 2;
+  }
+
+  @media (width < 64rem) {
+    & .st-faq-help {
+      margin-top: 20px;
+    }
+  }
+}
+
+.st-qs > details {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--st-line);
+
+  & > summary {
+    position: relative;
+    display: block;
+    padding: 28px 34px 28px 0;
+    border-radius: 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
+    letter-spacing: -0.018em;
+    color: var(--st-ink);
+    box-shadow: none;
+
+    & > [data-slot="line-marker"],
+    & > :last-child:not(:first-child) {
+      display: none;
+    }
+
+    /* A plus that loses its upright when open. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      top: 50%;
+      width: 12px;
+      height: 1.5px;
+      margin-top: -0.75px;
+      border-radius: 1px;
+      background: var(--st-muted);
+    }
+
+    &::after {
+      transform: rotate(90deg);
+    }
+
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  &[open] > summary::after {
+    display: none;
+  }
+
+  & > div {
+    padding: 0 0 28px;
+  }
+
+  & > div p {
+    max-width: 520px;
+    padding: 0;
+    font-size: 17px;
+    line-height: 26px;
+    color: var(--st-muted);
+    text-wrap: pretty;
+  }
+
+  & > div a {
+    color: var(--st-ink);
+  }
+
+  @media (width < 64rem) {
+    & > summary {
+      font-size: 18px;
+      line-height: 26px;
+    }
+
+    & > div p {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+}

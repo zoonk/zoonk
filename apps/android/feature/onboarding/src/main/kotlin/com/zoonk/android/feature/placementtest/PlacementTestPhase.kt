@@ -66,7 +66,6 @@ internal sealed interface PlacementTestPhase {
         val heldUntilTomorrow: Boolean = false,
         @Contextual val nextLessonId: UUID? = null,
         val nextLesson: String? = null,
-        val nextMinutes: Int? = null,
         val chapter: String? = null,
         val course: Course? = null,
     ) : PlacementTestPhase
@@ -181,7 +180,6 @@ internal fun PlacementResult.phase() =
         heldUntilTomorrow = heldUntilTomorrow == true,
         nextLessonId = nextLesson?.id,
         nextLesson = nextLesson?.title,
-        nextMinutes = nextLesson?.estimatedMinutes?.toInt(),
         chapter = chapter?.takeIf { it.isNotBlank() },
         course =
             course?.let { line ->

@@ -1,8 +1,8 @@
 import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
-import { EGE_PHYSICS, EGE_PHYSICS_WRITTEN_MOCK } from "@zoonk/core/seed/ege-physics-exam";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { EGE_PHYSICS } from "@zoonk/core/seed/ege-physics-exam";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -16,7 +16,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { taskResult } from "../_test-utils/recorded-outputs";
-import { examWordingSweepWorkflow } from "../sweeps/exam-wording-sweep-workflow";
+import { startOwedExamWords } from "../sweeps/exam-wording-sweep-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
@@ -39,12 +39,48 @@ const EN: Record<string, string> = {
   Электродинамика: "Electrodynamics",
 };
 
+const citation = { passage: "", sourceId: "notice" };
+
+const WRITTEN_MOCK = {
+  adaptive: false,
+  citations: [],
+  order: null,
+  scoring: {
+    description: "",
+    method: "raw",
+    parts: [
+      { citation, maxPoints: 23, minimum: null, name: "Часть 1", qualifying: false, questions: 20 },
+      {
+        citation,
+        maxPoints: 22,
+        minimum: null,
+        name: "Часть 2",
+        qualifying: false,
+        questions: null,
+      },
+    ],
+  },
+  sections: [
+    { day: null, kind: "objective", minutes: 120, name: "Часть 1", questions: 20 },
+    {
+      day: null,
+      kind: "written",
+      minutes: 115,
+      name: "Часть 2",
+      questions: null,
+      tasks: [{ count: 6, description: "Задача с развёрнутым ответом", key: "long", points: 3 }],
+    },
+  ],
+  timeLimitMinutes: 235,
+  totalQuestions: 26,
+};
+
 async function existingLearner({ edges, written = false }: { edges: boolean; written?: boolean }) {
   const user = await userFixture();
 
   const exam = await examBlueprintFixture(
     written
-      ? { ...EGE_PHYSICS, structure: { ...EGE_PHYSICS.structure, mock: EGE_PHYSICS_WRITTEN_MOCK } }
+      ? { ...EGE_PHYSICS, structure: { ...EGE_PHYSICS.structure, mock: WRITTEN_MOCK } }
       : EGE_PHYSICS,
   );
 
@@ -105,13 +141,7 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
   ]);
 
   const item = (name: string, chapterId: string, position: number) =>
-    planItemFixture({
-      chapterId,
-      planId: plan.id,
-      position,
-      scheduledFor: new Date("2027-01-10T00:00:00.000Z"),
-      skillId: id(name),
-    });
+    planItemFixture({ chapterId, planId: plan.id, position, skillId: id(name) });
 
   await Promise.all([
     item("Work with graphs and units", measurement.id, 0),
@@ -128,7 +158,7 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
 }
 
 async function readPlan(goalId: string) {
-  const result = await getSyllabusView({ goalId });
+  const result = await getPathSyllabusView({ goalId });
   const syllabus = result.status === "ready" ? result.syllabus : null;
 
   return {
@@ -211,13 +241,13 @@ describe("placing pre-existing exam plans after their first wording", () => {
       }),
     );
 
-    await examWordingSweepWorkflow();
-    await examWordingSweepWorkflow();
+    await startOwedExamWords();
+    await startOwedExamWords();
 
     await expect(owed()).resolves.toStrictEqual([{ key: dirty?.id, revision: 0 }]);
 
     await followUpsWorkflow({ userId: user.id });
-    await examWordingSweepWorkflow();
+    await startOwedExamWords();
 
     await expect(owed()).resolves.toStrictEqual([]);
 

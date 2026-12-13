@@ -18,6 +18,7 @@ import com.zoonk.android.feature.onboarding.setup.PlanAttempt
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -187,7 +188,7 @@ private fun ColumnScope.LanguageSetup(
             listOf(
                 testCard(
                     TestRow.Quick,
-                    stringResource(R.string.placementtest_level_title),
+                    levelTestName(targetLanguage),
                     read?.total?.toInt(),
                     read?.estimatedMinutes?.toInt(),
                 ),

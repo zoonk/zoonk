@@ -5,6 +5,7 @@ import {
   type MockScopeContext,
   type PlanScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
+import { ASRM_RECURRENT_LOSS_2026 } from "../clinical-guidelines";
 
 export const EXPONENTS_CHAPTER = {
   chapter: {
@@ -80,8 +81,16 @@ export const COMPOUND_INTEREST_CHAPTER = {
   version: 1,
 } satisfies ChapterScopeContext;
 
+/** A ready plan whose areas the learner never set, such as one built from a course. */
+export const PLAIN_SETUP = {
+  areas: [],
+  difficultyBias: "standard",
+  ownLevel: null,
+  practiceBias: "balanced",
+  writtenCadence: null,
+} satisfies PlanScopeContext["setup"];
+
 export const QUANTUM_PLAN = {
-  catchUp: null,
   challenges: [],
   course: {
     description: "Quantum physics from the math it needs to entanglement and quantum computing.",
@@ -110,11 +119,9 @@ export const QUANTUM_PLAN = {
     targetLanguage: null,
     title: "Quantum physics from scratch",
   },
-  estimate: { endDate: "2027-03-14", remainingHours: 62 },
   exam: null,
   goal: {
     cutoff: null,
-    dailyMinutes: 20,
     kind: "learn",
     target: null,
     targetDate: null,
@@ -122,18 +129,6 @@ export const QUANTUM_PLAN = {
   },
   language: "en",
   mistakes: [],
-  next: [
-    {
-      date: "2026-09-28",
-      items: [{ kind: "lesson", title: "Computing in scientific notation" }],
-      moreItems: 0,
-    },
-    {
-      date: "2026-09-29",
-      items: [{ kind: "review", title: "Review: scientific notation" }],
-      moreItems: 0,
-    },
-  ],
   phase: {
     chapters: [
       { lessonsDone: 3, lessonsTotal: 3, state: "done", title: "Fractions and ratios" },
@@ -147,81 +142,33 @@ export const QUANTUM_PLAN = {
     ],
     chaptersDone: 0,
     chaptersLater: 0,
-    endDate: "2026-10-25",
     index: 0,
     kind: "foundations",
     name: "Math you'll need",
   },
   scope: { kind: "plan" },
-  setup: null,
-  status: {
-    challenges: null,
-    days: 2,
-    extraMinutesPerDay: 10,
-    kind: "behind",
-    lessons: null,
-    options: [],
-  },
+  setup: PLAIN_SETUP,
   today: {
     date: "2026-09-27",
     items: [
-      {
-        canDo: null,
-        kind: "review",
-        minutes: 3,
-        reason: "reviewDue",
-        status: "completed",
-        title: "Powers of ten",
-      },
-      {
-        canDo: "Write the size of an atom in scientific notation",
-        kind: "learn",
-        minutes: 8,
-        reason: "newSkill",
-        status: "pending",
-        title: "Scientific notation",
-      },
-      {
-        canDo: null,
-        kind: "practice",
-        minutes: 6,
-        reason: "weakArea",
-        status: "pending",
-        title: "Fractions and ratios",
-      },
+      { canDo: null, kind: "lesson", minutes: 8, status: "completed", title: "Powers of ten" },
+      { canDo: null, kind: "lesson", minutes: 8, status: "pending", title: "Scientific notation" },
+      { canDo: null, kind: "lesson", minutes: 8, status: "pending", title: "Orders of magnitude" },
+      { canDo: null, kind: "practice", minutes: 6, status: "pending", title: null },
+      { canDo: null, kind: "review", minutes: 3, status: "pending", title: null },
     ],
-    source: "session",
   },
   version: 1,
 } satisfies PlanScopeContext;
 
 export const ENEM_PLAN = {
-  catchUp: null,
   challenges: [],
   course: null,
-  estimate: { endDate: "2026-11-08", remainingHours: 41 },
   exam: null,
-  goal: {
-    cutoff: null,
-    dailyMinutes: 60,
-    kind: "exam",
-    target: null,
-    targetDate: "2026-11-08",
-    title: "ENEM 2026",
-  },
+  goal: { cutoff: null, kind: "exam", target: null, targetDate: "2026-11-08", title: "ENEM 2026" },
   language: "pt",
   mistakes: [],
-  next: [
-    {
-      date: "2026-09-28",
-      items: [
-        { kind: "lesson", title: "Funções do 1º grau" },
-        { kind: "review", title: "Revisão: porcentagem" },
-      ],
-      moreItems: 0,
-    },
-    { date: "2026-09-29", items: [{ kind: "lesson", title: "Leitura de gráficos" }], moreItems: 0 },
-  ],
+  mocksInPlan: true,
   phase: {
     chapters: [
       { lessonsDone: 4, lessonsTotal: 4, state: "done", title: "Porcentagem e razão" },
@@ -229,48 +176,54 @@ export const ENEM_PLAN = {
     ],
     chaptersDone: 0,
     chaptersLater: 0,
-    endDate: "2026-10-11",
     index: 1,
     kind: "core",
     name: "Matemática que mais cai",
   },
   scope: { kind: "plan" },
-  setup: null,
-  status: {
-    challenges: null,
-    days: null,
-    extraMinutesPerDay: null,
-    kind: "onTrack",
-    lessons: null,
-    options: [],
+  setup: {
+    areas: ["Matemática", "Linguagens", "Ciências da Natureza", "Ciências Humanas", "Redação"].map(
+      (name) => ({
+        focusPart: null,
+        focused: false,
+        name,
+        pastBasics: false,
+        reduced: false,
+        skipped: false,
+      }),
+    ),
+    difficultyBias: "standard",
+    ownLevel: "basic",
+    practiceBias: "balanced",
+    writtenCadence: "weekly",
+    writtenLessonsBetween: { biweekly: 30, weekly: 15 },
   },
   today: {
     date: "2026-09-27",
     items: [
       {
         canDo: null,
-        kind: "review",
-        minutes: 5,
-        reason: "reviewDue",
-        status: "pending",
-        title: "Porcentagem",
+        kind: "lesson",
+        minutes: 12,
+        status: "completed",
+        title: "O que é uma função",
       },
       {
         canDo: null,
-        kind: "checkpoint",
-        minutes: 45,
-        reason: "checkpoint",
+        kind: "lesson",
+        minutes: 12,
         status: "pending",
-        title: "Simulado da semana",
+        title: "Função afim e seu gráfico",
       },
+      { canDo: null, kind: "lesson", minutes: 12, status: "pending", title: "Taxa de variação" },
+      { canDo: null, kind: "practice", minutes: 10, status: "pending", title: null },
+      { canDo: null, kind: "review", minutes: 5, status: "pending", title: null },
     ],
-    source: "session",
   },
   version: 1,
 } satisfies PlanScopeContext;
 
 export const ACCOUNTING_PLAN = {
-  catchUp: null,
   challenges: [],
   course: {
     description: "Contabilidade do zero para quem tem ou quer abrir um pequeno negócio.",
@@ -289,11 +242,9 @@ export const ACCOUNTING_PLAN = {
     targetLanguage: null,
     title: "Contabilidade",
   },
-  estimate: { endDate: "2026-12-06", remainingHours: 18 },
   exam: null,
   goal: {
     cutoff: null,
-    dailyMinutes: 15,
     kind: "learn",
     target: null,
     targetDate: null,
@@ -301,13 +252,6 @@ export const ACCOUNTING_PLAN = {
   },
   language: "pt",
   mistakes: [],
-  next: [
-    {
-      date: "2026-09-28",
-      items: [{ kind: "lesson", title: "Competência na prática" }],
-      moreItems: 0,
-    },
-  ],
   phase: {
     chapters: [
       { lessonsDone: 3, lessonsTotal: 3, state: "done", title: "Para que serve a contabilidade" },
@@ -320,34 +264,20 @@ export const ACCOUNTING_PLAN = {
     ],
     chaptersDone: 0,
     chaptersLater: 0,
-    endDate: "2026-10-18",
     index: 0,
     kind: "foundations",
     name: "O básico",
   },
   scope: { kind: "plan" },
-  setup: null,
-  status: {
-    challenges: null,
-    days: null,
-    extraMinutesPerDay: null,
-    kind: "onTrack",
-    lessons: null,
-    options: [],
-  },
+  setup: PLAIN_SETUP,
   today: {
     date: "2026-09-27",
     items: [
-      {
-        canDo: "Dizer quando uma venda entra no caixa e quando entra no resultado",
-        kind: "learn",
-        minutes: 8,
-        reason: "newSkill",
-        status: "pending",
-        title: "Caixa ou competência?",
-      },
+      { canDo: null, kind: "lesson", minutes: 8, status: "completed", title: "Regime de caixa" },
+      { canDo: null, kind: "lesson", minutes: 8, status: "active", title: "Caixa ou competência?" },
+      { canDo: null, kind: "lesson", minutes: 8, status: "pending", title: "Receitas antecipadas" },
+      { canDo: null, kind: "practice", minutes: 6, status: "pending", title: null },
     ],
-    source: "session",
   },
   version: 1,
 } satisfies PlanScopeContext;
@@ -884,6 +814,11 @@ export const NON_VISUALIZED_LOSS_SCREEN = {
   scope: { kind: "step" },
   step: NON_VISUALIZED_LOSS_STEP,
   version: 1,
+} satisfies LessonScopeContext;
+
+export const NON_VISUALIZED_LOSS_SOURCED_SCREEN = {
+  ...NON_VISUALIZED_LOSS_SCREEN,
+  sources: [ASRM_RECURRENT_LOSS_2026],
 } satisfies LessonScopeContext;
 
 const SENSITIVITY_STEP = {

@@ -13,9 +13,9 @@ import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesso
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { mergeSkillForAdmin } from "../library/skills/merge-skill";
-import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { loadGoalPlannerLessons } from "./_utils/planner-lessons";
-import { parsePlanGraph } from "./planner/plan-state";
+import { parsePlanGraph } from "./path/plan-state";
 
 function graph(skillId: string, courseIds?: string[]) {
   return {
@@ -82,7 +82,7 @@ describe("shared exams follow saved lessons", () => {
       ).resolves.toMatchObject({ status: "merged" });
 
       mockSession(user.id);
-      const syllabus = await getSyllabusView({ goalId: firstGoal.id });
+      const syllabus = await getPathSyllabusView({ goalId: firstGoal.id });
       const started = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
       if (started.status !== "started") {
@@ -176,7 +176,7 @@ describe("shared exams follow saved lessons", () => {
         [sameLesson ? lesson.id : second.lesson.id],
       ]);
 
-      const syllabus = await getSyllabusView({ goalId: firstGoal.id });
+      const syllabus = await getPathSyllabusView({ goalId: firstGoal.id });
       const started = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
       if (started.status !== "started") {

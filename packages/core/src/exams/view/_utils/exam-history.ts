@@ -9,26 +9,21 @@ import { type MockResult } from "../../mocks/mock-contract";
 import { getCalibrationAdvice } from "../../scoring/net-score";
 import { type ExamMockProgress, type ExamMockSummary } from "../exam-view-contract";
 import { loadExamCalibration } from "./exam-calibration";
-import { loadExamWork } from "./exam-work";
 import { MOCK_PROGRESS_SIZE, getMockProgress } from "./mock-progress";
 
 const HISTORY_SIZE = 10;
 
 export async function loadExamHistory({
   goalId,
-  today,
 }: {
   goalId: string;
-  today: Date;
 }): Promise<{
   calibration: MockResult["calibration"];
   mocks: ExamMockSummary[];
-  prepared: boolean;
   progress: ExamMockProgress | null;
-  sessionsDone: number;
 }> {
-  const [[rows, total, calibration], work] = await Promise.all([
-    /** A completion between reads must not shift numbers or add unseen calibration. */
+  const [rows, total, calibration] =
+    await /** A completion between reads must not shift numbers or add unseen calibration. */
     prisma.$transaction(
       (transaction) =>
         Promise.all([
@@ -42,9 +37,7 @@ export async function loadExamHistory({
           loadExamCalibration({ goalId, transaction }),
         ]),
       { isolationLevel: "RepeatableRead" },
-    ),
-    loadExamWork({ goalId, today }),
-  ]);
+    );
 
   const older = total - rows.length;
 
@@ -61,6 +54,5 @@ export async function loadExamHistory({
     calibration: calibration ? { ...calibration, advice: getCalibrationAdvice(calibration) } : null,
     mocks,
     progress: getMockProgress(finished),
-    ...work,
   };
 }

@@ -100,6 +100,82 @@ describe("a wrapped title, facts line or button label never leaves one word alon
   });
 });
 
+function centered(lineTexts: string[], fields: Partial<CaptureElement> = {}): CaptureElement {
+  return { ...text(lineTexts), align: "center", bounds: [20, 120, 350, 96], ...fields };
+}
+
+function centeredAt(width: number, elements: CaptureElement[]) {
+  const capture = fixtureCapture(elements);
+
+  return evaluateCapture({ ...capture, configuration: { ...capture.configuration, width } })
+    .filter((finding) => finding.rule === "centered-lines")
+    .map((finding) => finding.detail);
+}
+
+describe("a text that wraps in one column is left-aligned: centered texts of two lines or more = 0", () => {
+  it("fails a hero headline and its lead centered across the phone's column", () => {
+    assert.deepEqual(
+      findings("centered-lines", [
+        centered(["Your exam has a date.", "Now it has a plan."], { textRole: "title" }),
+        centered(["We read your exam's official", "documents and plan every subject."]),
+      ]),
+      [
+        '"Your exam has a date. Now it has a plan.": 2 centered lines',
+        '"We read your exam\'s official documents and plan every subject.": 2 centered lines',
+      ],
+    );
+  });
+
+  it("passes the same text left-aligned, and a centered single line", () => {
+    assert.deepEqual(
+      findings("centered-lines", [
+        centered(["Your exam has a date.", "Now it has a plan."], { align: "start" }),
+        centered(["No mistakes to review"], { textRole: "title" }),
+      ]),
+      [],
+    );
+  });
+
+  it("passes a button's label, a dialog's text and tiles that share their row", () => {
+    assert.deepEqual(
+      findings("centered-lines", [
+        centered(["Start the free", "lesson"], { textRole: "button" }),
+        centered(["Your answers are saved.", "You can finish later."], { surface: "Leave?" }),
+        centered(["Lessons", "this week"], { bounds: [20, 300, 167, 40] }),
+        centered(["Minutes", "studied"], { bounds: [203, 300, 167, 40] }),
+      ]),
+      [],
+    );
+  });
+
+  it("passes a title in a narrow centered form on a tablet", () => {
+    assert.deepEqual(
+      centeredAt(820, [
+        centered(["Log in or create", "an account"], { bounds: [235, 160, 350, 64] }),
+      ]),
+      [],
+    );
+  });
+
+  it("fails a tablet's one-column hero and passes a laptop's centered hero", () => {
+    const hero = ["Every goal starts with", "one sentence."];
+
+    assert.equal(centeredAt(820, [centered(hero, { bounds: [40, 160, 740, 192] })]).length, 1);
+
+    assert.deepEqual(centeredAt(1440, [centered(hero, { bounds: [120, 160, 1200, 192] })]), []);
+  });
+
+  it("fails as not measured when a text's alignment wasn't recorded", () => {
+    const { align: _align, ...unaligned } = centered(["One", "two"]);
+
+    assert.ok(
+      evaluateCapture(fixtureCapture([unaligned])).some(
+        (finding) => finding.rule === "centered-lines" && finding.level === "not-measured",
+      ),
+    );
+  });
+});
+
 function control(
   id: string,
   [x, y, width, height]: [number, number, number, number],

@@ -22,7 +22,7 @@ const EM_WIDTH = { narrow: 0.56, wide: 1 };
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
-function countEms({ narrow, text }: { narrow: number; text: string }): number {
+export function countEms({ narrow, text }: { narrow: number; text: string }): number {
   return Array.from(graphemes.segment(text), ({ segment }) => segment).reduce(
     (sum, char) => sum + (WIDE_CHARACTER.test(char) ? EM_WIDTH.wide : narrow),
     0,
@@ -99,7 +99,7 @@ function getFooterHeight(finePrint: string): number {
   const finePrintLines = estimateLines({
     fontSize: footer.finePrintSize,
     text: finePrint,
-    width: footer.finePrintWidth,
+    width: SHEET.units - 2 * SHEET.marginX - footer.qr - footer.columnGap,
   });
 
   const facts = lineBox(footer.labelSize) + footer.factLabelGap + lineBox(footer.valueSize);
@@ -107,7 +107,9 @@ function getFooterHeight(finePrint: string): number {
   const finePrintHeight =
     finePrintLines * lineBox(footer.finePrintSize, footer.finePrintLineHeight);
 
-  return Math.max(footer.qr, facts + footer.finePrintGap + finePrintHeight);
+  const verification = footer.verifyAbove + lineBox(footer.verifySize);
+
+  return Math.max(footer.qr, facts + footer.finePrintGap + finePrintHeight + verification);
 }
 
 /** How far the sheet's parts run past its content box, in u; zero or less fits. */

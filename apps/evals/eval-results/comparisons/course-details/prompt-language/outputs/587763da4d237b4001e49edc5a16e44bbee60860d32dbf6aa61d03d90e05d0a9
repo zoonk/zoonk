@@ -1,21 +1,3 @@
-{
-  "categories": [
-    "science",
-    "math"
-  ],
-  "description": "Quantum physics describes how matter and light behave at the scale of atoms. The course moves from atoms, light, uncertainty, and entanglement to quantum devices, experimental measurements, and the math used to describe quantum states, energy, and change. These ideas help explain technologies such as chips, LEDs, and lasers.",
-  "landingPage": {
-    "audience": [
-      "High school science students",
-      "College students building physics skills",
-      "Curious readers new to physics"
-    ],
-    "outcomes": [
-      "Explain why atoms and light behave differently",
-      "Read results from simple quantum experiments",
-      "Use math to compare tiny measurements",
-      "Describe how quantum systems change over time"
-    ],
-    "valueProposition": "Explain why atoms, light, and the technology in your phone behave in ways everyday physics can't predict."
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:587763da4d237b4001e49edc5a16e44bbee60860d32dbf6aa61d03d90e05d0a9
+size 942

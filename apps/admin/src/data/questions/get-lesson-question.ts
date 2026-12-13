@@ -11,5 +11,24 @@ export const getLessonQuestion = cacheAdminData(async (id: string) => {
     where: { id },
   });
 
-  return question && { ...question, status: readAnswerStatus({ now: new Date(), question }) };
+  if (!question) {
+    return null;
+  }
+
+  const status = readAnswerStatus({ now: new Date(), question });
+
+  const dismissal =
+    status === "failed"
+      ? await prisma.aiFailureDismissal.findUnique({
+          where: {
+            workflow_targetId_run: {
+              run: String(question.generationRevision),
+              targetId: question.id,
+              workflow: "lessonQuestion",
+            },
+          },
+        })
+      : null;
+
+  return { ...question, failureDismissedAt: dismissal?.dismissedAt ?? null, status };
 });

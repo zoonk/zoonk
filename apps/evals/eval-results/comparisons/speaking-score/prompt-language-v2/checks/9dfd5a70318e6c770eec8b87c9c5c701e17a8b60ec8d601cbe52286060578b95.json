@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-en-cambridge-b2-long-turn-typed",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2a8a0df237cbadce3ef2b984ae1b7e0045e73071a9128cb799df547c3997dcba
+size 213

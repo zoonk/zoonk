@@ -216,7 +216,7 @@ describe(buildImageProviderOptions, () => {
         models: [
           "openai/gpt-image-2.5-sunburst",
           "microsoft/mai-image-2.7-flash",
-          "bfl/flux-3-image",
+          "bfl/flux-3.1-image",
           "recraft/recraft-v4.1-utility",
         ],
       },
@@ -235,7 +235,7 @@ describe(buildImageProviderOptions, () => {
     ).toStrictEqual([
       "openai/gpt-image-2.5-sunburst",
       "microsoft/mai-image-2.7-flash",
-      "bfl/flux-3-image",
+      "bfl/flux-3.1-image",
     ]);
   });
 

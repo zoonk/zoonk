@@ -1,14 +1,3 @@
-{
-  "wentWell": [
-    "¿Cuánto es la renta?",
-    "Quiero ver el departamento el sábado, ¿podés?",
-    "Perfecto, el sábado a las cinco me viene bien."
-  ],
-  "improve": {
-    "said": "¿Vos sabés si el departamento es disponible?",
-    "better": "¿Vos sabés si el departamento está disponible?",
-    "why": "En español se usa 'estar' para hablar de cosas que pueden cambiar o para la disponibilidad actual."
-  },
-  "pronunciation": [],
-  "encouragement": "Lograste preguntar por el precio y coordinar una visita para el sábado."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:fa1622b37ba5b64ec6fbc859c2b43561a1aa97b274c1dc979cfaa68392bc55b1
+size 543

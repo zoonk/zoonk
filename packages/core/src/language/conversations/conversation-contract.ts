@@ -183,7 +183,7 @@ export const languageConversationViewSchema = z
       .boolean()
       .meta({
         description:
-          "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. Weekly Conversation lessons and certificate exam speaking calls require Plus until completed",
+          "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. A language unit's call, an older plan's weekly call, a practice call longer than the free plan allows and certificate exam speaking calls require Plus until completed",
       }),
     minutes: z.int().min(1).max(MAX_CALL_MINUTES),
     objectives: z.array(objectiveViewSchema),
@@ -205,7 +205,7 @@ export const languageConversationViewSchema = z
       .nullable()
       .meta({
         description:
-          "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a scheduled mock's block id, an anytime mock's own id); null once it ends, and for any other call",
+          "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a plan's mock's block id, an anytime mock's own id); null once it ends, and for any other call",
       }),
     situation: z.string(),
     status: z.enum(["ready", "completed"]),

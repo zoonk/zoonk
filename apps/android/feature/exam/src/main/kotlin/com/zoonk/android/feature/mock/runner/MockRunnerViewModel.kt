@@ -549,6 +549,13 @@ class MockRunnerViewModel(
         persist(draft)
     }
 
+    /** A question's time so far: what its draft saved, and the current visit while it's on screen. */
+    fun timeOnQuestionMs(itemId: String): Long {
+        val saved = run.value.drafts[itemId]?.durationMs ?: 0L
+        val visit = shown?.takeIf { it.first == itemId }?.second?.elapsedNow() ?: Duration.ZERO
+        return saved + visit.inWholeMilliseconds
+    }
+
     private fun withTimeSpent(itemId: String): MockDraft {
         val current = run.value
         val draft = current.drafts[itemId] ?: MockDraft(itemId)

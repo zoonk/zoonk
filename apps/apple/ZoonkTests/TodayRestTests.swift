@@ -13,7 +13,7 @@ final class TodayRestTests: XCTestCase {
 
   private func goal(_ status: LearnerGoal.Status, id: String = "g1") -> LearnerGoal {
     LearnerGoal(
-      dailyMinutes: 15, id: id, kind: .learn, language: "en", status: status, targetDate: nil,
+      id: id, kind: .learn, language: "en", status: status, targetDate: nil,
       displayName: "Spanish", title: "Spanish")
   }
 }

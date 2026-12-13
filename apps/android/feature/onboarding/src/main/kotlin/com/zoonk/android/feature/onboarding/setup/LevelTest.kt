@@ -73,10 +73,7 @@ private fun LanguageLevelTestReady.phase(): LevelTestPhase {
             )
         }
 
-        // An older test's spoken sentence isn't asked anymore: its levels come from reading and listening.
-        is LanguageLevelTestReadyNext.LanguageLevelTestReadyNextSpeakingValue,
-        is LanguageLevelTestReadyNext.LanguageLevelTestReadyNextDoneValue,
-        -> {
+        is LanguageLevelTestReadyNext.LanguageLevelTestReadyNextDoneValue -> {
             LevelTestPhase.Done
         }
     }

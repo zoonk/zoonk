@@ -165,7 +165,7 @@ async function loadLevelTests(ids: string[]) {
 }
 
 async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLocation][]> {
-  const [skills, sources, exams, assets, sets, warmUps] = await Promise.all([
+  const [skills, sources, exams, assets, sets, warmUps, maps] = await Promise.all([
     prisma.skill.findMany({
       select: { id: true, language: true, name: true },
       where: { id: { in: idsOf(units, "skill") } },
@@ -190,6 +190,10 @@ async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLo
       select: { id: true, language: true },
       where: { id: { in: idsOf(units, "warmUp") } },
     }),
+    prisma.mindMap.findMany({
+      select: { id: true, language: true, title: true },
+      where: { id: { in: idsOf(units, "mindMap") } },
+    }),
   ]);
 
   return [
@@ -199,6 +203,7 @@ async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLo
     ...assets.map((row) => ({ ...row, title: row.alt ?? "Media asset" })),
     ...sets.map((row) => ({ ...row, title: "Question set" })),
     ...warmUps.map((row) => ({ ...row, title: "Warm-up deck" })),
+    ...maps.map((row) => ({ ...row, title: `Mind map “${row.title}”` })),
   ].map((row) => [
     row.id,
     { adminHref: null, language: row.language, mainUrl: null, trail: [row.title] },

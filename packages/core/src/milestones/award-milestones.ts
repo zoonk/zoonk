@@ -8,6 +8,7 @@ import {
 } from "../checkpoints/_utils/checkpoint-results";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
+import { LEARNING_DAY_WHERE } from "../progress/progress-metrics";
 import { type BrainPowerReward } from "./milestone-reward";
 import {
   GLASSES_TARGETS,
@@ -19,12 +20,29 @@ import {
 
 export const CAPSULE_LEDGER_KIND = "capsule";
 
+export function trackAwardedMilestones(userId: string, milestones: readonly Milestone[]): void {
+  if (milestones.length > 0) {
+    after(() =>
+      trackLearnerEvents({
+        events: milestones.map((milestone) => ({
+          name: "Milestone Earned" as const,
+          properties: {
+            key: milestone.key,
+            milestone: milestone.kind === "buddyStage" ? "buddy_stage" : milestone.kind,
+          },
+        })),
+        userId,
+      }),
+    );
+  }
+}
+
 /** Counts saturate at glasses targets and are not exact lifetime totals. */
 export async function loadMilestoneCounts(
   userId: string,
   db: TransactionClient = prisma,
 ): Promise<MilestoneCounts> {
-  const [bosses, weekly, capsulesOpened, fullMeals] = await Promise.all([
+  const [bosses, weekly, capsulesOpened, daysStudied] = await Promise.all([
     db.learningEvent.findMany({
       select: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
       where: {
@@ -54,7 +72,10 @@ export async function loadMilestoneCounts(
       take: GLASSES_TARGETS.capsulesOpened,
       where: { kind: "review", lessonKind: CAPSULE_LEDGER_KIND, userId },
     }),
-    db.studySession.count({ where: { fullMealAt: { not: null }, userId } }),
+    db.dailyProgress.count({
+      take: GLASSES_TARGETS.daysStudied,
+      where: { ...LEARNING_DAY_WHERE, userId },
+    }),
   ]);
 
   const won = bosses.filter((boss) =>
@@ -68,11 +89,11 @@ export async function loadMilestoneCounts(
     bigChallenges: weekly[0]?.earned ? GLASSES_TARGETS.bigChallenges : 0,
     bossesWon: Math.min(won.length, GLASSES_TARGETS.bossesWon),
     capsulesOpened,
+    daysStudied,
     finalBossesWon: Math.min(
       won.filter((boss) => boss.lessonKind === CHECKPOINT_LEDGER_KINDS.finalBoss).length,
       GLASSES_TARGETS.finalBossesWon,
     ),
-    fullMeals: Math.min(fullMeals, GLASSES_TARGETS.fullMeals),
   };
 }
 
@@ -121,27 +142,18 @@ export async function awardMilestones({
     await markLearnerChanged(tx, { userId });
 
     const rows = await tx.milestone.createManyAndReturn({
-      data: missing.map((award) => ({ ...award, userId })),
+      data: missing.map((award) => ({
+        ...award,
+        ...(award.kind === "badge" && { earnedAt: new Date() }),
+        userId,
+      })),
       skipDuplicates: true,
     });
 
     return rows;
   });
 
-  if (inserted.length > 0) {
-    after(() =>
-      trackLearnerEvents({
-        events: inserted.map((milestone) => ({
-          name: "Milestone Earned" as const,
-          properties: {
-            key: milestone.key,
-            milestone: milestone.kind === "buddyStage" ? "buddy_stage" : milestone.kind,
-          },
-        })),
-        userId,
-      }),
-    );
-  }
+  trackAwardedMilestones(userId, inserted);
 
   return prisma.milestone.findMany({
     orderBy: { earnedAt: "asc" },

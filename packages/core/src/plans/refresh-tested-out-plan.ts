@@ -1,15 +1,20 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { keepOpenSessionSelection } from "../sessions/_utils/skip-tested-out-blocks";
 import { isPlanReady } from "./_utils/apply-plan-change";
-import { commitPlan } from "./_utils/commit-plan";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanAtToken } from "./_utils/plan-token";
-import { computePlan } from "./_utils/replan";
 import { withPlanRetry } from "./plan-conflict";
+import { type OnPathLessonStates, refreshGoalPath } from "./refresh-goal-path";
 
-/** Rebuild the schedule before selecting lesson work, preserving the finish's Undo and open day. */
-export async function refreshTestedOutPlan({ goalId, userId }: { goalId: string; userId: string }) {
+export async function refreshTestedOutPlan({
+  goalId,
+  onLessonStates,
+  userId,
+}: {
+  goalId: string;
+  onLessonStates?: OnPathLessonStates;
+  userId: string;
+}) {
   await withPlanRetry(async () => {
     const change = await prisma.planChange.findFirst({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -35,15 +40,13 @@ export async function refreshTestedOutPlan({ goalId, userId }: { goalId: string;
       return;
     }
 
-    const computed = await computePlan({ context, mode: "forced" });
-
-    await commitPlan({
-      change: null,
-      computed,
-      context,
-      extraWrites: (tx) =>
-        keepOpenSessionSelection(tx, { goalId, planVersion: context.plan.version + 1 }),
+    await refreshGoalPath({
+      goalId,
       keepsOpenUndo: "testOut",
+      onConflict: "throw",
+      onLessonStates,
+      selectUpdate: (loaded) =>
+        Promise.resolve(loaded.plan.version === context.plan.version ? {} : null),
     });
   });
 }

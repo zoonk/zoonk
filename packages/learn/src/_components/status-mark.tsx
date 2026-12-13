@@ -28,6 +28,11 @@ export function SkippedMark({ className }: { className?: string }) {
   );
 }
 
+/**
+ * Where a chapter, lesson, topic or phase stands, the same in every list of one kind: done is a blue
+ * check, skipped because the learner showed they know it a muted fast-forward, the next one the
+ * learner's blue dot with a halo, and one ahead a faint dot. `ChapterMark` adds a ring for one begun.
+ */
 export function StatusMark({
   className,
   label,

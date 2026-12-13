@@ -4,13 +4,15 @@ import { LevelBelt } from "@zoonk/ui/components/belt";
 import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor } from "@zoonk/utils/belt-level";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { isoDateToUtc } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { CheckIcon } from "lucide-react";
-import { useFormatWeekday } from "../_utils/iso-date";
+import { BellIcon, CheckIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useAppLocale } from "../_utils/locale";
-import { type StudySession } from "../session/session-types";
 import { GainMeter } from "./gain-meter";
-import { WeekDayLetter, WeekDayRing, useWeekDayStatus } from "./week-row";
+import { GoalRing } from "./goal-ring";
+import { type StudiedDay, WeekDayLetter, WeekDayRing, useWeekDayText } from "./week-row";
 
 type Arrives = { delayMs: number } | null;
 
@@ -49,84 +51,98 @@ export function StageEnergy({ energy, from }: { energy: number; from?: number })
   );
 }
 
-type WeekDay = StudySession["week"]["days"][number];
-
 const TODAY_HALO = "shadow-[0_0_0_7px_color-mix(in_oklab,var(--success)_18%,transparent)]";
 
-function StageWeekDay({
-  arrives,
-  day,
-  localDate,
-  status,
-}: {
-  arrives: boolean;
-  day: WeekDay;
-  localDate: Date;
-  status: string;
-}) {
-  const formatWeekday = useFormatWeekday();
+const DAY_SIZE =
+  "size-9 [&>svg:not(:first-child)]:size-4 [@media(width<20em)]:size-4.5 [@media(width<20em)]:[&>svg:not(:first-child)]:size-2.5";
+
+const TODAY_SIZE = "size-14 lg:size-16 [@media(width<20em)]:size-7";
+
+type StageDay = StudiedDay & { isToday: boolean; reminder: boolean };
+
+function StageDayMark({ arrives, day }: { arrives: boolean; day: StageDay }) {
+  if (day.isToday && day.studied) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          "bg-success text-background flex items-center justify-center rounded-full [@media(width<20em)]:[&>svg]:size-4",
+          TODAY_SIZE,
+          TODAY_HALO,
+          arrives && "animate-settle",
+        )}
+        data-slot="stage-week-today"
+      >
+        <CheckIcon aria-hidden="true" className="size-7" />
+      </span>
+    );
+  }
+
+  if (day.reminder) {
+    return (
+      <GoalRing className={DAY_SIZE} share={0} track="reminder">
+        <BellIcon className="text-success-text" data-slot="stage-week-bell" />
+      </GoalRing>
+    );
+  }
 
   return (
-    <li className="flex flex-col items-center gap-2">
-      <span className="flex h-14 items-center lg:h-16 [@media(width<20em)]:h-7">
-        {day.isToday && day.hitGoal ? (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "bg-success text-background flex size-14 items-center justify-center rounded-full lg:size-16 [@media(width<20em)]:size-7 [@media(width<20em)]:[&>svg]:size-4",
-              TODAY_HALO,
-              arrives && "animate-settle",
-            )}
-            data-slot="stage-week-today"
-          >
-            <CheckIcon aria-hidden="true" className="size-7" />
-          </span>
-        ) : (
-          <WeekDayRing
-            className={
-              day.isToday
-                ? "size-14 lg:size-16 [@media(width<20em)]:size-7"
-                : "size-9 [&>svg:not(:first-child)]:size-4 [@media(width<20em)]:size-4.5 [@media(width<20em)]:[&>svg:not(:first-child)]:size-2.5"
-            }
-            day={day}
-            localDate={localDate}
-          />
-        )}
-      </span>
-      <WeekDayLetter date={day.date} isToday={day.isToday} />
-      <span className="sr-only">{`${formatWeekday(day.date, "long")}: ${status}`}</span>
-    </li>
+    <WeekDayRing
+      className={day.isToday ? TODAY_SIZE : DAY_SIZE}
+      isToday={day.isToday}
+      studied={day.studied}
+    />
   );
 }
 
 /**
  * The week as a story screen's object: seven rings across the column, today's the large filled one
- * once its list is done. `arrives` settles today's in, once.
+ * once the learner studied. `reminder` puts a bell in
+ * tomorrow's when it's in this week. `arrives` settles today's in, once.
  */
 export function StageWeek({
   arrives = false,
   days,
-  examGoal = false,
-  localDate,
+  reminder = false,
+  today,
 }: {
   arrives?: boolean;
-  days: readonly WeekDay[];
-  examGoal?: boolean;
-  localDate: Date;
+  /** The learner-local week, Monday first. */
+  days: readonly StudiedDay[];
+  reminder?: boolean;
+  today: string;
 }) {
-  const dayStatus = useWeekDayStatus({ examGoal, localDate });
+  const t = useExtracted();
+  const dayText = useWeekDayText();
+  const bellDate = reminder ? addIsoDays({ day: today, days: 1 }) : null;
 
   return (
-    <ul className="flex w-full items-end justify-between self-center" data-slot="stage-week">
-      {days.map((day) => (
-        <StageWeekDay
-          arrives={arrives}
-          day={day}
-          key={day.date.toISOString()}
-          localDate={localDate}
-          status={dayStatus(day)}
-        />
-      ))}
+    <ul
+      className="mb-4 flex w-full items-end justify-between [@media(height<36em)]:mb-0"
+      data-slot="stage-week"
+    >
+      {days.map((shown) => {
+        const day = { ...shown, isToday: shown.date === today, reminder: shown.date === bellDate };
+        const date = isoDateToUtc(day.date);
+
+        return (
+          <li className="flex flex-col items-center gap-2" key={day.date}>
+            <span className="flex h-14 items-center lg:h-16 [@media(width<20em)]:h-7">
+              <StageDayMark arrives={arrives} day={day} />
+            </span>
+            <WeekDayLetter date={date} isToday={day.isToday} />
+            <span className="sr-only">
+              {dayText({ date, isToday: day.isToday, studied: day.studied })}
+              {day.reminder &&
+                t({
+                  description:
+                    "Read aloud after tomorrow's weekday, where the learner can ask for a study reminder.",
+                  message: ", reminder",
+                })}
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

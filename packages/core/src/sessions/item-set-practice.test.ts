@@ -1,5 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningGoalFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
@@ -21,13 +20,13 @@ import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { mistakeListInputSchema } from "../mistakes/contract";
 import { listCurrentUserMistakes } from "../mistakes/list-current-user-mistakes";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
+import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { loadPracticeItems } from "./_utils/load-practice";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
@@ -38,7 +37,7 @@ import { startStudyBlock } from "./start-study-block";
 async function passageFixture() {
   const user = await userFixture();
 
-  const { goal, plan, planItems, skills } = await sessionGoalFixture({
+  const { goal, planItems, skills } = await sessionGoalFixture({
     challengesDone: true,
     itemsPerSkill: 0,
     lessons: 1,
@@ -62,7 +61,6 @@ async function passageFixture() {
       data: { completedAt: daysAgo(4), status: "done" },
       where: { id: planItems[0]?.id },
     }),
-    layOutPlanFixture(plan.id),
     dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
   ]);
 
@@ -79,10 +77,7 @@ async function passageFixture() {
 async function loadPracticeBlock({ goalId, userId }: { goalId: string; userId: string }) {
   mockSession(userId);
 
-  const today = await getTodayStudySession({ goalId });
-  const sessionId = today.status === "ready" ? today.session.id : "";
-
-  return prisma.studySessionBlock.findFirstOrThrow({ where: { kind: "practice", sessionId } });
+  return setPracticeFixture(goalId);
 }
 
 describe("question sets in practice", () => {

@@ -4,48 +4,70 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.zoonk
 
+@Immutable
 data class LineStop(
     val kind: LearnKind,
-    val done: Boolean,
-)
+    val state: State = State.Later,
+) {
+    constructor(kind: LearnKind, done: Boolean) : this(kind, if (done) State.Done else State.Later)
+
+    /** [Finish] is the flag at a plan's end. */
+    enum class State { Done, Known, Skipped, Later, Finish }
+
+    internal val isOver: Boolean get() = state != State.Later
+}
 
 enum class NextStopState { Ready, Waiting, Failed, Locked, Later }
 
+/**
+ * A path as a line of stops, the one at [next] large. [large] draws the finished ones as the screen's own subject, where they
+ * fit. A path that [goesOn] fades out past its last stop. Without a [label], TalkBack skips it.
+ */
 @Composable
 fun StopsLine(
     stops: List<LineStop>,
     next: Int,
-    label: String,
+    label: String?,
     modifier: Modifier = Modifier,
     state: NextStopState = NextStopState.Ready,
+    large: Boolean = false,
+    goesOn: Boolean = false,
 ) {
     val arrives = celebrates()
     val fill = remember { Animatable(if (arrives) 0f else 1f) }
@@ -53,67 +75,117 @@ fun StopsLine(
         if (arrives) fill.animateTo(1f, tween(ZoonkMotion.FILL_MILLIS, delayMillis = ZoonkMotion.BEAT_MILLIS, easing = ZoonkMotion.EaseOut))
     }
 
-    BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }) {
+    BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { label?.let { contentDescription = it } }) {
         val narrow = maxWidth < STOPS_NARROW
-        val dense = stops.size > STOPS_MOST_MARKS || narrow
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val over = stops.count { it.isOver }
+        val fits = { size: Dp -> size * over + SMALL_STOP * (stops.size - over) + TRACK_MIN * stops.size <= maxWidth }
+        val size =
+            when {
+                large && fits(LARGE_STOP) -> LARGE_STOP
+                large && fits(SMALL_STOP) -> SMALL_STOP
+                large || narrow || stops.size > STOPS_MOST_MARKS -> DOT_STOP
+                else -> SMALL_STOP
+            }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             stops.forEachIndexed { index, stop ->
                 if (index > 0) {
-                    val done = stops[index - 1].done
-                    Track(done = done, share = if (index == next) fill.value else 1f, dense = dense)
+                    val done = stops[index - 1].isOver
+                    Track(
+                        done = done,
+                        fades = done && !stop.isOver && (index != next || stops[index - 1].state == LineStop.State.Finish),
+                        share = if (index == next || index == over) fill.value else 1f,
+                        dense = size == DOT_STOP,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-                if (index == next) {
-                    NextStopMark(stop.kind, state, if (narrow) 48.dp else 80.dp)
-                } else {
-                    SmallStop(stop, dense)
+                when {
+                    index == next -> NextStopMark(stop.kind, state, if (narrow) 48.dp else 80.dp)
+                    stop.isOver -> OverStop(stop, size, delayMillis = if (large && arrives) index * ZoonkMotion.STAGGER_MILLIS else null)
+                    else -> LaterStop(stop.kind, if (size == DOT_STOP) DOT_STOP else SMALL_STOP)
                 }
             }
+            if (goesOn) LineTail()
         }
     }
 }
 
 @Composable
-private fun RowScope.Track(
+private fun Track(
     done: Boolean,
+    fades: Boolean,
     share: Float,
     dense: Boolean,
+    modifier: Modifier,
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val success = MaterialTheme.colorScheme.tertiary
     Box(
-        Modifier
-            .weight(1f)
-            .widthIn(min = if (dense) 4.dp else 8.dp)
-            .height(2.dp)
+        modifier
+            .widthIn(min = if (dense) 4.dp else TRACK_MIN)
+            .height(LINE_HEIGHT)
             .drawBehind {
                 drawRect(track)
-                if (done) drawRect(success, size = size.copy(width = size.width * share))
+                if (done) {
+                    val width = size.width * share
+                    val start = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+                    drawRect(
+                        if (fades) startToEnd(success, track) else SolidColor(success),
+                        topLeft = Offset(start, 0f),
+                        size = size.copy(width = width),
+                    )
+                }
             },
     )
 }
 
 @Composable
-private fun SmallStop(
+private fun LineTail() {
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    Box(Modifier.width(LINE_TAIL).height(LINE_HEIGHT).drawBehind { drawRect(startToEnd(track, track.copy(alpha = 0f))) })
+}
+
+private fun DrawScope.startToEnd(
+    from: Color,
+    to: Color,
+): Brush = Brush.horizontalGradient(if (layoutDirection == LayoutDirection.Rtl) listOf(to, from) else listOf(from, to))
+
+/** A finished stop settles in after [delayMillis]; null shows it still. */
+@Composable
+private fun OverStop(
     stop: LineStop,
-    dense: Boolean,
+    size: Dp,
+    delayMillis: Int?,
 ) {
-    val success = MaterialTheme.colorScheme.tertiary
-    val ring = MaterialTheme.colorScheme.outlineVariant
-    if (dense) {
+    val settle = remember { Animatable(if (delayMillis == null) 1f else SETTLE_FROM) }
+    LaunchedEffect(Unit) {
+        if (delayMillis != null) settle.animateTo(1f, tween(SETTLE_MILLIS, delayMillis, ZoonkMotion.EaseSpring))
+    }
+    if (stop.state == LineStop.State.Skipped) {
         Box(
             Modifier
-                .size(10.dp)
-                .then(if (stop.done) Modifier.background(success, CircleShape) else Modifier.border(1.dp, ring, CircleShape)),
+                .size(size)
+                .scale(settle.value)
+                .border(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SKIPPED_ALPHA), CircleShape),
         )
         return
     }
-    if (stop.done) {
-        Box(Modifier.size(28.dp).background(success, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.background)
-        }
-    } else {
-        Box(Modifier.size(28.dp).border(1.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(stop.kind.icon), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    val known = stop.state == LineStop.State.Known
+    val fill = MaterialTheme.colorScheme.tertiary.copy(alpha = if (known) KNOWN_ALPHA else 1f)
+    val ink = if (known) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.background
+    val icon = if (stop.state == LineStop.State.Finish) R.drawable.ic_flag else R.drawable.ic_check
+    Box(Modifier.size(size).scale(settle.value).background(fill, CircleShape), contentAlignment = Alignment.Center) {
+        if (size != DOT_STOP) Icon(painterResource(icon), null, Modifier.size(if (size == LARGE_STOP) 24.dp else 14.dp), tint = ink)
+    }
+}
+
+@Composable
+private fun LaterStop(
+    kind: LearnKind,
+    size: Dp,
+) {
+    Box(Modifier.size(size).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape), contentAlignment = Alignment.Center) {
+        if (size != DOT_STOP) {
+            Icon(painterResource(kind.icon), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -174,9 +246,19 @@ private fun Spinner(
 }
 
 private val STOPS_NARROW = 320.dp
+private val LARGE_STOP = 48.dp
+private val SMALL_STOP = 28.dp
+private val DOT_STOP = 10.dp
+private val TRACK_MIN = 8.dp
+private val LINE_HEIGHT = 2.dp
+private val LINE_TAIL = 24.dp
 private val STOP_HALO = 8.dp
 private const val STOPS_MOST_MARKS = 7
 private const val STOP_ICON_SHARE = 0.4f
 private const val STOP_FILL_ALPHA = 0.1f
 private const val STOP_HALO_ALPHA = 0.15f
 private const val STOP_NEUTRAL_HALO = 0.05f
+private const val SKIPPED_ALPHA = 0.5f
+private const val KNOWN_ALPHA = 0.15f
+private const val SETTLE_FROM = 0.6f
+private const val SETTLE_MILLIS = 650

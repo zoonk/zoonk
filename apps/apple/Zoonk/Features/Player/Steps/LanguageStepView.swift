@@ -919,6 +919,7 @@ private struct MatchColumnsView: View {
 
   private var pairs: [LanguageExercise.Content.Pair] { exercise.content.pairs ?? [] }
   private var rightItems: [String] { exercise.matchColumnsRightItems }
+  private var mistakes: Int { min(50, misses.count) }
 
   private var matched: [LessonAnswer.Pair] {
     if case .matchColumns(let pairs, _) = context.answer {
@@ -995,7 +996,7 @@ private struct MatchColumnsView: View {
     let pair = LessonAnswer.Pair(left: pairs[attempt.left].left, right: rightItems[attempt.right])
 
     if isRight {
-      let answer = LessonAnswer.matchColumns(userPairs: matched + [pair], mistakes: misses.count)
+      let answer = LessonAnswer.matchColumns(userPairs: matched + [pair], mistakes: mistakes)
       if matched.count + 1 == pairs.count {
         context.complete(answer)
       } else {
@@ -1007,7 +1008,7 @@ private struct MatchColumnsView: View {
     } else {
       misses.append(attempt)
       if !matched.isEmpty {
-        context.select(.matchColumns(userPairs: matched, mistakes: misses.count))
+        context.select(.matchColumns(userPairs: matched, mistakes: mistakes))
       }
       announcePolitely(MatchAnnouncement.missed(pair.left, pair.right))
     }

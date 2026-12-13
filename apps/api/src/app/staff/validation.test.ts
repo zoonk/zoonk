@@ -119,7 +119,7 @@ describe("staff request validation", () => {
       },
       {
         body: { model: "FollowUp", where: [{ field: "kind", op: "eq", value: "not-a-kind" }] },
-        options: ["kind", "FollowUpKind", "Valid options:", "prepareSession"],
+        options: ["kind", "FollowUpKind", "Valid options:", "refreshPath"],
       },
       {
         body: {

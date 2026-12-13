@@ -1,6 +1,7 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { StateMark } from "@/components/state-mark";
 import { listUserMessages } from "@/data/users/list-user-messages";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { MessageSquareTextIcon, MessagesSquareIcon } from "lucide-react";
 import { type Route } from "next";
@@ -23,6 +24,7 @@ const KIND_ICONS = { feedback: MessageSquareTextIcon, question: MessagesSquareIc
 export async function UserMessages({ userId }: { userId: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const { feedback, questions } = await listUserMessages(userId);
 
   const rows: Written[] = [
@@ -72,7 +74,7 @@ export async function UserMessages({ userId }: { userId: string }) {
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="line-clamp-2 text-sm">{row.text}</span>
                     <span className="text-muted-foreground text-xs">
-                      {formatDate(row.date)} · {row.note}
+                      {formatDate(row.date, { timeZone })} · {row.note}
                     </span>
                   </span>
                 </Link>

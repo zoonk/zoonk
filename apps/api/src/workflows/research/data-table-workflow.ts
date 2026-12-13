@@ -1,9 +1,9 @@
 import { type DataTableSearchRequest } from "@zoonk/ai/tasks/data-tables/find-data-table";
 import { canLookUpDataTable } from "@zoonk/core/library/data-tables/data-table-request";
+import { type DataTableResearch } from "@zoonk/core/library/data-tables/research-data-table";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import {
-  type DataTableResearch,
   checkDataTableStep,
   findDataTablesStep,
   readDataTableCandidateStep,
@@ -30,6 +30,7 @@ async function confirmFirstCandidate(input: DataTableResearch) {
       if (read && (await checkDataTableStep({ ...input, read }))) {
         return { cells: read.prepared.cells, table: read.prepared.table };
       }
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The next candidate is tried; the first failure is rethrown below when none is confirmed.
     } catch (error) {
       failure ??= error;
     }

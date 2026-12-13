@@ -38,7 +38,6 @@ export function useOnboardingNavigation(): OnboardingNavigation {
     replaceSteps,
     showDraft: replaceDraftParam,
     toExplanation: (goalId) => router.push(`/explain/${goalId}`),
-    toLesson: (href) => router.push(href),
     toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
     toSteps: replaceSteps,
     toToday: () => router.push("/today"),

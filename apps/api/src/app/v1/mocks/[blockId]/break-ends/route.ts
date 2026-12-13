@@ -20,4 +20,4 @@ async function postBreakEnd(
   return new Response(null, { status: 204 });
 }
 
-export const POST = withApiErrorBoundary(postBreakEnd);
+export const POST = withApiErrorBoundary("/v1/mocks/[blockId]/break-ends", postBreakEnd);

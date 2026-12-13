@@ -246,13 +246,17 @@ private struct FeedbackForm: View {
       if case .failed(let failure) = store.state {
         Section {
           FailureLine(
-            message: failureMessage(failure), systemImage: "exclamationmark.triangle"
+            message: failureMessage(failure), systemImage: "exclamationmark.triangle",
+            reports: failure == .validation ? nil : .line
           )
           .accessibilityAddTraits(.isStaticText)
         }
       }
     }
     .disabled(store.state == .submitting)
+    .onChange(of: store.topic) { _, _ in
+      store.clearFailure()
+    }
     .onChange(of: store.email) { _, _ in
       store.clearFailure()
     }

@@ -28,15 +28,11 @@ import {
   findSectionControl,
   getEditorSectionId,
 } from "./plan-editor-sections";
-import { PlanExamChoices } from "./plan-exam-choices";
+import { PlanExam } from "./plan-exam";
 import { PlanLanguage } from "./plan-language";
 import { PlanLanguageFocus } from "./plan-language-focus";
 import { PlanReadingScript } from "./plan-reading-script";
-import { PlanSchedule } from "./plan-schedule";
 import { PlanTools } from "./plan-tools";
-import { PlanWrittenPractice } from "./written-cadence";
-
-const SECTION_CLASS = "flex flex-col gap-7 empty:hidden";
 
 type AudienceChoice = ReturnType<typeof usePlanAudienceChoice>;
 
@@ -49,40 +45,24 @@ function EditorSections({ audience }: { audience: AudienceChoice }) {
       <RequestScope name="languageFocus">
         <PlanLanguageFocus />
       </RequestScope>
-      <RequestScope name="schedule">
-        <PlanSchedule />
-      </RequestScope>
-      <div className={SECTION_CLASS} id={getEditorSectionId("choices")}>
-        <RequestScope name="choices">
-          <PlanExamChoices />
-        </RequestScope>
-      </div>
+      <PlanExam />
       <RequestScope name="bases">
         <PlanBases />
       </RequestScope>
-      <div className={SECTION_CLASS} id={getEditorSectionId("language")}>
-        <RequestScope name="language">
-          <PlanLanguage />
-          <PlanReadingScript />
-        </RequestScope>
-      </div>
-      <div className={SECTION_CLASS} id={getEditorSectionId("country")}>
-        <RequestScope name="country">
-          <PlanCountry />
-        </RequestScope>
-      </div>
-      <div className={SECTION_CLASS} id={getEditorSectionId("audience")}>
+      <RequestScope name="language">
+        <PlanLanguage />
+        <PlanReadingScript />
+      </RequestScope>
+      <RequestScope name="country">
+        <PlanCountry />
+      </RequestScope>
+      <div className="empty:hidden" id={getEditorSectionId("audience")}>
         <RequestScope name="audience">
           <PlanAudienceChoice {...audience} />
         </RequestScope>
       </div>
-      <div className={SECTION_CLASS} id={getEditorSectionId("practice")}>
-        <RequestScope name="practice">
-          <PlanActivities />
-        </RequestScope>
-      </div>
-      <RequestScope name="written">
-        <PlanWrittenPractice />
+      <RequestScope name="practice">
+        <PlanActivities />
       </RequestScope>
       <RequestScope name="tools">
         <PlanTools />
@@ -124,25 +104,40 @@ function EditorPanel({ audience, initialFocus, onOpenChange, open }: EditorFrame
   );
 }
 
+// Let the learner unfold more tools without a save or its note moving the settings.
+function holdSettingsHeight(settings: HTMLDivElement) {
+  const scroll = settings.parentElement;
+
+  if (!scroll) {
+    return;
+  }
+
+  const observer = new ResizeObserver(() => {
+    scroll.style.height = `${Math.max(scroll.clientHeight, settings.scrollHeight)}px`;
+  });
+
+  observer.observe(settings);
+  return () => observer.disconnect();
+}
+
 function EditorSheet({ audience, initialFocus, onOpenChange, open }: EditorFrameProps) {
   const t = useExtracted();
 
   return (
     <Drawer onOpenChange={onOpenChange} open={open}>
-      {/* Its full height from the start: docked at the bottom, a sheet that grew with a revealed
-      field or a save's note would push its title and every field above up under the finger. */}
-      <DrawerPopup className="h-full" initialFocus={initialFocus}>
+      <DrawerPopup initialFocus={initialFocus}>
         <DrawerHeader closeLabel={t("Close")}>
           <DrawerTitle>{t("Adjust plan")}</DrawerTitle>
         </DrawerHeader>
 
-        <DrawerContent className="flex min-h-0 flex-1 flex-col gap-7 pt-2 *:shrink-0 has-[+div[data-slot=drawer-footer]]:border-b-0">
-          <EditorSections audience={audience} />
+        <DrawerContent className="box-content min-h-0 p-0">
+          <div className="flex flex-col gap-7 px-6 pt-2 pb-6" ref={holdSettingsHeight}>
+            <EditorSections audience={audience} />
+          </div>
+          <RequestScope name="change">
+            <PlanEditorChange placement="foot" />
+          </RequestScope>
         </DrawerContent>
-
-        <RequestScope name="change">
-          <PlanEditorChange placement="foot" />
-        </RequestScope>
       </DrawerPopup>
     </Drawer>
   );

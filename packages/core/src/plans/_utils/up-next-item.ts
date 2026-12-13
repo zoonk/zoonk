@@ -1,11 +1,11 @@
 import { type PlanItem } from "@zoonk/db";
-import { LEARN_KINDS, isWritingItem } from "../planner/plan-item-rules";
+import { LEARN_KINDS, isWritingItem } from "../path/plan-item-rules";
 
 export type UpNextCandidate = Pick<PlanItem, "chapterId" | "kind" | "lessonId" | "status"> & {
   id: string | null;
 };
 
-export type TodayLearnBlock = { lessonId: string | null; planItemId: string | null };
+export type ActiveLearnBlock = { lessonId: string | null; planItemId: string | null };
 
 function chooseNextItem<Item extends Pick<PlanItem, "kind">>({
   first,
@@ -29,16 +29,16 @@ function findNextItem<Item extends Omit<UpNextCandidate, "id">>(
   return chooseNextItem({ first, written, writtenIsLater: written !== first });
 }
 
-export function listTodayItems<Item extends UpNextCandidate>({
+function listStartedItems<Item extends UpNextCandidate>({
   items,
-  todayBlocks,
+  activeBlocks,
 }: {
   items: readonly Item[];
-  todayBlocks: readonly TodayLearnBlock[];
+  activeBlocks: readonly ActiveLearnBlock[];
 }): Item[] {
   const todo = items.filter((item) => LEARN_KINDS.has(item.kind) && item.status === "todo");
 
-  return todayBlocks.flatMap((block) => {
+  return activeBlocks.flatMap((block) => {
     const item =
       todo.find((candidate) => block.planItemId !== null && candidate.id === block.planItemId) ??
       todo.find((candidate) => block.lessonId !== null && candidate.lessonId === block.lessonId);
@@ -49,13 +49,13 @@ export function listTodayItems<Item extends UpNextCandidate>({
 
 export function findUpNextItem<Item extends UpNextCandidate>({
   items,
-  todayBlocks,
+  activeBlocks,
 }: {
   items: readonly Item[];
-  todayBlocks: readonly TodayLearnBlock[];
+  activeBlocks: readonly ActiveLearnBlock[];
 }): Item | undefined {
   const learn = items.filter((item) => LEARN_KINDS.has(item.kind));
-  const [today] = listTodayItems({ items: learn, todayBlocks });
+  const [started] = listStartedItems({ activeBlocks, items: learn });
 
-  return today ?? findNextItem(learn);
+  return started ?? findNextItem(learn);
 }

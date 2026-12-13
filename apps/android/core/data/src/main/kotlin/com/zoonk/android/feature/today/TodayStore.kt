@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.today
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
@@ -10,15 +11,17 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.DayView
-import com.zoonk.android.feature.session.toDayView
+import com.zoonk.android.feature.session.DayMission
+import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.toDayMission
+import com.zoonk.android.feature.session.toView
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.GoalMission
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MistakeListAvailability
-import com.zoonk.api.models.StudyBlockLesson
-import com.zoonk.api.models.SuggestedGoal
+import com.zoonk.api.models.StudyWeek
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -26,6 +29,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -35,18 +42,17 @@ import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-/** What `GET /today` says about the learner's day, its "no" answers included. */
+/** What `GET /today` says, its "no" answers included. */
 sealed interface TodayRead {
     @Immutable
     data class Day(
         val today: Today,
-        val day: DayView,
+        val next: GoalNextView,
+        val missions: List<DayMission>,
+        val week: StudyWeek,
     ) : TodayRead
 
-    /** Only quick explanations, or nothing: a course from before goals may be offered first. */
-    data class NoGoal(
-        val suggestedGoal: SuggestedGoal?,
-    ) : TodayRead
+    data object NoGoal : TodayRead
 
     /** The plan is still being built after onboarding. */
     data class Preparing(
@@ -83,9 +89,6 @@ interface TodayApi {
         lessonId: UUID,
     ): LessonReadiness
 
-    /** Everything the learner has learned, in points; null before any. */
-    suspend fun brainPower(session: AuthenticatedSession): Long?
-
     suspend fun mistakes(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -103,30 +106,11 @@ interface TodayApi {
         goalId: UUID,
     )
 
-    /**
-     * Accepting a plan change or a schedule idea applies it; dismissing an applied one undoes it. A plan
-     * change's [quote] is the one the learner saw: when its numbers moved, nothing applies and the insight
-     * comes back pending with today's.
-     */
+    /** Acknowledges a tip. */
     suspend fun answerInsight(
         session: AuthenticatedSession,
         insightId: UUID,
-        accepted: Boolean,
-        quote: String?,
     ): MemoryInsight
-
-    /** Starts writing the day's lessons nobody is outlining yet; the next read says they're coming. */
-    suspend fun prepareLessons(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    )
-
-    /** The answer as saved: answered elsewhere first, it may differ. */
-    suspend fun answerSuggestedGoal(
-        session: AuthenticatedSession,
-        suggestionId: UUID,
-        accepted: Boolean,
-    ): SuggestedGoal
 }
 
 class TodayStore(
@@ -153,10 +137,6 @@ class TodayStore(
         }
     }
 
-    /** Read where the missions' reward explains Brain Power. */
-    val brainPower: Resource<Long> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.UserProgress)) { session -> session?.let { api.brainPower(it) } }
-
     val mistakes =
         cache.keyed<UUID, GoalMistakes>(Audience.SignedIn, setOf(DataDomain.UserProgress)) { session, goalId ->
             session?.let { api.mistakes(it, goalId) }
@@ -178,19 +158,26 @@ class TodayStore(
         val since = readAt
         val unchanged =
             shown != null && since != null &&
-                cache.mutate { api.todayChanged(it, shown.today.goal.id, since) } == MutationResult.Done(false)
+                cache.mutate(shows = null) { api.todayChanged(it, shown.today.goal.id, since) } == MutationResult.Done(false)
         if (!unchanged) today.refresh()
         return (reads != polledReads).also { polledReads = reads }
     }
 
-    suspend fun refreshIfLessonsMoved(shown: Map<UUID, StudyBlockLesson>) {
+    /** Reads Today again once one of [writing]'s lessons stops being written: Today's read can't tell a writer that stopped. */
+    suspend fun refreshIfLessonsMoved(writing: Set<UUID>) {
         val moved =
-            shown.any { (lessonId, lesson) ->
-                val read = cache.mutate { api.lessonReadiness(it, lessonId) }
-                read is MutationResult.Done && (read.value.status.value != lesson.status.value || read.value.setAside != lesson.setAside)
+            writing.any { lessonId ->
+                val read = cache.mutate(shows = null) { api.lessonReadiness(it, lessonId) }
+                read is MutationResult.Done && (read.value.status != LessonReadiness.Status.GENERATING || read.value.setAside)
             }
         if (moved) today.refresh()
     }
+
+    /** Draws what a tap's answer says comes next, until Today is read again. */
+    fun showNext(
+        goalId: UUID,
+        next: GoalNextView,
+    ) = today.update { read -> if (read is TodayRead.Day && read.today.goal.id == goalId) read.copy(next = next) else read }
 
     /** Whether Today shows [goalId]'s day, or no goal's day at all (nothing stale is on screen). */
     fun shows(goalId: UUID): Boolean = (today.state.value.value as? TodayRead.Day)?.let { it.today.goal.id == goalId } ?: true
@@ -206,38 +193,29 @@ class TodayStore(
             }
         }
 
-    suspend fun prepareLessons(goalId: UUID): MutationResult<Unit> = cache.mutate(invalidating = DOMAINS) { api.prepareLessons(it, goalId) }
-
-    suspend fun answer(
-        suggestion: SuggestedGoal,
-        accepted: Boolean,
-    ): MutationResult<SuggestedGoal> =
-        cache.mutate(invalidating = setOf(DataDomain.Goals)) { api.answerSuggestedGoal(it, suggestion.id, accepted) }
-
-    suspend fun answerInsight(
-        insight: MemoryInsight,
-        accepted: Boolean,
-    ): MutationResult<MemoryInsight> =
+    suspend fun answerInsight(insight: MemoryInsight): MutationResult<MemoryInsight> =
         cache.mutate(invalidating = setOf(DataDomain.Memory, DataDomain.Goals, DataDomain.UserSession)) {
-            api.answerInsight(it, insight.id, accepted, insight.planChange?.quote)
+            api.answerInsight(it, insight.id)
         }
 
     init {
-        // The day gives way at its end (midnight, or later for a session carried past it) without a write.
+        // A new day brings its missions and its Review without a write.
         scope.launch {
             today.state
-                .map { (it.value as? TodayRead.Day)?.day?.dayEndsAt }
+                .map { (it.value as? TodayRead.Day)?.week?.today }
                 .distinctUntilChanged()
-                .collectLatest { endsAt ->
-                    endsAt ?: return@collectLatest
-                    delay((endsAt - now()).coerceAtLeast(0).milliseconds)
+                .collectLatest { date ->
+                    date ?: return@collectLatest
+                    val left = date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(TimeZone.of(timeZone())).toEpochMilliseconds() - now()
+                    if (left <= 0) return@collectLatest
+                    delay(left.milliseconds)
                     today.invalidate()
                 }
         }
     }
 
     companion object {
-        /** What the day is built from: the goal and plan, the buddy's insights, progress, the day's session and the tier. */
+        /** What Today is built from: the goal and plan, the buddy's insights, progress, the open set and the tier. */
         val DOMAINS =
             setOf(
                 DataDomain.Goals,
@@ -260,11 +238,11 @@ suspend fun read(
     timeZone: String,
 ): TodayRead =
     try {
-        api.today(session, timeZone).let { TodayRead.Day(it, it.session.toDayView()) }
+        api.today(session, timeZone).toRead()
     } catch (e: ApiException) {
         when (e.code) {
             "NO_ACTIVE_GOAL" -> {
-                TodayRead.NoGoal(e.details.decode<NoGoalDetails>()?.suggestedGoal)
+                TodayRead.NoGoal
             }
 
             "GOAL_NOT_ACTIVE" -> {
@@ -284,6 +262,14 @@ suspend fun read(
         }
     }
 
+fun Today.toRead(): TodayRead.Day =
+    TodayRead.Day(
+        today = this,
+        next = next.toView() ?: throw ApiException(ApiError.Unavailable),
+        missions = missions.mapNotNull(GoalMission::toDayMission),
+        week = week,
+    )
+
 private inline fun <reified T> JsonElement?.decode(): T? =
     (this as? JsonObject)?.let {
         try {
@@ -292,11 +278,6 @@ private inline fun <reified T> JsonElement?.decode(): T? =
             null
         }
     }
-
-@Serializable
-private data class NoGoalDetails(
-    val suggestedGoal: SuggestedGoal? = null,
-)
 
 @Serializable
 private data class PreparingDetails(

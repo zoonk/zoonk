@@ -15,39 +15,6 @@ enum PlacementFinishOutcome: Equatable, Sendable {
   case stale
 }
 
-/// A language level's short test: a few questions at that level, in reading and listening.
-struct LevelTestOut: Decodable, Equatable, Sendable {
-  struct Result: Decodable, Equatable, Sendable {
-    let changeId: String?
-    let finishedAt: Date
-    let lessonsSkipped: Int
-  }
-
-  /// A test-out question, as practice shows it, with the skill it checks.
-  struct Question: Decodable, Equatable, Sendable {
-    let question: PracticeQuestion
-    let skill: LevelTest.Skill
-
-    init(from decoder: any Decoder) throws {
-      question = try PracticeQuestion(from: decoder)
-      skill = try decoder.container(keyedBy: CodingKeys.self).decode(
-        LevelTest.Skill.self, forKey: .skill)
-    }
-
-    private enum CodingKeys: String, CodingKey { case skill }
-  }
-
-  let answered: Int
-  let attemptId: String
-  let level: String
-  let next: Question?
-  /// Its questions are still being written: read it again in a moment.
-  let preparing: Bool
-  let result: Result?
-  /// Zero when the level has too few questions to test.
-  let total: Int
-}
-
 private struct PlacementSittingBody: Encodable {
   let timeZone = TimeZone.current.identifier
 }
@@ -65,14 +32,6 @@ private struct PlacementFinishCompletion: Decodable {
   let heldUntilTomorrow: Bool?
   let lessonsSkipped: Int
   let result: PlacementTestResult?
-}
-
-private struct LevelTestOutAnswerBody: Encodable {
-  let answer: PracticeAnswer
-  let attemptId: String
-  let durationMs: Int
-  let itemId: String
-  let timeZone = TimeZone.current.identifier
 }
 
 extension OnboardingAPI {
@@ -170,81 +129,6 @@ extension OnboardingAPI {
     switch output {
     case .ok(let response):
       return try response.body.json.result.map { try PracticeJSON.recode($0) }
-    case .unauthorized:
-      throw APIError.unauthorized
-    default:
-      throw APIError.unavailable
-    }
-  }
-
-  func levelTestOut(goalID: String, attemptID: String, token: String) async throws -> LevelTestOut {
-    let output = try await clients.perform(token: token) { client in
-      try await client.getLanguageLevelTestOut(
-        path: .init(goalId: goalID), query: .init(attemptId: attemptID))
-    }
-
-    switch output {
-    case .ok(let response):
-      return try PracticeJSON.recode(try response.body.json)
-    case .unauthorized:
-      throw APIError.unauthorized
-    default:
-      throw APIError.unavailable
-    }
-  }
-
-  func startLevelTestOut(goalID: String, level: String, token: String) async throws
-    -> LevelTestOut
-  {
-    let body = try PracticeJSON.recode(
-      ["level": level], as: Components.Schemas.StartLanguageLevelTestOutInput.self)
-    let output = try await clients.perform(token: token) { client in
-      try await client.startLanguageLevelTestOut(path: .init(goalId: goalID), body: .json(body))
-    }
-
-    switch output {
-    case .ok(let response):
-      return try PracticeJSON.recode(try response.body.json)
-    case .unauthorized:
-      throw APIError.unauthorized
-    default:
-      throw APIError.unavailable
-    }
-  }
-
-  func answerLevelTestOut(
-    goalID: String, attemptID: String, itemID: String, answer: PracticeAnswer, durationMs: Int,
-    token: String
-  ) async throws -> LevelTestOut {
-    let body = try PracticeJSON.recode(
-      LevelTestOutAnswerBody(
-        answer: answer, attemptId: attemptID, durationMs: durationMs, itemId: itemID),
-      as: Components.Schemas.LanguageLevelTestOutAnswerInput.self)
-    let output = try await clients.perform(token: token) { client in
-      try await client.answerLanguageLevelTestOut(path: .init(goalId: goalID), body: .json(body))
-    }
-
-    switch output {
-    case .ok(let response):
-      return try PracticeJSON.recode(try response.body.json)
-    case .unauthorized:
-      throw APIError.unauthorized
-    default:
-      throw APIError.unavailable
-    }
-  }
-
-  func finishLevelTestOut(goalID: String, attemptID: String, token: String) async throws
-    -> LevelTestOut
-  {
-    let output = try await clients.perform(token: token) { client in
-      try await client.finishLanguageLevelTestOut(
-        path: .init(goalId: goalID), body: .json(.init(attemptId: attemptID)))
-    }
-
-    switch output {
-    case .ok(let response):
-      return try PracticeJSON.recode(try response.body.json)
     case .unauthorized:
       throw APIError.unauthorized
     default:

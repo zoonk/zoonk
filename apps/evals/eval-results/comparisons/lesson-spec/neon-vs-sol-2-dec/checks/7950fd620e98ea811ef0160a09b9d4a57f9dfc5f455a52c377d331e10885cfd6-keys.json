@@ -1,12 +1,3 @@
-{
-  "caseId": "visual-pt-mapa-imperio-romano",
-  "costUsd": 0.082888,
-  "name": "answer keys",
-  "passed": 5,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[7]\",\"keyedAnswer\":\"Norte da Germânia e interior do deserto do Saara.\",\"kind\":\"factualError\",\"workedAnswer\":\"Both marked points were outside the empire, but the question asks which regions were completely outside it. Roman Egypt included the Dakhla Oasis in the Saharan interior. Asking which two marked points lay outside the empire would make the key accurate.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:144c5e449dfbfa3d2ace970387de54337acf957cebc47b0d422b96f0c13f269a
+size 604

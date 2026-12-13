@@ -8,8 +8,8 @@ import { getChapterMindMap } from "@zoonk/core/mind-maps/get-chapter-mind-map";
 import { getChapterView } from "@zoonk/core/view-models/chapter/get-chapter-view";
 import { getLanguageUnitView } from "@zoonk/core/view-models/language/get-language-unit-view";
 import { getLanguageUnitsView } from "@zoonk/core/view-models/language/get-language-units-view";
-import { getPlanTabView } from "@zoonk/core/view-models/plan/get-plan-view";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -30,7 +30,7 @@ async function loadBack(from: string | string[] | undefined) {
     return null;
   }
 
-  const result = await getSyllabusView();
+  const result = await getPathSyllabusView();
 
   const subject =
     result.status === "ready" ? result.syllabus.subjects.find((item) => item.key === from) : null;
@@ -40,7 +40,10 @@ async function loadBack(from: string | string[] | undefined) {
 
 /** Drawn here too, so a link to a unit as a chapter never redirects. */
 async function UnitInPlace({ chapterId, tutor }: { chapterId: string; tutor: TutorViewer }) {
-  const [unit, plan] = await Promise.all([getLanguageUnitView({ chapterId }), getPlanTabView()]);
+  const [unit, plan] = await Promise.all([
+    getLanguageUnitView({ chapterId }),
+    getPlanTabPathView(),
+  ]);
 
   if (unit.status !== "ready") {
     return (

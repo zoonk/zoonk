@@ -10,14 +10,14 @@ export function toMindMapDownloadHref(url: string): string {
   return getPrivateBlobPathname(url) ? toMindMapSrc(url) : `${url}?download=1`;
 }
 
-export function toMindMapFileName(title: string): string {
+export function toMindMapFileName(title: string, extension: "png" | "webp" = "webp"): string {
   const words = title
     .normalize("NFD")
     .replaceAll(/\p{M}/gu, "")
     .toLowerCase()
     .match(/[\p{L}\p{N}]+/gu);
 
-  return `${(words ?? ["mind-map"]).join("-")}.webp`;
+  return `${(words ?? ["mind-map"]).join("-")}.${extension}`;
 }
 
 export const MIND_MAP_TABS = ["chapters", "lessons", "saved"] as const;

@@ -11,8 +11,7 @@ import {
   type WriteWarmUpCardsParams,
   generateWarmUpCards,
 } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
-import { readCriteria } from "../plain-language-criterion";
-import { WARM_UP_CARDS_SCORE_CATEGORIES } from "./score-categories";
+import { WARM_UP_CARDS_CRITERIA } from "./criteria";
 import { TEST_CASES } from "./test-cases";
 
 type WarmUpCardsOutput = { cards: RawWarmUpCard[] };
@@ -55,7 +54,7 @@ const checkOutput: TaskCodeChecks = ({ output }) => {
 
 export const warmUpCardsTask: Task<OptionalCountry<WriteWarmUpCardsParams>, WarmUpCardsOutput> = {
   codeChecks: checkOutput,
-  criteria: readCriteria(WARM_UP_CARDS_SCORE_CATEGORIES),
+  criteria: WARM_UP_CARDS_CRITERIA,
   description:
     "Write about 10 guess cards (a question, 2 or 3 options with one right, a short reveal) a new learner plays while their plan is built: the shared validator, then a judge",
   generate: (input) => generateWarmUpCards({ ...input, country: input.country ?? null }),
@@ -76,13 +75,12 @@ export const warmUpCardsTask: Task<OptionalCountry<WriteWarmUpCardsParams>, Warm
     waits: "A learner waits during the goal build",
   },
   requiresAnswerKeyCheck: true,
-  score: ({ output, testCase }) =>
+  score: ({ criteria, output, testCase }) =>
     scoreWithCodeChecks({
       check: (value) => checkOutput({ output: value, testCase }),
+      criteria,
       output,
-      scoreCategories: WARM_UP_CARDS_SCORE_CATEGORIES,
       testCase,
     }),
-  scoreCategories: WARM_UP_CARDS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

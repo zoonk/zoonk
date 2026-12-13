@@ -1,35 +1,70 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
+import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { listCurrentUserSkills } from "../../learner/list-current-user-skills";
 import { countGoalMistakes } from "../../mistakes/count-goal-mistakes";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { loadStillNeededWork } from "../../preparation/_utils/load-still-needed-work";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import {
-  type GoalPreparationResult,
-  getGoalPreparation,
+  type PathGoalPreparationResult,
+  getPathGoalPreparation,
 } from "../../preparation/get-goal-preparation";
-import { type StillNeeded, buildStillNeeded } from "../../preparation/still-needed";
+import { buildPathStillNeeded } from "../../preparation/still-needed";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 
-type Preparation = Extract<GoalPreparationResult, { status: "ready" }>["preparation"];
-
-/** Estimated exam scores require a completed mock. */
-export type ProgressView = {
-  goal: Pick<Goal, "id" | "kind" | "title"> & { displayName: string; targetDate: string | null };
+export type PathProgressView = {
+  goal: Pick<Goal, "id" | "kind" | "title"> & { displayName: string };
   mistakes: { open: number };
-  /** Null for a quick explanation: one answer, not a goal to prepare for. */
-  preparation: Preparation | null;
-  stillNeeded: StillNeeded;
+  preparation: Extract<PathGoalPreparationResult, { status: "ready" }>["preparation"] | null;
+  stillNeeded: ReturnType<typeof buildPathStillNeeded>;
 };
 
-export type ProgressViewResult =
-  | { progress: ProgressView; status: "ready" }
-  | { status: "noGoal" | "notFound" | "unauthorized" };
+type PathStanding = Pick<PathProgressView, "preparation" | "stillNeeded">;
+type ProgressUnavailable = { status: "noGoal" | "notFound" | "unauthorized" };
 
-/** Requires ownership of the requested or default active goal. */
-export async function getProgressView(
+async function loadStanding(goal: Goal): Promise<PathStanding | null> {
+  const explain = goal.kind === "explain";
+
+  const [preparation, skills, saved] = await Promise.all([
+    explain ? null : getPathGoalPreparation(goal.id),
+    listCurrentUserSkills({ goalId: goal.id }),
+    readSavedPlan(goal.userId, goal.id),
+  ]);
+
+  if ((preparation && preparation.status !== "ready") || skills.status !== "ready") {
+    return null;
+  }
+
+  const graph = parsePlanGraph(saved?.graph);
+
+  return {
+    preparation: preparation?.status === "ready" ? preparation.preparation : null,
+    stillNeeded: buildPathStillNeeded({
+      goalKind: goal.kind,
+      skills: explain ? [] : skills.skills,
+      weights: new Map(graph.skills.map((skill) => [skill.skillId, skill.weight])),
+    }),
+  };
+}
+
+export async function getPathStanding(): Promise<
+  ProgressUnavailable | { standing: PathStanding; status: "ready" }
+> {
+  "use cache: private";
+
+  const resolved = await resolveViewGoal();
+
+  if (resolved.status !== "ready") {
+    return resolved;
+  }
+
+  const standing = await loadStanding(resolved.goal);
+
+  return standing ? { standing, status: "ready" } : { status: "notFound" };
+}
+
+export async function getPathProgressView(
   input: { goalId?: string } = {},
-): Promise<ProgressViewResult> {
+): Promise<ProgressUnavailable | { progress: PathProgressView; status: "ready" }> {
   "use cache: private";
 
   const resolved = await resolveViewGoal(input.goalId);
@@ -40,35 +75,20 @@ export async function getProgressView(
 
   const { goal } = resolved;
 
-  const isExplanation = goal.kind === "explain";
-
-  const [preparation, skills, mistakes, work] = await Promise.all([
-    isExplanation ? null : getGoalPreparation(goal.id),
-    listCurrentUserSkills({ goalId: goal.id }),
+  const [standing, mistakes] = await Promise.all([
+    loadStanding(goal),
     countGoalMistakes({ goalId: goal.id }),
-    loadStillNeededWork(goal),
   ]);
 
-  if ((preparation && preparation.status !== "ready") || skills.status !== "ready") {
+  if (!standing) {
     return { status: "notFound" };
   }
 
   return {
     progress: {
-      goal: {
-        displayName: goal.displayName,
-        id: goal.id,
-        kind: goal.kind,
-        targetDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
-        title: goal.title,
-      },
+      ...standing,
+      goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
       mistakes: { open: mistakes.status === "ready" ? mistakes.open : 0 },
-      preparation: preparation?.status === "ready" ? preparation.preparation : null,
-      stillNeeded: buildStillNeeded({
-        goalKind: goal.kind,
-        skills: isExplanation ? [] : skills.skills,
-        ...work,
-      }),
     },
     status: "ready",
   };

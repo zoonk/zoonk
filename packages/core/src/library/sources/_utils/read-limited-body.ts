@@ -10,11 +10,11 @@ async function readChunks({
   maxBytes: number;
   reader: ReadableStreamDefaultReader<Uint8Array>;
   size: number;
-}): Promise<Uint8Array[]> {
+}): Promise<void> {
   const part = await reader.read();
 
   if (part.done) {
-    return chunks;
+    return;
   }
 
   const nextSize = size + part.value.byteLength;
@@ -30,9 +30,11 @@ async function readChunks({
 }
 
 export async function readLimitedBody({
+  chunks = [],
   maxBytes,
   response,
 }: {
+  chunks?: Uint8Array[];
   maxBytes: number;
   response: Response;
 }): Promise<Uint8Array> {
@@ -42,7 +44,7 @@ export async function readLimitedBody({
     return new Uint8Array();
   }
 
-  const chunks = await readChunks({ chunks: [], maxBytes, reader, size: 0 });
+  await readChunks({ chunks, maxBytes, reader, size: 0 });
 
   return new Uint8Array(Buffer.concat(chunks));
 }

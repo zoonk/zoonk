@@ -26,7 +26,7 @@ struct MemoryUpdated: View {
           case .changedSince:
             FailureLine(
               message: LocalizedStringResource(
-                "Couldn't undo. It changed since.", table: "Settings"))
+                "Couldn't undo. It changed since.", table: "Settings"), reports: nil)
           case .failed, .undoing, nil:
             SentenceWithAction(
               Self.sentence(first, more: changes.count - 1),

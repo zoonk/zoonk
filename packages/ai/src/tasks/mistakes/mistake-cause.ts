@@ -8,11 +8,12 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./mistake-cause.prompt.md";
 
 /**
- * Claude Haiku 5.5 named all 23 causes on the mistake-cause eval at 1.4s p50; Luna 21 (7 Oct 2026).
+ * On 23 cases × 3 runs without reasoning (9 Dec 2026), Haiku 5.5 named all 69 causes at $0.04 per
+ * 1k, Flash Lite 68 at $0.20 and Luna 65 at $0.06. At its default reasoning Haiku named only 63.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.5-flash-lite"] as const;
+const fallbackModels = ["google/gemini-3.5-flash-lite", "openai/gpt-6-luna"] as const;
 
 /**
  * Only the causes that need judgment. Time and guess are measured by code before this task runs,

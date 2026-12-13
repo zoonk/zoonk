@@ -28,12 +28,18 @@ struct StoryEnd {
 /// silent, and that one opens on its last screen. A result's own page is the task's Done, and plays
 /// Done's sound as it first opens.
 struct Story: View {
+  @Environment(AppRouter.self) private var router
   @Environment(BuddyStore.self) private var buddyStore
   @Environment(CertificatesStore.self) private var certificates
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
+  @Environment(PushNotifications.self) private var notifications
   @Environment(SettingsStore.self) private var settings
+  @Environment(StudyRemindersStore.self) private var reminders
   @Environment(StudySessionStore.self) private var sessions
   @Environment(\.celebrates) private var celebrates
+  @Environment(\.openURL) private var openURL
+  @Environment(\.scenePhase) private var scenePhase
 
   let beats: [StoryBeat]
   var goalID: String?
@@ -63,7 +69,14 @@ struct Story: View {
   @State private var opened: Set<Int> = []
   @State private var certificateShown: CertificateCode?
   @State private var wearing = VisitRequest<MutationResult<Void>>()
-  @State private var glassesChosen = false
+  @State private var reminding = VisitRequest<PushSetup>()
+  @State private var keepingGoing = VisitRequest<Bool>()
+  /// The reminder asked about, as the learner set it. Once answered it stays: the time's binding
+  /// unwraps it, and SwiftUI reads that binding again as its screen leaves.
+  @State private var ask: ReminderAsk?
+  @State private var askAnswered = false
+  /// The last screen's choice was made, so the story's own last actions take its place.
+  @State private var lastChoiceMade = false
   /// Each glasses screen's choice, by its beat, so going back to it still shows it.
   @State private var worn: [String: Bool] = [:]
 
@@ -107,6 +120,7 @@ struct Story: View {
         guard self.position == nil else { return }
         self.position = start
         furthest = start.index
+        ask = live ? beats.lazy.compactMap(\.reminder).first.map(ReminderAsk.init) : nil
 
         if start.index != Self.opening {
           arrive(at: start.index, plays: live && openingSound)
@@ -120,7 +134,14 @@ struct Story: View {
       .onChange(of: last) { _, last in
         self.position = self.position?.limited(to: last)
       }
-      .onDisappear { wearing.leave() }
+      .onChange(of: scenePhase) { _, phase in
+        if phase == .active, reminding.outcome == .denied { recheckPermission() }
+      }
+      .onDisappear {
+        wearing.leave()
+        reminding.leave()
+        keepingGoing.leave()
+      }
       .sheet(item: $certificateShown) { certificate in
         CertificateSheet(code: certificate.id)
           .zoonkSheet()
@@ -157,59 +178,74 @@ struct Story: View {
   }
 
   private func beatScreen(_ beat: StoryBeat, index: Int, arrives: Bool) -> some View {
-    let glasses = glassesChoice(beat)
-    let note: BarNote?
-    if glasses != nil, case .failed = wearing.outcome {
-      note = BarNote(
-        LocalizedStringResource(
-          "That didn't save. Try again.", table: "Today", comment: "A change couldn't be saved"))
-    } else {
-      note = index == last && !hasEnd ? lastNote : nil
-    }
+    let choice = choice(beat)
+    let isLastBeat = index == last && !hasEnd
 
-    return PracticeTaskLayout(isResult: true, note: note, centersContent: true) {
-      StoryBeatScreen(beat: beat, facts: facts, arrives: arrives, worn: worn[beat.id])
-        .environment(\.celebrates, celebrates && arrives)
-        .id(beat.id)
-      if index == last, !hasEnd, let lastDetail {
+    return PracticeTaskLayout(
+      isResult: true, note: choiceNote(choice) ?? (isLastBeat ? lastNote : nil),
+      centersContent: !beat.startsAtTop
+    ) {
+      StoryBeatScreen(
+        beat: beat, facts: facts, arrives: arrives, worn: worn[beat.id],
+        ask: choice == .reminder ? Binding($ask) : nil
+      )
+      .environment(\.celebrates, celebrates && arrives)
+      .id(beat.id)
+      if isLastBeat, let lastDetail {
         lastDetail()
       }
     } actions: {
-      bar(beat, index: index, glasses: glasses)
+      bar(beat, index: index, choice: choice)
     }
     .taskProgressBar(dots(at: lead + index))
   }
 
   // MARK: - Bar
 
-  /// Back, the screen's own second action, then Continue or the story's last actions.
+  /// What a screen asks the learner, with "Not now" beside its yes.
+  fileprivate enum Choice: Equatable {
+    case glasses(BuddyGlasses)
+    case reminder
+    case nextLevel(NextLevelOffer)
+  }
+
+  private var isChoosing: Bool {
+    wearing.isRunning || reminding.isRunning || keepingGoing.isRunning
+  }
+
+  /// Back, the screen's own second action, then Continue, the story's last actions or the screen's
+  /// choice. The reminder and the next level are two buttons with words, so they have no Back.
   @ViewBuilder
-  private func bar(_ beat: StoryBeat, index: Int, glasses: BuddyGlasses?) -> some View {
+  private func bar(_ beat: StoryBeat, index: Int, choice: Choice?) -> some View {
     let isLast = index == last && !hasEnd
     let next = { index < last ? go(to: index + 1) : onDone() }
     // A story that ends on its own actions has no Continue to run after the choice: they take
     // its place.
-    let leave = isLast && lastActions != nil ? { glassesChosen = true } : next
+    let leave = isLast && lastActions != nil ? { lastChoiceMade = true } : next
 
     PracticeActionRow {
-      StepBackButton(
-        label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen")
-      ) {
-        go(to: index - 1)
+      if choice?.hasBack ?? true {
+        StepBackButton(
+          label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen")
+        ) {
+          go(to: index - 1)
+        }
+        .disabled(isChoosing || (index == 0 && !hasOpening))
       }
-      .disabled(wearing.isRunning || (index == 0 && !hasOpening))
 
-      if glasses != nil {
+      if let choice {
         PracticeSecondaryButton(
           title: LocalizedStringResource(
             "Not now", table: "Session",
-            comment: "Moves on from new glasses without putting them on the buddy"),
+            comment:
+              "Moves on from an offer after a task: new glasses for the buddy, a daily reminder or the next level of a finished goal."
+          ),
           icon: nil
         ) {
-          worn[beat.id] = false
+          decline(choice, on: beat)
           leave()
         }
-        .disabled(wearing.isRunning)
+        .disabled(isChoosing)
       }
 
       if let second = secondAction?(beat) {
@@ -226,25 +262,12 @@ struct Story: View {
         }
       }
 
-      if isLast, let lastActions, glasses == nil {
-        lastActions()
-      } else if let glasses {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Wear them", table: "Session",
-            comment:
-              "Puts the new glasses on the learner's buddy. The buddy wears them, not the learner."),
-          isBusy: wearing.isRunning
-        ) {
-          wearing.run {
-            await buddyStore.wear(glasses)
-          } then: { result in
-            if case .done = result {
-              worn[beat.id] = true
-              leave()
-            }
-          }
+      if let choice {
+        PracticeMainButton(title: choice.acceptTitle, isBusy: isChoosing) {
+          accept(choice, on: beat, then: leave)
         }
+      } else if isLast, let lastActions {
+        lastActions()
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(
@@ -255,21 +278,127 @@ struct Story: View {
     .id(beat.id)
   }
 
-  /// New glasses the learner can put on the buddy here, until they choose. Once they're on, going
-  /// back shows Continue, not the choice again.
-  private func glassesChoice(_ beat: StoryBeat) -> BuddyGlasses? {
-    guard !glassesChosen, worn[beat.id] != true, case .milestone(let milestone) = beat,
-      milestone.milestoneKind == "glasses",
-      let glasses = BuddyGlasses(rawValue: milestone.key), glasses != .unrecognized
-    else { return nil }
+  /// What the screen asks, until the learner answers. Once the glasses are on, or the reminder is
+  /// answered, going back shows Continue, not the choice again.
+  private func choice(_ beat: StoryBeat) -> Choice? {
+    guard !lastChoiceMade else { return nil }
 
-    return glasses
+    switch beat {
+    case .milestone(let milestone) where milestone.milestoneKind == "glasses":
+      guard worn[beat.id] != true, let glasses = BuddyGlasses(rawValue: milestone.key),
+        glasses != .unrecognized
+      else { return nil }
+
+      return .glasses(glasses)
+    case .week(let week) where week.reminder != nil && ask != nil && !askAnswered:
+      return .reminder
+    case .nextLevel(let beat) where live && beat.offer.isOneStep:
+      return .nextLevel(beat.offer)
+    default:
+      return nil
+    }
+  }
+
+  private func decline(_ choice: Choice, on beat: StoryBeat) {
+    switch choice {
+    case .glasses: worn[beat.id] = false
+    case .reminder: askAnswered = true
+    case .nextLevel: break
+    }
+  }
+
+  private func accept(_ choice: Choice, on beat: StoryBeat, then leave: @escaping () -> Void) {
+    switch choice {
+    case .glasses(let glasses):
+      wearing.run {
+        await buddyStore.wear(glasses)
+      } then: { result in
+        if case .done = result {
+          worn[beat.id] = true
+          leave()
+        }
+      }
+    case .reminder:
+      remind(then: leave)
+    case .nextLevel(let offer):
+      keepingGoing.run {
+        await offer.accept(plans: plans, learner: learner)
+      } then: { saved in
+        if saved == true {
+          router.popToRoots()
+          router.select(.today)
+        }
+      }
+    }
+  }
+
+  private func choiceNote(_ choice: Choice?) -> BarNote? {
+    switch choice {
+    case .glasses:
+      if case .failed = wearing.outcome { return Self.saveFailure }
+      return nil
+    case .nextLevel:
+      return keepingGoing.outcome == false ? Self.saveFailure : nil
+    case .reminder:
+      switch reminding.outcome {
+      case .denied:
+        return BarNote(
+          LocalizedStringResource(
+            "Notifications are off for Zoonk.", table: "Reminders",
+            comment: "The system blocks the app's notifications, so push reminders can't show"),
+          tone: .status,
+          action: BarNote.Action(
+            label: Text(
+              "Open Settings", tableName: "Reminders",
+              comment: "[system-settings] Opens the system's notification settings for the app")
+          ) {
+            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+              openURL(url)
+            }
+          })
+      case .failed: return Self.saveFailure
+      case .on, nil: return nil
+      }
+    case nil:
+      return nil
+    }
+  }
+
+  private static let saveFailure = BarNote(
+    LocalizedStringResource(
+      "That didn't save. Try again.", table: "Today", comment: "A change couldn't be saved"))
+
+  // MARK: - Reminder
+
+  /// The system asks for permission only here, after the learner's yes.
+  private func remind(then leave: @escaping () -> Void) {
+    guard let time = ask?.time else { return }
+
+    reminding.run {
+      await reminders.turnOnPush(at: time)
+    } then: { result in
+      if result == .on {
+        askAnswered = true
+        leave()
+      }
+    }
+  }
+
+  /// Back from Settings with notifications allowed, the note that they're off goes.
+  private func recheckPermission() {
+    Task {
+      if await notifications.isAuthorized(), reminding.outcome == .denied {
+        reminding.outcome = nil
+      }
+    }
   }
 
   // MARK: - Walk
 
   private func go(to index: Int) {
     wearing.leave()
+    reminding.leave()
+    keepingGoing.leave()
     let fresh = live && index > furthest
     furthest = max(furthest, index)
     position = Position(index: index, arrives: fresh)
@@ -303,9 +432,46 @@ struct Story: View {
       Task { await sessions.markShown(milestone.milestone) }
     case .certificate(let certificate) where certificate.shownAt == nil:
       certificates.closeMoments([certificate.code])
+    case .week where ask != nil:
+      Task { await reminders.claimOffer() }
     default:
       break
     }
+  }
+}
+
+extension Story.Choice {
+  fileprivate var hasBack: Bool {
+    if case .glasses = self { true } else { false }
+  }
+
+  fileprivate var acceptTitle: LocalizedStringResource {
+    switch self {
+    case .glasses:
+      LocalizedStringResource(
+        "Wear them", table: "Session",
+        comment:
+          "Puts the new glasses on the learner's buddy. The buddy wears them, not the learner.")
+    case .nextLevel:
+      LocalizedStringResource(
+        "Keep going", table: "Session",
+        comment: "Starts the next level of a goal the learner finished.")
+    case .reminder:
+      LocalizedStringResource(
+        "Remind me", table: "Session",
+        comment: "Turns on a daily study reminder at the time shown above.")
+    }
+  }
+}
+
+extension StoryBeat {
+  fileprivate var reminder: Week.Reminder? {
+    if case .week(let week) = self { week.reminder } else { nil }
+  }
+
+  /// Its line stands under the header and its words start the column, as Up next's.
+  fileprivate var startsAtTop: Bool {
+    if case .nextLevel = self { true } else { false }
   }
 }
 

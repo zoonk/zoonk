@@ -66,7 +66,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.api.models.PlanPhase
+import com.zoonk.api.models.PathPhase
 
 /**
  * One way to start (main's `TestOfferCard`): a test with its kind's mark, the most it asks and its minutes as the
@@ -206,17 +206,13 @@ internal fun placementKnownLine(lessons: Int): String =
 
 /** A result's next lesson, under "Up next", until an Undo puts the skipped lessons back. */
 @Composable
-internal fun UpNext(
-    title: String,
-    minutes: Int? = null,
-) {
+internal fun UpNext(title: String) {
     ListRow(
         headline = { Text(title) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         highlighted = true,
         leading = { StatusMark(MarkStatus.Next) },
         supporting = { Text(stringResource(R.string.placementtest_up_next)) },
-        meta = minutes?.let { { Text(formatMinutes(it, currentLocale())) } },
     )
 }
 
@@ -277,7 +273,7 @@ internal fun ColumnScope.PlacementResult(
             ?.chapters
             ?.indexOfFirst { it.start }
             ?.takeIf { it >= 0 }
-    val place = (result.chapter ?: start?.let { phaseKindName(PlanPhase.Kind.LEARN, it + 1) }).takeUnless { undone }
+    val place = (result.chapter ?: start?.let { phaseKindName(PathPhase.Kind.LEARN, it + 1) }).takeUnless { undone }
     val course = result.course.takeUnless { undone }
     SetupContent {
         // Where the learner starts, with its line and what was skipped, reads as one group; the next lesson is a step apart.
@@ -298,7 +294,7 @@ internal fun ColumnScope.PlacementResult(
             // With no start left to name, the title already says how many were skipped.
             course?.let { SkippedCaption(if (place != null) result.lessonsSkipped else 0) { CourseLine(it) } }
         }
-        course?.let { result.nextLesson?.let { title -> UpNext(title, result.nextMinutes) } }
+        course?.let { result.nextLesson?.let { title -> UpNext(title) } }
         onRetake?.let {
             LinkButton(
                 stringResource(R.string.placementtest_take_test_again),

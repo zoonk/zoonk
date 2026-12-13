@@ -1,9 +1,3 @@
-{
-  "model": "openai/gpt-6-luna",
-  "pipeline": [
-    "openai/gpt-6-luna"
-  ],
-  "reasoning": "provider-default",
-  "settingsHash": "adeb279450659f4d632ee5f4207f8f4ef19c8dd6623746b00ce0e4bd40ae2b74",
-  "systemPromptHash": "c1648f39e7a60ae9b93cd92822c385dc403be619aacb56af32feb314cb89fd84"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a03d5a9fefe0760317cdc8ec9d63fee788272f574a6a585c995945c8339928a9
+size 291

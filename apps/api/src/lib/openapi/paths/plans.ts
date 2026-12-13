@@ -1,11 +1,11 @@
-import { goalSchema } from "@zoonk/core/goals/goal-view-schema";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
-import { planChangeInputSchema } from "@zoonk/core/plans/plan-contract";
-import { planChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
-import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
+import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
+import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
 import { contentWritingResponse } from "../schemas/content-writing";
+import { goalResponseSchema } from "../schemas/goals";
 import {
   goalPathParamsSchema,
   planChangePathParamsSchema,
@@ -39,7 +39,7 @@ export const planPaths = {
   "/goals/{goalId}/plan": {
     get: {
       description:
-        "The plan at every zoom level: each phase with the current one chapter by chapter, this week day by day, the status (the learner's pace against the plan: keeping pace, ahead, a bit behind with the fix, or needs adjusting), the estimate and its pace, what the learner's own time covers (the time that covers everything is asked for with `POST /goals/{goalId}/plan/time-to-cover`), the areas to focus on or skip, and recent changes with proposals waiting for an OK. Free exam plans mark mocks and days past the first week as Plus.",
+        "The learning path by phase, including chapter progress, the next lesson, areas of study and changes awaiting a decision.",
       operationId: "getGoalPlan",
       requestParams: { path: goalPathParamsSchema },
       responses: {
@@ -57,10 +57,10 @@ export const planPaths = {
   "/goals/{goalId}/plan/changes": {
     post: {
       description:
-        "Applies a change the learner made in the plan: daily time, a weekday's time or a rest day, a light week, the date, areas to focus on (more time and depth, starting right away), skip or bring back, areas to start past their basics, optional exam strategy, or steering. It re-plans from today and can be undone, and the server prepares the lessons it brings in soon. A change that wouldn't do what it asks isn't saved and answers `unchanged` with the reason: exam strategy the plan already holds (`setExtras`), focusing on subjects that would move nothing, or more or less of some subjects (`focusAreas`, `reduceAreas`) that would do the opposite in the plan the learner sees.",
+        "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next sets.",
       operationId: "createPlanChange",
       requestBody: {
-        content: { "application/json": { schema: planChangeInputSchema } },
+        content: { "application/json": { schema: pathChangeInputSchema } },
         required: true,
       },
       requestParams: { path: goalPathParamsSchema },
@@ -81,17 +81,17 @@ export const planPaths = {
   "/goals/{goalId}/plan/changes/{changeId}": {
     post: {
       description:
-        "The learner's answer to a change: applied or declined for a proposal, undone for the latest applied edit or a test-out (while the plan is still as it left it), or seen for an applied change the learner has acknowledged. Applying a proposal sends the `quote` the learner saw and works the change out against the plan as it is today first: when that differs from the `effect` it had, or `quote` isn't the change's current one (another app or a retried request already got today's numbers), nothing is applied and the answer is the change still `proposed`, with today's `effect` and `quote`, for the learner to answer again. Applying or undoing a change prepares the lessons it brings in soon on the server; ask for nothing after it. 409 when the change was already answered or the plan moved on.",
+        "Accepts, declines or undoes a change. An acceptance includes the quote for the effect the learner saw. If the effect has since changed, the response returns the current proposal for another decision. A change that is no longer available returns 409.",
       operationId: "decidePlanChange",
       requestBody: {
-        content: { "application/json": { schema: planChangeDecisionInputSchema } },
+        content: { "application/json": { schema: pathChangeDecisionInputSchema } },
         required: true,
       },
       requestParams: { path: planChangePathParamsSchema },
       responses: {
         ...planErrors,
         "200": {
-          content: { "application/json": { schema: planChangeSchema } },
+          content: { "application/json": { schema: pathChangeViewSchema } },
           description: "The change",
         },
         "409": conflictResponse,
@@ -129,7 +129,7 @@ export const planPaths = {
   "/goals/{goalId}/plan/tool-choices": {
     post: {
       description:
-        "The learner's answer about one or more of the plan's tools: they have it, they'll set it up on their device, or they'll go without (examples only, no practice on their own computer). Setting a tool up adds a short setup lesson for that tool and device right before the first chapter that uses it; a setup lesson nobody has needed yet answers 202 with the run writing it, nothing applied: follow it, then send the same choice again. Any other answer takes back a setup lesson an earlier answer added. It re-plans from today and can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason unknownTool when a tool isn't in the plan.",
+        "The learner's answer about one or more of the plan's tools: they have it, they'll set it up on their device, or they'll go without (examples only, no practice on their own computer). Setting a tool up adds a short setup lesson for that tool and device right before the first chapter that uses it; a setup lesson nobody has needed yet answers 202 with the run writing it, nothing applied: follow it, then send the same choice again. Any other answer takes back a setup lesson an earlier answer added. The choice can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason unknownTool when a tool isn't in the plan.",
       operationId: "createPlanToolChoice",
       requestBody: {
         content: { "application/json": { schema: planToolChoiceInputSchema } },
@@ -173,21 +173,25 @@ export const planPaths = {
   "/plan-links/{planId}/goals": {
     post: {
       description:
-        "Starts the viewer's own goal from a plan link: the same kind, subject and exam, and the plan's public structure planned at the viewer's time. A new goal's run starts writing ahead what its plan needs (placement's questions, the first lessons); follow it through GET /goals/{goalId}/onboarding (`generationId`), or POST /goals/{goalId}/generations when it didn't start. Guests can start one. The owner gets their goal back (200). 422 PLAN_LINK_TITLE_REQUIRED when the plan has no public subject and no title was sent.",
+        "Starts a goal from a shared plan’s public outline. The owner receives their existing goal. For an exam, targetDate sets the exam date. A link without a public subject requires a title. The new goal’s preparation run is available on its onboarding view.",
       operationId: "createGoalFromPlanLink",
       requestBody: {
-        content: { "application/json": { schema: planLinkStartInputSchema } },
+        content: {
+          "application/json": {
+            schema: pathLinkStartInputSchema.meta({ id: "PlanLinkStartInput" }),
+          },
+        },
         required: true,
       },
       requestParams: { path: planLinkPathParamsSchema },
       responses: {
         ...planErrors,
         "200": {
-          content: { "application/json": { schema: goalSchema } },
+          content: { "application/json": { schema: goalResponseSchema } },
           description: "The owner's goal",
         },
         "201": {
-          content: { "application/json": { schema: goalSchema } },
+          content: { "application/json": { schema: goalResponseSchema } },
           description: "The new goal",
         },
         "403": guestRefusalResponse,

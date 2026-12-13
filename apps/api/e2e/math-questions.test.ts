@@ -7,7 +7,6 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import {
-  startedStudyBlockResponseSchema,
   studyAnswerFeedbackResponseSchema,
   studyBlockDetailResponseSchema,
 } from "../src/lib/openapi/schemas/study-sessions";
@@ -76,14 +75,11 @@ test.describe("Math problems over the study sessions API", () => {
       payload: { itemIds: [item.id], skillIds: [skill.id] },
       position: 0,
       sessionId: session.id,
+      startedAt: new Date(),
+      status: "active",
     });
 
     const blockPath = `/v1/study-sessions/${session.id}/blocks/${block.id}`;
-
-    await readBody({
-      response: await api.post(`${blockPath}/starts`, { data: {} }),
-      schema: startedStudyBlockResponseSchema,
-    });
 
     const detail = await readBody({
       response: await api.get(blockPath),

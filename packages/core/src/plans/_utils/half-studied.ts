@@ -1,5 +1,5 @@
 import { type PlanItem } from "@zoonk/db";
-import { isStandIn } from "../planner/plan-item-rules";
+import { isStandIn } from "../path/plan-item-rules";
 import { countLessons } from "./stand-in-lessons";
 
 /** A written lesson the plan counts, the chapter it's placed in, and the plan's graph skills it teaches. */
@@ -29,7 +29,7 @@ type StudiedItem = Pick<
 
 /**
  * Each written lesson counts once however many skills it teaches, so a re-plan that shares lessons
- * out among skills again, a test-out or a dated plan's cuts can't change the size.
+ * out among skills again, a test-out or the plan's cuts can't change the size.
  */
 export function measureStudied({
   items,

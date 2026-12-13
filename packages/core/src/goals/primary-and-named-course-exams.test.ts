@@ -6,7 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { MASTERY_LEVELS } from "../library/courses/course-levels";
-import { startCourseGoal } from "./start-course-goal";
+import { startCoursePath } from "./start-course-goal";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -90,8 +90,8 @@ describe("an exam course one exam owns and another names", () => {
     const [{ exams, shared }, user] = await Promise.all([primaryAndNamedCourse(), userFixture()]);
     mockSession(user.id);
 
-    await expect(startCourseGoal({ courseId: shared.id, input: {} })).resolves.toMatchObject({
-      goal: { examBlueprintId: exams[0]!.id, kind: "exam", targetDate: "2020-10-11" },
+    await expect(startCoursePath({ courseId: shared.id, input: {} })).resolves.toMatchObject({
+      goal: { examBlueprintId: exams[0]!.id, examDate: "2020-10-11", kind: "exam" },
       status: "created",
     });
   });

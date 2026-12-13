@@ -4,6 +4,8 @@
     <string name="tutor_ask">Ask %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Ask for help</string>
+    <!-- What the dot on the lesson Ask button offers after two misses. -->
+    <string name="tutor_offer_simpler">%1$s can explain this another way.</string>
     <string name="tutor_ask_chapter">Ask %1$s about this chapter</string>
     <string name="tutor_ask_mock">Ask %1$s about this mock exam</string>
     <string name="tutor_ask_plan">Ask %1$s about your plan</string>
@@ -32,6 +34,10 @@
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">About “%1$s”</string>
     <string name="tutor_quote_answer">About your answer to “%1$s”</string>
+    <!-- %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_picked">You picked %1$s on “%2$s”</string>
+    <!-- %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt. -->
+    <string name="tutor_quote_wrote">You wrote %1$s on “%2$s”</string>
 
 
     <string name="tutor_about_answer">About your answer</string>
@@ -77,7 +83,6 @@
     <string name="tutor_suggest_chapter">What will I be able to do after this chapter?</string>
     <string name="tutor_suggest_mock_practice">What should I practice first?</string>
     <string name="tutor_suggest_mock_missed">Why did I miss these questions?</string>
-    <string name="tutor_suggest_plan_today">Why am I studying this today?</string>
     <string name="tutor_suggest_plan_next">What comes next?</string>
     <string name="tutor_suggest_subject_left">What\'s left to study here?</string>
     <string name="tutor_suggest_subject_cover">Does my plan cover all of it?</string>
@@ -126,17 +131,16 @@
     <string name="tutor_offer_call_with">A short call out loud with %1$s, %2$s.</string>
     <string name="tutor_offer_call">A short call out loud, at your level.</string>
     <string name="tutor_offer_mock">Take a mock exam</string>
-    <string name="tutor_offer_mock_description">Whenever you want: a full exam day or half a day</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
-    <string name="tutor_offer_mock_by_subject">Whenever you want: a full exam day, half a day or one subject</string>
+    <string name="tutor_offer_mock_description">The full exam</string>
+    <string name="tutor_offer_mock_by_subject">The full exam or one subject</string>
     <string name="tutor_offer_mock_gate">Mock exams need a subscription</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">Practiced every week in your plan, each draft graded.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">Practiced every other week in your plan, each draft graded.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Practiced every %d lesson in your plan, each draft graded.</item>
+        <item quantity="other">Practiced every %d lessons in your plan, each draft graded.</item>
+    </plurals>
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Practiced in the final weeks before the exam, each draft graded.</string>
-    <string name="tutor_offer_essay_gate">Essay practice needs a subscription</string>
     <string name="tutor_offer_mistakes">Mistakes notebook</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="one">%d mistake to fix, with practice that brings it back.</item>

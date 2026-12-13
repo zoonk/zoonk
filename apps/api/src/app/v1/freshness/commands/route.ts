@@ -50,4 +50,4 @@ async function sendFreshnessCommand(request: NextRequest) {
   return NextResponse.json({ status: "started" });
 }
 
-export const POST = withApiErrorBoundary(sendFreshnessCommand);
+export const POST = withApiErrorBoundary("/v1/freshness/commands", sendFreshnessCommand);

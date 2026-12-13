@@ -1,5 +1,6 @@
 "use client";
 
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
 import dynamic from "next/dynamic";
 
@@ -31,4 +32,8 @@ export function LearnMessages({
       {children}
     </Provider>
   );
+}
+
+export function InheritedLearnMessages({ children }: { children: React.ReactNode }) {
+  return <LearnMessages locale={useAppLocale()}>{children}</LearnMessages>;
 }

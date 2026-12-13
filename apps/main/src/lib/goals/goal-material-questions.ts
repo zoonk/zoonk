@@ -3,7 +3,8 @@
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type MaterialQuestionOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
-import { getUsageRefusal } from "@zoonk/player/questions/lesson-question-usage";
+import { type getUsageRefusal } from "@zoonk/player/questions/lesson-question-refusal";
+import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { isJsonObject } from "@zoonk/utils/json";
 import { postFromBrowser } from "../api/browser-api";
@@ -15,7 +16,13 @@ function isAnswer(body: unknown): body is MaterialQuestionAnswer {
   return isJsonObject(body) && typeof body.answer === "string" && Array.isArray(body.citations);
 }
 
-async function toOutcome(response: Response): Promise<MaterialQuestionOutcome> {
+async function toOutcome({
+  readRefusal,
+  response,
+}: {
+  readRefusal: typeof getUsageRefusal | undefined;
+  response: Response;
+}): Promise<MaterialQuestionOutcome> {
   const body: unknown = await response.json().catch(() => null);
 
   if (response.ok && isAnswer(body)) {
@@ -26,7 +33,7 @@ async function toOutcome(response: Response): Promise<MaterialQuestionOutcome> {
     return { status: "reading" };
   }
 
-  const refusal = getUsageRefusal(body);
+  const refusal = readRefusal?.(body);
 
   if (refusal?.kind === "slowDown") {
     return { status: "slowDown" };
@@ -48,6 +55,12 @@ export async function askMaterialQuestion(input: {
   question: string;
   sourceIds: string[];
 }): Promise<MaterialQuestionOutcome> {
-  const response = await postFromBrowser({ body: input, path: "/v1/material-questions" });
-  return response ? toOutcome(response) : { status: "failed" };
+  const [response, { data: refusals }] = await Promise.all([
+    postFromBrowser({ body: input, path: "/v1/material-questions" }),
+    safeAsync(() => import("@zoonk/player/questions/lesson-question-refusal")),
+  ]);
+
+  return response
+    ? toOutcome({ readRefusal: refusals?.getUsageRefusal, response })
+    : { status: "failed" };
 }

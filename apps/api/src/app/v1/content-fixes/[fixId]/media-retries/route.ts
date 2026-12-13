@@ -27,4 +27,7 @@ async function createMediaRetry(
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(createMediaRetry);
+export const POST = withApiErrorBoundary(
+  "/v1/content-fixes/[fixId]/media-retries",
+  createMediaRetry,
+);

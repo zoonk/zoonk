@@ -20,16 +20,12 @@ const FIRST_REPEAT_POINTS = 1;
 export const BRAIN_POWER_BONUS = {
   capsuleOpened: 5,
   finalBoss: 800,
-  fullMeal: 50,
   lessonFinished: 10,
   phaseBoss: 500,
   skillMastered: 25,
   skillSolid: 10,
   weeklyChallenge: 300,
 } as const;
-
-/** After the day's session, extra practice earns at most this much Brain Power a day. */
-const EXTRA_PRACTICE_DAILY_CAP = 40;
 
 const EXPECTED_ACCURACY = 0.8;
 const EXPECTED_HYPERDRIVE = 3;
@@ -166,17 +162,6 @@ export function getOutcomeBonus(outcome: BlockOutcome): number {
     outcome.skillsMastered * BRAIN_POWER_BONUS.skillMastered +
     getCheckpointBonus(outcome.checkpoint)
   );
-}
-
-/** Applies the remaining daily cap across all extra-practice blocks. */
-export function capExtraPractice({
-  earned,
-  earnedToday,
-}: {
-  earned: number;
-  earnedToday: number;
-}): number {
-  return Math.max(0, Math.min(earned, EXTRA_PRACTICE_DAILY_CAP - earnedToday));
 }
 
 /** Estimates assume most answers right and average Hyperdrive; boss tiles include the win bonus conditionally. */

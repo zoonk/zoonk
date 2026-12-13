@@ -24,4 +24,4 @@ async function updateOwnLevel(
   return NextResponse.json(result.ownLevel);
 }
 
-export const POST = withApiErrorBoundary(updateOwnLevel);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/own-level", updateOwnLevel);

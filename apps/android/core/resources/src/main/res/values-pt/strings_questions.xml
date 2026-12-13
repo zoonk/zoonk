@@ -34,7 +34,6 @@
   "questions_pick_count": "863b0475d69fede971d2f0eee1c6fa84e088952d4b2ee41533dd77342980a50d",
   "questions_place_right": "71968d44b7cd4a7e0c1ac506921de3934f5a69af0cec5c09547c27e367cec01e",
   "questions_place_wrong": "20de412472a81696e160d0cef8b1833d22536ea5a2bcc2b7ea286f3990dbac59",
-  "questions_placement_note": "a7c99836d2bfdcc84fc32b59d6c20b7bd40916081f23c998797a600076e5c5b7",
   "questions_quoted_source": "c2513b3cf47c2601981b3f96b3e31ede1349c4ca5144cca420801df5eff8c260",
   "questions_read_again": "03e35336b3ebbe43047ff9acda2f3dcb08892638c4d8624d9511b6dea0b00270",
   "questions_result": "062e76836c422c5dbe4995293e30c49be647430dfeaa18c695b528a96e46f9fc",
@@ -111,7 +110,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Pergunta %1$d de %2$d sobre este gráfico</string>
     <string name="questions_set_place_map">Questão %1$d de %2$d neste mapa</string>
     <string name="questions_set_place_text">Pergunta %1$d de %2$d sobre este texto</string>
-    <string name="questions_placement_note">Ajustando seu plano. Um erro aqui nunca é salvo no caderno de erros.</string>
     <string name="questions_quoted_source">Questão de prova anterior · %1$s</string>
     <string name="questions_drill_spot_the_trap">Tem uma pegadinha aqui. Encontre ela antes de responder.</string>
     <string name="questions_drill_no_guessing">Responda só quando tiver certeza. Tudo bem dizer que não tem certeza.</string>

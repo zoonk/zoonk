@@ -27,6 +27,13 @@ enum class BuddyGlasses(
     CatEye("catEye"),
     Retro("retro"),
     Monocle("monocle"),
+    Diamond("diamond"),
+    Heart("heart"),
+    Shutter("shutter"),
+    HalfMoon("halfMoon"),
+    Goggles("goggles"),
+    Hexagon("hexagon"),
+    FlipUp("flipUp"),
     ;
 
     companion object {

@@ -10,7 +10,7 @@ import {
   writingUnitSchema,
 } from "../exams/essays/writing-contract";
 import { writtenPartPointsSchema } from "../exams/scoring/written-points-contract";
-import { WRITTEN_CADENCES } from "./planner/plan-state";
+import { WRITTEN_CADENCES } from "./path/plan-state";
 
 const writtenSubjectSchema = z.object({
   answers: z.array(
@@ -68,14 +68,20 @@ export const writtenPracticeSchema = z
       .enum(WRITTEN_CADENCES)
       .meta({
         description:
-          "weekly (the default: spaced practice), biweekly (every other calendar week from the plan's first, and the final stretch) or finalWeeks (only the final weeks before the exam). Change it with a setWrittenCadence plan operation",
+          "How often the written tests come up between lesson sets: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation",
       }),
     finalWeeksFrom: z.iso
       .date()
       .nullable()
       .meta({
         description:
-          "The first day of the final weeks, when that choice applies; null when the plan has no date or is all final weeks, so finalWeeks isn't offered",
+          "The first day of the final weeks before the exam; null when the exam has no date, so finalWeeks isn't offered",
+      }),
+    lessonsBetween: z
+      .object({ biweekly: z.int().positive(), weekly: z.int().positive() })
+      .meta({
+        description:
+          "About how many lessons apart the written tests come up with each spaced cadence, as a learner counts lessons",
       }),
     parts: z
       .array(z.string())

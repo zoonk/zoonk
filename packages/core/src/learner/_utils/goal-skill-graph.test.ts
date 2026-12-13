@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -7,7 +8,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import { loadItemSkillRows } from "./plan-library-rows";
+import { readItemSkillRows } from "./plan-library-rows";
 
 function sortIds(ids: readonly string[]): string[] {
   return ids.toSorted((a, b) => a.localeCompare(b));
@@ -32,7 +33,7 @@ async function lessonInChapter(title: string) {
   return { chapterId: chapter.id, lessonId: lesson.id };
 }
 
-describe(loadItemSkillRows, () => {
+describe(readItemSkillRows, () => {
   it("lists lessons' skills linked at one instant by skill id, whatever order the database returns", async () => {
     freezeClock();
 
@@ -46,10 +47,10 @@ describe(loadItemSkillRows, () => {
     await lessonSkillFixture({ lessonId: lowerLesson ?? "", skillId: skills.higher });
     await lessonSkillFixture({ lessonId: higherLesson ?? "", skillId: skills.lower });
 
-    const rows = await loadItemSkillRows({
-      chapterIds: [],
-      lessonIds: [lowerLesson ?? "", higherLesson ?? ""],
-    });
+    const rows = await readItemSkillRows(
+      { chapterIds: [], lessonIds: [lowerLesson ?? "", higherLesson ?? ""] },
+      prisma,
+    );
 
     expect(rows.lessonSkills.map((row) => row.skillId)).toStrictEqual([
       skills.lower,
@@ -68,7 +69,7 @@ describe(loadItemSkillRows, () => {
     await lessonSkillFixture({ lessonId, skillId: skills.higher });
     await lessonSkillFixture({ lessonId, skillId: skills.lower });
 
-    const rows = await loadItemSkillRows({ chapterIds: [chapterId], lessonIds: [] });
+    const rows = await readItemSkillRows({ chapterIds: [chapterId], lessonIds: [] }, prisma);
 
     expect(
       rows.chapterLessons.flatMap((row) => row.lesson.skills.map((skill) => skill.skillId)),
@@ -87,7 +88,10 @@ describe(loadItemSkillRows, () => {
     vi.setSystemTime(Date.now() + 1000);
     await lessonSkillFixture({ lessonId, skillId: skills.lower });
 
-    const rows = await loadItemSkillRows({ chapterIds: [chapterId], lessonIds: [lessonId] });
+    const rows = await readItemSkillRows(
+      { chapterIds: [chapterId], lessonIds: [lessonId] },
+      prisma,
+    );
 
     expect({
       byChapter: rows.chapterLessons.flatMap((row) =>

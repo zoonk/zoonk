@@ -24,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
       ...getSitemapUrls("courses"),
       ...getSitemapUrls("library-chapters"),
       ...getSitemapUrls("library-lessons"),
+      ...getSitemapUrls("mind-maps"),
     ],
   };
 }

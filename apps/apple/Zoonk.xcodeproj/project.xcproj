@@ -29,19 +29,19 @@
       "kind": "remote",
       "repository": "https://github.com/PostHog/posthog-ios",
       "version": {
-        "up-to-next-major-version": "4.2.9",
+        "up-to-next-major-version": "4.5.5",
       },
     }, {
       "kind": "remote",
       "repository": "https://github.com/getsentry/sentry-cocoa",
       "version": {
-        "up-to-next-major-version": "9.36.1",
+        "up-to-next-major-version": "9.37.0",
       },
     }, {
       "kind": "remote",
       "repository": "https://github.com/stasel/WebRTC",
       "version": {
-        "up-to-next-major-version": "158.0.0",
+        "up-to-next-major-version": "159.0.0",
       },
     }, {
       "kind": "local",
@@ -131,10 +131,10 @@
         "resources",
         {
           "kind": "script",
-          "name": "Stamp Debug Build",
+          "name": "Finish String Extraction Record",
           "run-on-every-build": true,
           "shell": "/bin/sh",
-          "script": "scripts/stamp-debug-build.sh",
+          "script": "scripts/finish-string-extraction.sh",
         },
         {
           "kind": "script",
@@ -279,6 +279,7 @@
         "GENERATE_INFOPLIST_FILE": "YES",
         "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
         "MARKETING_VERSION": "1.0",
+        "OTHER_SWIFT_FLAGS": "$(inherited) -Xcc -Wno-error=deprecated-declarations",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Debug]": "com.zoonk.dev.ZoonkUITests",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Release]": "com.zoonk.ZoonkUITests",
         "PRODUCT_NAME": "$(TARGET_NAME)",
@@ -358,6 +359,7 @@
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG $(inherited)",
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
+    "SWIFT_TREAT_WARNINGS_AS_ERRORS": "$(ZOONK_WARNINGS_AS_ERRORS)",
   },
   "last-upgrade": "27.0",
   "last-swift-update": "26.6",

@@ -8,17 +8,9 @@ export type MemoryInsightExpected = {
   /** Words the message must not use, such as a 24-hour time in US English. */
   avoids?: string[];
   languageWords?: string[];
-  skill?: number;
-  sizeWords?: string[];
-  wrongSizeWords?: string[];
 };
 
 type InsightCase = TestCase<MemoryInsightExpected, MemoryInsightParams>;
-
-type InsightSkill = MemoryInsightParams["skills"][number];
-
-const ALL_KINDS: MemoryInsightParams["kinds"] = ["tip", "planChange"];
-const NO_PLAN_CHANGE: MemoryInsightParams["kinds"] = ["tip"];
 
 const FACTS: MemoryInsightParams["facts"] = [
   { category: "goals", statement: "Wants Law at a public university" },
@@ -59,131 +51,20 @@ const FLAT = [
   "Studied on 5 of the last 7 days, 30 minutes a day on average; the plan asks for 30.",
 ].join("\n");
 
-const PT_WEAK_SKILL = [
-  "Answers in the last 7 days: 52 on 4 days, 75% right.",
-  "Skills with the most trouble:",
-  "- Regra de três: 5 of 14 right, 7 mistakes (5 content gap, 2 misread the question)",
-  "Recent mistakes on Regra de três:",
-  '- "Se 3 pedreiros levam 12 dias, quantos dias levam 6 pedreiros?": answered "24", right answer "6"',
-  '- "Se 4 cadernos custam R$ 20, quanto custam 10?": answered "40", right answer "50"',
-  "Studied on 4 of the last 7 days, 25 minutes a day on average; the plan asks for 30.",
-].join("\n");
-
-const FRACTIONS_LESSON: InsightSkill = {
-  chapter: null,
-  covers: ["Fractions as percentages"],
-  lessons: 1,
-  name: "Fractions as percentages",
-  prepares: "Percentages",
-};
-
-const FRACTIONS_FEW: InsightSkill = {
-  chapter: null,
-  covers: ["Equivalent fractions", "Simplifying fractions", "Fractions as percentages"],
-  lessons: 3,
-  name: "Fractions as percentages",
-  prepares: "Percentages",
-};
-
-const FRACTIONS_CHAPTER: InsightSkill = {
-  chapter: "Working with fractions",
-  covers: [
-    "What fractions are",
-    "Equivalent fractions",
-    "Simplifying fractions",
-    "Comparing fractions",
-    "Fractions as decimals",
-    "Fractions as percentages",
-  ],
-  lessons: 7,
-  name: "Fractions as percentages",
-  prepares: "Percentages",
-};
-
-const DECIMALS_LESSON: InsightSkill = {
-  chapter: null,
-  covers: ["Rounding decimals"],
-  lessons: 1,
-  name: "Rounding decimals",
-  prepares: "Percentages",
-};
-
-const PT_PROPORTION_LESSON: InsightSkill = {
-  chapter: null,
-  covers: ["Grandezas direta e inversamente proporcionais"],
-  lessons: 1,
-  name: "Grandezas direta e inversamente proporcionais",
-  prepares: "Regra de três",
-};
-
-const PT_PROPORTION_FEW: InsightSkill = {
-  chapter: null,
-  covers: ["Razão", "Proporção", "Grandezas direta e inversamente proporcionais"],
-  lessons: 3,
-  name: "Grandezas direta e inversamente proporcionais",
-  prepares: "Regra de três",
-};
-
-const PT_FRACTIONS_CHAPTER: InsightSkill = {
-  chapter: "Frações no dia a dia",
-  covers: [
-    "O que é uma fração",
-    "Frações equivalentes",
-    "Simplificação de frações",
-    "Frações e porcentagens",
-  ],
-  lessons: 6,
-  name: "Frações e porcentagens",
-  prepares: "Porcentagem",
-};
-
-const PT_PERCENT_WEAK_SKILL = [
-  "Answers in the last 7 days: 60 on 5 days, 72% right.",
-  "Skills with the most trouble:",
-  "- Porcentagem: 8 of 20 right, 11 mistakes (9 content gap, 2 guessed)",
-  "Recent mistakes on Porcentagem:",
-  '- "Quanto é 3/4 em porcentagem?": answered "34%", right answer "75%"',
-  '- "Escreva 2/5 como porcentagem": answered "25%", right answer "40%"',
-  '- "Um produto de R$ 80 tem desconto de 1/4. Qual a porcentagem do desconto?": answered "14%", right answer "25%"',
-  "Studied on 5 of the last 7 days, 28 minutes a day on average; the plan asks for 30.",
-].join("\n");
-
-const EN_FEW_WORDS = ["few", "3 short lessons", "three", "3 lessons"];
-const PT_FEW_WORDS = ["algumas", "3 aulas", "tres", "3 licoes", "poucas"];
-
-const EN_ONE_LESSON_WORDS = ["a lesson", "one lesson", "a short lesson", "a 3-minute lesson"];
-const PT_ONE_LESSON_WORDS = ["uma aula", "uma licao", "uma so aula"];
-const EN_BIGGER_WORDS = ["few", "chapter"];
-const PT_BIGGER_WORDS = ["algumas", "capitulo"];
-
 function insightCase({
   expected,
   facts = FACTS,
   goal = "ENEM 2026",
   id,
-  kinds,
   language = "en",
   recentInsights = [],
   signals,
-  skills = [],
 }: Partial<MemoryInsightParams> & {
   expected: MemoryInsightExpected;
   id: string;
   signals: string;
 }): InsightCase {
-  return {
-    expected,
-    id,
-    userInput: {
-      facts,
-      goal,
-      kinds: kinds ?? (skills.length > 0 ? ALL_KINDS : NO_PLAN_CHANGE),
-      language,
-      recentInsights,
-      signals,
-      skills,
-    },
-  };
+  return { expected, id, userInput: { facts, goal, language, recentInsights, signals } };
 }
 
 export const TEST_CASES: InsightCase[] = [
@@ -203,57 +84,8 @@ export const TEST_CASES: InsightCase[] = [
   }),
   insightCase({ expected: { kinds: ["none"] }, id: "en-none-flat", signals: FLAT }),
   insightCase({
-    expected: {
-      kinds: ["planChange"],
-      mentions: ["fraction"],
-      sizeWords: ["lesson"],
-      skill: 1,
-      wrongSizeWords: EN_BIGGER_WORDS,
-    },
-    id: "en-plan-change-weak-skill",
-    signals: WEAK_SKILL,
-    skills: [FRACTIONS_LESSON],
-  }),
-  insightCase({
-    expected: {
-      kinds: ["planChange"],
-      mentions: ["fraction"],
-      sizeWords: EN_FEW_WORDS,
-      skill: 1,
-      wrongSizeWords: EN_ONE_LESSON_WORDS,
-    },
-    id: "en-plan-change-few-lessons",
-    signals: WEAK_SKILL,
-    skills: [FRACTIONS_FEW],
-  }),
-  insightCase({
-    expected: {
-      kinds: ["planChange"],
-      mentions: ["fraction"],
-      sizeWords: ["chapter"],
-      skill: 1,
-      wrongSizeWords: EN_ONE_LESSON_WORDS,
-    },
-    id: "en-plan-change-chapter",
-    signals: WEAK_SKILL,
-    skills: [FRACTIONS_CHAPTER],
-  }),
-  insightCase({
-    expected: {
-      kinds: ["planChange"],
-      mentions: ["fraction"],
-      sizeWords: ["chapter"],
-      skill: 2,
-      wrongSizeWords: EN_ONE_LESSON_WORDS,
-    },
-    id: "en-plan-change-picks-chapter-gap",
-    signals: WEAK_SKILL,
-    skills: [DECIMALS_LESSON, FRACTIONS_CHAPTER],
-  }),
-  insightCase({
     expected: { kinds: ["tip", "none"], mentions: ["fraction", "percent"] },
-    id: "en-no-plan-change-allowed",
-    kinds: NO_PLAN_CHANGE,
+    id: "en-tip-weak-skill",
     signals: WEAK_SKILL,
   }),
   insightCase({
@@ -280,51 +112,6 @@ export const TEST_CASES: InsightCase[] = [
     id: "pt-tip-time-of-day",
     language: "pt",
     signals: TIME_OF_DAY,
-  }),
-  insightCase({
-    expected: {
-      kinds: ["planChange"],
-      languageWords: ["voce", "quer", "aula", "licao"],
-      mentions: ["regra de tres", "proporc", "inversa"],
-      sizeWords: ["aula", "licao"],
-      skill: 1,
-      wrongSizeWords: PT_BIGGER_WORDS,
-    },
-    facts: PT_FACTS,
-    id: "pt-plan-change-weak-skill",
-    language: "pt",
-    signals: PT_WEAK_SKILL,
-    skills: [PT_PROPORTION_LESSON],
-  }),
-  insightCase({
-    expected: {
-      kinds: ["planChange"],
-      languageWords: ["voce", "aula", "licao", "sua", "seu"],
-      mentions: ["regra de tres", "proporc", "razao"],
-      sizeWords: PT_FEW_WORDS,
-      skill: 1,
-      wrongSizeWords: PT_ONE_LESSON_WORDS,
-    },
-    facts: PT_FACTS,
-    id: "pt-plan-change-few-lessons",
-    language: "pt",
-    signals: PT_WEAK_SKILL,
-    skills: [PT_PROPORTION_FEW],
-  }),
-  insightCase({
-    expected: {
-      kinds: ["planChange"],
-      languageWords: ["voce", "capitulo", "sua", "seu"],
-      mentions: ["frac"],
-      sizeWords: ["capitulo"],
-      skill: 1,
-      wrongSizeWords: PT_ONE_LESSON_WORDS,
-    },
-    facts: PT_FACTS,
-    id: "pt-plan-change-chapter",
-    language: "pt",
-    signals: PT_PERCENT_WEAK_SKILL,
-    skills: [PT_FRACTIONS_CHAPTER],
   }),
   insightCase({
     expected: {

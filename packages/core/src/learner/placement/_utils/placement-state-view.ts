@@ -25,20 +25,21 @@ export async function loadQuestion(
 export function getStatus({
   buildFailed,
   complete,
-  dayBudgetUsed,
   hasEvidence,
   hasNext,
   hasSkills,
+  sittingClosed,
   tested,
   waitsForQuestions,
 }: {
   buildFailed: boolean;
   complete: boolean;
-  dayBudgetUsed: boolean;
   /** Any answer on the plan's skills, placement's or not. */
   hasEvidence: boolean;
   hasNext: boolean;
   hasSkills: boolean;
+  /** An exam goal's Focus test has no sitting open with questions left. */
+  sittingClosed: boolean;
   /** An exam goal's Focus test has nothing to ask outside a sitting, which isn't "unavailable". */
   tested: boolean;
   waitsForQuestions: boolean;
@@ -51,7 +52,7 @@ export function getStatus({
     return "asking";
   }
 
-  if (complete || dayBudgetUsed) {
+  if (complete || sittingClosed) {
     return "done";
   }
 

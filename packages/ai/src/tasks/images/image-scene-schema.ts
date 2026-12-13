@@ -29,6 +29,11 @@ export const imageSceneSchema = z.object({
 });
 
 export type ImageScene = z.infer<typeof imageSceneSchema>;
+
+/** A picture that can't carry text is never asked for labels. */
+export function imageSceneAnswerSchema(textAllowed: boolean) {
+  return imageSceneSchema.omit({ ...(!textAllowed && { labels: true }) });
+}
 type ImageLabel = z.infer<typeof imageLabelSchema>;
 
 const LETTER_PATTERN = /\p{L}/u;
@@ -53,21 +58,17 @@ function isShortLabel(label: ImageLabel): boolean {
 /**
  * A label that is too long is dropped: long text in an image is where spelling errors come from.
  */
-export function normalizeImageScene({
-  scene,
-  textAllowed,
-}: {
-  scene: ImageScene;
-  textAllowed: boolean;
-}): ImageScene {
-  const labels = scene.labels
+export function normalizeImageScene(
+  scene: Omit<ImageScene, "labels"> & Partial<Pick<ImageScene, "labels">>,
+): ImageScene {
+  const labels = (scene.labels ?? [])
     .map((label) => ({ target: label.target.trim(), text: label.text.trim() }))
     .filter((label) => isShortLabel(label))
     .slice(0, IMAGE_SCENE_LIMITS.maxLabels);
 
   return {
     focalObject: cleanText(scene.focalObject),
-    labels: textAllowed ? labels : [],
+    labels,
     layout: scene.layout,
     motion: toOptionalText(scene.motion),
     relation: toOptionalText(scene.relation),

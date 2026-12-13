@@ -284,13 +284,17 @@ struct VerdictBarMark: View {
 struct VerdictBarCount: View {
   let right: Int
   let total: Int
+  @Environment(\.colorScheme) private var colorScheme
+
+  static func label(_ count: VerdictCount) -> LocalizedStringResource {
+    LocalizedStringResource("\(count.right) of \(count.total)", table: "DesignSystem")
+  }
 
   var body: some View {
-    Text(
-      "\(right) of \(total)", tableName: "DesignSystem"
-    )
-    .typeStyle(.data)
-    .fixedSize()
+    Text(Self.label((right, total)))
+      .typeStyle(.data)
+      .foregroundStyle(colorScheme == .dark ? Color(.foreground) : .mutedForeground)
+      .fixedSize()
   }
 }
 

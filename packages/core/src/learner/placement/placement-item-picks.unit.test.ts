@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { pickPlacementItemSkillIds } from "./placement-item-picks";
 
 function positionsOf(ids: readonly string[]): number[] {

@@ -6,17 +6,18 @@ import {
   BIOLOGY,
   CHEMISTRY,
   ECONOMICS,
+  EXPERIMENTAL,
   LAW,
   MODULES,
   PREMED,
   READING_ES,
   moduleBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
-import { chooseExamOption } from "../exams/choices/choose-exam-option";
+import { choosePathExamOption } from "../exams/choices/choose-exam-option";
 import { loadUnpickedChoices } from "../exams/choices/load-exam-choices";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { parsePlanGraph } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanGraph } from "./path/plan-state";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TIME_ZONE = "America/Mexico_City";
@@ -29,7 +30,6 @@ async function setup() {
   const library = await planLibraryFixture({ skills: AREAS.map((area) => ({ area, lessons: 1 })) });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 30,
     examBlueprintId: blueprint.id,
     kind: "exam",
     language: "es",
@@ -38,7 +38,7 @@ async function setup() {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, plan };
@@ -51,7 +51,7 @@ async function loadStudiedAreas(planId: string): Promise<string[]> {
 }
 
 function pickModules({ goalId, subjects }: { goalId: string; subjects: string[] }) {
-  return chooseExamOption({ goalId, input: { group: MODULES, subjects, timeZone: TIME_ZONE } });
+  return choosePathExamOption({ goalId, input: { group: MODULES, subjects, timeZone: TIME_ZONE } });
 }
 
 describe("plans of an exam whose candidates take two of its modules", () => {
@@ -91,11 +91,25 @@ describe("plans of an exam whose candidates take two of its modules", () => {
     await expect(loadStudiedAreas(plan.id)).resolves.toStrictEqual([PREMED, READING_ES]);
   });
 
-  it("refuse more modules than candidates take", async () => {
+  it("refuse more modules than candidates take, or a module with one candidates can't combine it with", async () => {
     const { goal } = await setup();
+
+    const refused = { error: "unknownOption", status: "invalid" };
 
     await expect(
       pickModules({ goalId: goal.id, subjects: [BIOLOGY, CHEMISTRY, LAW] }),
-    ).resolves.toStrictEqual({ error: "unknownOption", status: "invalid" });
+    ).resolves.toStrictEqual(refused);
+
+    await expect(
+      pickModules({ goalId: goal.id, subjects: [PREMED, BIOLOGY] }),
+    ).resolves.toStrictEqual(refused);
+
+    await expect(pickModules({ goalId: goal.id, subjects: [EXPERIMENTAL] })).resolves.toStrictEqual(
+      refused,
+    );
+
+    await expect(
+      pickModules({ goalId: goal.id, subjects: [EXPERIMENTAL, BIOLOGY] }),
+    ).resolves.toStrictEqual(refused);
   });
 });

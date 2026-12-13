@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -71,9 +70,8 @@ import com.zoonk.android.ui.components.PickKeyOptions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
+import com.zoonk.android.ui.components.layoutTarget
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDuration
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.format.varietyName
@@ -87,9 +85,7 @@ import com.zoonk.api.models.CatalogTryLesson
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.Locale
 import java.util.UUID
-import kotlin.math.roundToLong
 
 /** Main's readable column (`max-w-column`) on any window. */
 internal val COLUMN_WIDTH = 640.dp
@@ -156,18 +152,6 @@ internal class SwitchThenToday(
             switched.send(started, saved)
         }
     }
-}
-
-/** Main's `getTotalDuration`: minutes under an hour, rounded hours ("~3 hr") after. */
-internal fun formatTotalDuration(
-    totalMinutes: Double,
-    locale: Locale,
-): String {
-    val minutes = totalMinutes.roundToLong()
-    if (minutes < MINUTES_PER_HOUR) return formatMinutes(minutes.toInt(), locale)
-
-    val hours = (minutes.toDouble() / MINUTES_PER_HOUR).roundToLong()
-    return "~" + formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale)
 }
 
 /** Scales with the text, as main's `size-10` mark does with the page's font. */
@@ -284,9 +268,7 @@ internal fun StartActions(
     courseId: String,
     modifier: Modifier = Modifier,
     chapterId: String? = null,
-    dailyMinutes: Long? = null,
     note: String? = null,
-    secondary: Boolean = false,
     onTryLesson: (() -> Unit)? = null,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
@@ -302,7 +284,7 @@ internal fun StartActions(
                 when (val next = goal?.let(::courseContinue)) {
                     null -> {
                         navigator.open(
-                            AppRoute.CourseStart(courseId = courseId, chapterId = chapterId, dailyMinutes = dailyMinutes?.toInt()),
+                            AppRoute.CourseStart(courseId = courseId, chapterId = chapterId),
                         )
                     }
 
@@ -319,14 +301,14 @@ internal fun StartActions(
                     }
                 }
             }
-            val label: @Composable RowScope.() -> Unit = {
-                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_build_plan))
-            }
 
-            if (secondary) {
-                OutlinedButton(onClick = start, busy = saving, trailingIcon = ForwardIcon, content = label)
-            } else {
-                Button(busy = saving, onClick = start, content = label)
+            Button(
+                onClick = start,
+                modifier = Modifier.layoutTarget(if (goal == null) "course-start:$courseId:${chapterId.orEmpty()}" else "goal:${goal.id}"),
+                busy = saving,
+                trailingIcon = ForwardIcon,
+            ) {
+                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_build_plan))
             }
 
             if (onTryLesson != null) {
@@ -356,12 +338,11 @@ internal fun TryLessonCard(
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
-    val minutes = tryLesson.minutes
 
     OutlinedCard(modifier.widthIn(max = COLUMN_WIDTH)) {
         Column(Modifier.padding(20.dp)) {
             // Main's `text-label`: uppercase for the eye, as written for TalkBack.
-            val title = stringResource(R.string.catalog_try_title, formatMinutes(minutes.toInt(), locale))
+            val title = stringResource(R.string.catalog_try_free)
             Text(
                 text = title.uppercase(locale),
                 modifier =
@@ -384,7 +365,7 @@ internal fun TryLessonCard(
                 style = MaterialTheme.typography.bodySmall,
             )
             Spacer(Modifier.size(20.dp))
-            FirstQuestion(app, navigator, tryLesson.lessonId.toString(), minutes, tryLesson.screen, started, secondary = true)
+            FirstQuestion(app, navigator, tryLesson.lessonId.toString(), tryLesson.screen, started, secondary = true)
         }
     }
 }
@@ -395,7 +376,6 @@ internal fun FirstQuestion(
     app: AppContainer,
     navigator: AppNavigator,
     lessonId: String,
-    minutes: Long,
     screen: CatalogFirstQuestion,
     started: Boolean,
     modifier: Modifier = Modifier,
@@ -410,15 +390,15 @@ internal fun FirstQuestion(
         return
     }
 
-    val locale = currentLocale()
-    val minutesText = formatNumber(minutes.toDouble(), locale)
-
     Column(modifier) {
-        LineWithIcon(
-            icon = R.drawable.ic_auto_awesome,
-            text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
-            style = MaterialTheme.typography.labelLarge,
-        )
+        // Inside "Try a lesson" the card's own title says what this is.
+        if (!secondary) {
+            LineWithIcon(
+                icon = if (screen.guess) R.drawable.ic_casino else R.drawable.ic_auto_awesome,
+                text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
 
         screen.context?.let { context ->
             Spacer(Modifier.size(12.dp))
@@ -455,7 +435,7 @@ internal fun FirstQuestion(
 
         Spacer(Modifier.size(20.dp))
 
-        val note = stringResource(R.string.catalog_guess_note, minutesText)
+        val note = stringResource(R.string.catalog_answer_starts_lesson)
         Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -485,7 +465,6 @@ internal data class DayStep(
     val id: String,
     val title: String,
     val detail: String?,
-    val minutes: Double,
     val state: DayStepState,
 )
 
@@ -495,8 +474,6 @@ internal fun DayList(
     steps: List<DayStep>,
     modifier: Modifier = Modifier,
 ) {
-    val locale = currentLocale()
-
     Column(modifier.fillMaxWidth()) {
         steps.forEachIndexed { index, step ->
             val done = step.state == DayStepState.Done
@@ -509,7 +486,6 @@ internal fun DayList(
                 highlighted = step.state == DayStepState.Current,
                 leading = { if (done) DoneMark() else KindMark(LearnKind.Lesson) },
                 supporting = step.detail?.takeUnless { done }?.let { detail -> { Text(detail) } },
-                meta = if (done) null else ({ Text(formatTotalDuration(step.minutes, locale)) }),
             )
         }
     }
@@ -548,5 +524,3 @@ internal fun CheckLines(
 
 private const val MARK_SIZE = 40
 private const val ICON_SIZE = 16
-private const val MINUTES_PER_HOUR = 60L
-private const val SECONDS_PER_MINUTE = 60L

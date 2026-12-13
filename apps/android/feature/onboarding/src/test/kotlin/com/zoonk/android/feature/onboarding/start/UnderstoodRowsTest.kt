@@ -3,9 +3,9 @@ package com.zoonk.android.feature.onboarding.start
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.GoalDraftOutput
-import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingExamDate
+import com.zoonk.api.models.PathGoalDraftOutput
+import com.zoonk.api.models.PathGoalUnderstandingGoals
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.ScriptChoice
 import org.junit.Assert.assertEquals
@@ -23,21 +23,33 @@ class UnderstoodRowsTest {
     private val today = LocalDate.of(2026, 10, 28)
     private val rows = UnderstoodRows(RuntimeEnvironment.getApplication().resources, Locale.US, is24Hour = false, today = today)
 
-    private fun understanding(json: String): GoalUnderstandingGoals = ApiJson.decodeFromString(json)
+    private fun understanding(json: String): PathGoalUnderstandingGoals = ApiJson.decodeFromString(json)
 
     private fun day(
         date: String,
         source: Boolean = true,
         estimated: Boolean = false,
         closed: Boolean = false,
+        sitting: Int = 0,
     ) =
-        """{"date":"$date","estimated":$estimated,"label":"Exam","registrationClosed":$closed,"source":${if (source) """{"title":"Edital 2026","url":"https://exam.gov/edital.pdf"}""" else "null"}}"""
+        """{"date":"$date","estimated":$estimated,"label":"Exam","registrationClosed":$closed,"sitting":$sitting,"source":${if (source) """{"title":"Edital 2026","url":"https://exam.gov/edital.pdf"}""" else "null"}}"""
 
-    private fun dateRow(understanding: GoalUnderstandingGoals) =
+    private fun dateRow(understanding: PathGoalUnderstandingGoals) =
         rows.rows(understanding.goals.single()).single {
             it.editable ==
                 EditableField.TargetDate
         }
+
+    @Test
+    fun anExamShowsItsSubjectsUnlessItsNameAlreadyNamesThemAll() {
+        val details = """{"examSubjects":["국어","수학"]}"""
+
+        fun subjects(name: String) =
+            rows.rows(understanding(goalsUnderstanding(title = name, details = details)).goals.single()).find { it.id == "examSubjects" }
+
+        assertEquals("국어 and 수학", subjects("수능 국어")?.value)
+        assertNull(subjects("수능 국어 수학"))
+    }
 
     @Test
     fun anAlphabetTheLearnerNamedChangesOnTheCard() {
@@ -46,7 +58,7 @@ class UnderstoodRowsTest {
             goal.copy(
                 draft =
                     goal.draft.copy(
-                        kind = GoalDraftOutput.Kind.LANGUAGE,
+                        kind = PathGoalDraftOutput.Kind.LANGUAGE,
                         title = "Learn Serbian",
                         displayName = "Talk with my family",
                         targetLanguage = "sr",
@@ -86,7 +98,10 @@ class UnderstoodRowsTest {
 
     @Test
     fun anExamHeldSeveralTimesAYearAsksWhichSitting() {
-        val dates = listOf("2026-12-05", "2027-03-06", "2027-06-05", "2027-09-04").joinToString(",") { day(it) }
+        val dates =
+            listOf("2026-12-05", "2027-03-06", "2027-06-05", "2027-09-04")
+                .mapIndexed { sitting, date -> day(date, sitting = sitting) }
+                .joinToString(",")
         val row = dateRow(understanding(goalsUnderstanding(examDates = "[$dates]")))
 
         assertEquals("Pick your date", row.value)
@@ -111,12 +126,17 @@ class UnderstoodRowsTest {
     }
 
     @Test
-    fun sittingsAreDaysAtMostTwoWeeksApartAndClosedOnesAreSkipped() {
+    fun sittingsAreTheDatesCoreGroupsAndClosedOnesAreSkipped() {
         val days =
-            listOf(day("2026-11-08"), day("2026-11-15"), day("2027-03-06", closed = true), day("2027-06-05"))
+            listOf(day("2026-11-08"), day("2026-11-15"), day("2027-03-06", closed = true, sitting = 1), day("2027-06-05", sitting = 2))
+                .map { ApiJson.decodeFromString<OnboardingExamDate>(it) }
+
+        val phases =
+            listOf(day("2026-03-29"), day("2026-04-25"), day("2026-05-03"))
                 .map { ApiJson.decodeFromString<OnboardingExamDate>(it) }
 
         assertEquals(3, ExamSittings.group(days).size)
+        assertEquals(false, ExamSittings.hasSeveral(phases))
         assertEquals(listOf("2026-11-08", "2027-06-05").map(LocalDate::parse), ExamSittings.openSittings(3, days, today).map { it.day })
         assertEquals(
             listOf("2027-06-05").map(LocalDate::parse),

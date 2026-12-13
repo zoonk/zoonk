@@ -1,0 +1,49 @@
+import { type GuestLinkContext } from "./merge-keyed-rows";
+
+/**
+ * Runs after every other move, since it keeps only work whose target is now the account's: a map
+ * request merged into the account's own, a profile fact the account's answer replaced and the
+ * guest's subscriptions stay behind. Each moved ask, or the account's ask of the same work, is
+ * asked again, so a run that read the state before the link can't end it.
+ *
+ * Returns whether the account now owes work.
+ */
+export async function moveFollowUps({
+  guestUserId,
+  transaction,
+  userId,
+}: GuestLinkContext): Promise<boolean> {
+  const moved = await transaction.$queryRaw<{ owed: boolean }[]>`
+    WITH guest_rows AS (
+      DELETE FROM follow_ups
+      WHERE user_id = ${guestUserId}::uuid
+      RETURNING *
+    )
+    INSERT INTO follow_ups (id, user_id, kind, key, input, revision, requested_at, failed_at)
+    SELECT id, ${userId}::uuid, kind, key,
+      CASE WHEN kind = 'write_second_take'
+        THEN jsonb_set(input, '{userId}', to_jsonb(${userId}::text))
+        ELSE input
+      END,
+      revision + 1, requested_at, failed_at
+    FROM guest_rows AS owed
+    WHERE kind NOT IN ('end_web_plus_beside_store', 'ask_to_cancel_second_store_plus')
+      AND (kind <> 'make_mind_map' OR EXISTS (
+        SELECT 1 FROM learner_mind_maps
+        WHERE id = (owed.input->>'learnerMapId')::uuid AND user_id = ${userId}::uuid
+      ))
+      AND (kind <> 'check_fact_sensitivity' OR EXISTS (
+        SELECT 1 FROM memory_facts WHERE id = (owed.input->>'factId')::uuid
+      ))
+    ORDER BY kind, key
+    ON CONFLICT (user_id, kind, key) DO UPDATE SET
+      input = CASE WHEN follow_ups.failed_at IS NULL THEN follow_ups.input ELSE EXCLUDED.input END,
+      requested_at = LEAST(follow_ups.requested_at, EXCLUDED.requested_at),
+      failed_at = NULL,
+      revision = follow_ups.revision + 1
+    WHERE EXCLUDED.failed_at IS NULL
+    RETURNING follow_ups.failed_at IS NULL AS owed
+  `;
+
+  return moved.some((row) => row.owed);
+}

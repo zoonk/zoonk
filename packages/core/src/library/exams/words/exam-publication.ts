@@ -2,7 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type ExamText, type ExamWord } from "./exam-text";
-import { listExamWords, missingExamWords, toExamWords } from "./exam-words";
+import { fillOfficialWords, listExamWords, missingExamWords, toExamWords } from "./exam-words";
 import { toExamText } from "./learner-exam";
 
 export async function readPublishedExamText(db: TransactionClient, examBlueprintId: string) {
@@ -44,7 +44,7 @@ export async function requireExamWording(
   update: { deferred?: readonly string[]; published?: boolean; captions?: readonly ExamWord[] },
 ) {
   const registered = await tx.examBlueprintWords.findMany({
-    select: { language: true, words: true },
+    select: { examBlueprint: { select: { language: true } }, language: true, words: true },
     where: { examBlueprintId, registered: true },
   });
 
@@ -66,7 +66,19 @@ export async function requireExamWording(
   const list = listExamWords(incoming);
 
   const languages = registered
-    .filter((row) => missingExamWords({ list, words: toExamWords(row.words) }).length > 0)
+    .filter(({ examBlueprint, language, words }) => {
+      const stored = toExamWords(words);
+
+      const known = fillOfficialWords({
+        blueprintLanguage: examBlueprint.language,
+        language,
+        list,
+        stored,
+      });
+
+      // A written part reads by its paper's name until the sweep names it, so it holds up nothing.
+      return missingExamWords({ list, words: known }).some(({ kind }) => kind !== "writtenPart");
+    })
     .map((row) => row.language);
 
   const outstanding = languages.filter((language) => !update.deferred?.includes(language));

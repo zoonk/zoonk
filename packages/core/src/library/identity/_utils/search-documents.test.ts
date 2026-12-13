@@ -6,6 +6,7 @@ import {
   EXAM_BLUEPRINT_DOCUMENT,
   IMAGE_SCENE_DOCUMENT,
   LESSON_DOCUMENT,
+  MIND_MAP_DOCUMENT,
   SKILL_DOCUMENT,
   SOURCE_DOCUMENT,
 } from "./search-documents";
@@ -42,6 +43,7 @@ describe("search documents", () => {
     { document: SOURCE_DOCUMENT, index: "sources_search_idx" },
     { document: IMAGE_SCENE_DOCUMENT, index: "media_assets_scene_search_idx" },
     { document: EXAM_BLUEPRINT_DOCUMENT, index: "exam_blueprints_search_idx" },
+    { document: MIND_MAP_DOCUMENT, index: "mind_maps_search_idx" },
   ])("searches $index instead of reading every row", async ({ document, index }) => {
     await expect(explainTermSearch({ document })).resolves.toContain(index);
   });

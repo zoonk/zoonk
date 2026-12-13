@@ -80,15 +80,7 @@ struct CountryPickerSheet: View {
             "Body of the question before a goal's plan is rebuilt for another country; the argument is a country's name, such as Portugal"
         )
       }
-      .alert(
-        Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
-        isPresented: $failed
-      ) {
-      } message: {
-        Text(
-          "Check your connection and try again.", tableName: "Plan",
-          comment: "Explains a failed save")
-      }
+      .saveFailedAlert(isPresented: $failed)
       .loads(catalog)
     }
     .presentationDetents([.large])

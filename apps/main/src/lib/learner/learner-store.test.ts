@@ -409,14 +409,14 @@ describe("summary read again after a write", () => {
     expect(reads).toHaveLength(2);
 
     const saved = summaryOf("first");
-    reads[1]?.resolve(answerFor({ ...saved, places: { ...saved.places, savedLessons: true } }));
+    reads[1]?.resolve(answerFor({ ...saved, places: { ...saved.places, lessons: true } }));
     await settle();
 
     expect(reads).toHaveLength(2);
 
     expect(store.getLearnerSummaryState()).toMatchObject({
       status: "ready",
-      summary: { places: { savedLessons: true } },
+      summary: { places: { lessons: true } },
     });
   });
 });

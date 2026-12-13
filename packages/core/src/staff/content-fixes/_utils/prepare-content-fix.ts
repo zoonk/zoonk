@@ -12,7 +12,7 @@ import {
   normalizeContentFixMediaNeed,
   readContentFixMedia,
 } from "../media-schema";
-import { changesLessonOutline, lessonProblem } from "./lesson-problem";
+import { changesLessonOutline, changesLessonPlan, lessonProblem } from "./lesson-problem";
 import { changesLearnerLesson } from "./lesson-version-effect";
 import { type FixUnit, type Json, type Refusal, type Resolution, refuse } from "./resolved-change";
 import { isVocabularyUnit, vocabularyEffects } from "./vocabulary-unit";
@@ -261,7 +261,11 @@ async function unitProblem(
   return (
     (changes.every((change) => change.model === "Lesson" && change.op === "setSkills")
       ? null
-      : await lessonProblem(db, { lessonId: unit.id, outline: changesLessonOutline(changes) })) ??
+      : await lessonProblem(db, {
+          lessonId: unit.id,
+          outline: changesLessonOutline(changes),
+          plan: changesLessonPlan(changes),
+        })) ??
     (await optionsVariantProblem(db, changes)) ??
     (await deletedExplanationProblem(db, changes)) ??
     (await numericScreenProblem(db, changes)) ??

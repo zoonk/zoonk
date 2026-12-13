@@ -10,6 +10,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.session.StoryUpNext
+import com.zoonk.android.feature.session.keepGoing
 import com.zoonk.android.feature.story.StoryHost
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.FinishedChapter
@@ -46,9 +47,12 @@ fun rememberStoryHost(
                         app.learningProfile.setBuddyGlasses(Buddy.Glasses.entries.first { it.value == glasses.key })
                     }.await()
             },
+            reminders = app.reminders,
+            keepGoing = app.plans::keepGoing,
+            openNextLevel = { navigator.showRoot(AppTab.Today) },
         )
     }
 }
 
 private val storySounds =
-    listOf(SoundCue.Done, SoundCue.Mission, SoundCue.Level, SoundCue.Fanfare, SoundCue.Shatter, SoundCue.Encore, SoundCue.Day)
+    listOf(SoundCue.Done, SoundCue.Mission, SoundCue.Level, SoundCue.Fanfare, SoundCue.Shatter, SoundCue.Encore)

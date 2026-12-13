@@ -1,34 +1,16 @@
-import { type PlanSetupTask } from "@zoonk/db";
-import { createGoalPlan } from "../create-goal-plan";
-import {
-  fitPlanToRoutine,
-  listPlanSetupTasks,
-  runPlanSetupTask,
-  selectRoutineMemory,
-} from "../plan-setup";
-
-export async function fitRoutineInSteps(goalId: string): Promise<void> {
-  const memory = await selectRoutineMemory(goalId);
-
-  if (memory) {
-    await fitPlanToRoutine({ goalId, memory });
-  }
-}
-
-function runSetupTask({ goalId, task }: { goalId: string; task: PlanSetupTask }): Promise<void> {
-  return task === "routine" ? fitRoutineInSteps(goalId) : runPlanSetupTask({ goalId, task });
-}
+import { createGoalPath } from "../create-goal-plan";
+import { listPlanSetupTasks, runPlanSetupTask } from "../plan-setup";
 
 export async function setUpPlanInSteps(goalId: string): Promise<void> {
   for (const task of await listPlanSetupTasks(goalId)) {
-    // oxlint-disable-next-line no-await-in-loop -- Each task reads the plan the one before left.
-    await runSetupTask({ goalId, task });
+    // oxlint-disable-next-line no-await-in-loop -- Each task reads the plan the previous task saved.
+    await runPlanSetupTask({ goalId, task });
   }
 }
 
 export async function createSetUpGoalPlan(
-  input: Parameters<typeof createGoalPlan>[0],
+  input: Parameters<typeof createGoalPath>[0],
 ): Promise<void> {
-  await createGoalPlan(input);
+  await createGoalPath(input);
   await setUpPlanInSteps(input.goalId);
 }

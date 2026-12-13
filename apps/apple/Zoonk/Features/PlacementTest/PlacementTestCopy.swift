@@ -19,11 +19,17 @@ enum PlacementTestCopy {
 
   static let learnName = LocalizedStringResource(
     "Test what you know", table: "Onboarding")
-  static let languageName = LocalizedStringResource(
-    "Level test", table: "Onboarding")
 
-  static func name(_ kind: PlanPlacementTest.Kind) -> LocalizedStringResource {
-    kind == .language ? languageName : learnName
+  /// "Level" alone is the game's level, so the test says whose level it finds.
+  static func levelTestName(_ language: String?) -> LocalizedStringResource {
+    guard let language, !language.isEmpty else {
+      return LocalizedStringResource("Language level test", table: "Onboarding")
+    }
+    return LocalizedStringResource(
+      "\(Locale.current.languageName(language)) level test", table: "Onboarding",
+      comment:
+        "The test that finds a learner's level in a language, such as \"English level test\". {language} is a language name as in a sentence, like \"English\"."
+    )
   }
 
   static let retakeTomorrow = LocalizedStringResource(

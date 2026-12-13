@@ -1,10 +1,3 @@
-{
-  "caseId": "en-first-aid",
-  "costUsd": 0.015912,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:effe449f31cab73b1bb753b17e46f210f1aa925ae4aae3b11acaa4124a0d09a4
+size 164

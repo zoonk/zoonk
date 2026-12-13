@@ -56,4 +56,23 @@ final class TextEditTests: XCTestCase {
   func testAnExistingOverLimitValueCanBeShortened() {
     XCTAssertEqual(TextEdit(from: "abcd", to: "acd").fitted(to: 2).text, "acd")
   }
+
+  func testCharactersLeftShowOnlyInTheLastFifthUpToAHundred() {
+    let cases: [(limit: Int, firstShown: Int)] = [(2000, 100), (200, 40), (120, 24), (30, 6)]
+
+    for (limit, firstShown) in cases {
+      let justBefore = String(repeating: "a", count: limit - firstShown - 1)
+      let atWindow = String(repeating: "a", count: limit - firstShown)
+
+      XCTAssertNil(CharactersLeft.shown(in: justBefore, limit: limit), "limit \(limit)")
+      XCTAssertEqual(CharactersLeft.shown(in: atWindow, limit: limit), firstShown, "limit \(limit)")
+    }
+
+    XCTAssertEqual(CharactersLeft.shown(in: String(repeating: "a", count: 120), limit: 120), 0)
+  }
+
+  func testCharactersLeftCountUTF16UnitsAsTheCapDoes() {
+    // Ten waves are 20 units: 4 left of 24, inside its last 5. Counted as characters, 14 would show none.
+    XCTAssertEqual(CharactersLeft.shown(in: String(repeating: "👋", count: 10), limit: 24), 4)
+  }
 }

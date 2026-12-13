@@ -47,3 +47,12 @@ fun Any?.toJson(): JsonElement =
         is Boolean -> JsonPrimitive(this)
         else -> error("No JSON for $this")
     }
+
+/** A block opening as the API sends it: its [kind] and fields. */
+fun opening(
+    kind: String,
+    vararg fields: Pair<String, Any?>,
+): kotlinx.serialization.json.JsonObject =
+    kotlinx.serialization.json.JsonObject(
+        mapOf("kind" to kotlinx.serialization.json.JsonPrimitive(kind)) + fields.associate { (key, value) -> key to value.toJson() },
+    )

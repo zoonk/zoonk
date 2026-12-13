@@ -5,6 +5,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
+import { DETECTOR_SCAN_PLOT } from "@zoonk/testing/fixtures/plot-visuals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -14,7 +15,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../../_test-utils/learner-lock";
 import { mockSession } from "../../../_test-utils/mock-session";
-import { listCheckpointQuestions } from "../../../checkpoints/_utils/checkpoint-candidates";
+import { loadCheckpointCandidates } from "../../../checkpoints/_utils/checkpoint-candidates";
 import { lessonRunFixture } from "../../../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../../../lesson-player/check-lesson-step";
 import { startLibraryLesson } from "../../../lesson-player/start-library-lesson";
@@ -78,7 +79,7 @@ function numericScreen(skillId: string, question?: string): LessonScreenToSave {
 
 async function listAskable({ skillId, userId }: { skillId: string; userId: string }) {
   const [checkpoint, practice] = await Promise.all([
-    listCheckpointQuestions({ examBlueprintId: null, skillIds: [skillId] }),
+    loadCheckpointCandidates({ examBlueprintId: null, skillIds: [skillId], userId }),
     loadPracticeItems({
       difficultyBias: "standard",
       everySkill: true,
@@ -345,6 +346,62 @@ describe(saveLessonContent, () => {
       staged: false,
       stagedItem: null,
     });
+  });
+
+  it("publishes a staged check whose visual was drawn from a table, keeping its source in the bank", async () => {
+    const { lesson, skill, workflowRunId } = await claimedLesson();
+
+    const sourcedChart = {
+      axisStart: null,
+      categories: ["Norte", "Sul"],
+      categoryLabel: "Region",
+      chart: "bar" as const,
+      drawnFrom: { observations: [["north", "south"]], sourceHash: "hash", table: "literacy" },
+      kind: "chart" as const,
+      series: [{ name: "Literacy rate", values: [91.8, 96.9] }],
+      source: "IBGE, Censo Demográfico 2022",
+      sourceUrl: "https://sidra.ibge.gov.br/tabela/10091",
+      title: "Literacy rate by region, 2022",
+      unit: "%",
+      valueLabel: "Literacy rate",
+    };
+
+    const drawnCheck = (visual: object): LessonScreenToSave => ({
+      ...screen(skill.id),
+      content: { ...content, visual },
+      standsAlone: true,
+    });
+
+    const input = {
+      language: "en",
+      lessonId: lesson.id,
+      screens: [screen(skill.id)],
+      summary: { ideas: [], shape: "hub" as const },
+      workflowRunId,
+    };
+
+    await saveReadyLesson(input);
+
+    const version = await stageLessonVersion({
+      ...input,
+      replaces: 1,
+      screens: [drawnCheck(sourcedChart), drawnCheck(DETECTOR_SCAN_PLOT)],
+    });
+
+    await expect(
+      publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 }),
+    ).resolves.toBe(2);
+
+    const steps = await prisma.step.findMany({
+      include: { item: true },
+      orderBy: { position: "asc" },
+      where: { lessonId: lesson.id, version: 2 },
+    });
+
+    expect(steps.map(({ item }) => item && parseItemContent(item).content)).toMatchObject([
+      { visual: { drawnFrom: sourcedChart.drawnFrom, sourceUrl: sourcedChart.sourceUrl } },
+      { visual: { kind: "plot", title: DETECTOR_SCAN_PLOT.title } },
+    ]);
   });
 
   it("records a variant answer against the step only and uses the served version for Hyperdrive", async () => {
@@ -660,7 +717,7 @@ describe(saveLessonContent, () => {
     const old = await prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id } });
     const itemId = old.itemId ?? "";
     mockSession(user.id);
-    const session = await studySessionFixture({ status: "active", userId: user.id });
+    const session = await studySessionFixture({ userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "practice",

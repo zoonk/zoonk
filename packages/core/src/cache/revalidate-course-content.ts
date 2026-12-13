@@ -1,10 +1,12 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { MAIN_URL } from "@zoonk/utils/url";
+import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { COURSE_CACHE_SECRET_HEADER, isCourseContentTag } from "./course-content-tags";
-import { revalidateCacheTags } from "./revalidate-cache-tags";
 
 const NOTIFICATION_TIMEOUT_MS = 30_000;
+const NOTIFYING_APPS = new Set(["admin", "api"]);
 const pendingTags = new AsyncLocalStorage<Set<string>>();
 
 export type CourseContentWrite<T> = { tags: string[]; value: T };
@@ -18,15 +20,23 @@ export async function collectCourseContentTags<T>(
   return { tags: [...tags], value };
 }
 
-/** Durable steps collect these tags and await their delivery from the workflow. */
-export async function revalidateCourseContent(tags: readonly string[]): Promise<void> {
-  revalidateCacheTags(tags);
+/**
+ * Call after the write commits: Main would keep content it re-read before then for days. Main's
+ * notice goes out once the response is sent, so a slow or unreachable Main never delays or fails
+ * the write; a lost notice lasts until the day-long read expires.
+ */
+export function revalidateCourseContent(tags: readonly string[]): void {
+  const unique = [...new Set(tags)];
 
-  if (process.env.ZOONK_APP !== "api") {
+  unique.forEach((tag) => {
+    revalidateTag(tag, { expire: 0 });
+  });
+
+  if (!NOTIFYING_APPS.has(process.env.ZOONK_APP ?? "")) {
     return;
   }
 
-  const contentTags = [...new Set(tags)].filter((tag) => isCourseContentTag(tag));
+  const contentTags = unique.filter((tag) => isCourseContentTag(tag));
 
   if (contentTags.length === 0) {
     return;
@@ -39,7 +49,7 @@ export async function revalidateCourseContent(tags: readonly string[]): Promise<
     return;
   }
 
-  await notifyCourseContent(contentTags);
+  after(() => notifyCourseContent(contentTags));
 }
 
 export async function notifyCourseContent(tags: readonly string[]): Promise<void> {

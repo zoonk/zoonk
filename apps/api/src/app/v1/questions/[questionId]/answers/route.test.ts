@@ -13,7 +13,7 @@ import { offerTutorTool } from "@zoonk/core/lesson-questions/offer-tutor-tool";
 import { proposeTutorPlanChange } from "@zoonk/core/lesson-questions/propose-tutor-plan-change";
 import { type MemoryChange } from "@zoonk/core/memory/memory-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { logError } from "@zoonk/utils/logger";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { isStepCount, simulateReadableStream, streamText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { after } from "next/server";
@@ -42,8 +42,6 @@ vi.mock("@zoonk/core/lesson-questions/answer-lifecycle", () => ({
   failLessonQuestionAnswer: vi.fn(),
   rememberLessonQuestionAnswer: vi.fn(),
 }));
-
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
 
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof NextServer>()),
@@ -148,29 +146,20 @@ async function readUntil({
 }
 
 const PROPOSED_CHANGE: PlanChangeView = {
-  behind: null,
   canApply: true,
   canUndo: false,
   createdAt: "2026-09-04T12:00:00.000Z",
-  days: null,
-  effect: {
-    endDateAfter: "2026-12-01",
-    endDateBefore: "2026-11-20",
-    lessonsAdded: 0,
-    lessonsRemoved: 0,
-  },
+  effect: { lessonsAdded: 0, lessonsRemoved: 4, topics: ["Redação"] },
   examDocument: "notice",
   id: "019c9bd7-bf11-73cb-9cc8-fe371298190d",
   kind: "edited",
-  lessonsSkipped: 0,
+  lessonsKnown: 0,
   officialDate: null,
-  operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [6] }],
+  operations: [{ areas: ["Redação"], kind: "skipAreas" }],
   quote: "quote",
-  reason: "Saturdays are off.",
-  seen: false,
+  reason: "Redação is out.",
   source: "planEdit",
   status: "proposed",
-  todaySession: null,
 };
 
 const STEP_USAGE = {
@@ -334,10 +323,7 @@ describe("lesson question answer route", () => {
 
     vi.mocked(streamLessonQuestionAnswer).mockImplementation(() => createTestGeneration());
 
-    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({
-      planChange: null,
-      status: "updated",
-    });
+    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({ status: "updated" });
 
     vi.mocked(rememberLessonQuestionAnswer).mockResolvedValue([]);
   });
@@ -405,23 +391,7 @@ describe("lesson question answer route", () => {
     expect(rememberLessonQuestionAnswer).not.toHaveBeenCalled();
   });
 
-  it("sends the learner's open audience switch under a saved shared answer", async () => {
-    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
-      answer: ANSWER,
-      planChange: PROPOSED_CHANGE,
-      questionId: QUESTION_ID,
-      status: "shared",
-    });
-
-    const response = await createAnswerResponse();
-    const body = await response.text();
-
-    expect(body.indexOf(`"delta":"${ANSWER}"`)).toBeGreaterThan(-1);
-    expect(body.indexOf('"type":"data-plan-change"')).toBeGreaterThan(body.indexOf(ANSWER));
-    expect(body).toContain(PROPOSED_CHANGE.id);
-  });
-
-  it("writes for a practitioner when the claim says so, and sends the switch saved with the answer", async () => {
+  it("writes for a practitioner when the claim says so", async () => {
     vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
       claim: {
         analytics: { distinctId: USER_ID },
@@ -437,21 +407,13 @@ describe("lesson question answer route", () => {
       status: "ready",
     } as never);
 
-    vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({
-      planChange: PROPOSED_CHANGE,
-      status: "updated",
-    });
-
     const response = await createAnswerResponse();
-    const body = await response.text();
+    await response.text();
     await Promise.all(afterTasks);
 
     expect(streamLessonQuestionAnswer).toHaveBeenCalledWith(
       expect.objectContaining({ practitioner: true }),
     );
-
-    expect(body.indexOf('"type":"data-plan-change"')).toBeLessThan(body.indexOf('"type":"finish"'));
-    expect(body).toContain(PROPOSED_CHANGE.id);
   });
 
   it("finishes the answer once it's saved, then sends what it changed in memory", async () => {
@@ -512,6 +474,7 @@ describe("lesson question answer route", () => {
   });
 
   it("keeps a saved answer done when memory can't learn from it", async () => {
+    const sent = recordFailureReports();
     vi.mocked(rememberLessonQuestionAnswer).mockRejectedValue(new Error("Session store down"));
 
     const response = await createAnswerResponse();
@@ -522,10 +485,7 @@ describe("lesson question answer route", () => {
     expect(body).toContain("data: [DONE]");
     expect(body).not.toContain('"type":"data-memory"');
     expect(failLessonQuestionAnswer).not.toHaveBeenCalled();
-
-    expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Memory Error]", {
-      questionId: QUESTION_ID,
-    });
+    expect(sent).toStrictEqual([]);
   });
 
   it("finishes persistence after the response stream is canceled", async () => {
@@ -589,7 +549,10 @@ describe("lesson question answer route", () => {
     );
   });
 
-  it("marks an exhausted provider failure as retryable without logging request content", async () => {
+  it("reports an exhausted provider failure once, marked retryable, without logging request content", async () => {
+    const sent = recordFailureReports();
+    const logged = [vi.spyOn(console, "error"), vi.spyOn(console, "warn")];
+
     const providerError = Object.assign(new Error("Provider failed"), {
       requestBodyValues: { prompt: "private lesson and learner question" },
     });
@@ -608,13 +571,16 @@ describe("lesson question answer route", () => {
 
     await Promise.all(afterTasks);
 
-    expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Answer Error]", {
-      name: "Error",
-      questionId: QUESTION_ID,
-      revision: 1,
-    });
+    expect(sent).toStrictEqual([
+      {
+        error: new Error(EMPTY_ANSWER_MESSAGE),
+        key: undefined,
+        operation: "Tutor answer failed",
+        tags: undefined,
+      },
+    ]);
 
-    expect(logError).not.toHaveBeenCalledWith(expect.anything(), providerError);
+    expect(logged.flatMap((spy): unknown[] => spy.mock.calls.flat())).not.toContain(providerError);
 
     expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
       answerShown: false,
@@ -624,8 +590,9 @@ describe("lesson question answer route", () => {
   });
 
   it.each(["notFound", "stale", "unauthorized"] as const)(
-    "marks the answer retryable when completion persistence returns %s",
+    "marks the answer retryable without a report when completion persistence returns %s",
     async (status) => {
+      const sent = recordFailureReports();
       vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({ status });
       const response = await createAnswerResponse();
 
@@ -634,6 +601,8 @@ describe("lesson question answer route", () => {
       );
 
       await Promise.all(afterTasks);
+
+      expect(sent).toStrictEqual([]);
 
       expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
         answerShown: true,
@@ -708,8 +677,8 @@ describe("lesson question answer route", () => {
     expect(modelRead).toStrictEqual([
       {
         cautions: [],
-        changes: "Saturday: rest day, nothing planned",
-        effect: { endDateAfter: "2026-12-01", endDateBefore: "2026-11-20" },
+        changes: "Redação left out of the plan",
+        effect: { lessonCount: { count: 4, kind: "fewer" }, topics: ["Redação"] },
         leftOut: [],
         officialExamDate: null,
         status: "proposed",
@@ -1173,6 +1142,8 @@ describe("lesson question answer route", () => {
   });
 
   it("tells the model a lookup failed and still answers, without showing the error", async () => {
+    const sent = recordFailureReports();
+
     vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
       claim: {
         analytics: { distinctId: USER_ID, goalId: GOAL_ID },
@@ -1217,10 +1188,7 @@ describe("lesson question answer route", () => {
       { reason: "error", status: "unavailable", what: "noticeTopics" },
     ]);
 
-    expect(logError).toHaveBeenCalledWith("[Goal Tutor Lookup Error]", {
-      questionId: QUESTION_ID,
-      what: "noticeTopics",
-    });
+    expect(sent).toStrictEqual([]);
 
     expect(body).not.toContain("private-detail");
     expect(completeLessonQuestionAnswer).toHaveBeenCalledOnce();

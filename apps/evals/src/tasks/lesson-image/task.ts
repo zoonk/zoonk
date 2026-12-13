@@ -1,14 +1,13 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { scoreImageEdges } from "@/lib/image-edges";
-import { readEvalImage, saveEvalImage } from "@/lib/image-files";
+import { SHARED_LIBRARY_IMAGE, readEvalImage, saveEvalImage } from "@/lib/image-files";
 import { judgeImage } from "@/lib/image-judge";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
-import { type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
+import { type Criterion, type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
-import { type ReadCriterion } from "../plain-language-criterion";
 import { type LessonImageInput, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "lesson-image";
@@ -20,21 +19,21 @@ const teachesCriterion = {
     "A beginner who sees only this picture understands the scene's idea: the focal object is the one the scene asks for and is recognizable, and the relation, comparison or motion reads the way the scene says. Notice a wrong or swapped object, a missing part of the idea, an arrow or line pointing the wrong way, and any detail that contradicts the scene or the facts of the subject. A picture that shows the wrong thing teaches the wrong thing.",
   id: "teaches",
   label: "Shows the idea",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const styleCriterion = {
   expectations:
     "The lesson house style: a landscape picture with flat shapes, rounded corners and soft shadows; one focal object, or one whole with its parts, with plenty of empty space; thin dashed lines for movement; plain white edge to edge; two to four soft colors and one accent. Notice a photo, a 3D render, a poster, an infographic, several panels, clutter, a dark, tinted or busy background, or a frame of any width. A picture off the style looks out of place in the lesson and pulls the eye away from the idea.",
   id: "style",
   label: "House style",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const textCriterion = {
   expectations:
     "Only the scene's labels, each spelled exactly as given, legible and next to what it names, and no text at all when the scene lists none. Read every word letter by letter, including small and faint ones, and compare it with the scene. Notice a misspelled or garbled label, a label on the wrong part, a missing label and any other words. A wrong label teaches the learner the wrong word or the wrong name for a part.",
   id: "text",
   label: "Text",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const scoreCategories = defineScoreCategories([
   {
@@ -82,6 +81,7 @@ async function generate({
   useFallback,
 }: LessonImageInput & { model: string; runId: string; useFallback?: boolean }) {
   const { data, prompt, provenance } = await generateLessonImage({
+    analytics: SHARED_LIBRARY_IMAGE,
     language,
     model,
     palette: getImagePalette(category),
@@ -90,6 +90,7 @@ async function generate({
   });
 
   const imagePath = await saveEvalImage({
+    background: "white",
     image: data.image.uint8Array,
     modelId: model,
     runId,

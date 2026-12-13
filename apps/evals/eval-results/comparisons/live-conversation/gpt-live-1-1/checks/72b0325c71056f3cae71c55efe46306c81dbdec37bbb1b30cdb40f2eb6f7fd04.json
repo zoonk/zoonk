@@ -1,11 +1,3 @@
-{
-  "caseId": "en-pt-b1-memory-barista",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:cc1b1088cec8e2c599ec40104b629a724ef4d6c7048c0f41926b926e80e84234
+size 185

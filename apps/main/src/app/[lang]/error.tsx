@@ -15,7 +15,7 @@ export default function PageError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  const t = useExtracted();
+  const t = useExtracted("shell");
 
   useEffect(() => {
     reportError(error);

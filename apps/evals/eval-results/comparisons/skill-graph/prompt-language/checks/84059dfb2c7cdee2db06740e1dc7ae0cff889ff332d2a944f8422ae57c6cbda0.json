@@ -1,11 +1,3 @@
-{
-  "caseId": "ko-language-japanese-working-holiday",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:c6a3a5188be810a1ffdb6ffb5d5673826c7866ed09d3b471d3577aecda12b6ff
+size 197

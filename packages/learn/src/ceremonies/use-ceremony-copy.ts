@@ -30,18 +30,38 @@ function useGlassesCopy(glasses: BuddyGlasses | null): Omit<CeremonyCopy, "actio
       return { detail: t("For winning your first challenge."), title: t("Star glasses!") };
     case "aviator":
       return {
-        detail: t("For finishing your first weekly Trickster fight."),
+        detail: t("For finishing your first Trickster fight."),
         title: t("Aviator glasses!"),
       };
     case "catEye":
-      return {
-        detail: t("For finishing every mission on 7 different days."),
-        title: t("Cat-eye glasses!"),
-      };
+      return { detail: t("For studying on 7 different days."), title: t("Cat-eye glasses!") };
     case "retro":
       return { detail: t("For finishing 50 reviews."), title: t("Retro glasses!") };
     case "monocle":
       return { detail: t("For winning your plan's last challenge."), title: t("A monocle!") };
+    case "diamond":
+      return { detail: t("For asking your first question."), title: t("Diamond glasses!") };
+    case "heart":
+      return { detail: t("For finishing your first call."), title: t("Heart glasses!") };
+    case "shutter":
+      return {
+        detail: t("For finishing your first pronunciation practice."),
+        title: t("Shutter glasses!"),
+      };
+    case "halfMoon":
+      return {
+        detail: t("For finishing your first writing task."),
+        title: t("Half-moon glasses!"),
+      };
+    case "goggles":
+      return { detail: t("For finishing your first mock exam."), title: t("Goggles!") };
+    case "hexagon":
+      return { detail: t("For saving your first mind map."), title: t("Hexagon glasses!") };
+    case "flipUp":
+      return {
+        detail: t("For getting a past mistake right on a later day."),
+        title: t("Flip-up glasses!"),
+      };
     case "round":
     case null:
       return { detail: t("They come with your buddy."), title: t("New glasses!") };

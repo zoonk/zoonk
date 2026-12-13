@@ -9,7 +9,7 @@ import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-a
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
 import { approvalFor } from "../_test-utils/staff-approval";
-import { moveGoalTimeZoneInTransaction } from "../learner/follow-goal-time-zone";
+import { moveGoalTimeZoneInTransaction } from "../learner/_utils/move-goal-time-zone";
 import { buildExamIdentityKey } from "./exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "./exams/save-exam-blueprint";
 import { setSkillsPrerequisites } from "./skills/create-skill";

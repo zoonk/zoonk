@@ -6,6 +6,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { getFeedbackMessage } from "@/data/feedback/get-feedback-message";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -46,6 +47,7 @@ function getMessageTitle({ user }: FeedbackMessage): string {
 async function MessageDetailContent({
   params,
 }: Pick<PageProps<"/feedback/messages/[id]">, "params">) {
+  const timeZone = await getAdminTimeZone();
   const { id } = await params;
 
   if (!isUuid(id)) {
@@ -66,7 +68,7 @@ async function MessageDetailContent({
         }
         facts={[
           feedbackStatusLabels[message.status],
-          `Sent ${formatDateTime(message.createdAt)}`,
+          `Sent ${formatDateTime(message.createdAt, { timeZone })}`,
           getFeedbackPlatform(message.context),
         ]}
         parents={MESSAGE_PARENTS}

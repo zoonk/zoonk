@@ -1,5 +1,6 @@
 import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
 import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { loadAttention, loadWeek } from "./home-data";
@@ -29,15 +30,14 @@ async function HomeAttention() {
 async function HomeWeek() {
   "use cache: private";
 
-  return <WeekTiles week={await loadWeek(new Date())} />;
+  return (
+    <WeekTiles week={await loadWeek({ now: new Date(), timeZone: await getAdminTimeZone() })} />
+  );
 }
 
 function Week() {
   return (
-    <AdminSection
-      description="The lighter line on the left shows the previous 7 days."
-      title="Last 7 complete days"
-    >
+    <AdminSection title="Last 7 complete days">
       <Suspense fallback={<WeekTilesSkeleton />}>
         <HomeWeek />
       </Suspense>

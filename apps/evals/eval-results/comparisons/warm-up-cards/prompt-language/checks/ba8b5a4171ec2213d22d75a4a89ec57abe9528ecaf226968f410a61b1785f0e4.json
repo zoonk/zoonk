@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-beekeeping",
-  "costUsd": 0,
-  "criteria": [
-    "format"
-  ],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:cdbb9985b1192cff1c6dbf525b6c05bd80afefb48af51d0d414fe17eac2077f5
+size 218

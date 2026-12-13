@@ -24,9 +24,10 @@ Zoonk helps anyone learn anything, especially first-time learners in small towns
 
 ## Plan language
 
-- “Finished”: the learner completed the plan. “Date passed”: its date passed with lessons left, and the plan can still be adjusted.
-- “Not in your plan”: the plan has no time for it (older strings say “left out”). “Skipped”: a test showed the learner knew it. “Skip”: the learner's choice. Never translate one with another's word.
-- “Up to date”, “behind” and “ahead” are a plan's states against its dates, not software that was updated.
+- A plan's states are “Finished” (the learner completed it) and “Paused”. A plan has no state against time: no translation says a learner is behind, ahead, late or up to date.
+- Nothing reports a debt, a miss or a shortfall: never add “missed”, “catch up”, “overdue”, “left” as what's owed, or a count of what was skipped where the English has none. A day without study has no word at all.
+- The next few lessons have no name of their own: a string names them by what they teach (their chapter or topic), never with a word for a group or a number.
+- “Skipped”: a test showed the learner knew it. “Skip”: the learner's choice. Never translate one with the other's word.
 - Write proposed changes as proposals and applied changes as done. A sentence that says what a plan change does is shown for both, so keep it in the present.
 
 ## Placeholders

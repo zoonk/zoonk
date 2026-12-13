@@ -88,7 +88,24 @@ describe(buildLanguageLessonSteps, () => {
     });
 
     expect(steps.find((step) => step.kind === "explanation")?.content).toStrictEqual({
-      text: "After a plural subject like `plants`, the verb has no -s.\n\n- `Plants need water`\n- `Do plants need light?`",
+      text: [
+        "1. After a plural subject like `plants`, the verb has no -s. `Plants need water`",
+        "2. In a question, the verb has no -s either. ✗ `Do plants needs light?` ✓ `Do plants need light?`",
+      ].join("\n"),
+      tip: {
+        language: "en",
+        steps: [
+          {
+            parts: [{ text: "Plants " }, { mark: true, text: "need" }, { text: " water" }],
+            text: "After a plural subject like `plants`, the verb has no -s.",
+          },
+          {
+            mistake: "Do plants needs light?",
+            parts: [{ text: "Do plants " }, { mark: true, text: "need" }, { text: " light?" }],
+            text: "In a question, the verb has no -s either.",
+          },
+        ],
+      },
       title: "Verbs after plural subjects",
     });
   });

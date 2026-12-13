@@ -1,7 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
+import { getWarmUpCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
 import { readReadyWarmUpId } from "./claim-warm-up";
 import { type WarmUpDeck, warmUpDeckSchema } from "./warm-up-contract";
@@ -13,7 +14,8 @@ export type WarmUpResult =
 
 async function readWarmUpCards(warmUpId: string): Promise<WarmUpDeck> {
   "use cache";
-  cacheTag(`warm-up:${warmUpId}`);
+  cacheLife("catalog");
+  cacheTag(getWarmUpCacheTag(warmUpId));
 
   const deck = await prisma.warmUp.findUniqueOrThrow({
     select: { cards: true, id: true, language: true },

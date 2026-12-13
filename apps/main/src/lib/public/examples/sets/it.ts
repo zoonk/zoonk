@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const it: ExampleSet = {
   career: {
-    goal: "diventare data analyst in 6 mesi",
-    name: "Data analyst in 6 mesi",
+    goal: "diventare data analyst",
+    name: "Data analyst",
     skipped: "Basi di SQL",
     topics: [
       { lessons: 6, title: "JOIN in SQL" },
@@ -14,24 +14,19 @@ export const it: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "Ripasso", kind: "review", minutes: 6, title: "Derivate" },
-      { detail: "Matematica", kind: "practice", minutes: 7, title: "Esercizi sui limiti" },
-      { detail: "Italiano", kind: "lesson", minutes: 8, title: "Analisi del testo" },
-      { detail: "Ripasso", kind: "review", minutes: 4, title: "Prima guerra mondiale" },
-    ],
-    goal: (month) => `prepararmi alla maturità di ${month}`,
+    goal: "prepararmi alla maturità",
     headline: "Passare la maturità",
-    mock: {
-      firm: ["Integrali", "Probabilità"],
-      minutes: 360,
-      mistakes: 3,
-      name: "Seconda prova",
-      review: ["Derivate", "Limiti"],
-      scores: [{ label: "Seconda prova", range: "14–16/20" }],
+    label: "Maturità",
+    lessons: {
+      next: "Studio di funzione",
+      title: "Derivate",
+      titles: [
+        "Che cosa misura una derivata",
+        "Derivata di un prodotto",
+        "Derivata di una funzione composta",
+      ],
     },
-    sittings: ["2027-06-16"],
-    timeZone: "Europe/Rome",
+    more: ["superare il test di medicina", "vincere un concorso pubblico"],
     topics: [
       "Derivate",
       "Limiti",
@@ -69,5 +64,13 @@ export const it: ExampleSet = {
     laterChapters: 7,
     name: "Fisica quantistica da zero",
     subjects: "La fisica quantistica, la storia dell'arte, come funziona la Borsa",
+  },
+  writing: {
+    goal: "prepararmi alla prima prova della maturità",
+    lessons: {
+      next: "La conclusione",
+      title: "Il testo argomentativo",
+      titles: ["Formulare la tesi", "Sostenere un argomento", "Rispondere a un’obiezione"],
+    },
   },
 };

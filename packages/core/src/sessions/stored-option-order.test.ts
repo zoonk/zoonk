@@ -25,11 +25,7 @@ describe("a block made before blocks laid out their own option order", () => {
       (id) => shownOptionTexts({ blockId: id, item }).indexOf("Right answer") !== storedRight,
     );
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       id: blockId,

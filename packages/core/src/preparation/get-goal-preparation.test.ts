@@ -16,8 +16,7 @@ import { markSkillsKnown } from "../learner/_utils/known-skills";
 import * as requestClock from "../learner/facts/request-instant";
 import { answerPlacementQuestion } from "../learner/placement/answer-placement-question";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
-import { measureSessionState } from "../sessions/_utils/capture-snapshot";
-import { getGoalPreparation } from "./get-goal-preparation";
+import { getPathGoalPreparation } from "./get-goal-preparation";
 
 const NOW = new Date();
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * MS_PER_DAY);
@@ -32,76 +31,33 @@ function mockClock(now = NOW) {
   });
 }
 
-async function setup() {
+async function setup(phases = [2, 2]) {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ itemsPerSkill: 3, phases: [2, 2], userId: user.id });
+  const fixture = await learnerGoalFixture({ itemsPerSkill: 3, phases, userId: user.id });
   mockSession(user.id);
   mockClock();
 
   return { ...fixture, user };
 }
 
-describe(getGoalPreparation, () => {
+describe(getPathGoalPreparation, () => {
   it("requires a signed-in learner and hides other learners' goals", async () => {
     const { goal } = await setup();
 
     mockSession(null);
 
-    await expect(getGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(getPathGoalPreparation(goal.id)).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
 
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(getGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
-  });
-
-  it("measures the week's gain from Monday in the learner's time zone, so a Monday starts at zero", async () => {
-    const { goal, skills, user } = await setup();
-    const saturday = new Date("2026-10-03T15:00:00Z");
-    // Monday 12:00 in São Paulo: the week began there at Monday 00:00 (03:00 UTC).
-    const monday = new Date("2026-10-05T15:00:00Z");
-
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date("2026-10-05T00:00:00Z"),
-      currentInstant: monday,
-      timeZone: "UTC",
-    });
-
-    const studied = (skillId: string, at: Date) =>
-      Promise.all([
-        learnerSkillFixture({
-          createdAt: at,
-          difficulty: 5,
-          lastReviewedAt: at,
-          recallDays: 1,
-          reps: 2,
-          skillId,
-          stability: 10,
-          state: "learning",
-          userId: user.id,
-        }),
-        attemptFixture({ answeredAt: at, skillId, userId: user.id }),
-      ]);
-
-    await Promise.all([
-      prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } }),
-      studied(skills[0]?.id ?? "", saturday),
-    ]);
-
-    const lastWeekOnly = await getGoalPreparation(goal.id);
-
-    expect(lastWeekOnly.status === "ready" && lastWeekOnly.preparation.value).toBeGreaterThan(0);
-    expect(lastWeekOnly.status === "ready" && lastWeekOnly.preparation.weekGain).toBe(0);
-
-    await studied(skills[1]?.id ?? "", new Date("2026-10-05T12:00:00Z"));
-
-    const withMonday = await getGoalPreparation(goal.id);
-
-    expect(withMonday.status === "ready" && withMonday.preparation.weekGain).toBeGreaterThan(0);
+    await expect(getPathGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("counts a bank item's first answer for mastery only when it was cold", async () => {
-    const { goal, items, user } = await setup();
+    const { goal, items, user } = await setup([4]);
     const [seenInLesson, ...practiceItems] = items;
     const coldItems = practiceItems.slice(0, 6);
 
@@ -133,7 +89,7 @@ describe(getGoalPreparation, () => {
       ),
     ]);
 
-    await expect(getGoalPreparation(goal.id)).resolves.toMatchObject({
+    await expect(getPathGoalPreparation(goal.id)).resolves.toMatchObject({
       preparation: { components: { mastery: { answered: 6, correct: 6 } } },
       status: "ready",
     });
@@ -203,7 +159,7 @@ describe(getGoalPreparation, () => {
       }),
     ]);
 
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
     const preparation = result.status === "ready" ? result.preparation : null;
 
     expect(preparation?.components.coverage).toMatchObject({
@@ -264,7 +220,7 @@ describe(getGoalPreparation, () => {
         ),
     );
 
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
     const preparation = result.status === "ready" ? result.preparation : null;
 
     expect(preparation?.components.coverage).toStrictEqual({
@@ -275,15 +231,6 @@ describe(getGoalPreparation, () => {
     });
 
     expect(preparation?.stage).not.toBe("solid");
-
-    const session = await measureSessionState({
-      goalId: goal.id,
-      now: NOW,
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    expect(session.preparation).toBe(preparation?.value);
   });
 
   it("counts what the learner showed, never what they only said they know", async () => {
@@ -297,7 +244,7 @@ describe(getGoalPreparation, () => {
       userId: user.id,
     });
 
-    const assumed = await getGoalPreparation(goal.id);
+    const assumed = await getPathGoalPreparation(goal.id);
     const assumedPreparation = assumed.status === "ready" ? assumed.preparation : null;
 
     expect(assumedPreparation?.value).toBe(0);
@@ -307,7 +254,7 @@ describe(getGoalPreparation, () => {
 
     await attemptFixture({ answeredAt: NOW, skillId: first?.id ?? "", userId: user.id });
 
-    const shown = await getGoalPreparation(goal.id);
+    const shown = await getPathGoalPreparation(goal.id);
 
     expect(shown.status === "ready" && shown.preparation.components.coverage).toMatchObject({
       studiedSkills: 1,
@@ -333,7 +280,7 @@ describe(getGoalPreparation, () => {
     // Answers are recorded at the real time, after the fixed clock's NOW.
     mockClock(new Date());
 
-    const unknown = await getGoalPreparation(goal.id);
+    const unknown = await getPathGoalPreparation(goal.id);
     const unknownPreparation = unknown.status === "ready" ? unknown.preparation : null;
 
     expect(unknownPreparation?.value).toBe(0);
@@ -350,7 +297,7 @@ describe(getGoalPreparation, () => {
 
     mockClock(new Date());
 
-    const claimed = await getGoalPreparation(goal.id);
+    const claimed = await getPathGoalPreparation(goal.id);
 
     expect(claimed.status === "ready" && claimed.preparation.components.coverage).toMatchObject({
       studiedSkills: 0,
@@ -368,7 +315,7 @@ describe(getGoalPreparation, () => {
 
     mockClock(new Date());
 
-    const shown = await getGoalPreparation(goal.id);
+    const shown = await getPathGoalPreparation(goal.id);
 
     expect(shown.status === "ready" && shown.preparation.components.coverage).toMatchObject({
       studiedSkills: 1,
@@ -410,7 +357,7 @@ describe(getGoalPreparation, () => {
 
     mockClock(new Date());
 
-    const placed = await getGoalPreparation(goal.id);
+    const placed = await getPathGoalPreparation(goal.id);
 
     expect(placed.status === "ready" && placed.preparation.components.coverage).toMatchObject({
       studiedSkills: 0,
@@ -428,7 +375,7 @@ describe(getGoalPreparation, () => {
 
     mockClock(new Date());
 
-    const reviewed = await getGoalPreparation(goal.id);
+    const reviewed = await getPathGoalPreparation(goal.id);
 
     expect(reviewed.status === "ready" && reviewed.preparation.components.coverage).toMatchObject({
       studiedSkills: 1,
@@ -460,7 +407,7 @@ describe(getGoalPreparation, () => {
       userId: user.id,
     });
 
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
 
     expect(result.status === "ready" && result.preparation.components.coverage).toMatchObject({
       studiedSkills: 1,
@@ -495,7 +442,7 @@ describe(getGoalPreparation, () => {
       attemptFixture({ answeredAt: NOW, skillId: lessonSkill.id, userId: user.id }),
     ]);
 
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
     const preparation = result.status === "ready" ? result.preparation : null;
 
     expect(preparation?.components.coverage).toMatchObject({
@@ -555,7 +502,7 @@ describe(getGoalPreparation, () => {
       }),
     ]);
 
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
     const preparation = result.status === "ready" ? result.preparation : null;
 
     expect(preparation?.components.coverage).toMatchObject({ studiedSkills: 1 });
@@ -600,7 +547,7 @@ describe(getGoalPreparation, () => {
 
     await answer(skills[0]?.id ?? "", daysAgo(1));
 
-    const before = await getGoalPreparation(goal.id);
+    const before = await getPathGoalPreparation(goal.id);
 
     expect(before.status === "ready" && before.preparation.components.coverage).toMatchObject({
       studiedSkills: 1,
@@ -609,7 +556,7 @@ describe(getGoalPreparation, () => {
 
     await planItemFixture({ phase: 1, planId: plan.id, position: 10, skillId: leftOut.id });
 
-    const after = await getGoalPreparation(goal.id);
+    const after = await getPathGoalPreparation(goal.id);
 
     expect(after.status === "ready" && after.preparation.value).toBe(
       before.status === "ready" ? before.preparation.value : null,
@@ -617,7 +564,7 @@ describe(getGoalPreparation, () => {
 
     await answer(skills[1]?.id ?? "", NOW);
 
-    const studied = await getGoalPreparation(goal.id);
+    const studied = await getPathGoalPreparation(goal.id);
 
     expect(studied.status === "ready" && studied.preparation.value).toBeGreaterThan(
       after.status === "ready" ? after.preparation.value : 1,
@@ -673,7 +620,7 @@ describe(getGoalPreparation, () => {
       }),
     ]);
 
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
     const preparation = result.status === "ready" ? result.preparation : null;
 
     expect(preparation?.components.mocks).toStrictEqual({
@@ -691,7 +638,7 @@ describe(getGoalPreparation, () => {
 
     await prisma.goal.update({ data: { kind: "exam" }, where: { id: goal.id } });
 
-    const before = await getGoalPreparation(goal.id);
+    const before = await getPathGoalPreparation(goal.id);
 
     expect(before.status === "ready" && before.preparation.components.mocks).toStrictEqual({
       activity: "fullReview",
@@ -721,7 +668,7 @@ describe(getGoalPreparation, () => {
       }),
     ]);
 
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
     const preparation = result.status === "ready" ? result.preparation : null;
 
     expect(preparation?.components.mocks).toStrictEqual({
@@ -780,7 +727,7 @@ describe(getGoalPreparation, () => {
     }
 
     const estimate = async () => {
-      const result = await getGoalPreparation(goal.id);
+      const result = await getPathGoalPreparation(goal.id);
       return result.status === "ready" ? result.preparation.estimatedScore : undefined;
     };
 
@@ -812,43 +759,5 @@ describe(getGoalPreparation, () => {
     });
 
     await expect(estimate()).resolves.toBeNull();
-  });
-
-  it("reports finished plans by completed work, and past their date with lessons left", async () => {
-    const { goal, planItems } = await setup();
-    const today = new Date(Date.UTC(NOW.getUTCFullYear(), NOW.getUTCMonth(), NOW.getUTCDate()));
-
-    await Promise.all(
-      planItems.map((item, index) =>
-        prisma.planItem.update({
-          data: {
-            scheduledFor: new Date(today.getTime() + (index + 5) * MS_PER_DAY),
-            status: "done",
-          },
-          where: { id: item.id },
-        }),
-      ),
-    );
-
-    const result = await getGoalPreparation(goal.id);
-
-    expect(result.status === "ready" && result.preparation.status).toStrictEqual({
-      kind: "finished",
-    });
-
-    await Promise.all([
-      prisma.planItem.update({ data: { status: "skipped" }, where: { id: planItems[0]!.id } }),
-      prisma.goal.update({
-        data: { targetDate: new Date(today.getTime() - MS_PER_DAY) },
-        where: { id: goal.id },
-      }),
-    ]);
-
-    const past = await getGoalPreparation(goal.id);
-
-    expect(past.status === "ready" && past.preparation.status).toStrictEqual({
-      kind: "pastDate",
-      lessons: 1,
-    });
   });
 });

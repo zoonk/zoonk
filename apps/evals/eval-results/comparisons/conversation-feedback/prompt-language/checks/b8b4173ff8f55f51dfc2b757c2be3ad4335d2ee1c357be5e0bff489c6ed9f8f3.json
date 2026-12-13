@@ -1,11 +1,3 @@
-{
-  "caseId": "en-es-a2-ser-estar",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f03f21c10a01a29de3be7fda4e539b90b9ce375a592c477bb12a3eed0a6a8bfb
+size 179

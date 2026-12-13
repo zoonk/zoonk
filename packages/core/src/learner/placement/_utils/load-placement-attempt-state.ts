@@ -1,6 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
 import { type TrueFalseLabels } from "../../../library/exams/true-false-labels";
-import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { type PlacementLoad } from "./load-placement-state";
 import { readAttemptQuestions } from "./placement-attempt-questions";
 import { type PlacementAttempt, type PlacementRecord } from "./placement-attempt-record";
@@ -13,17 +12,14 @@ export async function loadAttemptState({
   attempt,
   attempts,
   trueFalseLabels,
-  plan,
   tx,
 }: {
   attempt: PlacementAttempt;
   attempts: Awaited<ReturnType<typeof loadCourseAnswers>>;
   trueFalseLabels: TrueFalseLabels;
-  goalId: string;
-  plan?: GoalPlan;
   tx: TransactionClient;
 }): Promise<PlacementLoad> {
-  const questions = readAttemptQuestions({ attempt, attempts, plan });
+  const questions = readAttemptQuestions({ attempt, attempts });
   const next = await loadQuestion(questions.itemId ?? undefined, tx);
 
   const idle = next ? "asking" : "done";
@@ -46,10 +42,8 @@ export async function loadAttemptState({
         questions: questions.questions,
       },
       complete: questions.complete,
-      dayBudgetSpent: Math.min(1, questions.answered / questions.questions),
-      dayBudgetUsed: questions.answered >= questions.questions,
       focusTest: null,
-      knownSkillIds: questions.knownSkillIds,
+      knownSkillIds: [],
       needsItems: [],
       next,
       phases: [],
@@ -79,8 +73,6 @@ export async function readIdleCourse({
       areas: [],
       attempt: null,
       complete: false,
-      dayBudgetSpent: 0,
-      dayBudgetUsed: false,
       focusTest: null,
       knownSkillIds: [],
       needsItems: [],

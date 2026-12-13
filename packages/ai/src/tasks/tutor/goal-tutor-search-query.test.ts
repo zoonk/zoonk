@@ -18,7 +18,6 @@ const OAB_EXAM = {
 } satisfies NonNullable<PlanScopeContext["exam"]>;
 
 const SOFIA_PLAN = {
-  catchUp: null,
   challenges: [],
   course: {
     description: null,
@@ -32,11 +31,9 @@ const SOFIA_PLAN = {
     targetLanguage: null,
     title: "Estatuto da Advocacia",
   },
-  estimate: { endDate: "2027-01-09", remainingHours: 190 },
   exam: OAB_EXAM,
   goal: {
     cutoff: null,
-    dailyMinutes: 120,
     kind: "exam",
     target: "Jurídico da Petrobras",
     targetDate: "2027-01-10",
@@ -51,25 +48,10 @@ const SOFIA_PLAN = {
       skill: "Honorários",
     },
   ],
-  next: [
-    {
-      date: "2026-11-03",
-      items: [{ kind: "lesson", title: "Justiça do Trabalho na prática" }],
-      moreItems: 0,
-    },
-  ],
   phase: null,
   privateContent: false,
   scope: { kind: "plan" },
   setup: null,
-  status: {
-    challenges: null,
-    days: 3,
-    extraMinutesPerDay: 20,
-    kind: "behind",
-    lessons: null,
-    options: [],
-  },
   today: {
     date: "2026-10-14",
     items: [
@@ -77,12 +59,10 @@ const SOFIA_PLAN = {
         canDo: null,
         kind: "lesson",
         minutes: 15,
-        reason: "newSkill",
         status: "pending",
         title: "Honorários contratuais",
       },
     ],
-    source: "plan",
   },
   version: 1,
 } satisfies PlanScopeContext;
@@ -330,6 +310,92 @@ describe(buildSearchQueries, () => {
         "Ética honorários",
       ]);
     }
+  });
+
+  it("sends a medical society, a guideline's words and the lesson's guideline title", () => {
+    const step = {
+      answerable: false,
+      content: { text: "Duas perdas gestacionais já justificam investigar a causa." },
+      kind: "static",
+      sentence: null,
+      stepNumber: 1,
+      word: null,
+    };
+
+    const screen = {
+      answer: null,
+      chapter: { description: null, title: "Perda gestacional de repetição" },
+      course: { description: null, language: "pt", targetLanguage: null, title: "Obstetrícia" },
+      lesson: {
+        description: null,
+        kind: "explanation",
+        language: "pt",
+        title: "Quando investigar",
+      },
+      lessonSteps: [step],
+      scope: { kind: "step" },
+      sources: [
+        {
+          text: "Ultrasound or tissue confirmation is not required.",
+          title: "Recurrent pregnancy loss: a committee opinion",
+        },
+      ],
+      step,
+      version: 1,
+    } satisfies NonNullable<PlanScopeContext["screen"]>;
+
+    const proposed = [
+      "ASRM recurrent pregnancy loss definition",
+      "FEBRASGO diretriz perda gestacional repetição critério",
+    ];
+
+    expect(build(asking({ ...SOFIA_PLAN, privateContent: false, screen }), proposed)).toStrictEqual(
+      proposed,
+    );
+  });
+
+  it("sends a clinical query's own words beside a health body, never the learner's names, places or employers", () => {
+    const tego = {
+      ...SOFIA_PLAN,
+      course: null,
+      exam: {
+        ...OAB_EXAM,
+        name: "TEGO",
+        subjects: [{ group: null, name: "Obstetrícia", questions: 40 }],
+      },
+      goal: {
+        ...SOFIA_PLAN.goal,
+        target: "Hospital Israelita Albert Einstein",
+        title: "Passar no TEGO e trabalhar no Einstein",
+      },
+      mistakes: [],
+    } satisfies PlanScopeContext;
+
+    const sources = {
+      contextSnapshot: tego,
+      learnerMemory: ["Chama-se Carla Mendes", "Mora em Campinas", "Plantonista na maternidade"],
+    } satisfies GoalTutorSearchSources;
+
+    expect(
+      build(sources, [
+        "ASRM definição perda gestacional recorrente",
+        "ESHRE perda bioquímica",
+        "FEBRASGO perda gestacional Carla Mendes Hospital Einstein Campinas maternidade",
+      ]),
+    ).toStrictEqual([
+      "ASRM definição perda gestacional recorrente",
+      "ESHRE perda bioquímica",
+      "FEBRASGO perda gestacional",
+    ]);
+
+    expect(build(sources, ["perda bioquímica conta como perda"])).toStrictEqual([]);
+
+    expect(
+      build(sources, [
+        "ASRM perda gestacional recorrente como investigar casal joana",
+        "ESHRE perda ｃａｒｌａ cаrla",
+      ]),
+    ).toStrictEqual(["ASRM perda gestacional recorrente como investigar", "ESHRE perda"]);
   });
 
   it("never sends a call's words, its title or its scenario, even on a plan marked public", () => {

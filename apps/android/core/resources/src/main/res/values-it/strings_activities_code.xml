@@ -4,10 +4,12 @@
   "activities_code_badge_step_through": "d80b5202b9d7aeef4398e807e77c26ca474385d790347bb03ecc82cb98a7efc8",
   "activities_code_before_first_line": "26ba002abe3521ac0005df9186e3c225794559398d6ec50d051daf474a7abb24",
   "activities_code_changed_code": "ddb1d3a59d6f42c558493129178ef08f6479f7f5f531d855d45f6369ec505802",
+  "activities_code_changed_input": "6904fbf99489fd699c19a6eaced96bf1f240f99ad7376c17c0e5836b4fc01bb5",
   "activities_code_changed_query": "c0fe70bca1a9a3687a1fe4f01b264f3d5f7efa933ef646b9675b1b4fd4a0fa9e",
   "activities_code_code": "f76d06c30e14484a5c880c26362eff1e80a9480178d7242c023fd9133b38985f",
   "activities_code_current_line": "d7f871a8d92f96886a9243286f6e230203339022e0f7e6cc8260b8183356a3d4",
   "activities_code_edit_lines": "6ba5805308d44150990806919e620963ba83724eeaa7930ea6788b06ae198212",
+  "activities_code_empty_line": "ad6ea97df230031fdf02495229223fd8236e4b35ff058bd9c83a5589807e8b7d",
   "activities_code_error_line": "69e4ec1b4498626627215b4e42158c96faf14192fdc9db5ea1c63e57779177e7",
   "activities_code_examples_pass": "1d925127228519cbfe028b258c1720833368c936e8629a4c9a906a24d9f39390",
   "activities_code_expected": "da8e0be368ea19d8b20f7ce72b9d90d9f2d6dab7c3e97f1ac0caae717b4ccda7",
@@ -23,11 +25,15 @@
   "activities_code_formula_unknown_name": "9d3f7b5384c1e5574f05bb23747e3e671b82362dc45df6a6eaf13cdbdf8393a7",
   "activities_code_formula_unreadable": "73d7818f04900212afa64f9c7e595087af0afefdbe7fc572d4e04ad1a0fdb653",
   "activities_code_hint_mistake": "46583f122a7bd1bf656aad10c4a61126fc208b3d0a56b5ec3ff78eb55018dac4",
+  "activities_code_input": "d2c4e205ad1497dd328f50c30ade1b49cb7e52cde4ae31c5bbeb7b1708479905",
+  "activities_code_input_read": "312127a26dc75cfe46e033c417765d22f1c5376fa8bd12663cefb1d1685342ce",
+  "activities_code_input_read_now": "1c5086553db5a7ed6b927afd8d6d4c54a15128491d6bd50f7fa767074f838ae3",
   "activities_code_line_yours": "921d6bba7660a296f903ec17f6eca49d3afcfeef960158776bf0502008dd81b5",
   "activities_code_no_table": "c6a94b8e02576bc826679550e65bca941c54e414ddefaeb2b96d81e247b19b26",
   "activities_code_not_set": "70a3336b9f14998beb06f6d35513a191e4f9cfb4b74b373d7a6fa97493a48a5e",
   "activities_code_nothing_printed": "eaebfa828c66d6b127b1133598b31ac643eb81b25b3f85c5690885759aaa184f",
   "activities_code_output": "a80b536687558eb9f7f292969f9f09085f2df9d29f5ee8da4d3ec1dcdc3fa965",
+  "activities_code_own_input": "f1d62ebaa22fea389ba5812ff606b0adbba907deca8f49978edbabeab74d1518",
   "activities_code_pass_count": "f21c049d4ac8cbbcb1033abf87527aa23918e04c6e7b7e4c2d7b5622bd10c85f",
   "activities_code_pattern_that_works": "b41bf8d157b7d1a49056409d948d0f962d0eca2ddc7ac389f36c675971b3ebd7",
   "activities_code_phase_compiling": "6867963bacf6d91d047323135d8817e63976324c7c3feddbf28f8a4e4d678b9f",
@@ -41,6 +47,7 @@
   "activities_code_query_too_many_rows": "513a826112fa7300a5c0d2ae0667d0db25ecd2b1b18e7fa4a76c71a3244713f5",
   "activities_code_regex_alternative": "ed25738b65925fd28b0b07305f4b2c1417233fb1c941e406a0287ee66e0a975f",
   "activities_code_repeating_group": "8d86213fbb42b2c09f864c1134119f2a9191f243e0247f65710b73939ae2b72e",
+  "activities_code_reset_input": "89e7c772f19616bd5fc55e69c573c38f4d02e31f6b9c598e87a72c0e350ce4f1",
   "activities_code_result_no_rows": "621506111c69d786ce756cc2c6c9aa02c04f9368ae357227773116abcb2c004c",
   "activities_code_results_as_you_type": "2215a83902f44ca6a4b7cd96ff87079502fa1914a936b9f6f5e8a21797d83fed",
   "activities_code_row_extra": "b9729467a1d32c7d8b0b706dba1c719305ef8d923d0addd6537bd252ca4978ec",
@@ -88,6 +95,7 @@
   "activities_code_start_over": "c1dd2767c0e283fa272a9f9853e89c18f7beb6d81c21bae68cf94a737a4af8c5",
   "activities_code_step_back": "3aa0c43463e82c563b8640adbd978f7d40f90425aca110d7e538ebaad876a526",
   "activities_code_step_forward": "24db23371c9f429cac8960aa299542405348aa9f3dc84763d12b0b7d46475d55",
+  "activities_code_step_input_read": "ab179e28212737145a17883371f54f3f4195ef549c820ec4452e30b1e8120745",
   "activities_code_step_of": "8090dc15c469ae26e87d97d5fe9f3ac7e3ceddd60d42f4e17af9d5ad6a8f080e",
   "activities_code_step_to_see": "670f5f29f63c389c4fe81dd4681975b1cc444e896a0043ef0753d5c3fb87be46",
   "activities_code_stopped_after": "2814f978194b3856794d18bef5f630cadc69955a494f58231a111e5a447fd9f4",
@@ -138,6 +146,11 @@
     <string name="activities_code_run_to_see">Esegui il codice per vedere il risultato</string>
     <string name="activities_code_nothing_printed">Non è stato stampato nulla</string>
     <string name="activities_code_changed_code">Hai modificato il codice. Eseguilo di nuovo per vedere il nuovo risultato.</string>
+    <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
+    <string name="activities_code_input">Input</string>
+    <string name="activities_code_reset_input">Reimposta l’input</string>
+    <string name="activities_code_changed_input">Hai modificato l’input. Eseguilo di nuovo per vedere il nuovo output.</string>
+    <string name="activities_code_own_input">Questo output corrisponde al tuo input. Reimposta l’input per controllare la tua risposta.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
     <string name="activities_code_error_line">Riga %1$d: %2$s</string>
     <string name="activities_code_syntax_hint">Riga %1$d. Controlla la punteggiatura e che le virgolette siano abbinate su questa riga. %2$s</string>
@@ -251,6 +264,18 @@
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
     <string name="activities_code_not_set">non assegnato</string>
+    <!-- For TalkBack, in place of the ↵ that stands for an empty line a program reads. -->
+    <string name="activities_code_empty_line">Riga vuota</string>
+    <!-- For TalkBack, an input line the program read at an earlier step. -->
+    <string name="activities_code_input_read">letta</string>
+    <!-- For TalkBack, an input line the program read at the step on screen. -->
+    <string name="activities_code_input_read_now">letta in questo passaggio</string>
+    <!-- For TalkBack as the learner steps through a program: %1$s is the step, like "Step 2 of 3"; then how many of the input lines it has read. -->
+    <plurals name="activities_code_step_input_read">
+        <item quantity="one">%1$s. Letta %2$d riga di input su %3$d.</item>
+        <item quantity="many">%1$s. Lette %2$d righe di input su %3$d.</item>
+        <item quantity="other">%1$s. Lette %2$d righe di input su %3$d.</item>
+    </plurals>
     <string name="activities_code_predict_first">Prima fai una previsione. Poi vai avanti per vedere cosa succede.</string>
     <string name="activities_code_step_to_see">Vai avanti per vedere se hai ragione.</string>
     <string name="activities_code_predict_ahead">Ci fermeremo per permetterti di prevedere un valore.</string>

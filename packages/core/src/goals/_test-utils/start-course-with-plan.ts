@@ -1,10 +1,10 @@
 import { setUpPlanInSteps } from "../../plans/_test-utils/set-up-plan";
-import { getGoal } from "../get-goal";
+import { listCurrentUserGoalPaths } from "../list-current-user-goals";
 import { prepareCourseGoalPlan } from "../prepare-course-goal-plan";
-import { startCourseGoal } from "../start-course-goal";
+import { startCoursePath } from "../start-course-goal";
 
-export async function startCourseWithPlan(input: Parameters<typeof startCourseGoal>[0]) {
-  const result = await startCourseGoal(input);
+export async function startCourseWithPlan(input: Parameters<typeof startCoursePath>[0]) {
+  const result = await startCoursePath(input);
 
   if (result.status !== "created") {
     return result;
@@ -12,11 +12,12 @@ export async function startCourseWithPlan(input: Parameters<typeof startCourseGo
 
   await prepareCourseGoalPlan({ goalId: result.goal.id });
   await setUpPlanInSteps(result.goal.id);
-  const prepared = await getGoal(result.goal.id);
+  const list = await listCurrentUserGoalPaths();
+  const goal = list?.goals.find(({ id }) => id === result.goal.id);
 
-  if (prepared.status !== "ready") {
+  if (!goal) {
     throw new Error("The started course goal is missing.");
   }
 
-  return { ...result, goal: prepared.goal };
+  return { ...result, goal };
 }

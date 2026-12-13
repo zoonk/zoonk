@@ -2,91 +2,40 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
-import { prisma } from "@zoonk/db";
 import { type ActivityFinding } from "../lessons/_utils/review-activities";
 import {
   type FinishedLessonActivitiesDraft,
   type LessonActivitiesDraft,
 } from "../lessons/add-lesson-activities";
-import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { safeParseStepContent } from "../steps/contract/step-contract";
 import { cleanLanguageActivities } from "./_utils/clean-language-lesson";
 import { buildLanguageActivities } from "./_utils/language-lesson-activities";
 import { readLanguageLessonInputs } from "./_utils/language-lesson-inputs";
-import { listStoredLanguageReviewScreens } from "./_utils/language-review-screens";
-import { type Template, placeActivities } from "./_utils/place-language-activities";
-import { ALPHABET_IDENTITY_PREFIX } from "./alphabet/alphabet-identity";
+import {
+  describeLanguageDraft,
+  placeLanguageDraft,
+  readActivityTemplate,
+} from "./_utils/place-language-activities";
+import {
+  type StoredLanguageLesson,
+  findLanguageLessonSkip,
+  findPublishedLanguageLesson,
+  toPublishedLanguageReviewScreens,
+} from "./_utils/published-language-lesson";
 
 type Analytics = Parameters<typeof generateLanguageLessonActivities>[0]["analytics"];
 
-const TEMPLATE_NAMES: Record<Template, string> = {
-  dialogue: "a dialogue",
-  patternTable: "a pattern table",
-};
+type StoredStep = StoredLanguageLesson["steps"][number];
 
-type StoredLesson = NonNullable<Awaited<ReturnType<typeof findLesson>>>;
-type StoredStep = StoredLesson["steps"][number];
+function findSkipReason(lesson: StoredLanguageLesson | null): string | null {
+  const skip = findLanguageLessonSkip(lesson);
 
-async function findLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      identityKey: true,
-      sentences: {
-        orderBy: [{ position: "asc" }, { sentenceId: "asc" }],
-        select: {
-          distractors: true,
-          explanation: true,
-          sentence: { select: { sentence: true } },
-          sentenceId: true,
-          translation: true,
-          translationDistractors: true,
-        },
-      },
-      steps: {
-        orderBy: { position: "asc" },
-        select: {
-          content: true,
-          id: true,
-          kind: true,
-          model: true,
-          sentenceId: true,
-          version: true,
-          wordId: true,
-        },
-        where: CURRENT_STEPS,
-      },
-      targetLanguage: true,
-      words: {
-        orderBy: [{ position: "asc" }, { wordId: "asc" }],
-        select: {
-          distractors: true,
-          note: true,
-          translation: true,
-          word: { select: { romanization: true, word: true } },
-          wordId: true,
-        },
-      },
-    },
-    where: { id: lessonId },
-  });
-}
-
-function findSkipReason(lesson: StoredLesson | null): string | null {
-  if (!lesson?.targetLanguage) {
-    return "Not a language lesson.";
+  if (skip || !lesson) {
+    return skip;
   }
 
-  if (lesson.identityKey.startsWith(ALPHABET_IDENTITY_PREFIX)) {
-    return "An alphabet lesson.";
-  }
-
-  if (lesson.contentStatus !== "completed" || lesson.steps.length === 0) {
-    return "Not written yet.";
-  }
-
-  if (lesson.steps.some((step) => step.kind === "activity")) {
+  if (lesson.steps.some((step) => step.kind === "activity" && !readActivityTemplate(step))) {
     return "Already has an activity screen.";
   }
 
@@ -100,42 +49,8 @@ function readTip(steps: readonly StoredStep[]) {
   return parsed?.success ? { text: parsed.data.text, title: parsed.data.title ?? "" } : null;
 }
 
-function toReviewScreens({
-  lesson,
-  placed,
-}: {
-  lesson: StoredLesson;
-  placed: ReturnType<typeof placeActivities<StoredStep>>;
-}) {
-  const words = new Map(lesson.words.map((row) => [row.wordId, row]));
-  const sentences = new Map(lesson.sentences.map((row) => [row.sentenceId, row]));
-
-  return listStoredLanguageReviewScreens(
-    placed.map((entry) => {
-      if (!("step" in entry)) {
-        return { content: entry.content, kind: "activity", sentence: null, word: null };
-      }
-
-      const word = entry.step.wordId ? words.get(entry.step.wordId) : undefined;
-      const sentence = entry.step.sentenceId ? sentences.get(entry.step.sentenceId) : undefined;
-
-      return {
-        content: entry.step.content,
-        kind: entry.step.kind,
-        sentence: sentence ? { ...sentence, sentence: sentence.sentence.sentence } : null,
-        word: word ? { ...word, ...word.word } : null,
-      };
-    }),
-  );
-}
-
-function describeReason(added: readonly Template[]): string {
-  const names = added.map((template) => TEMPLATE_NAMES[template]).join(" and ");
-  return `Adds ${names} to a language lesson written before language lessons had them, keeping every screen it has.`;
-}
-
 /** A word or sentence fix changes the lesson's rows, not its screens, and the draft reads both. */
-function draftKey({ base, lesson }: { base: string; lesson: StoredLesson }): string {
+function draftKey({ base, lesson }: { base: string; lesson: StoredLanguageLesson }): string {
   return createHash("sha256")
     .update(JSON.stringify([base, lesson.words, lesson.sentences]))
     .digest("hex");
@@ -160,7 +75,7 @@ export async function readLanguageDraftKey({
   base: string;
   lessonId: string;
 }): Promise<string | null> {
-  const lesson = await findLesson(lessonId);
+  const lesson = await findPublishedLanguageLesson(lessonId);
   return lesson ? draftKey({ base, lesson }) : null;
 }
 
@@ -182,7 +97,7 @@ export async function prepareLanguageDraft({
 }
 
 async function readLesson(lessonId: string) {
-  const lesson = await findLesson(lessonId);
+  const lesson = await findPublishedLanguageLesson(lessonId);
   const skip = findSkipReason(lesson);
   const tip = lesson ? readTip(lesson.steps) : null;
   const inputs = lesson && !skip ? await readLanguageLessonInputs(lessonId) : null;
@@ -211,7 +126,10 @@ async function readDraftable(lessonId: string) {
   return read;
 }
 
-/** Writes the pattern table and dialogue a published language lesson lacks. One model call. */
+/**
+ * Writes the pattern table and dialogue for a published language lesson: the ones it lacks, and a
+ * new dialogue for one it has. One model call.
+ */
 export async function writeLanguageDraft({
   analytics,
   state,
@@ -224,6 +142,7 @@ export async function writeLanguageDraft({
   const written = await generateLanguageLessonActivities({
     ...inputs.writerInput,
     analytics,
+    hasPatternTable: lesson.steps.some((step) => readActivityTemplate(step) === "patternTable"),
     lesson: {
       sentences: lesson.sentences.map(({ sentence, translation }) => ({
         sentence: sentence.sentence,
@@ -244,8 +163,9 @@ export async function writeLanguageDraft({
 }
 
 /**
- * Places the written screens where new lessons have them, checks them with the language lesson
- * check, and returns the `setScreens` fix that adds the ones it doesn't flag. The check also reads
+ * Places the written screens where new lessons have them, a new dialogue in place of the one the
+ * lesson has, checks them with the language lesson check, and returns the `setScreens` fix that
+ * makes the ones it doesn't flag. A flagged dialogue keeps the lesson's own. The check also reads
  * the published lesson when neither activity fits.
  */
 export async function checkLanguageDraft({
@@ -282,12 +202,22 @@ export async function checkLanguageDraft({
     ...(built?.patternTable.content ? { patternTable: built.patternTable.content } : {}),
   };
 
-  const placed = placeActivities({ activities, steps: lesson.steps });
+  const { keep, placed, replacesDialogue } = placeLanguageDraft({
+    activities,
+    steps: lesson.steps,
+  });
 
   const { data, provenance } = await checkLanguageLesson({
     ...inputs.writerInput,
     analytics,
-    screens: toReviewScreens({ lesson, placed }),
+    screens: toPublishedLanguageReviewScreens({
+      lesson,
+      screens: placed.map((entry) =>
+        "step" in entry
+          ? entry.step
+          : { content: entry.content, kind: "activity", sentenceId: null, wordId: null },
+      ),
+    }),
     writerModel:
       state.written && (activities.dialogue || activities.patternTable)
         ? state.writerModel
@@ -311,9 +241,7 @@ export async function checkLanguageDraft({
 
   const flaggedTemplates = new Set(flagged.map(({ template }) => template));
 
-  const kept = placed.filter(
-    (entry) => !("template" in entry) || !flaggedTemplates.has(entry.template),
-  );
+  const kept = keep(flaggedTemplates);
 
   const added = kept.flatMap((entry, index) =>
     "template" in entry ? [{ screen: index + 1, template: entry.template }] : [],
@@ -344,7 +272,10 @@ export async function checkLanguageDraft({
       dropped: [...dropped, ...checkDropped],
       findings,
       lessonId,
-      reason: describeReason(added.map(({ template }) => template)),
+      reason: describeLanguageDraft({
+        added: added.map(({ template }) => template),
+        replaced: replacesDialogue && added.some(({ template }) => template === "dialogue"),
+      }),
       setScreens: {
         screens: kept.map((entry) =>
           "step" in entry

@@ -1,11 +1,13 @@
 "use client";
 
+import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ClockIcon, NotebookTextIcon } from "lucide-react";
+import { NotebookTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { GoalRing } from "../_components/goal-ring";
 import {
   ListGroup,
+  ListRow,
+  ListRowBody,
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
@@ -13,92 +15,63 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { WEEK_ROW_CLASS, isMissed } from "../_components/week-row";
-import { moveFocusWithArrows } from "../_utils/arrow-focus";
+import { WeekDayRing, useWeekDayText } from "../_components/week-row";
+import { useFormatWeekday } from "../_utils/iso-date";
+import { toLabelCase } from "../_utils/label-case";
 import { useFormatDuration } from "../_utils/time-format";
 import { useTodayScreen } from "./today-context";
-import { WEEK_DAY_SLOT, WeekDayCell } from "./today-week-day";
-import { WeeklyRow, isSameDay } from "./today-weekly";
 
-const moveBetweenDays = moveFocusWithArrows(WEEK_DAY_SLOT);
+const SECONDS_PER_MINUTE = 60;
 
-/** The week's days as rings, each one's details a tap away. */
-function WeekDays() {
-  const t = useExtracted();
-  const { today } = useTodayScreen();
-  const weeklies = today.weeklyActivities ?? [];
-  const { days } = today.session.week;
-  const todayIndex = days.findIndex((day) => day.isToday);
-  const localDate = days[todayIndex]?.date ?? today.session.localDate;
-  const focusIndex = Math.max(0, todayIndex);
+type WeekDay = GoalTodayView["week"]["days"][number];
+
+function WeekDayItem({ day, isToday }: { day: WeekDay; isToday: boolean }) {
+  const formatWeekday = useFormatWeekday();
+  const formatDuration = useFormatDuration();
+  const dayText = useWeekDayText();
+  const date = new Date(day.date);
+  const minutes = Math.ceil(day.seconds / SECONDS_PER_MINUTE);
 
   return (
-    <div className="flex flex-col gap-1" data-slot="today-week">
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The arrow keys move between the buttons inside. */}
-      <ol
-        aria-label={t("This week")}
-        className={cn(WEEK_ROW_CLASS, "py-1")}
-        onKeyDown={moveBetweenDays}
-      >
-        {days.map((day, index) => (
-          <li key={day.date.toISOString()}>
-            <WeekDayCell
-              day={day}
-              focusable={index === focusIndex}
-              weekly={weeklies.find((weekly) => isSameDay(day.date, weekly.date)) ?? null}
-            />
-          </li>
-        ))}
-      </ol>
-
-      {days.some((day) => isMissed(day, localDate)) && (
-        <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-          <GoalRing className="size-3.5" share={0} track="missed" />
-          {t("Not studied")}
-        </p>
-      )}
-    </div>
+    <li>
+      <ListRow data-slot="today-week-day">
+        <ListRowLeading>
+          <WeekDayRing isToday={isToday} size="key" studied={day.studied} />
+        </ListRowLeading>
+        <ListRowBody>
+          <ListRowContent>
+            <ListRowTitle
+              aria-hidden="true"
+              className={cn(!day.studied && !isToday && "text-muted-foreground font-normal")}
+            >
+              {toLabelCase(formatWeekday(date, "long"))}
+            </ListRowTitle>
+            <span className="sr-only">{dayText({ date, isToday, studied: day.studied })}</span>
+          </ListRowContent>
+          {minutes > 0 && <ListRowTrailing>{formatDuration(minutes)}</ListRowTrailing>}
+        </ListRowBody>
+      </ListRow>
+    </li>
   );
 }
 
-/**
- * Where the learner stands this week, behind Today's standing row: the week as rings, then the time
- * a day, the week's Trickster, mock or conversation, and the week's summary.
- */
+/** The week behind Today's row: each day's ring with the time studied on it, then the week's summary. */
 export function TodayWeekSheet() {
   const t = useExtracted();
-  const formatDuration = useFormatDuration();
   const { actions, today } = useTodayScreen();
-  const { days } = today.session.week;
-
-  const inWeek = (today.weeklyActivities ?? []).filter((weekly) =>
-    days.some((day) => isSameDay(day.date, weekly.date)),
-  );
-
-  const perDay = today.session.minutes.dailyGoal;
+  const { days, today: localDate } = today.week;
 
   return (
-    <>
-      <WeekDays />
+    <div className="flex flex-col gap-6">
+      <ListGroup>
+        <ol aria-label={t("This week")}>
+          {days.map((day) => (
+            <WeekDayItem day={day} isToday={day.date === localDate} key={day.date} />
+          ))}
+        </ol>
+      </ListGroup>
 
       <ListGroup>
-        <ListRowLink href={actions.adjustTimeHref}>
-          <ListRowLeading>
-            <ListRowIcon>
-              <ClockIcon />
-            </ListRowIcon>
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{t("Time a day")}</ListRowTitle>
-          </ListRowContent>
-          {perDay > 0 && <ListRowTrailing>{formatDuration(perDay)}</ListRowTrailing>}
-        </ListRowLink>
-
-        {inWeek.map(
-          (weekly) =>
-            weekly.date && <WeeklyRow date={weekly.date} key={weekly.activity} weekly={weekly} />,
-        )}
-
         <ListRowLink href={actions.weekSummaryHref}>
           <ListRowLeading>
             <ListRowIcon>
@@ -110,6 +83,6 @@ export function TodayWeekSheet() {
           </ListRowContent>
         </ListRowLink>
       </ListGroup>
-    </>
+    </div>
   );
 }

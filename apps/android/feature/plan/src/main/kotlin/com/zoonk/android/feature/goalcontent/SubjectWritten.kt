@@ -30,7 +30,6 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
-import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.feature.writing.readableMinimum
@@ -42,7 +41,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.SyllabusSubject
+import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
 import com.zoonk.api.models.WrittenPractice
@@ -53,7 +52,7 @@ import java.util.UUID
 
 internal fun writtenSubject(
     practice: WrittenPractice?,
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
 ): WrittenPracticeSubjectsInner? =
     practice?.subjects?.firstOrNull { it.points.name == subject.writtenPart }
         ?: practice?.subjects?.firstOrNull { it.points.name in subject.areas }
@@ -181,21 +180,7 @@ private fun WrittenPracticeSubjectsInner.inPoints(): Boolean =
 @Composable
 private fun minimumLine(points: WrittenPartPoints): String? {
     val minimum = points.readableMinimum() ?: return null
-    val locale = currentLocale()
-    val max = points.max
-    return when {
-        minimum.unit == WrittenPartPointsMinimum.Unit.PERCENT -> {
-            stringResource(R.string.goalcontent_written_minimum_share, formatPercent(minimum.value / PERCENT, locale))
-        }
-
-        max != null -> {
-            stringResource(R.string.goalcontent_written_minimum_of, formatPoints(minimum.value, locale), formatPoints(max, locale))
-        }
-
-        else -> {
-            stringResource(R.string.goalcontent_written_minimum, formatPoints(minimum.value, locale))
-        }
-    }
+    return minimumLine(minimum.value, minimum.unit == WrittenPartPointsMinimum.Unit.PERCENT, points.max)
 }
 
 /**
@@ -349,7 +334,6 @@ internal fun writtenTrendBarShares(values: List<Double?>): List<Float> {
 }
 
 private const val TREND_SAMPLES = 4
-private const val PERCENT = 100.0
 private const val MIN_BAR_SHARE = 0.2f
 private const val OLDER_ALPHA = 0.4f
 private val BAR_HEIGHT = 20.dp

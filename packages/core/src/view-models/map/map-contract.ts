@@ -153,7 +153,7 @@ export const fieldMapViewSchema = z
           )
           .meta({ description: "Skills fading now, most faded first" }),
       })
-      .meta({ description: "Refresh mode: what's fading, which `refresh-practice` brings back" }),
+      .meta({ description: "Refresh mode and the skills fading now" }),
   })
   .meta({ id: "FieldMap" });
 
@@ -162,3 +162,16 @@ export type FieldMapView = z.infer<typeof fieldMapViewSchema>;
 export type MapArea = FieldMapView["areas"][number];
 export type MapPhase = FieldMapView["phases"][number];
 export type StudyNextView = z.infer<typeof studyNextSchema>;
+
+export const fieldPathMapViewSchema = fieldMapViewSchema
+  .extend({
+    next: studyNextSchema
+      .nullable()
+      .meta({ description: "Where the learner can continue after finishing the path" }),
+    phases: z.array(
+      mapPhaseSchema.extend({ state: progressStateSchema }).meta({ id: "PathMapPhase" }),
+    ),
+  })
+  .meta({ id: "FieldPathMap" });
+
+export type FieldPathMapView = z.infer<typeof fieldPathMapViewSchema>;

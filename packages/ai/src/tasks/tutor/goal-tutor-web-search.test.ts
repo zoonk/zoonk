@@ -1,4 +1,4 @@
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
@@ -8,7 +8,7 @@ import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 vi.mock("./goal-tutor-web-search.prompt.md", () => ({ default: "Search these queries." }));
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
+vi.mock("@zoonk/utils/logger", () => ({ logWarning: vi.fn() }));
 
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
@@ -16,14 +16,11 @@ vi.mock("ai", async (importOriginal) => {
 });
 
 const PLAN = {
-  catchUp: null,
   challenges: [],
   course: null,
-  estimate: { endDate: "2027-01-09", remainingHours: 190 },
   exam: null,
   goal: {
     cutoff: null,
-    dailyMinutes: 120,
     kind: "exam",
     target: null,
     targetDate: "2027-01-10",
@@ -31,11 +28,9 @@ const PLAN = {
   },
   language: "pt",
   mistakes: [],
-  next: [],
   phase: null,
   scope: { kind: "plan" },
   setup: null,
-  status: null,
   today: null,
   version: 1,
 } satisfies PlanScopeContext;
@@ -111,8 +106,7 @@ describe(createSearchWebTool, () => {
 
     const options = vi.mocked(generateText).mock.lastCall?.[0];
 
-    expect(options?.prompt).toBe("ADI 1194 STF cláusula");
-    expect(options?.instructions).toBe("Search these queries.");
+    expect(options?.prompt).toBe(SEARCHED.search_queries[0]);
     expect(options?.toolChoice).toStrictEqual({ toolName: "searchWeb", type: "tool" });
   });
 
@@ -170,8 +164,8 @@ describe(createSearchWebTool, () => {
     );
 
     await expect(search(["ADI 1194 STF"])).resolves.toStrictEqual({ status: "unavailable" });
-    expect(logError).toHaveBeenCalledWith("[Goal Tutor Web Search Error]", { name: "Error" });
-    expect(JSON.stringify(vi.mocked(logError).mock.calls)).not.toContain("ADI");
+    expect(logWarning).toHaveBeenCalledWith("[Goal Tutor Web Search Error]", { name: "Error" });
+    expect(JSON.stringify(vi.mocked(logWarning).mock.calls)).not.toContain("ADI");
 
     vi.mocked(generateText).mockResolvedValueOnce(
       searchResult({ error: "rate_limit", message: "Too many requests" }),

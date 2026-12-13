@@ -1,5 +1,6 @@
 import "server-only";
 import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { normalizeIdentityText, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { examEditionSchema } from "./blueprint-contract";
 
@@ -24,7 +25,7 @@ export function buildExamIdentityKey({
   role: string | null;
 }): string {
   return scopeIdentityKey({
-    key: `${country ?? "ZZ"}:${normalizeIdentityText([name, role].filter(Boolean).join(" "))}`,
+    key: `${country ?? ANY_COUNTRY}:${normalizeIdentityText([name, role].filter(Boolean).join(" "))}`,
     ownerId,
   });
 }

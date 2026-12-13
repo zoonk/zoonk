@@ -1,6 +1,6 @@
 import { CourseLevel } from "@zoonk/db/enums";
 import { getCourseLevelNames } from "@zoonk/utils/course-level-names";
-import { type PlanGraph, type PlanGraphSkill } from "../../plans/planner/plan-state";
+import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
 import { getChapterAreaFromEvidence } from "./chapter-area-evidence";
 
 const LEVEL_ORDER = Object.values(CourseLevel);

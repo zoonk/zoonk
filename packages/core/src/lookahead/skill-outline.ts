@@ -13,7 +13,7 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getBandRank } from "../learner/placement/placement-graph";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { type CourseOutlineNeed } from "../library/curriculum/curriculum-scope";
-import { refreshGoalPlan } from "../plans/refresh-goal-plan";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { findSkillOutlineNeed, readSkillCourses } from "./plan-outline-needs";
 import {
   type SkillOutlineAskRef,
@@ -179,7 +179,8 @@ export async function requestSkillOutline({
   }
 
   if (found.status === "taught") {
-    await refreshGoalPlan({ goalId });
+    await refreshGoalPath({ goalId, keepsOpenUndo: true });
+
     return { status: "ready" };
   }
 

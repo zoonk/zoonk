@@ -1,6 +1,5 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { type GoalUnderstanding, understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
@@ -8,7 +7,7 @@ import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../../plans/daily-minutes";
+import { isUnsafePrompt } from "../../library/identity/course-intent";
 import { loadDraftMaterial } from "./_utils/draft-material";
 import { type ExamLookup, type FoundExam, listExamLookups } from "./_utils/exam-facts";
 import { completeDraft, parseStoredUnderstanding } from "./_utils/onboarding-draft";
@@ -165,7 +164,6 @@ async function readMaterial(draft: UnderstandingRunDraft) {
 export async function understandGoalWords(draft: UnderstandingRunDraft): Promise<UnderstoodWords> {
   const understood = await understandGoal({
     analytics: { contentScope: "personal", distinctId: draft.userId },
-    dailyMinutesLimits: { max: MAX_PICKABLE_DAILY_MINUTES, min: MIN_DAILY_MINUTES },
     goal: draft.prompt,
     language: draft.language,
     material: hasMaterial(draft) ? await readMaterial(draft) : null,
@@ -179,13 +177,7 @@ export async function understandGoalWords(draft: UnderstandingRunDraft): Promise
 }
 
 export async function isUnsafeGoal(draft: UnderstandingRunDraft): Promise<boolean> {
-  const intent = await classifyCourseIntent({
-    analytics: { contentScope: "personal", distinctId: draft.userId },
-    prompt: draft.prompt,
-    serviceTier: SERVICE_TIER,
-  });
-
-  return intent.data.intent === "unsafe";
+  return isUnsafePrompt({ prompt: draft.prompt, serviceTier: SERVICE_TIER, userId: draft.userId });
 }
 
 /** A declined unsafe intent overrides the understanding route; a reading of the words alone is kept for the learner's same words today. */

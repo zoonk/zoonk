@@ -11,6 +11,7 @@ import { getChapterIdentitySearch, loadChapterCandidates } from "./kinds/chapter
 import { getCourseIdentitySearch, loadCourseCandidates } from "./kinds/course-identity";
 import { getImageIdentitySearch, loadImageCandidates } from "./kinds/image-identity";
 import { getLessonIdentitySearch, loadLessonCandidates } from "./kinds/lesson-identity";
+import { getMindMapIdentitySearch, loadMindMapCandidates } from "./kinds/mind-map-identity";
 import { getSkillIdentitySearch, loadSkillCandidates } from "./kinds/skill-identity";
 import { getSourceIdentitySearch, loadSourceCandidates } from "./kinds/source-identity";
 import { writeSearchTerms } from "./write-search-terms";
@@ -40,6 +41,8 @@ function getIdentitySearch(request: LibraryIdentityRequest): IdentityKindSearch 
       return getImageIdentitySearch(request);
     case "lesson":
       return getLessonIdentitySearch(request);
+    case "mindMap":
+      return getMindMapIdentitySearch(request);
     case "skill":
       return getSkillIdentitySearch(request);
     case "source":
@@ -57,6 +60,7 @@ const CANDIDATE_LOADERS: Record<
   course: loadCourseCandidates,
   image: loadImageCandidates,
   lesson: loadLessonCandidates,
+  mindMap: loadMindMapCandidates,
   skill: loadSkillCandidates,
   source: loadSourceCandidates,
 };

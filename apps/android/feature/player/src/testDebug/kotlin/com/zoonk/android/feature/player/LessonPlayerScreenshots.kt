@@ -89,6 +89,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.time.Instant
+import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 
 /**
  * Review screenshots of the lesson player, written only on demand:
@@ -644,6 +645,8 @@ private val chartLessonSteps =
                         "The axis starts at 70. Class C's bar looks much taller than Class A's, " +
                             "even though the scores are only 5 points apart.",
                     visual = CLASS_SCORES,
+                    exampleLineSlot =
+                        ExampleLineSlot(line = "If you only see people from the shoulders up, a small height gap looks huge."),
                 ),
             ),
             position = 1,

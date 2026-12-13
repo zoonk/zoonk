@@ -26,7 +26,8 @@ import savedCalibration from "./_utils/writing-calibration-data.json";
 import { applyWritingArithmetic, buildWritingFeedback } from "./_utils/writing-feedback";
 import { createWritingQuoteLookup } from "./_utils/writing-quotes";
 import { getWritingTaskBasis, matchesWritingTaskBasis } from "./_utils/writing-task-basis";
-import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS, essaySubmissionInputSchema } from "./essay-contract";
+import { essaySubmissionInputSchema } from "./essay-contract";
+import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "./essay-limits";
 import { getWritingAttempt } from "./get-writing-attempt";
 import {
   type WritingConditions,
@@ -121,7 +122,6 @@ const evidence: WritingEvidence = {
   onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
-  zeroRuleIndex: null,
 };
 
 const original = "🙂 A claim, eror\r\nrepeat repeat\r\nignored";
@@ -378,7 +378,6 @@ describe("writing grades", () => {
           awards: [],
           zeroKind: kind === "blank" || kind === "tooFewLines" ? null : kind,
           zeroQuote: example.quote ?? null,
-          zeroRuleIndex: example.quote ? 7 : null,
         },
         { context: example.context, gate, rubric, text: example.text },
       );
@@ -470,7 +469,6 @@ describe("writing grades", () => {
         onTopicQuote: "A claim",
         zeroKind: "offTopic",
         zeroQuote: "repeat repeat",
-        zeroRuleIndex: 0,
       }),
     ).toMatchObject({ total: { high: 0.18, low: 0.05 }, zeroReason: null });
   });

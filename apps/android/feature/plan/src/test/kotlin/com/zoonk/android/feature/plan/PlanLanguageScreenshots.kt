@@ -12,7 +12,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,11 +23,14 @@ import com.zoonk.android.feature.conversation.CallStart
 import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.language.languageProgress
 import com.zoonk.android.feature.language.languageProgressNotYet
+import com.zoonk.android.feature.onboarding.languageAimOf
 import com.zoonk.android.feature.speaking.speakingPaper
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LanguageAim
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -73,6 +79,43 @@ class PlanLanguageScreenshots {
     @Test
     @Config(qualifiers = "pt-rBR-w1280dp-h900dp-land-xhdpi")
     fun expandedInPortuguese() = capture("expanded-pt", sheets = false)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun aimPicker() = aimSheet("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun aimPickerDark() = aimSheet("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xhdpi")
+    fun aimPickerAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        aimSheet("phone-font200")
+    }
+
+    /** The aim picker over French at B1. */
+    private fun aimSheet(
+        name: String,
+        dark: Boolean = false,
+    ) {
+        val aim = ApiJson.decodeFromString(LanguageAim.serializer(), languageAimOf("B1", targetLanguage = "fr"))
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface { LanguageAimSheet("B1", aim.choices, onDismiss = {}, onPick = {}) }
+            }
+        }
+        compose.waitUntilAtLeastOneExists(hasText("B2", substring = true))
+        write(
+            "aim-picker-$name",
+            compose
+                .onAllNodes(isRoot())
+                .onLast()
+                .captureRender()
+                .asAndroidBitmap(),
+        )
+    }
 
     /** The page with the level's tile, then the sheet's content as it shows in its sheet: Robolectric copies only the activity's window. */
     private fun capture(

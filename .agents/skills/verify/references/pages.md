@@ -12,7 +12,7 @@
 | Another checkout's server  | `pnpm verify:pages --checkout <its path> --email <persona>@zoonk.test /today`  |
 | Fixing one failure         | Add `--viewports phone,laptop --schemes light --failures`                      |
 
-- Save a run before you change a page and pass its folder as `--baseline` afterwards. To measure the base in this checkout, check it out on a temporary branch whose last path segment matches this branch's (`measure-base/<segment>`): Portless names the URLs after it, and a detached HEAD serves under another checkout's names.
+- To compare with the base, `pnpm pr:prove --measure <paths> --email <persona>@zoonk.test` builds and measures the base in a checkout of its own, then this branch with the base's run as its `--baseline`; `--pages="--throttle --nav"` passes both runs more flags ([capturing screens](../../zoonk-commit/references/capture.md)).
 - `--throttle` is what "instant on slower devices" means; use it on production builds. A throttled phone hydrates seconds after its first paint, so a bug that needs a fast hydration (a script and React racing for one element) shows only without it: run `--nav` once unthrottled too.
 - For a change to loads, links or prefetching, run `--nav --no-prefetch` and `--nav --early` once each: they're the bad days a prefetched walk never shows. A tap before hydration reloads the whole page.
 - Run `--press` on every page a change touches before a PR ([presses](presses.md)).
@@ -64,7 +64,7 @@ When the report says the machine was busy, measure on a runner of its own: `gh w
 - **Cut off, horizontal overflow**: The learner may need what's hidden: let it wrap, give it room or show it elsewhere. Overflow names the outermost elements sticking out: a fixed width, a long unbroken word, a row that doesn't wrap.
 - **Neutral text contrast**: Neutral text meets AA in every look; colored marks are soft by design and strict only with more contrast. Never darken a soft color to pass.
 - **Slow query, repeated query, large result, no index**: A scan, sort or join over more rows than the page needs (read its plan with `EXPLAIN ANALYZE`), one read per item or a fact not shared within the request (React `cache`, one capability), an unbounded list, or a filter with no index whose leading columns match it. Plans are read with sequential scans off, so they hold on a small local database.
-- **Accessibility**: The same axe rules the player's browser tests apply (`packages/testing/src/accessibility`), plus a 44 px tap target, on a device asking for more contrast. Today's day bar is a [granted exception](../../zoonk-design/references/craft.md#exceptions-the-user-granted).
+- **Accessibility**: The same axe rules the player's browser tests apply (`packages/testing/src/accessibility`), plus a 44 px tap target, on a device asking for more contrast.
 
 ## Alignment
 
@@ -100,13 +100,14 @@ Each relationship, with its tolerance:
 
 ### Page rules
 
-These hold on every capture, declared pieces or not, and fail like a relationship: `line-end` (a wrapped line ends with a separator), `lone-word` (a wrapped title, label or button leaves one word alone on its last line), `one-height` (controls side by side in one row differ in height, craft [Z1](../../zoonk-design/references/craft.md#z1-heights-from-the-set-one-height-per-row)) and `cut` (a box clips text or a control outside `HorizontalScroll` and a declared clamp). A capture without a rule's measurements fails it as not measured: retake it. A platform recorder may declare a rule it can't read in `notMeasurable`, with its reason; only Apple's `line-end`, `lone-word` and `cut` are allowed, and they show as limits without failing.
+These hold on every capture, declared pieces or not, and fail like a relationship: `centered-lines` (centered text that wraps under 1024px, [E9](../../zoonk-design/references/craft.md#e9-start-aligned-or-centered-never-both)), `line-end` (a wrapped line ends with a separator), `lone-word` (a wrapped title, label or button leaves one word alone on its last line), `one-height` (controls side by side in one row differ in height, craft [Z1](../../zoonk-design/references/craft.md#z1-heights-from-the-set-one-height-per-row)) and `cut` (a box clips text or a control outside `HorizontalScroll` and a declared clamp). A capture without a rule's measurements fails it as not measured: retake it. A platform recorder may declare a rule it can't read in `notMeasurable`, with its reason; only Apple's `centered-lines`, `line-end`, `lone-word` and `cut` are allowed, and they show as limits without failing.
 
 ### Scenarios
 
 `pnpm verify:scenarios --help` reaches named states on `pnpm start` and judges them. The list is `scripts/verify/scenarios/scenarios.mts`: an id the three platforms share (`session.lesson-wait.failed`), its screen, who sees it, its steps in the words a learner sees, the words that prove the state, and its sizes (with a `locale` or a `textScale` where that size matters).
 
 - When you add a branch to a screen (a gate, a limit, a notice, a wait), add its scenario. Choose proof text specific to the state, and set `proofWithin` when the same words appear elsewhere.
+- [Scenario fixtures](scenario-fixtures.md) describes how to reach the study-set states without AI.
 - A scenario the run asks for and doesn't reach fails as missing, at each size on its own; one the web can't reach yet (`reach: null`, with the seed it needs) fails the same way, so it can't be skipped unnoticed.
 - A **state pair** (`pair`) names two scenarios of one screen whose shared anchors keep their place and size within half a pixel. A placeholder paired with its page (`firstPaint`) keeps what it drew where it was, as [X3](../../zoonk-design/references/craft.md#x3-a-state-change-moves-nothing) asks.
 
@@ -129,4 +130,4 @@ Some of the same rules fail `pnpm lint` before a page is measured, each with its
 
 The native apps hold the date and duration rule too: `make -C apps/apple formatting-check` and Android lint's `CentralizedFormatting`, both warnings until the screens that still format their own move (`FORMATTING_SEVERITY`, `apps/android/lint.xml`).
 
-`pnpm verify:catalog` lists every English string in the web's, Apple's and Android's catalogs that pays in other words than "Subscribe", names the plan outside pricing and the subscription page, or is a "none" option; the phrases are in `scripts/verify/rules/catalog.mts`. It fails on the web's catalogs (CI runs it) and lists the native ones.
+`pnpm verify:catalog` checks every English string in the web's, Apple's and Android's catalogs (CI runs it); the phrases, and which platforms each fails, are in `scripts/verify/rules/catalog.mts`.

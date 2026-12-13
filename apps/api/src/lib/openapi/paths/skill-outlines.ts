@@ -23,7 +23,7 @@ export const skillOutlinePaths = {
   "/goals/{goalId}/skills/{skillId}/outline": {
     get: {
       description:
-        "A topic of the goal's plan as its lesson plan stands. The plan writes each topic's lessons ahead for the next two weeks; a topic further away shows what the plan knows (its lesson count and first day on the Journey and the syllabus) until its course is outlined. `ready` lists the chapters that teach it; `writing` means the learner asked for it and it's being written; `available` means nothing is written yet, and POST `/goals/{goalId}/skills/{skillId}/outline/generations` writes it now. A skill outside the goal's plan isn't found.",
+        "A topic of the goal's plan as its lesson plan stands. The plan outlines a topic's lessons as the learner gets close (the open set of lessons and the two after it); a topic further away shows what the plan knows (its lesson count on the syllabus) until its course is outlined. `ready` lists the chapters that teach it; `writing` means the learner asked for it and it's being written; `available` means nothing is written yet, and POST `/goals/{goalId}/skills/{skillId}/outline/generations` writes it now. A skill outside the goal's plan isn't found.",
       operationId: "getSkillOutline",
       requestParams: { path: goalSkillPathParamsSchema },
       responses: {

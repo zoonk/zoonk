@@ -10,11 +10,9 @@ import { currentFactsWhere } from "../../memory/_utils/memory-fact-view";
  */
 export async function getTutorNeeds({
   client = prisma,
-  task,
   userId,
 }: {
   client?: TransactionClient;
-  task: "goal" | "lesson";
   userId: string;
 }): Promise<{ addressForm: AddressForm | null; needs: LearnerNeeds; personal: boolean }> {
   const [profile, conditions, supportNote] = await Promise.all([
@@ -35,7 +33,7 @@ export async function getTutorNeeds({
   const needs = {
     note: conditions.find(({ condition }) => condition === "other")?.note ?? null,
     variants: [
-      ...(profile?.learningNeeds ?? []).filter((need) => need !== "shorterDays" || task === "goal"),
+      ...(profile?.learningNeeds ?? []).filter((need) => need !== "shorterDays"),
       ...conditions
         .filter(({ condition }) => condition !== "motor")
         .map(({ condition }) => condition),

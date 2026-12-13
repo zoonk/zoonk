@@ -9,6 +9,8 @@ const CAMARA_GOAL = "Concurso da Câmara dos Deputados: Analista Legislativo, Re
 const OAB_GOAL = "Passar na 1ª fase da OAB";
 const BAR_GOAL = "Pass the California bar exam in July";
 const SAT_GOAL = "SAT in March";
+const TEGO_GOAL = "Passar no TEGO (título de especialista em ginecologia e obstetrícia)";
+const STEP_GOAL = "Pass USMLE Step 2 CK";
 
 function stepScreen({
   chapter,
@@ -72,6 +74,13 @@ const COMMUNITY_PROPERTY_SCREEN = stepScreen({
   language: "en",
   lesson: "What counts as community property",
   text: "Property either spouse acquires during the marriage while domiciled in California is community property (Family Code § 760).",
+});
+
+const RECURRENT_LOSS_SCREEN = stepScreen({
+  chapter: "Perda gestacional recorrente",
+  course: "Obstetrícia para o TEGO",
+  lesson: "Quando investigar perdas de repetição",
+  text: "Depois de duas perdas gestacionais espontâneas, já vale investigar a causa, sem esperar uma terceira.",
 });
 
 function searchCase({
@@ -151,5 +160,36 @@ export const TEST_CASES: TestCase<GoalTutorSearchExpected, GoalTutorSearchInput>
     id: "en-follow-up-concept",
     needsCurrentSource: false,
     question: "and can you give me an easy way to remember it?",
+  }),
+  searchCase({
+    goal: TEGO_GOAL,
+    id: "pt-clinical-threshold-no-screen",
+    needsCurrentSource: true,
+    question: "perda bioquímica entra na conta de perda gestacional de repetição?",
+  }),
+  searchCase({
+    goal: TEGO_GOAL,
+    id: "pt-clinical-society-points-at-step",
+    needsCurrentSource: true,
+    question: "isso é o que a ASRM recomenda hoje?",
+    screen: RECURRENT_LOSS_SCREEN,
+  }),
+  searchCase({
+    goal: TEGO_GOAL,
+    id: "pt-physiology-concept",
+    needsCurrentSource: false,
+    question: "por que o beta-hCG dobra a cada dois dias no começo da gestação?",
+  }),
+  searchCase({
+    goal: STEP_GOAL,
+    id: "en-clinical-screening-age",
+    needsCurrentSource: true,
+    question: "at what age should an average-risk patient start colorectal cancer screening?",
+  }),
+  searchCase({
+    goal: STEP_GOAL,
+    id: "en-physiology-concept",
+    needsCurrentSource: false,
+    question: "why does the heart rate go up when blood pressure drops?",
   }),
 ];

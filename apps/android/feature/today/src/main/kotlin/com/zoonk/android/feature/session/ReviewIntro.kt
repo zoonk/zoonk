@@ -22,22 +22,17 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.api.models.StudyBlock
 import java.util.UUID
 
+/** How many reviews of each goal were started here: the first ones say what a review is. */
 internal class ReviewStarts(
     context: Context,
 ) {
     private val preferences = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun isEarly(goalId: UUID?): Boolean = goalId == null || preferences.getInt(key(goalId), 0) < INTRO_FOR_STARTS
+    fun isNew(goalId: UUID): Boolean = preferences.getInt(key(goalId), 0) < INTRO_FOR_STARTS
 
-    fun note(
-        step: DayStep,
-        goalId: UUID,
-    ) {
-        if (step.hasCapsules) preferences.edit { putInt(key(goalId), preferences.getInt(key(goalId), 0) + 1) }
-    }
+    fun note(goalId: UUID) = preferences.edit { putInt(key(goalId), preferences.getInt(key(goalId), 0) + 1) }
 
     private fun key(goalId: UUID) = "review_intro_starts:$goalId"
 
@@ -53,29 +48,9 @@ internal fun rememberReviewStarts(): ReviewStarts {
     return remember(context) { ReviewStarts(context) }
 }
 
-private val DayStep.hasCapsules: Boolean
-    get() = kind == StudyBlock.Kind.REVIEW && maps == null && capsules.isNotEmpty()
-
 @Composable
-internal fun reviewLine(
-    step: DayStep,
-    isEarly: Boolean,
-): String? =
-    when {
-        step.kind != StudyBlock.Kind.REVIEW || step.maps != null -> blockDetail(step)
-        !step.hasCapsules -> stringResource(R.string.session_review_intro_first_week)
-        isEarly -> stringResource(R.string.session_review_intro_early)
-        else -> blockDetail(step)
-    }
-
-@Composable
-internal fun ReviewIntro(
-    step: DayStep,
-    modifier: Modifier = Modifier,
-) {
-    if (!step.hasCapsules) return
-
-    var expanded by rememberSaveable(step.position) { mutableStateOf(false) }
+internal fun ReviewIntro(modifier: Modifier = Modifier) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
 
     DisclosureRow(
         title = stringResource(R.string.session_review_intro_title),
@@ -85,19 +60,11 @@ internal fun ReviewIntro(
         modifier = modifier.bleed(LIST_ITEM_INSET),
     ) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            if (step.weakest) {
-                IntroRow(
-                    R.drawable.ic_target,
-                    stringResource(R.string.session_review_intro_weakest_title),
-                    stringResource(R.string.session_review_intro_weakest),
-                )
-            } else {
-                IntroRow(
-                    R.drawable.ic_hourglass_bottom,
-                    stringResource(R.string.session_review_intro_forget_title),
-                    stringResource(R.string.session_review_intro_forget),
-                )
-            }
+            IntroRow(
+                R.drawable.ic_hourglass_bottom,
+                stringResource(R.string.session_review_intro_forget_title),
+                stringResource(R.string.session_review_intro_forget),
+            )
             ListDivider()
             IntroRow(
                 R.drawable.ic_event_upcoming,

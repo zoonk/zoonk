@@ -154,7 +154,7 @@ export function writtenTemperatureLesson(): WrittenLesson {
         visual: null,
       },
       {
-        exampleLineIdea: "A cold morning where the learner lives.",
+        everydayExample: "When you owe a friend 3 and earn 8, you pay them back and still keep 5.",
         explore: null,
         image: {
           alt: "A thermometer with an arrow going up past zero.",
@@ -215,7 +215,7 @@ export function writtenTemperatureLesson(): WrittenLesson {
           "At 6 am it was {start} °C. By noon it warmed up {rise} degrees. What's the temperature now?",
       },
       {
-        exampleLineIdea: null,
+        everydayExample: null,
         explore: null,
         image: null,
         kind: "explanation",

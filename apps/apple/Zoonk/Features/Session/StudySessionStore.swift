@@ -7,61 +7,16 @@ final class StudySessionStore {
   @ObservationIgnored private let api: any StudyAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let today: TodayStore
-  @ObservationIgnored private var sessions: [String: Resource<StudyDay>] = [:]
-  @ObservationIgnored private var blockStories: [CompletedStudyBlock: Resource<CompletionStory>] =
-    [:]
-  @ObservationIgnored private var summaries: [String: Resource<SessionSummary>] = [:]
+  @ObservationIgnored private var blockStories: [StudyBlockPlace: Resource<CompletionStory>] = [:]
   @ObservationIgnored private var recaps: [String: Resource<WeeklyRecap>] = [:]
-  /// Ceremonies already shown here, so a milestone a block and the summary both carry shows once.
-
-  @ObservationIgnored private let saves: LearnerSaves
 
   init(api: any StudyAPIClient, cache: AppCache, today: TodayStore) {
     self.api = api
     self.cache = cache
     self.today = today
-    saves = LearnerSaves(cache: cache)
   }
 
-  func session(id: String) -> Resource<StudyDay> {
-    if let resource = sessions[id] {
-      return resource
-    }
-
-    let resource: Resource<StudyDay> = cache.resource(
-      audience: .signedIn, domains: [.userProgress, .userSession]
-    ) { [api] session in
-      guard let session else {
-        return nil
-      }
-
-      return try await api.getSession(token: session.bearerToken, sessionID: id)
-    }
-
-    sessions[id] = resource
-    return resource
-  }
-
-  func summary(id: String) -> Resource<SessionSummary> {
-    if let resource = summaries[id] {
-      return resource
-    }
-
-    let resource: Resource<SessionSummary> = cache.resource(
-      audience: .signedIn, domains: [.userProgress, .userSession]
-    ) { [api] session in
-      guard let session else {
-        return nil
-      }
-
-      return try await api.getSummary(token: session.bearerToken, sessionID: id)
-    }
-
-    summaries[id] = resource
-    return resource
-  }
-
-  func blockStory(_ block: CompletedStudyBlock) -> Resource<CompletionStory> {
+  func blockStory(_ block: StudyBlockPlace) -> Resource<CompletionStory> {
     if let resource = blockStories[block] {
       return resource
     }
@@ -73,15 +28,6 @@ final class StudySessionStore {
 
     blockStories[block] = resource
     return resource
-  }
-
-  func claimSummaryVisit(sessionID: String, visitID: UUID, kind: SummaryVisitKind) async
-    -> MutationResult<SummaryVisitDecision>
-  {
-    await cache.mutate { [api] identity in
-      try await api.claimSummaryVisit(
-        token: identity.bearerToken, sessionID: sessionID, visitID: visitID, kind: kind)
-    }
   }
 
   func weeklyRecap(goalID: String?) -> Resource<WeeklyRecap> {
@@ -105,30 +51,12 @@ final class StudySessionStore {
     return resource
   }
 
-  /// Stopped even when the screen that asked goes away first; then its playback is left as it is
-  /// (`LearnerSaves`).
-  func stop(sessionID: String, in playback: SessionPlayback) async -> MutationResult<Void> {
-    let api = api
-    let result = await saves.save {
-      await self.cache.mutate(invalidating: [.userProgress, .userSession]) { identity in
-        try await api.stop(
-          token: identity.bearerToken, sessionID: sessionID,
-          timeZone: TimeZone.current.identifier)
-      }
+  /// Today shows what the finished block says comes next at once, instead of the set as it was until
+  /// it's read again.
+  func finished(_ moment: BlockMoment) {
+    if let goalID = moment.goalId, let next = moment.goalNext {
+      today.show(next, goalID: goalID)
     }
-
-    if case .done = result {
-      playback.stop(sessionID: sessionID)
-    }
-
-    return result
-  }
-
-  /// The session and Today show the finished block done and the server's next block at once,
-  /// instead of the day as it was until they're read again.
-  func apply(_ completion: BlockMoment, sessionID: String) {
-    sessions[sessionID]?.update { $0.finishing(completion) }
-    today.apply(completion, sessionID: sessionID)
   }
 
   /// A failed mark only means the milestone's screen may show again.
@@ -150,6 +78,12 @@ final class StudySessionStore {
     await read { token in
       try await api.followWriting(token: token, lessonID: lessonID, run: run)
     }
+  }
+
+  /// Ends once the run writing a stop's questions or prompt has.
+  func followStopRun(_ run: String) async {
+    guard let owner = cache.session.authenticatedSession else { return }
+    try? await api.followStopRun(token: owner.bearerToken, run: run)
   }
 
   func lessonChanged() {

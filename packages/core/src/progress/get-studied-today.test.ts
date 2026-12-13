@@ -18,13 +18,19 @@ function mockCurrentDate() {
 }
 
 describe(getStudiedToday, () => {
-  it("is true only once the learner studied on their current day", async () => {
-    const [studied, yesterdayOnly] = await Promise.all([userFixture(), userFixture()]);
+  it("is true only once the learner finished an activity on their current day", async () => {
+    const [studied, yesterdayOnly, timeOnly] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      userFixture(),
+    ]);
+
     mockCurrentDate();
 
     await dailyProgressFixtureMany([
-      { date: CURRENT_DATE, timeSpentSeconds: STUDY_SECONDS, userId: studied.id },
-      { date: YESTERDAY, timeSpentSeconds: STUDY_SECONDS, userId: yesterdayOnly.id },
+      { date: CURRENT_DATE, lessonsCompleted: 1, userId: studied.id },
+      { date: YESTERDAY, lessonsCompleted: 1, userId: yesterdayOnly.id },
+      { date: CURRENT_DATE, timeSpentSeconds: STUDY_SECONDS, userId: timeOnly.id },
     ]);
 
     mockSession(studied.id);
@@ -32,6 +38,10 @@ describe(getStudiedToday, () => {
     await expect(getStudiedToday()).resolves.toBe(true);
 
     mockSession(yesterdayOnly.id);
+
+    await expect(getStudiedToday()).resolves.toBe(false);
+
+    mockSession(timeOnly.id);
 
     await expect(getStudiedToday()).resolves.toBe(false);
   });

@@ -1,4 +1,5 @@
 import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
+import { logRefusedInput } from "@/lib/refused-input";
 import { checkLessonStep } from "@zoonk/core/lesson-player/check-lesson-step";
 import { lessonStepCheckInputSchema } from "@zoonk/core/lesson-player/contract";
 import { type LessonCheckOutcome } from "@zoonk/player/lesson/lesson-player-types";
@@ -16,6 +17,7 @@ export const POST = appPostRoute<{ stepId: string }>(
     const input = lessonStepCheckInputSchema.safeParse(await readJsonBody(request));
 
     if (!input.success || !stepIdSchema.safeParse(stepId).success) {
+      await logRefusedInput("lessonStepCheckRoute", input.error);
       return { status: "refused" };
     }
 

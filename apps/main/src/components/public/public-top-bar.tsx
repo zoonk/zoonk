@@ -1,9 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { BRAND_NAME } from "@/lib/brand";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
-import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
-import { PUBLIC_CONTAINER_CLASS } from "./landing-styles";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
 
 /** Named by the brand it shows, so screen readers and voice control call it what the page calls it. */
@@ -19,7 +17,20 @@ export function PublicHomeLink() {
   );
 }
 
-/** Pages that never show the account menu use it directly, so its code never ships to them. */
+/** The public site's logo, on the page's own paper. */
+export function SiteHomeLink() {
+  return (
+    <Link aria-label={BRAND_NAME} className="st-logo" href="/">
+      <ZoonkLogo />
+    </Link>
+  );
+}
+
+/**
+ * The public site's header: the logo (or a learner's goal), the menus' words in the middle, so a
+ * learner's menu swapping in at either end moves nothing, and the way in at the end. Pages that
+ * never show the account menu use it directly, so its code never ships to them.
+ */
 export function PublicTopBar({
   actions,
   nav,
@@ -31,20 +42,10 @@ export function PublicTopBar({
 }) {
   return (
     <PublicTopBarSurface>
-      {/* From tablet width the links sit in the middle, so a learner's name or menu swapping in at either end moves nothing. */}
-      <div
-        className={cn(
-          PUBLIC_CONTAINER_CLASS,
-          "flex h-14 items-center gap-3 sm:grid sm:h-[72px] sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-4",
-        )}
-      >
-        <div className="flex min-w-0 items-center">{start ?? <PublicHomeLink />}</div>
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:contents">
-          {nav && <nav className="max-sm:signed-in:hidden flex shrink-0 items-center">{nav}</nav>}
-          <div className="flex shrink-0 items-center gap-2 sm:col-start-3 sm:justify-self-end">
-            {actions}
-          </div>
-        </div>
+      <div className="st-wrap st-top-row">
+        <div className="flex min-w-0 items-center">{start ?? <SiteHomeLink />}</div>
+        {nav}
+        <div className="st-acts">{actions}</div>
       </div>
     </PublicTopBarSurface>
   );

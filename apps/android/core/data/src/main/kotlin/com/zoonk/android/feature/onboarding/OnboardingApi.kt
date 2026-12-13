@@ -7,15 +7,12 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.perform
-import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CreateResearchRequest
 import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.FinishLanguageLevelTestInput
-import com.zoonk.api.models.Goal
-import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalCreateResponse
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalUnderstandingInput
@@ -23,18 +20,17 @@ import com.zoonk.api.models.JoinInstrumentWaitlistRequest
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.LanguageLevelTestGeneration
-import com.zoonk.api.models.LanguageLevelTestOut
-import com.zoonk.api.models.LanguageLevelTestOutAnswerInput
-import com.zoonk.api.models.LanguageLevelTestOutFinishInput
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
-import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingDraft
-import com.zoonk.api.models.OnboardingDraftEdit
 import com.zoonk.api.models.OnboardingResume
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathOnboarding
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraftEdit
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
@@ -43,13 +39,10 @@ import com.zoonk.api.models.PlacementCompletionInput
 import com.zoonk.api.models.PlacementSittingInput
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
-import com.zoonk.api.models.PlanTimeAdvice
-import com.zoonk.api.models.PlanTimeAdviceInput
-import com.zoonk.api.models.PlanTimeToCover
-import com.zoonk.api.models.PlanTimeToCoverInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.StartLanguageLevelTestInput
-import com.zoonk.api.models.StartLanguageLevelTestOutInput
+import com.zoonk.api.models.StartMaterial
+import com.zoonk.api.models.StartMaterialInput
 import com.zoonk.api.models.UploadTokenRequest
 import com.zoonk.api.models.UploadTokenRequestPayload
 import kotlinx.coroutines.Dispatchers
@@ -82,36 +75,43 @@ interface OnboardingApi {
     suspend fun understand(
         session: AuthenticatedSession,
         input: GoalUnderstandingInput,
-    ): OnboardingDraft
+    ): PathOnboardingDraft
 
     suspend fun draft(
         session: AuthenticatedSession,
         id: String,
-    ): OnboardingDraft
+    ): PathOnboardingDraft
+
+    suspend fun startMaterial(session: AuthenticatedSession): StartMaterial
+
+    suspend fun saveStartMaterial(
+        session: AuthenticatedSession,
+        input: StartMaterialInput,
+    ): StartMaterial
 
     suspend fun resume(session: AuthenticatedSession): OnboardingResume
 
     suspend fun readAgain(
         session: AuthenticatedSession,
         id: String,
-    ): OnboardingDraft
+    ): PathOnboardingDraft
 
     suspend fun revise(
         session: AuthenticatedSession,
         id: String,
-        edit: OnboardingDraftEdit,
-    ): OnboardingDraft
+        edit: PathOnboardingDraftEdit,
+    ): PathOnboardingDraft
 
     suspend fun createGoals(
         session: AuthenticatedSession,
-        input: GoalCreateInput,
+        input: PathGoalCreateInput,
     ): GoalCreateResponse
 
     suspend fun startCourse(
         session: AuthenticatedSession,
         courseId: String,
         body: JsonObject,
-    ): Goal
+    ): PathGoal
 
     suspend fun planLink(
         session: AuthenticatedSession?,
@@ -122,7 +122,7 @@ interface OnboardingApi {
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ): Goal
+    ): PathGoal
 
     suspend fun joinWaitlist(
         session: AuthenticatedSession,
@@ -133,18 +133,13 @@ interface OnboardingApi {
     suspend fun onboarding(
         session: AuthenticatedSession,
         goalId: String,
-    ): Onboarding
+    ): PathOnboarding
 
     suspend fun answer(
         session: AuthenticatedSession,
         goalId: String,
-        input: OnboardingAnswerInput,
-    ): Onboarding
-
-    suspend fun revealToday(
-        session: AuthenticatedSession,
-        goalId: String,
-    ): com.zoonk.api.models.PlanRevealToday
+        input: PathOnboardingAnswerInput,
+    ): PathOnboarding
 
     suspend fun markPlanRevealed(
         session: AuthenticatedSession,
@@ -166,18 +161,6 @@ interface OnboardingApi {
         session: AuthenticatedSession,
         goalId: String,
     )
-
-    suspend fun timeAdvice(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeAdviceInput,
-    ): PlanTimeAdvice
-
-    suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeToCoverInput,
-    ): PlanTimeToCover
 
     /** Straight to Blob storage, which the API signs, since requests to the API are capped at 4.5 MB. */
     suspend fun uploadFile(
@@ -278,31 +261,6 @@ interface OnboardingApi {
         goalId: String,
         attemptId: UUID? = null,
     ): LanguageLevelTestResult
-
-    /** Reading it writes nothing; `preparing` while the level's questions are written. */
-    suspend fun levelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ): LanguageLevelTestOut
-
-    suspend fun startLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        level: StartLanguageLevelTestOutInput.Level,
-    ): LanguageLevelTestOut
-
-    suspend fun answerLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: LanguageLevelTestOutAnswerInput,
-    ): LanguageLevelTestOut
-
-    suspend fun finishLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ): LanguageLevelTestOut
 }
 
 class LiveOnboardingApi(
@@ -319,6 +277,13 @@ class LiveOnboardingApi(
         id: String,
     ) = perform { api.clients(session).onboarding.getGoalUnderstanding(UUID.fromString(id)) }
 
+    override suspend fun startMaterial(session: AuthenticatedSession) = perform { api.clients(session).onboarding.getStartMaterial() }
+
+    override suspend fun saveStartMaterial(
+        session: AuthenticatedSession,
+        input: StartMaterialInput,
+    ) = perform { api.clients(session).onboarding.saveStartMaterial(input) }
+
     override suspend fun resume(session: AuthenticatedSession) = perform { api.clients(session).onboarding.getOnboardingResume() }
 
     override suspend fun readAgain(
@@ -329,12 +294,12 @@ class LiveOnboardingApi(
     override suspend fun revise(
         session: AuthenticatedSession,
         id: String,
-        edit: OnboardingDraftEdit,
+        edit: PathOnboardingDraftEdit,
     ) = perform { api.clients(session).onboarding.reviseGoalUnderstanding(UUID.fromString(id), edit) }
 
     override suspend fun createGoals(
         session: AuthenticatedSession,
-        input: GoalCreateInput,
+        input: PathGoalCreateInput,
     ) = perform { api.clients(session).goals.createGoals(input) }
 
     override suspend fun startCourse(
@@ -370,15 +335,8 @@ class LiveOnboardingApi(
     override suspend fun answer(
         session: AuthenticatedSession,
         goalId: String,
-        input: OnboardingAnswerInput,
+        input: PathOnboardingAnswerInput,
     ) = perform { api.clients(session).onboarding.answerOnboardingQuestion(UUID.fromString(goalId), input) }
-
-    override suspend fun revealToday(
-        session: AuthenticatedSession,
-        goalId: String,
-    ) = perform {
-        api.clients(session).onboarding.getPlanRevealToday(UUID.fromString(goalId), timeZone = TimeZone.getDefault().id)
-    }
 
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
@@ -396,18 +354,6 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         goalId: String,
     ) = perform { api.clients(session).contentGeneration.createGoalGeneration(UUID.fromString(goalId)) }.generationId
-
-    override suspend fun timeAdvice(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeAdviceInput,
-    ) = perform { api.clients(session).plans.getPlanTimeAdvice(UUID.fromString(goalId), input) }
-
-    override suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeToCoverInput,
-    ) = perform { api.clients(session).plans.findPlanTimeToCover(UUID.fromString(goalId), input) }
 
     override suspend fun archive(
         session: AuthenticatedSession,
@@ -534,7 +480,7 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         goalId: String,
     ) = maps.prepareFor(
-        perform { api.clients(session).learner.getGoalPlacement(UUID.fromString(goalId), timeZone = TimeZone.getDefault().id) },
+        perform { api.clients(session).learner.getGoalPlacement(UUID.fromString(goalId)) },
     )
 
     override suspend fun answerPlacement(
@@ -598,36 +544,6 @@ class LiveOnboardingApi(
         goalId: String,
         attemptId: UUID?,
     ) = perform { api.clients(session).language.finishLanguageLevelTest(UUID.fromString(goalId), FinishLanguageLevelTestInput(attemptId)) }
-
-    override suspend fun levelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ) = maps.prepareFor(perform { api.clients(session).language.getLanguageLevelTestOut(UUID.fromString(goalId), attemptId) })
-
-    override suspend fun startLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        level: StartLanguageLevelTestOutInput.Level,
-    ) = maps.prepareFor(
-        perform {
-            api.clients(session).language.startLanguageLevelTestOut(UUID.fromString(goalId), StartLanguageLevelTestOutInput(level))
-        },
-    )
-
-    override suspend fun answerLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: LanguageLevelTestOutAnswerInput,
-    ) = maps.prepareFor(perform { api.clients(session).language.answerLanguageLevelTestOut(UUID.fromString(goalId), input) })
-
-    override suspend fun finishLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ) = perform {
-        api.clients(session).language.finishLanguageLevelTestOut(UUID.fromString(goalId), LanguageLevelTestOutFinishInput(attemptId))
-    }.let { maps.prepareFor(it) }
 }
 
 @Serializable

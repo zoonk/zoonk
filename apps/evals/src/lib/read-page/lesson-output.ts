@@ -225,7 +225,7 @@ function hook(content: StepContentByKind["hook"]): Html {
 
 function explanation(content: object): Html {
   const step = parseStepContent("explanation", content);
-  return html`${step.title && html`<h4>${richLine(step.title)}</h4>`}${richText(step.text)}${step.exampleLineSlot && html`<p class="meta">Idea for a personal example line: ${step.exampleLineSlot.idea}</p>`}${picture(step.image)}${extra("Visual", step.visual)}${extra("Explore", step.explore)}`;
+  return html`${step.title && html`<h4>${richLine(step.title)}</h4>`}${richText(step.text)}${step.exampleLineSlot && html`<p class="meta">${step.exampleLineSlot.line ? `Everyday example: ${step.exampleLineSlot.line}` : `Idea for a personal example line: ${step.exampleLineSlot.idea}`}</p>`}${picture(step.image)}${extra("Visual", step.visual)}${extra("Explore", step.explore)}`;
 }
 
 function workedExample(content: object): Html {

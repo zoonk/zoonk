@@ -12,6 +12,7 @@ const PRESCAN_BYTES = 1024;
 function decodeUndeclared(bytes: Uint8Array): string {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Bytes that aren't UTF-8 are read as Windows-1252, as a browser does.
   } catch {
     return new TextDecoder("windows-1252").decode(bytes);
   }
@@ -20,6 +21,7 @@ function decodeUndeclared(bytes: Uint8Array): string {
 function toDecoder(label: string | undefined): TextDecoder | null {
   try {
     return label ? new TextDecoder(label) : null;
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A charset no decoder knows is skipped, as a browser skips it.
   } catch {
     return null;
   }

@@ -1,0 +1,117 @@
+import SwiftUI
+
+extension AppRouter {
+  /// Nothing opens when it couldn't, or once the learner moved on, which comes back `obsolete` so
+  /// nothing says it failed.
+  static func openingTodayBlocks(today: TodayStore) -> BlockOpener {
+    { blockID, router in
+      let shown = router.shown
+      let result = await today.open(blockID: blockID)
+
+      guard shown == router.shown else {
+        return .obsolete
+      }
+
+      if case .done(let destination) = result {
+        router.openStudy(destination)
+      }
+
+      return result
+    }
+  }
+
+  /// A lesson or a fight opens its own screen over the session, which goes on after it; questions
+  /// play in the session, which comes to the front. `changed` opens nothing: the screen the learner
+  /// tapped on draws what came back.
+  func openStudy(_ destination: StudyDestination) {
+    switch destination {
+    case .questionBlock(let blockID, let sessionID):
+      playback.play(StudyBlockPlace(sessionID: sessionID, blockID: blockID))
+      open(.session)
+    case .blockStory(let block):
+      playback.show(readback: block)
+      open(.session)
+    case .upNext(let stop):
+      playback.show(stop)
+      open(.session)
+    case .checkpoint(let blockID, let sessionID):
+      openStep(.checkpoint(blockId: blockID, sessionId: sessionID))
+    case .essay(let blockID, let start):
+      openStep(.essay(blockId: blockID, start: start))
+    case .lesson(let lessonID, let sessionID, let blockID):
+      openStep(.lesson(lessonId: lessonID, sessionId: sessionID, blockId: blockID))
+    case .mistakesPractice(let blockID):
+      openStep(.mistakePractice(.block(blockID)))
+    case .mock(let blockID, let sessionID):
+      openStep(.mock(blockId: blockID, sessionId: sessionID))
+    case .examChoice:
+      open(.mockChooser)
+    case .subscription:
+      present(.subscription)
+    case .today:
+      showRoot(of: .today)
+    case .changed:
+      break
+    }
+  }
+
+  /// Main's link to a written lesson of the set: the lesson opens at once and its stop starts with
+  /// its run.
+  func openLesson(_ lessonID: String, startingStop stop: StopRequest) {
+    openStep(.lesson(lessonId: lessonID, activated: true, stop: stop))
+  }
+
+  /// Something finished away from the session's screen (a skip that ended a set, a written answer),
+  /// told there in its task's place; the session then goes on.
+  func tell(_ story: ToldStory) {
+    playback.tell(story)
+
+    if !tasks.contains(.session) {
+      dismissTask()
+    }
+
+    open(.session)
+  }
+
+  func tell(_ story: CompletionStory, goalID: String, next: GoalNext) {
+    tell(
+      ToldStory(
+        id: "skip:\(story.shownBeats.first?.id ?? goalID)", beats: story.shownBeats, goalID: goalID,
+        next: next))
+  }
+
+  private func openStep(_ step: AppRoute) {
+    // The stop under way, not the one a tap opened the session on before it.
+    playback.leave()
+
+    if tasks.contains(.session) {
+      open(step)
+    } else {
+      open(step, over: .session)
+    }
+  }
+
+  func open(_ opens: StudyMission.Opens, goalID: String) {
+    switch opens.kind {
+    case "pronunciation":
+      open(.pronunciation(goalId: goalID))
+    case "call":
+      if let chapterID = opens.chapterId { open(.languageUnit(chapterId: chapterID)) }
+    case "buddy":
+      select(.buddy)
+    case "mockChooser":
+      open(.mockChooser)
+    case "areaPractice":
+      if let areaID = opens.areaId { open(.chapter(chapterId: areaID)) }
+    default:
+      select(.plan)
+    }
+  }
+}
+
+extension StudyMission.Opens {
+  var stop: StopRequest? {
+    guard kind == "stop", let goalId, let setId, let stopKey else { return nil }
+    return StopRequest(goalID: goalId, setID: setId, stopKey: stopKey)
+  }
+}

@@ -1,9 +1,14 @@
 import { isJsonObject } from "@zoonk/utils/json";
 import { getNamedMonthStart } from "./_utils/exam-edition-days";
-import { findLearnerSitting } from "./_utils/exam-sittings";
+import { type SittingDay, findLearnerSitting } from "./_utils/exam-sittings";
 
 export { getNamedMonthStart } from "./_utils/exam-edition-days";
-export { findLearnerSitting, hasSeveralSittings, listOpenSittings } from "./_utils/exam-sittings";
+export {
+  SITTING_CHOICES,
+  findLearnerSitting,
+  hasSeveralSittings,
+  listOpenSittings,
+} from "./_utils/exam-sittings";
 
 const MONTH_LENGTH = "YYYY-MM".length;
 
@@ -30,7 +35,7 @@ export function readOfferedNoticeDay(details: unknown): string | null {
   return typeof day === "string" && ISO_DATE.test(day) ? day : null;
 }
 
-export function findMeantExamDays<Day extends { date: string }>({
+export function findMeantExamDays<Day extends SittingDay>({
   days,
   details,
   from,
@@ -51,7 +56,7 @@ export function findMeantExamDays<Day extends { date: string }>({
     .toSorted((first, second) => first.date.localeCompare(second.date));
 }
 
-export function findMeantExamDay<Day extends { date: string }>(
+export function findMeantExamDay<Day extends SittingDay>(
   input: Parameters<typeof findMeantExamDays<Day>>[0],
 ): Day | null {
   return findMeantExamDays(input)[0] ?? null;

@@ -98,7 +98,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/skill-levels": { classifySkillLevels: vi.fn() },
   // Most lessons teach no law: one that does mocks the laws it names.
   "@zoonk/ai/tasks/lesson-laws/lesson-laws": {
-    generateLessonLaws: vi.fn(() => Promise.resolve({ data: { laws: [] } })),
+    generateLessonLaws: vi.fn(() => Promise.resolve({ data: { guidelines: [], laws: [] } })),
   },
   "@zoonk/ai/tasks/lesson-marks/lesson-marks": { tagLesson: vi.fn() },
   "@zoonk/ai/tasks/lesson-spec/lesson-spec": { generateLessonSpec: vi.fn() },
@@ -110,8 +110,8 @@ export const boundaries = {
   "@zoonk/ai/tasks/material/transcribe-material": { transcribeMaterial: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-check": { checkMindMapImage: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-image": { generateMindMapImage: vi.fn() },
+  "@zoonk/ai/tasks/mind-maps/mind-map-request": { readMindMapRequest: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-structure": { generateMindMapStructure: vi.fn() },
-  "@zoonk/ai/tasks/plans/plan-routine-fit": { fitPlanToRoutineFacts: vi.fn() },
   "@zoonk/ai/tasks/products/compare-release-lessons": { compareReleaseLessons: vi.fn() },
   "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
   "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },

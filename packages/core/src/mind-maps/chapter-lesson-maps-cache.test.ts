@@ -5,7 +5,7 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { describe, expect, it } from "vitest";
 import { type CacheWrapper, compileCachedModule } from "../_test-utils/compiled-cache";
 import * as cacheTags from "../cache/tags";
@@ -46,7 +46,7 @@ async function compileForMain(cache: CacheWrapper) {
       "../../library/challenges/challenge-lesson-spec": challengeSpec,
       "../../library/lessons/lesson-map": lessonMap,
       "@zoonk/db": database,
-      "next/cache": { cacheTag },
+      "next/cache": { cacheLife, cacheTag },
     },
     source: new URL("_utils/chapter-lesson-maps.ts", import.meta.url),
   });

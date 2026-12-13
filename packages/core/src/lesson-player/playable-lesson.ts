@@ -104,7 +104,6 @@ export type PlayableLibraryLesson = {
   canDo: string | null;
   chapter: { id: string; title: string } | null;
   description: string;
-  estimatedMinutes: number;
   id: string;
   language: string;
   level: CourseLevel;

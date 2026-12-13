@@ -27,13 +27,12 @@ const connections = new Map([
 
 function build(finished: string[]) {
   return buildChapterLessons({
+    activeLessonIds: [],
     chapterId: "chapter",
     connections,
-    deadline: false,
     finishedLessonIds: new Set(finished),
     items: [],
     lessons,
-    sessionLessonIds: [],
     studied: new Set(),
   }).map((row) => [row.lessonId, row.goalConnection]);
 }
@@ -61,12 +60,11 @@ describe(buildChapterLessons, () => {
 
   it("puts none on a chapter of a goal without sentences", () => {
     const rows = buildChapterLessons({
+      activeLessonIds: [],
       chapterId: "chapter",
-      deadline: false,
       finishedLessonIds: new Set(),
       items: [],
       lessons,
-      sessionLessonIds: [],
       studied: new Set(),
     });
 

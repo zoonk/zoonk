@@ -3,6 +3,7 @@ import { DetailField, DetailFields } from "@/components/detail-field";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { getRunAiUsage } from "@/data/ai/get-run-ai-usage";
 import { type getLessonQuestion } from "@/data/questions/get-lesson-question";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatUsd } from "@/lib/ai-format";
 import { formatDateTime } from "@/lib/format";
 import { getAdminQuestionContextLabel, getAdminQuestionPlace } from "@/lib/lesson-question";
@@ -11,9 +12,8 @@ import Link from "next/link";
 
 type LessonQuestionDetail = NonNullable<Awaited<ReturnType<typeof getLessonQuestion>>>;
 
-/** Where the learner was when they asked, and who they are. */
+/** Where the learner was when they asked. */
 export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }) {
-  const { user } = question.thread;
   const place = getAdminQuestionPlace(question);
 
   return (
@@ -50,12 +50,6 @@ export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }
             </Link>
           </DetailField>
         ) : null}
-        <DetailField label="Asked by">
-          <Link className={LINK_CLASS} href={`/users/${user.id}`} prefetch>
-            {user.name || user.username || "No name"}
-          </Link>
-          <span className="text-muted-foreground block text-xs">{user.email}</span>
-        </DetailField>
       </DetailFields>
     </AdminSection>
   );
@@ -63,6 +57,7 @@ export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }
 
 /** Which model answered and what the answer cost. */
 export async function QuestionWrittenBy({ question }: { question: LessonQuestionDetail }) {
+  const timeZone = await getAdminTimeZone();
   const usage = question.runId ? await getRunAiUsage(question.runId) : null;
 
   return (
@@ -79,7 +74,7 @@ export async function QuestionWrittenBy({ question }: { question: LessonQuestion
         </DetailField>
         <DetailField label="Finish reason">{question.finishReason}</DetailField>
         <DetailField label="Updated" mono={false}>
-          {formatDateTime(question.updatedAt)}
+          {formatDateTime(question.updatedAt, { timeZone })}
         </DetailField>
       </DetailFields>
     </AdminSection>

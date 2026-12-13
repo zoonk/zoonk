@@ -205,7 +205,7 @@ describe(listPlanLevels, () => {
   });
 
   it("leaves challenges, calls and chapter rows out", () => {
-    const others = (["boss", "checkpoint", "chapter", "review"] as const).map((kind) => ({
+    const others = (["boss", "checkpoint", "chapter"] as const).map((kind) => ({
       ...lesson("A1", { status: "todo" }),
       kind,
     }));

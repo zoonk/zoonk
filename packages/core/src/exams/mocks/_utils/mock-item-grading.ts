@@ -113,7 +113,8 @@ export function readRecordedMockAnswer(value: unknown): MockAnswer | null {
   const answer = isJsonObject(value)
     ? Object.fromEntries(
         Object.entries(value).filter(
-          ([key]) => !["fixedMistakeIds", "mockMistakeId", "mockReplay"].includes(key),
+          ([key]) =>
+            !["earnedGlasses", "fixedMistakeIds", "mockMistakeId", "mockReplay"].includes(key),
         ),
       )
     : value;

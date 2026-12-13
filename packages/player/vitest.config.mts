@@ -161,6 +161,7 @@ export default defineConfig({
     include: [
       "@streamdown/math",
       "@streamdown/mermaid",
+      "@zoonk/core > d3-geo",
       "@zoonk/learn > katex",
       "@zoonk/ui > @base-ui/react/alert-dialog",
       "@zoonk/ui > @base-ui/react/autocomplete",
@@ -175,6 +176,7 @@ export default defineConfig({
       "@zoonk/utils > mdast-util-from-markdown",
       "@zoonk/utils > mdast-util-gfm",
       "@zoonk/utils > micromark-extension-gfm",
+      "abcjs",
       "axe-core",
       "react-dom/client",
       "react-dom/server",

@@ -4,11 +4,10 @@
   "pronunciation_continue": "675a5075e56bcc471f5b282815d4f8798888424c46eea0ec5b1b356ac0f834f9",
   "pronunciation_continue_studying": "bf0f23aded7536ed2a922f28f46def64980d818f362ec4dd91b06a60925946a4",
   "pronunciation_done": "2ef3402a4d866f88bad16206619edfaaaa207ab3b06f8a3018b88f2609aab9e5",
-  "pronunciation_hear_again": "42dec11de6dd4f513bfa77a2443e4bdfc5b56a2c7b9ef66666da3fc9c7da32f1",
   "pronunciation_heard": "eec956e53662fd44bc39e39899c1493a1f51b603684ca64f7aff6e8171f07c5b",
   "pronunciation_listen": "b92162f2d5e2ff9435ca627e1e4e72862ba80afa3dfb321dfb1b9876b7d1cdab",
-  "pronunciation_microphone_off": "e00774cd523be82e6c9ef2af3093b318797b5af8474a092f6e63900d8d491b6b",
-  "pronunciation_microphone_unavailable": "96e3eb9f6c8d1cf4494e62b92e38a94bc560091fe1c959b38f2d6740a4153545",
+  "pronunciation_microphone_off": "38e663fc6815054a1cf3a7acb0a3ed362f555d2caaf7da4d0bf27040e28046c8",
+  "pronunciation_microphone_unavailable": "cc0b96f9e7c2370aaee9ae66909b7c49fc12103b531353c462bdd2f5421de64f",
   "pronunciation_next_words": "dba6fc3433980c9c99bef183fd20a968e58c3525b66bcb168f93bce51581f067",
   "pronunciation_no_speech": "307766419435864c4488d21838910044c6477154bf231cd2f64b6ff6d2cc36ac",
   "pronunciation_no_words": "3bfd95cf0a7d825f888cffa1817d2da35b07813f83f6c497805eb32231b94343",
@@ -30,11 +29,10 @@
     <string name="pronunciation_title">다시 소리 내어 말하기</string>
     <string name="pronunciation_position">%2$s문장 중 %1$s번째</string>
     <string name="pronunciation_listen">듣기</string>
-    <string name="pronunciation_hear_again">문장 다시 듣기</string>
     <string name="pronunciation_options">화면 옵션</string>
     <string name="pronunciation_skip">건너뛰기</string>
-    <string name="pronunciation_microphone_off">문장을 말하려면 설정에서 Zoonk의 마이크를 켜 주세요. 지금은 건너뛸 수 있어요.</string>
-    <string name="pronunciation_microphone_unavailable">마이크를 사용할 수 없어요. 이 문장은 건너뛰어 보세요.</string>
+    <string name="pronunciation_microphone_off">설정에서 마이크 사용을 허용해 주세요.</string>
+    <string name="pronunciation_microphone_unavailable">마이크를 사용할 수 없어요</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">‘지금 말해 보세요’ 다음에 문장을 말해 주세요</string>
     <string name="pronunciation_heard">“%1$s”라고 들렸어요</string>

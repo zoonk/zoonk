@@ -41,6 +41,18 @@ public enum AppStoreSubscriptionAlert: Equatable {
   case restoreFailed
   case synchronizationFailed
   case verificationFailed
+
+  /// A purchase or its sync that failed, rather than a state the alert explains.
+  public var isFailure: Bool {
+    switch self {
+    case .invalidPurchase, .purchaseFailed, .restoreFailed, .synchronizationFailed,
+      .verificationFailed:
+      true
+    case .accountMismatch, .authenticationRequired, .noActiveSubscriptionFound, .noPurchasesFound,
+      .purchasesRestored:
+      false
+    }
+  }
 }
 
 @MainActor

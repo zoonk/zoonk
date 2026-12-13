@@ -71,14 +71,9 @@ describe(fixAlphabetLesson, () => {
       createGenerateTextResult(rewrite({ summary: ["A new summary."], title: "New title" })),
     );
 
-    const { data, systemPrompt, userPrompt } = await fix([
-      { problem: "The h is silent.", screen: 2 },
-    ]);
+    const { data, systemPrompt } = await fix([{ problem: "The h is silent.", screen: 2 }]);
 
-    expect(systemPrompt).toBe("Write the Russian lesson in US English.\n\nFix the lesson.\n");
-
-    expect(userPrompt).toContain("Screen 3 (reviewer): The h is silent.");
-    expect(userPrompt).toContain('"screen": 3');
+    expect(systemPrompt.match(/Russian|US English/gu)).toStrictEqual(["Russian", "US English"]);
 
     expect(data).toStrictEqual({
       ...published,

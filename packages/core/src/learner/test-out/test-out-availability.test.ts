@@ -1,7 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
-import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -10,12 +8,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { getStudyBlock } from "../../sessions/get-study-block";
-import { getStudySession } from "../../sessions/get-study-session";
 import { signedInCourseGoal } from "../../view-models/_test-utils/course-goal";
 import { getChapterView } from "../../view-models/chapter/get-chapter-view";
-import { submitChapterTestOut } from "./submit-chapter-test-out";
+import { placementItemBank } from "../_test-utils/placement-tap-items";
+import { takeTestOut } from "../_test-utils/test-out";
 
 async function setup() {
   freezeClock();
@@ -46,14 +43,12 @@ async function setup() {
 }
 
 async function readOffers(fixture: Awaited<ReturnType<typeof setup>>) {
-  const [chapter, session, detail] = await Promise.all([
+  const [chapter, detail] = await Promise.all([
     getChapterView({ chapterId: fixture.chapterId, goalId: fixture.goal.id }),
-    getStudySession({ input: { timeZone: "America/Sao_Paulo" }, sessionId: fixture.session.id }),
     getStudyBlock({ blockId: fixture.blockId, sessionId: fixture.session.id }),
   ]);
 
   return {
-    block: session.status === "ready" ? session.session.blocks[0] : null,
     chapter: chapter.status === "ready" ? chapter.chapter.testOut : null,
     detailBlock: detail.status === "ready" ? detail.detail.block : null,
   };
@@ -69,7 +64,6 @@ describe("test-out offers after a failed test", () => {
     });
 
     await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: false },
       chapter: { available: false },
       detailBlock: { canTestOut: false },
     });
@@ -100,10 +94,7 @@ describe("test-out offers after a failed test", () => {
       userId: fixture.user.id,
     });
 
-    await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: true },
-      chapter: { available: true },
-    });
+    await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
   });
 
   it("allows studying a full lesson again, while a capsule review does not unlock the offer", async () => {
@@ -128,10 +119,7 @@ describe("test-out offers after a failed test", () => {
       userId: fixture.user.id,
     });
 
-    await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: false },
-      chapter: { available: false },
-    });
+    await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: false } });
 
     vi.setSystemTime(new Date("2026-10-13T04:02:00Z"));
 
@@ -141,10 +129,7 @@ describe("test-out offers after a failed test", () => {
       userId: fixture.user.id,
     });
 
-    await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: true },
-      chapter: { available: true },
-    });
+    await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
   });
 
   it("waits for a lesson in that chapter, then offers it again", async () => {
@@ -162,7 +147,6 @@ describe("test-out offers after a failed test", () => {
     });
 
     await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: false },
       chapter: { available: false },
       detailBlock: { canTestOut: false },
     });
@@ -183,10 +167,7 @@ describe("test-out offers after a failed test", () => {
       userId: fixture.user.id,
     });
 
-    await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: true },
-      chapter: { available: true },
-    });
+    await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
   });
 
   it("uses learner-local midnight", async () => {
@@ -203,49 +184,46 @@ describe("test-out offers after a failed test", () => {
       userId: fixture.user.id,
     });
 
+    await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
+  });
+
+  it("keeps offering a test stopped before it could prove anything", async () => {
+    const fixture = await setup();
+    await placementItemBank(fixture.skills.map((skill) => skill.id));
+
+    await expect(
+      takeTestOut({
+        answered: 1,
+        goalId: fixture.goal.id,
+        scope: { chapterId: fixture.chapterId },
+      }),
+    ).resolves.toMatchObject({
+      finished: { testOut: { result: { answered: 1, correct: 1, passed: false } } },
+    });
+
     await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: true },
       chapter: { available: true },
+      detailBlock: { canTestOut: true },
     });
   });
 
-  it("records a failed test even when the answers were right but did not cover the chapter", async () => {
+  it("waits for the next day after a test that confirmed none of the chapter", async () => {
     const fixture = await setup();
-
-    const questions = await Promise.all(
-      Array.from({ length: 4 }, () =>
-        itemFixture({ content: choiceItemContent(), skillId: fixture.skills[0]?.id ?? "" }),
-      ),
-    );
+    await placementItemBank(fixture.skills.map((skill) => skill.id));
 
     await expect(
-      submitChapterTestOut({
-        chapterId: fixture.chapterId,
+      takeTestOut({
+        answer: () => ({ dontKnow: true }),
         goalId: fixture.goal.id,
-        input: {
-          answers: await Promise.all(
-            questions.map(async (question) => ({
-              answer: await pickInPlacement({ itemId: question.id }),
-              durationMs: 1000,
-              itemId: question.id,
-            })),
-          ),
-          requestId: randomUUID(),
-        },
+        scope: { chapterId: fixture.chapterId },
       }),
-    ).resolves.toMatchObject({ outcome: { correct: 4, passed: false }, status: "ready" });
+    ).resolves.toMatchObject({ finished: { testOut: { result: { passed: false } } } });
 
-    await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: false },
-      chapter: { available: false },
-    });
+    await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: false } });
 
     vi.setSystemTime(new Date("2026-10-14T03:00:00Z"));
 
-    await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: true },
-      chapter: { available: true },
-    });
+    await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
   });
 
   it("ignores another learner's failed test of the same chapter", async () => {
@@ -262,9 +240,6 @@ describe("test-out offers after a failed test", () => {
       userId: other.id,
     });
 
-    await expect(readOffers(fixture)).resolves.toMatchObject({
-      block: { canTestOut: true },
-      chapter: { available: true },
-    });
+    await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
   });
 });

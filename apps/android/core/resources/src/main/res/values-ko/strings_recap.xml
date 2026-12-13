@@ -16,7 +16,6 @@
   "recap_reviews_done": "be296f68d782a12cdc241239c188458178d5d5d879a806cc78a548708a561cee",
   "recap_start": "8386548229c033e1b80e354786a00ebac8b88854203a26267aa9c3007e833580",
   "recap_time_more": "9abdb372075b458a98c419032ab1acdf387022f7e58c5f1c3f42692bac3e9f83",
-  "recap_trap_hunter_badge_count": "5bf2b379f043a70cd0c99311269fe0337971d7294ac1f66a9fed296b119599e0",
   "recap_up_next": "f0a49e3f470a78687846296a74a3e81cbd0b8f9a380385fbe1a861e9e7d88a8d",
   "recap_what_a_week": "1e4be2a3d649422a2b0c8c7a585dfeb2f644eb7171e8db5d7d06711f45145ecf",
   "recap_what_a_week_name": "48eb05b66b789612740e7de8595a2f99e6a1e25f7938d3c9cdfc1320a6c19c4a"
@@ -46,10 +45,6 @@
     <string name="recap_new_topics">새로 배운 주제</string>
     <string name="recap_reviews_done">완료한 복습</string>
     <string name="recap_mistakes_fixed">고친 문제</string>
-    <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
-        <item quantity="other">함정 사냥꾼 배지</item>
-    </plurals>
     <string name="recap_most_improved">실력이 가장 늘어난 주제</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · %2$s에서 %3$s로</string>

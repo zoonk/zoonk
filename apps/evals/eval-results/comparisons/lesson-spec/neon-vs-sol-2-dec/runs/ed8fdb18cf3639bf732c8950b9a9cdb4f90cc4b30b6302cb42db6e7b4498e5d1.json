@@ -1,19 +1,3 @@
-{
-  "caseId": "visual-en-contour-lines",
-  "challenger": {
-    "costUsd": 0.483507,
-    "durationMs": 262400.34991700016,
-    "hash": "d48e48a568883121ab2b2da9b824618f11c2be7f64e0c3d8a75235012cf5e9e5",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "8826586d8ca1394093474999e771f5c915763f6046ae198f0cf97beb0ad37464"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.0464171,
-    "durationMs": 75160.30054099998,
-    "hash": "8b8c6f800ec340d40be501c40d31120773e7493029ed4836cd9eba50f7e3261f",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "8826586d8ca1394093474999e771f5c915763f6046ae198f0cf97beb0ad37464"
-  },
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ccab4ab0d423b1f5de0debe0a8788eb85d3cb466a6cdcae41ac7ef712fbea4b9
+size 765

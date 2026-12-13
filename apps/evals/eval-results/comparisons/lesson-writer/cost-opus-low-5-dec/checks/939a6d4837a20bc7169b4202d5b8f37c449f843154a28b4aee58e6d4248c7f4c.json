@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-precisao-sensores",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 12,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:38e841709ce6b7fbf340bec0357ae2940d5bb657795191acfa4063ae1863e12d
+size 190

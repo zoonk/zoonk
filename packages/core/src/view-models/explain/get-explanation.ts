@@ -5,6 +5,7 @@ import { hasStudyGoal } from "../../goals/_utils/study-goal";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
+import { isDeclinedExplanation } from "../../library/explanations/explain-goal";
 import { readRelatedQuestions } from "../../library/explanations/save-explanation";
 import { type ExplanationView } from "./explanation-contract";
 
@@ -76,6 +77,14 @@ async function findExplanationLessonId(goalId: string): Promise<string | null> {
   return item?.lessonId ?? null;
 }
 
+function getStatus({ declined, ready }: { declined: boolean; ready: boolean }) {
+  if (ready) {
+    return "ready";
+  }
+
+  return declined ? "declined" : "preparing";
+}
+
 /** Requires ownership; read-only preparing state must not start generation. */
 export async function getExplanation({ goalId }: { goalId: string }): Promise<ExplanationResult> {
   "use cache: private";
@@ -108,7 +117,7 @@ export async function getExplanation({ goalId }: { goalId: string }): Promise<Ex
       outline: ready ? getOutline(ready.lesson) : [],
       question: typeof details.question === "string" ? details.question : goal.prompt,
       recap: ready?.recap ?? [],
-      status: ready ? "ready" : "preparing",
+      status: getStatus({ declined: isDeclinedExplanation(details), ready: Boolean(ready) }),
       title: goal.title,
     },
     status: "ready",

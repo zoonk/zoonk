@@ -145,6 +145,7 @@ export function streamTaskGeneration<TGeneration extends StreamedGeneration>({
   );
 
   // A failed stream rejects this too; nothing else may be waiting for it.
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The stream's own consumer decides its failure; this only keeps an unread rejection from crashing.
   void provenance.catch(() => null);
 
   return { generation, promptVersion: run.promptVersion, provenance, runId: run.runId };

@@ -1,4 +1,5 @@
-import { listNoticeGoalsStep, logNoticeRepairFailureStep } from "../goals/steps/notice-steps";
+import { reportFromWorkflow } from "../_shared/workflow-report";
+import { listNoticeGoalsStep } from "../goals/steps/notice-steps";
 
 /** Runs `update` on each active goal following the exam, one at a time, reporting a failed one. */
 export async function forEachNoticeGoal({
@@ -22,10 +23,9 @@ export async function forEachNoticeGoal({
         await update(goalId);
       } catch (error) {
         // oxlint-disable-next-line no-await-in-loop -- Report a failed goal before continuing.
-        await logNoticeRepairFailureStep({
-          blueprintId: examBlueprintId,
-          error: String(error),
-          goalId,
+        await reportFromWorkflow("Repairing a goal's plan from its notice failed", {
+          details: { examBlueprintId, goalId },
+          error,
         });
       }
     }

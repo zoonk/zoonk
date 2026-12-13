@@ -3,16 +3,14 @@ package com.zoonk.android.feature.buddy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -31,17 +29,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.WindowInsetsRulers
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -51,7 +45,6 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.settings.BuddyEditor
 import com.zoonk.android.feature.today.GoalMistakes
 import com.zoonk.android.feature.tutor.TutorAccess
@@ -70,9 +63,6 @@ import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyAct
-import com.zoonk.android.ui.characters.BuddyActor
-import com.zoonk.android.ui.characters.BuddyActorState
-import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyEnergyState
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.characters.BuddyGlassesPicker
@@ -82,7 +72,6 @@ import com.zoonk.android.ui.characters.rememberBuddyActorState
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.ModalBottomSheet
-import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
@@ -90,6 +79,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.BuddyStatus
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -169,7 +159,6 @@ fun BuddyPage(
     val face = rememberBuddyActorState()
     val mistakes by remember(goalId) { app.today.mistakes[UUID.fromString(goalId)] }.collectShown()
     var editing by rememberSaveable { mutableStateOf(false) }
-    var wearing by rememberSaveable { mutableStateOf(false) }
     var listing by rememberSaveable { mutableStateOf(false) }
     val coroutines = rememberCoroutineScope()
     // Only while awake: asleep it naps on, and glowing it's already beaming.
@@ -186,16 +175,6 @@ fun BuddyPage(
     OnVisitEnd(vm, goalId, onEnd = vm::endVisit)
     LaunchedEffect(goalId, list, asks) { if (asks) vm.choose(goalId, route, list) }
 
-    val page =
-        TutorPage(
-            greeting = stringResource(R.string.buddy_page_greeting, name),
-            suggestions = suggestions(hasToday = status.today != null, mistakes = mistakes),
-            placeholder = stringResource(R.string.buddy_page_placeholder),
-            greetingAction = if (status.buddy.picked) null else ({ PickBuddyButton { editing = true } }),
-            onAsked = { react(BuddyAct.Glance) },
-            onAnswered = { react(BuddyAct.Smile) },
-            composerFocus = composer,
-        )
     val routes =
         TutorRoutes(
             createAccount = { navigator.open(AppRoute.Login) },
@@ -240,27 +219,48 @@ fun BuddyPage(
     ) { beside ->
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = BUDDY_COLUMN_WIDTH).weight(1f)) {
-                BuddyHeader(
-                    look,
-                    talked = sending || !threadRead?.value?.turns.isNullOrEmpty(),
-                    Modifier.padding(horizontal = 16.dp),
-                    face = face,
-                    energy = {
-                        BuddyEnergyMark(status.energy.current, name, compact = sending || !threadRead?.value?.turns.isNullOrEmpty()) {
-                            navigator.open(AppRoute.StatsEnergy)
-                        }
-                    },
-                    nameMenu = {
-                        BuddyNameMenu(
-                            status,
-                            name,
-                            onEdit = { editing = true },
-                            onGlasses = { wearing = true },
-                            onConversations = if (asks && !beside && hasConversations) ({ listing = true }) else null,
-                            navigator,
-                        )
-                    },
-                )
+                val talked = sending || !threadRead?.value?.turns.isNullOrEmpty()
+                val pinHeader = talked && !isLargeText()
+                val header: @Composable () -> Unit = {
+                    BuddyHeader(
+                        look,
+                        talked = talked,
+                        if (pinHeader) Modifier.padding(horizontal = 16.dp) else Modifier,
+                        face = face,
+                        energy = {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                itemVerticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                BuddyCollectionDoor(status.collection) { navigator.open(AppRoute.Collection) }
+                                BuddyEnergyMark(status.energy.current, name, compact = talked) {
+                                    navigator.open(AppRoute.StatsEnergy)
+                                }
+                            }
+                        },
+                        nameMenu = {
+                            BuddyNameMenu(
+                                status,
+                                name,
+                                onEdit = { editing = true },
+                                onConversations = if (asks && !beside && hasConversations) ({ listing = true }) else null,
+                                navigator,
+                            )
+                        },
+                    )
+                }
+                if (pinHeader) header()
+                val page =
+                    TutorPage(
+                        greeting = stringResource(R.string.buddy_page_greeting, name),
+                        suggestions = suggestions(hasToday = status.today != null, mistakes = mistakes),
+                        placeholder = stringResource(R.string.buddy_page_placeholder),
+                        greetingAction = if (status.buddy.picked) null else ({ PickBuddyButton { editing = true } }),
+                        onAsked = { react(BuddyAct.Glance) },
+                        onAnswered = { react(BuddyAct.Smile) },
+                        composerFocus = composer,
+                        header = header.takeUnless { pinHeader },
+                    )
                 when {
                     tutor != null && !unreadable -> {
                         key(conversationId) {
@@ -283,39 +283,19 @@ fun BuddyPage(
         if (listing && !beside && rows != null) BuddyConversationsSheet(rows, conversationTaps, onDismiss = { listing = false })
     }
 
-    BuddyChanges(
-        vm,
-        status,
-        look,
-        BuddyChangesOpen(wearing, editing),
-        closeGlasses = { wearing = false },
-        closeEditor = { editing = false },
-    )
+    BuddyChanges(vm, status, look, editing = editing, closeEditor = { editing = false })
 }
 
-/** Which of the buddy's change sheets show. */
-internal data class BuddyChangesOpen(
-    val glasses: Boolean,
-    val editor: Boolean,
-)
-
-/** The glasses sheet and the name editor, each its own asker: a save closes or marks only the one that asked. */
+/** The name editor, its own asker: its save closes it or says it didn't. */
 @Composable
 internal fun BuddyChanges(
     vm: BuddyViewModel,
     status: BuddyStatus,
     look: BuddyLook,
-    open: BuddyChangesOpen,
-    closeGlasses: () -> Unit,
+    editing: Boolean,
     closeEditor: () -> Unit,
 ) {
-    if (open.glasses) {
-        VisitOf(vm.glassesSheet)
-        GlassesSheet(status, look, saveFailed = vm.glassesSaveFailed, onDismiss = closeGlasses) { glasses ->
-            vm.saveGlasses(look.kind, glasses, status.buddy.name)
-        }
-    }
-    if (open.editor) {
+    if (editing) {
         VisitOf(vm.editor)
         ActOn(vm.editorSaved) { closeEditor() }
         BuddyEditor(
@@ -342,8 +322,8 @@ private fun suggestions(
     val hasMistake = (mistakes.value?.total ?: 0) > 0
 
     return listOf(
-        TutorSuggestion(stringResource(if (hasToday) R.string.tutor_suggest_plan_today else R.string.buddy_page_suggest_plan_today)),
-        TutorSuggestion(stringResource(R.string.buddy_page_suggest_lighter)),
+        TutorSuggestion(stringResource(if (hasToday) R.string.tutor_suggest_why else R.string.buddy_page_suggest_next)),
+        TutorSuggestion(stringResource(R.string.buddy_page_suggest_known)),
         TutorSuggestion(stringResource(if (hasMistake) R.string.buddy_page_suggest_mistake else R.string.buddy_page_suggest_focus)),
     )
 }
@@ -351,13 +331,12 @@ private fun suggestions(
 @Composable
 private fun PickBuddyButton(onPick: () -> Unit) {
     OutlinedButton(onClick = onPick) {
-        Icon(painterResource(R.drawable.ic_mood), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-        Text(stringResource(R.string.buddy_page_choose), Modifier.padding(start = ButtonDefaults.IconSpacing))
+        Text(stringResource(R.string.buddy_page_choose))
     }
 }
 
 /**
- * Main's `BuddyNameMenu`: the buddy's name, opening what's the buddy's own: who it is, its glasses,
+ * Main's `BuddyNameMenu`: the buddy's name, opening what's the buddy's own: who it is, its collection,
  * what it remembers, its weekly summary, and on a phone the past conversations a wide window shows beside.
  */
 @Composable
@@ -365,7 +344,6 @@ private fun BuddyNameMenu(
     status: BuddyStatus,
     name: String,
     onEdit: () -> Unit,
-    onGlasses: () -> Unit,
     onConversations: (() -> Unit)?,
     navigator: AppNavigator,
 ) {
@@ -394,13 +372,12 @@ private fun BuddyNameMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.buddy_page_glasses_named, name)) },
+                text = { Text(stringResource(R.string.collection_title)) },
                 onClick = {
                     open = false
-                    onGlasses()
+                    navigator.open(AppRoute.Collection)
                 },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_eyeglasses), contentDescription = null) },
-                trailingIcon = { GlassesCount(status) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.buddy_page_remembers, name)) },
@@ -431,61 +408,6 @@ private fun BuddyNameMenu(
             )
         }
     }
-}
-
-@Composable
-internal fun GlassesCount(status: BuddyStatus) {
-    val locale = currentLocale()
-    val earned = formatNumber(status.glasses.count { it.earned }.toDouble(), locale)
-    val total = formatNumber(status.glasses.size.toDouble(), locale)
-
-    Text(
-        stringResource(R.string.buddy_page_count, earned, total),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelMedium,
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun GlassesSheet(
-    status: BuddyStatus,
-    look: BuddyLook,
-    saveFailed: Boolean,
-    onDismiss: () -> Unit,
-    onWear: (BuddyGlasses) -> Unit,
-) {
-    val earned =
-        status.glasses
-            .filter { it.earned && look.kind.key == status.buddy.kind.value }
-            .map { BuddyGlasses.of(it.glasses.value) }
-            .toSet()
-
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
-        Column(
-            Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(stringResource(R.string.buddy_glasses), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            Text(
-                stringResource(R.string.buddy_page_glasses_description),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (saveFailed) SaveFailed()
-            BuddyGlassesPicker(look = look, earned = earned, selected = look.glasses, onSelect = onWear)
-        }
-    }
-}
-
-@Composable
-private fun SaveFailed() {
-    Text(
-        stringResource(R.string.buddy_page_save_failed),
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
 }
 
 internal val BUDDY_COLUMN_WIDTH = 720.dp

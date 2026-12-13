@@ -1,6 +1,7 @@
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { claimRunToken } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   checkGooglePlayRenewalStep,
   findGooglePlayRenewalCheckAtStep,
@@ -29,7 +30,10 @@ export async function googlePlayRenewalWorkflow(subscriptionId: string): Promise
     }
 
     await sleep(checkAt);
-    await checkGooglePlayRenewalStep(subscriptionId).catch(() => null);
+
+    await checkGooglePlayRenewalStep(subscriptionId).catch((error: unknown) =>
+      reportFromWorkflow("Checking a Google Play renewal failed", { error }),
+    );
 
     if (!(await findGooglePlayRenewalCheckAtStep(subscriptionId))) {
       return null;

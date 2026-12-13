@@ -9,7 +9,6 @@ import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/i
 import { findReadingTells } from "@zoonk/core/library/items/item-reading";
 import { isTapWorthStoring } from "@zoonk/core/lookahead/placement-item-skills";
 import { findNumberFormatFlaws } from "@zoonk/utils/number-format-flaws";
-import { GENERATE_ITEMS_SCORE_CATEGORIES } from "../generate-items/score-categories";
 
 type PlacementItemsCase = Pick<
   PlacementItemsParams,
@@ -182,10 +181,10 @@ export const checkPlacementItems: TaskCodeChecks = ({ output, testCase }) => {
   };
 };
 
-export const scorePlacementItems: TaskScorer = ({ output, testCase }) =>
+export const scorePlacementItems: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkPlacementItems({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: GENERATE_ITEMS_SCORE_CATEGORIES,
     testCase,
   });

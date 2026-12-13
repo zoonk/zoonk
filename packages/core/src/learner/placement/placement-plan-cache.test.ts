@@ -12,12 +12,12 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { answerLanguageLevelTest } from "../../language/level-test/answer-language-level-test";
 import { startLanguageLevelTest } from "../../language/level-test/start-language-level-test";
-import { getGoalPlan } from "../../plans/get-goal-plan";
+import { getGoalPath } from "../../plans/get-goal-plan";
 import { coursePlacementSitting } from "../_test-utils/course-placement-sitting";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 
 async function readPlanRow(goalId: string) {
-  const result = await getGoalPlan(goalId);
+  const result = await getGoalPath(goalId);
 
   if (result.status !== "ready") {
     throw new Error(result.status);

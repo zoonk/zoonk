@@ -1,12 +1,3 @@
-{
-  "caseId": "en-beekeeping",
-  "costUsd": 0.023239999999999997,
-  "name": "answer keys",
-  "passed": 9,
-  "problems": [
-    "{\"itemLocator\":\"cards[1]\",\"keyedAnswer\":\"Remains unfertilized\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed choice describes the usual route to a drone, but the reveal incorrectly says all fertilized eggs develop into females. A fertilized egg with two identical alleles at the complementary sex-determination locus develops into a diploid male.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f18d536626eba85097eff942ed916520cbad9ce25f544ecbc5e521b363a11174
+size 552

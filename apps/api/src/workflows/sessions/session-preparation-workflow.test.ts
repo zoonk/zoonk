@@ -18,13 +18,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import * as plannerLessons from "../../../../../packages/core/src/plans/_utils/planner-lessons";
-import { buildPlan } from "../../../../../packages/core/src/plans/planner/build-plan";
+import { buildPath } from "../../../../../packages/core/src/plans/path/build-path";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { sessionPreparationWorkflow } from "./session-preparation-workflow";
 import * as languageCalls from "./steps/language-call-steps";
 
-vi.mock("../../../../../packages/core/src/plans/planner/build-plan", { spy: true });
+vi.mock("../../../../../packages/core/src/plans/path/build-path", { spy: true });
 
 const TODAY = new Date("2026-09-30T00:00:00Z");
 
@@ -38,12 +38,12 @@ async function sessionWithLesson() {
   });
 
   const [plan, session, lesson] = await Promise.all([
-    planFixture({ goalId: goal.id, phases: [] }),
+    planFixture({ goalId: goal.id, inputsKey: "path:test" }),
     studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id }),
     libraryLessonFixture(),
   ]);
 
-  const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id, scheduledFor: TODAY });
+  const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id });
 
   await studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id });
 
@@ -71,12 +71,7 @@ describe("session preparation records admission for its children", () => {
       identityKey: `challenge:${chapter.id}`,
     });
 
-    await planItemFixture({
-      lessonId: challenge.id,
-      planId: plan.id,
-      position: 10,
-      scheduledFor: null,
-    });
+    await planItemFixture({ lessonId: challenge.id, planId: plan.id, position: 10 });
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
@@ -115,12 +110,7 @@ describe("session preparation records admission for its children", () => {
       visibility: "private",
     });
 
-    await planItemFixture({
-      lessonId: challenge.id,
-      planId: plan.id,
-      position: 10,
-      scheduledFor: null,
-    });
+    await planItemFixture({ lessonId: challenge.id, planId: plan.id, position: 10 });
 
     await expect(
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
@@ -130,9 +120,16 @@ describe("session preparation records admission for its children", () => {
     expect(sleep).not.toHaveBeenCalled();
   });
 
-  it("personalizes today's written lessons without waiting for next-day background writing", async () => {
+  it("personalizes the open set's written lessons without waiting for the next set's", async () => {
     const { goal, lesson, plan, user } = await sessionWithLesson();
-    const tomorrow = await libraryLessonFixture();
+
+    const [written, nextSet] = await Promise.all([
+      Promise.all([
+        libraryLessonFixture({ contentStatus: "completed" }),
+        libraryLessonFixture({ contentStatus: "completed" }),
+      ]),
+      Promise.all([libraryLessonFixture(), libraryLessonFixture(), libraryLessonFixture()]),
+    ]);
 
     await Promise.all([
       prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } }),
@@ -140,17 +137,18 @@ describe("session preparation records admission for its children", () => {
         data: { details: { placementDeclined: true, purpose: "work", role: "ICU nurse" } },
         where: { id: goal.id },
       }),
-      planItemFixture({
-        lessonId: tomorrow.id,
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date("2026-10-01T00:00:00Z"),
-      }),
+      ...[...written, ...nextSet].map((later, index) =>
+        planItemFixture({ lessonId: later.id, planId: plan.id, position: index + 1 }),
+      ),
     ]);
 
     await expect(
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
-    ).resolves.toMatchObject({ laterLessonIds: [tomorrow.id], lessonIds: [], status: "prepared" });
+    ).resolves.toMatchObject({
+      laterLessonIds: [nextSet[0]?.id],
+      lessonIds: [],
+      status: "prepared",
+    });
 
     expect(sleep).not.toHaveBeenCalled();
   });
@@ -182,17 +180,9 @@ describe("session preparation records admission for its children", () => {
         libraryLessonFixture(),
       ]);
 
-      const tomorrow = new Date("2026-10-01T00:00:00Z");
-      const scheduledFor = guest ? null : tomorrow;
-
       const [placeholder] = await Promise.all([
-        planItemFixture({ planId: plan.id, position: 1, scheduledFor, skillId: skill.id }),
-        planItemFixture({
-          lessonId: later.id,
-          planId: plan.id,
-          position: 3,
-          scheduledFor: new Date("2026-10-02T00:00:00Z"),
-        }),
+        planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
+        planItemFixture({ lessonId: later.id, planId: plan.id, position: 3 }),
         prisma.plan.update({
           data: {
             graph: {
@@ -245,7 +235,6 @@ describe("session preparation records admission for its children", () => {
               lessonId: second.id,
               planId: plan.id,
               position: 2,
-              scheduledFor,
               skillId: skill.id,
             }),
           ]);
@@ -256,25 +245,42 @@ describe("session preparation records admission for its children", () => {
         return { bandsWritten: 1, chapterIds: [], status: "written" };
       }
 
-      await expect(
-        sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
-      ).resolves.toMatchObject(
-        guest
-          ? { status: "guest" }
-          : { laterLessonIds: lands ? [first.id] : [], status: "prepared" },
-      );
+      const prepared = await sessionPreparationWorkflow({
+        goalId: goal.id,
+        lessonsAskedAt: null,
+        userId: user.id,
+      });
+
+      const preparedIds =
+        prepared.status === "prepared" ? [...prepared.lessonIds, ...prepared.laterLessonIds] : [];
+
+      expect(prepared.status).toBe(guest ? "guest" : "prepared");
+
+      const landed = lands ? [first.id, later.id] : [later.id];
+
+      expect(preparedIds).toStrictEqual(expect.arrayContaining(guest ? [] : landed));
 
       expect(start).toHaveBeenCalledWith(courseOutlineWorkflow, [
         expect.objectContaining({ courseId: course.id, forGuest: guest }),
       ]);
 
+      await expect(
+        prisma.goalSet.count({ where: { finishedAt: null, goalId: goal.id } }),
+      ).resolves.toBe(1);
+
       const calls: readonly unknown[][] = vi.mocked(start).mock.calls;
       const children = calls.filter(([workflow]) => workflow === lessonContentWorkflow);
-      const immediate = { lessonId: lesson.id };
-      const afterOutline = { lessonId: first.id, wait: guest ? "learner" : "later" };
-      const expected = [...(guest ? [] : [[immediate]]), ...(lands ? [[afterOutline]] : [])];
 
-      expect(children.map(([, args]) => args)).toMatchObject(expected);
+      const started = children.flatMap(([, args]) =>
+        Array.isArray(args) ? args.map((arg: { lessonId: string }) => arg.lessonId) : [],
+      );
+
+      expect(started.toSorted()).toStrictEqual(
+        (guest
+          ? [first.id]
+          : [lesson.id, ...(lands ? [first.id, second.id] : []), later.id]
+        ).toSorted(),
+      );
 
       await expect(
         prisma.usageRecord.findMany({
@@ -303,12 +309,7 @@ describe("session preparation records admission for its children", () => {
           : null,
       ]);
 
-      await planItemFixture({
-        lessonId: tomorrow.id,
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date("2026-10-01T00:00:00Z"),
-      });
+      await planItemFixture({ lessonId: tomorrow.id, planId: plan.id, position: 1 });
 
       await expect(
         sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
@@ -374,7 +375,7 @@ describe("session preparation records admission for its children", () => {
 
   it("publishes one parent manifest for the selected children without a planner entry", async () => {
     const { goal, item, lesson, plan, user } = await sessionWithLesson();
-    vi.mocked(buildPlan).mockClear();
+    vi.mocked(buildPath).mockClear();
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,
@@ -400,7 +401,7 @@ describe("session preparation records admission for its children", () => {
       }),
     ]);
 
-    expect(buildPlan).not.toHaveBeenCalled();
+    expect(buildPath).not.toHaveBeenCalled();
 
     await expect(prisma.lesson.findUnique({ where: { id: lesson.id } })).resolves.toMatchObject({
       contentStatus: "pending",

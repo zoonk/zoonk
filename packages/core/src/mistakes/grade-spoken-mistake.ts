@@ -19,7 +19,7 @@ import {
   type SpokenAnswerGrade,
   recordingGradeSchema,
 } from "../library/language/spoken-answer-contract";
-import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
+import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import {
   type GradedRecording,
   gradedRecordingSchema,

@@ -4,7 +4,7 @@ import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/languag
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { type SentenceOrders, checkOrderCandidates, toOrderCandidates } from "./sentence-orders";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "./sentence-orders-constants";
@@ -133,7 +133,7 @@ async function writeOrders({
     throw error;
   }
 
-  revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   return true;
 }
 

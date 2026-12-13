@@ -1,17 +1,3 @@
-
-      - MUST be in German
-      - A term: what "Reichsbürger" means and how to place it
-      - s1 (Den Begriff Reichsbürger einordnen) is the opening skill; s5, s6, s8 and s10 build on it, so it needs a sentence that says what those skills need from it, never a restatement of its name
-      - s2 (Die staatliche Ordnung Deutschlands erfassen) is background that reads as a civics detour: a good sentence says it gives the legal baseline the movement's claims are checked against (s3, s4)
-      - s9 and s11: parts of the scene hold antisemitic or far-right views and some are violent, but not every member; a sentence calling all Reichsbürger violent or extremist overclaims
-      - s10: single symbols or slogans are hints, not proof
-      - s12 is the outcome: placing a simple case against the law, without blanket labels
-      
-  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
-  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
-  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
-  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
-  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:e5eda176ff64ef0b69c64a5a89916bebea603800aaae354dc0e6097fcba76363
+size 1647

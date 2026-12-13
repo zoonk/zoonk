@@ -21,23 +21,16 @@ typeOverrides:
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
     LessonVisual: ZoonkWire.LessonVisual
     PlayableLibraryStep: ZoonkWire.LessonStep
-    # A new reason keeps the row outside the plan, with the plain label.
-    NotPlannedReason: Swift.String
     StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
-    StudyCheckpointRef: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointRefMock, Components.Schemas.StudyCheckpointRefLesson>"
-    StudyDay: ZoonkAPI.StudyDayResponse
 filter:
   operations:
-    - acknowledgeTodayPlanChange
     - adaptPlanFromMock
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
-    - answerLanguageLevelTestOut
-    - answerLanguageLevelTestOutLoud
     - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
-    - answerSuggestedGoal
+    - answerTestOut
     - askMaterialQuestion
     - cancelStripeSubscription
     - checkLanguageConversationObjectives
@@ -55,14 +48,11 @@ filter:
     - createChallengeGeneration
     - createChapterMindMapGeneration
     - createChapterQuestion
-    - createChapterTestOutGeneration
     - createEmailCodeSession
     - createEmailSignInCode
     - createFeedback
-    - createGenerationWait
     - createGoalFromPlanLink
     - createGoalGeneration
-    - createGoalLessonPreparation
     - createGoalMindMapGenerations
     - createGoalUnderstanding
     - createGoalUnderstandingGeneration
@@ -79,6 +69,7 @@ filter:
     - createLibraryLessonStart
     - createMemoryChangeReversal
     - createMilestoneView
+    - createMindMap
     - createMistakePracticeAnswer
     - createMistakePracticeCompletion
     - createMockQuestion
@@ -95,12 +86,7 @@ filter:
     - createStepCheck
     - createStudyAnswer
     - createStudyBlockCompletion
-    - createStudyBlockStart
-    - createStudyCatchUpBlocks
-    - createStudyExtraBlock
     - createStudySayItAnswer
-    - createStudySessionStop
-    - createStudySessionSummaryVisit
     - createSubjectQuestion
     - createUpload
     - createUploadToken
@@ -109,18 +95,16 @@ filter:
     - deleteCurrentSession
     - deleteCurrentUser
     - deleteMemoryFact
+    - deleteOwnMindMap
     - dismissGoalUploadRequest
     - dismissMistakePattern
     - disputeSpokenTake
     - endLanguageConversationConnection
     - endMockBreak
-    - estimateCoursePlan
     - exportCurrentUserData
-    - exportCurrentUserMemory
-    - findPlanTimeToCover
     - finishLanguageLevelTest
-    - finishLanguageLevelTestOut
     - finishMock
+    - finishTestOut
     - getBaseMap
     - getBuddyConversationQuestionThread
     - getCatalogLesson
@@ -130,8 +114,6 @@ filter:
     - getChapterMindMap
     - getChapterMindMapStatus
     - getChapterQuestionThread
-    - getChapterTestOut
-    - getChapterTestOutResult
     - getCheckpoint
     - getCourse
     - getCurrentMemoryInsight
@@ -161,19 +143,17 @@ filter:
     - getGoalGeneration
     - getGoalMap
     - getGoalMistakePattern
+    - getGoalNext
     - getGoalPlacement
     - getGoalPlan
-    - getGoalPreparation
     - getGoalProgress
     - getGoalSyllabus
     - getGoalUnderstanding
-    - getGoalUploadRequest
     - getItemQuestionThread
     - getLanguageCheckpointCall
     - getLanguageConversation
     - getLanguageConversationQuestionThread
     - getLanguageLevelTest
-    - getLanguageLevelTestOut
     - getLanguageProgress
     - getLanguageToday
     - getLanguageUnit
@@ -183,29 +163,30 @@ filter:
     - getLibraryLesson
     - getLibraryLessonFit
     - getLibraryLessonReadiness
+    - getLibraryMindMap
     - getMistakePattern
     - getMock
     - getMockQuestionThread
     - getMockWriting
     - getOnboarding
-    - getPlanRevealToday
     - getOnboardingResume
+    - getOwnMindMap
     - getPlanChangedSince
     - getPlanLink
-    - getPlanTimeAdvice
+    - getSavedLibraryMindMap
+    - getSharedMindMap
     - getSkillOutline
     - getSource
     - getSpeakingPaper
+    - getStartMaterial
     - getStripeSubscriptionCancellation
     - getStudyBlock
     - getStudyBlockStory
-    - getStudySession
-    - getStudySessionSummary
     - getSubjectQuestionThread
+    - getTestOut
     - getToday
     - getUsernameAvailability
     - getWarmUp
-    - getWeeklyChallenge
     - getWritingAttempt
     - gradeMockEssays
     - joinInstrumentWaitlist
@@ -220,29 +201,24 @@ filter:
     - listCourseChapters
     - listCourses
     - listCurrentUserCompletedLessons
+    - listCurrentUserMilestoneWins
     - listCurrentUserMilestones
     - listCurrentUserMistakes
     - listGoalMindMaps
     - listGoals
     - listInstrumentWaitlist
     - listMocks
+    - listOwnMindMaps
     - listPronunciationReviews
     - listSavedLessons
-    - listSourceChangeNotices
     - markCertificateShown
     - markPlanRevealed
-    - changeMockSchedule
-    - getMockScheduleDates
-    - undoMockSchedule
-    - moveChallenge
-    - moveWeeklyChallenge
     - openMistakeLesson
-    - openStudyBlock
-    - setStudyBlockSkipped
+    - saveLibraryMindMap
+    - shareMindMap
     - shareSpokenTakeRecording
-    - openStudyDay
     - practiceMistakePattern
-    - previewGoalResume
+    - prepareGoalNext
     - previewPlanChange
     - recordMockPlay
     - redeemLanguageConversationSdp
@@ -250,29 +226,31 @@ filter:
     - requestCurrentUserStepExampleLine
     - requestSpeechClip
     - resumeStripeSubscription
+    - retryMindMap
     - reviseGoalUnderstanding
     - runCode
     - saveLesson
     - saveMindMap
     - saveMockAnswer
+    - saveStartMaterial
     - saveWritingDraft
     - searchCatalog
     - selectCurrentUserStudyReminderPhone
     - skipAlphabetIntro
+    - skipGoalStop
     - startAnytimeMock
     - startChallenge
     - startCourseGoal
+    - startGoalStop
     - startLanguageConversation
     - startLanguageLevelTest
-    - startLanguageLevelTestOut
     - startMockSpeaking
+    - startTestOut
     - startWriting
+    - stopSharingMindMap
     - streamGenerationEvents
-    - submitChapterTestOut
     - submitEssay
     - submitMockSection
-    - undoChallengeMove
-    - undoWeeklyChallengeMove
     - updateCurrentUser
     - updateCurrentUserLearningProfile
     - updateCurrentUserMemorySettings

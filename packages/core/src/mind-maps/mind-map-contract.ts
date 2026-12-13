@@ -22,7 +22,7 @@ const mindMapComparisonSchema = z
   });
 
 /** Text fallback must remain usable when the picture is missing, including for screen readers. */
-const mindMapOutlineSchema = z
+export const mindMapOutlineSchema = z
   .object({
     branches: z
       .array(mindMapBranchSchema)
@@ -34,7 +34,7 @@ const mindMapOutlineSchema = z
   })
   .meta({ id: "MindMapOutline" });
 
-const mindMapImageSchema = z
+export const mindMapImageSchema = z
   .object({
     height: z.int().min(1),
     thumbnailUrl: z.string().meta({ description: "A 640-pixel copy for lists of maps" }),
@@ -49,9 +49,6 @@ const mindMapStatusSchema = z
     description:
       "`available`: no map yet and nobody making it; `POST .../mind-map/generations` makes it, writing the chapter's `lessonsToWrite` lessons first. `writingLessons`: on its way, writing those lessons first (a few minutes); GET the status again. `drawing`: on its way, being written and drawn (about half a minute), also when the learner just finished the chapter and its map is owed; GET the status again. `ready`: `outline`, and `image` unless its picture failed its text check twice. The words on a picture are checked after it's shown, so a ready map's `image` may change once, to a redrawn picture, or go. `failed`: the last attempt failed; POST again. `unavailable`: no map for this chapter (a language's unit, or nothing in its outline to draw from)",
   });
-
-/** The width a map's small picture is stored at, which a client names in the picture's `srcset`. */
-export const MIND_MAP_THUMBNAIL_WIDTH = 640;
 
 export const chapterMindMapStatusSchema = z
   .object({ status: mindMapStatusSchema })
@@ -302,7 +299,10 @@ export const goalMindMapGenerationsSchema = z
 
 export type GoalMindMapGenerations = z.infer<typeof goalMindMapGenerationsSchema>;
 
-/** A goal whose plan is made of chapters has a Mind maps page from its first day. */
-export function hasMindMapsPage(kind: GoalKind): boolean {
+/**
+ * A goal whose plan is made of chapters has chapter maps from its first day. Every learner has the
+ * Mind maps place itself, for the maps they make.
+ */
+export function hasChapterMindMaps(kind: GoalKind): boolean {
   return kind === "learn" || kind === "exam";
 }

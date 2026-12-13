@@ -152,14 +152,12 @@ final class PlacementTestPhaseTests: XCTestCase {
     result.chapter = "Why prices move"
     result.course = course
     result.nextLesson = .init(
-      id: "l1", title: "News, results and expectations", estimatedMinutes: 5,
-      chapter: "Why prices move")
+      id: "l1", title: "News, results and expectations", chapter: "Why prices move")
 
     let end = PlacementTestEnd(
       finished: PlacementFinish(lessonsSkipped: 4, changeId: "c", result: result), attemptId: "a1")
     XCTAssertEqual(end.chapter, "Why prices move")
     XCTAssertEqual(end.course, course)
-    XCTAssertEqual(end.nextLesson?.estimatedMinutes, 5)
     XCTAssertEqual(end.changeId, "c")
     XCTAssertEqual(end.undoLessons, 4)
 
@@ -170,21 +168,6 @@ final class PlacementTestPhaseTests: XCTestCase {
       finished: PlacementFinish(lessonsSkipped: 12, changeId: "c", result: older), attemptId: "a1")
     XCTAssertNil(partial.changeId)
     XCTAssertEqual(partial.undoLessons, 0)
-  }
-
-  func testAnExhaustedLevelTestOutWaitsForItsResult() {
-    let pending = levelTestOut(total: 8)
-    XCTAssertEqual(
-      LanguageTestPhase(testOut: pending),
-      .finish(attemptID: pending.attemptId, completion: .testOut))
-  }
-
-  func testAnEmptyLevelTestOutAndASavedOutcomeAreTerminal() {
-    let empty = levelTestOut(total: 0)
-    let saved = levelTestOut(
-      total: 8, result: .init(changeId: nil, finishedAt: .now, lessonsSkipped: 0))
-    XCTAssertEqual(LanguageTestPhase(testOut: empty), .testOutResult(empty))
-    XCTAssertEqual(LanguageTestPhase(testOut: saved), .testOutResult(saved))
   }
 
   func testALevelTestOffersToStopOnlyOnceStoppingSavesALevel() {
@@ -227,12 +210,6 @@ final class PlacementTestPhaseTests: XCTestCase {
     LevelTest(
       status: .ready, startedAt: nil, answered: answered, canStop: canStop, total: 12,
       estimatedMinutes: 6, levels: [], next: next)
-  }
-
-  private func levelTestOut(total: Int, result: LevelTestOut.Result? = nil) -> LevelTestOut {
-    LevelTestOut(
-      answered: total, attemptId: "a1", level: "B2", next: nil, preparing: false,
-      result: result, total: total)
   }
 
   private let course = PlacementCourse(

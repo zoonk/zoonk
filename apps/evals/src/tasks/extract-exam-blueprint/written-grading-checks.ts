@@ -8,7 +8,10 @@ export type WrittenTaskFact = {
   criterionPoints?: number[];
   /** The sum of the criteria's maxima, for a sheet whose rows may be split several ways. */
   criteriaTotal?: number;
-  /** The group whose every subject, and only those, the task is on; null when it names none. */
+  /**
+   * The group whose every subject, and only those, the task is on; null when it names none the
+   * objective questions cover (its own written test may be named).
+   */
   drawsOn?: string | null;
   handwritten?: boolean | null;
   language?: { factor: number; method: "errorsPerLine" | "perError" | "other" } | null;

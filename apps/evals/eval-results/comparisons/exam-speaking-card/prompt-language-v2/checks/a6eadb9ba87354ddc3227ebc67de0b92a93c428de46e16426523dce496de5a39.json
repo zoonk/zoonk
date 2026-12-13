@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-es-dele-b1-continues-presentation",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:6c4f183082994e6a04dca13da1198ff86e6c47bf5a4c1d2d1e8ffcf999f28230
+size 197

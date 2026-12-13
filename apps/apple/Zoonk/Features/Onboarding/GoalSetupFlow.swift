@@ -4,9 +4,9 @@ import Observation
 /// What a saved answer says of the setup: the goal it's for and the steps it still lists.
 struct SetupReply: Equatable, Sendable {
   let goalID: String
-  let steps: [Components.Schemas.OnboardingStep]
+  let steps: [Components.Schemas.PathOnboardingStep]
 
-  init(goalID: String, steps: [Components.Schemas.OnboardingStep]) {
+  init(goalID: String, steps: [Components.Schemas.PathOnboardingStep]) {
     self.goalID = goalID
     self.steps = steps
   }
@@ -51,8 +51,9 @@ final class GoalSetupFlow {
   /// `step` is the screen that sent it: one no longer shown answers nothing. `waits`: the step
   /// decides what follows (core's `decidesWhatFollows`), so it stays until saved.
   func answer(
-    _ input: [String: Any], for step: Components.Schemas.OnboardingStep,
-    steps: [Components.Schemas.OnboardingStep], waits: Bool, at now: ContinuousClock.Instant = .now
+    _ input: [String: Any], for step: Components.Schemas.PathOnboardingStep,
+    steps: [Components.Schemas.PathOnboardingStep], waits: Bool,
+    at now: ContinuousClock.Instant = .now
   ) {
     guard pendingLeave == nil else {
       return
@@ -114,7 +115,7 @@ final class GoalSetupFlow {
     pendingLeave = nil
   }
 
-  func open(_ step: Components.Schemas.OnboardingStep) {
+  func open(_ step: Components.Schemas.PathOnboardingStep) {
     answers.open(step)
     shownByTouchAt = nil
   }
@@ -126,7 +127,7 @@ final class GoalSetupFlow {
     answers.queue = AnswerQueue(nextID: answers.queue.nextID)
   }
 
-  func back(returns: (Components.Schemas.OnboardingStep) -> Bool) {
+  func back(returns: (Components.Schemas.PathOnboardingStep) -> Bool) {
     guard pendingLeave == nil, !answers.isWaiting else {
       return
     }

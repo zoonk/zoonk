@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-python-range-beginner",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:992e5ad1913d8030fc01948476f36633f0b65f12ca639add430bbaeab1f646d6
+size 192

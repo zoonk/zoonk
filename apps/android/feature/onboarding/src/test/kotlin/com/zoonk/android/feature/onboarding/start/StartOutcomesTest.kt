@@ -20,7 +20,7 @@ import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.understoodDraft
 import com.zoonk.api.models.GoalUnderstandingInput
-import com.zoonk.api.models.OnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraft
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,7 +60,7 @@ class StartOutcomesTest {
                     override suspend fun understand(
                         session: AuthenticatedSession,
                         input: GoalUnderstandingInput,
-                    ): OnboardingDraft {
+                    ): PathOnboardingDraft {
                         gate.await()
                         return fake.understand(session, input)
                     }
@@ -199,7 +199,7 @@ class StartOutcomesTest {
             val vm = startGoal(store)
             val made = CompletableDeferred<Unit>()
             fake.createGate = made
-            vm.settle(question) { draft, read -> explanationInput(draft, read, "en") }
+            vm.settle(question, "en") { draft, read -> explanationInput(draft, read, "en") }
             runCurrent()
             vm.visit.end()
             made.complete(Unit)
@@ -214,7 +214,7 @@ class StartOutcomesTest {
             gate.complete(Unit)
             store.sendGoal("what is a tort", "en")
             val vm = startGoal(store)
-            vm.settle(question) { draft, read -> explanationInput(draft, read, "en") }
+            vm.settle(question, "en") { draft, read -> explanationInput(draft, read, "en") }
             runCurrent()
 
             assertEquals(listOf(CreatedGoal(GOAL_ID, GoalOpens.Explanation)), vm.created.actTwice())

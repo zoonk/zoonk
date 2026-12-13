@@ -1,0 +1,45 @@
+name: Start Postgres
+description: >-
+  Starts the PostgreSQL 18 that the Ubuntu 26.04 runner image ships, installed but stopped, so a
+  job's database downloads nothing and no registry outage can fail it. It starts in the background
+  while the job installs, so run it right after checkout and `wait-for-postgres` before the first
+  step that needs it. It listens on localhost:5432 as postgres/postgres and keeps its files in
+  memory.
+
+inputs:
+  database:
+    description: A database to create, empty, besides `postgres`.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # The builtin C.UTF-8 locale sorts text by code point on any C library, as the Alpine image
+    # this replaced did, so queries return rows in the order the tests expect.
+    - name: Start Postgres
+      shell: bash
+      env:
+        DATABASE: ${{ inputs.database }}
+      run: |
+        bin=/usr/lib/postgresql/18/bin
+
+        if [ ! -x "$bin/postgres" ]; then
+          echo "::error::This runner image has no PostgreSQL 18 in $bin. Pick a runs-on image that ships it, or update this action for the version it ships."
+          exit 1
+        fi
+
+        echo postgres > "$RUNNER_TEMP/postgres.password"
+
+        {
+          "$bin/initdb" --pgdata=/dev/shm/postgres --username=postgres \
+            --pwfile="$RUNNER_TEMP/postgres.password" --auth=scram-sha-256 --encoding=UTF8 \
+            --locale-provider=builtin --locale=C.UTF-8 --no-sync --no-instructions &&
+            "$bin/pg_ctl" --pgdata=/dev/shm/postgres --wait --silent \
+              --options="-c listen_addresses=localhost -c port=5432 -c unix_socket_directories='' -c max_connections=200" \
+              start &&
+            if [ -n "$DATABASE" ]; then
+              PGPASSWORD=postgres "$bin/createdb" --host=localhost --username=postgres "$DATABASE"
+            fi
+          echo $? > "$RUNNER_TEMP/postgres.exit"
+        } > "$RUNNER_TEMP/postgres.log" 2>&1 &

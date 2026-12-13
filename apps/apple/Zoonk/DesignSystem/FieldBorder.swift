@@ -163,6 +163,7 @@ struct FormField<Field: View, Hint: View>: View {
 
       field
         .fieldBorder(isFocused: isFocused, isInvalid: isInvalid)
+        .layoutCellControl("field")
     }
     .padding(.vertical, 6)
   }

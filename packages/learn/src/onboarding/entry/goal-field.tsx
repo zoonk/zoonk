@@ -1,22 +1,14 @@
 "use client";
 
-import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { useCharactersLeft } from "@zoonk/ui/components/characters-left";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { EnterButton } from "../../_components/enter-button";
 
 /** A line as tall as the button beside it, so one line of words and the button share a center. */
 const GOAL_FIELD_TEXT_CLASS = "py-[calc((var(--control-height)-1.5rem)/2)] text-lg leading-6";
-
-/**
- * For a box whose filled button sits under the words: their line already carries room above and
- * below it, so the top and the gap give that much less, and the words and the button get the same
- * room on every side.
- */
-export const GOAL_FIELD_STACKED_CLASS =
-  "gap-0 px-4 pt-[calc(--spacing(3)-(var(--control-height)-1.5rem)/2)] pb-4";
 
 const GOAL_FIELD = "goal";
 
@@ -26,16 +18,12 @@ const GOAL_FIELD = "goal";
  */
 export function useGoalFieldAction({
   canSendEmpty = false,
-  defaultValue = "",
   onSend,
 }: {
   canSendEmpty?: boolean;
-  defaultValue?: string;
   onSend: (goal: string) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  const mounted = useIsMounted();
-  const [hasWords, setHasWords] = useState(Boolean(defaultValue.trim()));
 
   const send = (words: string) => {
     const goal = words.trim();
@@ -53,26 +41,22 @@ export function useGoalFieldAction({
     send(typeof words === "string" ? words : "");
   };
 
-  const fill = (words: string) => {
+  /** Puts `words` in the box as if typed, without taking focus. */
+  const replace = (words: string) => {
     const field = ref.current;
 
     if (field) {
       field.value = words;
-      setHasWords(Boolean(words.trim()));
-      field.focus();
+      field.dispatchEvent(new Event("input", { bubbles: true }));
     }
   };
 
-  const onInput = (event: React.InputEvent<HTMLTextAreaElement>) =>
-    setHasWords(Boolean(event.currentTarget.value.trim()));
-
-  return {
-    action,
-    disabled: mounted && !hasWords && !canSendEmpty,
-    field: { name: GOAL_FIELD, onInput, ref },
-    fill,
-    send,
+  const fill = (words: string) => {
+    replace(words);
+    ref.current?.focus();
   };
+
+  return { action, field: { name: GOAL_FIELD, ref }, fill, replace, send };
 }
 
 /**
@@ -105,7 +89,7 @@ export function GoalFieldLabel({
     <label
       className={cn(
         GOAL_FIELD_TEXT_CLASS,
-        "text-foreground shrink-0 self-start font-medium whitespace-nowrap",
+        "text-foreground shrink-0 self-start pb-0 font-medium whitespace-pre",
         className,
       )}
       htmlFor={htmlFor}
@@ -159,6 +143,12 @@ export function GoalFieldText({
 
   const kept = useKeptTyping(props);
 
+  const charactersLeft = useCharactersLeft<HTMLTextAreaElement>(props, {
+    blockEnd: "calc((var(--control-height) - 1.5rem) / 2)",
+    inlineEnd: "0rem",
+    lines: "many",
+  });
+
   useEffect(() => {
     const field = fieldRef.current;
 
@@ -176,36 +166,41 @@ export function GoalFieldText({
   }, [autoFocusOnPointer, fieldRef]);
 
   return (
-    <textarea
-      autoComplete="off"
-      className={cn(
-        GOAL_FIELD_TEXT_CLASS,
-        "placeholder:text-muted-foreground min-h-control field-sizing-content max-h-48 w-full min-w-0 resize-none bg-transparent outline-none",
-        className,
-      )}
-      enterKeyHint="go"
-      onBlur={(event) => {
-        onBlur?.(event);
-        delete event.currentTarget.dataset.autofocused;
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
+    <>
+      <textarea
+        autoComplete="off"
+        className={cn(
+          GOAL_FIELD_TEXT_CLASS,
+          "placeholder:text-muted-foreground min-h-control field-sizing-content max-h-48 w-full min-w-0 resize-none bg-transparent outline-none",
+          className,
+          charactersLeft.className,
+        )}
+        enterKeyHint="go"
+        onBlur={(event) => {
+          onBlur?.(event);
+          delete event.currentTarget.dataset.autofocused;
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
 
-        if (
-          !event.defaultPrevented &&
-          event.key === "Enter" &&
-          !event.shiftKey &&
-          !event.nativeEvent.isComposing
-        ) {
-          event.preventDefault();
-          event.currentTarget.form?.requestSubmit();
-        }
-      }}
-      ref={fieldRef}
-      rows={1}
-      {...props}
-      {...kept}
-    />
+          if (
+            !event.defaultPrevented &&
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.nativeEvent.isComposing
+          ) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
+        ref={fieldRef}
+        rows={1}
+        {...props}
+        {...charactersLeft.field}
+        {...kept}
+      />
+      {charactersLeft.hint}
+    </>
   );
 }
 

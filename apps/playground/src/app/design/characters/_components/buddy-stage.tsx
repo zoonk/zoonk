@@ -1,6 +1,6 @@
 "use client";
 
-import { BUDDY_KINDS } from "@/design-system/characters";
+import { BUDDY_GLASSES, BUDDY_KINDS } from "@/design-system/characters";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { type ActorHandle, type BuddyActName, BuddyActor } from "@zoonk/ui/components/buddy-actor";
 import { type BeltColor } from "@zoonk/utils/belt-level";
@@ -23,15 +23,6 @@ const STAGES: readonly { label: string; value: BeltColor }[] = [
   { label: "Baby", value: "white" },
   { label: "Young", value: "orange" },
   { label: "Adult", value: "blue" },
-];
-
-const GLASSES: readonly { label: string; value: BuddyGlasses }[] = [
-  { label: "Round", value: "round" },
-  { label: "Star", value: "star" },
-  { label: "Aviator", value: "aviator" },
-  { label: "Cat-eye", value: "catEye" },
-  { label: "Retro", value: "retro" },
-  { label: "Monocle", value: "monocle" },
 ];
 
 export function BuddyStage({ energy }: { energy: number }) {
@@ -61,7 +52,12 @@ export function BuddyStage({ energy }: { energy: number }) {
         <div className="flex flex-col gap-1.5">
           <StageChoice choices={KINDS} label="Buddy" onChange={setKind} value={kind} />
           <StageChoice choices={STAGES} label="Stage" onChange={setBeltColor} value={beltColor} />
-          <StageChoice choices={GLASSES} label="Glasses" onChange={setGlasses} value={glasses} />
+          <StageChoice
+            choices={BUDDY_GLASSES}
+            label="Glasses"
+            onChange={setGlasses}
+            value={glasses}
+          />
         </div>
       }
       current={take?.act ?? null}

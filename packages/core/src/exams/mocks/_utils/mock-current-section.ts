@@ -3,6 +3,7 @@ import { isStillAsked } from "../../../library/items/item-image";
 import { readWritingPrompt } from "../../essays/writing-contract";
 import { isMockAnswerPresent } from "../mock-answer-presence";
 import { type MockView } from "../mock-contract";
+import { getSectionPace } from "../mock-pace";
 import { type MockQuestion } from "../mock-view-contract";
 import { readMockAnswer } from "./mock-answers";
 import { loadMockEssayItems } from "./mock-essays";
@@ -93,6 +94,14 @@ export async function loadCurrentSection({
     deadline: getSectionDeadline(mock).toISOString(),
     drafts,
     kind: section.kind ?? null,
+    pace: getSectionPace({
+      essays: written.length,
+      itemSeconds: section.navigation?.itemSeconds,
+      kind: section.kind,
+      minutes: section.minutes,
+      questions: questions.length,
+      startedAt: mock.sectionStartedAt,
+    }),
     plays: listSectionPlays({ plays: mock.listeningPlays, questions: numbered }),
     questionTotal: questions.length > 0 ? questions.length : written.length,
     questions: numbered,

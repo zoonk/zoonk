@@ -139,6 +139,7 @@ private struct ZoonkButton: View {
       // A list would set the icon in a column of its own, far from its words.
       .labelReservedIconWidth(iconBox)
       .labelIconToTitleSpacing(ZoonkButtonStyle.iconGap(controlSize))
+      .environment(\.buttonIconBox, isIcon ? nil : iconBox)
       .typeStyle(typeStyle)
       .multilineTextAlignment(.center)
       .foregroundStyle(label)

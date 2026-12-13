@@ -254,7 +254,7 @@ export function readableSection(baseline: Compared[], loads: Compared[]): string
     "",
     unread
       ? "The baseline run didn't record what each screen says: measure the base again with this checkout's `verify:pages` (`--checkout` for another checkout's server)."
-      : 'Leads, not failures: answer each in the PR as removed on purpose, or fix it. Figures (numbers, percentages, dates, counts) come first with the line around them, then controls by name, then other text. Text that changes with the clock (today\'s date, "2 min ago") shows up here too when the two runs were taken apart.',
+      : 'Leads, not failures: answer each in your handoff as removed on purpose, or fix it. Figures (numbers, percentages, dates, counts) come first with the line around them, then controls by name, then other text. Text that changes with the clock (today\'s date, "2 min ago") shows up here too when the two runs were taken apart.',
     "",
     ...(lines.length > 0 || unread ? lines : ["Every page says the same on both."]),
     "",

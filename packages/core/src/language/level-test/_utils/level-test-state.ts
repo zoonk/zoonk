@@ -118,8 +118,8 @@ export function canWriteLevelTest(
   goal: Pick<Goal, "details">,
   progress: LevelTestProgress,
 ): boolean {
-  const { attempt, testOut } = readLevelTestAttempts(goal);
-  return progress.attemptId ? attempt?.attemptId === progress.attemptId : !attempt && !testOut;
+  const { attempt } = readLevelTestAttempts(goal);
+  return progress.attemptId ? attempt?.attemptId === progress.attemptId : !attempt;
 }
 
 function bankForAttempt(

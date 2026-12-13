@@ -1,4 +1,4 @@
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
 
 export type SkillCourses = ReadonlyMap<string, readonly string[]>;
 

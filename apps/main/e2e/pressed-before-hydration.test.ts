@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
-import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
+import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -40,7 +40,7 @@ function count(page: Page, matches: (request: Request) => boolean) {
   return sent;
 }
 
-async function openOnboardingStep(userId: string, step: "buddy" | "schedule") {
+async function openOnboardingStep(userId: string, step: "buddy") {
   const goal = await createMappedGoal(userId);
   const answered = [...ANSWERED.filter((question) => question !== step), "placement"];
 
@@ -208,7 +208,7 @@ test.describe("Presses made before the page hydrates", () => {
     expect(saves).toHaveLength(1);
   });
 
-  test("a buddy picked, changed and picked again before the page hydrates saves the last pick", async ({
+  test("a buddy picked, changed and picked again before the page hydrates, then sent as it hydrates, saves the last pick", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -228,13 +228,26 @@ test.describe("Presses made before the page hydrates", () => {
     await expect(noodle).toHaveAttribute("data-held", "checked");
     await expect(otto).not.toHaveAttribute("data-held");
 
-    await release();
+    // Continue lands in the first frame React owns the step, before the held pick reaches it.
+    await page.evaluate(() => {
+      const send = () => {
+        const button = document.querySelector<HTMLButtonElement>("button[type=submit]");
+        const form = button?.form;
 
-    await expect(noodle).toBeChecked();
+        if (button && form && Object.keys(form).some((key) => key.startsWith("__reactProps$"))) {
+          button.click();
+          return;
+        }
+
+        requestAnimationFrame(send);
+      };
+
+      requestAnimationFrame(send);
+    });
 
     const [saved] = await Promise.all([
       page.waitForResponse((response) => isAnswer(response.request())),
-      page.getByRole("button", { exact: true, name: "Continue" }).click(),
+      release(),
     ]);
 
     expect(saved.ok()).toBe(true);
@@ -247,48 +260,6 @@ test.describe("Presses made before the page hydrates", () => {
         }),
       )
       .toEqual({ buddyKind: "noodle" });
-  });
-
-  test("a daily time picked early is shown immediately and saved once", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const goal = await openOnboardingStep(noProgressUser.id, "schedule");
-    const path = `/start/${goal.id}`;
-    const isAnswer = isOnboardingAnswer({ goalId: goal.id, question: "schedule" });
-    const saves = count(page, isAnswer);
-    const release = await holdScripts(page);
-
-    await page.goto(path, { waitUntil: "domcontentloaded" });
-    const time = page.getByLabel("Time a day", { exact: true });
-    const next = page.getByRole("button", { exact: true, name: "Continue" });
-    await time.selectOption("45");
-
-    await expect(page.getByText("45 min", { exact: true }).filter({ visible: true })).toBeVisible();
-
-    expect(saves).toHaveLength(0);
-
-    await release();
-
-    await expectHydrated(time);
-
-    await expect(time).toHaveValue("45");
-
-    const [saved] = await Promise.all([
-      page.waitForResponse((response) => isAnswer(response.request())),
-      next.click(),
-    ]);
-
-    expect(saved.ok()).toBe(true);
-    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
-
-    await expect
-      .poll(() =>
-        prisma.goal.findUnique({ select: { dailyMinutes: true }, where: { id: goal.id } }),
-      )
-      .toEqual({ dailyMinutes: 45 });
-
-    expect(saves).toHaveLength(1);
   });
 
   test("two early lesson taps advance one screen without moving focus to its action", async ({
@@ -399,7 +370,7 @@ test.describe("Presses made before the page hydrates", () => {
     ).resolves.toMatchObject({ cancelAtPeriodEnd: false, status: "active" });
   });
 
-  test("a held press is dropped when its control hydrates disabled", async ({ page }) => {
+  test("a held press on a blank goal puts the cursor in the box", async ({ page }) => {
     const sends = count(
       page,
       (request) => request.method() === "POST" && Boolean(request.headers()["next-action"]),
@@ -408,9 +379,9 @@ test.describe("Presses made before the page hydrates", () => {
     const release = await holdScripts(page);
     await page.goto("/courses", { waitUntil: "domcontentloaded" });
 
-    const field = page.getByRole("textbox", { name: "I want to" });
-    const send = page.getByRole("button", { exact: true, name: "Build my plan" });
-    // Native required validation allows a space; the app disables the button for a blank goal.
+    const field = page.getByRole("textbox", { name: "I want to" }).first();
+    const send = page.getByRole("button", { exact: true, name: "Build my plan" }).first();
+    // Native required validation allows a space; the app reads a blank goal as nothing typed.
     await field.fill(" ");
     await send.click();
 
@@ -418,8 +389,8 @@ test.describe("Presses made before the page hydrates", () => {
 
     await release();
 
-    await expect(send).toBeDisabled();
     await expect(send).not.toHaveAttribute("data-held");
+    await expect(field).toBeFocused();
     await expect(page).toHaveURL(/\/courses$/u);
     expect(sends).toHaveLength(0);
   });

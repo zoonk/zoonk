@@ -144,6 +144,6 @@ private struct PastDatePlan: View {
   }
 
   private static let goal = LearnerGoal(
-    dailyMinutes: 30, id: "goal", kind: .exam, language: "en", status: .active,
+    id: "goal", kind: .exam, language: "en", status: .active,
     targetDate: "2026-01-04", displayName: "ENEM", title: "ENEM")
 }

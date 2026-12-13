@@ -5,8 +5,10 @@ import {
   StatTile,
   StatTileSkeleton,
 } from "@/components/stat-tile";
+import { StateMark } from "@/components/state-mark";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatUsd } from "@/lib/ai-format";
-import { formatDate } from "@/lib/format";
+import { formatCount, formatDate } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Stat, StatIcon, StatLabel } from "@zoonk/ui/components/stat";
@@ -17,21 +19,14 @@ import {
   ChevronRightIcon,
   ClockIcon,
   CpuIcon,
-  type LucideIcon,
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { adminPages } from "./admin-navigation";
+import { pageIcon } from "./admin-navigation";
 import { type AttentionItem, type WeekNumber, type loadWeek } from "./home-data";
 
 const formatNumber = (value: number) => value.toLocaleString("en");
-
-/** A tile wears its page's icon, the one the sidebar and the palette show for it. */
-function pageIcon(href: string): LucideIcon {
-  const path = href.split("?")[0];
-  return adminPages.find((page) => page.url === path)?.icon ?? CpuIcon;
-}
 
 /**
  * What waits, as one tile each: its page's icon and name, how many, and since when. Something that
@@ -91,16 +86,31 @@ export function AttentionTiles({ items }: { items: AttentionItem[] }) {
   );
 }
 
-function AttentionDetail({ item }: { item: AttentionItem }) {
+async function AttentionDetail({ item }: { item: AttentionItem }) {
+  const timeZone = await getAdminTimeZone();
+
+  if (item.byState) {
+    return (
+      <span className="text-compact flex flex-wrap gap-x-3 gap-y-1">
+        {item.byState.map((part) => (
+          <StateMark key={part.state} state={part.state}>
+            {formatCount(part.count, part.state, part.state)}
+          </StateMark>
+        ))}
+      </span>
+    );
+  }
+
+  if (!item.oldest) {
+    return null;
+  }
+
   return (
-    <span className="text-muted-foreground text-compact">
-      {item.detail}
-      {item.oldest && (
-        <>
-          {", the oldest from "}
-          <span className="whitespace-nowrap">{formatDate(item.oldest)}</span>
-        </>
-      )}
+    <span className="text-muted-foreground text-compact flex items-start gap-1.5">
+      <ClockIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+      <span className="min-w-0">
+        Oldest <span className="whitespace-nowrap">{formatDate(item.oldest, { timeZone })}</span>
+      </span>
     </span>
   );
 }
@@ -119,7 +129,7 @@ export function AttentionTilesSkeleton() {
             <Skeleton className="h-7 w-10" />
           </span>
           <span className="flex h-5 items-center">
-            <Skeleton className="h-3 w-48 max-w-full" />
+            <Skeleton className="h-3 w-32 max-w-full" />
           </span>
         </Stat>
       ))}
@@ -131,6 +141,7 @@ function trendOf(number: WeekNumber, title: string) {
   return {
     before: DAYS_PER_WEEK,
     label: `${title} a day, the last 14 complete days`,
+    periods: { before: "Week before", current: "Last 7 days" },
     values: number.daily,
   };
 }
@@ -190,7 +201,7 @@ export function WeekTilesSkeleton({ className = STAT_TILES_CLASS }: { className?
   return (
     <div className={className}>
       {Array.from({ length: 4 }, (_, index) => (
-        <StatTileSkeleton key={index} trend />
+        <StatTileSkeleton key={index} trend="periods" />
       ))}
     </div>
   );

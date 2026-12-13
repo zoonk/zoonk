@@ -1,11 +1,11 @@
 "use client";
 
-import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
+import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { useEffect, useEffectEvent } from "react";
 import { isRollingCap, useOpeningDay } from "../_components/comes-back-words";
 import { getLessonAllowance } from "./today-cap";
 
-function getReturnsAt(today: Pick<TodayView, "allowance">): string | null {
+function getReturnsAt(today: Pick<GoalTodayView, "allowance">): string | null {
   const limit = getLessonAllowance(today)?.limit;
   return limit && isRollingCap(limit) ? limit.availableAt : null;
 }
@@ -29,7 +29,7 @@ function readWhenSeen(read: () => void): (() => void) | undefined {
 }
 
 /**
- * At the cap, Today reads the day again once when the next free lesson comes back, so the limit's
+ * At the cap, Today reads itself again once when the next free lesson comes back, so the limit's
  * row, the lesson's lock and Continue change together instead of waiting for a reload.
  */
 export function useRereadWhenLessonsReturn({
@@ -37,7 +37,7 @@ export function useRereadWhenLessonsReturn({
   today,
 }: {
   reread: () => void;
-  today: Pick<TodayView, "allowance">;
+  today: Pick<GoalTodayView, "allowance">;
 }) {
   const returnsAt = getReturnsAt(today);
   const returned = useOpeningDay(returnsAt) === "open";

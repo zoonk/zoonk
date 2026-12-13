@@ -227,7 +227,7 @@ export function learnerPathQuestions(input: PlanInput, paths: string[]): PlanQue
           {
             id: "native-device",
             ifYes:
-              "use it in the simulator or emulator and capture its layout (.agents/skills/verify/references/apple-layout-capture.md, .agents/skills/verify/references/android-renders.md#layout-capture); for data loading, stores, navigation or long-lived state, measure it too (.agents/skills/verify/references/apple.md, .agents/skills/verify/references/android.md)",
+              "use it in the simulator or emulator, and capture its layout only when it visibly alters a screen (.agents/skills/verify/references/apple-layout-capture.md, .agents/skills/verify/references/android-renders.md#layout-capture); for data loading, stores, navigation or long-lived state, measure it too (.agents/skills/verify/references/apple.md, .agents/skills/verify/references/android.md)",
             paths: nativePaths,
             question: "Does the native change alter a screen, its layout or device behavior?",
           },

@@ -23,4 +23,4 @@ async function getCatalogLessonRoute(
   return NextResponse.json(toCatalogLesson(lesson));
 }
 
-export const GET = withApiErrorBoundary(getCatalogLessonRoute);
+export const GET = withApiErrorBoundary("/v1/catalog/lessons/[lessonId]", getCatalogLessonRoute);

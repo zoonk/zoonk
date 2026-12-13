@@ -1,5 +1,6 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
+import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
 import { generateScore } from "@/lib/score";
 import { type TaskCodeChecks, type TaskScorer, getJudgeExpectations } from "@/lib/types";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
@@ -10,16 +11,7 @@ import {
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { LANGUAGE_LESSON_SCORE_CATEGORIES } from "./score-categories";
 import { type LanguageLessonInput } from "./test-cases";
-
-export function parseLesson(output: string): LanguageLessonContent | null {
-  try {
-    return JSON.parse(output) as LanguageLessonContent;
-  } catch {
-    return null;
-  }
-}
 
 function checkDefinitions(lesson: LanguageLessonContent): CodeCheckResult {
   const named = lesson.words.filter((word) =>
@@ -90,7 +82,7 @@ function combineChecks(first: CodeCheckResult, second: CodeCheckResult): CodeChe
 
 export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as LanguageLessonInput;
-  const lesson = parseLesson(output);
+  const lesson = parseSavedLanguageLesson(output);
 
   if (!lesson) {
     const problems = ["The output isn't a lesson."];
@@ -107,7 +99,9 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
   });
 
   if (!cleaned) {
-    const problems = ["The lesson could not supply enough usable language exercises."];
+    const problems = [
+      "The lesson could not supply a grammar tip and enough usable language exercises.",
+    ];
 
     return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
   }
@@ -133,22 +127,22 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
   };
 };
 
-export const scoreLanguageLesson: TaskScorer = ({ output, testCase }) => {
+export const scoreLanguageLesson: TaskScorer = ({ criteria, output, testCase }) => {
   const input = testCase.userInput as LanguageLessonInput;
 
   if (isSameLanguage(input)) {
     return scoreWithCodeChecks({
       check: (value) => checkLanguageLessonOutput({ output: value, testCase }),
+      criteria,
       output,
-      scoreCategories: LANGUAGE_LESSON_SCORE_CATEGORIES,
       testCase,
     });
   }
 
   return generateScore({
+    criteria,
     expectations: getJudgeExpectations(testCase),
     output,
     prompt: JSON.stringify(testCase.userInput, null, 2),
-    scoreCategories: LANGUAGE_LESSON_SCORE_CATEGORIES,
   });
 };

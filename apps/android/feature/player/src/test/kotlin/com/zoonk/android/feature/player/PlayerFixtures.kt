@@ -34,6 +34,7 @@ fun explanationStep(
     skillId: String? = null,
     visual: StepVisual? = null,
     exampleIdea: String? = null,
+    everydayExample: String? = null,
 ) = LessonStep(
     id,
     skillId,
@@ -42,7 +43,8 @@ fun explanationStep(
             text = "Idea $id",
             title = "Title $id",
             visual = visual,
-            exampleLineSlot = exampleIdea?.let(::ExampleLineSlot),
+            exampleLineSlot =
+                if (exampleIdea == null && everydayExample == null) null else ExampleLineSlot(idea = exampleIdea, line = everydayExample),
         ),
     ),
 )

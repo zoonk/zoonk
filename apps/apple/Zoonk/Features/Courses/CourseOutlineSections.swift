@@ -85,16 +85,13 @@ enum OutlineLearner: Equatable {
 struct CourseOutlineSections: View {
   let detail: CourseDetail
   /// Places an exam course's chapters in its subjects.
-  let estimate: CoursePlanEstimate?
+  let example: CoursePlanExample?
   let lead: String?
   let learner: OutlineLearner
   @Binding var disclosures: CourseOutlineDisclosures
 
   var body: some View {
     let chapters = detail.chapters.sorted { $0.position < $1.position }
-    let areaOf = Dictionary(
-      (estimate?.chapters ?? []).compactMap { place in place.area.map { (place.chapterID, $0) } },
-      uniquingKeysWith: { first, _ in first })
 
     // A heading with nothing under it of its own heads the first part of the outline: the section's
     // gap goes above it instead of between them.
@@ -131,10 +128,10 @@ struct CourseOutlineSections: View {
     }
     .sectionSpacing(headsOutline ? 0 : listSectionGap)
 
-    if case .byDate(let areas) = estimate?.reach, !chapters.isEmpty {
+    if let example, let areaOf = example.areaByChapter, !chapters.isEmpty {
       CourseAreaOutline(
-        areaOf: areaOf, areas: areas, chapters: chapters, course: detail.course, learner: learner,
-        disclosures: $disclosures)
+        areaOf: areaOf, areas: example.areaNames, chapters: chapters, course: detail.course,
+        learner: learner, disclosures: $disclosures)
     } else if !chapters.isEmpty {
       let bands = courseLevelBands(chapters)
 
@@ -157,19 +154,19 @@ struct CourseOutlineSections: View {
       return nil
     }
 
-    let lessons = chapters.flatMap(\.lessons)
+    let lessonCount = detail.course.lessonCount
     let chapterText = String(
       localized: "\(chapters.count) chapters", table: "Courses",
       locale: .appLanguage, comment: "How many chapters a course or an exam area has")
 
-    guard !lessons.isEmpty else {
+    guard lessonCount > 0 else {
       return [chapterText]
     }
 
     let lessonText = String(
-      localized: "\(lessons.count) lessons", table: "Courses",
+      localized: "\(lessonCount) lessons", table: "Courses",
       locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
-    return [chapterText, lessonText]
+    return [chapterText, lessonText, catalogDurationText(minutes: detail.course.estimatedMinutes)]
   }
 }
 

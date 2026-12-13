@@ -7,11 +7,11 @@ import {
 import gatewayPricesFile from "./gateway-prices.json";
 import { PRICE_CHANGES, PRICE_OVERRIDES } from "./price-overrides";
 
-export const GATEWAY_PRICES = gatewayPricesSchema.parse(gatewayPricesFile);
+const GATEWAY_LISTING = gatewayPricesSchema.parse(gatewayPricesFile);
 
-const MODEL_PRICES: Readonly<Record<string, ModelPricing>> = {
-  ...GATEWAY_PRICES.models,
-  ...PRICE_OVERRIDES,
+export const GATEWAY_PRICES = {
+  ...GATEWAY_LISTING,
+  models: { ...GATEWAY_LISTING.models, ...PRICE_OVERRIDES },
 };
 
 export type CallUsage = {
@@ -34,7 +34,7 @@ function getModelPricing({ at, model }: { at: Date; model: string }): ModelPrici
     (entry) => entry.model === model && new Date(entry.from).getTime() <= at.getTime(),
   ).toSorted((a, b) => new Date(b.from).getTime() - new Date(a.from).getTime())[0];
 
-  return change?.pricing ?? MODEL_PRICES[model];
+  return change?.pricing ?? GATEWAY_PRICES.models[model];
 }
 
 /**
@@ -42,7 +42,7 @@ function getModelPricing({ at, model }: { at: Date; model: string }): ModelPrici
  * gateway's route for the model doesn't serve.
  */
 export function getOfferedServiceTiers(model: string): ServiceTier[] {
-  const tiers = GATEWAY_PRICES.models[model]?.serviceTiers ?? {};
+  const tiers = GATEWAY_LISTING.models[model]?.serviceTiers ?? {};
   return (["flex", "priority"] as const).filter((tier) => tiers[tier]);
 }
 

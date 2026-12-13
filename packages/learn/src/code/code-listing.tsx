@@ -77,6 +77,10 @@ export function CodeLineNumber({
   );
 }
 
+/** The outline of code the learner types in, which their typing turns into a focus ring. */
+export const EDITABLE_CODE_CLASS =
+  "bg-background ring-viz-accent/40 contrast-more:ring-viz-accent ring-1 ring-inset focus-within:ring-ring focus-within:ring-2";
+
 export type CodeLineTone = "current" | "editable" | "error" | "plain";
 
 /** Below this, a block wraps its lines; from it, they keep their shape and the block scrolls. */
@@ -122,8 +126,7 @@ export function CodeLine({
           KEEPS_SHAPE,
           tone === "current" &&
             "bg-viz-highlight-soft rounded-l-none shadow-[inset_3px_0_0_var(--color-viz-highlight)]",
-          tone === "editable" &&
-            "bg-background ring-viz-accent/40 contrast-more:ring-viz-accent ring-1 ring-inset",
+          tone === "editable" && EDITABLE_CODE_CLASS,
           tone === "error" && "bg-destructive/10",
         )}
       >

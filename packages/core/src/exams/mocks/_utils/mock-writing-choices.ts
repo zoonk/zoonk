@@ -17,18 +17,17 @@ function listWaitingParts({
     return [];
   }
 
-  return getDayWrittenParts({ day: shape.day, structure }).map(({ name, tasks }) => ({
-    availability: writingNeedsChoice(
-      tasks.flatMap((task) => getWritingScope({ picks, structure, task }).missingChoices),
-    ),
-    name,
-  }));
-}
+  return getDayWrittenParts({ day: shape.day, structure }).map(({ name, tasks }) => {
+    const scopes = tasks.map((task) => getWritingScope({ picks, structure, task }));
+    const choice = scopes.flatMap((scope) => scope.choices).filter(({ group }) => group === name);
+    const labels = [...new Set(choice.map(({ subject }) => subject))];
 
-export function getMockWritingAvailability(input: Parameters<typeof listWaitingParts>[0]) {
-  return writingNeedsChoice(
-    listWaitingParts(input).flatMap(({ availability }) => availability?.choiceGroups ?? []),
-  );
+    return {
+      availability: writingNeedsChoice(scopes.flatMap((scope) => scope.missingChoices)),
+      label: labels.length === 1 ? (labels[0] ?? name) : name,
+      name,
+    };
+  });
 }
 
 export function withMockWritingAvailability({
@@ -44,17 +43,26 @@ export function withMockWritingAvailability({
     parts.flatMap((part) => part.availability?.choiceGroups ?? []),
   );
 
-  return availability
-    ? {
-        ...option,
-        availability,
-        sections: option.sections?.map((section) => {
-          const waiting = parts.find(({ name }) => name === section.name)?.availability;
+  if (!availability && parts.every(({ name, label }) => name === label)) {
+    return option;
+  }
 
-          return section.kind === "written" && waiting
-            ? { ...section, availability: waiting }
-            : section;
-        }),
-      }
-    : option;
+  const named = new Map(parts.map((part) => [part.name, part]));
+
+  return {
+    ...option,
+    ...(availability && { availability }),
+    sections: option.sections?.map((section) => {
+      const part = section.kind === "written" && named.get(section.name);
+
+      return part
+        ? {
+            ...section,
+            name: part.label,
+            ...(part.availability && { availability: part.availability }),
+          }
+        : section;
+    }),
+    written: option.written.map((name) => named.get(name)?.label ?? name),
+  };
 }

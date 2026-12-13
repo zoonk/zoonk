@@ -94,7 +94,7 @@ struct FocusTestFlow: View {
   @ViewBuilder
   private func test(_ opening: Resource<GoalPlacement>) -> some View {
     if reached == nil, case .failed(let error) = opening.state {
-      PracticeLoadFailureView(error: error) { Task { await opening.refresh() } }
+      PracticeLoadFailureView(error: error, reports: nil) { Task { await opening.refresh() } }
     } else if phase == .unavailable {
       ready
     } else {

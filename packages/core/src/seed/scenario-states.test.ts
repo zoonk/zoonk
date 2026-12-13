@@ -3,13 +3,15 @@ import { describe, expect, it } from "vitest";
 import { libraryIds } from "../../../db/src/prisma/seed/library/library-ids";
 import { mockSession } from "../_test-utils/mock-session";
 import { getMock } from "../exams/mocks/get-mock";
-import { getTodayView } from "../view-models/today/get-today-view";
+import { readGoalConnections } from "../plans/goal-connections";
+import { getGoalNext } from "../sets/get-goal-next";
+import { startStop } from "../sets/start-stop";
 import { finishSeededLessonWriting } from "./finish-seeded-lesson-writing";
-import { seedPersonaCopy } from "./seed";
+import { seedPathPersonaCopy } from "./seed";
 
 describe("a persona's copy in a named scenario state", () => {
   it("puts a private lesson with nothing written yet in the learner's plan, for a real writing run to start", async () => {
-    const { goalId, opening, userId } = await seedPersonaCopy({
+    const { goalId, opening, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID(),
       email: `lesson-${crypto.randomUUID()}@zoonk.test`,
       persona: "stocks",
@@ -61,7 +63,7 @@ describe("a persona's copy in a named scenario state", () => {
     const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
     const before = await prisma.item.count({ where: drawable });
 
-    const { goalId, opening, userId } = await seedPersonaCopy({
+    const { opening, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
       email: `mock-${crypto.randomUUID()}@zoonk.test`,
       persona: "exam",
@@ -83,15 +85,39 @@ describe("a persona's copy in a named scenario state", () => {
 
     expect(new Date(deadline ?? 0).getTime()).toBeGreaterThan(Date.now());
 
-    await expect(getTodayView({ goalId })).resolves.toMatchObject({
-      today: { session: { state: "underway" } },
-    });
-
     await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
   });
 
-  it("asks one narrow question, its day's next lesson saying what it settles in it", async () => {
-    const { goalId, userId } = await seedPersonaCopy({
+  it.each(["reveal", "placement"] as const)(
+    "puts a goal at its %s before any study, so its first set comes next with no Review",
+    async (state) => {
+      const { goalId, userId } = await seedPathPersonaCopy({
+        copyKey: crypto.randomUUID().slice(0, 8),
+        email: `${state}-${crypto.randomUUID()}@zoonk.test`,
+        persona: "stocks",
+        state,
+      });
+
+      mockSession(userId);
+
+      const next = await readSet(goalId);
+
+      expect(next.review).toBeNull();
+      expect(next.set.stops.every((stop) => stop.kind === "lesson")).toBe(true);
+      expect(next.set.stops.map((stop) => stop.status)).toStrictEqual(["todo", "todo", "todo"]);
+
+      await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject(
+        { planRevealedAt: null },
+      );
+
+      await expect(
+        prisma.goalSet.count({ where: { finishedAt: { not: null }, goalId } }),
+      ).resolves.toBe(0);
+    },
+  );
+
+  it("asks one narrow question, its lessons saying what they settle in it", async () => {
+    const { goalId, userId } = await seedPathPersonaCopy({
       copyKey: crypto.randomUUID().slice(0, 8),
       email: `narrow-${crypto.randomUUID()}@zoonk.test`,
       persona: "stocks",
@@ -100,10 +126,10 @@ describe("a persona's copy in a named scenario state", () => {
 
     mockSession(userId);
 
-    const [goal, today] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ include: { plan: true }, where: { id: goalId } }),
-      getTodayView({ goalId }),
-    ]);
+    const goal = await prisma.goal.findUniqueOrThrow({
+      include: { plan: true },
+      where: { id: goalId },
+    });
 
     expect(goal).toMatchObject({
       details: expect.objectContaining({ breadth: "bounded" }),
@@ -111,8 +137,73 @@ describe("a persona's copy in a named scenario state", () => {
       title: "Viver de dividendos",
     });
 
-    const blocks = today.status === "ready" ? today.today.session.blocks : [];
+    expect(readGoalConnections(goal.plan?.graph).size).toBeGreaterThan(0);
+  });
+});
 
-    expect(blocks.filter((block) => block.goalConnection).length).toBeGreaterThan(0);
+async function readSet(goalId: string) {
+  const result = await getGoalNext({ goalId });
+  const next = result.status === "ready" ? result.next : null;
+
+  if (next?.status !== "set") {
+    throw new Error(`Expected a set, got ${JSON.stringify(next)}`);
+  }
+
+  return next;
+}
+
+describe("a persona's copy on a path in a named scenario state", () => {
+  it("leaves a lesson nobody has written as the next stop of the learner's set", async () => {
+    const { goalId, opening, userId } = await seedPathPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `path-lesson-${crypto.randomUUID()}@zoonk.test`,
+      persona: "stocks",
+      state: "lesson-writing",
+    });
+
+    mockSession(userId);
+
+    const next = await readSet(goalId);
+    const stop = next.set.stops.find((candidate) => candidate.key === next.nextKey);
+
+    expect(opening).toStrictEqual({ id: stop?.lessonId, kind: "lesson-writing" });
+    expect(stop).toMatchObject({ kind: "lesson", status: "todo" });
+
+    await expect(
+      startStop({ goalId, setId: next.set.id, stopKey: next.nextKey ?? "", timeZone: "UTC" }),
+    ).resolves.toStrictEqual({
+      status: "writingNeeded",
+      writing: { kind: "lesson", lessonId: opening?.id },
+    });
+  });
+
+  it("sits Ana's mock with its timer running, leaving the questions other mocks draw as they were", async () => {
+    const examBlueprintId = libraryIds.blueprint("enem", "pt");
+    const drawable = { examBlueprintId, mockOnly: true, retiredAt: null };
+    const before = await prisma.item.count({ where: drawable });
+
+    const { goalId, opening, userId } = await seedPathPersonaCopy({
+      copyKey: crypto.randomUUID().slice(0, 8),
+      email: `path-mock-${crypto.randomUUID()}@zoonk.test`,
+      persona: "exam",
+      state: "mock-in-progress",
+    });
+
+    mockSession(userId);
+
+    await expect(getMock(opening?.id ?? "")).resolves.toMatchObject({
+      mock: {
+        current: { questions: expect.arrayContaining([expect.anything()]) },
+        status: "running",
+      },
+      status: "ready",
+    });
+
+    const next = await readSet(goalId);
+
+    expect(next.set).toMatchObject({ kind: "mock" });
+    expect(next.set.stops).toMatchObject([{ blockId: opening?.id, status: "active" }]);
+
+    await expect(prisma.item.count({ where: drawable })).resolves.toBe(before);
   });
 });

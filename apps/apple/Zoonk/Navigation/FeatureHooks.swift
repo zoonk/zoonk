@@ -66,7 +66,7 @@ extension TutorPlaces {
       case .course(let courseId, let title):
         router.open(.course(courseId: courseId, title: title))
       case .chapterTest(let chapterId):
-        router.open(.testOut(chapterId: chapterId))
+        router.open(.testOut(.start(.chapter(chapterId))))
       case .chooseFocus(let goalId):
         router.open(.focusTest(goalId: goalId))
       case .call(let conversationId):
@@ -87,24 +87,6 @@ extension TutorPlaces {
         router.open(.statistics(section: .energy))
       case .logbook:
         router.open(.logbook)
-      case .mission(let opens):
-        switch opens {
-        case .StudyMissionOpensUnknown: break
-        case .StudyMissionOpensBlock(let block):
-          Task { await router.open(blockID: block.blockId) }
-        case .StudyMissionOpensPronunciation:
-          router.open(.pronunciation())
-        case .StudyMissionOpensCall(let call):
-          router.open(.languageUnit(chapterId: call.chapterId))
-        case .StudyMissionOpensBuddy:
-          router.select(.buddy)
-        case .StudyMissionOpensAreaPractice(let area):
-          router.open(.chapter(chapterId: area.areaId))
-        case .StudyMissionOpensMockChooser:
-          router.open(.mockChooser)
-        }
-      case .missionStep(let destination):
-        router.openStudy(destination)
       }
     }
   }

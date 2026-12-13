@@ -4,7 +4,6 @@
   "account_agreement": "32c6f8cb21e81dcd07ad00527846e597ecbb450912bf0b7fd708ca36f49eba0a",
   "account_change": "f17eeebfa79e0a9dc8d32fbcdc264c621ebfeffcbf8665444d4f88a439765475",
   "account_change_email": "b4f2e91755456583d49d0b7b3e2a0a4f03d6201b247f4bbd18d927cc30c526a7",
-  "account_change_username": "be638bb96ac0025f665199c35b81f5aaff18a7427e67437b687974a8bf54752b",
   "account_check_email_description": "6ba22c23efb851ff7a4716abc10b6b716ef8ff8327826dc926cb807f6b3acb69",
   "account_check_email_title": "983d6fdb9d94447243674788e4efe6d8d6b3e6a53a3203cb68d6057af40c66fe",
   "account_code_label": "1410ee77eca789be50f2682ed4968ec37444c6625ce4e0796061b1e25b425eec",
@@ -51,14 +50,10 @@
   "account_username_required": "4f4ed692db2d88e034801c398d98f28214939eea17575e3b9ec75b1b5db32462",
   "account_username_rules": "38c4c0a75abc489c4aa27cb4edac87ed96182ddbd9bda3590c3684ee4cb2310c",
   "account_username_taken": "e17d9ba4950ee2b2c3740e4f1e3986010238601814bfb774512333f4a24b317b",
-  "account_welcome_description": "b180bc2779945024fe05e188767851dfc2dd84fbdfba719be7d16341ecc89c52",
-  "account_welcome_note": "ac27a7499315303f276cf3fa59c86729cc56995f213a3a7b8cde4fc3fcc1882d",
-  "account_welcome_title": "f32a301f9d4f445ed2622669290434832b576c9d840effd32c57979f71a34fd7"
+  "account_welcome_note": "ac27a7499315303f276cf3fa59c86729cc56995f213a3a7b8cde4fc3fcc1882d"
 }
 -->
 <resources>
-    <string name="account_welcome_title">Scopri cosa studiare ogni giorno fino al grande giorno.</string>
-    <string name="account_welcome_description">Indica a Zoonk il tuo obiettivo e la data. Il tuo piano si adatta ai tuoi impegni e si aggiorna se salti un giorno.</string>
     <string name="account_welcome_note">Inizia gratis, non serve un account.</string>
     <string name="account_terms">Termini di servizio</string>
     <string name="account_privacy">Informativa sulla privacy</string>
@@ -101,7 +96,6 @@
     <!-- %1$s is a username. -->
     <string name="account_username_line">Il tuo nome utente: @%1$s</string>
     <string name="account_change">Cambia</string>
-    <string name="account_change_username">Cambia nome utente</string>
     <string name="account_username_checking">Stiamo controllando…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$s è disponibile</string>

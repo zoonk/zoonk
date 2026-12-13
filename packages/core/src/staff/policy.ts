@@ -20,6 +20,8 @@ const strippedFields: Readonly<Record<string, readonly string[]>> = {
   Account: ["accessToken", "refreshToken", "idToken", "password"],
   AnonymousMockAnswer: ["mockKey", "learnerKey"],
   Goal: ["audienceClaimId", "audienceEvidenceHash"],
+  // A private map's share link opens it for anyone who holds the code.
+  MindMap: ["shareCode"],
   Session: ["token"],
   StudyReminder: ["pushToken"],
   // Google Play stores its purchase token in this shared provider field.
@@ -44,13 +46,16 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   ExamBlueprint: ["identityKey"],
   ExamCourseWeights: ["targetKey"],
   FollowUp: ["key"],
+  GoalSetStop: ["key"],
   Item: ["sourceHash"],
   LanguageSkillGraph: ["promptKey"],
+  LearnerMindMap: ["clientKey", "inputHash"],
   Lesson: ["identityKey"],
   LessonQuestionThread: ["subjectKey"],
   MediaAsset: ["reuseKey"],
   MemoryInsight: ["inputHash"],
   Milestone: ["key"],
+  MindMap: ["identityKey"],
   Plan: ["inputsKey"],
   Product: ["releasesHash", "unreadableReleasesHash"],
   RateLimit: ["key"],
@@ -63,8 +68,8 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   StepVariant: ["key"],
   StepVariantGeneration: ["key"],
   TargetCutoff: ["targetKey"],
-  TestSubmissionClaim: ["key"],
   WarmUp: ["identityKey"],
+  WorkClaim: ["key"],
 };
 
 export const staffCredentialPolicy = { excludedModels, reviewedFields, strippedFields };

@@ -53,7 +53,6 @@ function mark({
     onTopicQuote: null,
     zeroKind: null,
     zeroQuote: null,
-    zeroRuleIndex: null,
     ...evidence,
   };
 

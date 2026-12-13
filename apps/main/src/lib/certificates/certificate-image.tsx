@@ -1,12 +1,12 @@
 import "server-only";
-import { getOpenGraphLogo } from "@/lib/metadata/open-graph-brand";
+import { OPEN_GRAPH_LOGO } from "@/lib/metadata/open-graph-brand";
+import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type CertificateImageVariant } from "@zoonk/utils/certificate-links";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 import { fitLink, fitPost, fitSheet } from "./certificate-fit";
 import { getCertificateFonts } from "./certificate-fonts";
-import { CERTIFICATE_COLORS } from "./certificate-palette";
 import { CertificateLink, CertificatePost } from "./certificate-share";
 import { CertificateSheet } from "./certificate-sheet";
 import { CERTIFICATE_SIZES, SHEET_SCALES, TEXT } from "./certificate-spec";
@@ -54,12 +54,12 @@ export async function renderCertificateImage({
 
   const [view, fonts] = await Promise.all([getCertificateView(facts), getCertificateFonts(locale)]);
 
-  const content = await DRAWINGS[variant]({ locale, logo: getOpenGraphLogo("light"), view });
+  const content = await DRAWINGS[variant]({ locale, logo: OPEN_GRAPH_LOGO, view });
 
   return new ImageResponse(
     <div
       style={{
-        color: CERTIFICATE_COLORS.ink,
+        color: PAPER_COLORS.ink,
         display: "flex",
         fontFamily: "Geist",
         height: "100%",

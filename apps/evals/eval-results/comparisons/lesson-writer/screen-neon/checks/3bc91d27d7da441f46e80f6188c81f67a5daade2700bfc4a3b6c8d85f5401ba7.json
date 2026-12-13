@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-demanda-ovos-deslocamento",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a8132f9a3da91994342f43da659e9576212ee5a00278a259439c74acbe7a7bba
+size 197

@@ -217,7 +217,7 @@ export type AreaPriority = {
 };
 
 /** Fewest answers first, then weak areas, then exam weight; supplied area order breaks remaining ties. */
-export function rankAreasToAsk<TArea extends string | null>({
+function rankAreasToAsk<TArea extends string | null>({
   answers,
   areaShares,
   areas,

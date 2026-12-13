@@ -22,7 +22,7 @@ function checkCredit(attrs: Partial<Explanation>) {
   const lesson = writtenTemperatureLesson();
 
   const screen: Explanation = {
-    exampleLineIdea: null,
+    everydayExample: null,
     explore: null,
     image: null,
     kind: "explanation",

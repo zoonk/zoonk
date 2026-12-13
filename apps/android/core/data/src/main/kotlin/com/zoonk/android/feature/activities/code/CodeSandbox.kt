@@ -90,14 +90,16 @@ class CodeSandbox(
     suspend fun warmUp(language: SandboxLanguage): Boolean =
         request("warmUp") { put("kind", sandboxJson.encodeToJsonElement(language)) }?.jsonPrimitive?.booleanOrNull == true
 
-    /** JavaScript or Python, stopped after core's time and output limits. */
+    /** JavaScript or Python, stopped after core's time and output limits; [input] is the lines it reads, in order. */
     @MainThread
     suspend fun runProgram(
         code: String,
         language: SandboxLanguage,
+        input: List<String> = emptyList(),
     ): ProgramRun =
         request("runProgram") {
             put("code", code)
+            put("input", sandboxJson.encodeToJsonElement(input))
             put("language", sandboxJson.encodeToJsonElement(language))
         }.decodeOr<ProgramRun>(ProgramRun.Unavailable)
 

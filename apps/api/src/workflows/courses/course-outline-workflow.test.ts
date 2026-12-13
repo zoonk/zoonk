@@ -13,9 +13,8 @@ import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-ter
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { listSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
-import { askForLessons, endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";
-import { OUTLINE_AHEAD_DAYS } from "@zoonk/core/lookahead/outline-ahead";
-import { createGoalPlan } from "@zoonk/core/plans/create-goal-plan";
+import { createGoalPath } from "@zoonk/core/plans/create-goal-plan";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -29,14 +28,11 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import * as logger from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
-import { listDayStandIns } from "../../../../../packages/core/src/lookahead/outline-window";
-import { getDayOutlines } from "../../../../../packages/core/src/sessions/_utils/outlining-stand-ins";
 import { mockHookConflict, workflowWriteMock } from "../../../mocks/workflow";
 import { mockLastRunEvent } from "../../../mocks/workflow-runtime";
 import { courseContentNotificationWorkflow } from "../_shared/course-content-notification-workflow";
@@ -69,7 +65,7 @@ async function planWaitingGoal(
 
   const goal = await goalFixture({
     details: setupComplete
-      ? { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] }
+      ? { answered: ["purpose", "level", "targetDate", "buddy", "placement"] }
       : { answered: [] },
     userId: user.id,
   });
@@ -78,7 +74,7 @@ async function planWaitingGoal(
     data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
   });
 
-  await createGoalPlan({
+  await createGoalPath({
     goalId: goal.id,
     graph: toGoalPlanGraph({ courseIdsByKey: {}, graph: recordedGraph, idsByKey }),
   });
@@ -122,13 +118,6 @@ async function markPlanUntil({
 
   await prisma.$executeRaw`UPDATE plans SET input_version = input_version + 1 WHERE id = ${planId}::uuid`;
   return 1 + (await markPlanUntil({ planId, signal }));
-}
-
-function outlineOneChapter() {
-  const oneChapter = { ...recordedOutline, chapters: recordedOutline.chapters.slice(0, 1) };
-
-  vi.mocked(generateCourseOutline).mockResolvedValue(taskResult(oneChapter));
-  vi.mocked(streamCourseOutline).mockImplementation(replayStreamedOutline(oneChapter) as never);
 }
 
 function lessonItems(goalId: string) {
@@ -227,7 +216,7 @@ async function goalWaitingOn({
   ]);
 
   const goal = await goalFixture({
-    details: { answered: ["reason", "level", "targetDate", "buddy", "placement", "schedule"] },
+    details: { answered: ["reason", "level", "targetDate", "buddy", "placement"] },
     kind: "language",
     language: "pt",
     primaryCourseId: courseId,
@@ -239,7 +228,7 @@ async function goalWaitingOn({
     data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
   });
 
-  await createGoalPlan({
+  await createGoalPath({
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Viagens" }],
@@ -258,8 +247,16 @@ async function goalWaitingOn({
   return goal;
 }
 
+/** The next chapters of every topic the goal's plan holds. */
+async function listGoalExtensions(goalId: string) {
+  const plan = await prisma.plan.findUniqueOrThrow({ select: { graph: true }, where: { goalId } });
+  const skillIds = parsePlanGraph(plan.graph).skills.map((skill) => skill.skillId);
+
+  return listSkillExtensions({ goalId, skillIds });
+}
+
 async function askForNextChapters(goalId: string, round = 0): Promise<void> {
-  const asks = await listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId });
+  const asks = await listGoalExtensions(goalId);
 
   if (asks.length === 0 || round === MAX_ASK_ROUNDS) {
     return;
@@ -536,11 +533,7 @@ describe(courseOutlineWorkflow, () => {
 
       const [items, asks] = await Promise.all([
         Promise.all(learners.map(({ goal }) => lessonItems(goal.id))),
-        Promise.all(
-          learners.map(({ goal }) =>
-            listSkillExtensions({ days: OUTLINE_AHEAD_DAYS, goalId: goal.id }),
-          ),
-        ),
+        Promise.all(learners.map(({ goal }) => listGoalExtensions(goal.id))),
       ]);
 
       expect(items.map((goalItems) => goalItems.map((item) => item.lessonId))).toStrictEqual(
@@ -705,47 +698,6 @@ describe(courseOutlineWorkflow, () => {
       ).toStrictEqual(["Reserva e hospedagem"]);
     });
 
-    it("queues Main's refresh for the chapters it tags, whether or not Main answers", async () => {
-      vi.stubEnv("ZOONK_APP", "api");
-      const fetch = vi.fn().mockRejectedValue(new Error("Main offline"));
-      vi.stubGlobal("fetch", fetch);
-
-      try {
-        const course = await courseFixture({
-          language: "pt",
-          outlineStatus: "completed",
-          targetLanguage: "it",
-        });
-
-        const [, skill] = await Promise.all([
-          writtenBand({
-            chapters: [{ lessons: ["Disponibilidade de quartos"], title: "Reserva e hospedagem" }],
-            courseId: course.id,
-          }),
-          italianSkill("Hospedar-se em um hotel"),
-        ]);
-
-        vi.mocked(findTeachingChapters).mockResolvedValue(
-          taskResult([{ after: 1, chapter: 1, key: skill.id }]),
-        );
-
-        await courseOutlineWorkflow({
-          bands: [{ level: "beginner", skills: [toSkillRef(skill)] }],
-          courseId: course.id,
-          scope: ITALIAN_SCOPE,
-        });
-
-        expect(fetch).not.toHaveBeenCalled();
-
-        expect(start).toHaveBeenCalledWith(courseContentNotificationWorkflow, [
-          [`course-curriculum:${course.id}`],
-        ]);
-      } finally {
-        vi.unstubAllEnvs();
-        vi.unstubAllGlobals();
-      }
-    });
-
     it("writes a chapter only for the skill no chapter teaches, right after the chapter it builds on", async () => {
       const course = await courseFixture({
         language: "pt",
@@ -807,51 +759,6 @@ describe(courseOutlineWorkflow, () => {
       ]);
 
       expect(tags).toStrictEqual([{ chapterId: lodging?.chapter.id }]);
-    });
-
-    it("keeps the band's first chapter first when a new skill's chapter would come before every chapter", async () => {
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
-
-      const [, greet] = await Promise.all([
-        writtenBand({
-          chapters: [{ lessons: ["Disponibilidade de quartos"], title: "Reserva e hospedagem" }],
-          courseId: course.id,
-        }),
-        italianSkill("Cumprimentar e se apresentar"),
-      ]);
-
-      vi.mocked(findTeachingChapters).mockResolvedValue(
-        taskResult([{ after: 0, chapter: null, key: greet.id }]),
-      );
-
-      vi.mocked(generateCourseOutline).mockResolvedValue(
-        taskResult({
-          chapters: [interviewChapter("Cumprimentos", [greet.id])],
-          uncoveredSkillKeys: [],
-        }),
-      );
-
-      await courseOutlineWorkflow({
-        bands: [{ level: "beginner", skills: [toSkillRef(greet)] }],
-        courseId: course.id,
-        scope: ITALIAN_SCOPE,
-      });
-
-      const placements = await prisma.courseChapter.findMany({
-        include: { chapter: { select: { title: true } } },
-        orderBy: { position: "asc" },
-        where: { courseId: course.id },
-      });
-
-      expect(placements.map((placement) => placement.chapter.title)).toStrictEqual([
-        "Reserva e hospedagem",
-        "Cumprimentos",
-      ]);
     });
 
     it("keeps a saved chapter after its anchor when another chapter of the band fails to save", async () => {
@@ -1026,45 +933,6 @@ describe(courseOutlineWorkflow, () => {
       expect(tags).toStrictEqual([{ chapterId: ratios?.chapter.id }]);
     });
 
-    it("writes an exam's skill its own chapter when the one that teaches it holds another of the exam's subjects", async () => {
-      const course = await courseFixture({ language: "pt", outlineStatus: "completed" });
-
-      const [[news], skill, reading] = await Promise.all([
-        writtenBand({
-          chapters: [
-            {
-              lessons: ["Gráficos em notícias", "Porcentagens em manchetes"],
-              title: "Dados na imprensa",
-            },
-          ],
-          courseId: course.id,
-        }),
-        italianSkill("Interpretar gráficos e tabelas"),
-        italianSkill("Ler textos jornalísticos"),
-      ]);
-
-      await lessonSkillFixture({ lessonId: news?.lessons[0]?.id ?? "", skillId: reading.id });
-
-      vi.mocked(findTeachingChapters).mockResolvedValue(
-        taskResult([{ after: 1, chapter: 1, key: skill.id }]),
-      );
-
-      await courseOutlineWorkflow({
-        bands: [{ level: "beginner", skills: [{ ...toSkillRef(skill), area: "Matemática" }] }],
-        courseId: course.id,
-        scope: ENEM_SCOPE,
-        skillAreas: { [reading.id]: "Linguagens", [skill.id]: "Matemática" },
-      });
-
-      const tags = await prisma.chapterSkill.findMany({
-        select: { chapterId: true },
-        where: { skillId: skill.id },
-      });
-
-      expect(tags.map((tag) => tag.chapterId)).not.toContain(news?.chapter.id);
-      expect(generateCourseOutline).toHaveBeenCalledOnce();
-    });
-
     it("gives a guest who waited on another's run the chapter it wrote, instead of a second copy", async () => {
       const course = await courseFixture({
         language: "pt",
@@ -1233,220 +1101,6 @@ describe(courseOutlineWorkflow, () => {
     ]);
   });
 
-  it.each([false, true])(
-    "follows an opened day after an outline started by its lessons ask (streamed: %s)",
-    async (streamed) => {
-      const [{ bandSkills, goal }, course] = await Promise.all([
-        waitingGoal(),
-        courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-      ]);
-
-      await prisma.goal.update({
-        data: { primaryCourseId: course.id, timezone: "UTC" },
-        where: { id: goal.id },
-      });
-
-      const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-      const day = await studySessionFixture({
-        goalId: goal.id,
-        planVersion: plan.version,
-        plannedMinutes: 0,
-        userId: goal.userId,
-      });
-
-      const askedAt = await askForLessons({ goalId: goal.id });
-
-      await endLessonsAsk({
-        askedAt: askedAt ?? 0,
-        goalId: goal.id,
-        startedCourseIds: [course.id],
-      });
-
-      await courseOutlineWorkflow({
-        bands: [{ level: "overview", skills: bandSkills }],
-        courseId: course.id,
-        scope,
-        waitedSkillId: streamed ? bandSkills[0]?.id : undefined,
-      });
-
-      const [saved, items, ended] = await Promise.all([
-        prisma.studySession.findUniqueOrThrow({ include: { blocks: true }, where: { id: day.id } }),
-        lessonItems(goal.id),
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-      ]);
-
-      const written = new Set(items.flatMap((item) => item.lessonId ?? []));
-
-      expect(saved.blocks.some((block) => block.lessonId && written.has(block.lessonId))).toBe(
-        true,
-      );
-
-      expect(saved.plannedMinutes).toBeGreaterThan(0);
-      expect(ended.lessonsAskedAt).toBeNull();
-    },
-  );
-
-  it("an opened day shows the early chapter's lessons or keeps waiting while the band is written", async () => {
-    const [{ bandSkills }, course, user] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-      userFixture(),
-    ]);
-
-    const waited = bandSkills[0];
-
-    // A day whose only unwritten skill is the one the outline streams early.
-    const goal = await goalFixture({
-      details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
-      primaryCourseId: course.id,
-      timezone: "UTC",
-      userId: user.id,
-    });
-
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
-    });
-
-    await createGoalPlan({
-      goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "Vaccines" }],
-        skills: [
-          {
-            area: "Vaccines",
-            courseIds: [course.id],
-            lessons: 2,
-            name: waited?.name ?? "",
-            phase: 0,
-            skillId: waited?.id ?? "",
-            weight: null,
-          },
-        ],
-      },
-    });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    const day = await studySessionFixture({
-      goalId: goal.id,
-      planVersion: plan.version,
-      plannedMinutes: 0,
-      userId: goal.userId,
-    });
-
-    const replay = replayStreamedOutline(recordedOutline);
-    const atEarlySave: { outlines?: unknown; planToday?: number; shown?: number } = {};
-
-    vi.mocked(streamCourseOutline).mockImplementation((async (
-      params: Parameters<typeof replay>[0],
-    ) =>
-      replay({
-        ...params,
-        saveEarlyChapter: async (found) => {
-          const saved = await params.saveEarlyChapter(found);
-
-          const [items, blocks, outlines] = await Promise.all([
-            prisma.planItem.findMany({
-              where: {
-                lessonId: { not: null },
-                plan: { goalId: goal.id },
-                scheduledFor: { lte: day.localDate },
-              },
-            }),
-            prisma.studySessionBlock.findMany({ where: { sessionId: day.id } }),
-            getDayOutlines({
-              goal: { id: goal.id, primaryCourseId: course.id },
-              localDate: day.localDate,
-            }),
-          ]);
-
-          const planned = new Set(items.map((item) => item.lessonId));
-
-          atEarlySave.planToday = planned.size;
-          atEarlySave.shown = blocks.filter((block) => planned.has(block.lessonId)).length;
-          atEarlySave.outlines = outlines;
-
-          return saved;
-        },
-      })) as never);
-
-    await courseOutlineWorkflow({
-      analytics: { distinctId: user.id, goalId: goal.id, platform: "web" },
-      bands: [{ level: "overview", skills: bandSkills }],
-      courseId: course.id,
-      scope,
-      waitedSkillId: waited?.id,
-    });
-
-    const endBlocks = await prisma.studySessionBlock.count({
-      where: { lessonId: { not: null }, sessionId: day.id },
-    });
-
-    // The band's end follows the day, but a Today that read "nothing coming" already stopped polling.
-    expect(endBlocks).toBeGreaterThan(0);
-    expect(atEarlySave.planToday).toBeGreaterThan(0);
-
-    const waiting = atEarlySave.outlines === "awaiting";
-
-    expect({ outlines: atEarlySave.outlines, shown: atEarlySave.shown }).toMatchObject({
-      shown: waiting ? atEarlySave.shown : atEarlySave.planToday,
-    });
-  });
-
-  it("stops waiting on today's lessons once the ask's outline is done, even when it left some unwritten", async () => {
-    const [{ bandSkills, goal }, course] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-    ]);
-
-    await prisma.goal.update({
-      data: { primaryCourseId: course.id, timezone: "UTC" },
-      where: { id: goal.id },
-    });
-
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-    await studySessionFixture({
-      goalId: goal.id,
-      planVersion: plan.version,
-      plannedMinutes: 0,
-      userId: goal.userId,
-    });
-
-    // The learner's preparation starts this course's outline and leaves the ask for it to end.
-    const askedAt = await askForLessons({ goalId: goal.id });
-    await endLessonsAsk({ askedAt: askedAt ?? 0, goalId: goal.id, startedCourseIds: [course.id] });
-
-    // The model leaves some of the band's skills uncovered (normalizeCourseOutline's uncoveredSkillKeys).
-    outlineOneChapter();
-
-    await courseOutlineWorkflow({
-      bands: [{ level: "overview", skills: bandSkills }],
-      courseId: course.id,
-      scope,
-    });
-
-    const localDate = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
-
-    const [stored, standIns, outlines, ended] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-      listDayStandIns({ goalId: goal.id, localDate }),
-      getDayOutlines({ goal: { id: goal.id, primaryCourseId: course.id }, localDate }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-    ]);
-
-    // Nothing is writing, yet today still holds a stand-in the outline left.
-    expect(stored.outlineStatus).toBe("completed");
-    expect(standIns.length).toBeGreaterThan(0);
-
-    // Today asks the learner to request them instead of saying they're on the way.
-    expect({ lessonsAskedAt: ended.lessonsAskedAt, outlines }).toStrictEqual({
-      lessonsAskedAt: null,
-      outlines: "idle",
-    });
-  });
-
   it("keeps a band written when a waiting goal can't take its lessons, and says which", async () => {
     const [busy, course] = await Promise.all([
       waitingGoal(),
@@ -1462,7 +1116,7 @@ describe(courseOutlineWorkflow, () => {
     });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: busy.goal.id } });
-    const error = vi.spyOn(logger, "logError");
+    const warning = vi.spyOn(logger, "logWarning");
     const stop = new AbortController();
     const marking = markPlanUntil({ planId: plan.id, signal: stop.signal });
 
@@ -1480,12 +1134,12 @@ describe(courseOutlineWorkflow, () => {
       await expect(writing).resolves.toMatchObject({ status: "written" });
       expect(readyBeforeRetry).toStrictEqual([true]);
 
-      expect(error).toHaveBeenCalledWith(
-        "[courseOutlineWorkflow] Goals waiting on a band couldn't take its lessons:",
+      expect(warning).toHaveBeenCalledWith(
+        "[courseOutlineWorkflow] Goals waiting on a band re-plan at their next refresh:",
         expect.objectContaining({ courseId: course.id, goalIds: [busy.goal.id] }),
       );
     } finally {
-      error.mockRestore();
+      warning.mockRestore();
     }
 
     const [storedCourse, busyItems, otherItems] = await Promise.all([
@@ -1505,53 +1159,6 @@ describe(courseOutlineWorkflow, () => {
         properties: { content_kind: "course", model: null, task: "waiting-goals-replan" },
       }),
     );
-  });
-
-  it("writes waited bands at priority, upcoming bands at standard, and later bands at flex", async () => {
-    outlineOneChapter();
-
-    const [{ bandSkills }, course] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-    ]);
-
-    const half = Math.ceil(bandSkills.length / 2);
-
-    await courseOutlineWorkflow({
-      bands: [
-        { level: "overview", skills: bandSkills.slice(0, half) },
-        { level: "beginner", skills: bandSkills.slice(half) },
-      ],
-      courseId: course.id,
-      scope,
-      waitedSkillId: bandSkills[0]?.id,
-    });
-
-    expect(
-      vi
-        .mocked(streamCourseOutline)
-        .mock.calls.map(([params]) => [params.level, params.serviceTier]),
-    ).toStrictEqual([["overview", "priority"]]);
-
-    expect(
-      vi
-        .mocked(generateCourseOutline)
-        .mock.calls.map(([params]) => [params.level, params.serviceTier]),
-    ).toStrictEqual([["beginner", undefined]]);
-
-    const later = await courseFixture({ outlineStatus: "pending", title: "Immunology" });
-    vi.mocked(generateCourseOutline).mockClear();
-
-    await courseOutlineWorkflow({
-      background: true,
-      bands: [{ level: "beginner", skills: bandSkills.slice(half) }],
-      courseId: later.id,
-      scope,
-    });
-
-    expect(
-      vi.mocked(generateCourseOutline).mock.calls.map(([params]) => params.serviceTier),
-    ).toStrictEqual(["flex"]);
   });
 
   it("writes a course's bands at once, so a later band doesn't wait for the first one to land", async () => {
@@ -1714,7 +1321,6 @@ describe(courseOutlineWorkflow, () => {
       const { band, first } = await writeAfterEarlyAttempt("completed");
 
       expect(streamCourseOutline).not.toHaveBeenCalled();
-      expect(vi.mocked(generateCourseOutline).mock.calls[0]?.[0].serviceTier).toBe("priority");
       expect(band.early).toStrictEqual({ chapterId: first.id, goalIds: [], position: 0 });
       expect(band.chapters).toStrictEqual(recordedOutline.chapters.slice(1));
     });
@@ -1858,166 +1464,6 @@ describe(courseOutlineWorkflow, () => {
     expect(start).not.toHaveBeenCalled();
   });
 
-  it("adds only the chapters that teach a later goal's missing skills to a band that exists", async () => {
-    const [{ bandSkills }, course, existing] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "completed", title: "Immunology" }),
-      libraryChapterFixture({ level: "overview" }),
-    ]);
-
-    await Promise.all([
-      courseChapterFixture({
-        chapterId: existing.id,
-        courseId: course.id,
-        level: "overview",
-        position: 0,
-      }),
-      addLesson(existing.id),
-    ]);
-
-    const [first, ...rest] = recordedOutline.chapters;
-
-    vi.mocked(generateCourseOutline).mockResolvedValue(
-      taskResult({
-        ...recordedOutline,
-        chapters: [...(first ? [{ ...first, skillKeys: [] }] : []), ...rest],
-      }),
-    );
-
-    await courseOutlineWorkflow({
-      bands: [{ level: "overview", skills: bandSkills }],
-      courseId: course.id,
-      scope,
-    });
-
-    const placements = await prisma.courseChapter.findMany({
-      orderBy: { position: "asc" },
-      where: { courseId: course.id },
-    });
-
-    expect(placements.map((placement) => placement.position)).toStrictEqual(
-      placements.map((_, index) => index),
-    );
-
-    expect(placements).toHaveLength(
-      rest.filter((chapter) => chapter.skillKeys.length > 0).length + 1,
-    );
-
-    expect(placements[0]?.chapterId).toBe(existing.id);
-
-    expect(vi.mocked(generateCourseOutline).mock.calls[0]?.[0].otherLevelChapters).toStrictEqual([
-      existing.title,
-    ]);
-  });
-
-  it("tells the outline which of the band's skills the course's other chapters already teach", async () => {
-    outlineOneChapter();
-
-    const [{ bandSkills }, course, otherSubject, chapter, otherChapter, lesson, otherLesson] =
-      await Promise.all([
-        waitingGoal(),
-        courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-        courseFixture({ title: "Veterinary parasitology" }),
-        libraryChapterFixture(),
-        libraryChapterFixture(),
-        libraryLessonFixture(),
-        libraryLessonFixture(),
-      ]);
-
-    const [elsewhere, inOtherSubject, ...rest] = bandSkills;
-
-    await Promise.all([
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-      courseChapterFixture({ chapterId: otherChapter.id, courseId: otherSubject.id, position: 0 }),
-      prisma.chapterLesson.createMany({
-        data: [
-          { chapterId: chapter.id, lessonId: lesson.id, position: 0 },
-          { chapterId: otherChapter.id, lessonId: otherLesson.id, position: 0 },
-        ],
-      }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: elsewhere?.id ?? "" }),
-      lessonSkillFixture({ lessonId: otherLesson.id, skillId: inOtherSubject?.id ?? "" }),
-    ]);
-
-    await courseOutlineWorkflow({
-      bands: [{ level: "overview", skills: bandSkills }],
-      courseId: course.id,
-      scope,
-    });
-
-    const [call] = vi.mocked(generateCourseOutline).mock.calls;
-
-    expect(call?.[0].taughtElsewhere).toStrictEqual([elsewhere?.name]);
-
-    expect(call?.[0].requiredSkills?.map((skill) => skill.key)).toStrictEqual(
-      [inOtherSubject, ...rest].map((skill) => skill?.key),
-    );
-  });
-
-  it("asks an exam answered on paper for chapters without tools, even for skills a tool chapter teaches", async () => {
-    outlineOneChapter();
-
-    const [{ bandSkills }, course, practice, lesson] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "Speech recognition" }),
-      libraryChapterFixture({ tools: [{ essential: true, name: "Audio editor (Audacity)" }] }),
-      libraryLessonFixture(),
-    ]);
-
-    const [withTool] = bandSkills;
-
-    await Promise.all([
-      courseChapterFixture({ chapterId: practice.id, courseId: course.id, position: 0 }),
-      prisma.chapterLesson.create({
-        data: { chapterId: practice.id, lessonId: lesson.id, position: 0 },
-      }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: withTool?.id ?? "" }),
-    ]);
-
-    await courseOutlineWorkflow({
-      bands: [{ level: "overview", skills: bandSkills, withToolChapters: false }],
-      courseId: course.id,
-      scope,
-    });
-
-    const [call] = vi.mocked(generateCourseOutline).mock.calls;
-
-    expect(call?.[0]).toMatchObject({ taughtElsewhere: [], withoutTools: true });
-    expect(call?.[0].requiredSkills?.map((skill) => skill.key)).toContain(withTool?.key);
-  });
-
-  it("tells an exam's outline the subject each skill sits in, and a shared course's outline none", async () => {
-    outlineOneChapter();
-
-    const [{ bandSkills }, examCourse, course] = await Promise.all([
-      waitingGoal(),
-      courseFixture({ outlineStatus: "pending", title: "ENEM" }),
-      courseFixture({ outlineStatus: "pending", title: "Immunology" }),
-    ]);
-
-    const skills = bandSkills.map((skill) => ({ ...skill, area: "Matemática" }));
-    const examScope = { ...scope, exams: [{ name: "ENEM", style: "Five-option items." }] };
-
-    await courseOutlineWorkflow({
-      bands: [{ level: "overview", skills }],
-      courseId: examCourse.id,
-      scope: examScope,
-    });
-
-    await courseOutlineWorkflow({
-      bands: [{ level: "overview", skills }],
-      courseId: course.id,
-      scope,
-    });
-
-    const [exam, shared] = vi
-      .mocked(generateCourseOutline)
-      .mock.calls.map(([params]) => params.requiredSkills?.map((skill) => skill.area));
-
-    expect(exam).toStrictEqual(skills.map(() => "Matemática"));
-    expect(shared).toStrictEqual(skills.map(() => null));
-  });
-
   it("waits while another run saves the course's other bands, then plans against what it saved", async () => {
     const [{ bandSkills }, course, savedChapter] = await Promise.all([
       waitingGoal(),
@@ -2071,7 +1517,7 @@ describe(courseOutlineWorkflow, () => {
     ]);
   });
 
-  it("writes a guest's band while leaving its onboarding plan and the course's background work alone", async () => {
+  it("writes a guest's band onto its onboarding plan, leaving the course's background work alone", async () => {
     const [{ bandSkills, goal }, course] = await Promise.all([
       waitingGoal({ setupComplete: false }),
       courseFixture({ outlineStatus: "pending", title: "Immunology" }),
@@ -2089,42 +1535,8 @@ describe(courseOutlineWorkflow, () => {
     const items = await lessonItems(goal.id);
 
     expect(items.length).toBeGreaterThan(0);
-    expect(items.every((item) => item.lessonId === null)).toBe(true);
+    expect(items.some((item) => item.lessonId !== null)).toBe(true);
     expect(start).not.toHaveBeenCalled();
-  });
-
-  it("starts a course from before learning v2 over for a guest, and that run writes the course's details again", async () => {
-    const [{ bandSkills }, course] = await Promise.all([
-      waitingGoal({ setupComplete: false }),
-      courseFixture({
-        imageUrl: "https://example.com/old-icon.webp",
-        isPublished: true,
-        outlineStatus: null,
-        runId: null,
-        title: "Immunology",
-      }),
-    ]);
-
-    await expect(
-      courseOutlineWorkflow({
-        bands: [{ level: "overview", skills: bandSkills }],
-        courseId: course.id,
-        forGuest: true,
-        scope,
-      }),
-    ).resolves.toMatchObject({ bandsWritten: 1, status: "written" });
-
-    await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-    ).resolves.toMatchObject({ description: null, imageUrl: null, outlineStatus: "completed" });
-
-    expect(vi.mocked(start).mock.calls).toStrictEqual([
-      [
-        courseDetailsWorkflow,
-        [{ analytics: undefined, courseId: course.id }],
-        { hook: { token: `course-details:${course.id}` } },
-      ],
-    ]);
   });
 
   it("writes the details a course from before learning v2 still lacks for a guest whose band needs nothing", async () => {
@@ -2298,7 +1710,7 @@ describe(courseOutlineWorkflow, () => {
     ]);
 
     const goal = await goalFixture({
-      details: { answered: ["reason", "level", "targetDate", "buddy", "placement", "schedule"] },
+      details: { answered: ["reason", "level", "targetDate", "buddy", "placement"] },
       kind: "language",
       language: "pt",
       primaryCourseId: course.id,
@@ -2310,7 +1722,7 @@ describe(courseOutlineWorkflow, () => {
       data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
     });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Trabalho" }],

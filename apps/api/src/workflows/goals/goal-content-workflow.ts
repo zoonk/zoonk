@@ -123,7 +123,7 @@ async function prepareExistingPlan({
     return { goalId, speculativeLessonIds: [], status: "ready" };
   }
 
-  await outlinePlanAhead({ context, forGuest: inputs.isGuest, goalId });
+  await outlinePlanAhead({ context, forGuest: inputs.isGuest, goalId, userId: inputs.goal.userId });
   await goalProgressStep({ entityId: goalId, status: "started", step: "prepareFirstLessons" });
 
   const [[speculativeLessonIds]] = await Promise.all([
@@ -200,6 +200,7 @@ async function buildGoal({
 
   const { curriculum, firstLesson, inputs, researchId, scope } = built;
   const prepared = prepareAheadOfLearner({ context, inputs, rebuild });
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Only waits for these to end before closing the stream: each is awaited, or reports, where it runs.
   const closed = Promise.allSettled([prepared, warmUp, firstLesson]).then(() => closeStepStream());
 
   try {

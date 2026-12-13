@@ -206,6 +206,22 @@ async function moveSavedMindMaps({ guestUserId, transaction, userId }: GuestLink
   `;
 }
 
+/** A map the account already saved keeps the account's row; a guest's request keeps its own key. */
+async function moveLearnerMindMaps({ guestUserId, transaction, userId }: GuestLinkContext) {
+  await transaction.$executeRaw`
+    WITH guest_rows AS (
+      DELETE FROM learner_mind_maps
+      WHERE user_id = ${guestUserId}::uuid
+      RETURNING *
+    )
+    INSERT INTO learner_mind_maps (id, user_id, client_key, input_hash, language, words, source_ids, status, origin, run_id, title, near_map_ids, mind_map_id, created_at, updated_at)
+    SELECT id, ${userId}::uuid, client_key, input_hash, language, words, source_ids, status, origin, run_id, title, near_map_ids, mind_map_id, created_at, updated_at
+    FROM guest_rows
+    ORDER BY client_key
+    ON CONFLICT (user_id, client_key) DO NOTHING
+  `;
+}
+
 async function moveSavedLessons({ guestUserId, transaction, userId }: GuestLinkContext) {
   await transaction.$executeRaw`
     WITH guest_rows AS (
@@ -218,21 +234,6 @@ async function moveSavedLessons({ guestUserId, transaction, userId }: GuestLinkC
     FROM guest_rows
     ORDER BY lesson_id
     ON CONFLICT (user_id, lesson_id) DO NOTHING
-  `;
-}
-
-async function moveStudySummaryVisits({ guestUserId, transaction, userId }: GuestLinkContext) {
-  await transaction.$executeRaw`
-    WITH guest_rows AS (
-      DELETE FROM study_summary_visits
-      WHERE user_id = ${guestUserId}::uuid
-      RETURNING local_date, visit_id
-    )
-    INSERT INTO study_summary_visits (user_id, local_date, visit_id)
-    SELECT ${userId}::uuid, local_date, visit_id
-    FROM guest_rows
-    ORDER BY local_date
-    ON CONFLICT (user_id, local_date) DO NOTHING
   `;
 }
 
@@ -265,7 +266,7 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await movePronunciationReviews(context);
   await moveStepExampleLines(context);
   await moveSavedMindMaps(context);
+  await moveLearnerMindMaps(context);
   await moveSavedLessons(context);
-  await moveStudySummaryVisits(context);
   await moveLearnerLanguages(context);
 }

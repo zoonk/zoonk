@@ -1,8 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { type PlanSettings } from "../planner/plan-state";
-import { type PlannerLesson } from "../planner/plan-units";
+import { type PlanSettings } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
 
 export async function loadDeepeningPlannerLessons({
   lessons,

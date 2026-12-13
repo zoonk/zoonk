@@ -4,43 +4,47 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
-import { getReadAt } from "@/lib/learn/read-at";
 import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
+import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
-import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
 import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "@/lib/session/lesson-limit-param";
 import { SESSION_BLOCK_PARAM, readSessionBlockParam } from "@/lib/session/session-block-param";
 import { SESSION_GOAL_PARAM, readSessionGoalParam } from "@/lib/session/session-goal-param";
 import {
-  SESSION_STOPPED_PARAM,
-  readSessionStoppedParam,
-} from "@/lib/session/session-stopped-param";
+  SESSION_STOP_PARAM,
+  SESSION_STORY_PARAM,
+  SESSION_WRITING_PARAM,
+  readSessionStopParam,
+  readStopWaitParam,
+} from "@/lib/session/session-stop-param";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/get-first-lesson-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
-import { findAlternativeStudyBlock } from "@zoonk/core/sessions/alternative-study-block";
-import { type NextStopFacts, getSessionPageView } from "@zoonk/core/sessions/get-session-page-view";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { getStudyBlockStory } from "@zoonk/core/sessions/get-study-block-story";
-import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
-import { type MindMapPlace, readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
+import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
+import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
+import { getSession } from "@zoonk/core/users/get-session";
+import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { type DayStep, type StudySession } from "@zoonk/learn/session/session-types";
+import { SessionShell } from "@zoonk/learn/session/session-shell";
+import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
+import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
-import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-step-lesson";
-import { findActiveQuestionBlock, findMapReview, findOpenedBlock } from "./session-blocks";
-import { SessionBlockClient, SessionNextStopClient } from "./session-client";
-import { SessionEntryFallback } from "./session-entry-fallback";
+import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-stop-lesson";
+import { SessionBlockClient, SessionNextClient } from "./session-client";
 import { SESSION_EXIT_HREF } from "./session-exit";
 import { MapReviewView } from "./session-map-review";
-import { SessionNotFound } from "./session-not-found";
-import { type SessionFacts, SessionSummaryView } from "./session-summary";
 
 type Props = PageProps<"/[lang]/session">;
+
+type Search = Awaited<Props["searchParams"]>;
+
+type NamedBlock = { blockId: string; sessionId: string };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -51,240 +55,226 @@ function SessionMain({ children }: { children: React.ReactNode }) {
   return <main className="bg-background flex min-h-dvh flex-col">{children}</main>;
 }
 
-type ScreenRequest = {
-  limit: LessonLimit | null;
-  place: MindMapPlace | null;
-  request: LessonRequest;
-};
+async function leaveToToday() {
+  redirect({ href: SESSION_EXIT_HREF, locale: await lang() });
+  return null;
+}
 
-const UNASKED: ScreenRequest = { limit: null, place: null, request: { status: "idle" } };
+/** A link that names only the block finds its session in the goal's open set. */
+function findNamedBlock({ next, search }: { next: GoalNext | null; search: Search }) {
+  const blockId = readSessionBlockParam(search[SESSION_BLOCK_PARAM]);
 
-function readScreenRequest(search: Awaited<Props["searchParams"]>): ScreenRequest {
+  const sessionId =
+    readSessionBlockParam(search[STUDY_SESSION_PARAM]) ??
+    (next?.status === "set"
+      ? findSetStop(next, (stop) => stop.blockId !== null && stop.blockId === blockId)?.sessionId
+      : null);
+
+  return blockId && sessionId ? { blockId, sessionId } : null;
+}
+
+async function loadLessonFacts({ search, stop }: { search: Search; stop: GoalStop }) {
+  const { lessonId } = stop;
+
+  // Another stop's wait is its own writing, which Up next follows from the address.
+  if (stop.kind !== "lesson" || !lessonId) {
+    return { availability: null };
+  }
+
+  const waiting = await getLessonWaitingState({ lessonId });
+  const state = waiting.status === "ready" ? waiting.state : null;
+  const shown = readSessionStopParam(search[SESSION_STOP_PARAM]) === stop.key;
+
+  const asked = {
+    limit: shown ? readLessonLimitParam(search[LESSON_LIMIT_PARAM]) : null,
+    request: shown ? readLessonWritingRequest(search) : ({ status: "idle" } as const),
+    saved: state,
+  };
+
+  const lesson = getNextStopLesson(asked);
+  const notWritten = getNotWritten({ ...asked, lesson });
+  const availability = stop.hold;
+  const waits = lesson !== "ready" && !notWritten && !availability;
+
+  // The card is optional: a deck that can't be read leaves the wait without it.
+  const { data: warmUp } = waits
+    ? await safeAsync(() => getFirstLessonWarmUp({ lessonId }))
+    : { data: null };
+
   return {
-    limit: readLessonLimitParam(search[LESSON_LIMIT_PARAM]),
-    place: readMindMapPlace(search),
-    request: readLessonWritingRequest(search),
+    availability,
+    generationId: getAskedRunId(asked),
+    lesson,
+    lessonKind: state?.kind,
+    notWritten,
+    warmUp,
   };
 }
 
-async function NextStepView({
-  alternative,
-  day,
-  facts,
-  finished = null,
+/** Up next on its own, or after the story of the task the address names. */
+async function NextView({
+  finished,
+  goalId,
   next,
-  screen,
-  step,
+  search,
 }: {
-  alternative: DayStep | null;
-  day: Parameters<typeof SessionNextStopClient>[0]["day"];
-  facts: SessionFacts;
-  /** The finished task the address names: its story is read back before this screen. */
-  finished?: { blockId: string; sessionId: string } | null;
-  next: NextStopFacts | null;
-  screen: ScreenRequest;
-  step: DayStep;
+  /** The finished task the address names: its story is read back before what's next. */
+  finished: NamedBlock | null;
+  goalId: string;
+  next: GoalNextSet;
+  search: Search;
 }) {
-  const lesson = getNextStopLesson({ ...screen, step });
-  const notWritten = getNotWritten({ lesson, step, ...screen });
+  const stopKey = readSessionStopParam(search[SESSION_STOP_PARAM]);
 
-  const waitedId =
-    lesson !== "ready" && !notWritten && !facts.held && step.kind === "learn"
-      ? step.lessonId
-      : null;
+  const stop =
+    findSetStop(
+      next,
+      ({ key, status }) => key === stopKey && (status === "active" || status === "todo"),
+    ) ?? findSetStop(next, ({ key }) => key === next.nextKey);
 
-  // The card is optional: a deck that can't be read leaves the wait without it.
-  const [{ data: warmUp }, waited, readAt, told, buddy] = await Promise.all([
-    waitedId ? safeAsync(() => getFirstLessonWarmUp({ lessonId: waitedId })) : { data: null },
-    waitedId ? getLessonWaitingState({ lessonId: waitedId }) : null,
-    getReadAt(),
+  if (!stop) {
+    return leaveToToday();
+  }
+
+  const [facts, told, buddy] = await Promise.all([
+    loadLessonFacts({ search, stop }),
     finished ? getStudyBlockStory(finished) : null,
     getLearnerBuddy(),
   ]);
 
+  const { generation } = search;
+  const wait = stop.key === stopKey ? readStopWaitParam(search[SESSION_WRITING_PARAM]) : null;
+
   return (
     <SessionMain>
-      <ReadAgainAtDayEnd dayEndsAt={day.dayEndsAt} readAt={readAt} />
-      <SessionNextStopClient
-        alternative={lesson === "ready" && !facts.held ? null : alternative}
-        availability={facts.held}
+      <SessionNextClient
+        {...facts}
+        {...(wait && { generationId: typeof generation === "string" ? generation : null })}
         buddy={buddy}
-        day={day}
-        generationId={getAskedRunId({ request: screen.request, step })}
-        goalId={facts.goal.id}
-        key={`${facts.goal.id}:${facts.localDate.toISOString()}:${step.position}`}
-        lesson={lesson}
-        lessonKind={waited?.status === "ready" ? waited.state.kind : "lesson"}
-        notWritten={notWritten}
+        goalId={goalId}
+        key={`${goalId}:${next.set.id}:${stop.key}`}
+        next={next}
         readback={told?.status === "ready" ? told.story : null}
-        step={step}
-        stepRef={next?.ref.position === step.position ? next.ref : null}
-        userId={facts.userId}
-        warmUp={warmUp ?? null}
+        stop={stop}
+        storyId={readSessionStopParam(search[SESSION_STORY_PARAM])}
+        wait={wait}
       />
     </SessionMain>
   );
 }
 
-async function SavedDayView({
-  afterSkip,
-  blockId,
-  facts,
+async function BlockView({
+  detail,
+  goalId,
   next,
-  requested,
-  screen,
-  session,
-  stopped,
+  search,
+  sessionId,
 }: {
-  afterSkip: boolean;
-  blockId: string | null;
-  facts: SessionFacts;
-  next: NextStopFacts | null;
-  screen: ScreenRequest;
-  requested: boolean;
-  session: StudySession;
-  stopped: boolean;
+  detail: StudyBlockDetail;
+  goalId: string;
+  next: GoalNext | null;
+  search: Search;
+  sessionId: string;
 }) {
-  if (stopped) {
-    return <SessionSummaryView facts={facts} requested={false} session={session} stopped />;
-  }
+  const { block } = detail;
 
-  if (requested && session.state === "done") {
-    return <SessionSummaryView facts={facts} requested session={session} stopped={false} />;
-  }
-
-  const review = findMapReview({ blockId, session });
-
-  if (review) {
+  if (block.maps) {
     return (
       <SessionMain>
         <MapReviewView
-          block={review}
-          goalId={facts.goal.id}
-          place={screen.place}
-          session={session}
+          block={block}
+          goalId={goalId}
+          place={readMindMapPlace(search)}
+          sessionId={sessionId}
         />
       </SessionMain>
     );
   }
 
-  const opened = findOpenedBlock({ blockId, session });
-  const active = findActiveQuestionBlock({ opened, session });
-
-  if (active) {
-    const [detail, tutor] = await Promise.all([
-      getStudyBlock({ blockId: active.id, sessionId: session.id }),
-      getQuestionTutorViewer(),
-    ]);
-
-    if (detail.status !== "ready") {
-      return <SessionNotFound />;
-    }
-
-    return (
-      <SessionMain>
-        <DrawnMath content={detail.detail}>
-          <SessionBlockClient
-            detail={detail.detail}
-            goal={facts.goal}
-            session={session}
-            tutor={tutor}
-          />
-        </DrawnMath>
-      </SessionMain>
-    );
-  }
-
-  const step = opened ?? session.blocks.find((block) => block.id === session.nextBlockId);
-
-  if (!step) {
-    if (afterSkip) {
-      const locale = await lang();
-      redirect({ href: "/today", locale });
-    }
-
-    return (
-      <SessionSummaryView facts={facts} requested={requested} session={session} stopped={false} />
-    );
-  }
-
-  const finished = session.blocks.find(
-    (block) => block.id === blockId && block.status === "completed",
-  );
+  const stop =
+    next?.status === "set" ? findSetStop(next, ({ blockId }) => blockId === block.id) : null;
 
   return (
-    <NextStepView
-      alternative={findAlternativeStudyBlock(session)}
-      day={session}
-      facts={facts}
-      finished={finished ? { blockId: finished.id, sessionId: session.id } : null}
-      next={next}
-      screen={step.id === blockId ? screen : UNASKED}
-      step={step}
-    />
+    <SessionMain>
+      <DrawnMath content={detail}>
+        <SessionBlockClient
+          detail={detail}
+          offer={
+            stop?.canSkip && next?.status === "set" ? { goalId, setId: next.set.id, stop } : null
+          }
+          sessionId={sessionId}
+          stop={stop}
+          tutor={await getQuestionTutorViewer()}
+        />
+      </DrawnMath>
+    </SessionMain>
+  );
+}
+
+const QUESTION_KINDS = new Set<StudyBlockDetail["block"]["kind"]>(["practice", "review"]);
+
+function isPlayedHere({ block }: StudyBlockDetail): boolean {
+  return (
+    (block.status === "active" && QUESTION_KINDS.has(block.kind)) ||
+    (block.maps !== null && block.status === "completed")
   );
 }
 
 async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
-  // The root param, not `params`: a prefetch warms its caches with `params` still pending.
-  const [language, search] = await Promise.all([lang(), searchParams]);
-  const blockId = readSessionBlockParam(search[SESSION_BLOCK_PARAM]);
-  const goalId = blockId ? null : readSessionGoalParam(search[SESSION_GOAL_PARAM]);
+  const [session, search, activeGoalId] = await Promise.all([
+    getSession(),
+    searchParams,
+    getActiveGoalId(),
+  ]);
 
-  const result = await getSessionPageView({
-    showsMapReview: true,
-    ...(blockId ? { blockId } : {}),
-    ...(goalId ? { goalId } : {}),
-  });
-
-  if (result.status === "unauthorized") {
+  if (!session) {
     return <AuthGateScreen next={{ pathname: "/session", query: search }} />;
   }
 
-  if (result.status === "noGoal") {
-    redirect({ href: "/start", locale: language });
-  }
+  const goalId = readSessionGoalParam(search[SESSION_GOAL_PARAM]) ?? activeGoalId;
 
-  if (result.status !== "ready" && result.status !== "unstarted") {
-    redirect({ href: SESSION_EXIT_HREF, locale: language });
+  if (!goalId) {
+    redirect({ href: "/start", locale: await lang() });
     return null;
   }
 
-  if (result.status === "ready") {
+  const result = await getGoalNext({ goalId });
+  const next = result.status === "ready" ? result.next : null;
+  const named = findNamedBlock({ next, search });
+  const block = named ? await getStudyBlock(named) : null;
+
+  if (named && block?.status === "ready" && isPlayedHere(block.detail)) {
     return (
-      <SavedDayView
-        afterSkip={search.afterSkip === "1"}
-        blockId={blockId}
-        facts={result}
-        next={result.next}
-        requested={search.summary === "1"}
-        screen={readScreenRequest(search)}
-        session={result.session}
-        stopped={readSessionStoppedParam(search[SESSION_STOPPED_PARAM])}
+      <BlockView
+        detail={block.detail}
+        goalId={goalId}
+        next={next}
+        search={search}
+        sessionId={named.sessionId}
       />
     );
   }
 
-  const step = result.day.blocks.find((block) => block.position === result.day.nextPosition);
+  const storyId = readSessionStopParam(search[SESSION_STORY_PARAM]);
 
-  if (!step) {
-    redirect({ href: SESSION_EXIT_HREF, locale: language });
-    return null;
+  if (next?.status !== "set") {
+    return storyId ? (
+      <SessionMain>
+        <SessionNextClient buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />
+      </SessionMain>
+    ) : (
+      leaveToToday()
+    );
   }
 
+  const finished = block?.status === "ready" && block.detail.block.status === "completed";
+
   return (
-    <NextStepView
-      alternative={findAlternativeStudyBlock(result.day)}
-      day={result.day}
-      facts={result}
-      next={result.next}
-      screen={UNASKED}
-      step={step}
-    />
+    <NextView finished={finished ? named : null} goalId={goalId} next={next} search={search} />
   );
 }
 
-/** Its frame is static: a tap draws the tapped step at once from what the previous screen held (`SessionEntryFallback`). */
+/** What's next in the goal, or the questions of a stop that's under way. */
 export default function SessionPage({ searchParams }: Props) {
   return (
     <MainLearnProvider>
@@ -292,7 +282,7 @@ export default function SessionPage({ searchParams }: Props) {
         <Suspense
           fallback={
             <SessionMain>
-              <SessionEntryFallback />
+              <SessionShell exitHref={SESSION_EXIT_HREF} />
             </SessionMain>
           }
         >

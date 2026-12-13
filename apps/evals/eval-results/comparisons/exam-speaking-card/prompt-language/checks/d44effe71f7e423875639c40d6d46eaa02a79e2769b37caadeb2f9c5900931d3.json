@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-de-goethe-b1-plan-together",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:caef0474ee25f684d668fdb5d5f3eccd585fbe596ea4ae0b2bd84f325997af43
+size 190

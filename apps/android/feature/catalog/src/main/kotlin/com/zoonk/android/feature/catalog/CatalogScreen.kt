@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.catalog
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +63,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
@@ -82,6 +84,7 @@ import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
@@ -154,10 +157,12 @@ fun CatalogScreen(
                     header = {
                         CatalogHeader(
                             title ?: stringResource(R.string.catalog_title),
+                            subjectGoalExample(Subject.of(category)),
                             hasCourses,
                             goal,
                             isSending = sender.isSending,
                             onGoal = { sender.send(it, language) },
+                            onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
                         ) {
                             GoalErrorAlert(
                                 sender.error,
@@ -277,10 +282,12 @@ private fun List<CategoryLink>.asTabs(): List<FilterTab> =
 @Composable
 private fun CatalogHeader(
     title: String,
+    @StringRes goalExample: Int,
     hasCourses: Boolean,
     goal: TextFieldState,
     isSending: Boolean,
     onGoal: (String) -> Unit,
+    onPasteMaterial: (PastedMaterial) -> Boolean,
     error: @Composable () -> Unit,
 ) {
     Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -298,16 +305,37 @@ private fun CatalogHeader(
                 state = goal,
                 onSubmit = onGoal,
                 isSubmitting = isSending,
-                placeholder = stringResource(catalogGoalExample(currentLocale().language)),
+                onPasteMaterial = onPasteMaterial,
+                placeholder = stringResource(goalExample),
             )
             error()
         }
     }
 }
 
-/** Main's example in the catalog's box: Brazil's own exam in Portuguese. */
-private fun catalogGoalExample(language: String) =
-    if (language == "pt") R.string.catalog_goal_example_enem else R.string.catalog_goal_example
+/**
+ * Main's `getSubjectGoal`: the box's example is about the open subject, so a page of law courses never
+ * suggests learning Spanish. With no subject open, main's Explore courses example.
+ */
+private fun subjectGoalExample(subject: Subject) =
+    when (subject) {
+        Subject.Arts -> R.string.catalog_goal_example_arts
+        Subject.Business -> R.string.catalog_goal_example_business
+        Subject.Communication -> R.string.catalog_goal_example_communication
+        Subject.Culture -> R.string.catalog_goal_example_culture
+        Subject.Economics -> R.string.catalog_goal_example_economics
+        Subject.Engineering -> R.string.catalog_goal_example_engineering
+        Subject.Exams -> R.string.catalog_goal_example_exams
+        Subject.Geography -> R.string.catalog_goal_example_geography
+        Subject.Health -> R.string.catalog_goal_example_health
+        Subject.History -> R.string.catalog_goal_example_history
+        Subject.Languages, Subject.General -> R.string.catalog_goal_example_languages
+        Subject.Law -> R.string.catalog_goal_example_law
+        Subject.Math -> R.string.catalog_goal_example_math
+        Subject.Science -> R.string.catalog_goal_example_science
+        Subject.Society -> R.string.catalog_goal_example_society
+        Subject.Tech -> R.string.catalog_goal_example_tech
+    }
 
 /** Main pins the chips under the bar on phones, so another category is in reach however far the list scrolls. */
 @Composable
@@ -507,7 +535,7 @@ private fun CourseMeta(
                     R.plurals.catalog_course_meta,
                     course.lessonCount.toInt(),
                     course.lessonCount.toInt(),
-                    formatTotalDuration(course.estimatedMinutes.toDouble(), locale),
+                    formatTotalDuration(course.estimatedMinutes, locale),
                 ),
                 color = muted,
                 style = MaterialTheme.zoonkType.data,

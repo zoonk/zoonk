@@ -43,14 +43,10 @@ describe("study reminder settings", () => {
     vi.useRealTimers();
   });
 
-  it("reads defaults from the active goal without saving anything", async () => {
+  it("reads defaults in the active goal's zone without saving anything", async () => {
     const user = await accountLearner();
 
-    const goal = await goalFixture({
-      studyTime: "07:30",
-      timezone: "America/Sao_Paulo",
-      userId: user.id,
-    });
+    const goal = await goalFixture({ timezone: "America/Sao_Paulo", userId: user.id });
 
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
@@ -58,28 +54,16 @@ describe("study reminder settings", () => {
       email: { address: user.email, on: false },
       push: { on: false, phone: null },
       quiet: false,
-      time: "07:30",
+      time: "19:00",
       timeZone: "America/Sao_Paulo",
     });
 
     await expect(prisma.studyReminder.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
-  it("rounds a goal's study time to the quarter hour reminders go out on", async () => {
-    const user = await accountLearner();
-    const goal = await goalFixture({ studyTime: "07:38", userId: user.id });
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-
-    await expect(getStudyReminder()).resolves.toMatchObject({ time: "07:45" });
-
-    await prisma.goal.update({ data: { studyTime: "23:53" }, where: { id: goal.id } });
-
-    await expect(getStudyReminder()).resolves.toMatchObject({ time: "23:45" });
-  });
-
   it("saves a first reminder and phone while other requests hold every database connection but one", async () => {
     const user = await accountLearner();
-    const goal = await goalFixture({ studyTime: "07:38", userId: user.id });
+    const goal = await goalFixture({ userId: user.id });
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
     await expect(
@@ -90,7 +74,7 @@ describe("study reminder settings", () => {
 
     await expect(
       withOneFreeConnection(() => updateStudyReminder({ emailOn: true, locale: "en" })),
-    ).resolves.toMatchObject({ reminder: { email: { on: true }, time: "07:45" } });
+    ).resolves.toMatchObject({ reminder: { email: { on: true }, time: "19:00" } });
   });
 
   it("refuses a time off the quarter hour", async () => {
@@ -169,7 +153,7 @@ describe("study reminder settings", () => {
     await expect(getStudyReminder()).resolves.toMatchObject({ quiet: true });
 
     await dailyProgressFixtureMany([
-      { date: new Date("2026-10-09T00:00:00Z"), timeSpentSeconds: 60, userId: user.id },
+      { date: new Date("2026-10-09T00:00:00Z"), lessonsCompleted: 1, userId: user.id },
     ]);
 
     await expect(getStudyReminder()).resolves.toMatchObject({ quiet: false });

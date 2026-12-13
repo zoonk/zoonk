@@ -8,15 +8,12 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.segments
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.session.fixture
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.LessonStepCheckResult
@@ -64,16 +61,12 @@ class MistakePracticeViewModelTest {
         saved: SavedStateHandle = SavedStateHandle(),
         clock: () -> Long = { 0L },
         key: PracticeKey = PracticeKey(goalId = null),
-        sessionId: UUID? = null,
-        steps: SessionSteps? = null,
     ) = practiceViewModel(
         AppCache(session, CoroutineScope(SupervisorJob() + dispatcher)),
         api,
         clock,
         saved,
         key = key,
-        sessionId = sessionId,
-        steps = steps,
     )
 
     private suspend fun TestScope.started(viewModel: MistakePracticeViewModel): PracticeState {
@@ -218,37 +211,6 @@ class MistakePracticeViewModelTest {
             assertNull(finish.goalId)
             assertEquals(true, finish.includeAllFormats)
             assertEquals(true, finish.ended)
-        }
-
-    @Test
-    fun aBlockRunGoesOnToItsSessionsNextStop() =
-        runTest(dispatcher) {
-            val sessionId = UUID.randomUUID()
-            val continued = mutableListOf<UUID>()
-            val steps =
-                object : SessionSteps {
-                    override suspend fun continueSession(sessionId: UUID): MutationResult<AppRoute> {
-                        continued += sessionId
-                        return MutationResult.Done(AppRoute.Today)
-                    }
-
-                    override suspend fun stop(sessionId: UUID): MutationResult<AppRoute> = error("Not stopped")
-                }
-            val viewModel =
-                viewModel(
-                    FakeMistakesApi(practice()),
-                    key = PracticeKey(goalId = null, blockId = UUID.randomUUID()),
-                    sessionId = sessionId,
-                    steps = steps,
-                )
-
-            viewModel.beginEmpty()
-            advanceUntilIdle()
-            viewModel.continueSession()
-            advanceUntilIdle()
-
-            assertEquals(listOf(sessionId), continued)
-            assertEquals(AppRoute.Today, viewModel.sessionMover?.route?.value)
         }
 
     @Test

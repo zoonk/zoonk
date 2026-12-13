@@ -13,7 +13,7 @@ export function SavedBookmarkIcon({ className, saved }: { className?: string; sa
 }
 
 export type SaveButtonProps = SaveToggle &
-  Pick<React.ComponentProps<typeof Button>, "edge" | "size" | "variant"> & {
+  Pick<React.ComponentProps<typeof Button>, "disabled" | "edge" | "size" | "variant"> & {
     /** A keycap, after the label. */
     children?: React.ReactNode;
     className?: string;

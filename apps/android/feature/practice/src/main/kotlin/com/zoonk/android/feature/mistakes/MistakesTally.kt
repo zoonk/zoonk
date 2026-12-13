@@ -31,7 +31,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
-/** Main's `MistakesTally`: how many mistakes are left to fix, how many are fixed, and one cell a mistake under them. */
+/** Main's `MistakesTally`: how many mistakes are left to fix, how many are fixed, and one cell a mistake under them. Once none are left, the fixed ones lead. */
 @Composable
 internal fun MistakesTally(
     open: Long,
@@ -41,6 +41,8 @@ internal fun MistakesTally(
     if (open + fixed == 0L) return
     val locale = currentLocale()
     val number = formatNumber(open.toDouble(), locale)
+    val fixedNumber = formatNumber(fixed.toDouble(), locale)
+    val fixedCount = stringResource(R.string.mistakes_fixed_count, fixedNumber)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(
@@ -49,14 +51,14 @@ internal fun MistakesTally(
             itemVerticalAlignment = Alignment.Bottom,
         ) {
             Readout(
-                stringResource(R.string.mistakes_to_fix_count, number),
-                strong = number,
+                if (open == 0L) fixedCount else stringResource(R.string.mistakes_to_fix_count, number),
+                strong = if (open == 0L) fixedNumber else number,
                 modifier = Modifier.padding(end = 12.dp),
                 style = MaterialTheme.typography.displayLarge.copy(fontSize = TALLY_SIZE, lineHeight = TALLY_SIZE),
             )
-            if (fixed > 0) {
+            if (open > 0 && fixed > 0) {
                 Text(
-                    stringResource(R.string.mistakes_fixed_count, formatNumber(fixed.toDouble(), locale)),
+                    fixedCount,
                     Modifier.padding(bottom = 6.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.zoonkType.data,

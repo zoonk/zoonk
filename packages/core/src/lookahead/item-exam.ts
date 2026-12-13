@@ -18,7 +18,7 @@ import {
   readLearnerExamContent,
   toLearnerBlueprint,
 } from "../library/exams/words/learner-exam";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 
 export async function readItemExamPlan(goalId: string) {
   const goal = await prisma.goal.findUnique({

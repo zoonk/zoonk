@@ -1,5 +1,9 @@
 import { type TestCase } from "@/lib/types";
 import { type LanguageLessonActivitiesParams } from "@zoonk/ai/tasks/language/language-lesson";
+import {
+  grammarTipText,
+  toStoredGrammarTip,
+} from "@zoonk/core/library/language/_utils/grammar-tip";
 import { LANGUAGE_LESSONS } from "../language-lesson-check/language-lessons";
 import { type LanguageLessonCheckInput } from "../language-lesson-check/test-cases";
 
@@ -12,15 +16,17 @@ export type LanguageLessonActivitiesInput = Omit<
 export type LanguageLessonActivitiesExpected = { dialogue?: boolean; patternTable?: boolean };
 
 function published({ lesson, writer }: LanguageLessonCheckInput): LanguageLessonActivitiesInput {
-  const examples = lesson.tip.examples.map(
-    ({ sentence, translation }) => `- \`${sentence}\`: ${translation}`,
-  );
-
   return {
     ...writer,
+    hasPatternTable: false,
     lesson: {
       sentences: lesson.sentences.map(({ sentence, translation }) => ({ sentence, translation })),
-      tip: { text: [lesson.tip.text, ...examples].join("\n\n"), title: lesson.tip.title },
+      tip: {
+        text: grammarTipText(
+          toStoredGrammarTip({ language: writer.targetLanguage, tip: lesson.tip }),
+        ),
+        title: lesson.tip.title,
+      },
       words: lesson.words.map(({ translation, word }) => ({ translation, word })),
     },
   };
@@ -29,6 +35,7 @@ function published({ lesson, writer }: LanguageLessonCheckInput): LanguageLesson
 function productionLesson({
   canDo,
   description,
+  hasPatternTable = false,
   learnerLanguage,
   lesson,
   targetLanguage,
@@ -36,12 +43,14 @@ function productionLesson({
 }: {
   canDo: string;
   description: string;
+  hasPatternTable?: boolean;
   learnerLanguage: string;
   lesson: LanguageLessonActivitiesInput["lesson"];
   targetLanguage: string;
   title: string;
 }): LanguageLessonActivitiesInput {
   return {
+    hasPatternTable,
     learnerLanguage,
     lesson,
     lessonCanDo: canDo,
@@ -60,6 +69,26 @@ const { englishIntroductions, italianGreetings, italianPastWeather, spanishSlowl
 const CONVERSATION = `The dialogue's lines and replies use only this lesson's own words, sentences and tip, or what a learner at its level already knows, so the learner answers with what they just learned; the other person's last line is what the learner answers. The choice is about what to say: every wrong reply is well-formed language that misses this moment for one reason a learner would fall for (it answers something else, the wrong register, a phrase from the lesson meant for another moment), never also a fine thing to say, and never a misspelled or misconjugated copy of the best reply; at most one shows the very mistake the tip warns about. Each reply's translation says what that reply says, mistakes included, with no note in parentheses. The closing explanation is about the best reply's choice, not an earlier line or a new phrase.`;
 
 const TABLE = `The table shows the tip's own set of endings on one word and has the learner complete another word from the lesson's situation that follows it in every row; each blank's right ending is the longest choice its answer ends with. Blanks are only on forms the tip teaches, and no filled-in row of the new word already shows a blank's ending.`;
+
+const NATIONALITIES: LanguageLessonActivitiesInput["lesson"] = {
+  sentences: [
+    { sentence: "Soy mexicana", translation: "I'm Mexican" },
+    { sentence: "¿Usted es canadiense?", translation: "Are you Canadian?" },
+    { sentence: "Somos mexicanos", translation: "We're Mexican" },
+    { sentence: "Ellas son canadienses", translation: "They're Canadian" },
+  ],
+  tip: {
+    text: "Unlike English nationality words, some Spanish ones change to fit the person or group. For one person, use `mexicano` for a man and `mexicana` for a woman; `canadiense` works for either. For a group, use `mexicanos` for men or a mixed group, `mexicanas` for women, and `canadienses` for any group.\n\n- `Soy mexicano`: I'm Mexican\n- `Somos mexicanas`: We're Mexican\n- `Ellas son canadienses`: They're Canadian",
+    title: "Nationality endings",
+  },
+  words: [
+    { translation: "I am", word: "soy" },
+    { translation: "we are", word: "somos" },
+    { translation: "Mexican, for a man", word: "mexicano" },
+    { translation: "Mexican, for a woman", word: "mexicana" },
+    { translation: "Canadian", word: "canadiense" },
+  ],
+};
 
 export const TEST_CASES: TestCase<
   LanguageLessonActivitiesExpected,
@@ -130,25 +159,23 @@ export const TEST_CASES: TestCase<
       description:
         "Use nationality words ending in -o or -e with ser, choosing endings that fit an individual or group.",
       learnerLanguage: "en",
-      lesson: {
-        sentences: [
-          { sentence: "Soy mexicana", translation: "I'm Mexican" },
-          { sentence: "¿Usted es canadiense?", translation: "Are you Canadian?" },
-          { sentence: "Somos mexicanos", translation: "We're Mexican" },
-          { sentence: "Ellas son canadienses", translation: "They're Canadian" },
-        ],
-        tip: {
-          text: "Unlike English nationality words, some Spanish ones change to fit the person or group. For one person, use `mexicano` for a man and `mexicana` for a woman; `canadiense` works for either. For a group, use `mexicanos` for men or a mixed group, `mexicanas` for women, and `canadienses` for any group.\n\n- `Soy mexicano`: I'm Mexican\n- `Somos mexicanas`: We're Mexican\n- `Ellas son canadienses`: They're Canadian",
-          title: "Nationality endings",
-        },
-        words: [
-          { translation: "I am", word: "soy" },
-          { translation: "we are", word: "somos" },
-          { translation: "Mexican, for a man", word: "mexicano" },
-          { translation: "Mexican, for a woman", word: "mexicana" },
-          { translation: "Canadian", word: "canadiense" },
-        ],
-      },
+      lesson: NATIONALITIES,
+      targetLanguage: "es",
+      title: "Nationalities with ser",
+    }),
+  },
+  {
+    expectations: `The lesson already has its table, so only a dialogue: someone asks where the learner or the people with them are from, and the best reply gives a nationality with the ending the tip teaches. ${CONVERSATION}`,
+    expected: { dialogue: true },
+    id: "en-es-nationality-has-table",
+    origin: "production",
+    userInput: productionLesson({
+      canDo: "Describe your nationality and other people’s nationalities",
+      description:
+        "Use nationality words ending in -o or -e with ser, choosing endings that fit an individual or group.",
+      hasPatternTable: true,
+      learnerLanguage: "en",
+      lesson: NATIONALITIES,
       targetLanguage: "es",
       title: "Nationalities with ser",
     }),
@@ -216,6 +243,37 @@ export const TEST_CASES: TestCase<
       },
       targetLanguage: "en",
       title: "Placas de locais públicos",
+    }),
+  },
+  {
+    expectations: `A text conversation with someone waiting for the learner, where the best reply says they're on their way with “I'm on my way”. ${CONVERSATION} Judge each reply against the conversation shown and its medium, a text message: a reply the other person would accept as an answer there is fine to say, so it can't be a wrong reply, even when it answers indirectly (to “Did you leave yet?” or “Where are you?”, “Traffic is bad” says the learner is on the road) or drops “I'm” as texts do (“On my way”). Score at most 6 for fitting the lesson when a wrong reply is one the other person would accept. No table: the tip is two fixed phrases and a preposition, not a set of endings.`,
+    expected: { dialogue: true, patternTable: false },
+    id: "pt-en-on-my-way",
+    origin: "production",
+    userInput: productionLesson({
+      canDo: "Avisar por mensagem que está a caminho",
+      description: "I'm on my way informa que você já saiu para um destino.",
+      learnerLanguage: "pt",
+      lesson: {
+        sentences: [
+          { sentence: "I'm on my way", translation: "Estou a caminho" },
+          { sentence: "I'm running late", translation: "Estou me atrasando" },
+          { sentence: "I'll be there soon", translation: "Estarei aí em breve" },
+          { sentence: "Traffic is bad", translation: "O trânsito está ruim" },
+        ],
+        tip: {
+          text: "1. Para dizer que está a caminho: “I'm on my way” `I'm on my way`: Estou a caminho\n2. Para dizer que vai se atrasar: “I'm running late” `I'm running late`: Estou me atrasando\n3. Use “on”, não “in”, em “on my way” ✗ `I'm in my way to the station` ✓ `I'm on my way to the station`: Estou a caminho da estação",
+          title: "Como avisar onde você está",
+        },
+        words: [
+          { translation: "Estou a caminho", word: "I'm on my way" },
+          { translation: "se atrasando", word: "running late" },
+          { translation: "estar aí em breve", word: "be there soon" },
+          { translation: "o trânsito", word: "traffic" },
+        ],
+      },
+      targetLanguage: "en",
+      title: "Mensagens durante o deslocamento",
     }),
   },
 ];

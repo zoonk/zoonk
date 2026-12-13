@@ -4,8 +4,11 @@ import { CodeListing } from "@zoonk/learn/code/code-listing";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Check, StepBack, StepForward, X } from "lucide-react";
+import { Check, CornerDownLeft, StepBack, StepForward, X } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
+import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
+import { keyedByPosition } from "../_utils/position-keys";
 import { type WatchedValue } from "./tracer-steps";
 
 export function TracerVariables({ values }: { values: readonly WatchedValue[] }) {
@@ -63,6 +66,71 @@ export function TracerCode({
       language={language}
       toneOf={(line) => (line === currentLine ? "current" : "plain")}
     />
+  );
+}
+
+/**
+ * The lines the program reads, in order: those read at an earlier step are done, those the current
+ * step's line read are lit like a value it changed, and the rest wait. Each row keeps its room in
+ * every state, so stepping moves nothing.
+ */
+export function TracerInput({
+  lines,
+  read,
+  readBefore,
+}: {
+  lines: readonly string[];
+  read: number;
+  readBefore: number;
+}) {
+  const t = useExtracted();
+  const labelId = useId();
+
+  return (
+    <div className={cn(ACTIVITY_BOX_CLASS, "flex flex-col gap-0.5 px-3 py-3")}>
+      <p className="text-muted-foreground text-xs font-medium" id={labelId}>
+        {t("Input")}
+      </p>
+
+      <ol aria-labelledby={labelId} className="-mx-1.5 flex flex-col font-mono text-sm leading-6">
+        {keyedByPosition(lines, (line) => line).map(({ item: line, key }, index) => {
+          const isDone = index < readBefore;
+          const isCurrent = !isDone && index < read;
+
+          return (
+            <li
+              className={cn(
+                "flex items-center gap-1.5 rounded-md px-1.5",
+                isCurrent && "bg-viz-highlight-soft text-viz-highlight-text",
+                isDone && "text-muted-foreground",
+              )}
+              key={key}
+            >
+              <span className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">
+                {line === "" ? (
+                  <>
+                    <CornerDownLeft
+                      aria-hidden="true"
+                      className="text-muted-foreground inline size-3.5 align-[-0.125em]"
+                    />
+                    <span className="sr-only">{t("Empty line")}</span>
+                  </>
+                ) : (
+                  line
+                )}
+              </span>
+
+              <Check
+                aria-hidden="true"
+                className={cn("size-3.5 shrink-0", !isDone && "invisible")}
+              />
+              {isDone && <span className="sr-only">{t("Read")}</span>}
+              {isCurrent && <span className="sr-only">{t("Read on this step")}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

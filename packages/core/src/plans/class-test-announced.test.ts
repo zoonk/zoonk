@@ -9,8 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { changeGoalPlan } from "./change-goal-plan";
-import { createGoalPlan } from "./create-goal-plan";
+import { changeGoalPath } from "./change-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
 
 const TODAY = new Date("2026-10-08T00:00:00Z");
 
@@ -63,7 +63,6 @@ async function setup() {
   const [osmosis] = library.lessons;
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 10,
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
     kind: "exam",
@@ -109,7 +108,7 @@ async function setup() {
   ]);
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   return { nucleus, organelles, passive, plan, virus };
 }
@@ -140,11 +139,12 @@ describe("a class test whose material announces its questions", () => {
     });
 
     const titles = lessons.map((item) => item.titleSnapshot);
-    const skills = new Set(lessons.map((item) => item.skillId));
+    const order = lessons.map((item) => item.skillId);
+    const known = [nucleus?.id, virus?.id].map((id) => order.indexOf(id ?? ""));
 
     expect(titles).toContain(OSMOSIS);
-    expect(skills.has(passive?.id ?? "")).toBe(true);
-    expect(skills.has(nucleus?.id ?? "") || skills.has(virus?.id ?? "")).toBe(false);
+    expect(order.indexOf(passive?.id ?? "")).toBeGreaterThanOrEqual(0);
+    expect(known.every((index) => index > order.indexOf(passive?.id ?? ""))).toBe(true);
   });
 
   it("keeps the table practice the teacher announced through a focus on osmosis", async () => {
@@ -153,7 +153,7 @@ describe("a class test whose material announces its questions", () => {
 
     expect(tableLessons).toHaveLength(TABLE_LESSONS);
 
-    const result = await changeGoalPlan({
+    const result = await changeGoalPath({
       goalId: goal.id,
       input: { operations: [{ areas: [AREA], kind: "focusAreas", parts: [osmosis] }] },
     });
@@ -225,7 +225,6 @@ async function setupFormatSkills() {
   const [, passive, , table, essay] = library.skills;
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 25,
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
     kind: "exam",
@@ -236,7 +235,7 @@ async function setupFormatSkills() {
 
   await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph });
+  await createGoalPath({ goalId: goal.id, graph });
 
   if (!table) {
     throw new Error("The library has no table skill.");

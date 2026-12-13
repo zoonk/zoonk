@@ -1,8 +1,8 @@
 "use client";
 
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { PageSectionFooter } from "../_components/page";
+import { type SyllabusView } from "./syllabus-types";
 
 type SharedExams = SyllabusView["sharedExams"];
 

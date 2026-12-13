@@ -2,7 +2,7 @@ import { getBaseLanguage } from "@zoonk/utils/languages";
 import { summarizeClassification } from "./classification-metrics";
 import { formatPercent } from "./format";
 import { average } from "./math";
-import { calculateScore, hasValidScore } from "./score-calculation";
+import { calculateScore, comparableScores } from "./score-calculation";
 import { getBaseTestCaseId } from "./test-case-runs";
 import { type EvalResult, type TestCase } from "./types";
 
@@ -59,13 +59,10 @@ export function summarizeByLanguage({
 }): LanguageSummary[] {
   const casesById = new Map(testCases.map((testCase) => [testCase.id, testCase]));
 
-  const groups = Map.groupBy(
-    results.filter((result) => hasValidScore(result)),
-    (result) => {
-      const testCase = casesById.get(getBaseTestCaseId(result.testCase.id)) ?? result.testCase;
-      return getTestCaseLanguage(testCase) ?? UNKNOWN_LANGUAGE;
-    },
-  );
+  const groups = Map.groupBy(comparableScores(results), (result) => {
+    const testCase = casesById.get(getBaseTestCaseId(result.testCase.id)) ?? result.testCase;
+    return getTestCaseLanguage(testCase) ?? UNKNOWN_LANGUAGE;
+  });
 
   return [...groups]
     .map(([language, items]) => ({
@@ -75,11 +72,7 @@ export function summarizeByLanguage({
         )?.accuracy ?? null,
       cases: items.length,
       language,
-      score: average(
-        items.map((item) =>
-          calculateScore({ categoryScores: item.categoryScores, steps: item.steps }),
-        ),
-      ),
+      score: average(items.map((item) => calculateScore(item))),
     }))
     .toSorted((left, right) => left.language.localeCompare(right.language));
 }

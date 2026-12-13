@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsrs --noEmit"
   },
   "dependencies": {
+    "@zoonk/core": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",

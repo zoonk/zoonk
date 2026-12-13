@@ -1,12 +1,3 @@
-{
-  "caseId": "en-pt-b1",
-  "costUsd": 0.020584,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"confirmations[2]\",\"keyedAnswer\":\"Options 0 and 3\",\"kind\":\"wrongKey\",\"workedAnswer\":\"Only option 3 is supported. The coach praises the players for fighting until the final whistle. He says defensive mistakes left too much space, but does not say those mistakes determined the result, as option 0 claims.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5336194a111237fdab6465529827c588c13b3f912478ef59cb96af0569b15397
+size 504

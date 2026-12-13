@@ -10,10 +10,15 @@ import { type TextLayout } from "@zoonk/utils/text-flaws";
 import { repairMarkdown, repairTerminalPunctuation } from "@zoonk/utils/text-repairs";
 import { dropEquivalentOptions } from "../_utils/option-checks";
 import { getQuotableTexts, holdsQuote } from "../steps/question-bases";
+import { findArithmeticErrors } from "./_utils/arithmetic";
+import { findLessonPhrases } from "./_utils/lesson-phrases";
+import { findTextFlaws } from "./_utils/screen-flaws";
 import { mapScreenTexts } from "./_utils/screen-texts";
+import { getVisualProblems } from "./_utils/visual-references";
 import { normalizeMapVisual } from "./map-visuals";
 
 const MIN_OPTIONS = 2;
+const SHOWS_NOTHING = { explores: false, hasImage: false, visual: null };
 
 /** Every text gets the same repairs, so a quote still matches the sentence it cites. */
 function repairProse({ layout, text }: { layout: TextLayout; text: string }): string {
@@ -106,6 +111,35 @@ function repairMap({
   return { ...screen, visual: normalizeMapVisual({ language, visual: screen.visual }) };
 }
 
+/**
+ * The everyday example helps a screen that already teaches its idea without it, so one that would
+ * fail the lesson's checks is left out instead of sending the lesson to a paid fix.
+ */
+function dropFlawedExample({
+  language,
+  screen,
+}: {
+  language: string;
+  screen: WrittenScreen;
+}): WrittenScreen {
+  if (screen.kind !== "explanation" || !screen.everydayExample) {
+    return screen;
+  }
+
+  const text = screen.everydayExample;
+
+  const phrases = findLessonPhrases({ language, text });
+
+  const isFlawed =
+    phrases.filler.length > 0 ||
+    phrases.framing.length > 0 ||
+    findTextFlaws({ layout: "blocks", text }).length > 0 ||
+    findArithmeticErrors({ language, text }).length > 0 ||
+    getVisualProblems({ language, shown: { ...SHOWS_NOTHING, texts: [text] } }).length > 0;
+
+  return isFlawed ? { ...screen, everydayExample: null } : screen;
+}
+
 type PictureRequest = { alt: string; prompt: string };
 
 function getPicture(screen: WrittenScreen | undefined): PictureRequest | null {
@@ -140,7 +174,9 @@ export function repairWrittenLesson({
   lesson: WrittenLesson;
   spec: LessonSpec;
 }): WrittenLesson {
-  const repaired = lesson.screens.map((screen) => repairScreenText(screen));
+  const repaired = lesson.screens.map((screen) =>
+    dropFlawedExample({ language, screen: repairScreenText(screen) }),
+  );
 
   const screens = repaired.map((screen) =>
     repairMap({

@@ -35,7 +35,7 @@ describe(sandboxRunError, () => {
     ],
     [
       "csharp",
-      "/var/tmp/zoonk-code/c5fd4859-ee5b-4d1e-a885-d2078d68df2f/Program.cs(3,1): error CS0103: The name 'Missing' does not exist in the current context [/var/tmp/zoonk-code/c5fd4859-ee5b-4d1e-a885-d2078d68df2f/main.csproj]\n\nBuild FAILED.\n\n/var/tmp/zoonk-code/c5fd4859-ee5b-4d1e-a885-d2078d68df2f/Program.cs(3,1): error CS0103: The name 'Missing' does not exist in the current context [/var/tmp/zoonk-code/c5fd4859-ee5b-4d1e-a885-d2078d68df2f/main.csproj]\n    0 Warning(s)\n    1 Error(s)\n\nTime Elapsed 00:00:03.28",
+      "Program.cs(3,1): error CS0103: The name 'Missing' does not exist in the current context",
       "The name 'Missing' does not exist in the current context",
     ],
     [
@@ -60,8 +60,13 @@ describe(sandboxRunError, () => {
     ],
     [
       "fsharp",
-      "/var/tmp/zoonk-code/31c2d83c-803e-4cf6-ad41-a5a977b8e749/Program.fs(3,14): error FS0039: The value or constructor 'missing' is not defined. [/var/tmp/zoonk-code/31c2d83c-803e-4cf6-ad41-a5a977b8e749/main.fsproj]\n\n\n\n/var/tmp/zoonk-code/31c2d83c-803e-4cf6-ad41-a5a977b8e749/Program.fs(3,14): error FS0039: The value or constructor 'missing' is not defined. [/var/tmp/zoonk-code/31c2d83c-803e-4cf6-ad41-a5a977b8e749/main.fsproj]\n    0 Warning(s)\n    1 Error(s)\n\nTime Elapsed 00:00:02.41",
+      "/var/tmp/zoonk-code/31c2d83c-803e-4cf6-ad41-a5a977b8e749/Program.fs(3,14): error FS0039: The value or constructor 'missing' is not defined.",
       "The value or constructor 'missing' is not defined.",
+    ],
+    [
+      "fsharp",
+      "/var/tmp/zoonk-code/31c2d83c-803e-4cf6-ad41-a5a977b8e749/Program.fs(3,14): error FS0039: The value or constructor 'totla' is not defined. Maybe you want one of the following:\u001D   total",
+      "The value or constructor 'totla' is not defined. Maybe you want one of the following: total",
     ],
     ["go", "# command-line-arguments\n./main.go:3:15: undefined: missing", "undefined: missing"],
     [

@@ -13,13 +13,14 @@ import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-ut
 import { mockSession } from "../../_test-utils/mock-session";
 import { moveLanguageGoalToExam } from "../../exams/move-language-goal";
 import { type GoalDraft } from "../../goals/goal-contract";
+import { loadExplainGoal } from "../../library/explanations/explain-goal";
 import { loadGoalMaterial } from "../../library/sources/goal-material";
 import { isInputRangeError } from "../../plans/target-date-range";
 import { getSession } from "../../users/get-session";
 import { getLearnerToday } from "./_utils/understanding-view";
-import { createOnboardingGoals } from "./create-onboarding-goals";
-import { getOnboarding } from "./get-onboarding";
-import { reviseOnboardingDraft } from "./revise-onboarding-draft";
+import { createPathOnboardingGoals } from "./create-onboarding-goals";
+import { getPathOnboarding } from "./get-onboarding";
+import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
 
 const dayAheadZone = "Pacific/Kiritimati";
 
@@ -51,7 +52,7 @@ function cardGoal(onboardingId: string, title = "Learn chess"): GoalDraft {
 }
 
 async function confirm(goals: GoalDraft[]) {
-  const created = await createOnboardingGoals({ dailyMinutes: 30, goals, timeZone: "UTC" });
+  const created = await createPathOnboardingGoals({ goals, timeZone: "UTC" });
   return created.status === "created" ? created.goals.map((goal) => goal.id) : [];
 }
 
@@ -95,21 +96,20 @@ function countClaims(userId: string) {
   return prisma.usageRecord.count({ where: { kind: "goal", userId } });
 }
 
-describe(createOnboardingGoals, () => {
+describe(createPathOnboardingGoals, () => {
   it("starts a card's goal whose date is no longer ahead without it, and setup asks the date", async () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    const created = await createOnboardingGoals({
-      dailyMinutes: 15,
-      goals: [learnGoal({ onboardingId: randomUUID() })],
+    const created = await createPathOnboardingGoals({
+      goals: [{ ...learnGoal({ examDay: "booked", onboardingId: randomUUID() }), kind: "exam" }],
       timeZone: dayAheadZone,
     });
 
-    expect(created).toMatchObject({ goals: [{ targetDate: null }], status: "created" });
+    expect(created).toMatchObject({ goals: [{ examDate: null }], status: "created" });
 
     const goalId = created.status === "created" ? (created.goals[0]?.id ?? "") : "";
-    const setup = await getOnboarding({ goalId });
+    const setup = await getPathOnboarding({ goalId });
 
     expect(setup.status === "ready" && setup.onboarding.steps).toContain("targetDate");
   });
@@ -126,13 +126,14 @@ describe(createOnboardingGoals, () => {
       return (await signedIn?.()) ?? null;
     });
 
-    const created = await createOnboardingGoals({
-      dailyMinutes: 15,
-      goals: [{ ...learnGoal({ onboardingId: randomUUID() }), targetDate: "2026-11-05" }],
+    const created = await createPathOnboardingGoals({
+      goals: [
+        { ...learnGoal({ onboardingId: randomUUID() }), kind: "exam", targetDate: "2026-11-05" },
+      ],
       timeZone: "UTC",
     });
 
-    expect(created).toMatchObject({ goals: [{ targetDate: null }], status: "created" });
+    expect(created).toMatchObject({ goals: [{ examDate: null }], status: "created" });
   });
 
   it("keeps the card's reading of how much a learn goal asks for through an edit, never one a client sends", async () => {
@@ -157,7 +158,7 @@ describe(createOnboardingGoals, () => {
     });
 
     await expect(
-      reviseOnboardingDraft({
+      revisePathOnboardingDraft({
         draftId: card.id,
         edit: { field: "displayName", goal: 0, value: "Chess" },
       }),
@@ -224,7 +225,7 @@ describe(createOnboardingGoals, () => {
     });
 
     await expect(
-      reviseOnboardingDraft({
+      revisePathOnboardingDraft({
         draftId: card.id,
         edit: { field: "displayName", goal: 0, value: "Matura" },
       }),
@@ -285,8 +286,7 @@ describe(createOnboardingGoals, () => {
       const card = await onboardingDraftFixture({ userId: user.id });
       mockSession(user.id);
 
-      const send = () =>
-        createOnboardingGoals({ dailyMinutes: 30, goals: [cardGoal(card.id)], timeZone: "UTC" });
+      const send = () => createPathOnboardingGoals({ goals: [cardGoal(card.id)], timeZone: "UTC" });
 
       const first = await send();
       const goalId = first.status === "created" ? (first.goals[0]?.id ?? "") : "";
@@ -326,7 +326,7 @@ describe(createOnboardingGoals, () => {
       await prisma.goal.update({ data: { status: "archived" }, where: { id: restored } });
       const [newest] = await confirm([cardGoal(card.id)]);
       await prisma.goal.update({ data: { status: "paused" }, where: { id: restored } });
-      await prisma.goal.update({ data: { dailyMinutes: 20 }, where: { id: newest } });
+      await prisma.goal.update({ data: { title: "Newest goal" }, where: { id: newest } });
 
       await expect(confirm([cardGoal(card.id)])).resolves.toStrictEqual([newest]);
     });
@@ -464,15 +464,38 @@ describe(createOnboardingGoals, () => {
       const card = await onboardingDraftFixture({ sourceIds: [notes], userId: user.id });
       mockSession(user.id);
 
-      const sent = { dailyMinutes: 30, goals: [cardGoal(card.id)], timeZone: "UTC" };
-      const created = await createOnboardingGoals({ ...sent, sourceIds: [extra] });
-      const again = await createOnboardingGoals({ ...sent, sourceIds: [extra] });
+      const sent = { goals: [cardGoal(card.id)], timeZone: "UTC" };
+      const created = await createPathOnboardingGoals({ ...sent, sourceIds: [extra] });
+      const again = await createPathOnboardingGoals({ ...sent, sourceIds: [extra] });
 
       const goalId = created.status === "created" ? created.goals[0]?.id : undefined;
 
       expect(again).toMatchObject({ goals: [{ id: goalId }] });
 
       await expect(findLinkedGoalIds([notes, extra])).resolves.toStrictEqual([[goalId], []]);
+    });
+
+    it("explains a question asked with a photo from that photo, as the goal box sends it", async () => {
+      const user = await userFixture();
+      const photo = await uploadFixture(user.id);
+      const question = "What does question 3 ask?";
+      const card = await onboardingDraftFixture({ sourceIds: [photo], userId: user.id });
+      mockSession(user.id);
+
+      const [goalId] = await confirm([
+        {
+          details: { onboardingId: card.id, question },
+          kind: "explain",
+          language: "en",
+          prompt: question,
+          title: "What question 3 asks",
+        },
+      ]);
+
+      await expect(loadExplainGoal(goalId ?? "")).resolves.toMatchObject({
+        question,
+        sourceIds: [photo],
+      });
     });
 
     it("leaves out a choice the learner didn't make on the card", async () => {
@@ -535,8 +558,7 @@ describe(createOnboardingGoals, () => {
     const notes = await uploadFixture(user.id);
     mockSession(user.id);
 
-    const created = await createOnboardingGoals({
-      dailyMinutes: 5,
+    const created = await createPathOnboardingGoals({
       goals: [
         {
           details: { question: "How does mitosis work?" },
@@ -581,9 +603,8 @@ describe(createOnboardingGoals, () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    const refusal = await createOnboardingGoals({
-      dailyMinutes: 15,
-      goals: [learnGoal({})],
+    const refusal = await createPathOnboardingGoals({
+      goals: [{ ...learnGoal({}), kind: "exam" }],
       timeZone: dayAheadZone,
     }).catch((error: unknown) => (isInputRangeError(error) ? error.issues : error));
 

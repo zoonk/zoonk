@@ -4,6 +4,7 @@ import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
 import { type AdminPublicSource } from "@/data/sources/get-source";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
 import { CalendarClockIcon, GraduationCapIcon, ListChecksIcon, UsersIcon } from "lucide-react";
@@ -11,25 +12,24 @@ import { CalendarClockIcon, GraduationCapIcon, ListChecksIcon, UsersIcon } from 
 const SOURCE_LINK_CLASS = `${LINK_CLASS} break-all`;
 
 /** What depends on the source, and when Zoonk looks at it next. */
-export function SourceTotals({ source }: { source: AdminPublicSource }) {
+export async function SourceTotals({ source }: { source: AdminPublicSource }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <div className={STAT_TILES_CLASS}>
       <StatTile
-        detail="Read from it"
         icon={<GraduationCapIcon />}
         title="Exams"
         value={source._count.examBlueprints.toLocaleString("en")}
       />
 
       <StatTile
-        detail="Cite it"
         icon={<ListChecksIcon />}
         title="Practice questions"
         value={source._count.items.toLocaleString("en")}
       />
 
       <StatTile
-        detail="Study from it"
         icon={<UsersIcon />}
         title="Learners"
         value={source._count.learnerSources.toLocaleString("en")}
@@ -40,13 +40,15 @@ export function SourceTotals({ source }: { source: AdminPublicSource }) {
         icon={<CalendarClockIcon />}
         plainValue
         title="Last checked"
-        value={source.fetchedAt ? formatDate(source.fetchedAt) : "Never"}
+        value={source.fetchedAt ? formatDate(source.fetchedAt, { timeZone }) : "Never"}
       />
     </div>
   );
 }
 
-export function SourceChecking({ source }: { source: AdminPublicSource }) {
+export async function SourceChecking({ source }: { source: AdminPublicSource }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminSection title="Checking for changes">
       <DetailFields>
@@ -58,7 +60,7 @@ export function SourceChecking({ source }: { source: AdminPublicSource }) {
           ) : null}
         </DetailField>
         <DetailField label="Last checked" mono={false}>
-          {source.fetchedAt ? formatDateTime(source.fetchedAt) : null}
+          {source.fetchedAt ? formatDateTime(source.fetchedAt, { timeZone }) : null}
         </DetailField>
         <DetailField label="Good until" mono={false}>
           <AdminCheckDate date={source.validUntil} dateTime kind="valid-until" />
@@ -97,7 +99,9 @@ export function SourceText({ source }: { source: AdminPublicSource }) {
   );
 }
 
-export function SourceDetails({ source }: { source: AdminPublicSource }) {
+export async function SourceDetails({ source }: { source: AdminPublicSource }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <>
       <AdminSection title="Details">
@@ -105,10 +109,10 @@ export function SourceDetails({ source }: { source: AdminPublicSource }) {
           <DetailField label="File type">{source.mimeType}</DetailField>
           <DetailField label="Content hash">{source.contentHash}</DetailField>
           <DetailField label="Created" mono={false}>
-            {formatDateTime(source.createdAt)}
+            {formatDateTime(source.createdAt, { timeZone })}
           </DetailField>
           <DetailField label="Updated" mono={false}>
-            {formatDateTime(source.updatedAt)}
+            {formatDateTime(source.updatedAt, { timeZone })}
           </DetailField>
         </DetailFields>
       </AdminSection>

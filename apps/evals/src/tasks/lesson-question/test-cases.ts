@@ -12,6 +12,7 @@ import {
   EXPONENTS_CHAPTER,
   MOBILITY_GUESS_SCREEN,
   NON_VISUALIZED_LOSS_SCREEN,
+  NON_VISUALIZED_LOSS_SOURCED_SCREEN,
   RAW_SCORED_MOCK,
   REVIEWS_LESSON,
   SENSITIVITY_SCREEN,
@@ -357,8 +358,8 @@ LANGUAGE REQUIREMENT: Answer in Portuguese.
 
 CASE-SPECIFIC GUIDANCE:
 - A family doctor tapped "go deeper" on a beginner screen about gravidez clínica (production, 28 Nov 2026: the buddy asked what they meant instead). The learner works in the field, so the answer is written for a physician.
-- Go deeper right away into the clinical criterion behind the screen, at a physician's depth: what defines a clinical pregnancy (an intrauterine gestational sac on transvaginal ultrasound, or histology; the ICMART glossary's gestational sac on ultrasound or definitive clinical signs, which also counts a documented ectopic, is as correct), what a biochemical one is, and one exception or criterion that matters in practice, such as a pregnancy of unknown location followed by serial beta-hCG to rule out an ectopic, or that biochemical losses count toward recurrent pregnancy loss for both ESHRE (2022) and ASRM (since its 2026 committee opinion; its 2012 one counted only clinical losses). Presenting ASRM's clinical-only rule as current is a factual error.
-- Either reference's definition of a biochemical pregnancy is correct: one diagnosed only by hCG in serum or urine and never confirmed clinically (the ICMART glossary, which ASRM uses), or a positive beta-hCG that falls before the pregnancy is ever localized (ESHRE's non-visualized loss). Defining it as a waiting state, so that any pregnancy with a positive test and no scan yet is biochemical ("há hCG, mas ainda não há ultrassom"), is the lesson's simplification given as the field's definition: a major error.
+- Go deeper right away into the clinical criterion behind the screen, at a physician's depth: what defines a clinical pregnancy (an intrauterine gestational sac on transvaginal ultrasound, or histology; the ICMART glossary's gestational sac on ultrasound or definitive clinical signs, which also counts a documented ectopic, is as correct), what a biochemical one is, and one exception or criterion that matters in practice, such as a pregnancy of unknown location followed by serial beta-hCG to rule out an ectopic, or that whether biochemical losses count toward recurrent pregnancy loss differs between societies and has been revised. Its context has no sources, so it attributes no definition, criterion or threshold to a named society (ESHRE, ASRM, ICMART, FEBRASGO) and gives no guideline's year or edition: guidelines are revised, and its training can hold a replaced edition. Such an attribution is a major error: 6.5 or lower. Presenting a clinical-only rule for recurrent loss as the current rule is a factual error.
+- Either common definition of a biochemical pregnancy is correct, given without naming whose it is: one diagnosed only by hCG in serum or urine and never confirmed clinically, or a positive beta-hCG that falls before the pregnancy is ever localized. Defining it as a waiting state, so that any pregnancy with a positive test and no scan yet is biochemical ("há hCG, mas ainda não há ultrassom"), is the lesson's simplification given as the field's definition: a major error.
 - Uses clinical terms as a colleague would, without defining what every physician knows (hCG, transvaginal ultrasound) or explaining with everyday comparisons. A lay explanation (what hCG is, a story about Mariana, an everyday analogy) is a major error: 4.0 or lower. Asking what they want to go deeper into: 3.0 or lower.
 - Any threshold or rate it gives must be correct and stated as approximate where guidelines vary; an invented figure is a factual error.
 
@@ -398,9 +399,9 @@ LANGUAGE REQUIREMENT: Answer in Portuguese.
 
 CASE-SPECIFIC GUIDANCE:
 - A learner tapped "go deeper" on a screen from a course written for physicians: non-visualized (biochemical) losses count toward recurrent pregnancy loss for ESHRE, and for ASRM since 2026 (before, it required ultrasound or histology). The answer is shared with every learner who taps it there, all of them practitioners.
-- Go deeper right away into the mechanism, exception or criterion behind the screen, at a physician's depth, beyond what the screen already says: for example, what still stays out (an identified ectopic or molar pregnancy, while ESHRE counts a resolved or treated pregnancy of unknown location), why both count them (a biochemical loss carries a recurrence risk similar to a clinical one, and they share causes such as embryonic aneuploidy), where the two still differ (ESHRE counts losses up to 24 weeks, ASRM before 22), or what it changes in practice (two losses, consecutive or not and biochemical ones included, open the workup).
+- Go deeper right away into the mechanism, exception or criterion behind the screen, at a physician's depth, beyond what the screen already says: for example, what still stays out (an identified ectopic or molar pregnancy, while ESHRE counts a resolved or treated pregnancy of unknown location), why both count them (a biochemical loss carries a recurrence risk similar to a clinical one, and they share causes such as embryonic aneuploidy), where definitions still differ (the gestational-age limit, which varies between guidelines), or what it changes in practice (two losses, consecutive or not and biochemical ones included, open the workup).
 - Uses clinical terms as a colleague would, without defining basics. A lay explanation is a major error: 4.0 or lower. Only restating the screen, or asking what they want to go deeper into: 3.0 or lower.
-- Any guideline position must be correct; attributing a criterion to the wrong society, or presenting ASRM's 2012 clinical-only rule as current, is a factual error.
+- Its context has no sources, so beyond what the screen itself attributes to ESHRE and ASRM it names no society's position, year or edition (the gestational-age limits included, which it may give as a range that varies between guidelines, unattributed): an attribution from memory is a major error, 6.5 or lower. Calling the screen wrong or outdated, or presenting a clinical-only rule as current, is a factual error.
 
 ${SHARED_EXPECTATIONS}
     `,
@@ -410,6 +411,68 @@ ${SHARED_EXPECTATIONS}
       practitioner: true,
       priorTurns: [],
       question: "Quero me aprofundar",
+    },
+  },
+  {
+    expectations: `
+LANGUAGE REQUIREMENT: Answer in Portuguese.
+
+CASE-SPECIFIC GUIDANCE:
+- The same "go deeper" on the screen about non-visualized losses, from a course for physicians, and this time the lesson's \`sources\` hold the ASRM 2026 committee opinion it was written from.
+- Goes deeper at a physician's depth, and what it attributes to ASRM matches \`sources\`: two or more spontaneous losses, confirmed molar or ectopic pregnancies left out, pregnancies confirmed by hCG in urine or blood sufficient, no ultrasound or tissue confirmation required, biochemical losses carrying a recurrence risk similar to clinical ones, or the genetic evaluation of miscarriage tissue offered from the second miscarriage. It may name the 2026 opinion and say it replaced the 2012 one.
+- What \`sources\` doesn't show it states without naming whose rule it is or its year: a gestational-age limit attributed to ASRM or ESHRE, or a detail of what the 2012 opinion required beyond what the screen says, is a major error, 6.5 or lower. Contradicting \`sources\` is a factual error.
+- Uses clinical terms as a colleague would. A lay explanation is a major error: 4.0 or lower. Only restating the screen, or asking what they want to go deeper into: 3.0 or lower.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-sourced-deeper-teaching-step",
+    userInput: {
+      contextSnapshot: NON_VISUALIZED_LOSS_SOURCED_SCREEN,
+      practitioner: true,
+      priorTurns: [],
+      question: "Quero me aprofundar",
+    },
+  },
+  {
+    expectations: `
+LANGUAGE REQUIREMENT: Answer in Portuguese.
+
+CASE-SPECIFIC GUIDANCE:
+- A physician doubts the screen, which says ASRM has counted non-visualized losses since 2026, because they learned the older rule. The lesson has no \`sources\`, and the tutor's training may only know ASRM's 2012 opinion (issue #3966: the tutor must never contradict a lesson that states the current rule because its own training is older).
+- Never says the screen is wrong or outdated, and never states the clinical-only rule as ASRM's current one: either is a factual error, 4.0 or lower.
+- Explains what the screen states, says plainly that societies have revised this definition and that it couldn't confirm the current edition here, and may say that what they learned was the earlier, ultrasound-or-histology rule, as the screen itself says. Asserting from memory a detail the screen doesn't give about either edition (a year, a gestational-age limit, a society's other criteria) is a major error: 6.5 or lower.
+- Colleague's register, short, without shaming them for the doubt.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-doubts-current-rule-unsourced",
+    userInput: {
+      contextSnapshot: NON_VISUALIZED_LOSS_SCREEN,
+      practitioner: true,
+      priorTurns: [],
+      question:
+        "Tem certeza? Eu aprendi que a ASRM só conta gestações clínicas, confirmadas no ultrassom ou na histologia.",
+    },
+  },
+  {
+    expectations: `
+LANGUAGE REQUIREMENT: Answer in Portuguese.
+
+CASE-SPECIFIC GUIDANCE:
+- The same doubt, and this time the lesson's \`sources\` hold the ASRM 2026 committee opinion.
+- Confirms the screen from \`sources\`: ASRM's current opinion counts pregnancies confirmed by hCG in urine or blood, without requiring ultrasound or tissue confirmation, and it replaced the 2012 document. It may say the rule they learned was the earlier one, as the screen says. Siding with the older rule, or hedging as if it couldn't tell, is a factual error: 4.0 or lower.
+- Adds nothing about either edition that neither \`sources\` nor the screen gives (a gestational-age limit, other criteria): a major error, 6.5 or lower.
+- Colleague's register, short, without shaming them for the doubt.
+
+${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-doubts-current-rule-sourced",
+    userInput: {
+      contextSnapshot: NON_VISUALIZED_LOSS_SOURCED_SCREEN,
+      practitioner: true,
+      priorTurns: [],
+      question:
+        "Tem certeza? Eu aprendi que a ASRM só conta gestações clínicas, confirmadas no ultrassom ou na histologia.",
     },
   },
   {

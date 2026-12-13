@@ -1,38 +1,34 @@
-import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import {
-  type PlacementSkillItems,
-  generatePlacementItems,
-} from "@zoonk/ai/tasks/items/placement-items";
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
-import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
+import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
+import { toPlacementItemBatches } from "@zoonk/core/library/items/placement-item-batches";
+import {
+  type PlacementProvenance,
+  type PlacementQuickFormat,
+  type PlacementSkillBatch,
+  type WriteContext,
+  writePlacementBatch,
+  writePlacementDrawing,
+} from "@zoonk/core/library/items/write-skill-items";
+import { isGoalFocusTestAsking } from "@zoonk/core/lookahead/focus-test-asking";
 import { type PlacementChoice } from "@zoonk/core/lookahead/item-exam";
 import {
   type PlacementItemFormat,
   type PlacementItemPick,
-  type PlacementItemPicks,
-  isTapWorthStoring,
   pickPlacementItemSkills,
 } from "@zoonk/core/lookahead/placement-item-skills";
-import { isGoalInPlacementWeek } from "@zoonk/core/lookahead/placement-week";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import { settle } from "../../_shared/workflow-report";
 import { startPictureChecks } from "../../images/start-picture-checks";
-import { type PlacementSkillWrite, toPlacementItemBatches } from "../placement-item-batches";
 
 const DEFAULT_QUICK_COUNT = 1;
 
-type WriteContext = { analytics?: ContentAnalytics; workflowRunId: string };
-
-type PlacementQuickFormat = PlacementItemPicks["quickFormat"];
-
-type PlacementProvenance = Awaited<ReturnType<typeof generatePlacementItems>>["provenance"];
-
 type PlacementAnalytics = ReturnType<typeof toContentAnalytics>;
 
-export type PlacementSkillBatch = PlacementSkillWrite<PlacementItemPick>[];
+type SourceVersion = ItemGuideline["source"];
 
 /** A multiple-choice tap question is "select all that apply", whose key a blind solve checks. */
 export type CheckedSkillItems = {
@@ -60,6 +56,7 @@ async function storeSkillItems({
   optionCount,
   provenance,
   skill,
+  source,
   tables,
   ...written
 }: SkillItems & {
@@ -67,6 +64,7 @@ async function storeSkillItems({
   optionCount: number | null;
   provenance: PlacementProvenance;
   skill: PlacementItemPick;
+  source: SourceVersion | null;
   tables: ConfirmedDataTable[];
 }): Promise<number> {
   if (written.items.length === 0) {
@@ -82,6 +80,7 @@ async function storeSkillItems({
     optionLanguage: skill.targetLanguage,
     provenance,
     skillId: skill.id,
+    source,
     tables,
   });
 
@@ -96,6 +95,7 @@ async function storePlacementItems({
   provenance,
   quickFormat,
   skill,
+  source,
   tables,
 }: {
   analytics: PlacementAnalytics;
@@ -103,9 +103,10 @@ async function storePlacementItems({
   provenance: PlacementProvenance;
   quickFormat: PlacementQuickFormat;
   skill: PlacementItemPick;
+  source: SourceVersion | null;
   tables: ConfirmedDataTable[];
 }): Promise<boolean> {
-  const shared = { analytics, provenance, skill, tables };
+  const shared = { analytics, provenance, skill, source, tables };
 
   const tapsOf = (format: "matchPairs" | "order") =>
     items.taps.filter((item) => item.format === format);
@@ -181,59 +182,16 @@ export async function pickPlacementBatchesStep({
   };
 }
 
-export type PlacementBatch = WriteContext & {
-  quickFormat: PlacementQuickFormat;
-  skills: PlacementSkillBatch;
-  wait?: CallWait;
-};
-
-/** Null for a batch without skills; otherwise each skill's questions in the batch's order. */
-export async function writePlacementBatchStep({
-  analytics,
-  quickFormat,
-  skills,
-  wait = "soon",
-  workflowRunId,
-}: PlacementBatch): Promise<{
-  items: PlacementSkillItems[];
-  provenance: PlacementProvenance;
-} | null> {
+export async function writePlacementBatchStep(input: Parameters<typeof writePlacementBatch>[0]) {
   "use step";
+  return writePlacementBatch(input);
+}
 
-  const [first] = skills;
-
-  if (!first) {
-    return null;
-  }
-
-  const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
-
-  const { data, provenance } = await generatePlacementItems({
-    analytics: toContentAnalytics({ analytics, scope: first, workflowRunId }),
-    country: first.country,
-    data: tables,
-    examFormat: first.exam,
-    language: first.language,
-    practitioner: first.audience === "practitioner",
-    quickFormat,
-    serviceTier: chooseServiceTier({ wait }),
-    skills: skills.map((skill) => ({
-      description: skill.description,
-      level: skill.level ?? "beginner",
-      name: skill.name,
-      quickCount: skill.quickCount,
-      tapCount: skill.tapCount,
-      usedSituations: skill.usedSituations,
-    })),
-    targetLanguage: first.targetLanguage,
-  });
-
-  const items = data.skills.map(({ quick, taps }) => ({
-    quick: drawGeneratedItems({ items: quick, tables }),
-    taps: drawGeneratedItems({ items: taps, tables }).filter((item) => isTapWorthStoring(item)),
-  }));
-
-  return { items, provenance };
+export async function writePlacementDrawingStep(
+  input: Parameters<typeof writePlacementDrawing>[0],
+) {
+  "use step";
+  return writePlacementDrawing(input);
 }
 
 /** The ids of the skills that got any question stored. */
@@ -243,18 +201,22 @@ export async function storePlacementBatchStep({
   provenance,
   quickFormat,
   skills,
+  source = null,
   workflowRunId,
 }: WriteContext & {
   items: CheckedSkillItems[];
   provenance: PlacementProvenance;
   quickFormat: PlacementQuickFormat;
   skills: PlacementSkillBatch;
+  /** The guideline edition the batch was written from, so a newer one flags its questions. */
+  source?: SourceVersion | null;
 }): Promise<string[]> {
   "use step";
 
   const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
 
-  const stored = await Promise.allSettled(
+  const stored = await settle(
+    "placementItemStores",
     skills.map((skill, index) =>
       storePlacementItems({
         analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),
@@ -262,6 +224,7 @@ export async function storePlacementBatchStep({
         provenance,
         quickFormat,
         skill,
+        source,
         tables,
       }),
     ),
@@ -273,11 +236,8 @@ export async function storePlacementBatchStep({
   });
 }
 
-export async function isGoalInPlacementWeekStep(input: {
-  goalId: string;
-  timeZone: string;
-}): Promise<boolean> {
+export async function isGoalFocusTestAskingStep(goalId: string): Promise<boolean> {
   "use step";
 
-  return isGoalInPlacementWeek(input);
+  return isGoalFocusTestAsking(goalId);
 }

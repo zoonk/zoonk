@@ -12,4 +12,4 @@ async function createFeedback(request: NextRequest) {
   return NextResponse.json({ message: "Feedback received" });
 }
 
-export const POST = withApiErrorBoundary(createFeedback);
+export const POST = withApiErrorBoundary("/v1/feedback", createFeedback);

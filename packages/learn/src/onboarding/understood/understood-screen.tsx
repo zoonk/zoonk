@@ -18,7 +18,6 @@ import { type GoalLimit } from "../onboarding-actions";
 import {
   OnboardingActions,
   OnboardingColumn,
-  OnboardingDescription,
   OnboardingHeading,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
@@ -30,7 +29,6 @@ import { useCardLimit } from "./understood-limit";
 import { useMaterialRow } from "./understood-material-row";
 import { ROW_EDIT_FORM_ID, UnderstoodFactItem, UnderstoodRowItem } from "./understood-row";
 import { UnderstoodWords } from "./understood-words";
-import { useScheduleRow } from "./use-schedule-row";
 import { type EditableField, type UnderstoodRow, useUnderstoodRows } from "./use-understood-rows";
 
 type Field = EditableField["key"];
@@ -71,7 +69,7 @@ function GoalCard({
   callsRequirePlus,
   edited,
   editing,
-  extraRows,
+  children,
   goal,
   onEdit,
   onSave,
@@ -81,7 +79,7 @@ function GoalCard({
   callsRequirePlus: boolean;
   edited: Field | null;
   editing: Field | null;
-  extraRows: UnderstoodRow[];
+  children?: React.ReactNode;
   goal: UnderstoodGoalView;
   onEdit: (field: Field | null) => void;
   onSave: (input: { field: EditableField; value: string }) => Promise<boolean>;
@@ -91,11 +89,10 @@ function GoalCard({
   const countryAsked = useFirstValue(Boolean(goal.draft.targetRegion));
 
   const goalRows = useGoalRows({ callsRequirePlus, countryAsked, goal, timeZone });
-  const rows = [...goalRows, ...extraRows];
 
   return (
     <ul className="flex flex-col [&>li+li]:border-t">
-      {rows.map((row) => (
+      {goalRows.map((row) => (
         <UnderstoodRowItem
           editValue={readEditValue({ draft: goal.draft, row })}
           editing={isField(row, editing)}
@@ -108,6 +105,7 @@ function GoalCard({
           timeZone={timeZone}
         />
       ))}
+      {children}
     </ul>
   );
 }
@@ -191,6 +189,7 @@ export function UnderstoodScreen({
   hasAccount,
   isCreating,
   material,
+  materialEditor,
   onConfirm,
   onRevise,
   onRewrite,
@@ -203,21 +202,20 @@ export function UnderstoodScreen({
   hasAccount: boolean;
   isCreating: boolean;
   material: Pick<OnboardingDraftView, "materialMissing" | "sources">;
+  materialEditor?: React.ReactNode;
   onConfirm: () => void;
   onRevise: (edit: OnboardingDraftEdit) => Promise<boolean>;
   onRewrite: (words: string) => void;
   signUpHref: string;
 }) {
   const t = useExtracted();
-  const scheduleRow = useScheduleRow();
   const materialRow = useMaterialRow();
   const [editing, setEditing] = useState<FieldEdit | null>(null);
   const [edited, setEdited] = useState<FieldEdit | null>(null);
   const [rewriting, setRewriting] = useState(false);
   const [isSaving, startSaving] = useTransition();
   const fixButtonRef = useRef<HTMLButtonElement>(null);
-  const schedule = scheduleRow(draft.schedule, draft.minutesSaid);
-  const firstGoalRows = [materialRow(material), schedule].filter((row) => row !== null);
+  const sources = materialRow(material);
   const { cardError, plusLimit } = useCardLimit({ draft, error, goalLimit, hasAccount });
 
   const edit = (next: FieldEdit | null) => {
@@ -258,9 +256,6 @@ export function UnderstoodScreen({
 
       <OnboardingHeading>
         <OnboardingTitle>{t("Here's what we understood")}</OnboardingTitle>
-        {draft.goals.length > 1 && (
-          <OnboardingDescription>{t("These goals share your daily time.")}</OnboardingDescription>
-        )}
       </OnboardingHeading>
 
       {draft.goals.map((understood, index) => (
@@ -268,7 +263,6 @@ export function UnderstoodScreen({
           callsRequirePlus={draft.callsRequirePlus}
           edited={edited?.goal === index ? edited.field : null}
           editing={editing?.goal === index ? editing.field : null}
-          extraRows={index === 0 ? firstGoalRows : []}
           goal={understood}
           // oxlint-disable-next-line react/no-array-index-key -- A goal's place is its identity on the card; its title can change.
           key={index}
@@ -276,7 +270,13 @@ export function UnderstoodScreen({
           onSave={({ field, value }) => onRevise(toDraftEdit({ field, goal: index, value }))}
           startSaving={startSaving}
           timeZone={draft.timeZone}
-        />
+        >
+          {index === 0 && sources && (
+            <UnderstoodFactItem row={sources}>
+              {sources.warning && !editing && !rewriting && materialEditor}
+            </UnderstoodFactItem>
+          )}
+        </GoalCard>
       ))}
 
       {draft.lockedGoals.length > 0 && (

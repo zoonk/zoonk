@@ -3,6 +3,7 @@ import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { ProvenanceFields } from "@/components/provenance";
 import { type AdminMediaAsset } from "@/data/media/get-media";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
@@ -31,7 +32,9 @@ export function MediaWrittenBy({ asset }: { asset: AdminMediaAsset }) {
   );
 }
 
-export function MediaDetails({ asset }: { asset: AdminMediaAsset }) {
+export async function MediaDetails({ asset }: { asset: AdminMediaAsset }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminSection title="Details">
       <DetailFields>
@@ -63,7 +66,7 @@ export function MediaDetails({ asset }: { asset: AdminMediaAsset }) {
           )}
         </DetailField>
         <DetailField label="Created" mono={false}>
-          {formatDateTime(asset.createdAt)}
+          {formatDateTime(asset.createdAt, { timeZone })}
         </DetailField>
       </DetailFields>
     </AdminSection>

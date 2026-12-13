@@ -691,45 +691,19 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(calls.list, 2)
   }
 
-  func testReviewDropsMissingMapsWithoutDroppingFailedReads() {
-    let first = MindMapCard.chapter(chapterId: "first")
-    let missing = MindMapCard.lesson(chapterId: "missing", lessonId: "one")
-    let alsoMissing = MindMapCard.lesson(chapterId: "missing", lessonId: "two")
-    let retry = MindMapCard.lesson(chapterId: "retry", lessonId: "three")
-    let cards = [first, missing, alsoMissing, retry]
-    let unavailable = MindMapDeck.unavailable(
-      in: cards, lessons: ["missing": .failed(.notFound), "retry": .failed(.network)])
-
-    let remaining = MindMapDeck.remaining(in: cards, afterDropping: unavailable, at: missing)
-    XCTAssertEqual(remaining.cards, [first, retry])
-    XCTAssertEqual(remaining.current, retry)
-  }
-
-  func testReviewKeepsItsMapOrFallsBackWhenTheLastMapDisappears() {
-    let first = MindMapCard.lesson(chapterId: "first", lessonId: "one")
-    let current = MindMapCard.lesson(chapterId: "current", lessonId: "two")
-    let cards = [first, current]
-
-    XCTAssertEqual(
-      MindMapDeck.remaining(in: cards, afterDropping: [first], at: current).current, current)
-    XCTAssertEqual(
-      MindMapDeck.remaining(in: cards, afterDropping: [current], at: current).current, first)
-    XCTAssertNil(MindMapDeck.remaining(in: cards, afterDropping: Set(cards), at: current).current)
-  }
-
   func testAPlaceInADeckIsEachLearnersAndEachTabs() throws {
     let defaults = try XCTUnwrap(UserDefaults(suiteName: "MindMapPositionsTests"))
     defaults.removePersistentDomain(forName: "MindMapPositionsTests")
     let positions = MindMapPositions(defaults: defaults)
     let place = MindMapPosition(chapterId: "c2", key: MindMapKey(kind: .lesson, targetId: "l3"))
 
-    positions.save(place, userId: "ana", goalId: "goal", source: .library(.lessons))
+    positions.save(place, userId: "ana", goalId: "goal", tab: .lessons)
 
     XCTAssertEqual(
-      positions.position(userId: "ana", goalId: "goal", source: .library(.lessons)), place)
-    XCTAssertNil(positions.position(userId: "ana", goalId: "goal", source: .library(.saved)))
-    XCTAssertNil(positions.position(userId: "bia", goalId: "goal", source: .library(.lessons)))
-    XCTAssertNil(positions.position(userId: "ana", goalId: "other", source: .library(.lessons)))
+      positions.position(userId: "ana", goalId: "goal", tab: .lessons), place)
+    XCTAssertNil(positions.position(userId: "ana", goalId: "goal", tab: .saved))
+    XCTAssertNil(positions.position(userId: "bia", goalId: "goal", tab: .lessons))
+    XCTAssertNil(positions.position(userId: "ana", goalId: "other", tab: .lessons))
   }
 
   func testARowOnlyRefusalCantEraseThePagesStop() async {
@@ -888,6 +862,7 @@ final class MindMapsStoreTests: XCTestCase {
     try show(
       MindMapsScreen()
         .environment(store)
+        .environment(OwnMindMapsStore(api: NoOwnMindMaps(), cache: cache))
         .environment(learner)
         .environment(session)
         .environment(AppRouter())
@@ -1217,15 +1192,15 @@ private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
       buddy: BuddyLook(), buddyName: nil,
       goals: [
         LearnerGoal(
-          dailyMinutes: 15, id: "goal", kind: .learn, language: "en", status: .active,
+          id: "goal", kind: .learn, language: "en", status: .active,
           targetDate: nil, displayName: "Finance", title: "Finance")
       ],
       identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
       level: nil, nextChangeAt: .distantFuture,
       places: LearnerPlaces(
-        certificates: false, completedLessons: false, exam: false, mindMaps: true,
-        readyMistakes: 0, savedLessons: false, speaking: false),
-      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo", todayBlocksLeft: nil)
+        certificates: false, exam: false, lessons: false, mindMaps: true,
+        readyMistakes: 0, speaking: false),
+      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo")
   }
 
   func switchGoal(token: String, goalID: String) async throws {}
@@ -1245,4 +1220,28 @@ private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
   }
   func retryRebuild(token: String, goalID: String) async throws {}
   func setAudience(token: String, goalID: String, audience: String) async throws {}
+}
+
+/// A learner who made no maps of their own.
+private struct NoOwnMindMaps: OwnMindMapsAPIClient {
+  func list(token: String) async throws -> OwnMindMapList { OwnMindMapList(mindMaps: []) }
+  func map(token: String, id: String) async throws -> OwnMindMap { throw APIError.notFound }
+  func make(token: String, clientKey: String, words: String?, sourceIds: [String]) async throws
+    -> MindMapMakeAnswer
+  { throw APIError.unavailable }
+  func retry(token: String, id: String, clientKey: String) async throws -> MindMapMakeAnswer {
+    throw APIError.unavailable
+  }
+  func delete(token: String, id: String) async throws {}
+  func share(token: String, id: String) async throws -> MindMapShare { throw APIError.notFound }
+  func stopSharing(token: String, id: String) async throws {}
+  func publicMap(token: String?, slug: String) async throws -> PublicMindMap {
+    throw APIError.notFound
+  }
+  func save(token: String, slug: String) async throws -> OwnMindMap { throw APIError.notFound }
+  func librarySave(token: String, slug: String) async throws -> LibraryMindMapSave {
+    LibraryMindMapSave(mindMapID: nil)
+  }
+  func sharedMap(code: String) async throws -> SharedMindMap { throw APIError.notFound }
+  func sharedPicture(code: String) -> URL { URL(string: "https://api.zoonk.test")! }
 }

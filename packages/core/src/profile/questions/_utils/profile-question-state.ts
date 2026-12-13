@@ -10,13 +10,15 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeProfileAnswer, reconcileToolAnswer } from "../profile-answer-normalization";
 import { normalizeProfileFavorites, splitProfileFavorites } from "../profile-favorites";
 import {
-  PROFILE_QUESTIONS,
-  PROFILE_QUESTION_VERSIONS,
   type ProfileAnswerInput,
   type ProfileQuestionView,
-  getProfileSteps,
   profileAnswerInputSchema,
 } from "../profile-question-contract";
+import {
+  PROFILE_QUESTIONS,
+  PROFILE_QUESTION_VERSIONS,
+  getProfileSteps,
+} from "../profile-question-rules";
 import { getProfileQuestionOptions } from "./profile-question-options";
 
 type Client = Pick<

@@ -1,4 +1,4 @@
-import { type PlanGraph, type PlanGraphSkill } from "../../plans/planner/plan-state";
+import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
 export type PlannedSkillGraph = Omit<GoalSkillGraph, "extraSkills" | "skills"> & {

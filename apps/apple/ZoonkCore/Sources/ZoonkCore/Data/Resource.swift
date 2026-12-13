@@ -5,6 +5,9 @@ import Observation
 public protocol CachedResource: AnyObject, Sendable {
   var audience: ResourceAudience { get }
   var domains: Set<DataDomain> { get }
+  /// How many reads failed with nothing to show instead, not counting an offline device's or a
+  /// missing resource's.
+  var failedReads: Int { get }
   func load() async
   func show() async
   func prepare() async
@@ -24,6 +27,7 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
   public private(set) var isRefreshing = false
   private var storedState = LoadState<Value>.idle
   private var refreshError: APIError?
+  public private(set) var failedReads = 0
 
   public let audience: ResourceAudience
   public let domains: Set<DataDomain>
@@ -333,6 +337,7 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
       storedState = .failed(.network)
     case .unavailable where !storedState.hasContent:
       storedState = .failed(.unavailable)
+      failedReads += 1
     case .network, .unavailable:
       break
     }

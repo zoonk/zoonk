@@ -13,7 +13,7 @@ import {
   choiceBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
 import { repairNoticePlan } from "../../plans/notice-plan-change";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { examStructureSchema } from "../exams/blueprint-contract";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { addCoveredExamSkills } from "./_test-utils/covered-exam-skills";

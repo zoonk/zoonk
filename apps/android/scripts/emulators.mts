@@ -3,14 +3,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import path from "node:path";
+import { parseElapsedMs } from "../../../scripts/dev/process-time.mts";
 
 /** Long enough for any pause in someone's work; an emulator left this long belongs to a task that ended. */
 const IDLE_EMULATOR_MS = 2 * 60 * 60 * 1000;
 
 const SECOND_MS = 1000;
-const MINUTE_S = 60;
-const HOUR_S = 60 * MINUTE_S;
-const DAY_S = 24 * HOUR_S;
+const HOUR_S = 60 * 60;
 
 const COMMAND_TIMEOUT_MS = 10_000;
 
@@ -74,24 +73,6 @@ export function getGuestIdleMs({
   ].map((match) => Number(match.groups?.seconds) * SECOND_MS);
 
   return Math.min(...touched, ...opened);
-}
-
-/** Reads `ps -o etime`, which is `[[days-]hours:]minutes:seconds`. */
-export function parseElapsedMs(elapsed: string): number | undefined {
-  const groups = /^(?:(?:(?<days>\d+)-)?(?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)$/u.exec(
-    elapsed.trim(),
-  )?.groups;
-
-  if (!groups) {
-    return undefined;
-  }
-
-  const { days = "0", hours = "0", minutes = "0", seconds = "0" } = groups;
-
-  return (
-    (Number(days) * DAY_S + Number(hours) * HOUR_S + Number(minutes) * MINUTE_S + Number(seconds)) *
-    SECOND_MS
-  );
 }
 
 function run(command: string, args: string[]): string | undefined {

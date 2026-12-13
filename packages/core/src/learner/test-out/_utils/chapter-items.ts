@@ -1,4 +1,5 @@
 import "server-only";
+import { type TransactionClient } from "@zoonk/db";
 import { type GoalSkillNode } from "../../_utils/goal-skill-graph";
 import { loadPlacementItems } from "../../placement/_utils/placement-bank-items";
 import { loadSeenPlacementItems } from "../../placement/_utils/placement-evidence";
@@ -59,15 +60,17 @@ export function getChapterTestOutSkills({
 export async function loadSkillItems({
   examBlueprintId,
   skillIds,
+  tx,
   userId,
 }: {
   examBlueprintId: string | null;
   skillIds: readonly string[];
+  tx?: TransactionClient;
   userId: string;
 }) {
-  const items = await loadPlacementItems({ examBlueprintId, skillIds: [...skillIds] });
+  const items = await loadPlacementItems({ examBlueprintId, skillIds: [...skillIds], tx });
 
-  const seen = await loadSeenPlacementItems({ itemIds: items.map((item) => item.id), userId });
+  const seen = await loadSeenPlacementItems({ itemIds: items.map((item) => item.id), tx, userId });
 
   return items.map((item) => ({ ...item, seen: seen.has(item.id) }));
 }

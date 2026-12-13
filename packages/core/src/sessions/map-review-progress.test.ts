@@ -16,7 +16,7 @@ describe("finishing a mind map review", () => {
     const [user, chapter] = await Promise.all([userFixture(), libraryChapterFixture()]);
     const startedAt = new Date(Date.now() - FIVE_MINUTES_MS);
 
-    const session = await studySessionFixture({ startedAt, status: "active", userId: user.id });
+    const session = await studySessionFixture({ startedAt, userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",

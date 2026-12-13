@@ -34,7 +34,7 @@ class MatchBoardState internal constructor(
     private val count: Int,
     private val goesWith: State<((left: Int, right: Int) -> Boolean)?>,
     private val name: State<(MatchSpot) -> String>,
-    private val why: State<(MatchTry) -> String?>,
+    private val why: State<(MatchTry, MatchSide) -> String?>,
     private val haptics: HapticFeedback,
     private val resources: Resources,
 ) {
@@ -43,7 +43,7 @@ class MatchBoardState internal constructor(
     var announcement by mutableStateOf("")
         private set
 
-    /** The last try while it was a wrong one, until a pair is made; a screen that says why shows it this long. */
+    /** A wrong try's note stays until the next tap or drop. */
     val lastMiss: MatchTry? get() = work.missed
 
     /** Whether the board checks each pair as it's made. */
@@ -100,7 +100,7 @@ class MatchBoardState internal constructor(
     private fun missed(miss: MatchTry) {
         haptics.performHapticFeedback(HapticFeedbackType.Reject)
         val line = say(miss) { left, right -> resources.getString(R.string.questions_match_not_a_pair, left, right) }
-        announcement = listOfNotNull(line, why.value(miss)).joinSentences()
+        announcement = listOfNotNull(line, work.picked?.let { why.value(miss, it.side) }).joinSentences()
     }
 
     fun drop() {
@@ -127,7 +127,7 @@ fun rememberMatchBoardState(
     goesWith: ((left: Int, right: Int) -> Boolean)?,
     name: (MatchSpot) -> String,
     vararg keys: Any?,
-    why: (MatchTry) -> String? = { null },
+    why: (MatchTry, MatchSide) -> String? = { _, _ -> null },
     initial: () -> MatchWork = { MatchWork() },
 ): MatchBoardState {
     val work = rememberSaveable(*keys, stateSaver = MatchWorkSaver) { mutableStateOf(initial()) }

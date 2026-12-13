@@ -7,7 +7,9 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { describe, expect, it } from "vitest";
+import { cacheTag } from "next/cache";
+import { describe, expect, it, vi } from "vitest";
+import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { getLessonFit } from "./get-lesson-fit";
 
 async function createTwoChapterCourse() {
@@ -40,6 +42,9 @@ describe(getLessonFit, () => {
     await expect(getLessonFit({ lessonId: firstLesson.id })).resolves.toMatchObject({
       course: { chapterCount: 2, id: course.id, minutes: 9, startChapterId: null },
     });
+
+    // A lesson split expires the course's curriculum, so its minutes expire with it.
+    expect(vi.mocked(cacheTag).mock.calls.flat()).toContain(getCourseCurriculumCacheTag(course.id));
   });
 
   it("starts the course at a later chapter after a lesson in it", async () => {

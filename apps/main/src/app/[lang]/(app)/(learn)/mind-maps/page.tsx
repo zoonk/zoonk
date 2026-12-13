@@ -3,7 +3,9 @@ import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
-import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
+import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
+import { listOwnMindMaps } from "@zoonk/core/mind-maps/own-mind-maps";
+import { getSession } from "@zoonk/core/users/get-session";
 import {
   MEASURED_CLASS,
   PAGE_COLUMN_CLASS,
@@ -19,7 +21,7 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { LearnNoGoal } from "../_components/learn-no-goal";
 import { LearnNotFound } from "../_components/learn-not-found";
-import { MindMapsClient } from "./mind-maps-client";
+import { MindMapsClient, OwnMindMapsClient } from "./mind-maps-client";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -27,9 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function MindMapsBody() {
-  const goal = await getCurrentGoal();
+  const [goal, session] = await Promise.all([getCurrentGoal(), getSession()]);
 
-  if (!goal) {
+  if (!session) {
     const t = await getExtracted();
 
     return (
@@ -42,12 +44,19 @@ async function MindMapsBody() {
     );
   }
 
-  const [result, allowance] = await Promise.all([
-    listGoalMindMaps({ goalId: goal.id }),
+  const [result, allowance, own] = await Promise.all([
+    goal ? listGoalMindMaps({ goalId: goal.id }) : null,
     getAllowance(),
+    listOwnMindMaps(),
   ]);
 
-  if (result.status !== "ready") {
+  const ownMaps = own.status === "ready" ? own.mindMaps : [];
+
+  if (!goal || !hasChapterMindMaps(goal.kind)) {
+    return <OwnMindMapsClient listed maps={ownMaps} />;
+  }
+
+  if (result?.status !== "ready") {
     return (
       <NotFoundPage>
         <LearnNotFound />
@@ -59,8 +68,9 @@ async function MindMapsBody() {
     // A switch of goal on this page starts its lists over: rows kept for one goal never show in another.
     <MindMapsClient
       key={goal.id}
-      listed={hasMindMapsPage(goal.kind)}
+      listed
       mindMaps={toMindMapsPage(result.mindMaps)}
+      own={ownMaps}
       tier={allowance?.tier ?? "free"}
     />
   );

@@ -1,7 +1,4 @@
-import {
-  FeaturesIndexPage,
-  getFeaturesIndexMetadata,
-} from "@/components/marketing/marketing-index";
+import { FeaturesIndexPage, getFeaturesIndexMetadata } from "@/components/marketing/features-index";
 
 export const ensureStatic = "navigation";
 
