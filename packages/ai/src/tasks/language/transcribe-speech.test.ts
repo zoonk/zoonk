@@ -1,3 +1,4 @@
+import { detectMediaType } from "@ai-sdk/provider-utils";
 import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
 import { transcribe } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +16,29 @@ vi.mock("ai", async (importOriginal) => {
 });
 
 const AUDIO = new Uint8Array([1, 2, 3]);
+
+/** Three Opus packets. WebM rounds their 6.5 ms encoder delay to a -7 ms first timestamp. */
+const TONE = Uint8Array.from(
+  Buffer.from(
+    "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwH/////////EU2bdKtNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIG7TbuMU6uEElTDZ1OsggEt7AEAAAAAAABoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmlSrXsYMPQkBNgIRMYXZmV0GETGF2ZhZUrmvtrgEAAAAAAABk14EBc8WIAAAAAAAAAAGcgQAitZyDdW5kiIEAhoZBX09QVVNWqoNjLqBWu4QExLQAg4ECI+ODhAExLQDhkZ+BAbWIQOdwAAAAAABiZIEQY6KTT3B1c0hlYWQBATgBgLsAAAAAABJUw2etc3OqY8CLY8WIAAAAAAAAAAFnyJlFo4dFTkNPREVSRIeMTGF2YyBsaWJvcHVzH0O2dUCc54EAo7aBAACASIIut2xWt/QAAeXNngFGUIWXtzyTyRdZwxGaQd8AnvLXOrYji9/f7ABDXS1wlpp/VmSjqYEAFYBIpIhXrJiFA1wmCZMxJ/E6Sew3zKC9w+kbkzg5GqXIpP7pdWvgoLShqYEAKQBInKwPUf2xwoj44FOgVSWoJetzHyYQpeueta02WnnHUz1FftaOm4ERdaKDNWfg",
+    "base64",
+  ),
+);
+
+async function opusRecording(bytes: Uint8Array) {
+  const { BufferSource, EncodedPacketSink, Input, OGG, WEBM } = await import("mediabunny");
+  using input = new Input({ formats: [WEBM, OGG], source: new BufferSource(bytes) });
+  const track = await input.getPrimaryAudioTrack();
+
+  if (!track) {
+    throw new Error("Missing recording");
+  }
+
+  const packets = await Array.fromAsync(new EncodedPacketSink(track).packets());
+  const config = await track.getDecoderConfig();
+
+  return { header: config?.description, packets: packets.map((packet) => packet.data) };
+}
 
 function heard(
   text: string,
@@ -45,7 +69,7 @@ describe(transcribeSpeech, () => {
     expect(triedModels()).toStrictEqual(["gateway:openai/gpt-transcribe"]);
 
     expect(vi.mocked(transcribe).mock.calls[0]?.[0].providerOptions).toStrictEqual({
-      azure: { locales: ["pt"] },
+      azure: { locales: ["pt"], transcribeStyle: "verbatim" },
       gateway: { disallowPromptTraining: true },
       google: { languageCodes: ["pt"] },
       openai: { language: "pt", prompt: expect.stringContaining("Never correct them") },
@@ -56,6 +80,33 @@ describe(transcribeSpeech, () => {
       provider: "openai",
       requestedModel: "openai/gpt-transcribe",
     });
+  });
+
+  it("sends MAI the browser's complete Opus recording in Ogg with a verbatim locale hint", async () => {
+    vi.mocked(transcribe).mockResolvedValueOnce(heard("O apartamento ainda estar disponível?"));
+    const model = "microsoft/mai-transcribe-2.5";
+
+    const result = await transcribeSpeech({ audio: TONE, language: "pt-BR", model });
+
+    const request = vi.mocked(transcribe).mock.calls[0]?.[0];
+
+    if (!(request?.audio instanceof Uint8Array)) {
+      throw new TypeError("Expected audio bytes");
+    }
+
+    expect(detectMediaType({ data: request.audio })).toBe("audio/ogg");
+
+    const [original, sent] = await Promise.all([opusRecording(TONE), opusRecording(request.audio)]);
+
+    expect(sent).toStrictEqual(original);
+
+    expect(request.providerOptions).toMatchObject({
+      azure: { locales: ["pt"], transcribeStyle: "verbatim" },
+      gateway: { disallowPromptTraining: true },
+    });
+
+    expect(result.data.text).toBe("O apartamento ainda estar disponível?");
+    expect(result.provenance).toMatchObject({ model, requestedModel: model });
   });
 
   it("prices the audio by length and records the credential the gateway used", async () => {
