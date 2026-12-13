@@ -11,14 +11,8 @@
     <string name="player_idea_position">Idea %1$s of %2$s</string>
     <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">Example</string>
-    <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
+    <!-- Heading above the ideas on a lesson's opening screen. -->
     <string name="player_opening_map_title">What you\'ll learn in this lesson</string>
-    <!-- Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers. -->
-    <string name="player_opening_map_hint">Tap an idea to see what it covers</string>
-    <!-- For TalkBack: a numbered idea on the opening map of the lesson's ideas. -->
-    <string name="player_opening_map_idea">Idea %1$s</string>
-    <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
-    <string name="player_opening_map_show">See what it covers</string>
     <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">I didn\'t get this</string>
     <string name="player_progress">Lesson progress</string>

@@ -3057,17 +3057,11 @@ msgctxt "CCQ4rY"
 msgid "Idea {current} of {total}"
 msgstr "{current}번째 개념 (총 {total}개)"
 
-#. Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach.
+#. Heading above the ideas on a lesson's opening screen.
 #: src/lesson/_components/opening-map.tsx
 msgctxt "K3OgeW"
 msgid "What you'll learn in this lesson"
 msgstr "이 레슨에서 배울 내용"
-
-#. Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.
-#: src/lesson/_components/opening-map.tsx
-msgctxt "twXJ5H"
-msgid "Tap an idea to see what it covers"
-msgstr "개념을 눌러 어떤 내용을 다루는지 확인해 보세요"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"

@@ -2,48 +2,42 @@
 
 import { type LessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@zoonk/ui/components/popover";
+  LIST_ROW_INTERACTIVE_CLASS,
+  ListGroup,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  FoldChevron,
+} from "@zoonk/ui/components/collapsible";
+import { useEscapeCancel } from "@zoonk/ui/hooks/use-keyboard";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type IdeaSlot, getIdeaSlots, getSlotRows } from "../_utils/idea-slots";
+import { useState } from "react";
 import { LessonIconImage } from "./lesson-icon";
 
 type MapIdea = LessonMap["ideas"][number];
 
-const COLUMN_GAP = 92;
-const ROW_GAP = 80;
-const NODE = 64;
-
-type Point = { x: number; y: number };
-
-function toPercent({ point, size }: { point: Point; size: Point }) {
-  return {
-    left: `${String((point.x / size.x) * 100)}%`,
-    top: `${String((point.y / size.y) * 100)}%`,
-  };
-}
-
 function OpeningMapIdea({
-  about,
   idea,
   number,
-  position,
+  onOpenChange,
+  open,
   total,
 }: {
-  about: string;
   idea: MapIdea;
   number: number;
-  position: React.CSSProperties;
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
   total: number;
 }) {
   const t = useExtracted();
 
-  const ideaOfTotal = t({
+  const position = t({
     description:
       "Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'.",
     message: "Idea {current} of {total}",
@@ -51,133 +45,67 @@ function OpeningMapIdea({
   });
 
   return (
-    <Popover>
-      <PopoverTrigger
-        aria-label={ideaOfTotal}
-        className="bg-background border-input hover:border-foreground/30 focus-visible:border-ring focus-visible:ring-ring/50 data-popup-open:bg-selected-tint data-held:bg-selected-tint contrast-more:border-foreground contrast-more:data-popup-open:border-foreground absolute grid size-16 -translate-1/2 place-items-center rounded-full border-2 border-dashed transition-colors outline-none focus-visible:ring-[3px] data-popup-open:border-transparent"
-        data-slot="opening-map-idea"
-        style={position}
+    <Collapsible onOpenChange={onOpenChange} open={open}>
+      <CollapsibleTrigger
+        className={cn(LIST_ROW_INTERACTIVE_CLASS, "min-h-12 @max-[16rem]/ideas:gap-2")}
       >
-        {idea.icon ? (
-          <LessonIconImage className="size-11" icon={idea.icon} size={44} />
-        ) : (
-          <span aria-hidden="true" className="text-muted-foreground font-mono text-lg tabular-nums">
-            {number}
-          </span>
-        )}
+        <ListRowLeading
+          aria-hidden="true"
+          className="bg-muted size-8 rounded-full font-mono text-sm tabular-nums @max-[16rem]/ideas:size-5"
+        >
+          {number}
+        </ListRowLeading>
+        <ListRowContent>
+          <ListRowTitle>{idea.label ?? position}</ListRowTitle>
+          {idea.label && <span className="sr-only">{position}</span>}
+        </ListRowContent>
         {idea.icon && (
-          <span
-            aria-hidden="true"
-            className="bg-muted text-muted-foreground absolute -inset-s-1 -top-1 grid size-6 place-items-center rounded-full font-mono text-xs tabular-nums"
-          >
-            {number}
-          </span>
+          <LessonIconImage
+            className="hidden size-8 self-center @[16rem]/ideas:block"
+            icon={idea.icon}
+            size={32}
+          />
         )}
-      </PopoverTrigger>
-
-      <PopoverContent backdrop={false} className="w-64 max-w-(--available-width)">
-        <PopoverHeader>
-          <PopoverTitle className="wrap-break-word">{idea.label ?? ideaOfTotal}</PopoverTitle>
-          <PopoverDescription className="leading-snug">{about}</PopoverDescription>
-        </PopoverHeader>
-      </PopoverContent>
-    </Popover>
+        <FoldChevron />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <p className="text-muted-foreground pb-4 text-sm wrap-anywhere @[16rem]/ideas:ps-11">
+          {idea.about}
+        </p>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
-function toPoint({ center, slot }: { center: Point; slot: IdeaSlot }): Point {
-  return { x: center.x + slot.column * COLUMN_GAP, y: center.y + slot.row * ROW_GAP };
-}
-
-/** Shown only once tagging wrote every idea's `about` line, which says what it covers without its answer. */
 export function OpeningMap({ ideas }: { ideas: readonly MapIdea[] }) {
   const t = useExtracted();
-  const abouts = ideas.map((idea) => idea.about);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  useEscapeCancel(() => setExpanded(null), { enabled: expanded !== null });
 
-  if (abouts.some((about) => !about)) {
+  if (ideas.some((idea) => !idea.about?.trim())) {
     return null;
   }
 
-  const slots = getIdeaSlots(ideas.length);
-  const rows = getSlotRows(slots);
-  const size = { x: COLUMN_GAP * 2 + NODE, y: (rows.last - rows.first) * ROW_GAP + NODE };
-  const center = { x: size.x / 2, y: -rows.first * ROW_GAP + NODE / 2 };
-  const points = slots.map((slot) => toPoint({ center, slot }));
-
   return (
-    <figure
-      className="flex w-full flex-col items-center gap-4 pt-2 sm:my-auto lg:pt-8"
-      data-slot="opening-map"
-    >
-      <div
-        className="relative w-full"
-        style={{ aspectRatio: `${String(size.x)} / ${String(size.y)}`, maxWidth: size.x }}
-      >
-        <svg
-          aria-hidden="true"
-          className="text-input contrast-more:text-foreground absolute inset-0 size-full"
-          viewBox={`0 0 ${String(size.x)} ${String(size.y)}`}
-        >
-          {points.map((point, index) => {
-            const key = `line-${index}`;
-
-            return (
-              <line
-                key={key}
-                stroke="currentColor"
-                strokeDasharray="4 4"
-                strokeWidth={1.5}
-                x1={center.x}
-                x2={point.x}
-                y1={center.y}
-                y2={point.y}
-              />
-            );
-          })}
-        </svg>
-
-        <span
-          aria-hidden="true"
-          className="bg-foreground/20 contrast-more:bg-foreground absolute size-2.5 -translate-1/2 rounded-full"
-          style={toPercent({ point: center, size })}
-        />
-
-        {ideas.map((idea, index) => {
-          const point = points[index];
-          const about = abouts[index];
-
-          return (
-            point &&
-            about && (
-              <OpeningMapIdea
-                about={about}
-                idea={idea}
-                key={idea.text}
-                number={index + 1}
-                position={toPercent({ point, size })}
-                total={ideas.length}
-              />
-            )
-          );
+    <section className="@container/ideas flex w-full flex-col gap-2" data-slot="opening-map">
+      <h2 className="text-base font-semibold">
+        {t({
+          description: "Heading above the ideas on a lesson's opening screen.",
+          message: "What you'll learn in this lesson",
         })}
-      </div>
-
-      <figcaption className="flex flex-col items-center gap-0.5 text-center text-sm">
-        <span className="text-foreground font-medium">
-          {t({
-            description:
-              "Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach.",
-            message: "What you'll learn in this lesson",
-          })}
-        </span>
-        <span className="text-muted-foreground">
-          {t({
-            description:
-              "Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers.",
-            message: "Tap an idea to see what it covers",
-          })}
-        </span>
-      </figcaption>
-    </figure>
+      </h2>
+      <ListGroup>
+        {ideas.map((idea, index) => (
+          <OpeningMapIdea
+            idea={idea}
+            key={idea.text}
+            number={index + 1}
+            onOpenChange={(open) => setExpanded(open ? index : null)}
+            open={expanded === index}
+            total={ideas.length}
+          />
+        ))}
+      </ListGroup>
+    </section>
   );
 }

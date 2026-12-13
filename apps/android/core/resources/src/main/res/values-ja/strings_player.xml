@@ -112,9 +112,6 @@
   "player_offer_taking_time": "07a7964ad76bc6785c1b40101010a1207321f1ef158c395b4afbab1203e6ffee",
   "player_open_failed": "1e5b88b39dcf0baaf3a9c086b52b33fe848624e2d3baf8f9b7a64a6ab7d7ba6d",
   "player_opening_lesson": "93a1a95fac960dea805841cba36cb2798df9781534e7671fe01312cfc0be691a",
-  "player_opening_map_hint": "962f86521870ac20e071fd42dbdc7fc11c8896fb135204d625b98188658f2a33",
-  "player_opening_map_idea": "40f6c1aa9f29849073cb09f7ac60b28ccab29be0355e61926a52f0600711c893",
-  "player_opening_map_show": "fbf3228b7bbebe65741b778352f356f3959fef8191c9ca0b6eae38c62452bcf3",
   "player_opening_map_title": "ec9fab07c0ae90571effdbe4fe1f88db73e588904903092d0c71bec32e76af8c",
   "player_part_of": "518d25a23829ae2574e885a4a260be68744f9e586691ea2b2664a7572d454f66",
   "player_phase_draw": "3fd99af78b49241cd98725ab49e373822c31ec25fafeefe5de17a162718b1700",
@@ -193,14 +190,8 @@
     <string name="player_idea_position">ポイント%1$s/%2$s</string>
     <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">例</string>
-    <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
+    <!-- Heading above the ideas on a lesson's opening screen. -->
     <string name="player_opening_map_title">このレッスンで学ぶこと</string>
-    <!-- Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers. -->
-    <string name="player_opening_map_hint">ポイントをタップすると学ぶ内容がわかります</string>
-    <!-- For TalkBack: a numbered idea on the opening map of the lesson's ideas. -->
-    <string name="player_opening_map_idea">ポイント%1$s</string>
-    <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
-    <string name="player_opening_map_show">内容を見る</string>
     <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">よくわからない</string>
     <string name="player_progress">レッスンの進み具合</string>

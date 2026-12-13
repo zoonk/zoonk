@@ -81,7 +81,7 @@ fun LessonMapView(
 }
 
 /**
- * The lesson's title in the middle and its ideas in the opening map's places, each joined to the
+ * The lesson's title in the middle and its ideas in reading order, each joined to the
  * title by a branch, where two cards fit side by side at the text's size (main's 22rem); one column
  * under the title where they don't. TalkBack reads the title, then the ideas in order.
  */

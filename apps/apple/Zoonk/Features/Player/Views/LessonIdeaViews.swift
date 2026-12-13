@@ -110,184 +110,68 @@ private struct LessonIdeaMiniMap: View {
   }
 }
 
-/// A number opens its idea's name and what it covers, never its answer, which the lesson hasn't
-/// taught yet.
 struct LessonOpeningMap: View {
-  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.stacksContent) private var isStacked
 
   let summary: LessonSummary
 
-  private static let gaps = CGSize(width: 92, height: 80)
-  private static let centerSize: CGFloat = 10
+  @State private var expanded: Int?
 
   var body: some View {
-    let slots = LessonIdeaSlot.slots(count: summary.ideas.count)
-    let rows = LessonIdeaSlot.rows(of: slots)
-    let node = LessonOpeningIdea.size
-    let size = CGSize(
-      width: Self.gaps.width * 2 + node, height: CGFloat(rows.count - 1) * Self.gaps.height + node)
-    let center = CGPoint(
-      x: size.width / 2, y: node / 2 + CGFloat(-rows.lowerBound) * Self.gaps.height)
-    let points = LessonIdeaSlot.points(of: slots, around: center, gaps: Self.gaps)
-
-    VStack(spacing: 16) {
-      ZStack {
-        spokes(from: center, to: points)
-
-        Circle()
-          .fill(Color(.foreground).opacity(0.3))
-          .frame(width: Self.centerSize, height: Self.centerSize)
-          .position(center)
-          .accessibilityHidden(true)
-
-        ForEach(Array(summary.ideas.enumerated()), id: \.offset) { index, idea in
-          LessonOpeningIdea(index: index, count: summary.ideas.count, idea: idea)
-            .position(points[index])
-        }
-      }
-      .frame(width: size.width, height: size.height)
-
-      VStack(spacing: 2) {
-        Text(
-          "What you'll learn in this lesson", tableName: "Player",
-          comment:
-            "Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach."
-        )
-        .typeStyle(.body.weight(.medium))
-        .foregroundStyle(Color(.foreground))
-
-        Text(
-          "Tap an idea to see what it covers", tableName: "Player",
-          comment:
-            "Under the lesson map on a lesson's opening screen. Tapping one of its ideas shows its name and what it covers."
-        )
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-      }
-      .multilineTextAlignment(.center)
-    }
-    .padding(.top, 8)
-    .frame(maxWidth: .infinity)
-    .accessibilityElement(children: .contain)
-  }
-
-  /// Main's spokes run from the center to each idea, under its ring.
-  private func spokes(from center: CGPoint, to points: [CGPoint]) -> some View {
-    let ink = Color(.foreground).opacity(contrast == .increased ? 1 : 0.25)
-
-    return Canvas { context, _ in
-      for end in points {
-        var spoke = Path()
-        spoke.move(to: center)
-        spoke.addLine(to: end)
-        context.stroke(spoke, with: .color(ink), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-      }
-    }
-    .accessibilityHidden(true)
-  }
-}
-
-/// Main's `OpeningMapIdea`: the idea's icon in a dashed ring, on the pick's fill while its popover is open,
-/// with its number on the top corner; without an icon, the number in the ring.
-private struct LessonOpeningIdea: View {
-  static let size: CGFloat = 64
-
-  @Environment(\.colorSchemeContrast) private var contrast
-  @State private var isShowingIdea = false
-
-  let index: Int
-  let count: Int
-  let idea: LessonSummary.Idea
-
-  var body: some View {
-    if let about = idea.about {
-      Button {
-        isShowingIdea = true
-      } label: {
-        mark
-      }
-      .buttonStyle(.plain)
-      .accessibilityLabel(name)
-      .accessibilityHint(
-        Text(
-          "Shows what it covers", tableName: "Player",
-          comment: "VoiceOver hint on an idea of the lesson map on a lesson's opening screen")
+    VStack(alignment: .leading, spacing: 8) {
+      Text(
+        "What you'll learn in this lesson", tableName: "Player",
+        comment: "Heading above the ideas on a lesson's opening screen."
       )
-      .popover(isPresented: $isShowingIdea, arrowEdge: .top) {
-        // A popover takes its content's ideal size, which measures a flexible width unwrapped, and
-        // at the largest text sizes a long name with its line can outgrow the room under the map.
-        ScrollView {
-          VStack(alignment: .leading, spacing: 4) {
-            (idea.label.map { Text($0) } ?? name)
-              .typeStyle(.rowTitle)
-              .foregroundStyle(Color(.foreground))
-              .accessibilityAddTraits(.isHeader)
+      .typeStyle(.reading.weight(.semibold))
+      .accessibilityAddTraits(.isHeader)
 
-            Text(about)
-              .typeStyle(.body)
-              .foregroundStyle(.mutedForeground)
+      DividedRows {
+        ForEach(Array(summary.ideas.enumerated()), id: \.offset) { index, idea in
+          VStack(alignment: .leading, spacing: 0) {
+            DisclosureGroup(
+              isExpanded: Binding(
+                get: { expanded == index },
+                set: { expanded = $0 ? index : nil }
+              )
+            ) {
+              Text(idea.about ?? "")
+                .typeStyle(.body)
+                .foregroundStyle(.mutedForeground)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, isStacked ? 0 : 44)
+                .padding(.bottom, 12)
+            } label: {
+              ideaLabel(idea, index: index)
+            }
           }
-          .frame(width: 256, alignment: .leading)
-          .padding(.horizontal)
-          .padding(.vertical, 12)
+          .padsItselfAsDividedRow()
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .presentationCompactAdaptation(.popover)
-        .zoonkStyles()
       }
-    } else {
-      mark
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(name)
+      .disclosureGroupStyle(.foldOnRail)
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// Main's "Idea 2 of 5".
-  private var name: Text {
-    Text(
-      "Idea \(index + 1) of \(count)", tableName: "Player",
+  private func ideaLabel(_ idea: LessonSummary.Idea, index: Int) -> some View {
+    let position = Text(
+      "Idea \(index + 1) of \(summary.ideas.count)", tableName: "Player",
       comment:
         "Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'."
     )
-  }
 
-  private var mark: some View {
-    ZStack {
-      Circle()
-        .fill(Color(.systemBackground))
-        .overlay { Circle().fill(isShowingIdea ? Color.selectedTint : .clear) }
-        .overlay { Circle().strokeBorder(ring, style: StrokeStyle(lineWidth: 2, dash: [6, 4])) }
-
-      if let icon = idea.icon {
-        LessonIconImage(icon: icon, size: 44)
-      } else {
-        Text(index + 1, format: .number)
-          .typeStyle(.data.weight(.regular))
-          .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-          .foregroundStyle(.mutedForeground)
+    return ListRow(idea.label.map { Text($0) } ?? position, valuePart: .glyphs) {
+      Text(index + 1, format: .number)
+        .typeStyle(.data)
+        .padding(4)
+        .frame(minWidth: 32, minHeight: 32)
+        .background(.muted, in: .circle)
+        .accessibilityLabel(position)
+        .accessibilityHidden(idea.label == nil)
+    } trailing: {
+      if !isStacked, let icon = idea.icon {
+        LessonIconImage(icon: icon, size: 32)
       }
     }
-    .frame(width: Self.size, height: Self.size)
-    .overlay(alignment: .topLeading) {
-      if idea.icon != nil {
-        // The map keeps its size at every text size; past this one the number outgrows its badge.
-        Text(index + 1, format: .number)
-          .typeStyle(.data)
-          .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-          .foregroundStyle(.mutedForeground)
-          .frame(minWidth: 24, minHeight: 24)
-          .background(.muted, in: .circle)
-          .offset(x: -4, y: -4)
-      }
-    }
-    .contentShape(.circle)
-  }
-
-  private var ring: Color {
-    if contrast == .increased {
-      return Color(.foreground)
-    }
-
-    return Color(.foreground).opacity(isShowingIdea ? 0.6 : 0.3)
   }
 }

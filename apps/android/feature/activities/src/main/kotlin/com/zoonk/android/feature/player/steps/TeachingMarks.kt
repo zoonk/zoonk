@@ -111,7 +111,7 @@ internal fun IdeaStrip(
     }
 }
 
-/** The lesson's ideas drawn small, in the opening map's places, with the learner's place on [current]. */
+/** The lesson's ideas drawn small, in reading order, with the learner's place on [current]. */
 @Composable
 private fun IdeasDrawing(
     count: Int,

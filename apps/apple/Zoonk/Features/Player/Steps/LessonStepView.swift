@@ -26,7 +26,7 @@ struct LessonStepView: View {
     case .hook(let content):
       HookStepView(
         step: step, content: content, context: context, part: part,
-        openingMap: store.lesson?.taggedSummary)
+        openingMap: store.lesson?.openingMap)
     case .explanation(let content):
       ExplanationStepView(step: step, content: content, part: part)
     case .workedExample(let content):
@@ -134,7 +134,6 @@ struct LessonStepContext {
 
 private struct HookStepView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   let step: LessonStep
   let content: HookContent
@@ -188,9 +187,7 @@ private struct HookStepView: View {
       }
 
       if showsOpeningMap, let openingMap {
-        // A large screen centers it in the room under the scene; a phone keeps it under the text.
         LessonOpeningMap(summary: openingMap)
-          .frame(maxHeight: horizontalSizeClass == .regular ? .infinity : nil)
       }
     }
   }
@@ -737,10 +734,6 @@ extension HookContent {
 }
 
 extension LessonStep {
-  var opensLesson: Bool {
-    if case .hook(let hook) = content { !hook.asksGuess } else { false }
-  }
-
   /// Text that teaches, which the buddy can explain another way, as main's aside offers beside it.
   var teachesInText: Bool {
     switch content {

@@ -91,20 +91,43 @@ describe("lesson marks", () => {
   it("opens on the lesson's ideas, each saying what it covers without its answer", async () => {
     const { onExit } = renderLessonPlayer({ lesson: lesson() });
 
-    await expect.element(page.getByText("Tap an idea to see what it covers")).toBeVisible();
-    await expect.element(page.getByText("A cloud, not an orbit")).not.toBeInTheDocument();
+    await expect.element(page.getByText("A cloud, not an orbit")).toBeVisible();
+    await expect.element(page.getByText("How to read the cloud")).not.toBeInTheDocument();
 
-    await page.getByRole("button", { name: "Idea 2 of 2" }).click();
-    const about = page.getByRole("dialog", { name: "Reading the cloud" });
+    const idea = page.getByRole("button", { name: /Reading the cloud/u });
+    await page.getByRole("button", { name: /A cloud, not an orbit/u }).click();
 
-    await expect.element(about).toMatchTextContent("How to read the cloud");
+    await expect.element(page.getByText("What the electron does around the nucleus")).toBeVisible();
+
+    await idea.click();
+    const about = page.getByText("How to read the cloud");
+
+    await expect.element(about).toBeVisible();
+    await expect.element(idea).toHaveAttribute("aria-expanded", "true");
+
+    await expect
+      .element(page.getByText("What the electron does around the nucleus"))
+      .not.toBeInTheDocument();
+
+    await expect
+      .element(page.getByText("The darker the cloud, the likelier the electron is there."))
+      .not.toBeInTheDocument();
 
     await userEvent.keyboard("{Escape}");
 
     await expect.element(about).not.toBeInTheDocument();
+    await expect.element(idea).toHaveFocus();
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     await expect.element(page.getByText(SCENE)).toBeVisible();
     expect(onExit).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(about).toBeVisible();
+
+    await next();
+
+    await expect.poll(shownStrips).toStrictEqual([["Idea 1 of 2", "A cloud, not an orbit"]]);
   });
 
   it("marks an explanation's idea, main point, example and new term without changing its words", async () => {
@@ -171,7 +194,10 @@ describe("lesson marks", () => {
     renderLessonPlayer({ lesson: lesson({ summary: plainMap, tagged: false }) });
 
     await expect.element(page.getByText(SCENE)).toBeVisible();
-    await expect.element(page.getByText(/Tap an idea/u)).not.toBeInTheDocument();
+
+    await expect
+      .element(page.getByText("What you'll learn in this lesson"))
+      .not.toBeInTheDocument();
 
     await next();
 
