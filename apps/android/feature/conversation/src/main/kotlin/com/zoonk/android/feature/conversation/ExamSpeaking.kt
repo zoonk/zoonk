@@ -280,6 +280,7 @@ internal fun SpeakingCardView(
 internal fun ExamTaskIntro(
     conversation: LanguageConversation,
     task: ExamSpeakingTask,
+    start: CallIntroStart,
     prepStartedAt: Long?,
     onStartPrep: () -> Unit,
     onClose: () -> Unit,
@@ -293,7 +294,10 @@ internal fun ExamTaskIntro(
         title = { CallTitle(examTaskTitle(task)) },
         onClose = onClose,
         bottomBar = actions,
-        aside = { card() },
+        aside = {
+            card()
+            CallIntroNote(start)
+        },
         barUnderAside = true,
     ) { beside ->
         item(key = "header") {
@@ -313,8 +317,10 @@ internal fun ExamTaskIntro(
         if (task.task.prepMinutes > 0) {
             item(key = "prep") { PrepClock(task, prepStartedAt, onStartPrep, Modifier.callItem()) }
         }
-        if (!beside) item(key = "card") { Column(Modifier.callItem()) { card() } }
-        item(key = "sound") { CallNote(stringResource(R.string.conversation_sound_note), R.drawable.ic_volume_up, Modifier.callItem()) }
+        if (!beside) {
+            item(key = "card") { Column(Modifier.callItem()) { card() } }
+            item(key = "notice") { CallIntroNote(start, Modifier.callItem()) }
+        }
     }
 }
 

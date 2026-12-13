@@ -5,8 +5,10 @@ import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { StatusRegion } from "../../_components/status-region";
 import { SpeechStatusIcon, useSpeechActionLabel } from "../../speech/speech-parts";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
+import { ChallengeCallGate } from "./challenge-call-gate";
 
 export const CALL_MARK_CLASS =
   "grid size-8 shrink-0 place-items-center rounded-full [&>svg]:size-4";
@@ -127,7 +129,16 @@ export function SpeakButton({
   );
 }
 
-export function SoundNote() {
+export function CallIntroNote({ locked }: { locked: boolean }) {
+  return (
+    <>
+      <StatusRegion>{locked && <ChallengeCallGate form="words" />}</StatusRegion>
+      {!locked && <SoundNote />}
+    </>
+  );
+}
+
+function SoundNote() {
   const t = useExtracted();
 
   return (

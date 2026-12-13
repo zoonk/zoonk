@@ -11,7 +11,6 @@ import { StatusRegion } from "../../_components/status-region";
 import { SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskActions } from "../../_components/task-layout";
 import { TaskMainButton } from "../../shell/task-frame";
-import { ChallengeCallGate } from "./challenge-call-gate";
 import { CallReason } from "./conversation-parts";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { type CallAudio, openCallAudio, openTypedCallAudio } from "./use-call-microphone";
@@ -119,6 +118,10 @@ export function CallIntroFooter({
     }
   }, [microphone.problem]);
 
+  if (start === "plusRequired") {
+    return <SubscribeMainAction />;
+  }
+
   return (
     <>
       <StatusRegion className="outline-none" ref={status} tabIndex={-1}>
@@ -131,7 +134,7 @@ export function CallIntroFooter({
         )}
       </StatusRegion>
 
-      {microphone.problem && start !== "plusRequired" ? (
+      {microphone.problem ? (
         <TaskActions>
           <Button
             className="shrink-0"
@@ -205,15 +208,6 @@ function CallIntroActions({
   start: CallIntroFooterState;
 }) {
   const t = useExtracted();
-
-  if (start === "plusRequired") {
-    return (
-      <>
-        <ChallengeCallGate form="words" />
-        <SubscribeMainAction />
-      </>
-    );
-  }
 
   const starting = start === "starting";
 

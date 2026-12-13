@@ -15,10 +15,8 @@ import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
 import { CallIntroFooter, type CallIntroFooterState } from "./call-intro-footer";
 import { useConversationTitle } from "./conversation-labels";
-import { CharacterRow, SoundNote } from "./conversation-parts";
+import { CallIntroNote, CharacterRow } from "./conversation-parts";
 import { type CallAudio, type TappedCallAudio, holdCallAudio } from "./use-call-microphone";
-
-type CheckpointStart = "failed" | "idle" | "plusRequired" | "starting";
 
 type CheckpointStartResult = "cancelled" | "changed" | "failed" | "plusRequired" | "ready";
 
@@ -31,7 +29,7 @@ export function CheckpointCallIntro({
   onStart: (audio: TappedCallAudio) => Promise<CheckpointStartResult>;
   rereading: boolean;
 }) {
-  const [start, setStart] = useState<CheckpointStart>("idle");
+  const [start, setStart] = useState<CallIntroFooterState>("idle");
   const attempt = useRef(0);
 
   // Activity runs this when the screen hides too, so Start is ready when it's back.
@@ -60,34 +58,23 @@ export function CheckpointCallIntro({
     }
   };
 
+  const state = rereading ? "starting" : start;
+
   return (
     <CallIntro
       conversation={conversation}
       exitHref="/today"
+      locked={state === "plusRequired"}
       menu={<TaskStudyBlockSkipMenu disabled={start === "starting"} />}
       footer={
         <CallIntroFooter
           conversation={conversation}
           onStart={(audio) => void run(audio)}
-          start={toFooterState({ rereading, start })}
+          start={state}
         />
       }
     />
   );
-}
-
-function toFooterState({
-  rereading,
-  start,
-}: {
-  rereading: boolean;
-  start: CheckpointStart;
-}): CallIntroFooterState {
-  if (rereading) {
-    return "starting";
-  }
-
-  return start;
 }
 
 export function ConversationIntro({
@@ -120,9 +107,10 @@ export function ConversationIntro({
       examTask={examTask}
       exitHref={exitHref}
       footer={footer}
+      locked={locked}
     />
   ) : (
-    <CallIntro conversation={conversation} exitHref={exitHref} footer={footer} />
+    <CallIntro conversation={conversation} exitHref={exitHref} footer={footer} locked={locked} />
   );
 }
 
@@ -130,11 +118,13 @@ function CallIntro({
   conversation,
   exitHref,
   footer,
+  locked,
   menu,
 }: {
   conversation: LanguageConversationIntro;
   exitHref: string;
   footer: ReactNode;
+  locked: boolean;
   menu?: ReactNode;
 }) {
   const t = useExtracted();
@@ -186,7 +176,7 @@ function CallIntro({
         </ChecklistRows>
       </TaskAsideContent>
 
-      <SoundNote />
+      <CallIntroNote locked={locked} />
     </TaskFrame>
   );
 }
