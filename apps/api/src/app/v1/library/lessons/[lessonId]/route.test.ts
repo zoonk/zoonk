@@ -1,10 +1,16 @@
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
 import { prisma } from "@zoonk/db";
-import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import {
+  languageLessonFixture,
+  playableLessonFixture,
+} from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { NextRequest } from "next/server";
 import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../../../../packages/core/src/_test-utils/mock-session";
+import { POST as savePlace } from "./place/route";
 import { GET as getLesson } from "./route";
+import { POST as start } from "./starts/route";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 
@@ -13,6 +19,53 @@ vi.mock("@zoonk/player/questions/tutor-suggestion-words", () => ({
 }));
 
 describe("GET /v1/library/lessons/{lessonId}", () => {
+  it("keeps a reveal without a picked option across the lesson read and the next Start", async () => {
+    const [learner, { lesson, steps }] = await Promise.all([
+      userFixture(),
+      playableLessonFixture({ steps: ["hook", "explanation", "check"] }),
+    ]);
+
+    const [guess, reading] = steps;
+    assert(guess && reading);
+    mockSession(learner.id);
+    const path = `http://localhost/v1/library/lessons/${lesson.id}`;
+    const context = { params: Promise.resolve({ lessonId: lesson.id }) };
+    const input = { timeZone: "UTC" };
+    const opened = await startLibraryLesson({ input, lessonId: lesson.id });
+    assert(opened.status === "started");
+
+    const place = {
+      atMap: false,
+      challenges: [],
+      examples: [],
+      guesses: [{ optionId: null, stepId: guess.id }],
+      missing: [],
+      samples: [],
+      stepId: reading.id,
+    };
+
+    const saved = await savePlace(
+      new NextRequest(`${path}/place`, {
+        body: JSON.stringify({ place, runId: opened.run.runId }),
+        method: "POST",
+      }),
+      context,
+    );
+
+    await expect(saved.json()).resolves.toStrictEqual({ status: "updated" });
+
+    const visit = await getLesson(new Request(path), context);
+
+    await expect(visit.json()).resolves.toMatchObject({ place, resume: [] });
+
+    const reopened = await start(
+      new NextRequest(`${path}/starts`, { body: JSON.stringify(input), method: "POST" }),
+      context,
+    );
+
+    await expect(reopened.json()).resolves.toMatchObject({ answers: [], place });
+  });
+
   it("reopens a held spoken answer with its wrong verdict and leaves it held", async () => {
     const [learner, { lesson, sentence, steps }] = await Promise.all([
       userFixture(),

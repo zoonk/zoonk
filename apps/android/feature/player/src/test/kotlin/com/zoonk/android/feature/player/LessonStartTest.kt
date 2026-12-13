@@ -227,6 +227,40 @@ class LessonStartTest {
             assertEquals(LessonAnswer.Challenge(listOf("park-a", "park-c-anyway")), debrief.answers[ONE])
         }
 
+    @Test fun anAnsweredCheckOpensAtTheFollowingReadingWithTheVerdictOneScreenBack() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(checkStep(ONE), explanationStep(FIRST), checkStep(TWO)))
+            api.load = LessonLoad.Ready(lesson)
+            api.runAnswers = answered(ONE)
+            api.runPlace =
+                ApiJson.decodeFromString(
+                    """{"stepId":"$ONE","atMap":false,"challenges":[],"examples":[],"guesses":[],"samples":[],"missing":[]}""",
+                )
+            val vm = player(tapped = true)
+            vm.open(lesson)
+            advanceUntilIdle()
+            assertEquals(
+                FIRST,
+                vm.state.value
+                    ?.currentStep
+                    ?.id,
+            )
+            vm.dispatch(LessonAction.GoBack)
+            assertEquals(
+                ONE,
+                vm.state.value
+                    ?.currentStep
+                    ?.id,
+            )
+            assertEquals(
+                true,
+                vm.state.value
+                    ?.results
+                    ?.get(ONE)
+                    ?.isCorrect,
+            )
+        }
+
     @Test fun aReopenedRecoveryStopsForTheMissingPictureBeforeTheMapAndKeepsTheSavedVerdict() =
         runTest(dispatcher) {
             lesson = playable(listOf(checkStep(ONE), explanationStep(FIRST), checkStep(TWO), lessonMapStep()))

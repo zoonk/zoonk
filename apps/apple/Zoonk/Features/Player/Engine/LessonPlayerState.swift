@@ -1386,12 +1386,15 @@ struct LessonPlayerState: Equatable, Sendable {
     let target: Int
     if recovery != nil || (place?.atMap == true && hasMap) {
       target = open
-    } else if let place, let reached = queue.firstIndex(of: place.stepId), reached >= (last ?? 0) {
-      target = min(open, reached)
-    } else if let last {
-      target = steps[queue[last]]?.kind == .challenge ? last : last + 1
     } else {
-      target = 0
+      let reached = place.flatMap { queue.firstIndex(of: $0.stepId) } ?? 0
+      let afterScore =
+        last.map { index in
+          let id = queue[index]
+          let keepFeedback = steps[id]?.kind == .challenge || results[id]?.isSampleAnswer == true
+          return keepFeedback ? index : index + 1
+        } ?? 0
+      target = min(open, max(reached, afterScore))
     }
 
     if target < queue.count {

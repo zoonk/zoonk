@@ -462,8 +462,10 @@ final class LessonPlayerStateTests: XCTestCase {
     resumed.startRun(runId: "run", answers: [], place: first.place())
     XCTAssertEqual(resumed.currentStep?.id, "check")
     resumed.startRun(runId: "run", answers: saved, place: checked)
+    XCTAssertEqual(resumed.currentStep?.id, "summary")
+    resumed.goBack()
     XCTAssertEqual(resumed.currentStep?.id, "check")
-    XCTAssertEqual(resumed.phase, .feedback)
+    XCTAssertEqual(resumed.currentResult?.isCorrect, true)
     resumed.startRun(runId: "run", answers: saved)
     XCTAssertEqual(resumed.currentStep?.id, "summary")
   }

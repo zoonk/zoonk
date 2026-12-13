@@ -83,13 +83,13 @@ function getResumePosition(state: LessonPlayerState, lessonLength: number): numb
 
   const last = queue.slice(0, limit).findLastIndex((id) => isAnswerable(id));
   const previous = steps[queue[last] ?? ""];
-  const reading = previous?.kind === "challenge" ? last : last + 1;
 
-  if (reached >= last && reached !== -1) {
-    return Math.min(reached, limit);
-  }
+  const keepFeedback =
+    previous &&
+    (previous.kind === "challenge" || state.skippedWritingStepIds.includes(previous.id));
 
-  return reading;
+  const afterScore = keepFeedback ? last : last + 1;
+  return Math.min(limit, Math.max(reached, afterScore));
 }
 
 function getShownAnswers(state: LessonPlayerState, answers: LessonRunAnswers): ShownAnswer[] {

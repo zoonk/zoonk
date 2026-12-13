@@ -28,9 +28,10 @@ private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
     val reached = resumedPlace?.let { queue.indexOf(it.stepId.toString()) } ?: -1
     if (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps) return bound
     val last = queue.take(bound).indexOfLast { steps[it]?.isAnswerable == true }
-    if (reached >= 0 && reached >= last) return minOf(reached, bound)
-    if (last >= 0 && steps[queue[last]]?.content is StepContent.Challenge) return last
-    return last + 1
+    val id = queue.getOrNull(last)
+    val keepFeedback = id != null && (steps[id]?.content is StepContent.Challenge || id in skippedWritingStepIds)
+    val afterScore = if (keepFeedback) last else last + 1
+    return minOf(bound, maxOf(reached, afterScore))
 }
 
 /** Each screen as its last answer left it, a challenge on its ending. */

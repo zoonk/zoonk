@@ -411,7 +411,7 @@ class LessonPlayerViewModel(
         mutableState.value =
             LessonPlayerState
                 .initial(lesson.id, lesson.playedSteps, now = openedAt)
-                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, lesson.place.takeUnless { hosted })
+                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, lesson.place)
                 .withFirstAnswer(openedAt)
     }
 
@@ -591,10 +591,7 @@ class LessonPlayerViewModel(
         if (action == LessonAction.Continue) resendUnsaved()
         val before = mutableState.value
         mutableState.update { state ->
-            state?.let {
-                val next = reduce(it, action, now())
-                if (hosted) next else next.recordPlace(it, action)
-            }
+            state?.let { reduce(it, action, now()).recordPlace(it, action) }
         }
         val after = mutableState.value ?: return
         if (after.localPlace != before?.localPlace) savePlace(after)
@@ -1001,7 +998,7 @@ class LessonPlayerViewModel(
                     .filterNot { it.attemptId in queued }
                     .forEach { unsaved.getOrPut(it.stepId) { mutableListOf() } += it }
                 sendUnsent()
-                if (!hosted) owner?.let { store.places.resend(drafts, it, lessonId) }
+                owner?.let { store.places.resend(drafts, it, lessonId) }
                 val shownSaved = runStarting(lessonId)
                 val outcome = start(runId = null)
                 if (outcome !is StartOutcome.Started) reading.cancel()
@@ -1086,7 +1083,7 @@ class LessonPlayerViewModel(
         val steps = lesson.steps.associateBy(LessonStep::id)
         val held = unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
         val action = run.toStartedAction(held, keepsScreen = acted)
-        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = run.place.takeUnless { hosted }), started)
+        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = run.place), started)
 
         openedAt = started
         state = reduce(state, LessonAction.PicturesRead(emptyList(), openedAt), started)
@@ -1394,7 +1391,7 @@ class LessonPlayerViewModel(
                 answers = run.answers.map(LibraryLessonRunAnswer::toRunAnswer),
                 optionalStepIds = run.optionalStepIds.orEmpty().map(UUID::toString),
                 pictures = pictures,
-                place = run.place.takeUnless { hosted },
+                place = run.place,
             ),
         )
     }

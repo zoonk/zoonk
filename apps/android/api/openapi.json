@@ -8414,100 +8414,6 @@
         }
       }
     },
-    "/library/lessons/{lessonId}/place": {
-      "post": {
-        "description": "Saves the furthest screen and confirmed unscored choices on an unfinished run. Repeated writes merge without moving progress backward. This never grades an answer or finishes a lesson.",
-        "operationId": "updateLibraryLessonPlace",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Save a place in a lesson",
-        "tags": [
-          "Library lessons"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "lessonId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Lesson ID"
-            },
-            "required": true,
-            "description": "Lesson ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LessonPlaceInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "updated: progress saved; ignored: unchanged or no longer active",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LessonPlaceResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/library/lessons/{lessonId}/completions": {
       "post": {
         "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A screen the app can't show (a step kind or value newer than the build), sent in `unplayableStepIds` after the learner passed it, isn't needed either and gets no grade, answer or mistake. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
@@ -8687,9 +8593,103 @@
         }
       }
     },
+    "/library/lessons/{lessonId}/place": {
+      "post": {
+        "description": "Saves the furthest screen and confirmed unscored choices on an unfinished run. Repeated writes merge without moving progress backward. This never grades an answer or finishes a lesson.",
+        "operationId": "updateLibraryLessonPlace",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save a place in a lesson",
+        "tags": [
+          "Library lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Lesson ID"
+            },
+            "required": true,
+            "description": "Lesson ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonPlaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated: progress saved; ignored: unchanged or incompatible with the current screens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonPlaceResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/library/lessons/{lessonId}/progress": {
       "get": {
-        "description": "Whether the learner or guest has started the lesson, for its public page's \"Continue the lesson\" in place of its first question. Starting it (POST /library/lessons/{lessonId}/starts) resumes that sitting with its `answers`. Without a session, nothing is started.",
+        "description": "Whether the learner or guest has started the lesson, for its public page's \"Continue the lesson\" in place of its first question. Starting it (POST /library/lessons/{lessonId}/starts) returns saved answers and the last unfinished `place`, if present. Without a session, nothing is started.",
         "operationId": "getLibraryLessonProgress",
         "security": [
           {},
@@ -8754,7 +8754,7 @@
     },
     "/library/lessons/{lessonId}/starts": {
       "post": {
-        "description": "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run with its `answers`, where the learner left off. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
+        "description": "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run. Use `place` with `answers` to reopen the furthest screen reached, stopping at any earlier unanswered question. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
         "operationId": "createLibraryLessonStart",
         "security": [
           {
@@ -26434,6 +26434,48 @@
         ],
         "additionalProperties": false
       },
+      "LibraryLessonCompletionInput": {
+        "type": "object",
+        "properties": {
+          "dismissPlacementOffer": {
+            "type": "boolean"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The lesson run returned by the start, which answers count toward"
+          },
+          "skippedWritingStepIds": {
+            "description": "Typed-answer screens skipped in this run with \"I don't know yet\" or \"Can't write now\", in any lesson. Recorded on completion without grading or an answer verdict; does not skip other screens or future runs",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "timeZone": {
+            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "type": "string"
+          },
+          "unplayableStepIds": {
+            "description": "Screens this app version can't show, such as a step kind or a code language added after it was built, that the learner passed with Continue. They aren't needed for completion and get no grade, answer or mistake",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
+      },
       "LessonPlaceInput": {
         "type": "object",
         "properties": {
@@ -26603,48 +26645,6 @@
         ],
         "additionalProperties": false,
         "description": "A question needed after an incomplete finish. The picture arrived late if pictureReady is true. Otherwise the answer did not save."
-      },
-      "LibraryLessonCompletionInput": {
-        "type": "object",
-        "properties": {
-          "dismissPlacementOffer": {
-            "type": "boolean"
-          },
-          "runId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The lesson run returned by the start, which answers count toward"
-          },
-          "skippedWritingStepIds": {
-            "description": "Typed-answer screens skipped in this run with \"I don't know yet\" or \"Can't write now\", in any lesson. Recorded on completion without grading or an answer verdict; does not skip other screens or future runs",
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
-            "type": "string"
-          },
-          "unplayableStepIds": {
-            "description": "Screens this app version can't show, such as a step kind or a code language added after it was built, that the learner passed with Continue. They aren't needed for completion and get no grade, answer or mistake",
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        },
-        "required": [
-          "runId"
-        ],
-        "additionalProperties": false
       },
       "LibraryLessonStartInput": {
         "type": "object",
@@ -43468,22 +43468,6 @@
         ],
         "additionalProperties": false
       },
-      "LessonPlaceResult": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "updated",
-              "ignored"
-            ]
-          }
-        },
-        "required": [
-          "status"
-        ],
-        "additionalProperties": false
-      },
       "LibraryLessonCompletion": {
         "type": "object",
         "properties": {
@@ -44950,6 +44934,22 @@
         "additionalProperties": false,
         "description": "Where a public lesson fits, for the end of a guest's lesson: its chapter and place in it, and the course \"Build my plan\" starts"
       },
+      "LessonPlaceResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "updated",
+              "ignored"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
       "LibraryLessonProgress": {
         "type": "object",
         "properties": {
@@ -44971,7 +44971,7 @@
             "items": {
               "$ref": "#/components/schemas/LibraryLessonRunAnswer"
             },
-            "description": "The lesson's answers so far, oldest first: this run's and those of earlier sittings the learner left unfinished in the last week (since they last finished the lesson). The lesson continues after the screens they answered, each counting with its first answer, and a check missed once comes back at the end. Hyperdrive replays only this run's answers (`answeredAt` at or after `startedAt`) on top of `hyperdrive`"
+            "description": "The lesson's answers so far, oldest first: this run's and those of earlier sittings the learner left unfinished in the last week (since they last finished the lesson). Each screen counts with its first answer. A check missed once comes back at the end. Saved answers take precedence over unscored choices in `place`. Hyperdrive replays only this run's answers (`answeredAt` at or after `startedAt`) on top of `hyperdrive`"
           },
           "clockId": {
             "description": "This player's lesson clock interval. Send visibility transitions to POST /library/lessons/{lessonId}/clock with an increasing sequence. A new start replaces it; null outside an active study block.",

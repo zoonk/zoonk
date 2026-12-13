@@ -75,7 +75,7 @@ describe("remembering a lesson's place", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
-  it("reopens on checked feedback until the learner continues to the summary", async () => {
+  it("opens past a scored check and keeps the verdict one screen back", async () => {
     const check = teachingStep("check");
     const lesson = buildLesson([teachingStep("explanation"), check, teachingStep("summary")]);
     const updateLessonPlace = saves();
@@ -101,11 +101,11 @@ describe("remembering a lesson's place", () => {
 
     renderLessonPlayer({ adapters: reopen, lesson, place, resume });
 
-    await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-    await next();
-
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+
+    await previous();
+
+    await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
     expect(adapters.checkStep).toHaveBeenCalledOnce();
   });
 

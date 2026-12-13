@@ -159,7 +159,8 @@ export const libraryLessonPaths = {
       responses: {
         "200": {
           content: { "application/json": { schema: lessonPlaceResultSchema } },
-          description: "updated: progress saved; ignored: unchanged or no longer active",
+          description:
+            "updated: progress saved; ignored: unchanged or incompatible with the current screens",
         },
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
@@ -173,7 +174,7 @@ export const libraryLessonPaths = {
   "/library/lessons/{lessonId}/progress": {
     get: {
       description:
-        'Whether the learner or guest has started the lesson, for its public page\'s "Continue the lesson" in place of its first question. Starting it (POST /library/lessons/{lessonId}/starts) resumes that sitting with its `answers`. Without a session, nothing is started.',
+        'Whether the learner or guest has started the lesson, for its public page\'s "Continue the lesson" in place of its first question. Starting it (POST /library/lessons/{lessonId}/starts) returns saved answers and the last unfinished `place`, if present. Without a session, nothing is started.',
       operationId: "getLibraryLessonProgress",
       requestParams: { path: lessonPathParamsSchema },
       responses: {
@@ -191,7 +192,7 @@ export const libraryLessonPaths = {
   "/library/lessons/{lessonId}/starts": {
     post: {
       description:
-        "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run with its `answers`, where the learner left off. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
+        "Starts a run of the lesson for the learner or guest. A new lesson counts toward the allowance once; restarting it is free, and a second start within half an hour resumes the same run. Use `place` with `answers` to reopen the furthest screen reached, stopping at any earlier unanswered question. A refused start is `SLOW_DOWN` (429, try again after `Retry-After`) or `USAGE_LIMIT_REACHED` with `details.limit`: 403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later.",
       operationId: "createLibraryLessonStart",
       requestBody: {
         content: { "application/json": { schema: libraryLessonStartInputSchema } },

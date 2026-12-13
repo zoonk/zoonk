@@ -358,11 +358,9 @@ describe("picture loss during a lesson", () => {
       await expect.element(page.getByText(picture.content.question)).not.toBeInTheDocument();
       expect(adapters.completeLesson).not.toHaveBeenCalled();
 
-      if (answered) {
-        await page.getByRole("button", { exact: true, name: "Finish" }).click();
-      } else {
-        await page.getByRole("button", { exact: true, name: "Continue" }).click();
-      }
+      await expect.element(page.getByText("Keep going where you left off.")).toBeVisible();
+
+      await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
       expect(adapters.completeLesson).toHaveBeenCalledOnce();
