@@ -95,7 +95,7 @@ function getHistory({
 }
 
 /** A long task comes only between two sets of lessons, never first and never two in a row. */
-function getLongTask({
+export function getLongTask({
   facts,
   sets,
 }: {

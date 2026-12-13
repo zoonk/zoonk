@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 
-function loadSavedPlan(goalId: string) {
-  return prisma.plan.findUnique({
+export function loadSavedPlan(goalId: string, client: TransactionClient = prisma) {
+  return client.plan.findUnique({
     include: {
       items: {
         omit: { createdAt: true, planId: true, updatedAt: true },

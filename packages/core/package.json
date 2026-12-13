@@ -163,6 +163,7 @@
     "./goals/create-goals": "./src/goals/create-goals.ts",
     "./goals/find-course-weights": "./src/goals/find-course-weights.ts",
     "./goals/get-active-goal-id": "./src/goals/get-active-goal-id.ts",
+    "./goals/get-active-goal-settings": "./src/goals/get-active-goal-settings.ts",
     "./goals/get-goal-generation-id": "./src/goals/get-goal-generation-id.ts",
     "./goals/goal-audience-judgment": "./src/goals/goal-audience-judgment.ts",
     "./goals/goal-audience-wait": "./src/goals/goal-audience-wait.ts",

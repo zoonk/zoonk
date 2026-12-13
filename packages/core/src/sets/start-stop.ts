@@ -12,11 +12,12 @@ import { type MockShape } from "../exams/mocks/mock-contract";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { loadNewDayMissions } from "./_utils/day-record";
 import { buildGoalNext, loadGoalNext } from "./_utils/load-goal-next";
-import { type SetFacts, loadSetFacts } from "./_utils/set-facts";
+import { type ReadSetBlueprint, type SetFacts, loadSetFacts } from "./_utils/set-facts";
 import {
   type StartedBlock,
   type StopStart,
@@ -42,10 +43,14 @@ async function answerChanged({ goal }: Pick<Attempt, "goal">): Promise<StartStop
 async function answerStarted({
   goal,
   input,
+  readBlueprint,
   started,
-}: Pick<Attempt, "goal" | "input"> & { started: StartedBlock }): Promise<StartStopResult> {
+}: Pick<Attempt, "goal" | "input"> & {
+  readBlueprint: ReadSetBlueprint;
+  started: StartedBlock;
+}): Promise<StartStopResult> {
   const [next, block] = await Promise.all([
-    loadGoalNext({ goal, now: new Date(), timeZone: input.timeZone }),
+    loadGoalNext({ goal, now: new Date(), readBlueprint, timeZone: input.timeZone }),
     prisma.studySessionBlock.findUnique({ where: { id: started.blockId } }),
   ]);
 
@@ -74,28 +79,38 @@ async function planTarget({
   facts,
   goal,
   now,
+  readBlueprint,
   target,
 }: {
   afterWriting: boolean;
   facts: SetFacts;
   goal: Goal;
   now: Date;
+  readBlueprint: ReadSetBlueprint;
   target: Exclude<StopTarget, { kind: "changed" }>;
 }): Promise<StopBlockPlan | "resume" | "changed"> {
   if (target.kind === "stop") {
     return target.stop.saved?.blockId
       ? "resume"
-      : planStopBlock({ afterWriting, facts, goal, now, set: target.set, stop: target.stop });
+      : planStopBlock({
+          afterWriting,
+          facts,
+          goal,
+          now,
+          readBlueprint,
+          set: target.set,
+          stop: target.stop,
+        });
   }
 
-  const next = await buildGoalNext({ client: prisma, facts, goal, now });
+  const next = await buildGoalNext({ client: prisma, facts, goal, now, readBlueprint });
   const review = next.status === "set" ? next.review : null;
 
   if (review?.status === "active") {
     return "resume";
   }
 
-  return review?.status === "todo" ? planReviewBlock({ facts, goal }) : "changed";
+  return review?.status === "todo" ? planReviewBlock({ facts, goal, readBlueprint }) : "changed";
 }
 
 function askForMockPaper({ goal, paper }: { goal: Goal; paper: MockShape }): Promise<void> {
@@ -235,12 +250,27 @@ async function answerUnready({
   return !plan.starts && !facts.subscribed ? { status: "plusRequired" } : null;
 }
 
+/** Only the exam text is shared between planning and the reply. The locked start reads fresh. */
+function startBlueprint({ examBlueprintId, language }: Goal): ReadSetBlueprint {
+  const attempt: { blueprint?: ReturnType<typeof loadLearnerBlueprint> } = {};
+
+  return () => {
+    if (!examBlueprintId) {
+      return Promise.resolve(null);
+    }
+
+    attempt.blueprint ??= loadLearnerBlueprint({ examBlueprintId, language });
+    return attempt.blueprint;
+  };
+}
+
 async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   const { afterWriting, input } = attempt;
   const { setId, stopKey, timeZone } = input;
   const now = new Date();
   const goal = await studyGoalAt({ goal: attempt.goal, now, timeZone });
-  const facts = await loadSetFacts({ goal, now, timeZone });
+  const readBlueprint = startBlueprint(goal);
+  const facts = await loadSetFacts({ currentOnly: true, goal, now, readBlueprint, timeZone });
 
   if (!facts) {
     return { status: "notFound" };
@@ -252,7 +282,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return answerChanged({ goal });
   }
 
-  const plan = await planTarget({ afterWriting, facts, goal, now, target });
+  const plan = await planTarget({ afterWriting, facts, goal, now, readBlueprint, target });
   const unready = await answerUnready({ facts, goal, input, plan, target });
 
   if (unready || plan === "changed") {
@@ -267,7 +297,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   const start: StopStart = {
     afterWriting,
     goal,
-    missions: await loadNewDayMissions({ facts, goal, now }),
+    missions: await loadNewDayMissions({ facts, goal, now, readBlueprint }),
     mockSetup,
     now,
     plan: plan !== "resume" && plan.status === "ready" ? plan : null,
@@ -309,7 +339,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return answerChanged({ goal });
   }
 
-  return answerStarted({ goal, input, started: outcome });
+  return answerStarted({ goal, input, readBlueprint, started: outcome });
 }
 
 /**

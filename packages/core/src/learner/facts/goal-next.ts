@@ -8,15 +8,12 @@ import {
   getUserProgressCacheTag,
   getUserSubscriptionCacheTag,
 } from "../../cache/tags";
-import { readExamPicks } from "../../exams/choices/exam-choices";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readPathItems } from "../../plans/path/path-items";
-import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
-import { loadGoalMissionPicks, toGoalMissions } from "../../sessions/missions/goal-missions";
+import { loadGoalMissionPicks } from "../../sessions/missions/goal-missions";
 import { completeGoalNext, loadSetAgenda, sizeSetAgenda } from "../../sets/_utils/load-goal-next";
-import { loadMockPaper } from "../../sets/_utils/long-task-size";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { readGoalPlan } from "../_utils/read-goal-plan";
@@ -79,18 +76,15 @@ async function readGoalSetContext(userId: string, goalId: string, timeZone: stri
   ]);
 
   const facts = await loadSetFacts({
+    currentOnly: true,
     goal,
-    known: {
-      blueprint: () => readGoalBlueprint(goal),
-      path,
-      plan,
-      subscribed: subscription !== null,
-    },
+    known: { path, plan, subscribed: subscription !== null },
     now,
+    readBlueprint: () => readGoalBlueprint(goal),
     timeZone,
   });
 
-  return facts ? { examPicks: readExamPicks(plan.settings), facts, goal, now } : null;
+  return facts ? { facts, goal, now } : null;
 }
 
 function toAgendaContext(
@@ -101,21 +95,12 @@ function toAgendaContext(
   return {
     ...context,
     client: prisma,
-    readMockPaper: () =>
-      loadMockPaper({
-        goal: context.goal,
-        known: { blueprint: readGoalBlueprint(context.goal), picks: context.examPicks },
-      }),
+    readBlueprint: () => readGoalBlueprint(context.goal),
     readReviewClaims: async () => {
       const skills = toIdKey(getPlanSkillIds(context.facts));
       return skills.length > 0 ? listToConfirm(await readClaimEvents(userId, goalId, skills)) : [];
     },
     readReviewPlan: () => readGoalPlan(goalId),
-    readReviewStructure: () =>
-      loadExamStructure(context.goal, {
-        blueprint: readGoalBlueprint(context.goal),
-        picks: context.examPicks,
-      }),
   };
 }
 
@@ -135,8 +120,7 @@ export async function readGoalStops(userId: string, goalId: string, timeZone: st
     : null;
 }
 
-/** The goal's current stops with the day's Review sized, for a screen that shows its questions. */
-async function readGoalAgenda(userId: string, goalId: string, timeZone: string) {
+export async function readGoalNext(userId: string, goalId: string, timeZone: string) {
   "use cache: private";
 
   tagGoalDay(userId);
@@ -146,20 +130,12 @@ async function readGoalAgenda(userId: string, goalId: string, timeZone: string) 
     readGoalStops(userId, goalId, timeZone),
   ]);
 
-  return context && stops ? sizeSetAgenda(toAgendaContext(userId, goalId, context), stops) : null;
-}
+  if (!context || !stops) {
+    return null;
+  }
 
-export async function readGoalNext(userId: string, goalId: string, timeZone: string) {
-  "use cache: private";
-
-  tagGoalDay(userId);
-
-  const [context, agenda] = await Promise.all([
-    readGoalSetContext(userId, goalId, timeZone),
-    readGoalAgenda(userId, goalId, timeZone),
-  ]);
-
-  return context && agenda ? completeGoalNext({ ...context, client: prisma }, agenda) : null;
+  const input = toAgendaContext(userId, goalId, context);
+  return completeGoalNext(input, sizeSetAgenda(input, stops));
 }
 
 /** The day's mission picks with how much of each was done; they rest only on which stops are left. */
@@ -183,18 +159,4 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
     readSubscription: () => readActiveSubscription(userId),
     readUsage: () => readUsageTotals(userId),
   });
-}
-
-/** The day's missions as Today shows them, the Review's questions included. */
-export async function readGoalMissions(userId: string, goalId: string, timeZone: string) {
-  "use cache: private";
-
-  tagGoalDay(userId);
-
-  const [picks, next] = await Promise.all([
-    readGoalMissionPicks(userId, goalId, timeZone),
-    readGoalAgenda(userId, goalId, timeZone),
-  ]);
-
-  return next ? toGoalMissions({ goalId, next, picks }) : [];
 }

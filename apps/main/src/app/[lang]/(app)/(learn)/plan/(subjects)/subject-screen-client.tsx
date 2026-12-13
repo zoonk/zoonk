@@ -1,5 +1,6 @@
 "use client";
 
+import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainTutorScope, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { useWriteNow } from "@/lib/essays/use-write-now";
@@ -10,27 +11,67 @@ import { namesModules } from "@zoonk/learn/syllabus/names-modules";
 import { SubjectScreen, type SubjectSyllabus } from "@zoonk/learn/syllabus/subject-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
-import { useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import { changePlanAction } from "../journey-actions";
+
+type Subject = React.ComponentProps<typeof SubjectScreen>["subject"];
+
+type SharedProps = {
+  goalId: string;
+  hasMindMaps: boolean;
+  syllabus: SubjectSyllabus;
+  tutor: TutorViewer;
+};
+
+type SubjectData = SharedProps & {
+  subjects: Subject[];
+  missing: React.ReactNode;
+  fallbackTitle: string;
+};
+
+const Subjects = createContext<SubjectData | null>(null);
+
+export function SubjectProvider({
+  children,
+  ...data
+}: SubjectData & { children: React.ReactNode }) {
+  return <Subjects value={data}>{children}</Subjects>;
+}
+
+export function SubjectScreenClient({ subjectKey }: { subjectKey: string }) {
+  const data = use(Subjects);
+
+  if (!data) {
+    return null;
+  }
+
+  const { subjects, missing, fallbackTitle, ...props } = data;
+  const subject = subjects.find((item) => item.key === subjectKey);
+
+  return (
+    <>
+      <title>{`${subject?.shortName ?? fallbackTitle} | Zoonk`}</title>
+      {subject ? (
+        <ChosenSubject {...props} subject={subject} />
+      ) : (
+        <NotFoundPage>{missing}</NotFoundPage>
+      )}
+    </>
+  );
+}
 
 /**
  * "Ask" opens the buddy's conversation; only what the learner sends there is answered. The page
  * places it twice (the bar on a phone, a row in the side column from wide screens), so both open
  * the one conversation.
  */
-export function SubjectScreenClient({
+function ChosenSubject({
   goalId,
   hasMindMaps,
   subject,
   syllabus,
   tutor,
-}: {
-  goalId: string;
-  hasMindMaps: boolean;
-  subject: React.ComponentProps<typeof SubjectScreen>["subject"];
-  syllabus: SubjectSyllabus;
-  tutor: TutorViewer;
-}) {
+}: SharedProps & { subject: Subject }) {
   const router = useRouter();
   const writeNow = useWriteNow();
   const outlineActions = useTopicOutlineActions(goalId);

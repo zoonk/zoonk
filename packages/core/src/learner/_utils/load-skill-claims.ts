@@ -212,6 +212,7 @@ export async function loadSkillEvidence({
   goalId: string;
   /** The basics the learner passed over by choice, still to confirm (see `listKnownSkills`). */
   passedOver?: (skillId: string) => boolean;
+  planEvents?: Promise<ClaimEvent[]>;
   writingFact?: Awaited<ReturnType<typeof loadGoalWritingFact>>;
   skillIds: readonly string[];
   userId: string;

@@ -7,7 +7,7 @@ import {
   getCourseCurriculumCacheTag,
   getCourseRouteCacheTag,
 } from "../../cache/tags";
-import { libraryRowsVisibleTo } from "../_utils/library-visibility";
+import { isVisibleTo } from "../_utils/library-visibility";
 import { needsTool } from "../chapters/chapter-tools";
 import {
   type LibraryClaimResult,
@@ -18,57 +18,85 @@ import { COURSE_PRODUCT_SELECT, toPromptProduct } from "../products/course-produ
 import { loadCourseMaterial } from "../sources/goal-material";
 import { linkResolvedCourseEdition } from "./link-resolved-course-edition";
 
-export async function findUntaughtSkills({
-  courseId,
-  ownerId,
-  skillIds,
+type CourseSkills = { courseId: string; ownerId: string | null; skillIds: readonly string[] };
+
+/** Each stand-in belongs to one course, even when the library teaches it in several. */
+export async function findTaughtSkills({
+  courses,
   withToolChapters = true,
 }: {
-  courseId: string;
-  ownerId: string | null;
-  skillIds: readonly string[];
+  courses: readonly CourseSkills[];
   withToolChapters?: boolean;
-}): Promise<string[]> {
-  const visible = libraryRowsVisibleTo(ownerId);
-  const inCourse = { courses: { some: { courseId } } };
+}): Promise<Set<string>> {
+  const skillIds = courses.flatMap((course) => course.skillIds);
 
-  const [byLesson, byChapter] = await Promise.all([
-    prisma.lessonSkill.findMany({
-      select: {
-        lesson: {
-          select: {
-            chapters: {
-              select: { chapter: { select: { tools: true } } },
-              where: { chapter: inCourse },
-            },
+  if (skillIds.length === 0) {
+    return new Set();
+  }
+
+  const skill = { skillId: { in: skillIds } };
+  const lesson = { lesson: { skills: { some: skill } } };
+  const visibility = { ownerId: true, visibility: true } as const;
+  const matches = { select: { skillId: true }, where: skill } as const;
+
+  const chapters = await prisma.courseChapter.findMany({
+    select: {
+      chapter: {
+        select: {
+          ...visibility,
+          goalSkills: matches,
+          lessons: {
+            select: { lesson: { select: { ...visibility, skills: matches } } },
+            where: lesson,
           },
+          tools: true,
         },
-        skillId: true,
       },
-      where: {
-        lesson: { ...visible, chapters: { some: { chapter: inCourse } } },
-        skillId: { in: [...skillIds] },
+      courseId: true,
+    },
+    where: {
+      chapter: {
+        OR: [{ goalSkills: { some: skill }, lessons: { some: {} } }, { lessons: { some: lesson } }],
       },
-    }),
-    prisma.chapterSkill.findMany({
-      select: { chapter: { select: { tools: true } }, skillId: true },
-      where: {
-        chapter: { ...visible, ...inCourse, lessons: { some: {} } },
-        skillId: { in: [...skillIds] },
-      },
-    }),
-  ]);
+      courseId: { in: courses.map((course) => course.courseId) },
+    },
+  });
 
-  const counts = (tools: unknown) => withToolChapters || !needsTool(tools);
+  const byCourse = new Map(
+    courses.map(({ courseId, ownerId, skillIds: ids }) => [
+      courseId,
+      { ids: new Set(ids), ownerId },
+    ]),
+  );
 
-  const taught = new Set([
-    ...byLesson
-      .filter((row) => row.lesson.chapters.some((entry) => counts(entry.chapter.tools)))
-      .map((row) => row.skillId),
-    ...byChapter.filter((row) => counts(row.chapter.tools)).map((row) => row.skillId),
-  ]);
+  function taughtSkills({ chapter, courseId }: (typeof chapters)[number]) {
+    const course = byCourse.get(courseId);
 
-  return skillIds.filter((skillId) => !taught.has(skillId));
+    if (!course || (!withToolChapters && needsTool(chapter.tools))) {
+      return [];
+    }
+
+    const viewerId = course.ownerId;
+
+    const skills = [
+      ...(isVisibleTo({ row: chapter, viewerId }) ? chapter.goalSkills : []),
+      ...chapter.lessons.flatMap(({ lesson: row }) =>
+        isVisibleTo({ row, viewerId }) ? row.skills : [],
+      ),
+    ];
+
+    return skills.flatMap(({ skillId }) => (course.ids.has(skillId) ? [skillId] : []));
+  }
+
+  return new Set(chapters.flatMap((chapter) => taughtSkills(chapter)));
+}
+
+export async function findUntaughtSkills({
+  withToolChapters,
+  ...course
+}: CourseSkills & { withToolChapters?: boolean }): Promise<string[]> {
+  const taught = await findTaughtSkills({ courses: [course], withToolChapters });
+  return course.skillIds.filter((id) => !taught.has(id));
 }
 
 export async function getCourseBandContext({

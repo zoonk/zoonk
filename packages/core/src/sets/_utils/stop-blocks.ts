@@ -13,7 +13,7 @@ import { planPhaseEvent } from "./event-block";
 import { loadMockPaper } from "./long-task-size";
 import { type PlannedStop } from "./planned-set";
 import { isReturningDue, readReturningKey, toReturningPayload } from "./returning-lesson";
-import { type SetFacts } from "./set-facts";
+import { type ReadSetBlueprint, type SetFacts } from "./set-facts";
 import { buildSetPractice, buildTopicTest, loadLessonSkillIds } from "./set-practice";
 
 /** How many sets back the Trickster's short fight reaches: the sets since the last one. */
@@ -46,7 +46,14 @@ export type StopSet = {
   })[];
 };
 
-export type StopInput = { facts: SetFacts; goal: Goal; now: Date; set: StopSet; stop: PlannedStop };
+export type StopInput = {
+  readBlueprint?: ReadSetBlueprint;
+  facts: SetFacts;
+  goal: Goal;
+  now: Date;
+  set: StopSet;
+  stop: PlannedStop;
+};
 
 async function planLesson({ facts, goal, stop }: StopInput): Promise<StopBlockPlan> {
   const lessonId = stop.lessonId ?? "";
@@ -111,11 +118,18 @@ function getSetLessonIds(set: StopSet): string[] {
   );
 }
 
-async function planPractice({ facts, goal, now, set }: StopInput): Promise<StopBlockPlan> {
+async function planPractice({
+  facts,
+  goal,
+  now,
+  readBlueprint,
+  set,
+}: StopInput): Promise<StopBlockPlan> {
   const practice = await buildSetPractice({
     facts,
     goal,
     now,
+    readBlueprint,
     skillIds: await loadLessonSkillIds(getSetLessonIds(set)),
   });
 
@@ -180,11 +194,14 @@ async function planTrickster({ goal, set }: StopInput): Promise<StopBlockPlan> {
   };
 }
 
-async function planMock({ facts, goal }: StopInput): Promise<StopBlockPlan> {
+async function planMock({ facts, goal, readBlueprint }: StopInput): Promise<StopBlockPlan> {
   // The sitting reads the exam's words in the learner's language, as any mock's start does.
   await ensureGoalExamWords(goal);
 
-  const paper = await loadMockPaper({ goal });
+  const paper = await loadMockPaper({
+    goal,
+    known: { blueprint: readBlueprint?.(), picks: facts.settings },
+  });
 
   return {
     block: {
@@ -212,8 +229,8 @@ async function planMock({ facts, goal }: StopInput): Promise<StopBlockPlan> {
   };
 }
 
-async function planTest({ facts, goal, now }: StopInput): Promise<StopBlockPlan> {
-  const test = await buildTopicTest({ facts, goal, now });
+async function planTest({ facts, goal, now, readBlueprint }: StopInput): Promise<StopBlockPlan> {
+  const test = await buildTopicTest({ facts, goal, now, readBlueprint });
 
   return test
     ? {
@@ -254,13 +271,9 @@ export function planStopBlock(
 export async function planReviewBlock({
   facts,
   goal,
-}: Pick<StopInput, "facts" | "goal">): Promise<StopBlockPlan> {
-  const review = await buildDailyReview({
-    goal,
-    items: facts.items,
-    timeZone: facts.timeZone,
-    today: facts.today,
-  });
+  readBlueprint,
+}: Pick<StopInput, "facts" | "goal" | "readBlueprint">): Promise<StopBlockPlan> {
+  const review = await buildDailyReview({ facts, goal, readBlueprint });
 
   return review
     ? {

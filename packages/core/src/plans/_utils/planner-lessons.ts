@@ -97,6 +97,7 @@ async function loadLessons({
   });
 
   const lessons = new Map(taught.map((row) => [row.lesson.id, row]));
+  const byLesson = Map.groupBy(taught, (row) => row.lesson.id);
 
   return [...lessons.values()]
     .map(({ chapters, lesson, skillId }) => {
@@ -116,7 +117,7 @@ async function loadLessons({
         lessonId: lesson.id,
         minutes: lesson.estimatedMinutes,
         order: getCourseOrder({ lessonPosition: chapter?.position ?? 0, placement }),
-        skillIds: taught.filter((row) => row.lesson.id === lesson.id).map((row) => row.skillId),
+        skillIds: (byLesson.get(lesson.id) ?? []).map((row) => row.skillId),
         title: lesson.title,
       };
     })

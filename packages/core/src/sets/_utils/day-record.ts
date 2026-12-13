@@ -1,10 +1,11 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { type MissionDocument } from "../../sessions/missions/catalog";
 import { loadMissionDocument } from "../../sessions/missions/goal-missions";
-import { buildGoalNext, loadGoalNext } from "./load-goal-next";
-import { type SetFacts } from "./set-facts";
+import { loadGoalNext, loadSetAgenda } from "./load-goal-next";
+import { type ReadSetBlueprint, type SetFacts } from "./set-facts";
 import { type StopBlockData } from "./stop-blocks";
 
 /**
@@ -16,7 +17,9 @@ export async function loadNewDayMissions({
   facts,
   goal,
   now,
+  readBlueprint,
 }: {
+  readBlueprint?: ReadSetBlueprint;
   facts: SetFacts;
   goal: Goal;
   now: Date;
@@ -30,8 +33,22 @@ export async function loadNewDayMissions({
     return null;
   }
 
-  const next = await buildGoalNext({ client: prisma, facts, goal, now });
-  return loadMissionDocument({ goal, items: facts.items, next, now });
+  const next = loadSetAgenda({ client: prisma, facts, goal, now, readBlueprint, sized: false });
+
+  return loadMissionDocument({
+    goal,
+    items: facts.items,
+    next,
+    now,
+    readPreparation: async () =>
+      loadPreparationInputs({
+        blueprint: await readBlueprint?.(),
+        goal,
+        goalId: goal.id,
+        now,
+        userId: goal.userId,
+      }),
+  });
 }
 
 /**

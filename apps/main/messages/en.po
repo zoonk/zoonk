@@ -222,7 +222,9 @@ msgid "Today"
 msgstr "Today"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
+#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/not-found.tsx
+#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/page.tsx
+#: src/app/[lang]/(app)/(learn)/plan/(subjects)/layout.tsx
 #: src/app/[lang]/(app)/(learn)/plan/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
@@ -629,7 +631,7 @@ msgctxt "OsH_hN"
 msgid "Mock exam, timed like the real one"
 msgstr "Mock exam, timed like the real one"
 
-#: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
+#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "Y32WR7"
 msgid "What you'll study until your goal, and what it covers."

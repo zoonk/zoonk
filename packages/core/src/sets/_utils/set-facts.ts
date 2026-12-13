@@ -11,7 +11,7 @@ import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { type SavedPlan } from "../../learner/facts/saved-plan";
+import { type SavedPlan, loadSavedPlan } from "../../learner/facts/saved-plan";
 import {
   type LearnerExamBlueprint,
   loadLearnerBlueprint,
@@ -28,7 +28,7 @@ import {
   parsePlanSettings,
 } from "../../plans/path/plan-state";
 import { isLearnItem } from "./cut-set";
-import { type LongTaskFacts } from "./planned-set";
+import { type LongTaskFacts, type SetHistory, getLongTask } from "./planned-set";
 
 export type SetClient = TransactionClient | typeof prisma;
 
@@ -91,7 +91,7 @@ async function loadPrerequisites({
   );
 }
 
-type ReadSetBlueprint = () => Promise<LearnerExamBlueprint | null>;
+export type ReadSetBlueprint = () => Promise<LearnerExamBlueprint | null>;
 
 /** An essay is a long task only for an exam whose paper asks a written answer the learner can practise. */
 async function hasWritingTasks({
@@ -124,6 +124,8 @@ async function hasWritingTasks({
 
 async function loadLongTaskFacts({
   client,
+  currentHistory,
+  open,
   goal,
   knownBlueprint,
   settings,
@@ -134,23 +136,31 @@ async function loadLongTaskFacts({
   client: SetClient;
   goal: Goal;
   knownBlueprint?: ReadSetBlueprint;
+  currentHistory?: SetHistory;
+  open: boolean;
   settings: PlanSettings;
   subscribed: boolean;
   timeZone: string;
   today: Date;
 }): Promise<LongTaskFacts | null> {
-  if (goal.kind !== "exam") {
+  if (goal.kind !== "exam" || (currentHistory && open)) {
     return null;
   }
 
-  return {
+  const facts = {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
-    essayCadence: (await hasWritingTasks({ client, goal, knownBlueprint }))
-      ? settings.writtenCadence
-      : null,
+    essayCadence: settings.writtenCadence,
     mocksAllowed: subscribed,
     weekStart: getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone }),
   };
+
+  if (currentHistory && getLongTask({ facts, sets: currentHistory }) !== "essay") {
+    return { ...facts, essayCadence: null };
+  }
+
+  return (await hasWritingTasks({ client, goal, knownBlueprint }))
+    ? facts
+    : { ...facts, essayCadence: null };
 }
 
 /**
@@ -159,6 +169,8 @@ async function loadLongTaskFacts({
  */
 export async function loadSetFacts({
   client = prisma,
+  currentOnly = false,
+  readBlueprint,
   goal,
   now,
   projected,
@@ -166,13 +178,11 @@ export async function loadSetFacts({
   timeZone: requestTimeZone,
 }: {
   client?: SetClient;
+  /** Starts and reads need only the current set. Settlement and replay plan beyond it. */
+  currentOnly?: boolean;
+  readBlueprint?: ReadSetBlueprint;
   goal: Goal;
-  known?: {
-    blueprint?: ReadSetBlueprint;
-    path: readonly PathItem[] | null;
-    plan: SavedPlan;
-    subscribed: boolean;
-  };
+  known?: { path: readonly PathItem[] | null; plan: SavedPlan; subscribed: boolean };
   now: Date;
   /**
    * A write passes the path it read for a plan still laid out on dates, since the path is worked
@@ -182,20 +192,7 @@ export async function loadSetFacts({
   /** The request's zone, used only by a goal that has none stored. */
   timeZone?: string;
 }): Promise<SetFacts | null> {
-  const plan =
-    known?.plan ??
-    (await client.plan.findUnique({
-      select: {
-        graph: true,
-        id: true,
-        inputsKey: true,
-        items: { select: { id: true }, take: 1 },
-        lessonsAskedAt: true,
-        phases: true,
-        settings: true,
-      },
-      where: { goalId: goal.id },
-    }));
+  const plan = known?.plan ?? (await loadSavedPlan(goal.id, client));
 
   if (!plan || plan.items.length === 0) {
     return null;
@@ -214,7 +211,7 @@ export async function loadSetFacts({
   const path =
     known || (oldLayout && client !== prisma)
       ? knownPath
-      : await loadPathItems({ client, goalId: goal.id });
+      : await loadPathItems({ client, goalId: goal.id, saved: plan });
 
   const items = path ? [...path] : [];
 
@@ -242,8 +239,10 @@ export async function loadSetFacts({
       : [],
     loadLongTaskFacts({
       client,
+      currentHistory: currentOnly ? sets : undefined,
       goal,
-      knownBlueprint: known?.blueprint,
+      knownBlueprint: readBlueprint,
+      open: Boolean(open),
       settings,
       subscribed,
       timeZone,

@@ -21,6 +21,7 @@ import {
 import {
   buildTopic,
   getNotPlannedReason,
+  indexTopicSkills,
   namesAnyTopic,
   withHeadingStatuses,
 } from "./syllabus-topics";
@@ -144,6 +145,7 @@ export function buildSyllabus(
   );
 
   const mapped = kind === "notice" && ordinary.some((skill) => skill.topics.length > 0);
+  const skillsByTopic = indexTopicSkills(skills);
   const itemArea = getItemAreas({ items, skills });
   const skillNames = new Map(skills.map((skill) => [skill.skillId, skill.name]));
   const next = items.find((item) => item.status === "todo");
@@ -180,9 +182,9 @@ export function buildSyllabus(
 
     // A plan built from an older notice may teach the subject without mapping its current topic names.
     const subjectMapped =
-      !extra &&
-      mapped &&
-      (ownSkills.length === 0 || namesAnyTopic({ skills: ordinary, topics: draft.topics }));
+      !extra && mapped && (ownSkills.length === 0 || namesAnyTopic(skillsByTopic, draft.topics));
+
+    const topicSkills = { all: skillsByTopic, own: new Set(ownSkills) };
 
     const built = draft.topics.map((topic) => ({
       ...buildTopic({
@@ -191,7 +193,7 @@ export function buildSyllabus(
         knownSkillIds,
         mapped: subjectMapped,
         pastBasicsSkillIds: input.pastBasicsSkillIds,
-        skills: { all: skills, own: ownSkills },
+        skills: topicSkills,
         skipped,
         skippedBaseIds: input.skippedBaseIds,
         topic,

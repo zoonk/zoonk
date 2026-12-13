@@ -4,7 +4,7 @@ import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
-import { listClaimed } from "../../learner/_utils/skill-claims";
+import { type ClaimEvent, listClaimed } from "../../learner/_utils/skill-claims";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
@@ -42,12 +42,14 @@ export async function resolveMergedSkills(graph: PlanGraph): Promise<PlanGraph> 
 type SkillBands = { bands: Map<string, CourseLevel>; spokenSkillIds?: Set<string> };
 
 export function loadPlannerExamFacts({
+  blueprint,
   goal,
   graph,
   picks,
-}: Pick<Parameters<typeof loadExamFacts>[0], "goal" | "graph" | "picks">) {
+}: Pick<Parameters<typeof loadExamFacts>[0], "blueprint" | "goal" | "graph" | "picks">) {
   return Promise.resolve(
     loadExamFacts({
+      blueprint,
       goal,
       graph: { ...graph, skills: graph.skills.filter((skill) => !skill.extra) },
       picks,
@@ -145,6 +147,7 @@ export async function loadPlannerInputs({
   now: Date;
   sources?: {
     exam: Awaited<ReturnType<typeof loadPlannerExamFacts>>;
+    readPlanEvents: () => Promise<ClaimEvent[]>;
     prerequisites: Awaited<ReturnType<typeof loadSkillPrerequisites>>;
   };
   userId: string;
@@ -174,6 +177,7 @@ export async function loadPlannerInputs({
     examFactsRead.then(({ writtenSkillIds }) =>
       loadSkillEvidence({
         goalId: goal.id,
+        planEvents: sources?.readPlanEvents(),
         skillIds,
         userId,
         writingFact: { examBlueprintId: goal.examBlueprintId, skillIds: new Set(writtenSkillIds) },

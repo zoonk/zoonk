@@ -149,6 +149,21 @@ async function createBlock(
   return { blockId, record };
 }
 
+type StopTarget = Pick<StopStart, "goal" | "now" | "projected" | "setId" | "stopKey" | "timeZone">;
+
+function loadStartFacts(tx: TransactionClient, { goal, now, projected, timeZone }: StopTarget) {
+  return loadSetFacts({ client: tx, currentOnly: true, goal, now, projected, timeZone });
+}
+
+async function openTarget(tx: TransactionClient, target: StopTarget) {
+  const { goal, now, setId, stopKey } = target;
+  const facts = await loadStartFacts(tx, target);
+  const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
+  const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
+
+  return facts && stop && stop.status === "todo" && setId === stop.setId ? { facts, stop } : null;
+}
+
 /**
  * Starts a stop of the goal's set under the learner's lock: opens the set when the goal has none,
  * then starts the stop's block, or goes on with it.
@@ -157,14 +172,14 @@ export async function startSetStop(
   tx: TransactionClient,
   start: StopStart,
 ): Promise<StopStartOutcome> {
-  const { goal, now, plan, projected, setId, stopKey, timeZone } = start;
-  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
-  const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
-  const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
+  const { goal, plan } = start;
+  const target = await openTarget(tx, start);
 
-  if (!facts || !stop || stop.status !== "todo" || setId !== stop.setId) {
+  if (!target) {
     return { status: "changed" };
   }
+
+  const { facts, stop } = target;
 
   await owePath(tx, { facts, goal });
 
@@ -196,8 +211,8 @@ export async function startDailyReview(
   tx: TransactionClient,
   start: StopStart,
 ): Promise<StopStartOutcome> {
-  const { goal, missions, now, plan, projected, timeZone } = start;
-  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
+  const { goal, missions, now, plan } = start;
+  const facts = await loadStartFacts(tx, start);
 
   if (!facts) {
     return { status: "changed" };
@@ -227,24 +242,15 @@ export async function startDailyReview(
  * opens the set first when the goal has none. A lesson that can't be served leaves the path with
  * it, so the next set doesn't offer it again.
  */
-export async function passOverStop(
-  tx: TransactionClient,
-  {
-    goal,
-    now,
-    projected,
-    setId,
-    stopKey,
-    timeZone,
-  }: Pick<StopStart, "goal" | "now" | "projected" | "setId" | "stopKey" | "timeZone">,
-): Promise<void> {
-  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
-  const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
-  const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
+export async function passOverStop(tx: TransactionClient, input: StopTarget): Promise<void> {
+  const { goal, now } = input;
+  const target = await openTarget(tx, input);
 
-  if (!facts || !stop || stop.status !== "todo" || setId !== stop.setId) {
+  if (!target) {
     return;
   }
+
+  const { facts, stop } = target;
 
   await tx.goalSetStop.update({
     data: { finishedAt: now, status: "skipped" },

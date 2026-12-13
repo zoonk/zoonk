@@ -4,7 +4,7 @@ import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { readOwnedGoal } from "../../learner/facts/owned-goal";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
+import { type SavedPlan, loadSavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { type PlanContext, loadPlanContext } from "../_utils/plan-context";
 import { readUnitCallFact } from "../_utils/unit-call-fact";
 import { type BuiltPathItem, buildPath } from "./build-path";
@@ -94,18 +94,6 @@ async function loadWithdrawnLessonIds({
   return new Set(withdrawn.map((lesson) => lesson.id));
 }
 
-function loadSavedPath(client: TransactionClient, goalId: string) {
-  return client.plan.findUnique({
-    include: {
-      items: {
-        omit: { createdAt: true, planId: true, updatedAt: true },
-        orderBy: { position: "asc" },
-      },
-    },
-    where: { goalId },
-  });
-}
-
 async function savedPathItems(plan: SavedPlan, client: TransactionClient) {
   return toPathItems({
     items: plan.items,
@@ -187,11 +175,13 @@ export async function loadPlanPathData({ context, now }: { context: PlanContext;
 export async function loadPathItems({
   client = prisma,
   goalId,
+  saved,
 }: {
   client?: TransactionClient;
   goalId: string;
+  saved?: SavedPlan;
 }): Promise<PathItem[] | null> {
-  const plan = await loadSavedPath(client, goalId);
+  const plan = saved ?? (await loadSavedPlan(goalId, client));
 
   if (!plan) {
     return null;

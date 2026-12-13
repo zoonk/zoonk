@@ -5,14 +5,12 @@ import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
-import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
-import { type loadMockPaper } from "./long-task-size";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { loadReviewStop, sizeReviewStop } from "./review-stop";
-import { type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
+import { type ReadSetBlueprint, type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
 import { getGoalSetId } from "./set-id";
 import { loadSetTitle } from "./set-title";
 import { toStopViews } from "./stop-views";
@@ -28,10 +26,9 @@ export type NextContext = {
   facts: SetFacts;
   goal: Goal;
   now: Date;
-  readMockPaper?: () => ReturnType<typeof loadMockPaper>;
   readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
-  readReviewStructure?: () => Promise<ExamStructure | null>;
+  readBlueprint?: ReadSetBlueprint;
 };
 
 /**
@@ -80,7 +77,15 @@ async function loadFollowing({
   return title ? { lessons: lessons.length, title } : null;
 }
 
-async function loadExamLine({ facts, goal }: Pick<NextContext, "facts" | "goal">) {
+function loadExamBlueprint({ examBlueprintId, language }: Goal) {
+  return examBlueprintId ? loadLearnerBlueprint({ examBlueprintId, language }) : null;
+}
+
+async function loadExamLine({
+  facts,
+  goal,
+  readBlueprint,
+}: Pick<NextContext, "facts" | "goal" | "readBlueprint">) {
   const daysLeft =
     goal.kind === "exam"
       ? getDaysToExam({ targetDate: goal.targetDate, today: facts.today })
@@ -90,9 +95,7 @@ async function loadExamLine({ facts, goal }: Pick<NextContext, "facts" | "goal">
     return null;
   }
 
-  const blueprint = goal.examBlueprintId
-    ? await loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
-    : null;
+  const blueprint = await (readBlueprint ? readBlueprint() : loadExamBlueprint(goal));
 
   // A date the exam's calendar doesn't hold is the learner's own, so it reads as confirmed.
   const calendar = getExamCalendar({ blueprint, goal });
@@ -152,10 +155,9 @@ export async function loadSetAgenda({
   facts,
   goal,
   now,
-  readMockPaper,
   readReviewClaims,
   readReviewPlan,
-  readReviewStructure,
+  readBlueprint,
   sized,
 }: NextContext & { sized?: boolean }): Promise<SetAgenda> {
   const set = toShownSet({ facts });
@@ -164,16 +166,16 @@ export async function loadSetAgenda({
     return { status: set };
   }
 
-  const stops = await toStopViews({ client, facts, goal, now, readMockPaper, set });
+  const stops = await toStopViews({ client, facts, goal, now, readBlueprint, set });
 
   const review = await loadReviewStop({
     client,
     facts,
     goal,
     longTask: set.kind !== "lessons",
+    readBlueprint,
     readReviewClaims,
     readReviewPlan,
-    readReviewStructure,
     sized,
     stops,
   });
@@ -199,10 +201,13 @@ export async function sizeSetAgenda(context: NextContext, agenda: SetAgenda): Pr
 
 /** Adds the context shown around the current stops on Today. */
 export async function completeGoalNext(
-  { client, facts, goal }: NextContext,
+  { client, facts, goal, readBlueprint }: NextContext,
   pendingAgenda: SetAgenda | Promise<SetAgenda>,
 ): Promise<GoalNext> {
-  const [agenda, exam] = await Promise.all([pendingAgenda, loadExamLine({ facts, goal })]);
+  const [agenda, exam] = await Promise.all([
+    pendingAgenda,
+    loadExamLine({ facts, goal, readBlueprint }),
+  ]);
 
   if (agenda.status === "preparing") {
     return { exam, status: "preparing", writing: facts.lessonsAskedAt !== null };
@@ -251,14 +256,24 @@ export async function loadGoalNext({
   client = prisma,
   goal,
   now,
+  readBlueprint,
   timeZone,
 }: {
   client?: SetClient;
+  readBlueprint?: ReadSetBlueprint;
   goal: Goal;
   now: Date;
   /** The request's zone, used only by a goal that has none stored. */
   timeZone?: string;
 }): Promise<GoalNext | null> {
-  const facts = await loadSetFacts({ client, goal, now, timeZone });
-  return facts && buildGoalNext({ client, facts, goal, now });
+  const facts = await loadSetFacts({
+    client,
+    currentOnly: true,
+    goal,
+    now,
+    readBlueprint,
+    timeZone,
+  });
+
+  return facts && buildGoalNext({ client, facts, goal, now, readBlueprint });
 }

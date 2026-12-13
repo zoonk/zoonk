@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getActiveGoalId } from "../../goals/get-active-goal-id";
+import { getActiveGoalPractice, getActiveGoalSettings } from "../../goals/get-active-goal-settings";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { loadMemoryExport } from "../../memory/_utils/memory-export";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
@@ -67,6 +68,13 @@ describe("learning profile request facts", () => {
       const shown = status === "archived" ? fallback : selected;
 
       await expect(getActiveGoalId()).resolves.toBe(shown.id);
+
+      await expect(getActiveGoalSettings()).resolves.toMatchObject({
+        id: shown.id,
+        status: shown.status,
+        timezone: shown.timezone,
+      });
+
       await expect(findActiveGoalId(user.id)).resolves.toBe(shown.id);
       await expect(readActiveGoal(user.id)).resolves.toStrictEqual(shown);
 
@@ -99,6 +107,12 @@ describe("learning profile request facts", () => {
 
     await expect(getActiveGoalId()).resolves.toBeNull();
     await expect(readActiveGoal(owner.id)).resolves.toBeNull();
+    await expect(getActiveGoalSettings()).resolves.toBeNull();
+
+    await expect(getActiveGoalPractice(selected.id)).resolves.toStrictEqual({
+      lessons: false,
+      mistakes: { ready: 0 },
+    });
 
     const list = await countDatabaseStatements(listCurrentUserGoalPaths);
 

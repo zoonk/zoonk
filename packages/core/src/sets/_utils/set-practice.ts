@@ -1,13 +1,15 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
+import { toListeningExam } from "../../exams/listening/listening-exam";
+import { getListeningSkillIds } from "../../exams/listening/listening-skills";
+import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { type PathItem } from "../../plans/path/path-items";
-import { loadExamStructure } from "../../sessions/_utils/exam-structure";
+import { loadExamFacts } from "../../sessions/_utils/exam-structure";
 import { loadPracticeItems } from "../../sessions/_utils/load-practice";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
 import { getPlanTopics, getPracticeLabels } from "../../sessions/_utils/practice-blocks";
@@ -15,7 +17,7 @@ import { getPlanSkillIds, getSkippedSkillIds } from "../../sessions/_utils/revie
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-minutes";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
-import { type SetFacts } from "./set-facts";
+import { type ReadSetBlueprint, type SetFacts } from "./set-facts";
 import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
 
 /** The all-topic test's length when the goal has fewer topics; with more, it asks one group on each. */
@@ -27,13 +29,21 @@ type PracticeInput = {
   facts: Pick<SetFacts, "graph" | "items" | "settings" | "timeZone" | "today">;
   goal: Goal;
   now: Date;
+  readBlueprint?: ReadSetBlueprint;
 };
 
-async function loadQuestionFacts(goal: Goal) {
-  const [structure, listeningSkillIds] = await Promise.all([
-    loadExamStructure(goal),
-    loadListeningSkillIds(goal.id),
-  ]);
+export async function loadQuestionFacts({
+  facts,
+  goal,
+  readBlueprint,
+}: Pick<PracticeInput, "facts" | "goal" | "readBlueprint">) {
+  const exam = await loadExamFacts(goal, { blueprint: readBlueprint?.(), picks: facts.settings });
+  const structure = exam ? readMockStructure(exam) : null;
+
+  const listeningSkillIds = getListeningSkillIds({
+    exam: toListeningExam({ ...goal, examBlueprint: exam?.blueprint ?? null }),
+    graph: facts.graph,
+  });
 
   return { listeningSkillIds, picks: getPracticePicks({ goal, structure }), structure };
 }
@@ -49,10 +59,15 @@ async function loadQuestions({
   facts,
   goal,
   now,
+  readBlueprint,
   questions,
   skillIds,
 }: PracticeInput & { everySkill?: boolean; questions: number; skillIds: readonly string[] }) {
-  const { listeningSkillIds, picks, structure } = await loadQuestionFacts(goal);
+  const { listeningSkillIds, picks, structure } = await loadQuestionFacts({
+    facts,
+    goal,
+    readBlueprint,
+  });
 
   const items = await loadPracticeItems({
     difficultyBias: facts.settings.difficultyBias,
@@ -83,6 +98,7 @@ export async function buildSetPractice({
   facts,
   goal,
   now,
+  readBlueprint,
   skillIds,
 }: PracticeInput & { skillIds: readonly string[] }): Promise<PracticeBlock | null> {
   const skipped = getSkippedSkillIds(facts);
@@ -92,6 +108,7 @@ export async function buildSetPractice({
     goal,
     now,
     questions: SET_PRACTICE_QUESTIONS,
+    readBlueprint,
     skillIds: skillIds.filter((id) => !skipped.has(id)),
   });
 
@@ -141,6 +158,7 @@ export async function buildSetPractice({
  * the ten-question cap doesn't hold it.
  */
 export async function buildTopicTest({
+  readBlueprint,
   facts,
   goal,
   now,
@@ -153,6 +171,7 @@ export async function buildTopicTest({
     goal,
     now,
     questions: TOPIC_TEST_QUESTIONS,
+    readBlueprint,
     skillIds,
   });
 

@@ -1,11 +1,10 @@
 import { getPathname } from "@/i18n/navigation";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { skipAlphabetAction } from "@/lib/language/skip-alphabet-action";
-import { hasLessons } from "@/lib/learn/has-lessons";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
-import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getActiveGoalSettings } from "@zoonk/core/goals/get-active-goal-settings";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
@@ -66,11 +65,9 @@ function getGoalStatus(goal: { status: string } | null) {
   return goal?.status === "paused" || goal?.status === "completed" ? goal.status : "active";
 }
 
-function findActiveGoal(list: Awaited<ReturnType<typeof listCurrentUserGoalPaths>>) {
-  return list?.goals.find((candidate) => candidate.id === list.activeGoalId) ?? null;
-}
+type ActiveGoal = Awaited<ReturnType<typeof getActiveGoalSettings>>;
 
-function getGoalCountry(goal: ReturnType<typeof findActiveGoal>) {
+function getGoalCountry(goal: ActiveGoal) {
   return goal?.targetLanguage && goal.regionChoices.length > 0
     ? {
         choices: goal.regionChoices,
@@ -81,7 +78,7 @@ function getGoalCountry(goal: ReturnType<typeof findActiveGoal>) {
     : null;
 }
 
-function getGoalReadingScript(goal: ReturnType<typeof findActiveGoal>) {
+function getGoalReadingScript(goal: ActiveGoal) {
   return goal?.targetLanguage && goal.readingScript && goal.scriptChoices.length > 0
     ? {
         choices: goal.scriptChoices,
@@ -92,7 +89,7 @@ function getGoalReadingScript(goal: ReturnType<typeof findActiveGoal>) {
     : null;
 }
 
-function getGoalContentCountry(goal: ReturnType<typeof findActiveGoal>) {
+function getGoalContentCountry(goal: ActiveGoal) {
   return goal?.contentCountry
     ? {
         ...goal.contentCountry,
@@ -104,7 +101,7 @@ function getGoalContentCountry(goal: ReturnType<typeof findActiveGoal>) {
     : null;
 }
 
-function getGoalAudience(goal: ReturnType<typeof findActiveGoal>) {
+function getGoalAudience(goal: ActiveGoal) {
   return goal?.audience
     ? {
         ...goal.audience,
@@ -117,8 +114,10 @@ function getGoalAudience(goal: ReturnType<typeof findActiveGoal>) {
 function getPlanGoal({
   activeGoal,
   goal,
+  timeZone,
 }: {
-  activeGoal: ReturnType<typeof findActiveGoal>;
+  timeZone: string | null;
+  activeGoal: ActiveGoal;
   goal: { displayName: string; kind: "exam" | "explain" | "language" | "learn" };
 }) {
   return {
@@ -129,7 +128,7 @@ function getPlanGoal({
     examplesCountry: activeGoal?.examplesCountry ?? null,
     kind: goal.kind,
     readingScript: getGoalReadingScript(activeGoal),
-    timeZone: activeGoal?.timezone ?? null,
+    timeZone,
   };
 }
 
@@ -215,7 +214,7 @@ async function loadPlanDetails() {
 
 async function JourneyContent() {
   // The locale comes from the root param: a prefetch warms its caches with `params` still pending.
-  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, locale, goals] =
+  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, locale, activeGoal] =
     await Promise.all([
       getReadAt(),
       getPlanTabPathView(),
@@ -223,10 +222,8 @@ async function JourneyContent() {
       getLanguageAlphabet(),
       getLearnerBuddy(),
       lang(),
-      listCurrentUserGoalPaths(),
+      getActiveGoalSettings(),
     ]);
-
-  const activeGoal = findActiveGoal(goals);
 
   // A quick explanation has no plan, so the Plan offers to start a goal.
   if (
@@ -255,10 +252,7 @@ async function JourneyContent() {
     phase.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
   );
 
-  const [certificates, lessons] = await Promise.all([
-    loadCertificates({ finished: plan.state === "finished", goal }),
-    hasLessons(goal.id),
-  ]);
+  const certificates = await loadCertificates({ finished: plan.state === "finished", goal });
 
   return (
     <JourneyClient
@@ -281,11 +275,11 @@ async function JourneyContent() {
       }
       buddy={buddy}
       certificates={certificates}
-      goal={getPlanGoal({ activeGoal, goal })}
+      goal={getPlanGoal({ activeGoal, goal, timeZone: activeGoal?.timezone ?? null })}
       goalId={goal.id}
       goalStatus={goalStatus}
       language={language}
-      lessons={lessons}
+      lessons={activeGoal?.id === goal.id && activeGoal.lessons}
       outliningNext={outliningNext}
       plan={
         subjects

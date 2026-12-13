@@ -20,7 +20,7 @@ export async function loadMockPaper({
   known,
 }: {
   goal: Goal;
-  known?: { blueprint: Promise<LearnerExamBlueprint | null>; picks: ExamPicks };
+  known?: { blueprint?: Promise<LearnerExamBlueprint | null>; picks: ExamPicks };
 }): Promise<{ identity: MockIdentity; minutes: number; number: number; questions: number }> {
   const [facts, finished] = await Promise.all([
     loadExamFacts(goal, known),

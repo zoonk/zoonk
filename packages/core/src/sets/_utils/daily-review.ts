@@ -1,7 +1,6 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
 import {
   type GoalPlan,
@@ -10,19 +9,16 @@ import {
 } from "../../learner/_utils/goal-skill-graph";
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
-import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getPracticePicks } from "../../library/exams/practice-picks";
 import { getGoalField } from "../../library/items/item-field";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getDrillKind } from "../../mistakes/mistake-drills";
-import { type PathItem } from "../../plans/path/path-items";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
-import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
 import { SESSION_ITEM_FORMATS } from "../../sessions/_utils/session-items";
 import { toMinutes } from "../../sessions/block-minutes";
 import { type BlockCapsule, type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
+import { loadQuestionFacts } from "./set-practice";
 
 type Drill = BlockPayload["drills"][number];
 
@@ -30,15 +26,8 @@ type Drill = BlockPayload["drills"][number];
 export type DailyReview = { capsules: BlockCapsule[]; drills: Drill[]; questions: number };
 
 type ReviewGroup = { capsule: BlockCapsule } | { drill: Drill };
-type ReviewStructure = () => Promise<ExamStructure | null>;
 
-type ReviewDay = {
-  goal: Goal;
-  items: readonly PathItem[];
-  timeZone: string;
-  /** The learner-local date, as a UTC-midnight label. */
-  today: Date;
-};
+type ReviewDay = Parameters<typeof loadQuestionFacts>[0];
 
 /**
  * The goal's open mistakes on a question from before today, oldest first, each as its drill. A
@@ -46,10 +35,9 @@ type ReviewDay = {
  * answer wasn't given in another goal, so a goal's Review never asks what was missed in another one.
  */
 async function loadMistakeDrills({
+  facts: { timeZone, today },
   goal,
   skillIds,
-  timeZone,
-  today,
 }: ReviewDay & { skillIds: readonly string[] }): Promise<Drill[]> {
   const mistakes = await prisma.mistake.findMany({
     orderBy: [{ missedAt: "asc" }, { id: "asc" }],
@@ -83,23 +71,17 @@ type ReviewAudience = Pick<
   "examBlueprintId" | "field" | "netScoring" | "picks" | "planLessons" | "userId"
 > & { listeningSkillIds: ReadonlySet<string> };
 
-async function loadReviewAudience({
-  goal,
-  items,
-  readStructure,
-}: ReviewDay & { readStructure?: ReviewStructure }): Promise<ReviewAudience> {
-  const [structure, listeningSkillIds] = await Promise.all([
-    readStructure ? readStructure() : loadExamStructure(goal),
-    loadListeningSkillIds(goal.id),
-  ]);
+async function loadReviewAudience(day: ReviewDay): Promise<ReviewAudience> {
+  const { goal, facts } = day;
+  const { structure, listeningSkillIds, picks } = await loadQuestionFacts(day);
 
   return {
     examBlueprintId: goal.examBlueprintId,
     field: getGoalField(goal.details),
     listeningSkillIds,
     netScoring: isNetScored(structure),
-    picks: getPracticePicks({ goal, structure }),
-    planLessons: items.flatMap(({ lessonId, skillId, status, title }) =>
+    picks,
+    planLessons: facts.items.flatMap(({ lessonId, skillId, status, title }) =>
       lessonId ? [{ lessonId, skillId, status, titleSnapshot: title }] : [],
     ),
     userId: goal.userId,
@@ -113,7 +95,7 @@ function loadDueCapsules({
   skillIds,
   timeZone,
   today,
-}: Pick<ReviewDay, "timeZone" | "today"> & {
+}: Pick<ReviewDay["facts"], "timeZone" | "today"> & {
   audience: ReviewAudience;
   reserved: ReadonlySet<string>;
   skillIds: readonly string[];
@@ -134,7 +116,6 @@ function countQuestions(groups: readonly { itemIds: readonly string[] }[]): numb
 type ReviewSources = ReviewDay & {
   readClaims?: () => Promise<string[]>;
   readPlan?: () => Promise<GoalPlan>;
-  readStructure?: ReviewStructure;
 };
 
 async function loadReviewInputs(day: ReviewSources) {
@@ -172,7 +153,7 @@ async function chooseReview(
     claimSkillIds,
     recordingReview: {
       skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
-      todayStart: getStartOfLocalDay({ localDate: day.today, timeZone: day.timeZone }),
+      todayStart: getStartOfLocalDay({ localDate: day.facts.today, timeZone: day.facts.timeZone }),
     },
     reserved: drilled,
   });
@@ -180,7 +161,7 @@ async function chooseReview(
   const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
 
   const due = await loadDueCapsules({
-    ...day,
+    ...day.facts,
     audience,
     reserved: new Set([...drilled, ...claims.flatMap((capsule) => capsule.itemIds)]),
     skillIds: kept.filter((id) => !claimed.has(id)),

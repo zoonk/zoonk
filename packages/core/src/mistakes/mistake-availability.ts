@@ -1,6 +1,8 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { cacheTag } from "next/cache";
+import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { getLearnerTimeZone, getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
 import { openVisibleMistakeWhere } from "./_utils/visible-mistake";
@@ -85,6 +87,10 @@ export async function countReadyMistakes({
   goalId: string;
   userId: string;
 }): Promise<number> {
+  "use cache: private";
+
+  cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
+
   const candidate = await prisma.mistake.findFirst({
     select: { id: true },
     where: { ...openVisibleMistakeWhere, userId },

@@ -1,5 +1,7 @@
+import { instant } from "@next/playwright";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -7,6 +9,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { type Page, expect, test } from "./fixtures";
+import { waitForFullPrefetch } from "./full-prefetch";
 import { openAs } from "./study-flow";
 
 const GENERATIONS_URL = "**/v1/goals/*/skills/*/outline/generations";
@@ -74,6 +77,31 @@ async function stubOutline(page: Page) {
 }
 
 test.describe("Far topics", () => {
+  test("the prefetched plan opens the chosen subject with its own topics", async ({ browser }) => {
+    const { far, user } = await createLearner();
+    const page = await openAs(browser, user);
+
+    const prefetched = Promise.all([
+      waitForFullPrefetch(page, "/plan/charts"),
+      waitForFullPrefetch(page, "/plan/inference"),
+    ]);
+
+    await page.goto("/plan");
+    const inference = page.getByRole("link", { name: /^Inference\b/u });
+    await expectHydrated(inference);
+    await prefetched;
+
+    await instant(page, async () => {
+      await inference.click();
+
+      await expect(page.getByRole("button", { name: new RegExp(far.name, "u") })).toBeVisible();
+    });
+
+    await expect(page).toHaveURL(/\/plan\/inference$/u);
+
+    await page.context().close();
+  });
+
   test("write their lessons only once the learner taps", async ({ browser }) => {
     const { far, user } = await createLearner();
     const page = await openAs(browser, user);

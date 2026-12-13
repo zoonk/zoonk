@@ -129,16 +129,12 @@ function listBuiltOn({
 }
 
 function listLessonMinutes({
-  lessons,
+  own,
   skill,
-  teaching,
 }: {
-  lessons: readonly PlannerLesson[];
+  own: readonly PlannerLesson[];
   skill: PlanGraphSkill;
-  teaching: ReadonlyMap<string, string>;
 }): number[] {
-  const own = lessons.filter((lesson) => teaching.get(lesson.lessonId) === skill.skillId);
-
   const standIn = countStandInLessons({
     domain: skill.domain,
     lessons: skill.lessons,
@@ -159,6 +155,8 @@ function listFinished({
   input: BaseInput;
   teaching: ReadonlyMap<string, string>;
 }): Set<string> {
+  const bySkill = Map.groupBy(input.lessons, (lesson) => teaching.get(lesson.lessonId));
+
   const done = input.items.reduce(
     (counts, item) =>
       item.kind === "lesson" && item.lessonId && item.skillId && item.status === "done"
@@ -170,7 +168,7 @@ function listFinished({
   return new Set(
     input.graph.skills.flatMap((skill) => {
       const finished = done.get(skill.skillId) ?? 0;
-      const lessons = listLessonMinutes({ lessons: input.lessons, skill, teaching }).length;
+      const lessons = listLessonMinutes({ own: bySkill.get(skill.skillId) ?? [], skill }).length;
 
       return finished > 0 && finished >= lessons ? [skill.skillId] : [];
     }),
@@ -196,6 +194,7 @@ function findBaseDepths(input: BaseInput) {
   const skillIds = graph.skills.map((skill) => skill.skillId);
   const keptIds = kept.map((skill) => skill.skillId);
   const teaching = assignLessonSkills({ lessons: input.lessons, skills: kept });
+  const lessons = Map.groupBy(input.lessons, (lesson) => teaching.get(lesson.lessonId));
 
   const builtOn = listBuiltOn({
     prerequisites: keepTeachingOrder({ prerequisites: input.prerequisites, skillIds }),
@@ -223,7 +222,7 @@ function findBaseDepths(input: BaseInput) {
       return [];
     }
 
-    const minutes = listLessonMinutes({ lessons: input.lessons, skill, teaching });
+    const minutes = listLessonMinutes({ own: lessons.get(skill.skillId) ?? [], skill });
     const core = getCoreLessons(minutes.length);
     const known = settled.has(skill.skillId);
     const done = studiedCores.has(skill.skillId);

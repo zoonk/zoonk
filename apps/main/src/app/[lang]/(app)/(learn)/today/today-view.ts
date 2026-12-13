@@ -1,12 +1,11 @@
 import "server-only";
-import { hasLessons } from "@/lib/learn/has-lessons";
 import { type LearnerBuddy, getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
+import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
-import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { getLanguageTodayView } from "@zoonk/core/view-models/language/get-language-today-view";
 import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
@@ -63,16 +62,6 @@ async function loadExamOver({ exam, goal }: GoalTodayView): Promise<boolean> {
   return result.status === "ready" && !result.view.plan.keepsStudying;
 }
 
-async function countOpenMistakes(goalId: string): Promise<MistakeAvailability> {
-  const result = await listCurrentUserMistakes({ goalId, limit: 1, offset: 0, status: "open" });
-  return result.status === "ready" ? result.availability : { ready: 0 };
-}
-
-export async function loadTodayPractice(goalId: string) {
-  const [lessons, mistakes] = await Promise.all([hasLessons(goalId), countOpenMistakes(goalId)]);
-  return { lessons, mistakes };
-}
-
 /** Only reads: a set that isn't open yet is shown as it will open, and opening it is the learner's own tap. */
 export async function loadTodayScreen(): Promise<TodayScreenResult> {
   const result = await getToday({ timeZone: await getStudyTimeZone() });
@@ -87,7 +76,7 @@ export async function loadTodayScreen(): Promise<TodayScreenResult> {
     getLearnerBuddy(),
     getReadAt(),
     loadTodayMocks(today.goal),
-    loadTodayPractice(today.goal.id),
+    getActiveGoalPractice(today.goal.id),
     loadLanguageToday(today.goal),
     loadExamOver(today),
   ]);

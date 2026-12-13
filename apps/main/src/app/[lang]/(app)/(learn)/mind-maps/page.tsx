@@ -1,7 +1,7 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
-import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
+import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
 import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { listOwnMindMaps } from "@zoonk/core/mind-maps/own-mind-maps";

@@ -163,22 +163,23 @@ async function loadSize({
   facts,
   goal,
   now,
-  readMockPaper,
+  readBlueprint,
   set,
-}: Pick<NextContext, "facts" | "goal" | "now" | "readMockPaper"> & { set: ShownSet }): Promise<
+}: Pick<NextContext, "facts" | "goal" | "now" | "readBlueprint"> & { set: ShownSet }): Promise<
   StopContext["size"]
 > {
   if (set.kind === "mock") {
-    const { minutes, number, questions } = await (readMockPaper
-      ? readMockPaper()
-      : loadMockPaper({ goal }));
+    const { minutes, number, questions } = await loadMockPaper({
+      goal,
+      known: { blueprint: readBlueprint?.(), picks: facts.settings },
+    });
 
     return { minutes, number, questions: questions || null };
   }
 
   if (set.kind === "test") {
     const tests = facts.sets.filter((past) => past.kind === "test" && past.finishedAt).length;
-    const test = await buildTopicTest({ facts, goal, now });
+    const test = await buildTopicTest({ facts, goal, now, readBlueprint });
 
     return {
       minutes: test?.estimatedMinutes ?? null,
@@ -188,7 +189,7 @@ async function loadSize({
   }
 
   if (set.kind === "essay") {
-    const task = await loadEssayTask({ facts, goal });
+    const task = await loadEssayTask({ facts, goal, readBlueprint });
     return { minutes: task?.minutes ?? null, number: null, questions: null };
   }
 
@@ -201,13 +202,13 @@ export async function toStopViews({
   facts,
   goal,
   now,
-  readMockPaper,
+  readBlueprint,
   set,
 }: NextContext & { set: ShownSet }): Promise<GoalStop[]> {
   const [lessons, blocks, size, holds] = await Promise.all([
     loadLessons({ client, lessonIds: set.stops.flatMap((stop) => stop.lessonId ?? []) }),
     loadStopBlocks({ client, goal, set }),
-    loadSize({ facts, goal, now, readMockPaper, set }),
+    loadSize({ facts, goal, now, readBlueprint, set }),
     loadLessonHolds({
       client,
       goal,

@@ -2,15 +2,11 @@ import "server-only";
 import { type Mistake, type MistakeCause, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
-import { readExamPicks } from "../exams/choices/exam-choices";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
-import { readSavedPlan } from "../learner/facts/saved-plan";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { readLearnerExamBlueprint } from "../library/exams/read-exam-blueprint";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
-import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { getSession } from "../users/get-session";
-import { getScopeSkillIds } from "./_utils/mistake-scope";
+import { getScopeSkillIds, readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeAvailability, type MistakeListInput } from "./contract";
@@ -96,17 +92,14 @@ export async function listCurrentUserMistakes(
 
   const goal = owned?.status === "ready" ? owned.goal : null;
 
-  const [skillIds, blueprint, savedPlan] = await Promise.all([
+  const [skillIds, structure] = await Promise.all([
     getScopeSkillIds(input),
-    goal?.examBlueprintId
-      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
-    goal?.examBlueprintId ? readSavedPlan(userId, goal.id) : null,
+    readMistakeStructure(goal),
   ]);
 
   const scope = { userId, ...(skillIds ? { skillId: { in: skillIds } } : {}) };
 
-  const [rows, counts, structure, practiceAvailability] = await Promise.all([
+  const [rows, counts, practiceAvailability] = await Promise.all([
     prisma.mistake.findMany({
       include: {
         skill: { select: { id: true, name: true } },
@@ -118,7 +111,6 @@ export async function listCurrentUserMistakes(
       where: { ...visibleMistakeWhere, ...scope, cause: input.cause, status: input.status },
     }),
     countMistakes(scope),
-    goal ? loadExamStructure(goal, { blueprint, picks: readExamPicks(savedPlan?.settings) }) : null,
     loadMistakePracticeAvailability({ goalId: input.goalId, skillId: input.skillId, userId }),
   ]);
 
