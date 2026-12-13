@@ -506,4 +506,9 @@
     </plurals>
     <!-- Beside a written part's points estimate: the least points it asks for, like "Minimum: 600". -->
     <string name="plan_written_minimum">Minimum: %1$s</string>
+    <string name="plan_add_lessons">Add to plan</string>
+    <string name="plan_end_of_chapter">At the end of this chapter</string>
+    <string name="plan_end_of_unit">At the end of this unit</string>
+    <string name="plan_end_of_plan">At the end of your plan</string>
+    <string name="plan_lessons_added">Added to your plan</string>
 </resources>

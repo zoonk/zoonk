@@ -24,6 +24,7 @@ import { getSkillLevelRows, toIdKey } from "../../library/_utils/shared-rows";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 import { mistakeLearnerText } from "../../mistakes/_utils/mistake-script";
+import { chapterSelection } from "../../plans/_utils/chapter-selection";
 import { getSession } from "../../users/get-session";
 import { buildPlanLessonRows } from "../_utils/plan-lesson-rows";
 import { readLessonSkills } from "./_utils/lesson-skills";
@@ -45,6 +46,7 @@ function findVisibleUnit({ chapterId, userId }: { chapterId: string; userId: str
               estimatedMinutes: true,
               id: true,
               identityKey: true,
+              setAsideAt: true,
               summary: true,
               targetLanguage: true,
               title: true,
@@ -52,6 +54,7 @@ function findVisibleUnit({ chapterId, userId }: { chapterId: string; userId: str
           },
         },
         orderBy: { position: "asc" },
+        where: { lesson: libraryRowsVisibleTo(userId) },
       },
     },
     where: { ...libraryRowsVisibleTo(userId), id: chapterId },
@@ -98,28 +101,39 @@ function formatUnitLevels({
 
 /** The unit's lessons as the goal's plan counts them; every lesson is planned without a goal. */
 function buildUnitLessonRows({
-  chapterId,
+  chapter,
+  goal,
   finishedLessonIds,
   lessonIds,
   savedPlan,
   activeBlocks,
 }: {
-  chapterId: string;
+  chapter: NonNullable<Awaited<ReturnType<typeof findVisibleUnit>>>;
+  goal: Awaited<ReturnType<typeof findLearnerLanguageGoal>>;
   finishedLessonIds: ReadonlySet<string>;
   lessonIds: readonly string[];
   savedPlan: SavedPlan | null;
   activeBlocks: readonly { lessonId: string | null }[];
 }) {
-  return buildPlanLessonRows({
+  const lessonChange = chapterSelection({
+    chapterId: chapter.id,
+    goal,
+    includeNewChapter: goal?.language === chapter.language,
+    lessons: chapter.lessons.map((row) => row.lesson),
+    plan: savedPlan,
+  })?.change;
+
+  const rows = buildPlanLessonRows({
     activeLessonIds: activeBlocks.flatMap((block) => block.lessonId ?? []),
-    chapterId,
+    chapterId: chapter.id,
     finishedLessonIds,
     items: savedPlan?.items ?? [],
     lessons: lessonIds.map((id) => ({ id, skillIds: [] })),
   });
+
+  return { lessonChange, rows };
 }
 
-/** Requires an owned language goal and a unit in its plan. */
 export async function getLanguageUnitView({
   chapterId,
   goalId,
@@ -197,10 +211,11 @@ export async function getLanguageUnitView({
   const chapterIds = [...new Set(plan?.items.flatMap((item) => item.chapterId ?? []))];
   const unitIndex = chapterIds.indexOf(chapter.id);
 
-  const rows = buildUnitLessonRows({
+  const { lessonChange, rows } = buildUnitLessonRows({
     activeBlocks,
-    chapterId: chapter.id,
+    chapter,
     finishedLessonIds,
+    goal,
     lessonIds,
     savedPlan,
   });
@@ -235,6 +250,7 @@ export async function getLanguageUnitView({
       }),
       goalId: goal?.id ?? null,
       grammarTips,
+      lessonChange,
       lessons: chapter.lessons.map(({ lesson }, index) => ({
         done: done.has(lesson.id),
         lessonId: lesson.id,

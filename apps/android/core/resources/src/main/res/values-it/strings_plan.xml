@@ -7,6 +7,7 @@
   "plan_activity_vocabulary": "8e4a077e08d8dda44c6c885bbc22532ba74808a8c2e47516d37c10d19ee58cae",
   "plan_activity_writing": "70699d3daf953bc097de57cdd092ddccdafb3f8198a137866e02e624e10ce2b3",
   "plan_add_exam_date": "32d11fe7ff1c24323651f8acba55842a71a71974f8975b5ae3b6d0a1acb9bff1",
+  "plan_add_lessons": "e39e97c5f8c6760a8081626c800f21bf667f4538260bd84b1678ea7ef992959e",
   "plan_adjust_plan": "251660f8478effe4e162b66110059589f901df4271dba96e3201e069cfb1ab07",
   "plan_all_prerequisites": "fd24fd7540b508a52e6c2a4a2bbe95c73da561facd783dc21b6ba87e444c4bcd",
   "plan_apply": "64522ad1d5bbf733a592f9c9923a90be51fbce9a0915188d7a5ae7dc5d9531d9",
@@ -139,6 +140,9 @@
   "plan_effect_lessons_added": "29ce07bd18b69aeda4172af6fe2114d76a69b546326eaa16ea9c973113fd2188",
   "plan_effect_lessons_removed": "c40d0fa8a3fded1fb27ea8fa421e703c6379343fa2ca8399ec3942e6b92edea6",
   "plan_effect_numbers_different": "b113256f9633db3be7e63f6d5785dba9a8e35d534698818124ec5952c9f7a0ef",
+  "plan_end_of_chapter": "cc86d3eb354d99bd622b19c0a8f5fcb49a39acc8bbbc6cd8ac280a09ca9b83c2",
+  "plan_end_of_plan": "1d1f30e090fe7c971c15427dfc9e8759aa85feabe6246e6dc23f625dda80bf30",
+  "plan_end_of_unit": "bf46d94b2a3d7e825cd33f85dd5b21604ce28642abf1d4d6ae95e611dbea9106",
   "plan_estimate_based_on": "b27935ff8e4ea2f3addebc90458090130c68b80be40876733af283270b5f3a80",
   "plan_estimate_based_on_last": "350dceddbcfa44bf83d870c49efd0aef3fc569acd27cccc79909924479b35573",
   "plan_estimate_based_on_reviews": "24c0dac88528b99b4816c9a8cf4eb7f96c41f7060246f0404203d802a3039431",
@@ -177,6 +181,7 @@
   "plan_keep_studying": "32260f5cb903766c4a408e7616dfb96099799ffffd1116f0929b32d359996a23",
   "plan_lesson_count": "4e89c8a4fde36ca0333b9d75b8cf17ee83024ff248f9819e3cd3e1950e7644f7",
   "plan_lessons": "a3dea9772a49b7321133098db86caebe5e3e7e915c264727e296fdde3fb04712",
+  "plan_lessons_added": "4e719ed9eda04c687ef8e7d279da9d271880f011c36d95f90cd845b165715523",
   "plan_lessons_done_of": "bb42f59dd67f83b8cc046a194e51de243a6124bf8158ea6b9c25f969bdd7feb3",
   "plan_lessons_of": "fa1d195197bdbb6a6b83b8e830f30e9560c2dffa0231440429284c44fe601864",
   "plan_lessons_on_the_way": "3fe1d023cee12df55827a7c728f5ef37ee023d15abcc265fbde292905f9e9998",
@@ -836,4 +841,9 @@
     </plurals>
     <!-- Beside a written part's points estimate: the least points it asks for, like "Minimum: 600". -->
     <string name="plan_written_minimum">Minimo: %1$s</string>
+    <string name="plan_add_lessons">Aggiungi al piano</string>
+    <string name="plan_end_of_chapter">Alla fine di questo capitolo</string>
+    <string name="plan_end_of_unit">Alla fine di questa unità</string>
+    <string name="plan_end_of_plan">Alla fine del tuo piano</string>
+    <string name="plan_lessons_added">Nel tuo piano</string>
 </resources>

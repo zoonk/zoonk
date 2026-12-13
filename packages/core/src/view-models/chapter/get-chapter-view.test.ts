@@ -17,7 +17,9 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { changeChapterLessons } from "../../plans/change-chapter-lessons";
 import { signedInCourseGoal } from "../_test-utils/course-goal";
+import { getPathChapterView } from "../map/get-path-chapter-view";
 import { getChapterView } from "./get-chapter-view";
 
 function studied({ skillId, userId }: { skillId: string; userId: string }) {
@@ -105,7 +107,7 @@ describe(getChapterView, () => {
   });
 
   it("lists the chapter's lessons the plan leaves out, done once the learner finished one", async () => {
-    const { chapters, lessons, user } = await signedInCourseGoal();
+    const { chapters, goal, lessons, user } = await signedInCourseGoal();
     const chapterId = chapters[0]?.id ?? "";
 
     const [left, finished] = await Promise.all([
@@ -130,6 +132,45 @@ describe(getChapterView, () => {
       [left.id, "notPlanned", "upcoming"],
       [finished.id, "notPlanned", "done"],
     ]);
+
+    expect(view).toMatchObject({ lessonChange: { count: 2, kind: "add", placement: "chapter" } });
+
+    const target = { chapterId, goalId: goal.id };
+
+    await expect(getPathChapterView(target)).resolves.toMatchObject({
+      chapter: { lessonChange: view?.lessonChange },
+    });
+
+    const input = { ...target, quote: view?.lessonChange?.quote ?? "" };
+    const other = await userFixture();
+    mockSession(other.id);
+
+    await expect(changeChapterLessons(input)).resolves.toMatchObject({ status: "notFound" });
+
+    mockSession(user.id);
+    const race = await Promise.all([changeChapterLessons(input), changeChapterLessons(input)]);
+
+    expect(race.map((attempt) => attempt.status).toSorted()).toStrictEqual(["applied", "conflict"]);
+
+    const updated = await getChapterView(target);
+    const after = updated.status === "ready" ? updated.chapter : null;
+
+    expect(after?.lessons.slice(2)).toMatchObject([
+      { plan: "planned", state: "upcoming" },
+      { plan: "planned", state: "done" },
+    ]);
+
+    expect(after?.lessonChange).toMatchObject({ count: 2, kind: "undo" });
+
+    await expect(
+      changeChapterLessons({ ...target, quote: after?.lessonChange?.quote ?? "" }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    await expect(getChapterView(target)).resolves.toMatchObject({
+      chapter: { lessons: view?.lessons },
+    });
+
+    await expect(changeChapterLessons(input)).resolves.toMatchObject({ status: "conflict" });
   });
 
   it("points each chapter at the one the plan teaches after it, and the last at none", async () => {

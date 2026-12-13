@@ -18,8 +18,8 @@ import { readActiveSubscription } from "../../learner/facts/subscription";
 import { countSkillStates } from "../../learner/mastery-state";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
-import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { chapterSelection } from "../../plans/_utils/chapter-selection";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { type PathItem, readPathItems } from "../../plans/path/path-items";
 import {
@@ -29,12 +29,8 @@ import {
 } from "../../plans/path/path-progress";
 import { parsePlanPhases } from "../../plans/path/plan-state";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
-import {
-  buildChapterLessons,
-  buildChapterSummaries,
-  loadChapterLessons,
-} from "../chapter/_utils/chapter-lessons";
-import { loadChapterNumbering } from "../syllabus/_utils/chapter-numbers";
+import { buildChapterLessons, buildChapterSummaries } from "../chapter/_utils/chapter-lessons";
+import { loadChapterContent } from "../chapter/_utils/load-chapter-content";
 import { type MapSkill } from "./map-contract";
 import { type PathChapterView } from "./path-chapter-contract";
 
@@ -184,14 +180,7 @@ export async function getPathChapterView({
     return { status: "notFound" };
   }
 
-  const [chapter, lessons, numbering] = await Promise.all([
-    prisma.chapter.findFirst({
-      select: { id: true, level: true, title: true },
-      where: { ...libraryRowsVisibleTo(goal.userId), id: chapterId },
-    }),
-    loadChapterLessons(chapterId),
-    loadChapterNumbering(goal),
-  ]);
+  const { chapter, lessons, numbering } = await loadChapterContent({ chapterId, goal });
 
   if (!chapter) {
     return { status: "notFound" };
@@ -254,6 +243,7 @@ export async function getPathChapterView({
         },
         counts: countSkillStates(mapSkills),
         goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
+        lessonChange: chapterSelection({ chapterId, goal, lessons, plan: saved })?.change,
         lessons: lessonStates,
         mistakes: { open },
         nextChapterId: location.nextChapterId,

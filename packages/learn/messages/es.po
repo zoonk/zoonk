@@ -614,6 +614,53 @@ msgctxt "-rTwFN"
 msgid "Your plan goes on without it."
 msgstr "Tu plan sigue sin ella."
 
+#: src/_components/lesson-plan-action.tsx
+msgctxt "2gZdB5"
+msgid "Added to your plan"
+msgstr "En tu plan"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "TB5W2H"
+msgid "At the end of your plan"
+msgstr "Al final de tu plan"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "gEsXsW"
+msgid "At the end of this unit"
+msgstr "Al final de esta unidad"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "lmc7oO"
+msgid "At the end of this chapter"
+msgstr "Al final de este capítulo"
+
+#. Lessons a change adds to the learner's plan, as a signed count.
+#: src/_components/lesson-plan-action.tsx
+#: src/plan-diff/plan-effect-diff.tsx
+msgctxt "VmeD8u"
+msgid "{count, plural, one {+# lesson} other {+# lessons}}"
+msgstr "{count, plural, one {+# lección} many {+# lecciones} other {+# lecciones}}"
+
+#: src/_components/lesson-plan-action.tsx
+#: src/conversation/tutor-plan-change.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/memory/memory-screen.tsx
+#: src/memory/memory-updated.tsx
+#: src/plan/plan-change-applied.tsx
+#: src/plan/plan-editor-change.tsx
+#: src/plan/plan-suggestion-context.tsx
+#: src/plan/tested-out-change-card.tsx
+#: src/questions/undo-button.tsx
+#: src/today/today-exam-choice.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "Deshacer"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "oRzrGu"
+msgid "Add to plan"
+msgstr "Añadir al plan"
+
 #: src/_components/lesson-summaries.tsx
 msgctxt "vc1FfA"
 msgid "Summaries"
@@ -3256,20 +3303,6 @@ msgstr "Conservar la fecha oficial"
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "Ahora no"
-
-#: src/conversation/tutor-plan-change.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/memory/memory-screen.tsx
-#: src/memory/memory-updated.tsx
-#: src/plan/plan-change-applied.tsx
-#: src/plan/plan-editor-change.tsx
-#: src/plan/plan-suggestion-context.tsx
-#: src/plan/tested-out-change-card.tsx
-#: src/questions/undo-button.tsx
-#: src/today/today-exam-choice.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "Deshacer"
 
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "mytixa"
@@ -10345,12 +10378,6 @@ msgstr "{names} y {count, plural, one {# tema más} other {# temas más}}"
 msgctxt "SBr2Ck"
 msgid "Your plan changed since you saw this. Here's what it does now."
 msgstr "Tu plan cambió desde que viste esto. Así queda ahora."
-
-#. Lessons a change adds to the learner's plan, as a signed count.
-#: src/plan-diff/plan-effect-diff.tsx
-msgctxt "VmeD8u"
-msgid "{count, plural, one {+# lesson} other {+# lessons}}"
-msgstr "{count, plural, one {+# lección} many {+# lecciones} other {+# lecciones}}"
 
 #. Lessons a change takes out of the learner's plan, as a signed count with a minus sign.
 #: src/plan-diff/plan-effect-diff.tsx

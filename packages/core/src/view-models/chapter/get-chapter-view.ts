@@ -12,18 +12,14 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
-import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { chapterSelection } from "../../plans/_utils/chapter-selection";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
-import { loadChapterNumbering } from "../syllabus/_utils/chapter-numbers";
 import { findChapterArea } from "./_utils/chapter-area";
-import {
-  buildChapterLessons,
-  buildChapterSummaries,
-  loadChapterLessons,
-} from "./_utils/chapter-lessons";
+import { buildChapterLessons, buildChapterSummaries } from "./_utils/chapter-lessons";
+import { loadChapterContent } from "./_utils/load-chapter-content";
 import { type ChapterView } from "./chapter-contract";
 
 export type ChapterViewResult =
@@ -80,14 +76,7 @@ export async function getChapterView({
     return { status: "notFound" };
   }
 
-  const [chapter, lessons, numbering] = await Promise.all([
-    prisma.chapter.findFirst({
-      select: { id: true, level: true, title: true },
-      where: { ...libraryRowsVisibleTo(goal.userId), id: chapterId },
-    }),
-    loadChapterLessons(chapterId),
-    loadChapterNumbering(goal),
-  ]);
+  const { chapter, lessons, numbering } = await loadChapterContent({ chapterId, goal });
 
   if (!chapter) {
     return { status: "notFound" };
@@ -141,6 +130,7 @@ export async function getChapterView({
         },
         counts: area.counts,
         goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
+        lessonChange: chapterSelection({ chapterId, goal, lessons, plan: map.savedPlan })?.change,
         lessons: lessonStates,
         mistakes: { open: openMistakes },
         nextChapterId: area.nextChapterId,

@@ -614,6 +614,53 @@ msgctxt "-rTwFN"
 msgid "Your plan goes on without it."
 msgstr "이 부분 없이도 계획은 계속 진행돼요."
 
+#: src/_components/lesson-plan-action.tsx
+msgctxt "2gZdB5"
+msgid "Added to your plan"
+msgstr "학습 계획에 추가했어요"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "TB5W2H"
+msgid "At the end of your plan"
+msgstr "학습 계획 끝에"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "gEsXsW"
+msgid "At the end of this unit"
+msgstr "이 단원 끝에"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "lmc7oO"
+msgid "At the end of this chapter"
+msgstr "이 챕터 끝에"
+
+#. Lessons a change adds to the learner's plan, as a signed count.
+#: src/_components/lesson-plan-action.tsx
+#: src/plan-diff/plan-effect-diff.tsx
+msgctxt "VmeD8u"
+msgid "{count, plural, one {+# lesson} other {+# lessons}}"
+msgstr "{count, plural, other {레슨 +#개}}"
+
+#: src/_components/lesson-plan-action.tsx
+#: src/conversation/tutor-plan-change.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/memory/memory-screen.tsx
+#: src/memory/memory-updated.tsx
+#: src/plan/plan-change-applied.tsx
+#: src/plan/plan-editor-change.tsx
+#: src/plan/plan-suggestion-context.tsx
+#: src/plan/tested-out-change-card.tsx
+#: src/questions/undo-button.tsx
+#: src/today/today-exam-choice.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "실행 취소"
+
+#: src/_components/lesson-plan-action.tsx
+msgctxt "oRzrGu"
+msgid "Add to plan"
+msgstr "계획에 추가"
+
 #: src/_components/lesson-summaries.tsx
 msgctxt "vc1FfA"
 msgid "Summaries"
@@ -3256,20 +3303,6 @@ msgstr "공식 시험일 유지하기"
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "나중에"
-
-#: src/conversation/tutor-plan-change.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/memory/memory-screen.tsx
-#: src/memory/memory-updated.tsx
-#: src/plan/plan-change-applied.tsx
-#: src/plan/plan-editor-change.tsx
-#: src/plan/plan-suggestion-context.tsx
-#: src/plan/tested-out-change-card.tsx
-#: src/questions/undo-button.tsx
-#: src/today/today-exam-choice.tsx
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "실행 취소"
 
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "mytixa"
@@ -10345,12 +10378,6 @@ msgstr "{names} 외 {count, plural, other {주제 #개}}"
 msgctxt "SBr2Ck"
 msgid "Your plan changed since you saw this. Here's what it does now."
 msgstr "이 내용을 확인한 뒤 계획이 바뀌었어요. 지금 적용하면 이렇게 달라져요."
-
-#. Lessons a change adds to the learner's plan, as a signed count.
-#: src/plan-diff/plan-effect-diff.tsx
-msgctxt "VmeD8u"
-msgid "{count, plural, one {+# lesson} other {+# lessons}}"
-msgstr "{count, plural, other {레슨 +#개}}"
 
 #. Lessons a change takes out of the learner's plan, as a signed count with a minus sign.
 #: src/plan-diff/plan-effect-diff.tsx

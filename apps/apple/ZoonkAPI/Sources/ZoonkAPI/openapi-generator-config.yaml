@@ -33,6 +33,7 @@ filter:
     - answerTestOut
     - askMaterialQuestion
     - cancelStripeSubscription
+    - changeChapterLessons
     - checkLanguageConversationObjectives
     - claimCourseCertificate
     - claimCurrentUserStudyReminderOffer

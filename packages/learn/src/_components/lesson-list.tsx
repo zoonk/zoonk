@@ -10,6 +10,7 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { LessonPlanAction } from "./lesson-plan-action";
 import {
   CURRENT_ROW_CLASS,
   LIST_ROW_INTERACTIVE_CLASS,
@@ -166,12 +167,18 @@ function LeftOutLessons({
  * the learner is, so the list names itself only when it isn't every lesson of the chapter.
  */
 export function LessonList({
+  change,
+  onChange,
+  unit,
   lessonHref,
   lessons,
   upNext = false,
 }: {
   lessonHref: (lessonId: string) => string;
   lessons: readonly ListedLesson[];
+  change?: React.ComponentProps<typeof LessonPlanAction>["change"];
+  onChange?: (quote: string) => Promise<boolean>;
+  unit?: boolean;
   upNext?: boolean;
 }) {
   const t = useExtracted();
@@ -192,6 +199,7 @@ export function LessonList({
       <LessonRows lessonHref={lessonHref} lessons={shown} upNext={upNext} />
 
       {left.length > 0 && <LeftOutLessons lessonHref={lessonHref} lessons={left} />}
+      {change && onChange && <LessonPlanAction change={change} onChange={onChange} unit={unit} />}
     </PageSection>
   );
 }

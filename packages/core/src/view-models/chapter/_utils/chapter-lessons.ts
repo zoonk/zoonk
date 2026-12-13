@@ -1,7 +1,6 @@
 import "server-only";
-import { type Lesson, type PlanItem, prisma } from "@zoonk/db";
+import { type Lesson, type PlanItem } from "@zoonk/db";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
-import { getDefaultLessonMinutes } from "../../../library/lessons/lesson-minutes";
 import {
   type GoalConnections,
   NO_CONNECTIONS,
@@ -20,33 +19,6 @@ type ChapterLessonRow = {
   summary: unknown;
   title: string;
 };
-
-export async function loadChapterLessons(chapterId: string): Promise<ChapterLessonRow[]> {
-  const rows = await prisma.chapterLesson.findMany({
-    orderBy: { position: "asc" },
-    select: {
-      lesson: {
-        select: {
-          contentStatus: true,
-          estimatedMinutes: true,
-          id: true,
-          identityKey: true,
-          skills: { orderBy: { createdAt: "asc" }, select: { skillId: true } },
-          summary: true,
-          targetLanguage: true,
-          title: true,
-        },
-      },
-    },
-    where: { chapterId },
-  });
-
-  return rows.map(({ lesson }) => ({
-    ...lesson,
-    estimatedMinutes: getDefaultLessonMinutes(lesson),
-    skillIds: lesson.skills.map((skill) => skill.skillId),
-  }));
-}
 
 /**
  * A narrow goal's sentence sits on the one lesson the learner would open here: the chapter's next,

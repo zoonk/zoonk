@@ -103,6 +103,7 @@ struct ChapterScreen: View {
 private struct ChapterContent: View {
   @Environment(AppRouter.self) private var router
   @Environment(GoalContentStore.self) private var store
+  @State private var changingLessons = VisitRequest<Bool>()
   @State private var practicing = VisitRequest<PracticeEnd>()
   /// Above the split, which folding iPhone Duo draws again.
   @State private var showsLeftOut: Bool?
@@ -161,6 +162,7 @@ private struct ChapterContent: View {
       }
     }
     .onDisappear {
+      changingLessons.leave()
       practicing.leave()
     }
   }
@@ -188,7 +190,9 @@ private struct ChapterContent: View {
   @ViewBuilder
   private var lessonsSection: some View {
     if !lessons.isEmpty {
-      LessonListSection(lessons: lessons, showsLeftOut: $showsLeftOut)
+      LessonListSection(
+        lessons: lessons, showsLeftOut: $showsLeftOut, change: chapter.lessonChange,
+        goalId: goal.id, chapterId: chapter.chapter.chapterId, changing: changingLessons)
     }
   }
 
