@@ -24,7 +24,7 @@ export type SkillGraphExpected = {
    */
   ask?: { terms: string[][]; withinLessons?: number };
   coursesByArea?: Record<string, string[]>;
-  /** Every skill whose name or description holds one term of every group sits at most at this band. */
+  /** Every skill whose name, description, key or course holds one term of every group sits at most at this band. */
   levels?: { atMost: CourseLevel; terms: string[][] }[];
   /** A skill the first skill lists as a prerequisite, whose name holds one term of every group. */
   firstSkillBuildsOn?: string[][];

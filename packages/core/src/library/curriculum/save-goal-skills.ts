@@ -1,7 +1,7 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
-import { prisma } from "@zoonk/db";
+import { type CourseLevel, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { contentIdentityKey, getContentCountryScope } from "../content-country";
 import { setSkillsPrerequisites } from "../skills/create-skill";
@@ -163,4 +163,16 @@ export async function linkGoalSkillPrerequisites({
     among,
     prerequisitesBySkill: list(false),
   });
+}
+
+/** Internal workflow bridge: the band each saved skill is taught in, for skills that have one. */
+export async function readSkillLevels(
+  skillIds: readonly string[],
+): Promise<Record<string, CourseLevel>> {
+  const rows = await prisma.skill.findMany({
+    select: { id: true, level: true },
+    where: { id: { in: [...skillIds] } },
+  });
+
+  return Object.fromEntries(rows.flatMap((row) => (row.level ? [[row.id, row.level]] : [])));
 }

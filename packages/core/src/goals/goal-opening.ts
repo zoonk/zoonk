@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type CourseLevel, prisma } from "@zoonk/db";
 import { toSlug } from "@zoonk/utils/string";
 import { hasFinishedLesson } from "../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
@@ -198,16 +198,23 @@ async function findOpeningLesson({
 }
 
 /**
- * A Library skill keeps the band it was written in, so an opening that resolved to one starts in
- * that band, whatever band the opening's call named for it.
+ * An opening starts in the band the learner chose. Otherwise a Library skill keeps the band it was
+ * written in, whatever band the opening's call named for it.
  */
-export async function withLibraryBand(opening: GoalOpeningSkill): Promise<GoalOpeningSkill> {
-  const saved = await prisma.skill.findUnique({
-    select: { level: true },
-    where: { id: opening.skill.id },
-  });
+export async function withLibraryBand({
+  courseLevel,
+  opening,
+}: {
+  courseLevel?: CourseLevel;
+  opening: GoalOpeningSkill;
+}): Promise<GoalOpeningSkill> {
+  const saved = courseLevel
+    ? null
+    : await prisma.skill.findUnique({ select: { level: true }, where: { id: opening.skill.id } });
 
-  return saved?.level ? { ...opening, skill: { ...opening.skill, level: saved.level } } : opening;
+  const level = courseLevel ?? saved?.level ?? opening.skill.level;
+
+  return { ...opening, skill: { ...opening.skill, level } };
 }
 
 /** Where a new goal's first lesson is, and the skill its graph starts with. */

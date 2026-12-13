@@ -18,7 +18,7 @@ import {
   type WrittenOpening,
   findOpeningStartStep,
   saveOpeningChapterStep,
-  withLibraryBandStep,
+  withOpeningBandStep,
   writeGoalOpeningStep,
 } from "./steps/goal-opening-steps";
 
@@ -70,23 +70,27 @@ export async function writeOpening({
     throw new Error("The goal's opening wasn't saved to the Library.");
   }
 
-  const opening = await withLibraryBandStep({
-    course: {
-      countrySpecific: course.countrySpecific,
-      id: courseId,
-      key: course.key,
-      practitioner: course.practitioner,
-      title: course.title,
+  const opening = await withOpeningBandStep({
+    inputs,
+    opening: {
+      course: {
+        countrySpecific: course.countrySpecific,
+        id: courseId,
+        key: course.key,
+        practitioner: course.practitioner,
+        title: course.title,
+      },
+      skill: {
+        area: skill.area,
+        description: skill.description,
+        estimatedLessons: skill.estimatedLessons,
+        id: skillId,
+        key: skill.key,
+        level: skill.level,
+        name: skill.name,
+      },
     },
-    skill: {
-      area: skill.area,
-      description: skill.description,
-      estimatedLessons: skill.estimatedLessons,
-      id: skillId,
-      key: skill.key,
-      level: skill.level,
-      name: skill.name,
-    },
+    scope,
   });
 
   return { opening, written };

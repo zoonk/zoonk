@@ -12,7 +12,7 @@ import {
   getScopeModel,
 } from "./curriculum-scope";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
-import { goalOpeningSkillSchema } from "./opening-graph";
+import { type GoalOpeningSkill, goalOpeningSkillSchema } from "./opening-graph";
 import { toScopedGraphPrompt } from "./shared-graph-prompt";
 
 /** A bounded ask, a product or the learner's own material opens on its own first step, not the subject's. */
@@ -66,15 +66,29 @@ export async function findReusableGoalOpening({
     return null;
   }
 
-  const saved = await withLibraryBand(opening.data);
+  const { skill } = await withLibraryBand({
+    courseLevel: prompt.courseLevel,
+    opening: opening.data,
+  });
 
   return findBandStart({
-    opening: {
-      course: { ...course, id: matching.id },
-      skill: { ...saved.skill, level: prompt.courseLevel ?? saved.skill.level },
-    },
+    opening: { course: { ...course, id: matching.id }, skill },
     userId: inputs.goal.userId,
   });
+}
+
+/** Internal workflow bridge: a fresh opening starts in the band a reused one would. */
+export function withGoalOpeningBand({
+  inputs,
+  opening,
+  scope,
+}: {
+  inputs: GoalCurriculumInputs;
+  opening: GoalOpeningSkill;
+  scope: CurriculumScope;
+}): Promise<GoalOpeningSkill> {
+  const { courseLevel } = toScopedGraphPrompt({ inputs, scope });
+  return withLibraryBand({ courseLevel, opening });
 }
 
 /**

@@ -203,7 +203,21 @@ describe(withLibraryBand, () => {
     const opening = openingFor({ course, skill });
     const named = { ...opening, skill: { ...opening.skill, level: "advanced" as const } };
 
-    await expect(withLibraryBand(named)).resolves.toStrictEqual(opening);
+    await expect(withLibraryBand({ opening: named })).resolves.toStrictEqual(opening);
+  });
+
+  it("starts in the band the learner chose, whatever band the Library skill has", async () => {
+    const [course, skill] = await Promise.all([
+      courseFixture(),
+      skillFixture({ level: "advanced" }),
+    ]);
+
+    const opening = openingFor({ course, skill });
+
+    await expect(withLibraryBand({ courseLevel: "beginner", opening })).resolves.toStrictEqual({
+      ...opening,
+      skill: { ...opening.skill, level: "beginner" },
+    });
   });
 });
 

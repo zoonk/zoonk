@@ -1,4 +1,5 @@
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
+import { isAboveBand } from "@/lib/course-levels";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { findLateOutcome } from "@zoonk/ai/tasks/curriculum/_utils/bounded-graph-checks";
 import {
@@ -16,7 +17,6 @@ import {
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { findMissingLanguageBands } from "@zoonk/core/language/aims/language-bands";
-import { CourseLevel } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 
@@ -270,8 +270,12 @@ function isAskSkill({
   skill: SkillGraphOutput["skills"][number];
   terms: readonly string[][];
 }): boolean {
-  const text = normalizeString(`${skill.name} ${skill.description}`);
-  return terms.every((group) => group.some((term) => text.includes(normalizeString(term))));
+  return hasTerms({ terms, text: `${skill.name} ${skill.description}` });
+}
+
+function hasTerms({ terms, text }: { terms: readonly string[][]; text: string }): boolean {
+  const normalized = normalizeString(text);
+  return terms.every((group) => group.some((term) => normalized.includes(normalizeString(term))));
 }
 
 function checkAsk({
@@ -496,8 +500,6 @@ function checkFirstSkill({
   ];
 }
 
-const BANDS: readonly CourseLevel[] = Object.values(CourseLevel);
-
 /** A skill's band is the depth of what it teaches, whoever studies it. */
 function checkLevels({
   expected,
@@ -508,7 +510,11 @@ function checkLevels({
 }): ExpectedCheck[] {
   return (expected.levels ?? []).map(({ atMost, terms }) => {
     const above = graph.skills.filter(
-      (skill) => isAskSkill({ skill, terms }) && BANDS.indexOf(skill.level) > BANDS.indexOf(atMost),
+      (skill) =>
+        hasTerms({
+          terms,
+          text: `${skill.name} ${skill.description} ${skill.key} ${skill.course}`,
+        }) && isAboveBand({ level: skill.level, max: atMost }),
     );
 
     return {

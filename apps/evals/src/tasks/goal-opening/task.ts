@@ -1,31 +1,38 @@
+import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
-import { type Task, type TaskCodeChecks } from "@/lib/types";
+import { isAboveBand } from "@/lib/course-levels";
+import { type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import {
   type GoalOpeningParams,
   generateGoalOpening,
 } from "@zoonk/ai/tasks/curriculum/goal-opening";
-import { CourseLevel } from "@zoonk/db";
 import { type GoalOpeningExpected, TEST_CASES } from "./test-cases";
 
 type GoalOpeningOutput = Awaited<ReturnType<typeof generateGoalOpening>>["data"];
-
-const BANDS: readonly CourseLevel[] = Object.values(CourseLevel);
 
 /** Every learner of the course meets the first skill in its band, whatever this learner's level. */
 const checkOpeningBand: TaskCodeChecks<GoalOpeningExpected> = ({ output, testCase }) => {
   const maxLevel = testCase.expected?.maxLevel;
   const { skill } = JSON.parse(output) as GoalOpeningOutput;
-  const above = maxLevel !== undefined && BANDS.indexOf(skill.level) > BANDS.indexOf(maxLevel);
+  const above = maxLevel !== undefined && isAboveBand({ level: skill.level, max: maxLevel });
   const problems = above ? [`"${skill.name}" sits in ${skill.level}, above ${maxLevel}.`] : [];
 
   return {
     criteria: above ? ["firstSkill"] : [],
     judgedOutput: output,
-    passed: maxLevel && !above ? 1 : 0,
+    passed: above ? 0 : 1,
     problems,
-    total: maxLevel ? 1 : 0,
+    total: 1,
   };
 };
+
+const scoreOpening: TaskScorer<GoalOpeningExpected> = ({ criteria, output, testCase }) =>
+  scoreWithCodeChecks({
+    check: (value) => checkOpeningBand({ output: value, testCase }),
+    criteria,
+    output,
+    testCase,
+  });
 
 export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpeningExpected> = {
   codeChecks: checkOpeningBand,
@@ -67,5 +74,6 @@ export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpe
       "Every call before the first lesson is one the learner waits on; shared when the goal's general form is",
     waits: "A learner waits in the request",
   },
+  score: scoreOpening,
   testCases: TEST_CASES,
 };
