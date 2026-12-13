@@ -5,6 +5,24 @@ import Foundation
 /// within CI's memory and a contract change from recompiling all of them.
 @main
 struct GenerateSplitSources {
+  private static let generatedFiles = [
+    "Client.swift",
+    "Types.swift",
+    "Types+Components.swift",
+    "Types+Components+Headers.swift",
+    "Types+Components+Parameters.swift",
+    "Types+Components+RequestBodies.swift",
+    "Types+Components+Responses.swift",
+    "Types+Components+Schemas.swift",
+    "Types+Operations.swift",
+  ]
+
+  private static let shardCounts = [
+    "Client": 32,
+    "Types+Components+Schemas": 96,
+    "Types+Operations": 64,
+  ]
+
   static func main() {
     do {
       try generate(arguments: Array(CommandLine.arguments.dropFirst()))
@@ -15,32 +33,40 @@ struct GenerateSplitSources {
   }
 
   private static func generate(arguments: [String]) throws {
-    guard arguments.count > 4 else {
-      throw Failure("usage: <generator> <document> <configuration> <unsplit folder> <output>...")
+    guard arguments.count == 4 else {
+      throw Failure("usage: <generator> <document> <configuration> <output directory>")
     }
 
-    let unsplit = URL(fileURLWithPath: arguments[3])
-    let outputs = arguments[4...].map { URL(fileURLWithPath: $0) }
+    let generator = URL(fileURLWithPath: arguments[0])
+    let document = arguments[1]
+    let configuration = arguments[2]
+    let outputDirectory = URL(fileURLWithPath: arguments[3], isDirectory: true)
+    let unsplit = FileManager.default.temporaryDirectory
+      .appendingPathComponent("zoonk-openapi-unsplit-\(UUID().uuidString)", isDirectory: true)
 
-    try? FileManager.default.removeItem(at: unsplit)
+    defer { try? FileManager.default.removeItem(at: unsplit) }
 
     try run(
-      URL(fileURLWithPath: arguments[0]),
+      generator,
       [
-        "generate", arguments[1], "--config", arguments[2], "--output-directory", unsplit.path,
+        "generate", document, "--config", configuration, "--output-directory", unsplit.path,
       ])
 
-    for output in outputs where !Namespace.all.contains(where: { $0.isShard(output) }) {
+    for fileName in generatedFiles {
       let generated = try String(
-        contentsOf: unsplit.appendingPathComponent(output.lastPathComponent), encoding: .utf8)
+        contentsOf: unsplit.appendingPathComponent(fileName), encoding: .utf8)
+      let output = outputDirectory.appendingPathComponent(fileName)
 
-      guard let namespace = Namespace.all.first(where: { $0.file == output.lastPathComponent })
-      else {
+      guard let namespace = Namespace.all.first(where: { $0.file == fileName }) else {
         try write(generated, to: output)
         continue
       }
 
-      let shards = outputs.filter(namespace.isShard)
+      let baseName = String(fileName.dropLast(".swift".count))
+      let count = shardCounts[baseName] ?? 0
+      let shards = (0..<count).map {
+        outputDirectory.appendingPathComponent("\(baseName)+\($0).swift")
+      }
       let split = try namespace.split(generated, into: shards.count)
       try write(split.kept, to: output)
 
