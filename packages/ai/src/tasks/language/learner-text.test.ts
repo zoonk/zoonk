@@ -28,6 +28,8 @@ describe(findPlainTextProblems, () => {
       "«où» — ¿cómo?",
       "A & B; B&Bs;",
       "2 * 3 < 7",
+      "2*3*4 = 24",
+      "Where __ you?",
       "> 5",
       "$5 or $10",
       "R$ 25",

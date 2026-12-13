@@ -29,10 +29,17 @@ function hasFormatting(text: string): boolean {
 
 /** A tile, transcript or call label shows even the marks a lesson body can render. */
 export function findPlainTextProblems(value: unknown): string[] {
-  return collectJsonStrings(value).flatMap((text) => [
-    ...findUnrenderedText({ layout: "inline", text: text.replace(/^> (?=\d)/u, "") }),
-    ...(hasFormatting(text) ? [`Shows formatting in plain text: "${text}".`] : []),
-  ]);
+  return collectJsonStrings(value).flatMap((text) => {
+    const literal = text
+      .replace(/^> (?=\d)/u, "")
+      .replaceAll(/(?<=\d)\*(?=\d)/gu, "×")
+      .replaceAll(/(?<!\S)__(?!\S)/gu, "___");
+
+    return [
+      ...findUnrenderedText({ layout: "inline", text: literal }),
+      ...(hasFormatting(literal) ? [`Shows formatting in plain text: "${text}".`] : []),
+    ];
+  });
 }
 
 /** Lesson explanations can quote a word in code. Answers, translations and distractors are literal. */
