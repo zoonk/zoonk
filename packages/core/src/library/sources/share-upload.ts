@@ -2,6 +2,7 @@ import "server-only";
 import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
+import { documentStructure } from "./_utils/page-readings";
 import { canCheckUploadVisibility } from "./load-source-documents";
 import { deletePublicFileCopy, keepPublicFileCopy } from "./public-file-copy";
 import { getKnownReusePolicy } from "./reuse-policy";
@@ -123,7 +124,7 @@ async function publishCopy({
     prisma.source.update({
       data: {
         blobUrl: null,
-        extractedText: copy.parsed.text,
+        extractedText: copy.parsed.text?.trim() ? copy.parsed.text : null,
         fetchedAt: new Date(),
         identityKey: buildSourceIdentityKey({ contentHash: copy.contentHash, url: null }),
         language: input.language,
@@ -134,7 +135,7 @@ async function publishCopy({
         readVersion: SOURCE_READ_VERSION,
         reusePolicy:
           getKnownReusePolicy({ publisher: input.publisher, url: copy.url }) ?? undefined,
-        structure: { images: copy.parsed.images.length, pages: copy.parsed.pages, topic: null },
+        structure: documentStructure(copy.parsed),
         title: input.title,
         url: copy.url,
         visibility: "public",
