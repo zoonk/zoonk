@@ -63,6 +63,8 @@ import {
   type TestCase,
 } from "@/lib/types";
 import { RUNS_PER_TEST_CASE, TASK_GROUPS, getTaskById } from "@/tasks";
+import { checkVerdicts } from "@/tasks/check-cited-facts/task";
+import { countUncoveredSkills } from "@/tasks/course-outline/scorer";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
@@ -364,6 +366,31 @@ function formatPerLabel(stats: TaskStats): string {
     .join(", ");
 }
 
+function formatChecks({ row, taskId }: { row: ReportRow; taskId: string }): string {
+  if (taskId === "check-cited-facts" && row.results.length > 0) {
+    const verdicts = row.results.map((result) => checkVerdicts(result));
+    const valid = verdicts.filter((result) => result !== null);
+    const accepted = valid.flatMap((result) => result.accepted).length;
+    const missed = valid.flatMap((result) => result.missed).length;
+    const supported = valid.reduce((sum, result) => sum + result.positives, 0);
+    const invalid = verdicts.length - valid.length;
+    const decision = accepted > 0 || invalid > 0 ? "Reject · " : "";
+    return `${decision}${accepted} unsupported accepted · ${supported - missed}/${supported} supported kept${invalid ? ` · ${invalid} invalid batches` : ""}`;
+  }
+
+  const checks = formatCodeChecks(row.summary);
+
+  if (taskId !== "course-outline") {
+    return checks;
+  }
+
+  const uncovered = row.results.reduce((sum, result) => sum + countUncoveredSkills(result), 0);
+
+  return uncovered > 0
+    ? `Reject for coverage · ${uncovered} requested skills missing · ${checks}`
+    : checks;
+}
+
 function formatRow({
   hasBudget,
   row,
@@ -384,7 +411,7 @@ function formatRow({
     model?.kind ?? "",
     formatAverageScore(row.summary),
     accuracy,
-    formatCodeChecks(row.summary),
+    formatChecks({ row, taskId }),
     formatKeyFlaws(row.summary),
     formatDollars(row.stats.costPer1000Runs),
     formatSeconds(row.stats.latencyP50),

@@ -6,9 +6,10 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { OPTION_CHARACTERS } from "../_utils/screen-length";
 import { getVerbForm } from "../_utils/verb-form";
 import { LESSON_SIZE } from "../lesson-spec/lesson-spec-rules";
-import systemPrompt from "./setup-lesson-outline.prompt.md";
+import template from "./setup-lesson-outline.prompt.md";
 
 /**
  * The learner waits after picking "I'll set it up": on 8 cases (8 Nov 2026), Luna met every rule
@@ -38,6 +39,25 @@ export type SetupLessonOutlineParams = {
   analytics?: AiGenerationContext;
 };
 
+export const SETUP_LENGTHS = {
+  canDo: { characters: OPTION_CHARACTERS, words: 12 },
+  skill: { characters: 40, words: 8 },
+};
+
+function lengthTarget({
+  characters,
+  language,
+  words,
+}: {
+  characters: number;
+  language: string;
+  words: number;
+}) {
+  return language === "ja"
+    ? `up to ${characters / 2} Japanese characters (two Latin letters, digits or spaces count as one)`
+    : `up to ${words} words`;
+}
+
 function buildUserPrompt(params: SetupLessonOutlineParams): string {
   return `
     LANGUAGE: ${getPromptLanguageName({ language: params.language })}
@@ -62,7 +82,12 @@ function normalizeOutline(raw: SetupLessonOutline): SetupLessonOutline {
 }
 
 export async function generateSetupLessonOutline(params: SetupLessonOutlineParams) {
-  const { analytics, model = defaultModel, reasoning, useFallback = true } = params;
+  const { analytics, language, model = defaultModel, reasoning, useFallback = true } = params;
+
+  const systemPrompt = template
+    .replaceAll("{{SHORT_TARGET}}", lengthTarget({ ...SETUP_LENGTHS.skill, language }))
+    .replaceAll("{{ACTION_TARGET}}", lengthTarget({ ...SETUP_LENGTHS.canDo, language }));
+
   const userPrompt = buildUserPrompt(params);
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
 

@@ -412,6 +412,7 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
       supportedIds: [
         "formats.2.count",
         "formats.3",
+        "formats.3.description",
         "rules.0",
         "rules.1",
         "rules.2",

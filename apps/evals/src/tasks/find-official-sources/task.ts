@@ -1,4 +1,5 @@
 import { createFixedScore } from "@/lib/score";
+import { getBaseTestCaseId } from "@/lib/test-case-runs";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
   type FindOfficialSourcesParams,
@@ -6,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/research/find-official-sources";
 import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { isFileNameTitle } from "@zoonk/core/library/sources/file-name-title";
-import { parseDocument } from "@zoonk/core/library/sources/parse-document";
+import { hashDocument, parseDocument } from "@zoonk/core/library/sources/parse-document";
 import { readPage } from "@zoonk/core/library/sources/read-page";
 import { namesMatchAcrossSpellings } from "@zoonk/utils/name-words";
 import { normalizeString } from "@zoonk/utils/string";
@@ -17,20 +18,23 @@ export type FindOfficialSourcesInput = Omit<FindOfficialSourcesParams, "readPage
 export type FindOfficialSourcesExpected = {
   board?: string;
   officialDomains: string[];
-  noticeHints: string[];
-  sectionHints?: string[];
+  /** Each group must occur together in one readable official document. */
+  content: string[][];
   /** A law's text on at least this many official sites, since some refuse downloads. */
   minOfficialSites?: number;
   /** An older edition's marks: one listed before the current edition gets stored instead of it. */
   staleHints?: string[];
   /** A guideline names its edition, in its title or beside it, so a replacement notice tells editions apart. */
-  namesEdition?: boolean;
+  edition?: string;
   copies?: { contentHints: string[]; refusingSites: string[] };
 };
 
 type Score = { conclusion: string; score: number };
 
+type Evidence = { url: string; finalUrl: string; hash: string; passages: string[] };
+
 type FoundOutput = {
+  evidence?: Evidence[];
   board: string | null;
   documents: { edition?: string | null; kind: string; title: string; url: string }[];
   officialFound: boolean;
@@ -56,18 +60,6 @@ function namesHint(document: FoundOutput["documents"][number], hint: string): bo
     .join(" ")
     .toLowerCase()
     .includes(hint.toLowerCase());
-}
-
-function listMissingSections({
-  expected,
-  official,
-}: {
-  expected: FindOfficialSourcesExpected;
-  official: FoundOutput["documents"];
-}): string[] {
-  return (expected.sectionHints ?? []).filter(
-    (hint) => !official.some((document) => namesHint(document, hint)),
-  );
 }
 
 function findBoardMiss({
@@ -110,7 +102,7 @@ function countSites(documents: FoundOutput["documents"]): number {
   ).size;
 }
 
-async function readCopy(url: string): Promise<string | null> {
+async function readDocument(url: string) {
   try {
     const fetched = await fetchDocument(url);
 
@@ -120,7 +112,13 @@ async function readCopy(url: string): Promise<string | null> {
       contentType: fetched.contentType,
     });
 
-    return parsed.text;
+    return parsed.text
+      ? {
+          finalUrl: fetched.url,
+          hash: hashDocument({ bytes: fetched.bytes, text: parsed.text }),
+          text: normalizeString(parsed.text),
+        }
+      : null;
   } catch {
     return null;
   }
@@ -138,8 +136,8 @@ async function scoreCopies({
   );
 
   const others = found.documents.filter((document) => !refused.includes(document));
-  const texts = await Promise.all(others.map((document) => readCopy(document.url)));
-  const readable = texts.flatMap((text) => (text ? [normalizeString(text)] : []));
+  const texts = await Promise.all(others.map((document) => readDocument(document.url)));
+  const readable = texts.flatMap((doc) => (doc ? [doc.text] : []));
 
   const complete = readable.some((text) =>
     copies.contentHints.every((hint) => text.includes(normalizeString(hint))),
@@ -168,6 +166,42 @@ async function scoreCopies({
   };
 }
 
+async function collectEvidence({
+  documents,
+  expected,
+}: {
+  documents: FoundOutput["documents"];
+  expected: FindOfficialSourcesExpected;
+}): Promise<Evidence[]> {
+  const urls = [...new Set(documents.map((doc) => doc.url))].filter((url) =>
+    isOnDomain({ domains: expected.officialDomains, url }),
+  );
+
+  const terms = [...new Set(expected.content.flat().map((term) => normalizeString(term)))];
+
+  const evidence = await Promise.all(
+    urls.map(async (url) => {
+      const read = await readDocument(url);
+
+      if (!read || !isOnDomain({ domains: expected.officialDomains, url: read.finalUrl })) {
+        return null;
+      }
+
+      const passages = terms.flatMap((term) => {
+        const index = read.text.indexOf(term);
+
+        return index === -1
+          ? []
+          : [read.text.slice(Math.max(index - 40, 0), index + term.length + 40)];
+      });
+
+      return { finalUrl: read.finalUrl, hash: read.hash, passages, url };
+    }),
+  );
+
+  return evidence.filter((item) => item !== null);
+}
+
 function scoreSearch({
   expected,
   found,
@@ -183,43 +217,60 @@ function scoreSearch({
     isOnDomain({ domains: expected.officialDomains, url: document.url }),
   );
 
-  const current = official.filter((document) =>
-    expected.noticeHints.some((hint) => namesHint(document, hint)),
-  );
+  if (official.length === 0) {
+    return {
+      conclusion: found.documents.length > 0 ? "Only secondary sources" : "Nothing found",
+      score: found.documents.length > 0 ? 7 : 6,
+    };
+  }
 
-  const missing = listMissingSections({ expected, official });
-  const staleFirst = findStaleFirst({ current, expected, official });
-  const boardMiss = findBoardMiss({ expected, found });
-  const sites = countSites(current);
+  if (!found.evidence) {
+    return { conclusion: "No document text recorded. Coverage unverified.", score: 8 };
+  }
 
-  const namedEdition = current.some((document) =>
-    expected.noticeHints.some((hint) =>
-      `${document.title} ${document.edition ?? ""}`.toLowerCase().includes(hint.toLowerCase()),
+  const verified = official.flatMap((document) => {
+    const evidence = found.evidence?.find(
+      (entry) =>
+        entry.url === document.url &&
+        isOnDomain({ domains: expected.officialDomains, url: entry.finalUrl }),
+    );
+
+    return evidence ? [{ document, evidence }] : [];
+  });
+
+  const matches = expected.content.map((terms) =>
+    verified.filter(({ evidence }) =>
+      terms.every((term) =>
+        evidence.passages.some((passage) => passage.includes(normalizeString(term))),
+      ),
     ),
   );
 
+  const missing = expected.content.filter((_, index) => !matches[index]?.length);
+  const current = (matches[0] ?? []).map(({ document }) => document);
+  const staleFirst = findStaleFirst({ current, expected, official });
+  const boardMiss = findBoardMiss({ expected, found });
+
+  const sites = countSites(
+    (matches[0] ?? []).map(({ document, evidence }) => ({ ...document, url: evidence.finalUrl })),
+  );
+
+  const edition = expected.edition;
+
+  const namedEdition =
+    !edition ||
+    current.some((document) => `${document.title} ${document.edition ?? ""}`.includes(edition));
+
   const gaps = [
-    ...(missing.length > 0 ? [`No official document found for: ${missing.join(", ")}`] : []),
-    ...(boardMiss ? [boardMiss] : []),
-    ...(sites < (expected.minOfficialSites ?? 0) ? [`The text on ${sites} official site`] : []),
-    ...(staleFirst ? [`An older edition comes first: ${staleFirst}`] : []),
-    ...(expected.namesEdition && !namedEdition ? ["No current document names its edition"] : []),
-  ];
+    ...missing.map((terms) => `No official text for ${terms.join(" + ")}`),
+    boardMiss,
+    sites < (expected.minOfficialSites ?? 0) && `The text on ${sites} official site(s)`,
+    staleFirst && `An older edition comes first: ${staleFirst}`,
+    !namedEdition && "No current document names its edition",
+  ].filter(Boolean);
 
-  if (current.length > 0) {
-    return gaps.length > 0
-      ? { conclusion: gaps.join("; "), score: 8 }
-      : { conclusion: "None", score: 10 };
-  }
-
-  if (official.length > 0) {
-    return { conclusion: "Official site found, but not the current edition's document", score: 8 };
-  }
-
-  return {
-    conclusion: found.documents.length > 0 ? "Only secondary sources" : "Nothing found",
-    score: found.documents.length > 0 ? 7 : 6,
-  };
+  const coverage = `Read ${verified.length}/${official.length} official documents. Verified ${matches.length - missing.length}/${matches.length} content checks.`;
+  return { conclusion: [coverage, ...gaps].join(" "), score: gaps.length === 0 ? 10 : 8 };
 }
 
 /** Learners see a source's title in citations, and statute drills match a law by it. */
@@ -260,7 +311,20 @@ export const findOfficialSourcesTask: Task<
 > = {
   description:
     "Find an exam's current official notice with each search tool (gateway Exa, Parallel, Perplexity, or the model's own), and a big subject's reference syllabi with the production tool",
-  generate: (input) => findOfficialSources({ ...input, readPage }),
+  generate: async (input) => {
+    const result = await findOfficialSources({ ...input, readPage });
+
+    const expected = TEST_CASES.find(
+      (item) => item.id === getBaseTestCaseId(input.runId),
+    )?.expected;
+
+    if (!expected || expected.copies) {
+      return result;
+    }
+
+    const evidence = await collectEvidence({ documents: result.data.documents, expected });
+    return { ...result, data: { ...result.data, evidence } };
+  },
   id: "find-official-sources",
   name: "Find official sources",
   priorities: {
