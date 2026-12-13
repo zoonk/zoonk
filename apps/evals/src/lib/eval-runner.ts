@@ -131,7 +131,7 @@ function savedResultsFor(outputs: OutputEntry[], results: ScoredResult[]) {
   });
 }
 
-function matchingResults({
+function scoreState({
   task,
   modelId,
   outputs,
@@ -144,14 +144,36 @@ function matchingResults({
 }) {
   const labelOnly = onlyClassifies({ model: getModelById(modelId), task });
 
-  return savedResultsFor(outputs, results).filter(({ result }) => {
-    if (Boolean(result.classification?.labelOnly) !== labelOnly) {
+  const saved = savedResultsFor(outputs, results);
+  const oldInputs = new Set<string>();
+
+  if (labelOnly) {
+    const legacy = new Map(saved.map(({ result }) => [result.testCase.id, result.testCase]));
+
+    for (const output of outputs) {
+      const current = findTestCaseForOutput({ task, testCaseId: output.testCaseId });
+      const previous = legacy.get(output.testCaseId);
+      const inputHash = output.caseInputHash ?? (previous && hashJson(previous.userInput));
+
+      if (!current || (inputHash && hashJson(current.userInput) !== inputHash)) {
+        oldInputs.add(output.testCaseId);
+      }
+    }
+  }
+
+  const matches = saved.filter(({ result }) => {
+    if (
+      oldInputs.has(result.testCase.id) ||
+      Boolean(result.classification?.labelOnly) !== labelOnly
+    ) {
       return false;
     }
 
     const testCase = findTestCaseForOutput({ task, testCaseId: result.testCase.id });
     return testCase && gradedAgainst(testCase) === gradedAgainst(result.testCase);
   });
+
+  return { matches, oldInputs };
 }
 
 /** Which saved images to generate again depends only on the image, so a changed case keeps it. */
@@ -210,14 +232,14 @@ export async function outputsToScore(
   const existingResults = await loadExistingScoredResults(task.id, modelId);
   const outputs = modelOutputs?.outputs ?? [];
 
-  const savedRuns = new Set(
-    matchingResults({ modelId, outputs, results: existingResults, task }).map(
-      ({ result }) => result.testCase.id,
-    ),
-  );
+  const { matches, oldInputs } = scoreState({ modelId, outputs, results: existingResults, task });
+  const savedRuns = new Set(matches.map(({ result }) => result.testCase.id));
 
   return outputs.filter(
-    (output) => runIds.has(output.testCaseId) && !savedRuns.has(output.testCaseId),
+    (output) =>
+      runIds.has(output.testCaseId) &&
+      !oldInputs.has(output.testCaseId) &&
+      !savedRuns.has(output.testCaseId),
   );
 }
 
@@ -300,7 +322,7 @@ function combineOutputsAndResults(
   { failedRuns, outputs }: Pick<ModelOutputs, "failedRuns" | "outputs">,
   scoredResults: ScoredResult[],
 ): TaskEvalResults {
-  const results = matchingResults({ modelId, outputs, results: scoredResults, task }).map(
+  const results = scoreState({ modelId, outputs, results: scoredResults, task }).matches.map(
     ({ output, result: scored }) => ({
       audioSeconds: output.audioSeconds,
       cacheReadTokens: output.cacheReadTokens,
