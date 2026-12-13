@@ -7,6 +7,12 @@ struct TryLessonSection: View {
   let beside: Bool
   var lessonTitle: String?
 
+  static var title: Text {
+    Text(
+      "Try a lesson", tableName: "Courses",
+      comment: "A shortcut or heading for the lesson to try on this page")
+  }
+
   private var position: Text {
     Text(
       "\(lessonTitle ?? lesson.chapterTitle)\u{00A0}· lesson \(lesson.number.formatted(.number.locale(.appLanguage)))",
@@ -18,12 +24,7 @@ struct TryLessonSection: View {
     Section {
       VStack(alignment: .leading, spacing: 16) {
         if beside, catalog.lessonStarted(id: lesson.lessonId).value != true {
-          ChipRow(
-            chip: Chip(
-              Text(
-                "Try a lesson\u{00A0}· free", tableName: "Courses",
-                comment: "Over a lesson to try on a course or chapter page")),
-            position: position)
+          ChipRow(chip: Chip(Self.title), position: position)
         } else {
           position.typeStyle(.data).foregroundStyle(.mutedForeground)
         }

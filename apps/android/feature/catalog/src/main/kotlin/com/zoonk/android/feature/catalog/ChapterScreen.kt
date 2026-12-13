@@ -154,7 +154,14 @@ private fun chapterBlocks(
                         Spacer(Modifier.size(16.dp))
                         PlanLine(startsHere = startChapterId != null)
                         Spacer(Modifier.size(24.dp))
-                        ChapterStart(app, navigator, courseId, startChapterId, hasLesson)
+                        ChapterStart(
+                            app,
+                            navigator,
+                            courseId,
+                            startChapterId,
+                            hasLesson,
+                            showTryLesson = tryLesson != null && !layout.beside && !started,
+                        )
                     }
                 }
 
@@ -177,7 +184,7 @@ private fun chapterBlocks(
         )
 
         if (tryLesson != null && !layout.beside) {
-            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, lessonTitle = lessonTitle) })
+            add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false, lessonTitle = lessonTitle) })
         }
 
         if (place.total > 1) {
@@ -261,12 +268,14 @@ private fun ChapterStart(
     courseId: String,
     startChapterId: String?,
     hasLesson: Boolean,
+    showTryLesson: Boolean = false,
 ) {
     StartActions(
         app = app,
         navigator = navigator,
         courseId = courseId,
         chapterId = startChapterId,
+        showTryLesson = showTryLesson,
         note = if (hasLesson) null else stringResource(R.string.catalog_chapter_writes_lessons),
     )
 }

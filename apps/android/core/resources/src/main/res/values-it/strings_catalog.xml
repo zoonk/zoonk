@@ -94,7 +94,6 @@
   "catalog_subtitle": "4e81e77522953e2b7d1a5e7234509be838bb6336d183591edb57c9e57c271fb1",
   "catalog_this_chapter": "09db9012fa14ebab501a0cc52d90fd5d804d33dc9c519e98606870cb5b84177e",
   "catalog_title": "a1e30725156d30de28badb496324cf06a8f51c876ef27dafbfc873cb1162fc03",
-  "catalog_try_free": "02765445581299a4bb49885fdb4cd3a77366bdad86965500b387d7bdac2f671a",
   "catalog_try_lesson": "54713760961146221e78c0708d34eb689db8e6fb1d8803f702b4246546d04a33",
   "catalog_try_place": "7ec8a4019f2726fdb7cbdea9718dc42a81b4a1c9f7cc0c23c00345d6bcab9997",
   "catalog_what_you_learn": "574ad34eaa3f084993e24574e59b2cffcb12ee80d508e16d9a0f070b2dce74b5",
@@ -142,7 +141,6 @@
     <string name="catalog_continue_plan">Continua il tuo piano</string>
     <string name="catalog_try_lesson">Prova una lezione</string>
     <string name="catalog_start_free">Inizia gratis, non serve un account.</string>
-    <string name="catalog_try_free">Prova una lezione · gratis</string>
     <string name="catalog_try_place">%1$s · lezione %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">È solo un’ipotesi, non conta</string>

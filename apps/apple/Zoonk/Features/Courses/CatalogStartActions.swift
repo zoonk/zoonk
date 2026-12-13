@@ -77,9 +77,7 @@ struct CatalogStartActions: View {
       Button {
         scroll?.scrollTo(tryLessonID, anchor: .top)
       } label: {
-        Text(
-          "Try a lesson", tableName: "Courses",
-          comment: "Scrolls to the lesson to try on this page")
+        TryLessonSection.title
       }
       .layoutTarget("lesson:\(tryLessonID)")
       .buttonStyle(.outline)

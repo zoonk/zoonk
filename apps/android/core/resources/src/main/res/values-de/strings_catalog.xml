@@ -94,7 +94,6 @@
   "catalog_subtitle": "9adb663cf34096458b6f3c2e2cccf64a591706b845cfd2363b3c16add826b80a",
   "catalog_this_chapter": "3fd576b4441f4e979e22e1cc46ec49d7de78ca7eb6f521565f5c006dbd277db5",
   "catalog_title": "344b6ed5d007612532d08bd7e9beeb7f692f8e221079443a4dafe2a02106831d",
-  "catalog_try_free": "4b0945c355e73ec6014b57f4c048f6763a2ca43ca7296eff639e0333b56bf725",
   "catalog_try_lesson": "a012fbd7a4faf2f36cfe4cc78d663a572ac4c0549e432a0af8a8eb9082d6c832",
   "catalog_try_place": "982f98c866d83a9394e227603d63da8a1144d1b625287f7c8589c1178d7995eb",
   "catalog_what_you_learn": "f0be53c0f2e7f7ddd30c6c37a18bb9b533f4c53c9085438111f5fa20e4ec89f9",
@@ -141,7 +140,6 @@
     <string name="catalog_continue_plan">Deinen Plan fortsetzen</string>
     <string name="catalog_try_lesson">Lektion ausprobieren</string>
     <string name="catalog_start_free">Starte kostenlos, ohne Konto.</string>
-    <string name="catalog_try_free">Lektion ausprobieren · gratis</string>
     <string name="catalog_try_place">%1$s · Lektion %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Einfach raten, das zählt nicht</string>

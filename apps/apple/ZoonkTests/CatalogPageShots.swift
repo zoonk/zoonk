@@ -29,6 +29,7 @@ final class CatalogPageShots: XCTestCase {
       ("light", ColorScheme.light, DynamicTypeSize.large),
       ("dark", .dark, .large),
       ("ax3", .light, .accessibility3),
+      ("wide", .light, .large),
     ] {
       try await write(
         CourseView(course: CourseReference(Self.course)), shot: "catalog-course", variant: name,
@@ -40,6 +41,8 @@ final class CatalogPageShots: XCTestCase {
       try await write(
         ChapterView(chapter: chapter), shot: "catalog-chapter", variant: name, scheme: scheme,
         size: size, in: folder)
+      if name == "wide" { continue }
+
       try await write(
         CatalogLessonView(lesson: lesson), shot: "catalog-lesson", variant: name, scheme: scheme,
         size: size, in: folder)
@@ -80,6 +83,10 @@ final class CatalogPageShots: XCTestCase {
         .dynamicTypeSize(size)
         .preferredColorScheme(scheme))
     window.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+    if variant == "wide" {
+      window.rootViewController?.traitOverrides.horizontalSizeClass = .regular
+      window.frame = CGRect(x: 0, y: 0, width: 1194, height: 834)
+    }
     try await waitForLayout(in: window)
     try await Task.sleep(for: .milliseconds(1200))
 

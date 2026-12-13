@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -269,7 +270,7 @@ internal fun StartActions(
     modifier: Modifier = Modifier,
     chapterId: String? = null,
     note: String? = null,
-    onTryLesson: (() -> Unit)? = null,
+    showTryLesson: Boolean = false,
     secondary: Boolean = false,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
@@ -311,8 +312,10 @@ internal fun StartActions(
                 Button(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
             }
 
-            if (onTryLesson != null) {
-                OutlinedButton(onClick = onTryLesson) { Text(stringResource(R.string.catalog_try_lesson)) }
+            if (showTryLesson) {
+                val scope = rememberCoroutineScope()
+                val showBlock = LocalShowBlock.current
+                OutlinedButton(onClick = { scope.launch { showBlock("try") } }) { Text(stringResource(R.string.catalog_try_lesson)) }
             }
         }
 
@@ -345,7 +348,7 @@ internal fun TryLessonCard(
         Column(Modifier.padding(20.dp)) {
             if (showTitle && !started) {
                 // Main's `text-label`: uppercase for the eye, as written for TalkBack.
-                val title = stringResource(R.string.catalog_try_free)
+                val title = stringResource(R.string.catalog_try_lesson)
                 Text(
                     text = title.uppercase(locale),
                     modifier =

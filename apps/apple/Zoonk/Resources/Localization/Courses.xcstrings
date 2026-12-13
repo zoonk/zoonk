@@ -5649,7 +5649,7 @@
       }
     },
     "Try a lesson" : {
-      "comment" : "Scrolls to the lesson to try on this page",
+      "comment" : "A shortcut or heading for the lesson to try on this page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5703,65 +5703,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir ders dene"
-          }
-        }
-      }
-    },
-    "Try a lesson · free" : {
-      "comment" : "Over a lesson to try on a course or chapter page",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektion ausprobieren · gratis"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probar una lección · gratis"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essayer une leçon · gratuite"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prova una lezione · gratis"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レッスンを無料で試す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레슨 체험하기 · 무료"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wypróbuj lekcję · za darmo"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experimente uma aula · grátis"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir ders dene · ücretsiz"
           }
         }
       }

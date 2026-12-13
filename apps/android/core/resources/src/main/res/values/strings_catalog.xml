@@ -74,7 +74,6 @@
     <string name="catalog_try_lesson">Try a lesson</string>
     <string name="catalog_start_free">Start free, no account needed.</string>
 
-    <string name="catalog_try_free">Try a lesson · free</string>
     <string name="catalog_try_place">%1$s · lesson %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Just a guess, it doesn\'t count</string>
