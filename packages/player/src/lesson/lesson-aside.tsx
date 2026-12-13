@@ -281,7 +281,11 @@ function ScreenAside({ step }: { step: PlayableLibraryStep }) {
       }
     >
       {recap && <LessonRecap mark={mark} step={recap.step} />}
-      {showsOutline && <LessonOutline />}
+      {showsOutline && (
+        <TaskAsideContent className="with-aside:group-data-aside/task:pt-0">
+          <LessonOutline />
+        </TaskAsideContent>
+      )}
       <TutorDock />
     </TaskAside>
   );
