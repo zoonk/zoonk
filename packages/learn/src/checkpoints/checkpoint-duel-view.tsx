@@ -204,7 +204,7 @@ function DuelOver() {
   return (
     <div className="flex flex-col items-center gap-4 py-8 text-center" role="status">
       <span aria-hidden="true" className="with-aside:hidden flex">
-        <TricksterArt cracks={getShieldCracks({ broken, segments: plates })} />
+        <TricksterArt cracks={getShieldCracks({ broken, segments: plates })} outcome={decision} />
       </span>
       <p className="text-xl leading-7 font-semibold tracking-[-0.02em]">
         <DuelDecisionLine decision={decision} />
