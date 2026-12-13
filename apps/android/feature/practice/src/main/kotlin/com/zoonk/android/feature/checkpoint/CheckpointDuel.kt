@@ -51,7 +51,7 @@ enum class DuelError { Answer, Finish }
 
 /**
  * Right or wrong after each answer, and why only at the end. [verdicts] keep answers to questions
- * since removed from the bank; [given] are this visit's, for the review.
+ * since removed from the bank.
  */
 data class DuelState(
     val verdicts: Map<String, Boolean>,
@@ -63,7 +63,6 @@ data class DuelState(
     val error: DuelError? = null,
     val saveFailures: Int = 0,
     val completion: StudyBlockCompletion? = null,
-    val given: Map<String, Answer> = emptyMap(),
     val transcripts: Map<String, List<TranscriptLine>> = emptyMap(),
 ) {
     fun answered(
@@ -79,7 +78,6 @@ data class DuelState(
         error = null,
         saveFailures = 0,
         verdicts = verdicts + (itemId to isCorrect),
-        given = given + (itemId to answer),
         reinforcementLessons = reinforcementLessons ?: this.reinforcementLessons,
         transcripts = transcript?.let { transcripts + it } ?: transcripts,
     )

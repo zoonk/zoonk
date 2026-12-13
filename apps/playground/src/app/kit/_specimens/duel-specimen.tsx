@@ -135,7 +135,6 @@ function Beat({ size, verdicts }: { size: FightSize; verdicts: readonly boolean[
     <LearnProvider adapters={ADAPTERS}>
       <CheckpointProvider
         value={{
-          answersGiven: {},
           buddy: BUDDY,
           checkpoint,
           duel: {

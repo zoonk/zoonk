@@ -5,7 +5,7 @@ import XCTest
 
 /// The spoken words are the web's and Android's, in English (the simulator's language).
 final class LessonMathTests: XCTestCase {
-  private let gap = "\u{2005}"
+  private let gap = "\u{202F}"
 
   private func drawn(_ latex: String) -> String {
     String(LessonMath.typeset(latex).text.characters)
@@ -45,6 +45,12 @@ final class LessonMathTests: XCTestCase {
       "30\u{2044}120\(gap)=\(gap)1\u{2044}4\(gap)=\(gap)25%")
     XCTAssertEqual(
       spoken(#"\dfrac{30}{120} = \dfrac{1}{4} = 25\%"#), "30 over 120 = 1 over 4 = 25%")
+  }
+
+  func testQuadraticFormulaCanWrapBeforeTheRadicalWithoutSplittingTheDenominator() {
+    XCTAssertEqual(
+      drawn(#"x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"#),
+      "x\(gap)=\(gap)−b\u{2005}±\(gap)√(b2−4ac)\u{2044}2a")
   }
 
   func testNamesARootByItsIndexAndSetsTheIndexRaised() {

@@ -122,16 +122,20 @@ enum LessonMath {
       let text = String(piece.text.characters)
       let isBinary = Self.binaryOperators.contains(text)
 
-      guard style == .normal, isBinary || Self.relations.contains(text) else {
+      let canWrapBefore = text == "±" || text == "∓"
+      guard style == .normal || canWrapBefore, isBinary || Self.relations.contains(text) else {
         return piece
       }
 
-      if isBinary, result.text.characters.last.map({ "\u{2005}([{,".contains($0) }) ?? true {
+      if isBinary, result.text.characters.last.map({ "\u{202F}([{,".contains($0) }) ?? true {
         return piece
       }
 
-      let gap = Piece(text: run("\u{2005}", style: style, italic: false).text, spoken: " ")
-      return gap + piece + gap
+      let gap = Piece(text: run("\u{202F}", style: style, italic: false).text, spoken: " ")
+      let before =
+        canWrapBefore
+        ? Piece(text: run("\u{2005}", style: style, italic: false).text, spoken: " ") : gap
+      return before + piece + gap
     }
 
     private mutating func script(style: Style) -> Piece {

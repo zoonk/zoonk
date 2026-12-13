@@ -68,8 +68,6 @@ function PlainResult() {
   const { completion } = duel.state;
   const outcome = useCheckpointOutcome();
   const reviewed = useReviewedAnswers();
-  // The answers sit under the outcome where the aside shows, and in a sheet on a phone. Only a
-  // challenge just finished has them, so this never changes what the server drew.
   const docked = useTaskAsideShown();
   const hasReview = reviewed.length > 0;
 
@@ -157,6 +155,7 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
         facts={{ buddy: buddy ?? null, goalId: null, rematch, testedOut: false }}
         lastActions={<ContinueLink />}
         live={false}
+        secondAction={renderReview}
         track={track}
       />
     );

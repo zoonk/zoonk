@@ -10,7 +10,6 @@ import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome
 import { type GoalNext, goalNextSchema } from "../sets/set-contract";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
-import { type QuestionAnswer } from "./contract";
 import { missionSchema } from "./mission-contract";
 import { type Mission } from "./missions";
 import { MISSION_KINDS } from "./missions/catalog";
@@ -18,15 +17,9 @@ import { type HeldStart, studyNextHoldSchema } from "./next-hold-contract";
 import { type Reached } from "./reached";
 import { reachedSchema } from "./reached-schema";
 
-export type CheckpointResultView = CheckpointOutcome & {
-  answers: {
-    correctAnswer: QuestionAnswer;
-    explanation: string | null;
-    isCorrect: boolean;
-    itemId: string;
-    workedSteps: string[];
-  }[];
-};
+export type CheckpointReviewAnswer = z.infer<typeof checkpointReviewAnswerSchema>;
+
+type CheckpointResultView = CheckpointOutcome & { answers: CheckpointReviewAnswer[] };
 
 export type StudyBlockCompletion = {
   blockId: string;
@@ -124,18 +117,26 @@ export const milestoneSchema = z
   })
   .meta({ id: "Milestone" });
 
+export const checkpointReviewAnswerSchema = z
+  .object({
+    correctAnswer: questionAnswerSchema,
+    explanation: z.string().nullable(),
+    givenAnswer: questionAnswerSchema
+      .optional()
+      .meta({
+        description:
+          "The learner's recorded answer in this block's question order. Absent for a blank or unavailable answer.",
+      }),
+    isCorrect: z.boolean(),
+    itemId: idSchema,
+    workedSteps: z
+      .array(z.string())
+      .meta({ description: "A math question's worked steps with the numbers it showed" }),
+  })
+  .meta({ id: "CheckpointReviewAnswer" });
+
 const checkpointResultSchema = z.object({
-  answers: z.array(
-    z.object({
-      correctAnswer: questionAnswerSchema,
-      explanation: z.string().nullable(),
-      isCorrect: z.boolean(),
-      itemId: idSchema,
-      workedSteps: z
-        .array(z.string())
-        .meta({ description: "A math question's worked steps with the numbers it showed" }),
-    }),
-  ),
+  answers: z.array(checkpointReviewAnswerSchema),
   correct: countSchema,
   kind: z.enum(["boss", "finalBoss", "weekly"]),
   passMark: countSchema,

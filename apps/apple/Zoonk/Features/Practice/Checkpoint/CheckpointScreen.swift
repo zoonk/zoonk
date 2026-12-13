@@ -401,6 +401,10 @@ struct CheckpointResultView: View {
     state.completion?.checkpoint
   }
 
+  private var answers: [Components.Schemas.CheckpointReviewAnswer] {
+    fresh?.answers ?? checkpoint.result?.answers ?? []
+  }
+
   var body: some View {
     let moment = state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }
 
@@ -431,8 +435,8 @@ struct CheckpointResultView: View {
       }
     }
     .sheet(isPresented: $showsReview) {
-      if let answers = fresh?.answers {
-        CheckpointReviewSheet(load: load, answers: answers, given: state.given) {
+      if !answers.isEmpty {
+        CheckpointReviewSheet(load: load, answers: answers) {
           showsReview = false
         }
       }
@@ -446,7 +450,6 @@ struct CheckpointResultView: View {
     let earned = state.resultBeats(for: checkpoint, moment: moment).filter {
       if case .done = $0 { false } else { true }
     }
-    let answers = result?.answers ?? []
 
     return ResultStory(
       earned: earned, goalID: moment?.goalId, live: state.completion != nil,
@@ -463,7 +466,7 @@ struct CheckpointResultView: View {
           brainPower: moment?.brainPower ?? state.completion?.brainPower
             ?? checkpoint.reward.brainPower)
       } response: {
-        DockedCheckpointReview(load: load, answers: answers, given: state.given)
+        DockedCheckpointReview(load: load, answers: answers)
       } actions: {
         PlainResultReviewButton(hasAnswers: !answers.isEmpty) { showsReview = true }
 
@@ -481,7 +484,7 @@ struct CheckpointResultView: View {
 
   /// "See answers" beside the fight's own screen, once there are answers to read.
   private func review(_ beat: StoryBeat) -> AnyView? {
-    guard let answers = fresh?.answers, !answers.isEmpty else { return nil }
+    guard !answers.isEmpty else { return nil }
 
     switch beat {
     case .duelOutcome, .done:
@@ -512,13 +515,12 @@ struct CheckpointResultView: View {
 
 private struct CheckpointReviewSheet: View {
   let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  let given: [String: PracticeAnswer]
+  let answers: [Components.Schemas.CheckpointReviewAnswer]
   let close: () -> Void
 
   var body: some View {
     NavigationStack {
-      CheckpointReview(load: load, answers: answers, given: given)
+      CheckpointReview(load: load, answers: answers)
         .navigationTitle(Text(CheckpointCopy.answers))
         .toolbarTitleDisplayMode(.inline)
         .sheetClose(close)
@@ -530,27 +532,24 @@ private struct CheckpointReviewSheet: View {
 
 private struct CheckpointReview: View {
   let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  let given: [String: PracticeAnswer]
+  let answers: [Components.Schemas.CheckpointReviewAnswer]
 
   var body: some View {
     ZoonkList {
-      CheckpointReviewRows(load: load, answers: answers, given: given)
+      CheckpointReviewRows(load: load, answers: answers)
     }
   }
 }
 
 private struct CheckpointReviewRows: View {
   let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  /// The learner's picks from this visit; an answer given before it was right or isn't known.
-  let given: [String: PracticeAnswer]
+  let answers: [Components.Schemas.CheckpointReviewAnswer]
 
   var body: some View {
-    ForEach(load.questions) { question in
-      if let answer = answers.first(where: { $0.itemId == question.itemId }) {
+    ForEach(answers, id: \.itemId) { answer in
+      if let question = load.questions.first(where: { $0.itemId == answer.itemId }) {
         CheckpointReviewRow(
-          question: question, answer: answer, given: given[question.itemId],
+          question: question, answer: answer,
           labels: load.trueFalseLabels)
       }
     }
@@ -563,8 +562,7 @@ private struct DockedCheckpointReview: View {
   @Environment(\.isPaneSplit) private var isSplit
 
   let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  let given: [String: PracticeAnswer]
+  let answers: [Components.Schemas.CheckpointReviewAnswer]
 
   var body: some View {
     if isSplit, !answers.isEmpty {
@@ -574,7 +572,7 @@ private struct DockedCheckpointReview: View {
           .accessibilityAddTraits(.isHeader)
 
         DividedRows {
-          CheckpointReviewRows(load: load, answers: answers, given: given)
+          CheckpointReviewRows(load: load, answers: answers)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -598,8 +596,7 @@ private struct PlainResultReviewButton: View {
 
 private struct CheckpointReviewRow: View {
   let question: PracticeQuestion
-  let answer: Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload
-  let given: PracticeAnswer?
+  let answer: Components.Schemas.CheckpointReviewAnswer
   let labels: PracticeTrueFalseLabels
 
   @Environment(\.legibilityWeight) private var legibility
@@ -608,6 +605,7 @@ private struct CheckpointReviewRow: View {
   var body: some View {
     let verdict = PracticeVerdict(isCorrect: answer.isCorrect)
     let correct: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
+    let given: PracticeAnswer? = answer.givenAnswer.flatMap { try? PracticeJSON.recode($0) }
 
     RowLayout(alignment: .top) {
       RowSymbol(verdict.tone.symbol)
@@ -650,8 +648,15 @@ private struct CheckpointReviewRow: View {
           } else if let words = PracticeAnswerText.text(
             for: correct, question: question, labels: labels)
           {
-            Text(PracticeAnswerText.rightAnswerLine(words), legibility: legibility)
-              .typeStyle(.body)
+            if !answer.isCorrect, let given,
+              let yours = PracticeAnswerText.text(for: given, question: question, labels: labels)
+            {
+              MistakeAnswerRow(answer: yours, isRight: false)
+              MistakeAnswerRow(answer: words, isRight: true)
+            } else {
+              Text(PracticeAnswerText.rightAnswerLine(words), legibility: legibility)
+                .typeStyle(.body)
+            }
           }
         }
 

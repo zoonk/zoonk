@@ -306,6 +306,7 @@ describe("math problems in sessions", () => {
 
     expect(results?.find((result) => result.itemId === questions[0]?.itemId)).toMatchObject({
       correctAnswer: { number: readNumbers(questions[0]?.question ?? "").paid },
+      givenAnswer: { number: readNumbers(questions[0]?.question ?? "").paid },
       isCorrect: true,
       workedSteps: [expect.any(String), expect.any(String)],
     });

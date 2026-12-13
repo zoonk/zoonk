@@ -51,7 +51,7 @@
       let answers = zip(ids, [1, 0, 0]).enumerated().map { index, pair in
         #"""
         {"itemId":"\#(pair.0)","isCorrect":\#(index < 2),"correctAnswer":{"selectedIndex":\#(pair.1)},
-         "explanation":"Only this one fits what the lesson showed.","workedSteps":[]}
+         "givenAnswer":{"selectedIndex":\#(picks[index].0)}, "explanation":"Only this one fits what the lesson showed.","workedSteps":[]}
         """#
       }
       let json = #"""

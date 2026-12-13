@@ -93,7 +93,7 @@ private data class Piece(
 }
 
 /** A thin gap around relations and operators, as KaTeX spaces `=` and `+`. */
-private const val OPERATOR_GAP = "\u2005"
+private const val OPERATOR_GAP = "\u202F"
 
 private const val FUNCTION_GAP = "\u2006"
 
@@ -185,7 +185,8 @@ private class MathParser(
         if (isBinary && (last == null || last in "$OPERATOR_GAP([{,")) return piece
 
         val gap = Piece(AnnotatedString(OPERATOR_GAP), " ")
-        return gap + piece + gap
+        val before = if (text == "±" || text == "∓") Piece(AnnotatedString("\u2005"), " ") else gap
+        return before + piece + gap
     }
 
     /** A [kind] of script on the [line] it's written on; one already raised or lowered can't move a second level, so it's written out: x^2. */

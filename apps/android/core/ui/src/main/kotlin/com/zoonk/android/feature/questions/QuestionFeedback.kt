@@ -25,6 +25,7 @@ import com.zoonk.android.ui.components.DiffKind
 import com.zoonk.android.ui.components.DiffLine
 import com.zoonk.android.ui.components.DiffLines
 import com.zoonk.android.ui.components.FeedbackTone
+import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictCount
@@ -39,7 +40,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMathAnswer
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
-import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 
 /** A checked question, as the session's block, the notebook's practice and a duel's review hold it. */
@@ -198,9 +198,24 @@ private fun ListedAnswer(
     }
 }
 
+@Composable
+fun ReviewedAnswerPair(
+    given: Answer,
+    correct: Answer,
+    question: Question,
+    words: TrueFalseWords,
+) {
+    for ((answer, right) in listOf(given to false, correct to true)) {
+        val text = answerText(answer, question, words) ?: continue
+        MistakeAnswer(right = right) {
+            if (answer is Answer.Text) Text(text) else ItemLine(text)
+        }
+    }
+}
+
 /**
  * [label] around an answer, its words muted, as main's checkpoint review draws its "Right answer:" line: picked options,
- * pairs and numbers as item text with their math (a number in mono), and a typed answer exactly as typed, since it's
+ * pairs and numbers as item text with their math, and a typed answer exactly as typed, since it's
  * plain text (`__init__` keeps its underscores).
  */
 @Composable
@@ -218,7 +233,7 @@ fun AnswerLine(
     val line =
         buildAnnotatedString {
             withStyle(muted) { append(before) }
-            if (answer is Answer.Numeric) withStyle(SpanStyle(fontFamily = GeistMono)) { append(shown.text) } else append(shown.text)
+            append(shown.text)
             withStyle(muted) { append(after) }
         }
     RichTextLine(SpokenText(line, shown.spoken?.let { before + it + after }), Modifier, style)

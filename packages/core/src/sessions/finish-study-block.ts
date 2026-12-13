@@ -1,6 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
-import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
+import { getCheckpointReview } from "../checkpoints/_utils/checkpoint-review";
 import {
   getGoalContentLanguage,
   inLearnerScript,
@@ -17,13 +17,12 @@ import { finishMistakeBlock } from "./_utils/finish-mistake-block";
 import { findLessonFinish, markLessonBlockDone, readFinishedLessonId } from "./_utils/lesson-block";
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
-import { type SessionAnswer } from "./_utils/session-answers";
 import { trackBlockCompleted } from "./_utils/session-events";
-import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
+import { parseSessionItem } from "./_utils/session-items";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
-import { getBlockOrder, isMapReview, readBlockPayload } from "./block-payload";
-import { type CheckpointResultView, type StudyBlockCompletion } from "./completion-contract";
+import { type BlockPayload, isMapReview, readBlockPayload } from "./block-payload";
+import { type StudyBlockCompletion } from "./completion-contract";
 import { type StudySessionTimeZoneInput } from "./contract";
 import { type MissionCompletionSource } from "./missions/settle-missions";
 
@@ -59,56 +58,34 @@ async function findMissionSource(
   return mock ? { id: mock.id, kind: "mockExam" } : undefined;
 }
 
-async function toCheckpointResult({
-  blockAnswers,
-  blockId,
-  checkpoint,
-  itemIds,
-  order,
+async function loadCheckpointReview({
+  owned,
+  payload,
 }: {
-  blockAnswers: readonly SessionAnswer[];
-  blockId: string;
-  checkpoint: CheckpointOutcome | null;
-  order: ReturnType<typeof getBlockOrder>;
-  itemIds: string[];
-}): Promise<CheckpointResultView | null> {
-  if (!checkpoint) {
-    return null;
-  }
-
-  const [items, attempts] = await Promise.all([
-    prisma.item.findMany({ where: { id: { in: itemIds } } }),
+  owned: OwnedBlock;
+  payload: BlockPayload;
+}) {
+  const [rows, attempts] = await Promise.all([
+    prisma.item.findMany({
+      where: { id: { in: payload.checkpointAnswers.map(({ itemId }) => itemId) } },
+    }),
     prisma.attempt.findMany({
-      select: { answer: true, id: true },
-      where: { id: { in: blockAnswers.map(({ id }) => id) } },
+      select: { answer: true, id: true, isCorrect: true, itemId: true },
+      where: {
+        fromLesson: false,
+        id: { in: payload.checkpointAnswers.map(({ attemptId }) => attemptId) },
+        studySessionId: owned.session.id,
+        userId: owned.userId,
+      },
     }),
   ]);
 
-  const recorded = new Map(attempts.map(({ answer, id }) => [id, answer]));
-
-  const answers = blockAnswers.flatMap((attempt) => {
-    const row = items.find((item) => item.id === attempt.itemId);
-    const item = row ? parseSessionItem(row) : null;
-    const answer = readRecordedAnswer(recorded.get(attempt.id));
-
-    if (!item || !answer) {
-      return [];
-    }
-
-    const graded = gradeSessionAnswer({ answer, blockId, item, ...order });
-
-    return [
-      {
-        correctAnswer: graded.correctAnswer,
-        explanation: graded.explanation,
-        isCorrect: attempt.isCorrect,
-        itemId: item.id,
-        workedSteps: graded.workedSteps,
-      },
-    ];
+  return getCheckpointReview({
+    attempts,
+    blockId: owned.block.id,
+    items: rows.map((row) => parseSessionItem(row)).filter((item) => item !== null),
+    payload,
   });
-
-  return { ...checkpoint, answers };
 }
 
 /** Retries replay the stored moment and resume unfinished day/milestone settlement without paying twice. */
@@ -148,14 +125,10 @@ async function finishQuestionBlock(
   const netItemIds = new Set(getNetScoredItemIds([owned.block]));
   const answeredNetItemIds = answeredItemIds.filter((itemId) => netItemIds.has(itemId));
 
-  const [checkpoint, netScore] = await Promise.all([
-    toCheckpointResult({
-      blockAnswers: settlement.answers,
-      blockId: owned.block.id,
-      checkpoint: settlement.checkpoint,
-      itemIds: answeredItemIds,
-      order: getBlockOrder(payload),
-    }),
+  const [answers, netScore] = await Promise.all([
+    settlement.checkpoint && !payload.checkpoint?.mock
+      ? loadCheckpointReview({ owned, payload })
+      : [],
     netItemIds.size > 0
       ? getNetScore({
           itemIds: answeredNetItemIds,
@@ -173,7 +146,7 @@ async function finishQuestionBlock(
     result: {
       brainPower: settlement.brainPower,
       capsulesOpened: settlement.capsulesOpened,
-      checkpoint,
+      checkpoint: settlement.checkpoint ? { ...settlement.checkpoint, answers } : null,
       correct: settlement.correct,
       finishedChapter: null,
       netScore,
@@ -197,7 +170,12 @@ async function finishQuestionBlock(
 function readCompletion(completion: StudyBlockCompletion, { session, userId }: OwnedBlock) {
   return inLearnerScript(
     { completion, status: "ready" as const },
-    { fresh: true, language: getGoalContentLanguage(session.goal), userId },
+    {
+      fresh: true,
+      language: getGoalContentLanguage(session.goal),
+      learnerText: ["givenAnswer"],
+      userId,
+    },
   );
 }
 

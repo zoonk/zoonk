@@ -247,6 +247,20 @@ describe("phase checkpoint (boss)", () => {
       status: "ready",
     });
 
+    const review = lost.status === "ready" ? lost.completion.checkpoint?.answers : [];
+
+    expect(review).toContainEqual(
+      expect.objectContaining({
+        givenAnswer: await pickItemInBlock({ ...ref, itemId: secondId, right: false }),
+        isCorrect: false,
+        itemId: secondId,
+      }),
+    );
+
+    await expect(getCheckpoint(block.id)).resolves.toMatchObject({
+      checkpoint: { result: { answers: review } },
+    });
+
     const milestones = lost.status === "ready" ? lost.completion.milestones : [];
 
     expect(

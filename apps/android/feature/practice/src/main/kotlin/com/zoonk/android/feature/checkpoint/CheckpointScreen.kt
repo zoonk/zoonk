@@ -73,6 +73,7 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.ReviewedAnswerPair
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
 import com.zoonk.android.feature.questions.initialAnswer
@@ -127,9 +128,9 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Checkpoint
+import com.zoonk.api.models.CheckpointReviewAnswer
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.LanguageCheckpointCall
-import com.zoonk.api.models.StudyBlockCompletionCheckpointAnswersInner
 import com.zoonk.api.models.StudyQuestionAnswer
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -570,7 +571,7 @@ private fun DuelEndStory(
     val completion = duel.state.completion
     val next = remember(completion) { completion?.storyNext }
     val rematch = if (outcome.passed) null else duelRematch(duel) { navigator.leaveTaskFor(AppRoute.Challenge(it.toString())) }
-    val answers = completion?.checkpoint?.answers.orEmpty()
+    val answers = duel.reviewAnswers
     var reviewing by rememberSaveable { mutableStateOf(false) }
     val beats = remember(duel.read, duel.state.verdicts, completion, outcome) { duel.endBeats(outcome) }
 
@@ -667,11 +668,7 @@ private fun PlainResultPage(
 ) {
     ResultScreen {
         val outcome = duel.outcome()
-        val answers =
-            duel.state.completion
-                ?.checkpoint
-                ?.answers
-                .orEmpty()
+        val answers = duel.reviewAnswers
         var reviewing by rememberSaveable { mutableStateOf(false) }
 
         BoxWithConstraints {
@@ -749,11 +746,17 @@ private fun Section(
     }
 }
 
+private val Duel.reviewAnswers: List<CheckpointReviewAnswer>
+    get() =
+        state.completion?.checkpoint?.answers ?: read.checkpoint.result
+            ?.answers
+            .orEmpty()
+
 /** Why each answer was right or wrong, the traps included, now that the duel is over. */
 @Composable
 private fun Review(
     duel: Duel,
-    answers: List<StudyBlockCompletionCheckpointAnswersInner>,
+    answers: List<CheckpointReviewAnswer>,
     app: AppContainer,
     titleStyle: TextStyle? = null,
 ) {
@@ -770,11 +773,11 @@ private fun Review(
 private fun ReviewItem(
     duel: Duel,
     question: Question,
-    answer: StudyBlockCompletionCheckpointAnswersInner,
+    answer: CheckpointReviewAnswer,
     app: AppContainer,
 ) {
     val correct = answer.correctAnswer.toAnswer()
-    val given = duel.state.given[question.itemId]
+    val given = answer.givenAnswer?.toAnswer()
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(
@@ -802,9 +805,10 @@ private fun ReviewItem(
                 ReviewedOptions(
                     labels = reviewLabels(question, duel.read.words),
                     right = correct?.asChoice().picks,
-                    // An answer given before the screen opened again isn't known: a miss then shows only the right option.
                     picked = (given ?: correct?.takeIf { answer.isCorrect })?.asChoice().picks,
                 )
+            } else if (!answer.isCorrect && given != null && correct != null) {
+                ReviewedAnswerPair(given, correct, question, duel.read.words)
             } else {
                 AnswerLine(
                     R.string.questions_right_answer,

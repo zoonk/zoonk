@@ -32674,6 +32674,12 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
+              "answers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CheckpointReviewAnswer"
+                }
+              },
               "wins": {
                 "description": "Lifetime challenge wins reached when this duel earned its win receipt",
                 "type": "integer",
@@ -33065,6 +33071,76 @@
           },
           {
             "$ref": "#/components/schemas/LessonVisualUnknown"
+          }
+        ]
+      },
+      "CheckpointReviewAnswer": {
+        "type": "object",
+        "properties": {
+          "correctAnswer": {
+            "$ref": "#/components/schemas/StudyQuestionAnswer"
+          },
+          "explanation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "givenAnswer": {
+            "description": "The learner's recorded answer in this block's question order. Absent for a blank or unavailable answer.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyQuestionAnswer"
+              }
+            ]
+          },
+          "isCorrect": {
+            "type": "boolean"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "workedSteps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A math question's worked steps with the numbers it showed"
+          }
+        },
+        "required": [
+          "correctAnswer",
+          "explanation",
+          "isCorrect",
+          "itemId",
+          "workedSteps"
+        ]
+      },
+      "StudyQuestionAnswer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerSelectedIndex"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerSelectedIndexes"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerIsTrue"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerDontKnow"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerMatches"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerNumber"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerText"
+          },
+          {
+            "$ref": "#/components/schemas/StudyQuestionAnswerOrder"
           }
         ]
       },
@@ -43455,38 +43531,7 @@
               "answers": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "correctAnswer": {
-                      "$ref": "#/components/schemas/StudyQuestionAnswer"
-                    },
-                    "explanation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "isCorrect": {
-                      "type": "boolean"
-                    },
-                    "itemId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "workedSteps": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "A math question's worked steps with the numbers it showed"
-                    }
-                  },
-                  "required": [
-                    "correctAnswer",
-                    "explanation",
-                    "isCorrect",
-                    "itemId",
-                    "workedSteps"
-                  ]
+                  "$ref": "#/components/schemas/CheckpointReviewAnswer"
                 }
               },
               "correct": {
@@ -43706,34 +43751,6 @@
           "sessionId",
           "topHyperdrive",
           "total"
-        ]
-      },
-      "StudyQuestionAnswer": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerSelectedIndex"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerSelectedIndexes"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerIsTrue"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerDontKnow"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerMatches"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerNumber"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerText"
-          },
-          {
-            "$ref": "#/components/schemas/StudyQuestionAnswerOrder"
-          }
         ]
       },
       "GoalNext": {
@@ -65767,6 +65784,114 @@
         ],
         "type": "object"
       },
+      "StudyQuestionAnswerSelectedIndex": {
+        "type": "object",
+        "properties": {
+          "selectedIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "selectedIndex"
+        ]
+      },
+      "StudyQuestionAnswerSelectedIndexes": {
+        "type": "object",
+        "properties": {
+          "selectedIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "selectedIndexes"
+        ]
+      },
+      "StudyQuestionAnswerIsTrue": {
+        "type": "object",
+        "properties": {
+          "isTrue": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isTrue"
+        ]
+      },
+      "StudyQuestionAnswerDontKnow": {
+        "type": "object",
+        "properties": {
+          "dontKnow": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "dontKnow"
+        ]
+      },
+      "StudyQuestionAnswerMatches": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ]
+      },
+      "StudyQuestionAnswerNumber": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "StudyQuestionAnswerText": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "StudyQuestionAnswerOrder": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "order"
+        ]
+      },
       "LanguageCheckpointCallUnknown": {
         "properties": {
           "status": {
@@ -86755,114 +86880,6 @@
           "kind"
         ],
         "type": "object"
-      },
-      "StudyQuestionAnswerSelectedIndex": {
-        "type": "object",
-        "properties": {
-          "selectedIndex": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "selectedIndex"
-        ]
-      },
-      "StudyQuestionAnswerSelectedIndexes": {
-        "type": "object",
-        "properties": {
-          "selectedIndexes": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
-          }
-        },
-        "required": [
-          "selectedIndexes"
-        ]
-      },
-      "StudyQuestionAnswerIsTrue": {
-        "type": "object",
-        "properties": {
-          "isTrue": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "isTrue"
-        ]
-      },
-      "StudyQuestionAnswerDontKnow": {
-        "type": "object",
-        "properties": {
-          "dontKnow": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          }
-        },
-        "required": [
-          "dontKnow"
-        ]
-      },
-      "StudyQuestionAnswerMatches": {
-        "type": "object",
-        "properties": {
-          "matches": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
-          }
-        },
-        "required": [
-          "matches"
-        ]
-      },
-      "StudyQuestionAnswerNumber": {
-        "type": "object",
-        "properties": {
-          "number": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "number"
-        ]
-      },
-      "StudyQuestionAnswerText": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "text"
-        ]
-      },
-      "StudyQuestionAnswerOrder": {
-        "type": "object",
-        "properties": {
-          "order": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
-          }
-        },
-        "required": [
-          "order"
-        ]
       },
       "GoalNextUnknown": {
         "properties": {

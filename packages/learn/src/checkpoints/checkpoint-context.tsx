@@ -3,7 +3,6 @@
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { createContext, use } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { type CheckpointAnswer } from "./checkpoint-duel-state";
 import { type CheckpointDuel } from "./use-checkpoint-duel";
 
 export type CheckpointHrefs = {
@@ -13,7 +12,6 @@ export type CheckpointHrefs = {
 };
 
 type CheckpointScreenValue = {
-  answersGiven: Record<string, CheckpointAnswer>;
   buddy?: LearnBuddy | null;
   checkpoint: CheckpointView;
   duel: CheckpointDuel;
