@@ -91,12 +91,17 @@ private class Board(
     val showsKeyboard = props.phase == ActivityPhase.Explore || !byEar || !isChoice
 
     /** A target found by ear shows once answered, even when the question only asked to name it. */
-    val showsAnswer = props.isChecked && (isInteraction || byEar)
-    private val phase = props.phase
+    private val revealsTarget = !props.isExploring && (isInteraction || byEar)
+    val showsAnswer = props.isChecked && revealsTarget
+    val phase = props.phase
+
+    fun checkedPitches(played: List<Int>): List<Int> = if (showsPiano && revealsTarget) expected else played
 
     /** Main's `keyboardHeading`: the board names what's on it, the target, the start, or the learner's own notes. */
-    fun heading(shown: List<Int>): NoteTarget? {
-        val isAnswering = phase == ActivityPhase.Answering
+    fun heading(
+        shown: List<Int>,
+        isAnswering: Boolean,
+    ): NoteTarget? {
         if (byEar && isAnswering) return null
         if (!(isAnswering && isInteraction) && shown.toSet() == target.pitches.toSet()) return target
         return start?.takeIf { shown.toSet() == it.pitches.toSet() }
@@ -131,7 +136,7 @@ private fun PianoBoard(
     labels: MusicLabels,
 ) {
     var pressed by rememberSaveable { mutableStateOf(board.initialPitches) }
-    val shown = if (board.showsAnswer) board.expected else pressed
+    val shown = if (board.showsAnswer) board.checkedPitches(pressed) else pressed
     val marks =
         if (board.showsAnswer) {
             KeyboardFretboard.checkedMarks(shown, if (board.isInteraction) pressed else shown)
@@ -150,9 +155,7 @@ private fun PianoBoard(
 
     KeyboardFretboardHeader(
         board = board,
-        notes = shown.map(board.spell),
-        heading = board.heading(shown),
-        isChecked = props.isChecked,
+        played = pressed,
         labels = labels,
         onPlayTarget = { audio.play(KeyboardFretboard.targetSound(board.target), MusicInstrument.Piano) }.takeIf { board.playsTarget },
         onHear =
@@ -235,9 +238,7 @@ private fun GuitarOnlyBoard(
 
     KeyboardFretboardHeader(
         board = board,
-        notes = played.map(board.spell),
-        heading = board.heading(played),
-        isChecked = props.isChecked,
+        played = played,
         labels = labels,
         onPlayTarget = { audio.play(KeyboardFretboard.targetSound(board.target), MusicInstrument.Guitar) }.takeIf { board.playsTarget },
         onHear = {
@@ -313,38 +314,26 @@ private fun FretWindow(
 @Composable
 private fun KeyboardFretboardHeader(
     board: Board,
-    notes: List<String>,
-    heading: NoteTarget?,
-    isChecked: Boolean,
+    played: List<Int>,
     labels: MusicLabels,
     onPlayTarget: (() -> Unit)?,
     onHear: (() -> Unit)?,
 ) {
-    val title =
-        when (heading) {
-            null -> stringResource(R.string.activities_music_your_notes)
-            is NoteTarget.Chord -> labels.chord(heading.root, heading.quality)
-            is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, heading.notes.size, heading.notes.size)
-        }
-    val noNotes = stringResource(R.string.activities_music_no_notes)
-    val spoken = if (notes.isEmpty()) noNotes else stringResource(R.string.activities_music_on_the_keys, labels.spokenList(notes))
+    val checked = board.phase == ActivityPhase.Checked
+    val answer = board.checkedPitches(played)
+    val shown = if (checked) answer else played
 
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (onHear != null) {
-            Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-                Text(
-                    if (notes.isEmpty()) noNotes else labels.displayList(notes),
-                    Modifier.semantics {
-                        contentDescription = spoken
-                        liveRegion = LiveRegionMode.Polite
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
+            Box {
+                if (board.phase != ActivityPhase.Explore) {
+                    NoteReadout(board.heading(played, isAnswering = true), played.map(board.spell), labels, visible = !checked)
+                }
+                NoteReadout(
+                    board.heading(answer, isAnswering = false),
+                    answer.map(board.spell),
+                    labels,
+                    visible = board.phase != ActivityPhase.Answering,
                 )
             }
         }
@@ -356,10 +345,40 @@ private fun KeyboardFretboardHeader(
                         if (board.asksByEar) R.string.activities_music_hear_your_notes else R.string.activities_music_play_sound,
                     ),
                     it,
-                    enabled = notes.isNotEmpty() && !(board.asksByEar && isChecked),
+                    enabled = shown.isNotEmpty() && !(board.asksByEar && checked),
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun NoteReadout(
+    heading: NoteTarget?,
+    notes: List<String>,
+    labels: MusicLabels,
+    visible: Boolean,
+) {
+    val title =
+        when (heading) {
+            null -> stringResource(R.string.activities_music_your_notes)
+            is NoteTarget.Chord -> labels.chord(heading.root, heading.quality)
+            is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, heading.notes.size, heading.notes.size)
+        }
+    val noNotes = stringResource(R.string.activities_music_no_notes)
+    val spoken = if (notes.isEmpty()) noNotes else stringResource(R.string.activities_music_on_the_keys, labels.spokenList(notes))
+
+    Column(if (visible) Modifier else Modifier.reservesRoom(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+        Text(
+            if (notes.isEmpty()) noNotes else labels.displayList(notes),
+            Modifier.semantics {
+                contentDescription = spoken
+                liveRegion = LiveRegionMode.Polite
+            },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -462,16 +481,24 @@ private fun GuitarMirror(
     if (pitches.isEmpty()) return
 
     val voicing = KeyboardFretboard.voicing(pitches)
-    val title =
-        when {
-            caption != null -> caption
-            MusicNotes.nameChord(pitches) == null -> stringResource(R.string.activities_music_same_notes_guitar)
-            else -> stringResource(R.string.activities_music_same_chord_guitar)
-        }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (divided) HorizontalDivider(Modifier.padding(bottom = 4.dp))
-        ActivityCanvasLabel(title)
+        if (caption != null) {
+            ActivityCanvasLabel(caption)
+        } else {
+            val chord = MusicNotes.nameChord(pitches) != null
+            Box {
+                ActivityCanvasLabel(
+                    stringResource(R.string.activities_music_same_notes_guitar),
+                    if (chord) Modifier.reservesRoom() else Modifier,
+                )
+                ActivityCanvasLabel(
+                    stringResource(R.string.activities_music_same_chord_guitar),
+                    if (chord) Modifier else Modifier.reservesRoom(),
+                )
+            }
+        }
         if (voicing == null) {
             Text(
                 stringResource(R.string.activities_music_no_hand_shape),

@@ -97,23 +97,23 @@ fun PianoKeyboard(
             val fitted = maxWidth / whiteCount
             val whiteWidth = if (narrowest * whiteCount <= maxWidth) fitted else max(fitted, narrowest)
             val width = whiteWidth * whiteCount
-            val board =
+            val marked = keys.filter { it.midi in openingMarks }.map { it.center(whiteWidth) }
+            val opening = if (marked.isEmpty()) 0.dp else (marked.min() + marked.max()) / 2 - maxWidth / 2
+            val openingPx = with(LocalDensity.current) { opening.roundToPx().coerceAtLeast(0) }
+            // A resize changes every key's width, so an earlier offset no longer shows the same keys.
+            val scroll = remember(maxWidth) { ScrollState(openingPx) }
+            val board = Modifier.fadingHorizontalScroll(scroll)
+            val described =
                 if (onPress == null) {
-                    Modifier.clearAndSetSemantics { contentDescription = label }
+                    board.clearAndSetSemantics { contentDescription = label }
                 } else {
-                    val marked = keys.filter { it.midi in openingMarks }.map { it.center(whiteWidth) }
-                    val opening = if (marked.isEmpty()) 0.dp else (marked.min() + marked.max()) / 2 - maxWidth / 2
-                    val openingPx = with(LocalDensity.current) { opening.roundToPx().coerceAtLeast(0) }
-                    // A resize changes every key's width, so an earlier offset no longer shows the same keys.
-                    val scroll = remember(maxWidth) { ScrollState(openingPx) }
-
-                    Modifier.fadingHorizontalScroll(scroll).semantics {
+                    board.semantics {
                         contentDescription = label
                         isTraversalGroup = true
                     }
                 }
 
-            Box(board) {
+            Box(described) {
                 Box(Modifier.width(width).height(height)) {
                     // White keys first, so the black keys sit on top of them.
                     keys.sortedBy { it.isBlack }.forEach { key ->
