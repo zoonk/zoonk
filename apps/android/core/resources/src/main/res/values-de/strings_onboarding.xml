@@ -94,7 +94,7 @@
   "onboarding_intent_understand_description": "3bc7fc66bf7562d0fd242f3053bf13ad9ce227a1b0092909f9bec079ad0cf06f",
   "onboarding_join_waitlist": "7043456c8c8058459dedb3fabba19b0c4eb6a32598fb2f772c6b2807f0ec3306",
   "onboarding_language_test_audio_on_its_way": "4741bd5444b373b4a88d7084b4327c3f476fc57f8cc7b3778992fa8e0664003f",
-  "onboarding_language_test_cant_listen": "fa88860673ddaa310dce64ad3b02400c768c2ef87a5a89cfbc2de5e55a7ee425",
+  "onboarding_language_test_cant_listen": "bd5bd146ebd6cbb86c30dbb4c0c27f6d8703f7395634b74db8ffa1047b5bd91c",
   "onboarding_language_test_did_not_understand": "b77eac29dbc5fe50bdcd331c6ac9736738b455bb0796ceb515d05dd8e9bd6764",
   "onboarding_language_test_listening": "e4861e8df917772e5c4de09179cc87317baf0aaff513cbc1b44c542bbc5745ac",
   "onboarding_language_test_play": "bb71f558bdeb475de4ac51cf5eb90b0bae272d616116297bbe907340cb092cb1",
@@ -292,7 +292,7 @@
   "onboarding_subjects_label": "7db80a2c65fbf3bdb4bf9f5fdbff3b6e97b7a6248257be9b3e142ab821e8b7d1",
   "onboarding_subjects_title": "27e4091dd019f9dc618c0bdbc1a606342a14b8a3ba4dd0b49999d560c072c6f0",
   "onboarding_target_label": "fe79b49b1aff02ce96dc8de87efec63e9149fd3868ec1543ac1c04d9620692e9",
-  "onboarding_test_question_progress": "a76059752a9a7aa5ddf17613a156c59c1c00530574c0831611e98565936d7b72",
+  "onboarding_test_question_progress": "632ec8d98af86ef7b8f05d5c2260a2ff354ee36283485a78d205bf4e64cf8ffd",
   "onboarding_to_add_material": "48108a184605cfbbdc3313b0528d93e98293b9ba6a9feb4c087ea4c40b953e31",
   "onboarding_try_another_goal": "cff8660e37607de54111e638a10861e1640e5aca56b6710c90ffa44a742d61b1",
   "onboarding_unclear_description": "c9e553e6e54c7ebe40099c8b1934dbb0451d1a34a235d7d885b32769dc1163e2",
@@ -552,7 +552,7 @@
     <string name="onboarding_language_test_did_not_understand">Nicht verstanden</string>
     <string name="onboarding_language_test_skip_question">Diese Frage überspringen</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">Ohne Hören fortfahren</string>
+    <string name="onboarding_language_test_cant_listen">Hören in diesem Test überspringen</string>
     <string name="onboarding_language_test_audio_on_its_way">Wir erstellen die Sprachnachricht…</string>
     <string name="onboarding_language_test_play">Nachricht abspielen</string>
     <string name="onboarding_language_test_play_again">Nachricht noch einmal abspielen</string>
@@ -734,7 +734,7 @@
     <string name="onboarding_country_other">Anderes Land</string>
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">wo du wohnst</string>
-    <string name="onboarding_test_question_progress">Frage %1$d von %2$d</string>
+    <string name="onboarding_test_question_progress">Frage %1$d von bis zu %2$d</string>
     <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
     <plurals name="onboarding_uploads_left">
         <item quantity="one">%1$s Upload übrig</item>

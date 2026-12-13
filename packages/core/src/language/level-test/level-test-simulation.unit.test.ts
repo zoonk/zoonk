@@ -136,7 +136,7 @@ function runTest({
       input,
       skipped: confirmed ?? undefined,
       stated: firstBand ?? start,
-    }),
+    }).planningStart,
     ranges: getLevelTestRanges(input),
     scores: getLevelTestScores(input),
     skills,

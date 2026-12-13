@@ -18,7 +18,7 @@ import {
 import { type TestPressed } from "../../placement-test/test-offer";
 import { useSkippedLessonsSentences } from "../../plan/use-skipped-lessons-sentences";
 import { useResultUndo } from "../../questions/undo-button";
-import { LevelRanges } from "./level-test-parts";
+import { LevelRanges, useLevelLabel } from "./level-test-parts";
 
 export type OwnLanguage = { language: string; onSwitch: (language: string) => void };
 
@@ -49,6 +49,7 @@ function InterfaceOffer({ language, onSwitch }: OwnLanguage) {
 export function LevelResult({
   failed,
   onDone,
+  onRetake,
   onStartLesson,
   onTestOut,
   onUndo,
@@ -62,6 +63,7 @@ export function LevelResult({
 }: {
   failed: boolean;
   onDone: () => void;
+  onRetake?: () => void;
   onStartLesson: (lessonId: string) => void;
   onTestOut: (level: string) => void;
   onUndo: (changeId: string) => Promise<boolean>;
@@ -74,13 +76,18 @@ export function LevelResult({
   testOutLevel: string | null;
 }) {
   const t = useExtracted();
+  const label = useLevelLabel();
   const languageName = useLanguageNameInSentence();
   const { skipped } = useSkippedLessonsSentences();
   const { button, pending, undone } = useResultUndo({ changeId: result?.changeId, onUndo });
   const skippedNow = undone ? 0 : (result?.lessonsSkipped ?? 0);
   const nextLesson = undone ? null : result?.nextLesson;
-  const action = useResultAction({ nextLesson, onboarding });
+  const action = useResultAction({ nextLesson: onRetake ? null : nextLesson, onboarding });
   const { lessonId } = action;
+
+  const title = result?.startLevel
+    ? t("Start at {level}", { level: label(result.startLevel) })
+    : t("Your {language} level", { language: languageName(targetLanguage) });
 
   return (
     <TestOutcome
@@ -92,9 +99,7 @@ export function LevelResult({
       onContinue={lessonId ? () => onStartLesson(lessonId) : onDone}
       other={button(pressed !== null)}
       rail={rail}
-      title={
-        undone ? skipped(0) : t("Your {language} level", { language: languageName(targetLanguage) })
-      }
+      title={undone ? skipped(0) : title}
     >
       {result && (
         <SkippedCaption lessons={skippedNow}>
@@ -102,6 +107,17 @@ export function LevelResult({
         </SkippedCaption>
       )}
       {nextLesson && <UpNextLesson title={nextLesson.title} />}
+      {onRetake && (
+        <Button
+          className="self-start"
+          disabled={pending || pressed !== null}
+          onClick={onRetake}
+          type="button"
+          variant="link"
+        >
+          {t("Take the test again")}
+        </Button>
+      )}
       {testOutLevel && (
         <Button
           busy={pressed === "other"}
@@ -111,7 +127,7 @@ export function LevelResult({
           type="button"
           variant="link"
         >
-          {t("Test out of {level}", { level: testOutLevel })}
+          {t("Take a test to skip {level}", { level: testOutLevel })}
         </Button>
       )}
       {ownLanguage && <InterfaceOffer {...ownLanguage} />}
@@ -119,31 +135,31 @@ export function LevelResult({
   );
 }
 
-function useLevelResultSentence() {
-  const t = useExtracted();
-
-  return (result: LevelTestResult | null): string =>
-    result?.ranges.reading && !result.ranges.listening
-      ? t({
-          description:
-            "On a level test's result when listening wasn't tested, such as after the learner said they can't listen now.",
-          message: "You can take the test again later, from your plan.",
-        })
-      : t("Your lessons keep adjusting as you answer.");
-}
-
-/** Lessons the test skipped are the caption under the levels, so the title has no sentence then. */
 function LevelResultLead({ result, undone }: { result: LevelTestResult | null; undone: boolean }) {
   const { back } = useSkippedLessonsSentences();
-  const sentence = useLevelResultSentence();
+  const t = useExtracted();
 
-  if (!undone && (result?.lessonsSkipped ?? 0) > 0) {
-    return null;
-  }
+  const sentence = () => {
+    if (undone) {
+      return back(result?.lessonsSkipped ?? 0);
+    }
 
-  return (
-    <OnboardingDescription role="status">
-      {undone ? back(result?.lessonsSkipped ?? 0) : sentence(result)}
-    </OnboardingDescription>
-  );
+    if (result?.ranges.reading && !result.ranges.listening) {
+      return t(
+        "Only reading was tested. If you chose a level, you won’t start above it without a listening test.",
+      );
+    }
+
+    if (result?.startingSkill === "reading") {
+      return t("Your reading answers set the starting level.");
+    }
+
+    if (result?.startingSkill === "listening") {
+      return t("Your listening answers set the starting level.");
+    }
+
+    return t("Your lessons keep adjusting as you answer.");
+  };
+
+  return <OnboardingDescription role="status">{sentence()}</OnboardingDescription>;
 }

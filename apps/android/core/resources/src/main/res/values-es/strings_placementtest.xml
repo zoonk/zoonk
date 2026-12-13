@@ -5,6 +5,7 @@
   "placementtest_any_language_level_title": "4a10792c913aa599c645547184345e7396dde4d13860269e58545d3c4df1c451",
   "placementtest_choose_description": "4163b1c4efc75abff2df7c6b7f25b155a9c9e864aecefe7e76f16415c0cdfd5d",
   "placementtest_done": "7fdbf5462432e9e4424b189dab5ec6a67c54a7e83b24d42daabc048aa32b9959",
+  "placementtest_elementary": "3ea18af73bdd353bf2e6f48dc47c14b3f3e667afcb38a608bd7c8d95ef892c94",
   "placementtest_finish_later": "a4202289af4c87dece4e694941bf7f0197d893ba6069dafdce27b011fb400d9b",
   "placementtest_first_lesson": "6f60a6966b007ca969da495c32ee738a665afecf0891b4314580f538e8186120",
   "placementtest_keeps_adjusting": "71735709dd78671949aeeffdddae77126992ee37a298f1591471c8b94b7d4821",
@@ -14,19 +15,28 @@
   "placementtest_leave_test": "caa757be065a93da283a3ae9fb3bc64d50cc52762f55e2246e15bcb86314f6aa",
   "placementtest_lessons_skipped": "c078e301a4cb3eadccd0b3dfd2959fea48d7adb2ba09660e6779e43bc46fa04d",
   "placementtest_listening_range": "8976ddb8fb34c3406bdd6cd3d6b71a94eb13edba6c505ce25c0a8fb562385c7f",
+  "placementtest_listening_start": "79409cc25dbd9dabb94d86274e3fec075e95d64ad6082fd35f65c585e9dec7aa",
   "placementtest_no_lessons_skipped": "bbe79c435f90e5a3e9ff27fe78b5be035482660b17df3e287747d34f913a917d",
   "placementtest_not_now": "6b12849a10edd991bd418c82d98ef30572e35ee0b0bea1c3447b10c8984421ca",
   "placementtest_not_tested": "dedbdaac50436ede55ad4b45611b159b1d95395ea3814557351b6cba48d72790",
   "placementtest_offer_level": "93ff6a7ba3da0300e26fd2b1528900b3cbf0e4859f08d2e5369dd6f71960aa43",
   "placementtest_offer_quick": "182ed7d305300041164eeaab3357494c6f9213f87c4c491dce782f9b09f83d8f",
   "placementtest_offer_title": "3ddd227a20142cb058c9c36ed5620578b8777f0d3ea1bded7996a0d86c293d32",
+  "placementtest_proficient": "778745bdca0c37c1a941d4b6822c0add6f8c01d4bd9a1498694dc2583d7c131c",
+  "placementtest_range": "6f0a5a0badbea17bcdc5e31e224ac834e047e93adc8de698acb752d2df16576b",
+  "placementtest_reading_only": "68742657d20c96809e50fd037cb9176872473c613ce50346b08b741274ab8258",
   "placementtest_reading_range": "532f8f6348068b4cacf7472fc3c2f041ff56b12e3d4e128b33b56ce50af178fc",
+  "placementtest_reading_start": "56ca5c627929f48024a32e2cf8f537c6cac569a12e85c52ee1d138a1b5ebffe2",
+  "placementtest_restore": "02d0f47aba38f5b9755ed5c2235fd4dccc75612c4ad8e72671c460129f72f9f2",
+  "placementtest_result_ready": "ed9be309b94cb52bf97e21fbf9c9bc2a13764ae85cbb08c56e64b8dad157d00a",
+  "placementtest_resume": "45b118266780e9bbeaecd2df1a457fbcd6f2287826497168b98b513697ed9f9c",
   "placementtest_retake_tomorrow": "9698f5c51951db7b0770278027600d8838bb48441c191f485f9c547487ec140f",
+  "placementtest_skip_level": "61652d0f08c273589e902476d5f50b718195640c9f96f3598c19381663456fe8",
   "placementtest_start": "25c4ad970d93ce39c23d326404d05a9dc9d6c6d49e49452391f900ca80ed1e14",
   "placementtest_start_lesson": "05a12742dc0ed209a930f3b0ef4afc4ae709c27747f1a36ea5c31f46dc8ebb3b",
+  "placementtest_start_level": "a4ba382e5492d4367efc8953ab11e3db30c815cf5e98d7384361c9145db8a0e6",
   "placementtest_start_title": "04d4804e2dafd4dd6874d9926cf18484093332d90333f5012ef0f1fb33fccb2a",
   "placementtest_stop_keeps_answered": "33a2482a288b229637c82e1bc0c61fc3423d247f38586c4a46ca9f6e97522bfc",
-  "placementtest_take_again_later": "7a4838f41ed31a414ae4a46c4e523a47d55debfbce45e6d2d7a8efdbbaec377d",
   "placementtest_take_test_again": "4a5a609871bfd98ea4945e860accddac4d1fd282554ef28f3a1cb7bc206da160",
   "placementtest_test": "5c5a7fb84db9072f1dcec7f9234a5318e1366968aafe7ba11c954ffe8978ecc5",
   "placementtest_test_out": "941b8bbe8592a42f024950ba1cc7f89ffde64be10edb2a92e5a62e76940d04ce",
@@ -34,6 +44,7 @@
   "placementtest_title": "4473a7ec162e94424a561d053eeac6612bd9ba7dab2ad9b203ee1490bd693786",
   "placementtest_up_next": "7ce9c28cca0f7dd12d982ee04aac9d1ae260fa5d215c2783337558ee20cbef9c",
   "placementtest_up_to_questions": "a26c80d67e2cfdcc497709733eabfebbab303d98e5d7a55a6ed96ae34a4ba5c6",
+  "placementtest_upper_intermediate": "ee7a6db1fc8be1582004aa88e696e5d2ef372889a346c63d8f39ecd15f65a234",
   "placementtest_where_to_start": "ae493c5e34f6584bded6557f7923d9ca775cd09e21ed0a5ec42ccaec633a23e6",
   "placementtest_you_start_here": "c86ad704273cc557955096aa35752835a22b2a19bf834b8c3194eec2c0959046",
   "placementtest_your_level": "ce87d186b083faa3fa51c088607cf3a0e00c77d9f50aad539e7cdaf80f2928ae"
@@ -94,7 +105,6 @@
     <string name="placementtest_stop_keeps_answered">Si te detienes ahora, las preguntas que no respondiste no contarán.</string>
     <string name="placementtest_start_lesson">Empezar lección</string>
     <!-- On a level test's result when listening wasn't tested, such as after the learner said they can't listen now. -->
-    <string name="placementtest_take_again_later">Puedes volver a hacer la prueba más adelante desde tu plan.</string>
     <string name="placementtest_not_tested">Aún no se evaluó</string>
     <!-- [placement-test] The name of a course's placement test, on the card that offers it. -->
     <string name="placementtest_test">Prueba de nivel</string>
@@ -102,4 +112,16 @@
     <string name="placementtest_you_start_here">Empiezas aquí</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Volver a hacer la prueba</string>
+    <string name="placementtest_skip_level">Hacer una prueba para saltarte %1$s</string>
+    <string name="placementtest_restore">Restaurar lecciones</string>
+    <string name="placementtest_result_ready">El resultado de tu prueba está listo</string>
+    <string name="placementtest_resume">Continuar tu prueba</string>
+    <string name="placementtest_start_level">Empezar en %1$s</string>
+    <string name="placementtest_range">%1$s a %2$s</string>
+    <string name="placementtest_elementary">Elemental</string>
+    <string name="placementtest_upper_intermediate">Intermedio alto</string>
+    <string name="placementtest_proficient">Dominio</string>
+    <string name="placementtest_reading_only">Solo se evaluó la lectura. Si elegiste un nivel, no empezarás en uno superior sin hacer una prueba de escucha.</string>
+    <string name="placementtest_reading_start">Tus respuestas de lectura establecieron el nivel inicial.</string>
+    <string name="placementtest_listening_start">Tus respuestas de escucha establecieron el nivel inicial.</string>
 </resources>

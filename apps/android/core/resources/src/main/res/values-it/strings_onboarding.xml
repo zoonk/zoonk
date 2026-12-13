@@ -94,7 +94,7 @@
   "onboarding_intent_understand_description": "bf0b4bdd36979905d3d8cbc0ef94d62c5b5758524ffbd5e0d332e787b046def4",
   "onboarding_join_waitlist": "97afc30d40883631237d29351eadae743fab88eda4ed8b766fceb9d59cb30a5d",
   "onboarding_language_test_audio_on_its_way": "2e7959aa25658ad9b3849082d59334ae55b4c4f2689712dfaa048e800dbf1956",
-  "onboarding_language_test_cant_listen": "d6522dc9acda7ec713859df7e047b29cb96bdd560e61c1f96d646674be2102a4",
+  "onboarding_language_test_cant_listen": "c9b73a188cf6dc5198076cf40e82ae8ba9aa57e13dc5a657cc7adfe830abafa1",
   "onboarding_language_test_did_not_understand": "4b7f185ddca16bb72310818f25efadd484ab32d9d7d5d6061594775aaf5bed5d",
   "onboarding_language_test_listening": "40317ffa2d5855e27c46678541daffadb5218f97cd35f91ac179175e4edbf6b5",
   "onboarding_language_test_play": "a24dc77827aed32a87c3bbe6acb25cf64a6a7e05254694c2deb22b0a6e43cdb3",
@@ -292,7 +292,7 @@
   "onboarding_subjects_label": "53d6b52bec3c2a9b15ccc8df9c57fa02a998bb647bcecf40dc19e3ec6e4793f4",
   "onboarding_subjects_title": "386c8efad9d330e2124d3117beebde4ed01f8d9d76eaa740dadc7631bb577a5c",
   "onboarding_target_label": "48ca6936ffac4ad3042e9cb3806b34dba8b050f9e0020dfd052947ebcd1ccba5",
-  "onboarding_test_question_progress": "8c5838e09a8cd4e21c111ca0027b4e8df999725762f856b87cefb7f103e031ea",
+  "onboarding_test_question_progress": "df0e5b5995cd5772f53b47e1b99a93e90ffea5e992741e14ed19386c44afbd9e",
   "onboarding_to_add_material": "2badf0d9aa4030051be3f6d8489783af5db6631a7dd45ee52b5ec0b8baecb180",
   "onboarding_try_another_goal": "1bf7b402477dc78ad993ecfb843724139e2f471568c595ea66b5344d52c610ec",
   "onboarding_unclear_description": "e8ab1c009cfbba4bbf186fea980acf25686b00b8307536db1af2068e83b0eaee",
@@ -554,7 +554,7 @@
     <string name="onboarding_language_test_did_not_understand">Non ho capito</string>
     <string name="onboarding_language_test_skip_question">Salta questa domanda</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">Non posso ascoltare ora</string>
+    <string name="onboarding_language_test_cant_listen">Salta l’ascolto per questo test</string>
     <string name="onboarding_language_test_audio_on_its_way">Stiamo preparando il messaggio vocale…</string>
     <string name="onboarding_language_test_play">Ascolta il messaggio</string>
     <string name="onboarding_language_test_play_again">Riascolta il messaggio</string>
@@ -740,7 +740,7 @@
     <string name="onboarding_country_other">Un altro paese</string>
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">dove vivi</string>
-    <string name="onboarding_test_question_progress">Domanda %1$d su %2$d</string>
+    <string name="onboarding_test_question_progress">Domanda %1$d su un massimo di %2$d</string>
     <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
     <plurals name="onboarding_uploads_left">
         <item quantity="one">%1$s caricamento rimasto</item>

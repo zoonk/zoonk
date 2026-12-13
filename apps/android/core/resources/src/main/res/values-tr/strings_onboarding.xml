@@ -94,7 +94,7 @@
   "onboarding_intent_understand_description": "410fc2d5e135f9e5c165b484451e8d42e9346b29b1d06eda7aaf856491e22ffc",
   "onboarding_join_waitlist": "6fcd5cf0822e5153a5f5b6c48ce19d946c4f799e5d853c21889645ea0555cc63",
   "onboarding_language_test_audio_on_its_way": "58f54848abc7b0b8534acb9c101b9fa0a2e3f1b37686568c08569907c5b1cfb3",
-  "onboarding_language_test_cant_listen": "c34202fa1cbcc759522c38830d521b2cfd897878b7d2308abf92b0a220bef68d",
+  "onboarding_language_test_cant_listen": "b2ce8d68dd100c161edc1f065f8e6c5ee20ca9cc711e252c56c294dd0be103fd",
   "onboarding_language_test_did_not_understand": "0c345840d39a264c7fbe668957c5e30ec399e81aa2562b59d042d040f852e9bd",
   "onboarding_language_test_listening": "51a8f4d5c09a3ae2bc1e7400f08c7de2675e5270168d48fdc941d068bcfc228e",
   "onboarding_language_test_play": "a5f557ba5a236ddae87c6e709ff753830d7c362ae7bd6eb1e216d149f86a7a59",
@@ -292,7 +292,7 @@
   "onboarding_subjects_label": "6ff3c49a7bdeeb52938e6ef38fe36e154e43cc276a402726e22c58008fa94dce",
   "onboarding_subjects_title": "13a50317aaea844be3d58ce1cf4025b07632f1f662774189218ac14cee62727e",
   "onboarding_target_label": "af6eee1ad4d31df0dde87601bd20bdf084bcff1453b4197950941f8a0fe38364",
-  "onboarding_test_question_progress": "998615036612e27be138670e7500f1911e16125b6c29fb6f37a35e5a2825d1ac",
+  "onboarding_test_question_progress": "0681a4ae9cb2a39daf4152dcea487dfc687f1322dab14f0d72b6ac9c1c3504b6",
   "onboarding_to_add_material": "f718c98e736571c3db21a990dca33e3e9d46dccc3fbb097666bfc4f92ab6cd9d",
   "onboarding_try_another_goal": "dd62984eb51eba5953599d3b473d10dfdddbe982719ec376db0ceabfdff1cb06",
   "onboarding_unclear_description": "adba79e14f9d39e59ea943311f7e0be7b303c0836c947b80ff62acb4f4740182",
@@ -552,7 +552,7 @@
     <string name="onboarding_language_test_did_not_understand">Anlamadım</string>
     <string name="onboarding_language_test_skip_question">Bu soruyu atla</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">Şimdi dinleyemiyorum</string>
+    <string name="onboarding_language_test_cant_listen">Bu testte dinleme bölümünü atla</string>
     <string name="onboarding_language_test_audio_on_its_way">Sesli mesajı hazırlıyoruz…</string>
     <string name="onboarding_language_test_play">Mesajı dinle</string>
     <string name="onboarding_language_test_play_again">Mesajı tekrar dinle</string>
@@ -734,7 +734,7 @@
     <string name="onboarding_country_other">Başka bir ülke</string>
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">yaşadığın ülke</string>
-    <string name="onboarding_test_question_progress">Soru %1$d / %2$d</string>
+    <string name="onboarding_test_question_progress">En fazla %2$d sorudan %1$d. soru</string>
     <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
     <plurals name="onboarding_uploads_left">
         <item quantity="one">%1$s yüklemen kaldı</item>

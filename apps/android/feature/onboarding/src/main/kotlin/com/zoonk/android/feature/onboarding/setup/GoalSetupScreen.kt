@@ -57,6 +57,7 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.start.text
 import com.zoonk.android.feature.placementtest.PlacementSetup
 import com.zoonk.android.feature.placementtest.PlacementSetupEnd
+import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.placementtest.TestSegments
 import com.zoonk.android.feature.placementtest.TestTitle
 import com.zoonk.android.feature.placementtest.TestWaysOut
@@ -189,7 +190,7 @@ fun GoalSetupScreen(
         key = run.id,
     ) { store.onboardings[vm.goalId].refreshed() }
     val inQuestions = step != null && step != PathOnboardingStep.PLAN
-    val testing = vm.placementProgress.takeIf { step == PathOnboardingStep.PLACEMENT }
+    val testing = if (step == PathOnboardingStep.PLACEMENT) vm.placementProgress ?: Sitting() else null
     val questionBack = inQuestions && vm.flow.goingBack() != null && !vm.flow.waitingOnAnswer
 
     view?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }

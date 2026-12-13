@@ -102,19 +102,15 @@ function toFocusRow(subject: NamedSubject): FocusRow {
  * can differ from what the test would suggest now; an area no subject studies any more keeps its
  * own name, so the list still says what applying the proposal focuses.
  */
-function listProposedRows({
+function listFocusSubjects({
+  areas,
   colorFor,
-  proposal,
   subjects,
 }: {
+  areas: readonly string[];
   colorFor: ExamAreaColor;
-  proposal: PlanChangeView;
   subjects: readonly NamedSubject[];
 }): FocusRow[] {
-  const areas = proposal.operations.flatMap((operation) =>
-    operation.kind === "focusAreas" ? operation.areas : [],
-  );
-
   const rows = areas.map((area) => {
     const subject = subjects.find((candidate) => candidate.areas.includes(area));
 
@@ -135,6 +131,7 @@ export type FocusPlan = {
   declined: boolean;
   focusAreas: readonly string[];
   handPicked: boolean;
+  previousSuggestion?: readonly string[];
   /** The test's waiting proposal on this plan. */
   proposal: PlanChangeView | null;
 };
@@ -175,9 +172,33 @@ export function toFocus({
 }): FocusTestFocus | null {
   const state = getFocusState({ plan, suggested: rows.flatMap((row) => row.areas) });
   const proposal = state === "proposed" ? plan.proposal : null;
-  const shown = proposal ? listProposedRows({ colorFor, proposal, subjects }) : rows;
 
-  return shown.length === 0 || state === null ? null : { proposal, rows: shown, state };
+  const areas = proposal?.operations.flatMap((operation) =>
+    operation.kind === "focusAreas" ? operation.areas : [],
+  );
+
+  const shown = areas ? listFocusSubjects({ areas, colorFor, subjects }) : rows;
+
+  if (shown.length === 0 || state === null) {
+    return null;
+  }
+
+  const currentSubjects = listFocusSubjects({ areas: plan.focusAreas, colorFor, subjects }).map(
+    ({ subject }) => subject.shortName ?? subject.name,
+  );
+
+  return {
+    ...(state !== "current" && currentSubjects.length > 0 && { currentSubjects }),
+    ...(plan.previousSuggestion && {
+      suggestionChanged: !isSameFocus(
+        plan.previousSuggestion,
+        shown.flatMap((row) => row.areas),
+      ),
+    }),
+    proposal,
+    rows: shown,
+    state,
+  };
 }
 
 function toSitting({

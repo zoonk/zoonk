@@ -25,14 +25,14 @@ export async function loadFocusOwnership({
   planId: string;
   record: FocusTestRecord | null;
   tx: TransactionClient;
-}): Promise<{ handPicked: boolean; lastChangedAt: Date | null }> {
+}): Promise<{ handPicked: boolean; canSuggest: boolean; choiceId: string | null }> {
   if (focusAreas.length === 0) {
-    return { handPicked: false, lastChangedAt: null };
+    return { canSuggest: true, choiceId: null, handPicked: false };
   }
 
   const latest = await tx.planChange.findFirst({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { createdAt: true, payload: true },
+    select: { id: true, payload: true },
     where: {
       payload: { array_contains: [{ kind: "focusAreas" }], path: ["operations"] },
       planId,
@@ -49,11 +49,17 @@ export async function loadFocusOwnership({
 
   const owned = isSameFocus(focusAreas, record?.focus ?? []) || offered;
 
-  return { handPicked: focusAreas.length > 0 && !owned, lastChangedAt: latest?.createdAt ?? null };
+  const choiceId = latest?.id ?? null;
+
+  return {
+    canSuggest: owned || record?.focusChoiceAtStart === choiceId,
+    choiceId,
+    handPicked: !owned,
+  };
 }
 
 /**
- * The test proposes once the plan is shown, only while the plan's focus is none or system-owned,
+ * The test proposes once the plan is shown, including after a test the learner started after picking a focus,
  * never what the plan already follows, and never a suggestion waiting or dismissed: a replaced one
  * may come back.
  */
@@ -78,7 +84,7 @@ export async function loadFocusProposalFacts({
   const planShown = goal.planRevealedAt !== null;
   const proposes = asks && planShown;
 
-  const { handPicked } =
+  const { canSuggest, handPicked } =
     ownership ?? (await loadFocusOwnership({ focusAreas, planId: id, record, tx }));
 
   const changes = proposes
@@ -99,7 +105,7 @@ export async function loadFocusProposalFacts({
   const declined = statuses.has("declined") || statuses.has("undone");
 
   const due =
-    proposes && !declined && !waiting && !isSameFocus(focusAreas, suggested) && !handPicked;
+    proposes && !declined && !waiting && !isSameFocus(focusAreas, suggested) && canSuggest;
 
   return {
     declined,

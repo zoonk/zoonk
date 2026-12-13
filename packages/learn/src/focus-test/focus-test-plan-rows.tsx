@@ -12,6 +12,7 @@ import { ListRowIcon } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
 import { LearnLink } from "../learn-link";
 import { type TestPressed } from "../placement-test/test-offer";
+import { useTestFacts } from "../placement-test/use-test-facts";
 import { useResultWords } from "./use-result-line";
 
 function usePlanFocusChip() {
@@ -93,7 +94,8 @@ export function MoreQuestionsRow({
   pressed: TestPressed;
 }) {
   const t = useExtracted();
-  const questions = focusTest.offer?.questions ?? 0;
+  const facts = useTestFacts();
+  const offer = focusTest.offer;
 
   return (
     <SheetRow
@@ -103,8 +105,11 @@ export function MoreQuestionsRow({
         </ListRowIcon>
       }
       title={t("More questions")}
-      trailing={questions > 0 ? String(questions) : null}
+      trailing={offer && facts.about(offer.minutes)}
     >
+      {offer && (
+        <p className="text-muted-foreground mb-4">{facts.upToQuestions(offer.questions)}</p>
+      )}
       <Button
         busy={pressed === "other"}
         className="w-full"

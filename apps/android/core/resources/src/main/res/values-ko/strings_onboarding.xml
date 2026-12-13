@@ -94,7 +94,7 @@
   "onboarding_intent_understand_description": "a64abcb75caa8de8cd27ededdc67e504239f867f3b62fb6a5a4003d43066ba0c",
   "onboarding_join_waitlist": "0b5a1aa15cbbca275a296590483e5b83b2db28c34d9ff2e675a31d7a62a963bd",
   "onboarding_language_test_audio_on_its_way": "771d7cd0225f216dca44894a1a3b6071545fa27b037e5d4be020c107e2ca8026",
-  "onboarding_language_test_cant_listen": "f118af7301f3bf399b2683641e45d0a41efbf9f5dec62dc3b51608b9f54e6ac3",
+  "onboarding_language_test_cant_listen": "0d63903a2582a060ab368825719c4378f5610e64b78d11d06ead2b8f5ffe7905",
   "onboarding_language_test_did_not_understand": "5bef30c995ed5f7f421e8cc094f30a05fe94f302c6f4361e7284115ca624fea7",
   "onboarding_language_test_listening": "334df400ad8b13f5194b4e71f872b39e52135bdbacd431dd6216be712e4f58a3",
   "onboarding_language_test_play": "a0fd584629595bcf5406c748717f15d45d9b94465c9f318b5f722331c87a4ebb",
@@ -292,7 +292,7 @@
   "onboarding_subjects_label": "648c31ee2e6e42f77a38d949ba7555bdd8ef40bf275d296cdded0b2fbaf79f98",
   "onboarding_subjects_title": "aa87d7116ac91ad8fe4be8afcdf13d1c55426653118bb54242aca8cebb9f39a6",
   "onboarding_target_label": "a315606475a97e740383a983027a9a1c109e3ed9d733f20cd6f849be46638e96",
-  "onboarding_test_question_progress": "801208243115122eccf483a6e82984afedfe6e18a05e5715e57e991a685c008b",
+  "onboarding_test_question_progress": "b779cb2a83618b4d07ecc9a8365519bbcfad6385b5a21c13d66f60093c74d0ce",
   "onboarding_to_add_material": "c17df435c4f820271b6aeb2096a288729db5f30ddb9dd2f8e644d0a67dabfdcc",
   "onboarding_try_another_goal": "ea602afd566b2d4091ab17524a56dd21374576fe24c3fe9a972ebf85a8d2b077",
   "onboarding_unclear_description": "e2b51c64304dda1a114618a83260b16caf4eb06015ce666c1cbc9a5ce66c043a",
@@ -550,7 +550,7 @@
     <string name="onboarding_language_test_did_not_understand">이해하지 못했어요</string>
     <string name="onboarding_language_test_skip_question">이 문제 건너뛰기</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">지금은 듣지 않기</string>
+    <string name="onboarding_language_test_cant_listen">이 테스트에서 듣기 건너뛰기</string>
     <string name="onboarding_language_test_audio_on_its_way">음성 메시지를 준비하고 있어요…</string>
     <string name="onboarding_language_test_play">메시지 듣기</string>
     <string name="onboarding_language_test_play_again">메시지 다시 듣기</string>
@@ -728,7 +728,7 @@
     <string name="onboarding_country_other">다른 나라</string>
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">사는 나라</string>
-    <string name="onboarding_test_question_progress">%1$d번 문제 (총 %2$d문제)</string>
+    <string name="onboarding_test_question_progress">최대 %2$d개 중 %1$d번째 문제</string>
     <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
     <plurals name="onboarding_uploads_left">
         <item quantity="other">%1$s개 업로드 남음</item>

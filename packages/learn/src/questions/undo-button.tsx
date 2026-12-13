@@ -10,11 +10,13 @@ import { ChangeSaveError } from "../_components/save-error";
 export function UndoButton({
   disabled,
   failed,
+  label,
   onUndo,
   pending,
 }: {
   disabled?: boolean;
   failed: boolean;
+  label?: string;
   onUndo: () => void;
   pending: boolean;
 }) {
@@ -33,7 +35,7 @@ export function UndoButton({
           size="xl"
           variant="outline"
         >
-          {t("Undo")}
+          {label ?? t("Undo")}
         </Button>
       </form>
     </>
@@ -46,6 +48,7 @@ export type ResultUndo = {
 };
 
 export function useResultUndo({ changeId, onUndo }: ResultUndo) {
+  const t = useExtracted();
   const [undoneId, setUndoneId] = useState<string | null>(null);
   const [failedId, setFailedId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -73,6 +76,7 @@ export function useResultUndo({ changeId, onUndo }: ResultUndo) {
         <UndoButton
           disabled={disabled}
           failed={failedId === changeId}
+          label={t("Restore lessons")}
           onUndo={undo}
           pending={pending}
         />

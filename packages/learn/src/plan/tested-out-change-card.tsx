@@ -22,7 +22,7 @@ function TestedOutChangeCard({
   change,
   onUndo,
 }: {
-  change: Pick<PathChangeView, "canUndo" | "id" | "status"> & SystemChange;
+  change: Pick<PathChangeView, "canUndo" | "id" | "status" | "skippedLessons"> & SystemChange;
   onUndo: (changeId: string) => Promise<boolean>;
 }) {
   const t = useExtracted();
@@ -48,7 +48,13 @@ function TestedOutChangeCard({
         ) : (
           <>
             <SuggestionHeader>{title}</SuggestionHeader>
-            <PlanEffectDiff effect={change.effect} summary={false} />
+            {change.skippedLessons ? (
+              <p className="text-muted-foreground text-sm whitespace-pre-line">
+                {change.skippedLessons.join("\n")}
+              </p>
+            ) : (
+              <PlanEffectDiff effect={change.effect} summary={false} />
+            )}
             {change.canUndo && (
               <SuggestionActions>
                 <SuggestionAction
@@ -57,7 +63,7 @@ function TestedOutChangeCard({
                   icon={<Undo2Icon aria-hidden="true" />}
                   variant="outline"
                 >
-                  {t("Undo")}
+                  {t("Restore lessons")}
                 </SuggestionAction>
               </SuggestionActions>
             )}

@@ -87,7 +87,13 @@ export function LanguagePlanTestFlow({
   const { surface } = host;
   const analytics = useTestAnalytics({ goalId, surface, test: "language" });
   const test = useLanguagePlanTest({ actions, analytics, host, initial, onLeave, onStartTestOut });
-  const { failed, phase, pressed } = test;
+  const { failed, pressed } = test;
+
+  const phase =
+    testOutFirst && testOutLevel && test.phase.kind === "result" && test.phase.offer
+      ? { kind: "offer" as const, offer: test.phase.offer }
+      : test.phase;
+
   const onboarding = surface === "onboarding";
   const waitLeave = useWaitLeave(onboarding);
   useQuestionShown({ analytics, phase });
@@ -142,11 +148,15 @@ export function LanguagePlanTestFlow({
             pending={test.isPending}
           />
         );
-      case "result":
+      case "result": {
+        const { offer } = shown;
+        const next = offer ? testOutLevel : shown.nextTestOutLevel;
+
         return (
           <LevelResult
             failed={failed}
             onDone={() => test.onLeave("main")}
+            onRetake={offer ? () => test.onRetake(offer) : undefined}
             onStartLesson={(lessonId) => {
               analytics.lessonStarted({ attemptId: shown.result?.attemptId, lessonId });
               test.onOpenLesson(lessonId, onStartLesson);
@@ -159,9 +169,10 @@ export function LanguagePlanTestFlow({
             rail={goal && <PlanReceipt goal={goal} testRanges={shown.result?.ranges ?? null} />}
             result={shown.result}
             targetLanguage={targetLanguage}
-            testOutLevel={onboarding ? null : shown.nextTestOutLevel}
+            testOutLevel={onboarding ? null : next}
           />
         );
+      }
       default:
         return shown satisfies never;
     }

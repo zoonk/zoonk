@@ -11063,7 +11063,7 @@
       }
     },
     "Continue" : {
-      "comment" : "Continues a written answer's saved draft\nOpens the chapter's next lesson\nOpens the goal's setup questions\nOpens the subject's next chapter\nOpens the unit's next lesson",
+      "comment" : "Continues a written answer's saved draft\nOpens the chapter's next lesson\nOpens the subject's next chapter\nOpens the unit's next lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {

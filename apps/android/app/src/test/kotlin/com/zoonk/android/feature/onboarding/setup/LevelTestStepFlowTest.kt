@@ -183,7 +183,7 @@ class LevelTestStepFlowTest {
 
         assertEquals(listOf(true), api.levelTestAnswers.map { it.audioDeferred })
         assertEquals(listOf<Long?>(null), api.levelTestAnswers.map { it.answerIndex })
-        rule.onNodeWithText(appString(R.string.placementtest_take_again_later)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_reading_only)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.placementtest_not_tested)).assertIsDisplayed()
     }
 

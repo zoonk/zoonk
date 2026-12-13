@@ -71,6 +71,7 @@ struct TestOffer: View {
         onContinue: { onStart(picked) }, onSkip: onNotNow)
     }
     .onboardingColumn()
+    .testTop(.open)
     .environment(\.isSavingAnswer, isSaving)
     .onAppear {
       guard !offered else { return }
@@ -195,6 +196,11 @@ enum TestCopy {
     "leaveTestResult", defaultValue: "Done", table: "Onboarding",
     comment: "[button] Leaves a test's result")
 
+  static let resultReady = LocalizedStringResource("Your test result is ready", table: "Onboarding")
+  static let resume = LocalizedStringResource("Continue your test", table: "Onboarding")
+  static let seeResult = LocalizedStringResource("See your result", table: "FocusTest")
+  static let savedNote = LocalizedStringResource("Your answers are saved.", table: "Onboarding")
+
   static let answersSaved = LocalizedStringResource(
     "Your answers are saved", table: "Onboarding")
 
@@ -202,15 +208,9 @@ enum TestCopy {
     "Up next", table: "Onboarding", comment: "Over the lesson the plan goes on with")
 
   static let cantListen = LocalizedStringResource(
-    "Can't listen now", table: "Onboarding",
+    "Skip listening for this test", table: "Onboarding",
     comment:
       "Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test."
-  )
-
-  static let testAgainLater = LocalizedStringResource(
-    "You can take the test again later, from your plan.", table: "Onboarding",
-    comment:
-      "On a level test's result when listening wasn't tested, such as after the learner said they can't listen now."
   )
 
   static let notTested = LocalizedStringResource(
@@ -238,7 +238,7 @@ enum TestCopy {
 
   static func question(_ number: Int, of total: Int) -> String {
     String(
-      localized: "Question \(number) of \(total)", table: "Onboarding")
+      localized: "Question \(number) of up to \(total)", table: "Onboarding")
   }
 
   /// A test's card: the most it asks, and how long it takes as the card's readout.

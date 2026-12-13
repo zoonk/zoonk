@@ -704,6 +704,16 @@ msgid "Paused"
 msgstr "Pausiert"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Dein Testergebnis ist fertig"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Test fortsetzen"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Dein Plan ist fertig"
@@ -715,9 +725,19 @@ msgid "Almost there"
 msgstr "Fast geschafft"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "Deine Antworten sind gespeichert."
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {# Frage übrig} other {# Fragen übrig}}"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Dein Ergebnis ansehen"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/components/public/course-start-failure.tsx

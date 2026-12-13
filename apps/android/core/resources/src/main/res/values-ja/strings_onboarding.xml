@@ -94,7 +94,7 @@
   "onboarding_intent_understand_description": "ed33b1913227f26e1cd1478c34a9d7bab8190815777d4e226802b846f68d5e2d",
   "onboarding_join_waitlist": "427d4bcc193d9062760081e6eb3d31ada31ce547cb31ee0d665a3fc967944ac6",
   "onboarding_language_test_audio_on_its_way": "0a432ae39eb16473b1c13a0dd76d56cf8a4eabf339f8a2b0fbe0c82ba7f9d73a",
-  "onboarding_language_test_cant_listen": "175110d5871dfa816f77c2dfff99032d5fafa336ea8bc0c382770af345b7f85f",
+  "onboarding_language_test_cant_listen": "68f13822311bef1e75b14418419ddb31ad80131ca3c8293b8c9291c21de44431",
   "onboarding_language_test_did_not_understand": "23feb5fcc3faa6a61c77aa6268968e53730133200a3ee6c601f15557e9e78d33",
   "onboarding_language_test_listening": "62ba1538409aff6d399727b81025097843bfc91714c4f805d2e5e146fc4613a0",
   "onboarding_language_test_play": "0626814a40b4dea1c59c24357a81ee9c8eb4c2e5bbe1ccfc89e3deddc1530eec",
@@ -292,7 +292,7 @@
   "onboarding_subjects_label": "a09836ec95a763540547c0c78a89b37305a98dc2d62c0dd46636b203e21cfdd2",
   "onboarding_subjects_title": "dd42819d4864da6240f581531452f5c43f2c4a3415199c85a4369170727b570b",
   "onboarding_target_label": "a28034d110ee81ad2e3c15f0d1990be31afd6033f657333a23ca9cf2c908110e",
-  "onboarding_test_question_progress": "b961cb7d52f7b5929b56130bbf5dc34de683d60bdb035b47261d58b0861dc326",
+  "onboarding_test_question_progress": "2b9e8318ccf650ea4c1a7f817f914de1ca5a517593ce9126f06cb5cfccd215e2",
   "onboarding_to_add_material": "73d9c4e4de8205be1f1468e442e9d6aed150ed940eb6ae0a50b45eda653a97a3",
   "onboarding_try_another_goal": "960517586a088fff0c63a8584b2687035c2e15a95da4dd8af1053e9a122e48eb",
   "onboarding_unclear_description": "3867e9a61456c30c70558f30b05ef789fa62374be9603b6c4002a30b2289e649",
@@ -550,7 +550,7 @@
     <string name="onboarding_language_test_did_not_understand">わかりませんでした</string>
     <string name="onboarding_language_test_skip_question">この問題をスキップ</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">今は音声を聞けない</string>
+    <string name="onboarding_language_test_cant_listen">このテストのリスニングをスキップ</string>
     <string name="onboarding_language_test_audio_on_its_way">音声メッセージを作成しています…</string>
     <string name="onboarding_language_test_play">メッセージを再生する</string>
     <string name="onboarding_language_test_play_again">メッセージをもう一度再生する</string>
@@ -728,7 +728,7 @@
     <string name="onboarding_country_other">ほかの国</string>
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">住んでいる国</string>
-    <string name="onboarding_test_question_progress">%1$d問目（全%2$d問）</string>
+    <string name="onboarding_test_question_progress">最大%2$d問中%1$d問目</string>
     <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
     <plurals name="onboarding_uploads_left">
         <item quantity="other">残り%1$s回アップロードできます</item>

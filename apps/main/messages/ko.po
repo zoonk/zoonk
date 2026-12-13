@@ -704,6 +704,16 @@ msgid "Paused"
 msgstr "일시 중지됨"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "테스트 결과가 나왔어요"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "테스트 계속하기"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "계획이 준비됐어요"
@@ -715,9 +725,19 @@ msgid "Almost there"
 msgstr "거의 다 됐어요"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "답변은 저장되어 있어요."
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, other {남은 질문 #개}}"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "결과 보기"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/components/public/course-start-failure.tsx

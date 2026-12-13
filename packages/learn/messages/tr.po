@@ -1365,6 +1365,7 @@ msgstr "{done, number} / {total, number}"
 
 #. A range whose ends carry a minus sign, such as the points language errors take away: "−0.3 to −0.6".
 #: src/_utils/range.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "zi1f8F"
 msgid "{low} to {high}"
 msgstr "{low} ile {high} arası"
@@ -3264,7 +3265,6 @@ msgstr "Şimdi değil"
 #: src/plan/plan-change-applied.tsx
 #: src/plan/plan-editor-change.tsx
 #: src/plan/plan-suggestion-context.tsx
-#: src/plan/tested-out-change-card.tsx
 #: src/questions/undo-button.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "JkS37H"
@@ -3385,16 +3385,19 @@ msgid "Overview"
 msgstr "Genel bakış"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "0H9Fkb"
 msgid "Beginner"
 msgstr "Başlangıç"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "Orta seviye"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "İleri seviye"
@@ -4104,6 +4107,7 @@ msgid "None"
 msgstr "Yok"
 
 #: src/focus-test/focus-test-plan-rows.tsx
+#: src/focus-test/focus-test-subjects.tsx
 msgctxt "cFqwm1"
 msgid "Your plan's focus"
 msgstr "Planının odağı"
@@ -4169,6 +4173,16 @@ msgid "{right} of {total}"
 msgstr "{right} / {total}"
 
 #: src/focus-test/focus-test-subjects.tsx
+msgctxt "zty9hi"
+msgid "Your answers changed the suggested focus."
+msgstr "Cevapların önerilen odağı değiştirdi."
+
+#: src/focus-test/focus-test-subjects.tsx
+msgctxt "VCWjXc"
+msgid "The suggested focus stayed the same."
+msgstr "Önerilen odak aynı kaldı."
+
+#: src/focus-test/focus-test-subjects.tsx
 msgctxt "_y7g74"
 msgid "Other subjects"
 msgstr "Diğer branşlar"
@@ -4225,6 +4239,7 @@ msgid "See my result"
 msgstr "Sonucumu gör"
 
 #: src/focus-test/use-focus-test-texts.ts
+#: src/journey/journey-planless.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
 msgstr "Sonucunu gör"
@@ -5037,6 +5052,24 @@ msgstr "Devam edene kadar hiçbir şey planlanmaz."
 msgctxt "gTB3mP"
 msgid "Answer them and we'll plan your lessons until you reach your goal."
 msgstr "Cevapla, biz de hedefine ulaşana kadar derslerini planlayalım."
+
+#: src/journey/journey-planless.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Test sonucun hazır"
+
+#: src/journey/journey-planless.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Testine devam et"
+
+#: src/journey/journey-planless.tsx
+#: src/mock/mock-screen.tsx
+#: src/onboarding/steps/plan-building.tsx
+#: src/onboarding/steps/plan-start-notice.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "Cevapların kaydedildi."
 
 #: src/journey/journey-planless.tsx
 msgctxt "vKk5P_"
@@ -6576,7 +6609,6 @@ msgstr "Doğru hâli"
 
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-results.tsx
 #: src/session/level-check-offer.tsx
 msgctxt "h5ZSCC"
 msgid "Test out of {level}"
@@ -6614,6 +6646,21 @@ msgctxt "fFePx9"
 msgid "Listening {range}"
 msgstr "Dinleme {range}"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "FIufsX"
+msgid "Elementary"
+msgstr "Başlangıç"
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "QEW-o0"
+msgid "Upper intermediate"
+msgstr "Üst orta seviye"
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "VZd78I"
+msgid "Proficient"
+msgstr "Yetkin"
+
 #. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
 #: src/language/level-test/level-test-preparing.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -6623,9 +6670,9 @@ msgstr "Bu bir iki dakika sürer."
 
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
-msgctxt "KjCRMy"
-msgid "Can't listen now"
-msgstr "Şimdi dinleyemiyorum"
+msgctxt "hSdkNE"
+msgid "Skip listening for this test"
+msgstr "Bu testte dinleme bölümünü atla"
 
 #. Button on a listening question, after the learner played the message: they heard it and didn't understand it.
 #: src/language/level-test/level-test-questions.tsx
@@ -6643,11 +6690,37 @@ msgctxt "H4wCrn"
 msgid "Use the app in {language}"
 msgstr "Uygulamayı {language} dilinde kullan"
 
-#. On a level test's result when listening wasn't tested, such as after the learner said they can't listen now.
 #: src/language/level-test/level-test-results.tsx
-msgctxt "8txltA"
-msgid "You can take the test again later, from your plan."
-msgstr "Planındaki testi daha sonra tekrar çözebilirsin."
+msgctxt "1JUjrI"
+msgid "Start at {level}"
+msgstr "{level} seviyesinden başla"
+
+#. A quiet action on the result of a placement test opened again from the plan: it offers a new test.
+#: src/language/level-test/level-test-results.tsx
+#: src/placement-test/placement-test-screens.tsx
+msgctxt "p9JOZc"
+msgid "Take the test again"
+msgstr "Testi yeniden çöz"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "8Wn8kL"
+msgid "Take a test to skip {level}"
+msgstr "{level} seviyesini atlamak için test çöz"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "y7UTaa"
+msgid "Only reading was tested. If you chose a level, you won’t start above it without a listening test."
+msgstr "Yalnızca okuma bölümü test edildi. Bir seviye seçtiysen, dinleme testi olmadan o seviyenin üstünden başlamazsın."
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "QKRRdJ"
+msgid "Your reading answers set the starting level."
+msgstr "Başlangıç seviyen, okuma cevaplarına göre belirlendi."
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "f6VAT_"
+msgid "Your listening answers set the starting level."
+msgstr "Başlangıç seviyen, dinleme cevaplarına göre belirlendi."
 
 #: src/language/level-test/level-test-results.tsx
 msgctxt "pdcoIY"
@@ -8903,13 +8976,6 @@ msgid "Mock exam handed in"
 msgstr "Deneme sınavı teslim edildi"
 
 #: src/mock/mock-screen.tsx
-#: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-start-notice.tsx
-msgctxt "ni-x13"
-msgid "Your answers are saved."
-msgstr "Cevapların kaydedildi."
-
-#: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
 msgstr "Süre doldu"
@@ -10318,16 +10384,10 @@ msgctxt "SGu5bG"
 msgid "You start here"
 msgstr "Buradan başlıyorsun"
 
-#. A quiet action on the result of a placement test opened again from the plan: it offers a new test.
-#: src/placement-test/placement-test-screens.tsx
-msgctxt "p9JOZc"
-msgid "Take the test again"
-msgstr "Testi yeniden çöz"
-
 #: src/placement-test/use-test-facts.ts
-msgctxt "HUvYmi"
-msgid "Question {number, number} of {total, number}"
-msgstr "Soru {number, number} / {total, number}"
+msgctxt "S0T9Bj"
+msgid "Question {number, number} of up to {total, number}"
+msgstr "En fazla {total, number} sorudan {number, number}. soru"
 
 #. The most questions a test asks. It can end sooner.
 #: src/placement-test/use-test-facts.ts
@@ -10754,6 +10814,12 @@ msgstr "Uygulamalar ve araçlar"
 msgctxt "cTvbeT"
 msgid "Plan updated"
 msgstr "Plan güncellendi"
+
+#: src/plan/tested-out-change-card.tsx
+#: src/questions/undo-button.tsx
+msgctxt "Rr9Oxk"
+msgid "Restore lessons"
+msgstr "Dersleri geri yükle"
 
 #. In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own.
 #: src/plan/undo-refused-note.tsx

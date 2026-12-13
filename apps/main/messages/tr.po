@@ -704,6 +704,16 @@ msgid "Paused"
 msgstr "Duraklatıldı"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Test sonucun hazır"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Testine devam et"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Planın hazır"
@@ -715,9 +725,19 @@ msgid "Almost there"
 msgstr "Az kaldı"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "Cevapların kaydedildi."
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "8hg4ei"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, other {# soru kaldı}}"
+
+#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Sonucunu gör"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 #: src/components/public/course-start-failure.tsx

@@ -91,4 +91,6 @@
     <string name="focustest_chip_declined">None</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">More questions</string>
+    <string name="focustest_changed">Your answers changed the suggested focus.</string>
+    <string name="focustest_confirmed">The suggested focus stayed the same.</string>
 </resources>

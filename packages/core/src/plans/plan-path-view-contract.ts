@@ -212,6 +212,7 @@ export const pathChangeViewSchema = z
     operations: z.array(pathOperationSchema),
     quote: quoteSeenSchema,
     reason: z.string().nullable(),
+    skippedLessons: z.array(z.string()).optional(),
     source: z.string(),
     status: z.enum(["proposed", "applied", "declined", "undone", "replaced"]),
   })

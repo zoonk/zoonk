@@ -68,11 +68,21 @@ function useGoalStatus({
 
 type PlanlessGoal = { goalId: string; goalStatus: GoalStatusControl["status"]; goalTitle: string };
 
-export function JourneySetupClient({ goalId, goalStatus, goalTitle }: PlanlessGoal) {
+export function JourneySetupClient({
+  goalId,
+  goalStatus,
+  goalTitle,
+  stage,
+}: PlanlessGoal & { stage: "setup" | "test" | "result" }) {
   const status = useGoalStatus({ goalId, status: goalStatus });
 
   return (
-    <JourneySetup continueHref={`/start/${goalId}`} goalStatus={status} goalTitle={goalTitle} />
+    <JourneySetup
+      stage={stage}
+      continueHref={`/start/${goalId}`}
+      goalStatus={status}
+      goalTitle={goalTitle}
+    />
   );
 }
 

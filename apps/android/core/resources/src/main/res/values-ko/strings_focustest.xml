@@ -5,10 +5,12 @@
   "focustest_answer_more": "5245e0382c102ffb2fc96b6b62ea8cd042f5029aca8a96223ea15141a54ee299",
   "focustest_answers_saved_title": "5f5dd4fc0e4791103bbbdec5fcf641154a3383bd08fada87e0916389ed23c347",
   "focustest_change_focus": "18ed0e3a7515be49ec375a13c08ea1bbaae90d0d202f95301c2fb315c12711b4",
+  "focustest_changed": "ab5b5e202a7c90f5c969ac9f0c9857256668c04e194b2854a25440aeb69f0e6c",
   "focustest_chip_current": "4e15ca29f1d7371c448537d14ca65e509bb449696b877451b5b5435de5b5b7ba",
   "focustest_chip_current_single": "18f5c475b0cb543be88c2f2098feefb7ddf5bec1daad8e25f4e098d9213d97d6",
   "focustest_chip_declined": "cafab5c0e2324eb3ef64d74bd9dcd44aab1849b14ae242457702d55f5d224d70",
   "focustest_chip_hand_picked": "54ca5956d5cdbfa9d4f12feea792ba75b0c71db1b13cee87b821c37adfb7dbb2",
+  "focustest_confirmed": "f119fa03d43da18d267305546d9f2ed395c054d797247b518546f4e98c049951",
   "focustest_continue": "f1c510b61ce95099d80789ca27e9d141ac99ac5ed1cd20deda1bf09154c47bdb",
   "focustest_done": "8a26606a547003eccd44f955ee77e5e86571376e16f059a7a476b518b7281c41",
   "focustest_find_focus": "1b8decab7b6ddbad53f8bf37b939b51fac53ffc96d3ba1fdf0a8b5f407f4be45",
@@ -140,4 +142,6 @@
     <string name="focustest_chip_declined">없음</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">추가 문제</string>
+    <string name="focustest_changed">답변에 따라 추천 집중 영역이 바뀌었어요.</string>
+    <string name="focustest_confirmed">추천 집중 영역은 그대로예요.</string>
 </resources>

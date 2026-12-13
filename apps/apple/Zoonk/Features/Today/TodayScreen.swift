@@ -232,6 +232,11 @@ private struct TodayPreparing: View {
     Group {
       if !answersLeft, revealLeft, let view = setup.value {
         PlanStep(view: view)
+      } else if let test = setup.value?.returningTest {
+        setupLeft(
+          title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),
+          line: test.resultReady ? nil : Text(TestCopy.savedNote),
+          action: test.resultReady ? Text(TestCopy.seeResult) : Text(TestCopy.continueSetup))
       } else if answersLeft, let steps = setup.value?.steps {
         setupLeft(
           title: Text(

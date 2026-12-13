@@ -192,7 +192,7 @@ final class PlacementTestPhaseTests: XCTestCase {
     open.attemptId = "a1"
 
     XCTAssertEqual(
-      LanguageTestPhase(opened: open, onboarding: false),
+      LanguageTestPhase(opened: open),
       .question(
         attemptID: "a1", listening, selectsAll: false, number: 6, total: 12, canStop: false))
 
@@ -202,8 +202,8 @@ final class PlacementTestPhaseTests: XCTestCase {
     finished.result?.attemptId = "a1"
 
     XCTAssertEqual(
-      LanguageTestPhase(opened: finished, onboarding: true), .result(finished.result))
-    XCTAssertEqual(LanguageTestPhase(opened: finished, onboarding: false), .offer(finished))
+      LanguageTestPhase(opened: finished), .result(finished.result))
+    XCTAssertEqual(LanguageTestPhase(opened: finished, testOutFirst: true), .offer(finished))
   }
 
   private func levelTest(answered: Int, next: LevelTest.Next, canStop: Bool? = nil) -> LevelTest {

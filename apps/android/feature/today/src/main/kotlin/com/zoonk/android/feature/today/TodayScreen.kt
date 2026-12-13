@@ -643,17 +643,33 @@ internal fun SetupLeft(
         bottomBar = {
             TaskActions { main ->
                 Button(onClick = onContinue, modifier = main) {
-                    Text(stringResource(if (reveal) R.string.onboarding_see_plan else R.string.today_continue_draft))
+                    Text(
+                        stringResource(
+                            when (left) {
+                                OnboardingLeft.Result -> R.string.focustest_see_your_result
+                                OnboardingLeft.Reveal -> R.string.onboarding_see_plan
+                                else -> R.string.today_continue_draft
+                            },
+                        ),
+                    )
                 }
             }
         },
     ) {
         TodayPageHeader(
-            stringResource(if (reveal) R.string.today_plan_ready_title else R.string.today_almost_there),
+            stringResource(
+                when (left) {
+                    OnboardingLeft.Test -> R.string.placementtest_resume
+                    OnboardingLeft.Result -> R.string.placementtest_result_ready
+                    OnboardingLeft.Questions -> R.string.today_almost_there
+                    OnboardingLeft.Reveal -> R.string.today_plan_ready_title
+                },
+            ),
             buddy = buddy,
             expression = if (reveal) BuddyExpression.Cheer else null,
         )
-        if (!reveal) {
+        if (left == OnboardingLeft.Test) Text(stringResource(R.string.onboarding_answers_saved))
+        if (left == OnboardingLeft.Questions) {
             Text(
                 pluralStringResource(R.plurals.today_questions_left, questions, questions),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -13,6 +13,7 @@ struct LanguageTestResultView: View {
   var onboarding = false
   /// Onboarding's: the learner's own language, which the app can switch to.
   var appLanguage: String?
+  var onRetake: (() -> Void)?
   let onContinue: () -> Void
   let onTestOut: () -> Void
 
@@ -22,15 +23,12 @@ struct LanguageTestResultView: View {
 
     ZoonkList {
       StepHeader(
-        title: restored
-          ? Text(PlacementTestCopy.lessonsSkipped(0))
-          : Text(
-            "Your \(Locale.current.languageName(targetLanguage)) level", tableName: "Onboarding"),
+        title: restored ? Text(PlacementTestCopy.lessonsSkipped(0)) : title,
         description: undo?.restored ?? lead.map { Text(verbatim: $0) })
 
       Section {
         SkippedCaption(lessons: skipped) {
-          Grid(horizontalSpacing: 16, verticalSpacing: 0) {
+          VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(skills.enumerated()), id: \.element) { index, skill in
               if index > 0 {
                 Divider()
@@ -56,9 +54,15 @@ struct LanguageTestResultView: View {
         AppLanguageAction(language: appLanguage)
       }
 
+      if let onRetake {
+        Button(action: onRetake) { Text(PlacementTestCopy.takeTestAgain).underline() }
+          .resultLinkRow()
+          .disabled(pressed != nil || undo?.request.isRunning == true)
+      }
+
       if let testOutLevel, !onboarding {
         BusyButton(isBusy: pressed == .other, action: onTestOut) {
-          Text(verbatim: PlacementTestCopy.testOut(testOutLevel))
+          Text("Take a test to skip \(testOutLevel)", tableName: "Onboarding")
             .underline()
         }
         .resultLinkRow()
@@ -73,7 +77,7 @@ struct LanguageTestResultView: View {
         canContinue: undo?.request.isRunning != true,
         continueLabel: onboarding
           ? nil
-          : result?.nextLesson == nil || restored
+          : onRetake != nil || result?.nextLesson == nil || restored
             ? Text(TestCopy.done) : Text(TestCopy.startLesson),
         onContinue: onContinue)
     }
@@ -84,75 +88,65 @@ struct LanguageTestResultView: View {
 
   private let skills: [LevelTest.Skill] = [.reading, .listening]
 
-  @ViewBuilder
+  private var title: Text {
+    if let level = result?.startLevel {
+      return Text("Start at \(label(level))", tableName: "Onboarding")
+    }
+    return Text(
+      "Your \(Locale.current.languageName(targetLanguage)) level", tableName: "Onboarding")
+  }
+
+  private func label(_ code: String) -> String {
+    let name: String
+    switch code {
+    case "A1": name = String(localized: "Beginner", table: "Onboarding")
+    case "A2": name = String(localized: "Elementary", table: "Onboarding")
+    case "B1": name = String(localized: "Intermediate", table: "Onboarding")
+    case "B2": name = String(localized: "Upper intermediate", table: "Onboarding")
+    case "C1": name = String(localized: "Advanced", table: "Onboarding")
+    case "C2": name = String(localized: "Proficient", table: "Onboarding")
+    default: return code
+    }
+    return [code, name].joinedFacts()
+  }
+
   private func row(_ skill: LevelTest.Skill) -> some View {
-    let range = result?.ranges?[skill.rawValue]
-
-    GridRow {
+    VStack(alignment: .leading, spacing: 4) {
       Text(verbatim: languageSkillName(skill.rawValue))
-        .typeStyle(.meta.weight(.medium))
-        .gridColumnAlignment(.leading)
-        .frame(minHeight: 44)
-        .accessibilityLabel(
-          range.map { Text(PlacementTestCopy.skillRange(skill, $0)) }
-            ?? Text(
-              verbatim: [languageSkillName(skill.rawValue), String(localized: TestCopy.notTested)]
-                .joinedFacts()))
-
-      LevelRangeBar(range: range)
-        .frame(minWidth: 32, maxWidth: .infinity)
-
-      if let range {
-        Text(verbatim: range.shown)
-          .typeStyle(.note.weight(.medium))
-          .monospacedDigit()
-          .fixedSize()
-          .gridColumnAlignment(.trailing)
-          .accessibilityHidden(true)
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+      if let range = result?.ranges?[skill.rawValue] {
+        if range.high == range.low {
+          Text(verbatim: label(range.low))
+        } else {
+          Text("\(label(range.low)) to \(label(range.high))", tableName: "Onboarding")
+        }
       } else {
-        Text(TestCopy.notTested)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .fixedSize()
-          .gridColumnAlignment(.trailing)
-          .accessibilityHidden(true)
+        Text(TestCopy.notTested).foregroundStyle(.mutedForeground)
       }
     }
+    .typeStyle(.body.weight(.medium))
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.vertical, 12)
+    .accessibilityElement(children: .combine)
   }
 
-  /// None when the test skipped lessons: the caption under the levels says so.
   private var lead: String? {
-    if result?.lessonsSkipped ?? 0 > 0 {
-      return nil
+    if result?.ranges?["reading"] != nil, result?.ranges?["listening"] == nil {
+      return String(
+        localized:
+          "Only reading was tested. If you chose a level, you won’t start above it without a listening test.",
+        table: "Onboarding")
     }
-
-    if result?.ranges?[LevelTest.Skill.reading.rawValue] != nil, result?.listeningUntested == true {
-      return String(localized: TestCopy.testAgainLater)
+    switch result?.startingSkill {
+    case "reading":
+      return String(
+        localized: "Your reading answers set the starting level.", table: "Onboarding")
+    case "listening":
+      return String(
+        localized: "Your listening answers set the starting level.", table: "Onboarding")
+    default:
+      return String(localized: "Your lessons keep adjusting as you answer.", table: "Onboarding")
     }
-
-    return String(
-      localized: "Your lessons keep adjusting as you answer.", table: "Onboarding")
-  }
-}
-
-/// Main's `LevelBar` with a range: the six levels, A1 to C2, those the skill lies within filled;
-/// none for a skill not tested yet.
-private struct LevelRangeBar: View {
-  private static let levels = ["A1", "A2", "B1", "B2", "C1", "C2"]
-
-  let range: LevelRange?
-
-  var body: some View {
-    let low = range.flatMap { Self.levels.firstIndex(of: $0.low) } ?? Self.levels.count
-    let high = range.flatMap { Self.levels.firstIndex(of: $0.high) } ?? low
-
-    HStack(spacing: 3) {
-      ForEach(Self.levels.indices, id: \.self) { band in
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(band >= low && band <= high ? Color.success : Color.surface3)
-          .frame(height: 4)
-      }
-    }
-    .accessibilityHidden(true)
   }
 }

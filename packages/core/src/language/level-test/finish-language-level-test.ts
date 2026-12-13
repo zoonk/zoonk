@@ -82,7 +82,7 @@ async function recordLevelTestResult({
   const itemIds = await skipConfirmedLanguageLessons({ goalId, now, through, tx: transaction });
   const { usedConfirmations } = readLevelTestAttempts(current);
 
-  const result = {
+  const outcome = {
     attemptId: currentProgress.attemptId ?? null,
     end: getLevelTestEnd(input),
     finishedAt: now.toISOString(),
@@ -94,10 +94,17 @@ async function recordLevelTestResult({
   const planning = getLevelTestPlanning({
     input,
     level: readGoalDetails(current).level,
-    skipped: result.levelsSkipped.at(-1),
+    skipped: outcome.levelsSkipped.at(-1),
   });
 
-  const { scores } = planning;
+  const { planningStart, scores, startingSkill } = planning;
+
+  const result = {
+    ...outcome,
+    ...(planningStart !== null && { startLevel: CEFR_LEVELS[planningStart] }),
+    ...(startingSkill && { startingSkill }),
+  };
+
   const saved = { ...currentProgress, counted: currentProgress.answers.length, result, scores };
 
   const details = levelTestDetailsWithProgress(current, saved);

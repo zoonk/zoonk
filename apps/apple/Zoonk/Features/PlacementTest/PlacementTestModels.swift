@@ -61,6 +61,8 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
   var heldUntilTomorrow: Bool?
   let finishedAt: Date
   let lessonsSkipped: Int
+  var startLevel: String?
+  var startingSkill: String?
   var levelsSkipped: [String]?
   var nextLesson: NextLesson?
   /// The chapter a course's learner starts in; nil before the plan has one.
@@ -81,6 +83,8 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
     heldUntilTomorrow = try container.decodeIfPresent(Bool.self, forKey: .heldUntilTomorrow)
     finishedAt = try container.decode(Date.self, forKey: .finishedAt)
     lessonsSkipped = try container.decodeIfPresent(Int.self, forKey: .lessonsSkipped) ?? 0
+    startLevel = try container.decodeIfPresent(String.self, forKey: .startLevel)
+    startingSkill = try container.decodeIfPresent(String.self, forKey: .startingSkill)
     levelsSkipped = try container.decodeIfPresent([String].self, forKey: .levelsSkipped)
     nextLesson = try container.decodeIfPresent(NextLesson.self, forKey: .nextLesson)
     chapter = try container.decodeIfPresent(String.self, forKey: .chapter)
@@ -90,7 +94,7 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
 
   private enum CodingKeys: String, CodingKey {
     case attemptId, changeId, chapter, course, finishedAt, heldUntilTomorrow, lessonsSkipped,
-      levelsSkipped, nextLesson, ranges
+      levelsSkipped, nextLesson, ranges, startLevel, startingSkill
   }
 
   struct SkillRange: Hashable, Sendable {

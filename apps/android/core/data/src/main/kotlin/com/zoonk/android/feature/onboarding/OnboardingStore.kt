@@ -31,6 +31,7 @@ import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
+import com.zoonk.api.models.OnboardingPlacement
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
@@ -151,14 +152,26 @@ val PathOnboarding.questionsLeft: Boolean get() = questionsLeftCount > 0
 val PathOnboarding.questionsLeftCount: Int get() = steps.count { it != PathOnboardingStep.PLAN && it.profileQuestion == null }
 
 /** What a goal still owes before Today shows its day (main's `readOnboardingLeft`). */
-enum class OnboardingLeft { Questions, Reveal }
+enum class OnboardingLeft { Questions, Reveal, Test, Result }
 
 /** Its questions first: a test half done can leave a plan already made, which isn't shown until they're answered. */
 fun PathOnboarding.left(): OnboardingLeft? =
     when {
-        questionsLeft -> OnboardingLeft.Questions
-        planReadiness.ready && !planRevealed -> OnboardingLeft.Reveal
-        else -> null
+        steps.firstOrNull() == PathOnboardingStep.PLACEMENT && placement?.mode == OnboardingPlacement.Mode.RESUME -> {
+            if (placement?.resultReady == true) OnboardingLeft.Result else OnboardingLeft.Test
+        }
+
+        questionsLeft -> {
+            OnboardingLeft.Questions
+        }
+
+        planReadiness.ready && !planRevealed -> {
+            OnboardingLeft.Reveal
+        }
+
+        else -> {
+            null
+        }
     }
 
 /** A visitor's first write starts a guest session, as an anonymous sign-in does. */

@@ -206,7 +206,7 @@ internal fun ColumnScope.LevelTestSteps(
         }
 
         LevelTestPhase.Done -> {
-            val result = vm.result ?: test.value?.takeIf { plan.onboarding }?.savedResult(plan.attemptId)
+            val result = vm.result ?: test.value?.savedResult(plan.attemptId)
             LaunchedEffect(Unit) {
                 if (plan.onboarding && result == null && !vm.finishFailed) vm.finish()
             }
@@ -227,10 +227,16 @@ internal fun ColumnScope.LevelTestSteps(
     }
 }
 
-private fun LanguageLevelTest.savedResult(attemptId: UUID): LanguageLevelTestResult? {
-    val test = (this as? LanguageLevelTest.LanguageLevelTestReadyValue)?.value ?: return null
-    val saved = test.result?.takeIf { it.attemptId == attemptId } ?: return null
-    return LanguageLevelTestResult(levels = test.levels, result = saved.recode())
+internal fun LanguageLevelTest.savedResult(attemptId: UUID): LanguageLevelTestResult? {
+    val result =
+        when (this) {
+            is LanguageLevelTest.LanguageLevelTestReadyValue -> value.result
+            is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.result
+            is LanguageLevelTest.LanguageLevelTestUnknownValue -> null
+        } ?: return null
+    if (result.attemptId != attemptId) return null
+    val levels = (this as? LanguageLevelTest.LanguageLevelTestReadyValue)?.value?.levels.orEmpty()
+    return LanguageLevelTestResult(levels = levels, result = result.recode())
 }
 
 /** Main switches the app to the learner's own language when it isn't showing in it; Android keeps an app's language from API 33. */
@@ -440,56 +446,23 @@ private fun ListeningMessage(
     }
 }
 
-/** A skill's row: its name, its level's bar and its level, [muted] when the skill wasn't tested. */
-internal class LevelRow(
-    val name: String,
-    val label: String,
-    val muted: Boolean = false,
-    val bar: @Composable (Modifier) -> Unit,
-)
-
-/**
- * The names and levels take their widest one's width, so every bar starts and ends together. With [captioned], a
- * hairline closes the rows over the caption under them, which is about every row: right under the last row, it would
- * read as that row's own line.
- */
 @Composable
-internal fun LevelRows(
-    levels: List<LevelRow>,
-    captioned: Boolean = false,
+internal fun LevelRow(
+    name: String,
+    label: String,
+    muted: Boolean,
 ) {
-    val names = levels.map { it.name }
-    val labels = levels.map { it.label }
-    val nameStyle = MaterialTheme.typography.labelLarge
-    val labelStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val nameWidth = with(density) { names.maxOf { measurer.measure(it, nameStyle).size.width }.toDp() }
-    val labelWidth = with(density) { labels.maxOf { measurer.measure(it, labelStyle).size.width }.toDp() }
-
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val nameColumn = nameWidth.coerceAtMost(maxWidth * NAME_SHARE_LIMIT)
-        Column {
-            levels.forEachIndexed { index, level ->
-                if (index > 0) HorizontalDivider()
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(names[index], modifier = Modifier.width(nameColumn), style = nameStyle)
-                    level.bar(Modifier.weight(1f))
-                    Text(
-                        labels[index],
-                        modifier = Modifier.width(labelWidth),
-                        color = if (level.muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                        style = if (level.muted) labelStyle.copy(fontWeight = FontWeight.Normal) else labelStyle,
-                        textAlign = layoutEnd(),
-                    )
-                }
-            }
-            if (captioned) HorizontalDivider()
-        }
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {
+        },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            label,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+        )
     }
 }
 
@@ -508,4 +481,3 @@ internal fun skillName(skill: LanguageLevelTestResultLevelsInner.Skill): String 
 
 private const val TICK_MS = 250L
 private const val HALF_SECOND_MS = 500L
-private const val NAME_SHARE_LIMIT = 0.4f

@@ -5,10 +5,12 @@
   "focustest_answer_more": "1a4343a539e09b111c5eb7d92364d059512cf3766e7dec95b250d1c536555fe0",
   "focustest_answers_saved_title": "56bcf6be9f2c3ae946cd467618be39d4a1c7dbb1dd9b0ae715553401c00d4774",
   "focustest_change_focus": "a231425c19d31fe6817733ea5c6ca1e8eae388ae9e3423ad0b330fea2915c701",
+  "focustest_changed": "5974f24576f0a077e8c6981c2a8c0573985e2bfacd4be6d892d40d27ec19bde5",
   "focustest_chip_current": "a2549b8bcf73fd37756f8c11a4e129671b864afbffcde8b7b6213b96967ea202",
   "focustest_chip_current_single": "6ac16b47ea35efe7bf0c4a64e9a505e213149cbaecba35ebfaaf49d1c827b4fc",
   "focustest_chip_declined": "23d0f9c11579d57db8dbe309af31c57473a9df82390eab7bd29ee7b7a50626de",
   "focustest_chip_hand_picked": "c1184bef4e6a3465aeab0f04b2f93e8eacdac2cfd9ff75349819dd3ceec09807",
+  "focustest_confirmed": "3f6f837af8a1e1bc65add3e7437df8ff6aab92d03f692d45824f117000dd0cb4",
   "focustest_continue": "e72a50678daf56478778207bb7646fee4cfe21e14d868b67f065de5fc6e54ea2",
   "focustest_done": "4ebea856c4563cbe2f4515fa5149a90ebc40b2435d273a794e49c60bca473700",
   "focustest_find_focus": "6930e1d30f1c8369c434e3a3f69157700cb5c6d949d929014e092e00f6d754fc",
@@ -146,4 +148,6 @@
     <string name="focustest_chip_declined">Yok</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Daha fazla soru</string>
+    <string name="focustest_changed">Cevapların önerilen odağı değiştirdi.</string>
+    <string name="focustest_confirmed">Önerilen odak aynı kaldı.</string>
 </resources>

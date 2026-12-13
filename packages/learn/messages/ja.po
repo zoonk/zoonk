@@ -1365,6 +1365,7 @@ msgstr "{done, number}/{total, number}"
 
 #. A range whose ends carry a minus sign, such as the points language errors take away: "−0.3 to −0.6".
 #: src/_utils/range.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "zi1f8F"
 msgid "{low} to {high}"
 msgstr "{low}から{high}まで"
@@ -3264,7 +3265,6 @@ msgstr "今はやめておく"
 #: src/plan/plan-change-applied.tsx
 #: src/plan/plan-editor-change.tsx
 #: src/plan/plan-suggestion-context.tsx
-#: src/plan/tested-out-change-card.tsx
 #: src/questions/undo-button.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "JkS37H"
@@ -3385,16 +3385,19 @@ msgid "Overview"
 msgstr "概要"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "0H9Fkb"
 msgid "Beginner"
 msgstr "初級"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "中級"
 
 #: src/course/use-level-name.ts
+#: src/language/level-test/level-test-parts.tsx
 msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "上級"
@@ -4104,6 +4107,7 @@ msgid "None"
 msgstr "なし"
 
 #: src/focus-test/focus-test-plan-rows.tsx
+#: src/focus-test/focus-test-subjects.tsx
 msgctxt "cFqwm1"
 msgid "Your plan's focus"
 msgstr "学習計画の重点科目"
@@ -4169,6 +4173,16 @@ msgid "{right} of {total}"
 msgstr "{right}/{total}"
 
 #: src/focus-test/focus-test-subjects.tsx
+msgctxt "zty9hi"
+msgid "Your answers changed the suggested focus."
+msgstr "回答によって、提案された重点分野が変わりました。"
+
+#: src/focus-test/focus-test-subjects.tsx
+msgctxt "VCWjXc"
+msgid "The suggested focus stayed the same."
+msgstr "提案された重点分野は変わりませんでした。"
+
+#: src/focus-test/focus-test-subjects.tsx
 msgctxt "_y7g74"
 msgid "Other subjects"
 msgstr "その他の科目"
@@ -4225,6 +4239,7 @@ msgid "See my result"
 msgstr "結果を見る"
 
 #: src/focus-test/use-focus-test-texts.ts
+#: src/journey/journey-planless.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
 msgstr "結果を見る"
@@ -5037,6 +5052,24 @@ msgstr "再開するまで、学習の予定は入りません。"
 msgctxt "gTB3mP"
 msgid "Answer them and we'll plan your lessons until you reach your goal."
 msgstr "回答すると、目標に届くまでのレッスンを計画します。"
+
+#: src/journey/journey-planless.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "テスト結果が出ました"
+
+#: src/journey/journey-planless.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "テストを続ける"
+
+#: src/journey/journey-planless.tsx
+#: src/mock/mock-screen.tsx
+#: src/onboarding/steps/plan-building.tsx
+#: src/onboarding/steps/plan-start-notice.tsx
+msgctxt "ni-x13"
+msgid "Your answers are saved."
+msgstr "回答は保存されています。"
 
 #: src/journey/journey-planless.tsx
 msgctxt "vKk5P_"
@@ -6576,7 +6609,6 @@ msgstr "正しい文"
 
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-results.tsx
 #: src/session/level-check-offer.tsx
 msgctxt "h5ZSCC"
 msgid "Test out of {level}"
@@ -6614,6 +6646,21 @@ msgctxt "fFePx9"
 msgid "Listening {range}"
 msgstr "リスニング {range}"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "FIufsX"
+msgid "Elementary"
+msgstr "初級"
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "QEW-o0"
+msgid "Upper intermediate"
+msgstr "中上級"
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "VZd78I"
+msgid "Proficient"
+msgstr "熟達"
+
 #. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
 #: src/language/level-test/level-test-preparing.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -6623,9 +6670,9 @@ msgstr "1〜2分ほどかかります。"
 
 #. Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test.
 #: src/language/level-test/level-test-questions.tsx
-msgctxt "KjCRMy"
-msgid "Can't listen now"
-msgstr "今は音声を聞けない"
+msgctxt "hSdkNE"
+msgid "Skip listening for this test"
+msgstr "このテストのリスニングをスキップ"
 
 #. Button on a listening question, after the learner played the message: they heard it and didn't understand it.
 #: src/language/level-test/level-test-questions.tsx
@@ -6643,11 +6690,37 @@ msgctxt "H4wCrn"
 msgid "Use the app in {language}"
 msgstr "アプリを{language}で使う"
 
-#. On a level test's result when listening wasn't tested, such as after the learner said they can't listen now.
 #: src/language/level-test/level-test-results.tsx
-msgctxt "8txltA"
-msgid "You can take the test again later, from your plan."
-msgstr "学習計画から、後でテストをもう一度受けられます。"
+msgctxt "1JUjrI"
+msgid "Start at {level}"
+msgstr "{level}から始める"
+
+#. A quiet action on the result of a placement test opened again from the plan: it offers a new test.
+#: src/language/level-test/level-test-results.tsx
+#: src/placement-test/placement-test-screens.tsx
+msgctxt "p9JOZc"
+msgid "Take the test again"
+msgstr "レベル診断テストを受け直す"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "8Wn8kL"
+msgid "Take a test to skip {level}"
+msgstr "テストを受けて{level}をスキップ"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "y7UTaa"
+msgid "Only reading was tested. If you chose a level, you won’t start above it without a listening test."
+msgstr "リーディングのみをテストしました。選んだレベルより上から始めるには、リスニングのテストも必要です。"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "QKRRdJ"
+msgid "Your reading answers set the starting level."
+msgstr "リーディングの回答をもとに開始レベルが決まりました。"
+
+#: src/language/level-test/level-test-results.tsx
+msgctxt "f6VAT_"
+msgid "Your listening answers set the starting level."
+msgstr "リスニングの回答をもとに開始レベルが決まりました。"
 
 #: src/language/level-test/level-test-results.tsx
 msgctxt "pdcoIY"
@@ -8903,13 +8976,6 @@ msgid "Mock exam handed in"
 msgstr "模試を提出しました"
 
 #: src/mock/mock-screen.tsx
-#: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-start-notice.tsx
-msgctxt "ni-x13"
-msgid "Your answers are saved."
-msgstr "回答は保存されています。"
-
-#: src/mock/mock-screen.tsx
 msgctxt "HoIb1I"
 msgid "Time's up"
 msgstr "時間切れ"
@@ -10318,16 +10384,10 @@ msgctxt "SGu5bG"
 msgid "You start here"
 msgstr "ここからスタート"
 
-#. A quiet action on the result of a placement test opened again from the plan: it offers a new test.
-#: src/placement-test/placement-test-screens.tsx
-msgctxt "p9JOZc"
-msgid "Take the test again"
-msgstr "レベル診断テストを受け直す"
-
 #: src/placement-test/use-test-facts.ts
-msgctxt "HUvYmi"
-msgid "Question {number, number} of {total, number}"
-msgstr "{number, number}問目（全{total, number}問）"
+msgctxt "S0T9Bj"
+msgid "Question {number, number} of up to {total, number}"
+msgstr "最大{total, number}問中{number, number}問目"
 
 #. The most questions a test asks. It can end sooner.
 #: src/placement-test/use-test-facts.ts
@@ -10754,6 +10814,12 @@ msgstr "アプリとツール"
 msgctxt "cTvbeT"
 msgid "Plan updated"
 msgstr "学習計画を更新しました"
+
+#: src/plan/tested-out-change-card.tsx
+#: src/questions/undo-button.tsx
+msgctxt "Rr9Oxk"
+msgid "Restore lessons"
+msgstr "レッスンを復元"
 
 #. In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own.
 #: src/plan/undo-refused-note.tsx

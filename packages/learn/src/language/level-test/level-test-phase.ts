@@ -61,11 +61,16 @@ export type LevelTestPhase =
   | { attemptId: string; kind: "finish" }
   /** `failures`: saves from this question (answers and Stop) that failed in a row. */
   | { attemptId: string; failures: number; kind: "test"; test: ReadyLevelTest }
-  | { kind: "result"; nextTestOutLevel: string | null; result: LevelTestResult | null };
+  | {
+      kind: "result";
+      offer?: LevelTestOffer;
+      nextTestOutLevel: string | null;
+      result: LevelTestResult | null;
+    };
 
 /**
  * Where a read of the test leaves the learner: an open test goes on at its next question. A
- * finished one shows its result in onboarding, which ran it; the Plan offers the test again.
+ * finished one shows its result. A Plan visit keeps the offer for an explicit retake.
  */
 export function toOpenedLevelTestPhase({
   surface,
@@ -81,12 +86,19 @@ export function toOpenedLevelTestPhase({
   const ownResult =
     view.attemptId && view.result?.attemptId === view.attemptId ? view.result : null;
 
-  if (surface === "onboarding" && ownResult) {
-    return { kind: "result", nextTestOutLevel: null, result: ownResult };
+  const offer = { estimatedMinutes: view.estimatedMinutes, total: view.total };
+
+  if (ownResult) {
+    return {
+      kind: "result",
+      nextTestOutLevel: null,
+      result: ownResult,
+      ...(surface === "plan" && { offer }),
+    };
   }
 
-  if (!view.attemptId || ownResult) {
-    return { kind: "offer", offer: { estimatedMinutes: view.estimatedMinutes, total: view.total } };
+  if (!view.attemptId) {
+    return { kind: "offer", offer };
   }
 
   if (view.status === "preparing") {

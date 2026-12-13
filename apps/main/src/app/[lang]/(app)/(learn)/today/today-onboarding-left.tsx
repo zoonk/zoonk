@@ -12,6 +12,7 @@ import { LazyTodayReveal } from "./lazy-today-reveal";
 
 type OnboardingLeft =
   | { kind: "questions"; questions: number }
+  | { kind: "test"; resultReady: boolean }
   | { goalName: string; kind: "reveal" };
 
 /** Null while the plan is still being made: Today then follows its build like any other. */
@@ -22,7 +23,12 @@ export async function readOnboardingLeft(goalId: string): Promise<OnboardingLeft
     return null;
   }
 
-  const { goal, planReadiness, planRevealed, steps } = result.onboarding;
+  const { goal, placement, planReadiness, planRevealed, steps } = result.onboarding;
+
+  if (steps[0] === "placement" && placement?.mode === "resume") {
+    return { kind: "test", resultReady: placement.resultReady === true };
+  }
+
   const questions = steps.filter((step) => step !== "plan" && !isProfileQuestion(step)).length;
 
   if (questions > 0) {
@@ -83,22 +89,30 @@ export async function TodayOnboardingLeft({
 
   const reveal = left.kind === "reveal";
 
+  const testTitle =
+    left.kind === "test" && left.resultReady
+      ? t("Your test result is ready")
+      : t("Continue your test");
+
+  const action = reveal ? t("See plan") : t("Continue");
+
+  const setupTitle = reveal
+    ? t("Your plan is ready")
+    : t({
+        description:
+          "[setup-heading] Today's title while the learner still has questions to answer before their plan is made.",
+        message: "Almost there",
+      });
+
   return (
     <Page className="gap-5" data-slot="today-goal-at-rest">
       {banner}
       <TodayPageHeader
         art={<TitleBuddy buddy={buddy} expression={reveal ? "cheer" : undefined} />}
-        title={
-          reveal
-            ? t("Your plan is ready")
-            : t({
-                description:
-                  "[setup-heading] Today's title while the learner still has questions to answer before their plan is made.",
-                message: "Almost there",
-              })
-        }
+        title={left.kind === "test" ? testTitle : setupTitle}
       />
 
+      {left.kind === "test" && !left.resultReady && <p>{t("Your answers are saved.")}</p>}
       {left.kind === "questions" && (
         <p className="text-muted-foreground font-mono text-sm tabular-nums">
           {t("{count, plural, one {# question left} other {# questions left}}", {
@@ -109,7 +123,9 @@ export async function TodayOnboardingLeft({
 
       <BottomBar>
         <BottomBarActions>
-          <EnterLink href={href}>{reveal ? t("See plan") : t("Continue")}</EnterLink>
+          <EnterLink href={href}>
+            {left.kind === "test" && left.resultReady ? t("See your result") : action}
+          </EnterLink>
         </BottomBarActions>
       </BottomBar>
     </Page>

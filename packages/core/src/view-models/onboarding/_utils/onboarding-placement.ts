@@ -50,7 +50,14 @@ async function readLanguage({
   }
 
   if ("attemptId" in read.test && read.test.attemptId) {
-    return { language: read.test, placement: { mode: "resume", test } };
+    return {
+      language: read.test,
+      placement: {
+        mode: "resume",
+        resultReady: read.test.result?.attemptId === read.test.attemptId,
+        test,
+      },
+    };
   }
 
   if (mode === "direct" || (read.test.status === "ready" && read.test.next.kind === "question")) {
@@ -76,7 +83,14 @@ async function readFocus({ goal, mode }: { goal: Goal; mode: OfferMode }): Promi
   const test = { kind: "focus" as const, offer };
 
   if (record?.sitting || state.focusTest?.checkpoint) {
-    return { placement: { mode: "resume", test }, state };
+    return {
+      placement: {
+        mode: "resume",
+        resultReady: !record?.sitting && Boolean(state.focusTest?.checkpoint),
+        test,
+      },
+      state,
+    };
   }
 
   if (mode === "direct" || (firstQuestionReady && offer)) {
@@ -96,7 +110,13 @@ async function readCourse({
   const { attempt, result } = readPlacementAttempt(goal);
 
   if (attempt || result) {
-    return { placement: { mode: "resume", test: { kind: "course", offer: null } } };
+    return {
+      placement: {
+        mode: "resume",
+        resultReady: !attempt && Boolean(result),
+        test: { kind: "course", offer: null },
+      },
+    };
   }
 
   const { offer, ready } = await readCoursePlacementOffer(goal);

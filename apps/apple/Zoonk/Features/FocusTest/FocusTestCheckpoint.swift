@@ -105,10 +105,11 @@ struct FocusTestCheckpoint: View {
         if let decision {
           answerLead(decision)
         }
+
       }
 
       if !rows.isEmpty {
-        FocusSubjectRows(rows: rows, subjects: focusTest.subjects)
+        focusList
 
         if lessonsSkipped > 0 {
           Section {
@@ -169,9 +170,29 @@ struct FocusTestCheckpoint: View {
     .listRowSeparator(.hidden)
   }
 
-  /// The subjects to give more time, as the proposal asks about them.
+  @ViewBuilder
   private var focusList: some View {
+    if let changed = focus?.suggestionChanged {
+      Group {
+        if changed {
+          Text("Your answers changed the suggested focus.", tableName: "FocusTest")
+        } else {
+          Text("The suggested focus stayed the same.", tableName: "FocusTest")
+        }
+      }
+      .typeStyle(.meta)
+      .foregroundStyle(.mutedForeground)
+      .listRowBackground(Color.clear)
+    }
     FocusSubjectRows(rows: focusTest.focusRows, subjects: focusTest.subjects)
+    if decision != .applied, let names = focus?.currentSubjects, !names.isEmpty {
+      Section {
+        Text(verbatim: names.formatted(.list(type: .and)))
+      } header: {
+        Text("Your plan's focus", tableName: "FocusTest")
+      }
+    }
+
   }
 
   /// The result is the headline: the subjects to focus on, or where the plan starts.
@@ -312,11 +333,12 @@ struct FocusTestCheckpoint: View {
             "More questions", tableName: "FocusTest",
             comment: "A row on the Focus test's result: more of the test's questions"),
           systemImage: "text.badge.plus",
-          trailing: offered > 0 ? Text(verbatim: "\(offered)") : nil,
+          trailing: focusTest.offer.map { Text(verbatim: TestCopy.about(minutes: $0.minutes)) },
           isOpen: $showsQuestions,
           onDismiss: leaveSheet
         ) {
           Section {
+            if offered > 0 { Text(verbatim: TestCopy.upToQuestions(offered)) }
             Button {
               leave(to: .moreQuestions)
             } label: {

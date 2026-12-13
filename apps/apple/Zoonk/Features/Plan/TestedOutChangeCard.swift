@@ -20,11 +20,17 @@ struct TestedOutChangeCard: View {
           Text(PlanChangeWords.skippedSentence(change.lessonsKnown))
             .typeStyle(.body.weight(.semibold))
 
-          PlanEffectDiff(effect: change.effect, summary: false)
+          if let titles = change.skippedLessons {
+            ForEach(Array(titles.enumerated()), id: \.offset) { _, title in
+              Text(verbatim: title).typeStyle(.meta).foregroundStyle(.mutedForeground)
+            }
+          } else {
+            PlanEffectDiff(effect: change.effect, summary: false)
+          }
 
           if change.canUndo {
             BusyButton(isBusy: isSaving, icon: .undo, action: onUndo) {
-              Text("Undo", tableName: "Plan")
+              Text("Restore lessons", tableName: "Onboarding")
             }
             .buttonStyle(.outline)
             .controlSize(.small)

@@ -130,6 +130,19 @@ describe("the checkpoint's focus, read from the plan and the test's proposals", 
     },
   );
 
+  it("offers a new test suggestion without replacing a focus the learner chose", async () => {
+    const { goal, plan } = await shortPlanExamGoalFixture({ goal: SHOWN });
+    await chooseFocus(goal.id, ["Informática"]);
+
+    const focus = await sit(goal.id, 1);
+
+    expect(focus).toMatchObject({ proposal: { canApply: true }, state: "proposed" });
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: { focusAreas: ["Informática"] },
+    });
+  });
+
   it("allows an empty plan focus despite stored ownership left by an earlier writer", async () => {
     const { goal, plan } = await shortPlanExamGoalFixture({ goal: SHOWN });
     const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });

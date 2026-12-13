@@ -1,12 +1,16 @@
 package com.zoonk.android.feature.placementtest
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,20 +26,18 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.Pressed
 import com.zoonk.android.feature.onboarding.setup.InterfaceOffer
 import com.zoonk.android.feature.onboarding.setup.LevelRow
-import com.zoonk.android.feature.onboarding.setup.LevelRows
 import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
 import com.zoonk.android.feature.onboarding.setup.PlanAttempt
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
-import com.zoonk.android.feature.plan.levelRange
+import com.zoonk.android.feature.onboarding.setup.savedResult
 import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.LevelRangeBar
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.format.currentLocale
@@ -89,8 +91,13 @@ private fun ColumnScope.LevelTestPlanFlow(
     val scope = rememberCoroutineScope()
     val row = (plan.value?.plan?.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue)?.value
     val testOutLevel = row?.nextTestOutLevel?.value
-    val opened by store.levelTest(goalId, null).collectShown()
-    // Coming back to a test left open goes on with it; a finished one is offered again.
+    val testResource = store.levelTest(goalId, null)
+    val opened by testResource.collectShown()
+    var retaking by rememberSaveable(goalId) { mutableStateOf(false) }
+    val saved =
+        opened.value?.takeUnless { retaking || (testOutFirst && testOutLevel != null) }?.let { latest ->
+            latest.openAttemptId?.let { latest.savedResult(it) }
+        }
     val open = opened.value?.takeIf { !it.isFinished }?.openAttemptId
     LaunchedEffect(open) { open?.let(vm::resume) }
     val attempt = vm.attemptId
@@ -143,9 +150,29 @@ private fun ColumnScope.LevelTestPlanFlow(
             )
         }
 
+        saved != null && !plan.isPending -> {
+            val undo = rememberPlacementUndo(app.plans, goal.id, saved.result?.takeIf { it.lessonsSkipped > 0 }?.changeId)
+            LevelResult(
+                result = saved,
+                targetLanguage = targetLanguage,
+                testOutLevel = testOutLevel,
+                pressed = vm.pressed,
+                failed = vm.failed,
+                action = stringResource(R.string.placementtest_done),
+                onAction = navigator::closeTask,
+                onTestOut = testOut,
+                onRetake = { retaking = true },
+                undo = undo,
+            )
+        }
+
         // The offer's test-out card and its picked choice come from the plan, so it waits for it.
         opened.isPending || open != null || plan.isPending -> {
             StepLoading()
+        }
+
+        opened is LoadState.Failed -> {
+            SetupContent { LoadFailedMessage(onRetry = { scope.launch { testResource.refresh() } }) }
         }
 
         plan is LoadState.Failed -> {
@@ -175,7 +202,7 @@ private fun ColumnScope.LevelTestPlanFlow(
                 title = stringResource(R.string.placementtest_start_title),
                 sentence = stringResource(R.string.placementtest_choose_description),
                 cards = cards,
-                initial = if (testOutFirst) TestRow.TestOut else TestRow.Quick,
+                initial = if (testOutFirst && testOutLevel != null) TestRow.TestOut else TestRow.Quick,
                 pressed = vm.pressed,
                 failed = vm.failed,
                 onChoose = { if (it == TestRow.TestOut) testOutLevel?.let(testOut) else vm.start() },
@@ -254,6 +281,7 @@ internal fun ColumnScope.LevelResult(
     action: String,
     onAction: () -> Unit,
     onTestOut: (String) -> Unit,
+    onRetake: (() -> Unit)? = null,
     undo: PlacementUndoViewModel? = null,
     busy: Boolean = false,
     /** Onboarding's quiet offer to use the app in the learner's own language, under what the test found. */
@@ -261,14 +289,23 @@ internal fun ColumnScope.LevelResult(
 ) {
     val lessons = result.result?.lessonsSkipped?.toInt() ?: 0
     val ranges = result.result?.ranges.orEmpty()
+    val start = result.result?.startLevel?.value
     TestOutcome(
-        title = stringResource(R.string.placementtest_your_level, languageName(targetLanguage, currentLocale())),
-        lead =
-            when {
-                lessons > 0 -> null
-                READING in ranges && LISTENING !in ranges -> stringResource(R.string.placementtest_take_again_later)
-                else -> stringResource(R.string.placementtest_keeps_adjusting)
+        title =
+            if (start != null) {
+                stringResource(R.string.placementtest_start_level, levelLabel(start))
+            } else {
+                stringResource(R.string.placementtest_your_level, languageName(targetLanguage, currentLocale()))
             },
+        lead =
+            stringResource(
+                when {
+                    READING in ranges && LISTENING !in ranges -> R.string.placementtest_reading_only
+                    result.result?.startingSkill?.value == READING -> R.string.placementtest_reading_start
+                    result.result?.startingSkill?.value == LISTENING -> R.string.placementtest_listening_start
+                    else -> R.string.placementtest_keeps_adjusting
+                },
+            ),
         action = action,
         onAction = onAction,
         busy = busy || pressed == Pressed.Main,
@@ -277,15 +314,22 @@ internal fun ColumnScope.LevelResult(
         undo = undo,
     ) {
         val skipped = if (undo?.restoredLessons == null) lessons else 0
-        SkippedCaption(skipped) { LevelRows(levelRows(ranges), captioned = skipped > 0) }
+        SkippedCaption(skipped) { LevelRanges(ranges, captioned = skipped > 0) }
         result.result
             ?.nextLesson
             ?.takeIf { undo?.restoredLessons == null }
             ?.let { UpNext(it.title) }
 
+        onRetake?.let {
+            LinkButton(
+                stringResource(R.string.placementtest_take_test_again),
+                onClick = it,
+                enabled = !busy && pressed == null && undo?.saving != true,
+            )
+        }
         if (testOutLevel != null) {
             LinkButton(
-                text = stringResource(R.string.placementtest_test_out, testOutLevel),
+                text = stringResource(R.string.placementtest_skip_level, testOutLevel),
                 onClick = { onTestOut(testOutLevel) },
                 enabled = pressed != Pressed.Main && undo?.saving != true,
                 busy = pressed == Pressed.Other,
@@ -295,24 +339,45 @@ internal fun ColumnScope.LevelResult(
     }
 }
 
-/** Each tested skill's range on its bar, "Not tested yet" for one whose questions weren't finished. */
 @Composable
-private fun levelRows(ranges: Map<String, LanguageLevelTestResultResultRangesValue>): List<LevelRow> =
-    RANGE_SKILLS.map { (key, skill) ->
-        val range = ranges[key]
-        val name =
-            com.zoonk.android.feature.onboarding.setup
-                .skillName(skill)
-        if (range == null) {
-            LevelRow(name, stringResource(R.string.placementtest_not_tested), muted = true) { LevelRangeBar(-1, -1, it) }
-        } else {
-            LevelRow(name, levelRange(range)) {
-                LevelRangeBar(CEFR_LEVELS.indexOf(range.low.value), CEFR_LEVELS.indexOf(range.high.value), it)
-            }
+private fun levelLabel(code: String): String {
+    val name =
+        when (code) {
+            "A1" -> R.string.catalog_level_beginner
+            "A2" -> R.string.placementtest_elementary
+            "B1" -> R.string.catalog_level_intermediate
+            "B2" -> R.string.placementtest_upper_intermediate
+            "C1" -> R.string.catalog_level_advanced
+            "C2" -> R.string.placementtest_proficient
+            else -> return code
         }
-    }
+    return "$code · ${stringResource(name)}"
+}
 
-private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
+@Composable
+private fun LevelRanges(
+    ranges: Map<String, LanguageLevelTestResultResultRangesValue>,
+    captioned: Boolean,
+) {
+    RANGE_SKILLS.forEachIndexed { index, (key, skill) ->
+        if (index > 0) HorizontalDivider()
+        val range = ranges[key]
+        val label =
+            when {
+                range == null -> stringResource(R.string.placementtest_not_tested)
+                range.low.value == range.high.value -> levelLabel(range.low.value)
+                else -> stringResource(R.string.placementtest_range, levelLabel(range.low.value), levelLabel(range.high.value))
+            }
+        LevelRow(
+            com.zoonk.android.feature.onboarding.setup
+                .skillName(skill),
+            label,
+            range == null,
+        )
+    }
+    if (captioned) HorizontalDivider()
+}
+
 private const val READING = "reading"
 private const val LISTENING = "listening"
 

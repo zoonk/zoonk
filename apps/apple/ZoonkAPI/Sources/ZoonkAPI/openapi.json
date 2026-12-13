@@ -36778,6 +36778,12 @@
             "nullable": true,
             "type": "string"
           },
+          "skippedLessons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "source": {
             "type": "string"
           },
@@ -38533,6 +38539,26 @@
                     "low"
                   ]
                 }
+              },
+              "startLevel": {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2",
+                  "__unknown_api_value__"
+                ]
+              },
+              "startingSkill": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "listening",
+                  "__unknown_api_value__"
+                ]
               }
             },
             "required": [
@@ -44843,6 +44869,12 @@
             "nullable": true,
             "type": "string"
           },
+          "skippedLessons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "source": {
             "type": "string"
           },
@@ -47489,6 +47521,12 @@
       "FocusTestFocus": {
         "type": "object",
         "properties": {
+          "currentSubjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "proposal": {
             "nullable": true,
             "description": "For `proposed`: the change to apply or decline, with its effect",
@@ -47516,6 +47554,9 @@
               "__unknown_api_value__"
             ],
             "description": "Read from the plan's focus and the test's own plan changes. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan"
+          },
+          "suggestionChanged": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -58778,6 +58819,9 @@
               "__unknown_api_value__"
             ]
           },
+          "resultReady": {
+            "type": "boolean"
+          },
           "test": {
             "oneOf": [
               {
@@ -66850,6 +66894,26 @@
                     "low"
                   ]
                 }
+              },
+              "startLevel": {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2",
+                  "__unknown_api_value__"
+                ]
+              },
+              "startingSkill": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "listening",
+                  "__unknown_api_value__"
+                ]
               }
             },
             "required": [
@@ -67028,6 +67092,26 @@
                     "low"
                   ]
                 }
+              },
+              "startLevel": {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2",
+                  "__unknown_api_value__"
+                ]
+              },
+              "startingSkill": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "listening",
+                  "__unknown_api_value__"
+                ]
               }
             },
             "required": [
@@ -88555,6 +88639,26 @@
                     "low"
                   ]
                 }
+              },
+              "startLevel": {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2",
+                  "__unknown_api_value__"
+                ]
+              },
+              "startingSkill": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "listening",
+                  "__unknown_api_value__"
+                ]
               }
             },
             "required": [

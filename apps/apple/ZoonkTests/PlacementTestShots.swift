@@ -59,6 +59,8 @@ final class PlacementTestShots: XCTestCase {
         id: id, title: "Why companies sell shares",
         chapter: "What a stock is"))
     var languageResult = PlacementTestResult(finishedAt: .now, lessonsSkipped: 12)
+    languageResult.startLevel = "B1"
+    languageResult.startingSkill = "listening"
     languageResult.nextLesson = .init(id: id, title: "There is, there are")
     languageResult.ranges = [
       "reading": LevelRange(high: "B2", low: "B1"), "listening": LevelRange(high: "B1", low: "A2"),
@@ -290,6 +292,8 @@ final class PlacementTestShots: XCTestCase {
             result: {
               var result = languageResult
               result.nextLesson = nil
+              result.ranges?["listening"] = nil
+              result.startingSkill = "reading"
               return result
             }(), targetLanguage: "pt", testOutLevel: nil, pressed: nil, failed: false,
             onContinue: {}, onTestOut: {}))
@@ -299,7 +303,7 @@ final class PlacementTestShots: XCTestCase {
         AnyView(
           LanguageTestResultView(
             result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
-            failed: false, onContinue: {}, onTestOut: {}))
+            failed: false, onRetake: {}, onContinue: {}, onTestOut: {}))
       ),
     ]
 

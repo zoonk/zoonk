@@ -134,7 +134,9 @@ function getPlanGoal({
 }
 
 /** Kept with the page's prefetch, so the tab opens on the right screen; goal and profile writes expire it. */
-async function loadPlanlessStage(goalId: string): Promise<"building" | "setup" | null> {
+async function loadPlanlessStage(
+  goalId: string,
+): Promise<"building" | "setup" | "test" | "result" | null> {
   "use cache: private";
 
   const session = await getSession();
@@ -147,6 +149,14 @@ async function loadPlanlessStage(goalId: string): Promise<"building" | "setup" |
 
   const onboarding = await getPathOnboarding({ goalId });
   const steps = onboarding.status === "ready" ? onboarding.onboarding.steps : [];
+
+  if (
+    onboarding.status === "ready" &&
+    steps[0] === "placement" &&
+    onboarding.onboarding.placement?.mode === "resume"
+  ) {
+    return onboarding.onboarding.placement.resultReady ? "result" : "test";
+  }
 
   return hasOnboardingQuestions(steps) ? "setup" : "building";
 }
@@ -162,10 +172,16 @@ async function JourneyWithoutPlan({
     return <PlanNoGoal />;
   }
 
-  const Planless = stage === "setup" ? JourneySetupClient : JourneyBuildingClient;
+  const props = {
+    goalId: goal.id,
+    goalStatus: getGoalStatus(goal),
+    goalTitle: goal.displayName,
+  } as const;
 
-  return (
-    <Planless goalId={goal.id} goalStatus={getGoalStatus(goal)} goalTitle={goal.displayName} />
+  return stage === "building" ? (
+    <JourneyBuildingClient {...props} />
+  ) : (
+    <JourneySetupClient {...props} stage={stage} />
   );
 }
 

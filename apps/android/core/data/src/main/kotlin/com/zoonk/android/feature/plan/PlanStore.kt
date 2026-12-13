@@ -647,6 +647,7 @@ fun PathPlanChange.asPlanChange(): PlanChange =
         id = id,
         kind = kind,
         lessonsKnown = lessonsKnown,
+        skippedLessons = skippedLessons,
         officialDate = officialDate,
         operations = operations,
         quote = quote,

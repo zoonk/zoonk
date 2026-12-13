@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.plan
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,11 +41,13 @@ fun TestedOutChangeCard(
                 SuggestionResult(restoredLessonsLine(change.lessonsKnown.toInt()))
             } else {
                 SuggestionHeader(title)
-                PlanEffectDiff(change.effect, summary = false)
+                change.skippedLessons?.let { titles ->
+                    titles.forEach { Text(it) }
+                } ?: PlanEffectDiff(change.effect, summary = false)
                 if (change.canUndo && !refused) {
                     SuggestionActions {
                         SuggestionAction(
-                            stringResource(R.string.plan_undo),
+                            stringResource(R.string.placementtest_restore),
                             onClick = onUndo,
                             busy = saving,
                             secondary = true,

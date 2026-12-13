@@ -17,6 +17,7 @@ import {
   OnboardingHeading,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
+  OnboardingTask,
   OnboardingTitle,
 } from "../onboarding/onboarding-frame";
 import { useShown } from "./use-test-analytics";
@@ -201,35 +202,37 @@ export function TestOffer<Value extends string>({
   useShown(onShown);
 
   return (
-    <OnboardingColumn
-      bar={
-        <OfferActions
-          failed={failed}
-          mainLabel={
-            mainLabel?.(picked) ??
-            t({
-              description: "[start-button] Button that starts a learning activity.",
-              message: "Start",
-            })
-          }
-          onMain={() => onStart(picked)}
-          other={other}
-          pressed={pressed}
-        />
-      }
-    >
-      <OnboardingHeading>
-        <OnboardingTitle>{title}</OnboardingTitle>
-        {description && <OnboardingDescription>{description}</OnboardingDescription>}
-      </OnboardingHeading>
+    <OnboardingTask>
+      <OnboardingColumn
+        bar={
+          <OfferActions
+            failed={failed}
+            mainLabel={
+              mainLabel?.(picked) ??
+              t({
+                description: "[start-button] Button that starts a learning activity.",
+                message: "Start",
+              })
+            }
+            onMain={() => onStart(picked)}
+            other={other}
+            pressed={pressed}
+          />
+        }
+      >
+        <OnboardingHeading>
+          <OnboardingTitle>{title}</OnboardingTitle>
+          {description && <OnboardingDescription>{description}</OnboardingDescription>}
+        </OnboardingHeading>
 
-      <OfferCards
-        cards={cards}
-        label={title}
-        onChange={setPicked}
-        readOnly={pressed !== null}
-        value={picked}
-      />
-    </OnboardingColumn>
+        <OfferCards
+          cards={cards}
+          label={title}
+          onChange={setPicked}
+          readOnly={pressed !== null}
+          value={picked}
+        />
+      </OnboardingColumn>
+    </OnboardingTask>
   );
 }

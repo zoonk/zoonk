@@ -102,11 +102,11 @@ test.describe("Testing what you know from the plan", () => {
 
     await page.screenshot({ path: testInfo.outputPath("placement-result.png") });
 
-    await page.getByRole("button", { exact: true, name: "Undo" }).click();
+    await page.getByRole("button", { exact: true, name: "Restore lessons" }).click();
 
     await expect(page.getByRole("heading", { name: "No lessons skipped" })).toBeVisible();
     await expect(page.getByText(/^The lessons? (?:is|are) back in your plan\.$/u)).toBeVisible();
-    await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeHidden();
+    await expect(page.getByRole("button", { exact: true, name: "Restore lessons" })).toBeHidden();
     await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeEnabled();
 
     await page.screenshot({ path: testInfo.outputPath("placement-undo.png") });
@@ -249,6 +249,8 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
   await expect(page.getByRole("heading", { name: "Where would you like to start?" })).toBeVisible();
   await expect(page.getByRole("radio", { name: /^Test/u })).toBeChecked();
   await expect(page.getByRole("radio", { name: /^First lesson/u })).not.toBeChecked();
+
+  await expect(testLeave(page)).toBeVisible();
 
   await page.screenshot({ path: testInfo.outputPath("offer-cards.png") });
   await page.getByRole("button", { exact: true, name: "Start" }).click();

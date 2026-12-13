@@ -15,16 +15,14 @@ enum LanguageTestPhase: Equatable {
   case finish(attemptID: String)
   case result(PlacementTestResult?)
 
-  /// A test opened from a read goes on where it stopped; onboarding comes back to its result;
-  /// otherwise the learner is offered the test.
-  init(opened test: LevelTest, onboarding: Bool) {
+  init(opened test: LevelTest, testOutFirst: Bool = false) {
     guard let attemptID = test.attemptId else {
       self = .offer(test)
       return
     }
 
     if let result = test.result, result.attemptId == attemptID {
-      self = onboarding ? .result(result) : .offer(test)
+      self = testOutFirst ? .offer(test) : .result(result)
     } else if test.status == .preparing {
       self = .preparing(attemptID: attemptID, generationID: nil)
     } else {
@@ -79,6 +77,7 @@ struct LevelTestFlow: View {
   @Environment(OnboardingStore.self) private var store
   @Environment(PlanStore.self) private var plans
   @State private var undoRequest = VisitRequest<Bool>()
+  @State private var savedTest: LevelTest?
   @State private var phase = LanguageTestPhase.loading
   @State private var pressed: FocusTestPress?
   @State private var failed = false
@@ -169,9 +168,16 @@ struct LevelTestFlow: View {
       LanguageTestResultView(
         result: result, targetLanguage: targetLanguage, testOutLevel: testOutLevel,
         pressed: pressed, failed: failed, undo: undo, onboarding: isOnboarding,
-        appLanguage: appLanguage
+        appLanguage: appLanguage,
+        onRetake: savedTest.map { test in
+          {
+            savedTest = nil
+            phase = .offer(test)
+          }
+        }
       ) {
-        if !isOnboarding, undoRequest.outcome != true, let lesson = result?.nextLesson,
+        if !isOnboarding, savedTest == nil, undoRequest.outcome != true,
+          let lesson = result?.nextLesson,
           let onStartLesson
         {
           UsageAnalytics.track(.testLessonStarted(context, lessonID: lesson.id))
@@ -309,7 +315,8 @@ struct LevelTestFlow: View {
       case .read:
         let test = try await store.languageTest(goalID: goalID)
         total = test.total
-        phase = LanguageTestPhase(opened: test, onboarding: isOnboarding)
+        phase = LanguageTestPhase(opened: test, testOutFirst: testOutFirst && testOutLevel != nil)
+        if !isOnboarding, case .result = phase { savedTest = test }
       }
     } catch is CancellationError {
     } catch {

@@ -43,7 +43,7 @@ internal fun PlacementUndoButton(
         onClick = undo::undo,
         leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
     ) {
-        Text(stringResource(R.string.plan_undo))
+        Text(stringResource(R.string.placementtest_restore))
     }
 }
 

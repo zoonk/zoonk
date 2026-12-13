@@ -132,6 +132,8 @@ export const levelTestResultSchema = z.object({
   levelsSkipped: z.array(z.enum(CEFR_LEVELS)),
   nextLesson: z.object({ id: uuidSchema(), title: z.string() }).optional(),
   ranges: levelTestRangesSchema,
+  startLevel: z.enum(CEFR_LEVELS).optional(),
+  startingSkill: questionSkillSchema.optional(),
 });
 
 export type LevelTestResult = z.infer<typeof levelTestResultSchema>;

@@ -56,6 +56,10 @@ function countQuestionFailure(phase: LevelTestPhase): LevelTestPhase {
 
 /** What a press on the screen acts on, so one pressed before the visit's read goes through only on it. */
 function screenOf(phase: LevelTestPhase): string {
+  if (phase.kind === "result") {
+    return `result:${phase.result?.attemptId}`;
+  }
+
   return "attemptId" in phase ? `${phase.kind}:${phase.attemptId}` : phase.kind;
 }
 
@@ -217,6 +221,8 @@ export function useLanguagePlanTest({
       save(button, () => onLeave().catch(() => false)),
     onOpenLesson: (lessonId: string, openLesson?: (lessonId: string) => Promise<boolean>) =>
       save("main", () => (openLesson ? openLesson(lessonId) : onLeave()).catch(() => false)),
+    onRetake: (offer: Extract<LevelTestPhase, { kind: "offer" }>["offer"]) =>
+      setPhase({ kind: "offer", offer }),
     onStart: () => save("main", start),
     onStop: (attemptId: string) => save("other", () => finish(attemptId)),
     onTestOut: (level: string, button: Exclude<TestPressed, null>) =>

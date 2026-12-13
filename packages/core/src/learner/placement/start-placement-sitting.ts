@@ -67,7 +67,13 @@ export async function startPlacementSitting({
     return { placement: state, status: "ready" };
   }
 
-  await openTestSitting({ goal, now, offer, planId: test.planId });
+  await openTestSitting({
+    focusChoiceAtStart: test.focusChoiceId,
+    goal,
+    now,
+    offer,
+    planId: test.planId,
+  });
 
   const opened = await saveTestSummary({ goalId, timeZone, today, userId });
 

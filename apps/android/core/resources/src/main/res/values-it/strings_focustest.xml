@@ -5,10 +5,12 @@
   "focustest_answer_more": "b40b18a8196a38d9b70148b277022d0c44f0a19c3fcde7a82005695941a66a68",
   "focustest_answers_saved_title": "b5df38ffddcb2d7bd36e2c60ed26825ff3ffe9fbe6410870006eac0bff34201d",
   "focustest_change_focus": "f7294414fd872c668557b3c0c5eca92f5a1d5f1dfa73897d92afcb383fab1a4d",
+  "focustest_changed": "4c301d60679f7fa0ae8377d549ed1d1d93440d2aa6029a77f66b922d511c4a38",
   "focustest_chip_current": "953eda609b34dc7253b5d9b550397268cd1660f853dde8a6761dde1d87efd6eb",
   "focustest_chip_current_single": "40c0b2fb552a3672ce54fbb879437d46788118a81d0d3cc3a151e860fcf5f614",
   "focustest_chip_declined": "c0c16214e3a213c565bf1284f4fb0be488a7825373a23feab3a4c2335ea22f8f",
   "focustest_chip_hand_picked": "9485bb04e6c7a9e625d97fc35446c1d0226328fe91a605f0768cf4573314fa8b",
+  "focustest_confirmed": "51a1cf99916679df4971a97e7a9baedcadaf18fab5cb9824ff43c1ca7c248c30",
   "focustest_continue": "e2527f174106e11a8a532e54480a6dfeb1163d2f37944dc7b603664d3c333748",
   "focustest_done": "0f29e2d268d2960c2af85521a6d4fcd07ccac69ee5535f8a272aa4703756a80a",
   "focustest_find_focus": "addf167ba07dfc8a0927e003b3287d266fcefe4736b3d1f7bd5e962cc42a7dbb",
@@ -152,4 +154,6 @@
     <string name="focustest_chip_declined">Nessuna</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Altre domande</string>
+    <string name="focustest_changed">Le tue risposte hanno cambiato gli argomenti consigliati.</string>
+    <string name="focustest_confirmed">Gli argomenti consigliati sono rimasti gli stessi.</string>
 </resources>

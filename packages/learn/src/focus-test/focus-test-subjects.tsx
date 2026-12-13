@@ -2,11 +2,12 @@
 
 import {
   type FocusRow,
+  type FocusTestFocus,
   type FocusTestSubject,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CrosshairIcon, PenLineIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useId } from "react";
 import {
   ListGroup,
@@ -82,7 +83,41 @@ function findSubject(subjects: readonly FocusTestSubject[], key: string) {
   return subjects.find((subject) => subject.key === key);
 }
 
-export function FocusSubjects({
+export function FocusComparison({
+  applied = false,
+  focus,
+  subjects,
+}: {
+  applied?: boolean;
+  focus: FocusTestFocus;
+  subjects: readonly FocusTestSubject[];
+}) {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  return (
+    <>
+      {focus.suggestionChanged !== undefined && (
+        <p className="text-muted-foreground text-sm">
+          {focus.suggestionChanged
+            ? t("Your answers changed the suggested focus.")
+            : t("The suggested focus stayed the same.")}
+        </p>
+      )}
+      <FocusSubjects rows={focus.rows} subjects={subjects} />
+      {focus.currentSubjects?.length && !applied ? (
+        <div className="flex flex-col gap-1">
+          <p className="text-muted-foreground text-sm">{t("Your plan's focus")}</p>
+          <p className="font-medium">
+            {format.list(focus.currentSubjects, { type: "conjunction" })}
+          </p>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function FocusSubjects({
   rows,
   subjects,
 }: {

@@ -4,7 +4,7 @@ import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-questio
 import { prisma } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
@@ -391,7 +391,65 @@ test.describe("Language calls", () => {
   });
 });
 
+async function answerReading(page: Page, questions: number[]) {
+  for (const number of questions) {
+    // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
+    await expect(testQuestion(page, number, 12)).toBeVisible();
+    // oxlint-disable-next-line no-await-in-loop -- Stopping before a skill is done would use no answer.
+    await expect(testLeave(page)).not.toHaveAttribute("aria-haspopup");
+
+    // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
+    await page.getByRole("radio", { name: /^Right [ABC][12]$/u }).click();
+    // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
+    await page.getByRole("button", { name: "Confirm" }).click();
+  }
+}
+
 test.describe("Language practice in the plan", () => {
+  test("the level test's questions give way to a saved result until the learner starts a retake", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }, testInfo) => {
+    const [{ goal }] = await Promise.all([
+      languageGoalFixture({ userId: noProgressUser.id }),
+      ensureLevelTestBank(),
+    ]);
+
+    await prisma.goal.update({
+      data: {
+        details: { answered: [...ANSWERED, "placement"], level: "A2" },
+        planRevealedAt: new Date(),
+      },
+      where: { id: goal.id },
+    });
+
+    await page.goto("/level-test");
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+
+    await answerReading(page, [1, 2, 3, 4]);
+
+    await expect(testQuestion(page, 5, 12)).toBeVisible();
+
+    await stopTest(page);
+
+    await expect(page.getByText("Not tested yet")).toBeVisible();
+
+    await page.reload();
+
+    const retake = page.getByRole("button", { name: "Take the test again" });
+
+    await expect(retake).toBeVisible();
+
+    await page.screenshot({ path: testInfo.outputPath("plan-saved-language-result.png") });
+    await retake.click();
+
+    await expect(page.getByRole("button", { exact: true, name: "Start" })).toBeVisible();
+
+    await page.reload();
+
+    await expect(retake).toBeVisible();
+  });
+
   test("onboarding's level test says where the learner is and ends on reading alone when they can't listen", async ({
     noProgressUser,
     userWithoutProgress: page,
@@ -418,22 +476,23 @@ test.describe("Language practice in the plan", () => {
 
     const leave = testLeave(page);
 
-    for (const number of [1, 2, 3, 4]) {
-      // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-      await expect(testQuestion(page, number, 12)).toBeVisible();
-      // Stopping before a skill's questions are done would use no answer, so ✕ only leaves.
-      // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-      await expect(leave).not.toHaveAttribute("aria-haspopup");
+    await answerReading(page, [1]);
 
-      // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-      await page.getByRole("radio", { name: /^Right [ABC][12]$/u }).click();
-      // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-      await page.getByRole("button", { name: "Confirm" }).click();
-    }
+    await expect(testQuestion(page, 2, 12)).toBeVisible();
+
+    await leave.click();
+
+    await expect(page.getByRole("heading", { name: "Continue your test" })).toBeVisible();
+    await expect(page.getByText("Your answers are saved.")).toBeVisible();
+
+    await page.screenshot({ path: testInfo.outputPath("today-test-in-progress.png") });
+    await page.getByRole("link", { exact: true, name: "Continue" }).click();
+
+    await answerReading(page, [2, 3, 4]);
 
     await expect(testQuestion(page, 5, 12)).toBeVisible();
     await expect(leave).toHaveAttribute("aria-haspopup", "dialog");
-    await expect(page.getByRole("button", { name: "Can't listen now" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip listening for this test" })).toBeVisible();
 
     // A message that doesn't play leaves one way to try it again: the button that plays it.
     await page.route("**/v1/speech-clips", (route) => route.fulfill({ status: 503 }), { times: 1 });
@@ -462,7 +521,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect(testQuestion(page, 6, 12)).toBeVisible();
 
-    // "Can't listen now" silences a message that is still playing, before its answer is saved.
+    // "Skip listening for this test" silences a message that is still playing, before its answer is saved.
     await routeSpeechClips(page, { samples: LONG_CLIP_SAMPLES });
     await page.getByRole("button", { name: "Play the message" }).click();
     const stopAudio = page.getByRole("button", { name: "Stop the audio" });
@@ -470,34 +529,43 @@ test.describe("Language practice in the plan", () => {
     await expect(stopAudio).toBeVisible();
 
     await holdActionAnswer(page, `/start/${goal.id}`, {
-      start: () => page.getByRole("button", { name: "Can't listen now" }).click(),
+      start: () => page.getByRole("button", { name: "Skip listening for this test" }).click(),
       whileHeld: () => expect(stopAudio).toBeHidden(),
     });
 
-    await expect(page.getByRole("heading", { name: "Your English level" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Start at [ABC][12]/u })).toBeVisible();
 
-    await expect(
-      page.getByText("You can take the test again later, from your plan."),
-    ).toBeVisible();
+    await expect(page.getByText(/^Only reading was tested/u)).toBeVisible();
 
     await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeEnabled();
 
     await page.reload();
 
-    await expect(page.getByRole("heading", { name: "Your English level" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Start at [ABC][12]/u })).toBeVisible();
+
+    await expect(page.getByRole("definition").filter({ hasText: /^[ABC][12] · /u })).toBeVisible();
 
     await expect(
-      page.getByRole("listitem").filter({ hasText: /^Reading[ABC][12](?:–[ABC][12])?$/u }),
-    ).toBeVisible();
-
-    await expect(
-      page.getByRole("listitem").filter({ hasText: /^ListeningNot tested yet$/u }),
+      page.getByRole("definition").filter({ hasText: /^Not tested yet$/u }),
     ).toBeVisible();
 
     // This goal's plan has no lesson yet, so the result names none.
     await expect(page.getByText("Up next", { exact: true })).toBeHidden();
 
     await page.screenshot({ path: testInfo.outputPath("level-result-no-next-lesson.png") });
+
+    await leave.click();
+
+    await expect(page.getByRole("heading", { name: "Your test result is ready" })).toBeVisible();
+
+    await page.screenshot({ path: testInfo.outputPath("today-result-ready.png") });
+    await page.goto("/plan");
+
+    await expect(page.getByRole("heading", { name: "Your test result is ready" })).toBeVisible();
+
+    await page.getByRole("link", { name: "See your result" }).click();
+
+    await expect(page.getByRole("heading", { name: /^Start at [ABC][12]/u })).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
@@ -549,27 +617,22 @@ test.describe("Language practice in the plan", () => {
     await page.goto(`/start/${goal.id}`);
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 
-    for (const number of [1, 2, 3, 4]) {
-      // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-      await expect(testQuestion(page, number, 12)).toBeVisible();
-
-      // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-      await page.getByRole("radio", { name: /^Right [ABC][12]$/u }).click();
-      // oxlint-disable-next-line no-await-in-loop -- Questions come one at a time.
-      await page.getByRole("button", { name: "Confirm" }).click();
-    }
+    await answerReading(page, [1, 2, 3, 4]);
 
     await expect(testQuestion(page, 5, 12)).toBeVisible();
 
     await holdActionAnswer(page, `/start/${goal.id}`, {
       start: () => stopTest(page),
       whileHeld: async () => {
-        await expect(page.getByRole("button", { name: "Can't listen now" })).toBeDisabled();
+        await expect(
+          page.getByRole("button", { name: "Skip listening for this test" }),
+        ).toBeDisabled();
+
         await expect(page.getByRole("radio", { name: /^Right [ABC][12]$/u })).toBeDisabled();
       },
     });
 
-    await expect(page.getByRole("heading", { name: "Your English level" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Start at [ABC][12]/u })).toBeVisible();
 
     // The course result's row: the title, then "Up next", and no length, which this result doesn't have.
     await expect(

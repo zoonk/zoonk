@@ -239,7 +239,7 @@
     <string name="onboarding_language_test_did_not_understand">I didn\'t understand</string>
     <string name="onboarding_language_test_skip_question">Skip this question</string>
     <!-- Button on a listening question for a learner who can't play sound right now, such as on a bus. It ends the listening questions for this test. -->
-    <string name="onboarding_language_test_cant_listen">Can\'t listen now</string>
+    <string name="onboarding_language_test_cant_listen">Skip listening for this test</string>
     <string name="onboarding_language_test_audio_on_its_way">The voice message is on its way…</string>
     <string name="onboarding_language_test_play">Play the message</string>
     <string name="onboarding_language_test_play_again">Play the message again</string>
@@ -422,7 +422,7 @@
     <string name="onboarding_country_other">Another country</string>
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">where you live</string>
-    <string name="onboarding_test_question_progress">Question %1$d of %2$d</string>
+    <string name="onboarding_test_question_progress">Question %1$d of up to %2$d</string>
     <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
     <plurals name="onboarding_uploads_left">
         <item quantity="one">%1$s upload left</item>
