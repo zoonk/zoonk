@@ -58,6 +58,7 @@ import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -393,10 +394,9 @@ internal fun FirstQuestion(
     Column(modifier) {
         // Inside "Try a lesson" the card's own title says what this is.
         if (!secondary) {
-            LineWithIcon(
+            Eyebrow(
                 icon = if (screen.guess) R.drawable.ic_casino else R.drawable.ic_auto_awesome,
                 text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
-                style = MaterialTheme.typography.labelLarge,
             )
         }
 

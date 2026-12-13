@@ -31,6 +31,7 @@ import com.zoonk.android.app.openWebPage
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.theme.chip
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneOffset
@@ -79,6 +80,7 @@ fun SourcesChip(
         state = tooltip,
     ) {
         AssistChip(
+            shape = MaterialTheme.shapes.chip,
             onClick = { scope.launch { tooltip.show() } },
             label = {
                 Text(

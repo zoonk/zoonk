@@ -81,6 +81,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepChallengeContent.Variant
@@ -704,7 +705,7 @@ private fun ChallengeDebriefView(
                             } else {
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                             },
-                        shape = MaterialTheme.shapes.small,
+                        shape = MaterialTheme.shapes.chip,
                     ) {
                         Text(
                             names.fill(skill.name),

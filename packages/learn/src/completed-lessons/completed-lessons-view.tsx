@@ -136,7 +136,7 @@ export function GroupTabs({
         ) : (
           <span className="flex min-w-0 items-center gap-2">
             <GroupDot tone={tones.get(tab.key)} />
-            <span className="truncate">{tab.name}</span>
+            <span className={row ? "truncate" : "wrap-anywhere"}>{tab.name}</span>
           </span>
         )}
       </PageTab>

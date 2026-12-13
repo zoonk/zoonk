@@ -29,10 +29,10 @@ export function PageTabs({
     // The scrolling row keeps 8px under its tabs, which the margin gives back.
     <nav aria-label={label} className={cn("-mb-2", className)} {...props}>
       <HorizontalScroll
-        className={TAB_SCROLL_ROW_CLASS}
+        className={cn("@container [&>button]:bottom-2", TAB_SCROLL_ROW_CLASS)}
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
-        <HorizontalScrollContent as="ul" className={TAB_LIST_CLASS} data-tabs>
+        <HorizontalScrollContent as="ul" className={cn("items-center", TAB_LIST_CLASS)} data-tabs>
           {children}
         </HorizontalScrollContent>
       </HorizontalScroll>
@@ -86,10 +86,20 @@ export function PageTab({
   row?: boolean;
 }) {
   return (
-    <li className="scroll-mx-16" ref={current && !row ? revealTab : undefined}>
+    <li
+      className="scroll-mx-(--tab-edge) [--tab-edge:min(25cqi,max(64px,2.25rem))]"
+      ref={current && !row ? revealTab : undefined}
+    >
       <LearnLink
         aria-current={current ? "page" : undefined}
-        className={row ? TAB_ROW_CLASS : TAB_CLASS}
+        className={
+          row
+            ? TAB_ROW_CLASS
+            : cn(
+                TAB_CLASS,
+                "px-bleed h-auto min-h-7.5 max-w-[calc(100cqi-2*var(--tab-edge))] whitespace-normal",
+              )
+        }
         href={href}
         onNavigate={
           onSelect &&
@@ -105,7 +115,7 @@ export function PageTab({
       >
         {row ? <span className="truncate">{children}</span> : children}
         {count !== undefined && (
-          <span className={row ? TAB_ROW_COUNT_CLASS : "font-mono text-xs tabular-nums"}>
+          <span className={row ? TAB_ROW_COUNT_CLASS : "shrink-0 font-mono text-xs tabular-nums"}>
             {count}
           </span>
         )}

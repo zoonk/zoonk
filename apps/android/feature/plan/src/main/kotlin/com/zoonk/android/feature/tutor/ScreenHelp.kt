@@ -22,6 +22,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.theme.chip
 
 @Composable
 fun ScreenHelp(
@@ -44,9 +45,11 @@ fun ScreenHelp(
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             suggestions.take(SCREEN_SUGGESTIONS).forEach { suggestion ->
-                SuggestionChip(onClick = { onAsk(suggestion) }, label = { Text(suggestion.label) })
+                SuggestionChip(shape = MaterialTheme.shapes.chip, onClick = { onAsk(suggestion) }, label = { Text(suggestion.label) })
             }
-            SuggestionChip(onClick = { onAsk(null) }, label = { Text(stringResource(R.string.player_ask_something_else)) })
+            SuggestionChip(shape = MaterialTheme.shapes.chip, onClick = {
+                onAsk(null)
+            }, label = { Text(stringResource(R.string.player_ask_something_else)) })
         }
     }
 }
