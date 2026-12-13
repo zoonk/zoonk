@@ -118,7 +118,7 @@ struct CodeRunBar: View {
 
   /// Start over wraps under Run when the row can't hold both, as at the largest text sizes.
   var body: some View {
-    FlowLayout(spacing: 8) {
+    ButtonRow(spacing: 8, wraps: true) {
       if status == .failed {
         Button(action: retry) {
           Label {
