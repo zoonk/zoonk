@@ -73,7 +73,7 @@ private fun LessonCounts(effect: PathEffect) {
 /** Main's `useTopicNames`: the first few topics, then how many more; a change never lists every topic. */
 @Composable
 internal fun topicNames(topics: List<String>): String {
-    val named = topics.take(TOPICS_NAMED).map { "“${toTopicWords(it)}”" }
+    val named = topics.take(TOPICS_NAMED).map { stringResource(R.string.plan_topic_quoted, toTopicWords(it)) }
     val more = topics.size - named.size
     return if (more ==
         0

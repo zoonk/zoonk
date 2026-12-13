@@ -2,6 +2,7 @@
 
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
+import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { useStillMounted } from "../_utils/use-still-mounted";
@@ -23,7 +24,8 @@ export function useUndoChange({
   const { actions } = usePlanScreen();
   const editor = useReportEditorChange();
   const [isPending, startTransition] = useTransition();
-  const saveFailed = useChangeSaveFailed();
+  const t = useExtracted();
+  const undoFailed = useChangeSaveFailed(t("Couldn't undo. Try again."));
   const isMounted = useStillMounted();
   const request = useSharedRequest("undo", isPending);
   const [refusedId, setRefusedId] = useSharedState<string | null>("undoRefused", null);
@@ -43,7 +45,7 @@ export function useUndoChange({
         }
 
         if (reply !== "saved") {
-          saveFailed();
+          undoFailed();
           return;
         }
 

@@ -283,6 +283,7 @@
   "plan_tool_writing_setup_line_3": "2ba52f9f13e1239877525e7492d100080f0da23c90aae13e2f21040cd67efeca",
   "plan_tool_writing_setup_phase": "ee7f623890c48c02f350678617b5a4c8499838572299c308ea8fbca01f157e1e",
   "plan_tools_none": "e96b05c561e7569389ba06cce8c1b062f064adc96c807b2ea188ae30cb0d534d",
+  "plan_topic_quoted": "799791b301385b411cbf3652cbba4c38a4266f2cfc2f20a96ba153cd2a84f9d0",
   "plan_topics_studied": "89e5f087a3a8a05b5e4e50dbf99894a719dc9ae68f1c65b3eb9e2d99db01ac70",
   "plan_try_again": "b46975ecf35559a2aca2e1b0a6c7a852adbdb31040c92accd5813807ec7775ba",
   "plan_undo": "adba7f54b94d2f6e40b22509d74415b48dc62bd39836adc7dcbd9beebc1f6e4a",
@@ -558,6 +559,8 @@
     <plurals name="plan_change_relearn_topics">
         <item quantity="other">間違えた問題があったため、%1$sを学習計画に戻しました。</item>
     </plurals>
+    <!-- One topic title in a list of topics affected by a plan change -->
+    <string name="plan_topic_quoted">「%1$s」</string>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="other">%1$s、ほか%2$dトピック</item>
     </plurals>

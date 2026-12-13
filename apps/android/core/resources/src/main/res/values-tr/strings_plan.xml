@@ -283,6 +283,7 @@
   "plan_tool_writing_setup_line_3": "7f2dbb6d9e8c2790e10d00fc4778f3441fb3aa445cdd3dd4d95281511b35c13a",
   "plan_tool_writing_setup_phase": "3512ea16cb2a82d1b9c3c7a5806a9ee2f5c2f24c869f5473e87f16cc24714122",
   "plan_tools_none": "67a69cf1f31ba9c854ecd399557a38abab27734d24e1090dc96badf250dca757",
+  "plan_topic_quoted": "426ca6bd617584a523f32917a3a30f7a33d37b9a849290b4c644a908c2716e06",
   "plan_topics_studied": "e1a300fa446e01cda154edd09207bd1c4b5bc82b48bea23d161e46ad4144bf7b",
   "plan_try_again": "50e02d0d3e47d8caa6a659dc55954ac010d31d3325bb5159c45e4891d509fb84",
   "plan_undo": "28728aeba8c09e920c42f4047c90175c836be9d323cfdd4d0dd7e295ed0089f9",
@@ -580,6 +581,8 @@
         <item quantity="one">%1$s yeniden planında: bu konuyla ilgili bir soruyu yanlış cevapladın.</item>
         <item quantity="other">%1$s yeniden planında: bu konularla ilgili soruları yanlış cevapladın.</item>
     </plurals>
+    <!-- One topic title in a list of topics affected by a plan change -->
+    <string name="plan_topic_quoted">“%1$s”</string>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="one">%1$s ve %2$d konu daha</item>
         <item quantity="other">%1$s ve %2$d konu daha</item>

@@ -7224,6 +7224,7 @@ msgstr "메모리에서 삭제했어요"
 
 #: src/memory/memory-screen.tsx
 #: src/memory/memory-updated.tsx
+#: src/plan/use-undo-change.ts
 msgctxt "GGUKxA"
 msgid "Couldn't undo. Try again."
 msgstr "되돌리지 못했어요. 다시 시도해 보세요."
@@ -10341,6 +10342,12 @@ msgstr "{number, number}번 문제 (총 {total, number}문제)"
 msgctxt "HYkp5w"
 msgid "Up to {count, plural, one {# question} other {# questions}}"
 msgstr "최대 {count, plural, other {#개 문제}}"
+
+#. One topic title in a list of topics affected by a plan change
+#: src/plan-diff/change-names.ts
+msgctxt "eVrt5h"
+msgid "“{topic}”"
+msgstr "“{topic}”"
 
 #: src/plan-diff/change-names.ts
 msgctxt "v5V1P2"

@@ -23,7 +23,16 @@ export function useTopicNames() {
   const format = useFormatter();
 
   return (topics: readonly string[]): string => {
-    const named = topics.slice(0, TOPICS_NAMED).map((topic) => `“${toTopicWords(topic)}”`);
+    const named = topics
+      .slice(0, TOPICS_NAMED)
+      .map((topic) =>
+        t({
+          description: "One topic title in a list of topics affected by a plan change",
+          message: "“{topic}”",
+          values: { topic: toTopicWords(topic) },
+        }),
+      );
+
     const count = topics.length - named.length;
 
     return count === 0

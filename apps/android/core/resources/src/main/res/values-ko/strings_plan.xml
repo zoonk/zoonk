@@ -283,6 +283,7 @@
   "plan_tool_writing_setup_line_3": "9f607e10738db2881b6f4d4380c8fc8b87cb3de2ab22d2a07833beeada26e91c",
   "plan_tool_writing_setup_phase": "cba49cb9c47ccc9fedd34ce6b6ff94d47fc09953f9851b36d4e89e8f4d457ade",
   "plan_tools_none": "0764b3f85f4ca1bcfb6b947e1009667f3e43ae0e43771193537bafd39de5bd38",
+  "plan_topic_quoted": "28cd0d672508fe1172ac797ce876d4968fd617b91175b369782a538baec601f4",
   "plan_topics_studied": "41ab128686a7578a1dff0765314614db929ed3317dcedfce8ae30537b3b2d964",
   "plan_try_again": "dc98417b560732ae3b4bff210d071467cc7bc79f59550bc65c69a59fd1b80bae",
   "plan_undo": "c1b16070b19f787bde9d22305d8be221b30523ac460e4a0906012d38c14ff6f9",
@@ -558,6 +559,8 @@
     <plurals name="plan_change_relearn_topics">
         <item quantity="other">관련 문제를 틀려서 %1$s(이)가 계획에 다시 포함돼요.</item>
     </plurals>
+    <!-- One topic title in a list of topics affected by a plan change -->
+    <string name="plan_topic_quoted">“%1$s”</string>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="other">%1$s 외 주제 %2$d개</item>
     </plurals>

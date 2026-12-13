@@ -7224,6 +7224,7 @@ msgstr "メモリから削除しました"
 
 #: src/memory/memory-screen.tsx
 #: src/memory/memory-updated.tsx
+#: src/plan/use-undo-change.ts
 msgctxt "GGUKxA"
 msgid "Couldn't undo. Try again."
 msgstr "取り消せませんでした。もう一度お試しください。"
@@ -10341,6 +10342,12 @@ msgstr "{number, number}問目（全{total, number}問）"
 msgctxt "HYkp5w"
 msgid "Up to {count, plural, one {# question} other {# questions}}"
 msgstr "最大{count, plural, other {#問}}"
+
+#. One topic title in a list of topics affected by a plan change
+#: src/plan-diff/change-names.ts
+msgctxt "eVrt5h"
+msgid "“{topic}”"
+msgstr "「{topic}」"
 
 #: src/plan-diff/change-names.ts
 msgctxt "v5V1P2"

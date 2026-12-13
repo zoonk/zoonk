@@ -7224,6 +7224,7 @@ msgstr "Aus dem Gedächtnis entfernt"
 
 #: src/memory/memory-screen.tsx
 #: src/memory/memory-updated.tsx
+#: src/plan/use-undo-change.ts
 msgctxt "GGUKxA"
 msgid "Couldn't undo. Try again."
 msgstr "Das ließ sich nicht rückgängig machen. Versuch es noch einmal."
@@ -10341,6 +10342,12 @@ msgstr "Frage {number, number} von {total, number}"
 msgctxt "HYkp5w"
 msgid "Up to {count, plural, one {# question} other {# questions}}"
 msgstr "Bis zu {count, plural, one {# Frage} other {# Fragen}}"
+
+#. One topic title in a list of topics affected by a plan change
+#: src/plan-diff/change-names.ts
+msgctxt "eVrt5h"
+msgid "“{topic}”"
+msgstr "„{topic}“"
 
 #: src/plan-diff/change-names.ts
 msgctxt "v5V1P2"

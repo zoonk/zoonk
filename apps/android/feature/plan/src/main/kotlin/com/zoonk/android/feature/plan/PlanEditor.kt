@@ -76,6 +76,7 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FullScreenDialog
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -336,6 +337,13 @@ internal fun ColumnScope.PlanEditorBody(
             )
         }
     }
+    edits.latest?.let { latest ->
+        val message = Modifier.padding(start = SHEET_MARGIN, end = SHEET_MARGIN, bottom = 8.dp)
+        if (latest.undoFailed) {
+            InlineFailure(stringResource(R.string.memory_undo_retry), message, politeness = LiveRegionMode.Assertive)
+        }
+        if (latest.undoRefused) UndoRefusedText(message)
+    }
     EditorSettings(panel, edits) {
         PlanAimChoices(page, edits)
         PlanLanguageFocus(page, edits)
@@ -477,8 +485,6 @@ private fun LatestChange(latest: EditorChange) {
             return@Column
         }
         PlanChangeSummary(change = latest.change, icon = R.drawable.ic_tune)
-        if (latest.undoFailed) SaveFailedText()
-        if (latest.undoRefused) UndoRefusedText()
     }
 }
 
@@ -495,8 +501,7 @@ internal fun UndoRefusedText(modifier: Modifier = Modifier) {
 
 @Composable
 internal fun SaveFailedText(modifier: Modifier = Modifier) {
-    com.zoonk.android.ui.components
-        .InlineFailure(stringResource(R.string.plan_save_failed), modifier, politeness = LiveRegionMode.Assertive)
+    InlineFailure(stringResource(R.string.plan_save_failed), modifier, politeness = LiveRegionMode.Assertive)
 }
 
 /**

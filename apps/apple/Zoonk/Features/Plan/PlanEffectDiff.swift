@@ -111,7 +111,11 @@ struct PlanEffectDiff: View {
 
 /// Main's `useTopicNames`: a notice's item number ("12 Noções…") would read as a count.
 func planTopicList(_ names: [String], named: Int = 3) -> String {
-  let words = names.prefix(named).map { "“\(planTopicWords($0))”" }
+  let words = names.prefix(named).map {
+    String(
+      localized: "“\(planTopicWords($0))”", table: "Plan", locale: .appLanguage,
+      comment: "One topic title in a list of topics affected by a plan change")
+  }
 
   guard names.count > named else {
     return words.formatted(.list(type: .and))

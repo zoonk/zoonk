@@ -283,6 +283,7 @@
   "plan_tool_writing_setup_line_3": "df702ad94a01d42f83faa9a981e49aba764b04a45c7fc7af81447622b2a116a8",
   "plan_tool_writing_setup_phase": "b7aa98c73d4127af88fdbb9d1040f512beeae357eadbfcc686b97d7507fde9c9",
   "plan_tools_none": "b1afae11a23b4a6d8e8a249538fee7131a56d87b9a958b6cfb2a8bd4e1ce5112",
+  "plan_topic_quoted": "6cbd305d33d0e9bbdadd8672e95358765691703a6faa827f08359599898516ec",
   "plan_topics_studied": "45bf9fb34a9ebb4d2352efd142989f5fc90337dfa008460bae38e20530fe3576",
   "plan_try_again": "12b6f86f3f8819ae563ad4c374a7ba9da44991ec262de7754cc8f0f63b7c4218",
   "plan_undo": "c00af33b86f249aaa670a93bad21716ceb85700ebe2d0ade5cac154a91e7833d",
@@ -602,6 +603,8 @@
         <item quantity="many">Volvimos a incluir %1$s en tu plan: te equivocaste en preguntas sobre esos temas.</item>
         <item quantity="other">Volvimos a incluir %1$s en tu plan: te equivocaste en preguntas sobre esos temas.</item>
     </plurals>
+    <!-- One topic title in a list of topics affected by a plan change -->
+    <string name="plan_topic_quoted">“%1$s”</string>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="one">%1$s y %2$d tema más</item>
         <item quantity="many">%1$s y %2$d temas más</item>

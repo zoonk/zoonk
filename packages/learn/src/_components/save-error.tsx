@@ -82,12 +82,12 @@ export function useChangeSaveErrorMessage(): string {
 }
 
 /** A change that didn't save says so in the shared toast, so nothing under its control moves. */
-export function useChangeSaveFailed(): () => void {
+export function useChangeSaveFailed(detail?: string): () => void {
   const message = useChangeSaveErrorMessage();
 
   return () => {
     reportShownFailure("a change that didn't save");
-    showErrorToast(message);
+    showErrorToast(detail ?? message);
   };
 }
 

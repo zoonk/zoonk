@@ -19,6 +19,7 @@ struct AdjustPlanSheet: View {
   @State private var audience = PlanAudienceVisit()
   @State private var choosingTool: GoalPlan.Tool?
   @State private var changingBases = false
+  @State private var showsUndoNotice = false
   @State private var listHeight: CGFloat?
   @State private var picker: GoalPicker?
   @State private var scriptSave = VisitRequest<Bool>()
@@ -84,7 +85,11 @@ struct AdjustPlanSheet: View {
         {
           ToolbarItem(placement: .topBarLeading) {
             Button {
-              editor.run { await editor.undo() }
+              editor.run {
+                await editor.undo()
+                showsUndoNotice = editor.undoRefused || editor.failed
+                editor.failed = false
+              }
             } label: {
               Label {
                 Text("Undo", tableName: "Plan", comment: "Undoes the latest plan change")
@@ -103,6 +108,14 @@ struct AdjustPlanSheet: View {
         }
       }
       .saveFailedAlert(isPresented: failed)
+      .alert(
+        Text(
+          editor.undoRefused
+            ? UndoRefusedLine.message
+            : LocalizedStringResource("Couldn't undo. Try again.", table: "Settings")),
+        isPresented: $showsUndoNotice
+      ) {}
+      .reportsShownFailure(.change, when: showsUndoNotice && !editor.undoRefused)
     }
     .presentationDetents([listHeight.map { .height($0) } ?? .large])
     .sheet(item: $choosingTool) { tool in
@@ -231,10 +244,6 @@ struct PlanEditorLatestSection: View {
               .typeStyle(.body.weight(.semibold))
 
             PlanEffectDiff(effect: change.effect, title: sentence)
-          }
-
-          if editor.undoRefused {
-            UndoRefusedLine()
           }
         } else if let line = Self.line(of: latest) {
           Text(line)

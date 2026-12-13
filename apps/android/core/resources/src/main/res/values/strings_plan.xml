@@ -279,6 +279,8 @@
         <item quantity="one">%1$s is back in your plan: you missed a question on it.</item>
         <item quantity="other">%1$s are back in your plan: you missed questions on them.</item>
     </plurals>
+    <!-- One topic title in a list of topics affected by a plan change -->
+    <string name="plan_topic_quoted">“%1$s”</string>
     <plurals name="plan_change_names_and_more_topics">
         <item quantity="one">%1$s and %2$d more topic</item>
         <item quantity="other">%1$s and %2$d more topics</item>

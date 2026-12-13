@@ -7224,6 +7224,7 @@ msgstr "Bellekten kaldırıldı"
 
 #: src/memory/memory-screen.tsx
 #: src/memory/memory-updated.tsx
+#: src/plan/use-undo-change.ts
 msgctxt "GGUKxA"
 msgid "Couldn't undo. Try again."
 msgstr "Geri alınamadı. Tekrar dene."
@@ -10341,6 +10342,12 @@ msgstr "Soru {number, number} / {total, number}"
 msgctxt "HYkp5w"
 msgid "Up to {count, plural, one {# question} other {# questions}}"
 msgstr "En fazla {count, plural, one {# soru} other {# soru}}"
+
+#. One topic title in a list of topics affected by a plan change
+#: src/plan-diff/change-names.ts
+msgctxt "eVrt5h"
+msgid "“{topic}”"
+msgstr "“{topic}”"
 
 #: src/plan-diff/change-names.ts
 msgctxt "v5V1P2"
