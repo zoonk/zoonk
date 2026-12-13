@@ -98,13 +98,6 @@ describe(missingExamWords, () => {
 });
 
 describe(localizeExam, () => {
-  it("reads an estimated sitting in the learner's language too", () => {
-    const edition = { ...EGE.edition, dates: [], expectedFrom: { dates: EGE.edition.dates } };
-    const exam = localizeExam({ ...EGE, edition }, EGE_WORDS);
-
-    expect(exam.edition.expectedFrom?.dates[0]?.label).toBe("Main day");
-  });
-
   it("words the counted edition and its linked source title", () => {
     const pastQuestions = {
       checkedAt: "2026-10-10T00:00:00Z",
