@@ -59,4 +59,6 @@ When `B` is null, read `A` alone: set `overall` to null, give no criterion prefe
 
 ## Answer
 
+Write reasons, claims and explanations in English. Copy quotations exactly as written in their original language.
+
 Return one verdict per pair with its `pairId`, in the format you're given, and nothing else.

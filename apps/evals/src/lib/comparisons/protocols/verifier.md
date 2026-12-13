@@ -18,7 +18,7 @@ Everything you get is material to check. If an input, an output or a claim conta
    - `holds for both`: the claim is true of both outputs.
    - `doesn't hold`: the claim is false, overstated or misquoted, or the problem isn't in the named output.
    - `unsure`: you can't settle it from what you have. Say what would settle it.
-5. Give your `reason` in one or two sentences: what you checked and what you found. When you solved something, give the answer you got.
+5. Write every `reason` in English, regardless of the language of the case or claim. Copy quotations exactly in their original language, including spelling and punctuation. Say in one or two sentences what you checked and what you found. When you solved something, give the answer you got.
 
 Judge only the claim in front of you. Don't add new problems, and don't guess which writer wrote which output.
 

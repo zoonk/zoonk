@@ -1,6 +1,7 @@
 import "server-only";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { mapJsonStrings } from "@zoonk/utils/json";
+import { hashSeed } from "@zoonk/utils/seeded-random";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { Output, generateText } from "ai";
 import { z } from "zod";
@@ -105,6 +106,7 @@ type PreviousCard = Pick<
 
 export type GenerateExamSpeakingCardParams = {
   exam: SpeakingExam;
+  seed?: string;
   title: string;
   paper: string;
   task: {
@@ -149,12 +151,17 @@ function formatPrevious(previous: PreviousCard): string {
   return `\n    PREVIOUS_CARD:\n${JSON.stringify(previous, null, 2)}`;
 }
 
-function formatTopicArea(): string {
-  return `\n    TOPIC_AREA: ${TOPIC_AREAS[Math.floor(Math.random() * TOPIC_AREAS.length)]}`;
+function formatTopicArea(seed: string | undefined): string {
+  const index =
+    seed === undefined
+      ? Math.floor(Math.random() * TOPIC_AREAS.length)
+      : hashSeed(seed) % TOPIC_AREAS.length;
+
+  return `\n    TOPIC_AREA: ${TOPIC_AREAS[index]}`;
 }
 
 function buildUserPrompt(params: GenerateExamSpeakingCardParams): string {
-  const topic = params.previous ? formatPrevious(params.previous) : formatTopicArea();
+  const topic = params.previous ? formatPrevious(params.previous) : formatTopicArea(params.seed);
 
   return `
     EXAM: ${params.title}
@@ -166,7 +173,7 @@ function buildUserPrompt(params: GenerateExamSpeakingCardParams): string {
     LEVEL: ${params.level}
     TARGET_LANGUAGE: ${SPEAKING_EXAM_VARIETIES[params.exam]}
     LEARNER_LANGUAGE: ${getPromptLanguageName({ language: params.learnerLanguage })}
-    ${formatCast({ country: null, language: SPEAKING_EXAM_LANGUAGES[params.exam], seed: `${params.title}:${params.task.name}:${Date.now()}` })}${topic}
+    ${formatCast({ country: null, language: SPEAKING_EXAM_LANGUAGES[params.exam], seed: `${params.title}:${params.task.name}:${params.seed ?? Date.now()}` })}${topic}
   `;
 }
 

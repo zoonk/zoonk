@@ -1,4 +1,5 @@
 import path from "node:path";
+import { matchingControls } from "./controls";
 import { decisiveClaims } from "./decision";
 import { verifiedClaims } from "./evidence";
 import { hash } from "./identity";
@@ -79,11 +80,16 @@ async function verifyBatch(
     return null;
   }
 
-  const bank =
-    manifest.controls.pairs[Number.parseInt(id.slice(0, 6), 16) % manifest.controls.pairs.length];
+  const language = manifest.cases.find((item) => item.id === first.caseId)?.language;
+  const controls = language ? matchingControls({ controls: manifest.controls, language }) : [];
+  const bank = controls[Number.parseInt(id.slice(0, 6), 16) % controls.length];
 
   if (!bank) {
-    throw new Error("Missing control bank.");
+    process.stderr.write(
+      `Skipped verification for ${first.caseId}. Add a matching control (${language ?? "unknown language"}) and start a new comparison.\n`,
+    );
+
+    return null;
   }
 
   const { expected, pair: control } = verificationControls(bank, id);

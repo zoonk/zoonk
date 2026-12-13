@@ -29,7 +29,7 @@ export function decide(comparison: Comparison): Decision {
   const reads = acceptedReads(comparison);
   const cases = caseVotes(comparison, reads);
   const claims = verifiedClaims(comparison);
-  const readers = readerRecords(comparison, reads);
+  const readers = readerRecords({ cases, comparison, reads });
   const rows = deliveryTable(comparison, cases, claims);
   const { choice } = assess(comparison, cases, claims, rows);
 
@@ -83,6 +83,7 @@ export function decide(comparison: Comparison): Decision {
     replay: comparison.replay,
     rows: classified,
     ...choice,
+    outcome: choice.outcome === "owner review" ? "retain" : choice.outcome,
     reason: [choice.reason, ...runFailureReasons(comparison.manifest)].join(" "),
   });
 }
@@ -96,7 +97,12 @@ function runFailureReasons({ runsCompared }: Comparison["manifest"]) {
   return sides.flatMap((side) => {
     const counts = Map.groupBy(bySide.get(side) ?? [], (failure) => failure.reason);
     const reasons = [...counts].map(([reason, failures]) => `${failures.length} ${reason}`);
-    return reasons.length > 0 ? [`The ${side} had run failures (${reasons.join(", ")}).`] : [];
+
+    return reasons.length > 0
+      ? [
+          `The ${side === "incumbent" ? "current model" : "challenger"} had run failures (${reasons.join(", ")}).`,
+        ]
+      : [];
   });
 }
 
@@ -179,7 +185,10 @@ export function decisiveUnresolved(comparison: Comparison) {
     : [];
 }
 
-type Choice = Pick<Decision, "outcome" | "reason" | "reasonCode">;
+type Choice = Pick<Decision, "reason" | "reasonCode"> & {
+  outcome: Decision["outcome"] | "owner review";
+};
+
 type TableRow = Decision["rows"][number];
 
 export function uncheckedAnswerKeys({ manifest, checks }: Comparison) {
@@ -251,7 +260,10 @@ function assessReading({
 
   if (unresolved.some((item) => !canAdjudicate(manifest, item))) {
     return assessment(
-      result("insufficient evidence", "Some unresolved cases are awaiting qualified model reads."),
+      result(
+        "insufficient evidence",
+        "Resume eval:compare to collect the missing blind reads from qualified model readers.",
+      ),
       decisive,
       true,
     );
@@ -295,7 +307,10 @@ function assess(comparison: Comparison, cases: Cases, claims: Claims, rows: Deci
 
   if (incumbent.missingMatches > 0 && missingMatchMatters({ challengerFailed, manifest })) {
     return assessment(
-      result("insufficient evidence", "Some runs are missing a matched output."),
+      result(
+        "insufficient evidence",
+        "Some runs lack a pair. Use eval:comparison case to find the missing side and compare outputs generated with the same input and user prompt.",
+      ),
       hard,
     );
   }
@@ -308,9 +323,14 @@ function assess(comparison: Comparison, cases: Cases, claims: Claims, rows: Deci
     return assessment(open ?? result("retain", "The challenger failed a hard requirement."), hard);
   }
 
-  if (!rules || manifest.criteria.some((item) => !rules.criteria[item.id])) {
+  const missing = manifest.criteria.filter((item) => !rules?.criteria[item.id]);
+
+  if (!rules || missing.length > 0) {
     return assessment(
-      result("insufficient evidence", "Some criterion priorities are missing."),
+      result(
+        "insufficient evidence",
+        `Set comparison priorities for ${missing.map((item) => item.id).join(", ") || "this task"} and start a new comparison.`,
+      ),
       hard,
     );
   }
@@ -376,8 +396,8 @@ function assessEligibleChallenger({
     uncheckedKeys: unchecked,
   });
 
-  const decideWithinBounds = (votes: typeof preferences.best, deficit: string | undefined) =>
-    eligibleChoice({ challenger, deficit, incumbent, manifest, votes });
+  const decideWithinBounds = (votes: typeof preferences.best, quality: typeof trade.best) =>
+    eligibleChoice({ challenger, incumbent, manifest, quality, votes });
 
   const best = decideWithinBounds(preferences.best, trade.best);
   const worst = decideWithinBounds(preferences.worst, trade.worst);
@@ -387,8 +407,10 @@ function assessEligibleChallenger({
     return assessment(open, hard);
   }
 
-  if (best.outcome === "switch" && unchecked.length > 0) {
-    return assessment(result("insufficient evidence", "Some answer keys are unchecked."));
+  if (best.outcome !== "retain" && unchecked.length > 0) {
+    return assessment(
+      result("insufficient evidence", "Resume eval:compare to finish checking the answer keys."),
+    );
   }
 
   if (best.outcome !== worst.outcome) {
@@ -402,7 +424,7 @@ function assessEligibleChallenger({
     });
   }
 
-  if (best.outcome === "switch") {
+  if (best.outcome !== "retain") {
     return switchCoverage({ cases, manifest }) ?? assessment(best);
   }
 
@@ -413,7 +435,7 @@ function assessEligibleChallenger({
     return assessment(
       result(
         "retain",
-        "More cases prefer the incumbent. The open cases and claims can’t change the decision.",
+        "Readers preferred the current model in more cases. The open cases and claims can’t change the decision.",
       ),
     );
   }
@@ -468,15 +490,22 @@ function assessOpenTradeOrReads({
 }: {
   best: Choice;
   cases: Cases;
-  decideWithinBounds: (votes: (Direction | undefined)[], deficit: string | undefined) => Choice;
+  decideWithinBounds: (
+    votes: (Direction | undefined)[],
+    quality: ReturnType<typeof tradeBounds>["best"],
+  ) => Choice;
   manifest: Comparison["manifest"];
   preferences: ReturnType<typeof preferenceBounds>;
   trade: ReturnType<typeof tradeBounds>;
 }) {
-  const tradeMatters = decideWithinBounds(preferences.best, trade.worst).outcome !== best.outcome;
+  const readsMatter = decideWithinBounds(preferences.worst, trade.best).outcome !== best.outcome;
+
+  const tradeMatters =
+    !readsMatter || decideWithinBounds(preferences.best, trade.worst).outcome !== best.outcome;
+
   const decisive = tradeMatters ? trade.decisive : [];
 
-  if (decideWithinBounds(preferences.worst, trade.best).outcome !== best.outcome) {
+  if (readsMatter) {
     return assessReading({ cases, decisive, manifest });
   }
 
@@ -491,7 +520,7 @@ function assessOpenTradeOrReads({
   );
 }
 
-const preferenceReason = "More cases prefer the incumbent.";
+const preferenceReason = "Readers preferred the current model in more cases.";
 
 function meetsWaitTrade({
   challenger,
@@ -535,13 +564,13 @@ function lengthensUnbudgetedWait({
 
 function eligibleChoice({
   challenger,
-  deficit,
   incumbent,
+  quality,
   manifest,
   votes,
 }: {
   challenger: TableRow;
-  deficit: string | undefined;
+  quality: ReturnType<typeof tradeBounds>["best"];
   incumbent: TableRow;
   manifest: Comparison["manifest"];
   votes: (Direction | undefined)[];
@@ -554,21 +583,30 @@ function eligibleChoice({
   const savings = (incumbent.costPer1000 ?? 0) - (challenger.costPer1000 ?? 0);
   const seconds = (incumbent.p95 ?? 0) - (challenger.p95 ?? 0);
   const faster = meetsWaitTrade({ challenger, incumbent, manifest });
+  const currentWins = votes.filter((vote) => vote === "incumbent").length;
+  const challengerWins = votes.filter((vote) => vote === "challenger").length;
 
   if (
     (priorities.comparison?.preference === "canBlock" || savings === 0) &&
-    votes.filter((vote) => vote === "incumbent").length >
-      votes.filter((vote) => vote === "challenger").length
+    currentWins > challengerWins
   ) {
     return result("retain", preferenceReason);
   }
 
-  if (deficit) {
-    return result("retain", deficit);
+  if (quality.deficit) {
+    return result("retain", quality.deficit);
   }
 
   if (savings < 0 && !faster) {
-    return result("retain", "A pricier challenger needs owner judgment.");
+    if (challengerWins <= currentWins && !quality.improved) {
+      return result("retain", "The challenger costs more without a demonstrated quality gain.");
+    }
+
+    return {
+      outcome: "owner review",
+      reason:
+        "The challenger costs more. Only the owner can decide whether the quality gain is worth the extra cost.",
+    };
   }
 
   if (lengthensUnbudgetedWait({ faster, manifest, seconds })) {

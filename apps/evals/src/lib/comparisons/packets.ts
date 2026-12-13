@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import path from "node:path";
+import { matchingControls } from "./controls";
 import { hash, hashJson } from "./identity";
 import {
   type Attempt,
@@ -162,12 +163,12 @@ export function buildPackets(
         const repeated = repeatIncumbent ? incumbent : challenger;
         const repeatedSide = repeatIncumbent ? "incumbent" : "challenger";
 
-        const sameLanguage = selection.controls.pairs.filter(
-          (control) => control.input.language === testCase.language,
-        );
+        const sameLanguage = matchingControls({
+          controls: selection.controls,
+          language: testCase.language,
+        });
 
-        const bankEntries = sameLanguage.length > 0 ? sameLanguage : selection.controls.pairs;
-        const bank = bankEntries[controlIndex % bankEntries.length];
+        const bank = sameLanguage[controlIndex % sameLanguage.length];
 
         if (!bank) {
           throw new Error("Missing sealed control.");
