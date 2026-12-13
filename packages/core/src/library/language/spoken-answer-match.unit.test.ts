@@ -230,10 +230,51 @@ describe(matchSpokenAnswer, () => {
     });
 
     expect(match.words[0]).toStrictEqual({
-      heard: "what was",
+      heard: "What was",
       status: "different",
       text: "What's",
     });
+  });
+
+  it("quotes each aligned occurrence from the transcript, leaving omissions empty", () => {
+    const match = matchSpokenAnswer({
+      expected: "Lina und Lina sehen das Haus",
+      heard: "„Livia“, und LIVIA sehen Maus!",
+      language: "de",
+    });
+
+    expect(match.normalizedHeard).toBe("livia und livia sehen maus");
+
+    expect(match.words.map((word) => word.heard)).toStrictEqual([
+      "Livia",
+      null,
+      "LIVIA",
+      null,
+      null,
+      "Maus",
+    ]);
+  });
+
+  it.each([
+    ["Call Olivia!", "Call L’Éva!", "L’Éva"],
+    ["I won't", "I Can’t.", "Can’t"],
+    ["Spell A-B-C", "Spell A-X-C!", "A-X-C"],
+    ["Email me@example.com", "Email Me at Example dot ORG.", "Me at Example dot ORG"],
+  ])("quotes the original span when comparing %s", (expected, heard, quote) => {
+    const match = matchSpokenAnswer({ expected, heard, language: "en" });
+
+    expect(match.words.at(-1)?.heard).toBe(quote);
+  });
+
+  it("keeps the end of an unspaced word when its accent composes during comparison", () => {
+    const match = matchSpokenAnswer({
+      expected: "これは小さい",
+      heard: "これはハ\u3099ナナ！",
+      language: "ja",
+    });
+
+    expect(match.words[0]?.heard).toBe("これはハ\u3099ナナ");
+    expect(match.normalizedHeard).toBe("これはバナナ");
   });
 
   it("keeps accents, because they change words", () => {

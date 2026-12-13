@@ -1,4 +1,4 @@
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { answerWordSpans, normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { countWords } from "@zoonk/utils/string";
 import {
@@ -45,51 +45,107 @@ function toComparableScript({ language, text }: { language: string; text: string
   return CHINESE_SCRIPT_LANGUAGES.has(getBaseLanguage(language)) ? toSimplifiedChinese(text) : text;
 }
 
-function isLoneLetter(token: string): boolean {
-  return LONE_LETTER.test(token);
-}
-
 function splitSpelledOut(token: string): string[] {
   const parts = token.split("-");
 
   const isSpelledOut =
     parts.length > 1 &&
-    (parts.every((part) => isLoneLetter(part)) || parts.every((part) => DIGIT_GROUP.test(part)));
+    (parts.every((part) => LONE_LETTER.test(part)) ||
+      parts.every((part) => DIGIT_GROUP.test(part)));
 
   return isSpelledOut ? parts : [token];
 }
 
-function toTokens({ language, text }: { language: string; text: string }): string[] {
-  const normalized = expandContractions({
-    language,
-    text: normalizeTypedAnswer(toComparableScript({ language, text }), getBaseLanguage(language)),
-  });
+type Token = { value: string; start: number; end: number };
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+function sourceOffsets({ normalized, original }: { normalized: string; original: string }) {
+  if (original === normalized) {
+    return (offset: number) => offset;
+  }
+
+  const offsets = Array.from(graphemes.segment(original), ({ index }) => index);
+
+  const positions = new Map(
+    Array.from(graphemes.segment(normalized), ({ index }, i) => [index, offsets[i]] as const),
+  );
+
+  return (offset: number) => positions.get(offset) ?? original.length;
+}
+
+function wordTokens({
+  language,
+  normalized,
+  original,
+  start,
+}: {
+  language: string;
+  normalized: string;
+  original: string;
+  start: number;
+}): Token[] {
   const segmenter = getUnspacedSegmenter(language);
 
   if (segmenter) {
+    const source = sourceOffsets({ normalized, original });
+
     return [...segmenter.segment(normalized)]
       .filter((segment) => segment.isWordLike)
-      .map((segment) => segment.segment);
+      .map(({ index, segment }) => ({
+        end: start + source(index + segment.length),
+        start: start + source(index),
+        value: segment,
+      }));
   }
 
-  return normalized
+  const expanded = expandContractions({ language, text: normalized });
+
+  const parts = expanded
     .split(" ")
     .filter(Boolean)
     .flatMap((token) => splitSpelledOut(token));
+
+  if (parts.length > 1 && expanded === normalized) {
+    return Array.from(original.matchAll(/[^-]+/gu), (match, index) => ({
+      end: start + match.index + match[0].length,
+      start: start + match.index,
+      value: parts[index] ?? "",
+    }));
+  }
+
+  return parts.map((value) => ({ end: start + original.length, start, value }));
 }
 
-function getTokenSeparator(language: string): string {
-  return getUnspacedSegmenter(language) ? "" : " ";
+type TranscriptPart = { language: string; text: string; offset?: number };
+
+function toTokens({ language, text, offset = 0 }: TranscriptPart): Token[] {
+  const normalized = normalizeTypedAnswer(
+    toComparableScript({ language, text }),
+    getBaseLanguage(language),
+  ).split(" ");
+
+  const spans = answerWordSpans(text);
+
+  return normalized.flatMap((word, index) => {
+    const { start, end } = spans[index] ?? { end: text.length, start: 0 };
+
+    return wordTokens({
+      language,
+      normalized: word,
+      original: text.slice(start, end),
+      start: offset + start,
+    });
+  });
 }
 
-type ExpectedWord = { text: string; tokens: readonly string[] };
+type ExpectedWord = { text: string; tokens: readonly Token[] };
 
-function toWords({ language, text }: { language: string; text: string }): ExpectedWord[] {
-  return text
-    .split(/\s+/u)
-    .map((word) => ({ text: word, tokens: toTokens({ language, text: word }) }))
-    .filter((word) => word.tokens.length > 0);
+function toWords({ language, text, offset = 0 }: TranscriptPart): ExpectedWord[] {
+  return Array.from(text.matchAll(/\S+/gu), (match) => ({
+    text: match[0],
+    tokens: toTokens({ language, offset: offset + match.index, text: match[0] }),
+  })).filter((word) => word.tokens.length > 0);
 }
 
 function toEmailWords({
@@ -104,15 +160,20 @@ function toEmailWords({
   const addresses = getSpokenEmailSpans({
     reference,
     text,
-    toTokens: (part) => toTokens({ language, text: part }),
+    toTokens: (part) => toTokens({ language, text: part }).map((token) => token.value),
   });
 
-  const words = addresses.flatMap(({ address, start, token }, index) => [
-    ...toWords({ language, text: text.slice(addresses[index - 1]?.end ?? 0, start) }),
-    { text: address, tokens: [token] },
+  const preceding = (index: number, end: number) => {
+    const offset = addresses[index - 1]?.end ?? 0;
+    return toWords({ language, offset, text: text.slice(offset, end) });
+  };
+
+  const words = addresses.flatMap(({ address, start, end, token }, index) => [
+    ...preceding(index, start),
+    { text: address, tokens: [{ end, start, value: token }] },
   ]);
 
-  return [...words, ...toWords({ language, text: text.slice(addresses.at(-1)?.end ?? 0) })];
+  return [...words, ...preceding(addresses.length, text.length)];
 }
 
 type TokenOutcome = { heardIndex: number | null; matched: boolean };
@@ -147,29 +208,30 @@ function getTokenOutcomes({
 function toWordResult({
   heardTokens,
   outcomes,
-  separator,
+  transcript,
   word,
 }: {
-  heardTokens: readonly string[];
+  heardTokens: readonly Token[];
   outcomes: readonly TokenOutcome[];
-  separator: string;
+  transcript: string;
   word: ExpectedWord;
 }): SpokenWordResult {
   if (outcomes.every((outcome) => outcome.matched)) {
     return { heard: null, status: "correct", text: word.text };
   }
 
-  const heardIndexes = outcomes.flatMap((outcome) =>
-    outcome.heardIndex === null ? [] : [outcome.heardIndex],
-  );
+  const aligned = outcomes
+    .map(({ heardIndex }) => (heardIndex === null ? undefined : heardTokens[heardIndex]))
+    .filter((token) => token !== undefined);
 
-  if (heardIndexes.length === 0) {
+  const first = aligned[0];
+  const last = aligned.at(-1);
+
+  if (!first || !last) {
     return { heard: null, status: "missed", text: word.text };
   }
 
-  const heard = joinContractions(
-    heardTokens.slice(Math.min(...heardIndexes), Math.max(...heardIndexes) + 1).join(separator),
-  );
+  const heard = transcript.slice(first.start, last.end);
 
   return { heard, status: "different", text: word.text };
 }
@@ -200,12 +262,14 @@ function alignTokens({
     ? toEmailWords({ language, reference: expected, text: heard }).flatMap((word) => word.tokens)
     : toTokens({ language, text: heard });
 
+  const heardValues = heardTokens.map((token) => token.value);
+
   const outcomes = getTokenOutcomes({
-    expected: expectedWords.flatMap((word) => word.tokens),
-    heard: heardTokens,
+    expected: expectedWords.flatMap((word) => word.tokens).map((token) => token.value),
+    heard: heardValues,
   });
 
-  return { expectedWords, heardTokens, outcomes };
+  return { expectedWords, heardTokens, heardValues, outcomes };
 }
 
 export function matchSpokenAnswer({
@@ -217,9 +281,14 @@ export function matchSpokenAnswer({
   heard: string;
   language: string;
 }): SpokenAnswerMatch {
-  const { expectedWords, heardTokens, outcomes } = alignTokens({ expected, heard, language });
+  const { expectedWords, heardTokens, heardValues, outcomes } = alignTokens({
+    expected,
+    heard,
+    language,
+  });
+
   const offsets = getTokenOffsets(expectedWords);
-  const separator = getTokenSeparator(language);
+  const separator = getUnspacedSegmenter(language) ? "" : " ";
 
   const words = expectedWords.map((word, index) => {
     const offset = offsets[index] ?? 0;
@@ -227,7 +296,7 @@ export function matchSpokenAnswer({
     return toWordResult({
       heardTokens,
       outcomes: outcomes.slice(offset, offset + word.tokens.length),
-      separator,
+      transcript: heard,
       word,
     });
   });
@@ -236,7 +305,7 @@ export function matchSpokenAnswer({
 
   return {
     isCorrect: words.length > 0 && correctCount === words.length,
-    normalizedHeard: joinContractions(heardTokens.join(separator)),
+    normalizedHeard: joinContractions(heardValues.join(separator)),
     score: words.length === 0 ? 0 : correctCount / words.length,
     words,
   };

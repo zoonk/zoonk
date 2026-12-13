@@ -20,19 +20,33 @@ export type TypedAnswerMatch =
   | { kind: "exact" | "typo" | "rounded"; acceptedAnswer: string }
   | { kind: "none"; acceptedAnswer: null };
 
+function spaces(match: string): string {
+  return " ".repeat(match.length);
+}
+
+function separateWords(text: string): string {
+  return text
+    .replaceAll(APOSTROPHES, "'")
+    .replaceAll(DECIMAL_SEPARATOR, ".")
+    .replaceAll(SYMBOLS, spaces)
+    .replaceAll(STRAY_PERIOD, " ")
+    .replaceAll(LOOSE_CONNECTORS, spaces);
+}
+
+/** Offsets in the original answer, before casing and NFC can change its length. */
+export function answerWordSpans(text: string) {
+  return Array.from(separateWords(text).matchAll(/\S+/gu), ({ index, 0: word }) => ({
+    end: index + word.length,
+    start: index,
+  }));
+}
+
 /**
  * Accents stay because they change words in several languages ("e" and "é" in Portuguese), and a
  * decimal comma becomes a point so "1,5" and "1.5" match. `locale` sets the casing rules.
  */
 export function normalizeTypedAnswer(text: string, locale = "und"): string {
-  return text
-    .normalize("NFC")
-    .toLocaleLowerCase(locale)
-    .replaceAll(APOSTROPHES, "'")
-    .replaceAll(DECIMAL_SEPARATOR, ".")
-    .replaceAll(SYMBOLS, " ")
-    .replaceAll(STRAY_PERIOD, " ")
-    .replaceAll(LOOSE_CONNECTORS, " ")
+  return separateWords(text.normalize("NFC").toLocaleLowerCase(locale))
     .replaceAll(WHITESPACE, " ")
     .trim();
 }
