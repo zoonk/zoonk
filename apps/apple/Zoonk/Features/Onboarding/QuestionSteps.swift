@@ -48,7 +48,7 @@ struct QuestionStep: View {
         today: GoalDate.today(now: .now, timeZone: view.goal.timezone), onAnswer: onAnswer)
     case .followUps:
       FollowUpsQuestion(
-        subject: subject, questions: view.followUps,
+        draft: FollowUpDraft(goalID: view.goal.id), subject: subject, questions: view.followUps,
         initialAnswers: givenFollowUps ?? saved.followUps(view.followUps), onAnswer: onAnswer)
     case .examChoice:
       ExamChoiceQuestion(subject: subject, choices: view.examChoices, onAnswer: onAnswer)
@@ -1281,6 +1281,8 @@ func isoDay(_ date: Date) -> String {
 }
 
 private struct FollowUpsQuestion: View {
+  let draft: FollowUpDraft
+  let previous: String
   let subject: String
   let questions: [String]
   let onAnswer: ([String: Any]) -> Void
@@ -1288,13 +1290,15 @@ private struct FollowUpsQuestion: View {
   @State private var answers: [String]
 
   init(
-    subject: String, questions: [String], initialAnswers: [String],
+    draft: FollowUpDraft, subject: String, questions: [String], initialAnswers: [String],
     onAnswer: @escaping ([String: Any]) -> Void
   ) {
+    self.draft = draft
+    previous = initialAnswers.first ?? ""
     self.subject = subject
     self.questions = questions
     self.onAnswer = onAnswer
-    _answers = State(initialValue: initialAnswers)
+    _answers = State(initialValue: draft.opening(questions: questions, answers: initialAnswers))
   }
 
   @Environment(GoalSetupFlow.self) private var flow
@@ -1327,6 +1331,7 @@ private struct FollowUpsQuestion: View {
 
   private func advance(from index: Int) {
     if index + 1 < questions.count {
+      draft.keep(question: questions[index], previous: previous, answer: trimmed(answers[index]))
       flow.nextFollowUp()
     } else {
       onAnswer(["answers": answers.map(value), "question": "followUps"])

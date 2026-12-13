@@ -20,6 +20,23 @@ final class GoalSetupFlowTests: XCTestCase {
     }
   }
 
+  func testFinishLaterKeepsTheFirstFollowUpUntilItsOwnSave() {
+    let id = UUID().uuidString
+    let draft = FollowUpDraft(goalID: id)
+    defer { draft.clear() }
+    let questions = ["Which instrument?", "Which music?"]
+    let saved = ["Flute", "Jazz"]
+    draft.keep(question: questions[0], previous: saved[0], answer: "")
+    let reopened = FollowUpDraft(goalID: id)
+    XCTAssertEqual(reopened.opening(questions: questions, answers: saved), ["", "Jazz"])
+
+    reopened.keep(question: questions[0], previous: saved[0], answer: "Oboe")
+    draft.saved("")
+    XCTAssertEqual(reopened.opening(questions: questions, answers: saved), ["Oboe", "Jazz"])
+    reopened.saved("Oboe")
+    XCTAssertEqual(draft.opening(questions: questions, answers: saved), saved)
+  }
+
   func testBackVisitsEachFollowUpWithoutQueuingAnotherAnswer() async throws {
     let server = HeldAnswers()
     let steps: [Step] = [.followUps, .studies]

@@ -20,6 +20,7 @@ import {
   isStepScreen,
   isWaitingForAnswers,
 } from "./_utils/answered-step";
+import { followUpDraft } from "./_utils/follow-up-draft";
 import { AnswersWait, getStepFailure } from "./answers-wait";
 import {
   type InitialTest,
@@ -204,6 +205,10 @@ function useStartOver({
       if (error) {
         setFailed(true);
         return;
+      }
+
+      for (const goalId of goalIds) {
+        followUpDraft(goalId).clear();
       }
 
       navigation.toStart();

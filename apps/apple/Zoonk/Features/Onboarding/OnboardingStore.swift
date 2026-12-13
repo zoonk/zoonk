@@ -304,6 +304,9 @@ final class OnboardingStore {
       try await api.answer(answer, goalID: goalID, token: identity.bearerToken)
     }
 
+    if case .PathOnboardingAnswerInputFollowUps(let pair) = answer, pair.answers.count > 1 {
+      FollowUpDraft(goalID: goalID).saved(pair.answers[0] ?? "")
+    }
     onboarding(goalID: updated.goal.id).update { _ in updated }
     return updated
   }
@@ -361,6 +364,7 @@ final class OnboardingStore {
         try await group.waitForAll()
       }
     }
+    for goalID in goalIDs { FollowUpDraft(goalID: goalID).clear() }
   }
 
   /// A new resource on each call, for the screen that opens on it to keep for one visit: the next

@@ -17,6 +17,7 @@ import {
   retryAnswers,
   saveAnswer,
 } from "./_utils/answered-step";
+import { followUpDraft } from "./_utils/follow-up-draft";
 import {
   type OnboardingActions,
   type OnboardingAnswer,
@@ -80,6 +81,10 @@ export function useAnswerQueue({
       }
 
       if (outcome?.status === "saved") {
+        if (answer.input.question === "followUps" && answer.input.answers.length > 1) {
+          followUpDraft(goalId).saved(answer.input.answers[0] ?? "");
+        }
+
         // "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal's page.
         if (outcome.onboarding.goal.id !== goalId && !leaveRequested.current) {
           navigation.replaceSteps(outcome.onboarding.goal.id);

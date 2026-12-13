@@ -16,6 +16,43 @@ struct SetupReply: Equatable, Sendable {
   }
 }
 
+/// The first answer has its own Continue, but the pair goes to the server together.
+struct FollowUpDraft {
+  private let key: String
+
+  init(goalID: String) {
+    key = "onboarding.follow-up.\(goalID)"
+  }
+
+  func keep(question: String, previous: String, answer: String) {
+    UserDefaults.standard.set(
+      ["question": question, "previous": previous, "answer": answer], forKey: key)
+  }
+
+  func opening(questions: [String], answers: [String]) -> [String] {
+    guard questions.count > 1, answers.count == questions.count,
+      let draft = UserDefaults.standard.dictionary(forKey: key),
+      draft["question"] as? String == questions.first,
+      draft["previous"] as? String == answers.first,
+      let answer = draft["answer"] as? String
+    else { return answers }
+
+    var opened = answers
+    opened[0] = answer
+    return opened
+  }
+
+  func saved(_ answer: String) {
+    if UserDefaults.standard.dictionary(forKey: key)?["answer"] as? String == answer {
+      clear()
+    }
+  }
+
+  func clear() {
+    UserDefaults.standard.removeObject(forKey: key)
+  }
+}
+
 /// Setup's answers and where the learner is, above the step screens so a fold or a rotation never
 /// loses an answer. Answers go out one at a time, oldest first, each with a deadline.
 @MainActor

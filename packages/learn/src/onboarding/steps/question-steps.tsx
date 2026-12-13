@@ -1,9 +1,11 @@
 "use client";
 
 import { type OnboardingPurpose } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type FlowState } from "../_utils/answered-step";
+import { followUpDraft } from "../_utils/follow-up-draft";
 import { type Choice, ChoiceList } from "../choice-list";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { type LevelChoice, LevelChoiceList, toLevelAnswer } from "./level-choices";
@@ -157,7 +159,7 @@ export function TextStep({
   );
 }
 
-export type FollowUpPage = { index: number; next: () => void };
+export type FollowUpPage = { goalId: string; index: number; next: () => void };
 
 export function useFollowUpPage({ current, history, view }: FlowState, leave: () => void) {
   const [position, setPosition] = useState(0);
@@ -177,7 +179,7 @@ export function useFollowUpPage({ current, history, view }: FlowState, leave: ()
 
   return {
     back: index > 0 || previous ? back : undefined,
-    page: { index, next: () => setPosition(index + 1) },
+    page: { goalId: view.goal.id, index, next: () => setPosition(index + 1) },
     previousQuestion: view.followUps[index - 1],
     screen: current === "followUps" ? `followUps-${index}` : current,
   };
@@ -192,7 +194,16 @@ export function FollowUpsStep({
   subject,
 }: StepProps & { initialAnswers: string[]; page: FollowUpPage; questions: string[] }) {
   const t = useExtracted();
-  const [answers, setAnswers] = useState(initialAnswers);
+  const draft = followUpDraft(page.goalId);
+
+  const first = useBrowserValue(
+    () =>
+      questions.length > 1 ? draft.read(questions[0] ?? subject, initialAnswers[0] ?? "") : null,
+    () => null,
+  );
+
+  const [edited, setEdited] = useState<string[] | null>(null);
+  const answers = edited ?? (first === null ? initialAnswers : initialAnswers.with(0, first));
   const { index } = page;
   const question = questions[index] ?? subject;
   const answer = answers[index] ?? "";
@@ -201,7 +212,8 @@ export function FollowUpsStep({
     const updated = answers.with(index, value);
 
     if (index + 1 < questions.length) {
-      setAnswers(updated);
+      draft.keep(question, initialAnswers[index] ?? "", value.trim());
+      setEdited(updated);
       page.next();
       return;
     }
@@ -222,7 +234,7 @@ export function FollowUpsStep({
       <TextField
         hideLabel
         label={question}
-        onChange={(value) => setAnswers((current) => current.with(index, value))}
+        onChange={(value) => setEdited(answers.with(index, value))}
         placeholder={t("Your answer")}
         value={answer}
       />
