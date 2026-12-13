@@ -119,7 +119,7 @@ export function StudyNextSuggestion({
       <SlotContent everyWidth={Boolean(offer)}>
         {level && <NextLevelChip />}
         <SuggestionHeader>{title}</SuggestionHeader>
-        {level && (
+        {level && !(level.kind === "level" && level.field) && (
           <SuggestionDescription>
             {t({
               description:

@@ -78,7 +78,7 @@ internal fun StudyNextSuggestion(
     ) {
         if (level != null) StageChip(stringResource(R.string.story_next_level))
         SuggestionHeader(title)
-        if (level != null) SuggestionDescription(stringResource(R.string.story_next_level_line))
+        if (level != null && level.courses.isEmpty()) SuggestionDescription(stringResource(R.string.story_next_level_line))
         if (offer != null) {
             val links = slot.links.closing(close)
             NextCourseRows(offer) { links.course(it.courseId.toString()) }

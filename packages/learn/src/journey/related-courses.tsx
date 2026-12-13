@@ -15,6 +15,14 @@ import {
 
 type CourseLink = Extract<NextLevelOffer, { kind: "related" }>["courses"][number];
 
+export function getOfferedCourses(offer: NextLevelOffer | null): CourseLink[] {
+  if (offer?.kind === "related") {
+    return offer.courses;
+  }
+
+  return offer?.kind === "level" && offer.field ? [offer.field] : [];
+}
+
 export function RelatedCourses({
   courseHref,
   offer,
@@ -24,9 +32,7 @@ export function RelatedCourses({
 }) {
   const t = useExtracted();
 
-  const field = offer?.kind === "level" ? offer.field : null;
-  const related = offer?.kind === "related" ? offer.courses : [];
-  const courses = field ? [field] : related;
+  const courses = getOfferedCourses(offer);
 
   if (courses.length === 0) {
     return null;
@@ -44,7 +50,9 @@ export function RelatedCourses({
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{course.title}</ListRowTitle>
-              {field && <ListRowDescription>{t("See the full course")}</ListRowDescription>}
+              {offer?.kind === "level" && (
+                <ListRowDescription>{t("See the full course")}</ListRowDescription>
+              )}
             </ListRowContent>
           </ListRowLink>
         ))}

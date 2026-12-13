@@ -1,3 +1,4 @@
+import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { type Course, type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readStoredUnderstanding } from "./_utils/goal-content-country";
@@ -9,14 +10,25 @@ export type GoalBreadth = (typeof GOAL_BREADTHS)[number];
 
 export type GoalReading = Pick<Goal, "subjectIsDiscipline"> & { breadth?: GoalBreadth };
 
+const PURPOSES = ["overview", "deep", "work", "careerChange", "refresh"] as const;
+
+export function readGoalPurpose(value: unknown) {
+  return PURPOSES.find((purpose) => purpose === value);
+}
+
 export function isWiderField(
-  goal: Pick<Goal, "details" | "kind">,
+  goal: Pick<Goal, "details" | "kind" | "productId">,
   course: Pick<Course, "format" | "targetLanguage" | "visibility">,
 ): boolean {
   return (
     goal.kind === "learn" &&
+    goal.productId === null &&
     isJsonObject(goal.details) &&
-    goal.details.breadth === "bounded" &&
+    buildsBoundedPath({
+      breadth: readBreadth(goal.details.breadth),
+      goalKind: goal.kind,
+      purpose: readGoalPurpose(goal.details.purpose),
+    }) &&
     course.visibility === "public" &&
     !course.targetLanguage &&
     ["coding", "core", "instrument", "practical"].includes(course.format)

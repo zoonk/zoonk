@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { productFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -83,6 +84,26 @@ describe(loadNextLevelOffer, () => {
 
     await expect(loadNextLevelOffer(goal.id)).resolves.toBeNull();
     await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
+  });
+
+  it("resumes a whole product or career plan even when the original ask sounded narrow", async () => {
+    const { course, goal, organization } = await finishedGoal();
+    const product = await productFixture({ organizationId: organization.id });
+    const details = { breadth: "bounded" };
+
+    await prisma.course.update({ data: { isPublished: true }, where: { id: course.id } });
+    await prisma.goal.update({ data: { details, productId: product.id }, where: { id: goal.id } });
+
+    await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
+    await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
+
+    await prisma.goal.update({
+      data: { details: { ...details, purpose: "careerChange" }, productId: null },
+      where: { id: goal.id },
+    });
+
+    await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
+    await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
   });
 
   it("offers the whole field beside the question on Plan, Today and the last lesson", async () => {

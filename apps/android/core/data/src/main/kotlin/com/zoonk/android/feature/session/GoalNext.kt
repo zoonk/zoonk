@@ -75,6 +75,7 @@ data class ExamSoon(
 /** Where a finished goal can go on. */
 @Immutable
 sealed interface NextLevel {
+    val courses: List<NextLevelCourse> get() = emptyList()
     val goalId: UUID
 
     data class Level(
@@ -82,7 +83,9 @@ sealed interface NextLevel {
         val title: String,
         val startedGoalId: UUID?,
         val field: NextLevelCourse? = null,
-    ) : NextLevel
+    ) : NextLevel {
+        override val courses: List<NextLevelCourse> get() = listOfNotNull(this.field)
+    }
 
     data class Aim(
         override val goalId: UUID,
@@ -92,7 +95,7 @@ sealed interface NextLevel {
 
     data class Related(
         override val goalId: UUID,
-        val courses: List<NextLevelCourse>,
+        override val courses: List<NextLevelCourse>,
     ) : NextLevel
 }
 

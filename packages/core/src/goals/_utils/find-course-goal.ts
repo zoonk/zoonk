@@ -23,6 +23,7 @@ export async function getCourseGoalIds(db: TransactionClient, userId: string) {
       id: true,
       kind: true,
       primaryCourse: membership,
+      productId: true,
       sourceCourse: membership,
     },
     where: {

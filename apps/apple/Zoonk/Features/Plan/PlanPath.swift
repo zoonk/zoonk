@@ -66,7 +66,9 @@ struct PlanPathSection: View {
 
     PlanPathRows(context: context)
 
-    if let course {
+    if let course,
+      context.plan.next?.courses.contains(where: { $0.courseId == course.courseId }) != true
+    {
       PageLink(route: .course(courseId: course.courseId, title: course.title)) {
         PlanPathLink(systemImage: "books.vertical") {
           Text(

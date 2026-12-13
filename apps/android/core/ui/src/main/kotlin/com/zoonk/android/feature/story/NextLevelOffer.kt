@@ -48,7 +48,7 @@ fun NextLevelOffer(
         is NextLevel.Level -> {
             StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
             StageTitle(offer.title)
-            StageText(stringResource(R.string.story_next_level_line))
+            if (offer.field == null) StageText(stringResource(R.string.story_next_level_line))
         }
 
         is NextLevel.Aim -> {
@@ -70,12 +70,7 @@ fun NextCourseRows(
     modifier: Modifier = Modifier,
     onCourse: (NextLevelCourse) -> Unit,
 ) {
-    val courses =
-        when (offer) {
-            is NextLevel.Level -> listOfNotNull(offer.field)
-            is NextLevel.Related -> offer.courses
-            is NextLevel.Aim -> emptyList()
-        }
+    val courses = offer.courses
     if (courses.isEmpty()) return
     Column(modifier.fillMaxWidth().bleed(LIST_ITEM_INSET)) {
         courses.forEachIndexed { index, course ->
@@ -83,7 +78,7 @@ fun NextCourseRows(
             ListRow(
                 headline = { Text(course.title) },
                 onClick = { onCourse(course) },
-                leading = { MarkIcon(R.drawable.ic_menu_book) },
+                leading = { MarkIcon(R.drawable.ic_library) },
                 supporting = if (offer is NextLevel.Level) ({ Text(stringResource(R.string.plan_full_course)) }) else null,
             )
         }

@@ -37,7 +37,7 @@ export async function loadPlanCourse({
   goal,
   items,
 }: {
-  goal: Pick<Goal, "details" | "kind" | "primaryCourseId" | "userId">;
+  goal: Pick<Goal, "details" | "kind" | "primaryCourseId" | "productId" | "userId">;
   items: readonly CourseItem[];
 }) {
   if (!goal.primaryCourseId) {

@@ -695,7 +695,7 @@ private struct PlanFinishedSlot: View {
 
     SuggestionHeader(Text(planFinishedTitle(context.plan.next)))
 
-    if level != nil {
+    if let level, level.courses.isEmpty {
       SuggestionDescription(
         Text(
           "Starts where you finished.", tableName: "Plan",
@@ -711,7 +711,7 @@ private struct PlanFinishedSlot: View {
 
     SuggestionActions {
       if let level {
-        BusyButton(isBusy: start.isWorking, icon: .play) {
+        BusyButton(isBusy: start.isWorking) {
           keepGoing(level)
         } label: {
           Text(

@@ -64,9 +64,10 @@ struct NextLevelStage: View {
         "Next level", tableName: "Session",
         comment: "Over the title of an offer to study the next level of a finished goal."),
       title: title,
-      line: String(
-        localized: "Starts where you finished.", table: "Session",
-        comment: "Under the title of an offer to study the next level of a finished goal."))
+      line: offer.courses.isEmpty
+        ? String(
+          localized: "Starts where you finished.", table: "Session",
+          comment: "Under the title of an offer to study the next level of a finished goal.") : nil)
   }
 }
 
