@@ -8,8 +8,6 @@
 @import "./shimmer.css";
 @import "tw-animate-css";
 
-@plugin "@tailwindcss/typography";
-
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
     @slot;
@@ -503,13 +501,6 @@
     --viz-step-4: oklch(0.75 0.105 182);
     --viz-step-5: oklch(0.87 0.1 182);
     --belt-black: var(--color-neutral-700);
-  }
-}
-
-[data-code-visual] span[style] {
-  @variant dark {
-    color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
   }
 }
 
