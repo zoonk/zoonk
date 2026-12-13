@@ -29,7 +29,8 @@ enum AppRoute: Hashable, Identifiable {
   /// started with its run, so the lesson opens before its block exists.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
-    activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil)
+    activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil,
+    firstAnswer: String? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   case pattern(patternId: String)

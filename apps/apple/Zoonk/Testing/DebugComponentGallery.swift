@@ -828,6 +828,8 @@
     }
     func listCourseChapters(courseID: String) async throws -> [CourseChapter] { [] }
     func listChapterLessons(_ key: CatalogChapterKey) async throws -> [CourseLesson] { [] }
+    func lessonStarted(lessonID: String, token: String) async throws -> Bool { false }
+
     func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson {
       throw APIError.notFound
     }

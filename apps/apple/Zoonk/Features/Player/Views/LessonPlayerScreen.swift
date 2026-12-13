@@ -83,6 +83,7 @@ struct LessonPlayerScreen: View {
   var activated = false
   var blockId: String?
   var stop: StopRequest?
+  var firstAnswer: String?
   var host: LessonHost?
   var ending: LessonEndSlot?
   @Environment(AppRouter.self) private var router
@@ -104,7 +105,7 @@ struct LessonPlayerScreen: View {
 
     return LessonPlayerStore(
       lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog,
-      activated: activated,
+      firstAnswer: firstAnswer, activated: activated,
       api: player.api, cache: player.cache, preferences: player.preferences,
       saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
       lessonResource: player.lesson(id: lessonId, hostedAs: host),
@@ -351,10 +352,8 @@ private struct LessonPlayerContent: View {
       LessonUnavailableView(refusal: .notFound, retry: {})
         .lonePage()
     case .sessionRequired(let outline):
-      LessonGuestGateView(outline: outline) {
-        Task { await store.load() }
-      }
-      .lonePage()
+      LessonGuestGateView(outline: outline)
+        .lonePage()
     case .waiting(let outline, let writing):
       LessonWaitingView(
         outline: outline, kind: LessonWaitWords(store.writingKind), writing: writing,

@@ -115,7 +115,11 @@ final class CourseCatalogStoreTests: XCTestCase {
 
   func testCourseDetailOffersTheLessonTheCoursePicksToTry() async {
     var course = Course.testFixture
-    course.tryLessonID = CourseLesson.testFixture.id
+    course.tryLesson = CatalogTryLesson(
+      chapterTitle: "Stocks", lessonId: CourseLesson.testFixture.id, number: 2,
+      screen: .init(
+        context: nil, guess: true, options: [.init(id: "a", text: "A share")],
+        question: "What do you own?"))
     let api = CourseCatalogAPIStub(
       chapterResults: [.success([.testFixture])],
       courseResults: [.success(course)])
@@ -259,6 +263,8 @@ private actor CourseCatalogAPIStub: CourseCatalogAPIClient {
     try takeFirstResult(from: &chapterResults).get()
   }
 
+  func lessonStarted(lessonID: String, token: String) async throws -> Bool { false }
+
   func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson {
     throw APIError.notFound
   }
@@ -344,6 +350,8 @@ private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
   func listCourseChapters(courseID: String) async throws -> [CourseChapter] {
     throw APIError.unavailable
   }
+
+  func lessonStarted(lessonID: String, token: String) async throws -> Bool { false }
 
   func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson {
     throw APIError.notFound

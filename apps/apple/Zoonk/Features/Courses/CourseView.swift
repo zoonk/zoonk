@@ -54,15 +54,16 @@ private struct CourseLandingList: View {
   var body: some View {
     PaneSplit {
       ZoonkList {
-        pitch
+        pitch(beside: true)
       }
     } secondary: {
       ZoonkList {
+        preview
         contents
       }
     } single: {
       ZoonkList {
-        pitch
+        pitch(beside: false)
         contents
       }
     }
@@ -70,12 +71,21 @@ private struct CourseLandingList: View {
   }
 
   @ViewBuilder
-  private var pitch: some View {
+  private var preview: some View {
+    if let lesson = detail.course.tryLesson {
+      TryLessonSection(lesson: lesson)
+    }
+  }
+
+  @ViewBuilder
+  private func pitch(beside: Bool) -> some View {
     if let edition = detail.course.edition(in: catalog.language) {
       EditionNotice(edition: edition)
     }
 
-    CourseHeroSection(detail: detail, goal: goal)
+    CourseHeroSection(detail: detail, goal: goal, beside: beside)
+
+    if !beside { preview }
 
     if !detail.course.isExam {
       CoursePlanSections(detail: detail)
@@ -136,6 +146,7 @@ private struct CourseHeroSection: View {
 
   let detail: CourseDetail
   let goal: LearnerGoal?
+  let beside: Bool
 
   var body: some View {
     Section {
@@ -163,7 +174,8 @@ private struct CourseHeroSection: View {
         PlanLine(start: detail.course.isExam ? .examCourse : .course)
 
         CatalogStartActions(
-          courseID: detail.course.id, goal: goal, tryLessonID: detail.course.tryLessonID
+          courseID: detail.course.id, goal: goal,
+          tryLessonID: beside ? nil : detail.course.tryLesson?.lessonId
         )
         .padding(.top, 4)
       }
@@ -322,7 +334,7 @@ private struct CourseClosingSection: View {
       ) {
         EmptyView()
       } start: {
-        CatalogStartActions(courseID: courseID, goal: goal, tryLessonID: nil)
+        CatalogStartActions(courseID: courseID, goal: goal)
       }
     } else {
       CatalogClosing(
@@ -333,7 +345,7 @@ private struct CourseClosingSection: View {
           "A few quick questions, then your plan and your first lesson.", tableName: "Courses",
           comment: "Under a course page's last call")
       } start: {
-        CatalogStartActions(courseID: courseID, goal: goal, tryLessonID: nil)
+        CatalogStartActions(courseID: courseID, goal: goal)
       }
     }
   }

@@ -10,7 +10,7 @@ final class LessonPlayerStore {
     case loading
     case failed
     case notFound
-    case sessionRequired(LessonOutline)
+    case sessionRequired(LessonOutline?)
     /// The screens are being written, or wait for the learner to ask for them.
     case waiting(LessonOutline, LessonWriting)
     case playing
@@ -70,6 +70,7 @@ final class LessonPlayerStore {
   /// main's catalog answer, and a guest's lesson ends with "Build my plan". Opened anywhere else in
   /// the app, a guest's lesson ends as a learner's.
   private let fromCatalog: Bool
+  private var firstAnswer: String?
   private(set) var screen = Screen.loading
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
   private(set) var writingKind = GenerationWait.Kind.lesson
@@ -203,7 +204,7 @@ final class LessonPlayerStore {
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
-    activated: Bool = false, api: LessonPlayerAPI,
+    firstAnswer: String? = nil, activated: Bool = false, api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
@@ -228,6 +229,7 @@ final class LessonPlayerStore {
     self.opensStop = opensStop
     self.opensElsewhere = opensElsewhere
     self.fromCatalog = fromCatalog
+    self.firstAnswer = firstAnswer
     self.activated = activated
     self.api = api
     self.cache = cache
@@ -306,9 +308,17 @@ final class LessonPlayerStore {
   func load(refresh: Bool = false) async {
     let identity = session.authenticatedSession
 
+    if fromCatalog, case .signedOut(sessionEnded: false) = session.state, self.identity == nil {
+      screen = .sessionRequired(nil)
+      return
+    }
+
     // Another session's answers are never sent with this one's.
     if identity != self.identity {
-      if self.identity != nil { activated = false }
+      if self.identity != nil {
+        activated = false
+        firstAnswer = nil
+      }
       held = []
       heldOnDevice = nil
       clock = nil
@@ -387,7 +397,11 @@ final class LessonPlayerStore {
     var state = LessonPlayerState(
       lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
-    state.resume(from: lesson.resume)
+    let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
+    state.resume(from: known)
+    if let firstAnswer {
+      state.pickFirst(firstAnswer)
+    }
     leaveOutSpeaking(&state, opening: true)
     self.state = state
     works = [:]
@@ -1081,7 +1095,7 @@ final class LessonPlayerStore {
         .onboardingProgressed(.firstAnswer(goalID: goalID, lessonID: lessonId), at: .now))
     }
 
-    if step.kind == .hook || (fromCatalog && state.position == 0) {
+    if step.kind == .hook || (fromCatalog && firstAnswer == nil && state.position == 0) {
       UsageAnalytics.track(.hookAnswered(lessonID: state.lessonId))
     }
 
@@ -1132,7 +1146,7 @@ final class LessonPlayerStore {
 
     let api = api
     let usedHelp = state.helped.contains(step.id)
-    let checked = await write { token in
+    let checked = await write(invalidating: [.lessonProgress(lessonId)]) { token in
       try await api.checkStep(
         stepId: step.id, answer: answer, attemptId: attemptId, durationMs: durationMs, runId: runId,
         usedHelp: usedHelp, token: token)
@@ -1226,7 +1240,7 @@ final class LessonPlayerStore {
     guard isCurrent(identity) else { return false }
 
     let api = api
-    let recorded = await write { token in
+    let recorded = await write(invalidating: [.lessonProgress(lessonId)]) { token in
       try await api.checkStep(
         stepId: answer.stepId, answer: answer.answer, attemptId: answer.attemptId,
         durationMs: answer.durationMs, runId: answer.runId, usedHelp: answer.usedHelp,
@@ -1351,7 +1365,9 @@ final class LessonPlayerStore {
     let skippedWritingStepIds = state?.skippedWritingStepIds ?? []
     let unplayableStepIds = state?.unplayableStepIds ?? []
 
-    let completed = await write(invalidating: [.userProgress, .learnerModel]) { token in
+    let completed = await write(invalidating: [
+      .userProgress, .learnerModel, .lessonProgress(lessonId),
+    ]) { token in
       try await api.completeLesson(
         id: lessonId, runId: runId, skippedWritingStepIds: skippedWritingStepIds,
         unplayableStepIds: unplayableStepIds, token: token)

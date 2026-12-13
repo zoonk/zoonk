@@ -620,6 +620,71 @@
         }
       }
     },
+    "%@ · lesson %@" : {
+      "comment" : "The chapter and the lesson's number in it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Lektion %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · lesson %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · lección %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · leçon %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · lezione %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · レッスン%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 레슨 %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · lekcja %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · aula %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · ders %2$@"
+          }
+        }
+      }
+    },
     "A few lessons at a time" : {
       "comment" : "Heading on a course's page: the learner studies the course in small groups of lessons.",
       "localizations" : {
@@ -1743,6 +1808,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İçerik ülkesi: %@"
+          }
+        }
+      }
+    },
+    "Continue the lesson" : {
+      "comment" : "Opens a lesson at the learner's saved place",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektion fortsetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar la lección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer la leçon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua la lezione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンを続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨 이어가기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj lekcję"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar a aula"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derse devam et"
           }
         }
       }
@@ -5525,7 +5649,7 @@
       }
     },
     "Try a lesson" : {
-      "comment" : "Opens one of the course's lessons to try before starting a plan",
+      "comment" : "Scrolls to the lesson to try on this page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5579,6 +5703,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir ders dene"
+          }
+        }
+      }
+    },
+    "Try a lesson · free" : {
+      "comment" : "Over a lesson to try on a course or chapter page",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektion ausprobieren · gratis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar una lección · gratis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer une leçon · gratuite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova una lezione · gratis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンを無料で試す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨 체험하기 · 무료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbuj lekcję · za darmo"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimente uma aula · grátis"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ders dene · ücretsiz"
           }
         }
       }
@@ -6111,61 +6294,120 @@
         }
       }
     },
-    "You answer it as the lesson starts." : {
-      "comment" : "Under a lesson's first question, shown before starting it",
+    "You've started this lesson. It picks up where you left off." : {
+      "comment" : "In place of a lesson's opening question once an answer is saved",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du beantwortest sie zu Beginn der Lektion."
+            "value" : "Du hast diese Lektion schon begonnen. Du machst dort weiter, wo du aufgehört hast."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La responderás al empezar la lección."
+            "value" : "Ya empezaste esta lección. Seguirás donde la dejaste."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu y répondras au début de la leçon."
+            "value" : "Tu as commencé cette leçon. Elle reprend là où tu en étais."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risponderai all’inizio della lezione."
+            "value" : "Hai iniziato questa lezione. Puoi riprendere da dove avevi interrotto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レッスンの最初に、この問題に答えます。"
+            "value" : "このレッスンは学習中です。前回の続きから再開できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레슨을 시작하면 이 문제를 풀어요."
+            "value" : "이미 시작한 레슨이에요. 마지막으로 학습한 곳부터 이어져요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiesz na nie na początku lekcji."
+            "value" : "Ta lekcja jest już rozpoczęta. Wznowisz ją od miejsca przerwania."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você responde no começo da aula."
+            "value" : "Você já começou esta aula. Ela continua de onde você parou."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ders başlarken bu soruyu cevaplarsın."
+            "value" : "Bu derse başladın. Kaldığın yerden devam edebilirsin."
+          }
+        }
+      }
+    },
+    "Your answer starts the lesson." : {
+      "comment" : "Under the choices on a lesson's first question",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit deiner Antwort beginnt die Lektion."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al responder, empiezas la lección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta réponse lance la leçon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lezione inizia quando rispondi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "答えるとレッスンが始まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제에 답하면 레슨이 시작돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy odpowiesz, rozpocznie się lekcja."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao responder, você começa a aula."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevapladığında ders başlar."
           }
         }
       }

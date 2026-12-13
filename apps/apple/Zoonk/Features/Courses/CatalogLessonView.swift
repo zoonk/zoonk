@@ -77,84 +77,39 @@ private struct CatalogLessonList: View {
       }
       .listRowBackground(Color.clear)
 
-      if case .choice(let context, let guess, let options, let question) = value.firstScreen {
+      if case .choice(let screen) = value.firstScreen {
         Section {
-          if let context, !context.isEmpty {
-            LessonTextBlocks(context)
-              .foregroundStyle(.mutedForeground)
-              .layoutSectionText()
-          }
-
-          LessonTextBlocks(question)
-            .typeStyle(.body.weight(.semibold))
-            .layoutSectionText()
-
-          ForEach(options) { option in
-            Label {
-              LessonRichText(option.text)
-                .layoutPart(.label)
-            } icon: {
-              Image(systemName: "circle.fill")
-                .imageScale(.small)
-                .typeStyle(.small)
-                .foregroundStyle(.faint)
-                .layoutPart(.mark)
-                .accessibilityHidden(true)
+          CatalogFirstQuestion(lessonID: value.id, screen: screen)
+        }
+      } else {
+        Section {
+          Button {
+            router.open(.lesson(lessonId: value.id, fromCatalog: true))
+          } label: {
+            Group {
+              if value.firstScreen == nil {
+                Text(
+                  "Start this lesson", tableName: "Courses", comment: "Starts an unwritten lesson")
+              } else {
+                Text("Start the lesson", tableName: "Courses", comment: "Starts the lesson")
+              }
             }
+            .frame(maxWidth: .infinity)
           }
-        } header: {
-          Label {
-            if guess {
-              Text(
-                "Just a guess, it doesn't count", tableName: "Courses",
-                comment:
-                  "Over a lesson's first question on its Library page, which the learner answers before being taught: it's only a guess, and a guess never earns or loses points."
-              )
-            } else {
-              Text(
-                "Quick question", tableName: "Courses", comment: "Over a lesson's first question")
-            }
-          } icon: {
-            Image(systemName: guess ? "dice" : "sparkles")
-              .accessibilityHidden(true)
-          }
-          .sectionTitleStyle()
-          .layoutSectionText()
+          .buttonStyle(.mainAction)
+          .controlSize(.large)
+          .layoutFillsCell()
         } footer: {
-          SectionFooter {
-            Text(
-              "You answer it as the lesson starts.", tableName: "Courses",
-              comment: "Under a lesson's first question, shown before starting it")
-          }
-        }
-      }
-
-      Section {
-        Button {
-          router.open(.lesson(lessonId: value.id, fromCatalog: true))
-        } label: {
-          Group {
-            if value.firstScreen == nil {
-              Text("Start this lesson", tableName: "Courses", comment: "Starts an unwritten lesson")
-            } else {
-              Text("Start the lesson", tableName: "Courses", comment: "Starts the lesson")
+          if session.authenticatedSession == nil {
+            SectionFooter {
+              Text(
+                "No account needed.", tableName: "Courses",
+                comment: "Under a lesson's start button for someone who isn't signed in")
             }
           }
-          .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .layoutFillsCell()
-      } footer: {
-        if session.authenticatedSession == nil {
-          SectionFooter {
-            Text(
-              "No account needed.", tableName: "Courses",
-              comment: "Under a lesson's start button for someone who isn't signed in")
-          }
-        }
+        .listRowBackground(Color.clear)
       }
-      .listRowBackground(Color.clear)
 
       // Folded, as on main: an idea can answer the first question.
       if let ideas = value.summary?.ideas.map(\.text) {
@@ -237,7 +192,7 @@ private struct LessonPlanDay: View {
     } start: {
       CatalogStartActions(
         courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-        goal: goal, tryLessonID: nil)
+        goal: goal)
     }
   }
 

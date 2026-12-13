@@ -1145,56 +1145,62 @@ private struct LessonWaitAlternative: View {
 struct LessonGuestGateView: View {
   @Environment(\.lessonGuestStart) private var guestStart
   @Environment(\.lessonPlayerRoutes) private var routes
-  private var isStarting: Bool { starting.isRunning }
-  private var startFailed: Bool { starting.outcome ?? false }
   @State private var starting = VisitRequest<Bool>()
 
-  let outline: LessonOutline
-  let reload: () -> Void
+  /// A catalog tap already chose the lesson. A link still needs an explicit start.
+  let outline: LessonOutline?
 
   var body: some View {
-    GateScreen(title: Text(outline.title), symbol: "book") {
-      Text(outline.description)
-    } actions: {
-      if let start = guestStart.start {
-        BusyButton(isBusy: isStarting) {
-          starting.run {
-            var outcome: Bool = false
-
-            let saved = await start()
-            guard !Task.isCancelled else { return nil }
-            if saved {
-              reload()
-            } else {
-              outcome = true
-            }
-
-            return outcome
-          }
-        } label: {
-          Text(LessonWaitWords.lesson.start)
-        }
-        .buttonStyle(.mainAction)
-
-        if startFailed {
-          FailureLine(
-            message: LocalizedStringResource(
-              "We couldn't open this lesson", table: "Player")
-          )
-          .typeStyle(.note)
-        }
+    Group {
+      if outline == nil, guestStart.start != nil, starting.outcome != false {
+        ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .onAppear { start() }
       } else {
-        Button {
-          routes.signIn()
-        } label: {
-          Text("Log in", tableName: "Player")
+        GateScreen(
+          title: outline.map { Text($0.title) }
+            ?? Text("We couldn't open this lesson", tableName: "Player"),
+          symbol: "book"
+        ) {
+          if let outline {
+            Text(outline.description)
+            if starting.outcome == false {
+              FailureLine(
+                message: LocalizedStringResource("We couldn't open this lesson", table: "Player"))
+            }
+          }
+        } actions: {
+          if guestStart.start != nil {
+            BusyButton(isBusy: starting.isRunning) {
+              start()
+            } label: {
+              if starting.outcome == false {
+                Text("Try again", tableName: "Player")
+              } else {
+                Text(LessonWaitWords.lesson.start)
+              }
+            }
+            .buttonStyle(.mainAction)
+          }
+          if guestStart.start == nil || starting.outcome == false {
+            Button {
+              routes.signIn()
+            } label: {
+              Text("Log in", tableName: "Player")
+            }
+            .buttonStyle(.outline)
+          }
         }
-        .buttonStyle(.mainAction)
       }
     }
-    .onDisappear {
-      starting.leave()
+    .onDisappear { starting.leave() }
+  }
+
+  private func start() {
+    guard let start = guestStart.start, !starting.isRunning, starting.outcome != true else {
+      return
     }
+    starting.run { await start() }
   }
 }
 

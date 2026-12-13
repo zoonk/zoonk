@@ -16,6 +16,36 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.results["check"]?.isCorrect, true)
   }
 
+  func testCatalogGuessOpensRevealedWithoutScoringOrStartingARun() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson", steps: [try step(guessHook), try step(check(id: "check"))])
+    state.pickFirst("wrong")
+    XCTAssertEqual(state.currentAnswer, .hookGuess(optionId: "wrong"))
+    XCTAssertEqual(state.phase, .feedback)
+    XCTAssertEqual(state.currentResult?.correctAnswer, "Four")
+    XCTAssertTrue(state.firstVerdicts.isEmpty)
+    XCTAssertEqual(state.run, .idle)
+  }
+
+  func testCatalogCheckIsEditableAndCannotReplaceWorkOrResume() throws {
+    let steps = [try step(check(id: "check")), try step(check(id: "second"))]
+    var state = LessonPlayerState(lessonId: "lesson", steps: steps)
+    state.pickFirst("stale")
+    XCTAssertNil(state.currentAnswer)
+    state.pickFirst("wrong")
+    XCTAssertEqual(state.currentAnswer, .check(optionId: "wrong"))
+    XCTAssertEqual(state.phase, .playing)
+    state.select(.check(optionId: "right"), for: "check")
+    state.pickFirst("wrong")
+    XCTAssertEqual(state.currentAnswer, .check(optionId: "right"))
+
+    var resumed = LessonPlayerState(lessonId: "lesson", steps: steps)
+    resumed.resume(from: [runAnswer("check", isCorrect: true)])
+    resumed.pickFirst("wrong")
+    XCTAssertEqual(resumed.currentStep?.id, "second")
+    XCTAssertNil(resumed.currentAnswer)
+  }
+
   func testReadsAnswersAndEndsInOrder() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
 

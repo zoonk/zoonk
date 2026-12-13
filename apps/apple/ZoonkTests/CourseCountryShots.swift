@@ -161,6 +161,8 @@ private struct UKCourseCatalog: CourseCatalogAPIClient {
     [try CourseCountryShots.ukFixture(CourseLesson.testFixture)]
   }
 
+  func lessonStarted(lessonID: String, token: String) async throws -> Bool { false }
+
   func getLesson(_ key: CatalogLessonKey) async throws -> CatalogLesson { throw APIError.notFound }
 
   func searchCatalog(query: CatalogSearchQuery) async throws -> CatalogSearchResults {

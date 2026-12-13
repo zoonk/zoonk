@@ -428,6 +428,48 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(sent, 0)
   }
 
+  func testCatalogVisitorStartsAsGuestBeforeReadingTheLesson() async {
+    let cache = AppCache(session: SessionStore.preview())
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+      XCTFail("A catalog visitor would wait on an anonymous lesson read before starting as a guest")
+      return nil
+    }
+    let store = player(cache: cache, content: content, activated: false, firstAnswer: "right")
+    await store.load()
+    XCTAssertEqual(store.screen, .sessionRequired(nil))
+  }
+
+  func testCatalogCheckWaitsForInputAndARecordedAnswerRefreshesProgress() async throws {
+    var lesson = try checkLesson(["one", "two"])
+    lesson.resume = [heldAnswer("removed", attemptId: UUID().uuidString, isCorrect: true).runAnswer]
+    let transport = OpeningStartTransport(holds: false)
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
+    let clients = APIClientFactory(
+      baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)
+    let catalog = CourseCatalogStore(
+      api: CourseCatalogAPI(clients: clients), language: "en", cache: cache)
+    let progress = catalog.lessonStarted(id: lesson.id)
+    await progress.load()
+    XCTAssertNil(progress.value)
+    let store = player(
+      cache: cache, content: content, transport: transport, activated: false,
+      firstAnswer: "wrong")
+    await store.load()
+    XCTAssertEqual(store.state?.currentAnswer, .check(optionId: "wrong"))
+    XCTAssertFalse(progress.isInvalidated)
+    let starts = await transport.count
+    XCTAssertEqual(starts, 0)
+
+    store.select(.check(optionId: "right"))
+    await store.check()
+    await waitUntil { progress.isInvalidated }
+    await progress.show()
+    XCTAssertEqual(progress.value, true)
+    let checks = await transport.checks
+    XCTAssertEqual(checks, ["one in run"])
+  }
+
   func testStandaloneLessonResumesWithoutStartingUntilInput() async throws {
     var lesson = try checkLesson(["one", "two"])
     lesson.resume = [heldAnswer("one", attemptId: UUID().uuidString, isCorrect: true).runAnswer]
@@ -1583,7 +1625,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   private func player(
     cache: AppCache, content: Resource<LessonLoad>,
     transport: any ClientTransport = UnexpectedLessonTransport(),
-    defaults: UserDefaults = .standard, activated: Bool = true,
+    defaults: UserDefaults = .standard, activated: Bool = true, firstAnswer: String? = nil,
     choices: LessonTodayChoices = LessonTodayChoices(
       today: { "today" }, read: { _ in nil }, write: { _, _ in }),
     canRecord: Bool = true,
@@ -1595,7 +1637,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let preferences: Resource<LearningPreferences> = cache.resource(audience: .signedIn) { _ in nil
     }
     return LessonPlayerStore(
-      lessonId: "lesson", studySessionId: nil, activated: activated,
+      lessonId: "lesson", studySessionId: nil, fromCatalog: firstAnswer != nil,
+      firstAnswer: firstAnswer, activated: activated,
       api: LessonPlayerAPI(
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
@@ -2035,6 +2078,14 @@ private actor OpeningStartTransport: ClientTransport {
     async throws -> (HTTPResponse, HTTPBody?)
   {
     operations.append(operationID)
+
+    if operationID == "getLibraryLessonProgress" {
+      guard !checks.isEmpty else { throw APIError.network }
+      return (
+        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
+        HTTPBody(#"{"started":true}"#)
+      )
+    }
 
     if operationID == "createStepCheck" {
       return try await check(request, body: body)

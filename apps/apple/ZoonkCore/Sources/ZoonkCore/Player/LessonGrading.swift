@@ -49,7 +49,7 @@ public enum LessonGrading {
   }
 
   /// A hook's guess reveals the answer whatever the pick; the reveal is the why.
-  private static func gradeHook(_ content: HookContent, optionId: String) -> LocalGrade? {
+  static func gradeHook(_ content: HookContent, optionId: String) -> LocalGrade? {
     guard let options = content.options, let picked = options.first(where: { $0.id == optionId })
     else {
       return nil

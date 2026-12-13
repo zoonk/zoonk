@@ -230,7 +230,7 @@ private sealed interface CompletionOutcome {
 class LessonPlayerViewModel(
     private val lessonId: String,
     private var studySessionId: String?,
-    private val firstAnswer: String?,
+    private var firstAnswer: String?,
     private val store: LessonPlayerStore,
     private val cache: AppCache,
     private val sessions: SessionSource,
@@ -372,7 +372,10 @@ class LessonPlayerViewModel(
 
         work.cancel()
         work = openScope()
-        if (owner != session) activated = false
+        if (owner != session) {
+            activated = false
+            firstAnswer = null
+        }
         owner = session
         admittedRunId = null
         clock = null
@@ -1116,16 +1119,23 @@ class LessonPlayerViewModel(
         }
     }
 
-    /** A hook picked on the lesson's public page opens revealed. */
     private fun LessonPlayerState.withFirstAnswer(now: Long): LessonPlayerState {
+        val optionId = firstAnswer ?: return this
         val first = currentStep ?: return this
-        val guess = first.content as? StepContent.Guess ?: return this
-        val optionId = firstAnswer?.takeIf { id -> guess.content.options.any { it.id == id } } ?: return this
+        if (position != 0 || first.id != steps.keys.firstOrNull() || answers.isNotEmpty() || results.isNotEmpty() ||
+            first.id in workedHere
+        ) {
+            return this
+        }
 
-        if (position != 0 || first.id !in steps || first.id in results) return this
+        val check = first.content as? StepContent.Check
+        if (check != null) {
+            if (check.content.options.none { it.id == optionId }) return this
+            return reduce(this, LessonAction.SelectAnswer(first.id, LessonAnswer.Check(optionId)), now)
+        }
 
+        val result = revealGuess(first, optionId) ?: return this
         val picked = reduce(this, LessonAction.SelectAnswer(first.id, LessonAnswer.Hook(optionId)), now)
-        val result = revealGuess(first, optionId) ?: return picked
         return reduce(picked, LessonAction.CheckResolved(first.id, result, counts = false), now)
     }
 

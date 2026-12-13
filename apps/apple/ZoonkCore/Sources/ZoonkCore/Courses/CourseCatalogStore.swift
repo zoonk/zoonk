@@ -16,6 +16,7 @@ public final class CourseCatalogStore {
   @ObservationIgnored private var chapters: [CatalogChapterKey: Resource<ChapterDetail>] = [:]
   @ObservationIgnored private var courseDetails: [String: Resource<CourseDetail>] = [:]
   @ObservationIgnored private var lessons: [CatalogLessonKey: Resource<CatalogLesson>] = [:]
+  @ObservationIgnored private var progress: [String: Resource<Bool>] = [:]
   @ObservationIgnored private var pages: [CourseCategory?: Resource<CourseCatalogPage>] = [:]
   @ObservationIgnored private var searches: [String: Resource<CatalogSearchResults>] = [:]
 
@@ -104,7 +105,19 @@ public final class CourseCatalogStore {
     return resource
   }
 
-  /// A chapter that no longer exists also refreshes its course, so the course page stops listing it.
+  public func lessonStarted(id: String) -> Resource<Bool> {
+    if let resource = progress[id] { return resource }
+
+    let resource: Resource<Bool> = cache.resource(
+      audience: .signedIn, domains: [.lessonProgress(id)], maxAge: .zero
+    ) { [api] session in
+      guard let session else { return nil }
+      return try await api.lessonStarted(lessonID: id, token: session.bearerToken)
+    }
+    progress[id] = resource
+    return resource
+  }
+
   public func lesson(_ key: CatalogLessonKey) -> Resource<CatalogLesson> {
     if let resource = lessons[key] {
       return resource

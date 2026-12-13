@@ -54,18 +54,20 @@ private struct ChapterLandingList: View {
     // As on main's wide page: the lessons under the chapter, what it teaches beside them.
     PaneSplit {
       ZoonkList {
-        header
+        header(beside: true)
         lessons
       }
     } secondary: {
       ZoonkList {
+        preview
         learn
         strip
         closing
       }
     } single: {
       ZoonkList {
-        header
+        header(beside: false)
+        preview
         lessons
         learn
         strip
@@ -97,7 +99,14 @@ private struct ChapterLandingList: View {
     hasLesson && (index ?? chapter.position ?? 0) > 0
   }
 
-  private var header: some View {
+  @ViewBuilder
+  private var preview: some View {
+    if let lesson = detail.chapter?.tryLesson {
+      TryLessonSection(lesson: lesson)
+    }
+  }
+
+  private func header(beside: Bool) -> some View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
         HeroTitle(chapter.title)
@@ -112,7 +121,7 @@ private struct ChapterLandingList: View {
 
         ChapterStart(
           chapter: chapter, hasLesson: hasLesson, startsHere: startsHere,
-          tryLessonID: detail.tryLessonID
+          tryLessonID: beside ? nil : detail.chapter?.tryLesson?.lessonId
         )
         .padding(.top, 4)
       }

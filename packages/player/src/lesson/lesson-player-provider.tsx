@@ -89,6 +89,10 @@ function createStartingState({
 
   const state = createInitialState(initial);
 
+  if (resume.some(({ stepId }) => stepId in state.steps)) {
+    return resumeLesson(state, resume);
+  }
+
   const selected = lessonPlayerReducer(state, { answer, stepId: first.id, type: "selectAnswer" });
 
   const result =

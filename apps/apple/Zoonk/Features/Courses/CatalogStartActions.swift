@@ -5,13 +5,14 @@ struct CatalogStartActions: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(GoalSwitch.self) private var goalSwitch
+  @Environment(\.listScroll) private var scroll
 
   let courseID: String
   /// The chapter a chapter page starts the plan from; nil for the whole course.
   var chapterID: String?
   /// The learner's goal that follows this course, which they continue instead of starting again.
   var goal: LearnerGoal?
-  let tryLessonID: String?
+  var tryLessonID: String?
   /// Nil shows the visitor's "Start free, no account needed."
   var note: Text?
 
@@ -32,6 +33,7 @@ struct CatalogStartActions: View {
         note
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
+          .fixedSize(horizontal: false, vertical: true)
       } else if session.authenticatedSession == nil {
         Text(
           "Start free, no account needed.",
@@ -40,6 +42,7 @@ struct CatalogStartActions: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
@@ -70,11 +73,11 @@ struct CatalogStartActions: View {
 
     if let tryLessonID {
       Button {
-        router.open(.lesson(lessonId: tryLessonID, fromCatalog: true))
+        scroll?.scrollTo(tryLessonID, anchor: .top)
       } label: {
         Text(
           "Try a lesson", tableName: "Courses",
-          comment: "Opens one of the course's lessons to try before starting a plan")
+          comment: "Scrolls to the lesson to try on this page")
       }
       .layoutTarget("lesson:\(tryLessonID)")
       .buttonStyle(.outline)
