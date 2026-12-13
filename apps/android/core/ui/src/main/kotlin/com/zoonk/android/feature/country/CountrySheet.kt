@@ -100,9 +100,16 @@ fun CountrySheet(
             onPick(choice)
         }
     }
+    val homeCode = suggested.firstOrNull { it.home }?.code
     val row =
         @Composable { choice: CountryChoice ->
-            CountryRow(choice, choice.code == selected, busy = pending && picked == choice.code, enabled = !pending) { pick(choice) }
+            CountryRow(
+                choice = choice,
+                home = choice.code == homeCode,
+                selected = choice.code == selected,
+                busy = pending && picked == choice.code,
+                enabled = !pending,
+            ) { pick(choice) }
         }
     val matches = query.takeIf { it.isNotBlank() }?.let { text -> (all.value ?: suggested).filter { matchesCountry(text, it.name) } }
 
@@ -197,18 +204,20 @@ private fun LazyListScope.label(
 @Composable
 private fun CountryRow(
     choice: CountryChoice,
+    home: Boolean,
     selected: Boolean,
     busy: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val home = stringResource(R.string.country_home_tag)
+    val tag = stringResource(R.string.country_home_tag)
     val spoken = stringResource(R.string.country_home_label, choice.name)
     ListRow(
-        headline = { Text(choice.name, Modifier.semantics { if (choice.home) contentDescription = spoken }) },
+        headline = { Text(choice.name, Modifier.semantics { if (home) contentDescription = spoken }) },
         busy = busy,
         highlighted = selected,
-        supporting = if (choice.home) ({ Text(home, Modifier.clearAndSetSemantics {}) }) else null,
+        highlightColor = MaterialTheme.zoonk.selectedTint,
+        meta = if (home) ({ Text(tag, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall) }) else null,
         modifier =
             Modifier
                 .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),

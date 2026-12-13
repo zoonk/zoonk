@@ -7,16 +7,26 @@ import {
   CommandCollection,
   CommandGroup,
   CommandGroupLabel,
-  CommandItem,
   CommandList,
+  CommandOption,
   CommandSearchField,
 } from "@zoonk/ui/components/command";
 import { Drawer, DrawerHeader, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { Kbd } from "@zoonk/ui/components/kbd";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { CheckIcon } from "lucide-react";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
+import { PickMark } from "../_components/answer-pick-mark";
+import {
+  ListGroup,
+  ListRowBody,
+  ListRowContent,
+  ListRowTitle,
+  ListRowTrailing,
+} from "../_components/list-group";
 import { StatusRegion } from "../_components/status-region";
+import { CHOICE_ROW_CLASS } from "../onboarding/choice-list";
 import { type CountryChoice, type SuggestedCountry } from "./country-choice";
 import { foundNoCountry, matchesCountry } from "./country-search";
 import { useCountryCatalog } from "./use-country-catalog";
@@ -26,36 +36,6 @@ type PickerRow = { country: CountryChoice; home: boolean; key: string; label: st
 type PickerGroup = { id: string; items: PickerRow[]; label: string | null };
 
 const SKELETON_ROWS = 6;
-
-function toRows(group: string, countries: readonly (CountryChoice | SuggestedCountry)[]) {
-  return countries.map((country): PickerRow => ({
-    country,
-    home: "tag" in country && country.tag === "home",
-    key: `${group}-${country.code}`,
-    label: country.name,
-  }));
-}
-
-/** Suggested rows first while the list is still loading, so a search finds them meanwhile. */
-function searchRows({
-  catalog,
-  query,
-  suggested,
-}: {
-  catalog: readonly CountryChoice[] | null;
-  query: string;
-  suggested: readonly SuggestedCountry[];
-}): PickerRow[] {
-  const homeCodes = new Set(
-    suggested.filter((country) => country.tag === "home").map((country) => country.code),
-  );
-
-  const pool = catalog ?? suggested;
-
-  return toRows("result", pool)
-    .filter((row) => matchesCountry({ name: row.label, query }))
-    .map((row) => ({ ...row, home: row.home || homeCodes.has(row.country.code) }));
-}
 
 function PickerOption({
   onPick,
@@ -69,7 +49,7 @@ function PickerOption({
   const t = useExtracted();
 
   return (
-    <CommandItem
+    <CommandOption
       aria-label={
         row.home
           ? t({
@@ -80,24 +60,42 @@ function PickerOption({
           : undefined
       }
       aria-selected={selected}
-      className="justify-between"
+      className={cn(
+        CHOICE_ROW_CLASS,
+        "group/country pointer-fine:data-active:aria-[selected=false]:before:bg-muted/70 in-data-navigating:data-active:aria-[selected=false]:before:bg-muted/70 items-center before:transition-none",
+      )}
       onClick={() => onPick(row.country)}
+      render={(props, { highlighted }) => (
+        <div
+          {...props}
+          data-active={highlighted || undefined}
+          data-highlighted={selected || undefined}
+        />
+      )}
       value={row}
     >
-      <span className="min-w-0">{row.label}</span>
-      <span className="flex shrink-0 items-center gap-2">
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>{row.label}</ListRowTitle>
+        </ListRowContent>
         {row.home && (
-          <span className="text-muted-foreground text-xs">
+          <ListRowTrailing className="font-sans">
             {t({
               description:
                 "Tag beside the country the learner said they live in, in a list of countries",
               message: "You live here",
             })}
-          </span>
+          </ListRowTrailing>
         )}
-        {selected && <CheckIcon aria-hidden="true" className="text-foreground" />}
-      </span>
-    </CommandItem>
+      </ListRowBody>
+      <Kbd
+        aria-hidden="true"
+        className="invisible hidden shrink-0 group-data-active/country:visible in-data-navigating:inline-flex pointer-fine:inline-flex"
+      >
+        ⏎
+      </Kbd>
+      <PickMark kind="radio" layout="row" picked={selected} />
+    </CommandOption>
   );
 }
 
@@ -169,18 +167,20 @@ function CountryGroups({
   value: string | null;
 }) {
   return groups.map((group) => (
-    <CommandGroup items={group.items} key={group.id}>
-      {group.label && <CommandGroupLabel>{group.label}</CommandGroupLabel>}
-      <CommandCollection>
-        {(row: PickerRow) => (
-          <PickerOption
-            key={row.key}
-            onPick={onPick}
-            row={row}
-            selected={row.country.code === value}
-          />
-        )}
-      </CommandCollection>
+    <CommandGroup className="overflow-visible sm:p-0" items={group.items} key={group.id}>
+      {group.label && <CommandGroupLabel className="sm:px-0">{group.label}</CommandGroupLabel>}
+      <ListGroup>
+        <CommandCollection>
+          {(row: PickerRow) => (
+            <PickerOption
+              key={row.key}
+              onPick={onPick}
+              row={row}
+              selected={row.country.code === value}
+            />
+          )}
+        </CommandCollection>
+      </ListGroup>
     </CommandGroup>
   ));
 }
@@ -215,17 +215,31 @@ export function CountryPicker({
   value: string | null;
 }) {
   const t = useExtracted();
+  const [navigating, setNavigating] = useState(false);
   const [query, setQuery] = useState("");
   const popupRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const catalog = useCountryCatalog({ enabled: open, language });
   const searching = query.trim() !== "";
 
+  const homeCode = suggested.find((country) => country.tag === "home")?.code;
+
+  const toRows = (group: string, countries: readonly CountryChoice[]) =>
+    countries.map((country): PickerRow => ({
+      country,
+      home: country.code === homeCode,
+      key: `${group}-${country.code}`,
+      label: country.name,
+    }));
+
   const groups: PickerGroup[] = searching
     ? [
         {
           id: "results",
-          items: searchRows({ catalog: catalog.countries, query, suggested }),
+          items: toRows(
+            "result",
+            (catalog.countries ?? suggested).filter(({ name }) => matchesCountry({ name, query })),
+          ),
           label: null,
         },
       ]
@@ -265,6 +279,7 @@ export function CountryPicker({
           itemToStringValue={(row: PickerRow) => row.label}
           items={groups}
           mode="none"
+          onItemHighlighted={(_item, { reason }) => setNavigating(reason === "keyboard")}
           onValueChange={setQuery}
           open
           value={query}
@@ -282,8 +297,9 @@ export function CountryPicker({
           {/* One box of a set height on a computer, so the dialog doesn't resize as a search narrows the list. */}
           <div className="flex min-h-0 flex-1 flex-col sm:h-[min(60vh,28rem)] sm:flex-initial">
             <CommandList
+              data-navigating={navigating || undefined}
               after={<ListState catalog={catalog} noCountry={noCountry} />}
-              className="px-6 pb-[env(safe-area-inset-bottom)] sm:px-2.5"
+              className="px-6 pb-[env(safe-area-inset-bottom)] sm:px-6"
             >
               <CountryGroups groups={groups} onPick={onPick} value={value} />
             </CommandList>
