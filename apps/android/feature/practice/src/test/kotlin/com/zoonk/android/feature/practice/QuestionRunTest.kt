@@ -17,7 +17,6 @@ class QuestionRunTest {
         answered: AnsweredMark? = null,
         drill: Drill? = null,
         mistakeId: String? = null,
-        placement: Boolean = false,
     ) = Question(
         id,
         QuestionFormat.MultipleChoice,
@@ -26,7 +25,6 @@ class QuestionRunTest {
         answered = answered,
         drill = drill,
         mistakeId = mistakeId,
-        placement = placement,
     )
 
     @Test
@@ -79,8 +77,8 @@ class QuestionRunTest {
     }
 
     @Test
-    fun segmentsReadAPlacementOrABlankAsNeitherRightNorWrong() {
-        val questions = listOf(question("1"), question("2", placement = true), question("3"), question("4"), question("5"))
+    fun segmentsReadABlankAsNeitherRightNorWrong() {
+        val questions = listOf(question("1"), question("2"), question("3"), question("4"), question("5"))
         val run =
             QuestionRun
                 .begin(questions)
@@ -92,7 +90,7 @@ class QuestionRunTest {
                 .next(questions)
 
         assertEquals(
-            listOf(TaskSegment.Right, TaskSegment.Read, TaskSegment.Read, TaskSegment.Current, TaskSegment.Ahead),
+            listOf(TaskSegment.Right, TaskSegment.Wrong, TaskSegment.Read, TaskSegment.Current, TaskSegment.Ahead),
             segments(questions, run),
         )
     }

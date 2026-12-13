@@ -1,5 +1,6 @@
 import { type Task } from "@/lib/types";
-import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { type generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { generateItemsWithDrawings } from "../generate-items/with-drawings";
 import { scoreMockItems } from "./scorer";
 import { type GenerateMockItemsExpected, TEST_CASES } from "./test-cases";
 
@@ -12,7 +13,8 @@ export const generateMockItemsTask: Task<
 > = {
   description:
     "Write mock-exam items for a board: code checks, then a judge from another family reads them mixed blind with released questions it wasn't shown, answering each, rating its difficulty and guessing which are real",
-  generate: (input) => generateItems({ ...input, country: input.country ?? null, purpose: "mock" }),
+  generate: (input) =>
+    generateItemsWithDrawings({ ...input, country: input.country ?? null, purpose: "mock" }),
   id: "generate-mock-items",
   name: "Generate mock items",
   score: scoreMockItems,

@@ -5,7 +5,6 @@ import {
   LEVEL_TEST_PASSAGE_WORDS,
   LEVEL_TEST_SKILLS,
 } from "@zoonk/ai/tasks/language/level-test-levels";
-import { LEVEL_TEST_CONFIRMATIONS_SCORE_CATEGORIES } from "./score-categories";
 
 const PER_SKILL = 2;
 
@@ -53,10 +52,10 @@ export const checkLevelTestConfirmations: TaskCodeChecks = ({ output }) => {
   };
 };
 
-export const scoreLevelTestConfirmations: TaskScorer = ({ output, testCase }) =>
+export const scoreLevelTestConfirmations: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkLevelTestConfirmations({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: LEVEL_TEST_CONFIRMATIONS_SCORE_CATEGORIES,
     testCase,
   });

@@ -25,7 +25,11 @@ async function wordExamStep(input: ForExam | ForGoal, owner: string) {
 
   if ("wait" in input) {
     const { wait, ...exam } = input;
-    return attemptExamWording({ ...exam, serviceTier: chooseServiceTier({ wait }) }, owner);
+
+    return attemptExamWording(
+      { ...exam, partNamesCanWait: wait === "learner", serviceTier: chooseServiceTier({ wait }) },
+      owner,
+    );
   }
 
   return attemptExamWording(input, owner);
@@ -33,7 +37,7 @@ async function wordExamStep(input: ForExam | ForGoal, owner: string) {
 
 async function finishFailedExamWordingStep(owner: string, unusable: boolean) {
   "use step";
-  await finishFailedExamWording(owner, unusable);
+  return finishFailedExamWording(owner, unusable);
 }
 
 export async function ensureExamWords(input: ForExam | ForGoal) {
@@ -42,7 +46,10 @@ export async function ensureExamWords(input: ForExam | ForGoal) {
   try {
     return await wordExamStep(input, owner);
   } catch (error) {
-    await finishFailedExamWordingStep(owner, isUnusableOutput(error));
+    if (await finishFailedExamWordingStep(owner, isUnusableOutput(error))) {
+      return false;
+    }
+
     throw error;
   }
 }

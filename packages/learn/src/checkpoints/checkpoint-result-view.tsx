@@ -129,6 +129,7 @@ function useShowdownFacts(): DuelShowdownFacts | null {
       outcome: won ? "won" : "lost",
       passMark: checkpoint.passMark,
       rematch: won ? null : rematch,
+      wins: checkpoint.result?.wins,
     }
   );
 }

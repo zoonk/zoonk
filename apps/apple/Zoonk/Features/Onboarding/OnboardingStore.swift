@@ -18,7 +18,7 @@ final class OnboardingStore {
   @ObservationIgnored private var drafts: [String: Resource<OnboardingDraft>] = [:]
   @ObservationIgnored private var onboardings: [String: Resource<GoalOnboarding>] = [:]
   @ObservationIgnored private var planLinks: [String: Resource<Components.Schemas.PlanLink>] = [:]
-  @ObservationIgnored private var revealDays: [String: Resource<PlanRevealRead>] = [:]
+  @ObservationIgnored private var revealNexts: [String: Resource<GoalNext>] = [:]
   /// A test's answers, which save even when the learner leaves while one is on its way.
   @ObservationIgnored private let saves: LearnerSaves
 
@@ -38,6 +38,10 @@ final class OnboardingStore {
 
         return try await api.resume(token: session.bearerToken)
       })
+  }
+
+  func startMaterial() -> StartMaterialDraft {
+    StartMaterialDraft(cache: cache, api: api)
   }
 
   func send(_ goal: SentGoal) {
@@ -105,16 +109,12 @@ final class OnboardingStore {
     goal: Int,
     value: String?
   ) async throws {
-    var edit: [String: Any] = [
-      "field": field.rawValue, "value": value.map { $0 as Any } ?? NSNull(),
+    let edit: [String: Any] = [
+      "field": field.rawValue, "goal": goal, "value": value.map { $0 as Any } ?? NSNull(),
     ]
 
-    if field != .studyTime {
-      edit["goal"] = goal
-    }
-
     let draftEdit = try JSONDecoder().decode(
-      Components.Schemas.OnboardingDraftEdit.self,
+      Components.Schemas.PathOnboardingDraftEdit.self,
       from: JSONSerialization.data(withJSONObject: edit))
 
     let card = draft(id: draftID)
@@ -201,26 +201,20 @@ final class OnboardingStore {
 
   /// In the draft's `timeZone`, which counted the learner's today for the card's dates.
   func createGoals(
-    _ goals: [Components.Schemas.GoalDraftOutput],
+    _ goals: [Components.Schemas.PathGoalDraftOutput],
     from draftID: String,
-    schedule: Components.Schemas.GoalUnderstandingGoals.SchedulePayload,
     timeZone: String
   ) async throws -> String {
     try await create(
       from: draftID,
-      .init(
-        dailyMinutes: schedule.dailyMinutes,
-        goals: try goals.map { try PracticeJSON.recode($0) },
-        studyDays: schedule.studyDays,
-        studyTime: schedule.studyTime,
-        timeZone: timeZone))
+      .init(goals: try goals.map { try PracticeJSON.recode($0) }, timeZone: timeZone))
   }
 
   /// `pausing` pauses that goal in the same write; a start the server refuses pauses nothing.
   func startWaitingGoal(_ goal: LearnerWaitingGoal, pausing pausedGoalID: String? = nil)
     async throws -> String
   {
-    var input: Components.Schemas.GoalCreateInput = try PracticeJSON.recode(goal.input)
+    var input: Components.Schemas.PathGoalCreateInput = try PracticeJSON.recode(goal.input)
     input.timeZone = TimeZone.current.identifier
     input.pauseGoalId = pausedGoalID
     return try await create(input, alsoInvalidating: pausedGoalID == nil ? [] : [.learnerModel])
@@ -230,7 +224,6 @@ final class OnboardingStore {
     try await create(
       from: draft.id,
       .init(
-        dailyMinutes: Self.explanationMinutes,
         goals: [
           try Self.goalDraft([
             "details": ["onboardingId": draft.id, "question": draft.prompt],
@@ -247,7 +240,6 @@ final class OnboardingStore {
     try await create(
       from: draft.id,
       .init(
-        dailyMinutes: Self.musicianshipMinutes,
         goals: [
           try Self.goalDraft([
             "details": [
@@ -308,23 +300,24 @@ final class OnboardingStore {
     return updated
   }
 
-  /// The reveal's Today: the goal's first day as Today will show it. Reading it writes nothing.
-  func revealToday(goalID: String) -> Resource<PlanRevealRead> {
-    if let resource = revealDays[goalID] {
+  /// What the reveal opens on: the goal's first set, or that its lessons are being chosen. Reading
+  /// it writes nothing.
+  func revealNext(goalID: String) -> Resource<GoalNext> {
+    if let resource = revealNexts[goalID] {
       return resource
     }
 
-    let resource: Resource<PlanRevealRead> = cache.resource(
+    let resource: Resource<GoalNext> = cache.resource(
       audience: .signedIn, domains: [.goals, .learnerModel, .userProgress]
     ) { [api] session in
       guard let session else {
         return nil
       }
 
-      return try await api.revealToday(goalID: goalID, token: session.bearerToken)
+      return try await api.goalNext(goalID: goalID, token: session.bearerToken)
     }
 
-    revealDays[goalID] = resource
+    revealNexts[goalID] = resource
     return resource
   }
 
@@ -463,35 +456,12 @@ final class OnboardingStore {
     return resource
   }
 
-  func startFromPlanLink(id: String, dailyMinutes: Int) async throws -> (
-    goalID: String, isNew: Bool
-  ) {
+  func startFromPlanLink(id: String) async throws -> (goalID: String, isNew: Bool) {
     try await ensureSession()
     return try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) {
       [api] identity in
-      try await api.startFromPlanLink(
-        id: id, dailyMinutes: dailyMinutes, token: identity.bearerToken)
+      try await api.startFromPlanLink(id: id, token: identity.bearerToken)
     }
-  }
-
-  /// `aim` asks about a language goal's other aim; nil answers for its own.
-  func timeAdvice(
-    goalID: String, week: ScheduleWeek, dailyMinutes: Int, aim: String? = nil
-  ) async throws -> TimeAdvice {
-    guard let token = session.authenticatedSession?.bearerToken else {
-      throw CancellationError()
-    }
-
-    return try await api.timeAdvice(
-      goalID: goalID, week: week, dailyMinutes: dailyMinutes, aim: aim, token: token)
-  }
-
-  func timeToCover(goalID: String, week: ScheduleWeek) async throws -> TimeToCover {
-    guard let token = session.authenticatedSession?.bearerToken else {
-      throw CancellationError()
-    }
-
-    return try await api.timeToCover(goalID: goalID, week: week, token: token)
   }
 
   /// Like `attachFile`, it saves even when the screen that asked goes away first.
@@ -506,7 +476,7 @@ final class OnboardingStore {
   /// The file's name stays out of its path, as on the web (`getSourceUploadPathname`): Blob's SDK
   /// can't sign a path that isn't ASCII. A new id names each file, and its extension tells Blob its
   /// type.
-  func attachFile(_ file: URL, goal: (id: String, language: String)? = nil) async throws
+  func attachFile(_ file: URL, language: String? = nil) async throws
     -> AttachedSource
   {
     guard let userID = session.account?.user.id else {
@@ -517,13 +487,18 @@ final class OnboardingStore {
     let id = UUID().uuidString.lowercased()
     let pathname = "sources/\(userID)/\(id)\(Self.uploadExtension(fileName))"
 
-    return try await Task { [cache, api] in
-      try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
-        try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
-        return try await api.attach(
-          .file(pathname, fileName: fileName, goal: goal), token: identity.bearerToken)
-      }
-    }.value
+    do {
+      return try await Task { [cache, api] in
+        try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
+          try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
+          return try await api.attach(
+            .file(pathname, fileName: fileName, language: language), token: identity.bearerToken)
+        }
+      }.value
+    } catch OnboardingError.guestMaterialBound(let bound, _) {
+      // Named here, so its chip says which file it was.
+      throw OnboardingError.guestMaterialBound(bound, title: fileName)
+    }
   }
 
   static func uploadExtension(_ fileName: String) -> String {
@@ -606,45 +581,11 @@ final class OnboardingStore {
     return result
   }
 
-  func levelTestOut(goalID: String, attemptID: String) async throws -> LevelTestOut {
-    guard let token = session.authenticatedSession?.bearerToken else {
-      throw CancellationError()
-    }
-
-    return try await api.levelTestOut(goalID: goalID, attemptID: attemptID, token: token)
-  }
-
-  func startLevelTestOut(goalID: String, level: String) async throws -> LevelTestOut {
-    try await cache.onboardingWrite(invalidating: [.goals]) { [api] identity in
-      try await api.startLevelTestOut(goalID: goalID, level: level, token: identity.bearerToken)
-    }
-  }
-
-  func answerLevelTestOut(
-    goalID: String, attemptID: String, itemID: String, answer: PracticeAnswer, duration: Duration
-  ) async throws -> LevelTestOut {
-    try await cache.learnerAnswer(through: saves, invalidating: [.learnerModel]) {
-      [api] identity in
-      try await api.answerLevelTestOut(
-        goalID: goalID, attemptID: attemptID, itemID: itemID, answer: answer,
-        durationMs: Int(duration.components.seconds * 1000), token: identity.bearerToken)
-    }
-  }
-
-  func finishLevelTestOut(goalID: String, attemptID: String) async throws -> LevelTestOut {
-    try await cache.onboardingWrite(
-      invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
-    ) { [api] identity in
-      try await api.finishLevelTestOut(
-        goalID: goalID, attemptID: attemptID, token: identity.bearerToken)
-    }
-  }
-
   /// A goal made from a draft's card. A create the server answered changes the draft only if it made
   /// the goal, which the write's invalidation already reads. One that failed without an answer may
   /// have made it, so the draft is stale until read again, and its card offers no create until then.
   private func create(
-    from draftID: String, _ input: Components.Schemas.GoalCreateInput
+    from draftID: String, _ input: Components.Schemas.PathGoalCreateInput
   ) async throws -> String {
     do {
       return try await create(input)
@@ -657,7 +598,7 @@ final class OnboardingStore {
   }
 
   private func create(
-    _ input: Components.Schemas.GoalCreateInput, alsoInvalidating domains: Set<DataDomain> = []
+    _ input: Components.Schemas.PathGoalCreateInput, alsoInvalidating domains: Set<DataDomain> = []
   ) async throws -> String {
     let response = try await cache.onboardingWrite(
       invalidating: domains.union([.goals, .learningProfile])
@@ -673,13 +614,9 @@ final class OnboardingStore {
     return goalID
   }
 
-  private static let explanationMinutes = 5
-
-  private static let musicianshipMinutes = 15
-
-  private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.GoalDraft {
+  private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.PathGoalDraft {
     try JSONDecoder().decode(
-      Components.Schemas.GoalDraft.self, from: JSONSerialization.data(withJSONObject: json))
+      Components.Schemas.PathGoalDraft.self, from: JSONSerialization.data(withJSONObject: json))
   }
 }
 

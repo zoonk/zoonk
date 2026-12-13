@@ -1,17 +1,26 @@
+import { combineTaskProvenance } from "@zoonk/ai/provenance/combine-task-provenance";
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import { type PlacementSkillItems } from "@zoonk/ai/tasks/items/placement-items";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
+import { type PlacementBatch } from "@zoonk/core/library/items/write-skill-items";
+import { settle } from "../_shared/workflow-report";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { writeRequestedDrawings } from "./item-drawings";
+import { readItemGuideline } from "./read-item-guideline";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
   type CheckedSkillItems,
-  type PlacementBatch,
   type PlacementItemsRequest,
   getQuickOptionCount,
-  isGoalInPlacementWeekStep,
+  isGoalFocusTestAskingStep,
   pickPlacementBatchesStep,
   storePlacementBatchStep,
   writePlacementBatchStep,
+  writePlacementDrawingStep,
 } from "./steps/placement-items-steps";
 
 export type PlacementItemsWritten = { failed: number; written: number };
@@ -52,17 +61,73 @@ function countWritten({
 
 type SkillItem = { item: GeneratedItem; skill: number };
 
+type WrittenBatch = NonNullable<Awaited<ReturnType<typeof writePlacementBatchStep>>>;
+
+/**
+ * Writes the quick questions each skill asked to show with a drawing and adds them to that skill's
+ * quick questions, under the batch's provenance joined with theirs.
+ */
+async function addRequestedDrawings({
+  batch,
+  sources,
+  written,
+}: {
+  batch: PlacementBatch & { wait: CallWait };
+  sources: string | null;
+  written: WrittenBatch;
+}): Promise<WrittenBatch> {
+  const { quickFormat, skills, ...context } = batch;
+  const batchSkillIds = skills.map((skill) => skill.id);
+
+  const drawn = await Promise.all(
+    written.items.map(async ({ requests }, index) => {
+      const skill = skills[index];
+
+      return skill
+        ? writeRequestedDrawings({
+            requests,
+            writeDrawing: (drawing) =>
+              writePlacementDrawingStep({
+                ...context,
+                batchSkillIds,
+                drawing,
+                quickFormat,
+                skill,
+                sources,
+              }),
+          })
+        : [];
+    }),
+  );
+
+  const items: PlacementSkillItems[] = written.items.map((skillItems, index) => ({
+    ...skillItems,
+    quick: [...skillItems.quick, ...(drawn[index] ?? []).flatMap((write) => write.items)],
+  }));
+
+  const provenance = combineTaskProvenance([
+    written.provenance,
+    ...drawn.flat().map((write) => write.provenance),
+  ]);
+
+  return { items, provenance };
+}
+
 /** The batch's key checks run at the batch's own wait, so the first question stays a learner's call. */
 async function preparePlacementBatch(
   batch: PlacementBatch & { wait: CallWait },
 ): Promise<string[]> {
   const { analytics, quickFormat, skills, wait, workflowRunId } = batch;
   const [first] = skills;
-  const written = await writePlacementBatchStep(batch);
+  const guideline = await readItemGuideline({ analytics, skills, wait, workflowRunId });
+  const sources = guideline?.sources ?? null;
+  const batchWritten = await writePlacementBatchStep({ ...batch, sources });
 
-  if (!first || !written) {
+  if (!first || !batchWritten) {
     return [];
   }
+
+  const written = await addRequestedDrawings({ batch, sources, written: batchWritten });
 
   const quick: SkillItem[] = written.items.flatMap((items, skill) =>
     items.quick.map((item) => ({ item, skill })),
@@ -112,6 +177,7 @@ async function preparePlacementBatch(
     provenance: written.provenance,
     quickFormat,
     skills,
+    source: guideline?.source,
     workflowRunId,
   });
 }
@@ -130,7 +196,8 @@ export async function preparePlacementItems(
     priority.add(first);
   }
 
-  const results = await Promise.allSettled(
+  const results = await settle(
+    "placementBatches",
     batches.map((skills) =>
       preparePlacementBatch({
         analytics,
@@ -145,18 +212,17 @@ export async function preparePlacementItems(
   return countWritten({ batches, results });
 }
 
-export async function preparePlacementWeekItems({
+/** A started Focus test's next questions, written ahead while it has something to ask. */
+export async function prepareFocusTestItems({
   analytics,
   goalId,
-  timeZone,
   workflowRunId,
 }: {
   analytics?: ContentAnalytics;
   goalId: string;
-  timeZone: string;
   workflowRunId: string;
 }): Promise<PlacementItemsWritten> {
-  if (!(await isGoalInPlacementWeekStep({ goalId, timeZone }))) {
+  if (!(await isGoalFocusTestAskingStep(goalId))) {
     return { failed: 0, written: 0 };
   }
 

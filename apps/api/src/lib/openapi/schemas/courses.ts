@@ -1,7 +1,11 @@
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { courseAudienceSchema, organizationSummarySchema } from "./catalog-resources";
+import {
+  courseAudienceSchema,
+  courseSizeFields,
+  organizationSummarySchema,
+} from "./catalog-resources";
 
 export const courseListQuerySchema = z
   .object({
@@ -25,6 +29,7 @@ export const courseListQuerySchema = z
 
 export const courseResultSchema = z
   .object({
+    ...courseSizeFields,
     audience: courseAudienceSchema,
     audienceTwin: z
       .boolean()
@@ -33,13 +38,6 @@ export const courseResultSchema = z
           "Another listed course shares this title, written for the other audience (`audience` tells them apart: `practitioner` is for professionals, null for everyone)",
       }),
     description: z.string().nullable().meta({ description: "Course description" }),
-    estimatedMinutes: z
-      .int()
-      .nonnegative()
-      .meta({
-        description:
-          "The estimated minutes of every lesson in the course's outline added up, as its page states its length",
-      }),
     id: uuidSchema().meta({ description: "Course ID" }),
     imageUrl: z.string().nullable().meta({ description: "Cover image URL" }),
     language: z.string().meta({ description: "Language code" }),
@@ -49,12 +47,6 @@ export const courseResultSchema = z
       .meta({
         description:
           "A language course's flag: a country's two-letter code, or a region's (`es-ct`, `gb-wls`, `arab`), as flag-icons names them; null for other courses",
-      }),
-    lessonCount: z
-      .int()
-      .nonnegative()
-      .meta({
-        description: "Lessons in the course's outline; 0 while its lessons aren't written yet",
       }),
     organization: organizationSummarySchema,
     promise: z

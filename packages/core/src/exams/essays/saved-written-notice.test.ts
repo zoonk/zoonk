@@ -1,6 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
-import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,15 +10,10 @@ import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/sav
 import { findTaskSubjects } from "../../library/exams/written-task-subjects";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../../plans/create-goal-plan";
-import { parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { loadGoalPreparation } from "../../preparation/_utils/load-goal-preparation";
-import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
-import {
-  listWrittenBlueprintRepairs,
-  listWrittenGoalRepairs,
-} from "../../staff/repair-written-preparation";
-import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import reading from "../choices/_test-utils/cgu-2026-structure.json";
 import { CGU_WRITTEN_GRADING } from "../mocks/_test-utils/cgu-written";
 import { getMockOptions } from "../mocks/get-mock-options";
@@ -33,8 +26,6 @@ const P2 = "Conhecimentos complementares (P2)";
 const SYSTEMS = "Tecnologia da Informação – Desenvolvimento de Sistemas";
 const CHOICE = { group: "Especialidade", subjects: [SYSTEMS] };
 const NEEDS_CHOICE = { choiceGroups: [CHOICE.group], status: "needsChoice" };
-const FIXTURE_ID_PREFIX = "ffffffff-ffff-7fff-bfff-";
-const FIXTURE_IDS_START = `${FIXTURE_ID_PREFIX}000000000000`;
 
 const LEARNER_STATES = [
   { choice: false, reread: false, scale: "levels" },
@@ -103,7 +94,6 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
 
   let blueprint = await examBlueprintFixture({
     ...identity,
-    id: `${FIXTURE_ID_PREFIX}${crypto.randomUUID().slice(-12)}`,
     identityKey: buildExamIdentityKey(identity),
     sourceId: source.id,
     structure: SAVED,
@@ -154,10 +144,8 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
   );
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 240,
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
-    id: `${FIXTURE_ID_PREFIX}${crypto.randomUUID().slice(-12)}`,
     kind: "exam",
     language: "pt",
     settings: { examChoices: choice ? [CHOICE] : [], startDate: "2026-11-08" },
@@ -168,12 +156,11 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
 
   mockSession(user.id);
 
-  await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
+  await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
     status: "created",
   });
 
   return {
-    blueprint,
     goal,
     structure,
     tasks,
@@ -216,7 +203,7 @@ describe("written preparation for the saved CGU notice", () => {
 
       const [plan, syllabus, options, preparation] = await Promise.all([
         prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-        getSyllabusView({ goalId: goal.id }),
+        getPathSyllabusView({ goalId: goal.id }),
         getMockOptions({ goalId: goal.id }),
         loadGoalPreparation({ goalId: goal.id }),
       ]);
@@ -293,12 +280,7 @@ describe("written preparation for the saved CGU notice", () => {
       expect(writtenMock?.availability).toStrictEqual(availability.availability);
       expect(fullMock?.availability).toStrictEqual(availability.availability);
 
-      expect(mocks.find(({ kind }) => kind === "half")).toMatchObject({
-        minutes: 150,
-        objectiveOnly: true,
-        questions: 85,
-        written: [],
-      });
+      expect(mocks.map(({ kind }) => kind)).not.toContain("half");
 
       expect(preparation).toMatchObject({
         preparation: {
@@ -325,39 +307,6 @@ describe("written preparation for the saved CGU notice", () => {
       expect(getWritingSkillIds({ graph: parsePlanGraph(plan.graph), structure })).toStrictEqual(
         new Set(written.map(({ skillId }) => skillId)),
       );
-
-      const schedule = parsePlanSettings(plan.settings).writingSchedule ?? [];
-
-      expect(schedule.filter(({ test }) => test).map(({ minutes }) => minutes)).toStrictEqual(
-        choice ? [210, 210] : [],
-      );
-
-      const answers = schedule.flatMap(({ tasks: scheduled }) => scheduled);
-
-      expect(new Set(answers.map(({ taskKey }) => taskKey))).toStrictEqual(
-        new Set(choice ? [short.key, long.key] : [short.key]),
-      );
-
-      expect(answers[0]).toMatchObject({
-        minutes: reread ? 70 : 105,
-        taskKey: short.key,
-        unit: "answer",
-      });
-
-      const today = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
-
-      expect(today).toMatchObject({
-        session: {
-          blocks: expect.arrayContaining([
-            expect.objectContaining({
-              kind: "produce",
-              writingTask: positions[0],
-              writingUnit: "answer",
-            }),
-          ]),
-        },
-        status: "ready",
-      });
 
       const block = await createWritingBlock({ goalId: goal.id, taskKey: short.key });
 
@@ -390,46 +339,6 @@ describe("written preparation for the saved CGU notice", () => {
       await expect(
         startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
       ).resolves.toMatchObject(choice ? { status: "preparing" } : NEEDS_CHOICE);
-    },
-  );
-
-  it.each(LEARNER_STATES)(
-    "previews repair for objective mastery with choice=$choice and reread=$reread",
-    async ({ choice, reread }) => {
-      const { blueprint, goal, user, written } = await setup({ choice, reread });
-
-      const [skill] = written;
-
-      if (!skill) {
-        throw new Error("Expected a written skill");
-      }
-
-      const { skillId } = skill;
-
-      const [item] = await Promise.all([
-        itemFixture({ format: "trueFalse", skillId }),
-        learnerSkillFixture({ skillId, state: "mastered", userId: user.id }),
-      ]);
-
-      await Promise.all(
-        Array.from({ length: 3 }, () =>
-          attemptFixture({ answer: { value: true }, itemId: item.id, skillId, userId: user.id }),
-        ),
-      );
-
-      await expect(
-        listWrittenBlueprintRepairs({ after: FIXTURE_IDS_START }),
-      ).resolves.toMatchObject({
-        entries: expect.arrayContaining([
-          { blueprintId: blueprint.id, status: reread ? "keyed" : "needsReading" },
-        ]),
-      });
-
-      await expect(
-        listWrittenGoalRepairs({ after: FIXTURE_IDS_START, apply: false }),
-      ).resolves.toMatchObject({
-        entries: expect.arrayContaining([{ goalId: goal.id, skills: 1, status: "eligible" }]),
-      });
     },
   );
 });

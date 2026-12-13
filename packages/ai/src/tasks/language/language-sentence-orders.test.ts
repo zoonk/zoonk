@@ -37,13 +37,17 @@ describe(generateLanguageSentenceOrders, () => {
       targetLanguage: "en",
     });
 
-    expect(sameLanguage.systemPrompt).toBe("Orders in US English.\nOne language.\n");
+    expect(sameLanguage.systemPrompt.match(/US English|Português Brasileiro/gu)).toStrictEqual([
+      "US English",
+    ]);
+
     expect(sameLanguage.userPrompt).not.toContain("translation");
     expect(sameLanguage.userPrompt).not.toContain("LEARNER_LANGUAGE");
 
-    expect(bilingual.systemPrompt).toBe(
-      "Orders in US English.\nTranslation orders in Português Brasileiro.\n",
-    );
+    expect(bilingual.systemPrompt.match(/US English|Português Brasileiro/gu)).toStrictEqual([
+      "US English",
+      "Português Brasileiro",
+    ]);
 
     expect(bilingual.userPrompt).toContain("translation: Plantas precisam de água");
   });

@@ -121,11 +121,10 @@ sealed class AnalyticsEvent(
 
     data object TodayViewed : AnalyticsEvent("Today Viewed")
 
-    data class StudyBlockSkip(
+    data class StudyBlockSkipped(
         val kind: String,
         val surface: String,
-        val skipped: Boolean,
-    ) : AnalyticsEvent(if (skipped) "Study Block Skipped" else "Study Block Put Back", mapOf("block_kind" to kind, "surface" to surface))
+    ) : AnalyticsEvent("Study Block Skipped", mapOf("block_kind" to kind, "surface" to surface))
 
     data object LogbookViewed : AnalyticsEvent("Logbook Viewed")
 
@@ -138,7 +137,6 @@ sealed class AnalyticsEvent(
             mapOf(
                 "insight" to
                     when (kind) {
-                        MemoryInsight.Kind.PLAN_CHANGE -> "plan_change"
                         MemoryInsight.Kind.TIP -> "tip"
                         MemoryInsight.Kind.UNKNOWN_DEFAULT_OPEN_API -> "unknown"
                     },
@@ -319,7 +317,6 @@ data class TestContext(
         Language("language"),
         Course("course"),
         Focus("focus"),
-        LevelTestOut("level_test_out"),
     }
 
     /** `plan` includes a test opened from Today. */

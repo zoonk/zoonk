@@ -8,6 +8,7 @@ import {
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
 import { type AdminMediaAsset, getMedia } from "@/data/media/get-media";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -49,6 +50,7 @@ export default function MediaDetailPage({ params, searchParams }: PageProps<"/me
 }
 
 async function MediaDetailContent({ params, searchParams }: PageProps<"/media/[id]">) {
+  const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
   if (!isUuid(id)) {
@@ -70,7 +72,7 @@ async function MediaDetailContent({ params, searchParams }: PageProps<"/media/[i
           asset.kind === "audio" ? "Audio" : "Picture",
           asset.language ? languageName(asset.language) : "Any language",
           formatMediaUsage(asset._count.steps),
-          `Made ${formatDate(asset.createdAt)}`,
+          `Made ${formatDate(asset.createdAt, { timeZone })}`,
         ]}
         parents={MEDIA_PARENTS}
         title={mediaTitle(asset)}

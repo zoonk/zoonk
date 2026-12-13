@@ -1,11 +1,3 @@
-{
-  "caseId": "en-shallow-foundations-expansive-clay-seismic",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 15,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 15
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:508312b15340506bed5ee2f025d44a8e3dfd03927da1341e263288691c991fa0
+size 207

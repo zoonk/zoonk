@@ -1,12 +1,3 @@
-
-      - MUST be in natural Japanese: です・ます, never あなた
-      - Beginner lesson on percentages of change for shopping and prices in Japan: 割引, 税込 and 税抜 prices, and a price going up by a percentage, with amounts in 円
-      - A worked example comes before a similar task with less help, and checks make the learner compute or choose the result
-      - Skill names and can-do lines end in the plain potential form (計算できる, 作れる, ～できる), never as an order (～しよう, ～してください) or a bare noun
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:de7cfd8349a16813a7c785856a241bbb3697eb0d5fe343b705572cd5d4d9c4b8
+size 1035

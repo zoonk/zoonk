@@ -18,4 +18,4 @@ async function getMockRoute(_request: Request, context: RouteContext<"/v1/mocks/
   return NextResponse.json(withApiImageUrls(result.mock));
 }
 
-export const GET = withApiErrorBoundary(getMockRoute);
+export const GET = withApiErrorBoundary("/v1/mocks/[blockId]", getMockRoute);

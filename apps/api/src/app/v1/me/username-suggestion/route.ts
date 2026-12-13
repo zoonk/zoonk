@@ -12,4 +12,7 @@ async function getCurrentUserUsernameSuggestion() {
   return NextResponse.json({ username: await suggestCurrentUsername() });
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserUsernameSuggestion);
+export const GET = withApiErrorBoundary(
+  "/v1/me/username-suggestion",
+  getCurrentUserUsernameSuggestion,
+);

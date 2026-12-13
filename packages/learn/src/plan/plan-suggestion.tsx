@@ -1,36 +1,21 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
-import { CalendarClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
-import {
-  Suggestion,
-  SuggestionAction,
-  SuggestionActions,
-  SuggestionDescription,
-  SuggestionHeader,
-  SuggestionLine,
-  SuggestionSummary,
-} from "../_components/suggestion";
 import { CourseCompleteSuggestion } from "../journey/course-certificate";
 import { StudyNextSuggestion } from "../journey/study-next";
 import { RequestScope } from "./layout-shared";
 import { usePlanScreen } from "./plan-context";
-import { CoverageSuggestion } from "./plan-coverage-suggestion";
 import { ExamChoiceSuggestion } from "./plan-exam-choices";
-import { ExtraLessonsSuggestion, FitLessonsSuggestion } from "./plan-fit-suggestion";
-import { PastDateSuggestion } from "./plan-past-date-suggestion";
 import {
   PlanSuggestionContext,
   type PlanSuggestionHost,
-  SlotContent,
   type SlotItem,
   SlotPager,
   type SlotResult,
   usePlanSuggestionSlot,
 } from "./plan-suggestion-context";
-import { usePlanPreview } from "./use-plan-preview";
 
 const RESULT_MS = 8000;
 
@@ -42,45 +27,17 @@ function isLearnerOnSlot(): boolean {
   );
 }
 
-function useTimeItems(): SlotItem[] {
+function usePlanSuggestions({ certificates }: PlanSuggestionHost): SlotItem[] {
   const { plan } = usePlanScreen();
-  const open = plan.status?.kind !== "pastDate";
-  const { extraOffer, fitOffer } = plan;
-
-  const items: (SlotItem | false)[] = [
-    open && fitOffer !== null && { key: "fitLessons", kind: "fitLessons", offer: fitOffer },
-    open && fitOffer === null && extraOffer
-      ? { key: "extraLessons", kind: "extraLessons", offer: extraOffer }
-      : false,
-    open && plan.suggestedTime !== null && { key: "coverage", kind: "coverage" },
-  ];
-
-  return items.filter((item) => item !== false);
-}
-
-function usePlanSuggestions(host: PlanSuggestionHost): SlotItem[] {
-  const { plan } = usePlanScreen();
-  const timeItems = useTimeItems();
-  const status = plan.status?.kind;
-  const finished = host.next !== null;
-  const claimable = Boolean(host.certificates?.unclaimed.length);
+  const finished = plan.state === "finished";
+  const claimable = Boolean(certificates?.unclaimed.length);
 
   const items: (SlotItem | false)[] = [
     !finished && claimable && { key: "courseComplete", kind: "courseComplete" },
-    // A passed date is what the page asks about first (the bar answers it on an exam). A paused
-    // goal's Schedule says so, and its bar resumes it.
-    plan.status?.kind === "pastDate" && {
-      key: "pastDate",
-      kind: "pastDate",
-      lessons: plan.status.lessons,
-    },
     ...plan.examChoices
       .filter((choice) => choice.subjects.length === 0)
       .map((choice): SlotItem => ({ choice, key: `choice:${choice.group}`, kind: "choice" })),
-    ...(finished ? timeItems : []),
     finished && { key: "finished", kind: "finished" },
-    status === "needsAdjusting" && { key: "doesNotFit", kind: "doesNotFit" },
-    ...(finished ? [] : timeItems),
   ];
 
   return items.filter((item) => item !== false);
@@ -94,14 +51,10 @@ export function PlanSuggestionProvider({
   children: React.ReactNode;
   host: PlanSuggestionHost;
 }) {
-  const all = usePlanSuggestions(host);
-  const [dismissed, setDismissed] = useState<string[]>([]);
+  const items = usePlanSuggestions(host);
   const [position, setPosition] = useState(0);
   const [result, setResult] = useState<SlotResult | null>(null);
-  const items = all.filter((item) => !dismissed.includes(item.key));
   const index = Math.min(position, Math.max(0, items.length - 1));
-  const opening = (result?.item ?? items[index])?.key;
-  const { preview, requestPreview, setPreview } = usePlanPreview(opening);
 
   // The result stays a moment with its Undo, longer while focus or the pointer is on it.
   useEffect(() => {
@@ -124,28 +77,16 @@ export function PlanSuggestionProvider({
     return () => clearTimeout(timer);
   }, [result]);
 
-  const showNext = () => {
-    setPreview();
-    setPosition((index + 1) % items.length);
-  };
-
   return (
     <PlanSuggestionContext
       value={{
         count: items.length,
-        dismiss: (key) => {
-          setPreview();
-          setDismissed((current) => [...current, key]);
-        },
         host,
         index,
         items,
-        preview,
-        requestPreview,
         result,
-        setPreview,
         setResult,
-        showNext,
+        showNext: () => setPosition((index + 1) % items.length),
       }}
     >
       {children}
@@ -153,39 +94,10 @@ export function PlanSuggestionProvider({
   );
 }
 
-function DoesNotFitSuggestion() {
-  const t = useExtracted();
-  const { host } = usePlanSuggestionSlot();
-  const title = t("Let's fit your plan to the time left");
-
-  return (
-    <Suggestion label={title} mark={<CalendarClockIcon />}>
-      <SuggestionLine>
-        <SuggestionSummary>{title}</SuggestionSummary>
-        <SuggestionAction onClick={host.onAdjust} variant="outline">
-          {t("Adjust")}
-        </SuggestionAction>
-      </SuggestionLine>
-
-      <SlotContent>
-        <SuggestionHeader>{title}</SuggestionHeader>
-        <SuggestionDescription>
-          {t("Study longer each day or pick a later date.")}
-        </SuggestionDescription>
-        <SuggestionActions>
-          <SuggestionAction onClick={host.onAdjust}>{t("Adjust plan")}</SuggestionAction>
-        </SuggestionActions>
-      </SlotContent>
-    </Suggestion>
-  );
-}
-
 function SlotSuggestion({ item }: { item: SlotItem }) {
   const { host } = usePlanSuggestionSlot();
 
   switch (item.kind) {
-    case "doesNotFit":
-      return <DoesNotFitSuggestion />;
     case "choice":
       return <ExamChoiceSuggestion item={item} />;
     case "courseComplete":
@@ -197,24 +109,8 @@ function SlotSuggestion({ item }: { item: SlotItem }) {
           />
         )
       );
-    case "coverage":
-      return <CoverageSuggestion />;
     case "finished":
-      return (
-        host.next && (
-          <StudyNextSuggestion
-            certificates={host.certificates}
-            courseHref={host.courseHref}
-            next={host.next}
-          />
-        )
-      );
-    case "fitLessons":
-      return <FitLessonsSuggestion item={item} />;
-    case "extraLessons":
-      return <ExtraLessonsSuggestion item={item} />;
-    case "pastDate":
-      return <PastDateSuggestion item={item} />;
+      return <StudyNextSuggestion {...host} />;
     default:
       return item satisfies never;
   }

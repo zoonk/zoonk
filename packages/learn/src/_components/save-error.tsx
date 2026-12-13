@@ -1,10 +1,12 @@
 "use client";
 
+import { reportShownFailure } from "@zoonk/core/analytics/sentry-browser";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useEffect } from "react";
 import { useSentenceSpace } from "../_utils/locale";
 import { SENTENCE_WITH_ACTION_CLASS } from "../_utils/sentence-action";
 import { useContentFeedback } from "../feedback/feedback-context";
@@ -37,9 +39,6 @@ function ReportSaveProblem() {
   );
 }
 
-/** Answers a save didn't take, kept for Try again, with the saves that failed in a row. */
-export type UnsentAnswers<Answers> = { answers: Answers; failures: number };
-
 /** `failures` counts the saves that failed in a row, so a retry that fails again reads differently. */
 /** `message` replaces the first failure's line where there are no answers to keep. */
 export function AnswersSaveError({
@@ -53,6 +52,10 @@ export function AnswersSaveError({
 }) {
   const t = useExtracted();
   const space = useSentenceSpace();
+
+  useEffect(() => {
+    reportShownFailure("answers that didn't go through");
+  }, []);
 
   return (
     <div className="flex flex-col items-start gap-1">
@@ -81,17 +84,30 @@ export function useChangeSaveErrorMessage(): string {
 /** A change that didn't save says so in the shared toast, so nothing under its control moves. */
 export function useChangeSaveFailed(): () => void {
   const message = useChangeSaveErrorMessage();
-  return () => showErrorToast(message);
+
+  return () => {
+    reportShownFailure("a change that didn't save");
+    showErrorToast(message);
+  };
 }
 
 export function ChangeSaveError({
   children,
   className,
+  expected = false,
 }: {
   children?: React.ReactNode;
   className?: string;
+  /** A notice about what the learner gave, such as a photo too blurry to read: nothing failed. */
+  expected?: boolean;
 }) {
   const message = useChangeSaveErrorMessage();
+
+  useEffect(() => {
+    if (!expected) {
+      reportShownFailure("a failure line");
+    }
+  }, [expected]);
 
   return (
     <p className={cn("text-destructive-text text-sm", className)} role="alert">

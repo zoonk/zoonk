@@ -143,9 +143,12 @@ const IMAGE_FALLBACK_MODELS = [
 /**
  * These draw subjects OpenAI's models won't, but may train on prompts, so they only draw where
  * `allowsPromptTraining` allows it. Recraft refuses sizes outside its own list, such as 1024x1280.
+ * FLUX 3.1 replaced FLUX 3 at $15 against $48 per 1k lesson images and 4.4 s against 16.3 s p50;
+ * the owner preferred it blind in 7 of 9 cases (comparison `lesson-image/flux-3-1-paired`, 9 Dec
+ * 2026).
  */
 const TRAINING_IMAGE_FALLBACKS: readonly { model: string; sizes?: readonly string[] }[] = [
-  { model: "bfl/flux-3-image" },
+  { model: "bfl/flux-3.1-image" },
   { model: "recraft/recraft-v4.1-utility", sizes: ["1024x1024"] },
 ];
 

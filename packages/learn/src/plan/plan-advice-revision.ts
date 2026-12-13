@@ -1,32 +1,19 @@
-import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 
 type AdvisedPlan = Pick<
-  PlanView,
-  "areas" | "bases" | "examChoices" | "feasibility" | "planId" | "schedule" | "steering"
+  PlanPathView,
+  "areas" | "bases" | "examChoices" | "examDate" | "planId" | "steering"
 >;
 
-export function getPlanToday(plan: Pick<PlanView, "week">): string {
-  return plan.week.days.find((day) => day.state === "today")?.date ?? plan.week.startDate;
-}
-
 /**
- * What the Plan's advice (the time to cover everything, the prerequisites' recommendation) is
+ * What the Plan's answers about its prerequisites (the recommendation, what a pick changes) are
  * worked out from. The plan's id is in it, since another goal's plan can look the same and need
- * another answer, and so is the day the page was read for, since the days left change the answers;
- * refreshes that change none of these keep the answers.
+ * another answer; refreshes that change none of these keep the answers.
  */
-export function getPlanAdviceRevision({
-  plan,
-  today,
-}: {
-  plan: AdvisedPlan;
-  today: string;
-}): string {
+export function getPlanAdviceRevision(plan: AdvisedPlan): string {
   return JSON.stringify([
-    today,
     plan.planId,
-    plan.schedule,
-    plan.feasibility,
+    plan.examDate,
     plan.steering,
     plan.areas,
     plan.bases,

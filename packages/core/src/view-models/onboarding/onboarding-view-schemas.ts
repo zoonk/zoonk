@@ -5,6 +5,7 @@ import { targetCutoffSchema } from "../../exams/cutoffs/target-cutoff-contract";
 import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/country-contract";
 import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
+import { pathGoalDraftSchema } from "../../goals/goal-path-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
 import { readerScriptFields } from "../../language/reading-script/reading-script-contract";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
@@ -15,6 +16,7 @@ import {
   type OnboardingDraftView,
   type OnboardingExamDate,
   type OnboardingResumeView,
+  type StartMaterial,
   type UnderstoodGoalView,
 } from "./onboarding-contract";
 
@@ -33,6 +35,13 @@ const examDateSchema = z
       .meta({
         description:
           "The notice gives this sitting's last day to register, and it has passed: left out of the sittings a learner without a date picks from",
+      }),
+    sitting: z
+      .number()
+      .int()
+      .meta({
+        description:
+          "Dates sharing it are one sitting, sat in one go: the days a notice numbers 1 to N, its phases however far apart. Several sittings are separate chances to take the whole exam",
       }),
     source: z
       .object({ title: z.string().nullable(), url: z.string() })
@@ -114,17 +123,6 @@ export const goalUnderstandingViewSchema = z
   .discriminatedUnion("status", [
     z.object({
       goals: z.array(understoodGoalSchema).min(1).meta({ description: "The main goal first" }),
-      schedule: z.object({
-        dailyMinutes: z
-          .int()
-          .meta({ description: "Minutes a day for all the goals: what the learner said, or 15" }),
-        studyDays: z.array(z.int()).nullable(),
-        studyTime: z.string().nullable(),
-        studyTimeNote: z
-          .string()
-          .nullable()
-          .meta({ description: "When the learner studies, in their words" }),
-      }),
       status: z.literal("goals"),
     }),
     z.object({
@@ -146,6 +144,28 @@ export const goalUnderstandingViewSchema = z
     }),
   ])
   .meta({ id: "GoalUnderstanding" }) satisfies z.ZodType<GoalUnderstandingView>;
+
+const draftSourceSchema = z
+  .object({
+    id: uuidSchema(),
+    readStatus: sourceReadStatusSchema,
+    title: z
+      .string()
+      .meta({ description: "The file's name or the link's title; empty for pasted text" }),
+  })
+  .meta({ id: "OnboardingDraftSource" });
+
+export const startMaterialSchema = z
+  .object({
+    revision: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "Changes with each save, including removal of the last upload. Null before the first save",
+      }),
+    sources: z.array(draftSourceSchema),
+  })
+  .meta({ id: "StartMaterial" }) satisfies z.ZodType<StartMaterial>;
 
 export const onboardingDraftViewSchema = z
   .object({
@@ -172,7 +192,7 @@ export const onboardingDraftViewSchema = z
       .nullable()
       .meta({
         description:
-          "What the learner wants from `sources`: `exam` to prepare for a test on it, `understand` to learn what it covers; null when they didn't choose or sent no material. The main goal created from the draft carries it in `details.materialIntent`",
+          "What the learner wants from `sources`: `exam` to prepare for a test on it, `understand` to learn what it covers. The learner's choice when they sent one; otherwise read from their words once the draft is understood (null while it's read, for a public exam the material only helps with, and without material). The main goal created from the draft carries it in `details.materialIntent`. Clients send it back only when the learner chooses again",
       }),
     materialMissing: z
       .boolean()
@@ -182,17 +202,7 @@ export const onboardingDraftViewSchema = z
       }),
     prompt: z.string().meta({ description: "What the learner typed" }),
     sources: z
-      .array(
-        z
-          .object({
-            id: uuidSchema(),
-            readStatus: sourceReadStatusSchema,
-            title: z
-              .string()
-              .meta({ description: "The file's name or the link's title; empty for pasted text" }),
-          })
-          .meta({ id: "OnboardingDraftSource" }),
-      )
+      .array(draftSourceSchema)
       .meta({
         description:
           "The learner's uploads in the order they attached them, including uploads with no readable text. A merged upload is its shared copy. The draft's main goal is created with every upload `sourceIds` still names",
@@ -238,3 +248,20 @@ export const onboardingResumeSchema = z
       }),
   })
   .meta({ id: "OnboardingResume" }) satisfies z.ZodType<{ resume: OnboardingResumeView | null }>;
+
+const pathUnderstoodGoalSchema = understoodGoalSchema
+  .extend({ draft: pathGoalDraftSchema })
+  .meta({ id: "PathUnderstoodGoal" });
+
+const pathGoalUnderstandingViewSchema = z
+  .discriminatedUnion("status", [
+    z.object({ goals: z.array(pathUnderstoodGoalSchema).min(1), status: z.literal("goals") }),
+    goalUnderstandingViewSchema.options[1],
+    goalUnderstandingViewSchema.options[2],
+    goalUnderstandingViewSchema.options[3],
+  ])
+  .meta({ id: "PathGoalUnderstanding" });
+
+export const pathOnboardingDraftViewSchema = onboardingDraftViewSchema
+  .extend({ understanding: pathGoalUnderstandingViewSchema.nullable() })
+  .meta({ id: "PathOnboardingDraft" });

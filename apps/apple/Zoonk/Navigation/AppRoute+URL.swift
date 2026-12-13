@@ -48,10 +48,11 @@ enum AppLink: Equatable {
     case (1, "stats", _, _): return .route(.statistics())
     case (1, "courses", _, _): return .route(.catalog)
     case (1, "mind-maps", _, _): return .route(.mindMaps())
-    case (1, "exam", _, _): return .route(.exam)
+    case (1, "exam", _, _): return .route(.exam(speaking: value("section") == "speaking"))
     case (1, "mistakes", _, _): return .route(.mistakes)
-    case (1, "completed-lessons", _, _): return .route(.completedLessons)
-    case (1, "saved-lessons", _, _): return .route(.savedLessons)
+    case (1, "lessons", _, _): return .route(.lessons(saved: value("tab") == "saved"))
+    case (1, "completed-lessons", _, _): return .route(.lessons())
+    case (1, "saved-lessons", _, _): return .route(.lessons(saved: true))
     case (1, "speaking", _, _): return .route(.speaking)
     case (2, "buddy", "earlier-questions", _): return .tab(.buddy)
     case (2, "buddy", "new", _): return .buddy(.new(ask: value("ask")))
@@ -59,38 +60,41 @@ enum AppLink: Equatable {
       return UUID(uuidString: conversationId).map { _ in .buddy(.conversation(id: conversationId)) }
     case (2, "mock", "new", _): return .route(.mockChooser)
     case (2, "plan", let subjectKey, _): return .route(.subject(subjectKey: subjectKey))
+    // Main's study page reads the active goal's maps, which the Mind maps page studies.
+    case (2, "mind-maps", "study", _): return .route(.mindMaps())
+    case (2, "mind-maps", let id, _):
+      return UUID(uuidString: id).map { _ in .route(.ownMindMap(id: id.lowercased())) }
+    case (2, "map", let slug, _): return .route(.publicMindMap(slug: slug))
+    case (2, "m", let code, _): return .route(.sharedMindMap(code: code))
     case (3, "content", "chapters", let chapterId): return .route(.chapter(chapterId: chapterId))
     case (3, "content", "units", let chapterId): return .route(.languageUnit(chapterId: chapterId))
     case (1, "session", _, _): return value("block").map { .block(blockId: $0) } ?? .route(.session)
     case (1, "logbook", _, _): return .route(.logbook)
+    case (1, "collection", _, _): return .route(.collection)
     case (2, "learn", let lessonId, _):
-      let opening: LessonOpening?
-      if query.contains(where: { $0.name == "block" }) {
-        guard let block = value("block") else { return nil }
-        opening = .block(block)
-      } else if let goal = value("goal"), let day = value("day"), let ref = value("ref"),
-        let data = ref.data(using: .utf8),
-        let reference = try? JSONSerialization.jsonObject(with: data),
-        let input = try? JSONSerialization.data(withJSONObject: [
-          "goalId": goal, "shownDate": day,
-          "target": ["kind": "ref", "ref": reference],
-        ])
-      {
-        opening = LessonOpening(data: input)
-      } else if query.contains(where: { ["goal", "day", "ref"].contains($0.name) }) {
-        return nil
-      } else {
-        opening = nil
+      // A lesson linked as a stop of a set is started with it, never on its own.
+      if let goal = value("goal"), let set = value("set"), let stop = value("stop") {
+        return .route(
+          .lesson(lessonId: lessonId, stop: StopRequest(goalID: goal, setID: set, stopKey: stop)))
       }
-      return .route(.lesson(lessonId: lessonId, sessionId: session, opening: opening))
+
+      guard !query.contains(where: { ["goal", "set", "stop"].contains($0.name) }),
+        value("block") != nil || !query.contains(where: { $0.name == "block" })
+      else {
+        return nil
+      }
+
+      return .route(
+        .lesson(
+          lessonId: lessonId, sessionId: session, blockId: value("block")))
     case (2, "mistakes", "practice", _):
       return .route(
         .mistakePractice(
           MistakePracticeScope(
             skillId: value("skill"), blockId: value("blockId"), mockId: value("mockId"))))
     case (2, "pattern", let patternId, _): return .route(.pattern(patternId: patternId))
-    case (2, "test-out", let chapterId, _):
-      return .route(.testOut(chapterId: chapterId, resultId: value("result")))
+    case (2, "test-out", let testOutId, _):
+      return .route(.testOut(.sitting(id: testOutId)))
     case (1, "focus-test", _, _):
       return value("goal").map { .route(.focusTest(goalId: $0)) }
     case (1, "placement-test", _, _):

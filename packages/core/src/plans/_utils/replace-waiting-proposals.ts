@@ -6,14 +6,14 @@ import { type PlanChangeSource, parsePlanChangePayload } from "./plan-change-pay
 
 const APPLIED_LEVERS = ["phaseDates"];
 
-export type ProposalReplacement = {
+type ProposalReplacement = {
   applied: boolean;
   except?: string | null;
   operations: readonly PlanOperation[];
   source: PlanChangeSource;
 };
 
-export function getReplacedProposalIds({
+function getReplacedProposalIds({
   waiting,
   replacement,
 }: {

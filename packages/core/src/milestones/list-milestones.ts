@@ -1,18 +1,26 @@
 import "server-only";
-import { type Milestone, prisma } from "@zoonk/db";
+import { BuddyGlasses, type Milestone, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
+import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
+import { resolveProfileBuddy } from "../profile/default-buddy";
 import { getSession } from "../users/get-session";
+import { countChallengeWins } from "./_utils/challenge-wins";
+import { loadCollectionOffers } from "./_utils/collection-offers";
+import { listAvailableGlasses } from "./_utils/owned-glasses";
 import { loadMilestoneCounts } from "./award-milestones";
-import { type GlassesProgress, getGlassesProgress, pickCeremony } from "./milestone-rules";
+import { type CollectionGlasses } from "./collection-contract";
+import { getNextGlasses } from "./collection-next";
+import { loadCeremony } from "./load-ceremony";
+import { type Trophy, getGlassesProgress, getTrophy } from "./milestone-rules";
 
 type MilestoneList = {
-  /** The next unshown milestone, if any. */
   ceremony: Milestone | null;
-  /** Newest first. */
-  earned: Milestone[];
-  /** Includes already-earned glasses. */
-  glasses: GlassesProgress[];
+  glasses: CollectionGlasses[];
+  next: BuddyGlasses | null;
+  trophy: Trophy | null;
+  worn: BuddyGlasses;
 };
 
 export type MilestoneListResult =
@@ -20,21 +28,56 @@ export type MilestoneListResult =
   | { status: "unauthorized" };
 
 export async function listCurrentUserMilestones(): Promise<MilestoneListResult> {
-  const session = await getSession();
+  const viewer = await readEntitlementViewer();
 
-  if (!session) {
+  if (!viewer) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  const { tier, userId } = viewer;
 
-  const [earned, counts] = await Promise.all([
-    prisma.milestone.findMany({ orderBy: { earnedAt: "desc" }, where: { userId } }),
+  const [goal, profile, owned, counts, ceremony, wins] = await Promise.all([
+    readActiveGoal(userId),
+    readLearningProfile(userId),
+    listAvailableGlasses(userId),
     loadMilestoneCounts(userId),
+    loadCeremony(userId),
+    countChallengeWins(userId),
   ]);
 
+  const offers = await loadCollectionOffers({ goal, owned, tier, userId });
+  const progress = getGlassesProgress(counts, owned);
+  const actionable = new Set(Object.values(BuddyGlasses).filter((key) => offers[key]?.actionable));
+
+  const glasses = Object.values(BuddyGlasses).flatMap((key): CollectionGlasses[] => {
+    const earned = owned.includes(key);
+    const offer = offers[key];
+
+    if (!earned && !offer) {
+      return [];
+    }
+
+    const meter =
+      key === "catEye" || key === "retro" ? progress.find((item) => item.glasses === key) : null;
+
+    return [
+      {
+        ...(meter && { current: meter.current, target: meter.target }),
+        glasses: key,
+        ...(!earned && offer?.opens && { opens: offer.opens }),
+        owned: earned,
+      },
+    ];
+  });
+
   return {
-    milestones: { ceremony: pickCeremony(earned), earned, glasses: getGlassesProgress(counts) },
+    milestones: {
+      ceremony,
+      glasses,
+      next: getNextGlasses({ actionable, glasses }),
+      trophy: getTrophy(wins),
+      worn: resolveProfileBuddy(profile).glasses,
+    },
     status: "ready",
   };
 }

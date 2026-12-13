@@ -73,7 +73,7 @@ describe("open answer skip", () => {
       .element(page.getByRole("menuitem", { exact: true, name: SKIP_WRITING }))
       .toBeVisible();
 
-    await page.getByRole("menuitem", { exact: true, name: "Skip this lesson for today" }).click();
+    await page.getByRole("menuitem", { exact: true, name: "Skip this lesson" }).click();
 
     expect(skip).toHaveBeenCalledOnce();
     expect(adapters.completeLesson).not.toHaveBeenCalled();

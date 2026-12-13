@@ -147,7 +147,7 @@ export async function CurrentPlan({
   const keepInBar = state === "ending" && web?.state === "ending";
 
   return (
-    <Page>
+    <Page measure={keepInBar ? undefined : "column"}>
       <SectionPageHeader title={t("Subscription")} />
 
       <div className="flex w-full flex-col gap-6">

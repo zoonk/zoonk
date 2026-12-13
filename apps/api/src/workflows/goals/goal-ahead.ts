@@ -1,6 +1,7 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { startListeningSets } from "@/lib/listening-sets";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { settle } from "../_shared/workflow-report";
 import { writeAlphabetLesson } from "../language/alphabet-lesson";
 import { startLikelyLessons } from "./goal-lookahead";
 import { type GoalRunContext } from "./goal-run-context";
@@ -32,6 +33,7 @@ async function prepareFieldItems({
   }
 
   const targets = await listGoalFieldItemTargetsStep({ field, goalId });
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A head start: session preparation prepares the field items again before each session.
   await Promise.allSettled(targets.map((target) => prepareSkillFieldItems({ ...context, target })));
 }
 
@@ -43,7 +45,11 @@ async function prepareExamFormatItems({
   inputs: GoalCurriculumInputs;
 }) {
   const picks = inputs.isGuest ? [] : await pickExamFormatSkillsStep(inputs.goal.id);
-  await Promise.allSettled(picks.map((pick) => prepareSkillExamFormatItems({ ...context, pick })));
+
+  await settle(
+    "examFormatItems",
+    picks.map((pick) => prepareSkillExamFormatItems({ ...context, pick })),
+  );
 }
 
 async function prepareItemSets({
@@ -54,7 +60,11 @@ async function prepareItemSets({
   inputs: GoalCurriculumInputs;
 }) {
   const targets = inputs.isGuest ? [] : await pickItemSetTargetsStep(inputs.goal.id);
-  await Promise.allSettled(targets.map((target) => prepareItemSet({ ...context, target })));
+
+  await settle(
+    "itemSets",
+    targets.map((target) => prepareItemSet({ ...context, target })),
+  );
 }
 
 async function prepareStatuteDrills({
@@ -66,7 +76,10 @@ async function prepareStatuteDrills({
 }) {
   const targets = await loadStatuteDrillTargetsStep(goalId);
 
-  await Promise.allSettled(targets.map((target) => prepareLawDrills({ ...context, target })));
+  await settle(
+    "statuteDrills",
+    targets.map((target) => prepareLawDrills({ ...context, target })),
+  );
 }
 
 async function preparePastQuestions({
@@ -77,7 +90,11 @@ async function preparePastQuestions({
   goalId: string;
 }) {
   const papers = await listPastQuestionPapersStep(goalId);
-  await Promise.allSettled(papers.map((target) => importPastQuestionsStep({ ...context, target })));
+
+  await settle(
+    "pastQuestions",
+    papers.map((target) => importPastQuestionsStep({ ...context, target })),
+  );
 }
 
 async function prepareAlphabetLesson({
@@ -93,7 +110,7 @@ async function prepareAlphabetLesson({
     return;
   }
 
-  await Promise.allSettled([
+  await settle("alphabetLesson", [
     writeAlphabetLesson({
       ...context,
       learnerLanguage: goal.language,
@@ -116,6 +133,7 @@ export async function startPairLevelTest({
     return;
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A head start: the learner's level test starts its bank again when they open it.
   await Promise.allSettled([
     startLevelTestBank({
       analytics: context.analytics,
@@ -137,6 +155,7 @@ async function prepareListeningSets({
     return;
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A head start: session preparation starts the listening sets again.
   await Promise.allSettled([
     startListeningSets({ analytics: context.analytics, goalId: goal.id, wait: "later" }),
   ]);

@@ -15,19 +15,13 @@ import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passke
 import { mockAdminSession } from "../../_test-utils/mock-session";
 import { withApproval } from "../../_test-utils/staff-approval";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
-import { findTeachingLessonIds } from "../../mistakes/drill-lessons";
-import { findMistakeLessons } from "../../mistakes/mistake-lessons";
-import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
-import { loadLessonsForSkills } from "../../sessions/_utils/load-plan-lessons";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { loadLessonSpecInputs } from "../curriculum/lesson-spec-inputs";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { saveLessonContent } from "../lessons/_utils/save-lesson-content";
-import { getPublicLibraryLesson } from "../lessons/get-public-library-lesson";
 import { loadLessonReuse } from "../lessons/lesson-reuse";
 import { mergeSkillForAdmin } from "../skills/merge-skill";
 import { ensureSecondTake } from "./ensure-second-take";
-import { findSecondTakes } from "./find-second-takes";
 import { getSecondTakeIdentityKey } from "./second-take-identity";
 import * as sources from "./second-take-source";
 
@@ -150,9 +144,10 @@ describe("second takes across skill merges", () => {
       mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
     );
 
-    const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
+    await expect(
+      prisma.lessonSkill.findMany({ select: { skillId: true }, where: { lessonId: lesson.id } }),
+    ).resolves.toStrictEqual([{ skillId: survivor.id }]);
 
-    expect(lessons.get(survivor.id)?.lessonId).toBe(lesson.id);
     await expect(ensureSecondTake({ skillId: survivor.id, userId: admin.id })).resolves.toBeNull();
   });
 
@@ -180,9 +175,9 @@ describe("second takes across skill merges", () => {
       prisma.lesson.findUniqueOrThrow({ where: { id: discarded.id } }),
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: expect.any(Date) });
 
-    const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
-
-    expect(lessons.get(survivor.id)?.lessonId).toBe(kept.id);
+    await expect(
+      prisma.lesson.findUniqueOrThrow({ where: { id: kept.id } }),
+    ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: null });
   });
 
   it.each([
@@ -213,9 +208,9 @@ describe("second takes across skill merges", () => {
         mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
       );
 
-      const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
-
-      expect(lessons.get(survivor.id)?.lessonId).toBe(written.id);
+      await expect(
+        prisma.lessonSkill.findMany({ select: { skillId: true }, where: { lessonId: written.id } }),
+      ).resolves.toStrictEqual([{ skillId: survivor.id }]);
 
       await expect(
         prisma.lesson.findUniqueOrThrow({ where: { id: dropped.id } }),
@@ -262,10 +257,6 @@ describe(ensureSecondTake, () => {
       visibility: "public",
     });
 
-    await expect(
-      findSecondTakes({ skillIds: [skill.id], userId: first.id }),
-    ).resolves.toStrictEqual(new Map());
-
     const workflowRunId = randomUUID();
 
     await expect(
@@ -303,18 +294,6 @@ describe(ensureSecondTake, () => {
 
     await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(0);
 
-    const ready = new Map([
-      [skill.id, { estimatedMinutes: 4, lessonId: row.id, title: row.title }],
-    ]);
-
-    await expect(
-      findSecondTakes({ skillIds: [skill.id], userId: first.id }),
-    ).resolves.toStrictEqual(ready);
-
-    await expect(
-      findSecondTakes({ skillIds: [skill.id], userId: other.id }),
-    ).resolves.toStrictEqual(ready);
-
     await expect(ensureSecondTake({ skillId: skill.id, userId: other.id })).resolves.toBeNull();
   });
 
@@ -344,13 +323,7 @@ describe(ensureSecondTake, () => {
       where: { id: lessonId ?? "" },
     });
 
-    const ready = await findSecondTakes({ skillIds: [skill.id], userId: owner.id });
-
-    expect(ready.get(skill.id)?.lessonId).toBe(lessonId);
-
-    await expect(
-      findSecondTakes({ skillIds: [skill.id], userId: other.id }),
-    ).resolves.toStrictEqual(new Map());
+    await expect(ensureSecondTake({ skillId: skill.id, userId: owner.id })).resolves.toBeNull();
   });
 
   it("writes nothing if a public skill has no public lesson with a map", async () => {
@@ -477,42 +450,5 @@ describe(ensureSecondTake, () => {
     expect(inputs?.prompt.quick).toBeUndefined();
     expect(inputs?.prompt.chapterLessons).toBeUndefined();
     expect(JSON.stringify(inputs?.prompt)).not.toContain("SENTINEL");
-  });
-
-  it("never chooses a written second take when looking for the skill's ordinary lesson", async () => {
-    const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
-
-    const retake = await libraryLessonFixture({
-      contentStatus: "completed",
-      identityKey: getSecondTakeIdentityKey({ ownerId: null, skillId: skill.id }),
-    });
-
-    await lessonSkillFixture({ lessonId: retake.id, skillId: skill.id });
-    const source = await firstLesson({ skillId: skill.id });
-    const context = { skillIds: [skill.id], userId: user.id };
-
-    await expect(
-      loadSkillLessons({
-        ...context,
-        goal: { examBlueprintId: null, kind: "learn", language: "en" },
-      }),
-    ).resolves.toMatchObject([{ lessonId: source.id }]);
-
-    await expect(loadLessonsForSkills({ limit: 2, skillIds: [skill.id] })).resolves.toMatchObject([
-      { lessonId: source.id },
-    ]);
-
-    await expect(findTeachingLessonIds(context)).resolves.toStrictEqual(
-      new Map([[skill.id, source.id]]),
-    );
-
-    await expect(
-      findMistakeLessons({
-        places: [{ id: user.id, lessonId: retake.id, skillId: skill.id }],
-        userId: user.id,
-      }),
-    ).resolves.toStrictEqual(new Map([[user.id, { id: source.id, title: source.title }]]));
-
-    await expect(getPublicLibraryLesson({ lessonId: retake.id })).resolves.toBeNull();
   });
 });

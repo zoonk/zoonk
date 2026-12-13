@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { findChosenOptions } from "../../exams/choices/choice-groups";
 import { type BlueprintContent } from "./blueprint-contract";
 import { mergeBlueprintContent } from "./blueprint-diff";
 
@@ -60,6 +61,48 @@ function ranked(name: string, topic: string) {
 }
 
 describe(mergeBlueprintContent, () => {
+  it("keeps whether candidates sit one date with the exam dates the merge keeps", () => {
+    const testDates = (oneDatePerCandidate: boolean) => {
+      const base = content();
+
+      return content({
+        edition: {
+          ...base.edition,
+          dates: ["2027-01-15", "2027-01-16", "2027-01-21"].map((date) => ({
+            citation: OLD_CITATION,
+            date,
+            kind: "exam" as const,
+            label: "MCAT",
+            startTime: null,
+          })),
+          oneDatePerCandidate,
+        },
+      });
+    };
+
+    const deadlineOnly = content({
+      edition: {
+        ...content().edition,
+        dates: [
+          {
+            citation: NEW_CITATION,
+            date: "2027-01-05",
+            kind: "registrationEnd",
+            label: "Deadline",
+            startTime: null,
+          },
+        ],
+        oneDatePerCandidate: false,
+      },
+    });
+
+    const kept = mergeBlueprintContent({ current: testDates(true), next: deadlineOnly });
+    const corrected = mergeBlueprintContent({ current: testDates(false), next: testDates(true) });
+
+    expect(kept.content.edition.oneDatePerCandidate).toBe(true);
+    expect(corrected.content.edition.oneDatePerCandidate).toBe(true);
+  });
+
   it("reports nothing when only the passages differ", () => {
     const current = content();
 
@@ -346,6 +389,157 @@ describe(mergeBlueprintContent, () => {
 
     expect(merged.content.structure).toMatchObject(reading);
     expect(merged.changes.map((change) => change.field)).toStrictEqual(["subjects", "formats"]);
+  });
+
+  it("keeps a choice's take-two count when a re-read lists the same subjects", () => {
+    const current = content({
+      structure: {
+        ...content().structure,
+        choiceGroups: [{ name: "Módulos", take: 2 }],
+        subjects: [
+          { ...withTopics("Administración", ["Gestión"]), choiceGroup: "Módulos" },
+          { ...withTopics("Aritmética", ["Fracciones"]), choiceGroup: "Módulos" },
+          { ...withTopics("Biología", ["Células"]), choiceGroup: "Módulos" },
+        ],
+      },
+    });
+
+    const reread = content({ structure: { ...current.structure, choiceGroups: undefined } });
+
+    for (const next of [current, reread]) {
+      const merged = mergeBlueprintContent({ current, next }).content;
+
+      expect(merged.structure.choiceGroups).toStrictEqual([{ name: "Módulos", take: 2 }]);
+
+      expect(
+        findChosenOptions({
+          choice: { group: "Módulos", subjects: ["Administración", "Aritmética"] },
+          structure: merged.structure,
+        })?.map((subject) => subject.name),
+      ).toStrictEqual(["Administración", "Aritmética"]);
+    }
+  });
+
+  it("keeps a choice's fixed picks when a re-read of the same options misses them", () => {
+    const fixed = { fixedPicks: [["Premedicina"]], name: "Módulos", take: 2 };
+
+    const current = content({
+      structure: {
+        ...content().structure,
+        choiceGroups: [fixed],
+        subjects: [
+          { ...withTopics("Biología", ["Células"]), choiceGroup: "Módulos" },
+          { ...withTopics("Derecho", ["Contratos"]), choiceGroup: "Módulos" },
+          { ...withTopics("Premedicina", ["Anatomía"]), choiceGroup: "Módulos" },
+        ],
+      },
+    });
+
+    for (const choiceGroups of [undefined, [{ name: "Módulos", take: 2 }]]) {
+      const merged = mergeBlueprintContent({
+        current,
+        next: content({ structure: { ...current.structure, choiceGroups } }),
+      });
+
+      expect(merged.content.structure.choiceGroups).toStrictEqual([fixed]);
+      expect(merged.changes.map((change) => change.field)).not.toContain("choiceGroups");
+    }
+
+    const both = { ...fixed, fixedPicks: [["Premedicina"], ["Biología", "Derecho"]] };
+
+    const partial = mergeBlueprintContent({
+      current: content({ structure: { ...current.structure, choiceGroups: [both] } }),
+      next: content({ structure: { ...current.structure, choiceGroups: [fixed] } }),
+    });
+
+    expect(partial.content.structure.choiceGroups?.[0]?.fixedPicks).toStrictEqual([
+      ["Premedicina"],
+      ["Biología", "Derecho"],
+    ]);
+  });
+
+  it("takes a re-read's choice counts with the subjects it changes, or with a count it restates", () => {
+    const subjects = [
+      { ...withTopics("Física", ["Cinemática"]), choiceGroup: "Optativas" },
+      { ...withTopics("Química", ["Enlaces"]), choiceGroup: "Optativas" },
+      { ...withTopics("Dibujo", ["Perspectiva"]), choiceGroup: "Optativas" },
+    ];
+
+    const current = content({
+      structure: {
+        ...content().structure,
+        choiceGroups: [{ name: "Optativas", take: 2 }],
+        subjects,
+      },
+    });
+
+    const newSubjects = content({
+      structure: { ...current.structure, choiceGroups: undefined, subjects: subjects.slice(0, 2) },
+    });
+
+    const newCount = content({
+      structure: { ...current.structure, choiceGroups: [{ name: "Optativas", take: 3 }] },
+    });
+
+    expect(
+      mergeBlueprintContent({ current, next: newSubjects }).content.structure.choiceGroups,
+    ).toBeUndefined();
+
+    const recounted = mergeBlueprintContent({ current, next: newCount });
+
+    expect(recounted.content.structure.choiceGroups).toStrictEqual([
+      { name: "Optativas", take: 3 },
+    ]);
+
+    expect(recounted.changes.map((change) => change.field)).toStrictEqual(["choiceGroups"]);
+  });
+
+  it("keeps the count a re-read misses for a choice whose options stay the same", () => {
+    const current = content({
+      structure: {
+        ...content().structure,
+        choiceGroups: [
+          { name: "Módulos", take: 2 },
+          { name: "Laboratorios", take: 2 },
+        ],
+        subjects: [
+          { ...withTopics("Administración", ["Gestión"]), choiceGroup: "Módulos" },
+          { ...withTopics("Aritmética", ["Fracciones"]), choiceGroup: "Módulos" },
+          { ...withTopics("Biología", ["Células"]), choiceGroup: "Módulos" },
+          { ...withTopics("Óptica", ["Lentes"]), choiceGroup: "Laboratorios" },
+          { ...withTopics("Circuitos", ["Ohm"]), choiceGroup: "Laboratorios" },
+          { ...withTopics("Titulación", ["Ácidos"]), choiceGroup: "Laboratorios" },
+        ],
+      },
+    });
+
+    const missedOne = content({
+      structure: { ...current.structure, choiceGroups: [{ name: "Laboratorios", take: 2 }] },
+    });
+
+    const newTopics = content({
+      structure: {
+        ...current.structure,
+        choiceGroups: undefined,
+        subjects: current.structure.subjects.map((subject) =>
+          subject.name === "Biología" ? { ...subject, topics: ["Genética"] } : subject,
+        ),
+      },
+    });
+
+    const reordered = content({
+      structure: {
+        ...current.structure,
+        choiceGroups: current.structure.choiceGroups?.toReversed(),
+      },
+    });
+
+    for (const next of [missedOne, newTopics, reordered]) {
+      const merged = mergeBlueprintContent({ current, next });
+
+      expect(merged.content.structure.choiceGroups).toStrictEqual(current.structure.choiceGroups);
+      expect(merged.changes.map((change) => change.field)).not.toContain("choiceGroups");
+    }
   });
 
   it("compares stored JSON regardless of key order", () => {

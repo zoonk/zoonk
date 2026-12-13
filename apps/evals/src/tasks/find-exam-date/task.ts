@@ -11,6 +11,8 @@ export type FindExamDateExpected = {
   firstDate?: string;
   month?: string;
   officialDomains: string[];
+  /** Whether a candidate sits one of the dates found (each a whole exam) or every one of them. */
+  oneDatePerCandidate?: boolean;
   status: "any" | "notOfficial" | "official";
 };
 
@@ -39,6 +41,10 @@ function checkOfficial({
   return [
     expected.firstDate && first !== expected.firstDate && `first day ${first}`,
     expected.month && !first.startsWith(expected.month) && `first day ${first}`,
+    expected.oneDatePerCandidate !== undefined &&
+      found.dates.length > 1 &&
+      found.oneDatePerCandidate !== expected.oneDatePerCandidate &&
+      `one date per candidate ${String(found.oneDatePerCandidate)}`,
     !isOnDomain({ domains: expected.officialDomains, url: found.source.url }) &&
       `source ${found.source.url}`,
   ].filter((problem) => typeof problem === "string");

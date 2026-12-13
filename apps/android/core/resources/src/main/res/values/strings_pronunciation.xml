@@ -3,11 +3,10 @@
     <string name="pronunciation_title">Say it again</string>
     <string name="pronunciation_position">Sentence %1$s of %2$s</string>
     <string name="pronunciation_listen">Listen</string>
-    <string name="pronunciation_hear_again">Hear the sentence again</string>
     <string name="pronunciation_options">Screen options</string>
     <string name="pronunciation_skip">Skip</string>
-    <string name="pronunciation_microphone_off">Turn on the microphone for Zoonk in Settings to say the sentence. You can skip it for now.</string>
-    <string name="pronunciation_microphone_unavailable">We can\'t use your microphone, so skip this sentence.</string>
+    <string name="pronunciation_microphone_off">Allow the microphone in Settings.</string>
+    <string name="pronunciation_microphone_unavailable">We can\'t use your microphone</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Say the sentence after “Speak now”</string>
     <string name="pronunciation_heard">We heard “%1$s”</string>

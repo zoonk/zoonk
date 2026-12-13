@@ -8,7 +8,6 @@
   "practice_done_review": "2e8e0b4e3c4cf93cdf235d5d1f0253bc434c55061adfe6143de659b0db7d5643",
   "practice_done_title": "80df0ae8f09401766c8f07b9646c525134e07a99a168e58afdb085f074052139",
   "practice_finish": "47cce149e769cf79b1fd260c8244a8c2164794f8a35ef26caddce0191fb1882f",
-  "practice_finish_now": "5a6caafcc449bb4f8e6320f3b770080cc18c720a3a7e37fce962e458df6a1036",
   "practice_finish_ready_detail": "0db249bb4ecb665c3f73f003aba3049f4551adabfd7146febccbd9794acf696f",
   "practice_finish_ready_title": "32f62ca1b09b7f1d626a7e57e26f78138723a60dd0e25428bc9918756c89d025",
   "practice_leave_saved": "39bea6ba6310753029b4a228caf2cb1bcf90fb7280fca78dea42fbf6fe0019af",
@@ -36,7 +35,6 @@
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">다음</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
-    <string name="practice_finish_now">지금까지 답한 내용으로 끝내기</string>
     <string name="practice_undo">실행 취소</string>
     <string name="practice_undo_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="practice_count">%1$d/%2$d</string>

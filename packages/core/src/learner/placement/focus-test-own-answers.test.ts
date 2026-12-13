@@ -6,7 +6,6 @@ import { PLAN_SHOWN, examTestGoalFixture, startSitting } from "../_test-utils/ex
 import { loadEvidence } from "./_utils/placement-evidence";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
-import { readFocusTestRecord } from "./focus-test-state";
 import { getGoalPlacement } from "./get-goal-placement";
 
 describe("test progress while a sitting stays open", () => {
@@ -168,7 +167,7 @@ describe("test progress while a sitting stays open", () => {
 
       expect(evidence.evidence).toHaveLength(15);
 
-      expect(evidence.testSkills.reduce((sum, skill) => sum + skill.paceAnswers, 0)).toBe(
+      expect(evidence.testSkills.reduce((sum, skill) => sum + skill.answered, 0)).toBe(
         source === "mock" ? 1 : 15,
       );
 
@@ -180,12 +179,6 @@ describe("test progress while a sitting stays open", () => {
           where: { lessonKind: "focusTest", userId: user.id },
         }),
       ).resolves.toStrictEqual([{ correctAnswers: 1, seconds: 20 }]);
-
-      const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-      expect(readFocusTestRecord(saved)?.summary).toMatchObject({
-        paceMs: source === "mock" ? 60_000 : (20_000 + 14 * 180_000) / 15,
-      });
     },
   );
 });

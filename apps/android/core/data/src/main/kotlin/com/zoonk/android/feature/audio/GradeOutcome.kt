@@ -43,6 +43,9 @@ fun <T> MutationResult<T>.toGradeOutcome(): GradeOutcome<T> =
         }
     }
 
+/** What the recorder says on its own (no words heard, the start missed), so a grading write doesn't report it. */
+val MutationResult.Failed.isRecordingProblem: Boolean get() = code == NO_SPEECH || code == MISSED_START
+
 private const val NO_SPEECH = "NO_SPEECH"
 
 private const val MISSED_START = "MISSED_START"

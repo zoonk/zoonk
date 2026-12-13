@@ -10,7 +10,6 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.EventTracker
@@ -18,6 +17,8 @@ import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.savedJson
@@ -26,6 +27,7 @@ import com.zoonk.android.feature.audio.PendingTakeDisputes
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
@@ -65,7 +67,6 @@ import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.model.writtenText
-import com.zoonk.android.feature.session.route
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiJson
@@ -78,7 +79,6 @@ import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunAnswer
-import com.zoonk.api.models.LibraryLessonStartInputOpening
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -202,10 +202,6 @@ private sealed interface StartOutcome {
         val run: LibraryLessonRun,
     ) : StartOutcome
 
-    data class Opened(
-        val route: AppRoute,
-    ) : StartOutcome
-
     data class Refused(
         val refusal: LessonRefusal,
     ) : StartOutcome
@@ -240,7 +236,6 @@ class LessonPlayerViewModel(
     private val sessions: SessionSource,
     private val choices: TodayChoices,
     private val drafts: DraftStore,
-    private val sessionSteps: SessionSteps? = null,
     private val endsAsGuest: () -> Boolean = { false },
     private val activeGoalId: () -> String? = { null },
     private val lessonStarted: Resource<Boolean>? = null,
@@ -248,7 +243,6 @@ class LessonPlayerViewModel(
     private val analytics: EventTracker = EventTracker {},
     private val saved: SavedStateHandle,
     private val now: () -> Long = System::currentTimeMillis,
-    private val opening: String? = null,
     tapped: Boolean = false,
     /** A host that plays the lesson its own way, as an explanation without its summary, keeps its copy. */
     private val hosted: Boolean = false,
@@ -265,16 +259,12 @@ class LessonPlayerViewModel(
     val blockSessionId: String? get() = studySessionId
 
     private val mutableEnding = MutableStateFlow(LessonEnding(inSession = studySessionId != null))
-    internal val sessionMover = SessionMover(sessionSteps, viewModelScope)
 
     /** Written screens are available while their run is admitted. */
     val state: StateFlow<LessonPlayerState?> = mutableState.asStateFlow()
 
     /** Where the lesson's end leads, read once it's saved. */
     val ending: StateFlow<LessonEnding> = mutableEnding.asStateFlow()
-
-    private val mutableRedirect = MutableStateFlow<AppRoute?>(null)
-    val redirect = mutableRedirect.asStateFlow()
 
     // A restored study link waits for a learner action before its start can owe preparation.
     private var activated = tapped
@@ -324,7 +314,6 @@ class LessonPlayerViewModel(
      */
     val lessonSaved: Boolean? get() = runSaved?.invoke()
     private var exampleLinesWrite: Job? = null
-    private var writingExampleLines by mutableStateOf(false)
     private var sceneRecorded = false
     private var answerRecorded = false
 
@@ -396,7 +385,6 @@ class LessonPlayerViewModel(
         resending = null
         hasUnsent = false
         exampleLinesWrite = null
-        writingExampleLines = false
         heldTake = null
         disputes = PendingTakeDisputes()
         mutableEnding.value = LessonEnding(inSession = studySessionId != null)
@@ -405,6 +393,7 @@ class LessonPlayerViewModel(
         // Written content is usable while admission runs; server work still waits for its run.
         openedAt = now()
         showLesson(lesson)
+        readExampleLines()
         work.launch {
             reading.join()
             leaveOutUnanswerable(opening = true)
@@ -507,7 +496,7 @@ class LessonPlayerViewModel(
             // The exit pause must outlive the navigation entry that clears this ViewModel.
             val result =
                 withContext(NonCancellable) {
-                    cache.mutate { current ->
+                    cache.mutate(shows = null) { current ->
                         if (current == session) store.api.clock(current, lessonId, input) else null
                     }
                 }
@@ -546,42 +535,6 @@ class LessonPlayerViewModel(
                     .toList()
             sending.joinAll()
         } while (sending.isNotEmpty())
-    }
-
-    fun continueSession() {
-        val moment =
-            mutableState.value
-                ?.completion
-                ?.result
-                ?.studyBlock
-        val next = moment?.next
-        if (next?.opensInPlayer == true && next.block.lessonId != null) {
-            val input =
-                LibraryLessonStartInputOpening.StudyBlockOpeningInputValue(
-                    com.zoonk.api.models
-                        .StudyBlockOpeningInput(
-                            com.zoonk.api.models.StudyBlockOpeningTarget
-                                .BlockWrapper(next.target),
-                        ),
-                )
-            sessionMover.continueWith {
-                MutationResult.Done(
-                    AppRoute.Lesson(
-                        next.block.lessonId.toString(),
-                        moment.sessionId.toString(),
-                        opening =
-                            com.zoonk.api.ApiRequestJson
-                                .encodeToString(LibraryLessonStartInputOpening.serializer(), input),
-                    ),
-                )
-            }
-        } else {
-            sessionId()?.let(sessionMover::continueSession)
-        }
-    }
-
-    fun stopSession() {
-        sessionId()?.let(sessionMover::stop)
     }
 
     private fun sessionId(): UUID? = studySessionId?.let { id -> runCatching { UUID.fromString(id) }.getOrNull() }
@@ -800,7 +753,11 @@ class LessonPlayerViewModel(
         val outcome =
             withTimeoutOrNull(SPOKEN_TIMEOUT) {
                 cache
-                    .mutate(replacing = { markStarted(recorded = true) }) { session ->
+                    .mutate(
+                        replacing = { markStarted(recorded = true) },
+                        shows = ShownFailure.AnswersNotSent,
+                        explained = { it.isRecordingProblem },
+                    ) { session ->
                         store.api.speak(session, stepId, recording, studySessionId)
                     }.toGradeOutcome()
             } ?: GradeOutcome.Failed
@@ -947,8 +904,7 @@ class LessonPlayerViewModel(
         work.launch { held.dispute.sendRecording(takes) }
     }
 
-    /** Null while the lesson's example lines are being written, so a screen reads its line once they're in. */
-    fun exampleLine(stepId: String): Resource<String>? = store.exampleLine(stepId).takeUnless { writingExampleLines }
+    fun exampleLine(stepId: String): Resource<String> = store.exampleLine(stepId)
 
     /**
      * Main's: the learner's first move writes the lesson's example lines, never its opening, and a
@@ -956,26 +912,29 @@ class LessonPlayerViewModel(
      * response can be lost or built from memory that changed meanwhile.
      */
     private fun writeExampleLines() {
-        val slots =
-            lesson
-                ?.steps
-                .orEmpty()
-                .filter { it.hasExampleLineSlot }
-                .map(LessonStep::id)
-        val first = slots.firstOrNull() ?: return
+        val first = exampleLines().firstOrNull()?.first ?: return
 
         if (exampleLinesWrite != null) return
 
-        writingExampleLines = true
         exampleLinesWrite =
             work.launch {
-                cache.mutate(invalidating = setOf(DataDomain.Allowance)) { session ->
+                cache.mutate(invalidating = setOf(DataDomain.Allowance), shows = null) { session ->
                     if (session == owner) store.api.writeExampleLines(session, first)
                 }
-                slots.forEach { store.exampleLine(it).invalidate() }
-                writingExampleLines = false
+                exampleLines().forEach { (_, line) -> line.invalidate() }
+                readExampleLines()
             }
     }
+
+    /** Before its screen shows, so the screen already has the line it stays on. */
+    private fun readExampleLines() = exampleLines().forEach { (_, line) -> work.launch { line.load() } }
+
+    private fun exampleLines(): List<Pair<String, Resource<String>>> =
+        lesson
+            ?.steps
+            .orEmpty()
+            .filter { it.hasExampleLineSlot }
+            .map { it.id to store.exampleLine(it.id) }
 
     /** Why the typed answer in view misses: it may run AI, so only on the learner's tap. */
     fun explainAnswer() {
@@ -1052,10 +1011,6 @@ class LessonPlayerViewModel(
                         work.launch { followLatePictures() }
                     }
 
-                    is StartOutcome.Opened -> {
-                        mutableRedirect.value = outcome.route
-                    }
-
                     is StartOutcome.Refused -> {
                         val current = mutableState.value ?: LessonPlayerState.initial(opened.id, opened.playedSteps, now = now())
                         mutableState.value = reduce(current, LessonAction.RunRefused(outcome.refusal), now())
@@ -1067,21 +1022,12 @@ class LessonPlayerViewModel(
     /** Null when the session that opened the lesson isn't current anymore. */
     private suspend fun start(runId: String?): StartOutcome? {
         val result =
-            cache.mutate(invalidating = if (opening != null) setOf(DataDomain.Goals, DataDomain.UserSession) else emptySet()) { session ->
+            cache.mutate { session ->
                 if (session != owner) return@mutate null
                 try {
-                    val input = opening?.let { ApiJson.decodeFromString(LibraryLessonStartInputOpening.serializer(), it) }
-
-                    suspend fun request() = store.api.start(session, lessonId, studySessionId, runId, input)
-                    val result =
-                        try {
-                            request()
-                        } catch (e: ApiException) {
-                            if (e.status == 503) request() else throw e
-                        }
+                    val result = store.api.start(session, lessonId, studySessionId, runId)
                     when (result) {
                         is LessonStart.Started -> StartOutcome.Started(result.run)
-                        is LessonStart.Opened -> StartOutcome.Opened(result.opening.route() ?: AppRoute.Today)
                     }
                 } catch (e: ApiException) {
                     e.toLessonRefusal()?.let(StartOutcome::Refused) ?: throw e
@@ -1131,8 +1077,7 @@ class LessonPlayerViewModel(
         // After the server's answers rebuild the run, what the learner did and hadn't checked comes back on the screens the
         // run has no answer for, under the round it was saved in, when Android closed the app in the background; what they
         // entered on this visit stays. A screen the run answered moves past its saved round, so its canvas draws that
-        // answer instead of the work saved there. A spoken sentence an older app let the learner type goes: speaking screens
-        // now take only a recording.
+        // answer instead of the work saved there.
         val rounds = saved.get<Map<String, Int>>(ROUNDS).orEmpty().filterKeys { it !in workedHere }
         val revealed = saved.get<Map<String, Int>>(REVEALED).orEmpty()
         val answers =
@@ -1141,7 +1086,7 @@ class LessonPlayerViewModel(
                 .orEmpty()
                 .mapValues { (_, json) ->
                     ApiJson.decodeFromString(LessonAnswer.serializer(), json)
-                }.filter { (id, answer) -> id !in workedHere && answer !is LessonAnswer.Spoken }
+                }.filterKeys { it !in workedHere }
         val resumed = state.withFirstAnswer(started)
         val unanswered = { id: String -> id !in resumed.results }
         val runAnswered = resumed.results.keys - workedHere
@@ -1291,18 +1236,24 @@ class LessonPlayerViewModel(
     private suspend fun awaitRun(): Boolean {
         if (!activated) return false
         starting?.join()
-        return sessions.current == owner && mutableState.value?.run is LessonRun.Started && mutableRedirect.value == null
+        return sessions.current == owner && mutableState.value?.run is LessonRun.Started
     }
 
     private suspend fun send(pending: PendingCheck): CheckOutcome {
         disputes.await()
         val result =
-            cache.mutate(replacing = { markStarted(recorded = (it as? CheckOutcome.Checked)?.result?.checked == true) }) { session ->
+            cache.mutate(
+                replacing = { markStarted(recorded = (it as? CheckOutcome.Checked)?.result?.checked == true) },
+                shows = ShownFailure.AnswersNotSent,
+            ) { session ->
                 if (session != owner) return@mutate CheckOutcome.Failed
                 try {
                     CheckOutcome.Checked(store.api.check(session, pending.stepId, pending.input))
                 } catch (e: ApiException) {
-                    if (e.status in REFUSED_CHECK_STATUSES) CheckOutcome.Refused else throw e
+                    if (e.status !in REFUSED_CHECK_STATUSES) throw e
+                    // A finished run is expected; an answer that doesn't fit its screen is this app's to fix.
+                    if (e.status != RUN_FINISHED) ShownFailures.report(ShownFailure.AnswersNotSent, e)
+                    CheckOutcome.Refused
                 }
             }
 
@@ -1466,7 +1417,8 @@ class LessonPlayerViewModel(
         val SPOKEN_TIMEOUT = 60.seconds
         const val MAX_ANSWER_DURATION_MS = 3_600_000L
         const val UNPROCESSABLE = 422
-        val REFUSED_CHECK_STATUSES = setOf(400, 404, 409, 422)
+        const val RUN_FINISHED = 409
+        val REFUSED_CHECK_STATUSES = setOf(400, 404, RUN_FINISHED, 422)
         const val ROUNDS = "rounds"
         const val REVEALED = "revealed"
         const val ANSWERS = "answers"

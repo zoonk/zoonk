@@ -3,10 +3,8 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { trackOnboardingProgress } from "../../../analytics/track-onboarding-progress";
 import { settleExamBackgroundPlacement } from "../../../learner/placement/background-placement";
 import { answerProfileQuestion } from "../../../profile/questions/answer-profile-question";
-import {
-  PROFILE_QUESTIONS,
-  profileAnswerInputSchema,
-} from "../../../profile/questions/profile-question-contract";
+import { profileAnswerInputSchema } from "../../../profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "../../../profile/questions/profile-question-rules";
 import { skipProfileQuestions } from "../../../profile/questions/skip-profile-questions";
 import { type OnboardingAnswerResult } from "../answer-onboarding-question";
 import { type OnboardingAnswerInput } from "../onboarding-contract";

@@ -1,0 +1,394 @@
+package com.zoonk.android.feature.session
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.zoonk.android.R
+import com.zoonk.android.app.AppSnackbars
+import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.GenerationFailure
+import com.zoonk.android.data.GenerationKind
+import com.zoonk.android.data.GenerationRun
+import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.feature.player.LessonNotWrittenNotice
+import com.zoonk.android.feature.player.LessonWriting
+import com.zoonk.android.feature.player.LessonWritingProgress
+import com.zoonk.android.feature.player.leaveTaskFor
+import com.zoonk.android.feature.player.lessonWaitWords
+import com.zoonk.android.feature.story.StoryDots
+import com.zoonk.android.feature.story.StoryEnd
+import com.zoonk.android.feature.warmup.WaitContent
+import com.zoonk.android.feature.warmup.WaitQuizAction
+import com.zoonk.android.feature.warmup.WarmUpStore
+import com.zoonk.android.feature.warmup.rememberReadyHold
+import com.zoonk.android.feature.warmup.rememberWaitQuiz
+import com.zoonk.android.feature.warmup.watchTouches
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.CelebrationScope
+import com.zoonk.android.ui.components.GenerationFailureNotice
+import com.zoonk.android.ui.components.KindMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.NextStopState
+import com.zoonk.android.ui.components.Stage
+import com.zoonk.android.ui.components.StageAlign
+import com.zoonk.android.ui.components.StepBackButton
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.limitWords
+import com.zoonk.android.ui.components.rememberGenerationProgress
+import com.zoonk.android.ui.components.rememberMoveFocus
+import com.zoonk.android.ui.components.taskOption
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.scaffold.ResultScreen
+import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.LessonReadiness
+import java.util.UUID
+
+/** The stop Up next shows and what the reads and the tap that opened it say about it. */
+internal class ShownStop(
+    val goalId: UUID,
+    val next: GoalNextView.OnSet,
+    val stop: SetStop,
+    /** Where the stop's lesson stands, as the goal's read has it; null when it doesn't say. */
+    val lessonStatus: String? = null,
+    /** The lesson cap holding the stop. */
+    val limit: Limit.Reached? = null,
+    /** Why the API wouldn't start the stop's lesson. */
+    val refusal: LessonWriting? = null,
+    /** A start just asked for the stop's lesson. */
+    val asked: Boolean = false,
+    /** What a stop that isn't a lesson waits for. */
+    val wait: StopWait? = null,
+    val generationId: String? = null,
+)
+
+private enum class StopLesson { Ready, Writing, Failed }
+
+/**
+ * Up next: the set as a line of stops with the next one large, its kind and minutes, its title and one sentence, and one Start.
+ * The wait for a stop being written, a write that failed and a cap that holds the lesson are the same screen, shown before any
+ * tap. A lesson written while the learner waited is offered, never opened: they may be reading, or guessing. It ends a task's
+ * story ([story]) and stands on its own.
+ */
+@Composable
+internal fun UpNextScreen(
+    shown: ShownStop,
+    viewModel: UpNextViewModel,
+    skips: StopSkipViewModel,
+    navigator: AppNavigator,
+    snackbars: AppSnackbars,
+    warmUps: WarmUpStore,
+    onClose: () -> Unit = navigator::closeTask,
+    story: StoryEnd? = null,
+    extra: (@Composable () -> Unit)? = null,
+) {
+    VisitOf(viewModel.visit)
+    ActOn(viewModel.route, navigator::leaveTaskFor)
+    StopSkipVisit(skips, snackbars)
+    ActOn(skips.skipped) { left -> left.story?.let(navigator::leaveTaskFor) ?: viewModel.show(left.next) }
+
+    ResultScreen {
+        val goalId = shown.goalId
+        val stop = shown.stop
+        val limit = shown.limit
+        val known = viewModel.lesson?.takeIf { it.id == stop.lessonId }
+        val refusal = (shown.refusal ?: LessonWriting.SetAside.takeIf { known?.setAside == true }).takeIf { limit == null }
+        val status =
+            known?.status?.value ?: LessonReadiness.Status.GENERATING.value
+                .takeIf { shown.asked || stop.writing } ?: shown.lessonStatus
+        val lesson =
+            when {
+                stop.kind != StopKind.Lesson || limit != null || refusal != null -> StopLesson.Ready
+                status == LessonReadiness.Status.GENERATING.value -> StopLesson.Writing
+                status == LessonReadiness.Status.FAILED.value -> StopLesson.Failed
+                else -> StopLesson.Ready
+            }
+        val stopRun = viewModel.stopRun?.collectAsStateWithLifecycle()?.value
+        val failed = lesson == StopLesson.Failed
+        val waiting = lesson == StopLesson.Writing || stopRun != null
+        val ready = lesson == StopLesson.Ready && stopRun == null && refusal == null && limit == null
+        val waitKind = shown.wait?.kind?.takeIf { stopRun != null } ?: known?.kind ?: GenerationKind.Lesson
+        val lessonRun by viewModel.run.collectAsStateWithLifecycle()
+        val busy = viewModel.starting != null || skips.busy
+        val hold = rememberReadyHold(ready)
+        val warmUpId = known?.takeIf { refusal == null && !hold.over }?.warmUpId
+        val quiz = rememberWaitQuiz(warmUpId, warmUps)
+        if (waiting || hold.holding) {
+            TrackVisibleWait(
+                "nextStop",
+                if (stopRun == null) {
+                    "lesson"
+                } else {
+                    shown.wait
+                        ?.name
+                        ?.lowercase()
+                        .orEmpty()
+                },
+                goalId.toString(),
+            )
+        }
+        val written = ready && viewModel.writtenWhileWaiting == stop.key
+        val startFocus = remember { FocusRequester() }
+        val moveFocus = rememberMoveFocus()
+        var screenFocused by remember { mutableStateOf(false) }
+        val reviewStarts = rememberReviewStarts()
+        val newToReviews = remember(stop.key) { stop.kind == StopKind.Review && reviewStarts.isNew(goalId) }
+        val opening = rememberWaitState(viewModel.starting != null)
+        val alternative =
+            shown.next.review?.takeIf { !ready && it.key != stop.key && (it.status == StopStatus.Todo || it.status == StopStatus.Active) }
+        val quizzing = waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)
+
+        LaunchedEffect(stop.key, waiting || failed) {
+            if (stop.kind != StopKind.Lesson) return@LaunchedEffect
+            if (waiting || failed) viewModel.waitForLesson(stop.key) else viewModel.lessonWritten(stop.key)
+        }
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        val followed = stop.lessonId?.takeIf { (lesson != StopLesson.Ready) }
+        LaunchedEffect(followed) {
+            val lessonId = followed ?: return@LaunchedEffect
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followLesson(lessonId, shown.asked, shown.generationId) }
+        }
+        LaunchedEffect(shown.wait) { shown.wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
+
+        fun start(target: SetStop) {
+            if (target.kind == StopKind.Review) reviewStarts.note(goalId)
+            viewModel.start(shown.next.ref(goalId, target), afterWriting = target.key == stop.key && shown.wait != null)
+        }
+
+        val skip =
+            StudyBlockSkipAction(busy, stop.kind.skipNoun) { skips.skip(shown.next.ref(goalId, stop), stop.kind, StopSkipSurface.NextStop) }
+
+        TaskScaffold(
+            onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else onClose() },
+            modifier =
+                Modifier
+                    .onFocusChanged { screenFocused = it.hasFocus }
+                    .then(if (warmUpId != null) Modifier.watchTouches(hold) else Modifier),
+            title = { story?.let { StoryDots(it) } },
+            actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
+            bottomBar =
+                if (quizzing || ready || alternative != null || limit != null || viewModel.failed || story?.back != null) {
+                    {
+                        TaskActionBar {
+                            if (viewModel.failed) {
+                                Text(
+                                    stringResource(R.string.today_open_failed),
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                            OpeningWaitLine(opening)
+                            TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
+                                if (limit != null) {
+                                    Button(onClick = { navigator.open(AppRoute.Subscription) }, modifier = main) {
+                                        Text(stringResource(R.string.subscription_subscribe))
+                                    }
+                                }
+                                if (ready) {
+                                    LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
+                                    Button(
+                                        busy = viewModel.starting == stop.key,
+                                        onClick = { start(stop) },
+                                        modifier = main.focusMoveTarget(startFocus),
+                                        enabled = !busy,
+                                    ) {
+                                        val label =
+                                            if (stop.status ==
+                                                StopStatus.Active
+                                            ) {
+                                                R.string.session_next_continue
+                                            } else {
+                                                R.string.session_next_start
+                                            }
+                                        Text(stringResource(label))
+                                    }
+                                }
+                                // A failed run waits for nothing: Try again and the way back are its only ways on.
+                                if (quizzing) WaitQuizAction(quiz, hold, modifier = Modifier.taskOption())
+                                alternative?.takeIf { limit == null }?.let { other ->
+                                    Button(
+                                        busy = viewModel.starting == other.key,
+                                        onClick = { start(other) },
+                                        modifier = main,
+                                        enabled = !busy,
+                                    ) { Text(stringResource(R.string.session_next_review_now)) }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    null
+                },
+        ) { padding ->
+            CelebrationScope(play = story?.arrives == true) {
+                Stage(Modifier.padding(padding), align = StageAlign.Start) {
+                    if (limit != null) {
+                        val words = limitWords(limit, LimitSubject.Lessons)
+                        UpNextStop(
+                            shown.next,
+                            if (words.opened) NextStopState.Ready else NextStopState.Locked,
+                            stop,
+                            title = words.title,
+                            line = words.line,
+                        ) { alternative?.let { FreeStop(it) { start(it) } } }
+                        return@Stage
+                    }
+
+                    val state =
+                        when {
+                            failed -> NextStopState.Failed
+                            waiting -> NextStopState.Waiting
+                            else -> NextStopState.Ready
+                        }
+                    UpNextStop(
+                        shown.next,
+                        state,
+                        stop,
+                        line = if (newToReviews) stringResource(R.string.session_review_intro_early) else null,
+                    )
+                    if (ready && stop.kind == StopKind.Review) ReviewIntro(Modifier.padding(top = 24.dp))
+                    if (written && !hold.holding) {
+                        Text(
+                            stringResource(R.string.session_next_lesson_ready),
+                            Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    refusal?.let { NotWritten(it, onRetry = { start(stop) }, onOpen = navigator::open) }
+                    when {
+                        failed -> {
+                            GenerationFailureNotice(
+                                GenerationFailure.Generation,
+                                onRetry = { start(stop) },
+                                modifier = Modifier.padding(top = 24.dp),
+                            )
+                        }
+
+                        stopRun != null -> {
+                            Column(Modifier.padding(top = 24.dp)) { LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null) }
+                        }
+
+                        waiting || hold.holding -> {
+                            // Only the lesson's readiness says whether its writing stopped.
+                            val run =
+                                when {
+                                    ready -> {
+                                        GenerationRun(status = GenerationRun.Status.Ready)
+                                    }
+
+                                    lessonRun.status == GenerationRun.Status.Failed -> {
+                                        lessonRun.copy(status = GenerationRun.Status.Following, failure = null)
+                                    }
+
+                                    else -> {
+                                        lessonRun
+                                    }
+                                }
+                            quiz.open()
+                            val share = rememberGenerationProgress(waitKind, run)
+                            val words = lessonWaitWords(waitKind)
+                            Column(Modifier.padding(top = 24.dp)) {
+                                WaitContent(
+                                    quiz,
+                                    hold,
+                                    AnalyticsEvent.WarmUpSurface.LessonWait,
+                                    waitKind,
+                                    run,
+                                    stringResource(if (ready) words.ready else words.gettingReady),
+                                    goalId = goalId.toString(),
+                                    progressShare = share,
+                                    onRetry = { start(stop) },
+                                ) {
+                                    LessonWritingProgress(
+                                        waitKind,
+                                        run,
+                                        { start(stop) },
+                                        stringResource(R.string.session_next_writing_note).takeUnless { ready },
+                                        progressShare = share,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (ready && extra != null) {
+                        Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NotWritten(
+    refusal: LessonWriting,
+    onRetry: () -> Unit,
+    onOpen: (AppRoute) -> Unit,
+) {
+    Surface(
+        Modifier.padding(top = 24.dp).fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LessonNotWrittenNotice(refusal, onRetry = onRetry, onOpen = onOpen)
+        }
+    }
+}
+
+/** What's still free to do while the cap holds the next lesson. */
+@Composable
+private fun FreeStop(
+    stop: SetStop,
+    onStart: () -> Unit,
+) {
+    ListRow(
+        headline = { Text(stopTitle(stop)) },
+        modifier = Modifier.padding(top = 24.dp).bleed(LIST_ITEM_INSET).fillMaxWidth(),
+        leading = { KindMark(stop.kind.learnKind) },
+        meta =
+            stop.minutes?.let {
+                {
+                    Text(
+                        formatMinutes(it, currentLocale()),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.zoonkType.data,
+                    )
+                }
+            },
+        onClick = onStart,
+    )
+}

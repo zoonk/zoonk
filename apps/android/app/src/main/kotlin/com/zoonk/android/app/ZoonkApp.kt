@@ -55,13 +55,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -91,6 +90,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.shell.GoalSwitcher
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountMenu
@@ -110,12 +110,14 @@ import com.zoonk.android.navigation.AppSection
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.PlaceIcon
+import com.zoonk.android.navigation.StatsPage
 import com.zoonk.android.navigation.StudyPlace
 import com.zoonk.android.navigation.appEntries
 import com.zoonk.android.navigation.gatedEntries
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.navigation.rememberEntries
 import com.zoonk.android.navigation.rememberStoryHost
+import com.zoonk.android.navigation.screen
 import com.zoonk.android.navigation.section
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
@@ -159,6 +161,8 @@ fun ZoonkApp(
         shown = shown.after(current)
     }
 
+    LaunchedEffect(navigator) { snapshotFlow { navigator.currentRoute.screen }.collect { ShownFailures.screen = it } }
+
     LaunchedEffect(link) {
         if (link != null) {
             navigator.openLink(link)
@@ -167,6 +171,8 @@ fun ZoonkApp(
     }
 
     val signedIn = access.value == LearnerAccess.SignedIn || access.value == LearnerAccess.NoGoal || access.value == LearnerAccess.Learner
+    // As main's sidebar: the Study and Statistics places are a learner's own pages, so a visitor's drawer has none.
+    val listsLearnerPlaces = access.value != LearnerAccess.Visitor && access.value != LearnerAccess.SessionEnded
 
     val snackbars = rememberWindowSnackbars(app)
 
@@ -202,6 +208,7 @@ fun ZoonkApp(
                 entryProvider,
                 sendFeedback::open,
                 summary = summary.value.takeIf { signedIn },
+                listsLearnerPlaces = listsLearnerPlaces,
                 snackbarHostState = snackbars,
             )
         }
@@ -257,6 +264,7 @@ fun AppShell(
     onSendFeedback: () -> Unit,
     modifier: Modifier = Modifier,
     summary: LearnerSummary? = null,
+    listsLearnerPlaces: Boolean = true,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val snackbarAnchors = remember { SnackbarAnchors() }
@@ -273,7 +281,7 @@ fun AppShell(
     ) {
         Surface(modifier = modifier) {
             NavigationSuiteScaffoldLayout(
-                navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, onSendFeedback) },
+                navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback) },
                 navigationSuiteType = navigationSuiteType,
             ) {
                 var contentBottom by remember { mutableFloatStateOf(0f) }
@@ -453,6 +461,7 @@ private fun AppNavigationSuite(
     navigator: AppNavigator,
     navigationSuiteType: NavigationSuiteType,
     summary: LearnerSummary?,
+    listsLearnerPlaces: Boolean,
     onSendFeedback: () -> Unit,
 ) {
     val route = navigator.currentRoute
@@ -493,6 +502,7 @@ private fun AppNavigationSuite(
 
         NavigationSuiteType.NavigationDrawer -> {
             val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
+            val isShowingOwnPage = shownPlace != null || route.isOutsideTabs
 
             PermanentDrawerSheet {
                 Column(
@@ -504,37 +514,17 @@ private fun AppNavigationSuite(
                             .padding(vertical = 12.dp),
                 ) {
                     AppTab.entries.forEach { tab ->
-                        val isSelected = tab == navigator.selectedTab && shownPlace == null
-                        // Main counts the day's activities left in its sidebar only; a bar would show it as an alert.
-                        val badge = if (tab == AppTab.Today) summary?.today?.blocksLeft else null
-
+                        val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
                         DrawerItem(
                             label = tab.title(summary),
                             icon = { TabIcon(tab, isSelected, summary) },
                             selected = isSelected,
-                            badge = badge,
+                            badge = null,
                             modifier = Modifier.missionsState(tab, missions),
                         ) { navigator.select(tab) }
                     }
 
-                    Text(
-                        text = stringResource(R.string.navigation_study),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier =
-                            Modifier
-                                .padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 8.dp)
-                                .semantics { heading() },
-                    )
-
-                    StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
-                        val isSelected = place == shownPlace
-                        val badge = if (place == StudyPlace.Mistakes) summary?.places?.readyMistakes else null
-
-                        DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, badge) {
-                            navigator.open(place.route)
-                        }
-                    }
+                    if (listsLearnerPlaces) DrawerLearnerPlaces(navigator, summary, shownPlace)
                 }
 
                 DrawerAction(
@@ -548,6 +538,48 @@ private fun AppNavigationSuite(
 
         else -> {}
     }
+}
+
+/** Main's sidebar's Study and Statistics groups. */
+@Composable
+private fun DrawerLearnerPlaces(
+    navigator: AppNavigator,
+    summary: LearnerSummary?,
+    shownPlace: StudyPlace?,
+) {
+    DrawerHeading(stringResource(R.string.navigation_study))
+
+    StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
+        val isSelected = place == shownPlace
+        val badge = if (place == StudyPlace.Mistakes) summary?.places?.readyMistakes else null
+
+        DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, badge) {
+            navigator.open(place.route)
+        }
+    }
+
+    DrawerHeading(stringResource(R.string.navigation_statistics))
+
+    StatsPage.entries.drop(1).forEach { page ->
+        val isSelected = page.route == navigator.currentRoute
+
+        DrawerItem(stringResource(page.label), { NavigationIcon(page.icon.drawable(isSelected)) }, isSelected, null) {
+            navigator.open(page.route)
+        }
+    }
+}
+
+@Composable
+private fun DrawerHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier =
+            Modifier
+                .padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 8.dp)
+                .semantics { heading() },
+    )
 }
 
 @Composable
@@ -629,22 +661,29 @@ private fun AppTab.title(summary: LearnerSummary?): String {
     return buddyName(buddy?.kind?.let { BuddyKind.of(it.value) } ?: BuddyKind.Zu, buddy?.name)
 }
 
+/** Pages main's sidebar marks no tab for: the statistics, and the collection and certificates its menus open. */
+private val AppRoute.isOutsideTabs: Boolean
+    get() =
+        section == AppSection.Statistics ||
+            this == AppRoute.Collection ||
+            this == AppRoute.Certificates ||
+            this is AppRoute.Certificate ||
+            this is AppRoute.ClaimedCertificates
+
 /**
- * Mock exam, Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them; Certificates once
- * there's one. Saved lessons stays while it's [shown]: removing the last save there takes it away once the learner leaves.
+ * Mock exam, Exam, Speaking and Your lessons are listed only for a goal that has them. Mind maps is every learner's, who can
+ * make maps of their own. Your lessons stays while it's [shown]: removing the last lesson there takes it away once the
+ * learner leaves.
  */
 private fun StudyPlace.isListed(
     places: LearnerSummaryPlaces?,
     shown: StudyPlace?,
 ): Boolean =
     when (this) {
-        StudyPlace.SavedLessons -> places?.savedLessons == true || shown == this
-        StudyPlace.CompletedLessons -> places?.completedLessons == true
-        StudyPlace.Certificates -> places?.certificates == true
+        StudyPlace.Lessons -> places?.lessons == true || shown == this
         StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
-        StudyPlace.MindMaps -> places?.mindMaps == true
-        StudyPlace.Mistakes, StudyPlace.Statistics -> true
+        StudyPlace.Mistakes, StudyPlace.MindMaps -> true
     }
 
 private fun PlaceIcon.drawable(selected: Boolean) = if (selected) selectedIcon else icon

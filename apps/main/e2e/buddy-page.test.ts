@@ -6,7 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
-import { proposeFutureRestDay, stubBuddy, toProposal } from "./tutor-answer";
+import { proposeMorePractice, stubBuddy, toProposal } from "./tutor-answer";
 
 const REPRICED = "Your plan changed since you saw this. Here's what it does now.";
 
@@ -257,12 +257,13 @@ test.describe("Buddy tab", () => {
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
-      const { change, name: day, weekday } = await proposeFutureRestDay(plan.id);
+      const change = await proposeMorePractice(plan.id);
+      const question = "More practice?";
 
       const asked = await stubBuddy({
         answers: [
           {
-            answer: `Done: I prepared it. Tap Change my plan to free your ${day}s.`,
+            answer: "Done: I prepared it. Tap Change my plan for more practice.",
             planChange: toProposal(change),
           },
         ],
@@ -274,43 +275,36 @@ test.describe("Buddy tab", () => {
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
       const composer = conversation.getByRole("textbox", { name: "Message Otto" });
 
-      await composer.fill(`No studying on ${day}s`);
+      await composer.fill("I want more practice");
 
       await expect(conversation.getByRole("button", { name: "Send" })).toBeEnabled();
 
       await composer.press("Enter");
 
       // The card's title is the question while proposed and the statement once applied.
-      const card = conversation.getByRole("region", { name: new RegExp(day, "u") });
+      const card = conversation.getByRole("region", { name: /practice/u });
 
-      await expect(card).toHaveAccessibleName(`Rest every ${day}?`);
+      await expect(card).toHaveAccessibleName(question);
       await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
-      expect(asked).toStrictEqual([{ question: `No studying on ${day}s` }]);
+      expect(asked).toStrictEqual([{ question: "I want more practice" }]);
       expect(await readChangeStatus(change.id)).toBe("proposed");
 
-      // The fixture saves the change without its numbers, as one from an earlier day: the first
-      // tap works them out from today's plan and asks again; the second applies it.
+      // The fixture saves the change without its effect, as one from an earlier day: the first tap
+      // works it out from today's path and asks again; the second applies it.
       await card.getByRole("button", { name: "Change my plan" }).click();
 
       await expect(card.getByText(REPRICED)).toBeVisible();
-      await expect(card).toHaveAccessibleName(`Rest every ${day}?`);
+      await expect(card).toHaveAccessibleName(question);
       expect(await readChangeStatus(change.id)).toBe("proposed");
 
       await card.getByRole("button", { name: "Change my plan" }).click();
 
-      await expect(card).toHaveAccessibleName(`${day}: rest day.`);
+      await expect(card).toHaveAccessibleName("More practice from now on.");
       await expect.poll(() => readChangeStatus(change.id)).toBe("applied");
-
-      await expect
-        .poll(async () => {
-          const settings = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-          return (settings.settings as { weekdayMinutes?: number[] }).weekdayMinutes?.[weekday];
-        })
-        .toBe(0);
 
       await card.getByRole("button", { name: "Undo" }).click();
 
-      await expect(card).toHaveAccessibleName(`Rest every ${day}?`);
+      await expect(card).toHaveAccessibleName(question);
       await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
       await expect.poll(() => readChangeStatus(change.id)).toBe("proposed");
     });
@@ -321,16 +315,16 @@ test.describe("Buddy tab", () => {
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } });
-      const { change, name: day } = await proposeFutureRestDay(plan.id);
+      const change = await proposeMorePractice(plan.id);
 
       await prisma.lessonQuestion.create({
         data: {
-          answer: `Tap Change my plan to free your ${day}s.`,
+          answer: "Tap Change my plan for more practice.",
           contextKind: "plan",
           contextSnapshot: {},
           goal: { connect: { id: user.goalId } },
           planChange: { connect: { id: change.id } },
-          question: `No studying on ${day}s`,
+          question: "I want more practice",
           requestFingerprint: randomUUID(),
           requestId: randomUUID(),
           status: "completed",
@@ -341,7 +335,7 @@ test.describe("Buddy tab", () => {
       const release = await holdScripts(page);
       await page.goto("/buddy", { waitUntil: "domcontentloaded" });
 
-      const card = page.getByRole("region", { name: `Rest every ${day}?` });
+      const card = page.getByRole("region", { name: "More practice?" });
       await card.getByRole("button", { name: "Not now" }).click();
       await release();
 

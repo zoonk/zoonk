@@ -7,7 +7,7 @@ description: Use when asked to address, fix, work on, look into, triage or verif
 
 An issue is someone's report of a problem or an idea, not a spec. Agents file and address issues in parallel, so one problem often arrives as a few slightly different issues, and agents that take them separately end up with competing PRs. So find the related issues and open PRs first (minutes, against an hour to reproduce), make sure nobody else is on them, mark them In progress, question them, verify them, name what the learner gets, then address them together. The commands for each step are in [issue commands](references/commands.md).
 
-Being asked to address or verify an issue covers the issues related to it too, and is the go-ahead for what this skill does on GitHub for all of them: comments, closing, links, type, priority, labels and status. Every comment you post opens with the [disclosure](../zoonk-post-on-behalf/SKILL.md#the-disclosure).
+Being asked to address or verify an issue covers the issues related to it too, and is the go-ahead for what this skill does on GitHub for all of them: comments, closing, links, type, priority, labels and status. Comments read as [post-on-behalf](../zoonk-post-on-behalf/SKILL.md#how-it-reads) says.
 
 ## 1. Read it
 
@@ -19,7 +19,7 @@ If the issue is closed, read why. If the problem came back after a fix, reopen i
 
 Read every issue already linked (parent, sub-issues, blocked by or blocking, duplicates, issues and PRs that mention it) and the issues its body and comments name. Links miss what other agents filed at the same time, so also [search](references/commands.md#search-issues-and-prs), open and closed, with a few phrasings (a learner's and an engineer's) and with the names of the screen, flow and code it touches. Search can take minutes to include a new issue, so also read the newest open ones, as [zoonk-github-issues](../zoonk-github-issues/SKILL.md#check-again-right-before-filing) lists them.
 
-An issue is related when it shares this one's cause, or when its fix would change the same code and behavior, so separate PRs would conflict or redo each other's work. Address those here, in the same task and PR. One that's only in the same area and needs a fix of its own stays separate: link it if it isn't linked yet ([linking](../zoonk-github-issues/references/linking.md)).
+An issue is related when it shares this one's cause, when its fix would change the same code and behavior, so separate PRs would conflict or redo each other's work, or when it's the kind of problem the user asked you to cover too ("similar issues", "every task like this"). Address those here, in the same task and PR. One that's only in the same area, outside what the user asked for, and needs a fix of its own stays separate: link it if it isn't linked yet ([linking](../zoonk-github-issues/references/linking.md)).
 
 When an open issue describes the same problem, or only a closed issue matches, follow [duplicates](references/duplicates.md) before you go on.
 
@@ -47,7 +47,7 @@ An issue describes a problem as someone saw it on the day they filed it. Questio
 
 If it doesn't reproduce, find out why: a change since it was filed may have fixed it, or the issue may lack what you need ([when information is missing](references/missing-information.md)).
 
-Then judge whether it's worth addressing, as a review finding is [weighed](../zoonk-code-review/SKILL.md#weigh-a-finding). A problem nothing reaches, or a rare one with a harmless result, gets a comment with what you checked and is closed as not planned. A related issue that turns out to need a fix of its own goes back to Todo, still linked. Set a missing or changed type, priority or label following [zoonk-github-issues](../zoonk-github-issues/SKILL.md).
+Then judge whether it's worth addressing, as a review finding is [weighed](../zoonk-code-review/SKILL.md#weigh-a-finding). A problem nothing reaches, or a rare one with a harmless result, gets a comment with what you checked and is closed as not planned. A related issue the user's request doesn't cover that turns out to need a fix of its own goes back to Todo, still linked. Set a missing or changed type, priority or label following [zoonk-github-issues](../zoonk-github-issues/SKILL.md).
 
 A valid issue doesn't always need a PR:
 
@@ -64,11 +64,11 @@ Judge the kind from what the issue asks, not its type or title; related issues u
 
 When the design holds up, fix narrowly. When the better approach changes what learners see or is a real UX or structural call, check it with a model from another family, or with a [design debate](../../guides/design-debate.md) for a big new flow or a structural change, then build what you recommend and list it under **Judgment calls**.
 
-- **Bug:** fix the root cause, which may be the design, starting from a regression test that fails for the right reason ([zoonk-testing](../zoonk-testing/SKILL.md)). A bug in a dependency gets a workaround here and an upstream report ([zoonk-upstream-issue](../zoonk-upstream-issue/SKILL.md)).
+- **Bug:** fix the root cause, which may be the design, starting from a test that fails for the right reason ([keep bar](../zoonk-testing/SKILL.md#the-keep-bar)). A bug in a dependency gets a workaround here and an upstream report ([zoonk-upstream-issue](../zoonk-upstream-issue/SKILL.md)).
 - **Enhancement:** check what our dependencies already offer ([zoonk-capability-research](../zoonk-capability-research/SKILL.md)) and build the simplest approach that serves learners best. A change to what learners pay for is the user's call: ask first, with your pick.
 - **New feature:** find who has the need and what Zoonk does today, then build it like an enhancement.
 
-Before you mark the PR ready, [check the outcome on the case](references/outcome.md#check-it-on-the-case) and open the PR body with its `## Outcome` section, which `pnpm pr:status` requires of a PR that fixes an issue.
+Before you mark the PR ready, [check the outcome on the case](references/outcome.md#check-it-on-the-case): its case opens the PR body's `## Problem` section, and what the branch produced on it goes under `## Proof` ([the PR description](../zoonk-commit/references/pr-description.md)).
 
 Then read the issues again: a comment added while you worked can widen one, and a related issue filed meanwhile belongs in this PR when it shares the fix. The PR body has a `Fixes #<n>` line for each issue it fixes, and a mention without `Fixes` for one it fixes only in part.
 

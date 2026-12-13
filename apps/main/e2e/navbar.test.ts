@@ -19,10 +19,7 @@ test("a guest can create an account after leaving and returning to the app", asy
   await expect(page).toHaveURL(/\/pricing$/u);
 
   await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Follow your study plan all the way to your exam, move abroad or deadline.",
-    }),
+    page.getByRole("heading", { level: 1, name: "Start free. Keep going with Plus." }),
   ).toBeVisible();
 
   await page.goBack();
@@ -33,4 +30,32 @@ test("a guest can create an account after leaving and returning to the app", asy
   await page.getByRole("menuitem", { name: "Create a free account" }).click();
 
   await expect(page.getByLabel("Email")).toBeVisible();
+});
+
+test("a guest can open translated feedback from the public shell", async ({ page }) => {
+  const missing: string[] = [];
+
+  page.on("console", (message) => {
+    if (message.text().includes("MISSING_MESSAGE")) {
+      missing.push(message.text());
+    }
+  });
+
+  await ensureGuest(page);
+  await page.addInitScript(() => sessionStorage.setItem("zoonk:account-deleted", "1"));
+  await page.goto("/pt/pricing");
+
+  await expect(page.getByText("Sua conta foi excluída.")).toBeVisible();
+
+  await page.getByRole("button", { name: /Menu do usuário/u }).click();
+  await page.getByRole("menuitem", { name: "Busque ou pergunte…" }).click();
+
+  const palette = page.getByRole("dialog", { name: "Buscar ou perguntar" });
+  await palette.getByRole("combobox").fill("Enviar feedback");
+  await palette.getByRole("option", { name: /^Enviar feedback/u }).click();
+
+  const feedback = page.getByRole("dialog", { name: "Enviar feedback" });
+
+  await expect(feedback.getByText(/A gente responde por e-mail/u)).toBeVisible();
+  expect(missing).toEqual([]);
 });

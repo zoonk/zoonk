@@ -71,17 +71,14 @@ private struct CourseLandingList: View {
 
   @ViewBuilder
   private var pitch: some View {
-    let example = detail.course.examplePlan
-
     if let edition = detail.course.edition(in: catalog.language) {
       EditionNotice(edition: edition)
     }
 
-    CourseHeroSection(detail: detail, exam: example?.exam, goal: goal)
+    CourseHeroSection(detail: detail, goal: goal)
 
-    if let pace = example?.pace, case .toEnd(let weeks, let firstDay) = pace.estimate.reach {
-      CoursePlanSections(
-        chapters: detail.chapters, firstDay: firstDay, minutes: pace.minutes, weeks: weeks)
+    if !detail.course.isExam {
+      CoursePlanSections(detail: detail)
     }
   }
 
@@ -92,7 +89,7 @@ private struct CourseLandingList: View {
     CourseFitSections(landingPage: detail.course.landingPage)
 
     CourseOutlineSections(
-      detail: detail, estimate: example?.pace?.estimate, lead: outlineLead,
+      detail: detail, example: example, lead: outlineLead,
       learner: OutlineLearner(
         signedIn: session.authenticatedSession != nil, summary: learner.summary.state,
         courseID: detail.course.id),
@@ -138,7 +135,6 @@ private struct EditionNotice: View {
 private struct CourseHeroSection: View {
 
   let detail: CourseDetail
-  let exam: CoursePlanExample.Exam?
   let goal: LearnerGoal?
 
   var body: some View {
@@ -152,10 +148,6 @@ private struct CourseHeroSection: View {
 
         HeroTitle(detail.course.title)
 
-        if let exam {
-          CourseExamDates(exam: exam)
-        }
-
         if let promise {
           Text(promise)
             .typeStyle(.lead)
@@ -168,7 +160,7 @@ private struct CourseHeroSection: View {
             forProfessionals: detail.course.audience == "practitioner")
         }
 
-        PlanLine(start: exam == nil ? .course : .examCourse)
+        PlanLine(start: detail.course.isExam ? .examCourse : .course)
 
         CatalogStartActions(
           courseID: detail.course.id, goal: goal, tryLessonID: detail.course.tryLessonID
@@ -235,46 +227,6 @@ private func contentCountryLine(_ name: String) -> String {
   )
 }
 
-private struct CourseExamDates: View {
-  let exam: CoursePlanExample.Exam
-
-  var body: some View {
-    Group {
-      if exam.estimated {
-        Text(
-          "Exam around \(dates)\u{00A0}· \(daysLeft)", tableName: "Courses",
-          comment: "An exam course's estimated next sitting: its days, then how long until it")
-      } else {
-        Text(
-          "Exam on \(dates)\u{00A0}· \(daysLeft)", tableName: "Courses",
-          comment: "An exam course's next sitting: its days, then how long until it")
-      }
-    }
-    .typeStyle(.body)
-    .foregroundStyle(.mutedForeground)
-  }
-
-  private var dates: String {
-    let today = PlanDate.today()
-    return exam.days.map { PlanDate.text($0, today: today) }.formatted(.list(type: .and))
-  }
-
-  private var daysLeft: String {
-    if exam.daysLeft == 0 {
-      return String(
-        localized: "today", table: "Courses", comment: "An exam's sitting is today, after its days")
-    }
-
-    return exam.estimated
-      ? String(
-        localized: "about \(exam.daysLeft) days left", table: "Courses",
-        locale: .appLanguage, comment: "How long until an exam's estimated sitting")
-      : String(
-        localized: "\(exam.daysLeft) days left", table: "Courses",
-        locale: .appLanguage, comment: "How long until an exam's sitting")
-  }
-}
-
 struct PlanLine: View {
   enum Start {
     case chapter, course, examCourse
@@ -287,15 +239,15 @@ struct PlanLine: View {
       switch start {
       case .chapter:
         Text(
-          "We build you a study plan for each day. It fits your time and starts at this chapter.",
+          "We build you a study plan that starts at this chapter, a few lessons at a time.",
           tableName: "Courses")
       case .course:
         Text(
-          "We build you a study plan for each day. It fits your time and starts from what you already know.",
+          "We build you a study plan that starts from what you already know, a few lessons at a time.",
           tableName: "Courses")
       case .examCourse:
         Text(
-          "We build you a study plan for each day until your exam. It fits your time and starts from what you already know.",
+          "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time.",
           tableName: "Courses")
       }
     }

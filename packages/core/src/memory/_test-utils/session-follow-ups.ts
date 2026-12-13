@@ -26,7 +26,7 @@ export async function runSessionFollowUps({
 }
 
 /** The day's insight claimed and written, as the steps before its save leave it. */
-export async function writeSessionInsight({
+async function writeSessionInsight({
   endedAt = afterTodaysAnswers(),
   goalId,
   timeZone = "UTC",

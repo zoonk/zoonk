@@ -104,7 +104,7 @@ class LogbookScreenshots {
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-                    Logbook(read, "Ana", onClose = {}, onStart = {})
+                    Logbook(read, "Ana", onClose = {}, onStart = {}, onCollection = {})
                 }
             }
         }

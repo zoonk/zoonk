@@ -1,8 +1,9 @@
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getLearningActivity } from "./get-learning-activity";
+import { getLearningActivity, getStudiedActivity } from "./get-learning-activity";
 import { getRequestProgressDateContext } from "./get-request-date-context";
 
 const CURRENT_DATE = new Date("2025-01-10T00:00:00Z");
@@ -96,6 +97,13 @@ describe("authenticated users", () => {
       lessonCompletions: 1,
       timeSpentSeconds: 0,
     });
+
+    const { result: studied, writes } = await countDatabaseStatements(getStudiedActivity);
+
+    expect(writes).toBe(0);
+    expect(studied?.activity.days).toContainEqual({ date: new Date("2025-01-06"), studied: false });
+    expect(studied?.activity.days).toContainEqual({ date: new Date("2025-01-09"), studied: true });
+    expect(studied?.activity.days.filter((day) => day.studied)).toHaveLength(4);
 
     expect(result?.days.filter((day) => day.lessonCompletions > 0)).toHaveLength(4);
 

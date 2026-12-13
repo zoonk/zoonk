@@ -4,6 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { committedSourceProblems } from "./verify/committed-source.mts";
 import { instructionFileProblems } from "./verify/instruction-files.mts";
+import { instructionNameProblems } from "./verify/instruction-names.mts";
 import { thirdPartySkillProblems } from "./verify/third-party-skills.mts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -83,7 +84,7 @@ if (process.argv.includes("--check")) {
     throw new Error(`Committed source checks failed:\n${problems.join("\n")}`);
   }
 
-  const instructionProblems = instructionFileProblems(ROOT);
+  const instructionProblems = [...instructionFileProblems(ROOT), ...instructionNameProblems(ROOT)];
 
   if (instructionProblems.length > 0) {
     throw new Error(`Instruction file checks failed:\n${instructionProblems.join("\n")}`);

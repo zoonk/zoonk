@@ -218,7 +218,27 @@ export function confirmForecast({
     })}\n`,
   );
 
-  if ((generation === null || answerKeys === null || usd > limit) && !confirm) {
+  assertWithinForecast({
+    confirm,
+    limit,
+    unknown: generation === null || answerKeys === null,
+    usd,
+  });
+}
+
+/** Shared by `eval:compare` and `eval:run`, so both stop before spending past the same limit. */
+export function assertWithinForecast({
+  confirm,
+  limit,
+  unknown,
+  usd,
+}: {
+  confirm: boolean;
+  limit: number;
+  unknown: boolean;
+  usd: number;
+}): void {
+  if ((unknown || usd > limit) && !confirm) {
     throw new Error(
       "Forecast exceeds --limit-usd or has no measured cost to go on. Confirm with --confirm.",
     );

@@ -1,30 +1,39 @@
 import SwiftUI
 
 /// Says what failed under what the learner tapped. VoiceOver reads it out when it shows, as main's
-/// `role="alert"` does, since focus stays on the control that failed.
+/// `role="alert"` does, since focus stays on the control that failed. It's reported as `reports`
+/// when it shows; nil for what the learner gave that the line explains, such as a code that isn't
+/// right, where nothing failed.
 struct FailureLine: View {
   private let message: AttributedString
   private let systemImage: String?
+  private let reports: ShownFailure?
 
   /// Localized as Markdown, so an email address in it stays a link.
-  init(message: LocalizedStringResource, systemImage: String? = nil) {
-    self.init(message: AttributedString(localized: message), systemImage: systemImage)
+  init(
+    message: LocalizedStringResource, systemImage: String? = nil,
+    reports: ShownFailure? = .line
+  ) {
+    self.init(
+      message: AttributedString(localized: message), systemImage: systemImage, reports: reports)
   }
 
   /// For words already localized, such as a server's message.
-  init(message: String, systemImage: String? = nil) {
-    self.init(message: AttributedString(message), systemImage: systemImage)
+  init(message: String, systemImage: String? = nil, reports: ShownFailure? = .line) {
+    self.init(message: AttributedString(message), systemImage: systemImage, reports: reports)
   }
 
-  init(message: AttributedString, systemImage: String? = nil) {
+  init(message: AttributedString, systemImage: String? = nil, reports: ShownFailure? = .line) {
     self.message = message
     self.systemImage = systemImage
+    self.reports = reports
   }
 
   var body: some View {
     line
       .foregroundStyle(.destructiveText)
       .announcesAlert(String(message.characters))
+      .reportsShownFailure(reports)
   }
 
   @ViewBuilder

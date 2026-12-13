@@ -2,7 +2,7 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
-import { getOutlineStaleBefore } from "../lookahead/outline-ahead";
+import { getOutlineStaleBefore } from "../lookahead/_utils/lessons-asked";
 import { readSkillCourses } from "../lookahead/plan-outline-needs";
 import { type PlanWatch } from "./plan-changed-since-contract";
 

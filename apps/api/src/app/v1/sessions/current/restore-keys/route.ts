@@ -30,4 +30,7 @@ async function createRestoreKeyRoute(request: NextRequest) {
   return new Response(null, { status: 204 });
 }
 
-export const POST = withApiErrorBoundary(createRestoreKeyRoute);
+export const POST = withApiErrorBoundary(
+  "/v1/sessions/current/restore-keys",
+  createRestoreKeyRoute,
+);

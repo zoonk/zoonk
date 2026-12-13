@@ -44,6 +44,15 @@ describe(computeCallCostUsd, () => {
     expect(cost).toBeCloseTo(0.125);
   });
 
+  it("prices a model the gateway lists free during a promotion at its real price", () => {
+    const cost = computeCallCostUsd({
+      model: "meta/muse-ember-1.1",
+      usage: { inputTokens: 1_000_000, outputTokens: 1_000_000 },
+    });
+
+    expect(cost).toBeCloseTo(0.42);
+  });
+
   it("switches to the long-context rates once the prompt passes the threshold", () => {
     const cost = computeCallCostUsd({
       model: "openai/gpt-6-sol",

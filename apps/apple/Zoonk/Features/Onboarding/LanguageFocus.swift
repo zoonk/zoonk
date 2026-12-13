@@ -50,25 +50,9 @@ enum LanguageFocus: String, Codable, CaseIterable, Sendable {
       )
   }
 
-  /// The line under a choice: the conversation line, then `end` (when the plan would end with it).
-  func detail(callsRequirePlus: Bool, end: String?) -> String? {
-    let line =
-      self == .conversation ? Self.conversationLine(callsRequirePlus: callsRequirePlus) : nil
-    let parts = [line, end].compactMap(\.self)
-    return parts.isEmpty ? nil : parts.joinedFacts()
-  }
-
-  /// Main's `useFocusDates`: each choice's end shows only when the two differ, since the same month
-  /// under both says nothing a learner can choose by.
-  static func ends(_ forecasts: [String: PlanForecast]) -> [LanguageFocus: String] {
-    let conversation = aimChoiceDetail(end: forecasts[LanguageFocus.conversation.rawValue])
-    let balanced = aimChoiceDetail(end: forecasts[LanguageFocus.balanced.rawValue])
-
-    guard let conversation, let balanced, conversation != balanced else {
-      return [:]
-    }
-
-    return [.conversation: conversation, .balanced: balanced]
+  /// The line under a choice: what conversation gives.
+  func detail(callsRequirePlus: Bool) -> String? {
+    self == .conversation ? Self.conversationLine(callsRequirePlus: callsRequirePlus) : nil
   }
 }
 
@@ -95,9 +79,7 @@ struct LanguageFocusChoicesSheet: View {
               ChoiceRowLabel(isPicked: choice == focus) {
                 ChoiceWords(
                   title: Text(choice.name),
-                  detail: choice.detail(callsRequirePlus: callsRequirePlus, end: nil).map {
-                    Text($0)
-                  })
+                  detail: choice.detail(callsRequirePlus: callsRequirePlus).map { Text($0) })
               }
             }
             .pickedRow(choice == focus)

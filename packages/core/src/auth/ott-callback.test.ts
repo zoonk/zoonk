@@ -41,17 +41,17 @@ function signedInCallback(userId: string): NextRequest {
 }
 
 describe("failed callback recovery", () => {
-  it("ends a second failed callback instead of starting another automatic sign-in", async () => {
+  it("sends every failed callback back to login, which waits for a press, and drops its state", async () => {
     const response = await verifyOneTimeTokenCallback(
-      callbackRequest("/auth/callback?error=auth&token=bad&next=%2Fplan"),
+      callbackRequest("/auth/callback?token=bad&state=other&next=%2Fplan"),
     );
 
-    expect(response.status).toBe(401);
-    expect(response.headers.get("location")).toBeNull();
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("/login?error=auth&next=%2Fplan");
     expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
   });
 
-  it("allows one retry, preserves a safe destination, and rejects an open redirect", async () => {
+  it("preserves a safe destination and rejects an open redirect", async () => {
     const first = await verifyOneTimeTokenCallback(callbackRequest("/auth/callback?next=%2Fplan"));
 
     expect(first.headers.get("location")).toBe("/login?error=auth&next=%2Fplan");

@@ -1,9 +1,3 @@
-
-      - MUST be in US English, intermediate
-      - Nothing here has to be seen: no pictures; arguments are written as text
-    
-
-  - A visual only where the learner would otherwise have to picture something to follow or to answer, questions included; every other screen stays text only, the opening scene included unless it shows something the learner needs to see
-  - No decorative visual: no picture of a person or an everyday scene that shows nothing to see, no table that restates its sentence, no picture repeated with nothing new
-  - Each teaching brief states its idea in a plain sentence with the concrete case that shows it, and plans a comparison only where it truly maps
-  - The output is a list of lesson specs; estimated minutes are computed by code; don't evaluate JSON formatting
+version https://git-lfs.github.com/spec/v1
+oid sha256:d38ad5b14d136d13b67f1b1360101e84c4c8276d403753b2860741be5c6fdfc9
+size 797

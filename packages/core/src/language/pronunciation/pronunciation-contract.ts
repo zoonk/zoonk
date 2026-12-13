@@ -5,6 +5,7 @@ import {
   MAX_SPOKEN_ANSWER_DURATION_MS,
   micStartupMsSchema,
 } from "../../library/language/spoken-answer-contract";
+import { activityWeekBeatSchema } from "../../progress/studied-day-contract";
 import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 import { disputeIdSchema } from "../../spoken-takes/spoken-grade-contract";
@@ -133,6 +134,7 @@ export const pronunciationRoundResultSchema = z
     correct: z.int().min(0),
     missionMoment: missionMomentSchema.nullable(),
     total: z.int().min(0),
+    week: activityWeekBeatSchema.nullable(),
   })
   .meta({ id: "PronunciationRoundResult" });
 

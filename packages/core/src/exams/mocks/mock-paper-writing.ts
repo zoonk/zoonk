@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { followUpSchema } from "../../follow-ups/follow-up-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { mockPaperKey, readMockSupplyRequest } from "./_utils/mock-supply-request";
-import { readScheduledPaper } from "./_utils/scheduled-mock";
 
 export type MockPaperWriting =
   | { goalId: string; owed: boolean; paper: string | null; status: "ready" }
@@ -28,16 +27,13 @@ async function isPaperOwed({
 }
 
 /**
- * The paper a learner waits for: a scheduled mock's (`planItemId`) or the anytime mock they last
- * asked for. `owed` while the ask that writes it hasn't ended, so its run is starting or writing.
+ * The mock paper a learner asked to start. `owed` while the ask that writes it hasn't ended, so its run is starting or writing.
  * Uncached: a wait polls it until that run takes the paper.
  */
 export async function getMockPaperWriting({
   goalId,
-  planItemId,
 }: {
   goalId: string;
-  planItemId?: string;
 }): Promise<MockPaperWriting> {
   const owned = await findOwnedGoal(goalId);
 
@@ -48,13 +44,7 @@ export async function getMockPaperWriting({
   const { goal, userId } = owned;
   const { shape } = readMockSupplyRequest(goal.requestedMock);
 
-  const paper = planItemId
-    ? await readScheduledPaper({ client: prisma, goalId, planItemId })
-    : shape && mockPaperKey(shape);
-
-  if (paper === undefined) {
-    return { status: "notFound" };
-  }
+  const paper = shape && mockPaperKey(shape);
 
   return {
     goalId,

@@ -10,8 +10,7 @@ import {
 } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { toExplanationSteps } from "@zoonk/core/library/explanations/explanation-steps";
 import { z } from "zod";
-import { readCriteria } from "../plain-language-criterion";
-import { QUICK_EXPLANATION_SCORE_CATEGORIES } from "./score-categories";
+import { QUICK_EXPLANATION_CRITERIA } from "./criteria";
 import { TEST_CASES } from "./test-cases";
 
 const QUICK_EXPLANATION_LATENCY_BUDGET = { p50: 12, p95: 18 };
@@ -40,7 +39,7 @@ export const quickExplanationTask: Task<
   QuickExplanation
 > = {
   codeChecks: checkOutput,
-  criteria: readCriteria(QUICK_EXPLANATION_SCORE_CATEGORIES),
+  criteria: QUICK_EXPLANATION_CRITERIA,
   description:
     "Answer a question in 4 to 6 short screens with one check, a 'Now you know' recap and a 'Want to go further?' hint: code checks, then a judge",
   generate: (input) => generateQuickExplanation({ ...input, country: input.country ?? null }),
@@ -69,13 +68,12 @@ export const quickExplanationTask: Task<
     waits: "A learner waits: the first screen should show in about 20 seconds",
   },
   requiresAnswerKeyCheck: true,
-  score: ({ output, testCase }) =>
+  score: ({ criteria, output, testCase }) =>
     scoreWithCodeChecks({
       check: (value) => checkOutput({ output: value, testCase }),
+      criteria,
       output,
-      scoreCategories: QUICK_EXPLANATION_SCORE_CATEGORIES,
       testCase,
     }),
-  scoreCategories: QUICK_EXPLANATION_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

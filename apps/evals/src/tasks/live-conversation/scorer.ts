@@ -4,10 +4,6 @@ import { toWords } from "@/lib/words";
 import { hasLiveCallVariety } from "@zoonk/ai/tasks/language/live-conversation-instructions";
 import { type CallTurn } from "./learner";
 import { type LiveConversationInput } from "./run-call";
-import {
-  LIVE_CONVERSATION_SCORE_CATEGORIES,
-  MEMORY_CALL_SCORE_CATEGORIES,
-} from "./score-categories";
 
 export type LiveConversationOutput = { seconds: number; turns: CallTurn[] };
 
@@ -207,17 +203,13 @@ export const checkLiveConversationOutput: TaskCodeChecks<LiveConversationExpecte
 };
 
 export const scoreLiveConversation: TaskScorer<LiveConversationExpected> = ({
+  criteria,
   output,
   testCase,
-}) => {
-  const input = testCase.userInput as LiveConversationInput;
-
-  return scoreWithCodeChecks({
+}) =>
+  scoreWithCodeChecks({
     check: (value) => checkLiveConversationOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: input.call.learnerNote
-      ? MEMORY_CALL_SCORE_CATEGORIES
-      : LIVE_CONVERSATION_SCORE_CATEGORIES,
     testCase,
   });
-};

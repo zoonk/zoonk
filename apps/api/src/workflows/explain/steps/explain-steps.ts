@@ -1,15 +1,12 @@
 import { createStepStream } from "@/workflows/_shared/stream-status";
-import { classifyQuestionGenerality } from "@zoonk/ai/tasks/explain/question-generality";
-import {
-  type QuickExplanation,
-  generateQuickExplanation,
-} from "@zoonk/ai/tasks/explain/quick-explanation";
+import { type QuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { findOrCreateGoalCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
-import { type ExplainGoal, loadExplainGoal } from "@zoonk/core/library/explanations/explain-goal";
 import {
-  type ExplanationStep,
-  toExplanationSteps,
-} from "@zoonk/core/library/explanations/explanation-steps";
+  type ExplainGoal,
+  declineExplanation,
+  loadExplainGoal,
+} from "@zoonk/core/library/explanations/explain-goal";
+import { type ExplanationStep } from "@zoonk/core/library/explanations/explanation-steps";
 import {
   type SavedExplanation,
   findExplanationGoFurther,
@@ -18,14 +15,18 @@ import {
   linkGoFurtherCourse,
   saveExplanationLesson,
 } from "@zoonk/core/library/explanations/save-explanation";
+import {
+  type ExplanationProvenance,
+  type RunScope,
+  isGeneralQuestion,
+  isUnsafeQuestion,
+  writeExplanation,
+} from "@zoonk/core/library/explanations/write-explanation";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { resolveLibraryIdentity } from "@zoonk/core/library/identity/resolve-library-identity";
 import { createSkill } from "@zoonk/core/library/skills/create-skill";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type ExplanationStreamStep } from "./explain-progress-step";
-
-type ExplanationProvenance = Awaited<ReturnType<typeof generateQuickExplanation>>["provenance"];
-
-type RunScope = { analytics?: ContentAnalytics; workflowRunId: string };
 
 export type QuestionSkill =
   | { existingLessonId: string | null; kind: "existing"; skillId: string }
@@ -43,10 +44,7 @@ export async function classifyQuestionStep({ goal }: { goal: ExplainGoal }): Pro
   await using stream = createStepStream<ExplanationStreamStep>();
   await stream.status({ entityId: goal.id, status: "started", step: "classifyQuestion" });
 
-  const { isGeneral } = await classifyQuestionGenerality({
-    analytics: { contentScope: "personal", distinctId: goal.userId, goalId: goal.id },
-    question: goal.question,
-  });
+  const isGeneral = await isGeneralQuestion(goal);
 
   await stream.status({ entityId: goal.id, status: "completed", step: "classifyQuestion" });
   // The write starts next, unawaited: an explanation reused from before ends the stream while it may
@@ -54,6 +52,18 @@ export async function classifyQuestionStep({ goal }: { goal: ExplainGoal }): Pro
   await stream.status({ entityId: goal.id, status: "started", step: "writeExplanation" });
 
   return isGeneral;
+}
+
+export async function isUnsafeQuestionStep(input: Parameters<typeof isUnsafeQuestion>[0]) {
+  "use step";
+  return isUnsafeQuestion(input);
+}
+
+/** Saved on the question, so its page says why nothing was written and a retry asks no model. */
+export async function declineQuestionStep(goalId: string): Promise<void> {
+  "use step";
+
+  await declineExplanation(goalId);
 }
 
 export async function resolveQuestionSkillStep({
@@ -103,29 +113,29 @@ async function findQuestionSkill({
   return { identityKey: resolution.identityKey, kind: "new" };
 }
 
-export async function writeExplanationStep({
-  analytics,
+/**
+ * A question about the learner's own material is never shared or matched with anyone's
+ * explanation: its skill is the goal's own, so a second photo never reuses the first one's answer.
+ */
+export async function startGroundedExplanationStep({
   goal,
-  ownerId,
-  workflowRunId,
-}: RunScope & { goal: ExplainGoal; ownerId: string | null }): Promise<{
-  explanation: QuickExplanation;
-  problems: string[];
-  provenance: ExplanationProvenance;
-  steps: ExplanationStep[];
-}> {
+}: {
+  goal: ExplainGoal;
+}): Promise<QuestionSkill> {
   "use step";
 
-  const { data, provenance } = await generateQuickExplanation({
-    analytics: toContentAnalytics({ analytics, scope: { ownerId }, workflowRunId }),
-    country: goal.country,
-    language: goal.language,
-    question: goal.question,
-  });
+  await using stream = createStepStream<ExplanationStreamStep>();
+  await stream.status({ entityId: goal.id, status: "started", step: "writeExplanation" });
 
-  const { problems, steps } = toExplanationSteps(data);
+  return {
+    identityKey: scopeIdentityKey({ key: `explain:${goal.id}`, ownerId: goal.userId }),
+    kind: "new",
+  };
+}
 
-  return { explanation: data, problems, provenance, steps };
+export async function writeExplanationStep(input: Parameters<typeof writeExplanation>[0]) {
+  "use step";
+  return writeExplanation(input);
 }
 
 async function createQuestionSkill({

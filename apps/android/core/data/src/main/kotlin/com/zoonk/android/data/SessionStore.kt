@@ -282,7 +282,10 @@ class SessionStore(
             throw e
         } catch (e: Exception) {
             val error = e.toApiError()
-            if (error != ApiError.Unauthorized) return SignOutResult.Failed(error)
+            if (error != ApiError.Unauthorized) {
+                ShownFailures.report(ShownFailure.ChangeNotSaved, e)
+                return SignOutResult.Failed(error)
+            }
         }
         leave(session, sessionEnded = false)
         return SignOutResult.SignedOut

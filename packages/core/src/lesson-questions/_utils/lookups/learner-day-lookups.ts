@@ -1,28 +1,30 @@
 import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type GoalTutorPage, type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
+import { prisma } from "@zoonk/db";
+import { getActivityDay } from "../../../learner/_utils/activity-day";
 import { getWeeklyRecap } from "../../../milestones/get-weekly-recap";
 import { type WeekNumbers } from "../../../milestones/weekly-recap";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 import { getUserProgress } from "../../../progress/progress-metrics";
-import { type Mission } from "../../../sessions/missions";
-import { type LinkScope, type SavedDay, loadSavedDay, toBlockLink } from "../plan-day-context";
+import { type GoalMission } from "../../../sessions/missions/goal-mission-view";
+import { loadGoalMissions } from "../../../sessions/missions/goal-missions";
+import { loadGoalNext } from "../../../sets/_utils/load-goal-next";
+import { type LinkScope } from "../plan-day-context";
 import { type Lookup, toPageLink, toPoints } from "./learner-page-link";
 
 const MAX_MISSIONS = 8;
 
-const MISSION_PAGES: Partial<Record<NonNullable<Mission["opens"]>["kind"], GoalTutorPage>> = {
+const MISSION_PAGES: Partial<Record<NonNullable<GoalMission["opens"]>["kind"], GoalTutorPage>> = {
   mockChooser: "mockChooser",
   pronunciation: "pronunciation",
 };
 
 function toMissionLink({
-  day,
   mission,
   scope,
 }: {
-  day: SavedDay;
-  mission: Mission;
+  mission: GoalMission;
   scope: LinkScope;
 }): TutorLink | null {
   const { opens } = mission;
@@ -31,16 +33,11 @@ function toMissionLink({
     return null;
   }
 
-  if (opens.kind === "block") {
-    const block = day.view.blocks.find((shown) => shown.id === opens.blockId);
-    return block ? toBlockLink({ block, current: day.view.current, scope }) : null;
-  }
-
   const page = MISSION_PAGES[opens.kind];
   return page ? toPageLink({ page, scope }) : null;
 }
 
-function getMissionTitle({ detail }: Mission): string | null {
+function getMissionTitle({ detail }: GoalMission): string | null {
   return detail?.title ?? detail?.chapterTitle ?? detail?.areaTitle ?? null;
 }
 
@@ -48,27 +45,33 @@ function getMissionTitle({ detail }: Mission): string | null {
 export async function lookUpMissions({ goal, scope }: Lookup): Promise<GoalTutorLookUpResult> {
   const what = "missions";
 
-  const [day, progress] = await Promise.all([
-    loadSavedDay(goal),
+  const now = new Date();
+  const date = getActivityDay({ finishedAt: now, goal });
+
+  const [next, progress, day] = await Promise.all([
+    loadGoalNext({ goal, now }),
     getUserProgress({ userId: goal.userId }),
+    prisma.dailyProgress.findUnique({ where: { userDate: { date, userId: goal.userId } } }),
   ]);
 
-  if (!day || day.view.missions.length === 0) {
+  const missions = next ? await loadGoalMissions({ goal, next, now }) : [];
+
+  if (missions.length === 0) {
     return { status: "notFound", what };
   }
 
-  const { missions } = day.view;
-
   return {
-    bonus: { brainPower: day.view.fullMeal.bonus, earned: day.view.fullMeal.earned },
-    brainPower: { today: day.view.brainPower, total: Number(progress?.totalBrainPower ?? 0) },
-    date: toIsoDate(day.session.localDate),
+    brainPower: {
+      today: day?.brainPowerEarned ?? 0,
+      total: Number(progress?.totalBrainPower ?? 0),
+    },
+    date: toIsoDate(date),
     missions: missions
       .slice(0, MAX_MISSIONS)
       .map((mission) => ({
         done: mission.done,
         kind: mission.kind,
-        link: toMissionLink({ day, mission, scope }),
+        link: toMissionLink({ mission, scope }),
         status: mission.status,
         title: getMissionTitle(mission),
         total: mission.total,

@@ -1,11 +1,9 @@
 "use client";
 
 import { type ExamFormatDay } from "@zoonk/core/exams/view/exam-view-contract";
-import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { ListGroup } from "../_components/list-group";
 import { FactSegments } from "../_components/task-meta";
-import { TITLE_ROW_CLASS } from "../_components/title-row";
 import { useFormatDuration, useFormatTimeOfDay } from "../_utils/time-format";
 import { useExamScreen } from "./exam-context";
 import { useExamDayDate } from "./exam-labels";
@@ -21,24 +19,28 @@ function useFormatTitle(days: number): string {
   return days === 2 ? t("The two days") : t("The {count, number} days", { count: days });
 }
 
-function useDayParts() {
-  const format = useFormatter();
+/** How long the day lasts and how many questions it asks: "5 h 30 min long · 90 questions". */
+function useDayFacts() {
+  const t = useExtracted();
   const questionCount = useExamQuestionCount();
+  const formatDuration = useFormatDuration();
 
-  return (day: ExamFormatDay): { count: string | null; parts: string } => {
+  return (day: ExamFormatDay): string[] => {
     const questions = day.parts.reduce(
       (sum, part) => sum + (part.written ? 0 : (part.questions ?? 0)),
       0,
     );
 
-    const parts = format.list(
-      day.parts.map((part) => part.name),
-      { type: "conjunction" },
-    );
-
-    const count = questions > 0 ? questionCount(questions) : null;
-
-    return { count, parts };
+    return [
+      day.minutes !== null && day.minutes > 0
+        ? t({
+            description: "[duration] How long an exam day lasts, beside its date and start time",
+            message: "{time} long",
+            values: { time: formatDuration(day.minutes) },
+          })
+        : null,
+      questions > 0 ? questionCount(questions) : null,
+    ].filter((fact) => fact !== null);
   };
 }
 
@@ -75,30 +77,22 @@ function useDayTitle() {
 
 function DayRow({ day, numbered }: { day: ExamFormatDay; numbered: boolean }) {
   const dayTitle = useDayTitle();
-  const dayParts = useDayParts();
-  const formatDuration = useFormatDuration();
-  const { count, parts } = dayParts(day);
+  const dayFacts = useDayFacts();
+  const facts = dayFacts(day);
+  const papers = [...new Set(day.parts.map((part) => part.name))];
 
   return (
     <li className="py-2.5">
-      <span className={cn(TITLE_ROW_CLASS, "items-baseline")}>
-        <span className="text-compact min-w-0 font-medium" data-slot="list-row-title">
-          {dayTitle({ day, numbered })}
-        </span>
-        <span
-          className="text-muted-foreground font-mono text-xs tabular-nums empty:hidden"
-          data-slot="list-row-trailing"
-        >
-          {day.minutes !== null && day.minutes > 0 ? formatDuration(day.minutes) : null}
-        </span>
-        <span
-          className="text-muted-foreground basis-full pt-0.5 text-xs"
-          data-slot="list-row-description"
-        >
-          {parts}
-          {/* Unbroken from " ·" on, so a wrapped line never starts or ends on the dot. */}
-          {count && <span className="whitespace-nowrap">{` · ${count}`}</span>}
-        </span>
+      <span className="text-compact block font-medium" data-slot="list-row-title">
+        {dayTitle({ day, numbered })}
+      </span>
+      <span className="text-muted-foreground block pt-0.5 text-xs" data-slot="list-row-description">
+        {facts.length > 0 && <FactSegments facts={facts} />}
+        {papers.map((paper) => (
+          <span className="block" key={paper}>
+            {paper}
+          </span>
+        ))}
       </span>
     </li>
   );

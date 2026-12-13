@@ -8,8 +8,13 @@ import { getCallCost } from "./cost";
 import keyFlawsPrompt from "./key-flaws-prompt.md";
 import { keyFlawSchema, toTokenUsage } from "./types";
 
-const SOLVER_MODEL = "openai/gpt-6.2-astra";
-const solver = hashJson({ instructions: keyFlawsPrompt, model: SOLVER_MODEL });
+const SOLVER_MODEL = "openai/gpt-6.3-astra";
+
+/**
+ * Solves are stored by their prompt, not their model, so upgrading the solver to the latest Astra
+ * keeps every saved solve. The model in the hash is the one the saved solves were first filed under.
+ */
+const solver = hashJson({ instructions: keyFlawsPrompt, model: "openai/gpt-6.2-astra" });
 
 const solvedSchema = z.object({
   costUsd: z.number().nonnegative(),

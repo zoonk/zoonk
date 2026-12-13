@@ -4,14 +4,14 @@ import {
   type PublishedAlphabetLesson,
   fixAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
-import { ALPHABET_LESSON_FIX_SCORE_CATEGORIES } from "./score-categories";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { ALPHABET_LESSON_FIX_CRITERIA } from "./criteria";
 import { checkAlphabetLessonFixOutput, scoreAlphabetLessonFix } from "./scorer";
 import { type AlphabetLessonFixInput, TEST_CASES } from "./test-cases";
 
 export const alphabetLessonFixTask: Task<AlphabetLessonFixInput, PublishedAlphabetLesson> = {
   codeChecks: checkAlphabetLessonFixOutput,
-  criteria: readCriteria(ALPHABET_LESSON_FIX_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...ALPHABET_LESSON_FIX_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Fix only the parts of an alphabet lesson a reviewer flagged (letter cards, intro screens or the lesson's words), right for the learner's language, and keep everything else as it was",
   generate: fixAlphabetLesson,
@@ -31,6 +31,5 @@ export const alphabetLessonFixTask: Task<AlphabetLessonFixInput, PublishedAlphab
   },
   requiresAnswerKeyCheck: true,
   score: scoreAlphabetLessonFix,
-  scoreCategories: ALPHABET_LESSON_FIX_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

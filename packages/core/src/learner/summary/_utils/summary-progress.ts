@@ -1,12 +1,11 @@
 import { type Subscription, type UserLearningProfile } from "@zoonk/db";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getUsageResets } from "../../../entitlements/_utils/usage-periods";
 import { resolveProfileBuddy } from "../../../profile/default-buddy";
 import { projectPersistedEnergy } from "../../../progress/energy";
 import { hasUserLearningProgress } from "../../../progress/user-progress";
-import { getStartOfLocalDay } from "../../_utils/local-time";
 import { type LearnerSummary } from "../learner-summary-contract";
 import { type LearnerFacts, type StudyDay } from "./load-learner-facts";
 
@@ -69,7 +68,6 @@ function getNextMidnight({ localDate, timeZone }: { localDate: Date; timeZone: s
 }
 
 export function getNextChangeAt({
-  carriedUntil,
   deadlineTimeZones,
   localDate,
   now,
@@ -77,8 +75,6 @@ export function getNextChangeAt({
   subscription,
   timeZone,
 }: {
-  /** When the day carried over from the night before stops being the learner's, if it's held. */
-  carriedUntil: Date | null;
   deadlineTimeZones: readonly string[];
   localDate: Date;
   now: Date;
@@ -101,7 +97,6 @@ export function getNextChangeAt({
     midnight,
     allowanceResets,
     sessionExpiresAt,
-    carriedUntil,
     ...deadlineMidnights,
     ...getSubscriptionChanges(subscription),
   ]

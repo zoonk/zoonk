@@ -13,6 +13,8 @@ export type LiveCallRefusal =
         | "previousConnectionClosing"
         | "retryable";
     }
+  /** `error` carries the failure it holds, for the route to report. */
+  | { error: Error; status: "retryable" }
   | { connectionId: string; conversationId: string; status: "callInProgress" }
   | { period: "day"; status: "connectionLimitReached" };
 

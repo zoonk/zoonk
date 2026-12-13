@@ -1,11 +1,3 @@
-{
-  "caseId": "en-economics-beginner-deep",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bfe769f6cb1227813d8fd021ff2832b36e02f4ef8c3bb9d7d028a7f036bce191
+size 187

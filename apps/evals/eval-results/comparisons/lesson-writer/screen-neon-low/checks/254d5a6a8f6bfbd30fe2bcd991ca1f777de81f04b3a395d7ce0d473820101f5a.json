@@ -1,35 +1,3 @@
-{
-  "blockingProblems": [
-    "Screen 8: The activity content isn't valid JSON: Unterminated string in JSON at position 609 (line 1 column 610).",
-    "Screen 10: Puts {L_old} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {L_new} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {result} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {E_old} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{E_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks."
-  ],
-  "caseId": "en-particle-in-a-box-advanced",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 9,
-  "problems": [
-    "Screen 8: The activity content isn't valid JSON: Unterminated string in JSON at position 609 (line 1 column 610).",
-    "Screen 10: Puts {L_old} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {L_new} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {result} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Puts {E_old} inside $…$. Write a value's placeholder outside the formula.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{E_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{E_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_old}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 10: Shows raw text that reads as math: \"{L_new}\". If it's math, write it between dollar signs, outside bold or italics, and any other dollar sign in that line as \\$. If it's code, a file name or a link, put it in backticks.",
-    "Screen 1: Uses an em dash: \"In a lab, vials of tiny cadmium selenide crystals glow under UV light. The 2 nm crystals glow blue, while the 6 nm ones—made of the exact same material—glow red. How can size alone change the color of light they emit?\". Write it without one."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d4037edc6983de0791608451b29a0dddfda82e2272d47cf00182a712a0f6dfa6
+size 4133

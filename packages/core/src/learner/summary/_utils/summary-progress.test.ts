@@ -44,13 +44,11 @@ function appleSubscription({
 }
 
 function nextChange({
-  carriedUntil = null,
   deadlineTimeZones = [],
   now = NOW,
   subscription = null,
   timeZone,
 }: {
-  carriedUntil?: Date | null;
   deadlineTimeZones?: string[];
   now?: Date;
   subscription?: Subscription | null;
@@ -58,7 +56,6 @@ function nextChange({
 }): string {
   return new Date(
     getNextChangeAt({
-      carriedUntil,
       deadlineTimeZones,
       localDate: getDateInTimeZone({ date: now, timeZone }),
       now,
@@ -92,20 +89,8 @@ describe(getNextChangeAt, () => {
       trialEnd: new Date(NOW.getTime() - MS_PER_HOUR),
     });
 
-    expect(
-      nextChange({
-        carriedUntil: new Date(NOW.getTime() - MS_PER_HOUR),
-        subscription,
-        timeZone: "America/Sao_Paulo",
-      }),
-    ).toBe("2026-03-11T00:00:00.000Z");
-  });
-
-  it("reads again at the earliest change, a carried day's end before every midnight", () => {
-    const carriedUntil = new Date(NOW.getTime() + 2 * MS_PER_HOUR);
-
-    expect(nextChange({ carriedUntil, timeZone: "America/Sao_Paulo" })).toBe(
-      carriedUntil.toISOString(),
+    expect(nextChange({ subscription, timeZone: "America/Sao_Paulo" })).toBe(
+      "2026-03-11T00:00:00.000Z",
     );
   });
 });

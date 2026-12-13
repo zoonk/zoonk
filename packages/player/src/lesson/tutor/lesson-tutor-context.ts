@@ -14,4 +14,9 @@ export type LessonTutorConfig = {
   connection: LessonQuestionConnection;
   navigation: LessonQuestionNavigation;
   suggestions?: readonly LessonTutorSuggestion[];
+  /**
+   * An example tutor answers only its `suggestions`, so it offers them on every screen, not only
+   * on a reading or after a miss, and offers no other question.
+   */
+  suggestionsOnly?: boolean;
 };

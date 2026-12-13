@@ -1,8 +1,8 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { loadSkillLessons } from "../../../plans/_utils/planner-lessons";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
-import { type PlannerLesson } from "../../../plans/planner/plan-units";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
+import { type PlannerLesson } from "../../../plans/path/plan-units";
 import { type ActivitySkill } from "./activity-signals";
 import {
   countGapLessons,

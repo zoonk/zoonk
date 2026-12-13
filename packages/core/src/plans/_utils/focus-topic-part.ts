@@ -1,6 +1,6 @@
 import { toStems } from "../../library/exams/topic-key";
+import { getSkillArea } from "../path/graph-areas";
 import { type PlanOperation } from "../plan-contract";
-import { getSkillArea } from "../planner/graph-areas";
 import { type PlanContext } from "./plan-context";
 
 type FocusOperation = Extract<PlanOperation, { kind: "focusAreas" }>;

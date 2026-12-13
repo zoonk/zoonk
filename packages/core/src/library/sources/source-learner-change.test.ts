@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -11,7 +12,8 @@ import {
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { claimUsage } from "../../entitlements/claim-usage";
-import { createOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
+import { createPathOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
+import { loadGoalMaterial } from "./goal-material";
 import {
   answerGoalUploadRequest,
   dismissGoalUploadRequest,
@@ -27,6 +29,32 @@ vi.mock("../../entitlements/claim-usage", async (importOriginal) => {
   return { ...actual, claimUsage: vi.fn(actual.claimUsage) };
 });
 
+/** A file still takes an upload when it's registered; pasted text takes none. */
+function mockUploadedNotes({ text, userId }: { text: string; userId: string }) {
+  const pathname = `sources/${userId}/${randomUUID()}-notes.md`;
+  const url = `https://store.private.blob.vercel-storage.com/${pathname}`;
+  const bytes = new TextEncoder().encode(text);
+
+  vi.mocked(get).mockImplementation(async () => ({
+    blob: {
+      cacheControl: "",
+      contentDisposition: "",
+      contentType: "text/markdown",
+      downloadUrl: url,
+      etag: "etag",
+      pathname,
+      size: bytes.byteLength,
+      uploadedAt: new Date(),
+      url,
+    },
+    headers: new Headers(),
+    statusCode: 200,
+    stream: new Response(bytes).body!,
+  }));
+
+  return pathname;
+}
+
 async function setup() {
   const user = await userFixture();
   const goal = await goalFixture({ researchUploadReason: "noOfficialSource", userId: user.id });
@@ -36,6 +64,10 @@ async function setup() {
 }
 
 describe("source writes", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it.each([false, true])(
     "links material sent with a new goal in the goal's own write, even when another goal reads it (attached: %s)",
     async (attached) => {
@@ -45,7 +77,7 @@ describe("source writes", () => {
         data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
       });
 
-      const source = await sourceFixture();
+      const source = await sourceFixture({ extractedText: "Physics notes on motion" });
 
       const link = await learnerSourceFixture({
         goalId: attached ? goal.id : null,
@@ -53,28 +85,28 @@ describe("source writes", () => {
         userId: user.id,
       });
 
-      const created = await createOnboardingGoals({
-        dailyMinutes: 15,
+      const created = await createPathOnboardingGoals({
         goals: [{ kind: "learn", language: "en", prompt: "Physics", title: "Physics" }],
         sourceIds: [source.id],
       });
 
-      const physics = created.status === "created" ? created.goals[0]?.id : undefined;
+      if (created.status !== "created" || !created.goals[0]) {
+        throw new Error("Expected the new Physics goal");
+      }
+
+      const physics = created.goals[0].id;
 
       await expect(
         prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      ).resolves.toMatchObject({ inputVersion: plan.inputVersion + 2 });
-
-      const linked = await prisma.goalSource.findMany({
-        select: { goalId: true },
-        where: { sourceId: link.sourceId },
+      ).resolves.toMatchObject({
+        inputVersion: plan.inputVersion,
+        sourceVersion: plan.sourceVersion,
       });
 
-      expect(linked).toHaveLength(attached ? 2 : 1);
+      const material = [{ id: link.sourceId, text: "Physics notes on motion" }];
 
-      expect(linked).toStrictEqual(
-        expect.arrayContaining([{ goalId: physics }, ...(attached ? [{ goalId: goal.id }] : [])]),
-      );
+      await expect(loadGoalMaterial(physics)).resolves.toMatchObject(material);
+      await expect(loadGoalMaterial(goal.id)).resolves.toMatchObject(attached ? material : []);
     },
   );
 
@@ -137,7 +169,9 @@ describe("source writes", () => {
         return decision;
       });
 
-      const upload = registerSourceUpload({ kind: "text", language: "en", text });
+      vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+      const pathname = mockUploadedNotes({ text, userId: user.id });
+      const upload = registerSourceUpload({ kind: "file", language: "en", pathname });
       await claimed.promise;
 
       const holder = holdLearnerLock({ userId: user.id });

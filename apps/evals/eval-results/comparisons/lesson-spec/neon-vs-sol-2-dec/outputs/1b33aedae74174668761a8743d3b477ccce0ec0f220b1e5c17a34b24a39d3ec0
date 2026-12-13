@@ -1,12 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for a total beginner in accounting
-      - The hook is a scene with nothing to pick or type, ending on the question the lesson answers, about the lesson's main example (a business's records side by side: what it has, what it owes and what is left for its owner), with a picture only if the scene shows something the learner needs to see
-      - A visual only where a beginner would otherwise have to picture something, such as amounts or steps to compare, as a table, chart or template the app draws; a plan whose teaching screens are all text is fine when nothing needs showing
-      - Explanation first, with at least two explanations or worked examples before the first check, one new term per screen
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:1b33aedae74174668761a8743d3b477ccce0ec0f220b1e5c17a34b24a39d3ec0
+size 1225

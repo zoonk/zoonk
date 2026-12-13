@@ -6,11 +6,11 @@ import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import {
   type StudyBlockOpening,
   studyBlockOpeningSchema,
-} from "@zoonk/core/sessions/open-block-contract";
+} from "@zoonk/core/sessions/block-opening-contract";
 import { type LessonStartOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { getNumber, getString, isJsonObject } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 type LimitRefusal = Extract<LessonStartOutcome, { reason: "limitReached" }>;
@@ -75,6 +75,16 @@ function toStartOutcome({
     : { reason: "failed" };
 }
 
+async function waitForStudyStart() {
+  await waitForUserActivation();
+
+  if (!navigator.onLine) {
+    await new Promise<void>((resolve) => {
+      globalThis.addEventListener("online", () => resolve(), { once: true });
+    });
+  }
+}
+
 export async function startLibraryLesson({
   lessonId,
   runId,
@@ -98,7 +108,7 @@ export async function startLibraryLesson({
 
   if (opening && !runId) {
     const stillInVisit = stayingHere(renderedLearnerId);
-    await waitForUserActivation();
+    await waitForStudyStart();
 
     if (!(await stillInVisit())) {
       return { reason: "failed" };
@@ -118,7 +128,7 @@ export async function startLibraryLesson({
     fetch(`/api/library/lessons/${encodeURIComponent(lessonId)}/starts`, {
       body: JSON.stringify({
         ...(runId && { runId }),
-        ...(!runId && opening && { opening }),
+        ...(!runId && opening && { stop: opening }),
         timeZone: getLocalTimeZone(),
         ...(studySessionId && { studySessionId }),
       }),
@@ -128,10 +138,11 @@ export async function startLibraryLesson({
   );
 
   if (error || !response.ok) {
-    logError("[startLibraryLesson] Failed to start a lesson:", error ?? response.status);
+    logWarning("[startLibraryLesson] Failed to start a lesson:", error ?? response.status);
     return { reason: "failed" };
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The route always answers JSON, so only a connection cut mid-body lands here: a failed start the learner retries.
   const body: unknown = await response.json().catch(() => null);
 
   if (getString(body, "status") === "opened") {

@@ -30,4 +30,7 @@ async function createPlacementSitting(
   return NextResponse.json(withApiImageUrls(result.placement));
 }
 
-export const POST = withApiErrorBoundary(createPlacementSitting);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/placement/sittings",
+  createPlacementSitting,
+);

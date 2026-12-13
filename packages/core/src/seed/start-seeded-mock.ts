@@ -1,45 +1,28 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { readExamPicks } from "../exams/choices/exam-choices";
+import { listPracticeWritingTasks } from "../exams/essays/_utils/practice-writing-tasks";
+import { getWritingScope } from "../exams/essays/_utils/writing-scope";
+import { type WritingRequest } from "../exams/essays/writing-supply";
 import { showMockChoice } from "../exams/mocks/_utils/mock-items";
 import { getAskedItemIds } from "../exams/mocks/_utils/mock-sections";
-import { findScheduledMock } from "../exams/mocks/_utils/owned-mock";
-import { recordFollowUps } from "../follow-ups/owe-follow-ups";
+import { findPlanMock } from "../exams/mocks/_utils/owned-mock";
+import { getWrittenPartMinimum } from "../exams/scoring/written-points";
 import { parseChoiceItem } from "../learner/_utils/choice-items";
-import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { parsePlanGraph } from "../plans/planner/plan-state";
-import { captureSessionSnapshot } from "../sessions/_utils/capture-snapshot";
+import { getWritingSkillIds } from "../learner/writing-skills";
 import {
-  StudyBlockStartUnchangedError,
-  startBlockInTransaction,
-} from "../sessions/_utils/start-block-transaction";
-import { findStudySessionFor } from "../sessions/_utils/study-session-access";
-import { readBlockPayload } from "../sessions/block-payload";
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+} from "../library/exams/words/learner-exam";
+import { parseItemContent } from "../library/items/item-content";
+import { promptContent } from "../library/items/write-writing-item";
+import { readWritingPool } from "../library/items/writing-prompt-pool";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
 
-/** Call before today is planned, so the day core plans is that mock's day. */
-export async function scheduleSeededMock({
-  goalId,
-  localDate,
-}: {
-  goalId: string;
-  localDate: Date;
-}): Promise<void> {
-  const next = await prisma.planItem.findFirst({
-    orderBy: { scheduledFor: "asc" },
-    where: { kind: "mock", plan: { goalId }, scheduledFor: { gte: localDate }, status: "todo" },
-  });
-
-  if (!next) {
-    throw new Error("A mock state needs an exam plan with a mock ahead. Try Ana.");
-  }
-
-  await prisma.planItem.update({ data: { scheduledFor: localDate }, where: { id: next.id } });
-}
-
 /** Each area gets the whole paper's count: how a paper splits across areas is decided at its start. */
-async function writeOwnQuestions({
+export async function writeOwnQuestions({
   goal,
   perArea,
   tx,
@@ -99,106 +82,149 @@ async function writeOwnQuestions({
   return questions.map((question) => question.id);
 }
 
-async function findTodayMock({ goalId, userId }: { goalId: string; userId: string }) {
-  const today = await prisma.studySession.findFirstOrThrow({
-    orderBy: { localDate: "desc" },
-    select: { id: true },
-    where: { goalId, userId },
-  });
-
-  const owned = await findStudySessionFor({ sessionId: today.id, userId });
-  const session = owned.status === "ready" ? owned.session : null;
-
-  const block = session?.blocks.find(
-    (candidate) => candidate.status === "pending" && readBlockPayload(candidate).checkpoint?.mock,
-  );
-
-  if (!session?.goal || !block) {
-    throw new Error("Today's plan has no mock to start: mocks are for Plus. Leave out --free.");
-  }
-
-  return { block, goal: session.goal, session };
-}
-
 /**
- * Writes today's mock's questions and leaves them in the bank, so the mock is ready and its Start
- * draws them through core. Until then any learner of that exam can draw them too, so this is for a
- * development database: `pnpm dev:remove-test-learners` deletes the ones no sitting holds.
+ * A prompt for each written task a paper asks, from the Library's essay for the exam, as the prompt
+ * writer saves one, so a start finds it without a model call. `sitOwnQuestions` writes them.
  */
-export async function writeSeededMockPaper(copy: {
-  goalId: string;
-  userId: string;
-}): Promise<string> {
-  const { block, goal } = await findTodayMock(copy);
-  const { checkpoint, planItemId } = readBlockPayload(block);
-
-  if (!planItemId) {
-    throw new Error("Today's mock has no plan item to open.");
-  }
-
-  await prisma.$transaction((tx) =>
-    writeOwnQuestions({ goal, perArea: checkpoint?.mockQuestions ?? 0, tx }),
-  );
-
-  return planItemId;
-}
-
-/**
- * Starts today's mock through core, from questions written for this copy alone. They're written,
- * drawn and retired in the start's own transaction, so no other learner's mock, or another test,
- * ever sees them: a retired question stays with the sitting that holds it.
- */
-export async function startSeededMock({
-  goalId,
-  userId,
+export async function draftOwnPrompts({
+  blueprint,
+  goal,
+  requests,
 }: {
-  goalId: string;
-  userId: string;
-}): Promise<string> {
-  const { block, goal, session } = await findTodayMock({ goalId, userId });
-  const timeZone = getAnswerTimeZone({ goal });
-  const snapshot = await captureSessionSnapshot({ goalId, now: new Date(), timeZone, userId });
-  const perArea = readBlockPayload(block).checkpoint?.mockQuestions ?? 0;
+  blueprint: LearnerExamBlueprint | null;
+  goal: Pick<Goal, "examBlueprintId" | "id" | "language" | "userId">;
+  requests: readonly WritingRequest[];
+}) {
+  if (requests.length === 0 || !blueprint) {
+    return [];
+  }
 
-  const { error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const questions = await writeOwnQuestions({ goal, perArea, tx });
+  // The exam's whole structure, as the prompt writer reads it: a mock's leaves out what the learner didn't pick.
+  const { structure } = readLearnerExamContent(blueprint);
 
-      const started = await startBlockInTransaction({
-        blockId: block.id,
-        input: {},
-        owe: recordFollowUps,
-        session,
-        snapshot,
-        timeZone,
-        tx,
-        userId,
-      });
+  const [plan, template] = await Promise.all([
+    prisma.plan.findUniqueOrThrow({
+      select: { graph: true, settings: true },
+      where: { goalId: goal.id },
+    }),
+    prisma.item.findFirst({
+      orderBy: { id: "asc" },
+      where: {
+        examBlueprintId: goal.examBlueprintId,
+        format: "essay",
+        language: goal.language,
+        retiredAt: null,
+        setId: null,
+      },
+    }),
+  ]);
 
-      if (started.status !== "ready") {
-        throw new StudyBlockStartUnchangedError(started);
+  const essay = template && parseItemContent({ content: template.content, format: "essay" });
+
+  if (!template || essay?.format !== "essay") {
+    throw new Error("A written mock needs the exam's essay in the seed's Library.");
+  }
+
+  const graph = parsePlanGraph(plan.graph);
+  const tasks = listPracticeWritingTasks({ classTest: false, structure });
+
+  const prompts = await Promise.all(
+    requests.map(async ({ count, taskKey, unit }) => {
+      const task = tasks.find(({ key }) => key === taskKey);
+      const [skillId] = task ? getWritingSkillIds({ graph, section: task.section, structure }) : [];
+
+      if (!task || !skillId || !goal.examBlueprintId) {
+        throw new Error(`The seed can't write a prompt for the written task ${taskKey}.`);
       }
 
-      await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
-
-      await tx.item.updateMany({
-        data: { retiredAt: new Date() },
-        where: { id: { in: questions } },
+      const pool = await readWritingPool({
+        blueprintId: goal.examBlueprintId,
+        language: goal.language,
+        scope: getWritingScope({ picks: readExamPicks(plan.settings), structure, task }),
+        taskKey,
       });
+
+      const { paper: _paper, subjects: _subjects, ...writtenTask } = task;
+
+      const criteria = task.grading.criteria.map(({ id, points, text }) => ({
+        id,
+        name: text,
+        points,
+      }));
+
+      const content = promptContent({
+        data: {
+          aspects: criteria.map(({ id, name, points }) => ({
+            criterionId: id,
+            description: name,
+            kind: "judgedScale" as const,
+            points,
+            steps: null,
+          })),
+          assessedSkillIds: [skillId],
+          context: essay.content.context ?? null,
+          criteria,
+          keyPoints: essay.content.keyPoints,
+          question: essay.content.question,
+          sampleOutline: essay.content.sampleOutline,
+          title: task.description,
+        },
+        input: { count, goalId: goal.id, taskKey, unit, userId: goal.userId },
+        partMinimum: getWrittenPartMinimum({ structure, taskKey }),
+        placement: pool.placement,
+        skills: [{ id: skillId, name: task.description }],
+        task: writtenTask,
+      });
+
+      return Array.from({ length: count }, () => ({
+        content,
+        examBlueprintId: goal.examBlueprintId,
+        format: "essay" as const,
+        id: crypto.randomUUID(),
+        language: goal.language,
+        model: template.model,
+        promptVersion: template.promptVersion,
+        runId: SEEDED_MOCK_RUN_ID,
+        skillId,
+      }));
     }),
   );
 
-  const refused = error instanceof StudyBlockStartUnchangedError ? error.result.status : null;
+  return prompts.flat();
+}
 
-  if (refused) {
-    throw new Error(`Today's mock didn't start (${refused}).`);
-  }
+/**
+ * Sits a mock from questions, and prompts for its written tasks, written for one copy alone.
+ * They're written, drawn by `start` and retired in the caller's transaction, so no other
+ * learner's mock, or another test, ever sees them: a retired question stays with the sitting
+ * that holds it.
+ */
+export async function sitOwnQuestions<Started>({
+  goal,
+  perArea,
+  prompts = [],
+  start,
+  tx,
+}: {
+  goal: Pick<Goal, "examBlueprintId" | "id" | "language">;
+  perArea: number;
+  /** Prompts for the paper's written tasks, from `draftOwnPrompts`. */
+  prompts?: Awaited<ReturnType<typeof draftOwnPrompts>>;
+  start: () => Promise<Started>;
+  tx: TransactionClient;
+}): Promise<Started> {
+  const questions = await writeOwnQuestions({ goal, perArea, tx });
+  await tx.item.createMany({ data: prompts });
+  const started = await start();
 
-  if (error) {
-    throw error;
-  }
+  await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
 
-  return block.id;
+  await tx.item.updateMany({
+    data: { retiredAt: new Date() },
+    where: { id: { in: [...questions, ...prompts.map((prompt) => prompt.id)] } },
+  });
+
+  return started;
 }
 
 /**
@@ -213,7 +239,7 @@ export async function answerSeededMock({
   blockId: string;
   userId: string;
 }): Promise<void> {
-  const owned = await findScheduledMock({ id: blockId, userId });
+  const owned = await findPlanMock({ id: blockId, userId });
   const mock = owned?.mock;
 
   if (mock?.status !== "active") {

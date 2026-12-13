@@ -1,1 +1,3 @@
-{"expectedSentence":"Tengo un perro","heard":"Tengo un pero","learnerLanguage":"en","targetLanguage":"es","words":[{"expected":"perro","heard":"pero","respelling":"PEH-rro"}]}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e32db89c5eb4823ba9c6d83fe529b3c5326119686086657633695f1071cad0f3
+size 175

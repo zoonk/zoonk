@@ -43,4 +43,7 @@ async function createLevelTestGeneration(
   );
 }
 
-export const POST = withApiErrorBoundary(createLevelTestGeneration);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/language-level-test/generations",
+  createLevelTestGeneration,
+);

@@ -83,7 +83,7 @@ async function getActivityDays(days: LearningActivityDay[]) {
     }),
     title: t({
       description:
-        "[activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day.",
+        "[activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.",
       id: "activityLegendStudyTime",
       message: "Study time",
     }),

@@ -32,7 +32,6 @@ struct ZoonkList<Content: View>: View {
     // A sheet's title is small, so rows scrolled under its soft edge stay readable through it at
     // large text sizes; the hard edge keeps them out.
     .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
-    .modifier(ListRowTrailingHost())
     .listStyle(.plain)
     .environment(\.defaultMinListRowHeight, 44)
     .pageColumn()
@@ -69,7 +68,6 @@ struct ZoonkList<Content: View>: View {
               }
               .rowLabelColumn()
           }
-          .modifier(ListRowTrailingScope())
         } header: {
           section.header
         } footer: {

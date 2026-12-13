@@ -1,11 +1,3 @@
-{
-  "caseId": "en-data-analysis-beginner",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:55f105d56ca4f35801fbcded14295274dbe2635d88a59ca586bdac0edcb5dcba
+size 186

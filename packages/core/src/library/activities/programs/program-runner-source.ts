@@ -84,9 +84,9 @@ function exceptionOf(error) {
   return { line: match ? Number(match[1]) : null, message: name + String((error && error.message) || error) };
 }
 
-async function runJavaScript({ code }) {
+async function runJavaScript({ code, input }) {
   const { QuickJS, wasm } = runtimes.javascript;
-  const state = { error: null, logLength: 0, logs: [], settled: false, steps: [], stop: null };
+  const state = { error: null, logLength: 0, logs: [], read: 0, settled: false, steps: [], stop: null };
   const deadline = Date.now() + LIMITS.javascript;
   const interruptHandler = () => {
     if (!state.stop && Date.now() > deadline) state.stop = "timeout";
@@ -101,17 +101,21 @@ async function runJavaScript({ code }) {
     vm.setProp(vm.global, "__zoonkEmit", emit);
     emit.dispose();
     vm.evalCode(PRELUDE, "prelude.js").dispose();
+    vm.evalCode("__zoonkFeed(" + JSON.stringify(input ?? []) + ")", "prelude.js").dispose();
     vm.evalCode("(async () => {" + code + "\\n})().then(() => __zoonkEmit(\\"done\\", \\"\\"), __zoonkFail);", "main.js").dispose();
     drain(vm, state);
+    const count = vm.evalCode("__zoonkInput.read", "prelude.js");
+    state.read = count.toNumber();
+    count.dispose();
   } catch (error) {
     if (!state.stop && !state.error) state.error = exceptionOf(error);
   } finally {
     vm.dispose();
   }
-  return { error: state.error, logs: state.logs, status: state.stop ?? (state.error ? "error" : "done"), steps: state.steps };
+  return { error: state.error, logs: state.logs, read: state.read, status: state.stop ?? (state.error ? "error" : "done"), steps: state.steps };
 }
 
-async function runPython({ code, watch }) {
+async function runPython({ code, input, watch }) {
   const { harness, pyodide } = runtimes.python;
   const output = { stderr: "", stdout: "" };
   const flags = { flooded: false };
@@ -132,18 +136,20 @@ async function runPython({ code, watch }) {
   pyodide.setStderr(writer("stderr"));
   const globals = pyodide.globals.get("dict")();
   globals.set("__name__", "__main__");
+  harness.get("feed")(JSON.stringify(input ?? []));
   if (watch) harness.get("start")(watch, MAX_TRACE_STEPS);
   const result = await pyodide
     .runPythonAsync(code, { dedent: false, filename: "main.py", globals })
     .then(() => ({ error: null }), (error) => ({ error: String((error && error.message) || error) }));
   const steps = watch ? JSON.parse(harness.get("stop")()) : [];
+  const read = harness.get("read_count")();
   try {
     pyodide.runPython("import sys\\nsys.stdout.flush()\\nsys.stderr.flush()");
   } catch {}
   globals.destroy();
   const tooManySteps = steps.length > MAX_TRACE_STEPS;
   const status = flags.flooded ? "tooMuchOutput" : tooManySteps ? "tooManySteps" : result.error ? "error" : "done";
-  return { error: result.error, status, stderr: output.stderr, stdout: output.stdout, steps };
+  return { error: result.error, read, status, stderr: output.stderr, stdout: output.stdout, steps };
 }
 
 function runSql({ query, setup }) {

@@ -32,11 +32,7 @@ import {
 import { type UnpickedChoice } from "../mock-unpicked";
 import { readMockAnswer } from "./mock-answers";
 import { getAskedItemIds } from "./mock-sections";
-import {
-  readMockStructure,
-  readScheduledStructure,
-  readUnpickedChoices,
-} from "./read-mock-structure";
+import { readMockStructure, readUnpickedChoices } from "./read-mock-structure";
 
 type MockSittingStatus = MockExam["status"] | "expired";
 
@@ -85,7 +81,7 @@ export async function findMockSitting(
   );
 }
 
-export async function findScheduledMock({
+export async function findPlanMock({
   id,
   userId,
 }: {
@@ -129,12 +125,7 @@ export async function findScheduledMock({
     payload,
     picks,
     sessionDate: studySession.localDate,
-    structure: readScheduledStructure({
-      blueprint,
-      date: studySession.localDate,
-      goal: studySession.goal,
-      settings: studySession.goal?.plan?.settings,
-    }),
+    structure: blueprint ? readMockStructure({ blueprint, picks }) : null,
     unpicked: readUnpickedChoices({ blueprint, picks }),
     userId,
   };
@@ -190,7 +181,7 @@ async function findAnytimeMock({
   };
 }
 
-/** Accepts a scheduled mock's block id or an anytime mock's own id; another learner's mock is not found. */
+/** Accepts a plan's mock's block id or an anytime mock's own id; another learner's mock is not found. */
 export async function findOwnedMock(id: string): Promise<OwnedMockResult> {
   const session = await getSession();
 
@@ -204,8 +195,7 @@ export async function findOwnedMock(id: string): Promise<OwnedMockResult> {
     return { status: "notFound" };
   }
 
-  const owned =
-    (await findScheduledMock({ id, userId })) ?? (await findAnytimeMock({ id, userId }));
+  const owned = (await findPlanMock({ id, userId })) ?? (await findAnytimeMock({ id, userId }));
 
   return owned ? { owned, status: "ready" } : { status: "notFound" };
 }

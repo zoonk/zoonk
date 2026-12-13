@@ -6,11 +6,9 @@ import {
   ListRowBody,
   ListRowButton,
   ListRowContent,
-  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "../_components/list-group";
 import { StepOpenFailed } from "../_components/step-open-failed";
 import { type useMissionOpen } from "./mission-links";
@@ -20,21 +18,17 @@ import { type useMissionOpen } from "./mission-links";
  * leave them out.
  */
 export function MissionListRow({
-  detail,
   mark,
   muted,
   name,
   stateLabel,
   target,
-  trailing,
 }: {
-  detail: React.ReactNode;
   mark: React.ReactNode;
   muted: boolean;
   name: string;
   stateLabel: string | undefined;
   target: ReturnType<typeof useMissionOpen>;
-  trailing?: React.ReactNode;
 }) {
   const content = (
     <>
@@ -45,9 +39,7 @@ export function MissionListRow({
             {name}
             {stateLabel && <span className="sr-only">{stateLabel}</span>}
           </ListRowTitle>
-          {detail && <ListRowDescription className="empty:hidden">{detail}</ListRowDescription>}
         </ListRowContent>
-        {trailing && <ListRowTrailing>{trailing}</ListRowTrailing>}
       </ListRowBody>
     </>
   );

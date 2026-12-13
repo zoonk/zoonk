@@ -117,8 +117,7 @@ struct LessonListSection: View {
   }
 }
 
-/// Main's lesson list row: what it settles in a narrow goal's question under its title, and its
-/// minutes at the trailing edge, after "Anytime" for a lesson the plan set aside.
+/// Main's lesson list row: what it settles in a narrow goal's question under its title.
 struct LessonRow: View {
   let lesson: GoalChapter.Lesson
   let isNext: Bool
@@ -130,28 +129,10 @@ struct LessonRow: View {
       description: lesson.goalConnection.map { Text($0) }
     ) {
       StatusMark(status: status)
-    } trailing: {
-      if let trailing {
-        Text(verbatim: trailing)
-      }
     }
     .accessibilityElement(children: .combine)
     .accessibilityValue(state)
     .disclosureChevron()
-  }
-
-  private var trailing: String? {
-    let anytime =
-      lesson.plan == .setAside && lesson.state != .done
-      ? String(
-        localized: "Anytime", table: "Plan", locale: .appLanguage,
-        comment:
-          "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it"
-      ) : nil
-    let duration = lesson.minutes > 0 ? planDurationText(minutes: Double(lesson.minutes)) : nil
-    let parts = [anytime, duration].compactMap { $0 }
-
-    return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
   private var status: StatusMark.Status {

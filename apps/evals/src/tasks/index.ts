@@ -64,6 +64,7 @@ import { languageAudioTask } from "./language-audio/task";
 import { languageLessonActivitiesTask } from "./language-lesson-activities/task";
 import { languageLessonCheckTask } from "./language-lesson-check/task";
 import { languageLessonFixTask } from "./language-lesson-fix/task";
+import { languageLessonTipTask } from "./language-lesson-tip/task";
 import { languageLessonTask } from "./language-lesson/task";
 import { languageSentenceOrdersTask } from "./language-sentence-orders/task";
 import { lessonActivitiesTask } from "./lesson-activities/task";
@@ -87,7 +88,11 @@ import { memoryGateTask } from "./memory-gate/task";
 import { memoryInsightTask } from "./memory-insight/task";
 import { memoryReconcileTask } from "./memory-reconcile/task";
 import { memoryRelevanceTask } from "./memory-relevance/task";
+import { mindMapCheckTask } from "./mind-map-check/task";
 import { mindMapImageTask } from "./mind-map-image/task";
+import { mindMapRequestTask } from "./mind-map-request/task";
+import { mindMapStructureTask } from "./mind-map-structure/task";
+import { mindMapTopicTask } from "./mind-map-topic/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
@@ -95,7 +100,6 @@ import { pastQuestionsTask } from "./past-questions/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
-import { planRoutineFitTask } from "./plan-routine-fit/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
@@ -146,7 +150,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memberCoverageTask,
       topicSkillNamesTask,
       planEditIntentTask,
-      planRoutineFitTask,
       workFieldTask,
       warmUpCardsTask,
       warmUpCheckTask,
@@ -222,7 +225,11 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonImageTask,
       imageCheckTask,
       iconMatchTask,
+      mindMapRequestTask,
+      mindMapStructureTask,
+      mindMapTopicTask,
       mindMapImageTask,
+      mindMapCheckTask,
       courseIconTask,
     ],
   },
@@ -276,6 +283,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       languageLessonCheckTask,
       languageLessonFixTask,
       languageLessonActivitiesTask,
+      languageLessonTipTask,
       languageSentenceOrdersTask,
       checkSentenceOrdersTask,
       alphabetLessonTask,

@@ -38,38 +38,36 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
-import com.zoonk.api.models.CoursePlanEstimateAreas
-import com.zoonk.api.models.CoursePlanExample
-import com.zoonk.api.models.CourseResourceLevelsInner
+import com.zoonk.api.models.CourseChapterArea
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 
 @Composable
 internal fun CourseChapter.Level.label(audience: String? = null): String? = courseLevelName(value, audience)
 
-/** Main's `LibraryCourseOutline`: every chapter by level, or by exam area for a dated plan, as names and counts. */
+/** Main's `LibraryCourseOutline`: every chapter by level, or by exam area for an exam course, as names and counts. */
 @Composable
 internal fun CourseOutline(
     navigator: AppNavigator,
-    courseId: String,
-    chapters: List<CourseChapter>,
-    plan: CoursePlanExample?,
+    detail: CourseDetail,
     lead: String?,
     openLevel: CourseChapter.Level?,
-    levels: List<CourseResourceLevelsInner>,
     goal: LearnerSummaryGoal?,
     disclosures: Disclosures,
     modifier: Modifier = Modifier,
-    audience: String? = null,
 ) {
-    val lessonCount = chapters.sumOf { it.lessons.size }
+    val course = detail.course
+    val courseId = course.id.toString()
+    val chapters = detail.chapters
+    val lessonCount = course.lessonCount.toInt()
     val hereChapter = goal?.courseChapterId?.toString()
     val hereLevel = goal?.takeIf { it.courseChapterId == null }?.courseLevel?.value
-    val dated = plan?.pace?.estimate?.dated
+    val areas = course.examplePlan?.chapterAreas
 
     val facts =
         if (chapters.isEmpty()) {
@@ -78,6 +76,7 @@ internal fun CourseOutline(
             listOfNotNull(
                 pluralStringResource(R.plurals.catalog_chapters, chapters.size, chapters.size),
                 pluralStringResource(R.plurals.catalog_plan_lessons, lessonCount, lessonCount).takeIf { lessonCount > 0 },
+                formatTotalDuration(course.estimatedMinutes, currentLocale()).takeIf { lessonCount > 0 },
             ).factsLine()
         }
 
@@ -102,16 +101,16 @@ internal fun CourseOutline(
         when {
             chapters.isEmpty() -> {}
 
-            dated != null -> {
-                AreaOutline(navigator, courseId, chapters, numbers, dated, hereChapter, disclosures)
+            areas != null -> {
+                AreaOutline(navigator, courseId, chapters, numbers, areas, hereChapter, disclosures)
             }
 
             else -> {
                 val written = chapters.groupBy { it.level }
-                val covered = levels.map { it.level.value }.toSet()
+                val covered = course.levels.map { it.level.value }.toSet()
 
                 CourseChapter.Level.entries.filter { it in written || it.value in covered }.forEach { level ->
-                    val label = level.label(audience) ?: return@forEach
+                    val label = level.label(course.audience?.value) ?: return@forEach
                     val levelChapters = written[level].orEmpty()
                     val here: (@Composable () -> Unit)? = if (level.value == hereLevel) ({ HereMark() }) else null
 
@@ -142,17 +141,13 @@ private fun AreaOutline(
     courseId: String,
     chapters: List<CourseChapter>,
     numbers: Map<String, Int>,
-    estimate: CoursePlanEstimateAreas,
+    chapterAreas: List<CourseChapterArea>,
     hereChapter: String?,
     disclosures: Disclosures,
 ) {
-    val areas = estimate.chapters.associate { it.chapterId.toString() to it.area }
+    val areas = chapterAreas.associate { it.chapterId.toString() to it.area }
     val groups = chapters.groupBy { areas[it.id.toString()] }
-    val order =
-        estimate.areas
-            .mapNotNull { it.area }
-            .distinct()
-            .filter { it in groups }
+    val order = chapterAreas.map { it.area }.distinct().filter { it in groups }
 
     if (order.size <= 1) {
         ChapterRows(navigator, courseId, chapters, numbers, hereChapter, disclosures)

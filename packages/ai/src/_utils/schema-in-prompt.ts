@@ -88,8 +88,12 @@ function stripFences(text: string): string {
   return /^```(?:json)?\s*(?<json>[\s\S]*?)\s*```$/u.exec(trimmed)?.groups?.json ?? trimmed;
 }
 
+/** As the parser reads the answer, so only a strict object says it takes no other keys. */
 function formatOutputRules(schema: z.ZodType): string {
-  const { $schema: _version, ...jsonSchema } = z.toJSONSchema(schema, { reused: "ref" });
+  const { $schema: _version, ...jsonSchema } = z.toJSONSchema(schema, {
+    io: "input",
+    reused: "ref",
+  });
 
   return `# Output format
 

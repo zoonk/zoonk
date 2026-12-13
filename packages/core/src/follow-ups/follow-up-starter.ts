@@ -1,6 +1,6 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { API_URL } from "@zoonk/utils/url";
 import { getApiDeploymentHeaders } from "../security/api-deployment";
 import { FOLLOW_UP_SECRET_HEADER } from "./follow-up-contract";
@@ -18,12 +18,12 @@ export function registerFollowUpStarter(starter: FollowUpStarter): void {
 }
 
 async function askApiToStartFollowUps(
-  input: { userId: string } | { chapterId: string },
+  input: { userId: string } | { chapterId: string } | { mindMapId: string },
 ): Promise<void> {
   const secret = process.env.APP_FOLLOW_UP_SECRET;
 
   if (!secret) {
-    logError("APP_FOLLOW_UP_SECRET is missing, so follow-ups wait for the daily sweep.");
+    reportFailure("APP_FOLLOW_UP_SECRET is missing, so follow-ups wait for the daily sweep");
     return;
   }
 
@@ -43,7 +43,7 @@ async function askApiToStartFollowUps(
   await response?.body?.cancel();
 
   if (error || !response.ok) {
-    logError("Could not start owed work.", error ?? response.status);
+    logWarning("Could not start owed work.", error ?? response.status);
   }
 }
 
@@ -59,10 +59,13 @@ export async function startFollowUps(userId: string): Promise<void> {
   const { error } = await safeAsync(() => starter(userId));
 
   if (error) {
-    logError("Could not start owed work.", error);
+    logWarning("Could not start owed work.", error);
   }
 }
 
-export async function startMindMapRedraw(chapterId: string): Promise<void> {
-  await askApiToStartFollowUps({ chapterId });
+/** A chapter's map or a standalone map whose fixed outline owes a new picture. */
+export async function startMindMapRedraw(
+  map: { chapterId: string } | { mindMapId: string },
+): Promise<void> {
+  await askApiToStartFollowUps(map);
 }

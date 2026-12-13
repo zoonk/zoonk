@@ -10,12 +10,14 @@ import {
   type BrainPowerLeader,
   listBrainPowerLeaders,
 } from "@/data/users/list-brain-power-leaders";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDay } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
 import { getLearnerLabel } from "@/lib/learner-label";
 import { parseSearchParams } from "@/lib/parse-search-params";
-import { getRollingUtcDateWindowStarts } from "@/lib/rolling-date-windows";
+import { getRollingDateWindowStarts } from "@/lib/rolling-date-windows";
 import { TableCell } from "@zoonk/ui/components/table";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import {
   DEFAULT_LEADERBOARD_PERIOD,
   type LeaderboardPeriod,
@@ -37,11 +39,19 @@ export async function BrainPowerLeaderboard({
 }: {
   searchParams: PageProps<"/leaderboard">["searchParams"];
 }) {
-  const params = await searchParams;
+  const [params, timeZone] = await Promise.all([searchParams, getAdminTimeZone()]);
   const { limit, offset, page } = parseSearchParams(params);
   const period = parseLeaderboardPeriod(params.period);
 
-  return <CachedBrainPowerLeaderboard limit={limit} offset={offset} page={page} period={period} />;
+  return (
+    <CachedBrainPowerLeaderboard
+      limit={limit}
+      offset={offset}
+      page={page}
+      period={period}
+      timeZone={timeZone}
+    />
+  );
 }
 
 /** Primitive props make each leaderboard state its own cache entry. */
@@ -50,20 +60,26 @@ async function CachedBrainPowerLeaderboard({
   offset,
   page,
   period,
+  timeZone,
 }: {
   limit: number;
   offset: number;
   page: number;
   period: LeaderboardPeriod;
+  timeZone: string;
 }) {
   "use cache: private";
 
-  const { currentPeriodStart } = getRollingUtcDateWindowStarts({
+  // Progress rows are keyed by the learner's date; "today" is the one staff are living in.
+  const today = getDateInTimeZone({ date: new Date(), timeZone });
+
+  const { currentPeriodStart } = getRollingDateWindowStarts({
     days: getLeaderboardPeriodDays(period),
-    now: new Date(),
+    lastDay: today,
   });
 
   const { leaders, total } = await listBrainPowerLeaders({
+    endDate: today,
     limit,
     offset,
     startDate: currentPeriodStart,

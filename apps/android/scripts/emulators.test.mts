@@ -6,7 +6,6 @@ import {
   emulatorLaunchArguments,
   formatTestEmulatorId,
   getGuestIdleMs,
-  parseElapsedMs,
   parseTestEmulatorOwnerPid,
   prepareEmulatorForLaunch,
   reclaimOrphanedTestEmulators,
@@ -19,9 +18,6 @@ const adb = vi.hoisted(() =>
 vi.mock("node:child_process", () => ({ spawnSync: adb }));
 
 const SECOND_MS = 1000;
-const MINUTE_MS = 60 * SECOND_MS;
-const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
 const RECENTS_HEADER = "ACTIVITY MANAGER RECENT TASKS (dumpsys activity recents)";
 
 describe("preparing an emulator for launch", () => {
@@ -110,25 +106,6 @@ describe(getGuestIdleMs, () => {
     ).toBeUndefined();
 
     expect(getGuestIdleMs({ power, recents: "Can't find service: activity" })).toBeUndefined();
-  });
-});
-
-describe(parseElapsedMs, () => {
-  it("reads minutes, hours and days", () => {
-    const days = 6;
-    const hours = 2;
-    const minutes = 24;
-    const seconds = 17;
-
-    expect(parseElapsedMs(`${minutes}:${seconds}`)).toBe(minutes * MINUTE_MS + seconds * SECOND_MS);
-
-    expect(parseElapsedMs(` 0${hours}:00:${seconds}\n`)).toBe(
-      hours * HOUR_MS + seconds * SECOND_MS,
-    );
-
-    expect(parseElapsedMs(`0${days}-0${hours}:${minutes}:${seconds}`)).toBe(
-      days * DAY_MS + hours * HOUR_MS + minutes * MINUTE_MS + seconds * SECOND_MS,
-    );
   });
 });
 

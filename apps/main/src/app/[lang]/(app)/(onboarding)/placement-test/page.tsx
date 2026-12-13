@@ -1,8 +1,8 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
-import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function PlacementTestContent() {
-  const [locale, list] = await Promise.all([lang(), listCurrentUserGoals()]);
+  const [locale, list] = await Promise.all([lang(), listCurrentUserGoalPaths()]);
   const goal = list?.goals.find((candidate) => candidate.id === list.activeGoalId) ?? null;
 
   if (!goal) {
@@ -45,7 +45,7 @@ async function PlacementTestContent() {
     return null;
   }
 
-  const [plan, initial] = await Promise.all([getGoalPlan(goal.id), readInitialPlacement(goal.id)]);
+  const [plan, initial] = await Promise.all([getGoalPath(goal.id), readInitialPlacement(goal.id)]);
   const test = plan.status === "ready" ? plan.plan.placementTest : null;
 
   if (test?.kind !== "learn" || (!test.attempt && !test.offer && !test.result)) {

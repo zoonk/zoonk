@@ -1,13 +1,14 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
-import { getAllowance } from "../../../entitlements/get-allowance";
+import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
+import { getExamPrepAccess } from "../../../entitlements/limits";
 
 export type AnytimeMockAccess = "open" | "plusRequired";
 
 export async function getAnytimeMockAccess(goal: Pick<Goal, "kind">): Promise<AnytimeMockAccess> {
-  const allowance = await getAllowance();
+  const viewer = await readEntitlementViewer();
 
-  return goal.kind === "exam" && allowance?.examPrep.includesMockExams === false
+  return goal.kind === "exam" && viewer && !getExamPrepAccess(viewer.tier).includesMockExams
     ? "plusRequired"
     : "open";
 }

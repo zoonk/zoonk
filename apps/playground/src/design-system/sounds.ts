@@ -2,7 +2,7 @@ import { type SoundName } from "@zoonk/ui/lib/sounds";
 
 export const SOUND_GROUPS: readonly { names: readonly SoundName[]; title: string }[] = [
   { names: ["select", "right", "miss", "done"], title: "Every lesson" },
-  { names: ["mission", "level", "fanfare", "day"], title: "Progress" },
+  { names: ["mission", "level", "fanfare"], title: "Progress" },
   { names: ["theme", "crack", "knock", "shatter", "encore"], title: "The Trickster" },
 ];
 

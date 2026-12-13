@@ -6,8 +6,8 @@ import {
   type WriteConversationFeedbackSchema,
   writeConversationFeedback,
 } from "@zoonk/ai/tasks/language/conversation-feedback";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
-import { CONVERSATION_FEEDBACK_SCORE_CATEGORIES } from "./score-categories";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { CONVERSATION_FEEDBACK_CRITERIA } from "./criteria";
 import { checkConversationFeedbackOutput, scoreConversationFeedback } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -16,11 +16,7 @@ export const conversationFeedbackTask: Task<
   WriteConversationFeedbackSchema
 > = {
   codeChecks: checkConversationFeedbackOutput,
-  criteria: readCriteria(
-    CONVERSATION_FEEDBACK_SCORE_CATEGORIES,
-    PLAIN_LANGUAGE_CRITERION,
-    LEARNER_INSTRUCTIONS,
-  ),
+  criteria: [...CONVERSATION_FEEDBACK_CRITERIA, PLAIN_LANGUAGE_CRITERION, LEARNER_INSTRUCTIONS],
   description:
     "Write feedback after a live call: phrases said well, one fix, hard words for the learner's language and a kind line: code checks, then a judge",
   generate: writeConversationFeedback,
@@ -47,6 +43,5 @@ export const conversationFeedbackTask: Task<
     waits: "A learner waits right after the call ends",
   },
   score: scoreConversationFeedback,
-  scoreCategories: CONVERSATION_FEEDBACK_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

@@ -684,11 +684,6 @@ msgid "{value} per {unit}"
 msgstr "{value} na jednostkę osi: {unit}"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ISwdKr"
-msgid "Pick a part of the chart to measure it"
-msgstr "Wybierz część wykresu, aby ją zmierzyć"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "Części wykresu do zmierzenia"
@@ -738,6 +733,17 @@ msgstr "Kod"
 msgctxt "X268UI"
 msgid "Line {number}, yours to edit"
 msgstr "Wiersz {number}, możesz go edytować"
+
+#: src/activities/code-runner/code-runner-input.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "it6Lig"
+msgid "Input"
+msgstr "Dane wejściowe"
+
+#: src/activities/code-runner/code-runner-input.tsx
+msgctxt "19RdXe"
+msgid "Reset input"
+msgstr "Zresetuj dane wejściowe"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
@@ -790,9 +796,19 @@ msgid "Expected"
 msgstr "Oczekiwany wynik"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Ds4y2J"
+msgid "You changed the input. Run it again to see the new output."
+msgstr "Zmieniono dane wejściowe. Uruchom ponownie, aby zobaczyć nowy wynik."
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "Zmieniono kod. Uruchom go ponownie, by zobaczyć nowy wynik."
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "lcg1gh"
+msgid "This output is for your input. Reset the input to check your answer."
+msgstr "Ten wynik dotyczy twoich danych wejściowych. Zresetuj je, aby sprawdzić swoją odpowiedź."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -808,6 +824,21 @@ msgstr "To już koniec działania programu."
 msgctxt "PZfuUl"
 msgid "That's the whole run. Check your predictions when you're ready."
 msgstr "To już koniec działania programu. Sprawdź swoje przewidywania, kiedy zechcesz."
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "ZyQ9Lj"
+msgid "Line {line} ran."
+msgstr "Wykonano wiersz {line}."
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "gDRpaK"
+msgid "{name} is {value}"
+msgstr "{name} ma wartość {value}"
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "IgXZty"
+msgid "{read} of {total} input lines read."
+msgstr "Odczytano {read} z {total} linii wejściowych."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "vRrYUS"
@@ -829,16 +860,6 @@ msgctxt "OsfnDf"
 msgid "Step forward to see if you're right."
 msgstr "Przejdź o krok dalej, by sprawdzić, czy masz rację."
 
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "ZyQ9Lj"
-msgid "Line {line} ran."
-msgstr "Wykonano wiersz {line}."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "gDRpaK"
-msgid "{name} is {value}"
-msgstr "{name} ma wartość {value}"
-
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
 msgid "Variables"
@@ -853,6 +874,21 @@ msgstr "{value} →"
 msgctxt "KCIwJ3"
 msgid "not set"
 msgstr "brak wartości"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "I-ece6"
+msgid "Empty line"
+msgstr "Pusty wiersz"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "filwqD"
+msgid "Read"
+msgstr "Odczytano"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "U-tnkA"
+msgid "Read on this step"
+msgstr "Odczytano w tym kroku"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "nKNuOk"
@@ -1477,6 +1513,14 @@ msgstr "Przeciągnij uchwyt linii w górę lub w dół."
 msgctxt "Ku-lfL"
 msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "Przeciągnij uchwyt linii w górę lub w dół albo użyj klawiszy strzałek."
+
+#: src/activities/line-crossing/line-crossing-parts.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Twoja odpowiedź"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -2445,6 +2489,7 @@ msgstr "Włącz rytm"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Kontynuuj"
@@ -2843,13 +2888,6 @@ msgstr "{item}. {result}."
 msgctxt "vPyO9S"
 msgid "Position {position}: {item}. Tap to remove."
 msgstr "Pozycja {position}: {item}. Dotknij, aby usunąć."
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Twoja odpowiedź"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -3557,6 +3595,11 @@ msgctxt "ziwOEf"
 msgid "Your example"
 msgstr "Twój przykład"
 
+#: src/lesson/steps/example-line.tsx
+msgctxt "gybrDm"
+msgid "Everyday example"
+msgstr "Przykład z życia codziennego"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "AlhfZ4"
@@ -3732,19 +3775,22 @@ msgid "This map isn't available anymore."
 msgstr "Ta mapa nie jest już dostępna."
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "CAiqzz"
-msgid "Ask {name} about this call"
-msgstr "Zapytaj {name} o tę rozmowę"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr "O tej rozmowie"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "WGQBhH"
-msgid "Ask {name} about this speaking mock"
-msgstr "Zapytaj {name} o ten egzamin próbny z mówienia"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr "O tym egzaminie próbnym z mówienia"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "l-k0h1"
-msgid "Ask {name} about this task"
-msgstr "Zapytaj {name} o to zadanie"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr "O tym zadaniu"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
@@ -3765,6 +3811,30 @@ msgstr "Zapytaj o ten moduł. Odpowie {name}"
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
 msgstr "Zapytaj o ten przedmiot. Odpowie {name}"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "xY7fiy"
+msgid "About this chapter"
+msgstr "O tym rozdziale"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "zRzcwu"
+msgid "About this mock exam"
+msgstr "O tym egzaminie próbnym"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "W40WkX"
+msgid "About this module"
+msgstr "Informacje o module"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "XHGiOR"
+msgid "About this subject"
+msgstr "O tym przedmiocie"
 
 #: src/questions/call-tutor-drawer.tsx
 msgctxt "_gj3u_"
@@ -3816,11 +3886,6 @@ msgid "Questions about this call"
 msgstr "Pytania o tę rozmowę"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "XuQ262"
-msgid "About this call"
-msgstr "O tej rozmowie"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "lvM925"
 msgid "Ask questions about this speaking mock"
 msgstr "Pytania o ten egzamin próbny z mówienia"
@@ -3831,11 +3896,6 @@ msgid "Questions about this speaking mock"
 msgstr "Pytania o ten egzamin próbny z mówienia"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "x4cOvx"
-msgid "About this speaking mock"
-msgstr "O tym egzaminie próbnym z mówienia"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "0AnU41"
 msgid "Ask questions about this task"
 msgstr "Pytania o to zadanie"
@@ -3844,11 +3904,6 @@ msgstr "Pytania o to zadanie"
 msgctxt "gbwlzK"
 msgid "Questions about this task"
 msgstr "Pytania o to zadanie"
-
-#: src/questions/call-tutor-drawer.tsx
-msgctxt "K1pQ_6"
-msgid "About this task"
-msgstr "O tym zadaniu"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -4047,19 +4102,9 @@ msgid "About your answer"
 msgstr "O twojej odpowiedzi"
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "xY7fiy"
-msgid "About this chapter"
-msgstr "O tym rozdziale"
-
-#: src/questions/lesson-question-turn.tsx
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "O tej lekcji"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "zRzcwu"
-msgid "About this mock exam"
-msgstr "O tym egzaminie próbnym"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "l3FRj0"
@@ -4070,16 +4115,6 @@ msgstr "O twoim planie"
 msgctxt "e0zkbG"
 msgid "About this part"
 msgstr "O tej części"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "W40WkX"
-msgid "About this module"
-msgstr "Informacje o module"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "XHGiOR"
-msgid "About this subject"
-msgstr "O tym przedmiocie"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "aEX9_r"
@@ -4157,11 +4192,6 @@ msgctxt "LxqaIF"
 msgid "Questions to {name}"
 msgstr "Pytania do: {name}"
 
-#: src/questions/tutor-dock.tsx
-msgctxt "IcW6Yo"
-msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
-msgstr "{count, plural, one {# pytanie do: {name}} few {# pytania do: {name}} other {# pytań do: {name}}}"
-
 #. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
 msgctxt "tutorQuestionCount"
@@ -4178,6 +4208,11 @@ msgstr "Zapytaj {name}. {name} może wyjaśnić to w inny sposób."
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Zapytaj"
+
+#: src/questions/tutor-dock.tsx
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name} może wyjaśnić to w inny sposób."
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"
@@ -4249,11 +4284,6 @@ msgstr "Dlaczego się tego uczę?"
 msgctxt "CIXN98"
 msgid "Why did I miss these questions?"
 msgstr "Dlaczego moje odpowiedzi na te pytania były błędne?"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "pSjxNB"
-msgid "Why am I studying this today?"
-msgstr "Dlaczego dziś się tego uczę?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "jbL50j"

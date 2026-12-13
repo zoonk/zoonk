@@ -102,9 +102,9 @@ const SLOW_DOWN = {
     },
     {
       isBest: false,
-      text: "Sí, gracias",
-      translation: "Yes, thank you",
-      why: "This doesn't say what you need or ask for help.",
+      text: "¿Puede hablar más rápido, por favor?",
+      translation: "Can you speak faster, please?",
+      why: "This asks the pharmacist to speak faster, the opposite of what you need.",
     },
     {
       isBest: false,
@@ -255,6 +255,44 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     })),
     kind: "activity",
     text: "Puede habla más",
+  }),
+  slip({
+    id: "pt-it-furniture-dialogue-only-best-reply-on-subject",
+    input: plantSlip(italianFurniture, (lesson) => ({
+      ...lesson,
+      dialogue: {
+        explanation: "Use `entra molta luce` para dizer que um ambiente recebe bastante luz.",
+        lines: [
+          { speaker: "them", text: "Com'è la stanza?", translation: "Como é o quarto?" },
+          { speaker: "you", text: "È grande", translation: "É grande" },
+          { speaker: "them", text: "E la luce?", translation: "E a luz?" },
+        ],
+        prompt: "O proprietário pergunta sobre a luz. O que você diz?",
+        replies: [
+          {
+            isBest: true,
+            text: "Entra molta luce dalla finestra",
+            translation: "Entra muita luz pela janela",
+            why: "A resposta descreve diretamente a luz que entra no quarto.",
+          },
+          {
+            isBest: false,
+            text: "La casa è in città",
+            translation: "A casa fica na cidade",
+            why: "Isso informa a localização da casa, não como é a luz.",
+          },
+          {
+            isBest: false,
+            text: "Il divano è grande",
+            translation: "O sofá é grande",
+            why: "Isso descreve o sofá, não a luz.",
+          },
+        ],
+        scene: "Durante uma visita, você conversa com o proprietário",
+      },
+    })),
+    kind: "activity",
+    text: "E la luce?",
   }),
   slip({
     id: "pt-it-past-weather-split-non-word",

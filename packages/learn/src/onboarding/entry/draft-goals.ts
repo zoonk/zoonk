@@ -7,8 +7,6 @@ import { useAppLocale } from "../../_utils/locale";
 import { type OnboardingActions } from "../onboarding-actions";
 import { getExplanationGoalInput } from "./understanding-start";
 
-const MUSICIANSHIP_MINUTES = 15;
-
 export function useDraftGoals(actions: OnboardingActions) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -29,7 +27,6 @@ export function useDraftGoals(actions: OnboardingActions) {
     instrument: string;
   }) =>
     actions.createGoals({
-      dailyMinutes: MUSICIANSHIP_MINUTES,
       goals: [
         {
           details: { instrument, onboardingId: draft.id, subject: t("musicianship") },

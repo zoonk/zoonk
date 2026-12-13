@@ -1,11 +1,10 @@
 "use client";
 
+import { FINAL_STRETCH_DAYS } from "@zoonk/core/exams/final-stretch/final-stretch-rules";
 import { type ExamDay } from "@zoonk/core/exams/view/exam-view-contract";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
-import { DaysLeft, useDaysLeftText } from "../_components/days-left";
 import { DetailsDrawer } from "../_components/details-drawer";
 import { FactSegments } from "../_components/task-meta";
 import { useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
@@ -101,25 +100,21 @@ function DayLeaves() {
   );
 }
 
+/** Only in the last 30 days, as Today says it: before then the date is the fact, never a count. */
 function Countdown() {
-  const daysLeftText = useDaysLeftText();
+  const t = useExtracted();
   const { exam } = useExamScreen();
   const days = exam.daysLeft;
 
-  if (days === null || days <= 0) {
+  if (days === null || days <= 0 || days > FINAL_STRETCH_DAYS) {
     return null;
   }
 
   return (
-    <p className="min-w-0" data-slot="exam-countdown">
-      <span aria-hidden="true">
-        <BigQuantity className="text-6xl">
-          {daysLeftText(days, { estimated: exam.daysEstimated })}
-        </BigQuantity>
-      </span>
-      <span className="sr-only">
-        <DaysLeft days={days} estimated={exam.daysEstimated} />
-      </span>
+    <p className="text-muted-foreground text-base" data-slot="exam-countdown">
+      {exam.daysEstimated
+        ? t("{days, plural, one {In ~# day} other {In ~# days}}", { days })
+        : t("{days, plural, one {In # day} other {In # days}}", { days })}
     </p>
   );
 }
@@ -187,12 +182,10 @@ function Days() {
   }
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-6">
+    <div className="flex flex-col items-start gap-3">
+      <DayLeaves />
       <Countdown />
-      <div className="flex flex-col items-start gap-3">
-        <DayLeaves />
-        <DateTag />
-      </div>
+      <DateTag />
     </div>
   );
 }

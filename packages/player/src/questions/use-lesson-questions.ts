@@ -40,6 +40,8 @@ export type LessonQuestionHost = {
   page?: boolean;
   preload?: boolean;
   suggestions?: readonly LessonTutorSuggestion[];
+  /** An example tutor offers only its suggestions (see `LessonTutorConfig`). */
+  suggestionsOnly?: boolean;
 };
 
 const NO_SUGGESTIONS: readonly LessonTutorSuggestion[] = [];
@@ -72,6 +74,7 @@ export type LessonQuestionController = {
   sendSuggestion: (suggestion: OfferedSuggestion) => Promise<void>;
   state: LessonQuestionState;
   suggestions: readonly LessonTutorSuggestion[];
+  suggestionsOnly: boolean;
   unresolvedQuestion: string | null;
 };
 
@@ -87,6 +90,7 @@ export function useLessonQuestions({
   page = false,
   preload = true,
   suggestions = NO_SUGGESTIONS,
+  suggestionsOnly = false,
   target,
 }: UseLessonQuestionsInput): LessonQuestionController {
   const { state, dispatch, dispatchToContext, getState } = useLessonQuestionSessions({
@@ -215,6 +219,7 @@ export function useLessonQuestions({
     sendSuggestion,
     state,
     suggestions,
+    suggestionsOnly,
     unresolvedQuestion,
   };
 }

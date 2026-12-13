@@ -7,7 +7,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { isPlanSetupTaskOwed } from "../../plans/_utils/plan-setup-tasks";
 import * as announcement from "../../plans/announce-tested-out-items";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { runPlanSetupTask } from "../../plans/plan-setup";
 import { placementItemBank } from "../_test-utils/placement-tap-items";
 import * as knownSkills from "./known-skills";
@@ -22,7 +22,6 @@ async function placedGoal() {
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 1 }] });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     details: { answered: ["level", "placement"], level: "intermediate" },
     settings: { startDate: TODAY },
     userId: user.id,
@@ -44,7 +43,7 @@ async function placedGoal() {
   );
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   return { goalId: goal.id, planId: plan.id };
 }

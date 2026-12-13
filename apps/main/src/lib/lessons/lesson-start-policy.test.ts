@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -9,11 +10,13 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/guest/ensure-guest-session", () => ({ ensureGuestSession: mocks.guest }));
 vi.mock("@/lib/session/tap-answer", () => ({ stayingHere: () => async () => mocks.here }));
 
-const OPENING = {
-  target: { blockId: "289775ed-1f10-4589-9c4d-e429b219deaa", kind: "block" as const },
-};
-
 const LESSON = "766616a9-d57d-40b3-891f-067742f5837e";
+
+const OPENING = {
+  goalId: "289775ed-1f10-4589-9c4d-e429b219deaa",
+  setId: "c2f261a8-b154-47f5-ac96-a832828857c7",
+  stopKey: `lesson:${LESSON}`,
+};
 
 async function startModule() {
   return import("@/app/[lang]/learn/[lessonId]/start-library-lesson");
@@ -23,7 +26,7 @@ describe("the lesson adapter's study-start policy", () => {
   beforeEach(() => {
     vi.resetModules();
     mocks.here = true;
-    vi.stubGlobal("navigator", { userActivation: { hasBeenActive: true } });
+    vi.stubGlobal("navigator", { onLine: true, userActivation: { hasBeenActive: true } });
     vi.stubGlobal("fetch", mocks.send);
 
     mocks.send.mockImplementation(async () =>
@@ -39,7 +42,12 @@ describe("the lesson adapter's study-start policy", () => {
     "holds the whole request until activation (UserActivation supported: %s)",
     async (supported) => {
       const activation = { hasBeenActive: false };
-      vi.stubGlobal("navigator", supported ? { userActivation: activation } : {});
+
+      vi.stubGlobal("navigator", {
+        onLine: true,
+        userActivation: supported ? activation : undefined,
+      });
+
       const events = new EventTarget();
       vi.stubGlobal("addEventListener", events.addEventListener.bind(events));
       vi.stubGlobal("removeEventListener", events.removeEventListener.bind(events));
@@ -87,8 +95,37 @@ describe("the lesson adapter's study-start policy", () => {
 
       const body: unknown = JSON.parse(sentBody);
 
-      expect(body).toMatchObject({ opening: OPENING });
-      expect(onOpened).toHaveBeenCalledExactlyOnceWith({ kind: "today" });
+      expect(body).toMatchObject({ stop: OPENING });
+      expect(onOpened).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each([true, false])(
+    "waits to open a prefetched lesson offline and checks the visit on reconnect (still here: %s)",
+    async (stillHere) => {
+      const events = new EventTarget();
+      const browser = { onLine: false, userActivation: { hasBeenActive: true } };
+      vi.stubGlobal("navigator", browser);
+      vi.stubGlobal("addEventListener", events.addEventListener.bind(events));
+      const { startLibraryLesson } = await startModule();
+
+      const pending = startLibraryLesson({
+        lessonId: LESSON,
+        opening: OPENING,
+        studySessionId: null,
+      });
+
+      await setImmediate();
+
+      expect(mocks.guest).not.toHaveBeenCalled();
+      expect(mocks.send).not.toHaveBeenCalled();
+
+      mocks.here = stillHere;
+      browser.onLine = true;
+      events.dispatchEvent(new Event("online"));
+
+      await expect(pending).resolves.toStrictEqual({ reason: stillHere ? "opened" : "failed" });
+      expect(mocks.send).toHaveBeenCalledTimes(stillHere ? 1 : 0);
     },
   );
 

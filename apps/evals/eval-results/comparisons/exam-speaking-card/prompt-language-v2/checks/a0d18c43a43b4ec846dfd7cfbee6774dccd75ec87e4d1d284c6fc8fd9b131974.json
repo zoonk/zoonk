@@ -1,11 +1,3 @@
-{
-  "caseId": "en-es-dele-a1-introduction",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a10df39093d14353dd4af3f1a8354662a3045dc62844b7c78ed011f498f6e404
+size 187

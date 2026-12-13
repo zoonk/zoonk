@@ -2,7 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
-import { renameWritingNames } from "./rename-stored-names";
+import { type PartNames, renameWritingNames } from "./rename-stored-names";
 
 const storedJson = z.record(z.string(), z.json());
 
@@ -16,7 +16,7 @@ export async function renameWritingAttempts(
     examBlueprintId,
     language,
     names,
-  }: { examBlueprintId: string; language: string; names: ReadonlyMap<string, string> },
+  }: { examBlueprintId: string; language: string; names: PartNames },
 ): Promise<void> {
   // Grading writes the answer while holding its learner, so the learners lock before the rename.
   await tx.$queryRaw`

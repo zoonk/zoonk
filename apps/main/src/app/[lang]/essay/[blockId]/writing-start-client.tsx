@@ -6,7 +6,7 @@ import {
   forgetWritingStartHandoff,
   readWritingStartHandoff,
 } from "@/lib/essays/writing-start-handoff";
-import { useStudyNavigation } from "@/lib/session/use-study-navigation";
+import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type TomorrowTask } from "@zoonk/learn/writing/writing-screen";
 import {
   WritingStartScreen,
@@ -26,16 +26,14 @@ const NO_TASK: TomorrowTask = { minutes: null, title: null };
 export function WritingStartClient({
   blockId,
   initial,
-  sessionId,
   task,
 }: {
   blockId: string;
   initial: WritingStartState;
-  sessionId: string;
   task: TomorrowTask | null;
 }) {
   const router = useRouter();
-  const navigation = useStudyNavigation(sessionId);
+  const continueStudy = useContinueStudy();
 
   // Read on the first render only: the screen keeps its first state, and the handoff is gone after.
   const handed = readWritingStartHandoff(blockId);
@@ -44,7 +42,7 @@ export function WritingStartClient({
 
   return (
     <WritingStartScreen
-      finish={navigation.continueSession}
+      finish={() => continueStudy()}
       hrefs={HREFS}
       initial={handed ? toWritingStartState(handed) : initial}
       onReady={() => router.refresh()}

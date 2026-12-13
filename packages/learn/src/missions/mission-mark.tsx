@@ -4,12 +4,10 @@ import { Trickster } from "@zoonk/ui/components/trickster";
 import { KindMark, type LearnKind } from "../_components/kind-tile";
 import { DoneMark } from "../_components/status-mark";
 import { BuddyArt } from "../buddies/buddy-art";
-import { type BuddyMission } from "../buddies/buddy-status-view";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { BlockMark } from "../session/block-mark";
-import { type DayStep } from "../session/session-types";
+import { type GoalMission } from "./mission-links";
 
-type MissionKind = BuddyMission["kind"];
+type MissionKind = GoalMission["kind"];
 
 const MISSION_MARKS = {
   askBuddy: "buddy",
@@ -29,12 +27,10 @@ const MISSION_MARKS = {
 const MARK_SIZES = { character: "size-4", done: "size-3.5" } as const;
 
 export function MissionMark({
-  block,
   buddy,
   done,
   kind,
 }: {
-  block?: DayStep;
   buddy: LearnBuddy | null;
   done: boolean;
   kind: MissionKind;
@@ -43,10 +39,6 @@ export function MissionMark({
 
   if (done) {
     return <DoneMark className={MARK_SIZES.done} />;
-  }
-
-  if (block) {
-    return <BlockMark block={block} />;
   }
 
   if (mark === "trickster") {

@@ -4,10 +4,12 @@
   "activities_code_badge_step_through": "4f08682f65375cc8d0d0e7a0a283077bafcdce8a082655d7240d8a818a01c5e5",
   "activities_code_before_first_line": "71dd353268702befb9a977d379233f0ce63b569c56bc390656c5eed496d5f882",
   "activities_code_changed_code": "a6188bd1021cea3611575057a364aa56079194ba6a2d7627f99f38137a716b8b",
+  "activities_code_changed_input": "14268f5aaf3d6995439977fcd3a6ee451f854bcbd54fdd3b09a2271facb8823d",
   "activities_code_changed_query": "273b978459281915439a062b1f582af88cc29e079b72895457e99f7c676c71dc",
   "activities_code_code": "fd0b4217d1611b08e9c7b3be1c7c47b8b747d6ca29752493a0104a437b28f13d",
   "activities_code_current_line": "23750329640289ea05972703e238304b9c168e7b8af761834aa5155536ef5bfe",
   "activities_code_edit_lines": "a1134d5c27ab358612fc5d79e25cda1b7a30d1c5eb91ba3d7671a8707c72eded",
+  "activities_code_empty_line": "d654ee756c6cee3eae786477a02482a18c29f7a51483f425f9948229c6ae0aa9",
   "activities_code_error_line": "94cbdf50df36694695ce17ea6a4edc15b892db6e35592a463328326842cbcc0c",
   "activities_code_examples_pass": "591428b83edae31221d7595a8e3e8930ec43678a2dcff04f94b92d5fc733614b",
   "activities_code_expected": "2b0dd9386df8acb532999b02e47f5974b2b75741e8d2a5efbe30fd60e1200480",
@@ -23,11 +25,15 @@
   "activities_code_formula_unknown_name": "b49e15684e8cfff409ec6605bb955eeddf4999a6de59dcf2a1ee6802fa99307a",
   "activities_code_formula_unreadable": "055b52655cbd60975bb7bcdfae59a0dd4ad0b1c65210b71d00ced25e9c1130a8",
   "activities_code_hint_mistake": "e2a229e416b4f6ab10adb5e001b8454192269fb65b9bf689c4d686bbafd7e203",
+  "activities_code_input": "6a08cd8ccd7e7bd265659f90b4229dbc457f6ec4f91a347b2d2e9d0abe925121",
+  "activities_code_input_read": "ba40956fbf9f062a71de1a6c84dbd94570ee588e03f8ed920a49f8fc8443fa37",
+  "activities_code_input_read_now": "40adf3c0b9c5430734f613650dce7396a23baff32cefdafe1d69e401f97e0bf3",
   "activities_code_line_yours": "62544d0b13888d7c0a71fdf2f9ef75cb6c0eb8b876065c142f7ed9aba054729d",
   "activities_code_no_table": "5c18a9619da4009a1037b5dd3a4af2d941f2f51c9b9308bb964ebbf3bb6aca5e",
   "activities_code_not_set": "6a2751276d243703612abebeceb1e0cad567f35cda685b02143ea379833917f8",
   "activities_code_nothing_printed": "38fede57cb8618bd8c7d1dfc6db62889460433f394cfe9dabf5ea13a37edd1bf",
   "activities_code_output": "d548170eb49c9a0c017088807387956ecf8b7f5a493e629a532eb51287840697",
+  "activities_code_own_input": "3f26fe2168946dff338d52b9c8d650c41fa3907fa57e865c3bba383c9769b582",
   "activities_code_pass_count": "3a44e7385f8675554d298fe3250cee93d18e8ea176ef18739af87655b509b4f5",
   "activities_code_pattern_that_works": "0bb7c5e9d527997c02783c45f2e299cef3356e047ec3a7fc501db4bbbabf6857",
   "activities_code_phase_compiling": "73a162ad76c5b47939fcdef56cdc7ff033754fcda81f606ef99e0cac272fd982",
@@ -41,6 +47,7 @@
   "activities_code_query_too_many_rows": "9b7afb4d117c0e1723f1048c679eead9d87c0f64b669e2cd6e97c73042ef050c",
   "activities_code_regex_alternative": "729dfb0fa7e7876315ddf7d09b1bc989da3264c0ffa76068dc98203c0a53e34c",
   "activities_code_repeating_group": "29490b709cc68bca7b332c2a2c4dc9f33d71b54a1e696c34818ceff45bdeb3e6",
+  "activities_code_reset_input": "dc7d89e8da7d3c11ea9ce734a9ef4137a1febb5ba91fc34f33d6046d14beadf8",
   "activities_code_result_no_rows": "f76479334c9fb24dce8ae7514e6d98fd23ee3f0cc568e004f8a1123682f4d361",
   "activities_code_results_as_you_type": "6188208382281efc5eaee21ee418751c092a0d463a487db5b10fcf935a855f44",
   "activities_code_row_extra": "c624d7633200a157005dff1b4ceb5c2898d4c61147af136f18ce6218a083d8b8",
@@ -88,6 +95,7 @@
   "activities_code_start_over": "9a3a4aa6bf205003b5a8332a983a76e5e3ebede7467fab5b71febc49078f12e9",
   "activities_code_step_back": "4eee94b4cec06ed4af6711baeb16b7764b674ab5958c57750e53df71de1e38a0",
   "activities_code_step_forward": "b32d2e0a6db63f13ae467f59a32390d9fba0ea7ad24d4d5ba53dfe1bda9f9d10",
+  "activities_code_step_input_read": "75b78c8385a9cfcf0874a6cb858e6be71c8779825b6aa3aa29cfd7a78ed7c211",
   "activities_code_step_of": "f6c38f0e68438c9f1bbed356abaeb256c10cd7c28216aa08f2263d0ef35211b9",
   "activities_code_step_to_see": "d58830fdcb04dc2267f372d846ac465b77c4c8646d68af1396c59f561d7fc722",
   "activities_code_stopped_after": "cfe148fc4f935a57196e73f81c88445e9abd5540c69d5f6c3be4805ed3f9e4c4",
@@ -136,6 +144,11 @@
     <string name="activities_code_run_to_see">출력 결과를 보려면 코드를 실행하세요</string>
     <string name="activities_code_nothing_printed">출력 없음</string>
     <string name="activities_code_changed_code">코드가 바뀌었어요. 다시 실행해 새 출력을 확인해 보세요.</string>
+    <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
+    <string name="activities_code_input">입력</string>
+    <string name="activities_code_reset_input">입력 초기화</string>
+    <string name="activities_code_changed_input">입력을 변경했어요. 새 결과를 보려면 다시 실행해 보세요.</string>
+    <string name="activities_code_own_input">이 결과는 입력한 내용에 대한 결과예요. 답을 확인하려면 입력을 초기화해 보세요.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
     <string name="activities_code_error_line">%1$d번째 줄: %2$s</string>
     <string name="activities_code_syntax_hint">%1$d번째 줄. 이 줄의 문장 부호와 따옴표 짝이 맞는지 확인해 보세요. %2$s</string>
@@ -237,6 +250,16 @@
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
     <string name="activities_code_not_set">값 없음</string>
+    <!-- For TalkBack, in place of the ↵ that stands for an empty line a program reads. -->
+    <string name="activities_code_empty_line">빈 줄</string>
+    <!-- For TalkBack, an input line the program read at an earlier step. -->
+    <string name="activities_code_input_read">읽음</string>
+    <!-- For TalkBack, an input line the program read at the step on screen. -->
+    <string name="activities_code_input_read_now">이 단계에서 읽음</string>
+    <!-- For TalkBack as the learner steps through a program: %1$s is the step, like "Step 2 of 3"; then how many of the input lines it has read. -->
+    <plurals name="activities_code_step_input_read">
+        <item quantity="other">%1$s. 입력 줄 %3$d개 중 %2$d개 읽음.</item>
+    </plurals>
     <string name="activities_code_predict_first">먼저 예상해 보세요. 그다음 한 단계 진행해 결과를 확인해 보세요.</string>
     <string name="activities_code_step_to_see">다음 단계로 넘어가 예상이 맞는지 확인해 보세요.</string>
     <string name="activities_code_predict_ahead">값을 예상해 볼 수 있도록 잠시 멈출게요.</string>

@@ -32,22 +32,27 @@ export function trackLessonStarted({
 }
 
 export function trackLessonCompleted({
-  isFirstCompletion,
+  completion,
   lessonId,
   run,
-  seconds,
 }: {
-  isFirstCompletion: boolean;
+  completion: {
+    correctCount: number;
+    incorrectCount: number;
+    isFirstCompletion: boolean;
+    seconds: number;
+  };
   lessonId: string;
   run: LessonRun;
-  seconds: number;
 }): void {
   const event: AnalyticsEvent = {
     name: "Lesson Completed",
     properties: {
       ...toLessonProperties({ lessonId, run }),
-      first_completion: isFirstCompletion,
-      seconds,
+      correct: completion.correctCount,
+      first_completion: completion.isFirstCompletion,
+      questions: completion.correctCount + completion.incorrectCount,
+      seconds: completion.seconds,
     },
   };
 

@@ -6,9 +6,11 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
@@ -162,7 +164,7 @@ class MistakesStore(
         attemptId: UUID,
         runAnswerIds: List<UUID>,
     ): MutationResult<MistakePracticeFeedback> =
-        cache.mutate(invalidating = PRACTICED) { session ->
+        cache.mutate(invalidating = PRACTICED, shows = ShownFailure.AnswersNotSent) { session ->
             api.answer(
                 session,
                 UUID.fromString(mistakeId),
@@ -188,7 +190,7 @@ class MistakesStore(
         attemptId: UUID,
         runAnswerIds: List<UUID>,
     ): MutationResult<MistakePracticeFeedback> =
-        cache.mutate(invalidating = PRACTICED) { session ->
+        cache.mutate(invalidating = PRACTICED, shows = ShownFailure.AnswersNotSent) { session ->
             api.answer(
                 session,
                 UUID.fromString(mistakeId),
@@ -213,7 +215,7 @@ class MistakesStore(
         answerIds: List<UUID>,
         practiceDurationMs: Long,
     ): MutationResult<SpokenAnswerGrade> =
-        cache.mutate(invalidating = PRACTICED) { session ->
+        cache.mutate(invalidating = PRACTICED, shows = ShownFailure.AnswersNotSent, explained = { it.isRecordingProblem }) { session ->
             api.speak(
                 session,
                 UUID.fromString(mistakeId),

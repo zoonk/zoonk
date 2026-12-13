@@ -53,7 +53,7 @@ function getIds({ block, payload }: Pick<BlockEventContext, "block" | "payload">
   };
 }
 
-const PLACEMENT_LEDGER_KIND = "placement";
+const MISTAKE_DRILLS_LEDGER_KIND = "mistakeDrills";
 
 function getReviewRow(context: BlockEventContext, own: readonly SessionAnswer[]) {
   const { answers, points } = context;
@@ -69,8 +69,11 @@ function getReviewRow(context: BlockEventContext, own: readonly SessionAnswer[])
   };
 }
 
-/** Split points and seconds without rounding each share upward; put remainders on the last row. */
-function getReviewEvents(context: BlockEventContext): BlockEvent[] {
+/**
+ * One row per opened capsule and a separate row for mistake drills. The last capsule absorbs
+ * the rounding remainder so the rows add up to the whole block.
+ */
+function getReviewEvents(context: BlockEventContext): [BlockEvent, ...BlockEvent[]] {
   const { answers, block, payload } = context;
 
   const capsules = payload.capsules.flatMap((capsule) => {
@@ -98,31 +101,51 @@ function getReviewEvents(context: BlockEventContext): BlockEvent[] {
     ];
   });
 
-  const placement = answers.filter(
-    (answer) => answer.itemId && payload.placementItemIds.includes(answer.itemId),
+  const whole = {
+    brainPower: context.brainPower,
+    contentIds: getIds({ block, payload }),
+    ...countAnswers(answers),
+    kind: "review" as const,
+    lessonKind: MISTAKE_DRILLS_LEDGER_KIND,
+    seconds: context.seconds,
+    titleSnapshot: payload.title,
+  };
+
+  if (capsules.length === 0) {
+    return [whole];
+  }
+
+  const capsuleIds = new Set(payload.capsules.flatMap(({ itemIds }) => itemIds));
+  const drillIds = new Set(payload.drills.flatMap(({ itemIds }) => itemIds));
+
+  const drills = answers.filter(
+    ({ itemId }) => itemId && drillIds.has(itemId) && !capsuleIds.has(itemId),
   );
 
-  const opened =
-    placement.length === 0
-      ? capsules
-      : [
-          ...capsules,
-          {
-            ...getReviewRow(context, placement),
-            contentIds: getIds({ block, payload }),
-            lessonKind: PLACEMENT_LEDGER_KIND,
-            titleSnapshot: payload.title,
-          },
-        ];
+  const drillRow = { ...whole, ...getReviewRow(context, drills) };
 
-  const rest = context.brainPower - opened.reduce((sum, event) => sum + event.brainPower, 0);
-  const restSeconds = context.seconds - opened.reduce((sum, event) => sum + event.seconds, 0);
+  const rest = (field: "brainPower" | "correctAnswers" | "incorrectAnswers" | "seconds") =>
+    whole[field] - drillRow[field] - capsules.reduce((sum, event) => sum + event[field], 0);
 
-  return opened.map((event, index) =>
-    index === opened.length - 1
-      ? { ...event, brainPower: event.brainPower + rest, seconds: event.seconds + restSeconds }
-      : event,
-  );
+  const [first, ...more] = capsules.map((event, index) => {
+    if (index < capsules.length - 1) {
+      return event;
+    }
+
+    const correctAnswers = event.correctAnswers + rest("correctAnswers");
+    const incorrectAnswers = event.incorrectAnswers + rest("incorrectAnswers");
+
+    return {
+      ...event,
+      brainPower: event.brainPower + rest("brainPower"),
+      correctAnswers,
+      energyDelta: getAnswersEnergyDelta({ correct: correctAnswers, incorrect: incorrectAnswers }),
+      incorrectAnswers,
+      seconds: event.seconds + rest("seconds"),
+    };
+  });
+
+  return first ? [first, ...more, ...(drills.length > 0 ? [drillRow] : [])] : [whole];
 }
 
 function getCheckpointEvent(context: BlockEventContext): BlockEvent {
@@ -151,7 +174,7 @@ function getPracticeKind(payload: BlockEventContext["payload"]): string {
   return payload.fullReview ? FULL_REVIEW_LEDGER_KIND : "practice";
 }
 
-export function getBlockEvents(context: BlockEventContext): BlockEvent[] {
+export function getBlockEvents(context: BlockEventContext): [BlockEvent, ...BlockEvent[]] {
   if (context.block.kind === "review") {
     return getReviewEvents(context);
   }

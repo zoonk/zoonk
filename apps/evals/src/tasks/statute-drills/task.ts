@@ -4,8 +4,7 @@ import {
   type StatuteDrillParams,
   generateStatuteDrills,
 } from "@zoonk/ai/tasks/items/statute-drills";
-import { readCriteria } from "../plain-language-criterion";
-import { STATUTE_DRILLS_SCORE_CATEGORIES } from "./score-categories";
+import { STATUTE_DRILLS_CRITERIA } from "./criteria";
 import { checkStatuteDrillsOutput, scoreStatuteDrills } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -14,7 +13,7 @@ export const statuteDrillsTask: Task<
   Awaited<ReturnType<typeof generateStatuteDrills>>["data"]
 > = {
   codeChecks: checkStatuteDrillsOutput,
-  criteria: readCriteria(STATUTE_DRILLS_SCORE_CATEGORIES),
+  criteria: STATUTE_DRILLS_CRITERIA,
   description:
     "Turn statute text into drills on its letter (Cebraspe right/wrong, FGV multiple choice, fill-in-the-blank): code checks (cited articles, gaps that rebuild the text, false statements that differ from it, balance, format mix, count, item checks), then a judge on legal accuracy and board-style traps",
   generate: generateStatuteDrills,
@@ -40,6 +39,5 @@ export const statuteDrillsTask: Task<
   },
   requiresAnswerKeyCheck: true,
   score: scoreStatuteDrills,
-  scoreCategories: STATUTE_DRILLS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

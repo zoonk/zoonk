@@ -1,13 +1,13 @@
 import "server-only";
 import { decideBoolean } from "../../evaluate/decisions";
 import { type EvaluationRunDetails, evaluateQuestions } from "../../evaluate/evaluate-questions";
-import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import chapterLessonRules from "./library-identity-chapter-lesson.prompt.md";
 import courseItemRules from "./library-identity-course-items.prompt.md";
 import courseRules from "./library-identity-course.prompt.md";
 import basePrompt from "./library-identity-decision.prompt.md";
 import imageRules from "./library-identity-image.prompt.md";
+import mindMapRules from "./library-identity-mind-map.prompt.md";
 import researchSourceRules from "./library-identity-research-source.prompt.md";
 import skillRules from "./library-identity-skill.prompt.md";
 import sourceRules from "./library-identity-source.prompt.md";
@@ -23,10 +23,11 @@ import {
 export const LIBRARY_IDENTITY_MIN_PROBABILITY = 0.6;
 
 /**
- * On 43 cases (8 Nov 2026), Jev got 42 (EN 21/21, PT 21/22) at $0.1310 per 1k decisions; Elephant
- * kept all 22 rejections and 19 of 21 reuses. Decider Flash cost $0.0292 but missed one more reuse,
- * and each miss writes content the Library already has.
+ * On 48 cases × 3 runs (11 Dec 2026), Decider V1.3 and Elephant got 141 of 144 (EN 63/63, PT 78/81)
+ * at $0.0655 and $0.1177 per 1k decisions, Jev 140 at $0.1476 and Decider Flash V1.3 138. Each
+ * missed reuse writes content the Library already has.
  */
+const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_EVALUATION_MODEL = "baseten/elephant-1";
 
 const REUSE_CRITERIA: Readonly<Record<LibraryIdentityKind, { false: string; true: string }>> = {
@@ -47,6 +48,11 @@ const REUSE_CRITERIA: Readonly<Record<LibraryIdentityKind, { false: string; true
     false:
       "It teaches other, broader or narrower skills, a different level or language, or only belongs to courses on another subject.",
     true: "The candidate lesson teaches the requested skills at the requested level for this goal, in a course on the requested course's subject.",
+  },
+  mindMap: {
+    false:
+      "It maps a broader, narrower or neighboring topic, another meaning of the words, or another audience, exam or level than the request names.",
+    true: "The candidate maps the requested topic as a whole, for the audience, exam or level the request names, only titled differently.",
   },
   researchSource: {
     false:
@@ -69,6 +75,7 @@ const DECISION_PROMPTS: Readonly<Record<LibraryIdentityKind, string>> = {
   course: [basePrompt, courseRules].join("\n"),
   image: [basePrompt, imageRules].join("\n"),
   lesson: [basePrompt, courseItemRules, chapterLessonRules].join("\n"),
+  mindMap: [basePrompt, mindMapRules].join("\n"),
   researchSource: [basePrompt, researchSourceRules].join("\n"),
   skill: [basePrompt, courseItemRules, skillRules].join("\n"),
   source: [basePrompt, sourceRules].join("\n"),
@@ -109,7 +116,7 @@ export async function evaluateLibraryIdentityCandidates({
   analytics,
   candidates,
   fallbackModel = FALLBACK_EVALUATION_MODEL,
-  model = JEV_MODEL_ID,
+  model = EVALUATION_MODEL,
   subject,
 }: {
   analytics?: AiGenerationContext;

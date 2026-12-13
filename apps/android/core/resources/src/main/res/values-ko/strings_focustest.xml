@@ -20,8 +20,6 @@
   "focustest_not_in_test": "f72d81c3594619391e07498aa52cc3fe82e2b13ed6f9f188c4c1b5c141ab9751",
   "focustest_not_known_yet": "1b6525239d4953d7b11bf8852c8bf920781a86b92ae847e84f8aadfe53d344eb",
   "focustest_not_now": "3afdfb59d213354fea1c2d983369693f807ce0cf6346fb05e7fef04bd7dd6528",
-  "focustest_not_today": "89561209651687d9195eb5feeae19f7ce0c3b6d23024e491d2cbdd1784eb950c",
-  "focustest_not_today_failed": "c711dbf32a42e928261450ad1b61453b682088a8b3a62ceb9a43b377baeb7515",
   "focustest_offer_line": "ca491ceb27c46c5a9baab9c8dfbe023a89bb6e6bc6c11b7224c167db59830afe",
   "focustest_offer_sentence": "27fcd0620bfa31662f758a1a047753d4571d3f97f44e77e593c2dd6600293ca6",
   "focustest_other_subjects": "0c85381e5e4426f7d9f1e1ae77178e691c33a020b567eb5de12b49adc06ba0de",
@@ -38,8 +36,6 @@
   "focustest_right_of": "f8f8ddcacea2703592164153e24ffeef5a1d2065624657abec454f382295bdba",
   "focustest_see_my_result": "250c9531634f14d4891d0fa7496ee60ef068dc54d00b3d24d38279882fb037e1",
   "focustest_see_your_result": "5dfb1926eea291f109f29d125d1f0ade32521c3ae3c74b6332e4f9a99119c71b",
-  "focustest_session_questions": "824bdbf8b385165c47322e0004b02e6122625f47b750d49fe149cc28e54ac344",
-  "focustest_session_questions_when": "d04b2f8187491bd23804f92eca3c7f4cea634db55bc3d2bc6ca3ad73e050974e",
   "focustest_skip_note": "78a74cbb501335879145dde71c4ef8106a97e0f9d68a5154e20d8e67c564e0d9",
   "focustest_speaking_not_checked": "fef00e3e9c47ecc8c8f82aa9bfb6b8d266d389e6f34b6934b67b679dccc84bdd",
   "focustest_start": "0308074ec88cd75391ee099fe3ebffb26aab0a219c9e6aeaef32d6b8e439dc7e",
@@ -48,7 +44,6 @@
   "focustest_suggestion_body": "c9d6083b16b0d190825c96c90fce3e4e13b3992e94964855df68e4d538a18185",
   "focustest_suggestion_dismissed": "63beaeab7e497fefd7e68e3399dfcf6d565d0ff09ad0704594cad515bb60c1a4",
   "focustest_suggestion_line": "262380fcfe4ff72c6df2e980f96c122a294b7fe71b5455e3588a07ab282ec332",
-  "focustest_take_test": "c43ec0cd1bdfe9c74b5b3e7e6c1c0dd205296d4b1c700bccedd2ae9d5a793ea3",
   "focustest_title": "d03784d9d4895f1ec12f7d101d08737ee23e551473ae55c6c2f6bc937d3ff68a",
   "focustest_title_basics": "be03caa3b2cdaddbaaafe7beb53e3f359fb0f830f3cea33019a7185c777b0b43",
   "focustest_title_focus": "d2bca1630b2ec66ee15480c6ca5461808bf705ba0916939993fcffd21e7a2d1c",
@@ -82,9 +77,6 @@
     <string name="focustest_result_declined">계획은 그대로 유지돼요.</string>
     <string name="focustest_change_focus">집중 과목 바꾸기</string>
     <string name="focustest_subjects">과목</string>
-    <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
-    <string name="focustest_session_questions">공부하면서 문제를 몇 개 더 풀기</string>
-    <string name="focustest_session_questions_when">첫 주 동안만</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">완료</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -111,15 +103,11 @@
     <string name="focustest_practical_not_checked">실기: 이 진단에 포함되지 않음</string>
     <string name="focustest_in_progress">진행 중</string>
     <string name="focustest_see_your_result">결과 보기</string>
-    <!-- Link that opens the Focus test, for a learner who has not taken it. -->
-    <string name="focustest_take_test">집중 진단 받기</string>
     <string name="focustest_suggestion_line">집중 진단으로 공부가 가장 필요한 과목을 알 수 있어요.</string>
     <!-- %1$s is a duration with its unit, such as "15 min". -->
     <string name="focustest_suggestion_body">%1$s 진단으로 이미 아는 내용을 확인하고, 가장 필요한 내용에 시간을 더 쓸 수 있어요. 과목은 제외하지 않아요.</string>
     <!-- After "Not now" on Today's suggestion: it won't be suggested again. -->
     <string name="focustest_suggestion_dismissed">알겠어요. 계획에서 테스트를 볼 수 있어요.</string>
-    <string name="focustest_not_today">오늘은 건너뛰기</string>
-    <string name="focustest_not_today_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="other">이 %d개 과목에 집중해 보세요</item>

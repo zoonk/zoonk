@@ -1,4 +1,3 @@
-import { type ImageScope, getImageScope } from "@/workflows/_shared/image-scope";
 import { createStepStream } from "@/workflows/_shared/stream-status";
 import {
   type CallWait,
@@ -8,7 +7,10 @@ import {
 } from "@zoonk/ai/provider-options";
 import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { loadChallengeLessonDraft } from "@zoonk/core/library/challenges/challenge-lesson-draft";
-import { parseChallengeLessonSpec } from "@zoonk/core/library/challenges/challenge-lesson-spec";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import {
   canRedraftLesson,
   getLessonGenerationState,
@@ -18,7 +20,12 @@ import {
   type LanguageLessonDraft,
   writeLanguageLessonDraft,
 } from "@zoonk/core/library/language/write-language-lesson-content";
+import { type ImageScope } from "@zoonk/core/library/lessons/image-scope";
 import { loadLessonReuse } from "@zoonk/core/library/lessons/lesson-reuse";
+import {
+  type LessonWriteTarget,
+  getLessonWriteTarget,
+} from "@zoonk/core/library/lessons/lesson-write-target";
 import { getLessonWriterSpeed } from "@zoonk/core/library/lessons/lesson-writer-speed";
 import {
   type LessonCheckPlan,
@@ -28,15 +35,13 @@ import {
   fixLessonContent,
   writeLessonContent,
 } from "@zoonk/core/library/lessons/write-lesson-content";
-import { prisma } from "@zoonk/db";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { type LessonStreamStep } from "./lesson-progress-step";
 
 export type LessonWriteOutcome =
   | {
       check: LessonCheckPlan | null;
       imageScope: ImageScope;
-      owesSentenceOrders: boolean;
+      isLanguage: boolean;
       status: "published";
     }
   | { redraft: boolean; status: "heldBack" }
@@ -74,17 +79,8 @@ export type WriteInput = {
   workflowRunId: string;
 };
 
-type LessonTarget = {
-  owner: { isAnonymous: boolean } | null;
-  ownerId: string | null;
-  spec: unknown;
-  targetLanguage: string | null;
-};
-
-function getPublishedImageScope(lesson: LessonTarget): ImageScope {
-  return lesson.targetLanguage || parseChallengeLessonSpec(lesson.spec)
-    ? null
-    : getImageScope(lesson);
+function getPublishedImageScope(lesson: LessonWriteTarget): ImageScope {
+  return lesson.writer === "lesson" ? lesson.imageScope : null;
 }
 
 function toOutcome(status: string): WriteResult {
@@ -96,7 +92,7 @@ async function write({
   lesson,
 }: {
   input: WriteInput;
-  lesson: LessonTarget;
+  lesson: LessonWriteTarget;
 }): Promise<WriteResult> {
   const analytics = toContentAnalytics({ ...input, scope: lesson });
   const serviceTier = chooseServiceTier({ wait: input.wait ?? "soon" });
@@ -106,7 +102,7 @@ async function write({
     lessonId: input.lessonId,
   });
 
-  if (lesson.targetLanguage) {
+  if (lesson.writer === "language") {
     const result = await writeLanguageLessonDraft({
       analytics,
       lessonId: input.lessonId,
@@ -120,7 +116,7 @@ async function write({
       : toOutcome(result.status);
   }
 
-  if (parseChallengeLessonSpec(lesson.spec)) {
+  if (lesson.writer === "challenge") {
     const challenge = await loadChallengeLessonDraft({
       analytics,
       lessonId: input.lessonId,
@@ -136,7 +132,7 @@ async function write({
   const result = await writeLessonContent({ ...input, analytics, reuse, serviceTier, speed });
 
   if (result.status === "drafted") {
-    return { ...result, imageScope: getImageScope(lesson) };
+    return { ...result, imageScope: lesson.imageScope };
   }
 
   return toOutcome(result.status);
@@ -145,15 +141,7 @@ async function write({
 export async function writeLessonContentStep(input: WriteInput): Promise<LessonWriteStage> {
   "use step";
 
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      owner: { select: { isAnonymous: true } },
-      ownerId: true,
-      spec: true,
-      targetLanguage: true,
-    },
-    where: { id: input.lessonId },
-  });
+  const lesson = await getLessonWriteTarget(input.lessonId);
 
   if (!lesson) {
     return { status: "notWritten" };
@@ -165,7 +153,7 @@ export async function writeLessonContentStep(input: WriteInput): Promise<LessonW
     return {
       check: null,
       imageScope: getPublishedImageScope(lesson),
-      owesSentenceOrders: Boolean(lesson.targetLanguage),
+      isLanguage: lesson.writer === "language",
       status: "published",
     };
   }
@@ -210,7 +198,7 @@ export async function checkLessonContentStep({
   "use step";
 
   if (await isLessonSavedByRun(input)) {
-    return { check: null, imageScope, owesSentenceOrders: false, status: "published" };
+    return { check: null, imageScope, isLanguage: false, status: "published" };
   }
 
   const checked = await checkLessonContent({ ...input, draft });
@@ -222,7 +210,7 @@ export async function checkLessonContentStep({
   if (checked.status === "published") {
     await using stream = createStepStream<LessonStreamStep>();
     await stream.status({ entityId: input.lessonId, status: "completed", step: "writeLesson" });
-    return { check: checked.check, imageScope, owesSentenceOrders: false, status: "published" };
+    return { check: checked.check, imageScope, isLanguage: false, status: "published" };
   }
 
   return checked.status === "heldBack"

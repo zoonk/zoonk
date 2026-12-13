@@ -223,7 +223,7 @@ describe("printing and the summary line", () => {
     const lines = alignmentLines(findings);
 
     assert.equal(lines.filter((line) => line.startsWith("- **label-start**")).length, 1);
-    assert.equal(lines.filter((line) => line.startsWith("  - ")).length, 10);
+    assert.equal(lines.filter((line) => line.startsWith("  - ")).length, 12);
   });
 
   it("counts faults, not instances, and fails on any unresolved one", () => {
@@ -245,7 +245,7 @@ describe("printing and the summary line", () => {
 
     assert.equal(
       summaryLine(summary),
-      "FAIL: 1 unresolved; scenarios not listed yet; 1 discovery leads; 5 not measured",
+      "FAIL: 1 unresolved; scenarios not listed yet; 1 discovery leads; 6 not measured",
     );
 
     assert.equal(summarize(findings.filter((item) => item.level !== "fail")).unresolved, 0);

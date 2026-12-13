@@ -1,5 +1,6 @@
 import "server-only";
 import { getCategoryNames } from "@/lib/categories/category";
+import { PAPER_COLORS, SUBJECT_COLORS } from "@/lib/metadata/paper-palette";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { getCertificateDisplayUrl, getCertificateLinks } from "@zoonk/utils/certificate-links";
 import { getCourseLevelNames } from "@zoonk/utils/course-level-names";
@@ -8,7 +9,6 @@ import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { getExtracted } from "next-intl/server";
 import { formatCertificateDate, getLadderFill, getShownTopics } from "./certificate-format";
-import { CERTIFICATE_COLORS, SUBJECT_COLORS } from "./certificate-palette";
 import {
   type CertificateStat,
   type KindInput,
@@ -53,12 +53,12 @@ function getTargetLanguageName(facts: CertificateFacts): string {
 
 function getTitleRuns(facts: CertificateFacts): TextRun[] {
   if (facts.kind === "course") {
-    return [{ color: CERTIFICATE_COLORS.ink, text: facts.title ?? "" }];
+    return [{ color: PAPER_COLORS.ink, text: facts.title ?? "" }];
   }
 
   return [
-    { color: CERTIFICATE_COLORS.ink, text: `${getTargetLanguageName(facts)} ` },
-    { color: CERTIFICATE_COLORS.successText, text: facts.level ?? "" },
+    { color: PAPER_COLORS.ink, text: `${getTargetLanguageName(facts)} ` },
+    { color: PAPER_COLORS.successText, text: facts.level ?? "" },
   ];
 }
 

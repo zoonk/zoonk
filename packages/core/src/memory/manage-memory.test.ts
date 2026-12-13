@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { memoryFactFixture, memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
+import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -18,7 +18,6 @@ import { recordLearnerAnswer } from "../learner/record-learner-answer";
 import { restoreRemovedMemoryFact } from "./_utils/memory-writes";
 import { checkFactSensitivity } from "./check-fact-sensitivity";
 import { deleteMemoryFact } from "./delete-memory-fact";
-import { exportCurrentUserMemory } from "./export-current-user-memory";
 import { getCurrentUserMemory } from "./get-current-user-memory";
 import { undoMemoryChanges } from "./undo-memory-changes";
 import { updateMemoryFact } from "./update-memory-fact";
@@ -555,47 +554,5 @@ describe(undoMemoryChanges, () => {
     await expect(undoMemoryChanges({ changes: [] })).resolves.toStrictEqual({
       status: "unauthorized",
     });
-  });
-});
-
-describe(exportCurrentUserMemory, () => {
-  it("exports every stored fact with its history and the insights shown", async () => {
-    const user = await useLearner();
-    const current = await memoryFactFixture({ statement: "Wants Law", userId: user.id });
-
-    await Promise.all([
-      memoryFactFixture({
-        statement: "Wants Medicine",
-        status: "superseded",
-        supersededById: current.id,
-        userId: user.id,
-      }),
-      memoryFactFixture({ deletedAt: new Date(), status: "deleted", userId: user.id }),
-      memoryInsightFixture({ message: "Try a short break.", userId: user.id }),
-      memoryInsightFixture({
-        kind: null,
-        localDate: new Date(Date.UTC(2020, 0, 1)),
-        message: null,
-        userId: user.id,
-      }),
-    ]);
-
-    const exported = await exportCurrentUserMemory();
-
-    expect(exported?.enabled).toBe(true);
-
-    expect(exported?.facts.map((fact) => [fact.statement, fact.status]).toSorted()).toStrictEqual([
-      ["Wants Law", "active"],
-      ["Wants Medicine", "superseded"],
-      ["Wants to pass a test exam", "deleted"],
-    ]);
-
-    expect(exported?.insights).toMatchObject([{ kind: "tip", message: "Try a short break." }]);
-  });
-
-  it("needs a session", async () => {
-    mockSession(null);
-
-    await expect(exportCurrentUserMemory()).resolves.toBeNull();
   });
 });

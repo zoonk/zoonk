@@ -17,4 +17,4 @@ async function startDailySweeps(request: Request) {
   return NextResponse.json({ runId: run.runId }, { status: httpStatus.accepted });
 }
 
-export const POST = withApiErrorBoundary(startDailySweeps);
+export const POST = withApiErrorBoundary("/cron/daily-sweeps", startDailySweeps);

@@ -5,15 +5,14 @@ import {
   type ExplainWrongAnswerSchema,
   explainWrongAnswer,
 } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
-import { readCriteria } from "../plain-language-criterion";
-import { EXPLAIN_WRONG_ANSWER_SCORE_CATEGORIES } from "./score-categories";
+import { EXPLAIN_WRONG_ANSWER_CRITERIA } from "./criteria";
 import { TEST_CASES } from "./test-cases";
 
 export const explainWrongAnswerTask: Task<
   OptionalCountry<ExplainWrongAnswerParams>,
   ExplainWrongAnswerSchema
 > = {
-  criteria: readCriteria(EXPLAIN_WRONG_ANSWER_SCORE_CATEGORIES),
+  criteria: EXPLAIN_WRONG_ANSWER_CRITERIA,
   description:
     "Explain why a typed or spoken answer is wrong, for everyone who gives the same answer (stored and reused)",
   generate: (input) => explainWrongAnswer({ ...input, country: input.country ?? null }),
@@ -37,6 +36,5 @@ export const explainWrongAnswerTask: Task<
     reason: "Made once per mistake and shared, so quality wins",
     waits: "A learner waits when no stored explanation exists",
   },
-  scoreCategories: EXPLAIN_WRONG_ANSWER_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

@@ -21,7 +21,7 @@ import {
   PROFILE_QUESTIONS,
   PROFILE_QUESTION_VERSIONS,
   getProfileSteps,
-} from "./profile-question-contract";
+} from "./profile-question-rules";
 
 export async function skipProfileQuestions({
   goalId,

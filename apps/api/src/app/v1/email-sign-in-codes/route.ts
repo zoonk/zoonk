@@ -30,4 +30,4 @@ async function createEmailSignInCodeRoute(request: NextRequest) {
   return new Response(null, { status: 204 });
 }
 
-export const POST = withApiErrorBoundary(createEmailSignInCodeRoute);
+export const POST = withApiErrorBoundary("/v1/email-sign-in-codes", createEmailSignInCodeRoute);

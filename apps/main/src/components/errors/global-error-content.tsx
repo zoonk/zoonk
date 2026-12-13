@@ -52,7 +52,7 @@ function useErrorCatalog(): Catalog | "failed" | null {
 }
 
 function HomeLink() {
-  const t = useExtracted();
+  const t = useExtracted("shell");
 
   return (
     // oxlint-disable-next-line next/no-html-link-for-pages -- The app router is what failed.

@@ -27,11 +27,13 @@ import java.util.UUID
 class CodeRunModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val asked = mutableListOf<Pair<UUID, String>>()
+    private val inputs = mutableListOf<List<String>>()
     private var updates = Channel<CodeRunUpdate>(Channel.UNLIMITED)
     private val model =
         CodeRunModel(
-            CodeRuns { requestId, _, code ->
+            CodeRuns { requestId, _, code, input ->
                 asked += requestId to code
+                inputs += input
                 updates = Channel(Channel.UNLIMITED)
                 updates.consumeAsFlow()
             },
@@ -49,6 +51,11 @@ class CodeRunModelTest {
     fun stop() {
         Dispatchers.resetMain()
     }
+
+    private fun CodeRunModel.run(
+        code: String,
+        language: String,
+    ) = run(RunSource(code), language)
 
     private fun end(result: MutationResult<ProgramRun>) {
         updates.trySend(CodeRunUpdate.Ended(result))
@@ -71,7 +78,12 @@ class CodeRunModelTest {
             runCurrent()
             assertFalse(model.isRunning)
             assertNull(model.phase)
-            assertEquals("class Main {}", model.result.value?.code)
+            assertEquals(
+                "class Main {}",
+                model.result.value
+                    ?.source
+                    ?.code,
+            )
             assertEquals(printed, model.result.value?.run)
         }
 
@@ -124,6 +136,35 @@ class CodeRunModelTest {
             runCurrent()
 
             assertNotEquals(asked[0].first, asked[1].first)
+        }
+
+    @Test
+    fun aLostRunAsksAgainByItsRequestOnlyOnTheSameInput() =
+        runTest(dispatcher) {
+            model.run(RunSource("a", listOf("tea", "3")), "go")
+            runCurrent()
+            end(MutationResult.Failed(ApiError.Network))
+            runCurrent()
+
+            model.run(RunSource("a", listOf("tea", "4")), "go")
+            runCurrent()
+            end(MutationResult.Failed(ApiError.Network))
+            runCurrent()
+
+            model.run(RunSource("a", listOf("tea", "4")), "go")
+            runCurrent()
+            end(MutationResult.Done(printed))
+            runCurrent()
+
+            assertEquals(listOf(listOf("tea", "3"), listOf("tea", "4"), listOf("tea", "4")), inputs)
+            assertNotEquals(asked[0].first, asked[1].first)
+            assertEquals(asked[1].first, asked[2].first)
+            assertEquals(
+                listOf("tea", "4"),
+                model.result.value
+                    ?.source
+                    ?.input,
+            )
         }
 
     @Test

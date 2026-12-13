@@ -2,14 +2,11 @@ import SwiftUI
 
 enum GoalRingTrack {
   case standard
-  /// A study day gone by without study.
-  case missed
-  case rest
   case today
 }
 
-/// Main's `GoalRing`: a day's ring, filled in `success` by the share of its goal studied, over a
-/// track that says what kind of day it was, with a mark inside.
+/// Main's `GoalRing`: a ring filled in `success` this far, over its track, with a mark inside. A day
+/// without study is the plain ring.
 struct GoalRing<Mark: View>: View {
   /// From 0 to 1.
   let share: Double
@@ -26,10 +23,7 @@ struct GoalRing<Mark: View>: View {
 
     ZStack {
       Circle()
-        .stroke(
-          .primary.opacity(trackOpacity),
-          style: StrokeStyle(
-            lineWidth: lineWidth, dash: track == .missed ? [lineWidth, lineWidth] : []))
+        .stroke(.primary.opacity(track == .today ? 0.25 : 0.1), lineWidth: lineWidth)
 
       if share > 0 {
         Circle()
@@ -46,13 +40,5 @@ struct GoalRing<Mark: View>: View {
     }
     .padding(lineWidth / 2)
     .frame(width: size, height: size)
-  }
-
-  private var trackOpacity: Double {
-    switch track {
-    case .standard: 0.1
-    case .missed, .today: 0.25
-    case .rest: 0.06
-    }
   }
 }

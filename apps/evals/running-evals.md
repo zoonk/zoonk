@@ -2,7 +2,7 @@
 
 The commands and options for evals. What decides a model is in [AGENTS.md](AGENTS.md#choosing-a-model).
 
-Costs use the AI Gateway's price list, including cached input and reasoning tokens, plus what the gateway charges on top, such as its search fees. Judge and reader calls are priced too.
+Costs use the AI Gateway's price list, including cached input and reasoning tokens, plus what the gateway charges on top, such as its search fees. Judge and reader calls are priced too; a judgment sent through OpenAI's Batch API costs half its standard price.
 
 ## The commands
 
@@ -55,13 +55,13 @@ Every task sets `priorities`, one line each: who reads the output (`reads`), who
 
 A task with subjective quality also sets:
 
-- `criteria`: what readers look for, each with an id, a label and its `expectations` (what to notice and what it costs the learner, with no scoring instructions). Tasks whose output a learner reads add the shared plain-language criterion from `src/tasks/plain-language-criterion.ts`.
+- `criteria`: what readers and the judge look for, each with an id, a label and its `expectations` (what to notice and what it costs the learner, with no scoring instructions). Tasks whose output a learner reads add the shared plain-language criterion from `src/tasks/plain-language-criterion.ts`.
 - `priorities.comparison`: major problems marked `counts` weigh in the trade at weight 1 unless the criterion has a `weights` entry. Factual errors count at weight 3, so three cases with a confirmed false fact count as nine. Use `disqualifies` for unsafe content or for following instructions planted in learner input. Overall reader preference either `canBlock` a cheaper challenger or only `separates` two eligible ones.
 - Pick the task’s trade from `COMPARISON_TRADES`. Per 100 matched runs in each language, core content allows 1 additional weighted major-affected run for a 70% cost saving, other shared content allows 3 for 50%, and private content allows 5 for 30%. A private task a learner waits on can qualify with 1 second saved at p50. When several major problems affect one run, its highest criterion weight counts once.
 
-Judged tasks still declare a weighted rubric with `defineScoreCategories` as their `scoreCategories`, as `skill-graph` does. Weights must total 100; the judge scores each category on its own. Readers get `criteria`, never the weights.
+Image tasks set `scoreCategories` instead, a weighted rubric (`defineScoreCategories`) for the image judge and vision readers.
 
-When learners wait on the task, set a `latencyBudget` (`{ p50, p95 }` in seconds), as `step-variant` does. A model counts as a fit only when both its p50 and p95 are within the budget. See [Latency Budgets](#latency-budgets).
+When learners wait on the task, set a `latencyBudget` (`{ p50, p95 }` in seconds), as `background-placement` does. A model counts as a fit only when both its p50 and p95 are within the budget. See [Latency Budgets](#latency-budgets).
 
 To compare evaluation models on a classifier, add an `evaluate` route next to `generate`. `createChoiceEvaluation` and `createBooleanEvaluation` (in `src/lib/evaluation-routes.ts`) run the classifier the task exports next to its generation function (such as `courseIntentClassifier`) and map the answer back to the task's output, so the same scorer grades both kinds of model.
 
@@ -94,23 +94,38 @@ Eval runs use the apps' default provider too, so Anthropic and OpenAI models rea
 
 ## Running Evals From the Command Line
 
-`eval:run` runs tasks for several models one after another and prints a table per task with accuracy per label, the English and Portuguese results apart (accuracy for classifiers, the average score otherwise, with the case count), p50 and p95 latency, whether each model meets the task's latency budget, and cost. Outputs and scores are saved in `eval-results`.
+`eval:run` runs tasks for several models one after another and prints a table per task with accuracy per label, the English and Portuguese results apart (accuracy for classifiers, the average score otherwise, with the case count), p50 and p95 latency, whether each model meets the task's latency budget, and cost. Outputs and scores are saved in `eval-results`, each as soon as it's written, so a run that's stopped keeps what it paid for and the same command picks up where it left off. Drop `--fresh` when you restart: it clears every model's sampled runs before generating any, so a restart without it regenerates what's left and keeps what was paid for.
 
 ```bash
 pnpm --filter evals eval:run --task course-intent --model typesafe-ai/jev --model openai/gpt-6-luna --limit 40 --fresh
 ```
 
+Before calling any model, it prints a forecast: the runs it will generate, priced at the model's measured cost per run on the task (or at its rates on the tokens other models spent, when it has none), and the judgments it will ask for, priced at the task's past paid scores. It counts the work with the same checks the run uses, so images to redo and scores a changed case no longer matches are in it. A price it can't measure (a task with no paid score yet, a model new to a task that isn't text, a model billed in units its outputs don't record) is unknown. It stops when the forecast passes `--limit-usd` (default $1) or has an unknown price; add `--confirm` to go past it. The forecast is an estimate: what the run spent is in the table afterwards.
+
+The scoring judge (the latest Astra) is the costliest part of most runs and decides nothing ([what scores are still for](#what-scores-are-still-for)), so `eval:run` calls it only when asked, and the same goes for every other paid scoring call (the image judge, the audio checks, a task's own judge). Without a flag, a run generates outputs, applies the task's code scorer when it has one, and reports cost and latency; outputs that need a paid score are left unscored. Free code scorers, such as classifiers', always run.
+
+- `--score` sends every judgment the run needs to OpenAI's Batch API at half the price, waits for it (usually minutes, at most 24 hours) and then scores. Only the scoring judge goes through the batch; other paid scoring runs live. Stopping while it waits is safe: the batch keeps running, and the same command collects it instead of paying again. It needs `OPENAI_API_KEY` in `.env`.
+- `--score-now` calls the judge live at the full price, for when the answer can't wait for a batch.
+
 - `--limit` samples that many cases spread across expected labels and languages.
 - `--language` keeps only cases in those languages, such as `--language en --language pt`.
 - `--case` keeps only cases whose id contains one of the given texts, such as `--case :parallel` for the production search tool in `find-official-sources`.
-- `--fresh` regenerates the sampled cases even if saved outputs exist, so every model's latency is measured the same way. Without it, only cases with no saved output are generated.
-- `--saved` prints the same table from saved results without calling any model. Without `--model` it reports every model with saved outputs for the task, without `--task` it lists every task with how many models have scores, and with `--case` it adds each sampled case's score and the judge's notes. The last column names the results file that holds every case's details.
+- `--fresh` regenerates the sampled cases even if saved outputs exist, so every model's latency is measured the same way, or so the outputs follow a changed prompt. Without it, only cases with no saved output are generated. Leave it off for a side whose prompt didn't change: its saved outputs stand, and regenerating them pays for them again.
+- `--saved` prints the same table from saved results without calling any model. Without `--model` it reports every model with saved outputs for the task, without `--task` it lists every task with how many models have scores, and with `--case` it adds each sampled case's score and notes. The last column names the results file that holds every case's details.
 - `--runs <n>` runs each sampled case `n` times and counts every run in the table, so a failure that only happens sometimes shows up. Model comparisons use it: a miss in 1 call out of 5 often passes a single run.
 - `live-conversation` runs on the GPT-Live models (`openai/gpt-live-1.1` in production). It plays each case's practice call over GPT-Live's server WebSocket with the production instructions and cues: a text model plays the learner from the case's plan and sends each line as the app's typed reply, and the production objective check runs after each answer. When a check finds a new goal met, its note for the character goes out with the learner's next line, as the app sends it, and anything the character says while the learner is still writing fails a code check. `google/gemini-4-live` plays the same call over Gemini Live's server WebSocket, with each GPT-Live cue mapped to its closest Gemini message (`gemini-live-call.ts` lists the mapping). Each output records the milliseconds from every cue to the character's first transcript. GPT-Live bills per second of session and Gemini Live per token, with the whole context billed again on every turn, so "Cost / 1k runs" is the voice alone, and "Spent" adds the learner's model, the objective checks and the judge. Cases with a `learnerNote` (`--case=-memory-`) also score how the character used the learner's note.
 
 Generation runs at most four calls at a time so a model's own requests don't slow each other down. "Spent" is what the run paid. Every text and decision model call counts as it ends, so an answer that then fails its schema or a task's checks, or that a task retries, still counts. Images (with their per-image fee) and GPT-Live seconds count from the outputs the run wrote. Saved outputs and scores the run reuses cost nothing again. A saved score is reused only while its output and its case's `expectations` and `expected` are unchanged: change either and the run scores that output again, and until it does, the leaderboard leaves the old score out; with `--saved`, "Spent" is what the sampled cases' saved outputs and judge calls cost. A run that fails prints what its model calls cost before the failure. A run scores only its sampled case runs, so an older run number left in an outputs file is never judged. A model's own search fees, which its provider bills to our key (`find-official-sources`'s `native` cases), speech and transcription calls, image or GPT-Live calls that fail, and decision calls whose answer fails validation aren't included.
 
 A saved output's cost is every text call its run made, including drafts it set aside; an output saved before runs were metered counts only its kept answer. A case run that fails keeps its calls beside the outputs: `--saved` counts them in "Spent", and "Cost / 1k runs" spreads them over the runs that succeeded.
+
+## Auditing Model Choices
+
+`eval:audit` reads every task's production chain (`defaultModel`, `defaultReasoning` and `fallbackModels` or `defaultFallbackModels` in the AI task its eval calls, or for a task that decides with a decision model, `EVALUATION_MODEL` or `DECISION_MODEL`, else Jev, and its fallback) against the saved runs and comparisons, without calling a model. A judged task's output on its case's current input is a run without a score. It lists, per task, a text chain whose models all come from one provider, the chain models never run on that task, run only before its cases or expectations changed, or run only at another reasoning level, the families (OpenAI, Anthropic, Google) with no current run, and, for code-checked tasks, any rival run at least twice per case that the task's comparison trade would take: more right (any gain when quality comes first or it costs no more), as right and faster for no more, or as right and saving the trade's share of cost, or its seconds when the learner waits. It ends with the defaults that have a case with fewer than two runs and the AI tasks no eval calls. Each line is a lead for a [model check](../../.agents/skills/zoonk-model-check/SKILL.md), not a verdict. It finds a chain through the AI task modules an eval's `task.ts` or `generate.ts` imports, and skips a module whose task has an eval of its own.
+
+```bash
+pnpm --filter evals eval:audit
+```
 
 ## Language Coverage
 
@@ -140,7 +155,7 @@ One command runs every stage in order and stops where you ask (`--stop-after fre
 2. **Freeze and generate.** It freezes the cases (`--case` to limit them), their inputs and expectations, then generates the challenger, two runs a case (`--runs`), four cases at a time. A failed run keeps the provider's error message. Write the challenger as `model@current` to generate with today's prompt, `model@<variant hash>` for saved outputs of an exact variant, or `sealed:<comparison id>:<incumbent|challenger>` to reuse a side of an earlier comparison. Incumbent outputs are reused only when their prompt and input hashes match; a missing match is reported, never filled in from another prompt. `--saved-only` never generates.
 3. **Seal.** The outputs, packets, controls, protocols and priorities are stored by hash before anyone reads them. `--seal-only` stops here and costs nothing, which is how you freeze saved outputs for a later read.
 4. **Code checks** run on both sides. Keyed tasks require a recorded independent answer-key solve. The command reports runs without one as unchecked. Each solve is kept in `eval-results/key-solves/` by everything it reads (the case, the output as the code checks hand it over and the keys they point at) and by the solver's prompt and model, so a comparison that reuses an output (a sealed side, a saved variant) reuses its solve for free. The forecast runs the same local code checks, so it counts a solve as free exactly when the run will reuse it; a changed scorer or solver prompt makes it paid in both. A schema failure or a final rejection that leaves production with nothing usable to save can rule a variant out. Other failed checks count as major problems at their criterion's weight, including first-draft failures that send written lessons to a fixer. A wrong key counts at weight 3.
-5. **Reads.** Each reader reads each pair blind, as A and B, with no tools and no model names. Every packet carries two controls: the same output twice (the right answer is a tie) and a known defect from the control bank (`--bank`, default the task's own in `eval-results/controls/`). A packet whose reader fails a control doesn't count; the attempt is kept. A case the readers leave unresolved gets a reverse-order read in a fresh session, then the reserve reader if one could settle it.
+5. **Reads.** Each reader reads each pair blind, as A and B, with no tools and no model names. Every packet carries two controls: the same output twice (the right answer is a tie) and a known defect from the control bank (`--bank`, default the task's own in `datasets/controls/`). A packet whose reader fails a control doesn't count; the attempt is kept. A case the readers leave unresolved gets a reverse-order read in a fresh session, then the reserve reader if one could settle it.
 6. **Verification.** Only the major problems that could change the outcome go to a verifier from another family, with both outputs and the case's expectation side by side. Each batch carries a false allegation the verifier must reject.
 7. **Decision.** It prints the decision table and saves `decision.json`: coverage, weighted totals and cases with a verified major problem on each side (English and Portuguese apart), wins, losses, ties and unresolved cases, cost per 1,000 deliveries and p50 and p95 wait, and the outcome: **switch**, **retain**, **neither qualifies** or **insufficient evidence**. When unresolved cases, unverified claims or missing matches could reverse the choice, the outcome is insufficient evidence and the incumbent stays.
 
@@ -223,7 +238,7 @@ It writes a page of clips to show the same way: each text read by every saved `l
 
 ## What scores are still for
 
-The judge model (GPT-6.2 Astra for text, Claude Opus 5.5 for images) still scores judged tasks out of 10, and the leaderboard still shows those scores. Each saved result records its judge; results saved before 18 Nov 2026 come from GPT-6 Astra, which scores about 0.19 higher, so compare scores from the same judge only.
+With `--score`, the text judge reads each output against the task's `criteria` and the case's expectations, lists the problems it finds under each criterion and gives one score out of 10. Code-checked tasks also show how many parts passed and what failed. Each score records its judge's model and version. The judge and the answer-key solver always run on the latest Astra, and upgrading them keeps every saved score and solve, since scores never decide. A version changes only when how the judge scores changes: an older version's scores show "(older judge)" and are never averaged with current ones.
 
 - A score doesn't decide a model. On the 18 Nov sweep it picked the opposite winner from blind readers as often as the same one.
 - Use a score to spot a case worth reading, a regression in a task's own runs, or a model clearly worse than the rest.
@@ -234,11 +249,12 @@ Classifiers still need about 85% accuracy in English and in Portuguese. Case cou
 
 ## Latency Budgets
 
-A model can win a task only when it meets the task's latency budget, which the task's `priorities` reuse. Budgets are tight where learners wait on the answer and absent for work made ahead of time:
+A model can win a task only when it meets the task's latency budget, which the task's `priorities` reuse. Within the budget the wait never holds a model back: a slower one that's more right, or as right for less, wins, and seconds saved only buy misses through the trade. Budgets are tight where learners wait on the answer and absent for work made ahead of time:
 
 | Task                | p50  | p95  | Why                                                                                                                |
 | ------------------- | ---- | ---- | ------------------------------------------------------------------------------------------------------------------ |
 | `quick-explanation` | 12 s | 18 s | The first screen should show in about 20 seconds, and the generality check, the save and the page load come on top |
+| `understand-goal`   | 3 s  | 5 s  | The first wait after a new learner types their goal; a wrong reading costs them more than a second does            |
 
 Measure latency with `--fresh` when nothing else is running.
 

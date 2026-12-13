@@ -1,12 +1,12 @@
 import { unshownCertificatesSchema } from "@zoonk/core/certificates/certificate-contract";
-import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
 import {
   writingPromptSchema,
   writingResultSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
-import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document-schema";
 import { mockAnswerSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { MOCK_CHECKLIST } from "@zoonk/core/exams/mocks/mock-checklist";
 import {
   MOCK_PURPOSES,
   MOCK_SCORINGS,
@@ -17,7 +17,7 @@ import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/sp
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { milestoneSchema, missionMomentSchema } from "@zoonk/core/sessions/completion-contract";
-import { reachedSchema } from "@zoonk/core/sessions/reached";
+import { reachedSchema } from "@zoonk/core/sessions/reached-schema";
 import { MistakeCause } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -31,6 +31,7 @@ import {
 import { clockTimeSchema } from "./exams";
 import { itemSetSchema } from "./item-set";
 import { mockLeftOutSchema } from "./mock-left-out";
+import { mockSectionPaceSchema } from "./mock-pace";
 import {
   MOCK_QUESTION_FORMATS,
   mockAdaptSchema,
@@ -41,6 +42,7 @@ import {
   mockVerdictSchema,
 } from "./mock-parts";
 import { logicalDateSchema } from "./study-sessions";
+import { studyWeekBeatSchema } from "./study-week-beat";
 
 const mockResultViewSchema = mockResultSchema
   .extend({
@@ -103,7 +105,7 @@ export const mockPurposeSchema = z
   .enum(MOCK_PURPOSES)
   .meta({
     description:
-      "`planned`: the plan's weekly mock. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement",
+      "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement",
   });
 
 export const mockViewResponseSchema = z
@@ -118,7 +120,6 @@ export const mockViewResponseSchema = z
         description:
           "On the break the notice gives between two sections: when the next one's clock starts on its own. `current` is null meanwhile; POST /v1/mocks/{blockId}/break-ends starts it earlier",
       }),
-    canMove: z.boolean().meta({ description: '"Move to Monday" is possible before it starts' }),
     ceremony: milestoneSchema
       .nullable()
       .meta({
@@ -126,7 +127,7 @@ export const mockViewResponseSchema = z
           "Once it's over, the one milestone the learner hasn't been shown yet (a belt it crossed, new glasses), until POST /me/milestones/{milestoneId}/views marks it shown; null before it's over and once it's been shown",
       }),
     certificates: unshownCertificatesSchema,
-    checklist: z.array(z.enum(EXAM_DAY_CHECKLIST)),
+    checklist: z.array(z.enum(MOCK_CHECKLIST)),
     current: z
       .object({
         changedItemIds: z
@@ -161,6 +162,7 @@ export const mockViewResponseSchema = z
             description:
               "`listening`: its questions are on recordings (each question's `set.listening`, played as many times as the exam does); `speaking`: the speaking paper, with no questions (see `speaking`); null for the others",
           }),
+        pace: mockSectionPaceSchema,
         plays: z
           .array(z.object({ played: z.number().int().min(0), setId: uuidSchema() }))
           .meta({
@@ -237,7 +239,7 @@ export const mockViewResponseSchema = z
       }),
     planItemId: uuidSchema()
       .nullable()
-      .meta({ description: "The plan item it plays: its challenge, before and on its day" }),
+      .meta({ description: "The plan item an older plan's mock played; null otherwise" }),
     practiceAvailable: z
       .boolean()
       .meta({ description: "The finished mock has open mistakes with usable practice material" }),
@@ -279,11 +281,12 @@ export const mockViewResponseSchema = z
       .enum(["ready", "running", "finished", "expired"])
       .meta({
         description:
-          "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its challenge for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires",
+          "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires",
       }),
     timeZone: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,
     verdict: mockVerdictSchema,
+    week: studyWeekBeatSchema.nullable().optional(),
   })
   .meta({ id: "MockExam" });
 

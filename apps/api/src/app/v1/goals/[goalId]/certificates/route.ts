@@ -30,4 +30,4 @@ async function claimCertificate(
   });
 }
 
-export const POST = withApiErrorBoundary(claimCertificate);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/certificates", claimCertificate);

@@ -2,29 +2,25 @@ package com.zoonk.android.feature.goalcontent
 
 import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.plan.LeftOutTopicsLine
 import com.zoonk.android.feature.plan.optionalStudyLabel
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -32,13 +28,12 @@ import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.layoutEnd
-import com.zoonk.api.models.Syllabus
-import com.zoonk.api.models.SyllabusCourseWeights
-import com.zoonk.api.models.SyllabusSubject
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.PathSyllabusCourseWeights
+import com.zoonk.api.models.PathSyllabusSubject
 
 /**
  * The Plan's structure (main's `SyllabusSection`): an exam's subjects or the plan's modules, grouped
@@ -48,16 +43,17 @@ import com.zoonk.api.models.SyllabusSubject
  */
 @Composable
 fun PlanSyllabusSection(
-    syllabus: Syllabus,
+    syllabus: PathSyllabus,
     onOpenSubject: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == Syllabus.Kind.MODULES)
+    val groups = groupSubjects(syllabus.subjects, modules = syllabus.kind == PathSyllabus.Kind.MODULES)
     val exam = syllabus.isExam
     val extraLabel = optionalStudyLabel(syllabus.hasNotice == true, syllabus.examDocument)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val questions = maxWidth >= QUESTIONS_FROM
+        val stackNote = LocalDensity.current.fontScale > 1.3f && maxWidth < 512.dp
+        val questions = maxWidth >= QUESTIONS_FROM && !stackNote
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
 
         Column {
@@ -80,6 +76,7 @@ fun PlanSyllabusSection(
                         subject = subject,
                         alsoIn = alsoInLine(syllabus.sharedExams, subject.sharedWith),
                         questions = questions,
+                        stackNote = stackNote,
                         barWidth = barWidth,
                         module = !exam,
                         onClick = { onOpenSubject(subject.key) },
@@ -102,9 +99,10 @@ fun PlanSyllabusSection(
 
 @Composable
 private fun SubjectRow(
-    subject: SyllabusSubject,
+    subject: PathSyllabusSubject,
     alsoIn: String?,
     questions: Boolean,
+    stackNote: Boolean,
     barWidth: Dp,
     module: Boolean,
     onClick: () -> Unit,
@@ -114,7 +112,7 @@ private fun SubjectRow(
     val bar = if (notPlanned || subject.isExtra) null else subject.bar
     val share = bar?.share ?: subject.preparation
     val locale = currentLocale()
-    val progressText = if (subject.isExtra) "" else share?.let { formatProgressShare(it, locale) }.orEmpty()
+    val progressText = share?.takeUnless { subject.isExtra }?.let { formatProgressShare(it, locale) }
     val questionCount = subject.questions?.takeIf { it > 0 }?.toInt()
 
     val name: @Composable (Modifier) -> Unit = { nameModifier ->
@@ -126,32 +124,16 @@ private fun SubjectRow(
             if (alsoIn != null) {
                 Text(alsoIn, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            LeftOutTopicsLine(subject.leftOut.size)
         }
     }
-    val progress: @Composable (Modifier) -> Unit = { progressModifier ->
+    val note =
         when {
-            bar != null -> {
-                CoverageBar(studied = bar.studied, known = bar.known, modifier = progressModifier)
-            }
-
-            notPlanned -> {
-                val reason = planOutsideReason(subject.notPlannedReason, module)
-                DashedTrack(progressModifier.semantics { contentDescription = reason })
-            }
-
-            else -> {
-                Text(
-                    lessonsDoneText(subject),
-                    progressModifier,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            subject.notPlannedReason == PathSyllabusSubject.NotPlannedReason.SKIPPED -> stringResource(R.string.plan_outside_skipped_base)
+            notPlanned -> planOutsideReason(subject.notPlannedReason?.value, module)
+            subject.isExtra -> lessonsDoneText(subject)
+            else -> null
         }
-    }
 
-    // Main's one line a subject: its name, then its bar, so the bars sort the subjects by eye.
     ListRow(
         headline = {
             Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP), verticalAlignment = Alignment.CenterVertically) {
@@ -166,47 +148,66 @@ private fun SubjectRow(
                         maxLines = 1,
                     )
                 }
-                progress(Modifier.width(barWidth))
+                if (bar != null) {
+                    CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.width(barWidth))
+                } else if (note != null && !stackNote) {
+                    val space = if (progressText == null) SHARE_WIDTH + 12.dp else 0.dp
+                    Text(
+                        note,
+                        if (questions) {
+                            Modifier.widthIn(min = barWidth + space, max = barWidth + space + 48.dp)
+                        } else {
+                            Modifier.widthIn(
+                                max =
+                                    barWidth + 24.dp,
+                            )
+                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         },
         onClick = onClick,
-        meta = {
-            Text(
-                text = progressText,
-                modifier = Modifier.widthIn(min = SHARE_WIDTH),
-                color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                style = factsStyle(),
-                textAlign = layoutEnd(),
-            )
-        },
+        supporting = if (note != null && stackNote) ({ Text(note) }) else null,
+        meta =
+            progressText?.let {
+                {
+                    Text(
+                        text = it,
+                        modifier = Modifier.widthIn(min = SHARE_WIDTH),
+                        color = if (notPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                        style = factsStyle(),
+                        textAlign = layoutEnd(),
+                    )
+                }
+            },
     )
 }
 
-/** Main's track for a subject the plan leaves out: empty and dashed, as the phases the time can't reach are. */
-@Composable
-private fun DashedTrack(modifier: Modifier) {
-    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = DASHED_ALPHA)
-    Box(modifier.height(TRACK_HEIGHT).dashedBorder(1.dp, ink, CircleShape))
-}
-
-private const val DASHED_ALPHA = 0.35f
-private val TRACK_HEIGHT = 6.dp
-
 /** Optional study isn't on the exam, so its row counts the lessons done instead of a readiness share. */
 @Composable
-private fun lessonsDoneText(subject: SyllabusSubject): String {
+private fun lessonsDoneText(subject: PathSyllabusSubject): String {
     val total = subject.lessonsTotal.toInt()
     return pluralStringResource(R.plurals.plan_lessons_of, total, subject.lessonsDone.toInt(), total)
 }
 
 @Composable
 private fun QuestionsSourceNote(
-    syllabus: Syllabus,
+    syllabus: PathSyllabus,
     modifier: Modifier = Modifier,
 ) {
     val source = syllabus.questionsSource ?: return
-    val publisher = sourceHost(source.url)
-    val edition = source.edition
+    SectionNote(questionsSource(source.edition, source.url), modifier)
+}
+
+/** Main's `QuestionsSourceText`: where an exam's questions per subject were counted, its site a link. */
+@Composable
+fun questionsSource(
+    edition: String?,
+    url: String,
+): AnnotatedString {
+    val publisher = sourceHost(url)
     val sentence =
         if (edition != null) {
             stringResource(R.string.goalcontent_questions_source_edition, edition, publisher)
@@ -214,14 +215,14 @@ private fun QuestionsSourceNote(
             stringResource(R.string.goalcontent_questions_source_latest, publisher)
         }
 
-    SectionNote(annotate(sentence, publisher to LinkTarget(source.url)), modifier)
+    return annotate(sentence, publisher to LinkTarget(url))
 }
 
 /** How the learner's course weighs the exam's parts, which the plan's time follows. */
 @Composable
 private fun CourseWeightsNote(
-    subjects: List<SyllabusSubject>,
-    weights: SyllabusCourseWeights?,
+    subjects: List<PathSyllabusSubject>,
+    weights: PathSyllabusCourseWeights?,
     modifier: Modifier = Modifier,
 ) {
     val source = weights?.source ?: return
@@ -265,7 +266,6 @@ internal fun planOutsideReason(
             "pastBasics" -> R.string.plan_outside_past_basics
             "skippedBase" -> R.string.plan_outside_skipped_base
             "missing" -> R.string.plan_outside_not_ready
-            "time" -> R.string.plan_outside_others_first
             else -> R.string.plan_not_in_your_plan
         },
     )

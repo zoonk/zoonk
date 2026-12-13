@@ -4,6 +4,7 @@ import { ContentWords } from "@/components/content-words";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { ProvenanceFields } from "@/components/provenance";
 import { type AdminItem } from "@/data/items/get-item";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
 import Link from "next/link";
@@ -40,7 +41,9 @@ export function ItemQuestion({ item }: { item: AdminItem }) {
   );
 }
 
-export function ItemAbout({ item }: { item: AdminItem }) {
+export async function ItemAbout({ item }: { item: AdminItem }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminSection title="About">
       <DetailFields>
@@ -50,13 +53,15 @@ export function ItemAbout({ item }: { item: AdminItem }) {
           </Link>
         </DetailField>
         <DetailField label="Difficulty">{describeDifficulty(item.difficulty)}</DetailField>
-        <DetailField label="Written">{formatDate(item.createdAt)}</DetailField>
+        <DetailField label="Written">{formatDate(item.createdAt, { timeZone })}</DetailField>
       </DetailFields>
     </AdminSection>
   );
 }
 
-export function ItemDetails({ item }: { item: AdminItem }) {
+export async function ItemDetails({ item }: { item: AdminItem }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminSection title="Details">
       <DetailFields>
@@ -74,7 +79,7 @@ export function ItemDetails({ item }: { item: AdminItem }) {
         <DetailField label="Tells learners apart">
           {item.discrimination === null ? null : formatCalibration(item.discrimination)}
         </DetailField>
-        <DetailField label="Updated">{formatDateTime(item.updatedAt)}</DetailField>
+        <DetailField label="Updated">{formatDateTime(item.updatedAt, { timeZone })}</DetailField>
       </DetailFields>
     </AdminSection>
   );

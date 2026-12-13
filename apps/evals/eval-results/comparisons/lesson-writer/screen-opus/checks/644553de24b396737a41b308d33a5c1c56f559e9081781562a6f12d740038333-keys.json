@@ -1,12 +1,3 @@
-{
-  "caseId": "en-pea-crosses-chance",
-  "costUsd": 0.09698399999999999,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[2]\",\"keyedAnswer\":\"1 in 2\",\"kind\":\"factualError\",\"workedAnswer\":\"The share is correct, but the feedback says the purple parent decides the color only half the time. The white parent always passes p, so the purple parent’s allele determines the color every time: P gives purple (Pp), and p gives white (pp). It passes p half the time.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5a632fae9bd32208cd9fa9de150aef81d3369a68546efdc0fa0e4ab23afdb2dc
+size 569

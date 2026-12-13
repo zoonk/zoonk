@@ -111,11 +111,11 @@ export const pedroStocks: SeedLearner = {
   brainPower: 420,
   email: "v2-stocks@zoonk.test",
   goal: {
+    activityTime: "16:00",
     course: stockMarketCourse,
     createdDay: -6,
-    dailyMinutes: 15,
     details: {
-      answered: ["purpose", "targetDate", "level", "buddy", "placement", "schedule"],
+      answered: ["purpose", "targetDate", "level", "buddy", "placement"],
       purpose: "overview",
       reason: t(
         "I want to learn how to invest my first paycheck",
@@ -146,7 +146,6 @@ export const pedroStocks: SeedLearner = {
       "I want to understand how the stock market works",
       "quero entender como funciona a bolsa de valores",
     ),
-    studyTime: "16:00",
     title: t("Understand the stock market", "Entender a bolsa de valores"),
     warmUp: [
       {

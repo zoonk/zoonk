@@ -24,7 +24,7 @@
     <string name="savedlessons_saved_named">Salvata %1$s</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Rimuovi dai salvati</string>
-    <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
+    <!-- On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
     <string name="savedlessons_empty">Tocca il segnalibro in una lezione qualsiasi.</string>
     <string name="savedlessons_no_longer_available">Non più disponibili</string>
     <!-- [unsave] Remove a mind map or lesson from the learner’s saved items. -->

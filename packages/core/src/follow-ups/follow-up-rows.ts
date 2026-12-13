@@ -1,6 +1,6 @@
 import "server-only";
 import { type FollowUp as FollowUpRow, prisma } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { type OwedFollowUp, followUpSchema } from "./follow-up-contract";
@@ -9,7 +9,7 @@ const BATCH = 50;
 const OLD_AFTER_MS = 900_000;
 const SWEPT_LEARNERS = 1000;
 
-/** A row whose input no longer parses can never run, so it's logged and dropped. */
+/** A row whose input no longer parses can never run, so it's reported and dropped. */
 async function readRow(row: FollowUpRow): Promise<OwedFollowUp | null> {
   const parsed = followUpSchema.safeParse({ input: row.input, kind: row.kind });
 
@@ -17,7 +17,12 @@ async function readRow(row: FollowUpRow): Promise<OwedFollowUp | null> {
     return { ...parsed.data, id: row.id, key: row.key, revision: row.revision, userId: row.userId };
   }
 
-  logError(`Dropped follow-up ${row.id}, whose input no longer reads.`, parsed.error);
+  reportFailure("Dropped a follow-up whose input no longer reads", {
+    error: parsed.error,
+    key: row.kind,
+    tags: { "follow-up.id": row.id },
+  });
+
   await prisma.followUp.deleteMany({ where: { id: row.id } });
   return null;
 }

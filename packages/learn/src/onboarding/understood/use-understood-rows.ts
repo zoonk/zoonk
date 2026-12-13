@@ -43,8 +43,7 @@ export type EditableField =
       kind: "text";
       key: "institution" | "reason" | "role" | "targetCourse" | "targetPosition" | "targetScore";
     }
-  | { kind: "text"; key: "displayName" }
-  | { kind: "time"; key: "studyTime" };
+  | { kind: "text"; key: "displayName" };
 
 export type UnderstoodRow = {
   /** For an `aim` row, the aims it can change to. */
@@ -64,6 +63,7 @@ export type UnderstoodRow = {
   id: string;
   label: string;
   note?: string;
+  warning?: boolean;
   source?: { title: string | null; url: string } | null;
   suggestedDate?: string;
   value: string;
@@ -264,6 +264,7 @@ export function useDetailRows() {
 
 export function useUnderstoodRows(timeZone: string) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const dateRow = useDateRow(timeZone);
   const languageRows = useLanguageRows();
   const detailRows = useDetailRows();
@@ -291,6 +292,14 @@ export function useUnderstoodRows(timeZone: string) {
     regionChoices: readonly RegionChoice[];
   }): UnderstoodRow[] => {
     const levelNote = readText(draft.details, "levelNote");
+    const subjects = draft.details?.examSubjects;
+
+    const names =
+      draft.kind === "exam" && Array.isArray(subjects)
+        ? subjects.filter(
+            (subject): subject is string => typeof subject === "string" && Boolean(subject.trim()),
+          )
+        : [];
 
     const rows: (UnderstoodRow | null | false)[] = [
       {
@@ -298,6 +307,11 @@ export function useUnderstoodRows(timeZone: string) {
         id: "displayName",
         label: t("Goal"),
         value: draft.displayName ?? "",
+      },
+      names.some((value) => !isSaidInTitle({ title: draft.displayName ?? "", value })) && {
+        id: "examSubjects",
+        label: t("Subjects"),
+        value: new Intl.ListFormat(locale, { type: "unit" }).format(names),
       },
       dateRow({ draft, examDates }),
       ...languageRows({ countryAsked, draft, regionChoices, scriptChoices }),

@@ -35,4 +35,4 @@ async function createToolChoice(
   return NextResponse.json({ change: result.change, status: result.status });
 }
 
-export const POST = withApiErrorBoundary(createToolChoice);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/tool-choices", createToolChoice);

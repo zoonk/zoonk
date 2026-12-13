@@ -3,9 +3,12 @@ import { type Finding } from "./checks.mts";
 import { focusReturned, readPanel } from "./keys-probe.mts";
 import { OVERLAYS, OVERLAY_SELECTOR } from "./overlays.mts";
 
-/** Whatever floats over the page and closes on Esc: a shared overlay, a dialog, a menu or a list box. */
+/**
+ * Whatever floats over the page and closes on Esc: a shared overlay, a dialog (a native `<dialog>`
+ * has the role without the attribute), a menu or a list box.
+ */
 export const OVERLAY =
-  `${OVERLAY_SELECTOR}, [role=dialog], [role=alertdialog], [role=menu], [role=listbox]`
+  `${OVERLAY_SELECTOR}, dialog[open], [role=dialog], [role=alertdialog], [role=menu], [role=listbox]`
     .split(", ")
     .map((selector) => `${selector}:visible`)
     .join(", ");

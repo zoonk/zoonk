@@ -1,11 +1,12 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
+import { stdinText } from "./program-input";
 import { PROGRAM_LANGUAGES, type SandboxLanguage } from "./program-languages";
 import { MAX_PROGRAM_OUTPUT_LENGTH } from "./program-limits";
 import { type CodeRunPhase, type CodeRunResult } from "./sandbox-contract";
 import { type ProgramSandbox } from "./sandbox-driver";
 import { SANDBOX_TOOLCHAINS, compileSeconds, runSeconds } from "./sandbox-languages";
-import { SANDBOX_STAGING_DIR, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
+import { SANDBOX_STAGING_DIR, SANDBOX_STDIN_FILE, SANDBOX_WRAPPER_PATH } from "./sandbox-wrapper";
 
 type Phase = (phase: CodeRunPhase) => void;
 type CommandPhase = "compile" | "run";
@@ -18,8 +19,9 @@ const WRAPPER_FAILED = 125;
 const SIGNAL_KILLED = 137;
 
 const ERROR_LABEL = /^(?:error|warning)(?:\[\w+\]| \w+)?:\s*/iu;
-const TRAILING_PROJECT = /\s+\[[^\]]+\]$/u;
 const SANDBOX_WORK_DIRECTORY = /\/var\/tmp\/zoonk-code\/[a-f\d-]{36}\//gu;
+/** F#'s `--flaterrors` joins a diagnostic's lines with this separator instead of a space. */
+const LINE_SEPARATOR = "\u001D";
 
 /**
  * The one line that names what went wrong, without the file and position the editor already
@@ -29,7 +31,7 @@ const SANDBOX_WORK_DIRECTORY = /\/var\/tmp\/zoonk-code\/[a-f\d-]{36}\//gu;
 function errorMessage(errorLine: RegExp, errorOutput: string) {
   const lines = errorOutput
     .split("\n")
-    .map((text) => text.trim())
+    .map((text) => text.replaceAll(LINE_SEPARATOR, " ").replaceAll(/\s+/gu, " ").trim())
     // Go heads its diagnostics with the package being built ("# command-line-arguments").
     .filter((text) => text && !text.startsWith("#"));
 
@@ -43,7 +45,7 @@ function errorMessage(errorLine: RegExp, errorOutput: string) {
   const afterPosition = position ? named.slice(position.index + position[0].length) : named;
   const text = afterPosition.replace(/^[\s\d,:)]*/u, "") || named;
 
-  return text.replace(ERROR_LABEL, "").replace(TRAILING_PROJECT, "") || named;
+  return text.replace(ERROR_LABEL, "") || named;
 }
 
 export function sandboxRunError(language: SandboxLanguage, errorOutput: string) {
@@ -152,12 +154,14 @@ function sandboxCommand(sandbox: ProgramSandbox, args: string[]) {
 
 export async function executeSandboxProgram({
   code,
+  input = [],
   language,
   onPhase,
   runId,
   sandbox,
 }: {
   code: string;
+  input?: readonly string[];
   language: SandboxLanguage;
   onPhase?: Phase;
   runId: string;
@@ -168,12 +172,13 @@ export async function executeSandboxProgram({
   const files = Object.entries({ ...toolchain.files, [fileName]: code });
 
   const executed = await safeAsync(async () => {
-    await sandbox.write(
-      files.map(([name, content]) => ({
+    await sandbox.write([
+      ...files.map(([name, content]) => ({
         content,
         path: `${SANDBOX_STAGING_DIR}/${runId}/${name}`,
       })),
-    );
+      { content: stdinText(input), path: `${SANDBOX_STAGING_DIR}/${runId}/${SANDBOX_STDIN_FILE}` },
+    ]);
 
     if ((await sandboxCommand(sandbox, ["prepare", runId, ...files.map(([name]) => name)])) !== 0) {
       throw new Error("Program sandbox could not prepare the working directory");

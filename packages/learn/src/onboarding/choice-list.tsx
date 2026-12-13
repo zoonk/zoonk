@@ -274,6 +274,7 @@ export function CheckList<Value extends string>({
   numberKeys = true,
   onChange,
   readOnly = false,
+  toggle,
   value,
 }: {
   choices: Choice<Value>[];
@@ -282,17 +283,33 @@ export function CheckList<Value extends string>({
   numberKeys?: boolean;
   onChange: (value: Value[]) => void;
   readOnly?: boolean;
+  /** The list a tap on `choice` leaves, or null while it can't be picked; without it, a tap ticks or unticks it within `max`. */
+  toggle?: (value: readonly Value[], choice: Value) => Value[] | null;
   value: readonly Value[];
 }) {
   const isFull = max !== undefined && value.length >= max;
-  const isOff = (choice: Choice<Value>) => readOnly || (!value.includes(choice.value) && isFull);
 
-  const toggle = (choice: Choice<Value>) =>
-    onChange(
-      value.includes(choice.value)
-        ? value.filter((item) => item !== choice.value)
-        : [...value, choice.value],
-    );
+  const next = (choice: Choice<Value>): Value[] | null => {
+    if (toggle) {
+      return toggle(value, choice.value);
+    }
+
+    if (value.includes(choice.value)) {
+      return value.filter((item) => item !== choice.value);
+    }
+
+    return isFull ? null : [...value, choice.value];
+  };
+
+  const isOff = (choice: Choice<Value>) => readOnly || next(choice) === null;
+
+  const pick = (choice: Choice<Value>) => {
+    const changed = next(choice);
+
+    if (changed) {
+      onChange(changed);
+    }
+  };
 
   useNumberKeys({
     count: choices.length,
@@ -304,7 +321,7 @@ export function CheckList<Value extends string>({
         return false;
       }
 
-      toggle(choice);
+      pick(choice);
     },
   });
 
@@ -329,7 +346,7 @@ export function CheckList<Value extends string>({
               checked={isPicked}
               className={cn("self-center", CHOICE_MARK_LINE_CLASS)}
               disabled={isDisabled}
-              onCheckedChange={() => toggle(choice)}
+              onCheckedChange={() => pick(choice)}
             />
           </label>
         );

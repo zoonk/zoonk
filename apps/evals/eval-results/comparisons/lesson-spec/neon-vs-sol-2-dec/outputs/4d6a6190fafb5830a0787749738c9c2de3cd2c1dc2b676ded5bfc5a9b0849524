@@ -1,12 +1,3 @@
-
-      - MUST be in US English, for one learner who sells handmade candles online
-      - The costs of one candle come from the learner's own shop (wax, wick, jar, fragrance, the marketplace's fee) with numbers that add up
-      - Margin is explained as a share of the price, and a check plans the trap of confusing markup with margin (adding 40% to the cost doesn't leave a 40% margin); every calculation in a brief is right
-      - Where numbers need comparing, a table, a chart or a template to explore (a formula with sliders for cost and margin) shows them, never a picture: the lesson is private
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:4d6a6190fafb5830a0787749738c9c2de3cd2c1dc2b676ded5bfc5a9b0849524
+size 1081

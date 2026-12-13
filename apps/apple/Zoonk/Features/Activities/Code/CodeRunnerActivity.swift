@@ -18,10 +18,14 @@ struct CodeRunnerFields: Decodable, Sendable {
   let editableLines: [Int]
   let expectedOutput: String
   let fileName: String?
+  private let input: [String]?
   let language: String
   let mistakes: [Mistake]
   let solution: String
   let starterCode: String
+
+  /// The lines the program reads, one per typed line; most programs read none.
+  var inputLines: [String] { input ?? [] }
 
   static func grade(_ content: ActivityStepContent, _ answer: ActivityAnswer) -> Bool {
     guard let fields = try? content.fields(as: Self.self), let output = answer.output else {
@@ -146,6 +150,9 @@ private struct CodeRunnerCanvas: View {
   @ActivityState("edits") private var edits: [Int: EditorSource] = [:]
   @ActivityState private var run: CodeProgramRun?
   @ActivityState("showsWorkingCode") private var showsWorkingCode = false
+  /// The learner's own input, as typed; nil while it's the activity's.
+  @ActivityState("input") private var inputText: String? = nil
+  @FocusState private var isEditingInput: Bool
   /// The run in progress; a result for any other run is dropped.
   @State private var activeRun: UUID?
   @State private var runPhase = CodeRunPhase.starting
@@ -204,6 +211,22 @@ private struct CodeRunnerCanvas: View {
 
   private var isStale: Bool { editorRun.isStale }
 
+  /// The lines the field holds.
+  private var typedInput: [String] {
+    inputText.map(ProgramInput.lines) ?? fields.inputLines
+  }
+
+  /// What the program reads: once checked, the activity's, which the answer ran on.
+  private var input: [String] {
+    isChecked ? fields.inputLines : ProgramInput.runLines(typedInput, activity: fields.inputLines)
+  }
+
+  /// The server grades only a run on the activity's input, so a run on the learner's own shows
+  /// what it printed and answers nothing.
+  private var isOwnInput: Bool {
+    !EditorSource.sameInput(input, fields.inputLines)
+  }
+
   private var matches: Bool {
     run.map { CodeRunnerFields.sameOutput($0.output, fields.expectedOutput) } ?? false
   }
@@ -216,7 +239,7 @@ private struct CodeRunnerCanvas: View {
   /// A miss keeps its hint after the check, since the output it describes stays on screen; the
   /// marks on the output go, as main's do.
   private var showsRunFeedback: Bool {
-    run?.stop == .done && !matches && !isStale && !isExploring
+    run?.stop == .done && !matches && !isStale && !isExploring && !isOwnInput
   }
 
   private var refusal: HelpLimit? {
@@ -265,11 +288,21 @@ private struct CodeRunnerCanvas: View {
     VStack(alignment: .leading, spacing: 12) {
       codePanel
 
+      if !fields.inputLines.isEmpty {
+        ProgramInputField(
+          text: Binding(
+            get: { (isChecked ? nil : inputText) ?? ProgramInput.text(fields.inputLines) },
+            set: { editInput($0) }),
+          isEditable: !isChecked, canReset: !isChecked && isOwnInput, isFocused: $isEditingInput,
+          reset: { editInput(nil) })
+      }
+
       runControls(refusal: isRefusalLifted ? nil : refusal)
 
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,
-        language: language, isStale: isStale, isRunning: activeRun != nil, matches: matches,
+        language: language, isStale: isStale, isInputStale: editorRun.isInputStale,
+        isOwnInput: isOwnInput, isRunning: activeRun != nil, matches: matches,
         mistake: mistake, showsOutputDifference: showsRunFeedback && mistake == nil && !isChecked,
         status: phaseLine, problem: problem)
     }
@@ -361,7 +394,7 @@ private struct CodeRunnerCanvas: View {
 
   private func runBar(limit: HelpLimit?) -> some View {
     // Start over stays once checked, unable, as Run does: the bar keeps its shape at the check.
-    let hasUndo = !edits.isEmpty || run != nil
+    let hasUndo = !edits.isEmpty || run != nil || isOwnInput
     let resetAction: (() -> Void)? = hasUndo ? { reset() } : nil
 
     return CodeRunBar(
@@ -489,7 +522,9 @@ private struct CodeRunnerCanvas: View {
     }
 
     editingLine = nil
+    isEditingInput = false
     edits = [:]
+    inputText = nil
     run = nil
     editorRun = EditorRun()
     if refusal == nil {
@@ -508,13 +543,26 @@ private struct CodeRunnerCanvas: View {
     context.complete(answer)
   }
 
+  /// Nil goes back to the activity's input. A field that writes back what it shows changes nothing,
+  /// and the activity's own lines typed again are the activity's input.
+  private func editInput(_ text: String?) {
+    let lines = text.map(ProgramInput.lines) ?? fields.inputLines
+
+    guard !isChecked, !EditorSource.sameInput(lines, typedInput) else {
+      return
+    }
+
+    inputText = EditorSource.sameInput(lines, fields.inputLines) ? nil : text
+    changed()
+  }
+
   private func changed() {
-    editorRun.edit(code)
+    editorRun.edit(code, input: input)
     settle()
   }
 
   private func settle() {
-    guard let run, !isStale, run.stop != .unavailable else {
+    guard let run, !isStale, run.stop != .unavailable, !isOwnInput else {
       context.setAnswer(nil)
       return
     }
@@ -529,14 +577,16 @@ private struct CodeRunnerCanvas: View {
 
     let id = UUID()
     let program = code
+    let programInput = input
     activeRun = id
     runPhase = .starting
     issue = nil
     // As on main, where Run takes focus from the code, the keyboard goes so the output shows.
     editingLine = nil
+    isEditingInput = false
 
     Task {
-      let outcome = await outcome(of: program, run: id)
+      let outcome = await outcome(of: program, input: programInput, run: id)
 
       guard activeRun == id else {
         return
@@ -546,7 +596,7 @@ private struct CodeRunnerCanvas: View {
 
       switch outcome {
       case .finished(let result):
-        show(result, ran: program)
+        show(result, ran: program, input: programInput)
       case .refused(let limit):
         issue = .refused(limit)
       case .offline:
@@ -561,14 +611,15 @@ private struct CodeRunnerCanvas: View {
     }
   }
 
-  private func outcome(of code: String, run id: UUID) async -> CodeRunOutcome? {
+  private func outcome(of code: String, input: [String], run id: UUID) async -> CodeRunOutcome? {
     if let runner {
-      return .finished(await runner.run(code))
+      return .finished(await runner.run(code, input: input))
     }
 
     let outcome = await codeRuns.run(
       CodeRuns.Request(
-        code: code, language: language.id, id: requests.id(for: code),
+        code: code, input: input, language: language.id,
+        id: requests.id(for: code, input: input),
         phase: { phase in
           if activeRun == id {
             runPhase = phase
@@ -588,9 +639,9 @@ private struct CodeRunnerCanvas: View {
     }
   }
 
-  private func show(_ result: CodeProgramRun, ran program: String) {
+  private func show(_ result: CodeProgramRun, ran program: String, input ran: [String]) {
     run = result
-    editorRun.show(ran: program, current: code)
+    editorRun.show(ran: program, input: ran, current: code, currentInput: input)
     // A worker a timeout ended reloads Pyodide on the next run, which can fail offline.
     if result.stop == .unavailable, language.interpreter == .python {
       runtime = .failed
@@ -606,6 +657,10 @@ private struct CodeRunnerOutput: View {
   let expectedOutput: String?
   let language: CodeRunnerLanguage
   let isStale: Bool
+  /// Stale only because the input changed.
+  let isInputStale: Bool
+  /// The run read the learner's own input, so its output is neither right nor wrong.
+  let isOwnInput: Bool
   /// A run answers the note that the code changed, which comes back only if the code changes again.
   let isRunning: Bool
   let matches: Bool
@@ -644,8 +699,17 @@ private struct CodeRunnerOutput: View {
 
       if run != nil, isStale, !isRunning {
         ActivityCaption(
+          isInputStale
+            ? Text(
+              "You changed the input. Run it again to see the new output.",
+              tableName: "ActivitiesCode")
+            : Text(
+              "You changed the code. Run it again to see the new output.",
+              tableName: "ActivitiesCode"))
+      } else if run != nil, !isStale, isOwnInput, expectedOutput != nil {
+        ActivityCaption(
           Text(
-            "You changed the code. Run it again to see the new output.",
+            "This output is for your input. Reset the input to check your answer.",
             tableName: "ActivitiesCode"))
       }
 
@@ -746,7 +810,7 @@ private struct CodeRunnerOutput: View {
         Text(Self.nothingPrinted)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-      } else if expectedOutput != nil && !isStale {
+      } else if expectedOutput != nil && !isStale && !isOwnInput {
         ProgramOutputText(text: displayOutput(run.output), underlineScalars: underline)
           .foregroundStyle(matches ? Color.successText : .destructiveText)
           .accessibilityValue(

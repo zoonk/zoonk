@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "missions_after_lessons": "8a546d2c9fa7679afc15e0f3038bc1a583e4da26db9c8c43e0d566ea38436a72",
   "missions_ask_buddy": "6aed88771cfc2eb5f36dfb30e6022fdb1aa78061da65d27b0806bd35c1f5c2c3",
   "missions_brain_power": "86997b83168b52a5096e6188ab9f26ec032565367c9795f849707ce2276e768b",
   "missions_brain_power_short": "a4505ea8bc990c69033f8cb3532dd215dc54aca08284f25037a161e9dd3f9771",
   "missions_call": "8830973c5ed65ba99f6b7f4514d1a55eaeed97ac3ec785a68d128f51947ce07b",
   "missions_challenge": "d48d6dde7a90a66bb42fa264842af8cd4c4d362633275d4059be5a2ff84572ea",
-  "missions_conversation": "b5d0391b0ba72af66be295f8f603fe0c37d18dd66674291776612f6d82088bbd",
-  "missions_done": "e1ee8e2d02b01f206fc1c87976b623d29dcec7f92b8375a3ecb01c1d4e8406ca",
+  "missions_done_of": "ce9316d89646e7d7b3e59b2ecf2f79753854c844305502dd5d661af38b3641ad",
   "missions_essay": "284aa09be1a06a112204e1c0d214a1e1cdf484be209042453172507fd78f056b",
   "missions_finish_chapter": "90c4e3bce1d58bec0ed4b412725d8a4549506dc4a3c4991daddb321c8d6add68",
   "missions_finish_chapter_named": "8a090d4195618fd48b1e82c5ed3b008418c3eb3f28742986a6229d38c2fa8a70",
@@ -34,7 +32,8 @@
 }
 -->
 <resources>
-    <string name="missions_done">Missionen abgeschlossen</string>
+    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
+    <string name="missions_done_of">%1$s von %2$s</string>
     <string name="missions_brain_power">Brain Power</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BP</string>
@@ -48,7 +47,6 @@
     <string name="missions_finish_chapter">Das Kapitel abschließen</string>
     <string name="missions_rematch">Noch einmal gegen den Trickser antreten</string>
     <string name="missions_challenge">Den Trickser besiegen</string>
-    <string name="missions_conversation">Gespräch führen</string>
     <string name="missions_mock">Probeprüfung ablegen</string>
     <string name="missions_essay">Schreiben üben</string>
     <!-- [action] A verb: a mission to practice. -->
@@ -59,7 +57,6 @@
     <string name="missions_ask_buddy">%1$s etwas fragen</string>
     <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">%1$s üben</string>
-    <string name="missions_after_lessons">Nach den heutigen Lektionen</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Zur heutigen Wiederholung gehen</string>
     <string name="missions_open_new_lesson">Zur heutigen neuen Lektion gehen</string>

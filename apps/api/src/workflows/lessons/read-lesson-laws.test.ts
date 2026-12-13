@@ -7,7 +7,8 @@ import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
-import { readLawLookup, recordLawLookup } from "@zoonk/core/library/sources/law-sources";
+import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-identity";
+import { readSourceLookup, recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -23,7 +24,7 @@ import { HookConflictError } from "workflow/errors";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
-import { lawSourceWorkflow } from "../research/law-source-workflow";
+import { sourceLookupWorkflow } from "../research/source-lookup-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 import { readLessonLaws } from "./read-lesson-laws";
 
@@ -63,7 +64,12 @@ function conflictOfInterestLaw(attrs: Partial<LessonLaw> = {}): LessonLaw {
 }
 
 function nameLaws(laws: LessonLaw[]) {
-  vi.mocked(generateLessonLaws).mockResolvedValue(taskResult({ laws }));
+  vi.mocked(generateLessonLaws).mockResolvedValue(taskResult({ guidelines: [], laws }));
+}
+
+function toLookup(law: LessonLaw): SourceToLookUp {
+  const { country, language, name, officialDomains, queries, searchTerms } = law;
+  return { issuer: country, kind: "law", language, name, officialDomains, queries, searchTerms };
 }
 
 function lawSource() {
@@ -113,7 +119,7 @@ describe(readLessonLaws, () => {
 
     const law = conflictOfInterestLaw();
     nameLaws([law]);
-    await recordLawLookup({ law, sourceId: source.id });
+    await recordSourceLookup({ source: toLookup(law), sourceId: source.id });
 
     await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
       status: "ready",
@@ -124,7 +130,7 @@ describe(readLessonLaws, () => {
     expect(decideLibraryIdentity).not.toHaveBeenCalled();
 
     expect(getStartMock().mock.calls.map(([workflow]) => workflow)).not.toContain(
-      lawSourceWorkflow,
+      sourceLookupWorkflow,
     );
 
     expect(writtenSources()).toStrictEqual([expect.stringContaining(ARTICLE_4)]);
@@ -138,7 +144,7 @@ describe(readLessonLaws, () => {
 
     const law = conflictOfInterestLaw();
     nameLaws([law]);
-    await recordLawLookup({ law, sourceId: source.id });
+    await recordSourceLookup({ source: toLookup(law), sourceId: source.id });
 
     await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
       status: "ready",
@@ -155,7 +161,7 @@ describe(readLessonLaws, () => {
     const lesson = await plannedLesson(recordedSpec.lessons[0] ?? {});
     const law = conflictOfInterestLaw();
     nameLaws([law]);
-    await recordLawLookup({ law, sourceId: null });
+    await recordSourceLookup({ source: toLookup(law), sourceId: null });
     vi.mocked(writeLessonDraft).mockRejectedValueOnce(new Error("Provider unavailable"));
 
     await expect(lessonContentWorkflow({ lessonId: lesson.id })).rejects.toThrow(
@@ -193,7 +199,7 @@ describe(readLessonLaws, () => {
     expect(generateLessonSpec).toHaveBeenCalledOnce();
 
     expect(getStartMock().mock.calls.map(([workflow]) => workflow)).not.toContain(
-      lawSourceWorkflow,
+      sourceLookupWorkflow,
     );
   });
 
@@ -209,9 +215,9 @@ describe(readLessonLaws, () => {
     const finished = new Set<string>();
 
     vi.mocked(generateLessonLaws)
-      .mockResolvedValueOnce(taskResult({ laws: [law] }))
+      .mockResolvedValueOnce(taskResult({ guidelines: [], laws: [law] }))
       .mockResolvedValueOnce(
-        taskResult({ laws: [{ ...law, name: ` ${law.name.toUpperCase()} ` }] }),
+        taskResult({ guidelines: [], laws: [{ ...law, name: ` ${law.name.toUpperCase()} ` }] }),
       );
 
     vi.mocked(findOfficialSources).mockResolvedValue(
@@ -275,11 +281,7 @@ describe(readLessonLaws, () => {
 
       const runId = `law-run-${holders.size}`;
       holders.set(token, runId);
-      const { country, language, name, officialDomains, queries, searchTerms } = law;
-
-      await lawSourceWorkflow({
-        law: { country, language, name, officialDomains, queries, searchTerms },
-      });
+      await sourceLookupWorkflow({ source: toLookup(law) });
 
       finished.add(runId);
 
@@ -292,7 +294,7 @@ describe(readLessonLaws, () => {
       ),
     );
 
-    const lookup = await readLawLookup(law);
+    const lookup = await readSourceLookup(toLookup(law));
 
     const links = await prisma.lessonSource.findMany({
       select: { articles: true, lessonId: true, sourceId: true },

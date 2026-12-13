@@ -35,7 +35,7 @@ import {
 } from "../onboarding-host";
 import { useOnboardingRail } from "../onboarding-rail";
 import { NoticeReading, useNoticeProgress, useNoticeTitle } from "./notice-reading";
-import { PlanBuilding, type PlanNext } from "./plan-building";
+import { PlanBuilding } from "./plan-building";
 import { PlanStartNoticeProvider } from "./plan-start-notice";
 import { WaitBackToQuiz, WaitBar, WaitLinkAction } from "./wait-parts";
 import { type PlanWaitScreen, type WaitStop } from "./wait-run";
@@ -52,7 +52,6 @@ type PlanWaitProps = {
   firstLesson: GenerationFirstLesson | null;
   lessonHref: (lessonId: string) => string;
   library: LibraryCourseLink | null;
-  next: PlanNext;
   notice?: Notice;
   readWarmUp: OnboardingActions["readWarmUp"];
   run: GenerationRun;
@@ -131,28 +130,18 @@ function PlanWaitBar({
   holding,
   lessonHref,
   library,
-  next,
   retry,
-}: Pick<PlanWaitProps, "firstLesson" | "lessonHref" | "library" | "next"> & {
+}: Pick<PlanWaitProps, "firstLesson" | "lessonHref" | "library"> & {
   holding: boolean;
   retry: (() => void) | null;
 }) {
   const t = useExtracted();
-  const { release, slotShown, view } = useWaitScreen();
+  const { release, slotShown } = useWaitScreen();
 
   if (holding) {
     return (
-      <WaitBar
-        // The progress view's heading already says it.
-        note={
-          next === "timeQuestion" && view === "quiz"
-            ? t("One last question, then you'll see it.")
-            : undefined
-        }
-      >
-        <OnboardingPrimaryButton onClick={release}>
-          {next === "plan" ? t("See plan") : t("Continue")}
-        </OnboardingPrimaryButton>
+      <WaitBar>
+        <OnboardingPrimaryButton onClick={release}>{t("See plan")}</OnboardingPrimaryButton>
       </WaitBar>
     );
   }
@@ -190,7 +179,6 @@ function PlanWaitPage({
   holding,
   lessonHref,
   library,
-  next,
   notice,
   run,
 }: Omit<PlanWaitProps, "children" | "notice" | "readWarmUp"> & {
@@ -215,7 +203,6 @@ function PlanWaitPage({
       {...notice}
       barHasMainAction={barHasMainAction}
       holding={holding}
-      next={next}
       since={since}
     />
   ) : (
@@ -224,7 +211,6 @@ function PlanWaitPage({
       buddy={buddy}
       firstLesson={firstLesson}
       holding={holding}
-      next={next}
       retryInBar={retry !== null}
       run={run}
       since={since}
@@ -262,7 +248,6 @@ function PlanWaitPage({
                 holding={holding}
                 lessonHref={lessonHref}
                 library={library}
-                next={next}
                 retry={retry}
               />
             }

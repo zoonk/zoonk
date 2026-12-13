@@ -76,9 +76,10 @@ export type ReadProductPagesParams = {
   analytics?: AiGenerationContext;
 };
 
+/** `learnerRelease` only when the learner named a release. */
 function chooseSchema({ hasRelease, known }: { hasRelease: boolean; known: boolean }) {
   if (!known) {
-    return newProductSchema;
+    return hasRelease ? newProductSchema : newProductSchema.omit({ learnerRelease: true });
   }
 
   return hasRelease ? learnerReleaseSchema : releasesSchema;

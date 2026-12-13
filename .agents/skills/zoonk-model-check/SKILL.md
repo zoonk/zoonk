@@ -9,11 +9,13 @@ A model check answers one question per task: should the challenger (a new model,
 
 ## 1. Triage: skip most tasks
 
-A new model is worth checking only where it could win. For each task, compare the challenger's tier and price with the incumbent's:
+Start from `pnpm --filter evals eval:audit`, which lists the choices whose evidence falls short: a chain model never run on its task, a missing family, a code-checked rival as good as the default for less. A choice like that stays wrong until someone reruns it, so settle the code-checked leads in every round (they cost cents), and the others whenever the round touches their task, never with judge scores. On every task you check, the incumbent's whole chain is in the field: the default and each fallback, at the reasoning it runs with.
 
-- Cheaper than the incumbent and not much weaker: check it, since a tie goes to the cheaper model.
-- Pricier: check it only for a task whose priorities put quality first and where the incumbent has known weaknesses.
-- Same price, same tier: check it only where its family has shown a strength the task needs.
+A new model is worth checking only where it could win. Judge its cost by what it spends per run on the task, never by its per-token price: a model at twice the price that writes half the tokens costs the same. `eval:run --saved` gives each model's cost per run; for a challenger with no runs yet, measure it on a few of the task's cases (`--limit 3`) before ruling a task out, unless its price is so far above the incumbent's that no token count could close the gap. Then:
+
+- Costs less per run than the incumbent and isn't much weaker: check it, since a tie goes to the cheaper model.
+- Costs more per run: check it only for a task whose priorities put quality first and where the incumbent has known weaknesses.
+- Costs about the same: check it only where its family has shown a strength the task needs, or where it is a newer version of a model in the task's chain, which wins a tie on speed or, failing that, on being newer.
 - A task whose output code fully checks (classifiers, extractors) needs only its code checks, never a reader.
 
 Write the list of tasks you'll check and the reason for each skip in your report.
@@ -48,7 +50,7 @@ Send to a verifier from another family only the observations that would change t
 
 The decision weighs quality against cost and latency by the task's `priorities` (in its `task.ts`): which criteria disqualify, which count toward the trade, and the trade the task accepts. What may decide, and what may not, is in `apps/evals/AGENTS.md`. When the outcome is insufficient evidence, the incumbent stays: say what evidence is missing and don't argue around it with scores or single reads.
 
-- Shared content (Library lessons, items, courses): before a switch, the owner reads the decisive cases blind. Write the page with `eval:comparison page`, show it in the thread, wait for their pasted result, then import it and reveal ([the owner's blind read](../../../apps/evals/running-evals.md#the-owners-blind-read)). Their blind read settles a case the readers left unresolved; a ruling they give afterward overrides it.
+- Shared content (Library lessons, items, courses): before a switch, the owner reads the decisive cases blind. Write the page with `eval:comparison page`, show it in the thread, wait for their pasted result (in a task, the PR holds the switch and the handoff asks for the read; it never moves to an issue), then import it and reveal ([the owner's blind read](../../../apps/evals/running-evals.md#the-owners-blind-read)). Their blind read settles a case the readers left unresolved; a ruling they give afterward overrides it.
 - Private content (one learner's own): take the cheaper variant on shown practical equivalence without waiting.
 
 The comment beside the production model cites the comparison.

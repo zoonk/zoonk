@@ -1,12 +1,3 @@
-{
-  "caseId": "en-es-a2-doctor",
-  "costUsd": 0.029040000000000003,
-  "name": "answer keys",
-  "passed": 11,
-  "problems": [
-    "{\"itemLocator\":\"sentences[3]\",\"keyedAnswer\":\"No tomo ningún medicamento\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"“Yo no tomo ningún medicamento” also means “I don't take any medicine.” The subject pronoun “yo” is optional, so it is valid here rather than a distractor.\"}"
-  ],
-  "run": 2,
-  "side": "incumbent",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1268a2b5b0c67e06d88833f6bf9e03f93be40e87fdbc68fec7b291eb77f81d74
+size 487

@@ -1,11 +1,3 @@
-{
-  "caseId": "en-antibiotic-doses-kidney-function",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 7,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2af06fd17d70539f0fb92d02f8aa0a7b1a6022d2c6b23fab911dd4b6ba2b82ce
+size 195

@@ -54,9 +54,9 @@ export const marketUpExplanation: SeedLesson = {
     {
       content: {
         exampleLineSlot: {
-          idea: t(
-            "Money the learner might invest for the long run",
-            "Um dinheiro que a pessoa talvez invista a longo prazo",
+          line: t(
+            "When friends split the whole dinner bill evenly, a change in the total changes your share, whichever dish it came from.",
+            "Quando os amigos dividem a conta inteira do jantar em partes iguais, uma mudança no total muda a sua parte, não importa de qual prato veio.",
           ),
         },
         text: t(

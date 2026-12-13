@@ -2,43 +2,13 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { QuietDisclosure } from "../_components/quiet-disclosure";
-import { type GoalDateKind } from "../plan/goal-date-kind";
-import { type ChangeOptions, type GoalDateMove, type PlanEffect } from "./change-names";
-import { usePlanChangeConsequence } from "./use-change-consequence";
-import { type ChangeRow, usePlanChangeRows } from "./use-change-rows";
-
-function ChangeRows({ rows }: { rows: readonly ChangeRow[] }) {
-  return (
-    <dl className="text-compact flex flex-col pt-1 leading-normal [&>div+div]:border-t [&>div:last-child]:pb-0">
-      {rows.map((row) => (
-        <div className="flex flex-col gap-0.5 py-2" key={row.key}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-            <dt>{row.label}</dt>
-            <dd className="font-mono tabular-nums">
-              {row.before && (
-                <>
-                  <span className="text-muted-foreground">{row.before}</span>
-                  <span aria-hidden="true" className="text-muted-foreground">
-                    {" → "}
-                  </span>
-                  <span className="sr-only">{", "}</span>
-                </>
-              )}
-              {row.after}
-            </dd>
-          </div>
-          {row.detail && <dd className="text-muted-foreground">{row.detail}</dd>}
-        </div>
-      ))}
-    </dl>
-  );
-}
+import { type ChangeEffect, useTopicNames } from "./change-names";
+import { useAudienceText } from "./use-audience-text";
 
 /**
- * A line in the consequence's place while a change is worked out, when it can't be, or when there
- * is none. It keeps the room of "All changes" under it, where an `action` such as "Try again"
- * goes, so what follows holds still when the changes arrive.
+ * A line in the effect's place while a change is worked out, when it can't be, or when there is
+ * none. It keeps the room of the topics' line under it, where an `action` such as "Try again" goes,
+ * so what follows holds still when the effect arrives.
  */
 export function PlanEffectNote({
   action,
@@ -52,41 +22,13 @@ export function PlanEffectNote({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-1.5", className)} data-slot="plan-change-effect">
+    <div className={cn("flex flex-col gap-1", className)} data-slot="plan-change-effect">
       <p aria-busy={busy || undefined} className="text-muted-foreground text-sm" role="status">
         {children}
       </p>
       <div className="text-compact flex h-lh leading-snug">{action}</div>
     </div>
   );
-}
-
-function namesAdded(effect: PlanEffect | null): boolean {
-  return (effect?.topicsAdded?.length ?? 0) + (effect?.outcomesAdded?.length ?? 0) > 0;
-}
-
-function useShownEffect({
-  effect,
-  options,
-  said,
-  summary,
-}: {
-  effect: PlanEffect | null;
-  options: ChangeOptions;
-  said?: "lessonsAdded";
-  summary: boolean;
-}) {
-  const found = usePlanChangeConsequence()(effect, options);
-  const repeatsTitle = said === "lessonsAdded" && found?.key === "added" && !namesAdded(effect);
-  const rows = usePlanChangeRows()(effect, options);
-  const stated = summary ? found : null;
-  const onlyRow = rows.length === 1 && rows[0]?.key === stated?.key;
-
-  return {
-    consequence: summary && !repeatsTitle ? found : null,
-    hasMore: rows.length > 0 && !(onlyRow && stated?.whole),
-    rows,
-  };
 }
 
 /** The learner accepted other numbers: the ones under this line are today's, to answer again. */
@@ -102,61 +44,66 @@ function RepricedLine({ changes }: { changes: boolean }) {
   );
 }
 
+function LessonCounts({ effect }: { effect: ChangeEffect }) {
+  const t = useExtracted();
+  const { lessonsAdded, lessonsRemoved } = effect;
+
+  return (
+    <p className="flex flex-wrap gap-x-4 font-mono text-sm tabular-nums">
+      {lessonsAdded > 0 && (
+        <span>
+          {t({
+            description: "Lessons a change adds to the learner's plan, as a signed count.",
+            message: "{count, plural, one {+# lesson} other {+# lessons}}",
+            values: { count: lessonsAdded },
+          })}
+        </span>
+      )}
+      {lessonsRemoved > 0 && (
+        <span>
+          {t({
+            description:
+              "Lessons a change takes out of the learner's plan, as a signed count with a minus sign.",
+            message: "{count, plural, one {−# lesson} other {−# lessons}}",
+            values: { count: lessonsRemoved },
+          })}
+        </span>
+      )}
+    </p>
+  );
+}
+
 /**
- * What a plan change does: the one consequence a learner would notice, and every other change
- * behind "All changes". In a suggestion it reads at the suggestion's own size, never above its title.
+ * What a plan change does: the lessons it adds and takes out, and the topics they're from.
+ * `summary={false}` where the screen's own words already count the lessons.
  */
 export function PlanEffectDiff({
-  byDate = true,
   className,
-  dateKind,
   effect,
-  goalDate,
   repriced = false,
-  said,
   summary = true,
 }: {
-  byDate?: boolean;
   className?: string;
-  dateKind?: GoalDateKind;
-  effect: PlanEffect | null;
-  goalDate?: GoalDateMove;
+  effect: ChangeEffect | null;
   repriced?: boolean;
-  /** What the screen's title already states, so the same count isn't said twice under it. */
-  said?: "lessonsAdded";
-  /** False where the screen's own sentence already says what matters most. */
   summary?: boolean;
 }) {
-  const t = useExtracted();
+  const topicNames = useTopicNames();
+  const audienceText = useAudienceText();
+  const topics = effect?.topics ?? [];
+  const moves = effect !== null && effect.lessonsAdded + effect.lessonsRemoved > 0;
 
-  const { consequence, hasMore, rows } = useShownEffect({
-    effect,
-    options: { byDate, dateKind, goalDate },
-    said,
-    summary,
-  });
-
-  if (!consequence && !hasMore && !repriced) {
+  if (!repriced && !effect?.audience && !moves) {
     return null;
   }
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)} data-slot="plan-change-effect">
+    <div className={cn("flex flex-col gap-1", className)} data-slot="plan-change-effect">
       {repriced && <RepricedLine changes={effect !== null} />}
-
-      {consequence && (
-        <p
-          className="in-data-[slot=suggestion-panel]:text-compact in-data-[slot=suggestion-sheet]:text-reading text-sm"
-          data-slot="plan-change-consequence"
-        >
-          {consequence.text}
-        </p>
-      )}
-
-      {hasMore && (
-        <QuietDisclosure label={t("All changes")}>
-          <ChangeRows rows={rows} />
-        </QuietDisclosure>
+      {effect?.audience && <p className="text-sm">{audienceText(effect.audience)}</p>}
+      {moves && !effect.audience && summary && <LessonCounts effect={effect} />}
+      {moves && !effect.audience && topics.length > 0 && (
+        <p className="text-muted-foreground text-compact leading-snug">{topicNames(topics)}</p>
       )}
     </div>
   );

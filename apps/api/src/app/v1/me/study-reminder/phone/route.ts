@@ -16,4 +16,4 @@ async function selectPhone(request: NextRequest) {
   return NextResponse.json({ reminder: result.reminder });
 }
 
-export const PUT = withApiErrorBoundary(selectPhone);
+export const PUT = withApiErrorBoundary("/v1/me/study-reminder/phone", selectPhone);

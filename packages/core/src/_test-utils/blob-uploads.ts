@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type PutBlobResult, put } from "@vercel/blob";
+import { type GetBlobResult, type PutBlobResult, get, put } from "@vercel/blob";
 import { vi } from "vitest";
 
 export function storedAt({ pathname, url }: { pathname: string; url: string }): PutBlobResult {
@@ -27,4 +27,54 @@ export function serveStoredFile(file: { data: Uint8Array; mediaType: string }) {
 
   vi.stubGlobal("fetch", read);
   return read;
+}
+
+function toGetResult({
+  bytes,
+  contentType,
+  pathname,
+}: {
+  bytes: Uint8Array;
+  contentType: string;
+  pathname: string;
+}): GetBlobResult {
+  return {
+    blob: {
+      cacheControl: "",
+      contentDisposition: "inline",
+      contentType,
+      downloadUrl: pathname,
+      etag: "",
+      pathname,
+      size: bytes.byteLength,
+      uploadedAt: new Date(),
+      url: pathname,
+    },
+    // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment -- @vercel/blob types it with undici 6's Headers, which the workspace doesn't install; nothing reads it.
+    headers: new Headers(),
+    statusCode: 200,
+    stream: new Blob([new Uint8Array(bytes)]).stream(),
+  };
+}
+
+export function keepPrivateBlobsInMemory(
+  seeded: Record<string, { bytes: Uint8Array; contentType: string }> = {},
+) {
+  vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+  const blobs = new Map(Object.entries(seeded));
+
+  vi.mocked(put).mockImplementation(async (pathname, body, options) => {
+    if (!Buffer.isBuffer(body)) {
+      throw new TypeError("The in-memory store keeps only buffers.");
+    }
+
+    blobs.set(pathname, { bytes: new Uint8Array(body), contentType: options?.contentType ?? "" });
+
+    return storedAt({ pathname, url: pathname });
+  });
+
+  vi.mocked(get).mockImplementation(async (pathname) => {
+    const blob = blobs.get(pathname);
+    return blob ? toGetResult({ ...blob, pathname }) : null;
+  });
 }

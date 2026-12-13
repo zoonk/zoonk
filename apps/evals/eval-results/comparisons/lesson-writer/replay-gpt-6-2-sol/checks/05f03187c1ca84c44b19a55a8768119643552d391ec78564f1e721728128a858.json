@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-patrimonio-liquido-dense-brief",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 7,
-  "problems": [
-    "Screen 7: Asks the question of screen 4 again with other numbers or names. Keep this screen's idea but ask something new about it: the reverse question, a harder case, a mistake to spot or a decision in a real situation."
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:90317377cd862d7d50760d42b8d04f8b370b4f539835d8a51fd14848202e0bc4
+size 405

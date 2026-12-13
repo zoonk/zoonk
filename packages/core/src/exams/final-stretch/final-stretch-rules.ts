@@ -1,6 +1,4 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { daysBetween, fromIsoDate } from "../../plans/planner/plan-calendar";
-import { type PlanPhase } from "../../plans/planner/plan-state";
 
 export const EXAM_STAGES = [
   "preparing",
@@ -37,60 +35,44 @@ export function getDaysToExam({
   targetDate: Date | null;
   today: Date;
 }): number | null {
-  return targetDate ? daysBetween(today, targetDate) : null;
+  return targetDate ? Math.round((targetDate.getTime() - today.getTime()) / MS_PER_DAY) : null;
 }
 
-export function getFinalStretchStart(phases: readonly PlanPhase[]): Date | null {
-  const start = phases.find((phase) => phase.kind === "finalStretch")?.startDate;
-  return start ? fromIsoDate(start) : null;
-}
-
-export function isInFinalStretch({
-  finalStretchStart,
-  targetDate,
-  today,
-}: {
-  finalStretchStart: Date | null;
-  targetDate: Date | null;
-  today: Date;
-}): boolean {
-  return (
-    finalStretchStart !== null &&
-    targetDate !== null &&
-    finalStretchStart <= today &&
-    today <= targetDate
-  );
-}
+/** An exam's last days, when what comes next gives way to practice in its real conditions. */
+export const FINAL_STRETCH_DAYS = 30;
 
 function getPreparationStage({
-  finalStretchStart,
+  examDate,
   now,
 }: {
-  finalStretchStart: Date | null;
+  examDate: number | undefined;
   now: number;
 }): ExamStage {
-  return finalStretchStart !== null && finalStretchStart.getTime() <= now
+  const daysLeft = examDate === undefined ? null : Math.round((examDate - now) / MS_PER_DAY);
+
+  return daysLeft !== null && daysLeft >= 0 && daysLeft <= FINAL_STRETCH_DAYS
     ? "finalStretch"
     : "preparing";
 }
 
-/** Only confirmed days make it the exam's eve, day or aftermath; with none, preparation goes on. */
+/** The exam stage follows the confirmed dates or the estimated date when unconfirmed. */
 export function getExamStage({
+  examDate = null,
   examDays,
-  finalStretchStart = null,
   today,
 }: {
+  examDate?: Date | null;
   examDays: readonly Date[];
-  finalStretchStart?: Date | null;
   today: Date;
 }): ExamStage {
   const days = examDays.map((day) => day.getTime()).toSorted((a, b) => a - b);
   const first = days[0];
   const last = days.at(-1);
   const now = today.getTime();
+  const preparation = { examDate: first ?? examDate?.getTime(), now };
 
   if (first === undefined || last === undefined) {
-    return getPreparationStage({ finalStretchStart, now });
+    return getPreparationStage(preparation);
   }
 
   if (now > last) {
@@ -107,5 +89,5 @@ export function getExamStage({
     return "dayBefore";
   }
 
-  return getPreparationStage({ finalStretchStart, now });
+  return getPreparationStage({ ...preparation, examDate: days.find((day) => day > now) });
 }

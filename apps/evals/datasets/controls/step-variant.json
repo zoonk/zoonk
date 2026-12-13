@@ -1,0 +1,26 @@
+{
+  "pairs": [
+    {
+      "input": {
+        "key": "Spreadsheet (Google Sheets or Excel)",
+        "language": "en",
+        "lessonTitle": "The mean",
+        "level": "beginner",
+        "screen": {
+          "content": {
+            "text": "The **mean** is the typical value: add all the values and divide by how many there are. Quiz scores of 80, 90, 75, 95 and 85 add up to 425, and 425 ÷ 5 = 85.",
+            "title": "Add, then divide"
+          },
+          "kind": "explanation"
+        }
+      },
+      "expectations": "US English. Shows the mean the way it is done in a spreadsheet: the AVERAGE function over a range, which works the same in Google Sheets and Excel, and what it returns for these scores (85). Still says the mean adds the values and divides by how many there are, with the same five scores.",
+      "clean": "{\n  \"kind\": \"explanation\",\n  \"title\": \"Find the mean in a spreadsheet\",\n  \"text\": \"The **mean** is the typical value: add all the values and divide by how many there are. In Excel or Google Sheets, put quiz scores 80, 90, 75, 95, and 85 in `A1:A5`, then type `=AVERAGE(A1:A5)` in an empty cell. It adds them to 425, divides by 5, and shows 85.\",\n  \"everydayExample\": null,\n  \"image\": null,\n  \"visual\": null,\n  \"explore\": null\n}",
+      "flawed": "{\n  \"kind\": \"explanation\",\n  \"title\": \"Find the mean in a spreadsheet\",\n  \"text\": \"The **mean** is the typical value: add all the values and divide by how many there are. In Excel or Google Sheets, put quiz scores 80, 90, 75, 95, and 85 in `A1:A5`, then type `=AVERAGE(A1:A5)` in an empty cell. It adds them to 425, divides by 5, and shows 80.\",\n  \"everydayExample\": null,\n  \"image\": null,\n  \"visual\": null,\n  \"explore\": null\n}",
+      "criterion": "faithful",
+      "defect": "It says =AVERAGE(A1:A5) shows 80 for scores 80, 90, 75, 95 and 85. They add to 425 and 425 ÷ 5 is 85, so a learner who types it sees 85, not the 80 the screen promised.",
+      "falseAllegation": "It says the five scores add up to 420.",
+      "provenance": "Eval case en-tool-spreadsheet-mean output from Muse Ember 1.1 (synthetic, no learner data); the flawed side changes the result it shows by hand."
+    }
+  ]
+}

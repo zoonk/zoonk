@@ -6,6 +6,7 @@ import { afterAll, vi } from "vitest";
 
 // Steps run outside a request: Next.js' request-bound helpers have nothing to act on here.
 vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
   cacheTag: vi.fn(),
   io: async () => null,
   revalidateTag: vi.fn(),
@@ -34,4 +35,7 @@ try {
   throw error;
 }
 
-afterAll(closeWorld);
+// The local workflow queue can spend 10 seconds draining a delivery before we remove the data directory.
+const CLOSE_WORLD_TIMEOUT_MS = 15_000;
+
+afterAll(closeWorld, CLOSE_WORLD_TIMEOUT_MS);

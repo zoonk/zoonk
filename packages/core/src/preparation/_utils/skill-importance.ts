@@ -4,9 +4,9 @@ import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { loadExamFacts } from "../../plans/_utils/planner-exam-facts";
-import { readCourseWeights } from "../../plans/planner/course-weights";
-import { weighGraphForExam } from "../../plans/planner/exam-weights";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { readCourseWeights } from "../../plans/path/course-weights";
+import { weighGraphForExam } from "../../plans/path/exam-weights";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { getSkillImportance } from "../preparation-math";
 
 type ImportanceSkill = { memberSkillIds: readonly string[]; skillId: string };

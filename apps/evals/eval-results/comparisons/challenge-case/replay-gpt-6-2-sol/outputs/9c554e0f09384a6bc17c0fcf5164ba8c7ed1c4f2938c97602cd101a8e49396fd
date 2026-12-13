@@ -1,1 +1,3 @@
-{"chapterDescription":"Read values from plots of detector measurements while accounting for the ways real experimental plots are displayed.","chapterTitle":"Reading quantum experiment plots","courseTitle":"Quantum physics from scratch","field":"research","language":"en","level":"beginner","skills":[{"description":null,"name":"Read values from an experimental plot"},{"description":null,"name":"Estimate values between axis ticks"},{"description":null,"name":"Read values from plotted data points"},{"description":null,"name":"Estimate values from a plotted curve"},{"description":null,"name":"Read values on a truncated axis"},{"description":null,"name":"Interpret axis intervals"}],"variant":"work"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9c554e0f09384a6bc17c0fcf5164ba8c7ed1c4f2938c97602cd101a8e49396fd
+size 702

@@ -34,7 +34,6 @@
   "questions_pick_count": "8c1ed8704c4aeb379ded3c51dcdd981221aa00471fa00b31a6258888d5f50e9a",
   "questions_place_right": "c41f5afd11de1b794f173d9615462f73586c693c5b4d72c7acb05ed3e1ebd032",
   "questions_place_wrong": "6dcca0bfa1e4a49352af9de46850a67fcc6077e9dd92adb4c3cb9b6012f43314",
-  "questions_placement_note": "55ad8fc5b26d4433f60539e02154c119d76bc48be70e477e8115967275b1167d",
   "questions_quoted_source": "c08a57ac069cd059dce48026b8bc77721b379e19f0721b5f15de77a0812774ef",
   "questions_read_again": "252d98da77e1c60db147bc8b9530bb507507279572e71d8135235eac86ab9df9",
   "questions_result": "9853c749c88a4707296b70b3ec70d90129b0d250b7a5106d35f9fc6f0656c57f",
@@ -105,7 +104,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">이 도표에 관한 %1$d번째 문제(총 %2$d문제)</string>
     <string name="questions_set_place_map">이 지도 문제 %2$d개 중 %1$d번</string>
     <string name="questions_set_place_text">이 지문에 관한 %1$d번째 문제(총 %2$d문제)</string>
-    <string name="questions_placement_note">계획을 다듬고 있어요. 여기서 틀려도 오답 노트에 저장되지 않아요.</string>
     <string name="questions_quoted_source">기출문제 · %1$s</string>
     <string name="questions_drill_spot_the_trap">여기에 함정이 숨어 있어요. 답하기 전에 찾아보세요.</string>
     <string name="questions_drill_no_guessing">확신이 있을 때만 답하세요. 잘 모르겠다고 해도 괜찮아요.</string>

@@ -14,6 +14,8 @@ const systemPromptTemplate = `${taskPrompt}\n${regionalFormsPrompt}\n${NEUTRAL_A
 
 /**
  * Stored and reused for everyone who says the same thing: Luna scored 8.90 at 2.9s p50 (Sep 2026).
+ * Haiku 5.5 scored 6.66 at $0.26 per 1k on 8 cases × 2 runs (9 Dec 2026), against Luna's 8.39 at
+ * $0.18.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

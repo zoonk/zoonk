@@ -44,4 +44,7 @@ async function createLessonRegeneration(request: NextRequest) {
   return NextResponse.json({ lessonIds: result.lessonIds }, { status: httpStatus.accepted });
 }
 
-export const POST = withApiErrorBoundary(createLessonRegeneration);
+export const POST = withApiErrorBoundary(
+  "/v1/library/lessons/regenerations",
+  createLessonRegeneration,
+);

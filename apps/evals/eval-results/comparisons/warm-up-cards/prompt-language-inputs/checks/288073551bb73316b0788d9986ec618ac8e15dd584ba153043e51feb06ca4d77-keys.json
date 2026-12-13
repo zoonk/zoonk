@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-reforma-tributaria",
-  "costUsd": 0.019864,
-  "name": "answer keys",
-  "passed": 9,
-  "problems": [
-    "{\"itemLocator\":\"cards[1]\",\"keyedAnswer\":\"Local do consumo\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The stem asks where the revenue may go without specifying the allocation rule. “Local do consumo” is correct under the destination principle, while “Local da produção” is defensible under the origin principle. Buying far from headquarters does not establish which rule applies.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d829ba227d7287562a02598b38e0e394240768df2372f3a02a345648286f55fe
+size 585

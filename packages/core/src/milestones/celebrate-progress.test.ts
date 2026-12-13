@@ -35,22 +35,6 @@ describe(celebrateProgress, () => {
     ).resolves.toStrictEqual([{ key: "yellow", kind: "belt" }]);
   });
 
-  it("counts the day's bonus the work paid, as a block's level does", async () => {
-    const user = await learnerAt(295);
-
-    const celebration = await celebrateProgress({
-      progress: { brainPower: { after: 245, before: 240 }, energy: { after: 80.5, before: 80.4 } },
-      settleDay: () =>
-        Promise.resolve({ fullMealPaid: true, fullMealReward: { after: 295, before: 245 } }),
-      userId: user.id,
-    });
-
-    expect(celebration.reached).toStrictEqual({
-      energy: null,
-      level: { brainPower: 295, color: "white", level: 2 },
-    });
-  });
-
   it("never counts what other work added meanwhile, such as another tab's", async () => {
     const user = await learnerAt(300);
 

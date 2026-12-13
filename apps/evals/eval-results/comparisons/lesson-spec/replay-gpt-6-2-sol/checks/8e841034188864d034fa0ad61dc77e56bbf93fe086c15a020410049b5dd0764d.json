@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-en-soccer-formation",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:135ee5a25210a9e41a79fe48af51656a6a6219c6afe9f8d922e00a232d170ffd
+size 168

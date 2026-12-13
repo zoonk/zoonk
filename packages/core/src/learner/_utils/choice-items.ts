@@ -1,6 +1,6 @@
 import { type Item, type ItemFormat, type MediaAsset } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
-import { type ParsedItemContent, parseItemContent } from "../../library/items/item-content";
+import { readStoredItem } from "../../library/items/_utils/read-stored-item";
+import { type ParsedItemContent } from "../../library/items/item-content";
 import { type ItemImage, toItemImage } from "../../library/items/item-image";
 import { type ItemSetView } from "../../library/items/item-set-view";
 import { toItemSetView } from "../../library/items/item-sets";
@@ -33,31 +33,26 @@ function isGradableFormat(format: ItemFormat): format is ChoiceContent["format"]
   return GRADABLE_ITEM_FORMATS.some((gradable) => gradable === format);
 }
 
-/** Returns null for unsupported or invalid stored content; parse failures are logged. */
+/** Returns null for unsupported or invalid stored content. */
 export function parseChoiceItem(item: BankItem): ChoiceItem | null {
   if (!isGradableFormat(item.format)) {
     return null;
   }
 
-  try {
-    const parsed = parseItemContent({ content: item.content, format: item.format });
+  const parsed = readStoredItem({ format: item.format, item });
 
-    return parsed.format === "multipleChoice" || parsed.format === "trueFalse"
-      ? {
-          ...parsed,
-          id: item.id,
-          image: toItemImage({ content: parsed.content, mediaAsset: item.mediaAsset }),
-          language: item.language,
-          set: item.set
-            ? toItemSetView({ item: { set: item.set, setPosition: item.setPosition ?? null } })
-            : null,
-          skillId: item.skillId,
-        }
-      : null;
-  } catch (error) {
-    logError(`Item ${item.id} has content that doesn't match its format.`, error);
-    return null;
-  }
+  return parsed?.format === "multipleChoice" || parsed?.format === "trueFalse"
+    ? {
+        ...parsed,
+        id: item.id,
+        image: toItemImage({ content: parsed.content, mediaAsset: item.mediaAsset }),
+        language: item.language,
+        set: item.set
+          ? toItemSetView({ item: { set: item.set, setPosition: item.setPosition ?? null } })
+          : null,
+        skillId: item.skillId,
+      }
+    : null;
 }
 
 /**

@@ -157,6 +157,7 @@ export function readLearnerSummary({ verify = false }: { verify?: boolean } = {}
       if (!snapshot.summary && hasSessionHint()) {
         void fetch(SESSION_READ_PATH)
           .then((response) => response.text())
+          // oxlint-disable-next-line zoonk/no-silent-catch -- Only clears a stale signed-in hint; the next summary read clears it again.
           .catch(() => null);
       }
     },

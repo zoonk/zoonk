@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-dele-b2-tarea-5-monologue",
-  "costUsd": 0.027271999999999998,
-  "name": "answer keys",
-  "passed": 5,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1b1801fe0977b4d62119278d1e29113a95df8e8fca2367880952889891549d62
+size 189

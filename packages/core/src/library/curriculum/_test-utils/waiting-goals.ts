@@ -4,7 +4,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { type skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { createGoalPlan } from "../../../plans/create-goal-plan";
+import { createGoalPath } from "../../../plans/create-goal-plan";
 import { uniqueWord } from "../../identity/_test-utils/identity-mocks";
 import { saveOutlineChapter } from "../save-outline-chapter";
 
@@ -12,11 +12,10 @@ export const WAITING_START = new Date("2020-09-28T12:00:00Z");
 
 type Skill = Awaited<ReturnType<typeof skillFixture>>;
 
-export async function waitingGoal(skill: Skill, { dailyMinutes }: { dailyMinutes?: number } = {}) {
+export async function waitingGoal(skill: Skill) {
   const user = await userFixture();
 
   const goal = await goalFixture({
-    ...(dailyMinutes && { dailyMinutes }),
     details: { answered: ["purpose", "level", "targetDate", "buddy", "placement", "schedule"] },
     userId: user.id,
   });
@@ -25,7 +24,7 @@ export async function waitingGoal(skill: Skill, { dailyMinutes }: { dailyMinutes
     data: { goalId: goal.id, settings: { startDate: WAITING_START.toISOString().slice(0, 10) } },
   });
 
-  await createGoalPlan({
+  await createGoalPath({
     goalId: goal.id,
     graph: {
       phases: [{ milestone: null, name: "Phase" }],

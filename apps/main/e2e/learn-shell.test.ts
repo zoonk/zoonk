@@ -4,7 +4,7 @@ import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 async function createTwoGoalLearner() {
   const user = await createE2EUser(getBaseURL());

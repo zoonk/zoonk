@@ -4,7 +4,8 @@ import {
   trackedAnalyticsUserRelationWhere,
   trackedAnalyticsUserSql,
 } from "@/data/stats/_utils/analytics-user-filter";
-import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
+import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
@@ -13,10 +14,13 @@ import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
  * PostHog's `Skill Level Changed`.
  */
 export const getMasteryTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod) => {
-    const dateBucketSql = getStatsDateBucketSql({
-      date: sql`learner_skills.last_reviewed_at`,
+  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
+    const range = getZonedRange({ end, start, timeZone });
+
+    const dateBucketSql = getStatsTimestampBucketSql({
+      column: sql`learner_skills.last_reviewed_at`,
       period,
+      timeZone,
     });
 
     return prisma.$queryRaw<{ date: Date; mastered: number; solid: number }[]>`
@@ -29,10 +33,10 @@ export const getMasteryTrend = cacheAdminData(
       WHERE
         ${trackedAnalyticsUserSql}
         AND learner_skills.state IN ('solid', 'mastered')
-        AND learner_skills.last_reviewed_at >= ${start}
-        AND learner_skills.last_reviewed_at <= ${end}
-      GROUP BY ${dateBucketSql}
-      ORDER BY ${dateBucketSql} ASC
+        AND learner_skills.last_reviewed_at >= ${range.start}
+        AND learner_skills.last_reviewed_at <= ${range.end}
+      GROUP BY 1
+      ORDER BY 1 ASC
     `;
   },
 );

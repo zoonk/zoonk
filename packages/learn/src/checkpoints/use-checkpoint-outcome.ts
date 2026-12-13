@@ -25,49 +25,18 @@ export function useIsWon(): boolean {
   return outcome !== null && (!isDuel || outcome.passed);
 }
 
-/**
- * When a lost duel can be fought again. One just lost has no saved answer yet: the week's fight
- * comes back the same week, a phase's the next day. The short lessons on what the learner missed
- * come first.
- */
+/** A phase's lost duel can be fought again from its own page; a set's short one isn't played twice. */
 export function useRematch(): DuelRematch | null {
   const t = useExtracted();
-  const { checkpoint, duel } = useCheckpointScreen();
-  const lessons = duel.state.reinforcementLessons;
-  const weekly = checkpoint.kind === "weekly";
-  const fresh = weekly ? "open" : "tomorrow";
-  const retry = duel.state.completion ? fresh : checkpoint.retry;
+  const { checkpoint, hrefs } = useCheckpointScreen();
 
-  if (retry === "passed") {
-    return { passed: true, title: t("You won the rematch") };
+  if (checkpoint.retry === "passed") {
+    return { href: null, title: t("You won the rematch") };
   }
 
-  if (!retry) {
-    return null;
-  }
-
-  if (retry === "tomorrow") {
-    return {
-      passed: false,
-      title: t(
-        "{lessons, plural, =0 {Rematch tomorrow} one {Rematch tomorrow, after # short lesson} other {Rematch tomorrow, after # short lessons}}",
-        { lessons },
-      ),
-    };
-  }
-
-  return {
-    passed: false,
-    title: weekly
-      ? t(
-          "{lessons, plural, =0 {Rematch this week} one {Rematch this week, after # short lesson} other {Rematch this week, after # short lessons}}",
-          { lessons },
-        )
-      : t(
-          "{lessons, plural, =0 {Rematch next time you study} one {Rematch next time you study, after # short lesson} other {Rematch next time you study, after # short lessons}}",
-          { lessons },
-        ),
-  };
+  return checkpoint.planItemId && checkpoint.kind !== "weekly"
+    ? { href: hrefs.challenge(checkpoint.planItemId), title: t("Rematch") }
+    : null;
 }
 
 export function useEarnedBrainPower(): number {

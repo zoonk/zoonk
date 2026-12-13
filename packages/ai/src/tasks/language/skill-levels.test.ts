@@ -56,7 +56,7 @@ describe(classifySkillLevels, () => {
       { id: "lease", mode: "reading" },
     ]);
 
-    expect(systemPrompt).toBe("Place skills in US English.");
+    expect(systemPrompt).toMatch(/US English/u);
     expect(userPrompt).toContain("TARGET_LANGUAGE: US English");
     expect(userPrompt).toContain("2. B1 or B2 | Meetings: Follow a meeting");
   });

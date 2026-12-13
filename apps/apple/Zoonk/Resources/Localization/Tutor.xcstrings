@@ -4104,64 +4104,6 @@
         }
       }
     },
-    "Essay practice needs a subscription" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für Aufsatzübungen brauchst du ein Abo"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Necesitas una suscripción para practicar redacción"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il faut un abonnement pour s’entraîner à la rédaction"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per esercitarti a scrivere temi serve un abbonamento"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小論文の練習にはサブスクリプションが必要です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "에세이 연습에는 구독이 필요해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwiczenie pisania wypracowań wymaga subskrypcji"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para praticar redação, é preciso assinar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kompozisyon çalışması için abonelik gerekiyor"
-          }
-        }
-      }
-    },
     "Explain it more simply" : {
       "localizations" : {
         "de" : {
@@ -5966,126 +5908,67 @@
         }
       }
     },
-    "Practiced every other week in your plan, each draft graded." : {
+    "Practiced every %lld lessons in your plan, each draft graded." : {
       "comment" : "Describes how often essay practice comes in the learner's plan.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Plan enthält alle zwei Wochen Aufsatzübungen. Jeder Entwurf wird bewertet."
+            "value" : "Alle %lld Lektionen in deinem Plan geübt, jeden Entwurf bewertet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu plan incluye práctica cada dos semanas, con una calificación por borrador."
+            "value" : "Práctica cada %lld lecciones de tu plan, con cada borrador calificado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entraînement toutes les deux semaines dans ton plan, avec une évaluation de chaque version."
+            "value" : "Tu t’entraînes tous les %lld cours de ton plan, chaque brouillon étant évalué."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esercitazioni a settimane alterne nel tuo piano, con un voto per ogni bozza."
+            "value" : "Nel tuo piano, ti eserciti ogni %lld lezioni e ogni bozza viene valutata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習計画に隔週で小論文の練習が入り、書くたびに採点を受けられます。"
+            "value" : "学習計画では%lldレッスンごとに練習し、下書きは毎回採点されました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계획에 따라 2주에 한 번 연습하고, 쓴 글은 매번 채점받아요."
+            "value" : "계획에 따라 레슨 %lld개마다 에세이를 연습하고, 초안마다 채점받아요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia w planie co dwa tygodnie, z oceną każdej wersji wypracowania."
+            "value" : "Ćwiczenia odbywają się co %lld lekcji w twoim planie, a każda wersja jest oceniana."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prática a cada duas semanas no seu plano, com correção de cada rascunho."
+            "value" : "Prática de redação a cada %lld aulas do seu plano, com correção de cada rascunho."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planında iki haftada bir yer alır ve her taslağa not verilir."
-          }
-        }
-      }
-    },
-    "Practiced every week in your plan, each draft graded." : {
-      "comment" : "Describes how often essay practice comes in the learner's plan.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan enthält jede Woche Aufsatzübungen. Jeder Entwurf wird bewertet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan incluye práctica cada semana, con una calificación por borrador."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entraînement chaque semaine dans ton plan, avec une évaluation de chaque version."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esercitazioni ogni settimana nel tuo piano, con un voto per ogni bozza."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画に毎週の練習が入り、書いた小論文は毎回採点されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획에 따라 매주 연습하고, 쓴 글은 매번 채점받아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwiczenia w planie co tydzień, z oceną każdej wersji wypracowania."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prática toda semana no seu plano, com correção de cada rascunho."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planında her hafta yer alır ve her taslağa not verilir."
+            "value" : "Planında her %lld derste bir kompozisyon pratiği yaptın; her taslağın puanlandı."
           }
         }
       }
     },
     "Practiced in the final weeks before the exam, each draft graded." : {
-      "comment" : "Describes how often essay practice comes in the learner's plan.",
+      "comment" : "Describes when essay practice comes in the learner's plan.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6718,6 +6601,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arkadaşının senin hakkında hatırladıklarını gör, düzelt veya sil."
+          }
+        }
+      }
+    },
+    "Retry last question" : {
+      "comment" : "Retries a question the buddy may already have received.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Frage noch einmal stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a enviar la última pregunta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renvoyer la dernière question"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinvia l’ultima domanda"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前の質問を再送する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 질문 다시 보내기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij ponownie ostatnie pytanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar a última pergunta de novo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son sorunu tekrar gönder"
           }
         }
       }
@@ -7835,66 +7777,8 @@
         }
       }
     },
-    "Tomorrow" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Morgen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mañana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demain"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domani"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "明日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내일"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jutro"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amanhã"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yarın"
-          }
-        }
-      }
-    },
     "Try again" : {
-      "comment" : "Asks the buddy again after a failure\nReads the buddy's conversation again",
+      "comment" : "Asks the buddy again after a failure",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9056,60 +8940,60 @@
         }
       }
     },
-    "Why am I studying this today?" : {
+    "Why am I studying this?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warum lerne ich das heute?"
+            "value" : "Warum lerne ich das?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Por qué estudio esto hoy?"
+            "value" : "¿Por qué estoy estudiando esto?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pourquoi est-ce que j’étudie ça aujourd’hui ?"
+            "value" : "Pourquoi est-ce que j’étudie ça ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perché studio questo oggi?"
+            "value" : "Perché sto studiando questo?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日これを学ぶのはなぜですか？"
+            "value" : "これは何のために学習しているのですか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘은 왜 이걸 공부하나요?"
+            "value" : "이걸 왜 공부하고 있나요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dlaczego dziś się tego uczę?"
+            "value" : "Dlaczego się tego uczę?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por que estou estudando isso hoje?"
+            "value" : "Por que estou estudando isso?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugün neden bu konuya çalışıyorum?"
+            "value" : "Bunu neden çalışıyorum?"
           }
         }
       }
@@ -9639,60 +9523,120 @@
         }
       }
     },
-    "Why am I studying this?" : {
+    "You picked %@ on “%@”" : {
+      "comment" : "The learner’s displayed choice followed by the lesson question or prompt.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warum lerne ich das?"
+            "value" : "Du hast %@ bei „%@“ ausgewählt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Por qué estoy estudiando esto?"
+            "value" : "Elegiste %@ en “%@”"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pourquoi est-ce que j’étudie ça ?"
+            "value" : "Tu as choisi %@ pour « %@ »"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perché sto studiando questo?"
+            "value" : "Hai scelto %@ per la domanda “%@”"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これは何のために学習しているのですか？"
+            "value" : "%@を選んで「%@」に答えました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이걸 왜 공부하고 있나요?"
+            "value" : "고른 답: %@ · 문제: “%@”"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dlaczego się tego uczę?"
+            "value" : "Wybrano %@ w odpowiedzi na „%@”"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por que estou estudando isso?"
+            "value" : "Você escolheu %@ em “%@”"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bunu neden çalışıyorum?"
+            "value" : "%@ cevabını “%@” sorusunda seçtin"
+          }
+        }
+      }
+    },
+    "You wrote %@ on “%@”" : {
+      "comment" : "The learner’s displayed typed or spoken answer followed by the lesson question or prompt.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast %@ zu „%@“ geschrieben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribiste %@ en “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as écrit %@ pour « %@ »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai scritto %@ per la domanda “%@”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@と書いて「%@」に答えました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쓴 답: %@ · 문제: “%@”"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisano %@ w odpowiedzi na „%@”"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você escreveu %@ em “%@”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cevabını “%@” sorusuna yazdın"
           }
         }
       }

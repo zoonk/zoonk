@@ -1,10 +1,3 @@
-{
-  "caseId": "en-yue-a1-ordering",
-  "costUsd": 0.023215999999999997,
-  "name": "answer keys",
-  "passed": 11,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4381c3af7d0879194a950536eaf3d16dfce8223bf486ee9ea60a0601e368c9bc
+size 181

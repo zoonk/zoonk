@@ -10,6 +10,7 @@ function appleCapture(elements: Capture["elements"]): Capture {
     ...fixtureCapture(elements),
     measuredRules: ["one-height"],
     notMeasurable: {
+      "centered-lines": "SwiftUI doesn't expose the lines",
       cut: "SwiftUI masks aren't visible",
       "line-end": "SwiftUI doesn't expose the words",
       "lone-word": "SwiftUI doesn't expose the words",

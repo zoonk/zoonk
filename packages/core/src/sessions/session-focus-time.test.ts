@@ -38,6 +38,7 @@ async function setup() {
         payload: toBlockPayload({ itemIds: [item.id] }),
         position,
         sessionId: session.id,
+        status: "active",
       }),
     ),
   );
@@ -81,7 +82,7 @@ async function setup() {
     return progress.timeSpentSeconds;
   };
 
-  return { blocks, finish, seconds, session, start, user };
+  return { blocks, finish, seconds, start, user };
 }
 
 function at(minutes: number) {
@@ -156,7 +157,7 @@ describe("session focus time", () => {
   });
 
   it("pauses the earlier clock across different owned sessions", async () => {
-    const { blocks, finish, seconds, session, start, user } = await setup();
+    const { blocks, finish, seconds, start, user } = await setup();
     const other = await studySessionFixture({ userId: user.id });
     const second = blocks[1];
 
@@ -189,26 +190,6 @@ describe("session focus time", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(seconds()).resolves.toBe(540);
-
-    await expect(
-      prisma.learningEvent.findFirstOrThrow({
-        where: {
-          contentIds: { equals: session.id, path: ["studySessionId"] },
-          kind: "session",
-          userId: user.id,
-        },
-      }),
-    ).resolves.toMatchObject({ seconds: 240 });
-
-    await expect(
-      prisma.learningEvent.findFirstOrThrow({
-        where: {
-          contentIds: { equals: other.id, path: ["studySessionId"] },
-          kind: "session",
-          userId: user.id,
-        },
-      }),
-    ).resolves.toMatchObject({ seconds: 300 });
   });
 
   it("pauses a session lesson's own ledger clock when the learner switches to practice", async () => {
@@ -281,10 +262,6 @@ describe("session focus time", () => {
     await expect(
       prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
     ).resolves.toMatchObject({ timeSpentSeconds: 480 });
-
-    await expect(
-      prisma.learningEvent.findFirstOrThrow({ where: { kind: "session", userId: user.id } }),
-    ).resolves.toMatchObject({ seconds: 480 });
   });
 
   it("counts time once when a learner leaves one block active and opens another", async () => {
@@ -303,10 +280,6 @@ describe("session focus time", () => {
     });
 
     expect(ledger.map((row) => row.seconds).toSorted((a, b) => a - b)).toStrictEqual([300, 300]);
-
-    await expect(
-      prisma.learningEvent.findFirstOrThrow({ where: { kind: "session", userId: user.id } }),
-    ).resolves.toMatchObject({ seconds: 600 });
   });
 
   it("keeps accrued time through repeated switches and resumes without charging time away", async () => {

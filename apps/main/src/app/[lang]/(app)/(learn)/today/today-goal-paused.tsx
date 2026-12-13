@@ -2,7 +2,7 @@ import { setGoalStatusAction } from "@/app/[lang]/(app)/(learn)/_components/goal
 import { Link } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getMenu } from "@/lib/menu";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
 import { ResumeGoalBar } from "@zoonk/learn/journey/resume-goal-bar";
@@ -20,7 +20,7 @@ import { loadTodayPractice } from "./today-view";
 
 export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
   const t = await getExtracted();
-  const list = await listCurrentUserGoals();
+  const list = await listCurrentUserGoalPaths();
   const goal = list?.goals.find((item) => item.id === list.activeGoalId);
 
   if (goal?.status === "completed") {
@@ -61,9 +61,8 @@ export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
         <TodayPractice
           {...practice}
           className="min-[72rem]:flex"
-          completedLessonsHref={getMenu("completedLessons").url}
+          lessonsHref={getMenu("lessons").url}
           mistakesHref={getMenu("mistakes").url}
-          savedLessonsHref={getMenu("savedLessons").url}
         />
       )}
 

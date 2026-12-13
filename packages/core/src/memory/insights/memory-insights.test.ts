@@ -7,7 +7,6 @@ import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getMemoryCacheTag } from "../../cache/tags";
-import { seenInsightQuote } from "../../plans/_test-utils/seen-quote";
 import { getCurrentMemoryInsight } from "./get-current-memory-insight";
 import { respondToMemoryInsight } from "./respond-to-memory-insight";
 
@@ -49,16 +48,12 @@ describe(getCurrentMemoryInsight, () => {
         id: insight.id,
         kind: "tip",
         message: insight.message,
-        planChange: null,
         status: "pending",
       },
       status: "ready",
     });
 
-    await respondToMemoryInsight({
-      input: { quote: null, status: "dismissed" },
-      insightId: insight.id,
-    });
+    await respondToMemoryInsight({ input: { status: "dismissed" }, insightId: insight.id });
 
     await expect(getCurrentMemoryInsight({ goalId: goal.id })).resolves.toStrictEqual({
       insight: null,
@@ -124,7 +119,7 @@ describe(respondToMemoryInsight, () => {
     const insight = await memoryInsightFixture({ goalId: goal.id, userId: user.id });
 
     const result = await respondToMemoryInsight({
-      input: { quote: await seenInsightQuote(insight.id), status: "accepted" },
+      input: { status: "accepted" },
       insightId: insight.id,
     });
 
@@ -141,17 +136,11 @@ describe(respondToMemoryInsight, () => {
     const insight = await memoryInsightFixture({ goalId: goal.id, userId: user.id });
 
     await expect(
-      respondToMemoryInsight({
-        input: { quote: null, status: "dismissed" },
-        insightId: insight.id,
-      }),
+      respondToMemoryInsight({ input: { status: "dismissed" }, insightId: insight.id }),
     ).resolves.toMatchObject({ insight: { status: "dismissed" }, status: "updated" });
 
     await expect(
-      respondToMemoryInsight({
-        input: { quote: await seenInsightQuote(insight.id), status: "accepted" },
-        insightId: insight.id,
-      }),
+      respondToMemoryInsight({ input: { status: "accepted" }, insightId: insight.id }),
     ).resolves.toStrictEqual({ status: "alreadyAnswered" });
   });
 
@@ -164,18 +153,15 @@ describe(respondToMemoryInsight, () => {
     ]);
 
     await expect(
-      respondToMemoryInsight({ input: { quote: null, status: "accepted" }, insightId: theirs.id }),
+      respondToMemoryInsight({ input: { status: "accepted" }, insightId: theirs.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
-      respondToMemoryInsight({ input: { quote: null, status: "accepted" }, insightId: empty.id }),
+      respondToMemoryInsight({ input: { status: "accepted" }, insightId: empty.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
-      respondToMemoryInsight({
-        input: { quote: null, status: "accepted" },
-        insightId: "not-a-uuid",
-      }),
+      respondToMemoryInsight({ input: { status: "accepted" }, insightId: "not-a-uuid" }),
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 });

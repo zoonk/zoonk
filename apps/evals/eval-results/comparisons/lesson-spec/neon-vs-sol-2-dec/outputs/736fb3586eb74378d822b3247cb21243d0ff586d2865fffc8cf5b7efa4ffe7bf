@@ -1,11 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for a total beginner organizing the household's money
-      - The visuals mix kinds, as the idea on each screen needs: sorting expenses into categories is a template to explore or an activity (`categorize`), and a picture shows the story's object where seeing it helps (a receipt with items of different kinds); a plan where every visual is a table fails (a regression: an earlier plan used tables for 13 of 17 visuals across this course)
-      - Two teaching screens in a row never show tables with the same columns (a regression: an earlier plan showed an item-to-category table on three teaching screens in a row)
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:736fb3586eb74378d822b3247cb21243d0ff586d2865fffc8cf5b7efa4ffe7bf
+size 1138

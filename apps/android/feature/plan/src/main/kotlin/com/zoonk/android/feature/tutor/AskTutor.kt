@@ -20,8 +20,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -44,7 +46,7 @@ fun TutorAskButton(
     quote: String? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it }, lessonSuggestions, quote = quote)
+    TutorAskButton(scope, app, navigator, open, onOpenChange = { open = it }, lessonSuggestions, quote = quote?.let { TutorQuote(it) })
 }
 
 /** The ask button whose conversation the screen also opens from elsewhere, as a lesson's offers do. */
@@ -59,7 +61,7 @@ fun TutorAskButton(
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
-    quote: String? = null,
+    quote: TutorQuote? = null,
     nudged: Boolean = false,
     asksWhy: Boolean = false,
 ) {
@@ -67,6 +69,7 @@ fun TutorAskButton(
     val identity = tutorIdentity(summary.value)
     val name = identity.askText()
     val label = askLabel(scope, identity)
+    val badge = if (nudged) stringResource(R.string.tutor_offer_simpler, identity.name) else null
 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
@@ -74,7 +77,14 @@ fun TutorAskButton(
         state = rememberTooltipState(),
     ) {
         BadgedBox(badge = { if (nudged) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
-            OutlinedIconButton(onClick = { onOpenChange(true) }, modifier = Modifier.semantics { contentDescription = label }) {
+            OutlinedIconButton(
+                onClick = { onOpenChange(true) },
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = label
+                        if (badge != null) stateDescription = badge
+                    },
+            ) {
                 TutorAskIcon(identity)
             }
         }

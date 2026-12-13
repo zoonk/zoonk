@@ -1,4 +1,4 @@
-import com.zoonk.buildlogic.fixtureFileProperty
+import com.zoonk.buildlogic.fixturePath
 
 plugins {
     id("zoonk.android.feature")
@@ -24,5 +24,5 @@ dependencies {
 val writingLineCases = rootProject.file("../../packages/core/src/exams/essays/_test-utils/writing-lines.json")
 
 tasks.withType<Test>().configureEach {
-    fixtureFileProperty("zoonk.writingLines", writingLineCases)
+    fixturePath("zoonk.writingLines", writingLineCases)
 }

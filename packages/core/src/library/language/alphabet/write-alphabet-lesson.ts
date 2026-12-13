@@ -7,7 +7,7 @@ import {
 import { type TransactionClient } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isTTSSupportedLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
@@ -167,7 +167,7 @@ export async function publishAlphabetLesson({
     throw error;
   }
 
-  revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   return true;
 }
 

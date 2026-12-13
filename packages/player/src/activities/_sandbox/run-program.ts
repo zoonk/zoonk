@@ -25,11 +25,14 @@ function messageText(message: SandboxMessage): string {
   return message.type === "output" ? message.text : "";
 }
 
+/** `input` is the lines the program reads, in order; past the last one, input ends. */
 export async function runProgram({
   code,
+  input = [],
   language,
 }: {
   code: string;
+  input?: readonly string[];
   language: ProgramLanguage;
 }): Promise<ProgramRun> {
   const streams = { stderr: "", stdout: "" };
@@ -46,7 +49,7 @@ export async function runProgram({
       flags.flooded = streams.stdout.length + streams.stderr.length > MAX_PROGRAM_OUTPUT_LENGTH;
       return !flags.flooded;
     },
-    payload: { code },
+    payload: { code, input },
   });
 
   const base = {

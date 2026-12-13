@@ -10,19 +10,21 @@ final class ExamAPITests: XCTestCase {
   private let itemId = "01a12229-b961-72ae-a802-006ceef4fd0d"
 
   func testStartingAMockSendsOnlyItsShapeWithItsNullsAndTheBodysOwnLength() async throws {
-    for kind in [MockShape.Kind.half, .objective, .written] {
+    for kind in [MockShape.Kind.half, .objective, .written, .full] {
+      let day: Int? = kind == .full ? 2 : nil
       let transport = RecordingTransport(answer: #"{"id": null, "status": "preparing"}"#)
       let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
 
       let outcome = try await api.startMock(
-        token: "token", goalId: goalId, shape: MockShape(kind: kind))
+        token: "token", goalId: goalId, shape: MockShape(day: day, kind: kind))
 
       XCTAssertEqual(outcome, .preparing)
       let sent = try XCTUnwrap(transport.sent.value.first)
       XCTAssertEqual(sent.contentLength, sent.body.count, "A server would wait for missing bytes")
       XCTAssertEqual(
         sent.json,
-        ["shape": ["area": NSNull(), "day": NSNull(), "kind": kind.rawValue]] as NSDictionary)
+        ["shape": ["area": NSNull(), "day": (day as Any?) ?? NSNull(), "kind": kind.rawValue]]
+          as NSDictionary)
     }
   }
 
@@ -53,26 +55,9 @@ final class ExamAPITests: XCTestCase {
     }
   }
 
-  func testSkippingScheduledMockSendsExplicitNullDate() async throws {
-    let transport = RecordingTransport(answer: #"{"changeId":"changed","planItemId":"scheduled"}"#)
-    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
-    let change = try await api.changeMockSchedule(token: "token", itemId: itemId, date: nil)
-
-    XCTAssertEqual(change, "changed")
-    let sent = try XCTUnwrap(transport.sent.value.first)
-    XCTAssertEqual(sent.json["date"] as? NSNull, NSNull())
-  }
-
-  func testScheduledMockStartDistinguishesPreparationFromRefusals() async throws {
-    let preparing = RecordingTransport(status: .accepted, answer: #"{"status":"preparing"}"#)
-    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: preparing))
-    let outcome = try await api.startChallenge(
-      token: "token", planItemId: itemId, afterWriting: false)
-    XCTAssertNil(outcome)
-    XCTAssertNil(preparing.sent.value.first?.json["afterWriting"])
-
+  func testAChallengeStartPassesItsRefusalsOn() async throws {
     let refusals: [(HTTPResponse.Status, String, PracticeAPIError)] = [
-      (.conflict, Self.choiceRequired, .needsExamChoice(["Specialty"])),
+      (.conflict, Self.questionsNeeded, .conflict(code: "QUESTIONS_NEEDED")),
       (.forbidden, Self.signUpRequired, .limit(.signUpRequired)),
     ]
 
@@ -87,6 +72,7 @@ final class ExamAPITests: XCTestCase {
         XCTAssertEqual(error as? PracticeAPIError, expected)
       }
       XCTAssertEqual(transport.sent.value.count, 1)
+      XCTAssertNil(transport.sent.value.first?.json["afterWriting"])
     }
   }
 
@@ -121,6 +107,8 @@ final class ExamAPITests: XCTestCase {
     {"error":{"code":"EXAM_CHOICE_REQUIRED","message":"Choose a specialty",
       "details":{"choiceGroups":["Specialty"]}}}
     """
+  private static let questionsNeeded =
+    #"{"error":{"code":"QUESTIONS_NEEDED","message":"Write its questions first"}}"#
   private static let signUpRequired =
     #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Create an account"}}"#
 

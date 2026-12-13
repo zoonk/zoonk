@@ -147,6 +147,47 @@ describe("Lesson setPlan", () => {
     });
   });
 
+  it("corrects a set-aside lesson's plan before it's written again, but not an unwritten lesson's", async () => {
+    const [setAside, unwritten, skill] = await Promise.all([
+      libraryLessonFixture({ contentStatus: "failed", setAsideAt: new Date(), spec: savedPlan }),
+      libraryLessonFixture({ contentStatus: "pending", spec: savedPlan }),
+      skillFixture({ name: skillName }),
+    ]);
+
+    await Promise.all(
+      [setAside, unwritten].map((lesson) =>
+        lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
+      ),
+    );
+
+    const corrected = {
+      ...plan,
+      screens: plan.screens.map((screen) => ({
+        ...screen,
+        brief: screen.brief.replace("§ 1º", "§ 2º"),
+      })),
+    };
+
+    await signInProposer();
+
+    await expect(proposeContentFix(fixPlan(unwritten.id, corrected))).resolves.toMatchObject({
+      message: expect.stringContaining("isn't written yet"),
+      status: "invalid",
+    });
+
+    const fix = await proposeFix(fixPlan(setAside.id, corrected));
+    const { key } = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    await expect(readLesson(setAside.id)).resolves.toMatchObject({
+      contentStatus: "failed",
+      spec: { ...corrected, ...provenance },
+    });
+  });
+
   it("refuses an introduced plan issue and an unresolved skill rename", async () => {
     const { lesson } = await lessonWithPlan();
     await signInProposer();

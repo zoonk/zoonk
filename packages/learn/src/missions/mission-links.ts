@@ -1,21 +1,19 @@
 "use client";
 
-import { type DayBlockRef } from "@zoonk/core/sessions/day-block";
-import { type DayMission, type Mission } from "@zoonk/core/sessions/missions";
+import { type goalMissionSchema } from "@zoonk/core/sessions/mission-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
-import { type BuddyToday } from "../buddies/buddy-status-view";
 
-export type MissionView = Mission | DayMission;
+export type GoalMission = ReturnType<typeof goalMissionSchema.parse>;
 
-export type MissionsDay = Pick<BuddyToday, "fullMeal"> & { missions: readonly MissionView[] };
+type MissionOpens = NonNullable<GoalMission["opens"]>;
 
-type MissionOpens = NonNullable<MissionView["opens"]>;
+/** Where a mission done in a goal's path starts: one of the set's stops, or the day's review. */
+export type MissionStop = Omit<Extract<MissionOpens, { kind: "stop" }>, "kind">;
 
 /**
- * `openBlock` and `openStep` resolve to false when they couldn't open, and true otherwise, also when
- * the learner left before the answer: a tap they left has nothing to report. Opening never starts AI
- * work.
+ * `openStop` resolves to false when it couldn't open, and true otherwise, also when the learner left
+ * before the answer: a tap they left has nothing to report.
  */
 export type MissionLinks = {
   askBuddy?: () => void;
@@ -26,32 +24,16 @@ export type MissionLinks = {
     mockChooser: string;
     pronunciation: string;
   };
-  openBlock: (blockId: string) => Promise<boolean>;
   /**
    * Runs on the learner's tap, never on a render, hover or prefetch, so the host can save the day.
    */
   openPage?: () => void;
-  openStep?: (ref: DayBlockRef) => Promise<boolean>;
+  openStop: (stop: MissionStop) => Promise<boolean>;
 };
 
 type MissionOpen =
   | { href: string; onOpen?: () => void }
   | { failed: boolean; open: () => void; pending: boolean };
-
-function getBlockOpen({
-  links,
-  opens,
-}: {
-  links: MissionLinks;
-  opens: Extract<MissionOpens, { kind: "block" }>;
-}): (() => Promise<boolean>) | null {
-  if ("blockId" in opens) {
-    return () => links.openBlock(opens.blockId);
-  }
-
-  const { openStep } = links;
-  return openStep ? () => openStep(opens.ref) : null;
-}
 
 export function useMissionOpen({
   links,
@@ -70,23 +52,24 @@ export function useMissionOpen({
   }
 
   switch (opens.kind) {
-    case "block": {
-      const open = getBlockOpen({ links, opens });
+    case "stop": {
+      const { goalId, setId, stopKey } = opens;
 
-      return open
-        ? {
-            failed,
-            open: () => {
-              setFailed(false);
+      return {
+        failed,
+        open: () => {
+          setFailed(false);
 
-              startTransition(async () => {
-                const { data: opened } = await safeAsync(open);
-                setFailed(!opened);
-              });
-            },
-            pending,
-          }
-        : null;
+          startTransition(async () => {
+            const { data: opened } = await safeAsync(() =>
+              links.openStop({ goalId, setId, stopKey }),
+            );
+
+            setFailed(!opened);
+          });
+        },
+        pending,
+      };
     }
     case "buddy":
       return askBuddy ? { failed: false, open: askBuddy, pending: false } : page(hrefs.buddy);

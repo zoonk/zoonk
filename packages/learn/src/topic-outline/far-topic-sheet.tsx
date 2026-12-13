@@ -122,15 +122,11 @@ function FarTopicBody({
   );
 }
 
-/**
- * The topic's start goes under its title until the outline says it has no more lessons to get
- * ready: a start with nothing to start would be a line with no action.
- */
+/** How many lessons it will have goes under its title until the outline says it has none to get ready. */
 function FarTopicPanel({
   actions,
   chapterHref,
   lessons,
-  nextDate,
   onLanded,
   open,
   skillId,
@@ -139,7 +135,6 @@ function FarTopicPanel({
   actions: TopicOutlineActions;
   chapterHref: (chapterId: string) => string;
   lessons: number | null;
-  nextDate: string | null;
   onLanded: () => void;
   open: boolean;
   skillId: string;
@@ -147,7 +142,7 @@ function FarTopicPanel({
 }) {
   const line = useFarTopicLine();
   const outline = useTopicOutline({ actions, onLanded, open, skillId });
-  const description = outline.shown === "unavailable" ? null : line({ lessons, nextDate });
+  const description = outline.shown === "unavailable" ? null : line(lessons);
 
   return (
     <>
@@ -174,7 +169,6 @@ export function FarTopicSheet({
   chapterHref,
   children,
   lessons,
-  nextDate,
   skillId,
   title,
   trigger,
@@ -183,7 +177,6 @@ export function FarTopicSheet({
   chapterHref: (chapterId: string) => string;
   children: ReactNode;
   lessons: number | null;
-  nextDate: string | null;
   skillId: string;
   title: string;
   trigger: ReactElement;
@@ -209,7 +202,6 @@ export function FarTopicSheet({
           actions={actions}
           chapterHref={chapterHref}
           lessons={lessons}
-          nextDate={nextDate}
           onLanded={() => {
             landed.current = true;
           }}

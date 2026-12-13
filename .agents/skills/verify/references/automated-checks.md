@@ -22,7 +22,7 @@ Run `pnpm verify:diff` (`--base <ref>` for a branch; for copy, run the app's `i1
 - Answer every item in your report, by fixing the code or saying why it's right.
 - Its duplication and copy items are leads, never proof and never blocking. It can't find a rule restated in other words or a piece drawn from other classes: the search above does.
 - Credentials, env files, focused tests and a vulnerable dependency the change adds block.
-- `pnpm verify:catalog` fails a paying word other than "Subscribe", a plan's name outside pricing and the subscription page, and a "none" option beside Skip in the web's catalogs, and lists Apple's and Android's ([checks on the source](pages.md#checks-on-the-source)).
+- `pnpm verify:catalog` fails a debt, a miss or a shortfall in any catalog, and a paying word other than "Subscribe", a plan's name outside pricing and the subscription page, and a "none" option beside Skip in the web's catalogs, listing Apple's and Android's ([checks on the source](pages.md#checks-on-the-source)).
 
 ## What the audit's leads are
 

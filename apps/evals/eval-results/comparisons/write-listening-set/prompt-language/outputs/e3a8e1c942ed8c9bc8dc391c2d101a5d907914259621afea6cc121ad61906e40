@@ -1,1 +1,3 @@
-{"accents":[],"count":10,"exam":"IELTS Academic","formats":["multipleChoice","trueFalse","typed"],"language":"pt","level":null,"plays":1,"scriptLanguage":"en","skills":[{"description":"Understand the main points and specific details of a talk about everyday facilities, services or events","name":"Understand monologues in social contexts"},{"description":"Catch names, numbers, times and places in a talk, ignoring corrected details","name":"Note specific details heard"}],"task":"Part 2: there is only one main speaker, for example, a speech about local facilities"}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e3a8e1c942ed8c9bc8dc391c2d101a5d907914259621afea6cc121ad61906e40
+size 568

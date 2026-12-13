@@ -1,82 +1,20 @@
 import { type Page, type Request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
-import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
-import { createLanguageChallenge, createWeeklyConversation } from "./language-challenge-fixtures";
+import { createLanguageChallenge } from "./language-challenge-fixtures";
 import { answerLiveCalls } from "./live-peer";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
-const EXHAUSTED_CALL_SECONDS = 120;
-
-async function expectNoChallengeSpend(userId: string) {
-  const [conversations, calls, usage] = await Promise.all([
-    prisma.languageConversation.count({ where: { userId } }),
-    prisma.aiCall.count({ where: { userId } }),
-    prisma.usageRecord.findMany({ where: { userId } }),
-  ]);
-
-  expect(conversations).toBe(0);
-  expect(calls).toBe(0);
-  expect(usage.reduce((total, record) => total + record.seconds, 0)).toBe(EXHAUSTED_CALL_SECONDS);
-  expect(usage.every((record) => record.costMicros === 0 && !record.generated)).toBe(true);
-  expect(usage.every((record) => ["conversation", "lessonStart"].includes(record.kind))).toBe(true);
-}
-
-test("a Free learner can open the next lesson while the earlier call challenge stays locked", async ({
+test("a finished phase call reopens its result after the subscription ends", async ({
   browser,
 }) => {
-  const { block, nextBlock, nextLesson, user } = await createLanguageChallenge({
-    nextLessonTodo: true,
-  });
-
-  await usageRecordsFixture({
-    count: 1,
-    kind: "conversation",
-    seconds: EXHAUSTED_CALL_SECONDS,
-    userId: user.id,
-  });
-
-  const page = await openAs(browser, user);
-  await page.goto("/today");
-  const today = page.getByRole("region", { name: "Today's lessons" });
-
-  await expect(today.getByRole("link", { exact: true, name: nextLesson?.title })).toBeVisible();
-
-  await page.getByRole("link", { name: /^Start$/u }).click();
-
-  await expect(page).toHaveURL(new RegExp(`/learn/${nextLesson?.id}\\?session=`, "u"));
-  await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
-
-  await expect
-    .poll(() => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: nextBlock?.id } }))
-    .toMatchObject({ status: "active" });
-
-  await expect(
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-  ).resolves.toMatchObject({ startedAt: null, status: "pending" });
-
-  await expectNoChallengeSpend(user.id);
-  await page.context().close();
-});
-
-test("a Plus learner opens and finishes the week's Conversation independently of the Trickster", async ({
-  browser,
-}) => {
-  const { block, conversation, trickster, user } = await createWeeklyConversation();
+  const { block, user } = await createLanguageChallenge({ plus: true });
   const page = await openAs(browser, user);
   await answerLiveCalls(page, "answers");
 
-  await page.goto(`/challenge/${trickster.id}`);
+  await page.goto(`/checkpoint/${block.id}`);
 
-  await expect(page.getByText(/\bright to win, \d+ miss(?:es)? lose\b/u)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Call Linda" })).toBeHidden();
-
-  await page.goto(`/challenge/${conversation.id}`);
-
-  await expect(page).toHaveURL(new RegExp(`/checkpoint/${block.id}$`, "u"));
-  await expect(page.getByRole("banner").getByText("Conversation", { exact: true })).toBeVisible();
-  await expect(page.getByText(/to win/u)).toBeHidden();
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
   await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(0);
   await expect(prisma.aiCall.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -98,21 +36,11 @@ test("a Plus learner opens and finishes the week's Conversation independently of
   await page.getByRole("button", { exact: true, name: "End" }).click();
 
   await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: RENTING_SCENARIO.title })).toBeVisible();
-  await expect(page.getByText("Conversation", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Challenge passed|Not this time/u)).toBeHidden();
+  await expect(page.getByText(RENTING_SCENARIO.title, { exact: true })).toBeVisible();
 
   await expect(
     prisma.languageConversation.findUniqueOrThrow({ where: { studyBlockId: block.id } }),
-  ).resolves.toMatchObject({ kind: "practice", status: "completed" });
-
-  await expect(
-    prisma.planItem.findUniqueOrThrow({ where: { id: conversation.id } }),
-  ).resolves.toMatchObject({ status: "done" });
-
-  await expect(
-    prisma.planItem.findUniqueOrThrow({ where: { id: trickster.id } }),
-  ).resolves.toMatchObject({ status: "todo" });
+  ).resolves.toMatchObject({ kind: "checkpoint", status: "completed" });
 
   await expect(
     prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
@@ -127,7 +55,6 @@ test("a Plus learner opens and finishes the week's Conversation independently of
 
   await expect(page).toHaveURL(/\/conversation\//u);
   await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
-  await expect(page.getByText("Conversation", { exact: true })).toBeVisible();
 
   await page.context().close();
 });

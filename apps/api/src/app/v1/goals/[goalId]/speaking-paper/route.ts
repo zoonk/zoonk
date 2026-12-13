@@ -24,4 +24,4 @@ async function getSpeakingPaperRoute(
   return NextResponse.json(result.paper);
 }
 
-export const GET = withApiErrorBoundary(getSpeakingPaperRoute);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/speaking-paper", getSpeakingPaperRoute);

@@ -70,7 +70,6 @@ const SUMMARY: MistakePracticeSummary = {
   correct: 2,
   hasMorePractice: false,
   missionMoment: null,
-  queue: null,
   reached: NOTHING_REACHED,
   seconds: 60,
   story: { beats: [], completionId: COMPLETION_ID, version: 1 as const },

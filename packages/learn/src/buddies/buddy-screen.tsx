@@ -3,7 +3,7 @@
 import { type ResolvedBuddy } from "@zoonk/core/profile/default-buddy";
 import { type ActorHandle, type BuddyActName } from "@zoonk/ui/components/buddy-actor";
 import { Button } from "@zoonk/ui/components/button";
-import { showErrorToast } from "@zoonk/ui/components/toast";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getBuddyEnergyState } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -16,8 +16,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { useChangeSaveErrorMessage } from "../_components/save-error";
-import { useCountOf } from "../_utils/count-of";
+import { useChangeSaveFailed } from "../_components/save-error";
 import { type AppearanceBuddy, BuddyEditor } from "../appearance/buddy-settings";
 import {
   type TutorConversationContent,
@@ -33,7 +32,6 @@ import {
   BuddyConversations,
   BuddyConversationsDrawer,
 } from "./buddy-conversations";
-import { BuddyGlassesSheet } from "./buddy-glasses-sheet";
 import { BUDDY_COLUMN_CLASS, BuddyHeader } from "./buddy-header";
 import { type BuddyHrefs, BuddyNameMenu } from "./buddy-menu";
 import { type BuddyStatusView, toLearnBuddy } from "./buddy-status-view";
@@ -76,7 +74,7 @@ function useBuddyChanges({
 }) {
   const [current, setCurrent] = useOptimistic(initial);
   const [, startTransition] = useTransition();
-  const failedMessage = useChangeSaveErrorMessage();
+  const saveFailed = useChangeSaveFailed();
   const latestSave = useRef(0);
 
   function save(next: AppearanceBuddy) {
@@ -89,7 +87,7 @@ function useBuddyChanges({
 
       // A toast, not a line on the page, so a failed save moves nothing under it.
       if (request === latestSave.current && !saved) {
-        showErrorToast(failedMessage);
+        saveFailed();
       }
     });
   }
@@ -115,7 +113,13 @@ function PickBuddyButton({ onPick }: { onPick: () => void }) {
   const t = useExtracted();
 
   return (
-    <Button aria-haspopup="dialog" onClick={onPick} size="lg" variant="outline">
+    <Button
+      aria-haspopup="dialog"
+      className="min-h-control h-auto max-w-full py-2 wrap-anywhere whitespace-normal"
+      onClick={onPick}
+      size="lg"
+      variant="outline"
+    >
       {t("Choose your buddy")}
     </Button>
   );
@@ -138,11 +142,6 @@ function useChatFace(buddy: LearnBuddy) {
   return { face, onAnswered: () => react("smile"), onAsked: () => react("glance") };
 }
 
-function useGlassesCount(status: BuddyStatusView): string {
-  const countOf = useCountOf();
-  return countOf(status.glasses.filter((item) => item.earned).length, status.glasses.length);
-}
-
 export function BuddyScreen({
   actions,
   children,
@@ -161,7 +160,6 @@ export function BuddyScreen({
 }) {
   const t = useExtracted();
   const [editing, setEditing] = useState(false);
-  const [wearing, setWearing] = useState(false);
   const [browsing, setBrowsing] = useState(false);
   const columnRef = useFocusComposerOnPointer();
 
@@ -181,7 +179,6 @@ export function BuddyScreen({
   });
 
   const name = content.identity.name;
-  const glassesCount = useGlassesCount(status);
 
   const tutorContent: TutorConversationContent = {
     ...content,
@@ -206,16 +203,20 @@ export function BuddyScreen({
       asideLabel={t("Conversations")}
       className="flex-1"
     >
-      <div className={BUDDY_COLUMN_CLASS} data-slot="buddy-screen" ref={columnRef}>
+      <div
+        className={cn(BUDDY_COLUMN_CLASS, "gap-0 [&>header]:mb-3")}
+        data-slot="buddy-screen"
+        ref={columnRef}
+      >
         <BuddyHeader
           buddy={buddy}
+          collection={{ counts: status.collection, href: hrefs.collection }}
           energyHref={hrefs.energy}
           faceRef={chatFace.face}
           name={name}
           nameMenu={
             <BuddyNameMenu
               buddy={current}
-              glassesCount={glassesCount}
               hrefs={hrefs}
               name={name}
               onConversations={
@@ -224,7 +225,6 @@ export function BuddyScreen({
                   : null
               }
               onEdit={() => setEditing(true)}
-              onGlasses={() => setWearing(true)}
             />
           }
         />
@@ -235,14 +235,6 @@ export function BuddyScreen({
       {conversations && (
         <BuddyConversationsDrawer list={conversations} onOpenChange={setBrowsing} open={browsing} />
       )}
-
-      <BuddyGlassesSheet
-        buddy={buddy}
-        glasses={status.glasses}
-        onOpenChange={setWearing}
-        onWear={(glasses) => save({ glasses, kind: buddy.kind, name: buddy.name })}
-        open={wearing}
-      />
 
       {editing && (
         <BuddyEditor

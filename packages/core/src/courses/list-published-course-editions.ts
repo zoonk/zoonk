@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
 
 export async function findPublishedCourseEditions(familyId: string) {
@@ -24,6 +24,7 @@ export async function findPublishedCourseEditions(familyId: string) {
 
 async function getCachedCourseEditions(courseId: string) {
   "use cache";
+  cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId));
 
   const course = await prisma.course.findUnique({

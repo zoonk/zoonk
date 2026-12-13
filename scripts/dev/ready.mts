@@ -37,7 +37,7 @@ export function formatServices(services: Service[]): string {
 }
 
 /** Until an app registers, the proxy answers for it with its own 404, then with 502 until the app listens. */
-function isAppAnswer({ body, status }: { body: string; status: number }): boolean {
+export function isAppAnswer({ body, status }: { body: string; status: number }): boolean {
   return status < SERVER_ERROR && !(status === NOT_FOUND && body.includes("No app registered"));
 }
 

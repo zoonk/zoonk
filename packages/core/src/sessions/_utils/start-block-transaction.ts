@@ -3,8 +3,9 @@ import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { fillCheckpointQuestions } from "../../checkpoints/_utils/fill-checkpoint-questions";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
-import { startScheduledSitting } from "../../exams/mocks/_utils/start-scheduled-mock";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
+import { startStopSitting } from "../../exams/mocks/_utils/start-stop-sitting";
+import { type OweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import {
   isOwnExplanation,
@@ -13,12 +14,10 @@ import {
 } from "../../lesson-player/_utils/lesson-rows";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { readBlockPayload } from "../block-payload";
-import { getStoredBlockWait } from "../block-wait";
 import { type StudyBlockStartInput } from "../contract";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { type StartStudyBlockResult } from "../start-study-block";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./block-timing";
-import { oweStartedDaySettlements } from "./owe-started-day-settlements";
-import { type SessionSnapshot } from "./session-snapshot";
 import { startBlockClock } from "./start-block-clock";
 import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "./study-session-access";
 import { withoutReviewedSkills } from "./without-reviewed-skills";
@@ -91,7 +90,7 @@ async function loadStartableBlock({
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
   }
 
-  if (saved.status === "completed" || saved.status === "skipped") {
+  if (saved.status !== "active") {
     throw new StudyBlockStartUnchangedError({ status: "blockFinished" });
   }
 
@@ -110,20 +109,14 @@ async function loadStartableBlock({
     });
   }
 
-  if (current.status === "skipped") {
-    await oweStartedDaySettlements(tx, [current]);
-  }
-
   return { block: current, changed: current !== saved };
 }
 
 async function lockStartableSession({
-  block,
   sessionId,
   tx,
   userId,
 }: {
-  block: StudySessionBlock;
   sessionId: string;
   tx: TransactionClient;
   userId: string;
@@ -142,30 +135,19 @@ async function lockStartableSession({
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
   }
 
-  const wait = getStoredBlockWait({ block, blocks: locked.blocks });
-
-  if (wait) {
-    throw new StudyBlockStartUnchangedError({ reason: wait, status: "earlierFirst" });
-  }
-
   const goal = locked.goalId ? await tx.goal.findUnique({ where: { id: locked.goalId } }) : null;
 
   return { ...locked, goal };
 }
 
-/**
- * Starts a block of a session `userId` owns, in the caller's transaction; a refusal throws
- * `StudyBlockStartUnchangedError` so the caller rolls back. `owe` writes the work the start owes:
- * a script with no request to start it after records it instead.
- */
 export async function startBlockInTransaction({
   blockId,
   expectedLessonId,
   input,
-  owe = oweFollowUps,
+  mockSetup,
+  owe,
   reviewMaps,
   session,
-  snapshot,
   timeZone,
   tx,
   userId,
@@ -173,10 +155,11 @@ export async function startBlockInTransaction({
   blockId: string;
   expectedLessonId?: string;
   input: StudyBlockStartInput;
-  owe?: typeof oweFollowUps;
+  mockSetup?: AnytimeMockSetup;
+  /** What writes the work a mock's start owes; the seed records it without a request to run it after. */
+  owe?: OweFollowUps;
   reviewMaps?: Parameters<typeof startBlockClock>[0]["reviewMaps"];
   session: StudySessionRow;
-  snapshot: SessionSnapshot | null;
   timeZone: string;
   tx: TransactionClient;
   userId: string;
@@ -200,59 +183,40 @@ export async function startBlockInTransaction({
     tx,
   });
 
+  // Everything it asked was reviewed elsewhere: it ends here, and its stop moves on.
   if (current.status === "skipped") {
+    await oweBlockCompletion(tx, { block: current, rewardMissions: false, timeZone, userId });
     return { status: "blockFinished" as const };
   }
 
-  const locked = await lockStartableSession({ block: current, sessionId: session.id, tx, userId });
+  const locked = await lockStartableSession({ sessionId: session.id, tx, userId });
   const lessonClaimed = await admitLessonBlock(current, tx, userId);
 
-  const sitting = await startScheduledSitting({
+  const mock = await startStopSitting({
     block: current,
     goal: locked.goal,
     now,
     owe,
-    sessionDate: locked.localDate,
+    setup: mockSetup,
     timeZone,
     tx,
     userId,
   });
 
-  if (sitting === "plusRequired" || sitting === "signUpRequired") {
-    throw new StudyBlockStartUnchangedError({ status: sitting });
+  if (mock?.status === "preparing") {
+    return mock;
   }
 
-  if (typeof sitting === "object" && sitting !== null) {
-    throw new StudyBlockStartUnchangedError(sitting);
+  if (mock && mock.status !== "started" && mock.status !== "running") {
+    throw new StudyBlockStartUnchangedError(mock);
   }
 
-  if (sitting === "preparing") {
-    return { status: "preparing" as const };
-  }
-
-  if (sitting === "finished") {
-    return { status: "blockFinished" as const };
-  }
-
-  if (
-    sitting !== "created" &&
-    !changed &&
-    locked.status === "active" &&
-    locked.startedAt &&
-    isRunningBlock(current)
-  ) {
+  if (!changed && mock?.status !== "started" && isRunningBlock(current)) {
     const { id, kind, lessonId, startedAt, status } = current;
     const block = { id, kind, lessonId, startedAt, status };
 
-    if (locked.summaryStopId) {
-      await tx.studySession.update({
-        data: { stopSummaryVisitId: null, summaryStopId: null },
-        where: { id: locked.id },
-      });
-    }
-
-    if (locked.summaryStopId || lessonClaimed) {
-      return { block, lessonClaimed, opened: false, session: locked, status: "ready" as const };
+    if (lessonClaimed) {
+      return { block, lessonClaimed, status: "ready" as const };
     }
 
     throw new StudyBlockStartUnchangedError({ block, status: "ready" });
@@ -262,7 +226,6 @@ export async function startBlockInTransaction({
     afterWriting: input.afterWriting,
     block: current,
     goal: locked.goal,
-    now,
     tx,
     userId,
   });
@@ -275,10 +238,8 @@ export async function startBlockInTransaction({
     block: current,
     lockedIds,
     now,
-    owe,
     reviewMaps,
     session: locked,
-    snapshot,
     timeZone,
     tx,
   });

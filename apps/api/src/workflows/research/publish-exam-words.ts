@@ -19,7 +19,7 @@ export async function publishWithExamWords<T>(
 
   while ("pending" in result) {
     const { examBlueprintId, incoming, languages } = result.pending;
-    // oxlint-disable-next-line no-await-in-loop -- Each pass prepares the languages missing from this publication.
+    // oxlint-disable-next-line no-await-in-loop, zoonk/no-silent-catch -- Each pass prepares the languages missing from this publication; a language whose wording fails is deferred and stays owed for the daily sweep.
     const attempts = await Promise.allSettled(
       languages.map((language) =>
         ensureExamWords({ analytics, examBlueprintId, incoming, language, wait }),

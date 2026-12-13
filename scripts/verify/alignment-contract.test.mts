@@ -19,6 +19,7 @@ function unmeasured(capture: Capture) {
 describe("a declared relationship is measured and holds, or the run fails", () => {
   it("writes a failing record for an end edge, a type token or a gap the read couldn't give", () => {
     assert.deepEqual(unmeasured(real("missing-end")), [
+      "centered-lines",
       "cut",
       "line-end",
       "lone-word",
@@ -27,6 +28,7 @@ describe("a declared relationship is measured and holds, or the run fails", () =
     ]);
 
     assert.deepEqual(unmeasured(real("explicit-missing-type")), [
+      "centered-lines",
       "cut",
       "line-end",
       "lone-word",
@@ -41,10 +43,11 @@ describe("a declared relationship is measured and holds, or the run fails", () =
         ...untyped,
         elements: untyped.elements.map(({ type: _type, ...element }) => element),
       }),
-      ["cut", "line-end", "lone-word", "one-height", "type"],
+      ["centered-lines", "cut", "line-end", "lone-word", "one-height", "type"],
     );
 
     assert.deepEqual(unmeasured(real("missing-gap")), [
+      "centered-lines",
       "cut",
       "line-end",
       "lone-word",
@@ -54,6 +57,7 @@ describe("a declared relationship is measured and holds, or the run fails", () =
 
     // A word in a value's place ("Off") isn't compared with figures, but its type is still read.
     assert.deepEqual(unmeasured(real("missing-word-value-type")), [
+      "centered-lines",
       "cut",
       "line-end",
       "lone-word",
@@ -73,6 +77,7 @@ describe("a declared relationship is measured and holds, or the run fails", () =
 
   it("writes a failing record for a row middle the capture says wasn't measured, never a pass", () => {
     assert.deepEqual(unmeasured(real("line-unknown-middle")), [
+      "centered-lines",
       "cut",
       "line-end",
       "lone-word",
@@ -92,6 +97,7 @@ describe("a declared relationship is measured and holds, or the run fails", () =
 
   it("checks each neighbor pair's gap: a row's own gap doesn't stand in for the group's", () => {
     assert.deepEqual(unmeasured(real("partial-gap")), [
+      "centered-lines",
       "cut",
       "line-end",
       "lone-word",

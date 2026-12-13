@@ -1,10 +1,3 @@
-{
-  "caseId": "en-c1-test-out-order",
-  "costUsd": 0.019984,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:fb32f73fe965e16b268abc9a23ef71392ad76f32dce5b5a08f504b2f29073682
+size 169

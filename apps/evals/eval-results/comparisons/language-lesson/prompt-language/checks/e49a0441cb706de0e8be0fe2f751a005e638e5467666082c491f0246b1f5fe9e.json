@@ -1,13 +1,3 @@
-{
-  "caseId": "en-en-a1-ielts-frequent-words",
-  "costUsd": 0,
-  "criteria": [
-    "pairAwareness"
-  ],
-  "name": "code checks",
-  "passed": 5,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2c13d2a6fb81772b7b6e9b51165775b79c96188de0c9256975935f97cef73867
+size 213

@@ -3,8 +3,7 @@ import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { type PlanScope, isHalfStudied, measureStudied } from "../../plans/_utils/half-studied";
 import { areLessonsFinished, isTodo } from "../../plans/_utils/plan-end";
 import { getWorkProgress } from "../../plans/_utils/work-progress";
-import { LEARN_KINDS, isStandIn } from "../../plans/planner/plan-item-rules";
-import { type PlanPhase } from "../../plans/planner/plan-state";
+import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
 
 const LEVEL_ORDER = Object.values(COURSE_LEVELS);
 
@@ -41,8 +40,6 @@ export type CertificateUnit = {
   items: CertifiableItem[];
   key: string;
 };
-
-type UnitDates = { studiesPastTarget: boolean; targetDate: Date | null };
 
 function getCourseLevelKey({ courseId, level }: { courseId: string; level: CourseLevel }) {
   return `${courseId}:${level}`;
@@ -88,22 +85,15 @@ function isHalfOfSkillsStudied({
  */
 function isUnitDone({
   challenges,
-  dates,
   halfStudied,
   learn,
-  phases,
 }: {
   challenges: readonly CertifiableItem[];
-  dates: UnitDates;
   halfStudied: boolean;
   learn: readonly CertifiableItem[];
-  phases: readonly Pick<PlanPhase, "challengeLeftOut">[];
 }): boolean {
   return (
-    areLessonsFinished({ items: learn, ...dates }) &&
-    halfStudied &&
-    !phases.some((phase) => phase.challengeLeftOut) &&
-    !challenges.some((item) => isTodo(item))
+    areLessonsFinished({ items: learn }) && halfStudied && !challenges.some((item) => isTodo(item))
   );
 }
 
@@ -147,29 +137,24 @@ export function listCertificateUnits({
   items,
   levelChapters,
   levelCourseId,
-  phases,
   planCreatedAt,
   scope,
   skillLevels,
-  studiesPastTarget,
 }: {
-  goal: Pick<Goal, "id" | "kind" | "targetDate">;
+  goal: Pick<Goal, "id" | "kind">;
   heldKeys: ReadonlySet<string>;
   items: readonly CertifiableItem[];
   levelChapters: readonly LevelChapter[];
   levelCourseId: string | null;
-  phases: readonly Pick<PlanPhase, "challengeLeftOut">[];
   planCreatedAt: Date;
   scope: PlanScope;
   /** The levels at which the plan's primary course teaches each graph skill. */
   skillLevels: ReadonlyMap<string, readonly CourseLevel[]>;
-  studiesPastTarget: boolean;
 }): CertificateUnit[] {
   if (!COURSE_GOALS.has(goal.kind)) {
     return [];
   }
 
-  const dates = { studiesPastTarget, targetDate: goal.targetDate };
   const learn = items.filter((item) => LEARN_KINDS.has(item.kind));
   const challenges = items.filter((item) => item.kind === "boss");
 
@@ -189,7 +174,6 @@ export function listCertificateUnits({
           holdsWholeLevel({ chapterIds, level, levelChapters, planCreatedAt }) &&
           isUnitDone({
             challenges: unitChallenges,
-            dates,
             halfStudied: isHalfOfSkillsStudied({
               learn,
               scope,
@@ -200,7 +184,6 @@ export function listCertificateUnits({
               ),
             }),
             learn: unitLearn,
-            phases: phases.filter((_phase, index) => phaseIndexes.has(index)),
           });
 
         return [
@@ -226,14 +209,12 @@ export function listCertificateUnits({
       learn.some((item) => isStudied(item) && (!item.level || !covered.has(item.level))) &&
       isUnitDone({
         challenges,
-        dates,
         halfStudied: isHalfOfSkillsStudied({
           learn,
           scope,
           skillIds: new Set(scope.keptSkills.map((skill) => skill.skillId)),
         }),
         learn,
-        phases,
       }),
     items: [...learn, ...challenges],
     key: goal.id,

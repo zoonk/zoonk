@@ -29,7 +29,7 @@ function takeAccountDeleted(): boolean {
  * page the browser loads next.
  */
 export function AccountDeletedToast() {
-  const t = useExtracted();
+  const t = useExtracted("shell");
 
   const confirmDeleted = useEffectEvent(() => {
     if (takeAccountDeleted()) {

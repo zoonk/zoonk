@@ -21,8 +21,8 @@ const LEVEL_BOX_CLASS = "text-compact -ms-2 h-9 shrink-0 items-center px-2 white
 /**
  * The level's room: as wide as the highest level, so the bar's end sits in one place for every
  * level and while the learner loads. The bar shows only under `lg`, where there's no room for the
- * word "Level"; its title and spoken name say it. The mark and its number (`children`) end where
- * the room does.
+ * word "Level"; its spoken name says it. The mark and its number (`children`) end where the room
+ * does.
  */
 function LevelRoom({ children }: { children?: ReactNode }) {
   return (
@@ -37,6 +37,7 @@ function LevelRoom({ children }: { children?: ReactNode }) {
   );
 }
 
+/** Opens Statistics, whose first row is Level: under `lg` it's the stats' one door always in view. */
 export function LearnLevelLink({
   belt,
   href,
@@ -44,12 +45,12 @@ export function LearnLevelLink({
   link: Link,
 }: {
   belt: string;
-  href: "/level";
+  href: "/stats";
   level: { color: BeltColor; level: number };
   link: ComponentType<{
     children: ReactNode;
     className: string;
-    href: "/level";
+    href: "/stats";
     prefetch: true;
     title: string;
   }>;
@@ -65,7 +66,7 @@ export function LearnLevelLink({
       )}
       href={href}
       prefetch
-      title={t("Level")}
+      title={t("Statistics")}
     >
       <LevelRoom>
         <BeltLevel color={level.color} level={levelNumber} />
@@ -73,10 +74,11 @@ export function LearnLevelLink({
       <span className="sr-only">
         {t({
           description:
-            "Accessible name of the chip that opens Level. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.",
+            "Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.",
           message: "{belt}, Level {level}",
           values: { belt, level: levelNumber },
         })}
+        {`, ${t("Statistics")}`}
       </span>
     </Link>
   );

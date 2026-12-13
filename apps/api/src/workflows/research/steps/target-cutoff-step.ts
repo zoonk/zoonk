@@ -1,39 +1,11 @@
-import { findTargetCutoff } from "@zoonk/ai/tasks/research/find-target-cutoff";
-import {
-  findTargetCutoffLookup,
-  recordTargetCutoff,
-} from "@zoonk/core/exams/cutoffs/target-cutoff-research";
+import { researchTargetCutoff } from "@zoonk/core/exams/cutoffs/find-target-cutoff";
+import { recordTargetCutoff } from "@zoonk/core/exams/cutoffs/target-cutoff-research";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { publishWithExamWords } from "../publish-exam-words";
 
-async function findTargetCutoffStep({
-  analytics,
-  goalId,
-}: {
-  analytics: ResearchAnalytics;
-  goalId: string;
-}) {
+async function findTargetCutoffStep(input: Parameters<typeof researchTargetCutoff>[0]) {
   "use step";
-
-  const now = new Date();
-  const today = now.toISOString().slice(0, "YYYY-MM-DD".length);
-  const lookup = await findTargetCutoffLookup({ goalId, year: now.getUTCFullYear() });
-
-  if (!lookup) {
-    return;
-  }
-
-  const { data, provenance } = await findTargetCutoff({
-    analytics,
-    course: lookup.course,
-    exam: lookup.exam,
-    institution: lookup.institution,
-    position: lookup.position,
-    today,
-  });
-
-  return { finding: data, lookup, provenance };
+  return researchTargetCutoff(input);
 }
 
 async function saveTargetCutoffStep(input: Parameters<typeof recordTargetCutoff>[0]) {

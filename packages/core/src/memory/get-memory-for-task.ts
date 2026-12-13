@@ -3,19 +3,13 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { type MemoryCategory, type MemoryFact, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { markMemoryFactsUsed } from "./_utils/mark-facts-used";
 import { isMemoryEnabled } from "./_utils/memory-access";
 import { currentFactsWhere } from "./_utils/memory-fact-view";
+import { MAX_FACTS_CHECKED } from "./memory-limits";
 
 const FACT_LIMIT = 10;
-
-/**
- * Every fact up to this cap reaches the relevance check, however it's worded. One check costs
- * about $0.00001, so the cap only bounds one lookup's calls for a learner with a very long memory,
- * whose oldest facts are then left out.
- */
-const MAX_FACTS_CHECKED = 100;
 
 export type MemoryFactForTask = Pick<MemoryFact, "category" | "id" | "statement">;
 
@@ -129,7 +123,7 @@ export async function findMemoryForTask(request: MemoryTaskRequest): Promise<Mem
   const selected = await safeAsync(() => selectRelevantFacts(lookup.search));
 
   if (selected.error) {
-    logError("Memory relevance failed; using the most recent facts instead.", selected.error);
+    logWarning("Memory relevance failed; using the most recent facts instead.", selected.error);
     return lookup.search.candidates.slice(0, FACT_LIMIT);
   }
 
@@ -140,11 +134,4 @@ export async function findMemoryForTask(request: MemoryTaskRequest): Promise<Mem
 export async function findMemoryForStep(request: MemoryTaskRequest): Promise<MemoryFactForTask[]> {
   const lookup = await lookUpMemory(request);
   return "facts" in lookup ? lookup.facts : selectRelevantFacts(lookup.search);
-}
-
-/** `getMemoryForTask` for a workflow step: a failed relevance check throws so the step retries. */
-export async function selectMemoryForTask(
-  request: MemoryTaskRequest,
-): Promise<MemoryFactForTask[]> {
-  return markUsed({ facts: await findMemoryForStep(request), userId: request.userId });
 }

@@ -26,6 +26,7 @@ struct TutorThreadView<Header: View>: View {
       canTalk: session.authenticatedSession != nil && learner?.identity.isAnonymous != true,
       buddyName: summary.buddyDisplayName,
       suggestions: suggestions ?? scope.suggestions,
+      scopeHint: scope.panelDescription,
       placeholder: placeholder ?? Text("Ask \(summary.buddyDisplayName)", tableName: "Tutor"),
       draft: draft,
       isPage: isPage,
@@ -41,35 +42,79 @@ extension TutorThreadView where Header == EmptyView {
 }
 
 private struct TutorConversationView<Header: View>: View {
-  @Bindable var conversation: TutorConversation
+  let conversation: TutorConversation
   let canTalk: Bool
   let buddyName: String
   let suggestions: [TutorSuggestion]
+  let scopeHint: Text
   let placeholder: Text
   let draft: TutorDraft?
   let isPage: Bool
   let composerFocus: Int
   let header: Header
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var position = ScrollPosition(idType: String.self)
   @State private var pendingAsk: Task<Void, Never>?
 
   var body: some View {
+    GeometryReader { proxy in
+      OpeningClock(availableAt: conversation.limit?.liftsAt) { _ in
+        let canSend = conversation.canSendDraft
+
+        messages
+          .safeAreaBar(edge: .bottom) {
+            if canTalk {
+              VStack(spacing: 0) {
+                if let failure = conversation.askFailure, !failure.isLimit {
+                  FailureLine(
+                    message: failure == .failed
+                      ? String(
+                        localized: "We couldn't send your last question. Try again.", table: "Tutor"
+                      )
+                      : failure.message,
+                    reports: failure == .failed ? .line : nil
+                  )
+                  .typeStyle(.note)
+                  .frame(maxWidth: .infinity, alignment: .leading)
+                  .listRowEdges()
+                  .barNoteOverVerdict()
+                }
+
+                TutorComposerBar(
+                  conversation: conversation, buddyName: buddyName, scopeHint: scopeHint,
+                  canSend: canSend,
+                  availableHeight: proxy.size.height, placeholder: placeholder,
+                  focusRequest: composerFocus)
+              }
+            }
+          }
+          .announcesStatus(
+            conversation.isShortBreakOver ? String(localized: HelpLimit.tryAgainNow) : nil)
+      }
+    }
+  }
+
+  private var messages: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 20) {
         header
 
-        if canTalk, suggestionsFollowGreeting {
-          TutorSuggestionChips(conversation: conversation, suggestions: suggestions)
-        }
-
         if canTalk {
+          TutorSuggestionChips(conversation: conversation, suggestions: suggestions)
+            .disabled(!conversation.canAsk)
           thread
+        } else {
+          signUpPrompt
         }
 
         if let moment = conversation.missionMoment {
           TutorMissionMoment(moment: moment)
+        }
+
+        if canTalk, let limit = conversation.limit {
+          TutorLimitNotice(failure: limit)
+            .id("send-notice")
         }
       }
       .frame(maxWidth: 720, alignment: .leading)
@@ -81,11 +126,8 @@ private struct TutorConversationView<Header: View>: View {
     .scrollPosition($position)
     .defaultScrollAnchor(conversation.turns.isEmpty ? .top : .bottom, for: .initialOffset)
     .scrollDismissesKeyboard(.interactively)
-    .safeAreaBar(edge: .bottom) {
-      TutorComposerBar(
-        conversation: conversation, canTalk: canTalk, buddyName: buddyName,
-        suggestions: suggestions, placeholder: placeholder, focusRequest: composerFocus,
-        showsSuggestions: !suggestionsFollowGreeting)
+    .onChange(of: conversation.limit, initial: true) { _, limit in
+      if limit != nil { reveal("send-notice") }
     }
     .modifier(LoadsThread(thread: conversation.thread, isActive: canTalk))
     // An offer is its step's: once the learner moves on, the draft goes or changes, and an offer
@@ -124,9 +166,18 @@ private struct TutorConversationView<Header: View>: View {
     .announcesStatus(conversation.missionMoment.map(TutorMissionMoment.said))
   }
 
-  /// At accessibility text sizes the suggestions are taller than the room over the composer, so
-  /// they follow the greeting in the scroll instead of covering it.
-  private var suggestionsFollowGreeting: Bool { dynamicTypeSize.isAccessibilitySize }
+  private var signUpPrompt: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Text(
+        "Create a free account to start the conversation.", tableName: "Tutor"
+      )
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+
+      TutorRemedyButton(failure: .signUpRequired, retry: {})
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
 
   /// A question just sent moves to the top, so its answer has the room to come in under it.
   private func reveal(_ id: String?) {
@@ -134,7 +185,7 @@ private struct TutorConversationView<Header: View>: View {
       return
     }
 
-    withAnimation(.snappy) {
+    withAnimation(reduceMotion ? nil : .snappy) {
       position.scrollTo(id: id, anchor: .top)
     }
   }
@@ -150,15 +201,11 @@ private struct TutorConversationView<Header: View>: View {
             "Loading the conversation…", tableName: "Tutor"))
     case .failed:
       VStack(alignment: .leading, spacing: 12) {
-        Text(
-          "Something went wrong. Try again.", tableName: "Tutor"
-        )
-        .foregroundStyle(.mutedForeground)
         Button {
           Task { await conversation.thread.refresh() }
         } label: {
           Label {
-            Text("Try again", tableName: "Tutor", comment: "Reads the buddy's conversation again")
+            Text("Something went wrong. Try again.", tableName: "Tutor")
           } icon: {
             Image(systemName: "arrow.clockwise")
           }

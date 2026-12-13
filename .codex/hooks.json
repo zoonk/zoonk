@@ -13,11 +13,29 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|mcp__.*create_issue",
         "hooks": [
           {
             "type": "command",
             "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/guard-command.mts\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*pull_request_create",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/guard-pr-push.mts\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*delegate_task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/guard-delegation.mts\""
           }
         ]
       }

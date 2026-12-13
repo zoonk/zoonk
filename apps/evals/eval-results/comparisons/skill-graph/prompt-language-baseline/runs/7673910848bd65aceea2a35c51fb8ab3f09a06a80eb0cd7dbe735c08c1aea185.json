@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-career-change-ux",
-  "challenger": {
-    "costUsd": 0.052987000000000006,
-    "durationMs": 116987.16958300001,
-    "hash": "d62032a5f3a64ae62db4f0ddbf69ed1fe93d5e1f5a78b87a4ec803167cff4487",
-    "systemPromptHash": "3720e1cce5fce0b64673df0e1b8121ecbf4ddfe8d85ca9246e8cb1c930d8cbf2",
-    "userPromptHash": "387770690c4939bd8362d525fa2bee2cd73550816cce19b77ad21f9bfa0752dd"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:8e73069ffed87fd0d29f2a49e11e3405be8b395f17a4518355d63deb9d9d6dd0
+size 448

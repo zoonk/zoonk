@@ -4,8 +4,10 @@ import { getStudyReminderCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getSession } from "../users/get-session";
 import { canOfferReminder } from "./_utils/reminder-offer";
-import { findDefaultReminderTime } from "./_utils/study-reminder-view";
-import { type StudyReminderOfferClaimInput } from "./study-reminder-contract";
+import {
+  DEFAULT_REMINDER_TIME,
+  type StudyReminderOfferClaimInput,
+} from "./study-reminder-contract";
 
 /** The offer shows once per learner: only the call that marks it shown gets `claimed: true`. */
 export async function claimStudyReminderOffer(
@@ -32,12 +34,7 @@ export async function claimStudyReminderOffer(
     }
 
     await tx.studyReminder.upsert({
-      create: {
-        locale: input.locale,
-        offeredAt,
-        time: await findDefaultReminderTime(userId, tx),
-        userId,
-      },
+      create: { locale: input.locale, offeredAt, time: DEFAULT_REMINDER_TIME, userId },
       update: { locale: input.locale, offeredAt },
       where: { userId },
     });

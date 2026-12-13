@@ -1,7 +1,19 @@
 import "server-only";
 import { MS_PER_HOUR, MS_PER_SECOND } from "@zoonk/utils/date";
 import { type SandboxLanguage } from "./program-languages";
-import { type SandboxToolchain, apt, defaultResources, nativeRun } from "./sandbox-toolchain";
+import {
+  type SandboxToolchain,
+  apt,
+  defaultResources,
+  dotnetDefines,
+  dotnetFiles,
+  dotnetGenerators,
+  dotnetInstall,
+  dotnetReferences,
+  dotnetRun,
+  dotnetSdk,
+  nativeRun,
+} from "./sandbox-toolchain";
 import { PINNED_SANDBOX_TOOLCHAINS } from "./sandbox-toolchain-versions";
 import { SUPPLEMENTAL_SANDBOX_TOOLCHAINS } from "./supplemental-sandbox-toolchains";
 
@@ -29,29 +41,43 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     ...defaultResources,
     compile: [
       "dotnet",
-      "build",
-      "main.csproj",
-      "--disable-build-servers",
-      "-o",
-      "out",
-      "--nologo",
-      "-clp:ErrorsOnly;NoSummary",
-      "-v",
-      "q",
+      `${dotnetSdk}/Roslyn/bincore/csc.dll`,
+      "-nologo",
+      "-noconfig",
+      "-nostdlib",
+      "-target:exe",
+      "-debug:portable",
+      `-define:${dotnetDefines.join(";")}`,
+      "-warn:0",
+      dotnetReferences,
+      dotnetGenerators,
+      "-out:main.dll",
+      "GlobalUsings.cs",
+      "Program.cs",
     ],
     errorLine: /Program\.cs\((?<line>\d+),\d+\)/u,
     files: {
-      "main.csproj":
-        '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><NuGetAudit>false</NuGetAudit></PropertyGroup></Project>',
+      ...dotnetFiles,
+      // The `using`s a project's ImplicitUsings adds, which lessons written for `dotnet new console` rely on.
+      "GlobalUsings.cs": [
+        "System",
+        "System.Collections.Generic",
+        "System.IO",
+        "System.Linq",
+        "System.Net.Http",
+        "System.Threading",
+        "System.Threading.Tasks",
+      ]
+        .map((namespace) => `global using ${namespace};`)
+        .join("\n"),
     },
-    install: apt("dotnet-sdk-10.0"),
-    run: ["dotnet", "out/main.dll"],
+    install: dotnetInstall,
+    run: dotnetRun,
     smoke: {
       hello: 'Console.WriteLine("hello");',
       invalid: "\n\nMissing();",
       message: "The name 'Missing' does not exist in the current context",
     },
-    vcpus: 2,
   },
   go: {
     ...defaultResources,

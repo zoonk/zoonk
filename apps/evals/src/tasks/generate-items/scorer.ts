@@ -9,7 +9,6 @@ import {
 } from "@zoonk/ai/tasks/items/item-schemas";
 import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/item-checks";
 import { drawItemVisual } from "@zoonk/core/library/items/item-visuals";
-import { GENERATE_ITEMS_SCORE_CATEGORIES } from "./score-categories";
 import { type GenerateItemsExpected } from "./test-cases";
 
 export type GenerateItemsCase = {
@@ -119,10 +118,14 @@ export const checkGeneratedItems: TaskCodeChecks<GenerateItemsExpected> = ({
   };
 };
 
-export const scoreGeneratedItems: TaskScorer<GenerateItemsExpected> = ({ output, testCase }) =>
+export const scoreGeneratedItems: TaskScorer<GenerateItemsExpected> = ({
+  criteria,
+  output,
+  testCase,
+}) =>
   scoreWithCodeChecks({
     check: (value) => checkGeneratedItems({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: GENERATE_ITEMS_SCORE_CATEGORIES,
     testCase,
   });

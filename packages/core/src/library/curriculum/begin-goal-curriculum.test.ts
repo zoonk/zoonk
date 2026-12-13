@@ -15,7 +15,7 @@ import {
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
-import { answerOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
+import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { EGE_ROW } from "../exams/words/_test-utils/ege-exam";
 import { beginGoalCurriculum } from "./begin-goal-curriculum";
 
@@ -52,17 +52,17 @@ describe(beginGoalCurriculum, () => {
 
     expect(overlaps).toStrictEqual([]);
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { purpose: "work", question: "purpose" },
     });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { purpose: "deep", question: "purpose" },
     });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { purpose: "deep", question: "purpose" },
     });
@@ -98,7 +98,7 @@ describe(beginGoalCurriculum, () => {
         scope: { ownerId: privateScope ? user.id : null },
       });
 
-      await answerOnboardingQuestion({
+      await answerPathOnboardingQuestion({
         goalId: goal.id,
         input: { question: "role", role: "Engineer" },
       });
@@ -132,7 +132,7 @@ describe(beginGoalCurriculum, () => {
 
       await beginGoalCurriculum({ goalId: goal.id, scope: { ownerId: null } });
 
-      await answerOnboardingQuestion({
+      await answerPathOnboardingQuestion({
         goalId: goal.id,
         input: { level: "intermediate", question: "level" },
       });
@@ -163,7 +163,7 @@ describe(beginGoalCurriculum, () => {
     await learnerSourceFixture({ goalId: goal.id, sourceId: source.id, userId: user.id });
     await beginGoalCurriculum({ goalId: goal.id, scope: { ownerId: null } });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { question: "targetDate", targetDate: `${year}-11-01` },
     });
@@ -185,7 +185,7 @@ describe(beginGoalCurriculum, () => {
       userId: user.id,
     });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { purpose: "deep", question: "purpose" },
     });
@@ -195,7 +195,7 @@ describe(beginGoalCurriculum, () => {
     expect(begun?.graphPrompt.purpose).toBe("deep");
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { purpose: "overview", question: "purpose" },
     });
@@ -217,7 +217,7 @@ describe(beginGoalCurriculum, () => {
     const pid = await held.pid;
     const starting = beginGoalCurriculum({ goalId: goal.id, scope: { ownerId: null } });
 
-    const answering = answerOnboardingQuestion({
+    const answering = answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { purpose: "deep", question: "purpose" },
     });
@@ -255,14 +255,14 @@ describe(beginGoalCurriculum, () => {
 
     await beginGoalCurriculum({ goalId: goal.id, scope: { ownerId: null } });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { purpose: "overview", question: "purpose" },
     });
 
     await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { purpose: "work", question: "purpose" },
     });

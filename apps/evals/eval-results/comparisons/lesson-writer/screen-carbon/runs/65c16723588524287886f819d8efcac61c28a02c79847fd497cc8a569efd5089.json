@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-precisao-sensores",
-  "challenger": {
-    "costUsd": 0.504468,
-    "durationMs": 893509.9794589998,
-    "hash": "91a7e52375dcb5219e9724b55168f0de810a84c01a5a529f104cb5d5b2a5622f",
-    "systemPromptHash": "626a44762267ef6486b5b59a8bffa99f2c6ee848b21eea2ccb375c433c30f39f",
-    "userPromptHash": "f95456adfb118dc1050db5f54f4bfa58d32bc107a75559812d2ec35176995dc3"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ec293a08a36a447bbe0ec6d1f4f71557b0c690d4de9c174b0d7e4966323e0f6a
+size 436

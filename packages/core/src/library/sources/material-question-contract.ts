@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { MAX_MATERIAL_QUESTION_LENGTH } from "./material-question-length";
 
-export const MAX_MATERIAL_QUESTION_LENGTH = 500;
 const MAX_QUESTION_SOURCES = 5;
 const MIN_LANGUAGE_LENGTH = 2;
 const MAX_LANGUAGE_LENGTH = 10;

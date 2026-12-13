@@ -58,17 +58,15 @@ export function withLevelTestPlanning(
 
 /**
  * Saves the levels a test measured as the learner's own, which every goal in the language shares;
- * a level lessons already moved stays where they moved it. `keepSaved` leaves every saved level
- * alone, for an older test whose levels a newer one may have replaced.
+ * a level lessons already moved stays where they moved it.
  */
 export async function saveLevelTestSkillLevels(
   tx: TransactionClient,
   {
-    keepSaved = false,
     language,
     planning: { planningStart, scores },
     userId,
-  }: { keepSaved?: boolean; language: string; planning: LevelTestPlanning; userId: string },
+  }: { language: string; planning: LevelTestPlanning; userId: string },
 ) {
   if (planningStart === null) {
     return;
@@ -80,10 +78,6 @@ export async function saveLevelTestSkillLevels(
     data: levels.map(({ score, skill }) => ({ language, score, skill, startScore: score, userId })),
     skipDuplicates: true,
   });
-
-  if (keepSaved) {
-    return;
-  }
 
   for (const { score, skill } of levels) {
     // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.

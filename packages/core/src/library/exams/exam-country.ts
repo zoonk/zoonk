@@ -1,11 +1,10 @@
 import "server-only";
 import { type ExamBlueprint, type Goal, type TransactionClient } from "@zoonk/db";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { refreshTestSummary } from "../../learner/placement/_utils/test-sitting";
 import { isExamCountryOwed } from "../../view-models/onboarding/onboarding-steps";
-
-const INTERNATIONAL = "ZZ";
 
 /**
  * Exams run by different countries can share a name and teach different syllabuses, so an exam
@@ -22,7 +21,7 @@ export function isOtherCountryExam({
     goal.kind === "exam" &&
     goal.contentCountry !== null &&
     blueprint.ownerId === null &&
-    blueprint.country !== INTERNATIONAL &&
+    blueprint.country !== ANY_COUNTRY &&
     blueprint.country !== goal.contentCountry
   );
 }

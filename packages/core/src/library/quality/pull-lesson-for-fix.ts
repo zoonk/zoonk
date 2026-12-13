@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { markPlansReadingLesson } from "../lessons/_utils/mark-lesson-plans";
 
@@ -46,7 +46,7 @@ export async function pullLessonForFix(lessonId: string): Promise<boolean> {
   }
 
   if (pulled) {
-    revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   }
 
   return pulled;

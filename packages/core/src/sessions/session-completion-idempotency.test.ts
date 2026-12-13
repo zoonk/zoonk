@@ -5,13 +5,10 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { after } from "next/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { settleQuestionBlock } from "./_utils/settle-question-block";
-import { settleSessionDay } from "./_utils/settle-session-day";
 import { answerStudyQuestion } from "./answer-study-question";
 import { toBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
@@ -22,17 +19,14 @@ async function setup() {
   const { goal, plan } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
   const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
-  const session = await studySessionFixture({
-    goalId: goal.id,
-    plannedMinutes: 3,
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
 
   const block = await studySessionBlockFixture({
     estimatedMinutes: 3,
     kind: "practice",
     payload: toBlockPayload({ itemIds: [item.id], skillIds: [skill.id] }),
     sessionId: session.id,
+    status: "active",
   });
 
   mockSession(user.id);
@@ -66,83 +60,31 @@ async function readVersions({ plan }: Awaited<ReturnType<typeof setup>>) {
   return { inputVersion: saved.inputVersion };
 }
 
-describe("only the session completion transition changes plan inputs", () => {
-  afterEach(() => {
-    vi.mocked(after).mockReset();
-  });
+describe("settling a finished stop", () => {
+  it("commits a single reward and completion follow-up across concurrent retries", async () => {
+    const fixture = await setup();
+    const { block, session, user } = fixture;
+    const [first, second] = await Promise.all([finish(fixture), finish(fixture)]);
 
-  it("a duplicate completion leaves the real deferred work's input version intact", async () => {
-    const day = await setup();
-    // Hold only Next's after-response boundary; every completion write is real.
-    const scheduled = vi.mocked(after).mockClear();
+    expect([first.status, second.status]).toStrictEqual(["ready", "ready"]);
 
-    await expect(finish(day)).resolves.toMatchObject({
-      completion: { sessionCompleted: true },
-      status: "ready",
-    });
+    const versions = await readVersions(fixture);
 
-    const beforeRetry = await readVersions(day);
-    const deferred = scheduled.mock.calls.length;
-
-    expect(deferred).toBeGreaterThan(0);
-
-    await expect(finish(day)).resolves.toMatchObject({
-      completion: { blockId: day.block.id, sessionCompleted: true },
-      status: "ready",
-    });
-
-    await expect(readVersions(day)).resolves.toStrictEqual(beforeRetry);
-    expect(scheduled).toHaveBeenCalledTimes(deferred);
+    await expect(finish(fixture)).resolves.toMatchObject({ status: "ready" });
+    await expect(readVersions(fixture)).resolves.toStrictEqual(versions);
 
     await expect(
-      prisma.learningEvent.count({
-        where: {
-          contentIds: { equals: day.session.id, path: ["studySessionId"] },
-          kind: "session",
-          userId: day.user.id,
-        },
-      }),
-    ).resolves.toBe(1);
-  });
-
-  it("concurrent completions commit one plan mark and one end ledger", async () => {
-    const day = await setup();
-
-    const session = await prisma.studySession.findUniqueOrThrow({
-      include: { blocks: true, goal: true },
-      where: { id: day.session.id },
-    });
-
-    await expect(
-      settleQuestionBlock({ block: day.block, session, timeZone: "UTC", userId: day.user.id }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    const before = await readVersions(day);
-    const scheduled = vi.mocked(after).mockClear();
-
-    const request = { sessionId: day.session.id, timeZone: "UTC", userId: day.user.id };
-    const results = await Promise.all([settleSessionDay(request), settleSessionDay(request)]);
-
-    expect(results.every((result) => result.sessionCompleted)).toBe(true);
-
-    await expect(readVersions(day)).resolves.toStrictEqual({
-      inputVersion: before.inputVersion + 1,
-    });
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
-    ).resolves.toMatchObject({ status: "completed" });
-
-    await expect(
-      prisma.learningEvent.count({
-        where: {
-          contentIds: { equals: day.session.id, path: ["studySessionId"] },
-          kind: "session",
-          userId: day.user.id,
-        },
+      prisma.followUp.count({
+        where: { key: block.id, kind: "settleSessionDay", userId: user.id },
       }),
     ).resolves.toBe(1);
 
-    expect(scheduled).toHaveBeenCalledTimes(2);
+    await expect(
+      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
+    ).resolves.toMatchObject({
+      finishedOn: expect.any(Date),
+      sessionId: session.id,
+      status: "completed",
+    });
   });
 });

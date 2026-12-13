@@ -35,6 +35,7 @@ function MistakeCells({ fixed, open }: { fixed: number; open: number }) {
   );
 }
 
+/** How many are left to fix, large, and the fixed ones beside it; once none are left, the fixed ones lead. */
 export function MistakesTally({ fixed, open }: { fixed: number; open: number }) {
   const t = useExtracted();
 
@@ -42,25 +43,29 @@ export function MistakesTally({ fixed, open }: { fixed: number; open: number }) 
     return null;
   }
 
+  const fixedCount = t({
+    description:
+      "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.",
+    message: "{count, number} fixed",
+    values: { count: fixed },
+  });
+
   return (
     <div className="flex flex-col gap-3" data-slot="mistakes-tally">
       <p className="flex items-end justify-between gap-3">
         <BigQuantity className="text-5xl">
-          {t({
-            description:
-              "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.",
-            message: "{count, number} to fix",
-            values: { count: open },
-          })}
+          {open === 0
+            ? fixedCount
+            : t({
+                description:
+                  "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.",
+                message: "{count, number} to fix",
+                values: { count: open },
+              })}
         </BigQuantity>
-        {fixed > 0 && (
+        {open > 0 && fixed > 0 && (
           <span className="text-muted-foreground mb-1.5 font-mono text-sm tabular-nums">
-            {t({
-              description:
-                "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.",
-              message: "{count, number} fixed",
-              values: { count: fixed },
-            })}
+            {fixedCount}
           </span>
         )}
       </p>

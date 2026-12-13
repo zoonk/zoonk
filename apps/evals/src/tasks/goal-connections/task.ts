@@ -2,8 +2,8 @@ import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { type GoalConnectionsInput } from "@zoonk/ai/tasks/curriculum/goal-connections";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
-import { GOAL_CONNECTIONS_SCORE_CATEGORIES } from "./score-categories";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { GOAL_CONNECTIONS_CRITERIA } from "./criteria";
 import {
   type GoalConnectionsEvalOutput,
   checkGoalConnections,
@@ -13,7 +13,7 @@ import { TEST_CASES } from "./test-cases";
 
 export const goalConnectionsTask: Task<GoalConnectionsInput, GoalConnectionsEvalOutput> = {
   codeChecks: checkGoalConnections,
-  criteria: readCriteria(GOAL_CONNECTIONS_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...GOAL_CONNECTIONS_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "For a plan that answers one narrow question, write one sentence per skill on what it settles in the question: code checks, then a judge",
   generate: generateGoalConnections,
@@ -39,13 +39,12 @@ export const goalConnectionsTask: Task<GoalConnectionsInput, GoalConnectionsEval
       "Written once for one learner's narrow plan, so nothing spreads its cost; the cheapest model that says each lesson's role truly",
     waits: "Nobody: it runs in the background after a narrow goal's plan is saved",
   },
-  score: ({ output, testCase }) =>
+  score: ({ criteria, output, testCase }) =>
     scoreWithCodeChecks({
       check: (value) => checkGoalConnections({ output: value, testCase }),
+      criteria,
       output,
-      scoreCategories: GOAL_CONNECTIONS_SCORE_CATEGORIES,
       testCase,
     }),
-  scoreCategories: GOAL_CONNECTIONS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

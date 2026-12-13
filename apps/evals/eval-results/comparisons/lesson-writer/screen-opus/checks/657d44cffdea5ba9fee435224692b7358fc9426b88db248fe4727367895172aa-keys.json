@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-regra-de-tres-intermediate",
-  "costUsd": 0.062576,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"5 horas (horas * etiquetasB / etiquetasA)\",\"kind\":\"factualError\",\"workedAnswer\":\"The default key is correct: 2 × 200/80 = 5 hours. But the allowed range includes a starting time of 1 hour. In that case, 1 × 200/80 = 2.5 hours, so the ratio-only distractor also gives the correct answer. A response of 2.5 hours would not justify the feedback that the learner forgot the initial time.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ce4dfa9ce592ee767683c3b25b2df2ce7e96d8df5a98c579974677998edb1d04
+size 635

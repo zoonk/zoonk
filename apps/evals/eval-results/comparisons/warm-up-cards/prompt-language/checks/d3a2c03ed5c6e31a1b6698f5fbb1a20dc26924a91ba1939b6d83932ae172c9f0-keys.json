@@ -1,10 +1,3 @@
-{
-  "caseId": "en-antique-clocks",
-  "costUsd": 0.016304,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:92d49853b7395e5da4029d8a5bc26f09f34bf8119f7b8c82e76674a8afef694d
+size 169

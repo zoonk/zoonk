@@ -8,10 +8,7 @@ export async function ExamEditionHistory({ examBlueprintId }: { examBlueprintId:
   const notices = await listChangeNotices({ id: examBlueprintId, owner: "exam" });
 
   return (
-    <AdminSection
-      description="What learners were told each time a check found the exam changed."
-      title="What changed"
-    >
+    <AdminSection title="What changed">
       <ChangeNoticeTable
         emptyLabel="No change since the blueprint was first read."
         notices={notices}

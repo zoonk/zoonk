@@ -105,7 +105,8 @@ const USAGE_RULES: Record<EntitlementTier, Record<UsageKind, UsageRule>> = {
     mindMap: { total: 1 },
     outline: { total: 1 },
     tutorMessage: { total: 0 },
-    upload: { total: 0 },
+    /** Two, so a blurry photo can be taken again; core bounds a guest's file to one page. */
+    upload: { total: 2 },
   },
   plus: {
     assist: { fairUseDay: 1000 },

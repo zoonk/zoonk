@@ -18,7 +18,6 @@ import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph"
 import { findMissingLanguageBands } from "@zoonk/core/language/aims/language-bands";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
-import { SKILL_GRAPH_SCORE_CATEGORIES } from "./score-categories";
 
 type SkillGraphResult = Awaited<ReturnType<typeof generateSkillGraph>>;
 
@@ -612,10 +611,10 @@ export const checkSkillGraphOutput: TaskCodeChecks = ({ output, testCase }) =>
     output,
   });
 
-export const scoreSkillGraph: TaskScorer = ({ output, testCase }) =>
+export const scoreSkillGraph: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkSkillGraphOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: SKILL_GRAPH_SCORE_CATEGORIES,
     testCase,
   });

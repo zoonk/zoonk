@@ -26,6 +26,8 @@ struct SettingToggle: View {
           .layoutPart(.end, words: false)
       }
     }
+    // Main's `SettingRow`: a switch has an outline of its own, so no hairline goes over it.
+    .listRowSeparator(.hidden, edges: .top)
     .accessibilityRepresentation {
       Toggle(isOn: isOn) {
         VStack(alignment: .leading) {
@@ -39,6 +41,6 @@ struct SettingToggle: View {
   private var toggle: some View {
     Toggle(isOn: isOn) { title }
       .labelsHidden()
-      .tint(.success)
+      .tint(Color(.foreground))
   }
 }

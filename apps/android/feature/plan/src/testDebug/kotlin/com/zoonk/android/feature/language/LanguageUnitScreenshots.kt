@@ -26,6 +26,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.conversation.CallStart
 import com.zoonk.android.feature.conversation.callStarter
+import com.zoonk.android.feature.player.model.grammarTip
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -35,6 +36,8 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LanguageUnit
+import com.zoonk.api.models.LanguageUnitGrammarTipsInner
+import com.zoonk.api.models.LanguageUnitGrammarTipsInnerTip
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -129,6 +132,51 @@ class LanguageUnitScreenshots {
         leftOutDone = true
         scrollTo("Moving in")
         shot("unit-partly-planned-open")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
+    fun grammarTips() = tips("unit-tips-phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-night-xxhdpi")
+    fun grammarTipsDark() = tips("unit-tips-phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h2000dp-xhdpi")
+    fun grammarTipsTablet() = tips("unit-tips-tablet")
+
+    @Test
+    @Config(qualifiers = "w411dp-h3600dp-xxhdpi")
+    fun grammarTipsLargeFont() {
+        RuntimeEnvironment.setFontScale(2f)
+        tips("unit-tips-phone-font200")
+    }
+
+    private fun tips(
+        name: String,
+        dark: Boolean = false,
+    ) {
+        val actions = UnitActions(open = {}, start = callStarter { CallStart.Started(UUID.randomUUID()) })
+        val unit = languageUnit()
+        val written =
+            listOf("english", "chinese", "hebrew").map { grammarTip(it) }.map {
+                LanguageUnitGrammarTipsInner(
+                    text = it.tip.steps.joinToString(" ") { step -> step.text },
+                    title = it.title,
+                    tip = LanguageUnitGrammarTipsInnerTip(it.tip.language, it.tip.steps),
+                )
+            }
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface { UnitPage(unit.copy(grammarTips = written + unit.grammarTips), upNext = true, actions = actions) }
+            }
+        }
+        val row = appString(R.string.language_unit_grammar_tips)
+        scrollTo(row)
+        compose.onNodeWithText(row).tapForRender()
+        scrollTo(unit.grammarTips.last().title)
+        shot(name)
     }
 
     private fun walk(

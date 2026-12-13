@@ -47,7 +47,7 @@ function flowCodes(
 
 function explanation(text: string): Extract<WrittenScreen, { kind: "explanation" }> {
   return {
-    exampleLineIdea: null,
+    everydayExample: null,
     explore: null,
     image: null,
     kind: "explanation",

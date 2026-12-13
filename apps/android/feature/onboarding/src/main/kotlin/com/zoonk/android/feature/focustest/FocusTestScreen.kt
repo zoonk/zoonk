@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
@@ -28,7 +27,6 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
-import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -47,7 +45,7 @@ fun FocusTestScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    FocusTestScreen(route, app.learnerSummary.summary, app.onboarding, app.plans, app.focusTests, navigator)
+    FocusTestScreen(route, app.learnerSummary.summary, app.onboarding, app.plans, navigator)
 }
 
 @Composable
@@ -56,7 +54,6 @@ internal fun FocusTestScreen(
     summaries: Resource<LearnerSummary>,
     store: OnboardingStore,
     plans: PlanStore,
-    focusTests: FocusTestStore,
     navigator: AppNavigator,
 ) {
     val summary by summaries.collectShown()
@@ -65,8 +62,6 @@ internal fun FocusTestScreen(
     val elsewhere = AppRoute.Plan(focus = CHOOSE_FOCUS).takeIf { goal != null && goal.kind != LearnerSummaryGoal.Kind.EXAM }
 
     TestTask(summaries, summary, goal, elsewhere, navigator) { goalId, onSitting ->
-        val questions = viewModel(key = "focus-test-questions:$goalId") { SessionQuestionsModel(focusTests, goalId) }
-        VisitOf(questions.visit)
         FocusTestFlow(
             goalId = goalId.toString(),
             subject = goal?.displayName.orEmpty(),
@@ -78,11 +73,12 @@ internal fun FocusTestScreen(
             onLeft = navigator::closeTask,
             plan =
                 OnPlan(
-                    onChangeFocus = {
-                        navigator.closeTask()
-                        navigator.open(AppRoute.Plan(focus = CHOOSE_FOCUS))
-                    },
-                    questions = questions,
+                    // A goal still being set up has no plan page to choose a focus on yet.
+                    onChangeFocus =
+                        {
+                            navigator.closeTask()
+                            navigator.open(AppRoute.Plan(focus = CHOOSE_FOCUS))
+                        }.takeIf { goal?.isSettingUp != true },
                     startOnOpen = route.start,
                 ),
         )

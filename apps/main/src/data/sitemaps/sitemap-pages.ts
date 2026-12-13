@@ -1,5 +1,5 @@
 import { prisma, sql } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { SITEMAP_PAGES, type SitemapResource } from "./sitemap-page-ids";
 
 /** Search engines read at most this many URLs from one sitemap. */
@@ -15,7 +15,10 @@ export function warnIfSitemapPageIsFull({
   rows: number;
 }) {
   if (rows > SITEMAP_URL_LIMIT) {
-    logError("A sitemap page holds more URLs than search engines read", { page, resource, rows });
+    reportFailure("A sitemap page holds more URLs than search engines read", {
+      details: { page, rows },
+      key: resource,
+    });
   }
 }
 

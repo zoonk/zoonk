@@ -177,7 +177,7 @@ describe(advanceLessonActivitiesDraft, () => {
       status: "drafted",
     });
 
-    if (draft.status !== "drafted") {
+    if (draft.status !== "drafted" || !("setScreens" in draft)) {
       throw new Error("Expected a draft");
     }
 
@@ -251,7 +251,7 @@ describe(advanceLessonActivitiesDraft, () => {
 
     const draft = await draftLessonActivities({ lessonId: lesson.id });
 
-    if (draft.status !== "drafted") {
+    if (draft.status !== "drafted" || !("setScreens" in draft)) {
       throw new Error(draft.reason);
     }
 
@@ -271,7 +271,7 @@ describe(advanceLessonActivitiesDraft, () => {
     await expect(
       prisma.step.findFirstOrThrow({
         select: { sources: { select: { contentHash: true, sourceId: true } } },
-        where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id },
+        where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id, position: PRACTICE },
       }),
     ).resolves.toStrictEqual({ sources: [{ contentHash: sourceHash, sourceId }] });
 

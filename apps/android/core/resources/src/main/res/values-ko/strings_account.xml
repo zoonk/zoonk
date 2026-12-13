@@ -4,7 +4,6 @@
   "account_agreement": "a04502bd058ebecded48eff3c7273625d91fa1a93cd43f66d4c718c71ac57ac1",
   "account_change": "6a5a83381a62e9ec92d282ebebcebefd9fd0192032b66f78c894cae371bdd72a",
   "account_change_email": "41e2cb2178289894a83b1e4af813f1b9e524f58f6b88c53904a39c4caf95602c",
-  "account_change_username": "ac2b523025241d931710f68a45083e1c46d40fd55efe85407b946ff98b17ed81",
   "account_check_email_description": "28d89f10e6880b9ad60cc477010b56acb837f0a1b4982c011b0f895012cda7e7",
   "account_check_email_title": "ff06756e9493bc099b48ce3f6cab8df40d0edc3f84e011e956afa0fc8a2fb1d8",
   "account_code_label": "86fc908b063a2a498aebbc69bfd623889d53eefa5b1db9c35ee2754a43f5f9fc",
@@ -51,14 +50,10 @@
   "account_username_required": "42539a9502de31bee3766b58eeffa164cb7f08ac556e2de5f284a4edc665699b",
   "account_username_rules": "bcf492735c77bc7eaef8749a887b4f4bbaf890dc91104441c2a7aaeaaceca670",
   "account_username_taken": "c8b47a367230685516469d27eadc3e3a1aec52b2df657e722648b8ca0e9f146d",
-  "account_welcome_description": "93734888df24b8fbe72922f84976e90274aaca1a8bcc4603fb0e41065004e733",
-  "account_welcome_note": "42824a6ef39a7b3e2292b2436a58be5554daf37aed56e2d0887438d90c7545cf",
-  "account_welcome_title": "8511ce21d69cc9b77f81ca91749e483e8a89a57c88464347626c1f67cd618506"
+  "account_welcome_note": "42824a6ef39a7b3e2292b2436a58be5554daf37aed56e2d0887438d90c7545cf"
 }
 -->
 <resources>
-    <string name="account_welcome_title">목표한 날까지 매일 무엇을 공부할지 알려 드려요.</string>
-    <string name="account_welcome_description">Zoonk에 목표와 날짜를 알려 주세요. 일정에 맞춰 계획을 세우고, 하루 공부를 못 하면 조정해 줘요.</string>
     <string name="account_welcome_note">계정 없이 무료로 시작해 보세요.</string>
     <string name="account_terms">이용 약관</string>
     <string name="account_privacy">개인정보 처리방침</string>
@@ -101,7 +96,6 @@
     <!-- %1$s is a username. -->
     <string name="account_username_line">내 사용자 이름: @%1$s</string>
     <string name="account_change">바꾸기</string>
-    <string name="account_change_username">사용자 이름 변경하기</string>
     <string name="account_username_checking">확인하고 있어요…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$s은(는) 사용할 수 있어요</string>

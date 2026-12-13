@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Main's sentence that ends with a link button (`SENTENCE_WITH_ACTION_CLASS`): the action closes
-/// the sentence, underlined in the ink, instead of taking a line of its own.
+/// the sentence, underlined in the ink, instead of taking a line of its own. Where main's link opens
+/// the sentence ("Create a free account to keep it."), the action leads.
 struct SentenceWithAction: View {
   @Environment(\.legibilityWeight) private var legibilityWeight
 
@@ -10,24 +11,31 @@ struct SentenceWithAction: View {
   private let separator: String
   private let strong: Font.Weight
   private let isBusy: Bool
+  private let leads: Bool
   private let perform: () -> Void
 
   /// `separator` goes between the sentence and its action, such as main's " · "; strong runs in
-  /// the sentence take `strong`. While `isBusy`, the action is muted and a tap does nothing.
+  /// the sentence take `strong`. While `isBusy`, the action is muted and a tap does nothing. With
+  /// `leads`, the action opens the sentence and `separator` follows it.
   init(
     _ sentence: AttributedString, action: String, separator: String = " ",
-    strong: Font.Weight = .bold, isBusy: Bool = false, perform: @escaping () -> Void
+    strong: Font.Weight = .bold, isBusy: Bool = false, leads: Bool = false,
+    perform: @escaping () -> Void
   ) {
     self.sentence = sentence
     self.action = action
     self.separator = separator
     self.strong = strong
     self.isBusy = isBusy
+    self.leads = leads
     self.perform = perform
   }
 
   var body: some View {
-    let text = sentence + AttributedString(separator) + link
+    let text =
+      leads
+      ? link + AttributedString(separator) + sentence
+      : sentence + AttributedString(separator) + link
 
     Text(text, strong: strong, legibility: legibilityWeight)
       .tint(Color(.foreground))

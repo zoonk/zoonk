@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.submitOnEnter
 
 /**
@@ -102,7 +100,8 @@ fun ProfileFields(
         if (showsUsernameField) {
             UsernameField(form, submit)
         } else {
-            val change = stringResource(R.string.account_change_username)
+            val change = stringResource(R.string.account_change)
+            val username = stringResource(R.string.account_username)
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -113,8 +112,8 @@ fun ProfileFields(
                 )
                 TextButton(
                     onClick = { isEditingUsername = true },
-                    modifier = Modifier.semantics { contentDescription = change },
-                ) { Text(stringResource(R.string.account_change)) }
+                    modifier = Modifier.semantics { contentDescription = "$change, $username" },
+                ) { Text(change) }
             }
         }
     }
@@ -130,7 +129,7 @@ private fun UsernameField(
 
     OutlinedTextField(
         state = form.usernameField,
-        inputTransformation = InputTransformation.fitTo(USERNAME_MAX_LENGTH),
+        maxLength = USERNAME_MAX_LENGTH,
         modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
         label = stringResource(R.string.account_username),
         prefix = { Text("@") },

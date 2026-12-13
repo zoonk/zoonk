@@ -1,6 +1,6 @@
 import { type CourseFormat } from "@zoonk/db/enums";
-import { joinOptionSkills } from "../../plans/planner/option-skills";
-import { type PlanGraph, type PlanGraphSkill } from "../../plans/planner/plan-state";
+import { joinOptionSkills } from "../../plans/path/option-skills";
+import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
 
 export function getExamCourseSkills({
   course,

@@ -8,10 +8,10 @@ import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getCourseCacheTag, getGoalsCacheTag } from "../../cache/tags";
-import { startCourseGoal } from "../../goals/start-course-goal";
-import { updateGoal } from "../../goals/update-goal";
-import { createGoalPlan } from "../../plans/create-goal-plan";
-import { getOnboarding } from "../../view-models/onboarding/get-onboarding";
+import { startCoursePath } from "../../goals/start-course-goal";
+import { updatePathGoal } from "../../goals/update-goal";
+import { createGoalPath } from "../../plans/create-goal-plan";
+import { getPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { claimCourseOutline, finishCourseOutline } from "./course-outline-state";
 import { setGoalPrimaryCourse } from "./goal-primary-course";
 import { linkResolvedCourseEdition } from "./link-resolved-course-edition";
@@ -29,7 +29,7 @@ describe("naming a goal from its resolved course edition", () => {
     ]);
 
     mockSession(user.id);
-    const started = await startCourseGoal({ courseId: source.id, input: { language: "pt" } });
+    const started = await startCoursePath({ courseId: source.id, input: { language: "pt" } });
 
     expect(started).toMatchObject({
       goal: { displayName: source.title, primaryCourseId: null, title: source.title },
@@ -47,12 +47,12 @@ describe("naming a goal from its resolved course edition", () => {
     }
 
     if (name) {
-      await updateGoal({ goalId, input: { displayName: name } });
+      await updatePathGoal({ goalId, input: { displayName: name } });
     }
 
     vi.mocked(revalidateTag).mockClear();
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId,
       graph: {
         phases: [{ milestone: null, name: "Introdução" }],
@@ -78,7 +78,7 @@ describe("naming a goal from its resolved course edition", () => {
       title: edition.title,
     });
 
-    await expect(getOnboarding({ goalId, locale: "pt" })).resolves.toMatchObject({
+    await expect(getPathOnboarding({ goalId, locale: "pt" })).resolves.toMatchObject({
       onboarding: { goal: { displayName, title: edition.title } },
       status: "ready",
     });
@@ -176,7 +176,7 @@ describe("linking a resolved course edition", () => {
     ]);
 
     mockSession(user.id);
-    const start = await startCourseGoal({ courseId: source.id, input: { language: "pt" } });
+    const start = await startCoursePath({ courseId: source.id, input: { language: "pt" } });
 
     if (start.status !== "created") {
       throw new Error("Expected a new goal");
@@ -200,7 +200,7 @@ describe("linking a resolved course edition", () => {
     };
 
     const save = (initial: boolean) =>
-      createGoalPlan({
+      createGoalPath({
         goalId,
         graph: initial ? { ...graph, editionCandidate: true } : graph,
         primaryCourseId: edition.id,

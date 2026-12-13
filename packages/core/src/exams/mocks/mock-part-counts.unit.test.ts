@@ -66,11 +66,11 @@ const BANK: MockCandidate[] = Object.values(TESTS).flatMap((names) =>
   ),
 );
 
-function planFullMock(structure: ExamStructure, half = false): string[] {
+function planFullMock(structure: ExamStructure): string[] {
   const subjects = structure.subjects.map((item) => item.name);
   const options = listMockOptions({ goalAreas: subjects, structure });
 
-  const full = options.find((option) => option.kind === (half ? "half" : "full"));
+  const full = options.find((option) => option.kind === "full");
 
   const plan = full
     ? planOptionMock({
@@ -83,8 +83,8 @@ function planFullMock(structure: ExamStructure, half = false): string[] {
   return (plan?.sections ?? []).flatMap((section) => section.itemIds);
 }
 
-function countByTest(structure: ExamStructure, half = false) {
-  const asked = planFullMock(structure, half);
+function countByTest(structure: ExamStructure) {
+  const asked = planFullMock(structure);
 
   return Object.fromEntries(
     Object.entries(TESTS).map(([group, names]) => [
@@ -144,7 +144,6 @@ describe("paper counts", () => {
     }
 
     expect(countByTest(structure)).toStrictEqual({ P1: 40, P2: 40, P3: 0 });
-    expect(countByTest(structure, true)).toStrictEqual({ P1: 20, P2: 20, P3: 0 });
   });
 });
 

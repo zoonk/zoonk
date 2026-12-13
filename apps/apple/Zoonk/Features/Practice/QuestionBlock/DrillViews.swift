@@ -151,19 +151,19 @@ struct DrillAnswerNotes: View {
 
   var body: some View {
     if notSure, drill?.kind == .noGuessing {
-      QuestionNote(systemImage: "hand.raised") {
-        Text(
-          "Good call. Saying you're not sure beats a guess.", tableName: "Practice")
-      }
+      Text("Good call. Saying you're not sure beats a guess.", tableName: "Practice")
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
     }
 
     if let trap {
-      QuestionNote(systemImage: "exclamationmark.triangle") {
-        LessonRichText(
-          String(
-            localized: "The trap: \(trap)", table: "Practice",
-            comment: "The misconception a trap drill's wrong answer fell for."))
-      }
+      LessonRichText(
+        String(
+          localized: "The trap: \(trap)", table: "Practice",
+          comment: "The misconception a trap drill's wrong answer fell for.")
+      )
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
     }
   }
 }

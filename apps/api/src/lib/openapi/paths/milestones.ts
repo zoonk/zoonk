@@ -1,8 +1,10 @@
+import { milestoneWinsQuerySchema } from "@zoonk/core/milestones/collection-contract";
 import { buddyStatusInputSchema, weeklyRecapInputSchema } from "@zoonk/core/milestones/contract";
 import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
 import {
   buddyStatusResponseSchema,
   milestoneListResponseSchema,
+  milestoneWinsResponseSchema,
   weeklyRecapResponseSchema,
 } from "../schemas/milestones";
 import { milestonePathParamsSchema } from "../schemas/paths";
@@ -38,7 +40,7 @@ export const milestonePaths = {
   "/me/milestones": {
     get: {
       description:
-        'The learner\'s milestones: every pair of glasses with how far it is ("4 of 7 days with all three missions"), badges for the logbook, belts and buddy stages, and the one milestone to celebrate next. Nothing is random or sold.',
+        "The learner's worn, owned and offered glasses, the next available reward, the challenge wins trophy and the next unshown ceremony.",
       operationId: "listCurrentUserMilestones",
       responses: {
         "200": {
@@ -49,6 +51,24 @@ export const milestonePaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "List the current learner's milestones",
+      tags: TAGS,
+    },
+  },
+  "/me/milestones/wins": {
+    get: {
+      description: "Challenge wins newest first, up to 30 per page.",
+      operationId: "listCurrentUserMilestoneWins",
+      requestParams: { query: milestoneWinsQuerySchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: milestoneWinsResponseSchema } },
+          description: "The learner's challenge wins",
+        },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "List the current learner's challenge wins",
       tags: TAGS,
     },
   },

@@ -71,7 +71,7 @@ class PreferencesBuddyEditorTest {
         try {
             click(R.string.settings_preferences_change)
             click(R.string.settings_save)
-            click(R.string.settings_cancel)
+            compose.runOnUiThread { preferences.editBuddy(false) }
             click(R.string.settings_preferences_change)
             compose.onNode(hasSetTextAction()).performTextReplacement("Nox")
 

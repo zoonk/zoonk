@@ -9,6 +9,7 @@ const PLAN_NAMES = new Set<ExamWordKind>([
   "topicHeading",
   "topic",
   "section",
+  "writtenPart",
   "part",
 ]);
 
@@ -18,6 +19,7 @@ const HISTORY_NAMES = new Set<ExamWordKind>([
   "shortName",
   "group",
   "section",
+  "writtenPart",
   "part",
   "task",
   "tools",
@@ -28,6 +30,7 @@ const WRITING_NAMES = new Set<ExamWordKind>([
   "subject",
   "shortName",
   "section",
+  "writtenPart",
   "part",
   "task",
   "criterion",

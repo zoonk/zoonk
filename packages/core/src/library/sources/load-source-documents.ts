@@ -4,23 +4,16 @@ import { safeAsync } from "@zoonk/utils/error";
 import { PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { followSourceRedirects } from "./own-sources";
 import { type DocumentImage, isCutText, parseDocument } from "./parse-document";
-import {
-  DOCX_CONTENT_TYPE,
-  IMAGE_CONTENT_TYPES,
-  PDF_CONTENT_TYPE,
-  PPTX_CONTENT_TYPE,
-  sourceStructureSchema,
-} from "./source-contract";
+import { NATIVE_FILE_TYPES, OFFICE_TYPES, readPublicFileCopy } from "./public-file-copy";
+import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
 import { readUploadedBlob } from "./upload-blob";
-
-const NATIVE_FILE_TYPES = new Set<string>([PDF_CONTENT_TYPE, ...IMAGE_CONTENT_TYPES]);
-const OFFICE_TYPES = new Set<string>([DOCX_CONTENT_TYPE, PPTX_CONTENT_TYPE]);
 
 export type SourceDocument = {
   contentHash: string;
   file: { data: Uint8Array; mediaType: string } | null;
   id: string;
   images: DocumentImage[];
+  official: boolean;
   publisher: string | null;
   text: string | null;
   title: string;
@@ -29,16 +22,34 @@ export type SourceDocument = {
 
 /**
  * Models get a file's bytes, never its address: publishers refuse many providers' downloads, and
- * some provider routes take no URLs. Only private uploads keep a file; a public one is read where
- * it lives.
+ * some provider routes take no URLs. A public file is read from the copy kept when it was
+ * downloaded. Older exam PDFs without a copy keep their saved reading, since the publisher could
+ * now serve a different edition.
  */
-async function readSourceFile({ blobUrl, mimeType, url }: Source): Promise<Uint8Array | null> {
+async function readSourceFile(source: Source): Promise<Uint8Array | null> {
+  const { blobUrl, mimeType, url } = source;
+
   if (blobUrl) {
     const blob = await readUploadedBlob(blobUrl);
     return blob?.bytes ?? null;
   }
 
   if (!url) {
+    return null;
+  }
+
+  const copy = await readPublicFileCopy(source);
+
+  if (copy) {
+    return copy.contentType === mimeType ? copy.bytes : null;
+  }
+
+  if (
+    source.visibility === "public" &&
+    mimeType === PDF_CONTENT_TYPE &&
+    source.readVersion < SOURCE_READ_VERSION &&
+    sourceStructureSchema.safeParse(source.structure).data?.topic === "exam"
+  ) {
     return null;
   }
 
@@ -120,6 +131,7 @@ async function toSourceDocument({
     file,
     id: source.id,
     images,
+    official: source.kind === "official",
     publisher: source.publisher,
     text: source.extractedText,
     title: source.title,

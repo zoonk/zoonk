@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-pt-partes-da-flor",
-  "challenger": {
-    "costUsd": 0.2952537,
-    "durationMs": 196280.1807500003,
-    "hash": "b79a72afdc6715a43de3534f4071655ea1fcb9f9d6414cfc6aaa52a2ef3afcdf",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "772ba194dfd6a799d7c0bcec6ebd5da8b43046ea5bc265f29a1c48a15a0df6eb"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:601cb5d388a3a8faade5e4a94099b52cebe2c5a28f1214f03f54db1dbcc1dee5
+size 441

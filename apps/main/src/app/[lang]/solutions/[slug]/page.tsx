@@ -1,8 +1,5 @@
-import {
-  MARKETING_CONTENT,
-  getMarketingPageMetadata,
-} from "@/components/marketing/marketing-content";
-import { MarketingPage } from "@/components/marketing/marketing-page";
+import { SolutionPage, getSolutionMetadata } from "@/components/marketing/solution-page";
+import { SOLUTION_CONTENT } from "@/components/marketing/solutions/solution-content";
 import { SOLUTION_SLUGS, isSolutionSlug } from "@/lib/public/marketing-pages";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -25,7 +22,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return isSolutionSlug(slug) ? getMarketingPageMetadata(slug) : {};
+
+  if (!isSolutionSlug(slug)) {
+    return {};
+  }
+
+  return getSolutionMetadata({ content: await SOLUTION_CONTENT[slug](), slug });
 }
 
 export default async function Solution({ params }: Props) {
@@ -35,5 +37,5 @@ export default async function Solution({ params }: Props) {
     notFound();
   }
 
-  return <MarketingPage content={await MARKETING_CONTENT[slug]()} slug={slug} />;
+  return <SolutionPage content={await SOLUTION_CONTENT[slug]()} slug={slug} />;
 }

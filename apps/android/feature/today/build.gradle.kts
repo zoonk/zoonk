@@ -1,3 +1,5 @@
+import com.zoonk.buildlogic.fixturePath
+
 plugins {
     id("zoonk.android.feature")
 }
@@ -15,6 +17,17 @@ dependencies {
     implementation(project(":feature:player"))
 
     implementation(libs.androidx.compose.material3.adaptive)
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
 
     testImplementation(testFixtures(project(":feature:plan")))
+}
+
+val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.json")
+val todayFixtures = rootProject.file("../../packages/core/fixtures/today.json")
+val completionStories = rootProject.file("../../packages/core/fixtures/completion-stories.json")
+
+tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
+    fixturePath("zoonk.todayFixtures", todayFixtures)
+    fixturePath("zoonk.completionStories", completionStories)
 }

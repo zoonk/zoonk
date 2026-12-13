@@ -20,4 +20,4 @@ async function getLanguageView(
   return NextResponse.json(result.today);
 }
 
-export const GET = withApiErrorBoundary(getLanguageView);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/language-today", getLanguageView);

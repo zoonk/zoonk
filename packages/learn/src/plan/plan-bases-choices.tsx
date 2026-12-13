@@ -1,6 +1,5 @@
 "use client";
 
-import { type PlanBaseView } from "@zoonk/core/plans/plan-view-contract";
 import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
@@ -9,9 +8,14 @@ import { Disclosure } from "../_components/disclosure";
 import { ListGroup, ListRowIcon } from "../_components/list-group";
 import { SelectRow } from "../_components/select-row";
 import { FactSegments } from "../_components/task-meta";
-import { useFormatDuration } from "../_utils/time-format";
-
-export type BaseChoice = PlanBaseView["choice"];
+import {
+  type BaseChoice,
+  type PlanBase,
+  chooseFor,
+  countBaseLessons,
+  getSharedChoice,
+} from "./base-choices";
+import { useLessonCount } from "./use-bases-texts";
 
 const BASE_CHOICES = ["deep", "essential", "quick", "skip"] as const satisfies BaseChoice[];
 
@@ -39,38 +43,8 @@ function useChoiceName() {
   return (choice: BaseChoice) => names[choice];
 }
 
-function minutesFor(item: PlanBaseView, choice: BaseChoice): number {
-  if (item.studied) {
-    return choice === "deep" ? Math.max(0, item.minutes.deep - item.minutes.essential) : 0;
-  }
-
-  return choice === "skip" ? 0 : item.minutes[choice];
-}
-
-function minutesOf(items: readonly PlanBaseView[], choiceOf: (base: PlanBaseView) => BaseChoice) {
-  return items.reduce((sum, item) => sum + minutesFor(item, choiceOf(item)), 0);
-}
-
-export function chooseFor(item: PlanBaseView, choice: BaseChoice, current: BaseChoice): BaseChoice {
-  return item.choices.includes(choice) ? choice : current;
-}
-
-function listOpenChoices(items: readonly PlanBaseView[]): BaseChoice[] {
+function listOpenChoices(items: readonly PlanBase[]): BaseChoice[] {
   return BASE_CHOICES.filter((choice) => items.some((item) => item.choices.includes(choice)));
-}
-
-export function listOpen(items: readonly PlanBaseView[]): readonly PlanBaseView[] {
-  const open = items.filter((item) => !item.studied);
-  return open.length > 0 ? open : items;
-}
-
-export function getSharedChoice(
-  items: readonly PlanBaseView[],
-  choiceOf: (base: PlanBaseView) => BaseChoice,
-): BaseChoice | null {
-  const choices = new Set(items.map((item) => choiceOf(item)));
-  const [only] = choices;
-  return choices.size === 1 && only ? only : null;
 }
 
 export function AllBasesChoice({
@@ -80,7 +54,7 @@ export function AllBasesChoice({
   recommended,
   value,
 }: {
-  items: readonly PlanBaseView[];
+  items: readonly PlanBase[];
   onChoose: (choice: BaseChoice) => void;
   readOnly: boolean;
   recommended: BaseChoice | null;
@@ -88,19 +62,20 @@ export function AllBasesChoice({
 }) {
   const t = useExtracted();
   const choiceName = useChoiceName();
-  const formatDuration = useFormatDuration();
+  const lessonCount = useLessonCount();
 
   const recommendedMark = t("Recommended");
 
-  const choices = listOpenChoices(items).map((choice) => ({
-    label: choiceName(choice),
-    mark: choice === recommended ? recommendedMark : undefined,
-    trailing:
-      choice === "skip"
-        ? undefined
-        : formatDuration(minutesOf(items, (item) => chooseFor(item, choice, item.choice))),
-    value: choice,
-  }));
+  const choices = listOpenChoices(items).map((choice) => {
+    const count = countBaseLessons(items, (item) => chooseFor(item, choice));
+
+    return {
+      label: choiceName(choice),
+      mark: choice === recommended ? recommendedMark : undefined,
+      trailing: choice === "skip" && count === 0 ? undefined : lessonCount(count),
+      value: choice,
+    };
+  });
 
   return (
     <ChoiceRows
@@ -123,17 +98,17 @@ function SubjectChoice({
   readOnly,
 }: {
   area: string;
-  choiceOf: (base: PlanBaseView) => BaseChoice;
-  items: readonly PlanBaseView[];
+  choiceOf: (base: PlanBase) => BaseChoice;
+  items: readonly PlanBase[];
   onChoose: (skillIds: string[], choice: BaseChoice) => void;
   readOnly: boolean;
 }) {
   const t = useExtracted();
   const format = useFormatter();
   const choiceName = useChoiceName();
-  const formatDuration = useFormatDuration();
-  const value = getSharedChoice(listOpen(items), choiceOf);
-  const minutes = minutesOf(items, choiceOf);
+  const lessonCount = useLessonCount();
+  const value = getSharedChoice(items, choiceOf);
+  const lessons = countBaseLessons(items, choiceOf);
   const studied = items.every((item) => item.studied);
 
   const names = format.list(
@@ -155,9 +130,7 @@ function SubjectChoice({
 
   return (
     <SelectRow
-      description={
-        <FactSegments facts={minutes > 0 ? [names, formatDuration(minutes)] : [names]} />
-      }
+      description={<FactSegments facts={lessons > 0 ? [names, lessonCount(lessons)] : [names]} />}
       label={area}
       onChange={(picked) => {
         const choice = BASE_CHOICES.find((option) => option === picked);
@@ -194,8 +167,8 @@ export function BasesBySubject({
   onChoose,
   readOnly,
 }: {
-  areas: readonly (readonly [string, readonly PlanBaseView[]])[];
-  choiceOf: (base: PlanBaseView) => BaseChoice;
+  areas: readonly (readonly [string, readonly PlanBase[]])[];
+  choiceOf: (base: PlanBase) => BaseChoice;
   defaultOpen: boolean;
   onChoose: (skillIds: string[], choice: BaseChoice) => void;
   readOnly: boolean;

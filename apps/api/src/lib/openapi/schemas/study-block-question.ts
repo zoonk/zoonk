@@ -56,12 +56,6 @@ export const studyBlockQuestionSchema = z.object({
     .array(z.string())
     .nullable()
     .meta({ description: "Multiple choice: the options. Order: the steps, shuffled" }),
-  placement: z
-    .boolean()
-    .meta({
-      description:
-        "A placement question of the goal's first week: it fine-tunes where the plan starts, is never saved as a mistake, and welcomes `{ dontKnow: true }`",
-    }),
   question: z.string(),
   quoted: z
     .boolean()

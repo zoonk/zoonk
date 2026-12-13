@@ -2,7 +2,6 @@ import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type SuggestProfileToolsSchema } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { normalizeString } from "@zoonk/utils/string";
-import { SUGGEST_PROFILE_TOOLS_SCORE_CATEGORIES } from "./score-categories";
 
 /** A tool matches a name it holds whole words of, so "Domínio Sistemas" matches "Domínio". */
 export type SuggestProfileToolsExpected = {
@@ -51,12 +50,13 @@ export const checkSuggestProfileTools: TaskCodeChecks<SuggestProfileToolsExpecte
 };
 
 export const scoreSuggestProfileTools: TaskScorer<SuggestProfileToolsExpected> = ({
+  criteria,
   output,
   testCase,
 }) =>
   scoreWithCodeChecks({
     check: (value) => checkSuggestProfileTools({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: SUGGEST_PROFILE_TOOLS_SCORE_CATEGORIES,
     testCase,
   });

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const titledRow = { day: z.iso.date(), title: z.string() };
+const titledRow = { title: z.string() };
 
 const donorEvidenceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("priority") }),
@@ -19,7 +19,7 @@ export const deepenCardSchema = z.object({
     z.discriminatedUnion("kind", [
       z.object({ ...titledRow, kind: z.literal("redo") }),
       z.object({ ...titledRow, kind: z.literal("ready") }),
-      z.object({ day: z.iso.date(), kind: z.literal("new"), title: z.null() }),
+      z.object({ kind: z.literal("new"), title: z.null() }),
     ]),
   ),
   keptArea: z.string().nullable(),

@@ -3,9 +3,6 @@ package com.zoonk.android.feature.plan
 import android.icu.text.DateFormat
 import android.icu.util.TimeZone
 import android.icu.util.ULocale
-import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanDay
-import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
@@ -47,6 +44,3 @@ fun formatDay(
         .format(Date(date.toEpochDay() * MILLIS_PER_DAY))
 
 private const val MILLIS_PER_DAY = 86_400_000L
-
-val Plan.today: LocalDate
-    get() = (week.days.firstOrNull { it.state == PlanDay.State.TODAY }?.date ?: week.startDate).toJavaLocalDate()

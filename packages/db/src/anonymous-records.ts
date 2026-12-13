@@ -27,25 +27,6 @@ export function firstAnswersSql(itemIds: Prisma.Sql): Prisma.Sql {
   )`;
 }
 
-const FINISHED_LESSON = Prisma.sql`e.kind = 'lesson' AND e.ended_at IS NOT NULL`;
-
-const LEDGER_LESSON_ID = Prisma.sql`
-  CASE WHEN e.content_ids->>'lessonId' ~* '^[0-9a-f-]{36}$'
-    THEN (e.content_ids->>'lessonId')::uuid
-  END`;
-
-export function lessonPacesSql({ since, until }: { since: Date; until: Date }): Prisma.Sql {
-  return Prisma.sql`(
-    SELECT e.user_id, ${LEDGER_LESSON_ID} AS lesson_id, e.seconds
-    FROM learning_events e
-    WHERE e.local_date BETWEEN ${since}::date AND ${until}::date AND ${FINISHED_LESSON}
-    UNION ALL
-    SELECT NULL::uuid, lesson_id, seconds
-    FROM anonymous_lesson_paces
-    WHERE local_date BETWEEN ${since}::date AND ${until}::date
-  )`;
-}
-
 const FINISHED_MOCK = Prisma.sql`m.status = 'finished'`;
 
 /** `learner` is a live learner's id, or the random key a deleted learner's mocks share. */
@@ -122,12 +103,6 @@ export async function anonymizeLearnerRecords({
       (exam_blueprint_id, mock_key, learner_key, finished_on, duration_ms)
     SELECT m.exam_blueprint_id, m.mock_key, m.learner_key, m.finished_on, a.duration_ms
     FROM mocks m JOIN attempts a ON a.mock_exam_id = m.id`;
-
-  await transaction.$executeRaw`
-    INSERT INTO anonymous_lesson_paces (lesson_id, local_date, seconds)
-    SELECT l.id, e.local_date, e.seconds
-    FROM learning_events e JOIN library_lessons l ON l.id = ${LEDGER_LESSON_ID}
-    WHERE e.user_id = ANY(${users}) AND ${FINISHED_LESSON}`;
 
   await transaction.$executeRaw`
     INSERT INTO anonymous_exam_results

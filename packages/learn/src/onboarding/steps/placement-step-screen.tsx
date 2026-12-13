@@ -1,27 +1,29 @@
 "use client";
 
-import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { FocusTestFlow } from "../../focus-test/focus-test-flow";
 import { type GenerationRun } from "../../generation/generation-run";
 import { LanguagePlanTestFlow } from "../../language/level-test/level-test-flow";
 import { PlacementTestFlow } from "../../placement-test/placement-test-flow";
 import { getNativeLanguage } from "../_utils/onboarding-view-reads";
-import { type OnboardingActions } from "../onboarding-actions";
+import { type InitialTest, type OnboardingActions } from "../onboarding-actions";
 
 /** Each kind of goal finds where the learner starts its own way; an exam's is its Focus test. */
 export function PlacementStepScreen({
   actions,
+  initialTest,
   onDone,
   run,
   subject,
   view,
 }: {
   actions: OnboardingActions;
+  initialTest: InitialTest | null;
   /** Saves the step and goes on with setup; false when it didn't. */
   onDone: (attemptId?: string) => Promise<boolean>;
   run: GenerationRun | null;
   subject: string;
-  view: OnboardingView;
+  view: PathOnboardingView;
 }) {
   const { goal, placement } = view;
   // The server decides: a test the learner asked for opens at once, an offered one waits for a pick.
@@ -36,6 +38,7 @@ export function PlacementStepScreen({
         asked={mode === "direct"}
         goalId={goal.id}
         host="onboarding"
+        initial={initialTest?.kind === "placement" ? initialTest.view : null}
         firstLessonTitle={firstLessonTitle}
         onDone={onDone}
         readWarmUp={actions.readWarmUp}
@@ -52,15 +55,14 @@ export function PlacementStepScreen({
         goal={goal}
         goalId={goal.id}
         host={{ firstLessonTitle, mode, surface: "onboarding" }}
+        initial={initialTest?.kind === "language" ? initialTest.view : null}
         onLeave={() => onDone()}
         ownLanguage={{
           language: getNativeLanguage(view),
           onSwitch: (language) => actions.switchAppLanguage({ goalId: goal.id, language }),
         }}
-        readWarmUp={actions.readWarmUp}
         targetLanguage={goal.targetLanguage}
         testOutLevel={null}
-        trueFalseLabels="trueFalse"
       />
     );
   }
@@ -75,6 +77,7 @@ export function PlacementStepScreen({
         mode,
         surface: "onboarding",
       }}
+      initial={initialTest?.kind === "placement" ? initialTest.view : null}
       offer={test?.kind === "course" ? test.offer : null}
       onLeave={onDone}
       readWarmUp={actions.readWarmUp}

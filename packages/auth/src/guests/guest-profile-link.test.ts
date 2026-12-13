@@ -227,10 +227,14 @@ describe("guest profile linking", () => {
         failedAt: null,
         input: { language: accountAsk === "pending" ? "en" : "pt" },
         requestedAt,
-        revision: accountAsk === "absent" ? 0 : 1,
+        revision: 1,
       });
 
-      await expect(prisma.followUp.findUnique({ where: { id: guest.id } })).resolves.toBeNull();
+      await expect(prisma.followUp.count({ where: { kind, userId } })).resolves.toBe(1);
+
+      await expect(prisma.followUp.count({ where: { id: guest.id, kind } })).resolves.toBe(
+        accountAsk === "absent" ? 1 : 0,
+      );
     },
   );
 

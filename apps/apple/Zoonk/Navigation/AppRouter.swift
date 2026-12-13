@@ -5,7 +5,8 @@ enum AppSheet: Hashable, Identifiable {
   case account(AccountPage? = nil)
   case feedback(screen: String)
   case makeRoom(LearnerWaitingGoal)
-  case mockSchedule(planItemId: String, today: String)
+  /// The box that makes a mind map, from the Mind maps page's "New map".
+  case mindMapMaker
   case signIn
   case subscription
   /// Over the screen, above its panes, so a resize never takes it away.
@@ -118,7 +119,12 @@ final class AppRouter {
         tasks.append(route)
       }
     case .push:
-      if let tab = route.sidebarTab, sidebarTabs.contains(tab) {
+      if route == .collection {
+        openCollection()
+        return
+      }
+
+      if let tab = route.studyTab, sidebarTabs.contains(tab) {
         showRoot(of: tab)
         return
       }
@@ -228,10 +234,10 @@ final class AppRouter {
       return stack.routes.map { (tab, $0) }
     }
 
-    let places = AppTab.sidebarPlaces.compactMap(\.studyRoute) + [.statistics()]
+    let places = AppTab.sidebarPlaces.compactMap(\.studyRoute)
 
     if let index = stack.top.lastIndex(where: { places.contains($0) }) {
-      return stack.top[index].sidebarTab.map { ($0, Array(stack.top[(index + 1)...])) }
+      return stack.top[index].studyTab.map { ($0, Array(stack.top[(index + 1)...])) }
     }
 
     // A place a link pushed, which the stack doesn't know.
@@ -248,7 +254,7 @@ final class AppRouter {
       return candidate == stack.path
     }
 
-    return place?.sidebarTab.map { ($0, []) }
+    return place?.studyTab.map { ($0, []) }
   }
 
   @discardableResult
@@ -294,6 +300,13 @@ final class AppRouter {
   func openBuddy(_ request: BuddyRequest) {
     buddyRequest = request
     showRoot(of: .buddy)
+  }
+
+  /// Over the buddy, whichever tab or task asked, so its way back is the buddy, as main's.
+  private func openCollection() {
+    tasks = []
+    stacks[.buddy] = TabStack([.collection])
+    selectedTab = .buddy
   }
 
   func showRoot(of tab: AppTab) {

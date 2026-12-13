@@ -136,6 +136,7 @@ function jsonFromText(value: unknown): unknown {
 
   try {
     return JSON.parse(value);
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Text that isn't JSON leaves the value undefined, which the input schema refuses.
   } catch {
     return undefined;
   }

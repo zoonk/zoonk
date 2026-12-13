@@ -15,14 +15,6 @@ export function removeAccents(str: string): string {
     .normalize("NFC");
 }
 
-/**
- * A hyphen between letters becomes a non-breaking one, so a name like "An-Nahl" wraps whole: a
- * line break inside it splits the name and leaves half of it alone on a line.
- */
-export function keepHyphenatedWords(text: string): string {
-  return text.replaceAll(/(?<=\p{L})-(?=\p{L})/gu, "\u2011");
-}
-
 export function normalizeString(str: string): string {
   return removeAccents(str).toLowerCase().replaceAll(/\s+/gu, " ").trim();
 }
@@ -339,3 +331,6 @@ export function pickAvailableSlug({
 
   return `${base}-${suffix}`;
 }
+
+/** A syllabus item's own number at the start of a topic ("3.2.3 ", "4. ", "2) "). */
+export const ITEM_NUMBER = /^\s*\d+(?:\.\d+)*[.)]?\s+/u;

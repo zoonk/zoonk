@@ -1,17 +1,3 @@
-
-      - MUST be in Brazilian Portuguese
-      - The same clinical question, with a path that opens on the question itself
-      - s1 is the opening skill and its name already names the question, but s8, s11 and s13 build on it, so it needs a sentence that adds what its name doesn't (what heart failure changes in each result, which the later steps rely on), never a restatement of the name
-      - s2 (Relacionar hemácias ao transporte de oxigênio) is basic physiology that reads as a detour: a good sentence ties it to the question, such as why tiredness and breathlessness can come from either condition (s4) or what the blood count measures (s5), never a generic line about red cells
-      - s4 keeps symptoms from being blamed on heart failure alone, or on anemia alone
-      - s12 and s13: fluid changes hemoglobin's concentration; a sentence saying hemoglobin can't be trusted at all overclaims
-      - s9 and s14 are outcomes, a simple case and a complex one, and their sentences differ
-      
-  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
-  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
-  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
-  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
-  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:97bceb9679be75f2671dc9cf489e44fe00d683ed3ac03420542a8b2a1636bc70
+size 1814

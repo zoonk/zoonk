@@ -1,5 +1,5 @@
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type ClipEndingCheck, checkClipEnding } from "./check-clip-ending";
 
@@ -44,7 +44,7 @@ export async function hearClipEnding({
   );
 
   if (error) {
-    logError("Checking a clip's ending failed:", error.name);
+    logWarning("Checking a clip's ending failed:", error.name);
     return "unchecked";
   }
 

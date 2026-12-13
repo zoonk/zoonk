@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { sameInput } from "../../library/activities/programs/program-input";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
@@ -19,7 +20,7 @@ export async function resolveMeasuredOutput({
     return answer;
   }
 
-  const { language } = step.content.fields;
+  const { input = [], language } = step.content.fields;
 
   if (!isSandboxLanguage(language)) {
     return answer;
@@ -39,7 +40,13 @@ export async function resolveMeasuredOutput({
     where: { finishedAt: { not: null }, id: answer.answer.runId, language, userId },
   });
 
-  if (run?.output === null || !run?.stop || run.stop === "unavailable") {
+  // Only a run on the activity's own input printed the output it asks for.
+  if (
+    run?.output === null ||
+    !run?.stop ||
+    run.stop === "unavailable" ||
+    !sameInput(run.input, input)
+  ) {
     return null;
   }
 

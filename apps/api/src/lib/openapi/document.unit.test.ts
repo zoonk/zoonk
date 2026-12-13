@@ -11,11 +11,6 @@ import { createOpenAPIDocument } from "./create-document";
 import { openAPIDocument } from "./document";
 import { serializedStepSchema } from "./schemas/language-exercise";
 import { buddyStatusResponseSchema } from "./schemas/milestones";
-import {
-  chapterCompletionResponseSchema,
-  courseCompletionResponseSchema,
-  nextLessonResponseSchema,
-} from "./schemas/progress";
 
 const UUID = "00000000-0000-4000-8000-000000000001";
 const DOCUMENTED_METHODS = ["delete", "get", "patch", "post", "put"] as const;
@@ -31,9 +26,8 @@ const BUDDY_RESPONSE = {
     totalBrainPower: 0,
   },
   buddy: { glasses: "round", kind: "zu", name: null, picked: false },
+  collection: { pairs: 1, wins: 0 },
   energy: { current: null, state: "napping", studiedToday: false },
-  firstSteps: null,
-  glasses: [],
   nextStage: null,
   stage: "baby",
   thisWeek: { fixes: 0, newIdeas: 0, reviews: 0 },
@@ -55,7 +49,6 @@ const CANONICAL_OPERATIONS = [
   { method: "get", operationId: "listCourseChapters", path: "/courses/{courseId}/chapters" },
   { method: "get", operationId: "getChapter", path: "/chapters/{chapterId}" },
   { method: "get", operationId: "listChapterLessons", path: "/chapters/{chapterId}/lessons" },
-  { method: "get", operationId: "listCurrentUserCourses", path: "/me/courses" },
   { method: "get", operationId: "getCurrentUserProgress", path: "/me/progress" },
   { method: "get", operationId: "getCurrentUserActivity", path: "/me/progress/activity" },
   { method: "get", operationId: "getCurrentUserEnergy", path: "/me/progress/energy" },
@@ -117,10 +110,6 @@ const CANONICAL_OPERATIONS = [
     operationId: "createLessonQuestionAnswer",
     path: "/questions/{questionId}/answers",
   },
-  { method: "get", operationId: "getCourseProgress", path: "/courses/{courseId}/progress" },
-  { method: "get", operationId: "getChapterProgress", path: "/chapters/{chapterId}/progress" },
-  { method: "get", operationId: "getCourseNextLesson", path: "/courses/{courseId}/next-lesson" },
-  { method: "get", operationId: "getChapterNextLesson", path: "/chapters/{chapterId}/next-lesson" },
   { method: "post", operationId: "createGuestSession", path: "/guests" },
   { method: "get", operationId: "getLibraryLesson", path: "/library/lessons/{lessonId}" },
   {
@@ -161,11 +150,6 @@ const CANONICAL_OPERATIONS = [
     method: "get",
     operationId: "getCurrentUserUsernameSuggestion",
     path: "/me/username-suggestion",
-  },
-  {
-    method: "post",
-    operationId: "acknowledgeTodayPlanChange",
-    path: "/today/plan-change/acknowledgments",
   },
   { method: "get", operationId: "getGeneration", path: "/generations/{generationId}" },
   {
@@ -276,36 +260,52 @@ describe("OpenAPI document", () => {
 
     expect(schemas.FreePlan).not.toHaveProperty("properties.lessonsPerDay");
 
-    expect(schemas.StudySession).not.toHaveProperty("properties.examAccess.properties.trialEnded");
+    expect(schemas.PathChapterLesson).not.toHaveProperty("properties.plusRequired");
 
-    expect(schemas.StudySession).not.toHaveProperty("properties.plusLessons");
-
-    expect(schemas.ChapterLesson).not.toHaveProperty("properties.plusRequired");
-
-    expect(schemas.GoalChapter).not.toHaveProperty("properties.testOut.properties.plusRequired");
+    expect(schemas.PathGoalChapter).not.toHaveProperty(
+      "properties.testOut.properties.plusRequired",
+    );
 
     expect(schemas.LessonMindMap).not.toHaveProperty("properties.locked");
 
     expect(schemas.LessonMapGroup).not.toHaveProperty("properties.locked");
 
-    const testOut = document.paths["/goals/{goalId}/chapters/{chapterId}/test-out"];
+    const testOut = "/goals/{goalId}/test-outs/{testOutId}";
 
-    expect(testOut?.get?.responses).not.toHaveProperty("402");
+    expect(document.paths[testOut]?.get?.responses).not.toHaveProperty("402");
 
-    expect(testOut?.post?.responses).not.toHaveProperty("402");
+    expect(document.paths[`${testOut}/answers`]?.post?.responses).not.toHaveProperty("402");
+
+    expect(document.paths[`${testOut}/completions`]?.post?.responses).not.toHaveProperty("402");
 
     expect(document.paths["/goals/{goalId}/mind-maps/saved"]?.post?.responses).not.toHaveProperty(
       "402",
     );
-
-    expect(
-      document.paths["/study-sessions/{sessionId}/catch-up-blocks"]?.post?.responses,
-    ).not.toHaveProperty("402");
   });
 
   it("does not expose a reminder phone deletion operation", () => {
     expect(openAPIDocument.paths).not.toHaveProperty("/me/study-reminder/phone/{token}");
     expect(JSON.stringify(openAPIDocument)).not.toContain("removeCurrentUserStudyReminderPhone");
+  });
+
+  it.each([
+    ["/goal-understandings/{understandingId}", "patch", "PathOnboardingDraftEdit"],
+    ["/goals/{goalId}/onboarding/answers", "post", "PathOnboardingAnswerInput"],
+    ["/goals/{goalId}/plan/changes", "post", "PathPlanChangeInput"],
+    ["/goals/{goalId}/plan/change-previews", "post", "PathPlanChangeInput"],
+    ["/goals/{goalId}/plan/changes/{changeId}", "post", "PathPlanChangeDecisionInput"],
+  ] as const)("publishes the path request for %s (%s)", (path, method, schema) => {
+    expect(openAPIDocument.paths?.[path]?.[method]?.requestBody).toMatchObject({
+      content: { "application/json": { schema: { $ref: `#/components/schemas/${schema}` } } },
+    });
+  });
+
+  it("publishes the notebook’s next stop and the week beat from studying", () => {
+    const schemas = openAPIDocument.components?.schemas;
+
+    expect(schemas?.MistakePracticeCompletion).toHaveProperty("properties.goalNext");
+    expect(schemas?.PronunciationRoundResult).toHaveProperty("properties.week");
+    expect(schemas?.TestOutResult).toHaveProperty("properties.week");
   });
 
   it("creates an OpenAPI 3.0 compatibility document for Swift generation", () => {
@@ -563,16 +563,21 @@ describe("OpenAPI document", () => {
     ]);
   });
 
-  it("documents optional reads and public generation status", () => {
-    const document = documentContractSchema.parse(openAPIDocument);
-    const optionalAuthentication = [{}, { bearerAuth: [] }, { cookieAuth: [] }];
+  it("publishes path and week fields on their native operations", () => {
+    const { components, paths } = documentContractSchema.parse(openAPIDocument);
 
-    expect(document.paths["/courses/{courseId}/next-lesson"]?.get?.security).toStrictEqual(
-      optionalAuthentication,
-    );
+    expect(paths["/goals/{goalId}/next-level"]?.post?.responses).toHaveProperty("200");
 
-    expect(document.paths["/generations/{generationId}"]?.get?.security).toStrictEqual([]);
-    expect(document.paths["/generations/{generationId}/events"]?.get?.security).toStrictEqual([]);
+    expect(components.schemas.Today).toMatchObject({
+      required: expect.arrayContaining(["next", "missions", "week"]),
+    });
+
+    expect(components.schemas.Today).not.toHaveProperty("properties.session");
+    expect(components.schemas.Plan).toHaveProperty("properties.examDate");
+    expect(components.schemas.Plan).toHaveProperty("properties.numbers");
+    expect(components.schemas.CompletedLanguageConversation).toHaveProperty("properties.week");
+    expect(components.schemas.MockExam).toHaveProperty("properties.week");
+    expect(components.schemas.BuddyStatus).toHaveProperty("properties.goalMissions");
   });
 
   it("documents every response status returned by account and feedback routes", () => {
@@ -593,18 +598,6 @@ describe("OpenAPI document", () => {
     );
 
     expect(document.paths["/generations/{generationId}/events"]?.get?.responses).toHaveProperty(
-      "404",
-    );
-  });
-
-  it("documents every response status returned by progress routes", () => {
-    const document = documentContractSchema.parse(openAPIDocument);
-
-    expect(document.paths["/courses/{courseId}/progress"]?.get?.responses).toHaveProperty("404");
-    expect(document.paths["/chapters/{chapterId}/progress"]?.get?.responses).toHaveProperty("404");
-    expect(document.paths["/courses/{courseId}/next-lesson"]?.get?.responses).toHaveProperty("404");
-
-    expect(document.paths["/chapters/{chapterId}/next-lesson"]?.get?.responses).toHaveProperty(
       "404",
     );
   });
@@ -730,7 +723,7 @@ describe("OpenAPI document", () => {
     expect(document.paths).not.toHaveProperty("/courses/{courseId}/questions");
   });
 
-  it("emits client-visible formats and next-lesson variants", () => {
+  it("emits client-visible formats", () => {
     const document = documentContractSchema.parse(openAPIDocument);
 
     expect(document.components.schemas.CourseResult).toMatchObject({
@@ -755,32 +748,6 @@ describe("OpenAPI document", () => {
         periodEnd: { anyOf: [{ format: "date-time" }, { type: "null" }] },
         periodStart: { anyOf: [{ format: "date-time" }, { type: "null" }] },
       },
-    });
-
-    const nextLessonSchema = z
-      .object({
-        discriminator: z.object({
-          mapping: z.record(z.string(), z.string()),
-          propertyName: z.literal("type"),
-        }),
-        oneOf: z.array(z.object({ $ref: z.string() })),
-      })
-      .parse(document.components.schemas.NextLessonResponse);
-
-    expect(nextLessonSchema.discriminator.mapping).toStrictEqual({
-      chapter: "#/components/schemas/NextLessonChapterResponse",
-      empty: "#/components/schemas/NextLessonEmptyResponse",
-      lesson: "#/components/schemas/NextLessonLessonResponse",
-    });
-
-    expect(nextLessonSchema.oneOf.map((variant) => variant.$ref)).toStrictEqual([
-      "#/components/schemas/NextLessonEmptyResponse",
-      "#/components/schemas/NextLessonChapterResponse",
-      "#/components/schemas/NextLessonLessonResponse",
-    ]);
-
-    expect(document.paths["/courses/{courseId}/next-lesson"]?.get).toMatchObject({
-      parameters: [{ in: "path", name: "courseId", required: true, schema: { format: "uuid" } }],
     });
 
     expect(document.paths["/me"]?.delete).toMatchObject({
@@ -813,14 +780,7 @@ describe("OpenAPI response schemas", () => {
     { kind: "mockChooser" },
   ])("preserves the mission target and presentation data for $kind", (opens) => {
     const mission = {
-      detail: {
-        areaTitle: "Reading",
-        chapterTitle: "The chapter",
-        count: 2,
-        minutes: 4,
-        rematch: true,
-        title: "The block",
-      },
+      detail: { areaTitle: "Reading", chapterTitle: "The chapter", count: 2, rematch: true },
       done: 0,
       firstStep: true,
       kind: "challenge",
@@ -832,115 +792,24 @@ describe("OpenAPI response schemas", () => {
     expect(missionSchema.parse(mission)).toStrictEqual(mission);
   });
 
-  it("requires first steps in buddy responses, including when retired", () => {
+  it("accepts the buddy without a goal and with the active goal's day", () => {
     expect(buddyStatusResponseSchema.parse(BUDDY_RESPONSE)).toStrictEqual(BUDDY_RESPONSE);
 
-    const retired = { ...BUDDY_RESPONSE, firstSteps: null };
-
-    expect(buddyStatusResponseSchema.parse(retired)).toStrictEqual(retired);
-  });
-
-  it("preserves first-step progress and targets in the buddy response", () => {
-    const buddy = {
-      ...BUDDY_RESPONSE,
-      firstSteps: {
-        done: 1,
-        steps: [
-          { kind: "somethingNew", status: "done" },
-          { kind: "review", opens: { blockId: UUID, kind: "block" }, status: "today" },
-          { kind: "mock", opens: { kind: "mockChooser" }, status: "available" },
-          { kind: "challenge", status: "later", when: { date: "2026-10-19", kind: "challenge" } },
-          { kind: "essay", status: "later", when: { kind: "essay" } },
-          { kind: "askBuddy", status: "later", when: { kind: "buddy" } },
-        ],
-        total: 6,
-      },
+    const mission = {
+      done: 0,
+      kind: "somethingNew",
+      opens: { goalId: UUID, kind: "stop", setId: UUID, stopKey: `lesson:${UUID}` },
+      status: "todo",
+      total: 1,
     };
 
-    expect(buddyStatusResponseSchema.parse(buddy)).toStrictEqual(buddy);
-  });
+    const withGoal = {
+      ...BUDDY_RESPONSE,
+      goalMissions: [mission],
+      today: { goalId: UUID, localDate: "2026-12-09", missions: [mission] },
+    };
 
-  it.each([
-    { completed: false, hasStarted: false, type: "empty" },
-    {
-      canPrefetch: false,
-      chapterId: UUID,
-      chapterSlug: "chapter",
-      completed: false,
-      courseId: UUID,
-      courseSlug: "course",
-      hasStarted: true,
-      organizationSlug: "zoonk",
-      type: "chapter",
-    },
-    {
-      canPrefetch: true,
-      chapterId: UUID,
-      chapterSlug: "chapter",
-      completed: false,
-      courseId: UUID,
-      courseSlug: "course",
-      hasStarted: true,
-      lessonId: UUID,
-      lessonPosition: 0,
-      lessonSlug: "lesson",
-      organizationSlug: "zoonk",
-      type: "lesson",
-    },
-  ])("accepts the next-lesson response variant %#", (response) => {
-    expect(nextLessonResponseSchema.safeParse(response).success).toBe(true);
-  });
-
-  it("rejects a next-lesson target without its prefetch decision", () => {
-    expect(
-      nextLessonResponseSchema.safeParse({
-        chapterId: UUID,
-        chapterSlug: "chapter",
-        completed: false,
-        courseId: UUID,
-        courseSlug: "course",
-        hasStarted: true,
-        lessonId: UUID,
-        lessonPosition: 0,
-        lessonSlug: "lesson",
-        organizationSlug: "zoonk",
-        type: "lesson",
-      }).success,
-    ).toBe(false);
-  });
-
-  it("requires an explicit next-learning target discriminator", () => {
-    expect(
-      nextLessonResponseSchema.safeParse({
-        canPrefetch: true,
-        chapterId: UUID,
-        chapterSlug: "chapter",
-        completed: false,
-        courseId: UUID,
-        courseSlug: "course",
-        hasStarted: true,
-        lessonId: UUID,
-        lessonPosition: 0,
-        lessonSlug: "lesson",
-        organizationSlug: "zoonk",
-      }).success,
-    ).toBe(false);
-  });
-
-  it("uses UUIDs for completion response identifiers", () => {
-    expect(
-      chapterCompletionResponseSchema.safeParse({
-        lessons: [{ isCompleted: false, lessonId: "1" }],
-        percentComplete: 0,
-      }).success,
-    ).toBe(false);
-
-    expect(
-      courseCompletionResponseSchema.safeParse({
-        chapters: [{ chapterId: "1", completedLessons: 0, totalLessons: 1 }],
-        percentComplete: 0,
-      }).success,
-    ).toBe(false);
+    expect(buddyStatusResponseSchema.parse(withGoal)).toStrictEqual(withGoal);
   });
 
   it("types the content of each serialized language exercise", () => {

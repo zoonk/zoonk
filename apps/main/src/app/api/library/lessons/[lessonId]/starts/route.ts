@@ -1,12 +1,19 @@
 import { isSameOriginRequest } from "@/lib/http/is-same-origin-request";
+import { logRefusedInput } from "@/lib/refused-input";
+import { stopLessonOpeningSchema } from "@/lib/session/lesson-opening";
+import { startStopLesson } from "@/lib/session/start-stop-lesson";
 import { libraryLessonStartInputSchema } from "@zoonk/core/lesson-player/contract";
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const lessonIdSchema = uuidSchema();
+
+const startSchema = libraryLessonStartInputSchema.extend({
+  stop: stopLessonOpeningSchema.optional(),
+});
 
 /**
  * A plain HTTP request, not a Server Action: an action's React Flight response could replace a
@@ -28,18 +35,25 @@ export async function POST(
     ),
   ]);
 
-  const input = libraryLessonStartInputSchema.safeParse(body ?? {});
+  const input = startSchema.safeParse(body ?? {});
 
   if (!lessonIdSchema.safeParse(lessonId).success || !input.success) {
+    await logRefusedInput("libraryLessonStartRoute", input.error);
     return new Response(null, { status: 400 });
   }
 
+  const { stop, ...start } = input.data;
+
   const { data: response, error } = await safeAsync(async () =>
-    Response.json(await startLibraryLesson({ input: input.data, lessonId })),
+    Response.json(
+      stop
+        ? await startStopLesson({ lessonId, stop: { ...stop, timeZone: start.timeZone } })
+        : await startLibraryLesson({ input: start, lessonId }),
+    ),
   );
 
   if (error) {
-    logError("[libraryLessonStartRoute] Failed to start a lesson:", error);
+    reportFailure("Failed to start a lesson", { error, key: "libraryLessonStartRoute" });
     return new Response(null, { status: httpStatus.internalError });
   }
 

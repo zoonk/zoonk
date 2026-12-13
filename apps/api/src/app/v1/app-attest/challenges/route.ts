@@ -22,4 +22,4 @@ async function createChallenge(request: NextRequest) {
   return NextResponse.json(data, { status: 201 });
 }
 
-export const POST = withApiErrorBoundary(createChallenge);
+export const POST = withApiErrorBoundary("/v1/app-attest/challenges", createChallenge);

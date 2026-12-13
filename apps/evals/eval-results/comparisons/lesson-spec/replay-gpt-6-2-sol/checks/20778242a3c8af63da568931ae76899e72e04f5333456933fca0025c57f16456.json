@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-pt-juros-compostos",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:16dda308a38d634fd74922222093cb0edf7192433e253d63101cafedf32762bb
+size 168

@@ -1,7 +1,5 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
-import { BriefcaseIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 export type LessonAudience = "general" | "practitioner";
@@ -27,22 +25,4 @@ export function useAudienceNames(): Record<LessonAudience, string> {
 /** The name alone, for a line that draws its own mark. */
 export function AudienceName({ audience }: { audience: LessonAudience }) {
   return useAudienceNames()[audience];
-}
-
-export function AudienceMark({
-  audience,
-  className,
-}: {
-  audience: LessonAudience;
-  className?: string;
-}) {
-  const names = useAudienceNames();
-  const Icon = audience === "practitioner" ? BriefcaseIcon : UsersIcon;
-
-  return (
-    <span className={cn("inline-flex items-center gap-1 align-middle font-sans", className)}>
-      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-      {names[audience]}
-    </span>
-  );
 }

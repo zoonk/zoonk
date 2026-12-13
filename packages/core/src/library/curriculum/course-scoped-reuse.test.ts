@@ -15,7 +15,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { findUntaughtSkills } from "./course-outline-state";
 import { type OutlineChapter, saveOutlineChapter } from "./save-outline-chapter";
@@ -339,7 +339,7 @@ describe("planning a skill from its own course", () => {
       }),
     ]);
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Fundamentos" }],

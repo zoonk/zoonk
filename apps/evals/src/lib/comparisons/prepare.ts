@@ -196,7 +196,7 @@ async function controlBlobs(controls: z.infer<typeof controlsSchema>, image: boo
         }
 
         if (typeof item !== "string") {
-          const data = await readBlob(path.join("eval-results", "controls"), item.image);
+          const data = await readBlob(path.join("datasets", "controls"), item.image);
           blobs.set(item.image, data);
         }
       }),
@@ -241,7 +241,7 @@ async function freeze(options: PrepareOptions) {
     source(task.id, options.challenger),
     options.incumbent ? source(task.id, options.incumbent) : null,
     readOptional(
-      path.join("eval-results", "controls", `${identifier.parse(options.bank)}.json`),
+      path.join("datasets", "controls", `${identifier.parse(options.bank)}.json`),
       controlsSchema,
     ),
   ]);

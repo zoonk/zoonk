@@ -1,14 +1,3 @@
-{
-  "caseId": "en-tax-deadlines-sourced",
-  "costUsd": 0.093232,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[2]\",\"keyedAnswer\":\"She gets charged interest and penalties for paying after April 15.\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"Interest accrues on Naomi’s unpaid $800 after April 15, but a late-payment penalty is possible, not certain. For example, her withholding may already have covered at least 90% of her 2025 tax, with the remainder paid when she filed in September. None of the options distinguishes interest from a possible penalty.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[10]\",\"keyedAnswer\":\"Estimate the tax → file Form 4868 and pay → gather missing forms and finish the return → submit the return.\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Finishing the return need not come after filing Form 4868. For example, the missing form could arrive April 14: the taxpayer could finish the return that day, file Form 4868 and pay in full April 15, and submit the return later. Both orders meet the deadlines.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[13]\",\"keyedAnswer\":\"File Form 4868 and pay the estimated $650 by April 15, 2026, then file the 2025 return without the March 2026 bonus by October 15, 2026.\",\"kind\":\"factualError\",\"workedAnswer\":\"The dates and the exclusion of the March bonus are correct, but $650 is only an estimate. If the actual balance is $700, then $700 − $650 = $50 remains unpaid after April 15 and accrues interest despite the extension. The plan guarantees the stated outcome only if the April payment covers the actual balance.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:85d58f2f66a7638c9206f391dabf1b59e73e16471729be9a113c4b92dd3eb577
+size 1743

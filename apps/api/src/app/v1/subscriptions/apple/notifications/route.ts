@@ -24,4 +24,7 @@ async function createAppleSubscriptionNotification(request: NextRequest) {
   return new Response(null, { status: 204 });
 }
 
-export const POST = withApiErrorBoundary(createAppleSubscriptionNotification);
+export const POST = withApiErrorBoundary(
+  "/v1/subscriptions/apple/notifications",
+  createAppleSubscriptionNotification,
+);

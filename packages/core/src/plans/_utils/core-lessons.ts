@@ -1,5 +1,5 @@
-import { getCoreLessons } from "../planner/core-first";
-import { type ExistingPlanItem } from "../planner/plan-items";
+import { getCoreLessons } from "../path/core-first";
+import { type ExistingPlanItem } from "../path/plan-items";
 import { countItemLessons } from "./stand-in-lessons";
 
 type CoreItem = Pick<ExistingPlanItem, "chapterId" | "kind" | "lessonId" | "lessons" | "skillId">;
@@ -24,12 +24,10 @@ export function listCoreLessonItems<TItem extends CoreItem>({
   graphSkills,
   items,
 }: {
-  graphSkills: readonly { lessons: number; plannedLessons?: number; skillId: string }[];
+  graphSkills: readonly { lessons: number; skillId: string }[];
   items: readonly TItem[];
 }): Map<string, TItem[]> {
-  const sizes = new Map(
-    graphSkills.map((skill) => [skill.skillId, skill.plannedLessons ?? skill.lessons]),
-  );
+  const sizes = new Map(graphSkills.map((skill) => [skill.skillId, skill.lessons]));
 
   const lessons = items.filter((item) => item.kind === "lesson" && item.skillId);
 

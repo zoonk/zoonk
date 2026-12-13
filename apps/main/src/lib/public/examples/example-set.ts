@@ -1,46 +1,25 @@
-type ExamDayRow = {
-  detail: string;
-  kind: "essay" | "lesson" | "practice" | "review";
-  minutes: number;
+/** The few lessons a plan gives at once: what they teach, their titles, and what comes after them. */
+export type ExampleLessons = {
+  next: string;
   title: string;
+  titles: readonly [string, string, string];
 };
 
-type MockScore = { label: string; range: string };
-
-type DatedExamGoal = {
-  /** Its researched exam days come first while the Library course is published. */
-  course?: { brandSlug: string; courseSlug: string };
-  /** Gets the exam month's name; a language that inflects it ("w maju") writes the month itself. */
-  goal: (month: string) => string;
-  /** Published sittings in order; after the last one, later years keep its weekday until the list is updated. */
-  sittings: readonly [string, ...string[]];
-  /** An IANA zone; the example counts days from today there. */
-  timeZone: string;
-};
-
-type UndatedExamGoal = { goal: string };
+export type MockSection = { correct: number; name: string; questions: number };
 
 /** One country's exam, written in the page's language, since only that page shows it. */
-type ExamExample = (DatedExamGoal | UndatedExamGoal) & {
-  day: readonly [ExamDayRow, ExamDayRow, ExamDayRow, ExamDayRow];
-  /** How people there say they want it, such as "Passar no concurso": the headline's first goal and the example plan's name. */
+type ExamExample = {
+  /** Written to follow the goal box's "I want to", with no date or duration. */
+  goal: string;
+  /** How people there say they want it, such as "Passar no concurso": the example plan's name. */
   headline: string;
-  mock: {
-    firm: readonly string[];
-    minutes?: number;
-    mistakes: number;
-    name: string;
-    /** How many questions it has, in the page's own words: "98 questions". */
-    questions?: string;
-    review: readonly string[];
-    scores: readonly [MockScore, ...MockScore[]];
-    total?: string;
-  };
+  label: string;
+  lessons: ExampleLessons;
+  mock?: { sections: readonly MockSection[]; wrongPenalty: number };
+  more: readonly [string, string];
   /** A dozen or more of the exam's real topics, the first ones most often met, for a heap of everything at once. */
   topics: readonly string[];
 };
-
-export type DatedExamExample = Extract<ExamExample, { sittings: unknown }>;
 
 type CareerTopic = { lessons: number; title: string };
 
@@ -85,4 +64,5 @@ export type ExampleSet = {
   /** A page never suggests learning the language it's written in, so English pages move to Mexico City to speak Spanish. */
   move: "london" | "mexico-city";
   topic: TopicExample;
+  writing: { goal: string; lessons: ExampleLessons };
 };

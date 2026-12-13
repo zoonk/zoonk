@@ -1,16 +1,18 @@
-import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
-import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
+import { type CallWait } from "@zoonk/ai/provider-options";
 import { pickMockSetTargets } from "@zoonk/core/exams/mocks/prepare-mock-questions";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
 import {
   type ItemSetToStore,
   type WrittenSetItem,
 } from "@zoonk/core/library/items/create-item-set";
-import { prepareWrittenItemSet } from "@zoonk/core/library/items/prepare-item-set";
+import { type SetWrite, draftItemSet } from "@zoonk/core/library/items/draft-item-set";
+import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import { type ItemSetTarget, pickItemSetTargets } from "@zoonk/core/lookahead/item-set-targets";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";
+import { readItemGuideline } from "../read-item-guideline";
 import { readItemSetData } from "../read-item-set-data";
 import { screenMockSet } from "./mock-set-overlap";
 
@@ -30,83 +32,65 @@ export async function pickMockSetTargetsStep(input: Parameters<typeof pickMockSe
   return pickMockSetTargets(input);
 }
 
-async function writeItemSetStep({
-  analytics,
-  first,
-  goalId,
-  tables,
-  target,
-  count,
-  wait,
-}: {
-  analytics: AiGenerationContext;
-  count: number;
-  wait: CallWait;
-  first: ItemSetTarget["skills"][number];
-  goalId?: string;
-  tables: ConfirmedDataTable[];
-  target: ItemSetTarget;
-}): Promise<ItemSetToStore<WrittenSetItem> | null> {
+async function writeItemSetStep(input: Parameters<typeof draftItemSet>[0]) {
   "use step";
-
-  const { format, skills, usedTitles } = target;
-
-  const { data, provenance } = await writeItemSet({
-    analytics,
-    country: first.country,
-    data: tables,
-    examFormat: first.exam,
-    format,
-    language: first.language,
-    mockOnly: Boolean(goalId),
-    practitioner: first.audience === "practitioner",
-    questionCount: count,
-    serviceTier: chooseServiceTier({ wait }),
-    skills: skills.map((skill) => ({
-      description: skill.description,
-      level: skill.level ?? "intermediate",
-      name: skill.name,
-      usedSituations: skill.usedSituations,
-    })),
-    targetLanguage: first.targetLanguage,
-    usedTitles,
-  });
-
-  return prepareWrittenItemSet({
-    examBlueprintId: first.exam?.blueprintId ?? null,
-    format,
-    language: first.language,
-    optionCount: format === "multipleChoice" ? (first.exam?.optionCount ?? null) : null,
-    optionLanguage: first.targetLanguage,
-    provenance,
-    skillIds: skills.map((skill) => skill.id),
-    tables,
-    written: data,
-  });
+  return draftItemSet(input);
 }
 
+/** A set whose first call asked for a drawing is written again around it. */
+async function writeSet(write: SetWrite): Promise<ItemSetToStore<WrittenSetItem> | null> {
+  const asked = await writeItemSetStep(write);
+
+  if (!asked.request) {
+    return asked.prepared;
+  }
+
+  const { kind, reading } = asked.request;
+
+  const drawn = await writeItemSetStep({
+    ...write,
+    drawing: { asked: asked.provenance, family: kind, reading },
+  });
+
+  return drawn.prepared;
+}
+
+/**
+ * The stored set's id; null when none passed its checks. With `guideline`, the set is written from
+ * what the caller read instead.
+ */
 export async function prepareItemSet({
   analytics,
   target,
   workflowRunId,
   goalId,
+  guideline: read,
   wait = "later",
-}: ItemSetWrite & { goalId?: string; wait?: CallWait }): Promise<boolean> {
+}: ItemSetWrite & { goalId?: string; guideline?: ItemGuideline | null; wait?: CallWait }): Promise<
+  string | null
+> {
   const [first] = target.skills;
 
   if (!first) {
-    return false;
+    return null;
   }
 
   const context = toContentAnalytics({ analytics, scope: first, workflowRunId });
   const count = goalId ? target.skills.length : QUESTIONS_PER_SET[target.format];
-  const tables = await readItemSetData({ analytics, target, wait, workflowRunId });
 
-  const written = await writeItemSetStep({
+  const [tables, guideline] = await Promise.all([
+    readItemSetData({ analytics, target, wait, workflowRunId }),
+    read === undefined
+      ? readItemGuideline({ analytics, skills: target.skills, wait, workflowRunId })
+      : read,
+  ]);
+
+  const written = await writeSet({
     analytics: context,
     count,
     first,
     goalId,
+    guideline,
     tables,
     target,
     wait,
@@ -117,7 +101,5 @@ export async function prepareItemSet({
       ? await screenMockSet({ goalId, set: written, wait, workflowRunId })
       : written;
 
-  const setId = await storeKeyCheckedItemSet({ analytics: context, set, wait });
-
-  return setId !== null;
+  return storeKeyCheckedItemSet({ analytics: context, set, wait });
 }

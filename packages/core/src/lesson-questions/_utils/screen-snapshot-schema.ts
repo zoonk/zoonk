@@ -51,6 +51,7 @@ const lessonScopeSnapshotSchema = z.object({
   }),
   lessonSteps: z.array(lessonQuestionStepContextSchema),
   scope: z.object({ kind: z.enum(["answer", "lesson", "step"]) }),
+  sources: z.array(z.object({ text: z.string(), title: z.string() })).optional(),
   step: lessonQuestionStepContextSchema.nullable(),
   version: z.literal(1),
 });
@@ -131,7 +132,6 @@ const subjectScopeSnapshotSchema = z.object({
     z.object({
       lessonsDone: z.number(),
       lessonsTotal: z.number(),
-      nextDate: z.string().nullable(),
       state: z.string(),
       title: z.string(),
     }),
@@ -143,7 +143,6 @@ const subjectScopeSnapshotSchema = z.object({
     lessonsKnown: z.number(),
     lessonsTotal: z.number(),
     name: z.string(),
-    nextDate: z.string().nullable(),
     notPlannedReason: z.string().nullable(),
     questions: z.number().nullable(),
     source: z.string(),
@@ -151,7 +150,6 @@ const subjectScopeSnapshotSchema = z.object({
   topics: z.array(
     z.object({
       name: z.string(),
-      nextDate: z.string().nullable(),
       notPlannedReason: z.string().nullable(),
       status: z.string().nullable(),
     }),

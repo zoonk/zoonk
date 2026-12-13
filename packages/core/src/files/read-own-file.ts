@@ -1,6 +1,7 @@
 import "server-only";
 import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
+import { mediaResponse } from "@zoonk/utils/media-response";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
@@ -30,15 +31,20 @@ async function ownsMediaAsset({ pathname, userId }: { pathname: string; userId: 
   return picture !== null;
 }
 
+/** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
 async function ownsMovedMindMap({ pathname, userId }: { pathname: string; userId: string }) {
   const url = { endsWith: `/${pathname}` };
+  const picture = [{ imageUrl: url }, { thumbnailUrl: url }];
 
-  const map = await prisma.chapterMindMap.findFirst({
-    select: { id: true },
-    where: { OR: [{ imageUrl: url }, { thumbnailUrl: url }], chapter: { ownerId: userId } },
-  });
+  const [chapterMap, map] = await Promise.all([
+    prisma.chapterMindMap.findFirst({
+      select: { id: true },
+      where: { OR: picture, chapter: { ownerId: userId } },
+    }),
+    prisma.mindMap.findFirst({ select: { id: true }, where: { OR: picture, ownerId: userId } }),
+  ]);
 
-  return map !== null;
+  return chapterMap !== null || map !== null;
 }
 
 /** A sent recording opens only while its disputed take is kept. */
@@ -108,7 +114,14 @@ export async function readOwnFile({
   };
 }
 
-export function toOwnFileResponse(file: ServedOwnFile): Response {
+/** `range` is the request's `Range` header, which a media element sends to play a clip. */
+export function toOwnFileResponse({
+  file,
+  range,
+}: {
+  file: ServedOwnFile;
+  range: string | null;
+}): Promise<Response> | Response {
   if (file.status === "notModified") {
     return new Response(null, {
       headers: { "Cache-Control": OWN_FILE_CACHE_CONTROL, ETag: file.etag },
@@ -116,12 +129,14 @@ export function toOwnFileResponse(file: ServedOwnFile): Response {
     });
   }
 
-  return new Response(file.stream, {
+  return mediaResponse({
+    contentType: file.contentType,
     headers: {
       "Cache-Control": OWN_FILE_CACHE_CONTROL,
-      "Content-Type": file.contentType,
       ETag: file.etag,
       "X-Content-Type-Options": "nosniff",
     },
+    range,
+    stream: file.stream,
   });
 }

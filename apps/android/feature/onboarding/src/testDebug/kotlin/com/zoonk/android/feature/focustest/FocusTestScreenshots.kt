@@ -46,8 +46,6 @@ import com.zoonk.android.feature.onboarding.placementOf
 import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.questions.NotToday
-import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
@@ -90,7 +88,7 @@ class FocusTestScreenshots(
     @Test
     fun offer() = shoot("offer", FakeOnboardingApi().apply { placement = NOT_STARTED })
 
-    /** An exam whose answers only set where each subject starts: no date, or one subject. */
+    /** An exam whose answers only set where each subject starts: it has one subject. */
     @Test
     fun offerStart() =
         shoot(
@@ -150,29 +148,31 @@ class FocusTestScreenshots(
     fun failedOpen() =
         shoot(
             "failed-open",
-            FakeOnboardingApi().apply {
-                placementGate =
-                    CompletableDeferred<Unit>().apply {
-                        completeExceptionally(
-                            IOException("offline"),
-                        )
-                    }
-            },
+            showsFailure = true,
+            api =
+                FakeOnboardingApi().apply {
+                    placementGate =
+                        CompletableDeferred<Unit>().apply {
+                            completeExceptionally(
+                                IOException("offline"),
+                            )
+                        }
+                },
         )
 
     @Test
-    fun result() = shoot("result", closing(focusOf(), lessonsSkipped = 0, sessionQuestions = "on")) { seeResult() }
+    fun result() = shoot("result", closing(focusOf(), lessonsSkipped = 0)) { seeResult() }
 
     /** A small phone at twice the text size: each subject's answers move under its name. */
     @Test
     @Config(qualifiers = "w320dp-h1600dp-xxhdpi")
     fun resultNarrowAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
-        shoot("result-narrow-font200", closing(focusOf(), lessonsSkipped = 0, sessionQuestions = "on")) { seeResult() }
+        shoot("result-narrow-font200", closing(focusOf(), lessonsSkipped = 0)) { seeResult() }
     }
 
     @Test
-    fun resultLessonsSkipped() = shoot("result-lessons-skipped", closing(focusOf(), sessionQuestions = "on")) { seeResult() }
+    fun resultLessonsSkipped() = shoot("result-lessons-skipped", closing(focusOf())) { seeResult() }
 
     @Test
     fun resultNoFocus() = shoot("result-no-focus", closing(focus = null)) { seeResult() }
@@ -181,19 +181,12 @@ class FocusTestScreenshots(
     fun resultFromBasics() = shoot("result-from-basics", closing(focus = null, lessonsSkipped = 0)) { seeResult() }
 
     @Test
-    fun planResult() = shoot("plan-result", closing(focusOf(state = "current"), sessionQuestions = "on"), onPlan = true) { seeResult() }
+    fun planResult() = shoot("plan-result", closing(focusOf(state = "current")), onPlan = true) { seeResult() }
 
     /** Tall enough to show the plan's rows under every subject. */
     @Test
     @Config(qualifiers = "w411dp-h2200dp-xxhdpi")
-    fun planResultWhole() =
-        shoot("plan-result-whole", closing(focusOf(state = "handPicked"), sessionQuestions = "on"), onPlan = true) { seeResult() }
-
-    @Test
-    fun planResultPaused() =
-        shoot("plan-result-paused", closing(focusOf(state = "current"), sessionQuestions = "paused"), onPlan = true) {
-            seeResult()
-        }
+    fun planResultWhole() = shoot("plan-result-whole", closing(focusOf(state = "handPicked")), onPlan = true) { seeResult() }
 
     @Test
     fun planResultHandPicked() = shoot("plan-result-hand-picked", closing(focusOf(state = "handPicked")), onPlan = true) { seeResult() }
@@ -222,15 +215,6 @@ class FocusTestScreenshots(
         shoot("proposal-not-now", closing(focusOf(state = "proposed", proposal = PROPOSAL)), onPlan = true) {
             seeResult()
             tap(appString(R.string.focustest_not_now))
-        }
-
-    /** Over an exam's test question inside a session; the second one after "Not today" didn't save. */
-    @Test
-    fun sessionNote() =
-        sheet("session-note") {
-            PlacementNote(notToday = NotToday(failed = false) {})
-            PlacementNote(notToday = NotToday(failed = true) {})
-            PlacementNote()
         }
 
     private fun sheet(
@@ -274,6 +258,7 @@ class FocusTestScreenshots(
         api: FakeOnboardingApi,
         onPlan: Boolean = false,
         asked: Boolean = false,
+        showsFailure: Boolean = false,
         steps: () -> Unit = {},
     ) {
         compose.setContent {
@@ -282,7 +267,6 @@ class FocusTestScreenshots(
                     val cache = remember { AppCache(FakeSession(SESSION), CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
                     val store = remember { OnboardingStore(api, cache, FakeSession(SESSION)) { SignInResult.SignedIn } }
                     val plans = remember { PlanStore(FakePlanApi(), cache) }
-                    val questions = remember { SessionQuestionsModel(unusedFocusTests(cache), java.util.UUID.fromString(GOAL_ID)) }
                     Page {
                         FocusTestFlow(
                             GOAL_ID,
@@ -292,7 +276,7 @@ class FocusTestScreenshots(
                             GenerationRun(),
                             onRetryRun = null,
                             onSitting = { sitting = it },
-                            plan = if (onPlan) OnPlan(onChangeFocus = {}, questions = questions, startOnOpen = false) else null,
+                            plan = if (onPlan) OnPlan(onChangeFocus = {}, startOnOpen = false) else null,
                             asked = asked,
                         )
                     }
@@ -301,17 +285,20 @@ class FocusTestScreenshots(
         }
         compose.waitForIdle()
         steps()
-        write(name)
+        write(name, showsFailure)
     }
 
-    private fun write(name: String) {
+    private fun write(
+        name: String,
+        showsFailure: Boolean = false,
+    ) {
         compose.waitForIdle()
         // An open sheet draws in its own window over the page's.
         val bitmap =
             compose
                 .onAllNodes(isRoot())
                 .onLast()
-                .captureRender()
+                .captureRender(showsFailure = showsFailure)
                 .asAndroidBitmap()
         val file = File(folder, "$name-$theme.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)
@@ -368,7 +355,6 @@ class FocusTestScreenshots(
         private fun closing(
             focus: String?,
             lessonsSkipped: Int = 14,
-            sessionQuestions: String = "off",
         ) = FakeOnboardingApi().apply {
             placement = RESUMING
             completion =
@@ -377,23 +363,18 @@ class FocusTestScreenshots(
                         asked = 6,
                         offer = focusOfferOf(minutes = 10),
                         checkpoint = focusCheckpointOf(lessonsSkipped, focus),
-                        sessionQuestions = sessionQuestions,
                     ),
                 )
         }
 
-        /** A focus on two subjects: the second gains a lesson but starts later, since the first takes its slot; Statistics gives some up. */
+        /** A focus on two subjects: Statistics gives two lessons up to them. */
         private const val PROPOSAL =
             """
-            {"behind":null,"canApply":true,"canUndo":true,"createdAt":"2026-11-11T12:00:00.000Z","days":null,
-             "effect":{"endDateAfter":"2026-12-10","endDateBefore":"2026-12-10","lessonsAdded":0,"lessonsRemoved":2,
-              "areaStarts":[{"area":"Mathematics","after":"2026-11-20","before":"2026-11-17"}],
-              "areaEnds":[{"area":"Administrative law","after":"2026-11-28","before":"2026-11-27","lessonsGained":1},
-               {"area":"Mathematics","after":"2026-12-02","before":"2026-11-28","lessonsGained":1}],
-              "areaLessons":[{"area":"Statistics","after":3,"before":6}]},
-             "examDocument":"guide","id":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1d01","kind":"edited","lessonsSkipped":0,"officialDate":null,"quote":"quote-shown",
-             "operations":[{"kind":"focusAreas","areas":["Administrative law","Mathematics"]}],"reason":null,"seen":false,
-             "source":"focusTest","status":"proposed","todaySession":null}
+            {"canApply":true,"canUndo":true,"createdAt":"2026-11-11T12:00:00.000Z",
+             "effect":{"lessonsAdded":0,"lessonsRemoved":2,"topics":["Statistics"]},
+             "examDocument":"guide","id":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1d01","kind":"edited","lessonsKnown":0,"officialDate":null,"quote":"quote-shown",
+             "operations":[{"kind":"focusAreas","areas":["Administrative law","Mathematics"]}],"reason":null,
+             "source":"focusTest","status":"proposed"}
             """
     }
 }

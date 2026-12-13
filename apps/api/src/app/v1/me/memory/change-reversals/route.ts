@@ -26,4 +26,4 @@ async function reverseChanges(request: NextRequest) {
   });
 }
 
-export const POST = withApiErrorBoundary(reverseChanges);
+export const POST = withApiErrorBoundary("/v1/me/memory/change-reversals", reverseChanges);

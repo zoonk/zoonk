@@ -1,6 +1,10 @@
 import { vi } from "vitest";
 
-type RunEvent = { createdAt: Date; eventData?: { resumeAt?: Date }; eventType: string };
+type RunEvent = {
+  createdAt: Date;
+  eventData?: { resumeAt?: Date; retryAfter?: Date };
+  eventType: string;
+};
 
 let lastEvents = new Map<string, RunEvent>();
 

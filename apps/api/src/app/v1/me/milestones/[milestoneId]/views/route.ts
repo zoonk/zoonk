@@ -21,4 +21,4 @@ async function createView(
   return NextResponse.json(serializeMilestone(result.milestone));
 }
 
-export const POST = withApiErrorBoundary(createView);
+export const POST = withApiErrorBoundary("/v1/me/milestones/[milestoneId]/views", createView);

@@ -27,6 +27,7 @@ import { Suspense, cache } from "react";
 import { CertificateNotFound } from "./certificate-not-found";
 import { CERTIFICATE_TOP_CLASS } from "./certificate-top";
 import { CertificateView } from "./certificate-view";
+import "@/components/public/public-site.css";
 import "./certificate-print.css";
 
 type Props = PageProps<"/[lang]/c/[code]">;

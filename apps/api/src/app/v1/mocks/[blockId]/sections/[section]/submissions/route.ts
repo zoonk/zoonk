@@ -27,4 +27,7 @@ async function postSubmission(
   return examError({ status: result.status });
 }
 
-export const POST = withApiErrorBoundary(postSubmission);
+export const POST = withApiErrorBoundary(
+  "/v1/mocks/[blockId]/sections/[section]/submissions",
+  postSubmission,
+);

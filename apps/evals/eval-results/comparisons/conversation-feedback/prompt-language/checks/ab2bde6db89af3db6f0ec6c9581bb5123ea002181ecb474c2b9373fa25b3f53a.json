@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-en-a2-renting-mistakes",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 5,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d8170daca811a66af15d97653e76d08acb1e75cb87c27993a41d4517f1c4f2c3
+size 185

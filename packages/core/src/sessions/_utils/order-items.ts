@@ -1,6 +1,6 @@
 import { type Item } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
-import { parseItemContent } from "../../library/items/item-content";
+import { readStoredItem } from "../../library/items/_utils/read-stored-item";
+import { type parseItemContent } from "../../library/items/item-content";
 import { type QuestionAnswer } from "../contract";
 import { getShownOrder } from "./shown-order";
 
@@ -18,16 +18,11 @@ export function parseOrderItem(item: BankItem): OrderItem | null {
     return null;
   }
 
-  try {
-    const parsed = parseItemContent({ content: item.content, format: item.format });
+  const parsed = readStoredItem({ format: item.format, item });
 
-    return parsed.format === "order"
-      ? { ...parsed, id: item.id, language: item.language, skillId: item.skillId }
-      : null;
-  } catch (error) {
-    logError(`Item ${item.id} has content that doesn't match its format.`, error);
-    return null;
-  }
+  return parsed?.format === "order"
+    ? { ...parsed, id: item.id, language: item.language, skillId: item.skillId }
+    : null;
 }
 
 type ShownOrderItem = { blockId: string; item: OrderItem };

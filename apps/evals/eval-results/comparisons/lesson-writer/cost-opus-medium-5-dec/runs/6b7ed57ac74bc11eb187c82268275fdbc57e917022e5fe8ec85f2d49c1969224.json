@@ -1,19 +1,3 @@
-{
-  "caseId": "pt-regra-de-tres-intermediate",
-  "challenger": {
-    "costUsd": 0.35926400000000003,
-    "durationMs": 105936.19775,
-    "hash": "26eb8db6e9f62b8fc5e25435fcb0027e5435c1df9afb2954b58ed73c8e611357",
-    "systemPromptHash": "14eea4eace6baa4b4d86fed8e3b67493612d2d27cc3274c4e39741757838c535",
-    "userPromptHash": "22421365491a65bec010c120dbddf38357fe8ff9b69983d0ef19dcb6b4747e1b"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.26270720000000003,
-    "durationMs": 105730.04333400005,
-    "hash": "be7e3c9000f0c86dd3236e6262e9f32cd6c1cdc4d846cdd12ac61ee79180afc2",
-    "systemPromptHash": "14eea4eace6baa4b4d86fed8e3b67493612d2d27cc3274c4e39741757838c535",
-    "userPromptHash": "22421365491a65bec010c120dbddf38357fe8ff9b69983d0ef19dcb6b4747e1b"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:504e03c58033b542ca6d73d49ff1e7822d98f456b862e5b8e0f940e0e52ae852
+size 787

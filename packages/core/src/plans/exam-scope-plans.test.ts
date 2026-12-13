@@ -10,8 +10,8 @@ import {
   commonTestBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { parsePlanGraph } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanGraph } from "./path/plan-state";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates stay out of it. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -26,7 +26,6 @@ async function planAreas(examSubjects: string[]) {
   ]);
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 60,
     examBlueprintId: blueprint.id,
     kind: "exam",
     language: "ja",
@@ -35,7 +34,7 @@ async function planAreas(examSubjects: string[]) {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
   return parsePlanGraph(saved.graph).skills.map((skill) => skill.area);

@@ -17,7 +17,7 @@ function holds({ conditions, match }: { conditions: MockConditions; match: Runni
 
 /**
  * Internal: `userId` comes from an authenticated core boundary. The id the mock's routes take (a
- * scheduled sitting's block, an anytime sitting's own id) of the learner's sitting still running
+ * plan's sitting's block, an anytime sitting's own id) of the learner's sitting still running
  * that holds the match; null when none does. A sitting left to run out isn't running.
  */
 export async function findRunningMockId({

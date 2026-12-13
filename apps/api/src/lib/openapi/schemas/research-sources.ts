@@ -1,20 +1,18 @@
 import { researchResultSchema } from "@/workflows/research/research-result";
 import {
-  MAX_PASTED_TEXT_LENGTH,
   reusePolicySchema,
   sourceReadStatusSchema,
 } from "@zoonk/core/library/sources/source-contract";
-import { LearnerSourceOrigin, LibraryVisibility, SourceKind } from "@zoonk/db";
+import { MAX_LINK_LENGTH, MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
+import { LibraryVisibility, SourceKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { staffApprovalField } from "./staff-approval";
-import { uploadRequestSchema } from "./upload-request";
 import { generationResourceSchema } from "./workflows";
 
 const MAX_TITLE_LENGTH = 200;
 const MAX_FILE_NAME_LENGTH = 1000;
 const MAX_RESEARCH_UPLOADS = 5;
-const MAX_LINK_LENGTH = 2000;
 
 const languageSchema = z
   .string()
@@ -131,7 +129,15 @@ export const createUploadRequestSchema = z
     z.object({
       ...uploadOptionsSchema,
       kind: z.literal("text"),
-      text: z.string().trim().min(1).max(MAX_PASTED_TEXT_LENGTH),
+      text: z
+        .string()
+        .trim()
+        .min(1)
+        .max(MAX_PASTED_TEXT_LENGTH)
+        .meta({
+          description:
+            "Text the learner pasted, kept whole: a longer one is refused, never cut. It takes none of an account's uploads and one of a guest's, within a guest's 12,000 characters, and stays private",
+        }),
     }),
   ])
   .meta({ id: "CreateUploadRequest" });
@@ -144,53 +150,6 @@ export const uploadResourceSchema = z
     source: sourceResourceSchema,
   })
   .meta({ id: "Upload" });
-
-export const learnerSourcesQuerySchema = z
-  .object({
-    goalId: uuidSchema()
-      .optional()
-      .meta({ description: "Only the material this goal of the learner's reads" }),
-  })
-  .meta({ id: "LearnerSourcesQuery" });
-
-export const learnerSourcesResponseSchema = z
-  .object({
-    sources: z.array(
-      z.object({
-        addedAt: z.iso.datetime(),
-        goalIds: z
-          .array(uuidSchema())
-          .meta({
-            description:
-              "The learner's goals that read it, oldest link first; one source can serve several goals",
-          }),
-        origin: z.enum(LearnerSourceOrigin),
-        source: sourceResourceSchema,
-      }),
-    ),
-  })
-  .meta({ id: "LearnerSources" });
-
-export const changeNoticesQuerySchema = z
-  .object({ goalId: uuidSchema() })
-  .meta({ id: "SourceChangeNoticesQuery" });
-
-export const changeNoticesResponseSchema = z
-  .object({
-    notices: z.array(
-      z.object({
-        createdAt: z.iso.datetime(),
-        examBlueprintId: uuidSchema().nullable(),
-        fields: z.array(z.string()),
-        id: uuidSchema(),
-        message: z
-          .string()
-          .meta({ description: "One line for Today, in the learner's language for exam notices" }),
-        sourceId: uuidSchema(),
-      }),
-    ),
-  })
-  .meta({ id: "SourceChangeNotices" });
 
 export const createResearchRequestSchema = z
   .object({
@@ -218,14 +177,6 @@ export const researchResourceSchema = z
     status: generationResourceSchema.shape.status,
   })
   .meta({ id: "Research" });
-
-export const goalUploadRequestResponseSchema = z
-  .object({
-    request: uploadRequestSchema
-      .nullable()
-      .meta({ description: "Null when research needs nothing from the learner" }),
-  })
-  .meta({ id: "GoalUploadRequest" });
 
 export const freshnessCommandRequestSchema = z
   .object({

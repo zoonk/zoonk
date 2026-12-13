@@ -4,7 +4,12 @@ import {
   type CalibratedWritingGrade,
   calibratedWrittenStanding,
 } from "../scoring/calibrated-written-standing";
-import { scaleWritingRange, scoreWrittenParts, sumRanges } from "../scoring/written-points";
+import {
+  getScoringName,
+  scaleWritingRange,
+  scoreWrittenParts,
+  sumRanges,
+} from "../scoring/written-points";
 import { type MockConditions, type MockResult } from "./mock-contract";
 import { type MockPoints } from "./mock-points-contract";
 import { type MockEssayCandidate, getDayWrittenParts } from "./written-parts";
@@ -23,10 +28,12 @@ export function snapshotMockWriting({
   }
 
   const tasks = getDayWrittenParts({ day, structure }).flatMap((part) => part.tasks);
+  const names = (structure?.mock?.scoring.parts ?? []).map((part) => part.name);
 
   return {
     writtenParts: scoreWrittenParts({ rangeForTask: () => null, structure, tasks }).map((part) => ({
       ...part,
+      scoringName: getScoringName({ names, part: part.name, structure }),
       tasks: part.tasks.map((task) => ({
         ...task,
         count: tasks.find(({ key }) => key === task.key)?.count,
@@ -70,7 +77,7 @@ export function withMockWrittenPoints({
     return result;
   }
 
-  const written = conditions.writtenParts.map((part) => {
+  const written = conditions.writtenParts.map(({ scoringName: _scoringName, ...part }) => {
     const tasks = part.tasks.map(({ count: _count, itemIds, ...task }) => {
       const shares = sumRanges(
         itemIds.map((id) => {
@@ -107,13 +114,14 @@ export function withMockWrittenPoints({
     unjudged: [],
   };
 
+  const judged = conditions.writtenParts.map((part) => part.scoringName ?? part.name);
+
   return {
     ...result,
     points: {
       ...points,
       unjudged: points.unjudged.filter(
-        (minimum) =>
-          !written.some((part) => minimum.name !== null && namesMatch(part.name, minimum.name)),
+        ({ name }) => name === null || !judged.some((part) => namesMatch(part, name)),
       ),
       written,
     },

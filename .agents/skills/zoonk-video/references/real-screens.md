@@ -38,7 +38,7 @@ Films show the app's own components, rendered with sample learner data in either
 - **Sequences:** `node scripts/seq.mjs <scenario> <lang>` drives a view through an interaction (taps, drags, typing, streamed answers). It writes numbered frames and a `manifest.json` (frame, label, hold).
   - Add a scenario to `seq.mjs` for each new interaction.
   - `K.seq` plays the frames between two times, weighted by `hold`.
-- **Typing:** `node scripts/typing.mjs <lang>` types the story's goal into the real goal box.
+- **Typing:** `node scripts/typing.mjs <lang>` types the story's career goal into the real goal box (`seq/typing`); `node scripts/typing.mjs <lang> 3 2 exam` types its exam goal (`seq/typing-exam`).
 - **Manifests:** run `python3 scripts/manifests.py .` after captures, so the pages see every sequence.
 - **Hygiene:** don't edit harness files while a capture runs; Vite reloads the page and the frame comes out blank.
 - **Check:**

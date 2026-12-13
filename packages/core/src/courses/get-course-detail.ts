@@ -1,6 +1,5 @@
 import "server-only";
-import { getCourseExamDays } from "../catalog/course-exam-days";
-import { getCoursePlanExample } from "../catalog/course-plan-example";
+import { getCoursePathExample } from "../catalog/course-plan-example";
 import { getCourseQuickTestMinutes } from "../goals/course-quick-test";
 import { inSessionReadingScript } from "../language/reading-script/_utils/learner-script";
 import { listCourseLevels } from "../library/courses/course-levels";
@@ -9,9 +8,8 @@ import { getCourseById } from "./get-course-by-id";
 import { listPublishedCourseEditions } from "./list-published-course-editions";
 
 export async function getCourseDetail({ courseId }: { courseId: string }) {
-  const [course, exam, outline] = await Promise.all([
+  const [course, outline] = await Promise.all([
     getCourseById({ courseId }),
-    getCourseExamDays(courseId),
     getLibraryCourse({ courseId }),
   ]);
 
@@ -28,7 +26,7 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
   }));
 
   const [examplePlan, editions] = await Promise.all([
-    course.organization ? getCoursePlanExample(course) : null,
+    course.organization ? getCoursePathExample(course) : null,
     course.familyId ? listPublishedCourseEditions({ courseId }) : [],
   ]);
 
@@ -37,8 +35,9 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
       ...course,
       contentCountry,
       editions,
-      exam,
+      estimatedMinutes: outline?.stats.estimatedMinutes ?? 0,
       examplePlan,
+      lessonCount: outline?.stats.lessonCount ?? 0,
       levels,
       quickTestMinutes: getCourseQuickTestMinutes(course),
     },

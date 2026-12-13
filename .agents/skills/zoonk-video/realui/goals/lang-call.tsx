@@ -68,6 +68,7 @@ function conversationView(lang: Lang, met: readonly number[]): Conversation {
     exam: null,
     examTask: null,
     goalId: id(1),
+    runningMockId: null,
     hints: [],
     id: id(4),
     kind: "practice",
@@ -199,6 +200,7 @@ export function CallFeedback({ lang, state }: { lang: Lang; state: string }) {
         encouragement: call.wentWell,
         improve: { better: extra.better, said: extra.said, why: call.improve },
         kind: "call",
+        missedGoals: [],
         pronunciation,
         wentWell: call.lines.filter(([who]) => who === "me").map(([, text]) => text),
       },
@@ -213,9 +215,11 @@ export function CallFeedback({ lang, state }: { lang: Lang; state: string }) {
     <Learn>
       <ConversationScreen
         actions={ACTIONS}
+        ask={() => null}
         buddy={null}
         conversation={conversation}
         hrefs={HREFS}
+        openMock={() => {}}
       />
     </Learn>
   );
@@ -272,9 +276,11 @@ export function SpeakingResult({ lang, state }: { lang: Lang; state: string }) {
     <Learn>
       <ConversationScreen
         actions={ACTIONS}
+        ask={() => null}
         buddy={null}
         conversation={conversation}
         hrefs={HREFS}
+        openMock={() => {}}
       />
     </Learn>
   );

@@ -20,4 +20,4 @@ async function getOutline(
   return NextResponse.json(result.outline);
 }
 
-export const GET = withApiErrorBoundary(getOutline);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/skills/[skillId]/outline", getOutline);

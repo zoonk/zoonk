@@ -3,9 +3,9 @@ import {
   type LanguageLessonActivities,
   generateLanguageLessonActivities,
 } from "@zoonk/ai/tasks/language/language-lesson";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import {
-  LANGUAGE_LESSON_ACTIVITIES_SCORE_CATEGORIES,
+  LANGUAGE_LESSON_ACTIVITIES_CRITERIA,
   checkLanguageLessonActivities,
   scoreLanguageLessonActivities,
 } from "./scorer";
@@ -21,7 +21,7 @@ export const languageLessonActivitiesTask: Task<
   LanguageLessonActivitiesExpected
 > = {
   codeChecks: checkLanguageLessonActivities,
-  criteria: readCriteria(LANGUAGE_LESSON_ACTIVITIES_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...LANGUAGE_LESSON_ACTIVITIES_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Add the dialogue and pattern table a published language lesson lacks, from its own words, sentences and tip, or neither where they don't fit",
   generate: generateLanguageLessonActivities,
@@ -35,6 +35,5 @@ export const languageLessonActivitiesTask: Task<
     waits: "A staff person drafting a batch of fixes",
   },
   score: scoreLanguageLessonActivities,
-  scoreCategories: LANGUAGE_LESSON_ACTIVITIES_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

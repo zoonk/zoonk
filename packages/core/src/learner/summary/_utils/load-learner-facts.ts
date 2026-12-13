@@ -11,12 +11,12 @@ export type StudyDay = { date: string; timeSpentSeconds: number };
 export type LearnerFacts = {
   /** The blueprint each goal names, by goal id. */
   blueprintNames: Record<string, string>;
-  completedLessonGoalIds: string[];
   currentEnergy: number | null;
   hasCertificates: boolean;
   lastActiveAt: Date | null;
+  /** The goals with a completed or a saved lesson to list. */
+  lessonGoalIds: string[];
   recentStudyDays: StudyDay[];
-  savedLessonGoalIds: string[];
   /** The learner's speaking score, by language. */
   speakingScores: Record<string, number>;
   totalBrainPower: bigint | null;
@@ -37,14 +37,11 @@ export async function loadLearnerFacts(userId: string): Promise<LearnerFacts> {
         SELECT coalesce(json_agg(g.id), '[]'::json)
         FROM goals g
         WHERE g.user_id = u.id AND g.status <> 'archived'
-          AND EXISTS (${completedLessonRuns({ goalId: sql`g.id`, userId: sql`u.id` })})
-      ) AS "completedLessonGoalIds",
-      (
-        SELECT coalesce(json_agg(g.id), '[]'::json)
-        FROM goals g
-        WHERE g.user_id = u.id AND g.status <> 'archived'
-          AND EXISTS (${savedLessonsForGoal({ goalId: sql`g.id`, userId: sql`u.id` })})
-      ) AS "savedLessonGoalIds",
+          AND (
+            EXISTS (${completedLessonRuns({ goalId: sql`g.id`, userId: sql`u.id` })})
+            OR EXISTS (${savedLessonsForGoal({ goalId: sql`g.id`, userId: sql`u.id` })})
+          )
+      ) AS "lessonGoalIds",
       EXISTS (SELECT 1 FROM certificates c WHERE c.user_id = u.id) AS "hasCertificates",
       (
         SELECT coalesce(json_object_agg(l.language, l.score), '{}'::json)

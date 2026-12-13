@@ -1,12 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "visual-en-brain-lobes",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 3,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:362beb04cf794df3b153103b3c99602f38ab0da9c82e8c3f949a1fbd69b6fb3a
+size 208

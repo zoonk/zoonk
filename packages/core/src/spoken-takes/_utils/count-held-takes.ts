@@ -1,7 +1,7 @@
 import "server-only";
 import { type SpokenTake, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type ZodType } from "zod";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { countHeldReviewTake } from "../../language/pronunciation/_utils/count-held-review-take";
@@ -28,7 +28,10 @@ function readAnswer<T>(take: SpokenTake, schema: ZodType<T>): T | null {
   const parsed = schema.safeParse(take.context);
 
   if (!parsed.success) {
-    logError(`[spokenTakes] Held take ${take.id} can't be read, so it's dropped:`, parsed.error);
+    reportFailure("Held spoken take can't be read, so it's dropped", {
+      error: parsed.error,
+      tags: { "spoken-take.id": take.id },
+    });
   }
 
   return parsed.success ? parsed.data : null;

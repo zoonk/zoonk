@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadPrerequisiteGaps } from "../../memory/insights/_utils/prerequisite-gaps";
-import { type PlanOperation } from "../plan-contract";
+import { type PathOperation } from "../path/path-operations";
 import { type PlanContext } from "./plan-context";
 
 const MAX_ENTRY_SKILLS = 5;
@@ -13,7 +13,7 @@ export async function findFoundationOperations({
 }: {
   context: PlanContext;
   plan: GoalPlan;
-}): Promise<PlanOperation[]> {
+}): Promise<PathOperation[]> {
   const entryIds = new Set(
     plan.skills
       .filter((skill) => skill.prerequisiteIds.length === 0)

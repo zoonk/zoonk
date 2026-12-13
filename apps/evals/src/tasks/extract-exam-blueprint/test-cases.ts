@@ -34,8 +34,30 @@ const UNESP_SECOND = "Conhecimentos Específicos e Redação";
 
 const UNESP_AREAS = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
+/** Every module Ceneval's EXANI-II page lists: the university sets two of them for each degree. */
+const EXANI_MODULES = [
+  "Administración",
+  "Aritmética",
+  "Biología",
+  "Cálculo diferencial e integral",
+  "Ciencias de la salud",
+  "Derecho",
+  "Economía",
+  "Filosofía",
+  "Física",
+  "Historia",
+  "Literatura",
+  "Matemáticas financieras",
+  "Premedicina",
+  "Probabilidad y estadística",
+  "Psicología",
+  "Química",
+  "Ciencias experimentales",
+  "Ciencias sociales",
+];
+
 /** The documents production's FE reading read, which it read as five compulsory subjects. */
-const FE_DOCUMENTS = [
+export const FE_DOCUMENTS = [
   {
     title: "NCEES Examinee Guide (November 2026)",
     url: "https://ncees.org/wp-content/uploads/2026/11/NCEESExamGuide_November-2026_3.pdf",
@@ -60,6 +82,38 @@ const FE_DOCUMENTS = [
   {
     title: "FE Other Disciplines CBT Exam Specifications",
     url: "https://ncees.org/wp-content/uploads/2022/09/FE-Other-Disciplines-CBT-specs.pdf",
+  },
+];
+
+/** The documents production's SAT readings read, with the domain tables in the framework and overview. */
+export const SAT_DOCUMENTS = [
+  {
+    title: "SAT Weekend Student Guide",
+    url: "https://satsuite.collegeboard.org/media/pdf/sat-student-guide.pdf",
+  },
+  {
+    title: "Assessment Framework for the Digital SAT Suite",
+    url: "https://satsuite.collegeboard.org/media/pdf/assessment-framework-for-digital-sat-suite.pdf",
+  },
+  {
+    title: "The Digital SAT Suite of Assessments Specifications Overview",
+    url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-test-spec-overview.pdf",
+  },
+  {
+    title: "SAT Suite Test Dates and Deadlines – SAT Suite | College Board",
+    url: "https://satsuite.collegeboard.org/sat/dates-deadlines",
+  },
+  {
+    title: "How the SAT Is Structured – SAT Suite | College Board",
+    url: "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+  },
+  {
+    title: "SAT Registration and Test Day Checklist",
+    url: "https://satsuite.collegeboard.org/media/pdf/digital-sat-registration-test-day-guide.pdf",
+  },
+  {
+    title: "SAT Suite Important Dates Flyer",
+    url: "https://satsuite.collegeboard.org/media/pdf/sat-suite-calendar-flyer.pdf",
   },
 ];
 
@@ -91,8 +145,7 @@ EDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIV
 6.1 As provas serão aplicadas em 15 de março de 2027.`;
 
 /** Every specialty of the TJPB notice, each one test of 40 questions a candidate picks at registration. */
-const TJPB_SPECIALTIES = [
-  "Judiciária",
+const TJPB_TI_SPECIALTIES = [
   "Desenvolvimento de Sistemas",
   "Banco de Dados",
   "Infraestrutura de TI",
@@ -100,7 +153,19 @@ const TJPB_SPECIALTIES = [
   "Segurança da Informação",
   "Inteligência Artificial",
   "Ciência e Análise de Dados",
-  "Contabilidade",
+];
+
+const TJPB_SPECIALTIES = ["Judiciária", ...TJPB_TI_SPECIALTIES, "Contabilidade"];
+
+/** CACD 2026's written tests of the second phase, each with two tasks (item 6.2). */
+const CACD_WRITTEN_TESTS = [
+  "Língua Portuguesa",
+  "Língua Inglesa",
+  "História do Brasil",
+  "Geografia",
+  "Política Internacional",
+  "Economia",
+  "Direito",
 ];
 
 /** The documents production read for the Canadian private pilot exam, which it saved with no sections or formats. */
@@ -136,7 +201,30 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     expected: {
       facts: [
         { kind: "choice", options: TJPB_SPECIALTIES },
-        { kind: "subject", name: "Língua Portuguesa", questions: 10 },
+        { kind: "subject", name: "Língua Portuguesa", onlyFor: [], questions: 10 },
+        // Item 10.8.3 gives each group of specialties its own general module.
+        { kind: "subject", name: "Ética", onlyFor: ["Judiciária"], questions: 5 },
+        {
+          kind: "subject",
+          name: "Informática",
+          onlyFor: ["Judiciária", "Contabilidade"],
+          questions: 5,
+        },
+        { kind: "subject", name: "Raciocínio", onlyFor: ["Contabilidade"], questions: 5 },
+        { kind: "subject", name: "Raciocínio", onlyFor: TJPB_TI_SPECIALTIES, questions: 10 },
+        // Annex I gives Contabilidade's logic subject a syllabus of its own.
+        {
+          kind: "topic",
+          onlyFor: ["Contabilidade"],
+          subject: "Raciocínio",
+          topic: "1. Estruturas lógicas",
+        },
+        {
+          kind: "topic",
+          onlyFor: TJPB_TI_SPECIALTIES,
+          subject: "Raciocínio",
+          topic: "1. Conjuntos numéricos",
+        },
         { kind: "questionCount", value: 60 },
         { format: "multipleChoice", kind: "format" },
         { kind: "scoring", method: "raw" },
@@ -144,6 +232,14 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         // A later item of the block the notice gives every TI specialty, so each one keeps all of it.
         { kind: "topic", subject: "Infraestrutura de TI", topic: "Engenharia de requisitos" },
         { kind: "topic", subject: "Governança de TI", topic: "Engenharia de requisitos" },
+        // Item 10.7: the case study is on the specific knowledge of each candidate's own specialty.
+        {
+          count: 1,
+          drawsOn: "Conhecimentos Específicos",
+          kind: "writtenTask",
+          lines: 30,
+          points: 40,
+        },
       ],
     },
     id: "tjpb-2026-analista-specialties",
@@ -211,7 +307,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "writtenTask", points: 3 },
         { count: 1, kind: "writtenTask", points: 4 },
         { count: 6, kind: "writtenTasks" },
-        { kind: "scale", max: 100, min: 0 },
+        { kind: "scale", max: 100, min: 0, scores: null },
         /** Tasks 5, 6, 9, 10, 14, 15, 17 and 18 earn 2 points. */
         { kind: "markingRow", part: [], points: 2 },
         { kind: "timeLimit", minutes: 235 },
@@ -231,6 +327,38 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         },
       ],
       exam: "ЕГЭ, Физика",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        {
+          kind: "scale",
+          max: 100,
+          min: 0,
+          scores: [
+            0, 2, 4, 6, 8, 9, 11, 13, 14, 16, 17, 19, 20, 21, 23, 24, 25, 27, 28, 29, 31, 32, 33,
+            35, 36, 37, 38, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59,
+            61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 81, 81, 82,
+            83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 97, 98, 99, 100,
+          ],
+        },
+      ],
+    },
+    id: "regents-physics-june-2025",
+    language: "en",
+    userInput: {
+      documents: [
+        {
+          title: "Regents Examination in Physical Setting/Physics, June 2025",
+          url: "https://www.nysedregents.org/physics/625/phys62025-exam.pdf",
+        },
+        {
+          title: "Physical Setting/Physics Conversion Chart, June 2025",
+          url: "https://www.nysedregents.org/physics/625/phys62025-cc.pdf",
+        },
+      ],
+      exam: "Regents Examination in Physical Setting/Physics, June 2025",
     },
   },
   {
@@ -369,6 +497,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "timeLimit", minutes: 300 },
         { kind: "testedLanguage", language: null },
         { kind: "sharedClock" },
+        { kind: "oneDatePerCandidate", value: false },
         { count: 1, kind: "writtenTask", lines: 30, points: 1000, total: true },
         { kind: "writtenTask", points: 1000, scales: Array.from({ length: 5 }, () => ENEM_SCALE) },
         {
@@ -517,8 +646,9 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { group: "P2", kind: "group", subject: "Linguística" },
         { group: "P2", kind: "group", subject: "Ciência Política" },
         { kind: "noChoice" },
-        { count: 2, kind: "writtenTask", lines: 20, points: 15 },
-        { count: 1, kind: "writtenTask", lines: 50, points: 30 },
+        // Both are on "conhecimentos específicos do cargo", the subjects of P2.
+        { count: 2, drawsOn: "P2", kind: "writtenTask", lines: 20, points: 15 },
+        { count: 1, drawsOn: "P2", kind: "writtenTask", lines: 50, points: 30 },
         { count: 3, kind: "writtenTasks" },
         {
           kind: "topic",
@@ -701,30 +831,46 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     expected: {
       facts: [
         { kind: "questionCount", value: 98 },
-        { kind: "section", minutes: 64, questions: 54 },
-        { kind: "section", minutes: 70, questions: 44 },
+        // Each section is two separately timed modules, and the second adapts to the first.
+        { kind: "section", minutes: 32, name: "Reading and Writing", questions: 27 },
+        { kind: "section", minutes: 35, name: "Math", questions: 22 },
+        { kind: "adaptive", value: true },
         { kind: "timeLimit", minutes: 134 },
         { kind: "breakAfter", minutes: 10 },
         { format: "multipleChoice", kind: "format" },
+        // "four-option multiple-choice (≈75%) and student-produced response (SPR) (≈25%)"
+        { format: "numeric", kind: "format", share: 0.25 },
+        // The SAT Essay is a School Day add-on outside the exam's two sections.
+        { format: "essay", kind: "noFormat" },
         { date: "2027-03-06", dateKind: "exam", kind: "date" },
         { date: "2027-02-19", dateKind: "registrationEnd", kind: "date" },
+        { kind: "oneDatePerCandidate", value: true },
+        {
+          domains: [
+            "Information and Ideas",
+            "Craft and Structure",
+            "Expression of Ideas",
+            "Standard English Conventions",
+          ],
+          kind: "domains",
+          part: "Reading and Writing",
+        },
+        {
+          domains: [
+            "Algebra",
+            "Advanced Math",
+            "Problem-Solving and Data Analysis",
+            "Geometry and Trigonometry",
+          ],
+          kind: "domains",
+          part: "Math",
+        },
       ],
     },
     id: "sat",
     language: "en",
-    userInput: {
-      documents: [
-        {
-          title: "SAT Test Structure",
-          url: "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
-        },
-        {
-          title: "SAT Suite Test Dates and Deadlines",
-          url: "https://satsuite.collegeboard.org/sat/dates-deadlines",
-        },
-      ],
-      exam: "SAT",
-    },
+    origin: "production",
+    userInput: { documents: SAT_DOCUMENTS, exam: "SAT" },
   },
   {
     expected: {
@@ -943,6 +1089,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { count: 2, kind: "writtenTask", lines: 60, points: 30 },
         { count: 2, kind: "writtenTask", lines: 40, points: 20 },
         { count: 1, kind: "writtenTask", lines: 60, points: 50 },
+        { kind: "oneDatePerCandidate", value: false },
+        ...CACD_WRITTEN_TESTS.map((name) => ({ kind: "writtenTest" as const, name, tasks: 2 })),
       ],
     },
     id: "cacd-2026-full-notice",
@@ -1078,6 +1226,80 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        { kind: "subject", name: "Comprensión lectora", questions: 30 },
+        {
+          fixedPicks: [["Premedicina"], ["Ciencias experimentales", "Ciencias sociales"]],
+          kind: "choice",
+          options: [
+            "Biología",
+            "Derecho",
+            "Premedicina",
+            "Ciencias experimentales",
+            "Ciencias sociales",
+          ],
+          take: 2,
+        },
+      ],
+    },
+    id: "exani-ii-module-combinations",
+    language: "es",
+    userInput: {
+      documents: [
+        {
+          title: "Examen Nacional de Ingreso a la Educación Superior (EXANI-II)",
+          url: "https://ceneval.edu.mx/examenes-ingreso-exani_ii/",
+        },
+      ],
+      exam: "EXANI-II",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        { compulsory: true, kind: "subject", name: "Comprensión lectora", questions: 30 },
+        { compulsory: true, kind: "subject", name: "Redacción indirecta", questions: 30 },
+        { compulsory: true, kind: "subject", name: "Pensamiento matemático", questions: 30 },
+        { kind: "choice", options: EXANI_MODULES, take: 2 },
+      ],
+    },
+    id: "exani-ii-modules-ceneval-page",
+    language: "es",
+    origin: "production",
+    userInput: {
+      documents: [
+        {
+          title: "Nivel Superior EXANI II - Ceneval",
+          url: "https://ceneval.edu.mx/examenes-ingreso-exani_ii/",
+        },
+        {
+          title:
+            "Temario de las áreas transversales Examen Nacional de Ingreso a la Educación Superior EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/Temario-de-las-areas-transversales-EXANI-II-1.pdf",
+        },
+        {
+          title: "Guía para el sustentante EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/EXANI-II_Guia-para-el-sustentante_2023_Universidad-Veracruzana_V2.pdf",
+        },
+        {
+          title: "guias ceneval - Ceneval",
+          url: "https://ceneval.edu.mx/instituciones-guias_ceneval/",
+        },
+        {
+          title:
+            "Módulo de conocimientos disciplinares generales de Ciencias experimentales EXANI-II",
+          url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/17_Modulos-especificos-del-EXANI-II_Ciencias_experimentales.pdf",
+        },
+        {
+          title: "EXANI-instituciones - Ceneval",
+          url: "https://ceneval.edu.mx/instituciones-exani/",
+        },
+      ],
+      exam: "EXANI-II",
+    },
+  },
+  {
+    expected: {
+      facts: [
         { date: "2027-04-02", dateKind: "exam", kind: "date" },
         { date: "2027-05-22", dateKind: "exam", kind: "date" },
         { date: "2027-07-09", dateKind: "exam", kind: "date" },
@@ -1085,6 +1307,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { date: "2027-11-13", dateKind: "exam", kind: "date" },
         { date: "2027-02-10", dateKind: "registrationEnd", kind: "date" },
         { kind: "testedLanguage", language: "es" },
+        { kind: "oneDatePerCandidate", value: true },
       ],
     },
     id: "dele-b2-sittings",
@@ -1109,6 +1332,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { date: "2027-04-27", dateKind: "exam", kind: "date" },
         { date: "2027-05-05", dateKind: "exam", kind: "date" },
         { date: "2027-04-30", dateKind: "exam", kind: "date" },
+        { kind: "oneDatePerCandidate", value: false },
       ],
     },
     id: "abitur-bayern-2027",
@@ -1129,6 +1353,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { date: "2027-06-14", dateKind: "exam", kind: "date" },
         { date: "2027-06-15", dateKind: "exam", kind: "date" },
         { date: "2027-07-06", dateKind: "results", kind: "date" },
+        { kind: "oneDatePerCandidate", value: false },
       ],
     },
     id: "bac-2027",
@@ -1138,6 +1363,28 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { title: "Dates du bac 2027", url: "https://www.letudiant.fr/bac/date-du-bac.html" },
       ],
       exam: "Baccalauréat général 2027",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        { date: "2027-01-15", dateKind: "exam", kind: "date" },
+        { date: "2027-01-16", dateKind: "exam", kind: "date" },
+        { date: "2027-01-21", dateKind: "exam", kind: "date" },
+        { date: "2027-01-11", dateKind: "registrationEnd", kind: "date" },
+        { kind: "oneDatePerCandidate", value: true },
+      ],
+    },
+    id: "mcat-2027-test-dates",
+    language: "en",
+    userInput: {
+      documents: [
+        {
+          title: "2027 MCAT Calendar, Scheduling Deadlines and Score Release Dates",
+          url: "https://students-residents.aamc.org/register-mcat-exam/us-mcat-calendar-scheduling-deadlines-and-score-release-dates-0",
+        },
+      ],
+      exam: "MCAT",
     },
   },
   {

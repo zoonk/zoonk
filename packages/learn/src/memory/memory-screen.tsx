@@ -6,19 +6,14 @@ import {
   type MemoryFactView,
   type MemoryView,
 } from "@zoonk/core/memory/memory-contract";
-import { Switch } from "@zoonk/ui/components/switch";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
 import { ListGroup } from "../_components/list-group";
-import {
-  PageSection,
-  PageSectionFooter,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "../_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
+import { SettingRow, SwitchSettingRow } from "../_components/setting-rows";
 import { findRowMenu, useKeepFocus } from "../_utils/use-keep-focus";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { MemoryFactRow } from "./memory-fact-row";
@@ -68,17 +63,34 @@ function findMemorySwitch() {
   return findMemoryScreen()?.querySelector<HTMLElement>("[role=switch]");
 }
 
-/** The page's one line, with memory's switch at its end; without `control`, the switch's room. */
-export function MemoryIntro({ control }: { control?: React.ReactNode }) {
+/** Memory's switch, named for what it does; without `memory`, its room while memory loads. */
+export function MemorySwitchRow({
+  memory,
+}: {
+  memory?: { enabled: boolean; setEnabled: (enabled: boolean) => void };
+}) {
   const t = useExtracted();
+  const label = t("Remember things about you");
+
+  const description = t(
+    "Makes lessons and plans fit your life. When off, your notes stay here, unused.",
+  );
 
   return (
-    <div className="flex items-start justify-between gap-4">
-      <p className="text-muted-foreground max-w-prose text-sm">
-        {t("What Zoonk remembers to give you examples and plans that fit your life.")}
-      </p>
-      {control ?? <span aria-hidden="true" className="h-[18.4px] w-8 shrink-0" />}
-    </div>
+    <ListGroup>
+      {memory ? (
+        <SwitchSettingRow
+          checked={memory.enabled}
+          description={description}
+          label={label}
+          onCheckedChange={memory.setEnabled}
+        />
+      ) : (
+        <SettingRow description={description} label={label}>
+          <span aria-hidden="true" className="h-[18.4px] w-8 shrink-0" />
+        </SettingRow>
+      )}
+    </ListGroup>
   );
 }
 
@@ -158,16 +170,7 @@ export function MemoryScreen({ actions, memory }: { actions: MemoryActions; memo
 
   return (
     <div className="flex flex-col gap-7" data-slot="memory-screen">
-      <MemoryIntro
-        control={
-          <Switch
-            aria-label={t("Use memory")}
-            checked={screen.enabled}
-            className="mt-px"
-            onCheckedChange={screen.setEnabled}
-          />
-        }
-      />
+      <MemorySwitchRow memory={screen} />
 
       {groups.length === 0 && screen.enabled && (
         <p className="text-muted-foreground text-sm">
@@ -196,10 +199,6 @@ export function MemoryScreen({ actions, memory }: { actions: MemoryActions; memo
           </ListGroup>
         </PageSection>
       ))}
-
-      <PageSectionFooter>
-        {t("Zoonk doesn't keep health, religion or other sensitive details unless you ask it to.")}
-      </PageSectionFooter>
     </div>
   );
 }

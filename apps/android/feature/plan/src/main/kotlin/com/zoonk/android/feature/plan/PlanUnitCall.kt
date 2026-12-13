@@ -30,8 +30,8 @@ import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.PlanPhaseChaptersInner
-import com.zoonk.api.models.PlanPhaseChaptersInnerUnitCall
+import com.zoonk.api.models.PathChapter
+import com.zoonk.api.models.PathUnitCall
 
 /**
  * Main's `getUnitCallRail`: a unit's call sits on its unit's stretch of the line, walked behind a finished unit, so the
@@ -39,7 +39,7 @@ import com.zoonk.api.models.PlanPhaseChaptersInnerUnitCall
  */
 internal fun unitCallRail(
     phaseRail: RailState?,
-    state: PlanPhaseChaptersInner.State,
+    state: PathChapter.State,
 ): RailState? = chapterRail(phaseRail, state).let { if (it == RailState.Place) RailState.Ahead else it }
 
 /**
@@ -48,12 +48,12 @@ internal fun unitCallRail(
  */
 @Composable
 internal fun UnitCallRow(
-    call: PlanPhaseChaptersInnerUnitCall,
+    call: PathUnitCall,
     links: PlanLinks?,
     rail: RailState?,
 ) {
     var gate by rememberSaveable { mutableStateOf(false) }
-    val todo = call.state == PlanPhaseChaptersInnerUnitCall.State.TODO
+    val todo = call.state == PathUnitCall.State.TODO
     val locked = call.locked && todo
     val block = call.block?.takeIf { todo && !locked && links != null }
     val name = unitCallName(call.characterName, call.scenarioTitle)
@@ -78,8 +78,8 @@ internal fun UnitCallRow(
         },
         stateDescription =
             when (call.state) {
-                PlanPhaseChaptersInnerUnitCall.State.DONE -> stringResource(R.string.plan_done)
-                PlanPhaseChaptersInnerUnitCall.State.SKIPPED -> stringResource(R.string.plan_skipped)
+                PathUnitCall.State.DONE -> stringResource(R.string.plan_done)
+                PathUnitCall.State.SKIPPED -> stringResource(R.string.plan_skipped)
                 else -> null
             },
         leading = { UnitCallMark(call.state) },
@@ -115,10 +115,10 @@ internal fun UnitCallRow(
 }
 
 @Composable
-private fun UnitCallMark(state: PlanPhaseChaptersInnerUnitCall.State) {
+private fun UnitCallMark(state: PathUnitCall.State) {
     when (state) {
-        PlanPhaseChaptersInnerUnitCall.State.DONE -> DoneMark()
-        PlanPhaseChaptersInnerUnitCall.State.SKIPPED -> StatusMark(MarkStatus.SkippedBlock)
+        PathUnitCall.State.DONE -> DoneMark()
+        PathUnitCall.State.SKIPPED -> StatusMark(MarkStatus.SkippedBlock)
         else -> KindMark(LearnKind.Conversation)
     }
 }

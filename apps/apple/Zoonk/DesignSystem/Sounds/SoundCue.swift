@@ -2,7 +2,6 @@
 
 enum SoundCue: String, CaseIterable, Sendable {
   case crack
-  case day
   case done
   case encore
   case fanfare
@@ -18,7 +17,6 @@ enum SoundCue: String, CaseIterable, Sendable {
   var haptics: [SoundHapticStep] {
     switch self {
     case .crack: [SoundHapticStep(at: 0, kind: .rigid)]
-    case .day: [SoundHapticStep(at: 0, kind: .success)]
     case .done:
       [
         SoundHapticStep(at: 0, kind: .light),

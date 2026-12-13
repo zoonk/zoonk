@@ -22,7 +22,6 @@ import {
 } from "../writing-lines";
 import { type WritingGrader, isNumericWritingRubric } from "../writing-rubric-policy";
 import { type EssayContent, readEssayContent } from "./essay-content";
-import { endEssayGradeClaim } from "./essay-grade-claims";
 import { getWritingAttemptId } from "./writing-attempt-id";
 import { applyWritingArithmetic, buildWritingFeedback } from "./writing-feedback";
 import { getScoringRowKinds, getWritingGraderSheet } from "./writing-sheet";
@@ -68,7 +67,6 @@ export async function gradeWriting({
       onTopicQuote: null,
       zeroKind: signedLine ? "identification" : null,
       zeroQuote: signedLine,
-      zeroRuleIndex: null,
     };
 
     const feedback = buildWritingFeedback({
@@ -261,9 +259,7 @@ export async function recordEssayGrade(
     },
     refuse: async (tx: TransactionClient) =>
       (await confirmAdmission(tx, input)) ? null : ("blockNotActive" as const),
-    withAnswer: async (tx: TransactionClient) => {
-      await creditWrittenSkills({ attemptId, conditions: writtenConditions, grade, item, tx });
-      await endEssayGradeClaim(tx, { attemptId, userId });
-    },
+    withAnswer: (tx: TransactionClient) =>
+      creditWrittenSkills({ attemptId, conditions: writtenConditions, grade, item, tx }),
   });
 }

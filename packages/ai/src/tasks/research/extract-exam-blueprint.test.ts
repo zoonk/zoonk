@@ -53,6 +53,7 @@ function readSubject(name: string) {
     choiceGroup: null,
     group: "Conhecimentos básicos",
     name,
+    onlyFor: [],
     otherGroups: [],
     partOf: null,
     passages: [{ document: 1, passage: name }],
@@ -65,8 +66,13 @@ function readSubject(name: string) {
 const reading = {
   choiceGroups: [],
   dates: [],
-  edition: { passages: [], questionCount: 120, timeZone: null, year: 2026 },
-  formats: [],
+  edition: {
+    oneDatePerCandidate: false,
+    passages: [],
+    questionCount: 120,
+    timeZone: null,
+    year: 2026,
+  },
   mock: null,
   reusePolicy: { document: null, passage: null, pastQuestions: "unknown" },
   rules: [],
@@ -118,18 +124,40 @@ function askedSubject(prompt: Parameters<typeof generateText>[0]["prompt"]): str
   return /name="SUBJECT">\n(?<name>[^(\n]+)/u.exec(promptText(prompt))?.groups?.name?.trim();
 }
 
-/** Answers each subject's topics read from its own syllabus; every other read fails. */
+const choiceFormat = {
+  count: { per: "exam", unit: "questions", value: 120 },
+  countPassage: null,
+  description: "Cinco alternativas, uma correta.",
+  document: 1,
+  entry: null,
+  kind: "multipleChoice",
+  markingPassage: null,
+  options: 5,
+  partialCredit: null,
+  passage: "a prova objetiva terá 120 questões",
+  sections: ["Conhecimentos básicos"],
+  select: null,
+};
+
+function answerFor(options: Parameters<typeof generateText>[0]) {
+  if (options.instructions === "List the formats.") {
+    return { formats: [choiceFormat] };
+  }
+
+  const topics = topicsBySubject[askedSubject(options.prompt) ?? ""];
+  return topics ? { matrix: [], topicHeadings: [], topics } : null;
+}
+
+/** Answers each subject's topics read and the formats read; every other read fails. */
 async function answerTopicReads(): Promise<void> {
   const actual = await vi.importActual<typeof Ai>("ai");
 
   vi.mocked(generateText).mockImplementation((options) => {
-    const topics = topicsBySubject[askedSubject(options.prompt) ?? ""];
+    const answer = answerFor(options);
 
-    if (!topics) {
-      return Promise.reject(new Error("Not a topics read"));
+    if (!answer) {
+      return Promise.reject(new Error("Not a topics or formats read"));
     }
-
-    const answer = { matrix: [], topicHeadings: [], topics };
 
     const model = new MockLanguageModelV4({
       doGenerate: {
@@ -198,6 +226,15 @@ describe(extractExamBlueprint, () => {
     ]);
   });
 
+  it("takes the exam's formats from their own read alone", async () => {
+    await answerReading();
+    await answerTopicReads();
+
+    const { data } = await extractExamBlueprint({ documents: [notice], exam: "PF, Agente" });
+
+    expect(data.formats).toStrictEqual([choiceFormat]);
+  });
+
   it("tells a reading again what an earlier one stated that no check could confirm", async () => {
     await answerReading();
     await answerTopicReads();
@@ -212,12 +249,6 @@ describe(extractExamBlueprint, () => {
       documents: [notice],
       exam: "PF, Agente",
     });
-
-    const [options] = vi.mocked(streamText).mock.calls.at(-1) ?? [];
-    const prompt = JSON.stringify(options?.prompt);
-
-    expect(prompt).toContain("The scale the exam's result is reported on: no passage of `mock`");
-    expect(prompt).not.toContain("Língua Portuguesa");
 
     const toldAgain = vi
       .mocked(generateText)

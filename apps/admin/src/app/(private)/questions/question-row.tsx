@@ -4,6 +4,7 @@ import { AdminUserCell } from "@/components/admin-user-cell";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { StateMark } from "@/components/state-mark";
 import { type ListedLessonQuestion } from "@/data/questions/list-lesson-questions";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { getAdminQuestionPlace } from "@/lib/lesson-question";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -57,10 +58,12 @@ function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
 }
 
 /** An answered question shows only its date; one that failed or is still being written says so. */
-function QuestionAskedCell({ question }: { question: ListedLessonQuestion }) {
+async function QuestionAskedCell({ question }: { question: ListedLessonQuestion }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <>
-      {formatDate(question.createdAt)}
+      {formatDate(question.createdAt, { timeZone })}
       {question.status === "completed" ? null : (
         <StateMark className="block text-xs" state={question.status} />
       )}

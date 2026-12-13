@@ -31,7 +31,13 @@ export function NoAccountStartNote({ children }: { children: ReactNode }) {
  * Only for a visitor: a guest's free lessons run out. Kept on one line, so a narrow panel never
  * breaks it at its hyphen ("sign- / up").
  */
-export function NoSessionNote({ children }: { children: ReactNode }) {
+export function NoSessionNote({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const learner = useLearnerSummary();
 
   return (
@@ -39,6 +45,7 @@ export function NoSessionNote({ children }: { children: ReactNode }) {
       className={cn(
         "whitespace-nowrap",
         learner.status === "ready" ? "hidden" : "signed-in:hidden",
+        className,
       )}
     >
       {children}

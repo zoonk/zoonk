@@ -15,7 +15,6 @@
     <string name="settings_saved">Saved.</string>
     <string name="settings_your_data">Your data</string>
     <string name="settings_download_data">A copy of your data</string>
-    <string name="settings_download_your_data">Download your data</string>
     <string name="settings_download">Download</string>
     <string name="settings_download_failed">We couldn\'t prepare the download. Try again.</string>
     <string name="settings_your_account">Your account</string>

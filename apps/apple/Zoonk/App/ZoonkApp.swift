@@ -8,12 +8,13 @@ struct ZoonkApp: App {
   @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
   /// The stores live as long as the app, whatever happens to its windows.
   @State private var dependencies: AppDependencies
+  private let shownFailures: ShownFailures
   #if DEBUG
     private let uiTestFixtureFailure: String?
   #endif
 
   init() {
-    ErrorReporting.start()
+    shownFailures = ErrorReporting.start()
 
     // On its light capsule the system draws the current page white and the others gray, so the
     // dot that stands out is the wrong one. Main's step dots show the current step in the text
@@ -47,6 +48,7 @@ struct ZoonkApp: App {
           dependencies.cache.followSession()
         }
         .appDependencies(dependencies)
+        .environment(\.shownFailures, shownFailures)
         .zoonkStyles()
         .followsHardwareKeyboard()
         .environment(\.locale, .appLanguage)
@@ -62,8 +64,8 @@ private struct AppWindow: View {
   @Environment(SessionStore.self) private var session
   @Environment(VoiceServices.self) private var voice
   @State private var router: AppRouter
-  @SceneStorage(TestOutScreen.openResultKey) private var openTestOutResult: URL?
-  @State private var restoresTestOutResult = true
+  @SceneStorage(TestOutScreen.openSittingKey) private var openTestOut: URL?
+  @State private var restoresTestOut = true
 
   init(today: TodayStore) {
     _router = State(initialValue: AppRouter(openBlock: AppRouter.openingTodayBlocks(today: today)))
@@ -95,23 +97,23 @@ private struct AppWindow: View {
           }
         }
       }
-      // Once the saved sign-in is checked, so the result only reopens for a learner it can load for;
+      // Once the saved sign-in is checked, so a test-out only reopens for a learner it can load for;
       // a check that couldn't reach the server keeps it for the next one.
       .onChange(of: session.state, initial: true) { _, state in
-        guard restoresTestOutResult else {
+        guard restoresTestOut else {
           return
         }
 
         switch state {
         case .signedIn:
-          restoresTestOutResult = false
+          restoresTestOut = false
 
-          if let openTestOutResult {
-            router.open(url: openTestOutResult)
+          if let openTestOut {
+            router.open(url: openTestOut)
           }
         case .signedOut:
-          restoresTestOutResult = false
-          openTestOutResult = nil
+          restoresTestOut = false
+          openTestOut = nil
         case .restoring, .unavailable:
           break
         }

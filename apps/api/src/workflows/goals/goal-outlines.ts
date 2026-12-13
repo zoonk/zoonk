@@ -1,16 +1,14 @@
 import { type CourseOutlineNeed } from "@zoonk/core/library/curriculum/curriculum-scope";
-import { OUTLINE_SOON_DAYS } from "@zoonk/core/lookahead/outline-ahead";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { type GoalRunContext } from "./goal-run-context";
 import {
   endLessonsAskStep,
   listPlanOutlineNeedsStep,
   listSkillExtensionsStep,
-  listSoonStandInCourseIdsStep,
-  readGoalLookaheadStep,
   readPlanFirstSkillStep,
 } from "./steps/goal-lookahead-steps";
 
@@ -18,6 +16,7 @@ type PlanOutline = CourseOutlineNeed & { background: boolean; waitedSkillId?: st
 
 /** Waits for every start, so the outlines that did start count, then fails like the first that didn't. */
 export async function startAll(starts: readonly Promise<unknown>[]): Promise<void> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first failed start is rethrown and fails the caller; the outlines it couldn't start stay owed with it.
   const results = await Promise.allSettled(starts);
 
   const failed = results.find(
@@ -86,38 +85,34 @@ export async function outlinePlanAhead({
   context,
   forGuest,
   goalId,
-  started,
+  userId,
 }: {
   context: GoalRunContext;
   forGuest: boolean;
   goalId: string;
-  started?: string[];
+  userId: string;
 }) {
-  await ensureGoalExamWordsStep(goalId);
-  const lookahead = await readGoalLookaheadStep(goalId);
+  const { standInSkillIds } = await listGoalPreparationStep({ goalId, userId });
 
-  const [needs, firstSkillId] = await Promise.all([
-    listPlanOutlineNeedsStep({ days: lookahead.outlineDays, goalId }),
-    readPlanFirstSkillStep(goalId),
-  ]);
-
-  await startOutlines({ context, courses: needs, firstSkillId, forGuest, started });
-}
-
-function getOutlineWait({
-  courseId,
-  firstSkillId,
-  soonCourseIds,
-}: {
-  courseId: string;
-  firstSkillId: string | null;
-  soonCourseIds: ReadonlySet<string>;
-}): { background: boolean; waitedSkillId?: string } {
-  if (!soonCourseIds.has(courseId)) {
-    return { background: true };
+  if (standInSkillIds.length === 0) {
+    return;
   }
 
-  return firstSkillId ? { background: false, waitedSkillId: firstSkillId } : { background: false };
+  const outlines = await listPlanOutlines({ goalId, skillIds: standInSkillIds });
+
+  await startAll(
+    outlines.map((outline) =>
+      startPlanOutline({ analytics: context.analytics, forGuest, outline, started: [] }),
+    ),
+  );
+}
+
+function includesSkill(course: CourseOutlineNeed, skillId: string) {
+  return course.bands.some(
+    (band) =>
+      band.skills.some((skill) => skill.id === skillId) ||
+      band.extend?.some(({ skill }) => skill.id === skillId),
+  );
 }
 
 function mergeCourseRequests(requests: readonly CourseOutlineNeed[]): CourseOutlineNeed[] {
@@ -127,31 +122,27 @@ function mergeCourseRequests(requests: readonly CourseOutlineNeed[]): CourseOutl
   );
 }
 
-/** Untaught bands and partly written topics' next chapters the plan reaches within `days`; only today's are written in the foreground. */
 export async function listPlanOutlines({
-  days,
   goalId,
   skillIds,
 }: {
-  days: number;
   goalId: string;
-  skillIds?: string[];
+  skillIds: string[];
 }): Promise<PlanOutline[]> {
   await ensureGoalExamWordsStep(goalId);
 
-  const [extensions, needs, soon, firstSkillId] = await Promise.all([
-    listSkillExtensionsStep({ days, goalId, skillIds }),
-    listPlanOutlineNeedsStep({ days, goalId, skillIds }),
-    listSoonStandInCourseIdsStep({ days: OUTLINE_SOON_DAYS, goalId }),
+  const [extensions, needs, firstSkillId] = await Promise.all([
+    listSkillExtensionsStep({ goalId, skillIds }),
+    listPlanOutlineNeedsStep({ goalId, skillIds }),
     readPlanFirstSkillStep(goalId),
   ]);
 
-  const soonCourseIds = new Set(soon);
+  return mergeCourseRequests([...extensions, ...needs]).map((course) => {
+    const waitedSkillId =
+      firstSkillId && includesSkill(course, firstSkillId) ? firstSkillId : undefined;
 
-  return mergeCourseRequests([...extensions, ...needs]).map((course) => ({
-    ...course,
-    ...getOutlineWait({ courseId: course.courseId, firstSkillId, soonCourseIds }),
-  }));
+    return { ...course, background: !waitedSkillId, waitedSkillId };
+  });
 }
 
 export async function startPlanOutline({

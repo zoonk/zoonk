@@ -31,27 +31,12 @@ function containsAny(text: string, words: readonly string[]): boolean {
   return words.some((word) => normalized.includes(normalizeString(word)));
 }
 
-function saysSize({
-  expected,
-  message,
-}: {
-  expected: MemoryInsightExpected;
-  message: string;
-}): boolean {
-  const named = !expected.sizeWords || containsAny(message, expected.sizeWords);
-  const misstated = expected.wrongSizeWords && containsAny(message, expected.wrongSizeWords);
-
-  return named && !misstated;
-}
-
 function checkMessage({
   expected,
   insight,
-  output,
 }: {
   expected: MemoryInsightExpected;
   insight: NonNullable<ReturnType<typeof toMemoryInsight>>;
-  output: MemoryInsightOutput;
 }): string[] {
   return [
     expected.mentions && !containsAny(insight.message, expected.mentions)
@@ -65,19 +50,12 @@ function checkMessage({
       : null,
     containsAny(insight.message, PROMISE_WORDS) ? "The message promises a result." : null,
     insight.message.includes("!") ? "The message uses an exclamation mark." : null,
-    expected.skill !== undefined && output.skill !== expected.skill
-      ? `Picked skill ${output.skill}, not ${expected.skill}.`
-      : null,
-    saysSize({ expected, message: insight.message })
-      ? null
-      : "The message doesn't say the plan change's real size.",
   ].filter((problem): problem is string => problem !== null);
 }
 
 const scoreMemoryInsight: TaskScorer<MemoryInsightExpected> = ({ output, testCase }) => {
   const parsed = getOutput(output);
   const expected = testCase.expected;
-  const input = testCase.userInput as MemoryInsightParams;
 
   if (!parsed || !expected) {
     return createFixedScore({ conclusion: "Output didn't match the schema.", score: MIN_SCORE });
@@ -94,17 +72,14 @@ const scoreMemoryInsight: TaskScorer<MemoryInsightExpected> = ({ output, testCas
     return { ...createFixedScore({ conclusion: "None", score: 10 }), classification };
   }
 
-  const insight = toMemoryInsight({
-    context: { kinds: input.kinds, skillCount: input.skills.length },
-    output: parsed,
-  });
+  const insight = toMemoryInsight(parsed);
 
   if (!insight) {
     const conclusion = "Production would drop this insight: a field is missing or invalid.";
     return { ...createFixedScore({ conclusion, score: 7 }), classification };
   }
 
-  const problems = checkMessage({ expected, insight, output: parsed });
+  const problems = checkMessage({ expected, insight });
   const checks = 5;
   const score = MIN_SCORE + (SCORE_RANGE * (checks - Math.min(problems.length, checks))) / checks;
 
@@ -119,8 +94,7 @@ export const memoryInsightTask: Task<
   MemoryInsightOutput,
   MemoryInsightExpected
 > = {
-  description:
-    "Turn a week of answers, mistakes and study times into at most one tip or plan change",
+  description: "Turn a week of answers, mistakes and study times into at most one tip",
   generate: generateMemoryInsight,
   id: "memory-insight",
   name: "Memory insight",

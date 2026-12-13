@@ -10,6 +10,41 @@ const SHARED_EXPECTATIONS = `
 - No em dashes and no Markdown.
 `;
 
+/** A physics paper's codifier topics and marking rules, as the ЕГЭ's notice read them (12 Dec 2026). */
+const EGE_PHYSICS_LINES: TranslateExamWordsParams["lines"] = [
+  { kind: "examName", text: "ЕГЭ" },
+  { kind: "role", text: "Физика" },
+  { kind: "cutoffCaption", text: "МР ЕГЭ ПК ФИ" },
+  { kind: "topicHeading", text: "Молекулярная физика" },
+  {
+    kind: "topic",
+    text: "2.1.12 Изопроцессы в разреженном газе с постоянным числом молекул N (с постоянным количеством вещества ν)",
+  },
+  { kind: "topic", text: "2.2.10 Максимальное значение КПД" },
+  { kind: "topic", text: "3.2.3 Закон Ома для участка цепи" },
+  {
+    kind: "topic",
+    text: "3.6.11 Дифракция света. Условие наблюдения главных максимумов при нормальном падении монохроматического света с длиной волны λ на решётку с периодом d",
+  },
+  {
+    kind: "rule",
+    text: "Правильное выполнение каждого из заданий 1–4, 7, 8, 11–13, 16, 19 и 20 оценивается 1 баллом.",
+  },
+  {
+    kind: "rule",
+    text: "В случае существенного расхождения в первичных баллах, выставленных двумя экспертами, назначается третья проверка.",
+  },
+  {
+    kind: "gradingRule",
+    text: "Если в задании требовалось определить отношение величин «А/В», а участник экзамена определил значение отношения «В/А», то это не считается ошибкой или погрешностью.",
+  },
+];
+
+const EGE_PHYSICS_EXPECTATIONS = `${SHARED_EXPECTATIONS}
+- Each topic keeps its number and its symbols (N, ν, λ, d) and reads as the physics term a student of that language knows.
+- "МР ЕГЭ ПК ФИ" is written so the reader can read it, never left in Cyrillic.
+- The task numbers 1–4, 7, 8, 11–13, 16, 19 and 20 and the 1 point are all kept; "two experts" and "a third check" may be written with digits where the language counts that way.`;
+
 export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
   {
     expectations: `${SHARED_EXPECTATIONS}
@@ -176,5 +211,98 @@ export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
       ],
       testedLanguage: "ja",
     },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- The written part is named by the documents' own label and what it asks, such as "Part 2: Extended-Response Problems": never "Exam Paper", "Written Part" alone, or a bare "Part 2".
+- Its name has no count of tasks, no points, and doesn't name one task's topic (a qualitative problem, a calculation problem).`,
+    id: "en-ege-written-part",
+    origin: "production",
+    userInput: {
+      exam: "ЕГЭ, Физика",
+      known: [
+        { text: "ЕГЭ", translation: "EGE" },
+        { text: "Физика", translation: "Physics" },
+        { text: "Механика", translation: "Mechanics" },
+        { text: "Молекулярная физика", translation: "Molecular Physics" },
+        { text: "Электродинамика", translation: "Electrodynamics" },
+        { text: "Квантовая физика", translation: "Quantum Physics" },
+        { text: "Экзаменационная работа", translation: "Exam Paper" },
+      ],
+      language: "en",
+      lines: [
+        {
+          asks: [
+            "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",
+            "Качественная задача, использующая типовые учебные ситуации с явно заданными физическими моделями",
+            "Расчётная практико-ориентированная задача с явно заданной физической моделью с использованием законов и формул из одного раздела курса физики",
+            "Расчётные задачи высокого уровня сложности с использованием законов и формул из одного-двух разделов курса физики",
+            "Расчётная задача высокого уровня сложности с обоснованием выбора физической модели",
+          ],
+          kind: "writtenPart",
+          text: "Экзаменационная работа: written part",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- The one line is a Portuguese name for the written part, in a candidate's own words, such as "Questões discursivas": the exam is already in Portuguese, so nothing is translated.
+- It never reads "2º dia", "Parte escrita" alone or a subject's name, and has no invented number or letter, no count of questions, no lines and no points.`,
+    id: "pt-own-language-written-part",
+    userInput: {
+      exam: "Vestibular estadual, 2ª fase",
+      known: [
+        { text: "Matemática", translation: "Matemática" },
+        { text: "Biologia", translation: "Biologia" },
+        { text: "História", translation: "História" },
+        { text: "2º dia", translation: "2º dia" },
+      ],
+      language: "pt",
+      lines: [
+        {
+          asks: [
+            "No 2º dia, além das questões objetivas, o candidato responderá a questões discursivas de Matemática, Biologia e História.",
+            "Três questões discursivas de até 15 linhas, valendo até 10 pontos cada",
+          ],
+          kind: "writtenPart",
+          text: "2º dia: written part",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `${SHARED_EXPECTATIONS}
+- The written part keeps the documents' own label and says what it asks, in natural Japanese, such as "第2部：記述問題" or "パート2：長文記述".
+- The paper's name is translated plainly, and the two names are clearly different.`,
+    id: "ja-ap-written-part",
+    userInput: {
+      exam: "AP Statistics",
+      known: [{ text: "AP Statistics", translation: "AP統計学" }],
+      language: "ja",
+      lines: [
+        { kind: "section", text: "AP Statistics Exam" },
+        {
+          asks: [
+            "Section II of the exam consists of 6 free-response questions.",
+            "Short free-response questions on collecting and exploring data",
+            "Investigative task",
+          ],
+          kind: "writtenPart",
+          text: "AP Statistics Exam: written part",
+        },
+        { kind: "tools", text: "A graphing calculator with statistical capabilities is allowed." },
+      ],
+    },
+  },
+  {
+    expectations: EGE_PHYSICS_EXPECTATIONS,
+    id: "ja-ege-physics-codifier",
+    userInput: { exam: "ЕГЭ, Физика", language: "ja", lines: EGE_PHYSICS_LINES },
+  },
+  {
+    expectations: EGE_PHYSICS_EXPECTATIONS,
+    id: "ko-ege-physics-codifier",
+    userInput: { exam: "ЕГЭ, Физика", language: "ko", lines: EGE_PHYSICS_LINES },
   },
 ];

@@ -1,11 +1,3 @@
-{
-  "caseId": "en-data-analyst-work",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bb11526ffb0fe7bfa92d955a30f7d4495a31d2bc18011366c3d91ca25443aa7c
+size 180

@@ -20,4 +20,4 @@ async function getWarmUpRoute(_request: Request, context: RouteContext<"/v1/warm
   return NextResponse.json(result.deck);
 }
 
-export const GET = withApiErrorBoundary(getWarmUpRoute);
+export const GET = withApiErrorBoundary("/v1/warm-ups/[warmUpId]", getWarmUpRoute);

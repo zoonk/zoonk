@@ -1,35 +1,21 @@
 "use client";
 
+import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { NextStop, type NextStopLesson } from "@zoonk/learn/session/next-stop";
-import { type StudyBlock, type StudySessionSummary } from "@zoonk/learn/session/session-types";
+import { type GoalNextSet, getSetRows } from "@zoonk/learn/session/set-stops";
 import { SessionStory } from "@zoonk/learn/session/story/session-story";
 import { Story } from "@zoonk/learn/session/story/story";
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
-import { SessionSummary } from "@zoonk/learn/session/summary/session-summary";
+import { UpNext } from "@zoonk/learn/session/up-next";
 import { ADAPTERS, BUDDY, ignore } from "../../design/moments/celebration-specimens";
-import { BEATS, DONE, LONG, MISSION } from "./story-beat-fixtures";
-import {
-  type Availability,
-  DAY,
-  DAY_MS,
-  GOAL_ID,
-  HELD,
-  LESSON_NEXT,
-  MONDAY,
-  PRACTICE,
-  REVIEW,
-  TODAY_INDEX,
-  moment,
-  summary,
-} from "./story-fixtures";
+import { readSet, readStory } from "./next-fixtures";
+import { BEATS, DONE, EVERY } from "./story-beat-fixtures";
+import { GOAL_ID, HELD, moment } from "./story-fixtures";
 
 const succeed = () => Promise.resolve(true);
 
-type ReminderView = NonNullable<React.ComponentProps<typeof SessionSummary>["reminder"]>;
-
-const WAIT_QUIZ: NonNullable<React.ComponentProps<typeof NextStop>["warmUp"]> = {
+const WAIT_QUIZ: NonNullable<React.ComponentProps<typeof UpNext>["warmUp"]> = {
   cards: [
     {
       id: "light",
@@ -54,92 +40,57 @@ const WAIT_QUIZ: NonNullable<React.ComponentProps<typeof NextStop>["warmUp"]> = 
   language: "en",
 };
 
-function UpNext({
-  availability,
-  lesson = "ready",
-  next = LESSON_NEXT,
-  started = true,
-  story = null,
-}: {
-  availability?: Availability;
-  lesson?: NextStopLesson;
-  next?: StudyBlock;
-  started?: boolean;
-  story?: Parameters<NonNullable<StoryHost["renderUpNext"]>>[0]["story"] | null;
-}) {
-  const waits = lesson !== "ready" || availability?.status === "limitReached";
+type UpNextProps = React.ComponentProps<typeof UpNext>;
 
-  const day = DAY.map((step): StudyBlock => {
-    if (step.position === next.position) {
-      return next;
-    }
+const ACTIONS: UpNextProps["actions"] = {
+  refresh: ignore,
+  skip: () => Promise.resolve(),
+  start: succeed,
+};
 
-    return { ...step, status: started && step.position < next.position ? "completed" : "pending" };
-  });
+function getNextStop(next: GoalNextSet): GoalStop | null {
+  return getSetRows(next).find((stop) => stop.key === next.nextKey) ?? null;
+}
+
+function Next({
+  next,
+  ...props
+}: Partial<Omit<UpNextProps, "next" | "stop">> & { next: GoalNextSet | null }) {
+  const stop = next && getNextStop(next);
 
   return (
-    <NextStop
-      actions={{ refresh: ignore, skip: () => Promise.resolve(), start: succeed, stop: succeed }}
-      alternative={waits ? PRACTICE : null}
-      availability={availability ?? null}
-      block={next}
-      blocks={day}
-      exitHref="/kit"
-      generationId={null}
-      goalId={GOAL_ID}
-      lesson={lesson}
-      minutesLeft={16}
-      notWritten={null}
-      sessionBar={{ completed: started ? next.position : 0, total: day.length }}
-      story={story}
-      warmUp={lesson === "writing" ? WAIT_QUIZ : null}
-    />
+    next &&
+    stop && (
+      <UpNext
+        actions={ACTIONS}
+        exitHref="/kit"
+        goalId={GOAL_ID}
+        next={next}
+        stop={stop}
+        {...props}
+      />
+    )
   );
 }
 
 const HOST: StoryHost = {
+  acceptNextLevel: succeed,
   certificatePath: () => "/kit",
+  courseHref: () => "/kit",
   markCertificateShown: ignore,
   markMilestoneShown: ignore,
-  renderUpNext: ({ moment: result, story }) => (
-    <UpNext availability={result.next?.availability} story={story} />
+  reminder: { claim: succeed, signUpHref: null, turnOn: succeed },
+  renderUpNext: ({ availability, hosted, next, story }) => (
+    <Next availability={availability} hosted={hosted} next={next} story={story} />
   ),
   soundsEnabled: true,
   wearGlasses: succeed,
 };
 
-const REMINDER: ReminderView = {
-  email: { address: "ana@example.com", on: false },
-  push: { on: false, phone: null },
-  quiet: false,
-  time: "21:00",
-  timeZone: "America/Sao_Paulo",
+const GUEST_HOST: StoryHost = {
+  ...HOST,
+  reminder: { claim: succeed, signUpHref: "/kit", turnOn: succeed },
 };
-
-const GUEST_REMINDER: ReminderView = { ...REMINDER, email: { address: null, on: false } };
-
-function DayEnd({
-  firstVisit,
-  guest = false,
-  stopped = false,
-  ...input
-}: Partial<StudySessionSummary> & { firstVisit: boolean; guest?: boolean; stopped?: boolean }) {
-  return (
-    <SessionSummary
-      actions={{ keepGoing: succeed, refresh: ignore, visit: () => Promise.resolve(firstVisit) }}
-      day={{ blocks: DAY, minutesLeft: 16, nextPosition: LESSON_NEXT.position }}
-      exitHref="/kit"
-      goalKind="learn"
-      localDate={new Date(MONDAY + TODAY_INDEX * DAY_MS)}
-      mistakesHref="/kit"
-      reminder={guest ? GUEST_REMINDER : REMINDER}
-      reminderActions={{ claim: succeed, setEmailReminder: succeed, signUpHref: "/kit" }}
-      signUpHref={guest ? "/kit" : null}
-      stopped={stopped}
-      summary={summary(input)}
-    />
-  );
-}
 
 function Told({ beats, live }: { beats: readonly StoryBeat[]; live: boolean }) {
   return (
@@ -154,88 +105,78 @@ function Told({ beats, live }: { beats: readonly StoryBeat[]; live: boolean }) {
   );
 }
 
+/** A story that ends on Up next, or leaves for a screen of its own when nothing is ready. */
+function Played({
+  beats,
+  held,
+  next,
+}: Parameters<typeof moment>[0] & { beats: readonly StoryBeat[] }) {
+  return (
+    <SessionStory
+      beats={beats}
+      buddy={BUDDY}
+      exitHref="/kit"
+      moment={moment({ held, next })}
+      onContinue={succeed}
+    />
+  );
+}
+
+/** A review the learner can do while the next lesson waits. */
+function getReview(): GoalStop | null {
+  const review = readSet("review-next")?.review;
+  return review ?? null;
+}
+
+const LIVE_BEATS: ReadonlySet<string> = new Set(["week-ask", "week-ask-sunday"]);
+
 function Specimen({ state }: { state: string }) {
   switch (state) {
     case "plain":
-      return (
-        <SessionStory
-          beats={[DONE]}
-          buddy={BUDDY}
-          exitHref="/kit"
-          moment={moment()}
-          onContinue={succeed}
-        />
-      );
-    case "long":
-      return (
-        <SessionStory
-          beats={LONG}
-          buddy={BUDDY}
-          exitHref="/kit"
-          moment={moment()}
-          onContinue={succeed}
-        />
-      );
+      return <Played beats={[DONE]} next="mid-set-review-later" />;
+    case "set-end":
+      return <Played beats={readStory("set-done")} next="first-set" />;
+    case "goal-end":
+      return <Played beats={readStory("next-level")} next="finished-level" />;
+    case "every":
+      return <Played beats={EVERY} next="first-set" />;
     case "limit-after":
-      return (
-        <SessionStory
-          beats={[DONE]}
-          buddy={BUDDY}
-          exitHref="/kit"
-          moment={moment({ availability: HELD })}
-          onContinue={succeed}
-        />
-      );
-    case "last":
-      return (
-        <SessionStory
-          beats={[DONE, MISSION]}
-          buddy={BUDDY}
-          exitHref="/kit"
-          moment={moment({ next: null })}
-          onContinue={succeed}
-        />
-      );
+      return <Played beats={[DONE]} held={HELD} next="mid-set-review-later" />;
     case "next-lesson":
-      return <UpNext />;
+      return <Next next={readSet("mid-set-review-later")} />;
     case "next-first":
-      return <UpNext next={{ ...REVIEW, status: "pending" }} started={false} />;
+      return <Next next={readSet("first-set")} />;
     case "next-review":
-      return <UpNext next={{ ...REVIEW, position: 2, status: "pending" }} />;
-    case "next-practice":
-      return <UpNext next={PRACTICE} />;
+      return <Next next={readSet("review-next")} />;
+    case "next-active":
+      return <Next next={readSet("lesson-under-way")} />;
+    case "next-test":
+      return <Next next={readSet("test-next")} />;
     case "next-wait":
-      return <UpNext lesson="writing" />;
-    case "next-failed":
-      return <UpNext lesson="failed" />;
-    case "next-limit":
-      return <UpNext availability={HELD} />;
-    case "day-end":
-      return <DayEnd firstVisit />;
-    case "day-still":
-      return <DayEnd firstVisit={false} mistakesSaved={2} />;
-    case "day-plain":
       return (
-        <DayEnd
-          firstVisit
-          progress={{ after: 0.38, before: 0.38 }}
-          reminderOffer={null}
-          tomorrow={null}
+        <Next alternative={getReview()} next={readSet("lesson-being-written")} warmUp={WAIT_QUIZ} />
+      );
+    case "next-failed":
+      return <Next lesson="failed" next={readSet("lesson-being-written")} />;
+    case "next-limit":
+      return (
+        <Next
+          alternative={getReview()}
+          availability={HELD}
+          next={readSet("mid-set-review-later")}
         />
       );
-    case "day-guest":
-      return <DayEnd firstVisit guest progress={{ after: null, before: null }} />;
-    case "day-stopped":
-      return <DayEnd brainPower={7} finished={false} firstVisit minutes={4} stopped />;
+    case "week-ask-guest":
+      return <Told beats={BEATS["week-ask"] ?? [DONE]} live />;
     default:
-      return <Told beats={BEATS[state] ?? [DONE]} live={false} />;
+      return <Told beats={BEATS[state] ?? [DONE]} live={LIVE_BEATS.has(state)} />;
   }
 }
 
 export function StorySpecimen({ state }: { state: string }) {
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <StoryHostProvider host={HOST}>
+      <StoryHostProvider host={state === "week-ask-guest" ? GUEST_HOST : HOST}>
         <Specimen key={state} state={state} />
       </StoryHostProvider>
     </LearnProvider>

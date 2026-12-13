@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "missions_after_lessons": "eb0fbc501ada5feac32021607dabc3ee6053cfdd1cb6f49bb43bbddee8bf8af3",
   "missions_ask_buddy": "1b4141faaeb2fa6325365aad94ec6f3c01ef475f1607efa804d675adf2dbbf66",
   "missions_brain_power": "47a7ff5e023a7891ff37fdee390dd25b1555008ccaca9ef285381416ded8830b",
   "missions_brain_power_short": "360ced8cd072f243f6593e2ae6561c19a693360092fa83ab137941916b5c29ad",
   "missions_call": "2db600170eb71614feb9b77259d74445fce2c3cf54023fe8021defa43a9b8b84",
   "missions_challenge": "c67b34d96441ce1ffd88f669f8df767e1c50ed799320df1d9f88700fe8f93057",
-  "missions_conversation": "a7c210509572d3b4bc12186a46bd87b6243da9ca82a1ae6732904ec0460cb8e7",
-  "missions_done": "9d3adec88b8d59bc508a1a90038925551e188a7253f56da76071f46ade3393cd",
+  "missions_done_of": "6c927272de49b336ebc6656c8cd578e8c80fd99e060eb9ccf7bcfcaa7e96b63d",
   "missions_essay": "c2f68d9ca71e3b357df8c0a506c3474bca7f208a80f1d0a0ee00c8d78c1d07a8",
   "missions_finish_chapter": "7f77bed01caa3d5255c88a5c639fa54012404a4771a94b7e50e4388baf83dca2",
   "missions_finish_chapter_named": "a41e36113eb21cf0f8b5d5911277097e5ac4db91960f9e2c47d8ce34f288b006",
@@ -34,7 +32,8 @@
 }
 -->
 <resources>
-    <string name="missions_done">Misiones completadas</string>
+    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
+    <string name="missions_done_of">%1$s de %2$s</string>
     <string name="missions_brain_power">Poder Mental</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">PM</string>
@@ -48,7 +47,6 @@
     <string name="missions_finish_chapter">Completa el capítulo</string>
     <string name="missions_rematch">Vuelve a enfrentarte al Tramposo</string>
     <string name="missions_challenge">Vence al Tramposo</string>
-    <string name="missions_conversation">Ten la conversación</string>
     <string name="missions_mock">Haz el simulacro</string>
     <string name="missions_essay">Practica la redacción</string>
     <!-- [action] A verb: a mission to practice. -->
@@ -59,7 +57,6 @@
     <string name="missions_ask_buddy">Pregúntale algo a %1$s</string>
     <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">Practica %1$s</string>
-    <string name="missions_after_lessons">Después de las lecciones de hoy</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Ir a la revisión de hoy</string>
     <string name="missions_open_new_lesson">Ir a la lección nueva de hoy</string>

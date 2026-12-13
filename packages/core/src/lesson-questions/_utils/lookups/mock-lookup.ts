@@ -5,7 +5,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { mockConditionsSchema, readStoredMockResult } from "../../../exams/mocks/mock-contract";
 import { getMockProgress } from "../../../exams/view/_utils/mock-progress";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 
 const MAX_MOCKS = 5;
 

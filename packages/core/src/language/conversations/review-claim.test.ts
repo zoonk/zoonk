@@ -239,7 +239,10 @@ describe("a completed call's review", () => {
     const call = await connectedCall();
     await failSettling({ failures: 1, userId: call.user.id });
 
-    await expect(complete(call)).resolves.toStrictEqual({ status: "retryable" });
+    await expect(complete(call)).resolves.toStrictEqual({
+      error: expect.any(Error),
+      status: "retryable",
+    });
 
     await expect(
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),

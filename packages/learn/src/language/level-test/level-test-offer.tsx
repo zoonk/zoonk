@@ -6,6 +6,7 @@ import { TestOffer, type TestOfferCard } from "../../placement-test/test-offer";
 import { type TestAnalytics, type TestRowId } from "../../placement-test/use-test-analytics";
 import { type LevelTestOffer } from "./level-test-phase";
 import { type useLanguagePlanTest } from "./use-language-plan-test";
+import { useLevelTestName } from "./use-level-test-name";
 
 type OfferChoice = "firstLesson" | "levelTest" | "testOut";
 
@@ -16,6 +17,7 @@ export function LevelTestOfferStep({
   offer,
   onStartTestOut,
   onboarding,
+  targetLanguage,
   test,
   testOutFirst,
   testOutLevel,
@@ -25,19 +27,21 @@ export function LevelTestOfferStep({
   offer: LevelTestOffer;
   onStartTestOut: (level: string) => void;
   onboarding: boolean;
+  targetLanguage: string;
   test: ReturnType<typeof useLanguagePlanTest>;
   testOutFirst: boolean;
   testOutLevel: string | null;
 }) {
   const t = useExtracted();
   const texts = useTestOfferTexts();
+  const levelTestName = useLevelTestName();
   const { failed, pressed } = test;
 
   const shown = (rows: readonly TestRowId[], preselected: TestRowId = "quick") =>
     analytics.offered({ preselected, questions: offer.total, rows });
 
   const levelTest = texts.test({
-    label: t("Level test"),
+    label: levelTestName(targetLanguage),
     minutes: offer.estimatedMinutes,
     questions: offer.total,
     value: "levelTest",

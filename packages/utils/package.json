@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./_test-utils/failure-reports": "./src/_test-utils/failure-reports.ts",
     "./after-first-input": "./src/after-first-input.ts",
     "./after-page-load": "./src/after-page-load.ts",
     "./aggregation": "./src/aggregation.ts",
@@ -14,6 +15,7 @@
     "./brain-power": "./src/brain-power.ts",
     "./buddy": "./src/buddy.ts",
     "./calendar-day": "./src/calendar-day.ts",
+    "./catalog-cache-life": "./src/catalog-cache-life.ts",
     "./categories": "./src/categories.ts",
     "./cefr": "./src/cefr.ts",
     "./certificate-links": "./src/certificate-links.ts",
@@ -40,6 +42,7 @@
     "./exam-groups": "./src/exam-groups.ts",
     "./facts": "./src/facts.ts",
     "./form": "./src/form.ts",
+    "./hashed-uuid": "./src/hashed-uuid.ts",
     "./http-status": "./src/http-status.ts",
     "./identity-key": "./src/identity-key.ts",
     "./inline-markup": "./src/inline-markup.ts",
@@ -58,18 +61,19 @@
     "./markdown-text": "./src/markdown-text.ts",
     "./math-answer": "./src/math-answer.ts",
     "./math-spans": "./src/math-spans.ts",
+    "./media-response": "./src/media-response.ts",
     "./money-marks": "./src/money-marks.ts",
     "./name-words": "./src/name-words.ts",
     "./negative-money": "./src/negative-money.ts",
     "./number": "./src/number.ts",
     "./number-format-flaws": "./src/number-format-flaws.ts",
-    "./once": "./src/once.ts",
     "./org": "./src/org.ts",
     "./origin": "./src/origin.ts",
     "./plain-powers": "./src/plain-powers.ts",
     "./plot-scale": "./src/plot-scale.ts",
     "./posthog": "./src/posthog.ts",
     "./private-blob-store": "./src/private-blob-store.ts",
+    "./process": "./src/process.ts",
     "./prompt-version": "./src/prompt-version.ts",
     "./reading-script": "./src/reading-script.ts",
     "./rounded-answer": "./src/rounded-answer.ts",
@@ -91,7 +95,8 @@
     "./usage-data": "./src/usage-data.ts",
     "./user-blobs": "./src/user-blobs.ts",
     "./uuid": "./src/uuid.ts",
-    "./uuid-schema": "./src/uuid-schema.ts"
+    "./uuid-schema": "./src/uuid-schema.ts",
+    "./waves": "./src/waves.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -108,6 +113,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@sentry/core": "catalog:",
     "@types/mdast": "4.0.4",
     "@types/negotiator": "0.6.5",
     "@zoonk/tsconfig": "workspace:*",

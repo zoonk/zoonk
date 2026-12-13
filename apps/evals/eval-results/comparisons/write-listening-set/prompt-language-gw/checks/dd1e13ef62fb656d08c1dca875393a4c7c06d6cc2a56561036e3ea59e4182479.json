@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-dele-b2-tarea-5-monologue",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:77d2291a56216e1a2db38382a04ba8cdbd969901c47ebf00322958ef8f8af713
+size 196

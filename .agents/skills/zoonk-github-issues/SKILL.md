@@ -7,6 +7,8 @@ description: Use when filing or updating a Zoonk GitHub issue (its type, priorit
 
 Record the user's problem and desired outcome in the requested repository. A request to create or update an issue authorizes that action; a request to draft or plan does not authorize publication. Inspect the target issue before updating it and preserve unrelated content and metadata.
 
+In the middle of a task, a find the task covers (its cause, fix, the scope the user asked for, or a step its outcome needs) is never filed: it's done in that task's PR ([scope](../../../AGENTS.md#scope-and-completion)). Only a find outside the task gets an issue.
+
 Several agents file issues at the same time. When each files its own ticket for a sibling platform, a small nit in the same component, or a screen already slated for redesign, the board fills with duplicates and separate agents later ship competing PRs. Default to updating an existing open issue; file a new one only when none covers the problem, its shared cause or its screen's active redesign.
 
 ## Related issues
@@ -54,7 +56,7 @@ For a bug someone hit using Zoonk's website or apps, follow [zoonk-bug-report](.
 
 Do not add architecture, file lists, scope/non-goals, implementation steps, acceptance checklists, tests, commands, or delivery phases by default. Include technical detail when the user asks for a specification or implementation task. Keep parent epics focused on the overall problem.
 
-A thread started for a find outside someone's task confirms the find before filing: follow [a find from another task](references/another-task.md).
+A thread started for a find outside someone's task confirms the find, and files it only when its checks don't settle the fix: follow [a find from another task](references/another-task.md).
 
 ## Type, priority, status, labels and links
 

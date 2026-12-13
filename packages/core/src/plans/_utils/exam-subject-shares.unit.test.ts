@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
 import { getAreaShares, getExamSubjectShares, getSkillAreaShares } from "./exam-subject-shares";
 
 const citation = { passage: "passage", sourceId: "source" };

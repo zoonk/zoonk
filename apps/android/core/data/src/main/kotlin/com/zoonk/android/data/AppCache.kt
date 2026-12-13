@@ -72,10 +72,15 @@ class AppCache(
      * After success it applies [replacing]'s values, then revalidates every other resource reading
      * [invalidating]. [MutationResult.Obsolete] when there's no session or it changed during the
      * write; `Unauthorized` signs that session out. Run it in `viewModelScope`.
+     *
+     * A failure is reported as what the learner is shown ([shows]; null for a write whose failure shows nothing), unless
+     * the screen explains it ([explained], such as a refusal it names).
      */
     suspend fun <T> mutate(
         invalidating: Set<DataDomain> = emptySet(),
         replacing: (T) -> List<Replacement> = { emptyList() },
+        shows: ShownFailure? = ShownFailure.ChangeNotSaved,
+        explained: (MutationResult.Failed) -> Boolean = { false },
         write: suspend (AuthenticatedSession) -> T,
     ): MutationResult<T> {
         val identity = session.current ?: return MutationResult.Obsolete
@@ -95,7 +100,9 @@ class AppCache(
                 MutationResult.Obsolete
             } else {
                 val refusal = e as? ApiException
-                MutationResult.Failed(error, refusal?.code, refusal?.status, refusal?.details)
+                MutationResult.Failed(error, refusal?.code, refusal?.status, refusal?.details).also { failed ->
+                    if (shows != null && !explained(failed)) ShownFailures.report(shows, error, failed.status, failed.code)
+                }
             }
         }
     }

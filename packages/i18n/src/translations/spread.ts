@@ -1,5 +1,10 @@
 import { type BranchCopy, branchCopiesOf, branchSpreads } from "./branches.ts";
-import { type CatalogWrite, type ReadCatalog, readCatalogs } from "./catalogs.ts";
+import {
+  type CatalogWrite,
+  type ReadCatalog,
+  readCatalogs,
+  writeCatalogFiles,
+} from "./catalogs.ts";
 import {
   type Group,
   type Occurrence,
@@ -78,17 +83,17 @@ function writesOf(spreads: Spread[]) {
  * reads as intended, since a codec can drop a translation it can't store.
  */
 export async function applySpreads(spreads: Spread[]) {
-  await Promise.all(
-    [...writesOf(spreads)].map(([catalog, entries]) =>
-      catalog.write(
-        entries.map(({ occurrence, locale, translation }): CatalogWrite => ({
-          id: occurrence.message.id,
-          locale,
-          translation,
-        })),
-      ),
+  const files = [...writesOf(spreads)].flatMap(([catalog, entries]) =>
+    catalog.encode(
+      entries.map(({ occurrence, locale, translation }): CatalogWrite => ({
+        id: occurrence.message.id,
+        locale,
+        translation,
+      })),
     ),
   );
+
+  await writeCatalogFiles(files);
 
   const groups = groupsOf(await readCatalogs());
 

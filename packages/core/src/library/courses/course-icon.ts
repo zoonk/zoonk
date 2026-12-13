@@ -116,7 +116,7 @@ export async function saveCourseIcon({
     where: { id: courseId, imageUrl: null },
   });
 
-  await revalidateCourseContent([getCourseCacheTag(courseId), COURSE_LIST_CACHE_TAG]);
+  revalidateCourseContent([getCourseCacheTag(courseId), COURSE_LIST_CACHE_TAG]);
 
   return url;
 }

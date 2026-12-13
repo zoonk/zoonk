@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-regra-de-tres-intermediate",
-  "costUsd": 0,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7037a819b569f3f1afd76388f412b54638696af68011a00c911a7186b3dfc56a
+size 171

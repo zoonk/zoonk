@@ -24,7 +24,6 @@ import { PlayerInteractionContext, usePlayerInteractionState } from "../player-c
 import { ActivityBadge } from "./_components/activity-badge";
 import { ActivityCheckQuestion } from "./_components/activity-check-question";
 import { ActivityChoiceCheck } from "./_components/activity-choice-check";
-import { ActivityDataNote } from "./_components/activity-data-note";
 import { CanvasKeysContext, CanvasQuestionContext } from "./_utils/canvas-question";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
@@ -233,8 +232,6 @@ export function ActivityStep({
             </CanvasKeysContext>
           </CanvasQuestionContext>
         </PlayerInteractionContext>
-
-        <ActivityDataNote content={content} />
       </fieldset>
 
       {!canvasAsks && !answersOnCanvas && (

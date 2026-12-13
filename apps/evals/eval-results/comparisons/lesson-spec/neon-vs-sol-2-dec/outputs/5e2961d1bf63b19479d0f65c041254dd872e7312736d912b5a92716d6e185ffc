@@ -1,13 +1,3 @@
-
-      - MUST be in Brazilian Portuguese
-      - Exactly one lesson (never split) of about 3 to 5 minutes and 6 to 8 screens, whose only skill is the one given, with its name kept
-      - It sums up the skill's core for candidates of the exam in EXAMS, finishing secondary school: the order of amino acids gives a protein its shape, the shape decides what it binds and does, and an enzyme's active site fits its substrate; details and rare cases are left out, and terms are explained before use
-      - One worked example of the core reasoning (for example a changed amino acid changing the shape and the function, or an enzyme acting on its substrate), followed by a check where the learner does a similar one; the hook comes first, the application last, and no more than 3 teaching screens in a row
-      - At most one activity, only one that fits the skill (such as putting an enzyme's steps in order), and no "Spot the AI's mistake"; pictures or templates only where the learner would otherwise have to imagine a shape or a process
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:5e2961d1bf63b19479d0f65c041254dd872e7312736d912b5a92716d6e185ffc
+size 1515

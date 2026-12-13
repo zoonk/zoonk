@@ -22,7 +22,7 @@ export async function findLessonStudySessionId({
 
   const session = await prisma.studySession.findFirst({
     select: { id: true },
-    where: { blocks: { some: { lessonId } }, id: studySessionId, userId },
+    where: { blocks: { some: { lessonId, status: "active" } }, id: studySessionId, userId },
   });
 
   return session?.id ?? null;

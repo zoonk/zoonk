@@ -1,3 +1,4 @@
+import { settle } from "../_shared/workflow-report";
 import {
   claimStudyReminderStep,
   sendStudyReminderEmailStep,
@@ -20,7 +21,7 @@ export async function studyReminderWorkflow({ userId }: { userId: string }) {
 
   const delivery = { claim: { endsAt: claim.endsAt, localDate: claim.localDate }, userId };
 
-  const [email, push] = await Promise.allSettled([
+  const [email, push] = await settle("studyReminder", [
     sendStudyReminderEmailStep(delivery),
     sendStudyReminderPushStep(delivery),
   ]);

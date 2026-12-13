@@ -1,5 +1,5 @@
 import { globSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import createPoCodec from "@eloqnt/format-po";
@@ -29,7 +29,23 @@ type SeparateFileCodec = {
 /** A translation to write into one catalog. */
 export type CatalogWrite = { id: string; locale: string; translation: string };
 
-export type ReadCatalog = Catalog & { write: (writes: CatalogWrite[]) => Promise<void> };
+export type CatalogFile = { path: string; content: string };
+
+export type ReadCatalog = Catalog & { encode: (writes: CatalogWrite[]) => CatalogFile[] };
+
+/**
+ * Every file is encoded before any is written, and each one lands by a rename, so a codec that
+ * refuses one catalog, or a run that stops partway, leaves every file as it was.
+ */
+export async function writeCatalogFiles(files: CatalogFile[]) {
+  await Promise.all(
+    files.map(async ({ path, content }) => {
+      const temporary = `${path}.${process.pid}.tmp`;
+      await writeFile(temporary, content);
+      await rename(temporary, path);
+    }),
+  );
+}
 
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
@@ -116,7 +132,10 @@ function toCatalog({
   };
 }
 
-/** Merges translations the way `eloqnt translate` does, so each codec writes what an Eloqnt run would. */
+/**
+ * Merges translations the way `eloqnt translate` does, so each codec writes what an Eloqnt run would. A translation
+ * whose English left the catalog is dropped, as `eloqnt extract` drops it, since the PO codec refuses to write one.
+ */
 function withWrites({
   source,
   target,
@@ -128,9 +147,8 @@ function withWrites({
 }): Message[] {
   const existing = new Map(target.map((message) => [message.id, message]));
   const translations = new Map(writes.map((entry) => [entry.id, entry.translation]));
-  const sourceIds = new Set(source.map((message) => message.id));
 
-  const merged = source.flatMap((sourceMessage) => {
+  return source.flatMap((sourceMessage) => {
     const current = existing.get(sourceMessage.id);
     const translation = translations.get(sourceMessage.id);
 
@@ -147,8 +165,6 @@ function withWrites({
       },
     ];
   });
-
-  return [...merged, ...target.filter((message) => !sourceIds.has(message.id))];
 }
 
 function byLocale(writes: CatalogWrite[]) {
@@ -191,21 +207,17 @@ async function readSeparateFileCatalog({
     ),
   );
 
-  async function write(writes: CatalogWrite[]) {
-    await Promise.all(
-      byLocale(writes).map(([locale, entries]) =>
-        writeFile(
-          file(locale),
-          codec.encode(withWrites({ source, target: targets[locale] ?? [], writes: entries }), {
-            locale,
-            sourceMessagesById,
-          }),
-        ),
+  function encode(writes: CatalogWrite[]): CatalogFile[] {
+    return byLocale(writes).map(([locale, entries]) => ({
+      content: codec.encode(
+        withWrites({ source, target: targets[locale] ?? [], writes: entries }),
+        { locale, sourceMessagesById },
       ),
-    );
+      path: file(locale),
+    }));
   }
 
-  return { ...toCatalog({ name, packageName, source, targets }), write };
+  return { ...toCatalog({ name, packageName, source, targets }), encode };
 }
 
 /** A plural's or a device's variation keeps its own `stringUnit`, so a review request can sit at any depth. */
@@ -235,7 +247,7 @@ async function readAppleCatalog(file: string): Promise<ReadCatalog> {
   const retranslate = retranslateLocales(content);
   const catalog = toCatalog({ name: basename(file), packageName: "apple", source, targets });
 
-  async function write(writes: CatalogWrite[]) {
+  function encode(writes: CatalogWrite[]): CatalogFile[] {
     const messagesByLocale = Object.fromEntries(
       byLocale(writes).map(([locale, entries]) => [
         locale,
@@ -243,16 +255,18 @@ async function readAppleCatalog(file: string): Promise<ReadCatalog> {
       ]),
     );
 
-    await writeFile(file, codec.encodeAll(messagesByLocale, { sourceLocale: DEFAULT_LOCALE }));
+    return [
+      { content: codec.encodeAll(messagesByLocale, { sourceLocale: DEFAULT_LOCALE }), path: file },
+    ];
   }
 
   return {
     ...catalog,
+    encode,
     messages: catalog.messages.map((message) => ({
       ...message,
       retranslate: retranslate(message.id),
     })),
-    write,
   };
 }
 

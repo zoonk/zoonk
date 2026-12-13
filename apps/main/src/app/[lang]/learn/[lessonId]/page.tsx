@@ -1,3 +1,4 @@
+import { LazyLessonPlayer } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
@@ -10,7 +11,7 @@ import {
   readLessonOrigin,
 } from "@/lib/public/public-hrefs";
 import { readLessonOpening } from "@/lib/session/lesson-opening";
-import { readLessonSkip } from "@/lib/session/read-study-block-skip";
+import { readStopSkip } from "@/lib/session/read-stop-skip";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
@@ -36,9 +37,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { GuestLessonPlayer } from "./guest-lesson-player";
-import { LessonGuestGate } from "./lesson-guest-gate";
-import { LessonPlayerClient, type LessonRouting } from "./lesson-player-client";
+import { LazyGuestLessonPlayer, LazyLessonGuestGate } from "./lazy-lesson-states";
+import { type LessonRouting } from "./lesson-player-client";
 import { getLessonRouting } from "./lesson-routing";
 import { LessonWaitingView } from "./lesson-waiting-view";
 
@@ -71,13 +71,7 @@ function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
 
   const opening = readLessonOpening(query);
 
-  const blockId =
-    opening && opening !== "invalid" && !("goalId" in opening) && opening.target.kind !== "next"
-      ? opening.target.blockId
-      : undefined;
-
   return {
-    blockId,
     firstAnswer: typeof firstAnswer === "string" ? firstAnswer : null,
     inSession: opening !== null || isUuid(sessionParam),
     opening,
@@ -128,7 +122,7 @@ function LessonWithoutScreens({
   waiting: Awaited<ReturnType<typeof loadWaiting>>;
 }) {
   if (result.status === "sessionRequired") {
-    return <LessonGuestGate exitHref={origin?.path ?? "/"} lesson={result.lesson} />;
+    return <LazyLessonGuestGate exitHref={origin?.path ?? "/"} lesson={result.lesson} />;
   }
 
   return (
@@ -178,7 +172,7 @@ async function getRouting({
 
 /**
  * The visitor's ending ("Build my plan") is only for a lesson opened from a public catalog page; a
- * guest who opened it inside the app (Today, Completed lessons, their chapters) already has a goal.
+ * guest who opened it inside the app (Today, Your lessons, their chapters) already has a goal.
  */
 function isGuestLesson({
   origin,
@@ -201,19 +195,16 @@ function isGuestLesson({
 async function LessonPlayerContent({ params, searchParams }: Props) {
   const [{ lessonId }, query] = await Promise.all([params, searchParams]);
 
-  const { blockId, firstAnswer, inSession, opening, origin, studySessionId } =
-    readPlayerQuery(query);
+  const { firstAnswer, inSession, opening, origin, studySessionId } = readPlayerQuery(query);
 
-  const skipRead = readLessonSkip({ blockId, lessonId, opening });
+  const skipRead = inSession
+    ? readStopSkip((stop) => stop.lessonId === lessonId)
+    : Promise.resolve(null);
 
   const lessonRead = getPlayableLibraryLesson({ lessonId });
   const sessionRead = getSession();
 
-  const finishedBlockRead = getFinishedLessonStudyBlock({
-    blockId,
-    lessonId,
-    sessionId: studySessionId,
-  });
+  const finishedBlockRead = getFinishedLessonStudyBlock({ lessonId, sessionId: studySessionId });
 
   const lessonDetailsRead = lessonRead.then((lessonResult) => {
     const lesson = lessonResult?.status === "ready" ? lessonResult.lesson : null;
@@ -274,7 +265,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     <TaskStudyBlockSkip offer={skip}>
       <DrawnMath content={played?.lesson}>
         {result.status === "ready" && isGuest && (
-          <GuestLessonPlayer
+          <LazyGuestLessonPlayer
             challengeTeam={challengeTeam}
             firstAnswer={firstAnswer}
             fit={fit}
@@ -289,7 +280,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
         )}
 
         {played && !isGuest && (
-          <LessonPlayerClient
+          <LazyLessonPlayer
             goalId={goalId}
             challengeTeam={challengeTeam}
             firstAnswer={firstAnswer}

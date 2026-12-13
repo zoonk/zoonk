@@ -1,12 +1,3 @@
-
-      - MUST be in US English
-      - Advanced lesson for a learner with a physics degree: what Bell tests rule out (local hidden variables with free setting choices), what they don't, and the loopholes experiments closed
-      - Every formula matches the system the lesson describes. For photon polarizers, the correlation follows twice the angle between the settings, as in $E = \cos 2(\theta_L - \theta_R)$ up to sign, and settings that reach $S = 2\sqrt2$ sit 22.5° apart; $E = -\cos(\theta_L - \theta_R)$ with settings 45° apart holds for spin-½ measurement directions, not polarizer angles
-      - MUST NOT pair photon polarizer angles with the spin-½ correlation, which gives the wrong numbers for every setting
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:90a6030a3d12ad899676415bc3982b7d093722a7c23a69d69bea28af174f4c27
+size 1203

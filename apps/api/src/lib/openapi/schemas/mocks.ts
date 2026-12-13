@@ -1,6 +1,6 @@
 import { writingNeedsChoiceSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
-import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
+import { examDocumentSchema } from "@zoonk/core/exams/exam-document-schema";
 import {
   type MockOptionView,
   type MockOptionsView,
@@ -13,8 +13,6 @@ import { examMockSummarySchema } from "./exam-mock-summary";
 import { mockPurposeSchema } from "./mock-exam";
 import { mockLeftOutSchema } from "./mock-left-out";
 import { mockSizeSourceSchema } from "./mock-parts";
-
-export const preparingMockResponseSchema = z.object({ status: z.literal("preparing") });
 
 const estimatedMinutesSchema = z
   .number()
@@ -126,17 +124,6 @@ export const mockPlanOfferResultSchema = z
     status: z.enum(["applied", "unchanged"]),
   })
   .meta({ id: "MockPlanOfferResult" });
-
-export const mockWritingQuerySchema = z
-  .object({
-    planItemId: uuidSchema()
-      .optional()
-      .meta({
-        description:
-          "A scheduled mock's plan item, for its paper; without it, the mock the learner last asked to take any time",
-      }),
-  })
-  .meta({ id: "MockWritingQuery" });
 
 export const mockWritingSchema = z
   .object({

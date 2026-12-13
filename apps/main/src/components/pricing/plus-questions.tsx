@@ -1,3 +1,4 @@
+import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { CheckItem } from "@/components/public/check-mark";
 import {
   DISCLOSURE_ANSWER_CLASS,
@@ -12,14 +13,11 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { ForViewer } from "./for-viewer";
+import { keepNumbersWithWords } from "./plan-includes";
 import { type PlusViewerState } from "./plus-plan";
 import { getStudyBuddyAllowance } from "./study-buddy-allowance";
 
 const PLUS_QUESTIONS_ID = "plus-questions";
-
-function keepNumbersWithWords(text: string) {
-  return text.replaceAll(/(?<=\d) /gu, "\u00A0");
-}
 
 function renderFairUseLink(chunks: ReactNode) {
   return (
@@ -34,7 +32,7 @@ function hasNoAccount(viewerState: PlusViewerState): boolean {
 }
 
 async function FreePlanAnswer({ viewerState }: { viewerState?: PlusViewerState }) {
-  const t = await getExtracted();
+  const [t, features] = await Promise.all([getExtracted(), getFeatureNames()]);
   const limits = getFreePlanLimits();
 
   const renderLead = (reader: PlusViewerState) => (
@@ -66,7 +64,12 @@ async function FreePlanAnswer({ viewerState }: { viewerState?: PlusViewerState }
       message: "Your own study material: {count, plural, one {# file} other {# files}} a day",
       values: { count: limits.uploadsPerDay ?? 0 },
     }),
-    t("Speaking practice calls, fewer than with Plus"),
+    t({
+      description:
+        "What a learner without Plus gets: {feature} is the name of the speaking practice feature, such as “Conversation practice”.",
+      message: "{feature}, with fewer calls than Plus",
+      values: { feature: features["conversation-practice"].name },
+    }),
   ];
 
   return (
@@ -85,20 +88,31 @@ async function FreePlanAnswer({ viewerState }: { viewerState?: PlusViewerState }
 }
 
 /** The questions about paying, on pricing and the subscription page. */
-export async function PlusQuestionItems({ viewerState }: { viewerState?: PlusViewerState }) {
-  const t = await getExtracted();
+export async function PlusQuestionItems({
+  firstOpen = false,
+  viewerState,
+}: {
+  /** Pricing opens "What's free?" so the whole free list shows without a tap. */
+  firstOpen?: boolean;
+  viewerState?: PlusViewerState;
+}) {
+  const [t, features] = await Promise.all([getExtracted(), getFeatureNames()]);
 
   return (
     <>
-      <PublicDisclosure summary={t("What's free?")}>
+      <PublicDisclosure open={firstOpen} summary={t("What's free?")}>
         <FreePlanAnswer viewerState={viewerState} />
       </PublicDisclosure>
 
       <PublicDisclosure summary={t("Is Plus really unlimited?")}>
         <p className={DISCLOSURE_ANSWER_CLASS}>
           {t.rich(
-            "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free. <link>Read our fair use policy</link>.",
-            { link: renderFairUseLink },
+            "For normal study, yes. Lessons, goals and {tutor} only have limits that stop bots and automated tools. {calls} has daily and monthly limits, higher than on Free. <link>Read our fair use policy</link>.",
+            {
+              calls: features["conversation-practice"].name,
+              link: renderFairUseLink,
+              tutor: features["personal-tutor"].name,
+            },
           )}
         </p>
       </PublicDisclosure>

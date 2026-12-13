@@ -26,8 +26,3 @@ export async function startOwedExamWords(): Promise<void> {
     after = await oweStoredExamPlacementsStep(after);
   } while (after);
 }
-
-export async function examWordingSweepWorkflow() {
-  "use workflow";
-  await startOwedExamWords();
-}

@@ -170,6 +170,17 @@ fun formatDuration(
     return if (minutes == 0L) hours else "$hours$separator${unit(minutes, MeasureUnit.MINUTE)}"
 }
 
+/** Main's `getTotalDuration`: minutes under an hour, rounded hours ("~3 hr") after. */
+fun formatTotalDuration(
+    minutes: Long,
+    locale: Locale,
+): String {
+    if (minutes < MINUTES_PER_HOUR) return formatMinutes(minutes.toInt(), locale)
+
+    val hours = (minutes.toDouble() / MINUTES_PER_HOUR).roundToLong()
+    return "~" + formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale)
+}
+
 fun formatMinutes(
     minutes: Int,
     locale: Locale,
@@ -185,7 +196,10 @@ fun formatTimeOfDay(
     time: LocalTime,
     locale: Locale,
     is24Hour: Boolean,
-): String = formatUtc(Date(time.toSecondOfDay() * MILLIS_PER_SECOND), if (is24Hour) "Hm" else "hm", locale)
+): String {
+    val shown = formatUtc(Date(time.toSecondOfDay() * MILLIS_PER_SECOND), if (is24Hour) "Hm" else "hm", locale)
+    return if (shown.getOrNull(1)?.isDigit() == true) shown.removePrefix("0") else shown
+}
 
 /**
  * Whole hours from [startHour] to [endHour] as main's `getScoreTimePeriodRange` writes them: "06–12" on a 24-hour clock,
@@ -209,6 +223,9 @@ enum class DateStyle(
     internal val yearWhenAnotherYear: Boolean = false,
 ) {
     Day("MMMd", yearWhenAnotherYear = true),
+
+    /** "3/28", "28/03": a chart's axis, in figures so it fits under a column; the chart sets the year on its own line. */
+    Axis("Md"),
 
     /** "Nov 8": a row's day never with a year, for a list whose last day carries it ("Nov 8 and Nov 15, 2026"). */
     DayNoYear("MMMd"),

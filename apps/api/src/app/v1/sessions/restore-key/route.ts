@@ -33,4 +33,4 @@ async function createRestoreKeySessionRoute(request: NextRequest) {
   return NextResponse.json(session);
 }
 
-export const POST = withApiErrorBoundary(createRestoreKeySessionRoute);
+export const POST = withApiErrorBoundary("/v1/sessions/restore-key", createRestoreKeySessionRoute);

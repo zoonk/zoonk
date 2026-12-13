@@ -17,9 +17,11 @@ type QuestionsRouteContext = { params: Promise<unknown> };
 
 export function tutorQuestionRoutes<TPath>({
   pathSchema,
+  route,
   toTarget,
 }: {
   pathSchema: z.ZodType<TPath>;
+  route: string;
   toTarget: (path: TPath) => TutorTarget;
 }) {
   async function getQuestions(request: Request, context: QuestionsRouteContext) {
@@ -75,5 +77,8 @@ export function tutorQuestionRoutes<TPath>({
     );
   }
 
-  return { GET: withApiErrorBoundary(getQuestions), POST: withApiErrorBoundary(postQuestion) };
+  return {
+    GET: withApiErrorBoundary(route, getQuestions),
+    POST: withApiErrorBoundary(route, postQuestion),
+  };
 }

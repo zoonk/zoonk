@@ -2,7 +2,7 @@ import { type CourseProgress } from "@/components/catalog/course-progress-contra
 import { hasStartedLesson } from "@zoonk/core/lesson-player/get-lesson-progress";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const idSchema = uuidSchema();
@@ -30,7 +30,11 @@ export async function GET(
   );
 
   if (error) {
-    logError("[courseProgressRoute] Failed to read a learner's course progress:", error);
+    reportFailure("Failed to read a learner's course progress", {
+      error,
+      key: "courseProgressRoute",
+    });
+
     return new Response(null, { status: httpStatus.internalError });
   }
 

@@ -80,8 +80,7 @@ struct LessonsMeter: View {
 }
 
 extension [GoalChapter.Lesson] {
-  /// Main's `getPlanLessons`: the lessons the plan counts here, set aside included, or all of them
-  /// when it counts none.
+  /// Main's `getPlanLessons`: the lessons the plan counts here, or all of them when it counts none.
   var planLessons: [GoalChapter.Lesson] {
     let planned = filter { $0.plan != .notPlanned }
     return planned.isEmpty ? self : planned
@@ -96,7 +95,8 @@ extension [GoalChapter.Lesson] {
 
 enum PracticeEnd {
   case opened(AppRoute)
-  case note(String)
+  /// `isFailure`: the practice didn't start, rather than there being nothing to practice.
+  case note(String, isFailure: Bool)
 }
 
 extension VisitRequest<PracticeEnd> {
@@ -111,12 +111,12 @@ extension VisitRequest<PracticeEnd> {
       case .done(.opened(let route)):
         return PracticeEnd.opened(route)
       case .done(.nothingToPractice):
-        return PracticeEnd.note(nothingToPractice)
+        return PracticeEnd.note(nothingToPractice, isFailure: false)
       case .failed:
         return PracticeEnd.note(
           String(
             localized: "That didn't work. Try again in a moment.", table: "Plan",
-            comment: "Says the practice didn't start"))
+            comment: "Says the practice didn't start"), isFailure: true)
       case .obsolete:
         return nil
       }
@@ -128,8 +128,8 @@ extension VisitRequest<PracticeEnd> {
   }
 
   var note: BarNote? {
-    if case .note(let note) = outcome {
-      BarNote(note)
+    if case .note(let note, let isFailure) = outcome {
+      BarNote(note, reports: isFailure ? .line : nil)
     } else {
       nil
     }

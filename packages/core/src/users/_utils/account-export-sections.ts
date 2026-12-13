@@ -116,13 +116,12 @@ export async function loadLanguageExport(userId: string) {
 
 /** Excludes private source file addresses. */
 export async function loadStartExport(userId: string) {
-  const [drafts, suggestedGoals, sources, goalSources, instrumentWaitlist] = await Promise.all([
+  const [drafts, sources, goalSources, instrumentWaitlist] = await Promise.all([
     prisma.onboardingDraft.findMany({
       omit: { runId: true },
       orderBy: byCreation,
       where: { userId },
     }),
-    prisma.suggestedGoal.findMany({ orderBy: byCreation, where: { userId } }),
     prisma.learnerSource.findMany({
       include: {
         source: { select: { kind: true, mimeType: true, publisher: true, title: true, url: true } },
@@ -137,7 +136,7 @@ export async function loadStartExport(userId: string) {
     prisma.instrumentWaitlistEntry.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 
-  return { drafts, goalSources, instrumentWaitlist, sources, suggestedGoals };
+  return { drafts, goalSources, instrumentWaitlist, sources };
 }
 
 /** Excludes Zoonk's internal costs. */

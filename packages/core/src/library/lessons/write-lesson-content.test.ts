@@ -71,7 +71,7 @@ function withScreen(lesson: WrittenLesson, index: number, screen: WrittenScreen)
 
 function explanation(text: string): WrittenScreen {
   return {
-    exampleLineIdea: null,
+    everydayExample: null,
     explore: null,
     image: null,
     kind: "explanation",

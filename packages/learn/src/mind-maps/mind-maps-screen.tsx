@@ -2,7 +2,6 @@
 
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import {
@@ -16,18 +15,20 @@ import { ListGroup } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { PageTab, PageTabs, PageTabsGroup } from "../_components/page-tabs";
 import { LearnPageBar } from "../shell/learn-bar";
-import {
-  MIND_MAP_TABS,
-  type MindMapTab,
-  buildMindMapsHref,
-  buildStudyHref,
-} from "./_utils/mind-map-urls";
+import { MIND_MAP_TABS, type MindMapTab, buildStudyHref } from "./_utils/mind-map-urls";
 import {
   type MindMapsPage,
   countTabs,
   groupBySubject,
   splitChapters,
 } from "./_utils/mind-maps-page";
+import {
+  type MindMapsPageTab,
+  PAGE_TABS,
+  YOURS_TAB,
+  type YoursTab,
+  buildPageTabHref,
+} from "./_utils/mind-maps-tabs";
 import { type MindMapLibraryActions } from "./mind-map-actions";
 import { MindMapIndex } from "./mind-map-index";
 import {
@@ -39,10 +40,12 @@ import {
 } from "./mind-map-index-rows";
 import { useMindMapPlace } from "./mind-map-resume";
 import { NotMadeYet, useShownStop } from "./not-made-yet";
+import { MindMapsTitle, OwnMindMapsList } from "./own-mind-maps-list";
 import { toSavedMapKey } from "./use-mind-map-saves";
 import { type MindMapsLibrary, useMindMapsLibrary } from "./use-mind-maps-library";
 
 export type { MindMapLimit } from "../_components/help-limit-notice";
+export { type MindMapsPageTab, type YoursTab, readMindMapsPageTab } from "./_utils/mind-maps-tabs";
 export type {
   MindMapActions,
   MindMapLibraryActions,
@@ -190,7 +193,7 @@ function SavedTab({ hrefs, library }: TabProps) {
   );
 }
 
-function useTabLabels(): Record<MindMapTab, string> {
+function useTabLabels(): Record<MindMapsPageTab, string> {
   const t = useExtracted();
 
   return {
@@ -207,6 +210,11 @@ function useTabLabels(): Record<MindMapTab, string> {
       id: "mindMapsSavedTab",
       message: "Saved",
     }),
+    yours: t({
+      description:
+        "A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.",
+      message: "Yours",
+    }),
   };
 }
 
@@ -214,8 +222,8 @@ function useTabLabels(): Record<MindMapTab, string> {
  * Tabs switch on the page: a copy of the page from the server, such as one a link prefetched, can
  * predate the learner's taps and undo them.
  */
-function showTab(tab: MindMapTab) {
-  globalThis.history.pushState(null, "", buildMindMapsHref({ page: "", tab }));
+function showTab(tab: MindMapsPageTab) {
+  globalThis.history.pushState(null, "", buildPageTabHref({ page: "", tab }));
 }
 
 export function MindMapsScreen({
@@ -226,10 +234,11 @@ export function MindMapsScreen({
   subject,
   tab,
   tier,
+  yours,
 }: {
   actions: MindMapLibraryActions;
   hrefs: MindMapsHrefs;
-  /** The learner's sidebar lists the page (`hasMindMapsPage`), so from `lg` it has no way back. */
+  /** The learner's sidebar lists the page (`places.mindMaps`), so from `lg` it has no way back. */
   listed: boolean;
   mindMaps: MindMapsPage;
   /** The subject the page was opened from, whose maps start unfolded. */
@@ -238,21 +247,25 @@ export function MindMapsScreen({
    * The tab in the page's address, which a tab switch changes in place. Null opens the tab the
    * server picks: the first one with maps to show.
    */
-  tab: MindMapTab | null;
+  tab: MindMapsPageTab | null;
   tier: EntitlementTier;
+  yours: YoursTab;
 }) {
   const t = useExtracted();
   const labels = useTabLabels();
   const library = useMindMapsLibrary({ actions, served: mindMaps });
   const { page } = library;
-  const current = tab ?? page.firstTab;
-  const counts = countTabs(page, library.saved.listed);
+  const counts = { ...countTabs(page, library.saved.listed), yours: yours.maps.length };
+  const goalMaps = MIND_MAP_TABS.some((name) => counts[name] > 0);
+  const current = tab ?? (goalMaps || yours.maps.length === 0 ? page.firstTab : YOURS_TAB);
 
   const { notMade } = splitChapters(page.chapters);
 
   const deck = current === "saved" ? library.saved.deck : counts[current];
 
-  const study = deck > 0 && <StudyLink goalId={page.goal.id} study={hrefs.study} view={current} />;
+  const study = current !== YOURS_TAB && deck > 0 && (
+    <StudyLink goalId={page.goal.id} study={hrefs.study} view={current} />
+  );
 
   return (
     <DetailLayout
@@ -277,20 +290,19 @@ export function MindMapsScreen({
       data-slot="mind-maps"
     >
       <DetailAside>
-        <DetailHero>
-          <DetailHeroText>
-            <DetailTitle>{t("Mind maps")}</DetailTitle>
-          </DetailHeroText>
-        </DetailHero>
+        <MindMapsTitle
+          maker={yours.maker}
+          newMap={current !== YOURS_TAB || yours.maps.length > 0}
+        />
       </DetailAside>
 
       <PageTabsGroup>
         <PageTabs data-slot="mind-maps-tabs" label={t("Mind maps")}>
-          {MIND_MAP_TABS.map((name) => (
+          {PAGE_TABS.map((name) => (
             <PageTab
               count={counts[name]}
               current={name === current}
-              href={buildMindMapsHref({ page: hrefs.page, tab: name })}
+              href={buildPageTabHref({ page: hrefs.page, tab: name })}
               key={name}
               onSelect={() => showTab(name)}
             >
@@ -307,6 +319,9 @@ export function MindMapsScreen({
             <LessonsTab hrefs={hrefs} library={library} subject={subject} />
           )}
           {current === "saved" && <SavedTab hrefs={hrefs} library={library} />}
+          {current === YOURS_TAB && (
+            <OwnMindMapsList href={yours.href} maker={yours.maker} maps={yours.maps} />
+          )}
         </DetailContent>
       </PageTabsGroup>
     </DetailLayout>

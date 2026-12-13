@@ -1,7 +1,3 @@
-{
-  "caseId": "pt-equacao-patrimonial-cold-start",
-  "challenger": null,
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:98ab758894663f38706b7be2b1698edec1dbd18c34bd652242d219bcfb9d01a3
+size 125

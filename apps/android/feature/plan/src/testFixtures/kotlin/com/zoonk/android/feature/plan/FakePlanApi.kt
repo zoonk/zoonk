@@ -6,20 +6,19 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.Written
 import com.zoonk.android.feature.onboarding.examGoal
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBasesAdvice
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathPlanChangeDecisionInput
+import com.zoonk.api.models.PathPlanChangePreview
+import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanBasesAdvice
+import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
-import com.zoonk.api.models.PlanChangePreview
-import com.zoonk.api.models.PlanChangeResult
-import com.zoonk.api.models.PlanTimeToCover
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineGeneration
-import com.zoonk.api.models.StudyNext
-import com.zoonk.api.models.Syllabus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
@@ -46,9 +45,10 @@ class FakePlanApi : PlanApi {
     val statuses = mutableListOf<LearnerSummaryGoal.Status>()
     val askedSince = mutableListOf<Instant>()
     var changeFailure: ApiException? = null
+    var decisionFailure: ApiException? = null
 
     /** What a change answers in place of applying, such as core's unchanged. */
-    var changeAnswer: PlanChangeResult? = null
+    var changeAnswer: PathChangeResult? = null
     var previewFailure: ApiException? = null
     var planFailure: ApiException? = null
 
@@ -60,25 +60,21 @@ class FakePlanApi : PlanApi {
     /** Holds every plan read until it opens. */
     var planGate: CompletableDeferred<Unit>? = null
     val changes = mutableListOf<List<PlanOp>>()
-    val decisions = mutableListOf<PlanChangeDecisionInput.Status>()
+    val decisions = mutableListOf<PathPlanChangeDecisionInput.Status>()
     val decisionQuotes = mutableListOf<String?>()
 
     /** The next accept's answer when its numbers moved: still proposed, with a new quote. */
     var repriced: PlanChange? = null
     var shownPlan: Plan = plan()
-    var shownSyllabus: Syllabus = syllabus()
-    var timeToCover: PlanTimeToCover = timeToCover()
-    var timeToCoverGate: CompletableDeferred<Unit>? = null
-    var timeToCoverFailure: ApiException? = null
-    var timeToCoverRequests = 0
+    var shownSyllabus: PathSyllabus = syllabus()
     var previewGate: CompletableDeferred<Unit>? = null
-    var preview = PlanChangePreview(finishDate = null, effect = null, feasibility = null, ready = true, unchanged = true)
+    var preview = PathPlanChangePreview(effect = null, ready = true, unchanged = true)
 
     val examChoices = mutableListOf<Pair<String, List<String>>>()
     val toolAnswers = mutableListOf<ToolAnswer>()
     var toolGate: CompletableDeferred<Unit>? = null
     var toolFailure: ApiException? = null
-    var advice = PlanBasesAdvice(daysLeft = 40, ready = true, recommended = PlanBasesAdvice.Recommended.ESSENTIAL)
+    var advice = PathBasesAdvice(ready = true, recommended = PathBasesAdvice.Recommended.ESSENTIAL)
     var advised = 0
 
     /** Holds the next recommendation, with the answer it had when asked, until it opens. */
@@ -86,8 +82,8 @@ class FakePlanApi : PlanApi {
 
     /** Recommendations whose caller stopped waiting for them. */
     var adviceCancelled = 0
-    var studyNext: StudyNext? = null
-    var studyNextReads = 0
+    var certificates: PlanCertificates? = null
+    var endReads = 0
     var continued = 0
     var continueFailure: ApiException? = null
 
@@ -124,17 +120,12 @@ class FakePlanApi : PlanApi {
     override suspend fun syllabus(
         session: AuthenticatedSession,
         goalId: UUID,
-    ): Syllabus = shownSyllabus
+    ): PathSyllabus = shownSyllabus
 
     override suspend fun progress(
         session: AuthenticatedSession,
         goalId: UUID,
     ) = progress()
-
-    override suspend fun resumeChangesPlan(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) = false
 
     override suspend fun buildingRunId(
         session: AuthenticatedSession,
@@ -169,7 +160,7 @@ class FakePlanApi : PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         region: String?,
-    ): Goal {
+    ): PathGoal {
         goalWrite()
         return examGoal().copy(targetLanguage = "es", targetRegion = region, languageFlag = region?.lowercase() ?: "es")
     }
@@ -186,7 +177,7 @@ class FakePlanApi : PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         country: String?,
-    ): Goal {
+    ): PathGoal {
         goalWrite()
         return examGoal().copy(
             countryDependent = true,
@@ -211,14 +202,14 @@ class FakePlanApi : PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         operations: List<PlanOp>,
-    ): PlanChangeResult {
+    ): PathChangeResult {
         operations.firstNotNullOfOrNull { gates[it] }?.await()
         changeFailure?.let { throw it }
         changes += operations
         changeAnswer?.let { return it }
-        return PlanChangeResult(
-            change = planChange(createdAt = createdAt(operations), id = changeId(operations)),
-            status = PlanChangeResult.Status.APPLIED,
+        return PathChangeResult(
+            change = pathPlanChange(createdAt = createdAt(operations), id = changeId(operations)),
+            status = PathChangeResult.Status.APPLIED,
         )
     }
 
@@ -226,7 +217,7 @@ class FakePlanApi : PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         operations: List<PlanOp>,
-    ): PlanChangePreview {
+    ): PathPlanChangePreview {
         previewGate?.await()
         previewFailure?.let { throw it }
         return preview
@@ -236,23 +227,14 @@ class FakePlanApi : PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         changeId: UUID,
-        status: PlanChangeDecisionInput.Status,
+        status: PathPlanChangeDecisionInput.Status,
         quote: String?,
     ): PlanChange {
         decisions += status
         decisionQuotes += quote
-        return repriced?.takeIf { status == PlanChangeDecisionInput.Status.APPLIED }?.also { repriced = null }
+        decisionFailure?.let { throw it }
+        return repriced?.takeIf { status == PathPlanChangeDecisionInput.Status.APPLIED }?.also { repriced = null }
             ?: planChange(status = status.value)
-    }
-
-    override suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): PlanTimeToCover {
-        timeToCoverRequests++
-        timeToCoverGate?.await()
-        timeToCoverFailure?.let { throw it }
-        return timeToCover
     }
 
     override suspend fun chooseExamOption(
@@ -260,21 +242,21 @@ class FakePlanApi : PlanApi {
         goalId: UUID,
         group: String,
         subjects: List<String>,
-    ): PlanChangeResult {
+    ): PathChangeResult {
         examChoices += group to subjects
-        return PlanChangeResult(change = planChange(), status = PlanChangeResult.Status.APPLIED)
+        return PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED)
     }
 
     override suspend fun chooseTools(
         session: AuthenticatedSession,
         goalId: UUID,
         answer: ToolAnswer,
-    ): Written<PlanChangeResult> {
+    ): Written<PathChangeResult> {
         toolGate?.await()
         toolFailure?.let { throw it }
         toolAnswers += answer
         setupWritings.removeFirstOrNull()?.let { return Written.Writing(it) }
-        return Written.Ready(PlanChangeResult(change = planChange(), status = PlanChangeResult.Status.APPLIED))
+        return Written.Ready(PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED))
     }
 
     /** Runs the next tool choices answer with, one each, before the setup lesson is written. */
@@ -283,7 +265,7 @@ class FakePlanApi : PlanApi {
     override suspend fun basesAdvice(
         session: AuthenticatedSession,
         goalId: UUID,
-    ): PlanBasesAdvice {
+    ): PathBasesAdvice {
         advised++
         val answer = advice
         adviceGate?.let {
@@ -322,8 +304,8 @@ class FakePlanApi : PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
     ): GoalEnd {
-        studyNextReads++
-        return GoalEnd(studyNext, certificates = null)
+        endReads++
+        return GoalEnd(certificates)
     }
 
     override suspend fun continueAtNextLevel(

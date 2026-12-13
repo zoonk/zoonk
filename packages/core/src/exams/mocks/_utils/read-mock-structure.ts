@@ -1,12 +1,10 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
-import { getGoalDayMinutes } from "../../../sessions/_utils/day-minutes";
-import { type ExamPicks, readExamPicks, toChosenStructure } from "../../choices/exam-choices";
+import { type ExamPicks, toChosenStructure } from "../../choices/exam-choices";
 import { formatExamName } from "../../exam-name";
 import { getMockSizeSource } from "../mock-size-source";
 import { toMockStructure } from "../mock-structure";
@@ -24,42 +22,20 @@ const UNSTATED_SIZE: MockSizeSource = {
 
 export function readMockStructure({
   blueprint,
-  dayMinutes,
   includePendingWriting,
   picks,
 }: {
   blueprint: LearnerExamBlueprint;
-  dayMinutes?: number | null;
   includePendingWriting?: boolean;
   picks: ExamPicks;
 }): ExamStructure {
   const { edition, structure } = readLearnerExamContent(blueprint);
 
   return toMockStructure({
-    dayMinutes,
     noticeQuestions: edition.questionCount,
     ownerId: blueprint.ownerId,
     structure: toChosenStructure({ includePendingWriting, picks, structure }),
   });
-}
-
-export function readScheduledStructure({
-  blueprint,
-  date,
-  goal,
-  settings,
-}: {
-  blueprint: LearnerExamBlueprint | null;
-  date: Date;
-  goal: Pick<Goal, "dailyMinutes" | "kind" | "targetDate"> | null;
-  settings: unknown;
-}) {
-  if (!blueprint || !goal) {
-    return null;
-  }
-
-  const dayMinutes = getGoalDayMinutes({ date, goal, planSettings: settings });
-  return readMockStructure({ blueprint, dayMinutes, picks: readExamPicks(settings) });
 }
 
 export function readUnpickedChoices({

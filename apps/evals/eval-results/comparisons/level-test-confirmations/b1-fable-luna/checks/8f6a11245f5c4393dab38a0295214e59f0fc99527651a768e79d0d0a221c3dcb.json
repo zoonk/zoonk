@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-pt-b1",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [
-    "B1 listening: the text has 66 words, over 65."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ce4edc2aa336f882f1fe557a0c1c06432e7077c9e39849d0a2a6bdc619d6ea38
+size 232

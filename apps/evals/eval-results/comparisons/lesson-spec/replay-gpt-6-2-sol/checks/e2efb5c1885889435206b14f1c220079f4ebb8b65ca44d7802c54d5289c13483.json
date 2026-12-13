@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-en-contour-lines",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:dbff413b2f9cdfc6abd3c255843dd6e1f6292988a2e0b59f05b63f4611fd8fa2
+size 165

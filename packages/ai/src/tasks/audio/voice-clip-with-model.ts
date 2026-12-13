@@ -1,7 +1,7 @@
 import "server-only";
 import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { type TTSVoice } from "@zoonk/utils/languages";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
@@ -38,8 +38,9 @@ export type ClipVoicing =
   | { clip: VoicedClip; status: "voiced" }
   | { reason: string; status: "rejected" | "unavailable" };
 
-function toReason(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+/** A failed request names its provider error's kind and status, never the text it quoted. */
+function toReason(error: Error): string {
+  return withoutPayload(error).message;
 }
 
 /**

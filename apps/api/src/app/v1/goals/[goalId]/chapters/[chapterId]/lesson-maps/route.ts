@@ -20,4 +20,7 @@ async function getLessonMaps(
   return NextResponse.json(result.lessonMaps);
 }
 
-export const GET = withApiErrorBoundary(getLessonMaps);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/chapters/[chapterId]/lesson-maps",
+  getLessonMaps,
+);

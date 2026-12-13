@@ -1,5 +1,16 @@
 import "server-only";
-import { type SandboxToolchain, apt, defaultResources, nativeRun } from "./sandbox-toolchain";
+import {
+  type SandboxToolchain,
+  apt,
+  defaultResources,
+  dotnetDefines,
+  dotnetFiles,
+  dotnetInstall,
+  dotnetReferences,
+  dotnetRun,
+  dotnetSdk,
+  nativeRun,
+} from "./sandbox-toolchain";
 import { PINNED_SANDBOX_TOOLCHAINS } from "./sandbox-toolchain-versions";
 
 const { version: juliaVersion } = PINNED_SANDBOX_TOOLCHAINS.julia;
@@ -74,7 +85,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   dart: {
     ...defaultResources,
     errorLine: /main\.dart:(?<line>\d+):/u,
-    install: `${apt("unzip")} && curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/${PINNED_SANDBOX_TOOLCHAINS.dart.version}/sdk/dartsdk-linux-x64-release.zip -o dart.zip && echo '0cd47a07ebb8dc45d97ad8451448c08db545441005b4592773441e58640acd61  dart.zip' | sha256sum -c - && unzip -q -o dart.zip -d /opt && rm dart.zip`,
+    install: `${apt("unzip")} && curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/${PINNED_SANDBOX_TOOLCHAINS.dart.version}/sdk/dartsdk-linux-x64-release.zip -o dart.zip && echo '648ebde962aab334099dcb5f9bbbce7c58e7b89a343ae8b28290c9723bfabe02  dart.zip' | sha256sum -c - && unzip -q -o dart.zip -d /opt && rm dart.zip`,
     run: ["/opt/dart-sdk/bin/dart", "--disable-dart-dev", "main.dart"],
     smoke: {
       hello: 'void main() { print("hello"); }',
@@ -120,23 +131,25 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     ...defaultResources,
     compile: [
       "dotnet",
-      "build",
-      "main.fsproj",
-      "--disable-build-servers",
-      "-o",
-      "out",
+      `${dotnetSdk}/FSharp/fsc.dll`,
       "--nologo",
-      "-clp:ErrorsOnly;NoSummary",
-      "-v",
-      "q",
+      "--noframework",
+      "--targetprofile:netcore",
+      "--target:exe",
+      "--debug:portable",
+      "--optimize-",
+      "--warn:0",
+      "--flaterrors",
+      ...dotnetDefines.map((symbol) => `--define:${symbol}`),
+      `-r:${dotnetSdk}/FSharp/FSharp.Core.dll`,
+      dotnetReferences,
+      "-o:main.dll",
+      "Program.fs",
     ],
     errorLine: /Program\.fs\((?<line>\d+),\d+\)/u,
-    files: {
-      "main.fsproj":
-        '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><NuGetAudit>false</NuGetAudit></PropertyGroup><ItemGroup><Compile Include="Program.fs" /></ItemGroup></Project>',
-    },
-    install: apt("dotnet-sdk-10.0"),
-    run: ["dotnet", "out/main.dll"],
+    files: dotnetFiles,
+    install: dotnetInstall,
+    run: dotnetRun,
     smoke: {
       hello: 'printfn "hello"',
       invalid: '\n\nprintfn "%d" missing',
@@ -161,7 +174,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     errorLine: /main\.jl:(?<line>\d+)(?::|$)/mu,
     errorMessage:
       /^ERROR: (?:LoadError: )?(?:ParseError:\n[\s\S]*?^#[^\n]*?──[ \t]*)?(?<message>[^\n]+)/mu,
-    install: `curl -fsSL https://julialang-s3.julialang.org/bin/linux/x64/${juliaSeries}/julia-${juliaVersion}-linux-x86_64.tar.gz -o julia.tar.gz && echo 'cf1658f13b91facccd57d41464d7125a0e48a1d24f49062d71532d04d4ec4130  julia.tar.gz' | sha256sum -c - && mkdir -p /opt/julia && tar -xzf julia.tar.gz -C /opt/julia --strip-components=1 && rm julia.tar.gz`,
+    install: `curl -fsSL https://julialang-s3.julialang.org/bin/linux/x64/${juliaSeries}/julia-${juliaVersion}-linux-x86_64.tar.gz -o julia.tar.gz && echo '3e43b510e4174d2cf711d181eeb6980f87116224eac9d8c9a0ec21d6ec8acad1  julia.tar.gz' | sha256sum -c - && mkdir -p /opt/julia && tar -xzf julia.tar.gz -C /opt/julia --strip-components=1 && rm julia.tar.gz`,
     run: [
       "env",
       "OPENBLAS_NUM_THREADS=1",

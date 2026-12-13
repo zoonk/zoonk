@@ -10,10 +10,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -31,14 +31,11 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.EXAM_GOAL_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.adviceOf
-import com.zoonk.android.feature.onboarding.coverOf
 import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.android.feature.onboarding.syllabusOf
@@ -47,18 +44,13 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.weekdayNames
-import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.OnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
@@ -68,7 +60,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.time.DayOfWeek
 import kotlin.time.Duration
 
 @RunWith(AndroidJUnit4::class)
@@ -96,21 +87,6 @@ class GoalSetupFlowTest {
     private lateinit var navigator: AppNavigator
 
     private val spinning = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
-
-    private fun pickTime(
-        from: String,
-        to: String,
-    ) {
-        rule.onNodeWithContentDescription("${appString(R.string.onboarding_schedule_time_label)}, $from").performScrollTo().performClick()
-        rule
-            .onNodeWithText(to)
-            .performScrollTo()
-            .assertIsDisplayed()
-            .performClick()
-        rule.onNodeWithContentDescription("${appString(R.string.onboarding_schedule_time_label)}, $to").assertExists()
-        // A new time asks the plan once the picks settle.
-        rule.mainClock.advanceTimeBy(1_000)
-    }
 
     private fun draftStore() =
         DraftStore(folder.newFolder(), background, debounce = Duration.ZERO).also {
@@ -194,7 +170,7 @@ class GoalSetupFlowTest {
         api.setup = { setupView(listOf("purpose", "level", "buddy", "plan")) }
         api.answerGate = first
         api.reply = { _, answer ->
-            if (answer is OnboardingAnswerInput.OnboardingAnswerInputPurposeValue) {
+            if (answer is PathOnboardingAnswerInput.PathOnboardingAnswerInputPurposeValue) {
                 api.answerGate = second
                 setupView(listOf("level", "buddy", "plan"))
             } else {
@@ -227,215 +203,16 @@ class GoalSetupFlowTest {
         api.generationReads.clear()
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
 
-        rule.onNodeWithText(appString(R.string.onboarding_date_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_date_title_booked)).assertIsDisplayed()
         assertEquals(listOf(EXAM_GOAL_ID), api.generationReads.distinct())
         api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
         // A reply comes back in about a second, past the moment a second tap is taken for the first.
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
+        val unknown = hasText(appString(R.string.onboarding_date_not_booked)) or hasText(appString(R.string.onboarding_date_dont_know))
+        rule.onNode(unknown).performClick()
         rule.waitForIdle()
 
         assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID), api.answers.map { it.first })
-    }
-
-    @Test
-    fun theTimeShowsAtOnceAndFollowsThePlansSuggestionOnceItAnswers() {
-        api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-        api.cover = { coverOf(recommended = 45) }
-        api.coverGate = CompletableDeferred()
-        api.coverGateAfter = 0
-        show()
-
-        val label = appString(R.string.onboarding_schedule_time_label)
-        rule.onNodeWithContentDescription("$label, ${formatMinutes(30, appLocale())}").assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
-
-        api.coverGate?.complete(Unit)
-        rule.mainClock.advanceTimeBy(1_000)
-
-        rule.onNodeWithContentDescription("$label, ${formatMinutes(45, appLocale())}").assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
-    }
-
-    @Test
-    fun continueIsNeverHeldByAdviceAndMovesOnToThePlansWaitAtOnce() {
-        api.setup = { setupView(listOf("schedule", "plan")) }
-        api.adviceGate = CompletableDeferred()
-        api.answerGate = CompletableDeferred()
-        show()
-
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled().performClick()
-        rule.mainClock.advanceTimeBy(500)
-
-        rule.onNodeWithText(appString(R.string.onboarding_schedule_title)).assertDoesNotExist()
-        rule.onNode(spinning).assertIsDisplayed()
-        assertEquals(30L, (api.answers.single().second as OnboardingAnswerInput.OnboardingAnswerInputScheduleValue).value.dailyMinutes)
-    }
-
-    @Test
-    fun oneTimeSearchGoesOutAtATimeAndTheLatestDaysAskNext() {
-        api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-        api.cover = { coverOf(recommended = 45) }
-        api.coverGate = CompletableDeferred()
-        show()
-
-        for (day in listOf(weekday(DayOfWeek.FRIDAY), weekday(DayOfWeek.THURSDAY), weekday(DayOfWeek.WEDNESDAY))) {
-            rule.onNodeWithContentDescription(day).performScrollTo().performClick()
-            rule.mainClock.advanceTimeBy(1_000)
-        }
-        api.coverGate?.complete(Unit)
-        rule.mainClock.advanceTimeBy(1_000)
-
-        assertEquals(listOf(5, 4, 2), api.coverAsks.map { it.studyDays.orEmpty().size })
-        assertEquals(1, api.coverMostAtOnce)
-    }
-
-    @Test
-    fun daysChangedBeforeTheFirstTimeArrivesAskOnlyOnceItHas() {
-        api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-        api.cover = { coverOf(recommended = 45) }
-        api.coverGate = CompletableDeferred()
-        api.coverGateAfter = 0
-        show()
-
-        for (day in listOf(weekday(DayOfWeek.FRIDAY), weekday(DayOfWeek.THURSDAY))) {
-            rule.onNodeWithContentDescription(day).performScrollTo().performClick()
-            rule.mainClock.advanceTimeBy(1_000)
-        }
-        api.coverGate?.complete(Unit)
-        rule.mainClock.advanceTimeBy(1_000)
-
-        assertEquals(listOf(5, 3), api.coverAsks.map { it.studyDays.orEmpty().size })
-        assertEquals(1, api.coverMostAtOnce)
-    }
-
-    @Test
-    fun daysChangedJustBeforeTheScreenIsRebuiltWaitForTheTimeSearchOut() {
-        api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-        api.cover = { coverOf(recommended = 45) }
-        api.coverGate = CompletableDeferred()
-        val restoration = StateRestorationTester(rule)
-        show(restoration = restoration)
-
-        rule.onNodeWithContentDescription(weekday(DayOfWeek.FRIDAY)).performScrollTo().performClick()
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithContentDescription(weekday(DayOfWeek.THURSDAY)).performScrollTo().performClick()
-        restoration.emulateSavedInstanceStateRestore()
-        rule.mainClock.advanceTimeBy(1_000)
-        api.coverGate?.complete(Unit)
-        rule.mainClock.advanceTimeBy(1_000)
-
-        assertEquals(1, api.coverMostAtOnce)
-        assertEquals(listOf(5, 4, 3), api.coverAsks.map { it.studyDays.orEmpty().size })
-    }
-
-    @Test
-    fun daysChangedOnAReopenedSetupWaitForTheTimeSearchLeftOut() {
-        api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-        api.cover = { coverOf(recommended = 45) }
-        api.coverGate = CompletableDeferred()
-        show()
-
-        rule.onNodeWithContentDescription(weekday(DayOfWeek.FRIDAY)).performScrollTo().performClick()
-        rule.mainClock.advanceTimeBy(1_000)
-        screen++
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithContentDescription(weekday(DayOfWeek.THURSDAY)).performScrollTo().performClick()
-        rule.mainClock.advanceTimeBy(1_000)
-        api.coverGate?.complete(Unit)
-        rule.mainClock.advanceTimeBy(1_000)
-
-        assertEquals(1, api.coverMostAtOnce)
-    }
-
-    @Test
-    fun theTimeIsAskedAgainAsSoonAsTheRunSaysThePlanIsMade() {
-        api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-        api.generationId = { "run-1" }
-        val events = MutableSharedFlow<GenerationEvent>(replay = 1)
-        api.events = events
-        var ready = false
-        api.cover = { coverOf(recommended = 45, ready = ready) }
-        show()
-        rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_building_title)).performScrollTo().assertIsDisplayed()
-
-        ready = true
-        events.tryEmit(GenerationEvent(status = "completed", step = "createPlan"))
-        rule.mainClock.advanceTimeBy(500)
-
-        rule
-            .onNode(hasAppText(R.string.plan_time_suggest_exam, formatMinutes(45, appLocale()), null))
-            .performScrollTo()
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun aFirstTimeAskThatHangsOnThePlansWaitOffersToReconnect() {
-        api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08", planReady = false) }
-        api.generationId = { "run-1" }
-        api.cover = { coverOf(recommended = 45) }
-        api.coverGateAfter = 0
-        api.coverGate = CompletableDeferred()
-        show()
-
-        rule.mainClock.advanceTimeBy(46_000)
-        rule.onNodeWithText(appString(R.string.generation_reconnect)).performScrollTo().performClick()
-        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertDoesNotExist()
-
-        api.coverGate?.complete(Unit)
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithText(appString(R.string.onboarding_schedule_title)).assertIsDisplayed()
-    }
-
-    @Test
-    fun aShorterTimeOnADatedGoalAsksNothingAndOffersTheSuggestion() {
-        api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-        api.cover = { coverOf(recommended = 45) }
-        var reads = 0
-        api.advice = {
-            reads++
-            adviceOf(0.6)
-        }
-        show()
-        pickTime(from = formatMinutes(45, appLocale()), to = formatMinutes(15, appLocale()))
-        rule.waitForIdle()
-
-        rule
-            .onNode(hasAppText(R.string.plan_time_suggest_exam, formatMinutes(45, appLocale()), null))
-            .performScrollTo()
-            .assertIsDisplayed()
-        rule
-            .onNodeWithText(
-                appString(R.string.plan_use_suggested_time, formatMinutes(45, appLocale())),
-            ).performScrollTo()
-            .assertIsDisplayed()
-        assertEquals(0, reads)
-    }
-
-    @Test
-    fun theFinishStopsAskingAfterItsLoadAndThreeFailedPollsAndTryAgainAsksAgain() {
-        api.setup = { setupView(listOf("schedule", "plan")) }
-        var reads = 0
-        api.advice = {
-            reads++
-            throw ApiException(ApiError.Unavailable)
-        }
-        show()
-
-        rule.waitForIdle()
-        repeat(3) {
-            rule.mainClock.advanceTimeBy(3_000)
-            rule.waitForIdle()
-        }
-        rule.runOnIdle { assertEquals(4, reads) }
-        rule.onNodeWithText(appString(R.string.plan_time_finish_failed)).performScrollTo().assertIsDisplayed()
-
-        api.advice = { adviceOf(null, endDate = kotlinx.datetime.LocalDate(2027, 3, 15), targetDate = null) }
-        rule.onNodeWithText(appString(R.string.generation_try_again)).performScrollTo().performClick()
-        rule.waitForIdle()
-
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_estimated_finish)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -494,6 +271,3 @@ class GoalSetupFlowTest {
         rule.waitUntil(5_000) { moved.value == null }
     }
 }
-
-/** A weekday as the screen names it, in the locale the test runs in. */
-private fun weekday(day: DayOfWeek): String = weekdayNames(appLocale()).full.getValue(day)

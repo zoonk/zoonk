@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { getSkillArea } from "../../../plans/planner/graph-areas";
-import { type PlanGraph } from "../../../plans/planner/plan-state";
+import { getSkillArea } from "../../../plans/path/graph-areas";
+import { type PlanGraph } from "../../../plans/path/plan-state";
 import { loadListeningExam } from "../../listening/listening-exam";
 import { getListeningSkillIds } from "../../listening/listening-skills";
 import { listAreaSections } from "../exam-parts";

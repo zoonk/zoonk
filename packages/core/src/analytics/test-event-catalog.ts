@@ -7,7 +7,7 @@ export type TestEventContext = {
   parts: number | null;
   questions: number | null;
   surface: "onboarding" | "plan";
-  test: "course" | "focus" | "language" | "level_test_out";
+  test: "chapter_test_out" | "course" | "focus" | "language" | "level_test_out";
 };
 
 type TestRow =
@@ -18,7 +18,8 @@ type TestRow =
   | "quick"
   | "test_out"
   | "whole_course";
-export type TestEnd =
+
+type TestEnd =
   | "audio_deferred"
   | "check_missed"
   | "check_passed"

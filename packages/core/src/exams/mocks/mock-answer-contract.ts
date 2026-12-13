@@ -1,6 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "../essays/essay-contract";
+import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "../essays/essay-limits";
 
 const MAX_PICKS = 8;
 const MAX_EDIT_ORDER = 2_147_483_647;

@@ -5,8 +5,8 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { getGoalPlan } from "./get-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { getGoalPath } from "./get-goal-plan";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -18,14 +18,12 @@ async function setup() {
   });
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 5,
-    settings: { startDate: "2020-09-28" },
     targetDate: new Date("2020-10-02T00:00:00Z"),
     userId: user.id,
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   return { goal, user };
 }
 
@@ -45,23 +43,15 @@ describe("the plan read", () => {
     vi.useRealTimers();
   });
 
-  it("reads the exact plan the API and the screens show, with no searched time", async () => {
+  it("reads the exact plan the API and the screens show, with the whole teaching path", async () => {
     const { goal, user } = await setup();
     vi.mocked(cacheTag).mockClear();
-    const full = await getGoalPlan(goal.id);
+    const full = await getGoalPath(goal.id);
     const fullTags = vi.mocked(cacheTag).mock.calls;
 
     expect(full.status).toBe("ready");
 
-    if (full.status !== "ready" || !full.plan.feasibility) {
-      throw new Error("Expected the plan with deadline feasibility");
-    }
-
-    expect(full.plan.feasibility.coreFits).toBe(false);
-
-    for (const field of ["recommendedMinutes", "fittingDate"]) {
-      expect(full.plan.feasibility).not.toHaveProperty(field);
-    }
+    expect(full).toMatchObject({ plan: { examDate: null, numbers: { total: 36 } } });
 
     expect(fullTags.flat()).toStrictEqual(
       expect.arrayContaining([getGoalsCacheTag(user.id), getLearnerModelCacheTag(user.id)]),
@@ -73,11 +63,11 @@ describe("the plan read", () => {
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "notFound" });
-    await expect(getGoalPlan(crypto.randomUUID())).resolves.toStrictEqual({ status: "notFound" });
+    await expect(getGoalPath(goal.id)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(getGoalPath(crypto.randomUUID())).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
 
-    await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(getGoalPath(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
   });
 });

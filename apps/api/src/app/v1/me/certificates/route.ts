@@ -16,4 +16,4 @@ async function listCertificates() {
   });
 }
 
-export const GET = withApiErrorBoundary(listCertificates);
+export const GET = withApiErrorBoundary("/v1/me/certificates", listCertificates);

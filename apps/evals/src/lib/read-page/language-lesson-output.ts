@@ -1,9 +1,11 @@
 import { languageName } from "@/lib/comparisons/labels";
+import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
+import { toStoredGrammarTip } from "@zoonk/core/library/language/_utils/grammar-tip";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { type Html, html } from "./html";
 import { type CaseHeader, type OutputRenderer, type Section } from "./output-renderer";
-import { richLine, richText } from "./rich-text";
+import { richLine } from "./rich-text";
 
 type LanguageInput = {
   knownWords?: string[];
@@ -50,8 +52,25 @@ function sentences(lesson: Lesson): Html {
 }
 
 function tip(lesson: Lesson): Html {
+  const { steps } = toStoredGrammarTip({ language: "und", tip: lesson.tip });
+
   return html`<h4>${lesson.tip.title}</h4>
-    ${richText(lesson.tip.text)}${lesson.tip.examples.map((example) => html`<p><b>${example.sentence}</b> · ${example.translation}</p>`)}`;
+    <ol>
+      ${steps.map(
+        (step) =>
+          html`<li>
+            <p>${step.text}</p>
+            ${step.mistake && html`<p>✗ <s>${step.mistake}</s></p>`}
+            <p>
+              <b
+                >${step.parts.map((part) => (part.mark ? html`<u>${part.text}</u>` : part.text))}</b
+              >
+            </p>
+            ${step.romanization && html`<p class="meta">${step.romanization}</p>`}
+            ${step.translation && html`<p class="meta">${step.translation}</p>`}
+          </li>`,
+      )}
+    </ol>`;
 }
 
 function practice(lesson: Lesson): Html {
@@ -174,7 +193,13 @@ function sections({
   output: string;
 }): Section[] {
   const { knownWords = [], learnerLanguage, targetLanguage } = input as LanguageInput;
-  const content = JSON.parse(output) as Lesson;
+  const content = parseSavedLanguageLesson(output);
+
+  if (!content) {
+    return [
+      section("dropped", "Dropped", html`<p class="rejected">The output isn't a lesson.</p>`),
+    ];
+  }
 
   const cleaned = cleanWrittenLanguageLesson({
     content,
@@ -187,8 +212,8 @@ function sections({
         "dropped",
         "Dropped",
         html`<p class="rejected">
-          Production would drop this lesson: too few usable words or sentences are left after
-          cleanup.
+          Production would drop this lesson: too few usable words or sentences, or no usable grammar
+          tip step, are left after cleanup.
         </p>`,
       ),
       ...lessonSections(content),

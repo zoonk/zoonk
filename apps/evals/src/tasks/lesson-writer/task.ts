@@ -4,8 +4,7 @@ import {
   type WriteLessonDraftParams,
   writeLessonDraft,
 } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { readCriteria } from "../plain-language-criterion";
-import { LESSON_WRITER_SCORE_CATEGORIES } from "./score-categories";
+import { LESSON_WRITER_CRITERIA } from "./criteria";
 import { checkLessonWriterOutput, scoreLessonWriter } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -18,7 +17,7 @@ export const lessonWriterTask: Task<
   LessonWriterOutput
 > = {
   codeChecks: checkLessonWriterOutput,
-  criteria: readCriteria(LESSON_WRITER_SCORE_CATEGORIES),
+  criteria: LESSON_WRITER_CRITERIA,
   description:
     "Write a lesson from its spec: a hook, the idea in small screens, checks with a reason per option, worked examples, calculations as data, planned activities, an application and the summary card",
   generate: (input) => writeLessonDraft({ ...input, country: input.country ?? null }),
@@ -46,6 +45,5 @@ export const lessonWriterTask: Task<
   },
   requiresAnswerKeyCheck: true,
   score: scoreLessonWriter,
-  scoreCategories: LESSON_WRITER_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

@@ -42,10 +42,33 @@ struct CodeTracerFields: Decodable, Sendable {
   }
 
   let code: String
+  private let input: [String]?
   let language: String
   let pauses: [Pause]
   let trace: [Step]
   let watch: [String]
+
+  /// The lines the program reads, one per typed line; most programs read none.
+  var inputLines: [String] { input ?? [] }
+
+  /// The input lines the step's own line reads, after the ones read before it.
+  func inputRead(at step: Int) -> Range<Int> {
+    guard step >= 0, trace.indices.contains(step) else {
+      return 0..<0
+    }
+
+    let reads = ProgramInput.readByStep(
+      code: code, language: language, lines: trace.prefix(step + 1).map(\.line))
+    let count = inputLines.count
+    let before = min(step > 0 ? reads[step - 1] : 0, count)
+    return before..<max(before, min(reads[step], count))
+  }
+
+  /// Where stepping starts: before the first line when that line asks a question or reads input,
+  /// so the learner sees it run.
+  var firstStep: Int {
+    pauses.contains { $0.step == 0 } || !inputRead(at: 0).isEmpty ? -1 : 0
+  }
 
   /// Pause position to the option equal to the traced value, as core's `expected`.
   var expectedPairs: [String: String] {
@@ -111,17 +134,16 @@ private struct CodeTracerCanvas: View {
   init(context: ActivityCanvasContext, fields: CodeTracerFields) {
     self.context = context
     self.fields = fields
-    // Before the first line when the learner must predict it; a checked trace opened again shows how it ended.
+    // A checked trace opened again shows how it ended.
     let isChecked = if case .checked = context.phase { true } else { false }
-    let opening =
-      isChecked ? fields.trace.count - 1 : fields.pauses.contains { $0.step == 0 } ? -1 : 0
+    let opening = isChecked ? fields.trace.count - 1 : fields.firstStep
     _step = ActivityState(wrappedValue: opening, "step")
     _furthest = ActivityState(wrappedValue: opening, "furthest")
     _predictions = ActivityState(wrappedValue: context.answer?.pairs ?? [:], "predictions")
   }
 
   private var start: Int {
-    fields.pauses.contains { $0.step == 0 } ? -1 : 0
+    fields.firstStep
   }
 
   private var lastStep: Int {
@@ -173,6 +195,10 @@ private struct CodeTracerCanvas: View {
           current: step >= 0 && fields.trace.indices.contains(step) ? fields.trace[step].line : nil)
       } label: {
         controls
+      }
+
+      if !fields.inputLines.isEmpty {
+        ProgramInputLines(lines: fields.inputLines, readNow: fields.inputRead(at: step))
       }
 
       if let upcoming {
@@ -246,7 +272,7 @@ private struct CodeTracerCanvas: View {
   private var controls: some View {
     HStack {
       position
-        .typeStyle(.meta.weight(.medium).monospaced())
+        .typeStyle(.meta.weight(.medium))
         .foregroundStyle(.mutedForeground)
 
       Spacer()
@@ -361,15 +387,24 @@ private struct CodeTracerCanvas: View {
     step = next
     furthest = max(furthest, next)
     let line = fields.trace.indices.contains(next) ? fields.trace[next].line : nil
-    announcePolitely(
+    let position =
       line.map {
         String(
           localized: "Step \(next + 1) of \(lastStep + 1). Line \($0) ran.",
           table: "ActivitiesCode",
           locale: .appLanguage, comment: "VoiceOver: where a code trace is after a step")
       }
-        ?? String(
-          localized: "Before the first line", table: "ActivitiesCode"))
+      ?? String(
+        localized: "Before the first line", table: "ActivitiesCode")
+    let input = fields.inputLines.count
+    let read =
+      input == 0
+      ? nil
+      : String(
+        localized: "\(fields.inputRead(at: next).upperBound) of \(input) input lines read.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "VoiceOver: how many of its input lines a traced program has read so far")
+    announcePolitely([position, read].compactMap { $0 }.joined(separator: " "))
   }
 }
 

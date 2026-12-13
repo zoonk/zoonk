@@ -45,7 +45,6 @@ class LessonActivationTest {
 
     @get:Rule val folder = TemporaryFolder()
 
-    private val opening = """{"target":{"kind":"block","blockId":"00000000-0000-0000-0000-000000000001"}}"""
     private val lesson = playable(listOf(explanationStep("first"), explanationStep("next")))
     private val api = FakeLessonPlayerApi(LessonLoad.Ready(lesson))
 
@@ -60,7 +59,6 @@ class LessonActivationTest {
                 lessonId = LESSON_ID,
                 studySessionId = null,
                 firstAnswer = null,
-                opening = opening,
                 tapped = false,
                 store = LessonPlayerStore(api, cache),
                 cache = cache,
@@ -100,14 +98,14 @@ class LessonActivationTest {
         show()
         rule.onNodeWithTag("activation").performTouchInput { swipeDown(startY = 30f, endY = 300f) }
         rule.waitForIdle()
-        org.junit.Assert.assertTrue("a drag must not start a run", api.startOpenings.isEmpty())
+        org.junit.Assert.assertTrue("a drag must not start a run", api.startRunIds.isEmpty())
     }
 
     @Test fun draggingUpFromBelowNextDoesNotStartTheRun() {
         show()
         rule.onNodeWithTag("activation").performTouchInput { swipeUp(startY = bottom - 4f, endY = bottom - 120f) }
         rule.waitForIdle()
-        org.junit.Assert.assertTrue("a drag must not start a run", api.startOpenings.isEmpty())
+        org.junit.Assert.assertTrue("a drag must not start a run", api.startRunIds.isEmpty())
     }
 
     @Test fun aTapStartsTheRunOnce() {
@@ -116,6 +114,6 @@ class LessonActivationTest {
             click(center)
         }
         rule.waitForIdle()
-        org.junit.Assert.assertEquals(1, api.startOpenings.size)
+        org.junit.Assert.assertEquals(1, api.startRunIds.size)
     }
 }

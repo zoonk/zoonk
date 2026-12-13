@@ -1,12 +1,10 @@
 package com.zoonk.android.feature.settings
 
-import android.graphics.Bitmap
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,16 +14,13 @@ import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
-import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.launch
-import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -46,17 +41,6 @@ class RemindersScreenshots {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val folder = System.getProperty("zoonk.shots").orEmpty()
-
-    @Test
-    fun studyDaysOpensThePlan() {
-        lateinit var navigator: AppNavigator
-        show { navigator = it }
-
-        compose.onNode(hasAppText(R.string.reminders_study_days_open, null)).tapForRender()
-        compose.waitForIdle()
-
-        assertEquals(AppTab.Plan, navigator.selectedTab)
-    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

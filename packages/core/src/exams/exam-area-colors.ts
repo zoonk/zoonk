@@ -2,8 +2,8 @@ import { hashSeed } from "@zoonk/utils/seeded-random";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type ExamStructure } from "../library/exams/blueprint-contract";
-import { getSkillArea } from "../plans/planner/graph-areas";
-import { type PlanGraph } from "../plans/planner/plan-state";
+import { getSkillArea } from "../plans/path/graph-areas";
+import { type PlanGraph } from "../plans/path/plan-state";
 import { matchAreasToSubjects } from "./_utils/match-areas";
 
 const AREA_COLOR_KEYS = [

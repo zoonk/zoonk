@@ -32,6 +32,29 @@ struct LearnerAllowance: Decodable, Equatable, Sendable {
 
     return (Allowance(left: remaining, total: total), item.reachedCap(tier: .free))
   }
+
+  /// Main's `withSpent`: the allowance once `count` more of a kind are used, before the server's
+  /// next read counts them.
+  func spending(_ count: Int, of kind: String) -> LearnerAllowance {
+    guard count > 0 else {
+      return self
+    }
+
+    return LearnerAllowance(
+      tier: tier,
+      items: items.map { item in
+        guard item.kind == kind else {
+          return item
+        }
+
+        return Item(
+          kind: item.kind, remaining: item.remaining.map { max(0, $0 - count) },
+          dailyLimit: item.dailyLimit, rollingLimit: item.rollingLimit,
+          totalLimit: item.totalLimit, usedToday: item.usedToday + count,
+          usedLast30Days: item.usedLast30Days + count, usedTotal: item.usedTotal + count,
+          availableAt: item.availableAt)
+      })
+  }
 }
 
 extension LearnerAllowance.Item {

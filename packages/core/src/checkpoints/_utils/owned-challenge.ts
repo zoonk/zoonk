@@ -14,13 +14,10 @@ import {
   type LearnerExamBlueprint,
   toLearnerBlueprint,
 } from "../../library/exams/words/learner-exam";
-import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
 import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { getSession } from "../../users/get-session";
-import { isWeeklyCall } from "./weekly-call";
-import { readSavedWeeklyFormat } from "./weekly-conversation";
 
-const CHALLENGE_KINDS: PlanItem["kind"][] = ["boss", "checkpoint", "mock"];
+const CHALLENGE_KINDS: PlanItem["kind"][] = ["boss", "checkpoint"];
 
 export type OwnedChallenge = {
   goal: Goal & { examBlueprint: LearnerExamBlueprint | null };
@@ -100,31 +97,10 @@ export async function findOwnedChallenge({
   };
 }
 
-/** A weekly challenge is what its saved block was built as; with no block yet, what today's build would decide. */
-export async function isChallengeCall({
-  block,
-  challenge,
-}: {
-  block: Pick<StudySessionBlock, "kind" | "payload" | "status"> | null | undefined;
-  challenge: Pick<OwnedChallenge, "goal" | "item" | "userId">;
-}): Promise<boolean> {
-  const { goal, item, userId } = challenge;
-
-  if (item.kind !== "checkpoint") {
-    return goal.kind === "language" && item.kind === "boss";
-  }
-
-  if (!block) {
-    if (readUnitCallFact(item.facts)) {
-      return true;
-    }
-
-    const activity = getWeeklyActivity(item);
-    return activity ? activity === "conversation" : isWeeklyCall({ goal, userId });
-  }
-
-  const saved = await readSavedWeeklyFormat({ block, goal });
-  return saved.call;
+export function isChallengeCall({ goal, item }: Pick<OwnedChallenge, "goal" | "item">): boolean {
+  return item.kind === "checkpoint"
+    ? Boolean(readUnitCallFact(item.facts))
+    : goal.kind === "language";
 }
 
 export type ChallengeBlock = StudySessionBlock & { session: StudySession };
@@ -137,21 +113,13 @@ export function findChallengeBlock({
 }): Promise<ChallengeBlock | null> {
   return prisma.studySessionBlock.findFirst({
     include: { session: true },
-    orderBy: { createdAt: "desc" },
+    // Two blocks made in the same instant are told apart by their ids, which follow time too.
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     where: {
       kind: "checkpoint",
       payload: { equals: challenge.item.id, path: ["planItemId"] },
       session: { goalId: challenge.goal.id, userId: challenge.userId },
+      status: { in: ["active", "completed"] },
     },
   });
-}
-
-export function getTodayBlock({
-  block,
-  today,
-}: {
-  block: ChallengeBlock | null;
-  today: Date;
-}): ChallengeBlock | null {
-  return block?.session.localDate.getTime() === today.getTime() ? block : null;
 }

@@ -20,4 +20,7 @@ async function listPronunciationReviews(
   return NextResponse.json(result.reviews);
 }
 
-export const GET = withApiErrorBoundary(listPronunciationReviews);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/pronunciation-reviews",
+  listPronunciationReviews,
+);

@@ -214,12 +214,12 @@ struct LessonStageView: View {
                   if offersHelp {
                     LessonScreenHelp(store: store)
                   }
+
+                  if spread == nil {
+                    LessonStepNotes(step: step, store: store, isChecked: isChecked)
+                  }
                 }
                 .id(Self.turnId)
-
-                if spread == nil {
-                  LessonStepNotes(step: step, store: store, isChecked: isChecked)
-                }
               }
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
@@ -336,11 +336,6 @@ struct LessonStageView: View {
       .onChange(of: prompt, initial: true) { _, shown in
         store.promptAudio.enter(prompt: shown.url, audio: audio)
       }
-      .task(id: step.id) {
-        if step.hasExampleLineSlot {
-          await store.loadExampleLine(stepId: step.id)
-        }
-      }
       .slowCheck(state.phase == .checking, isSlow: $isCheckSlow)
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
       .scrollDismissesKeyboard(.interactively)
@@ -396,7 +391,9 @@ private struct LessonStepNotes: View {
   let isChecked: Bool
 
   var body: some View {
-    LessonExampleLine(line: store.exampleLines[step.id])
+    if let slot = step.exampleLineSlot {
+      LessonExampleLine(everyday: slot.line, own: store.exampleLines[step.id])
+    }
 
     if let citation = step.citation, !(isChecked && !step.isLanguageStep) {
       LessonCitationView(citation: citation)
@@ -529,7 +526,7 @@ struct LessonActionBar: View {
         store.tryAgain()
       }
     } label: {
-      Text(primary.title)
+      TaskActionLabel(title: primary.title)
     }
     .disabled(primary.isDisabled)
     .keyboardShortcut(.defaultAction)
@@ -539,7 +536,7 @@ struct LessonActionBar: View {
   private var askButton: some View {
     let offers = store.showsStruggleOffer
 
-    return Button {
+    return TutorAskControl(offers: offers) {
       // Beside the lesson, Ask also closes the panel, as an inspector's button does; elsewhere it
       // opens it, including one left open beside the lesson before iPhone Duo closed.
       if isInExplain {
@@ -549,8 +546,6 @@ struct LessonActionBar: View {
       } else {
         store.ask(suggestionId: offers ? "simpler" : nil)
       }
-    } label: {
-      TutorAskLabel(offers: offers)
     }
     .tutorAskIcon()
     .overlay(alignment: .topTrailing) {
@@ -559,6 +554,7 @@ struct LessonActionBar: View {
           .fill(Color(.foreground))
           .frame(width: 8, height: 8)
           .padding(4)
+          .allowsHitTesting(false)
           .accessibilityHidden(true)
       }
     }

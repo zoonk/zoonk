@@ -37,15 +37,9 @@ function getAuthErrorRedirect(request: NextRequest): string {
   return `/login?${params.toString()}`;
 }
 
+/** Back to login with its notice: Zoonk's login waits for a press there, so a failing login can't loop. */
 function authFailure(request: NextRequest): Response {
-  if (request.nextUrl.searchParams.get("error") !== "auth") {
-    return redirectTo(getAuthErrorRedirect(request));
-  }
-
-  return new Response(null, {
-    headers: { "Cache-Control": "no-store", "set-cookie": getExpiredLoginStateCookie() },
-    status: 401,
-  });
+  return redirectTo(getAuthErrorRedirect(request));
 }
 
 function isValidLoginState({

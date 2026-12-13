@@ -4,15 +4,18 @@ import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
-import { type ImageScene, imageSceneSchema, normalizeImageScene } from "./image-scene-schema";
-import systemPrompt from "./image-scene.prompt.md";
+import { selectPromptVariants } from "../_utils/prompt-variants";
+import { type ImageScene, imageSceneAnswerSchema, normalizeImageScene } from "./image-scene-schema";
+import promptTemplate from "./image-scene.prompt.md";
 
 /**
  * The scene decides whether the picture teaches, and costs little next to the image itself. On 18
  * cases (11 Nov 2026), Muse Ember scored 9.62 at 3.9 s p50 for $1.17/1k and Gemini 3.8 Flash 9.60
  * at 6.5 s for $3.34/1k; a blind Claude read split them 6 wins each with 6 ties.
+ * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: 9.39 against 9.44 on 20 cases at 7.7 s against
+ * 10.5 s p50 for $0.95 against $1.09/1k at list price.
  */
-const defaultModel = "meta/muse-ember";
+const defaultModel = "meta/muse-ember-1.1";
 const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6-luna"] as const;
 
 export type ImageSceneInput = {
@@ -35,15 +38,20 @@ export type ImageSceneParams = ImageSceneInput & {
 };
 
 function buildUserPrompt(input: ImageSceneInput): string {
-  return `
-    LANGUAGE: ${getLanguageName({ targetLanguage: input.language, userLanguage: "en" })}
-    TEXT_ALLOWED: ${input.textAllowed ? "yes" : "no"}
-    REQUEST: ${input.request}
-    ALT: ${input.alt || "none"}
-    SCREEN_TEXT: ${input.screenText || "none"}
-    CONTEXT: ${input.context || "none"}
-    FINDINGS: ${input.findings?.length ? input.findings.join("; ") : "none"}
-  `;
+  const lines = [
+    input.textAllowed &&
+      `LANGUAGE: ${getLanguageName({ targetLanguage: input.language, userLanguage: "en" })}`,
+    `REQUEST: ${input.request}`,
+    `ALT: ${input.alt || "none"}`,
+    `SCREEN_TEXT: ${input.screenText || "none"}`,
+    `CONTEXT: ${input.context || "none"}`,
+    `FINDINGS: ${input.findings?.length ? input.findings.join("; ") : "none"}`,
+  ];
+
+  return `\n${lines
+    .filter(Boolean)
+    .map((line) => `    ${line}`)
+    .join("\n")}\n  `;
 }
 
 /** Code enforces the scene's limits, so the style never depends on the model obeying. */
@@ -54,6 +62,11 @@ export async function generateImageScene({
   useFallback = true,
   ...input
 }: ImageSceneParams) {
+  const systemPrompt = selectPromptVariants({
+    template: promptTemplate,
+    variants: { text: input.textAllowed },
+  });
+
   const userPrompt = buildUserPrompt(input);
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
 
@@ -63,7 +76,7 @@ export async function generateImageScene({
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: imageSceneSchema }),
+        output: Output.object({ schema: imageSceneAnswerSchema(input.textAllowed) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -73,10 +86,7 @@ export async function generateImageScene({
     task: "image-scene",
   });
 
-  const data: ImageScene = normalizeImageScene({
-    scene: result.output,
-    textAllowed: input.textAllowed,
-  });
+  const data: ImageScene = normalizeImageScene(result.output);
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

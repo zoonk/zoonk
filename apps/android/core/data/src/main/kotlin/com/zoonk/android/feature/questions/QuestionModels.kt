@@ -50,8 +50,6 @@ data class Question(
     val citation: Citation? = null,
     /** A real past exam question, shown with its source before it's answered. */
     val quoted: Boolean = false,
-    /** Fine-tunes where the plan starts and is never saved as a mistake. */
-    val placement: Boolean = false,
     val drill: Drill? = null,
     val mistakeId: String? = null,
     /** A drilled mistake's order of options, sent back with its answer so it's graded as shown. */
@@ -285,8 +283,6 @@ data class AnswerFeedback(
     val requiresLaterDay: Boolean = false,
     val savedToNotebook: Boolean = false,
     val transcript: List<TranscriptLine>? = null,
-    /** A few misses in a row: the runner suggests a break. */
-    val pauseSuggested: Boolean = false,
 ) {
     @Serializable
     data class Hyperdrive(

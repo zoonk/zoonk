@@ -3,6 +3,10 @@ import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get-playable-library-lesson";
+import {
+  MAX_LESSON_DRAFTS,
+  parseHeldBackDrafts,
+} from "@zoonk/core/library/generation/held-back-drafts";
 import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -19,6 +23,7 @@ import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
+import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { type LessonCheckInput, lessonCheckWorkflow } from "./lesson-check-workflow";
 import { checkPublishedLessonStep, citePublishedLessonStep } from "./steps/lesson-check-steps";
@@ -216,7 +221,7 @@ describe(lessonCheckWorkflow, () => {
       status: "republished",
     });
 
-    expect(seen).toStrictEqual([false, false, false]);
+    expect(seen).toStrictEqual([false, false, false, false]);
     await expect(learnersGetTheFix(lesson.id)).resolves.toBe(true);
 
     const current = await prisma.step.findMany({
@@ -230,7 +235,11 @@ describe(lessonCheckWorkflow, () => {
       text: expect.stringContaining("A vaccine never gives you the disease."),
     });
 
-    expect(start).toHaveBeenCalledTimes(2);
+    expect(start).toHaveBeenCalledTimes(3);
+
+    expect(start).toHaveBeenCalledWith(lessonClipsWorkflow, [{ lessonId: lesson.id }], {
+      hook: { token: getLessonClipsToken(lesson.id) },
+    });
 
     expect(start).toHaveBeenCalledWith(lessonImagesWorkflow, [
       { analytics: { contentScope: "shared" }, lessonId: lesson.id },
@@ -342,7 +351,7 @@ describe(lessonCheckWorkflow, () => {
     ).resolves.toStrictEqual({ cited: 0, status: "republished" });
   });
 
-  it("drafts a version no fix put right afresh, and takes a wrong one out of play when no draft passes", async () => {
+  it("drafts a version no fix put right afresh, and takes a wrong one out of play with what held each draft back when no draft passes", async () => {
     const { input, item, lesson } = await publishedLesson();
     vi.mocked(checkLessonQuality).mockResolvedValue(wrong);
 
@@ -370,6 +379,12 @@ describe(lessonCheckWorkflow, () => {
     ]);
 
     expect(stored).toMatchObject({ contentStatus: "failed", setAsideAt: expect.any(Date) });
+    expect(parseHeldBackDrafts(stored.heldBackDrafts)).toHaveLength(MAX_LESSON_DRAFTS);
+
+    expect(stored.heldBackDrafts).not.toContainEqual(
+      expect.objectContaining({ repairBase: expect.anything() }),
+    );
+
     expect(planItem.status).toBe("skipped");
     expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
   });

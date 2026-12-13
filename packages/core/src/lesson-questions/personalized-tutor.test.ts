@@ -75,10 +75,7 @@ describe("personal tutor inputs", () => {
       startTutorAnswer(claimed.claim);
       const generate = task === "goal" ? streamGoalTutorAnswer : streamLessonQuestionAnswer;
 
-      const variants =
-        task === "goal"
-          ? [...NEEDS, "dyscalculia", "other"]
-          : ["stepByStep", "plainWords", "dyscalculia", "other"];
+      const variants = ["stepByStep", "plainWords", "dyscalculia", "other"];
 
       expect(generate).toHaveBeenCalledWith(
         expect.objectContaining({

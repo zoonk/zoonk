@@ -40,6 +40,7 @@
 ## Feature names and states
 
 - “Buddy”: “Binôme”, the partner students pair up with; “your buddy”: “ton binôme”; “study buddy”: “binôme d’étude”; “AI study buddy”: “binôme d’étude IA”. Never “compagnon”, which reads as a romantic partner
+- “personal tutor” (what marketing pages call the buddy): “tuteur personnel”
 - a “conversation” with the buddy (a written chat on the buddy page): “discussion” (“Nouvelle discussion”, “Discussions”), never “conversation”, which is the speaking practice
 - Mission names (missions list, first steps): infinitive: “Terminer ta première leçon”; “Practice” / “Review”: “S’entraîner” / “Réviser”
 - “essay”: “rédaction”, not “dissertation”
@@ -53,7 +54,6 @@
 - “the Trickster”: “le Farceur”
 - “Broken” / “Held” (shield): “Brisé” / “A tenu”
 - “Phase challenge”: “Défi de la phase”, not “contrôle”, “bilan”, or “étape”
-- “Weekly challenge”: “Défi hebdomadaire”
 - “Mock exam”, including speaking mocks: “Examen blanc”, not “simulation”
 - “Logbook”: “Journal de bord”
 - “Fading” (needs review): “À revoir”
@@ -64,13 +64,7 @@
 ## Plan terminology
 
 - “Finished”: “Terminé”
-- “Up to date” (a plan's state): “À jour”
-- “Date passed”, “Exam date passed” (formerly “Past date”): “Date passée”, not “Clos” or “Expiré”
-- “Needs adjusting”: “À ajuster”
-- “Too tight”: “Trop serré”
-- “left out”: “laissé de côté”, not “passé” or “sauté”
 - “Skip” (the learner's choice) and “skipped” (a test showed it's known): “sauter” / “sauté”, never “passer” or “passé”
-- “Time a day” as a label or a setting's name (how long the learner studies each day; formerly “Daily time”): “Durée quotidienne”, not “Temps par jour”
 
 ## Buddy names
 

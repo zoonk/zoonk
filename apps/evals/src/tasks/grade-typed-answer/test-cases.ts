@@ -164,6 +164,19 @@ export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInpu
     },
   },
   {
+    expected: {
+      corrections: ["who I should contact"],
+      isCorrect: false,
+      keyPoints: [true, true, true],
+    },
+    id: "pt-language-recruiter-embedded-question-order",
+    userInput: {
+      ...RECRUITER_MESSAGE,
+      answer:
+        "Hi! Could you tell me who should I contact about the requirements for my professional registration? Thank you.",
+    },
+  },
+  {
     expected: { isCorrect: false, keyPoints: [true, false, true] },
     id: "pt-language-recruiter-missing-registration",
     userInput: {

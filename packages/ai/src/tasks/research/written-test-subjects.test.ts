@@ -13,6 +13,7 @@ function section(name: string, kind: Section["kind"]): Section {
     day: null,
     kind,
     minutes: 210,
+    modules: null,
     name,
     navigation: null,
     passages: [{ document: 1, passage: DURATION }],
@@ -28,6 +29,7 @@ function subject(name: string, group: string | null): Subject {
     group,
     matrix: [],
     name,
+    onlyFor: [],
     otherGroups: [],
     partOf: null,
     passages: [],
@@ -49,7 +51,13 @@ function reading({
   return {
     choiceGroups: [],
     dates: [],
-    edition: { passages: [], questionCount: null, timeZone: null, year: null },
+    edition: {
+      oneDatePerCandidate: false,
+      passages: [],
+      questionCount: null,
+      timeZone: null,
+      year: null,
+    },
     formats: [],
     mock: {
       adaptive: false,

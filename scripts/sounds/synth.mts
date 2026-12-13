@@ -417,7 +417,7 @@ function blockDc(samples: Float64Array): Float64Array {
 const WINDOW = Math.round(0.05 * RATE);
 
 /** The loudest 50 ms, as RMS: how loud a short sound feels. */
-export function loudness(samples: Float64Array): number {
+function loudness(samples: Float64Array): number {
   let loudest = 0;
   let sum = 0;
 
@@ -434,12 +434,12 @@ export function loudness(samples: Float64Array): number {
   return loudest;
 }
 
-export function peak(samples: Float64Array): number {
+function peak(samples: Float64Array): number {
   return samples.reduce((loudest, sample) => Math.max(loudest, Math.abs(sample)), 0);
 }
 
 /** Today's right-answer chime, as main's oscillators played it: the loudness every sound is set against. */
-export function referenceChime(): Float64Array {
+function referenceChime(): Float64Array {
   const notes = [659.25, 880];
   const noteSeconds = 0.12;
   const out = new Float64Array(Math.ceil((noteSeconds * (notes.length + 1) + 0.01) * RATE));

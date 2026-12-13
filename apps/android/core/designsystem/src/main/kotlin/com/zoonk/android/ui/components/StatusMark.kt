@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 
-enum class MarkStatus { Done, Next, Skipped, SkippedBlock, Todo }
+/** [Open] is a thing the learner ticks off themselves, not ticked yet, as main's checklist draws it. */
+enum class MarkStatus { Done, Next, Skipped, SkippedBlock, Todo, Open }
 
 /**
  * The learner's place is a dot with a halo, never a fill: a fill means done. Decorative unless
@@ -36,10 +37,11 @@ fun StatusMark(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
 ) {
-    val box = markSize()
+    val box = if (LocalMarkEdge.current == null) markSize() else rowMarkSize()
     val tertiary = MaterialTheme.colorScheme.tertiary
     val todo = MaterialTheme.colorScheme.onSurface.copy(alpha = TODO_ALPHA)
     val skipped = MaterialTheme.colorScheme.onSurfaceVariant
+    val open = MaterialTheme.colorScheme.onSurface.copy(alpha = OPEN_ALPHA)
 
     Box(
         modifier = modifier.size(box).markSemantics(contentDescription),
@@ -83,6 +85,13 @@ fun StatusMark(
                     drawCircle(todo, radius = size.minDimension * DOT_SHARE / 2)
                 }
             }
+
+            MarkStatus.Open -> {
+                Canvas(Modifier.size(box)) {
+                    val stroke = 1.5.dp.toPx()
+                    drawCircle(open, radius = (size.minDimension * OPEN_SHARE - stroke) / 2, style = Stroke(width = stroke))
+                }
+            }
         }
     }
 }
@@ -95,7 +104,7 @@ fun ProgressMark(
     contentDescription: String? = null,
 ) {
     Box(
-        modifier = modifier.size(markSize()).markSemantics(contentDescription),
+        modifier = modifier.size(if (LocalMarkEdge.current == null) markSize() else rowMarkSize()).markSemantics(contentDescription),
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator(
@@ -114,7 +123,7 @@ fun DoneMark(modifier: Modifier = Modifier) {
     Icon(
         painter = painterResource(R.drawable.ic_check),
         contentDescription = null,
-        modifier = modifier.size(markSize() * ICON_SHARE),
+        modifier = modifier.size(if (LocalMarkEdge.current == null) markSize() * ICON_SHARE else rowMarkSize()),
         tint = MaterialTheme.colorScheme.tertiary,
     )
 }
@@ -142,21 +151,12 @@ fun MarkIcon(
     size: Dp = MARK_ICON_SIZE,
     tint: Color = LocalContentColor.current,
 ) {
-    val shownSize = if (LocalMarkEdge.current != null) MARK_ICON_SIZE else size
+    val inRow = LocalMarkEdge.current != null
+    val glyph = if (inRow) modifier.centerGlyphInk(id) else modifier.glyphInk(id)
     Icon(
         painterResource(id),
         contentDescription = null,
-        modifier =
-            modifier
-                .then(
-                    if (LocalMarkEdge.current ==
-                        null
-                    ) {
-                        Modifier.glyphInk(id)
-                    } else {
-                        Modifier
-                    },
-                ).size(shownSize * glyphScale()),
+        modifier = glyph.size(if (inRow) rowMarkSize() else size * glyphScale()),
         tint = tint,
     )
 }
@@ -181,3 +181,7 @@ private const val HALO_ALPHA = 0.25f
 
 /** Faint in every scheme, so ahead never outshouts the learner's place. */
 private const val TODO_ALPHA = 0.2f
+
+/** Main's checklist ring: 10 of a 24 line, at 30% of the ink. */
+private const val OPEN_SHARE = 10 / 24f
+private const val OPEN_ALPHA = 0.3f

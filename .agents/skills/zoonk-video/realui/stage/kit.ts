@@ -276,25 +276,6 @@ export async function makePiece(world: HTMLElement, spec: PieceSpec): Promise<Pi
   return piece;
 }
 
-/** The box of an element's own digits, without its unit, relative to the piece. */
-export function digits(piece: Piece, node: Element): Rect {
-  const text = [...node.childNodes].find(
-    (child) => child.nodeType === 3 && child.textContent?.trim(),
-  );
-  if (!text) throw new Error(`no digits in ${node.textContent}`);
-  const range = piece.doc.createRange();
-  range.selectNodeContents(text);
-  const own = range.getBoundingClientRect();
-  const base = piece.rect(node);
-  const at = node.getBoundingClientRect();
-  return {
-    x: base.x + own.left - at.left,
-    y: base.y + own.top - at.top,
-    w: own.width,
-    h: own.height,
-  };
-}
-
 // ---- Easing -------------------------------------------------------------------------------------
 
 function bezier(x1: number, y1: number, x2: number, y2: number) {

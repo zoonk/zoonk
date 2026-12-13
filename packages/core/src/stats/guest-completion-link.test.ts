@@ -13,7 +13,7 @@ import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixtur
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { type AnsweredActivity, settleAnsweredActivity } from "./_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "./completion-energy";
-import { upsertDailyProgress } from "./daily-progress";
+import { creditActivity } from "./credit-activity";
 
 async function createLinkOwners() {
   const [account, guest] = await Promise.all([
@@ -152,21 +152,22 @@ describe("guest completion during account linking", () => {
           ready.resolve({ date: context.completionDate, pid: session?.pid ?? 0 });
           await write.promise;
 
-          await transaction.userProgress.update({
-            data: {
-              currentEnergy: context.currentEnergy + 1,
-              lastActiveAt: context.completedAt,
-              totalBrainPower: { increment: 7 },
-            },
-            where: { userId },
-          });
-
-          await upsertDailyProgress(transaction, {
-            clampedEnergy: context.currentEnergy + 1,
-            date: context.completionDate,
-            durationSeconds: 21,
-            finished: true,
-            score: { brainPower: 7, correctCount: 1, incorrectCount: 0 },
+          await creditActivity(transaction, {
+            lock: context,
+            rows: [
+              {
+                brainPower: 7,
+                contentIds: {},
+                correctAnswers: 1,
+                energyDelta: 1,
+                incorrectAnswers: 0,
+                kind: "questions",
+                seconds: 21,
+                startedAt: context.completedAt,
+                titleSnapshot: null,
+              },
+            ],
+            timeZone: "UTC",
             userId,
           });
         },

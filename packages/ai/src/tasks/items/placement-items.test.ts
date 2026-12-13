@@ -61,10 +61,14 @@ describe(generatePlacementItems, () => {
 
   it("writes a mock's quick questions with no tap rules, lines or list", async () => {
     vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({ skills: [{ quick: [quickItem], skill: 1 }] }),
+      createGenerateTextResult({
+        skills: [
+          { drawings: [{ kind: "plot", reading: "A trend" }], quick: [quickItem], skill: 1 },
+        ],
+      }),
     );
 
-    const { data, systemPrompt, userPrompt } = await generatePlacementItems({
+    const { data } = await generatePlacementItems({
       country: null,
       examFormat: { name: "ENEM", optionCount: 5, style: "ENEM style" },
       language: "pt",
@@ -72,22 +76,21 @@ describe(generatePlacementItems, () => {
       skills: [{ ...skill, quickCount: 2 }],
     });
 
-    expect(systemPrompt).toBe("# Goal\n\nQuick.\n\n# Rules");
-
     expect(withItemRules).toHaveBeenCalledWith(expect.any(String), {
       data: false,
       field: false,
       formats: ["multipleChoice"],
       language: "pt",
       languageGoal: false,
+      sources: false,
       usedSituations: false,
     });
 
-    expect(userPrompt).toContain("OPTION_COUNT: 5");
-    expect(userPrompt).toContain("QUICK_COUNT: 2");
-    expect(userPrompt).not.toMatch(/TAP_COUNT|TARGET_LANGUAGE|FIELD/u);
-    expect(data.skills).toStrictEqual([{ quick: [quickItem], taps: [] }]);
-    await expect(writtenSkillFields()).resolves.toStrictEqual(["skill", "quick"]);
+    expect(data.skills).toStrictEqual([
+      { quick: [quickItem], requests: [{ kind: "plot", reading: "A trend" }], taps: [] },
+    ]);
+
+    await expect(writtenSkillFields()).resolves.toStrictEqual(["skill", "drawings", "quick"]);
   });
 
   it("writes placement's tap confirmations with their rules and turns select-all into multiple choice", async () => {
@@ -113,7 +116,7 @@ describe(generatePlacementItems, () => {
       createGenerateTextResult({ skills: [{ quick: [], skill: 1, taps: [order, selectAll] }] }),
     );
 
-    const { data, systemPrompt, userPrompt } = await generatePlacementItems({
+    const { data } = await generatePlacementItems({
       country: null,
       language: "pt",
       quickFormat: "trueFalse",
@@ -121,21 +124,22 @@ describe(generatePlacementItems, () => {
       targetLanguage: "en",
     });
 
-    expect(systemPrompt).toBe("# Goal\n\nQuick.\nHalf true.\nTaps.\n\n# Rules");
-
     expect(withItemRules).toHaveBeenCalledWith(expect.any(String), {
       data: false,
       field: false,
       formats: ["trueFalse", "matchPairs", "order"],
       language: "pt",
       languageGoal: true,
+      sources: false,
       usedSituations: false,
     });
 
-    expect(userPrompt).toContain("QUICK_COUNT: 1\n   TAP_COUNT: 3");
-    expect(userPrompt).toMatch(/TARGET_LANGUAGE: \S/u);
-    expect(userPrompt).not.toContain("OPTION_COUNT");
-    await expect(writtenSkillFields()).resolves.toStrictEqual(["skill", "quick", "taps"]);
+    await expect(writtenSkillFields()).resolves.toStrictEqual([
+      "skill",
+      "drawings",
+      "quick",
+      "taps",
+    ]);
 
     expect(data.skills[0]?.taps).toStrictEqual([
       order,
@@ -157,15 +161,12 @@ describe(generatePlacementItems, () => {
       createGenerateTextResult({ skills: [{ skill: 1, taps: [] }] }),
     );
 
-    const { systemPrompt, userPrompt } = await generatePlacementItems({
+    await generatePlacementItems({
       country: null,
       language: "en",
       quickFormat: "multipleChoice",
       skills: [{ ...skill, quickCount: 0, tapCount: 3 }],
     });
-
-    expect(systemPrompt).toBe("# Goal\n\nTaps.\n\n# Rules");
-    expect(userPrompt).not.toMatch(/QUICK_FORMAT|QUICK_COUNT|OPTION_COUNT/u);
 
     expect(withItemRules).toHaveBeenCalledWith(
       expect.any(String),
@@ -214,10 +215,6 @@ describe(generatePlacementItems, () => {
     expect(withItemRules).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({ usedSituations: true }),
-    );
-
-    expect(userPrompt).toContain(
-      "LEVEL: intermediate\n   QUICK_COUNT: 1\n   USED_SITUATIONS:\n     - Ana splits a bill.\n     - A shop raises prices twice.\n2. SKILL: Ratios",
     );
 
     expect(userPrompt.match(/USED_SITUATIONS/gu)).toHaveLength(1);

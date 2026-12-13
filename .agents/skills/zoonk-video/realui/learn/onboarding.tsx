@@ -1,9 +1,5 @@
-// Onboarding screens after the goal box: placement question, daily time, understood card, plan reveal.
+// Onboarding screens after the goal box: understood card, placement question, plan reveal.
 import { type GoalView } from "@repo/packages/core/src/goals/goal-contract.ts";
-import {
-  type PlanTimeAdvice,
-  type PlanTimeToCover,
-} from "@repo/packages/core/src/plans/time-advice-contract.ts";
 import { type OnboardingStep } from "@repo/packages/core/src/view-models/onboarding/onboarding-contract.ts";
 import { StepDots } from "@repo/packages/learn/src/_components/step-dots.tsx";
 import { getSetupProgress } from "@repo/packages/learn/src/onboarding/_utils/setup-progress.ts";
@@ -15,11 +11,11 @@ import { PlanReceipt } from "@repo/packages/learn/src/onboarding/plan-receipt.ts
 import { StepsBarEnd } from "@repo/packages/learn/src/onboarding/start-over-menu.tsx";
 import { PlacementQuestionScreen } from "@repo/packages/learn/src/onboarding/steps/placement-question.tsx";
 import { PlanReveal } from "@repo/packages/learn/src/onboarding/steps/plan-reveal.tsx";
-import { ScheduleStep } from "@repo/packages/learn/src/onboarding/steps/schedule-step.tsx";
 import { UnderstoodScreen } from "@repo/packages/learn/src/onboarding/understood/understood-screen.tsx";
 import { type ReactNode, useEffect } from "react";
 import { OnboardingShell, S, actions, noop, type ViewProps } from "./common";
-import { ACTIONS as PLAN_ACTIONS, careerPlan, careerSyllabus } from "./plan";
+import { careerPlan } from "./plan";
+import { firstSet } from "./today";
 
 export const CAREER_ID = "goal-career";
 
@@ -28,12 +24,12 @@ export function careerGoal(lang: "en" | "pt", extra: Partial<GoalView> = {}): Go
   const c = S(lang).career;
 
   return {
+    audience: null,
     contentCountry: null,
     countryDependent: false,
     createdAt: "2026-11-03T15:00:00.000Z",
-    dailyMinutes: c.minutesPerDay,
     details: {
-      answered: ["purpose", "role", "targetDate", "level"],
+      answered: ["purpose", "role", "level"],
       purpose: "careerChange",
       targetPosition: c.title,
     },
@@ -50,12 +46,12 @@ export function careerGoal(lang: "en" | "pt", extra: Partial<GoalView> = {}): Go
     plan: null,
     primaryCourseId: null,
     prompt: c.goalText,
+    readingScript: null,
     regionChoices: [],
+    scriptChoices: [],
     status: "active",
-    studyDays: [1, 2, 3, 4, 5],
-    studyTime: null,
+    examDate: null,
     suggested: [],
-    targetDate: c.date,
     targetLanguage: null,
     targetRegion: null,
     timezone: "America/Sao_Paulo",
@@ -88,6 +84,7 @@ function StepsBar({
             <StepsBarEnd
               canSkipAll={false}
               disabled={false}
+              finishLater={{ busy: false, disabled: false, onPress: noop }}
               onSkipProfile={noop}
               onStartOver={noop}
               profile={false}
@@ -138,7 +135,7 @@ function DiagnosticView({ lang, state, q }: ViewProps) {
       <StepsBar
         current="placement"
         goal={careerGoal(lang)}
-        history={["level", "schedule", "buddy"]}
+        history={["level", "buddy"]}
         steps={["placement", "plan"]}
       >
         <PlacementQuestionScreen
@@ -165,83 +162,6 @@ function DiagnosticView({ lang, state, q }: ViewProps) {
   );
 }
 
-// ---- 4. schedule ----------------------------------------------------------------------------
-
-const EVERYTHING_MINUTES = 145;
-
-function timeToCover(lang: "en" | "pt"): PlanTimeToCover {
-  return {
-    fittingDate: null,
-    most: null,
-    pastDate: false,
-    readingNotice: false,
-    ready: true,
-    recommendedMinutes: EVERYTHING_MINUTES,
-    suggested: {
-      coveredShare: 1,
-      everyTopic: true,
-      kind: "everything",
-      minutes: EVERYTHING_MINUTES,
-      split: null,
-    },
-    targetDate: S(lang).career.date,
-    targetDateNamedMonth: false,
-  };
-}
-
-function timeAdvice(lang: "en" | "pt", minutes: number): PlanTimeAdvice {
-  return {
-    coveredShare: minutes >= EVERYTHING_MINUTES ? 1 : S(lang).career.coverage,
-    endDate: null,
-    focusSubjects: [],
-    fullCourseEndDate: null,
-    measure: "goal",
-    numbers: null,
-    readingNotice: false,
-    ready: true,
-    targetDate: S(lang).career.date,
-    targetDateNamedMonth: false,
-  };
-}
-
-function ScheduleView({ lang, state }: ViewProps) {
-  const goal = careerGoal(lang);
-  const picked = state === "after" ? EVERYTHING_MINUTES : S(lang).career.minutesPerDay;
-
-  return (
-    <OnboardingShell>
-      <StepsBar
-        current="schedule"
-        goal={goal}
-        history={["level"]}
-        steps={["schedule", "buddy", "placement", "plan"]}
-      >
-        <ScheduleStep
-          dated
-          draft={{ days: [1, 2, 3, 4, 5], picked, weekendOn: false, weekendPicked: null }}
-          findTimeToCover={async () => timeToCover(lang)}
-          firstLesson={null}
-          getTimeAdvice={async (week) => timeAdvice(lang, week.dailyMinutes)}
-          goal={goal}
-          languageAim={null}
-          lessonHref={(id) => `/learn/${id}`}
-          library={null}
-          onAnswer={noop}
-          onChangeAim={async () => true}
-          onChangeDate={noop}
-          pending={false}
-          planReadiness={{ readingNotice: false, ready: true }}
-          readWarmUp={async () => null}
-          recommendedMinutes={60}
-          run={null}
-          startsOnRecommended={false}
-          together={{ count: 1, place: 0 }}
-        />
-      </StepsBar>
-    </OnboardingShell>
-  );
-}
-
 // ---- 2. understood ---------------------------------------------------------------------------
 
 /** What the learner said they do today, read from story.career.goalText ("I work in sales today"). */
@@ -255,12 +175,13 @@ function UnderstoodView({ lang }: ViewProps) {
       <OnboardingFrame bar={{ onBack: noop }}>
         <UnderstoodScreen
           draft={{
+            callsRequirePlus: false,
             goals: [
               {
                 cutoff: null,
                 draft: {
                   details: {
-                    answered: ["purpose", "role", "targetDate"],
+                    answered: ["purpose", "role"],
                     purpose: "careerChange",
                     role: CURRENT_ROLE[lang],
                     targetPosition: c.title,
@@ -270,22 +191,16 @@ function UnderstoodView({ lang }: ViewProps) {
                   kind: "learn",
                   language: lang,
                   prompt: c.goalText,
-                  targetDate: c.date,
                   title: c.title,
                 },
                 examDates: [],
                 languageAim: null,
                 regionChoices: [],
+                scriptChoices: [],
+                subjectIsDiscipline: false,
               },
             ],
             lockedGoals: [],
-            minutesSaid: false,
-            schedule: {
-              dailyMinutes: c.minutesPerDay,
-              studyDays: null,
-              studyTime: null,
-              studyTimeNote: null,
-            },
             timeZone: "America/Sao_Paulo",
           }}
           error={null}
@@ -307,7 +222,7 @@ function UnderstoodView({ lang }: ViewProps) {
 
 function RevealView({ lang }: ViewProps) {
   const c = S(lang).career;
-  const revealed = { plan: careerPlan(lang), reveal: null, syllabus: careerSyllabus(lang) };
+  const revealed = { next: firstSet({ done: 0, lang }), plan: careerPlan(lang), subjects: null };
 
   return (
     <OnboardingShell>
@@ -320,17 +235,13 @@ function RevealView({ lang }: ViewProps) {
               readWarmUp: async () => null,
             })}
             firstLesson={null}
-            focusTestHref="/focus-test"
-            goal={{ displayName: c.title, kind: "learn" }}
             goalId={CAREER_ID}
+            goalName={c.title}
             initialPlan={revealed}
-            isGuest={false}
-            lessonHref={(id) => `/learn/${id}`}
+            lessonHref={(id: string) => `/learn/${id}`}
             library={null}
-            planActions={PLAN_ACTIONS}
-            planLinkHref={(id) => `/plans/${id}`}
+            openStop={async () => true}
             run={null}
-            signUpHref="/login"
             toToday={noop}
           />
         </OnboardingFrame>
@@ -342,6 +253,5 @@ function RevealView({ lang }: ViewProps) {
 export const views: Record<string, (p: ViewProps) => React.ReactNode> = {
   understood: UnderstoodView,
   diagnostic: DiagnosticView,
-  schedule: ScheduleView,
   reveal: RevealView,
 };

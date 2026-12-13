@@ -4,19 +4,20 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnedCertificateFacts } from "../../certificates/certificate-contract";
-import { type ExamDayChecklistItem } from "../../checkpoints/weekly-challenge-rules";
 import { type SpeakingSectionView } from "../../language/exam-speaking/speaking-contract";
 import { answerTimeZoneSchema } from "../../learner/contract";
 import { sectionNavigationSchema } from "../../library/exams/blueprint-contract";
 import { type PassMarks } from "../../library/exams/pass-marks";
 import { type TrueFalseLabels } from "../../library/exams/true-false-labels";
 import { type MilestoneView, type MissionMomentView } from "../../sessions/completion-contract";
+import { type StoryBeat } from "../../sessions/completion-story-contract";
 import { type Reached } from "../../sessions/reached";
 import { type WritingNeedsChoice } from "../essays/writing-contract";
 import { type ColoredExamArea, type ExamAreaColorKey } from "../exam-area-colors";
 import { type ExamDocument } from "../exam-document";
 import { IRT_SCORE_BOUNDS } from "../scoring/irt";
 import { type ExamMockSummary } from "../view/exam-view-contract";
+import { type ExamDayChecklistItem } from "./mock-checklist";
 import {
   areaPointsShape,
   mockMarkingSchema,
@@ -107,6 +108,8 @@ export const mockConditionsSchema = z.object({
   writtenParts: mockWrittenPartsSchema.optional(),
   wrongPenalty: z.number().min(0).max(1),
 });
+
+export type { ExamDayChecklistItem } from "./mock-checklist";
 
 export type MockConditions = z.infer<typeof mockConditionsSchema>;
 
@@ -228,7 +231,6 @@ export type MockView = {
   blockId: string;
   brainPower: number;
   breakUntil: string | null;
-  canMove: boolean;
   ceremony: MilestoneView | null;
   certificates: OwnedCertificateFacts[];
   checklist: ExamDayChecklistItem[];
@@ -273,6 +275,8 @@ export type MockView = {
   timeZone: string | null;
   trueFalseLabels: TrueFalseLabels;
   verdict: MockVerdict | null;
+  /** The week's rings, when finishing the mock made its day studied; null otherwise. */
+  week: Extract<StoryBeat, { kind: "week" }> | null;
 };
 
 const anytimeMockChoiceSchema = z.object({

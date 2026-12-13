@@ -37,8 +37,7 @@ export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
         visual: null,
       },
       {
-        exampleLineIdea:
-          "a very large number from the learner's life, like their city's population or a national budget",
+        everydayExample: null,
         explore: null,
         image: null,
         kind: "explanation",
@@ -58,7 +57,7 @@ export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
         visual: null,
       },
       {
-        exampleLineIdea: null,
+        everydayExample: null,
         explore: null,
         image: null,
         kind: "explanation",

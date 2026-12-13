@@ -11,17 +11,18 @@ import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import {
+  type Wording,
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
-import { getSkillArea } from "../planner/graph-areas";
+import { getSkillArea } from "../path/graph-areas";
 import {
   addSharedOptionSkills,
   getOptionSkillSubject,
   joinOptionSkills,
   setAsideOptionSkills,
-} from "../planner/option-skills";
-import { type PlanGraph, type PlanGraphSkill, parsePlanGraph } from "../planner/plan-state";
+} from "../path/option-skills";
+import { type PlanGraph, type PlanGraphSkill, parsePlanGraph } from "../path/plan-state";
 
 function matchOptionAreas({
   graph,
@@ -49,10 +50,11 @@ function listTakenOptions({
   structure: ExamStructure;
   untaken: ReadonlySet<string>;
 }): Set<string> {
+  const options = listChoiceGroups(structure).flatMap((group) => group.options);
+  const tied = structure.subjects.filter((subject) => subject.onlyFor);
+
   return new Set(
-    listChoiceGroups(structure).flatMap((group) =>
-      group.options.flatMap((option) => (untaken.has(option.name) ? [] : [option.name])),
-    ),
+    [...options, ...tied].flatMap((subject) => (untaken.has(subject.name) ? [] : [subject.name])),
   );
 }
 
@@ -124,13 +126,16 @@ function applySharedSizes(graph: PlanGraph, shared: PlanGraph): PlanGraph {
 
 type OptionGoal = Pick<Goal, "examBlueprintId" | "kind" | "language">;
 
-export async function loadExamOptionSource({ examBlueprintId, kind, language }: OptionGoal) {
+export async function loadExamOptionSource(
+  { examBlueprintId, kind, language }: OptionGoal,
+  wording: Wording = "store",
+) {
   if (kind !== "exam" || !examBlueprintId) {
     return null;
   }
 
   const [blueprint, skillGraph] = await Promise.all([
-    loadLearnerBlueprint({ examBlueprintId, language, wording: "store" }),
+    loadLearnerBlueprint({ examBlueprintId, language, wording }),
     findExamSkillGraph({ examBlueprintId, language }),
   ]);
 

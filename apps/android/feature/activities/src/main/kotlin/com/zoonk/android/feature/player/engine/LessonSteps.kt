@@ -46,8 +46,7 @@ val LessonStep.isReadStep: Boolean
 val LessonStep.isLanguageStep: Boolean get() = content is StepContent.Language
 
 /**
- * How a spoken screen is answered: said into the recorder or heard instead. [Typed] only shows an answer already typed, which
- * older apps offered; a screen is never typed now.
+ * A spoken screen uses recording or listening. [Typed] displays a saved text answer.
  */
 enum class SpokenMode { Speak, Listen, Typed }
 

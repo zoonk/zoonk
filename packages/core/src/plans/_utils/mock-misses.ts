@@ -5,13 +5,13 @@ import { readMockAnswer } from "../../exams/mocks/_utils/mock-answers";
 import { listShortParts } from "../../exams/mocks/mock-adapt-rules";
 import { isMockAnswerPresent } from "../../exams/mocks/mock-answer-presence";
 import { readStoredMockResult } from "../../exams/mocks/mock-contract";
-import { type PlanSettings } from "../planner/plan-state";
-import { type MockMiss } from "../planner/skill-order";
+import { type PlanSettings } from "../path/plan-state";
+import { type MockMiss } from "../path/skill-order";
 
 /** After four weeks of study a mock's misses say little about what the learner knows now. */
 const MOCK_MISSES_DAYS = 28;
 
-export async function findLatestFinishedMock({
+async function findLatestFinishedMock({
   db = prisma,
   goalId,
   since,
@@ -53,7 +53,7 @@ export function findMockToFollow({
  * topic's numbers in the result count its blanks too. A miss in a part that fell under its
  * minimum is a `shortPart` miss.
  */
-export async function loadMockMisses(mockId: string): Promise<Map<string, MockMiss>> {
+async function loadMockMisses(mockId: string): Promise<Map<string, MockMiss>> {
   const mock = await prisma.mockExam.findUnique({
     select: {
       answers: { select: { answer: true, itemId: true } },

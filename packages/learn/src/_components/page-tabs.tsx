@@ -13,23 +13,11 @@ import { useExtracted } from "next-intl";
 import { LearnLink } from "../learn-link";
 import { TAB_ROW_GAP_CLASS } from "./page";
 
-/** A page's views as links, each with how many things it lists. */
+/**
+ * A page's views as links, each with how many things it lists: one row, which scrolls sideways
+ * when its names don't fit (a long language, or more views than a learner's data usually has).
+ */
 export function PageTabs({
-  children,
-  label,
-  ...props
-}: Omit<React.ComponentProps<"nav">, "aria-label"> & { label: string }) {
-  return (
-    <nav aria-label={label} {...props}>
-      <ul className={cn(TAB_LIST_CLASS, "-mx-2.5 flex-wrap")} data-tabs>
-        {children}
-      </ul>
-    </nav>
-  );
-}
-
-/** Views a learner's own data decides, so there can be more than fit: one row that scrolls sideways. */
-export function PageTabsScroll({
   children,
   className,
   label,
@@ -44,8 +32,8 @@ export function PageTabsScroll({
         className={TAB_SCROLL_ROW_CLASS}
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
-        <HorizontalScrollContent className={TAB_LIST_CLASS} data-tabs>
-          <ul className="contents">{children}</ul>
+        <HorizontalScrollContent as="ul" className={TAB_LIST_CLASS} data-tabs>
+          {children}
         </HorizontalScrollContent>
       </HorizontalScroll>
     </nav>

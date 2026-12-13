@@ -63,7 +63,7 @@ struct PageSection<Content: View, Header: View, Footer: View>: View {
   @ViewBuilder let footer: Footer
 
   var body: some View {
-    section.modifier(ListRowTrailingScope())
+    section
   }
 
   @ViewBuilder private var section: some View {
@@ -141,10 +141,7 @@ struct BlockGridSection<Content: View>: View {
   var body: some View {
     Section {
       BlockGrid(isStacked: isStacked, asideWidth: asideWidth) {
-        // A block keeps its own chevron column: a block beside it is another column.
-        ForEach(subviews: content) { block in
-          block.modifier(ListRowTrailingScope())
-        }
+        content
       }
       .environment(\.isGridBlock, true)
       .rowLabelColumn()

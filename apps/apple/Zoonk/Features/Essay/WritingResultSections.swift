@@ -191,15 +191,8 @@ struct RangeBar: View {
           high < 1 ? .init(weight: 1 - high, fill: .track) : nil,
         ].compactMap { $0 }
       )
-      .overlay(alignment: .leading) {
-        if let minimum {
-          GeometryReader { proxy in
-            Capsule()
-              .fill(Color(.foreground))
-              .frame(width: 2, height: 14)
-              .position(x: proxy.size.width * Swift.min(1, minimum / max), y: proxy.size.height / 2)
-          }
-        }
+      .overlay {
+        if let minimum { MeterTick(share: minimum / max) }
       }
       .accessibilityHidden(true)
     }

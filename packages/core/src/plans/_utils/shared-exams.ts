@@ -2,8 +2,8 @@ import "server-only";
 import { type Goal } from "@zoonk/db";
 import { type OtherExamGoal, readOtherExamGoals } from "../../learner/facts/other-exam-goals";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
-import { getSkillArea } from "../planner/graph-areas";
-import { parsePlanGraph } from "../planner/plan-state";
+import { getSkillArea } from "../path/graph-areas";
+import { parsePlanGraph } from "../path/plan-state";
 import { type SharedExam } from "../shared-exams-contract";
 
 export type SharedExams = { areas: ReadonlyMap<string, string[]>; exams: SharedExam[] };

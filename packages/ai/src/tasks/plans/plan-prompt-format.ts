@@ -8,12 +8,6 @@ const WEEKDAY_NAMES = [
   "Saturday",
 ];
 
-export function formatWeek(weekdayMinutes: readonly number[]): string {
-  return weekdayMinutes
-    .map((minutes, weekday) => `${WEEKDAY_NAMES[weekday]}: ${minutes}`)
-    .join(", ");
-}
-
 /** With its weekday, so the model resolves "next Monday" from it. */
 export function formatToday(today: string): string {
   return `${today} (${WEEKDAY_NAMES[new Date(`${today}T00:00:00Z`).getUTCDay()]})`;

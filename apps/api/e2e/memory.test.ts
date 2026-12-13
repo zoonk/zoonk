@@ -40,7 +40,6 @@ test.describe("Memory API", () => {
       api.post("/v1/me/memory/change-reversals", {
         data: { changes: [{ factId: id, previousFactId: null }] },
       }),
-      api.get("/v1/me/memory/export"),
       api.get("/v1/me/memory/insights/current"),
       api.patch(`/v1/me/memory/insights/${id}`, { data: { status: "accepted" } }),
     ]);

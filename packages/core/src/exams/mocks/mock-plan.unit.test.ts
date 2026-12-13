@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { satBank, satStructure } from "./_test-utils/sat-structure";
+import { getSubjectShares } from "./mock-options";
 import {
   type MockCandidate,
   countPlannedQuestions,
-  getMockClock,
   getPlannedItemIds,
-  getWeeklyMockMinutes,
   outlineMock,
   planMock,
 } from "./mock-plan";
@@ -537,6 +537,39 @@ describe(planMock, () => {
     },
   );
 
+  it("routes each SAT section's second module and keeps Math's numeric answers in both routes", () => {
+    const sat = satStructure();
+
+    const plan = planMock({
+      adaptive: true,
+      candidates: [
+        ...satBank("Reading and Writing", "choice:4", 81),
+        ...satBank("Math", "choice:4", 66),
+        ...satBank("Math", "numeric:number:", 15),
+      ],
+      fullLength: true,
+      mockNumber: 0,
+      structure: sat,
+      subjectShares: getSubjectShares(sat),
+    });
+
+    expect(
+      plan.sections.map((section) => [section.questions, Boolean(section.routing)]),
+    ).toStrictEqual([
+      [27, false],
+      [27, true],
+      [22, false],
+      [22, true],
+    ]);
+
+    const [mathModule, mathRoutes] = [plan.sections[2]?.itemIds, plan.sections[3]?.routing];
+
+    // A quarter of 22 questions, in module 1 and in either route of module 2.
+    for (const asked of [mathModule ?? [], mathRoutes?.easier ?? [], mathRoutes?.harder ?? []]) {
+      expect(asked.filter((id) => id.includes("numeric"))).toHaveLength(5);
+    }
+  });
+
   it("holds an adaptive exam's second module until the first is done", () => {
     const plan = planMock({
       adaptive: true,
@@ -567,14 +600,6 @@ describe(planMock, () => {
     expect(
       reserved.some((id) => first?.itemIds.includes(id) && second?.routing?.easier.includes(id)),
     ).toBe(false);
-  });
-});
-
-describe(getWeeklyMockMinutes, () => {
-  it("reserves half of the first exam day on regular weeks and all of it in the final stretch", () => {
-    expect(getWeeklyMockMinutes({ fullLength: false, structure: ENEM })).toBe(165);
-    expect(getWeeklyMockMinutes({ fullLength: true, structure: ENEM })).toBe(330);
-    expect(getWeeklyMockMinutes({ fullLength: false, structure: null })).toBe(69);
   });
 });
 
@@ -662,11 +687,6 @@ describe("a mock of an exam with a written test", () => {
     }),
     formats: [essay],
   };
-
-  it("reserves the whole exam day for a full mock, a written test with its own time included", () => {
-    expect(getWeeklyMockMinutes({ fullLength: true, structure: camara })).toBe(480);
-    expect(getWeeklyMockMinutes({ fullLength: false, structure: camara })).toBe(150);
-  });
 
   it("never fills the written test with objective questions: it lists what the notice asks", () => {
     const outline = outlineMock({ fullLength: true, structure: camara });
@@ -838,8 +858,8 @@ describe("a mock of an exam with a written test", () => {
       const plan = outlineMock({ fullLength, structure: exam });
 
       expect.soft(plan.sections.map((section) => section.questions)).toStrictEqual(quotas);
-      expect.soft(plan.sections.reduce((total, part) => total + part.minutes, 0)).toBe(minutes);
-      expect(getMockClock({ day: null, fullLength, structure: exam })).toBe(minutes);
+      expect(plan.sections.reduce((total, part) => total + part.minutes, 0)).toBe(minutes);
+      expect(plan.minutes).toBe(minutes);
     },
   );
 });

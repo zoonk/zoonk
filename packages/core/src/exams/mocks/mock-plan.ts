@@ -20,7 +20,7 @@ import {
   recordSeatedParts,
   sectionPool,
 } from "./mock-section-pool";
-import { takeQuestions } from "./mock-sets";
+import { mixFormats, takeQuestions } from "./mock-sets";
 import { type SubjectShare, splitPartShares } from "./mock-subject-shares";
 import {
   type MockDayWrittenPart,
@@ -28,7 +28,7 @@ import {
   withWrittenParts,
 } from "./written-parts";
 
-const WEEKLY_MOCK_SHARE = 0.5;
+const SHORT_MOCK_SHARE = 0.5;
 
 const DEFAULT_MINUTES_PER_QUESTION = 3;
 
@@ -90,7 +90,6 @@ export function getPace(structure: ExamStructure | null): number {
 export function planMock({
   adaptive,
   candidates,
-  scheduledOutline,
   essays = [],
   fullLength,
   listening = new Map(),
@@ -102,7 +101,6 @@ export function planMock({
 }: {
   adaptive: boolean;
   candidates: readonly MockCandidate[];
-  scheduledOutline?: MockPlan;
   essays?: readonly MockEssayCandidate[];
   fullLength: boolean;
   listening?: ReadonlyMap<string, readonly MockCandidate[]>;
@@ -123,7 +121,7 @@ export function planMock({
   });
 
   const pace = getPace(structure);
-  const share = fullLength ? 1 : WEEKLY_MOCK_SHARE;
+  const share = fullLength ? 1 : SHORT_MOCK_SHARE;
   const objective = getObjectiveSections(structure);
   const allSections = objective.length > 0 ? objective : sections;
   const shares = splitPartShares({ candidates, shares: subjectShares });
@@ -160,28 +158,29 @@ export function planMock({
     const sectionMix = getSectionMix({ parts: sectionParts, structure });
     const asked = new Set(sectionMix.map((format) => format.key));
 
+    const quotas = getFormatQuotas({ mix: sectionMix, wanted });
+
     const placement = orderBySubjectShares({
       eligible: areaParts
         ? new Set(shares)
         : getSittingShares({ allSections: sectionNames, asked: [section.name], shares }),
-      pool: sectionPool({ areaSections, candidates, section }).filter(
-        (candidate) =>
-          !used.has(candidate.itemId) && (!candidate.format || asked.has(candidate.format)),
-      ),
+      pool: mixFormats({
+        pool: sectionPool({ areaSections, candidates, section }).filter(
+          (candidate) =>
+            !used.has(candidate.itemId) && (!candidate.format || asked.has(candidate.format)),
+        ),
+        quotas,
+      }),
       portion: routed ? share * 2 : share,
       subjectShares: shares,
       wanted: routed ? wanted * 2 : wanted,
     });
 
     const { pool } = placement;
-    const routing = routed ? toRouting({ pool, wanted }) : null;
-    const quotas = getFormatQuotas({ mix: sectionMix, wanted: routed ? wanted * 2 : wanted });
+    const routing = routed ? toRouting({ pool, quotas, wanted }) : null;
     const picked = routing ? [] : takeQuestions({ pool, quotas, wanted });
     const reserved = routing ? [...routing.easier, ...routing.harder] : picked;
-
-    const questions = routing
-      ? Math.min(wanted, routing.easier.length, routing.harder.length)
-      : picked.length;
+    const questions = routing ? routing.easier.length : picked.length;
 
     planned.push({
       ...toSectionRules(section),
@@ -193,8 +192,9 @@ export function planMock({
       routing,
     });
 
+    // Both routes of a routed module are written, though a learner answers one.
     for (const [key, count] of quotas) {
-      formatsWanted[key] = (formatsWanted[key] ?? 0) + count;
+      formatsWanted[key] = (formatsWanted[key] ?? 0) + (routing ? count * 2 : count);
     }
 
     reserved.forEach((itemId) => used.add(itemId));
@@ -204,21 +204,15 @@ export function planMock({
   const written = withWrittenParts({ day, essays, fullLength, sections: planned, structure });
 
   const asked = written.sections.filter((plan) => asksAnything(plan));
-  const count = asked.reduce((sum, section) => sum + section.questions, 0);
 
-  const clock =
-    scheduledOutline && count === countPlannedQuestions(scheduledOutline)
-      ? scheduledOutline.minutes
-      : undefined;
-
-  const plans = fitToClock({ clock, sections: asked });
+  const plans = fitToClock({ sections: asked });
 
   return {
     day,
     formatsWanted,
     fullLength,
     ...(itemParts.size > 0 && { itemParts: Object.fromEntries(itemParts) }),
-    minutes: clock ?? plans.reduce((sum, plan) => sum + plan.minutes, 0),
+    minutes: plans.reduce((sum, plan) => sum + plan.minutes, 0),
     reused: countReused({ candidates, sections: plans }),
     sections: plans,
     written: written.written,
@@ -226,7 +220,6 @@ export function planMock({
 }
 
 export function outlineMock({
-  clock,
   day: requestedDay,
   essays = [],
   fullLength,
@@ -234,7 +227,6 @@ export function outlineMock({
   speaking = false,
   structure,
 }: {
-  clock?: number;
   day?: number | null;
   essays?: readonly MockEssayCandidate[];
   fullLength: boolean;
@@ -244,7 +236,7 @@ export function outlineMock({
 }): MockPlan {
   const day = requestedDay === undefined ? (getMockDays(structure)[0] ?? null) : requestedDay;
   const pace = getPace(structure);
-  const share = fullLength ? 1 : WEEKLY_MOCK_SHARE;
+  const share = fullLength ? 1 : SHORT_MOCK_SHARE;
 
   const daySections = getDaySections({
     day,
@@ -276,63 +268,16 @@ export function outlineMock({
 
   const result = withWrittenParts({ day, essays, fullLength, sections: asked, structure });
 
-  const sections = fitToClock({ clock, sections: result.sections });
+  const sections = fitToClock({ sections: result.sections });
 
   return {
     day,
     fullLength,
-    minutes: clock ?? sections.reduce((sum, section) => sum + section.minutes, 0),
+    minutes: sections.reduce((sum, section) => sum + section.minutes, 0),
     reused: 0,
     sections,
     written: result.written,
   };
-}
-
-export function getMockClock({
-  day,
-  fullLength,
-  structure,
-}: {
-  day: number | null;
-  fullLength: boolean;
-  structure: ExamStructure | null;
-}): number {
-  const listening = new Set(
-    (structure?.mock?.sections ?? []).flatMap((section) =>
-      section.day === day && section.kind === "listening" ? [section.name] : [],
-    ),
-  );
-
-  const outline = outlineMock({ day, fullLength, listening, structure });
-
-  return outline.written
-    .filter((part) => !part.asked)
-    .reduce((sum, part) => sum + (part.minutes ?? 0), outline.minutes);
-}
-
-export function listMockClocks(
-  structure: ExamStructure | null,
-): { day: number | null; fullMinutes: number; minutes: number }[] {
-  return getMockDays(structure).map((day) => ({
-    day,
-    fullMinutes: getMockClock({ day, fullLength: true, structure }),
-    minutes: getMockClock({ day, fullLength: false, structure }),
-  }));
-}
-
-/** Read from the first day with something to ask at this length. */
-export function getWeeklyMockMinutes({
-  fullLength,
-  structure,
-}: {
-  fullLength: boolean;
-  structure: ExamStructure | null;
-}): number {
-  const minutes = listMockClocks(structure).map((clock) =>
-    fullLength ? clock.fullMinutes : clock.minutes,
-  );
-
-  return minutes.find((clock) => clock > 0) ?? 0;
 }
 
 /** Includes both alternatives of routed modules; use `countPlannedQuestions` for the number actually answered. */

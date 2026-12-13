@@ -18,13 +18,13 @@ import {
 } from "./_utils/level-test-posterior";
 import {
   LANGUAGE_LEVEL_TEST_OFFER,
-  LEVEL_TEST_BLOCK_SIZE,
   type LevelTestBank,
   type LevelTestConfirmation,
   type LevelTestProgress,
   type LevelTestQuestion,
   type LevelTestRanges,
 } from "./level-test-contract";
+import { LEVEL_TEST_BLOCK_SIZE } from "./level-test-size";
 
 type TestAnswers = Pick<LevelTestProgress, "firstBand" | "placement" | "result" | "speaking"> & {
   answers: readonly Pick<

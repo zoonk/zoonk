@@ -14,6 +14,7 @@ import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
@@ -39,6 +40,9 @@ class GoalSenderViewModel(
 
     private val failure = visit.outcome<GoalError>()
 
+    /** Start, opened with the box's words to hold a paste as material. */
+    val opensStart = visit.outcome<StartWith>()
+
     var attemptId by mutableStateOf<String?>(null)
         private set
 
@@ -46,6 +50,20 @@ class GoalSenderViewModel(
         private set
 
     val error get() = failure.value
+
+    /**
+     * A long paste or a lone link isn't cut to the box's words: Start, where material is added, opens with the words and
+     * holds it. Anything else stays words here.
+     */
+    fun pasteToStart(
+        material: PastedMaterial,
+        words: String,
+    ): Boolean {
+        if (material == PastedMaterial.Inline || isSending) return false
+        store.handOver(material)
+        opensStart.send(visit.number, StartWith(words.trim().ifEmpty { null }))
+        return true
+    }
 
     fun send(
         goal: String,
@@ -74,6 +92,11 @@ class GoalSenderViewModel(
     }
 }
 
+/** The words Start opens with, for a paste it holds as material. */
+data class StartWith(
+    val goal: String?,
+)
+
 /**
  * What a goal box outside the start screen does once [sender] has read its [words]: they're the draft's now, so the
  * box empties and goal setup opens on that draft, already reading them. It holds the box's visit, so it sits where the
@@ -90,6 +113,11 @@ fun SentGoalOpens(
     ActOn(sender.sent) { draftId ->
         words.clearText()
         navigator.open(AppRoute.StartGoal(draftId = draftId))
+    }
+    // Start holds the words now, with the paste.
+    ActOn(sender.opensStart) {
+        words.clearText()
+        navigator.open(AppRoute.StartGoal(goal = it.goal))
     }
     if (sender.isSending) TrackVisibleWait("understanding", "curriculum", attemptId = sender.attemptId)
 }

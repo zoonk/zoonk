@@ -1,4 +1,5 @@
 import { type LessonActivityState } from "@zoonk/core/staff/lesson-activity-runs";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   advanceLessonStep,
   claimNextLessonStep,
@@ -7,15 +8,24 @@ import {
   finishLessonStep,
 } from "./steps/lesson-activity-steps";
 
-type Lane = { jobId: string; lane: number };
+type DraftKind = Extract<LessonActivityState, { stage: "start" }>["kind"];
+type Lane = { jobId: string; kind?: DraftKind; lane: number };
 
 export function getLessonActivitiesLaneToken({ jobId, lane }: Lane): string {
   return `lesson-activities:${jobId}:lane:${lane}`;
 }
 
 /** One stage per step, so each model call is its own step and retries alone. */
-async function draftLesson({ jobId, lessonId }: { jobId: string; lessonId: string }) {
-  let state: LessonActivityState = { costUsd: 0, lessonId, stage: "start" };
+async function draftLesson({
+  jobId,
+  kind,
+  lessonId,
+}: {
+  jobId: string;
+  kind?: DraftKind;
+  lessonId: string;
+}) {
+  let state: LessonActivityState = { costUsd: 0, kind, lessonId, stage: "start" };
 
   try {
     while (state.stage !== "done") {
@@ -24,8 +34,11 @@ async function draftLesson({ jobId, lessonId }: { jobId: string; lessonId: strin
     }
 
     await finishLessonStep({ jobId, state });
-  } catch {
-    await failLessonStep({ costUsd: state.costUsd, jobId, lessonId });
+  } catch (error) {
+    await Promise.all([
+      failLessonStep({ costUsd: state.costUsd, jobId, lessonId }),
+      reportFromWorkflow("Drafting a lesson's activities failed", { error }),
+    ]);
   }
 }
 
@@ -45,7 +58,7 @@ export async function lessonActivitiesLaneWorkflow(input: Lane): Promise<void> {
     }
 
     // oxlint-disable-next-line no-await-in-loop -- A lane drafts one lesson at a time.
-    await draftLesson({ jobId: input.jobId, lessonId });
+    await draftLesson({ jobId: input.jobId, kind: input.kind, lessonId });
   }
 
   await endJobStep(input.jobId);

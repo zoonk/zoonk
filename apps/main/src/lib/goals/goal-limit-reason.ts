@@ -1,4 +1,4 @@
-import { refusedLimitSchema } from "@/lib/api/refused-limit";
+import { refusedLimitSchema } from "@/lib/api/refused-limit-schema";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";

@@ -1,4 +1,5 @@
 import { type ContentFixMediaNeed } from "@zoonk/core/staff/content-fixes/media-schema";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { voiceClip } from "../audio/voice-clip";
 import {
   checkFixPictureStep,
@@ -69,13 +70,17 @@ async function prepareItem({ fixId, need }: { fixId: string; need: ContentFixMed
       default:
         return need satisfies never;
     }
-  } catch {
-    await failFixMediaStep({ fixId, need });
+  } catch (error) {
+    await Promise.all([
+      failFixMediaStep({ fixId, need }),
+      reportFromWorkflow("Preparing a content fix's media failed", { error }),
+    ]);
   }
 }
 
 export async function prepareContentFixMedia(fixId: string): Promise<void> {
   const needs = await listPendingFixMediaStep(fixId);
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first failure is rethrown below, once every item has ended.
   const outcomes = await Promise.allSettled(needs.map((need) => prepareItem({ fixId, need })));
   const failure = outcomes.find((outcome) => outcome.status === "rejected");
 

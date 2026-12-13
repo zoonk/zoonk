@@ -134,6 +134,7 @@ function runningSection(lang: Lang): NonNullable<Mock["current"]> {
     deadline: new Date(Date.now() + minutesLeft * 60_000 + 42_000).toISOString(),
     drafts,
     kind: null,
+    pace: null,
     plays: [],
     questionTotal: questions.length,
     questions,
@@ -204,7 +205,6 @@ function mockView(lang: Lang, state: "running" | "finished"): Mock {
     blockId: "mock",
     brainPower: running ? 0 : 120,
     breakUntil: null,
-    canMove: false,
     ceremony: null,
     certificates: [],
     checklist: [],
@@ -259,6 +259,7 @@ function mockView(lang: Lang, state: "running" | "finished"): Mock {
     timeZone: "America/Sao_Paulo",
     trueFalseLabels: "trueFalse",
     verdict: null,
+    week: null,
   };
 }
 

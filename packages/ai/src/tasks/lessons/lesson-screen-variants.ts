@@ -30,9 +30,12 @@ function getCallVariants(call: ScreenVariantContext["call"]) {
 export function getLessonScreenVariants({
   context,
   practitioner = false,
+  search = false,
 }: {
   context: ScreenVariantContext;
   practitioner?: boolean;
+  /** The tutor can search the web before it answers. */
+  search?: boolean;
 }) {
   const onStep = context.scope.kind === "step";
   const guessScreen = onStep && isGuess(context.step);
@@ -43,6 +46,7 @@ export function getLessonScreenVariants({
     guessScreen,
     practitioner,
     questionScreen: !guessScreen && !teachingScreen,
+    search,
     teachingScreen,
     unansweredStep: onStep && !guessScreen && !teachingScreen,
     ...getCallVariants(context.call),

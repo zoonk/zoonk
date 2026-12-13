@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { logWarning } from "@zoonk/utils/logger";
 import { refreshWebSource } from "../sources/web-sources";
 import { type DatedRelease, isNewer, isReleased, pickCurrentRelease } from "./current-release";
 
@@ -180,5 +181,11 @@ export async function loadCourseRelease({
 
 /** The stored text stays good when a page doesn't answer, so a failed fetch doesn't stop the update. */
 export async function refreshReleasePages(sourceIds: readonly string[]): Promise<void> {
-  await Promise.allSettled(sourceIds.map((sourceId) => refreshWebSource(sourceId)));
+  await Promise.all(
+    sourceIds.map((sourceId) =>
+      refreshWebSource(sourceId).catch((error: unknown) => {
+        logWarning("A release page didn't refresh; its stored text is kept", error);
+      }),
+    ),
+  );
 }

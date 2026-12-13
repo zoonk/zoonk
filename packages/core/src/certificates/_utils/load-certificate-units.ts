@@ -5,8 +5,7 @@ import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
-import { LEARN_KINDS, isStandIn } from "../../plans/planner/plan-item-rules";
-import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
+import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
 import {
   type CertifiableItem,
   type CertificateUnit,
@@ -327,7 +326,6 @@ export async function loadCertificateUnits(
       })) ?? [],
     levelCourseId:
       course?.visibility === "public" && course.format === "core" ? goal.primaryCourseId : null,
-    phases: parsePlanPhases(plan.phases),
     planCreatedAt: plan.createdAt,
     scope,
     skillLevels: new Map(
@@ -335,7 +333,6 @@ export async function loadCertificateUnits(
         scope.keptSkills.some((skill) => skill.skillId === skillId),
       ),
     ),
-    studiesPastTarget: goal.kind === "exam" && parsePlanSettings(plan.settings).fullCourse,
   });
 
   const unitKeys = new Set(units.map((unit) => unit.key));

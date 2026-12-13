@@ -3,10 +3,11 @@ import { listChoiceGroups } from "../choices/choice-groups";
 import { listExamChoiceViews } from "../choices/exam-choice-views";
 import { type ExamPicks } from "../choices/exam-choices";
 import { findSubjectSections, getObjectiveSectionNames } from "./exam-parts";
+import { isQuestionSubject } from "./written-subject";
 
 type Subject = ExamStructure["subjects"][number];
 
-/** `days` is empty when no section names the choice's subjects: it's then left out of every day. */
+/** `days` is empty when no section names the choice's subjects (its options and the subjects only they sit): it's then left out of every day. */
 export type UnpickedChoice = { days: number[]; name: string };
 
 function findAskedDays({
@@ -46,7 +47,26 @@ export function listUnpickedChoices({
     }
 
     const options = groups.find((group) => group.name === view.group)?.options ?? [];
-    return [{ days: findAskedDays({ options, structure }), name: view.leftOut.name }];
+    const names = new Set(options.map((option) => option.name));
+
+    const tied = structure.subjects.filter((subject) =>
+      subject.onlyFor?.some((name) => names.has(name)),
+    );
+
+    const objective = [...options, ...tied].filter((subject) =>
+      isQuestionSubject({ structure, subject }),
+    );
+
+    if (
+      objective.length === 0 &&
+      structure.mock?.sections.some(
+        (section) => section.kind === "written" && section.name === view.group,
+      )
+    ) {
+      return [];
+    }
+
+    return [{ days: findAskedDays({ options: objective, structure }), name: view.leftOut.name }];
   });
 }
 

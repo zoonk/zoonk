@@ -9,15 +9,14 @@ One set of thirteen sounds, the same on web, iOS and Android, each with its hapt
 | `select`            | The learner picks an option: the quietest and shortest, its pitch a little different on each play |
 | `right`, `miss`     | A check lands; `miss` is softer than `right` and never scolds                                     |
 | `done`              | A task's Done screen, or a result's own page, opens                                               |
-| `mission`           | A mission's screen, or a tenth of Energy                                                          |
-| `level`             | A level, a finished chapter, today's missions all done                                            |
+| `mission`           | A mission's screen, the week's rings, or a tenth of Energy                                        |
+| `level`             | A level, a finished chapter or set, the next level                                                |
 | `fanfare`           | A milestone or a certificate                                                                      |
-| `day`               | The day's end                                                                                     |
 | `theme`             | The Trickster's intro, on a fight the learner can start                                           |
 | `crack`, `knock`    | A hit on his shield; his block                                                                    |
 | `shatter`, `encore` | The showdown: his shield breaking, or his laugh on a loss                                         |
 
-A new moment takes the sound of the kind it belongs to. A fourteenth sound needs a moment none of these names, and is the user's call.
+A new moment takes the sound of the kind it belongs to. A new sound needs a moment none of these names, and is the user's call.
 
 ## When a sound plays
 

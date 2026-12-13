@@ -7,9 +7,9 @@ import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner
 import { mockSession } from "../_test-utils/mock-session";
 import { recordGoalNoticeFormats } from "../library/exams/notice-formats";
 import { planLibraryFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { readCourseWeights } from "../plans/planner/course-weights";
-import { answerOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { readCourseWeights } from "../plans/path/course-weights";
+import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
 import {
   copyStoredCourseWeights,
@@ -263,7 +263,6 @@ describe("background plan inputs", () => {
   it.each<OnboardingAnswerInput>([
     { level: "basic", question: "level" },
     { question: "targetDate", targetDate: TARGET_DATE },
-    { dailyMinutes: 25, question: "schedule" },
   ])("keeps research landing while the learner answers $question", async (input) => {
     const goal = await enemGoal({ answered: [], institution: "UFMG", targetCourse: "Medicina" });
 
@@ -272,7 +271,7 @@ describe("background plan inputs", () => {
       planFixture({ goalId: goal.id }),
     ]);
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(goal.userId);
     const lookup = await lookUp(goal.id);
     const held = holdLearnerLock({ userId: goal.userId });
@@ -303,7 +302,7 @@ describe("background plan inputs", () => {
     });
 
     await waitForBlockedStatement(pid, userLock, 2);
-    const saving = answerOnboardingQuestion({ goalId: goal.id, input });
+    const saving = answerPathOnboardingQuestion({ goalId: goal.id, input });
 
     try {
       await waitForBlockedStatement(pid, /FROM plans AS plan[\s\S]*FOR UPDATE/u);

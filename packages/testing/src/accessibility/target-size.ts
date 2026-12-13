@@ -9,9 +9,6 @@ const TARGET_LIMITS = {
   sizeTolerance: 0.5,
 };
 
-/** Today's day bar keeps its look and is never made taller to press: a granted exception to Z3. */
-const EXEMPT_SLOTS = new Set(["today-day-segment"]);
-
 /** With a mouse a control is 36 px (`--control-height`); touch keeps 44 px: a granted exception to Z3. */
 const MOUSE_TARGET_PX = 36;
 
@@ -163,7 +160,7 @@ export function describeTarget(sample: TargetSample): string {
 
 export function findSmallTargets(samples: TargetSample[]): string[] {
   return samples.flatMap((sample) => {
-    if (isHiddenTarget(sample) || isInText(sample) || EXEMPT_SLOTS.has(sample.slot ?? "")) {
+    if (isHiddenTarget(sample) || isInText(sample)) {
       return [];
     }
 

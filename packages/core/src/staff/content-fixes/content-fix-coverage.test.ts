@@ -31,9 +31,9 @@ const NOT_FIXED: Record<string, string> = {
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
   AiCall: BOOKKEEPING,
+  AiFailureDismissal: BOOKKEEPING,
   AnonymousExamResult: ONE_LEARNERS,
   AnonymousFirstAnswer: ONE_LEARNERS,
-  AnonymousLessonPace: ONE_LEARNERS,
   AnonymousLevelTest: ONE_LEARNERS,
   AnonymousMockAnswer: ONE_LEARNERS,
   Attempt: ONE_LEARNERS,
@@ -49,12 +49,13 @@ const NOT_FIXED: Record<string, string> = {
   DataTable:
     "Observations are rebuilt from official cells. Fixes can correct the source or the visual that used it.",
   DeviceCode: SIGN_IN,
-  EssayGradeClaim: ONE_LEARNERS,
   EvaluationRun: BOOKKEEPING,
   ExamResult: ONE_LEARNERS,
   Feedback: ONE_LEARNERS,
   FollowUp: BOOKKEEPING,
   Goal: ONE_LEARNERS,
+  GoalSet: ONE_LEARNERS,
+  GoalSetStop: ONE_LEARNERS,
   GoalSource: ONE_LEARNERS,
   GoalUnderstanding: ONE_LEARNERS,
   GuestSpendDay: SIGN_IN,
@@ -63,9 +64,9 @@ const NOT_FIXED: Record<string, string> = {
   "Item: a private skill's question": "Private content is one learner's.",
   LanguageConversation: ONE_LEARNERS,
   LanguageSkillLevel: ONE_LEARNERS,
-  LawLookup: "A cached search result; the Source it found is fixable.",
   LearnerCondition: ONE_LEARNERS,
   LearnerLanguage: ONE_LEARNERS,
+  LearnerMindMap: ONE_LEARNERS,
   LearnerSkill: ONE_LEARNERS,
   LearnerSource: ONE_LEARNERS,
   LearnerWord: ONE_LEARNERS,
@@ -83,6 +84,7 @@ const NOT_FIXED: Record<string, string> = {
   MemoryFact: ONE_LEARNERS,
   MemoryInsight: ONE_LEARNERS,
   Milestone: ONE_LEARNERS,
+  "MindMap: a private map": "Private content is one learner's.",
   Mistake: ONE_LEARNERS,
   MistakePattern: ONE_LEARNERS,
   MockExam: ONE_LEARNERS,
@@ -113,6 +115,7 @@ const NOT_FIXED: Record<string, string> = {
   Session: SIGN_IN,
   "Skill: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   SkillOutlineAsk: ONE_LEARNERS,
+  SourceLookup: "A cached search result; the Source it found is fixable.",
   SourceRedirect: ONE_LEARNERS,
   SourceUpload: ONE_LEARNERS,
   SpokenTake: ONE_LEARNERS,
@@ -126,10 +129,8 @@ const NOT_FIXED: Record<string, string> = {
   StudyReminder: ONE_LEARNERS,
   StudySession: ONE_LEARNERS,
   StudySessionBlock: ONE_LEARNERS,
-  StudySummaryVisit: ONE_LEARNERS,
   Subscription: SIGN_IN,
-  SuggestedGoal: ONE_LEARNERS,
-  TestSubmissionClaim: ONE_LEARNERS,
+  TestOut: ONE_LEARNERS,
   UsageRecord: SIGN_IN,
   User: SIGN_IN,
   UserLearningProfile: ONE_LEARNERS,
@@ -137,12 +138,10 @@ const NOT_FIXED: Record<string, string> = {
   Verification: SIGN_IN,
   "Word: text other lessons' tiles find it by, beyond its case":
     "Tiles look the row up by their text.",
+  WorkClaim: ONE_LEARNERS,
   WritingAdmission: ONE_LEARNERS,
   WritingPromptSpend: BOOKKEEPING,
 };
-
-/** Shared rows learners see that no fix reaches yet. */
-const NO_FIX_PATH_YET: Record<string, string> = {};
 
 const ITEM_SET = "ItemSet replace";
 const STEP_SET = "Step set";
@@ -184,12 +183,11 @@ describe("content fix coverage", () => {
   const fixable = [...FIXABLE_MODELS.keys()];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
-  it("gives every Prisma model one fix path, written exclusion or known gap", () => {
+  it("gives every Prisma model one fix path or written exclusion", () => {
     const declared = [
       ...fixable,
       ...Object.keys(FIXED_THROUGH),
       ...Object.keys(NOT_FIXED).filter((key) => !key.includes(":")),
-      ...Object.keys(NO_FIX_PATH_YET),
     ];
 
     const models = databaseSchema.models.map((model) => model.name);

@@ -1,10 +1,3 @@
-{
-  "caseId": "en-percent-change-beginner",
-  "costUsd": 0.06904,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3d22b849b053273f261fa2bfaf4ab55375e97a140176c63698f6ae485683efe7
+size 175

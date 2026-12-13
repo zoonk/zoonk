@@ -1,7 +1,7 @@
 package com.zoonk.android.feature.profile
 
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.OnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.ProfileAnswerInput
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -34,7 +34,7 @@ class ProfileDraftTest {
             assertEquals(view.id.value, ApiJson.decodeFromJsonElement<ProfileAnswerInput>(expected), draft.input(view.id, true))
             assertEquals(
                 view.id.value,
-                ApiJson.decodeFromJsonElement<OnboardingAnswerInput>(expected),
+                ApiJson.decodeFromJsonElement<PathOnboardingAnswerInput>(expected),
                 draft.onboardingInput(view.id, true),
             )
         }
@@ -73,7 +73,7 @@ class ProfileDraftTest {
         assertEquals(expected, draft.body(ProfileQuestion.CONDITIONS, true))
         assertEquals(ApiJson.decodeFromJsonElement<ProfileAnswerInput>(expected), draft.input(ProfileQuestion.CONDITIONS, true))
         assertEquals(
-            ApiJson.decodeFromJsonElement<OnboardingAnswerInput>(expected),
+            ApiJson.decodeFromJsonElement<PathOnboardingAnswerInput>(expected),
             draft.onboardingInput(ProfileQuestion.CONDITIONS, true),
         )
         assertEquals(

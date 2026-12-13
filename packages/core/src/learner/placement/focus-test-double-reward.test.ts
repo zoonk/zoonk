@@ -3,7 +3,7 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
+import { changeGoalPath } from "../../plans/change-goal-plan";
 import { ENERGY_PER_CORRECT } from "../../progress/energy";
 import {
   PLAN_SHOWN,
@@ -121,10 +121,9 @@ describe("a Focus test closed after a plan edit", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
         input: { operations: [{ areas: [subject], kind: "skipAreas" }] },
-        trackAnalytics: false,
       }),
     ).resolves.toMatchObject({ status: "applied" });
 

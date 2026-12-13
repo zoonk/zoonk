@@ -1,6 +1,7 @@
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -11,14 +12,13 @@ final class OnboardingStoreTests: XCTestCase {
     var onboarding = try view(status: "ready")
     onboarding.goal.audience = try PracticeJSON.recode(
       GoalAudience(built: .practitioner, choice: nil, rebuild: .none, switching: nil),
-      as: Components.Schemas.Goal.AudiencePayload.self)
-    let plan = try GoalPlan.stub(planId: "plan")
-    var summaryGoal = onboarding.revealGoal(plan: plan, summaryGoal: nil)
+      as: Components.Schemas.PathGoal.AudiencePayload.self)
+    var summaryGoal = onboarding.revealGoal(summaryGoal: nil)
     XCTAssertEqual(summaryGoal.audience?.shown, .practitioner)
 
     summaryGoal.audience = GoalAudience(
       built: .practitioner, choice: .general, rebuild: .preparing, switching: .general)
-    let audience = onboarding.revealGoal(plan: plan, summaryGoal: summaryGoal).audience
+    let audience = onboarding.revealGoal(summaryGoal: summaryGoal).audience
 
     XCTAssertEqual(audience?.shown, .general)
     XCTAssertEqual(audience?.rebuild, .preparing)
@@ -210,7 +210,8 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   /// A draft opened again later still has the material it was sent with, a photo with nothing to
-  /// read on it included, so new words on it start with that material and what it's for.
+  /// read on it included, so new words on it start with that material. What it was for isn't sent
+  /// back: the new words say it.
   func testNewWordsOnAReopenedDraftStartWithItsMaterial() async throws {
     var reopened = Self.draft(prompt: "test on Friday", goalsLeft: 2)
     reopened.materialIntent = .exam
@@ -223,15 +224,43 @@ final class OnboardingStoreTests: XCTestCase {
     let card = store.draft(id: Self.draftID)
     await card.load()
 
-    var edited = SentGoal(draft: try XCTUnwrap(card.value))
-    edited.words = "biology test on Friday"
+    let saved = try XCTUnwrap(card.value)
+    let edited = SentGoal(draft: saved, revision: .words("biology test on Friday"))
     _ = try await store.understand(goal: edited.words, material: edited.sentMaterial)
     let starts = await server.starts
     let start = try XCTUnwrap(starts.first)
 
     XCTAssertEqual(start.goal, "biology test on Friday")
     XCTAssertEqual(start.sourceIds, [Self.sourceID, Self.otherSourceID])
-    XCTAssertEqual(start.materialIntent, .exam)
+    XCTAssertNil(start.materialIntent)
+
+    XCTAssertTrue(
+      UnderstoodRows.materialRow(sources: saved.sources, missing: false)?.editsMaterial == true)
+    XCTAssertTrue(UnderstoodRows.materialRow(sources: [], missing: true)?.editsMaterial == true)
+    let replacement = BoxMaterial(
+      sent: AttachedSource(id: Self.goalID, title: "Clearer photo", readStatus: .readable))
+    let fixed = SentGoal(draft: saved, revision: .material(saved.materialToKeep + [replacement]))
+    XCTAssertEqual(fixed.words, "test on Friday")
+    XCTAssertEqual(fixed.sentMaterial.sourceIDs, [Self.sourceID, Self.goalID])
+    XCTAssertEqual(fixed.sentMaterial.intent, .exam)
+  }
+
+  /// A question sent with material, from the box or as new words on a draft ("Read it again"), is
+  /// asked about that material in its words; without material it opens its explanation.
+  func testAQuestionWithMaterialIsAskedAboutItWhateverSentIt() {
+    var draft = Self.draft(prompt: "Why does mitosis need checkpoints?", goalsLeft: 2)
+    draft.status = .understood
+    draft.understanding = .init(
+      value1: .PathGoalUnderstandingExplain(
+        .init(question: "Mitosis checkpoints", status: .explain)))
+    XCTAssertNil(draft.materialQuestion, "with no material, it opens an explanation")
+
+    draft.sources = [.init(id: Self.sourceID, readStatus: .readable, title: "Cell cycle notes")]
+    XCTAssertEqual(draft.materialQuestion, "Why does mitosis need checkpoints?")
+
+    draft.understanding = .init(
+      value1: .PathGoalUnderstandingStatus(.init(status: .unclear)))
+    XCTAssertNil(draft.materialQuestion, "only a question is asked about the material")
   }
 
   /// A start refused for material that's gone names it by id, so the box marks just that.
@@ -262,8 +291,111 @@ final class OnboardingStoreTests: XCTestCase {
     }
   }
 
-  private func makeStore(transport: some ClientTransport) -> OnboardingStore {
+  func testASlowRestoreCannotAttachMaterialToAQuestionTheLearnerHasAlreadyStartedTyping()
+    async throws
+  {
+    let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
+    let dependencies = AppDependencies(
+      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      session: .preview(account: .onboardingStoreTest), imageLoader: .live(),
+      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
+    await dependencies.learnerSummaryStore.summary.load()
+    let saved = dependencies.onboardingStore.startMaterial()
+    await saved.read.load()
+    await saved.save([Self.sourceID]).value
+    await server.holdNextRead()
+
+    let window = try show(
+      GoalStartScreen().appDependencies(dependencies).environment(AppRouter()).zoonkStyles())
+    await server.waitForHeldRead()
+    XCTAssertTrue(requestViews(PastingTextView.self, in: window).isEmpty)
+    await server.releaseHeldRead()
+    try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: window).isEmpty }
+    let starts = await server.starts
+    XCTAssertTrue(starts.isEmpty, "Restoring material never submits it")
+  }
+
+  func testClosingAStartAfterRemovingMaterialSavesInOrderAndDoesNotOverwriteAnotherWindow()
+    async throws
+  {
+    let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
+    let store = makeStore(transport: server)
+    let first = store.startMaterial()
+    let second = store.startMaterial()
+    await first.read.load()
+    await second.read.load()
+
+    let add = first.save([Self.sourceID])
+    let remove = first.save([])
+    await add.value
+    await remove.value
+    XCTAssertFalse(first.failed)
+    XCTAssertEqual(first.read.value?.sources.map(\.id), [])
+
+    await second.save([Self.otherSourceID]).value
+    XCTAssertTrue(second.failed)
+    let reopened = store.startMaterial()
+    await reopened.read.load()
+    XCTAssertEqual(reopened.read.value?.sources.map(\.id), [])
+  }
+
+  func testStartClearsOnHandoffAndRestoresOnlyRegisteredSourcesOnBack() async throws {
+    let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
     let session = SessionStore.preview(account: .onboardingStoreTest)
+    let store = makeStore(transport: server, session: session)
+    let draft = store.startMaterial()
+    await draft.read.load()
+    let composer = MaterialComposer()
+    composer.restore(draft)
+    let file = BoxMaterial(
+      sent: AttachedSource(id: Self.sourceID, title: "Notes", readStatus: .readable))
+    composer.items = [BoxMaterial(kind: .text, value: "Local paste"), file]
+    composer.leave()
+    try await waitForTestCondition { draft.read.value?.sources.map(\.id) == [Self.sourceID] }
+
+    let reopened = store.startMaterial()
+    await reopened.read.load()
+    let box = MaterialComposer()
+    box.restore(reopened)
+    XCTAssertEqual(box.items, [file])
+    box.handedOff()
+    try await waitForTestCondition { reopened.read.value?.sources.isEmpty == true }
+    let afterHandoff = store.startMaterial()
+    await afterHandoff.read.load()
+    XCTAssertEqual(afterHandoff.read.value?.sources.map(\.id), [])
+
+    box.returnedToStart()
+    try await waitForTestCondition { reopened.read.value?.sources.map(\.id) == [Self.sourceID] }
+    let afterBack = store.startMaterial()
+    await afterBack.read.load()
+    XCTAssertEqual(afterBack.read.value?.sources.map(\.id), [Self.sourceID])
+
+    box.items.append(
+      BoxMaterial(
+        sent: AttachedSource(id: Self.otherSourceID, title: "Photo", readStatus: .readable)))
+    try await waitForTestCondition {
+      reopened.read.value?.sources.map(\.id) == [Self.sourceID, Self.otherSourceID]
+    }
+
+    box.handedOff()
+    try await waitForTestCondition { reopened.read.value?.sources.isEmpty == true }
+    let otherWindow = store.startMaterial()
+    await otherWindow.read.load()
+    await otherWindow.save([Self.otherSourceID]).value
+    box.returnedToStart()
+    try await waitForTestCondition { reopened.failed }
+    let afterConflict = store.startMaterial()
+    await afterConflict.read.load()
+    XCTAssertEqual(afterConflict.read.value?.sources.map(\.id), [Self.otherSourceID])
+
+    await session.expire(try XCTUnwrap(session.authenticatedSession))
+    XCTAssertFalse(reopened.isCurrent)
+    XCTAssertNil(reopened.read.value)
+  }
+
+  private func makeStore(
+    transport: some ClientTransport, session: SessionStore = .preview(account: .onboardingStoreTest)
+  ) -> OnboardingStore {
     return OnboardingStore(
       clients: APIClientFactory(
         baseURL: URL(string: "https://api.zoonk.test")!, transport: transport),
@@ -339,6 +471,7 @@ actor DraftServer: ClientTransport {
   }
 
   private var served: OnboardingDraft
+  private var material = StartMaterial(revision: nil, sources: [])
   private var editAnswer: OnboardingDraft?
   private var heldEdit: TestContinuation<Void>?
   private var editsFail = false
@@ -363,17 +496,36 @@ actor DraftServer: ClientTransport {
   ) async throws -> (HTTPResponse, HTTPBody?) {
     var answer = served
 
+    if operationID == "saveStartMaterial", let body {
+      let sent = try JSONDecoder().decode(
+        Components.Schemas.StartMaterialInput.self,
+        from: try await Data(collecting: body, upTo: .max))
+      guard sent.revision == material.revision else {
+        return (HTTPResponse(status: .conflict), nil)
+      }
+      material = StartMaterial(
+        revision: UUID().uuidString.lowercased(),
+        sources: sent.sourceIds.map { .init(id: $0, readStatus: .readable, title: "Notes") })
+    }
+
     if operationID == "getGoalUnderstanding" {
       reads += 1
 
       if editAnswered {
         readsAfterEdit += 1
       }
+    }
 
-      if holdsRead {
-        holdsRead = false
-        await withTestVoidContinuation { heldRead = $0 }
-      }
+    if holdsRead, operationID == "getStartMaterial" || operationID == "getGoalUnderstanding" {
+      holdsRead = false
+      await withTestVoidContinuation { heldRead = $0 }
+    }
+
+    if operationID == "getStartMaterial" || operationID == "saveStartMaterial" {
+      return (
+        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
+        HTTPBody(try JSONEncoder().encode(material))
+      )
     }
 
     if operationID == "createGoals" {

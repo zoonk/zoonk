@@ -3,8 +3,6 @@
     <string name="essay_writing_practice">Writing practice</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Short writing exercise</string>
-    <!-- Under a short writing exercise after a lesson: what it's for. -->
-    <string name="essay_short_exercise_detail">To use what you just learned</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_write_lines_question">Write the %1$d-line question</string>
     <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->

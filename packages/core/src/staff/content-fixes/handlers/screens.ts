@@ -3,6 +3,7 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { loadLessonDataTables } from "../../../library/data-tables/load-data-tables";
+import { owedClipsData } from "../../../library/lessons/screen-clips";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
 import { normalizeStepContentValue } from "../../../library/steps/contract/normalize-step-content";
 import { isRelationKind } from "../../../library/steps/contract/step-contract";
@@ -32,7 +33,8 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
-import { screenContentProblem } from "./screen-content";
+import { prepareScreenContent } from "./screen-content";
+import { redrawScreenReads } from "./screen-reads";
 
 type ScreenModel = "Step" | "StepVariant";
 
@@ -103,18 +105,16 @@ function resolveContent<Model extends ScreenModel>({
   step: ScreenRow;
   tables: DataTables;
 }): Resolution<ContentStored<Model>> {
-  const after = toJson(normalizeStepContentValue(sent));
-
-  const invalid = screenContentProblem({
+  const { content: after, problem } = prepareScreenContent({
     before,
-    content: after,
+    content: toJson(normalizeStepContentValue(sent)),
     kind: step.kind,
     language: step.lesson.targetLanguage,
     tables,
   });
 
-  if (invalid) {
-    return refuse(invalid);
+  if (problem) {
+    return refuse(problem);
   }
 
   const copied = copiedFieldProblem({ after, before, step });
@@ -299,9 +299,10 @@ export const stepSet = defineFixHandler({
   apply: async (tx, stored, context) => {
     const content = contentOf(stored.fields);
     const marks = await remarkedStep(tx, { content, id: stored.id, media: context.media });
+    await redrawScreenReads(tx, { changed: { content, id: stored.id }, stepId: stored.id });
 
     const step = await tx.step.update({
-      data: { content, ...(marks && { marks }) },
+      data: { content, ...owedClipsData(content), ...(marks && { marks }) },
       where: { id: stored.id },
     });
 
@@ -326,11 +327,15 @@ export const stepSet = defineFixHandler({
 
 export const variantSet = defineFixHandler({
   apply: async (tx, stored) => {
-    const { stepId } = await tx.stepVariant.update({
-      data: { content: contentOf(stored.fields) },
+    const content = contentOf(stored.fields);
+
+    const { stepId } = await tx.stepVariant.findUniqueOrThrow({
       select: { stepId: true },
       where: { id: stored.id },
     });
+
+    await redrawScreenReads(tx, { changed: { content, id: stored.id }, stepId });
+    await tx.stepVariant.update({ data: { content }, where: { id: stored.id } });
 
     await deleteWrittenFromScreens(tx, [stepId]);
   },

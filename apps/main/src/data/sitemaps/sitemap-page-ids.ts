@@ -1,5 +1,10 @@
 /** Fixed so a row's page never changes. Raising one moves rows between pages once, until search engines reread robots.txt. */
-export const SITEMAP_PAGES = { courses: 1, "library-chapters": 8, "library-lessons": 32 } as const;
+export const SITEMAP_PAGES = {
+  courses: 1,
+  "library-chapters": 8,
+  "library-lessons": 32,
+  "mind-maps": 1,
+} as const;
 
 export type SitemapResource = keyof typeof SITEMAP_PAGES;
 

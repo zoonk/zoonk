@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,15 +78,12 @@ import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.NotSureButton
-import com.zoonk.android.feature.questions.NotToday
-import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionExplain
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.QuestionVerdict
-import com.zoonk.android.feature.questions.QuestionVerdictEnd
 import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
@@ -124,6 +120,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.pressesNumberKey
 import com.zoonk.android.ui.components.rememberMoveFocus
@@ -159,9 +156,6 @@ interface RunControls {
 
     /** Continue: after a verdict, or after [RunPhase.AlreadyAnswered] in a session's block. */
     fun next(questions: List<Question>)
-
-    /** A session's block puts off today's Focus test questions; other runs have none. */
-    val notToday: NotToday? get() = null
 }
 
 /**
@@ -438,7 +432,6 @@ internal fun RunQuestion(
         }
     }
     if (part.showsScreen) {
-        if (question.placement) PlacementNote(notToday = controls.notToday)
         question.citation?.takeIf { question.quoted }?.let { QuotedSource(it) }
 
         question.set?.let { set ->
@@ -487,7 +480,6 @@ internal fun questionRunVerdict(
     index: Int,
     onContinue: () -> Unit,
     ask: (@Composable () -> Unit)?,
-    end: (@Composable RowScope.() -> Unit)? = null,
     notes: (@Composable () -> Unit)? = null,
 ): RunVerdict? {
     var explaining by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -527,13 +519,12 @@ internal fun questionRunVerdict(
         }
     }
 
-    val graded = !checked.feedback.blank && checked.answer != Answer.DontKnow && !checked.question.placement
+    val graded = !checked.feedback.blank && checked.answer != Answer.DontKnow
     return RunVerdict(checked.verdict().tone, arrives, checked.feedback.isCorrect.takeIf { graded }) {
         QuestionVerdict(
             checked,
             onExplain = if (explains) ({ explaining = index }) else null,
             explainFocus = row,
-            end = end ?: { QuestionVerdictEnd(checked.feedback) },
         )
     }
 }
@@ -616,6 +607,7 @@ internal fun AnswerActions(
                 },
                 modifier = width.focusMoveTarget(main),
                 enabled = done || (run.canAnswer && draft != null),
+                trailingIcon = enterHint(),
                 focusableWhenDisabled = sender != null,
             ) {
                 // A learning match checks each pair and sends its last one by itself, so it has nothing to check by hand.
@@ -661,7 +653,6 @@ internal fun runTutorScope(
 ): TutorScope? {
     val checked = run.phase as? RunPhase.Checked
     return when {
-        question.placement -> null
         run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
         !question.tutorAvailable -> null
         else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)

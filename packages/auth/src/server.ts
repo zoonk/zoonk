@@ -43,6 +43,7 @@ import { ac, admin, member, owner } from "./permissions";
 import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
 import { cliLoginPlugins } from "./plugins/cli-login";
+import { failureReportsPlugin, reportAuthApiError } from "./plugins/failure-reports";
 import { guestPlugin } from "./plugins/guest";
 import { passkeyChangePlugin } from "./plugins/passkey-change";
 import { restoreKeyPlugin } from "./plugins/restore-key";
@@ -121,6 +122,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
     "/passkey/verify-authentication",
   ],
   hooks: { before: validateEmailBeforeOTP },
+  onAPIError: { onError: reportAuthApiError },
   secret: getAuthSecret(),
   session: {
     cookieCache: { enabled: IS_COOKIE_CACHE_ENABLED, maxAge: 60 * COOKIE_CACHE_MINUTES },
@@ -150,6 +152,7 @@ export const signInDatabaseHooks = {
 } satisfies BetterAuthOptions["databaseHooks"];
 
 export const baseAuthPlugins = [
+  failureReportsPlugin(),
   adminPlugin(),
   username({
     displayUsername: false,

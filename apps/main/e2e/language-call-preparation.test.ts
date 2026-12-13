@@ -8,7 +8,7 @@ import {
 import { expect, test } from "./fixtures";
 import { type StreamEvent } from "./generation-run";
 import { createLanguageLearner } from "./language-learner";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
 
 const B1_SCORE = 2;
 
@@ -122,7 +122,7 @@ test.describe("Language calls written ahead", () => {
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ startedAt: null, status: "pending" });
+    ).resolves.toMatchObject({ startedAt: null, status: "active" });
 
     run.failing = false;
     await page.getByRole("button", { name: "Try again" }).click();

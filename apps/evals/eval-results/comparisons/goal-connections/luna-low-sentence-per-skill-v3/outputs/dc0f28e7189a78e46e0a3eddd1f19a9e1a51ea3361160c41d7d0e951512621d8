@@ -1,34 +1,3 @@
-{
-  "connections": [
-    {
-      "connection": "Um objetivo com prazo definido mostra como comparar os títulos sem ainda considerar mudanças de cenário ou resgate antecipado.",
-      "key": "s1",
-      "skill": "Escolher entre Tesouro IPCA+ e Prefixado num caso simples"
-    },
-    {
-      "connection": "Separar retorno nominal de ganho acima da inflação prepara a comparação de taxas e a estimativa de inflação esperada.",
-      "key": "s2",
-      "skill": "Distinguir juros nominais e reais"
-    },
-    {
-      "connection": "Entender por que o preço oscila antes do vencimento é necessário para avaliar o custo de um resgate antecipado.",
-      "key": "s3",
-      "skill": "Explicar a marcação a mercado"
-    },
-    {
-      "connection": "A inflação implícita ajuda a comparar a expectativa do mercado com a inflação provável para o prazo do objetivo.",
-      "key": "s4",
-      "skill": "Calcular a inflação implícita"
-    },
-    {
-      "connection": "Considerar prazo, oscilações de preço e necessidade de resgate ajuda a distinguir os riscos de cada título.",
-      "key": "s5",
-      "skill": "Avaliar o risco de vender antes do vencimento"
-    },
-    {
-      "connection": "Ao reunir inflação esperada, prazo e risco de resgate, a análise chega à escolha mais adequada entre os títulos.",
-      "key": "s6",
-      "skill": "Decidir entre IPCA+ e Prefixado para um objetivo"
-    }
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:dc0f28e7189a78e46e0a3eddd1f19a9e1a51ea3361160c41d7d0e951512621d8
+size 1427

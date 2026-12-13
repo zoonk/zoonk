@@ -4,6 +4,7 @@ import { type ExamStructure } from "./blueprint-contract";
 import { type sectionTaskSchema } from "./written-grading";
 
 type Section = NonNullable<ExamStructure["mock"]>["sections"][number];
+type SectionNames = Pick<Section, "name" | "ownName">;
 type Task = z.infer<typeof sectionTaskSchema>;
 
 const LEVELS: NonNullable<Task["grading"]> = {
@@ -12,6 +13,21 @@ const LEVELS: NonNullable<Task["grading"]> = {
   rounding: null,
   zeroing: [],
 };
+
+export function getSectionName({ name, ownName }: SectionNames): string {
+  return ownName ?? name;
+}
+
+/** The paper a written part sits in, which the notice's scoring and subjects can name instead of it. */
+export function getPaperName({
+  part,
+  structure,
+}: {
+  part: string;
+  structure: ExamStructure | null;
+}): string {
+  return structure?.mock?.sections.find(({ ownName }) => ownName === part)?.name ?? part;
+}
 
 function label(value: string) {
   return value.normalize("NFC").trim().replaceAll(/\s+/gu, " ").toLowerCase();
@@ -149,7 +165,7 @@ function toTask({
   section,
   task,
 }: {
-  section: Pick<Section, "minutes" | "name" | "session">;
+  section: Pick<Section, "minutes" | "name" | "ownName" | "session">;
   task: Task;
 }) {
   return {
@@ -160,8 +176,9 @@ function toTask({
     key: task.key ?? legacyKey(section, task),
     lines: task.lines ?? null,
     minutes: section.minutes && section.minutes > 0 ? section.minutes : null,
+    paper: section.name,
     points: task.points ?? null,
-    section: section.name,
+    section: getSectionName(section),
     session: section.session ?? null,
     subjects: task.subjects ?? null,
   };
@@ -176,7 +193,7 @@ export function sharesObjectiveClock({
   sections,
 }: {
   section: Pick<Section, "day" | "name">;
-  sections: readonly Section[];
+  sections: readonly Pick<Section, "day" | "kind" | "name">[];
 }): boolean {
   return sections.some(
     (other) =>
@@ -202,7 +219,7 @@ export function listWrittenTasks({
       .flatMap((section) => {
         const tasks = section.tasks?.length
           ? section.tasks
-          : [provisional(section.name, section.taskKey)];
+          : [provisional(getSectionName(section), section.taskKey)];
 
         const shared = sharesObjectiveClock({ section, sections });
 

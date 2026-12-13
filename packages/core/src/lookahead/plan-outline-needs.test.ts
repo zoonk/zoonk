@@ -13,81 +13,9 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
-import { addDays, toIsoDate } from "../plans/planner/plan-calendar";
 import { toPlanCourseScope } from "./plan-course-scope";
-import {
-  listPlanOutlineNeeds,
-  listPlanSkillIdsWithin,
-  listSoonStandInCourseIds,
-  listTaughtStandInSkills,
-} from "./plan-outline-needs";
-
-function standInDays({ days, skillId }: { days: Date[]; skillId: string }) {
-  return {
-    days: days.map((day) => [toIsoDate(day), 30, 15]),
-    minutes: days.length * 30,
-    parts: { checkpoint: 0, practice: days.length * 15, unwritten: days.length * 15, written: 0 },
-    schemaVersion: 1,
-    skillIds: [skillId],
-  };
-}
-
-async function longStandInFixture({ weekdayMinutes }: { weekdayMinutes: number[] | null }) {
-  const user = await userFixture();
-
-  const [goal, course, otherCourse, onIt, sameDay] = await Promise.all([
-    goalFixture({ timezone: "UTC", userId: user.id }),
-    courseFixture({ language: "pt" }),
-    courseFixture({ language: "pt" }),
-    skillFixture(),
-    skillFixture(),
-  ]);
-
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      phases: [{ milestone: null, name: "One" }],
-      skills: [
-        { courseId: course.id, skill: onIt },
-        { courseId: otherCourse.id, skill: sameDay },
-      ].map(({ courseId, skill }) => ({
-        area: null,
-        courseIds: [courseId],
-        lessons: 4,
-        name: skill.name,
-        phase: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
-    settings: { weekdayMinutes },
-  });
-
-  const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-  const due = addDays(today, 20);
-  const start = weekdayMinutes?.[today.getUTCDay()] === 0 ? addDays(today, 1) : today;
-
-  await Promise.all([
-    planItemFixture({
-      facts: standInDays({ days: [start, due], skillId: onIt.id }),
-      planId: plan.id,
-      position: 0,
-      scheduledFor: due,
-      skillId: onIt.id,
-    }),
-    planItemFixture({
-      facts: standInDays({ days: [addDays(due, -1), due], skillId: sameDay.id }),
-      planId: plan.id,
-      position: 1,
-      scheduledFor: due,
-      skillId: sameDay.id,
-    }),
-  ]);
-
-  return { course, goal, onIt };
-}
+import { listPlanOutlineNeeds, listTaughtStandInSkills } from "./plan-outline-needs";
 
 describe(listPlanOutlineNeeds, () => {
   it("lists the bands a copied plan's courses still need, the course reached first first", async () => {
@@ -130,26 +58,13 @@ describe(listPlanOutlineNeeds, () => {
     });
 
     const lesson = await libraryLessonFixture();
-    const scheduledFor = new Date();
 
     await Promise.all([
-      planItemFixture({ planId: plan.id, position: 0, scheduledFor, skillId: notes.id }),
-      planItemFixture({
-        lessonId: lesson.id,
-        planId: plan.id,
-        position: 1,
-        scheduledFor,
-        skillId: written.id,
-      }),
-      planItemFixture({ planId: plan.id, position: 2, scheduledFor, skillId: basics.id }),
-      planItemFixture({ planId: plan.id, position: 3, scheduledFor, skillId: advanced.id }),
-      planItemFixture({
-        planId: plan.id,
-        position: 4,
-        scheduledFor,
-        skillId: basics.id,
-        status: "done",
-      }),
+      planItemFixture({ planId: plan.id, position: 0, skillId: notes.id }),
+      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 1, skillId: written.id }),
+      planItemFixture({ planId: plan.id, position: 2, skillId: basics.id }),
+      planItemFixture({ planId: plan.id, position: 3, skillId: advanced.id }),
+      planItemFixture({ planId: plan.id, position: 4, skillId: basics.id, status: "done" }),
     ]);
 
     const toRef = (skill: typeof basics) => ({
@@ -160,7 +75,9 @@ describe(listPlanOutlineNeeds, () => {
       name: skill.name,
     });
 
-    await expect(listPlanOutlineNeeds({ days: 14, goalId: goal.id })).resolves.toStrictEqual([
+    await expect(
+      listPlanOutlineNeeds({ goalId: goal.id, skillIds: [notes.id, basics.id, advanced.id] }),
+    ).resolves.toStrictEqual([
       {
         bands: [{ level: "beginner", skills: [toRef(notes)], withToolChapters: true }],
         courseId: own.id,
@@ -220,14 +137,11 @@ describe(listPlanOutlineNeeds, () => {
       },
     });
 
-    await planItemFixture({
-      planId: plan.id,
-      position: 0,
-      scheduledFor: new Date(),
-      skillId: topic.id,
-    });
+    await planItemFixture({ planId: plan.id, position: 0, skillId: topic.id });
 
-    await expect(listPlanOutlineNeeds({ days: 14, goalId: goal.id })).resolves.toMatchObject([
+    await expect(
+      listPlanOutlineNeeds({ goalId: goal.id, skillIds: [topic.id] }),
+    ).resolves.toMatchObject([
       { bands: [{ level: "intermediate", skills: [{ id: topic.id }] }], courseId: course.id },
     ]);
   });
@@ -291,14 +205,9 @@ describe(listPlanOutlineNeeds, () => {
       },
     });
 
-    await planItemFixture({
-      planId: plan.id,
-      position: 0,
-      scheduledFor: new Date(),
-      skillId: skill.id,
-    });
+    await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
 
-    const [need] = await listPlanOutlineNeeds({ days: 14, goalId: goal.id });
+    const [need] = await listPlanOutlineNeeds({ goalId: goal.id, skillIds: [skill.id] });
 
     expect(need?.bands.map((band) => [band.level, band.withToolChapters])).toStrictEqual([
       ["intermediate", false],
@@ -318,166 +227,6 @@ describe(listPlanOutlineNeeds, () => {
       [otherSkill.id]: "Direito Constitucional",
       [skill.id]: "Ética Profissional",
     });
-  });
-
-  it("lists only the stand-ins due within the window", async () => {
-    const user = await userFixture();
-
-    const [goal, course, soon, later] = await Promise.all([
-      goalFixture({ timezone: "UTC", userId: user.id }),
-      courseFixture({ language: "pt" }),
-      skillFixture(),
-      skillFixture(),
-    ]);
-
-    const plan = await planFixture({
-      goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "One" }],
-        skills: [soon, later].map((skill) => ({
-          area: null,
-          courseIds: [course.id],
-          lessons: 4,
-          name: skill.name,
-          phase: 0,
-          skillId: skill.id,
-          weight: null,
-        })),
-      },
-    });
-
-    const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-
-    await Promise.all([
-      planItemFixture({
-        planId: plan.id,
-        position: 0,
-        scheduledFor: addDays(today, 3),
-        skillId: soon.id,
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 1,
-        scheduledFor: addDays(today, 30),
-        skillId: later.id,
-      }),
-    ]);
-
-    const [need] = await listPlanOutlineNeeds({ days: 14, goalId: goal.id });
-
-    expect(need?.bands.flatMap((band) => band.skills.map((skill) => skill.id))).toStrictEqual([
-      soon.id,
-    ]);
-  });
-
-  it("lists the long stand-in a learner is on, and not one due on its last day", async () => {
-    const { course, goal, onIt } = await longStandInFixture({ weekdayMinutes: null });
-
-    const [needs, soon] = await Promise.all([
-      listPlanOutlineNeeds({ days: 14, goalId: goal.id }),
-      listSoonStandInCourseIds({ days: 0, goalId: goal.id }),
-    ]);
-
-    expect(needs.flatMap((need) => need.bands.flatMap((band) => band.skills))).toStrictEqual([
-      expect.objectContaining({ id: onIt.id }),
-    ]);
-
-    expect(soon).toStrictEqual([course.id]);
-  });
-
-  it("outlines a long stand-in starting after a rest day ahead, without today waiting for it", async () => {
-    const { goal, onIt } = await longStandInFixture({ weekdayMinutes: [0, 0, 0, 0, 0, 0, 0] });
-
-    const [needs, soon] = await Promise.all([
-      listPlanOutlineNeeds({ days: 14, goalId: goal.id }),
-      listSoonStandInCourseIds({ days: 0, goalId: goal.id }),
-    ]);
-
-    expect(needs.flatMap((need) => need.bands.flatMap((band) => band.skills))).toStrictEqual([
-      expect.objectContaining({ id: onIt.id }),
-    ]);
-
-    expect(soon).toStrictEqual([]);
-  });
-});
-
-describe(listPlanSkillIdsWithin, () => {
-  it("lists the skills the plan reaches within the window, written or not", async () => {
-    const user = await userFixture();
-
-    const [goal, written, standIn, later] = await Promise.all([
-      goalFixture({ timezone: "UTC", userId: user.id }),
-      skillFixture(),
-      skillFixture(),
-      skillFixture(),
-    ]);
-
-    const [plan, lesson] = await Promise.all([
-      planFixture({ goalId: goal.id }),
-      libraryLessonFixture(),
-    ]);
-
-    const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-
-    await Promise.all([
-      planItemFixture({
-        lessonId: lesson.id,
-        planId: plan.id,
-        position: 0,
-        scheduledFor: today,
-        skillId: written.id,
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 1,
-        scheduledFor: addDays(today, 7),
-        skillId: standIn.id,
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 2,
-        scheduledFor: addDays(today, 20),
-        skillId: later.id,
-      }),
-    ]);
-
-    const within = await listPlanSkillIdsWithin({ days: 14, goalId: goal.id });
-
-    expect(within.toSorted()).toStrictEqual([written.id, standIn.id].toSorted());
-  });
-
-  it("leaves out the skills a placed learner tested out of, which keep their old days", async () => {
-    const user = await userFixture();
-
-    const [goal, known, next] = await Promise.all([
-      goalFixture({ timezone: "UTC", userId: user.id }),
-      skillFixture({ level: "beginner" }),
-      skillFixture({ level: "intermediate" }),
-    ]);
-
-    const plan = await planFixture({ goalId: goal.id });
-    const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-
-    await Promise.all([
-      planItemFixture({
-        completedAt: new Date(),
-        planId: plan.id,
-        position: 0,
-        scheduledFor: today,
-        skillId: known.id,
-        status: "testedOut",
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 1,
-        scheduledFor: addDays(today, 1),
-        skillId: next.id,
-      }),
-    ]);
-
-    await expect(listPlanSkillIdsWithin({ days: 7, goalId: goal.id })).resolves.toStrictEqual([
-      next.id,
-    ]);
   });
 });
 

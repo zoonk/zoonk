@@ -6,10 +6,12 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
+import com.zoonk.android.feature.practice.block.isStaleBlock
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.QuestionAnswer
@@ -82,7 +84,7 @@ class CheckpointStore(
         answer: Answer,
         durationMs: Long,
     ): MutationResult<StudyAnswerFeedback> =
-        cache.mutate(invalidating = ANSWERED) { session ->
+        cache.mutate(invalidating = ANSWERED, shows = ShownFailure.AnswersNotSent, explained = { it.isStaleBlock }) { session ->
             api.answer(
                 session,
                 checkpoint,

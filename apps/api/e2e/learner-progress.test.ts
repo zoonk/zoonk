@@ -14,6 +14,7 @@ import {
   currentUserScorePatternsResponseSchema,
   currentUserScoreResponseSchema,
 } from "../src/lib/openapi/schemas/current-user-progress";
+import { weeklyRecapResponseSchema } from "../src/lib/openapi/schemas/milestones";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
 const PROGRESS_PATHS = [
@@ -206,11 +207,21 @@ test.describe("Learner Progress API", () => {
       },
     });
 
+    const date = today.toISOString().slice(0, 10);
+
     expect(activityBody.activity.days.at(-1)).toStrictEqual({
-      date: today.toISOString().slice(0, 10),
+      date,
       lessonCompletions: 2,
+      studied: true,
       timeSpentSeconds: 120,
     });
+
+    const recap = await getSuccessfulBody({
+      response: await apiContext.get(`/v1/me/weekly-recap?weekStart=${date}&timeZone=UTC`),
+      schema: weeklyRecapResponseSchema,
+    });
+
+    expect(recap.days.find((day) => day.date === date)?.studied).toBe(true);
 
     expect(energyBody.energy).toMatchObject({
       currentEnergy: 80,

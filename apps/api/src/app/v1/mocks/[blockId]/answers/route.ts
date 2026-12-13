@@ -25,4 +25,4 @@ async function putAnswer(
   return new Response(null, { status: NO_CONTENT });
 }
 
-export const PUT = withApiErrorBoundary(putAnswer);
+export const PUT = withApiErrorBoundary("/v1/mocks/[blockId]/answers", putAnswer);

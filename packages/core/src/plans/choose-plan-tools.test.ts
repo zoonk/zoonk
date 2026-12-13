@@ -12,10 +12,10 @@ import { analytics } from "../_test-utils/test-boundaries";
 import { writeSetupLesson } from "../library/tools/find-or-create-setup-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { choosePlanTools } from "./choose-plan-tools";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
-import { getGoalPlan } from "./get-goal-plan";
-import { getPlanLink } from "./get-plan-link";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
+import { getGoalPath } from "./get-goal-plan";
+import { getPathLink } from "./get-plan-link";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates stay out of it. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -92,19 +92,18 @@ async function setup() {
   ]);
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     settings: { startDate: "2020-09-28" },
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, library, plan, tools, user };
 }
 
 async function loadTools(goalId: string) {
-  const result = await getGoalPlan(goalId);
+  const result = await getGoalPath(goalId);
   return result.status === "ready" ? result.plan.tools : null;
 }
 
@@ -254,7 +253,7 @@ describe(choosePlanTools, () => {
       system: "windows",
     });
 
-    await expect(getPlanLink(plan.id)).resolves.toMatchObject({
+    await expect(getPathLink(plan.id)).resolves.toMatchObject({
       outline: { skillCount: library.graph.skills.length },
     });
 
@@ -267,10 +266,10 @@ describe(choosePlanTools, () => {
 
     expect(afterHave.some((item) => item.skillId === skill.id)).toBe(false);
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId: have.status === "applied" ? (have.change?.id ?? "") : "",
+      decision: { status: "undone" },
       goalId: goal.id,
-      input: { status: "undone" },
     });
 
     const afterUndo = await loadPlanItems(plan.id);

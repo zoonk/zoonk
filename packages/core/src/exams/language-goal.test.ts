@@ -6,10 +6,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { insertGoalWithPlan } from "../goals/_utils/create-goal-records";
-import { splitDailyBudget } from "../goals/daily-budget";
 import { saveAnswerInputs } from "../view-models/onboarding/_utils/save-onboarding-answer";
-import { answerOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
-import { getOnboarding } from "../view-models/onboarding/get-onboarding";
+import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getMissingQuestions } from "../view-models/onboarding/onboarding-steps";
 import { moveLanguageGoalToExam } from "./move-language-goal";
 import type * as GoalRecords from "../goals/_utils/create-goal-records";
@@ -33,7 +32,6 @@ async function languageGoalInOnboarding() {
   const draft = await onboardingDraftFixture({ userId: user.id });
 
   const goal = await goalFixture({
-    dailyMinutes: 15,
     details: { onboardingId: draft.id },
     kind: "language",
     prompt: "Aprender inglês",
@@ -145,7 +143,7 @@ describe("onboarding's reason answer", () => {
       where: { id: goal.id },
     });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { question: "reason", reason: "travel" },
     });
@@ -154,7 +152,7 @@ describe("onboarding's reason answer", () => {
       details: { targetScore: "A2" },
     });
 
-    const result = await answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
+    const result = await answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
 
     if (result.status !== "saved" || !result.movedTo) {
       throw new Error("Expected IELTS to move the language goal");
@@ -177,7 +175,7 @@ describe("onboarding's reason answer", () => {
     const { goal } = await languageGoalInOnboarding();
     await saveAnswerInputs({ goal, input: IELTS_REASON });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { question: "reason", reason: "travel" },
     });
@@ -193,13 +191,13 @@ describe("onboarding's reason answer", () => {
   it("replaces Travel's aim with Something else's aim for an unrecognized certificate", async () => {
     const { goal } = await languageGoalInOnboarding();
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { question: "reason", reason: "travel" },
     });
 
     await expect(
-      answerOnboardingQuestion({
+      answerPathOnboardingQuestion({
         goalId: goal.id,
         input: { question: "reason", reason: "certificate", words: "PLIDA" },
       }),
@@ -217,7 +215,7 @@ describe("onboarding's reason answer", () => {
     mockSession(user.id);
 
     await expect(
-      answerOnboardingQuestion({
+      answerPathOnboardingQuestion({
         goalId: goal.id,
         input: { question: "reason", reason: "other", words: "meu chefe falou do IELTS" },
       }),
@@ -233,9 +231,9 @@ describe("onboarding's reason answer", () => {
     "gives a $reason reason after its goal moved the same exam goal, without writing to the old one",
     async (input) => {
       const { goal } = await languageGoalInOnboarding();
-      const first = await answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
+      const first = await answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
       const archived = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-      const again = await answerOnboardingQuestion({ goalId: goal.id, input });
+      const again = await answerPathOnboardingQuestion({ goalId: goal.id, input });
 
       expect(first).toMatchObject({ movedTo: { created: true }, status: "saved" });
 
@@ -254,8 +252,8 @@ describe("onboarding's reason answer", () => {
     const { goal, user } = await languageGoalInOnboarding();
 
     const answers = await Promise.all([
-      answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
-      answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
+      answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
+      answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
     ]);
 
     const moved = answers.map((answer) => (answer.status === "saved" ? answer.movedTo : null));
@@ -273,7 +271,7 @@ describe("onboarding's reason answer", () => {
     vi.mocked(insertGoalWithPlan).mockRejectedValueOnce(new Error("Connection lost"));
 
     await expect(
-      answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
+      answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
     ).rejects.toThrow("Connection lost");
 
     await expect(prisma.goal.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
@@ -282,7 +280,7 @@ describe("onboarding's reason answer", () => {
 
     // Sent again, the reason moves it.
     await expect(
-      answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
+      answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
     ).resolves.toMatchObject({ movedTo: { created: true, goal: { title: "IELTS" } } });
   });
 
@@ -301,32 +299,14 @@ describe("onboarding's reason answer", () => {
       userId: user.id,
     });
 
-    const answer = await answerOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
+    const answer = await answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
     const exam = answer.status === "saved" ? answer.movedTo?.goal : null;
 
     if (!exam) {
       throw new Error("Expected the goal to move");
     }
 
-    await answerOnboardingQuestion({
-      goalId: exam.id,
-      input: { dailyMinutes: 60, question: "schedule" },
-    });
-
-    const [main, second] = splitDailyBudget({ budget: 60, count: 2 });
-
-    await expect(
-      prisma.goal.findMany({
-        orderBy: { createdAt: "asc" },
-        select: { dailyMinutes: true, id: true },
-        where: { id: { in: [exam.id, other.id] } },
-      }),
-    ).resolves.toStrictEqual([
-      { dailyMinutes: second, id: other.id },
-      { dailyMinutes: main, id: exam.id },
-    ]);
-
-    await expect(getOnboarding({ goalId: exam.id })).resolves.toMatchObject({
+    await expect(getPathOnboarding({ goalId: exam.id })).resolves.toMatchObject({
       onboarding: { goalIds: [exam.id, other.id] },
     });
   });

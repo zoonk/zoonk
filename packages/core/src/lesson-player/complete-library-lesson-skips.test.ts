@@ -6,6 +6,10 @@ import {
   languageLessonFixture,
   playableLessonFixture,
 } from "@zoonk/testing/fixtures/playable-lessons";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -97,7 +101,25 @@ describe("non-language open-answer skips", () => {
       ],
     });
 
-    const runId = await startRun(setup.lesson.id);
+    const record = await studySessionFixture({ goalId: goal.id, userId: setup.user.id });
+
+    const block = await studySessionBlockFixture({
+      lessonId: setup.lesson.id,
+      sessionId: record.id,
+      startedAt: new Date(),
+      status: "active",
+    });
+
+    const started = await startLibraryLesson({
+      input: { studySessionId: record.id, timeZone: TIME_ZONE },
+      lessonId: setup.lesson.id,
+    });
+
+    if (started.status !== "started") {
+      throw new Error(started.status);
+    }
+
+    const runId = started.run.runId;
     const skippedWritingStepIds = [stepOfKind(setup.steps, "typedAnswer").id];
 
     await expect(
@@ -105,7 +127,7 @@ describe("non-language open-answer skips", () => {
         input: { runId, skippedWritingStepIds, timeZone: TIME_ZONE },
         lessonId: setup.lesson.id,
       }),
-    ).resolves.toMatchObject({ completion: { studyBlock: { sessionCompleted: true } } });
+    ).resolves.toMatchObject({ completion: { studyBlock: { blockId: block.id } } });
 
     await expect(
       prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),

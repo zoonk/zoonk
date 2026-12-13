@@ -50,9 +50,7 @@ function toOpening(raw: z.infer<typeof schema>) {
     raw: {
       courses: [raw.course],
       phases: [{ milestone: "", title: "" }],
-      skills: [
-        { ...raw.skill, examWeight: null, outcome: false, phase: 1, prerequisites: [], topics: [] },
-      ],
+      skills: [{ ...raw.skill, outcome: false, phase: 1, prerequisites: [], topics: [] }],
     },
   });
 

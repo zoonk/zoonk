@@ -16,20 +16,20 @@ import {
   uniqueWord,
 } from "../library/identity/_test-utils/identity-mocks";
 import * as plannerLessons from "../plans/_utils/planner-lessons";
-import { createGoalPlan } from "../plans/create-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { buildPath } from "../plans/path/build-path";
 import { PlanConflictError } from "../plans/plan-conflict";
-import { buildPlan } from "../plans/planner/build-plan";
 import { readGenerationManifest } from "./_utils/generation-manifest";
 import { admitPlanLessons, createPlanGenerationManifest } from "./speculative-lessons";
 
-vi.mock("../plans/planner/build-plan", { spy: true });
+vi.mock("../plans/path/build-path", { spy: true });
 vi.mock("./_utils/generation-manifest", { spy: true });
 
 async function manifestFixture() {
   const user = await userFixture();
   const fixture = await unplannedCheckpointFixture({ userId: user.id });
   mockSession(user.id);
-  await createGoalPlan({ goalId: fixture.goal.id, graph: fixture.graph });
+  await createGoalPath({ goalId: fixture.goal.id, graph: fixture.graph });
   const lessonIds = fixture.lessons.map((lesson) => lesson.id);
   const manifest = await createPlanGenerationManifest({ goalId: fixture.goal.id, lessonIds });
 
@@ -39,7 +39,7 @@ async function manifestFixture() {
     throw new Error("Expected a selected generation manifest");
   }
 
-  vi.mocked(buildPlan).mockClear();
+  vi.mocked(buildPath).mockClear();
   vi.mocked(readGenerationManifest).mockClear();
   return { ...fixture, lessonIds, manifest, user };
 }
@@ -95,7 +95,7 @@ describe("parent-issued generation manifests", () => {
       lessonIds: [changed],
     });
 
-    expect(buildPlan).not.toHaveBeenCalled();
+    expect(buildPath).not.toHaveBeenCalled();
   });
 
   it("a moved input epoch revalidates the queued targets without planning", async () => {
@@ -103,7 +103,6 @@ describe("parent-issued generation manifests", () => {
 
     await prisma.$transaction(async (tx) => {
       await markLearnerChanged(tx, { planInputs: true, userId: user.id });
-      await tx.goal.update({ data: { dailyMinutes: 18 }, where: { id: goal.id } });
     });
 
     await expect(
@@ -115,14 +114,14 @@ describe("parent-issued generation manifests", () => {
       lessonIds: lessonIds.slice(0, 1),
     });
 
-    expect(buildPlan).not.toHaveBeenCalled();
+    expect(buildPath).not.toHaveBeenCalled();
   });
 
   it("rejects an initial run's queued lessons after the curriculum swaps its graph", async () => {
     const { goal, graph, lessonIds, manifest } = await manifestFixture();
     const replacement = await skillFixture();
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         ...graph,
@@ -154,7 +153,7 @@ describe("parent-issued generation manifests", () => {
       lessonIds.slice(1),
     );
 
-    expect(buildPlan).not.toHaveBeenCalled();
+    expect(buildPath).not.toHaveBeenCalled();
   });
 
   it("admits newly outlined lessons until placement settles their saved stand-in", async () => {
@@ -163,7 +162,7 @@ describe("parent-issued generation manifests", () => {
 
     expect(saved.every((item) => item.lessonId === null)).toBe(true);
 
-    vi.mocked(buildPlan).mockClear();
+    vi.mocked(buildPath).mockClear();
 
     const manifest = await createPlanGenerationManifest({ goalId: goal.id, lessonIds });
 
@@ -182,7 +181,7 @@ describe("parent-issued generation manifests", () => {
       [],
     );
 
-    expect(buildPlan).not.toHaveBeenCalled();
+    expect(buildPath).not.toHaveBeenCalled();
   });
 
   it("issues the manifest from a fresh read when a content write marks the plan while it's read", async () => {
@@ -232,6 +231,6 @@ describe("parent-issued generation manifests", () => {
     ).resolves.toStrictEqual([]);
 
     expect(readGenerationManifest).not.toHaveBeenCalled();
-    expect(buildPlan).not.toHaveBeenCalled();
+    expect(buildPath).not.toHaveBeenCalled();
   });
 });

@@ -43,6 +43,7 @@ function toSubject(section: Section): Subject {
     group: section.name,
     matrix: [],
     name: section.name,
+    onlyFor: [],
     otherGroups: [],
     partOf: null,
     passages: section.passages,

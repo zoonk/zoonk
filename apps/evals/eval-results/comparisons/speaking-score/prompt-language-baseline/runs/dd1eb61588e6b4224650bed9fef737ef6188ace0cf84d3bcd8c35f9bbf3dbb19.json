@@ -1,13 +1,3 @@
-{
-  "caseId": "en-en-toefl-c1-candidate",
-  "challenger": {
-    "costUsd": 0.0010395399999999998,
-    "durationMs": 14943.684374999953,
-    "hash": "3fbafc81869a0660f0404afbeb31e8acce4e04a46730cf84551ed674f0cfba8a",
-    "systemPromptHash": "c05d55c9f7ad3fa5b416426c4142a58736e269722f6aa6014b04865dd821ba70",
-    "userPromptHash": "63d8aa1945dd60425452812fe6df44adb73c31faf942f75bac1fa7399042dbfa"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0066511105a63777e6cb2338a95304df075a4425763c927b3f52b849e23a3e72
+size 454

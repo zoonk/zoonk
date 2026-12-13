@@ -1,7 +1,8 @@
 import { type Request, type Route } from "@playwright/test";
-import { addTodayMock, playMock } from "./exam-fixtures";
+import { playMock, readRunningMock } from "./exam-fixtures";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
+import { findTodayStart } from "./study-set";
 
 const NOT_THROUGH = "That didn't go through. Your answers are saved. Try again in a moment.";
 
@@ -42,46 +43,22 @@ function holdServerActions(page: Page, matches: (body: string) => boolean) {
 }
 
 test.describe("Exam goal", () => {
-  test("a mock in real conditions, its start and hand-in waits bounded, and its result", async ({
+  test("a mock in real conditions, its hand-in wait bounded, and its result", async ({
     browser,
   }) => {
     test.slow();
 
-    await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
-      const mock = await addTodayMock({ goalId: user.goalId, userId: user.id });
+    await asPersona(browser, { persona: "exam", state: "mock-ready" }, async ({ page, user }) => {
+      await page.goto("/today");
+      await findTodayStart(page).click();
 
-      const isStart = (body: string) => body.includes(mock.planItemId);
+      await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
+
+      const mock = await readRunningMock({ goalId: user.goalId, userId: user.id });
 
       const isHandIn = (body: string) => body.includes(mock.blockId) && !body.includes("itemId");
 
       await page.clock.install();
-      const starting = await holdServerActions(page, isStart);
-
-      await page.goto(`/mock/${mock.blockId}`);
-
-      await expect(page).toHaveURL(new RegExp(`/challenge/${mock.planItemId}$`, "u"));
-
-      const start = page.getByRole("button", { exact: true, name: "Start" });
-      await start.click();
-
-      await expect(start).toHaveAttribute("aria-busy", "true");
-      await expect(start).toBeDisabled();
-
-      await page.clock.fastForward(11_000);
-
-      await expect(
-        page.getByText("Still starting. This is taking longer than usual."),
-      ).toBeVisible();
-
-      await page.clock.fastForward(35_000);
-
-      await expect(page.getByText("That didn't go through. Try again in a moment.")).toBeVisible();
-
-      await starting.release();
-      await start.click();
-
-      await expect(page).toHaveURL(new RegExp(`/mock/${mock.blockId}$`, "u"));
-      await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
 
       const handingIn = await holdServerActions(page, isHandIn);
       await playMock({ answers: mock.answers, page });
@@ -128,7 +105,7 @@ test.describe("Exam goal", () => {
       expect(await response.finished()).toBeNull();
 
       await expect(
-        page.getByRole("heading", { level: 1, name: /^Mock exam 2\s*\d+–\d+ estimated$/u }),
+        page.getByRole("heading", { level: 1, name: /^Mock exam \d+\s*\d+–\d+ estimated$/u }),
       ).toBeVisible();
 
       const review = page.getByRole("region", { name: "To review" });

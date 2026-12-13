@@ -4,11 +4,17 @@
   "completed_lessons_all": "42f600a1366007a52598395c6bbc42898f10ccdac97fa05629fe27df5281cf84",
   "completed_lessons_empty_description": "8aeab41bf6eb5885d7fc6116700d198d043ecbf28d98b703d9ac39eb12f5d2b6",
   "completed_lessons_load_more_failed": "ca93e1ed2fbaefaab533987e1a81ca9182d6f4d69d9b086db4f65db73879cc69",
-  "completed_lessons_loading_more": "7f23944a546573f829958f856e329f420c0df386c9220a7ab782260ea798e444"
+  "completed_lessons_loading_more": "7f23944a546573f829958f856e329f420c0df386c9220a7ab782260ea798e444",
+  "lessons_tab_completed": "63680b18dc936e041b4713b2ba3038d06862b5e72e7dd6671c41fbbf0581f1cf",
+  "lessons_tab_saved": "0c83133b9ee44801f7e3e8396a8cdeb21c04dfcc5e9a9d8b67d671d3bd898b99"
 }
 -->
 <resources>
-    <!-- [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson. -->
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
+    <string name="lessons_tab_completed">Tamamlananlar</string>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
+    <string name="lessons_tab_saved">Kaydedilenler</string>
+    <!-- [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">Tümü</string>
     <string name="completed_lessons_empty_description">Tamamladığın dersler burada görünür, böylece istediğin zaman tekrar yapabilirsin.</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->

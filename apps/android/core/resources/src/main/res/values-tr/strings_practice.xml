@@ -8,7 +8,6 @@
   "practice_done_review": "d521a34f64ccc2a7b0f161fe41f9e330eff7cd8537fd05b9b68b6cc589769be7",
   "practice_done_title": "d33a7ff9a9f7e3c53a73ef1649def4ceea7f9f64b7372059b16e5ef1bc25bb30",
   "practice_finish": "72f3e8042d57c3666834679b5b7ff620b869c8094569882d9c9fce6028a25102",
-  "practice_finish_now": "37f0543f72b19494b0354e1f0ffe269efb431049e801f51166827d90754606c4",
   "practice_finish_ready_detail": "6b52f3f89ce6a8e08449143523d496d83cc653ecc727286fe19add988f039886",
   "practice_finish_ready_title": "26fd11375173637c0a4b8aa22008bbd8f12170f78568f382f3ef51244a77ca36",
   "practice_leave_saved": "7a1385b0981fe4d4fed9aaa2aa53653e2831f94d6aa0a4a3078e30bf02a4eea5",
@@ -36,7 +35,6 @@
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Sonraki</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
-    <string name="practice_finish_now">Bu cevaplarla bitir</string>
     <string name="practice_undo">Geri al</string>
     <string name="practice_undo_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="practice_count">%1$d / %2$d</string>

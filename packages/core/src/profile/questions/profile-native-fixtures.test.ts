@@ -67,7 +67,7 @@ const ANSWERS = [
   {
     answer: {
       declined: false,
-      needs: ["stepByStep", "shorterDays"],
+      needs: ["stepByStep"],
       note: "I understand diagrams better than text",
       soundEffects: false,
     },

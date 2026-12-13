@@ -403,20 +403,35 @@ describe(followUpsWorkflow, () => {
     await expect(countOwed(user.id)).resolves.toBe(0);
   });
 
-  it("completes the day a finished block left unsettled", async () => {
+  it("settles a day the previous release queued: the finished block keeps its story", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ timezone: "UTC", userId: user.id });
+    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+    const completionId = crypto.randomUUID();
 
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const opening = {
+      brainPower: 10,
+      correct: 2,
+      id: `done:${completionId}`,
+      kind: "done",
+      netScore: null,
+      seconds: 60,
+      taskKind: "practice",
+      total: 2,
+    };
 
     const block = await studySessionBlockFixture({
       completedAt: new Date(),
       kind: "practice",
+      payload: {
+        storyFacts: {
+          brainPower: { after: 10, before: 0 },
+          certificateCodes: [],
+          energy: { after: 1, before: 0 },
+          glasses: [],
+          opening,
+        },
+      },
       sessionId: session.id,
       status: "completed",
     });
@@ -433,9 +448,11 @@ describe(followUpsWorkflow, () => {
     await runFollowUps(user.id);
 
     await vi.waitFor(async () => {
+      await expect(countOwed(user.id)).resolves.toBe(0);
+
       await expect(
-        prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-      ).resolves.toMatchObject({ endedAt: expect.any(Date), status: "completed" });
+        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      ).resolves.toMatchObject({ payload: { story: { beats: expect.any(Array) } } });
     }, WAIT);
   });
 

@@ -56,21 +56,21 @@ class UnreadableMaterialTest {
                 val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
                 val vm = StartGoalViewModel(store, SavedStateHandle(), null, null, null).also { models.put("start", it) }
                 vm.setAttached(listOf(notes, slides))
-                vm.setIntent(MaterialIntent.Exam)
 
-                vm.submit("", "Prepare for an exam with Cell cycle notes.pdf, Mitosis slides.pptx", "en")
+                vm.submit("", "en")
+                assertEquals(StartScreen.Intent, vm.flow.screen)
+                vm.pick(MaterialIntent.Exam, "Prepare for an exam with Cell cycle notes.pdf, Mitosis slides.pptx", "en")
                 advanceUntilIdle()
 
                 assertEquals(StartScreen.Entry, vm.flow.screen)
                 assertEquals("", vm.words.text.toString())
-                assertEquals(listOf(notes, slides), vm.flow.attached)
-                assertEquals(MaterialIntent.Exam, vm.flow.intent)
+                assertEquals(listOf(notes, slides), vm.flow.material.map { it.source })
                 assertEquals(setOf(notes.id), vm.gone)
                 assertNull(vm.entryError)
 
                 vm.removeAttached(notes.id)
                 api.refusal = null
-                vm.submit("", "Prepare for an exam with Mitosis slides.pptx", "en")
+                vm.pick(MaterialIntent.Exam, "Prepare for an exam with Mitosis slides.pptx", "en")
                 advanceUntilIdle()
 
                 assertEquals(emptySet<String>(), vm.gone)

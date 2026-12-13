@@ -1,9 +1,11 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "IELTS'te iyi puan almak";
+
 export const tr: ExampleSet = {
   career: {
-    goal: "6 ayda veri analisti olmak",
-    name: "6 ayda veri analisti",
+    goal: "veri analisti olmak",
+    name: "Veri analisti",
     skipped: "SQL temelleri",
     topics: [
       { lessons: 6, title: "SQL'de JOIN'ler" },
@@ -14,25 +16,15 @@ export const tr: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "Tekrar", kind: "review", minutes: 6, title: "Problemler" },
-      { detail: "Türkçe", kind: "practice", minutes: 7, title: "Paragraf soruları" },
-      { detail: "AYT Matematik", kind: "lesson", minutes: 8, title: "Türev" },
-      { detail: "Tekrar", kind: "review", minutes: 4, title: "Kuvvet ve hareket" },
-    ],
-    goal: () => "Haziran'daki YKS'ye hazırlanmak",
+    goal: "YKS'ye hazırlanmak",
     headline: "YKS'ye hazırlanmak",
-    mock: {
-      firm: ["Paragraf", "Basınç"],
-      minutes: 165,
-      mistakes: 3,
-      name: "TYT",
-      questions: "120 soru",
-      review: ["Problemler", "Üslü sayılar"],
-      scores: [{ label: "TYT", range: "395–420" }],
+    label: "YKS",
+    lessons: {
+      next: "Olasılık",
+      title: "Türev",
+      titles: ["Türev neyi ölçer", "Çarpımın türevi", "Zincir kuralı"],
     },
-    sittings: ["2026-06-20"],
-    timeZone: "Europe/Istanbul",
+    more: ["KPSS'ye hazırlanmak", WRITING_GOAL],
     topics: [
       "Problemler",
       "Paragraf",
@@ -54,7 +46,7 @@ export const tr: ExampleSet = {
   goals: {
     anything: "kuantum fiziğini anlamak",
     business: "ilk 10 müşterimi bulmak",
-    language: "Londra’da yaşamak için İngilizce konuşmak",
+    language: "Londra'da yaşamak için İngilizce konuşmak",
     school: "lineer cebir sınavını geçmek",
   },
   move: "london",
@@ -69,5 +61,13 @@ export const tr: ExampleSet = {
     laterChapters: 7,
     name: "Sıfırdan kuantum fiziği",
     subjects: "Kuantum fiziği, sanat tarihi, borsanın nasıl işlediği",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "Speaking",
+      title: "Writing Task 2",
+      titles: ["Soruyu doğru okumak", "Fikirleri düzenlemek", "Puan getiren bağlaçlar"],
+    },
   },
 };

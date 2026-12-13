@@ -13,28 +13,6 @@ import {
 } from "../_components/list-group";
 import { useTestFacts } from "../placement-test/use-test-facts";
 import { usePlanScreen } from "./plan-context";
-import { useFallsShort } from "./plan-coverage";
-
-/**
- * Where the test opens, for a learner who hasn't started it and whose time doesn't cover
- * everything: where a focus would help most.
- */
-export function useFocusTestOfferHref(): string | null {
-  const { focusTestHref, plan } = usePlanScreen();
-  const fallsShort = useFallsShort();
-  const offered = fallsShort && plan.focusTest?.state === "notStarted" && plan.focusTest.offer;
-
-  return (offered && focusTestHref) || null;
-}
-
-export function useTakeFocusTestLabel(): string {
-  const t = useExtracted();
-
-  return t({
-    description: "Link that opens the Focus test, for a learner who has not taken it.",
-    message: "Take the Focus test",
-  });
-}
 
 /** The row's end: how far into a test under way, or that its result opens from here. */
 function useFocusTestEnd() {

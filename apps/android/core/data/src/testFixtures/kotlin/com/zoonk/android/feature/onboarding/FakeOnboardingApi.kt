@@ -11,44 +11,37 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.Generation
-import com.zoonk.api.models.Goal
-import com.zoonk.api.models.GoalCreateInput
 import com.zoonk.api.models.GoalCreateResponse
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.LanguageLevelTestGeneration
-import com.zoonk.api.models.LanguageLevelTestOut
-import com.zoonk.api.models.LanguageLevelTestOutAnswerInput
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
-import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingDraft
-import com.zoonk.api.models.OnboardingDraftEdit
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingResume
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathOnboarding
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraftEdit
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlacementCompletion
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
-import com.zoonk.api.models.PlanTimeAdvice
-import com.zoonk.api.models.PlanTimeAdviceInput
-import com.zoonk.api.models.PlanTimeToCover
-import com.zoonk.api.models.PlanTimeToCoverInput
-import com.zoonk.api.models.PlanTimeToCoverSuggested
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
-import com.zoonk.api.models.StartLanguageLevelTestOutInput
+import com.zoonk.api.models.StartMaterial
+import com.zoonk.api.models.StartMaterialInput
 import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
 import java.util.UUID
 
@@ -65,17 +58,17 @@ fun understoodDraft(
     prompt: String = "pass the bar exam",
     understanding: String = goalsUnderstanding(),
     activeGoalsLeft: Int? = null,
-): OnboardingDraft =
+): PathOnboardingDraft =
     ApiJson.decodeFromString(
         """{"activeGoalsLeft":$activeGoalsLeft,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
     )
 
-fun failedDraft(): OnboardingDraft =
+fun failedDraft(): PathOnboardingDraft =
     ApiJson.decodeFromString(
         """{"activeGoalsLeft":null,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"pass the bar exam","sources":[],"status":"failed","timeZone":"UTC","understanding":null}""",
     )
 
-fun readingDraft(prompt: String = "pass the bar exam"): OnboardingDraft =
+fun readingDraft(prompt: String = "pass the bar exam"): PathOnboardingDraft =
     ApiJson.decodeFromString(
         """{"activeGoalsLeft":null,"generationId":"run-1","goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understanding","timeZone":"UTC","understanding":null}""",
     )
@@ -87,7 +80,7 @@ fun goalsUnderstanding(
     targetDate: String? = null,
     contentCountry: String = "null",
 ) = """
-    {"status":"goals","schedule":{"dailyMinutes":15,"studyDays":null,"studyTime":null,"studyTimeNote":null},
+    {"status":"goals",
      "goals":[{"cutoff":null,"examDates":$examDates,"contentCountry":$contentCountry,"subjectIsDiscipline":false,
        "draft":{"kind":"exam","language":"en","prompt":"pass the bar exam","title":"$title","displayName":"$title","details":$details${targetDate?.let {
     ""","targetDate":"$it""""
@@ -97,9 +90,9 @@ fun goalsUnderstanding(
 internal fun goalCreated(): GoalCreateResponse =
     ApiJson.decodeFromString(
         """
-        {"generations":[],"refused":[],"research":[],"goals":[{"createdAt":"2026-10-28T12:00:00Z","dailyMinutes":15,"details":{},
+        {"generations":[],"refused":[],"research":[],"goals":[{"createdAt":"2026-10-28T12:00:00Z","details":{},
          "examBlueprintId":null,"id":"$GOAL_ID","isActive":true,"kind":"exam","language":"en","plan":null,"primaryCourseId":null,
-         "prompt":"pass the bar exam","status":"active","studyDays":[],"studyTime":null,"targetDate":null,"targetLanguage":null,
+         "prompt":"pass the bar exam","status":"active","examDate":null,"targetLanguage":null,
          "targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"Pass the bar exam","displayName":"Bar exam"}]}
         """.trimIndent(),
     )
@@ -128,7 +121,6 @@ fun setupView(
     targetLanguage: String? = null,
     examChoices: String = "[]",
     planReady: Boolean = true,
-    startsOnRecommended: Boolean = false,
     firstLesson: String = "null",
     warmUp: String = "null",
     planRevealed: Boolean = false,
@@ -136,7 +128,7 @@ fun setupView(
     languageAim: String = if (kind == "language") languageAimOf(targetLanguage = targetLanguage) else "null",
     placement: String = "null",
     decidesWhatFollows: List<String> = emptyList(),
-): Onboarding =
+): PathOnboarding =
     ApiJson.decodeFromString(
         """
         {"bookedExam":$bookedExam,"decidesWhatFollows":[${decidesWhatFollows.joinToString(
@@ -144,13 +136,12 @@ fun setupView(
         ) {
             "\"$it\""
         }}],"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
-         "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"recommendedMinutes":30,"startsOnRecommended":$startsOnRecommended,"steps":[${steps.joinToString(
+         "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
-         "timeChoices":[${DAILY_TIMES.joinToString(",") { "{\"minutes\":$it,\"split\":null}" }}],
-         "goal":{"createdAt":"2026-10-28T12:00:00Z","dailyMinutes":30,"details":$details,"examBlueprintId":null,"id":"$goalId",
+         "goal":{"createdAt":"2026-10-28T12:00:00Z","details":$details,"examBlueprintId":null,"id":"$goalId",
           "isActive":true,"kind":"$kind","language":"en","plan":null,"primaryCourseId":null,"prompt":"learn statistics","status":"active",
-          "studyDays":[],"studyTime":null,"targetDate":${targetDate?.let {
+          "examDate":${targetDate?.let {
             "\"$it\""
         } ?: "null"},"targetLanguage":${targetLanguage?.let {
             "\"$it\""
@@ -161,30 +152,31 @@ fun setupView(
 private fun planLinkOf(): PlanLink =
     ApiJson.decodeFromString(
         """
-        {"dailyTimes":$DAILY_TIMES,"owner":null,
-         "outline":{"goalKind":"exam","hours":40.5,"language":"en","skillCount":24,"targetLanguage":null,
+        {"owner":null,
+         "outline":{"estimatedMinutes":192,"goalKind":"exam","language":"en","lessons":48,"skillCount":24,"targetLanguage":null,
           "subject":{"title":"Bar exam","description":"Pass the state bar on the first try."},
-          "phases":[{"hours":20.0,"milestone":"Every subject once","name":"Building the base"},
-                    {"hours":0.0,"milestone":null,"name":""}]}}
+          "phases":[{"lessons":30,"milestone":"Every subject once","name":"Building the base"},
+                    {"lessons":18,"milestone":null,"name":""}]}}
         """.trimIndent(),
     )
 
 class FakeOnboardingApi : OnboardingApi {
-    var understood: (String) -> OnboardingDraft = { understoodDraft(prompt = it) }
-    var draft: OnboardingDraft = understoodDraft()
+    var understood: (String) -> PathOnboardingDraft = { understoodDraft(prompt = it) }
+    var draft: PathOnboardingDraft = understoodDraft()
     var refusal: ApiException? = null
     var events: Flow<GenerationEvent> = flowOf()
     val generationSessions = mutableListOf<AuthenticatedSession?>()
     val understandCalls = mutableListOf<GoalUnderstandingInput>()
+    val revisions = mutableListOf<PathOnboardingDraftEdit>()
     val drafts = mutableListOf<String>()
-    val created = mutableListOf<GoalCreateInput>()
+    val created = mutableListOf<PathGoalCreateInput>()
     val fromPlans = mutableListOf<Pair<String, PlanLinkStartInput>>()
     val sessions = mutableListOf<AuthenticatedSession>()
 
     override suspend fun understand(
         session: AuthenticatedSession,
         input: GoalUnderstandingInput,
-    ): OnboardingDraft {
+    ): PathOnboardingDraft {
         sessions += session
         understandCalls += input
         refusal?.let { throw it }
@@ -194,7 +186,7 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun draft(
         session: AuthenticatedSession,
         id: String,
-    ): OnboardingDraft {
+    ): PathOnboardingDraft {
         drafts += id
         draftGate?.await()
         draftFailure?.let { throw it }
@@ -204,6 +196,31 @@ class FakeOnboardingApi : OnboardingApi {
     /** Holds each draft read until it completes; [draftFailure] fails them. */
     var draftGate: CompletableDeferred<Unit>? = null
     var draftFailure: ApiException? = null
+
+    var material = StartMaterial(revision = null, sources = emptyList())
+    var materialReadGate: CompletableDeferred<Unit>? = null
+    var materialReadFailure: ApiException? = null
+    var materialWriteGate: CompletableDeferred<Unit>? = null
+    var materialFailure: ApiException? = null
+    val materialWrites = mutableListOf<StartMaterialInput>()
+
+    override suspend fun startMaterial(session: AuthenticatedSession): StartMaterial {
+        materialReadGate?.await()
+        materialReadFailure?.let { throw it }
+        return material
+    }
+
+    override suspend fun saveStartMaterial(
+        session: AuthenticatedSession,
+        input: StartMaterialInput,
+    ): StartMaterial {
+        materialWrites += input
+        materialWriteGate?.await()
+        materialFailure?.let { throw it }
+        check(input.revision == material.revision)
+        material = StartMaterial(revision = UUID.randomUUID(), sources = input.sourceIds.map { draftSource("Notes.pdf", id = it) })
+        return material
+    }
 
     var resume = OnboardingResume(resume = null)
 
@@ -215,7 +232,7 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun readAgain(
         session: AuthenticatedSession,
         id: String,
-    ): OnboardingDraft {
+    ): PathOnboardingDraft {
         readsAgain++
         readAgainGate?.await()
         return draft
@@ -224,12 +241,15 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun revise(
         session: AuthenticatedSession,
         id: String,
-        edit: OnboardingDraftEdit,
-    ): OnboardingDraft = draft
+        edit: PathOnboardingDraftEdit,
+    ): PathOnboardingDraft {
+        revisions += edit
+        return draft
+    }
 
     override suspend fun createGoals(
         session: AuthenticatedSession,
-        input: GoalCreateInput,
+        input: PathGoalCreateInput,
     ): GoalCreateResponse {
         created += input
         createGate?.await()
@@ -254,7 +274,7 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         courseId: String,
         body: JsonObject,
-    ): Goal {
+    ): PathGoal {
         courseStarts += courseId to body
         courseStartGate?.await()
         refusal?.let { throw it }
@@ -265,7 +285,7 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ): Goal {
+    ): PathGoal {
         fromPlans += planId to input
         refusal?.let { throw it }
         return goalCreated().goals.single()
@@ -277,9 +297,9 @@ class FakeOnboardingApi : OnboardingApi {
         language: String,
     ) = Unit
 
-    var setup: (String) -> Onboarding = { throw ApiException(ApiError.NotFound) }
-    val answers = mutableListOf<Pair<String, OnboardingAnswerInput>>()
-    var reply: (String, OnboardingAnswerInput) -> Onboarding = { goalId, _ -> setup(goalId) }
+    var setup: (String) -> PathOnboarding = { throw ApiException(ApiError.NotFound) }
+    val answers = mutableListOf<Pair<String, PathOnboardingAnswerInput>>()
+    var reply: (String, PathOnboardingAnswerInput) -> PathOnboarding = { goalId, _ -> setup(goalId) }
 
     /** Holds every answer until it completes. */
     var answerGate: CompletableDeferred<Unit>? = null
@@ -292,8 +312,8 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun answer(
         session: AuthenticatedSession,
         goalId: String,
-        input: OnboardingAnswerInput,
-    ): Onboarding {
+        input: PathOnboardingAnswerInput,
+    ): PathOnboarding {
         answers += goalId to input
         answerGate?.await()
         refusal?.let { throw it }
@@ -302,13 +322,6 @@ class FakeOnboardingApi : OnboardingApi {
 
     var generationId: (String) -> String? = { null }
     val generationReads = mutableListOf<String>()
-
-    var revealDay: (String) -> com.zoonk.api.models.PlanRevealToday = { throw ApiException(ApiError.NotFound) }
-
-    override suspend fun revealToday(
-        session: AuthenticatedSession,
-        goalId: String,
-    ): com.zoonk.api.models.PlanRevealToday = revealDay(goalId)
 
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
@@ -333,45 +346,7 @@ class FakeOnboardingApi : OnboardingApi {
         goalId: String,
     ) = Unit
 
-    var advice: (PlanTimeAdviceInput) -> PlanTimeAdvice = { throw ApiException(ApiError.Unavailable) }
-
-    /** Holds every time advice until it completes. */
-    var adviceGate: CompletableDeferred<Unit>? = null
-
-    override suspend fun timeAdvice(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeAdviceInput,
-    ): PlanTimeAdvice {
-        adviceGate?.await()
-        return advice(input)
-    }
-
-    var cover: (PlanTimeToCoverInput) -> PlanTimeToCover = { throw ApiException(ApiError.Unavailable) }
-
-    val coverAsks = mutableListOf<PlanTimeToCoverInput>()
-
-    /** Holds every time search after the first [coverGateAfter] until it completes. */
-    var coverGate: CompletableDeferred<Unit>? = null
-    var coverGateAfter = 1
-    var coverMostAtOnce = 0
-    private var coverAtOnce = 0
-
-    override suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeToCoverInput,
-    ): PlanTimeToCover {
-        coverAsks += input
-        coverMostAtOnce = maxOf(coverMostAtOnce, ++coverAtOnce)
-        try {
-            if (coverAsks.size > coverGateAfter) coverGate?.await()
-            return cover(input)
-        } finally {
-            coverAtOnce--
-        }
-    }
-
+    var uploadFailure: ApiException? = null
     val uploadedPathnames = mutableListOf<String>()
     val attachRequests = mutableListOf<CreateUploadRequest>()
 
@@ -380,6 +355,7 @@ class FakeOnboardingApi : OnboardingApi {
         pathname: String,
         file: PickedFile,
     ) {
+        uploadFailure?.let { throw it }
         uploadedPathnames += pathname
     }
 
@@ -391,14 +367,22 @@ class FakeOnboardingApi : OnboardingApi {
     var attachGate: CompletableDeferred<Unit>? = null
     var attachFailure: ApiException? = null
 
+    /** One turn per upload, in the order they're added: each completes with the failure it throws, or null to land. */
+    val attachTurns = ArrayDeque<CompletableDeferred<ApiException?>>()
+
+    /** The source id each upload lands as, in the order they're attached; [UPLOAD_ID] once they run out. */
+    val uploadIds = ArrayDeque<String>()
+
     override suspend fun attach(
         session: AuthenticatedSession,
         request: CreateUploadRequest,
     ): Source {
         attachRequests += request
+        val id = uploadIds.removeFirstOrNull() ?: UPLOAD_ID
+        attachTurns.removeFirstOrNull()?.let { turn -> turn.await()?.let { throw it } }
         attachGate?.await()
         attachFailure?.let { throw it }
-        return uploadSource(UPLOAD_ID, readStatuses.first())
+        return uploadSource(id, readStatuses.first())
     }
 
     override suspend fun source(
@@ -592,99 +576,7 @@ class FakeOnboardingApi : OnboardingApi {
         finishedLevelTests++
         return levelTestResult
     }
-
-    var levelTestOut: LanguageLevelTestOut? = null
-    val levelTestOutAnswers = mutableListOf<LanguageLevelTestOutAnswerInput>()
-
-    override suspend fun levelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ) = checkNotNull(levelTestOut)
-
-    override suspend fun startLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        level: StartLanguageLevelTestOutInput.Level,
-    ): LanguageLevelTestOut {
-        writeFailure?.let { throw it }
-        return checkNotNull(levelTestOut)
-    }
-
-    override suspend fun answerLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: LanguageLevelTestOutAnswerInput,
-    ): LanguageLevelTestOut {
-        levelTestOutAnswers += input
-        writeFailure?.let { throw it }
-        return checkNotNull(levelTestOut)
-    }
-
-    override suspend fun finishLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ): LanguageLevelTestOut {
-        writeFailure?.let { throw it }
-        return checkNotNull(levelTestOut)
-    }
 }
-
-/** Core's rule: the time that covers everything when it's at most 4 hours a day, else the [focus] time it offers. */
-fun suggestionFor(
-    recommended: Long?,
-    focus: Long?,
-): PlanTimeToCoverSuggested? =
-    when {
-        recommended != null && recommended <= MOST_SUGGESTED -> suggestion(PlanTimeToCoverSuggested.Kind.EVERYTHING, recommended)
-        focus != null -> suggestion(PlanTimeToCoverSuggested.Kind.FOCUS, focus)
-        else -> null
-    }
-
-fun suggestion(
-    kind: PlanTimeToCoverSuggested.Kind,
-    minutes: Long,
-) = PlanTimeToCoverSuggested(
-    coveredShare = if (kind == PlanTimeToCoverSuggested.Kind.EVERYTHING) 1.0 else 0.6,
-    everyTopic = kind == PlanTimeToCoverSuggested.Kind.EVERYTHING,
-    kind = kind,
-    minutes = minutes,
-    split = null,
-)
-
-fun coverOf(
-    recommended: Long?,
-    ready: Boolean = true,
-    focus: Long? = null,
-) = PlanTimeToCover(
-    fittingDate = null,
-    most = null,
-    ready = ready,
-    recommendedMinutes = recommended,
-    suggested = suggestionFor(recommended, focus).takeIf { ready },
-    targetDate = LocalDate(2030, 11, 8),
-    targetDateNamedMonth = false,
-)
-
-fun adviceOf(
-    share: Double?,
-    endDate: LocalDate? = null,
-    targetDate: LocalDate? = LocalDate(2030, 11, 8),
-) = PlanTimeAdvice(
-    coveredShare = share,
-    endDate = endDate,
-    fullCourseEndDate = null,
-    measure = if (targetDate != null) PlanTimeAdvice.Measure.EXAM else PlanTimeAdvice.Measure.GOAL,
-    numbers = null,
-    ready = true,
-    targetDate = targetDate,
-    targetDateNamedMonth = false,
-)
-
-/** Core's `DAILY_TIME_CHOICES`: 5 and 10 minutes, quarter hours to 4 hours, then half hours to 8 hours. */
-val DAILY_TIMES = listOf(5, 10) + (15..240 step 15) + (270..480 step 30)
-private const val MOST_SUGGESTED = 240L
 
 fun languageAimOf(
     aim: String? = null,

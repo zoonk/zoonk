@@ -14,6 +14,7 @@ export type ExamIdentityExpected = { same: "true" | "false" };
 async function decidePair(input: ExamIdentityInput & { model: string }) {
   const run = await evaluateExamIdentityPair({
     candidate: input.candidate,
+    fallbackModel: input.model,
     model: input.model,
     request: input.request,
   });

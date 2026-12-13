@@ -6,7 +6,7 @@ import { useCheckpointScreen } from "./checkpoint-context";
 import { getCurrentQuestion, getDuelScore } from "./checkpoint-duel-state";
 import { type DuelBeat } from "./trickster-shield";
 
-/** A phase's fight or the week's: the Trickster's. An older weekly question set has no duel. */
+/** A phase's fight or a set's short one: the Trickster's. An older weekly question set has no duel. */
 export function useIsDuel(): boolean {
   const { checkpoint } = useCheckpointScreen();
   return isTricksterDuel(checkpoint);

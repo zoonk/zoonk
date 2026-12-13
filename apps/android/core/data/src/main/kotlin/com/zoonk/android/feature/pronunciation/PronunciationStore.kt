@@ -6,9 +6,11 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationReviewSentence
@@ -103,7 +105,9 @@ class PronunciationStore(
         recording: VoiceRecording,
     ): GradeOutcome<PronunciationAnswerGrade> =
         cache
-            .mutate(setOf(DataDomain.LearnerModel)) { api.answer(it, reviewId, goalId, roundId, recording, timeZone()) }
+            .mutate(setOf(DataDomain.LearnerModel), shows = ShownFailure.AnswersNotSent, explained = {
+                it.isRecordingProblem
+            }) { api.answer(it, reviewId, goalId, roundId, recording, timeZone()) }
             .toGradeOutcome()
 
     suspend fun finish(

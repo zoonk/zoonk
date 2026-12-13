@@ -6,6 +6,7 @@ import {
   type FinishedLessonActivitiesDraft,
   type LessonActivitiesDraft,
   type LessonActivitiesDraftState,
+  type LessonDraftKind,
 } from "../add-lesson-activities";
 import { CURRENT_STEPS } from "../lesson-versions";
 import { toFixScreens } from "./lesson-activity-screens";
@@ -60,15 +61,17 @@ function describeReason(added: readonly { template: string }[]): string {
 export function done({
   costUsd,
   key,
+  kind,
   lessonId,
   outcome,
 }: {
   costUsd: number;
   key: string | null;
+  kind?: LessonDraftKind;
   lessonId: string;
   outcome: LessonActivitiesDraft;
 }): FinishedLessonActivitiesDraft {
-  return { costUsd, key, lessonId, outcome, stage: "done" };
+  return { costUsd, key, ...(kind && { kind }), lessonId, outcome, stage: "done" };
 }
 
 export function skipped(lessonId: string, reason: string): LessonActivitiesDraft {

@@ -1,31 +1,44 @@
 "use client";
 
-import {
-  DndContext,
-  type DragEndEvent,
-  DragOverlay,
-  type DragStartEvent,
-  PointerSensor,
-  TouchSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import { SortableContext, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { type DraggableAttributes, type DraggableSyntheticListeners } from "@dnd-kit/core";
 import { normalizeArrangeWord } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useCallback, useId, useMemo, useState } from "react";
 import { type StepResult } from "../step-answer";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";
 import { RomanizationText } from "./romanization-text";
 import { WORD_CHIP_CLASS } from "./word-bank-option-content";
 
 export type PlacedWord = WordBankOption & { id: string };
+
+/**
+ * The words draw the same without the drag code, so it loads once the page is up instead of with
+ * it, and the server's words hydrate as they are.
+ */
+const answerDrag = createOnDemand(() => import("./arrange-words-drag"));
+
+export type TileProps = {
+  /** The word's place in the drag order. */
+  id: string;
+  isLocked: boolean;
+  onClick: () => void;
+  option: WordBankOption;
+  position: number;
+  resultState?: "correct" | "incorrect";
+};
+
+export type TileDrag = {
+  attributes: DraggableAttributes;
+  isDragging: boolean;
+  listeners: DraggableSyntheticListeners;
+  setNodeRef: (node: HTMLElement | null) => void;
+  style: React.CSSProperties;
+};
 
 function getWordResultState({
   correctWords,
@@ -46,28 +59,16 @@ function getWordResultState({
   return isCorrect || isInPlace ? "correct" : "incorrect";
 }
 
-function PlacedWordTile({
-  id,
+export function PlacedWordTile({
+  drag,
   isLocked,
   onClick,
   option,
   position,
   resultState,
-}: {
-  id: string;
-  isLocked: boolean;
-  onClick: () => void;
-  option: WordBankOption;
-  position: number;
-  resultState?: "correct" | "incorrect";
-}) {
+}: TileProps & { drag?: TileDrag }) {
   const t = useExtracted();
   const hasResult = Boolean(resultState);
-
-  const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({
-    disabled: isLocked,
-    id,
-  });
 
   const ariaLabel = (() => {
     if (hasResult) {
@@ -91,20 +92,20 @@ function PlacedWordTile({
 
   return (
     <button
-      {...attributes}
-      {...listeners}
+      {...drag?.attributes}
+      {...drag?.listeners}
       aria-label={ariaLabel}
       className={cn(
         WORD_CHIP_CLASS,
         isLocked ? "pointer-events-none" : "hover:bg-muted/60 touch-none",
-        isDragging && "opacity-30",
+        drag?.isDragging && "opacity-30",
         resultState === "correct" && ANSWER_TONE.right,
         resultState === "incorrect" && ANSWER_TONE.wrong,
       )}
       disabled={isLocked}
       onClick={(event) => removeKeepingFocus(event, onClick)}
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      ref={drag?.setNodeRef}
+      style={drag?.style}
       type="button"
     >
       <span>{option.word}</span>
@@ -114,110 +115,64 @@ function PlacedWordTile({
   );
 }
 
-function DragOverlayWord({ option }: { option: WordBankOption }) {
+export type AnswerAreaProps = {
+  correctWords: string[];
+  isLocked: boolean;
+  onDragStart: () => void;
+  onMove: (move: { from: number; to: number }) => void;
+  onRemove: (index: number) => void;
+  placedWords: PlacedWord[];
+  result?: StepResult;
+};
+
+export function AnswerWords({
+  correctWords,
+  isLocked,
+  onRemove,
+  placedWords,
+  result,
+  tile: Tile = PlacedWordTile,
+}: AnswerAreaProps & { tile?: (props: TileProps) => React.ReactNode }) {
+  const t = useExtracted();
+  const { arrives } = useAnswerFeel();
+
   return (
-    <div className={cn(WORD_CHIP_CLASS, "bg-background contrast-more:ring-foreground shadow-lg")}>
-      <span>{option.word}</span>
-      <RomanizationText>{option.romanization}</RomanizationText>
+    <div
+      aria-label={t("Your answer")}
+      className="border-border flex min-h-16 flex-wrap items-start gap-2 border-b pb-3"
+      data-arrives={arrives ? "" : undefined}
+      data-slot="word-answer"
+      role="group"
+    >
+      {placedWords.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t("Pick words to build your answer")}</p>
+      ) : (
+        placedWords.map((option, index) => (
+          <Tile
+            id={option.id}
+            isLocked={isLocked}
+            key={option.id}
+            onClick={() => onRemove(index)}
+            option={option}
+            position={index}
+            resultState={
+              result
+                ? getWordResultState({
+                    correctWords,
+                    isCorrect: result.result.isCorrect,
+                    position: index,
+                    word: option.word,
+                  })
+                : undefined
+            }
+          />
+        ))
+      )}
     </div>
   );
 }
 
-export function ArrangeWordsAnswerArea({
-  correctWords,
-  isLocked,
-  onDragEnd,
-  onDragStart,
-  onRemove,
-  placedWords,
-  result,
-}: {
-  correctWords: string[];
-  isLocked: boolean;
-  onDragEnd: (event: DragEndEvent) => void;
-  onDragStart: (event: DragStartEvent) => void;
-  onRemove: (index: number) => void;
-  placedWords: PlacedWord[];
-  result?: StepResult;
-}) {
-  const t = useExtracted();
-  const dndId = useId();
-  const { arrives } = useAnswerFeel();
-  const [activeId, setActiveId] = useState<string | null>(null);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
-  );
-
-  const handleDragStart = useCallback(
-    (event: DragStartEvent) => {
-      setActiveId(String(event.active.id));
-      onDragStart(event);
-    },
-    [onDragStart],
-  );
-
-  const handleDragEnd = useCallback(
-    (event: DragEndEvent) => {
-      setActiveId(null);
-      onDragEnd(event);
-    },
-    [onDragEnd],
-  );
-
-  const handleDragCancel = useCallback(() => {
-    setActiveId(null);
-  }, []);
-
-  const itemIds = useMemo(() => placedWords.map((pw) => pw.id), [placedWords]);
-  const activeItem = activeId ? placedWords.find((pw) => pw.id === activeId) : null;
-
-  return (
-    <DndContext
-      collisionDetection={closestCenter}
-      id={dndId}
-      onDragCancel={handleDragCancel}
-      onDragEnd={handleDragEnd}
-      onDragStart={handleDragStart}
-      sensors={isLocked ? undefined : sensors}
-    >
-      <SortableContext items={itemIds} strategy={rectSortingStrategy}>
-        <div
-          aria-label={t("Your answer")}
-          className="border-border flex min-h-16 flex-wrap items-start gap-2 border-b pb-3"
-          data-arrives={arrives ? "" : undefined}
-          data-slot="word-answer"
-          role="group"
-        >
-          {placedWords.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("Pick words to build your answer")}</p>
-          ) : (
-            placedWords.map((option, index) => (
-              <PlacedWordTile
-                id={option.id}
-                isLocked={isLocked}
-                key={option.id}
-                onClick={() => onRemove(index)}
-                option={option}
-                position={index}
-                resultState={
-                  result
-                    ? getWordResultState({
-                        correctWords,
-                        isCorrect: result.result.isCorrect,
-                        position: index,
-                        word: option.word,
-                      })
-                    : undefined
-                }
-              />
-            ))
-          )}
-        </div>
-      </SortableContext>
-
-      <DragOverlay>{activeItem && <DragOverlayWord option={activeItem} />}</DragOverlay>
-    </DndContext>
-  );
+export function ArrangeWordsAnswerArea(props: AnswerAreaProps) {
+  const drag = answerDrag.useModule({ enabled: useIsMounted() });
+  return drag ? <drag.DraggableAnswerArea {...props} /> : <AnswerWords {...props} />;
 }

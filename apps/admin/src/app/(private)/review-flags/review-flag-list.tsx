@@ -1,5 +1,6 @@
 import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/components/admin-section";
 import { type AdminReviewFlag, listOpenReviewFlags } from "@/data/review-flags/list-review-flags";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, toWords } from "@/lib/format";
 import { getItemLabel } from "@/lib/item-label";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
@@ -41,7 +42,8 @@ function FlaggedContent({ flag }: { flag: AdminReviewFlag }) {
   return "Content that no longer exists";
 }
 
-function NoticeFacts({ notice }: { notice: AdminReviewFlag["notice"] }) {
+async function NoticeFacts({ notice }: { notice: AdminReviewFlag["notice"] }) {
+  const timeZone = await getAdminTimeZone();
   const exam = notice.examBlueprint;
   const changed = notice.fields.map((field) => toWords(field).toLowerCase()).join(", ");
 
@@ -55,7 +57,7 @@ function NoticeFacts({ notice }: { notice: AdminReviewFlag["notice"] }) {
         {exam ? exam.name : notice.source.title}
       </Link>
       {" · "}
-      {formatDate(notice.createdAt)}
+      {formatDate(notice.createdAt, { timeZone })}
       {changed ? ` · changed ${changed}` : ""}
     </>
   );

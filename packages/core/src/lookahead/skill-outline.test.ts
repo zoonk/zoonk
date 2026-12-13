@@ -13,11 +13,9 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
-import { addDays } from "../plans/planner/plan-calendar";
 import { getSkillOutline, requestSkillOutline } from "./skill-outline";
 import { endSkillOutlineAsk } from "./skill-outline-ask";
 
@@ -53,17 +51,8 @@ async function farPlan({ beginner = 2, isAnonymous = false } = {}) {
     },
   });
 
-  const today = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
-
   await Promise.all(
-    all.map((skill, position) =>
-      planItemFixture({
-        planId: plan.id,
-        position,
-        scheduledFor: addDays(today, 60 + position),
-        skillId: skill.id,
-      }),
-    ),
+    all.map((skill, position) => planItemFixture({ planId: plan.id, position, skillId: skill.id })),
   );
 
   return { course, goal, later, skills, user };

@@ -1,3 +1,4 @@
+import { settle } from "../_shared/workflow-report";
 import { checkPicture } from "./check-picture";
 
 export type PictureChecksInput = {
@@ -13,7 +14,8 @@ export async function pictureChecksWorkflow({
 }: PictureChecksInput): Promise<PictureChecksResult> {
   "use workflow";
 
-  const checks = await Promise.allSettled(
+  const checks = await settle(
+    "pictureChecks",
     assetIds.map((assetId) => checkPicture({ analytics, assetId })),
   );
 

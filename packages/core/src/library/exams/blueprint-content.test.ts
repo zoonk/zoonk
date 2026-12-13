@@ -59,6 +59,7 @@ function readNewsPage({
   const extraction = blueprintExtraction({
     dates: [],
     edition: {
+      oneDatePerCandidate: false,
       passages: [{ document: 1, passage: NEWS_TOTAL }],
       questionCount: 70,
       timeZone: null,
@@ -285,6 +286,48 @@ describe(toBlueprintContent, () => {
     });
   });
 
+  it("stores a section given in equal modules as its modules, so each keeps its own clock", () => {
+    const base = blueprintExtraction();
+    const [first, second] = base.mock?.sections ?? [];
+
+    const extraction = {
+      ...base,
+      formats: base.formats.map((format) => ({ ...format, sections: ["Linguagens"] })),
+      mock: base.mock && {
+        ...base.mock,
+        sections: [
+          first && { ...first, breakAfterMinutes: 10, modules: 3 },
+          second && { ...second, modules: 2 },
+        ].filter((section) => section !== undefined),
+      },
+    };
+
+    const { formats, mock } = readWith({ extraction, keep: () => true }).structure;
+    const sections = mock?.sections ?? [];
+
+    // A format asked in the section stays tied to its modules, never to the whole exam.
+    expect(formats[0]?.sections).toStrictEqual([
+      "Linguagens, module 1",
+      "Linguagens, module 2",
+      "Linguagens, module 3",
+    ]);
+
+    expect(
+      sections.map(({ breakAfterMinutes, minutes, name, questions }) => [
+        name,
+        questions,
+        minutes,
+        breakAfterMinutes ?? null,
+      ]),
+    ).toStrictEqual([
+      ["Linguagens, module 1", 15, 110, null],
+      ["Linguagens, module 2", 15, 110, null],
+      ["Linguagens, module 3", 15, 110, 10],
+      // 45 questions don't split in two, so no module count is made up.
+      ["Matemática", 45, null, null],
+    ]);
+  });
+
   it("keeps the notice's penalty for a wrong answer only when its numbers state it", () => {
     const base = blueprintExtraction();
 
@@ -481,7 +524,7 @@ describe(toBlueprintContent, () => {
     }) =>
       readWith({
         extraction: blueprintExtraction({
-          choiceGroups: [{ name: "Módulos", passages, take: 2 }],
+          choiceGroups: [{ fixedPicks: [], name: "Módulos", passages, take: 2 }],
           subjects: [languages!, ...modules.map((name) => option(name))],
         }),
         keep,
@@ -520,6 +563,52 @@ describe(toBlueprintContent, () => {
     ]);
   });
 
+  it("keeps a pick taken only whole when its claim was kept and it names the choice's options", () => {
+    const base = blueprintExtraction();
+    const [languages, math] = base.subjects;
+    const passages = languages!.passages;
+    const modules = ["Biología", "Premedicina", "Experimentales", "Sociales", "Derecho"];
+
+    const read = ({
+      fixedPicks,
+      keep = () => true,
+    }: {
+      fixedPicks: string[][];
+      keep?: (id: string) => boolean;
+    }) =>
+      readWith({
+        extraction: blueprintExtraction({
+          choiceGroups: [
+            {
+              fixedPicks: fixedPicks.map((options) => ({ options, passages })),
+              name: "Módulos",
+              passages,
+              take: 2,
+            },
+          ],
+          subjects: [
+            languages!,
+            ...modules.map((name) => ({ ...math!, choiceGroup: "Módulos", name, passages })),
+          ],
+        }),
+        keep,
+      }).structure.choiceGroups;
+
+    const stated = [["Premedicina"], ["Sociales", "Experimentales"]];
+
+    expect(read({ fixedPicks: stated })).toStrictEqual([
+      { fixedPicks: [["Premedicina"], ["Experimentales", "Sociales"]], name: "Módulos", take: 2 },
+    ]);
+
+    expect(
+      read({ fixedPicks: stated, keep: (id) => id !== "choiceGroups.0.fixedPicks.1" }),
+    ).toStrictEqual([{ fixedPicks: [["Premedicina"]], name: "Módulos", take: 2 }]);
+
+    expect(read({ fixedPicks: [["Premedicina", "Medicina"]] })).toStrictEqual([
+      { name: "Módulos", take: 2 },
+    ]);
+  });
+
   it("keeps the exam's start time and the notice's time zone, and drops malformed ones", () => {
     const valid = readWith({ keep: () => true });
 
@@ -528,7 +617,13 @@ describe(toBlueprintContent, () => {
 
     const invalid = readWith({
       extraction: blueprintExtraction({
-        edition: { passages: [], questionCount: null, timeZone: "Brasília", year: null },
+        edition: {
+          oneDatePerCandidate: false,
+          passages: [],
+          questionCount: null,
+          timeZone: "Brasília",
+          year: null,
+        },
       }),
       keep: () => true,
     });
@@ -688,5 +783,98 @@ describe(toReusePolicy, () => {
     });
 
     expect(toReusePolicy({ extraction, facts, supportedIds: [] })).toBeNull();
+  });
+});
+
+describe("an official raw score conversion", () => {
+  const heading = "Physics 2027. Grade 2 to 5. Grade 3 passes.";
+  const rows = "Raw points to grade: 0–2 = 2, 3–4 = 3, 5–6 = 4, 7 = 5.";
+  const passages = [heading, rows].map((passage) => ({ document: 1, passage }));
+  const scores = [2, 2, 2, 3, 3, 4, 4, 5];
+
+  function read({
+    official = true,
+    scaleSupported = true,
+    supported = true,
+    text = rows,
+    values = scores,
+    year = 2027,
+  } = {}) {
+    const base = blueprintExtraction();
+    const mock = base.mock!;
+    const documents = [{ official, sourceId: "chart", text: `${heading}\n${text}` }];
+
+    const scale = {
+      fromPercent: null,
+      max: 5,
+      min: 2,
+      name: null,
+      passScore: 3,
+      step: 1,
+      table: { passages, rawMax: 7, scores: values, year },
+    };
+
+    const extraction = blueprintExtraction({
+      edition: { ...base.edition, passages: passages.slice(0, 1), year: 2027 },
+      mock: {
+        ...mock,
+        passages: passages.slice(0, 1),
+        scoring: { ...mock.scoring, method: "scaled", scale },
+      },
+    });
+
+    const facts = listBlueprintFacts({ documents, exam: "Physics", extraction });
+
+    const supportedIds = toCitedFacts(facts)
+      .map(({ id }) => id)
+      .filter((id) => scaleSupported || id !== "mock.scoring.scale")
+      .filter((id) => supported || !id.endsWith(".table"));
+
+    return toBlueprintContent({
+      documents,
+      extraction,
+      facts,
+      noticeUrl: null,
+      sourceHash: "hash",
+      supportedIds,
+    }).structure.mock?.scoring.scale;
+  }
+
+  it("keeps the chart's own citations and every grade band", () => {
+    expect(read()?.table).toStrictEqual({
+      citations: [heading, rows].map((passage) => ({ passage, sourceId: "chart" })),
+      scores,
+      year: 2027,
+    });
+  });
+
+  it("keeps the checked chart even if the exam instructions do not confirm the passing score", () => {
+    expect(read({ scaleSupported: false })).toMatchObject({
+      max: 5,
+      min: 2,
+      passScore: null,
+      step: null,
+      table: { scores },
+    });
+
+    expect(read({ scaleSupported: false, supported: false })).toBeUndefined();
+    expect(read({ scaleSupported: false, values: [...scores.slice(0, -1), 4] })).toBeUndefined();
+  });
+
+  it("keeps the passing score without a stale, incomplete, decreasing, out-of-scale or unverified chart", () => {
+    for (const input of [
+      { year: 2026 },
+      { values: scores.slice(1) },
+      { values: [2, 2, 3, 2, 3, 4, 4, 5] },
+      { values: [...scores.slice(0, -1), 6] },
+      { official: false },
+      { text: "" },
+      { supported: false },
+    ]) {
+      const scale = read(input);
+
+      expect(scale?.passScore).toBe(3);
+      expect(scale?.table).toBeUndefined();
+    }
   });
 });

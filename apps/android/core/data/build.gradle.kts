@@ -1,4 +1,4 @@
-import com.zoonk.buildlogic.fixtureFileProperty
+import com.zoonk.buildlogic.fixturePath
 
 plugins {
     id("zoonk.android.library")
@@ -47,6 +47,7 @@ dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.core)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -94,9 +95,13 @@ dependencies {
 }
 
 val nativeProfileFixtures = rootProject.file("../../packages/core/src/profile/questions/profile-native-fixtures.json")
+val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.json")
+val todayFixtures = rootProject.file("../../packages/core/fixtures/today.json")
 val codeRunEvents = rootProject.file("../../packages/core/src/library/activities/programs/code-run-events.json")
 
 tasks.withType<Test>().configureEach {
-    fixtureFileProperty("zoonk.profileFixtures", nativeProfileFixtures)
-    fixtureFileProperty("zoonk.codeRunEvents", codeRunEvents)
+    fixturePath("zoonk.profileFixtures", nativeProfileFixtures)
+    fixturePath("zoonk.codeRunEvents", codeRunEvents)
+    fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
+    fixturePath("zoonk.todayFixtures", todayFixtures)
 }

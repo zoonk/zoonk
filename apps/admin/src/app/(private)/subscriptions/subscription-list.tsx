@@ -7,6 +7,7 @@ import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminUserCell } from "@/components/admin-user-cell";
 import { AdminPagination } from "@/components/pagination";
 import { type AdminSubscription, listSubscriptions } from "@/data/subscriptions/list-subscriptions";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import {
@@ -90,7 +91,9 @@ export function SubscriptionListSkeleton() {
   return <AdminTableColumnsSkeleton columns={COLUMNS} />;
 }
 
-function SubscriptionRow({ subscription }: { subscription: AdminSubscription }) {
+async function SubscriptionRow({ subscription }: { subscription: AdminSubscription }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminTableRow>
       <AdminUserCell user={subscription.user} userId={subscription.user.id} />
@@ -115,9 +118,11 @@ function SubscriptionRow({ subscription }: { subscription: AdminSubscription }) 
       </TableCell>
 
       <TableCell className="text-muted-foreground">
-        {formatDate(subscription.periodStart)}
+        {formatDate(subscription.periodStart, { timeZone })}
       </TableCell>
-      <TableCell className="text-muted-foreground">{formatDate(subscription.periodEnd)}</TableCell>
+      <TableCell className="text-muted-foreground">
+        {formatDate(subscription.periodEnd, { timeZone })}
+      </TableCell>
     </AdminTableRow>
   );
 }

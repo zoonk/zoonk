@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-tesouro-ipca-ou-prefixado",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a8c76aaa9039b822e1c562acd13ef0feea45fdc5ba32d187e3c3fbc50628aad8
+size 188

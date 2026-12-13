@@ -37,7 +37,7 @@ export function TodayPreparing({
             {t("Building your {goal} plan", { goal: goalTitle })}
           </h2>
           <GenerationTimelineDescription>
-            {t("It takes a minute or two. Your first day opens here as soon as it's ready.")}
+            {t("It takes a minute or two. Your first lessons open here as soon as they're ready.")}
           </GenerationTimelineDescription>
         </GenerationWait>
       </section>

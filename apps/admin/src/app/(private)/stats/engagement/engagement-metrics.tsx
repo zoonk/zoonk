@@ -48,6 +48,7 @@ export async function EngagementMetrics({
     const breakdown = await getAvgTimeByLessonKind(
       statsPeriod.current.start,
       statsPeriod.current.end,
+      statsPeriod.timeZone,
     );
 
     return (
@@ -92,9 +93,9 @@ async function AccuracyAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
-    getAccuracyRate(current.start, current.end),
-    getAccuracyRate(previous.start, previous.end),
-    getAccuracyRateTrend(current.start, current.end, chartPeriod),
+    getAccuracyRate(current.start, current.end, statsPeriod.timeZone),
+    getAccuracyRate(previous.start, previous.end, statsPeriod.timeZone),
+    getAccuracyRateTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
   const dataPoints = completeMetricTrend({
@@ -120,9 +121,9 @@ async function CompletionAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
   const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
-    getPeriodCompletionRate(current.start, current.end),
-    getPeriodCompletionRate(previous.start, previous.end),
-    getCompletionRateTrend(current.start, current.end, chartPeriod),
+    getPeriodCompletionRate(current.start, current.end, statsPeriod.timeZone),
+    getPeriodCompletionRate(previous.start, previous.end, statsPeriod.timeZone),
+    getCompletionRateTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
   const dataPoints = completeMetricTrend({
@@ -152,9 +153,9 @@ async function AverageLessonTimeAnalysis({ statsPeriod }: { statsPeriod: StatsPe
   const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
-    getPeriodAvgLessonTime(current.start, current.end),
-    getPeriodAvgLessonTime(previous.start, previous.end),
-    getAvgLessonTimeTrend(current.start, current.end, chartPeriod),
+    getPeriodAvgLessonTime(current.start, current.end, statsPeriod.timeZone),
+    getPeriodAvgLessonTime(previous.start, previous.end, statsPeriod.timeZone),
+    getAvgLessonTimeTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
   const dataPoints = completeMetricTrend({

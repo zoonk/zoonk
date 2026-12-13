@@ -126,7 +126,7 @@ describe("questioning a change's strings", () => {
     const after = po([
       ['msgid "Save"'],
       [`msgid "${long}"`],
-      ["#: src/start.tsx", 'msgid "Continue to daily time"'],
+      ["#: src/start.tsx", 'msgid "Continue to mock exams"'],
       ["#: src/start.tsx", 'msgid "Show all {count, number}"'],
       ['msgid "Your sitting may take up to an hour"'],
       ['#. "Coverage" means the share of subjects studied.', 'msgid "Coverage"'],
@@ -138,14 +138,14 @@ describe("questioning a change's strings", () => {
           [STYLE_GUIDE, STYLE],
           [
             SOURCE,
-            '<Button>{t("Continue to daily time")}</Button>\n<Button>{t("Show all {count, number}")}</Button>',
+            '<Button>{t("Continue to mock exams")}</Button>\n<Button>{t("Show all {count, number}")}</Button>',
           ],
           [WEB, after],
         ]),
         { [WEB]: before },
       ),
       [
-        "Long button label 9 Continue to daily time",
+        "Long button label 9 Continue to mock exams",
         "Hedge 14 Your sitting may take up to an hour",
         "Term learners never see 14 sitting: Your sitting may take up to an hour",
         'Note defines a word 17 "Coverage" means the share of subjects studied.',
@@ -155,7 +155,7 @@ describe("questioning a change's strings", () => {
 
   it("holds marketing pages' strings to every check but the app's length budget", () => {
     const pitch =
-      "Tell us what you want to learn and we plan every day until you get there, so you always know what to study next";
+      "Tell us what you want to learn and we plan your lessons until you get there, so you always know what to study next";
 
     const catalog = po([
       ["#: src/app/[lang]/(home)/page.tsx", `msgid "${pitch}"`],

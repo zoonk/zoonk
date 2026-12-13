@@ -117,15 +117,7 @@ struct LanguageVarietySheet: View {
           }
         }
       }
-      .alert(
-        Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
-        isPresented: $failed
-      ) {
-      } message: {
-        Text(
-          "Check your connection and try again.", tableName: "Plan",
-          comment: "Explains a failed save")
-      }
+      .saveFailedAlert(isPresented: $failed)
     }
     .presentationDetents([.medium, .large])
   }

@@ -1,11 +1,3 @@
-{
-  "caseId": "en-pt-b1-work",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1af9497a4e1a2da581be0e435c6a130d75b8c825c37145af67bc2bd6b5d52932
+size 175

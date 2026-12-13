@@ -58,7 +58,15 @@ function useFactRows(facts: CertificateFacts) {
 
   const rows = [
     facts.courseLevel && { label: t("Level"), mono: false, value: levelName(facts.courseLevel) },
-    { label: t("Completed"), mono: true, value: date.short(facts.completedOn) },
+    {
+      label: t({
+        description:
+          "[certificate-fact] A certificate's fact: the day the learner finished the course or level.",
+        message: "Completed",
+      }),
+      mono: true,
+      value: date.short(facts.completedOn),
+    },
     facts.lessonsStudied
       ? { label: t("Lessons studied"), mono: true, value: format.number(facts.lessonsStudied) }
       : null,

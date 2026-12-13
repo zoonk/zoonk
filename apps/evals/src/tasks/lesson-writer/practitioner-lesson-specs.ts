@@ -288,4 +288,81 @@ export const PRACTITIONER_LESSON_SPECS = {
     ],
     title: "Indicação da pesquisa de síndrome antifosfolípide",
   },
+  /**
+   * Planned from memory: it names ASRM's 2012 clinical-only rule, which its 2026 opinion replaced
+   * (issue #3966). Written with that opinion as `SOURCES` and without it.
+   */
+  "pt-practitioner-recurrent-loss-definition": {
+    canDo: "Dizer se as perdas de uma paciente entram na definição de perda gestacional recorrente",
+    description:
+      "Quais perdas entram na definição de perda gestacional recorrente, e quais ficam fora dela.",
+    estimatedMinutes: 3,
+    screens: [
+      {
+        activityTemplate: null,
+        brief:
+          "Uma paciente de 33 anos teve dois beta-hCG positivos neste ano, cada um seguido de sangramento antes de qualquer ultrassom. Ela já tem perda gestacional recorrente?",
+        kind: "hook",
+        skills: [0],
+        visual: null,
+        visualKind: "none",
+      },
+      {
+        activityTemplate: null,
+        brief:
+          "Segundo a ASRM (2012), perda gestacional recorrente são duas ou mais perdas de gestações clínicas, documentadas por ultrassonografia ou exame histopatológico.",
+        kind: "explanation",
+        skills: [0],
+        visual: null,
+        visualKind: "none",
+      },
+      {
+        activityTemplate: null,
+        brief:
+          "Por isso, perdas bioquímicas, confirmadas só por beta-hCG e nunca vistas no ultrassom, ficam fora da contagem.",
+        kind: "explanation",
+        skills: [0],
+        visual: null,
+        visualKind: "none",
+      },
+      {
+        activityTemplate: null,
+        brief:
+          "Duas perdas confirmadas só por beta-hCG no sangue, sem ultrassom: a paciente entra na definição? Certo: não, segundo a ASRM. Tentadora: sim, porque duas perdas bastam.",
+        kind: "check",
+        skills: [0],
+        visual: null,
+        visualKind: "none",
+      },
+      {
+        activityTemplate: null,
+        brief: "Uma gravidez molar ou ectópica confirmada não entra na contagem de perdas.",
+        kind: "explanation",
+        skills: [0],
+        visual: null,
+        visualKind: "none",
+      },
+      {
+        activityTemplate: null,
+        brief:
+          "Uma paciente teve uma perda com 8 semanas, vista no ultrassom, e uma gravidez ectópica tratada com metotrexato. Ela entra na definição? Não: a ectópica não conta, e resta uma perda só.",
+        kind: "application",
+        skills: [0],
+        visual: null,
+        visualKind: "none",
+      },
+    ],
+    skills: [
+      {
+        description:
+          "Perda gestacional recorrente é a perda espontânea de duas ou mais gestações, e a definição diz quais gestações entram na contagem.",
+        example: "Uma gravidez ectópica tratada não conta como uma das perdas.",
+        hard: false,
+        name: "Aplicar a definição de perda gestacional recorrente",
+        topic: "Perda gestacional recorrente",
+        useCase: "Decidir se a paciente entra na investigação de perda gestacional recorrente.",
+      },
+    ],
+    title: "O que conta como perda gestacional recorrente",
+  },
 } satisfies Record<string, LessonSpec>;

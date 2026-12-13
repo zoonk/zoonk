@@ -228,7 +228,7 @@ private struct MockResultTransport: ClientTransport {
          "question": "¿Cuándo es la cita?", "section": 0, "set": null, "total": null,
          "unsure": false}
       ],
-      "scoreNotes": {"noticeScoring": null, "relative": false, "scale": null},
+      "scoreNotes": {"counts": "points", "noticeScoring": null, "relative": false, "scale": null},
       "scoring": "net", "scoringNote": null,
       "sections": [
         {"breakAfterMinutes": null, "colorKey": "general", "essays": 0, "index": 0, "minutes": 30,

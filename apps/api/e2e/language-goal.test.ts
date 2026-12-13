@@ -119,7 +119,6 @@ test.describe("Language goal API", () => {
     expect(await alphabetOf()).toStrictEqual({
       canDo: "Ler e dizer as primeiras letras do cirílico",
       lessonId: lesson.id,
-      minutes: 5,
       pending: true,
       title: "Seu primeiro cirílico",
     });
@@ -597,36 +596,27 @@ test.describe("Language goal API", () => {
     await apiContext.dispose();
   });
 
-  test("opens an empty test-out for a level without topics and rejects stale attempt IDs", async () => {
+  test("reports when a level has nothing to skip and rejects missing sitting IDs", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "language-test-out",
     });
 
     const { goal } = await languageGoalFixture({ userId: user.id });
-    const path = `/v1/goals/${goal.id}/language-level-test/test-outs`;
-    const attemptId = randomUUID();
+    const path = `/v1/goals/${goal.id}/test-outs`;
+    const missingSitting = `${path}/${randomUUID()}`;
 
     const [opened, missing, staleAnswer, staleFinish] = await Promise.all([
       apiContext.post(path, { data: { level: "C2" } }),
-      apiContext.get(path, { params: { attemptId } }),
-      apiContext.post(`${path}/answers`, {
-        data: { answer: { dontKnow: true }, attemptId, durationMs: 500, itemId: randomUUID() },
+      apiContext.get(missingSitting),
+      apiContext.post(`${missingSitting}/answers`, {
+        data: { answer: { dontKnow: true }, durationMs: 500, itemId: randomUUID() },
       }),
-      apiContext.post(`${path}/completions`, { data: { attemptId } }),
+      apiContext.post(`${missingSitting}/completions`),
     ]);
 
     expect(opened.status()).toBe(200);
-
-    expect(await opened.json()).toMatchObject({
-      answered: 0,
-      attemptId: expect.any(String),
-      level: "C2",
-      next: null,
-      preparing: false,
-      result: null,
-      total: 0,
-    });
+    expect(await opened.json()).toStrictEqual({ status: "nothingToSkip" });
 
     expect([missing, staleAnswer, staleFinish].map((response) => response.status())).toStrictEqual([
       404, 404, 404,

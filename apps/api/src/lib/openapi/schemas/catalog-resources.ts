@@ -1,4 +1,3 @@
-import { courseExamDaysSchema } from "@zoonk/core/catalog/course-exam-days-contract";
 import { coursePlanExampleSchema } from "@zoonk/core/catalog/course-plan-example-contract";
 import { goalContentCountrySchema } from "@zoonk/core/goals/country-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
@@ -13,22 +12,6 @@ import {
 } from "./catalog-try-lesson";
 
 const generationStatusSchema = z.enum(["completed", "failed", "pending", "running"]);
-
-const DEFAULT_RESOURCE_PAGE_SIZE = 20;
-
-export const resourcePageQuerySchema = z
-  .object({
-    cursor: z.string().optional().meta({ description: "Pagination cursor" }),
-    limit: z.coerce
-      .number()
-      .int()
-      .min(1)
-      .max(100)
-      .optional()
-      .default(DEFAULT_RESOURCE_PAGE_SIZE)
-      .meta({ description: "Results per page" }),
-  })
-  .meta({ id: "ResourcePageQuery" });
 
 export const catalogSearchQuerySchema = z
   .object({
@@ -69,7 +52,7 @@ export const organizationSummarySchema = z
   })
   .meta({ id: "OrganizationSummary" });
 
-export const nullableOrganizationSummarySchema = organizationSummarySchema
+const nullableOrganizationSummarySchema = organizationSummarySchema
   .nullable()
   .meta({
     description: "Null for a learner's private course, which has no organization or public page",
@@ -90,8 +73,25 @@ export const courseAudienceSchema = z
   .nullable()
   .meta({ description: "The course's intended audience. Null means a general audience." });
 
+export const courseSizeFields = {
+  estimatedMinutes: z
+    .int()
+    .nonnegative()
+    .meta({
+      description:
+        "The estimated minutes of every lesson in the course's outline added up, as its page states its length",
+    }),
+  lessonCount: z
+    .int()
+    .nonnegative()
+    .meta({
+      description: "Lessons in the course's outline; 0 while its lessons aren't written yet",
+    }),
+};
+
 export const courseResourceSchema = z
   .object({
+    ...courseSizeFields,
     audience: courseAudienceSchema,
     categories: z
       .array(z.enum(COURSE_CATEGORIES))
@@ -104,17 +104,11 @@ export const courseResourceSchema = z
         description:
           "The course's published editions in every language, itself included; empty for a learner's private course",
       }),
-    exam: courseExamDaysSchema
-      .nullable()
-      .meta({
-        description:
-          "Upcoming exam days, matching a default course start; null for non-exam, private or unknown exam courses. Estimated when the next edition's notice is not stored",
-      }),
     examplePlan: coursePlanExampleSchema
       .nullable()
       .meta({
         description:
-          "The course page's example plan, Monday to Friday from scratch: a quarter hour a day to the course's end, or half an hour a day to an exam course's next sitting; null for a learner's private course",
+          "What the course page shows of an exam course: each chapter's exam subject; null for a learner's private course",
       }),
     format: z.enum(CourseFormat),
     generationId: z
@@ -275,7 +269,6 @@ export const chapterLessonListResponseSchema = z
 export const catalogLessonSchema = z
   .object({
     description: z.string(),
-    estimatedMinutes: z.int().nonnegative(),
     firstScreen: z
       .discriminatedUnion("kind", [
         firstQuestionSchema,

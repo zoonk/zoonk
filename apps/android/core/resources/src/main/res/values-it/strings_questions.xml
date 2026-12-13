@@ -34,7 +34,6 @@
   "questions_pick_count": "6afcda4bc467e55e5c793545f9e5c444af132bfb47ef5803389d34e6f27719f9",
   "questions_place_right": "7dea2aa836862b8180d78307d18ead0af00273896edf257473259ccb2f76a9ca",
   "questions_place_wrong": "84e9975589d287ca1199591402ec826a78c5734dd0d18e24b9efa71391ed5669",
-  "questions_placement_note": "305948be5751317f242b6c68ae66aedddbedd5fff302a1cf3f3c540592e4bb9c",
   "questions_quoted_source": "1b7ef8b2c116099d3e122f1a8f6346768db27f5118dbf7ff0468ca4c182cebd0",
   "questions_read_again": "437aa0085b042dcc4b36417640021008aacfc932664ecb2e7fcf8cb43c94f8ff",
   "questions_result": "3d63c060370ae35fbf4126f148cdea1b20c3549c1d86723e412ff0fe914291be",
@@ -111,7 +110,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Domanda %1$d di %2$d su questo grafico</string>
     <string name="questions_set_place_map">Domanda %1$d di %2$d su questa mappa</string>
     <string name="questions_set_place_text">Domanda %1$d di %2$d su questo testo</string>
-    <string name="questions_placement_note">Stiamo mettendo a punto il tuo piano. Qui le risposte sbagliate non vengono mai salvate come errori.</string>
     <string name="questions_quoted_source">Domanda di un esame precedente · %1$s</string>
     <string name="questions_drill_spot_the_trap">Qui c’è una trappola. Trovala prima di rispondere.</string>
     <string name="questions_drill_no_guessing">Rispondi solo quando non hai dubbi. Se hai dubbi, va bene dirlo.</string>

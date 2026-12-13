@@ -31,4 +31,4 @@ async function createLanguageConversation(request: NextRequest) {
   );
 }
 
-export const POST = withApiErrorBoundary(createLanguageConversation);
+export const POST = withApiErrorBoundary("/v1/language-conversations", createLanguageConversation);

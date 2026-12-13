@@ -1,7 +1,4 @@
-import {
-  certificateFactsShape,
-  ownedCertificateShape,
-} from "@zoonk/core/certificates/certificate-contract";
+import { ownedCertificateShape } from "@zoonk/core/certificates/certificate-contract";
 import { z } from "zod";
 
 const certificateLinksShape = {
@@ -32,13 +29,6 @@ const certificateLinksShape = {
     }),
   url: z.url().meta({ description: "The certificate's public verification page" }),
 };
-
-export const certificateSchema = z
-  .object({ ...certificateFactsShape, ...certificateLinksShape })
-  .meta({
-    description: "A certificate as anyone with its link sees it, with its page and pictures",
-    id: "Certificate",
-  });
 
 const ownedCertificateSchema = z
   .object({

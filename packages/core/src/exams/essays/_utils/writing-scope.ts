@@ -2,16 +2,13 @@ import { toNameWords } from "@zoonk/utils/name-words";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { type listWrittenTasks } from "../../../library/exams/written-tasks";
 import { namesMatch } from "../../_utils/name-match";
-import { findChosenOptions, listChoiceGroups } from "../../choices/choice-groups";
+import { findChosenOptions, isTakenWith, listChoiceGroups } from "../../choices/choice-groups";
 import { type ExamPicks } from "../../choices/exam-choices";
 import { type WritingNeedsChoice } from "../writing-contract";
 
 type Subject = ExamStructure["subjects"][number];
 
-type Task = Pick<
-  ReturnType<typeof listWrittenTasks>[number],
-  "description" | "section" | "subjects"
->;
+type Task = Pick<ReturnType<typeof listWrittenTasks>[number], "description" | "paper" | "subjects">;
 
 export type WritingChoice = { group: string; subject: string };
 
@@ -34,17 +31,25 @@ export function writingNeedsChoice(groups: Iterable<string>): WritingNeedsChoice
 function findNamedSubjects({ structure, task }: { structure: ExamStructure; task: Task }) {
   return structure.subjects.filter(({ group, name, partOf }) =>
     [name, group, partOf].some(
-      (label) => label && (namesMatch(label, task.section) || namesMatch(label, task.description)),
+      (label) => label && (namesMatch(label, task.paper) || namesMatch(label, task.description)),
     ),
   );
 }
 
 function findNamedTaskGroups({ structure, task }: { structure: ExamStructure; task: Task }) {
+  const paperSubjects = structure.subjects.filter(
+    (subject) => subject.name === task.paper || subject.choiceGroup === task.paper,
+  );
+
+  if (paperSubjects.length > 0) {
+    return paperSubjects;
+  }
+
   const words = new Set(toNameWords(task.description));
 
   return structure.subjects.filter(({ choiceGroup, group }) =>
     [choiceGroup, group].some((label) => {
-      if (!label || namesMatch(label, task.section)) {
+      if (!label || namesMatch(label, task.paper)) {
         return false;
       }
 
@@ -76,7 +81,13 @@ export function getWritingScope({
 
   // An unlinked task that names no subject group can still depend on any choice in the exam.
   const relevant = scoped
-    ? groups.filter((group) => group.options.some((option) => candidates.includes(option)))
+    ? groups.filter((group) =>
+        group.options.some(
+          (option) =>
+            candidates.includes(option) ||
+            candidates.some((subject) => subject.onlyFor?.includes(option.name)),
+        ),
+      )
     : groups;
 
   const choices = relevant.flatMap((group) => {
@@ -87,9 +98,12 @@ export function getWritingScope({
 
   const options = new Set(groups.flatMap((group) => group.options.map((option) => option.name)));
   const chosen = new Set(choices.map((choice) => choice.subject));
+  const names = new Set(structure.subjects.map((subject) => subject.name));
 
   const subjects = candidates.filter(
-    (subject) => !options.has(subject.name) || chosen.has(subject.name),
+    (subject) =>
+      (!options.has(subject.name) || chosen.has(subject.name)) &&
+      isTakenWith({ names, subject, taken: chosen }),
   );
 
   const missing = relevant

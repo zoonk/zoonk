@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getExamBlueprintCacheTag } from "../../../cache/tags";
 import { loadLearnerBlueprint } from "../words/learner-exam";
 
@@ -13,6 +13,7 @@ export async function getCachedLearnerBlueprintRow({
   wordsVersion: number;
 }) {
   "use cache";
+  cacheLife("catalog");
 
   cacheTag(getExamBlueprintCacheTag(blueprintId));
 

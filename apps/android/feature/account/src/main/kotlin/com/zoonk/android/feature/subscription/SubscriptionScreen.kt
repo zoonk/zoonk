@@ -830,7 +830,7 @@ fun PlusBenefits(modifier: Modifier = Modifier) {
 
 internal val PLUS_BENEFITS =
     listOf(
-        R.string.subscription_benefit_exam,
+        R.string.subscription_benefit_plan,
         R.string.subscription_benefit_mocks,
         R.string.subscription_benefit_buddy,
         R.string.subscription_benefit_calls,

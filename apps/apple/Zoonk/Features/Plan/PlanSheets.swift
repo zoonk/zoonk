@@ -3,12 +3,10 @@ import SwiftUI
 /// The sheets a plan's rows open. The screen presents them from above its `PaneSplit`: folding
 /// iPhone Duo recreates the panes, and a sheet presented from a row in one closes with it.
 enum PlanSheet: Identifiable, Hashable {
-  case mockSchedule(String)
-  case path
   case standing
-  case schedule
-  /// `lessons` and `start` say what its row says: how many lessons and when they start.
-  case farTopic(skillId: String, title: String, lessons: Int, start: String?)
+  case examDate
+  /// `lessons` says what its row says: about how many lessons it holds.
+  case farTopic(skillId: String, title: String, lessons: Int)
   case certificate(code: String)
   case suggestion(PlanSlotItem)
   /// A locked unit call's gate.
@@ -23,11 +21,11 @@ enum PlanSheet: Identifiable, Hashable {
 
 extension View {
   func planSheets(
-    _ sheet: Binding<PlanSheet?>, context: PlanContext, syllabus: GoalSyllabus?,
+    _ sheet: Binding<PlanSheet?>, context: PlanContext,
     slotAnswer: Binding<PlanSlotAnswer?>
   ) -> some View {
     modifier(
-      PlanSheets(sheet: sheet, slotAnswer: slotAnswer, context: context, syllabus: syllabus))
+      PlanSheets(sheet: sheet, slotAnswer: slotAnswer, context: context))
   }
 }
 
@@ -39,7 +37,6 @@ private struct PlanSheets: ViewModifier {
   @Binding var sheet: PlanSheet?
   @Binding var slotAnswer: PlanSlotAnswer?
   let context: PlanContext
-  let syllabus: GoalSyllabus?
 
   private enum Then {
     case adjust(AdjustPlanSheet.Section)
@@ -53,10 +50,6 @@ private struct PlanSheets: ViewModifier {
       .sheet(item: $sheet, onDismiss: doThen) { sheet in
         Group {
           switch sheet {
-          case .mockSchedule(let id):
-            MockScheduleSheet(planItemId: id, today: context.plan.today)
-          case .path:
-            PlanPathSheet(context: context)
           case .standing:
             NavigationStack {
               if context.goal.kind == .language,
@@ -65,22 +58,19 @@ private struct PlanSheets: ViewModifier {
                 LanguageLevelSheet(
                   standing: language, assessment: context.plan.placementTest?.languageResult)
               } else {
-                PlanStandingSheet(context: context, syllabus: syllabus)
+                PlanStandingSheet(context: context)
               }
             }
             .presentationDetents([.medium, .large])
-          case .schedule:
-            NavigationStack {
-              PlanScheduleSheet(context: context) {
-                then = .adjust(.top)
-                self.sheet = nil
-              }
+          case .examDate:
+            if let examDate = context.plan.examDate {
+              ExamDateSheet(
+                goalId: context.goal.id, plan: context.plan, examDate: examDate, store: store)
             }
-            .presentationDetents([.medium, .large])
-          case .farTopic(let skillId, let title, let lessons, let start):
+          case .farTopic(let skillId, let title, let lessons):
             FarTopicSheet(
               goal: context.goal, skillId: skillId, title: title,
-              line: planNotReadyLine(lessons: lessons, start: start, today: context.plan.today))
+              line: planNotReadyLine(lessons: lessons))
           case .certificate(let code):
             CertificateSheet(code: code)
           case .suggestion(let item):
@@ -130,72 +120,5 @@ private struct PlanSheets: ViewModifier {
     }
 
     then = nil
-  }
-}
-
-/// A far topic's outline opens over the path, so closing it comes back to the path.
-private struct PlanPathSheet: View {
-  @Environment(\.dismiss) private var dismiss
-  @Environment(\.planSheetOpen) private var sheetOpen
-  @State private var outline: PlanSheet?
-  @State private var pendingRoute: AppRoute?
-  @State private var subscribes = false
-
-  let context: PlanContext
-
-  var body: some View {
-    var rows = context
-    rows.show = { outline = $0 }
-
-    return NavigationStack {
-      ZoonkList {
-        PlanPathRows(context: rows)
-      }
-      .navigationTitle(
-        Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
-      )
-      .toolbarTitleDisplayMode(.inline)
-      .sheetClose { dismiss() }
-    }
-    // The whole path at once; the grabber still says it closes with a swipe down.
-    .presentationDetents([.large])
-    .presentationDragIndicator(.visible)
-    .sheet(item: $outline, onDismiss: openPendingRoute) { sheet in
-      if case .mockSchedule(let id) = sheet {
-        MockScheduleSheet(planItemId: id, today: context.plan.today).zoonkSheet()
-      } else if case .farTopic(let skillId, let title, let lessons, let start) = sheet {
-        FarTopicSheet(
-          goal: context.goal, skillId: skillId, title: title,
-          line: planNotReadyLine(lessons: lessons, start: start, today: context.plan.today)
-        )
-        .environment(\.planSheetOpen, pending)
-        .zoonkSheet()
-      } else if case .callGate = sheet {
-        PlanCallGateSheet()
-          .environment(\.planSheetOpen, pending)
-          .zoonkSheet()
-      }
-    }
-  }
-
-  /// What a sheet over the path opens once it and the path are closed.
-  private var pending: PlanSheetOpen {
-    PlanSheetOpen { route in
-      pendingRoute = route
-      outline = nil
-    } subscribe: {
-      subscribes = true
-      outline = nil
-    }
-  }
-
-  private func openPendingRoute() {
-    if let route = pendingRoute {
-      pendingRoute = nil
-      sheetOpen?.open(route)
-    } else if subscribes {
-      subscribes = false
-      sheetOpen?.subscribe()
-    }
   }
 }

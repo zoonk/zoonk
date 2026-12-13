@@ -92,7 +92,13 @@ const effectSchema = z.discriminatedUnion("kind", [
   z.object({ count: z.int(), kind: z.literal("optionPicturesUnlinked"), stepId: idSchema }),
   z.object({ id: idSchema, kind: z.literal("itemSetReplaced"), replacementId: idSchema }),
   z.object({ id: idSchema, kind: z.literal("itemSetRestored") }),
-  z.object({ chapterId: idSchema, kind: z.literal("mindMapRedrawOwed") }),
+  z
+    .object({
+      chapterId: idSchema.optional(),
+      kind: z.literal("mindMapRedrawOwed"),
+      mindMapId: idSchema.optional(),
+    })
+    .meta({ description: "The map of `chapterId`, or the topic map `mindMapId`, is drawn again" }),
   z.object({ kind: z.literal("planChanged"), lessonId: idSchema }),
   z
     .object({ kind: z.literal("lessonVersion"), lessonId: idSchema })

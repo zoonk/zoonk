@@ -5,8 +5,8 @@ const counts = {
   bigChallenges: 0,
   bossesWon: 1,
   capsulesOpened: 38,
+  daysStudied: 7,
   finalBossesWon: 0,
-  fullMeals: 7,
 };
 
 describe(getEarnedGlasses, () => {

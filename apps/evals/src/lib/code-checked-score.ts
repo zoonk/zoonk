@@ -1,8 +1,7 @@
-import { createFixedScore, generateScore } from "./score";
-import { calculateScore } from "./score-calculation";
+import { generateScore } from "./score";
 import {
   type CodeCheckResult,
-  type ScoreCategory,
+  type Criterion,
   type TaskScoreResult,
   type TestCase,
   getJudgeExpectations,
@@ -10,66 +9,40 @@ import {
 
 export { type CodeCheckResult } from "./types";
 
-const CODE_CHECKS_CATEGORY_ID = "codeChecks";
-const MIN_SCORE = 6;
-const MAX_SCORE = 10;
-
-const CODE_CHECKS_WEIGHT = 30;
-
-function getCodeChecksCategory(check: CodeCheckResult) {
-  const passRate = check.total === 0 ? 0 : check.passed / check.total;
-
-  return {
-    categoryId: CODE_CHECKS_CATEGORY_ID,
-    label: "Code checks",
-    reasoning:
-      check.problems.length === 0
-        ? `All ${check.total} parts passed the code checks.`
-        : `${check.passed} of ${check.total} parts passed. ${check.problems.join(" ")}`,
-    score: 1 + (MAX_SCORE - 1) * passRate,
-    weight: CODE_CHECKS_WEIGHT,
-  };
-}
-
+/** An output with no part that passed its code checks has nothing for the judge to read. */
 export async function scoreWithCodeChecks({
   check,
+  criteria,
   output,
-  scoreCategories,
   testCase,
 }: {
   check: (output: string) => CodeCheckResult | Promise<CodeCheckResult>;
+  criteria: Criterion[];
   output: string;
-  scoreCategories: ScoreCategory[];
   testCase: TestCase;
 }): Promise<TaskScoreResult> {
   const result = await check(output);
+  const codeCheck = { passed: result.passed, problems: result.problems, total: result.total };
 
   const legacyKeyLocators =
     result.keySolveOutput === undefined ? result.keyFlawLocators : undefined;
 
   if (result.passed === 0) {
     return {
-      ...createFixedScore({
-        conclusion: `No part passed the code checks. ${result.problems.join(" ")}`,
-        score: MIN_SCORE,
-      }),
+      codeCheck,
+      problems: [],
+      score: 1,
       ...(legacyKeyLocators ? { itemsScored: 0, keyFlaws: [] } : {}),
     };
   }
 
   const judged = await generateScore({
+    criteria,
     expectations: getJudgeExpectations(testCase),
     keyFlawLocators: legacyKeyLocators,
     output: result.judgedOutput,
     prompt: JSON.stringify(testCase.userInput, null, 2),
-    scoreCategories,
   });
 
-  const categoryScores = [...(judged.categoryScores ?? []), getCodeChecksCategory(result)];
-
-  return {
-    ...judged,
-    categoryScores,
-    score: calculateScore({ categoryScores, steps: judged.steps }),
-  };
+  return { ...judged, codeCheck };
 }

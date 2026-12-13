@@ -4,13 +4,20 @@ type RawExamDate = { date: string; label: string };
 
 export type RawExamDateFinding = {
   dates: RawExamDate[];
+  oneDatePerCandidate: boolean;
   sourceTitle: string | null;
   sourceUrl: string | null;
   status: "notPublished" | "official" | "unknown";
 };
 
 export type ExamDateFinding =
-  | { dates: RawExamDate[]; source: { title: string | null; url: string }; status: "official" }
+  | {
+      dates: RawExamDate[];
+      /** Each date is the whole exam and a candidate sits one, however close the dates are. */
+      oneDatePerCandidate: boolean;
+      source: { title: string | null; url: string };
+      status: "official";
+    }
   | { dates: []; source: null; status: "notPublished" | "unknown" };
 
 const UNKNOWN: ExamDateFinding = { dates: [], source: null, status: "unknown" };
@@ -54,5 +61,10 @@ export function toExamDateFinding({
 
   const title = raw.sourceTitle?.trim() || null;
 
-  return { dates, source: { title, url }, status: "official" };
+  return {
+    dates,
+    oneDatePerCandidate: raw.oneDatePerCandidate,
+    source: { title, url },
+    status: "official",
+  };
 }

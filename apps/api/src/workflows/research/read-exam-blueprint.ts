@@ -1,6 +1,7 @@
 import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { isContradiction } from "@zoonk/core/library/exams/reading-check";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import { prepareNoticeGraphRepairStep, repairNoticePlanStep } from "../goals/steps/notice-steps";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
@@ -11,7 +12,7 @@ import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
-import { logPartNumbersFailureStep, readPartNumbersStep } from "./steps/part-numbers-step";
+import { readPartNumbersStep } from "./steps/part-numbers-step";
 import {
   saveBlueprintStep,
   setAsideReadingStep,
@@ -149,7 +150,22 @@ export async function readExamBlueprint({
   const shared = identity.ownerId === null;
   const corrections = stored?.problems ?? [];
   const read = { analytics, background, exam: describeExam(identity), shared, sourceIds };
-  const reading = await extractBlueprintWithCorrections({ ...read, corrections });
+  // A learner's research has no later check to try again, so a reading that fails after its retries
+  // counts as one that found nothing usable, and the learner is asked for the notice.
+  const reading = await extractBlueprintWithCorrections({ ...read, corrections }).catch(
+    async (error: unknown) => {
+      if (background) {
+        throw error;
+      }
+
+      await reportFromWorkflow("Reading an exam's notice failed", { error });
+      return null;
+    },
+  );
+
+  if (!reading) {
+    return null;
+  }
 
   if (reading.wholeExamSubjects) {
     await setAsideReadingStep({ identity, problem: reading.wholeExamSubjects, reading });
@@ -161,13 +177,24 @@ export async function readExamBlueprint({
   }
 
   // Shares only refine the plan, so a reading whose share read fails is saved without them.
-  const withShares = await readDomainSharesStep({ ...read, reading }).catch(() => reading);
+  const shares = await readDomainSharesStep({ ...read, reading }).catch(async (error: unknown) => {
+    await reportFromWorkflow("Reading an exam's domain shares failed", { error });
+    return { reading, unkept: [] };
+  });
+
+  if (shares.unkept.length > 0) {
+    await reportFromWorkflow("An exam's stated domain shares failed their checks", {
+      error: new Error(shares.unkept.join("; ")),
+    });
+  }
+
+  const withShares = shares.reading;
 
   // A subject's numbers per part only refine its share, so a reading whose read of them fails after
   // its retries is saved without them, with the failure on record.
   const withPartNumbers = await readPartNumbersStep({ ...read, reading: withShares }).catch(
     async (error: unknown) => {
-      await logPartNumbersFailureStep({ error: String(error), exam: read.exam, sourceIds });
+      await reportFromWorkflow("Reading an exam's numbers per part failed", { error });
       return withShares;
     },
   );

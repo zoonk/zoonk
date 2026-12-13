@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { languageConversationStartInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import {
@@ -9,7 +10,6 @@ import {
 
 const CHANGED = new Set<StartLanguageConversationResult["status"]>([
   "blockFinished",
-  "earlierFirst",
   "notFound",
   "notLanguage",
   "preparing",
@@ -24,6 +24,7 @@ export async function startCheckpointCallAction(blockId: string) {
   const input = languageConversationStartInputSchema.safeParse({ blockId, kind: "checkpoint" });
 
   if (!input.success) {
+    await logRefusedInput("startCheckpointCallAction", input.error);
     return { status: "failed" } as const;
   }
 

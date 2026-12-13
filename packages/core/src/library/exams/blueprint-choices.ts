@@ -1,7 +1,13 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
 import { type KeptFacts } from "./blueprint-kept";
-import { toPartPassages } from "./blueprint-passages";
+import {
+  type ExtractionDocument,
+  type Passage,
+  toPartPassages,
+  uniquePassages,
+} from "./blueprint-passages";
+import { findPassageLines } from "./passage-check";
 
 type Extraction = BlueprintExtraction;
 type Subject = Extraction["subjects"][number];
@@ -23,27 +29,127 @@ export function describeChoice({
     : `${name} is one of the options of "${subject.choiceGroup}", of which each candidate takes only one`;
 }
 
-export function choiceFacts({ documents, extraction, found }: FactSource): FactEntry[] {
-  return extraction.choiceGroups.flatMap((group, index) =>
-    toFacts({
-      claims: [
-        {
-          id: `choiceGroups.${index}`,
-          statement: `Each candidate takes ${group.take} of the options of "${group.name}"`,
-        },
-      ],
-      documents,
-      passages: toPartPassages({ found, name: group.name, own: group.passages }),
-    }),
-  );
+/** A "line" longer than a paragraph is a page without line breaks, so the quote is cited as it is. */
+const MAX_LINE_LENGTH = 1500;
+
+/**
+ * A count quoted from inside a sentence ("must pick two according to the degree") can lose what it
+ * counts, so the check reads it in the whole line the page holds it in.
+ */
+function toWholeLines({
+  documents,
+  passages,
+}: {
+  documents: ExtractionDocument[];
+  passages: Passage[];
+}): Passage[] {
+  return passages.map((passage) => {
+    const text = documents[passage.document - 1]?.text;
+    const lines = text ? findPassageLines({ passage: passage.passage, text }) : [];
+    const [line] = lines;
+
+    return lines.length === 1 && line && line.length <= MAX_LINE_LENGTH
+      ? { ...passage, passage: line }
+      : passage;
+  });
 }
 
-export function toChoiceGroups({ extraction, kept }: { extraction: Extraction; kept: KeptFacts }) {
-  return extraction.choiceGroups.flatMap((group, index) =>
-    kept.has(`choiceGroups.${index}`) && group.take > 1
-      ? [{ name: group.name, take: group.take }]
-      : [],
+function describeFixedPick({ group, options }: { group: string; options: string[] }): string {
+  const list = new Intl.ListFormat("en", { type: "conjunction" }).format(
+    options.map((option) => `"${option}"`),
   );
+
+  return options.length === 1
+    ? `A candidate who takes ${list} takes no other option of "${group}"`
+    : `${list} are taken only together, and with no other option of "${group}"`;
+}
+
+/** A fixed pick cites its own passages and each of its options', since a line can name them only as "these two". */
+function toFixedPickPassages({
+  extraction,
+  found,
+  group,
+  pick,
+}: Pick<FactSource, "extraction" | "found"> & {
+  group: Extraction["choiceGroups"][number];
+  pick: Extraction["choiceGroups"][number]["fixedPicks"][number];
+}): Passage[] {
+  const options = extraction.subjects.filter((subject) => pick.options.includes(subject.name));
+
+  return uniquePassages([
+    ...toPartPassages({ found, name: group.name, own: pick.passages }),
+    ...options.flatMap((option) =>
+      toPartPassages({ found, name: option.name, own: option.passages }),
+    ),
+  ]);
+}
+
+/**
+ * A choice where one option fills every place alone states that exception, since a passage that
+ * names it contradicts "each candidate takes two"; it cites the exception's passages too, since a
+ * claim that adds what its passages don't say fails the other way.
+ */
+function countFacts({
+  documents,
+  extraction,
+  found,
+  group,
+  index,
+}: FactSource & { group: Extraction["choiceGroups"][number]; index: number }): FactEntry[] {
+  const lone = group.fixedPicks.filter((pick) => pick.options.length < group.take);
+
+  const own = toPartPassages({
+    found,
+    name: group.name,
+    own: toWholeLines({ documents, passages: group.passages }),
+  });
+
+  const statement =
+    lone.length > 0
+      ? `Each candidate's test has ${group.take} places for the options of "${group.name}", which an option can fill alone`
+      : `Each candidate takes ${group.take} of the options of "${group.name}"`;
+
+  return toFacts({
+    claims: [{ id: `choiceGroups.${index}`, statement }],
+    documents,
+    passages: uniquePassages([
+      ...own,
+      ...lone.flatMap((pick) => toFixedPickPassages({ extraction, found, group, pick })),
+    ]),
+  });
+}
+
+export function choiceFacts({ documents, extraction, found }: FactSource): FactEntry[] {
+  return extraction.choiceGroups.flatMap((group, index) => [
+    ...countFacts({ documents, extraction, found, group, index }),
+    ...group.fixedPicks.flatMap((pick, pickIndex) =>
+      toFacts({
+        claims: [
+          {
+            id: `choiceGroups.${index}.fixedPicks.${pickIndex}`,
+            statement: describeFixedPick({ group: group.name, options: pick.options }),
+          },
+        ],
+        documents,
+        passages: toFixedPickPassages({ extraction, found, group, pick }),
+      }),
+    ),
+  ]);
+}
+
+/** Each kept count, with the fixed picks the check kept; reading them needs the count. */
+export function toChoiceGroups({ extraction, kept }: { extraction: Extraction; kept: KeptFacts }) {
+  return extraction.choiceGroups.flatMap((group, index) => {
+    if (!kept.has(`choiceGroups.${index}`) || group.take <= 1) {
+      return [];
+    }
+
+    const fixedPicks = group.fixedPicks.flatMap((pick, pickIndex) =>
+      kept.has(`choiceGroups.${index}.fixedPicks.${pickIndex}`) ? [pick.options] : [],
+    );
+
+    return [{ ...(fixedPicks.length > 0 && { fixedPicks }), name: group.name, take: group.take }];
+  });
 }
 
 /**
@@ -73,4 +179,47 @@ export function findConfirmedChoices({
   );
 
   return new Set([...counted, ...vouched]);
+}
+
+/**
+ * The claim names who sits the subject, with the options' own passages, so a heading for a whole
+ * area of them ("Área TI – Todas Especialidades") supports each option it covers. That no other
+ * option sits it is no passage's claim: the reading check adds up each option's test instead.
+ */
+export function onlyForFacts({
+  documents,
+  extraction,
+  found,
+  id,
+  name,
+  passages,
+  subject,
+}: Pick<FactSource, "documents" | "extraction" | "found"> & {
+  id: string;
+  name: string;
+  passages: Passage[];
+  subject: Subject;
+}): FactEntry[] {
+  if (subject.onlyFor.length === 0) {
+    return [];
+  }
+
+  const options = extraction.subjects.filter((item) => subject.onlyFor.includes(item.name));
+
+  const list = new Intl.ListFormat("en", { type: "conjunction" }).format(
+    subject.onlyFor.map((option) => `"${option}"`),
+  );
+
+  return toFacts({
+    claims: [
+      { id: `${id}.onlyFor`, statement: `${name} is in the test of the candidates of ${list}` },
+    ],
+    documents,
+    passages: uniquePassages([
+      ...passages,
+      ...options.flatMap((option) =>
+        toPartPassages({ found, name: option.name, own: option.passages }),
+      ),
+    ]),
+  });
 }

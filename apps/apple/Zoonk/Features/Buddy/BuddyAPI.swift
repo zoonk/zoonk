@@ -5,6 +5,14 @@ typealias MemoryInsight = Components.Schemas.MemoryInsight
 /// A page of a goal's Buddy conversations, the latest asked in first.
 typealias BuddyConversations = Components.Schemas.BuddyConversations
 typealias BuddyConversation = Components.Schemas.BuddyConversations.ConversationsPayloadPayload
+/// Every pair the learner owns or can earn, the one to go for next and the Challenge wins trophy.
+typealias BuddyCollection = Components.Schemas.MilestoneList
+typealias CollectionPair = Components.Schemas.CollectionGlasses
+typealias CollectionOpens = Components.Schemas.CollectionOpens
+typealias ChallengeWinsTrophy = Components.Schemas.ChallengeWinsTrophy
+/// A page of the challenges won, newest first.
+typealias ChallengeWinsPage = Components.Schemas.MilestoneWinsPage
+typealias ChallengeWin = Components.Schemas.ChallengeWin
 
 struct BuddyChoice: Equatable, Sendable {
   var kind: BuddyKind
@@ -23,11 +31,12 @@ protocol BuddyAPIClient: Sendable {
   func status(timeZone: String, token: String) async throws -> BuddyStatus
   func conversations(goalId: String, cursor: String?, token: String) async throws
     -> BuddyConversations
+  func collection(token: String) async throws -> BuddyCollection
+  func wins(cursor: String?, token: String) async throws -> ChallengeWinsPage
   func save(_ buddy: BuddyChoice, token: String) async throws
   func wear(_ glasses: BuddyGlasses, token: String) async throws
-  /// The insight as the answer left it; nil when it was answered elsewhere.
-  func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
-    async throws -> MemoryInsight?
+  /// Acknowledges a tip; the insight as the answer left it, nil when it was answered elsewhere.
+  func answer(insightId: String, token: String) async throws -> MemoryInsight?
 }
 
 struct BuddyAPI: BuddyAPIClient {
@@ -65,6 +74,32 @@ struct BuddyAPI: BuddyAPIClient {
     }
   }
 
+  func collection(token: String) async throws -> BuddyCollection {
+    try await clients.perform(token: token) { client in
+      switch try await client.listCurrentUserMilestones() {
+      case .ok(let response):
+        return try response.body.json
+      case .unauthorized:
+        throw APIError.unauthorized
+      case .internalServerError, .undocumented:
+        throw APIError.unavailable
+      }
+    }
+  }
+
+  func wins(cursor: String?, token: String) async throws -> ChallengeWinsPage {
+    try await clients.perform(token: token) { client in
+      switch try await client.listCurrentUserMilestoneWins(query: .init(cursor: cursor)) {
+      case .ok(let response):
+        return try response.body.json
+      case .unauthorized:
+        throw APIError.unauthorized
+      case .badRequest, .internalServerError, .undocumented:
+        throw APIError.unavailable
+      }
+    }
+  }
+
   func save(_ buddy: BuddyChoice, token: String) async throws {
     guard let input = buddy.input else { throw APIError.unavailable }
     try await save(.init(buddy: .init(value1: input)), token: token)
@@ -96,11 +131,8 @@ struct BuddyAPI: BuddyAPIClient {
     }
   }
 
-  func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
-    async throws -> MemoryInsight?
-  {
-    let body: Components.Schemas.MemoryInsightAnswer = try StudyJSON.recode(
-      InsightAnswerBody(status: accepted ? "accepted" : "dismissed", quote: quote))
+  func answer(insightId: String, token: String) async throws -> MemoryInsight? {
+    let body = Components.Schemas.MemoryInsightAnswer(status: .accepted)
 
     return try await clients.perform(token: token) { client in
       let output = try await client.answerMemoryInsight(
@@ -121,10 +153,4 @@ struct BuddyAPI: BuddyAPIClient {
       }
     }
   }
-}
-
-/// `MemoryInsightAnswer`: accepting a plan change insight sends back the quote the learner saw.
-private struct InsightAnswerBody: Encodable {
-  let status: String
-  let quote: PlanChangeQuote?
 }

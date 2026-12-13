@@ -76,7 +76,7 @@ async function writePrompt(run: WritingPromptRun) {
     }
 
     for (let slot = 0; slot < count; slot += 1) {
-      // oxlint-disable-next-line no-await-in-loop -- Each item changes the number of prompts still needed.
+      // oxlint-disable-next-line no-await-in-loop -- Each prompt is written knowing the titles the earlier ones used.
       await writePromptStep(run, workflowRunId, slot);
     }
 

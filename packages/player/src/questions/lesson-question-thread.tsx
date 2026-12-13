@@ -42,7 +42,7 @@ function ThreadLoadError({
   return (
     <Empty className="min-h-full">
       <EmptyHeader>
-        <EmptyMedia variant="icon">
+        <EmptyMedia className="in-data-[slot=lesson-question-drawer]:hidden" variant="icon">
           <MessageSquareTextIcon />
         </EmptyMedia>
         <EmptyDescription>
@@ -93,7 +93,10 @@ function TutorIntro({ guest = false, identity }: { guest?: boolean; identity: Tu
 
   return (
     <EmptyHeader>
-      <EmptyMedia aria-hidden="true" className={guest ? "-ms-1" : undefined}>
+      <EmptyMedia
+        aria-hidden="true"
+        className={guest ? undefined : "in-data-[slot=lesson-question-drawer]:hidden"}
+      >
         {identity.figure}
       </EmptyMedia>
       {guest && (
@@ -140,12 +143,14 @@ function EmptyThread({
   identity,
   lessonSuggestions,
   onSelect,
+  suggestionsOnly,
 }: {
   asksWhy: boolean;
   context: LessonQuestionController["state"]["context"];
   identity: TutorIdentity;
   lessonSuggestions: readonly LessonTutorSuggestion[] | null;
   onSelect: (suggestion: OfferedSuggestion) => void;
+  suggestionsOnly: boolean;
 }) {
   const { call } = useLessonQuestionNavigation();
 
@@ -153,6 +158,7 @@ function EmptyThread({
     asksWhy,
     context,
     lessonSuggestions: lessonSuggestions ?? [],
+    suggestionsOnly,
   });
 
   const suggestions = lessonSuggestions ? (call?.suggestions ?? offered) : [];
@@ -199,7 +205,9 @@ function useTurnKeys(state: LessonQuestionController["state"]) {
   };
 }
 
-function ThreadTurns({ identity }: { identity: TutorIdentity }) {
+type QuestionThreadProps = { identity: TutorIdentity; quote?: React.ReactNode };
+
+function ThreadTurns({ identity, quote }: QuestionThreadProps) {
   const { call, renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
   const { answerPlanChange, state } = useLessonQuestionController();
 
@@ -216,6 +224,7 @@ function ThreadTurns({ identity }: { identity: TutorIdentity }) {
       aria-label={threadLabel}
       role="log"
     >
+      {quote}
       {/* Outside the turns, so the scroller sees earlier questions arrive before the first one and keeps the reader's place. */}
       {state.hasMore && (
         <div className="pb-8">
@@ -259,7 +268,7 @@ function ThreadTurns({ identity }: { identity: TutorIdentity }) {
   );
 }
 
-export function QuestionThread({ identity }: { identity: TutorIdentity }) {
+export function QuestionThread({ identity, quote }: QuestionThreadProps) {
   const controller = useLessonQuestionController();
   const { state } = controller;
   const offersSuggestions = useOffersSuggestions();
@@ -267,6 +276,7 @@ export function QuestionThread({ identity }: { identity: TutorIdentity }) {
   if (!controller.canAskQuestions) {
     return (
       <ThreadPanel>
+        {quote}
         <Empty className="min-h-full">
           <TutorIntro guest identity={identity} />
         </Empty>
@@ -281,6 +291,7 @@ export function QuestionThread({ identity }: { identity: TutorIdentity }) {
   if (state.error === "load") {
     return (
       <ThreadPanel>
+        {quote}
         <ThreadLoadError error={state.requestError} onRetry={() => void controller.load()} />
       </ThreadPanel>
     );
@@ -289,12 +300,14 @@ export function QuestionThread({ identity }: { identity: TutorIdentity }) {
   if (state.questions.length === 0 && !state.hasMore && !state.creating) {
     return (
       <ThreadPanel>
+        {quote}
         <EmptyThread
           asksWhy={controller.asksWhy}
           context={state.context}
           identity={identity}
           lessonSuggestions={offersSuggestions ? controller.suggestions : null}
           onSelect={(suggestion) => void controller.sendSuggestion(suggestion)}
+          suggestionsOnly={controller.suggestionsOnly}
         />
       </ThreadPanel>
     );
@@ -303,7 +316,7 @@ export function QuestionThread({ identity }: { identity: TutorIdentity }) {
   return (
     <Suspense fallback={<ThreadViewportSkeleton />}>
       <WaitForFirstShow questions={state.questions}>
-        <ThreadTurns identity={identity} />
+        <ThreadTurns identity={identity} quote={quote} />
       </WaitForFirstShow>
     </Suspense>
   );

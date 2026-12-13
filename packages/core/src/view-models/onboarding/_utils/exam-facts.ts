@@ -6,6 +6,7 @@ import {
   decideExamIdentity,
 } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { prisma } from "@zoonk/db";
+import { assignSittings, hasSeveralSittings } from "../../../exams/_utils/exam-sittings";
 import { getKeptMonthStart } from "../../../exams/kept-month";
 import { searchSameExam } from "../../../library/exams/find-same-exam";
 import { type OnboardingExamDate } from "../onboarding-contract";
@@ -143,6 +144,7 @@ export async function searchStoredExam({
 
   const search = await searchSameExam({
     acrossLanguages: !lookup.testedLanguage,
+    contentCountry: exam.country ?? null,
     request: {
       board: null,
       country: exam.country ?? null,
@@ -199,7 +201,7 @@ export async function readMatchedExam({
   const blueprint =
     best &&
     (await prisma.examBlueprint.findUnique({
-      select: { edition: true, id: true, language: true },
+      select: { edition: true, id: true, language: true, structure: true },
       where: { id: best.id },
     }));
 
@@ -246,8 +248,10 @@ export async function searchExamDates({
     return [];
   }
 
-  const { dates, source } = search.data;
-  return dates.map((day) => ({ ...day, estimated: false, registrationClosed: false, source }));
+  const { dates, oneDatePerCandidate, source } = search.data;
+  const days = assignSittings({ days: dates, oneDatePerCandidate, sittingDays: 1 });
+
+  return days.map((day) => ({ ...day, estimated: false, registrationClosed: false, source }));
 }
 
 export function toExamFacts({ lookup, searched, stored }: FoundExam): ExamFacts {
@@ -266,5 +270,7 @@ export function toExamFacts({ lookup, searched, stored }: FoundExam): ExamFacts 
     today: lookup.today,
   });
 
-  return { blueprintId, dates: searched, pastYear, targetDate: keptMonth ? null : first.date };
+  const targetDate = keptMonth || hasSeveralSittings(searched) ? null : first.date;
+
+  return { blueprintId, dates: searched, pastYear, targetDate };
 }

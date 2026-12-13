@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-goethe-b1-horen-teil-3",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 7,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e0d0b97886000a3277fb60815b1737d9935e2528fdce3bdb368e8e6e79247ddd
+size 194

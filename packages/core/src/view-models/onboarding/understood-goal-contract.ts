@@ -13,6 +13,8 @@ export type OnboardingExamDate = {
   estimated: boolean;
   label: string;
   registrationClosed: boolean;
+  /** Dates sharing it are one sitting, sat in one go: the phases of one schedule however far apart. */
+  sitting: number;
   /** The page it was read from, so the learner can check it; null for an estimate. */
   source: { title: string | null; url: string } | null;
 };
@@ -50,16 +52,8 @@ export type UnderstoodGoalView = {
   scriptChoices: ScriptChoice[];
 };
 
-export type UnderstoodSchedule = {
-  dailyMinutes: number;
-  studyDays: number[] | null;
-  studyTime: string | null;
-  /** When the learner studies, in their words ("At night, after school"). */
-  studyTimeNote: string | null;
-};
-
 export type GoalUnderstandingView =
-  | { goals: UnderstoodGoalView[]; schedule: UnderstoodSchedule; status: "goals" }
+  | { goals: UnderstoodGoalView[]; status: "goals" }
   | { question: string; status: "explain" }
   | { instrument: string; status: "instrument" }
   | { status: "unclear" | "unsafe" };

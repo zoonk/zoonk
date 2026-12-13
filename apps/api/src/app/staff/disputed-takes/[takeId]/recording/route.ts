@@ -4,6 +4,7 @@ import { readDisputedTakeRecordingForStaff } from "@zoonk/core/spoken-takes/disp
 import { loginRefusal } from "../../../content-fixes/_utils/response";
 
 export const GET = withApiErrorBoundary(
+  "/staff/disputed-takes/[takeId]/recording",
   async (_request: Request, context: RouteContext<"/staff/disputed-takes/[takeId]/recording">) => {
     const { takeId } = await context.params;
     const result = await readDisputedTakeRecordingForStaff(takeId);

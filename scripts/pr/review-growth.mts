@@ -15,7 +15,7 @@ async function git(args: string[]): Promise<string> {
 }
 
 /** Lines `git diff --numstat` reports; binary files show `-` and count nothing. */
-export function numstatLines(numstat: string): number {
+function numstatLines(numstat: string): number {
   return numstat
     .split("\n")
     .flatMap((line) => line.split("\t").slice(0, 2))

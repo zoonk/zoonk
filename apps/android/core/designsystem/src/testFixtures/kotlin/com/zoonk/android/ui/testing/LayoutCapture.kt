@@ -31,6 +31,7 @@ import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.components.LayoutScrollSignKey
+import com.zoonk.android.ui.components.LayoutTargetKey
 import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.theme.Geist
 import com.zoonk.android.ui.theme.GeistMono
@@ -53,7 +54,12 @@ import kotlin.math.roundToInt
 internal object LayoutCapture {
     private val captures = Collections.synchronizedMap(WeakHashMap<Bitmap, String>())
 
-    val enabled: Boolean get() = System.getProperty("zoonk.shots").orEmpty().isNotEmpty()
+    val enabled: Boolean get() = rendering && !drawOnly
+
+    /** The renders run with `-Pzoonk.shots`, even when `-Pzoonk.drawOnly` keeps them from writing anything. */
+    val rendering: Boolean get() = System.getProperty("zoonk.shots").orEmpty().isNotEmpty()
+
+    val drawOnly: Boolean get() = System.getProperty("zoonk.drawOnly") == "true"
 
     fun remember(
         bitmap: Bitmap,
@@ -273,6 +279,7 @@ internal object LayoutCapture {
                             }
                         }
                     role?.let { put("textRole", it) }
+                    put("align", align(layout))
                     putAll(textColumn(node, layout, ancestors))
                 }
         }
@@ -508,6 +515,7 @@ internal object LayoutCapture {
                         fields["variant"] = part.variant?.id
                         fields["surface"] = surface
                         node?.let { fields["text"] = text(it) }
+                        node?.config?.getOrNull(LayoutTargetKey)?.let { fields["target"] = it }
                         // So the filled-action count can say a disabled one is disabled.
                         if (node?.config?.contains(SemanticsProperties.Disabled) == true) fields["disabled"] = true
                     }
@@ -653,6 +661,18 @@ internal object LayoutCapture {
                 TextAlign.End -> if (rtl) 0f else extra
                 TextAlign.Left -> 0f
                 else -> if (rtl) extra else 0f
+            }
+        }
+
+        private fun align(layout: TextLayoutResult): String {
+            val rtl = layout.multiParagraph.getParagraphDirection(0) == ResolvedTextDirection.Rtl
+            return when (layout.layoutInput.style.textAlign) {
+                TextAlign.Center -> "center"
+                TextAlign.Justify -> "justify"
+                TextAlign.End -> "end"
+                TextAlign.Right -> if (rtl) "start" else "end"
+                TextAlign.Left -> if (rtl) "end" else "start"
+                else -> "start"
             }
         }
 
@@ -1065,7 +1085,7 @@ internal object LayoutCapture {
     /** Why an area is written as unmeasured: the node's own layout semantics were cleared; its unmerged descendants can still be read. */
     private const val CLEARED = "clearAndSetSemantics removes the node's own text layout and control semantics"
 
-    private val PAGE_RULES = listOf("cut", "line-end", "lone-word", "one-height")
+    private val PAGE_RULES = listOf("centered-lines", "cut", "line-end", "lone-word", "one-height")
 
     /** How far up a list's stack can be from its rows: their parent, or the parent of a wrapper. */
     private const val STACK_DEPTH = 2
@@ -1092,14 +1112,13 @@ internal object LayoutCapture {
 
 /**
  * Writes a review picture and, when it came from [captureRender] while `-Pzoonk.shots` is set, its layout
- * capture beside it (`<name>.json`, which `pnpm verify:alignment` reads), with the picture's manifest item:
- * the file's hash and the build the test ran from (`zoonk.build.commit`, and a digest of uncommitted
- * changes or "clean").
+ * capture beside it (`<name>.json`, which `pnpm verify:alignment` reads), with the picture's file and hash.
  */
 fun writeRender(
     file: File,
     bitmap: Bitmap,
 ) {
+    if (LayoutCapture.drawOnly) return
     file.parentFile?.mkdirs()
     if (LayoutCapture.enabled) {
         val written = "zoonk.render.written.${file.canonicalPath}"
@@ -1112,15 +1131,10 @@ fun writeRender(
         Json.obj(
             "file" to file.name,
             "sha256" to sha,
-            "build" to
-                Json.obj(
-                    "commit" to System.getProperty("zoonk.build.commit").orEmpty().ifEmpty { "unknown" },
-                    "uncommitted" to System.getProperty("zoonk.build.uncommitted").orEmpty().ifEmpty { "unknown" },
-                ),
         )
     // A picture that isn't the frame captureRender copied (a copy, or several windows drawn together) says so.
     val capture = LayoutCapture.of(bitmap) ?: LayoutCapture.notMeasured(NOT_ONE_FRAME)
-    // The capture is the shared report's capture file; `picture` is its PNG's manifest item.
+    // The capture is the shared report's capture file; `picture` names its PNG.
     File(file.parentFile, file.nameWithoutExtension + ".json").writeText("{\"picture\":${item.json},${capture.removePrefix("{")}\n")
 }
 

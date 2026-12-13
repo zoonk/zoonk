@@ -10,17 +10,12 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.feature.exam.FakeMockApi
-import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.Challenge
 import com.zoonk.api.models.ChallengeGeneration
-import com.zoonk.api.models.ChallengeMove
-import com.zoonk.api.models.ChallengeMoveUndo
 import com.zoonk.api.models.ChallengeStart
 import com.zoonk.api.models.Generation
-import com.zoonk.api.models.PlanEffect
 import com.zoonk.api.models.StudyBlockStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +34,6 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -54,9 +48,8 @@ class ChallengeViewModelTest {
     private val starts = mutableListOf<StudyBlockStart>()
     private var reads = 0
     private var missing = false
-    private var start: (StudyBlockStart) -> ChallengeStart? = { ChallengeStart(blockId, ChallengeStart.Kind.CHECKPOINT, sessionId) }
+    private var start: (StudyBlockStart) -> ChallengeStart = { ChallengeStart(blockId, sessionId) }
     private var write: () -> ChallengeGeneration = { ChallengeGeneration("gen-1", ChallengeGeneration.Status.GENERATING) }
-    private var move: () -> ChallengeMove = { ChallengeMove(UUID.randomUUID(), LocalDate(2026, 11, 2), null, null) }
 
     @Before
     fun main() = Dispatchers.setMain(dispatcher)
@@ -85,19 +78,6 @@ class ChallengeViewModelTest {
                     session: AuthenticatedSession,
                     planItemId: UUID,
                 ) = write()
-
-                override suspend fun move(
-                    session: AuthenticatedSession,
-                    planItemId: UUID,
-                    timeZone: String,
-                ) = move()
-
-                override suspend fun undoMove(
-                    session: AuthenticatedSession,
-                    planItemId: UUID,
-                    changeId: UUID,
-                    timeZone: String,
-                ) = ChallengeMoveUndo(challenge.planItemId)
             }
         val source =
             object : GenerationSource {
@@ -117,8 +97,6 @@ class ChallengeViewModelTest {
                 "UTC"
             },
             source,
-            saved,
-            MockStore(FakeMockApi(null), cache),
         )
     }
 
@@ -127,7 +105,7 @@ class ChallengeViewModelTest {
         runTest(dispatcher) {
             start = { input ->
                 if (input.afterWriting == true) {
-                    ChallengeStart(blockId, ChallengeStart.Kind.MOCK, sessionId)
+                    ChallengeStart(blockId, sessionId)
                 } else {
                     throw ApiException(ApiError.Unavailable, "QUESTIONS_NEEDED", status = 409)
                 }
@@ -138,72 +116,6 @@ class ChallengeViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(false, true), starts.map { it.afterWriting })
-            assertEquals(AppRoute.Mock(blockId.toString(), sessionId.toString()), viewModel.ui.value.opening)
-        }
-
-    @Test
-    fun aMockStillPreparedOpensNothingAndReadsTheIntroAgain() =
-        runTest(dispatcher) {
-            start = { null }
-            val viewModel = viewModel()
-            viewModel.challenge.load()
-            val before = reads
-
-            viewModel.start()
-            advanceUntilIdle()
-
-            assertNull(viewModel.ui.value.opening)
-            assertEquals(null, viewModel.ui.value.problem)
-            assertEquals(false, viewModel.ui.value.starting)
-            assertEquals(before + 1, reads)
-        }
-
-    @Test
-    fun undoShowsTheRestoredIntroThoughTheMoveLeftItMissing() =
-        runTest(dispatcher) {
-            move = { ChallengeMove(UUID.randomUUID(), LocalDate(2026, 11, 2), null, UUID.randomUUID()) }
-            val viewModel = viewModel()
-            val intro = backgroundScope.launch { viewModel.challenge.shown.collect {} }
-            advanceUntilIdle()
-
-            missing = true
-            viewModel.moveToMonday()
-            advanceUntilIdle()
-            intro.cancel()
-
-            missing = false
-            viewModel.undoMove()
-            advanceUntilIdle()
-
-            assertEquals(challenge.planItemId, viewModel.ui.value.planItemId)
-            val shown = viewModel.challenge.shown.first { it is LoadState.Loaded || it is LoadState.Failed }
-            assertTrue("The intro reads the item as missing: $shown", shown is LoadState.Loaded)
-        }
-
-    @Test
-    fun aMoveOutlivesTheProcessWithWhatUndoNeeds() =
-        runTest(dispatcher) {
-            val saved = SavedStateHandle()
-            val movedItem = UUID.randomUUID()
-            val moved =
-                Moved(
-                    UUID.randomUUID(),
-                    LocalDate(2026, 11, 2),
-                    PlanEffect(
-                        endDateAfter = LocalDate(2026, 12, 4),
-                        endDateBefore = LocalDate(2026, 12, 4),
-                        lessonsAdded = 0,
-                        lessonsRemoved = 1,
-                        lessonsLeftOut = listOf("Photosynthesis"),
-                    ),
-                )
-            move = { ChallengeMove(moved.changeId, moved.date, moved.effect, movedItem) }
-            viewModel(saved).moveToMonday()
-            advanceUntilIdle()
-
-            val restored = viewModel(saved)
-
-            assertEquals(movedItem, restored.ui.value.planItemId)
-            assertEquals(moved, restored.ui.value.moved)
+            assertEquals(AppRoute.Checkpoint(blockId.toString(), sessionId.toString()), viewModel.ui.value.opening)
         }
 }

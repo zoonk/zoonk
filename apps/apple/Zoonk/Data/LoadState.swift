@@ -26,6 +26,8 @@ enum DataDomain: Hashable, Sendable {
   case learnerModel
   case learningProfile
   case memory
+  /// The learner's own maps, which main reads uncached: only this app's writes change them here.
+  case ownMindMaps
   case savedLessons
   case savedMindMaps
   case studyReminder

@@ -90,8 +90,8 @@ test.describe("Exam choices API", () => {
         group: FOREIGN,
         leftOut: { examPoints: null, examQuestions: 5, name: FOREIGN, points: null, questions: 5 },
         options: [
-          { name: "Língua Inglesa", shortName: "Inglês" },
-          { name: SPANISH, shortName: "Espanhol" },
+          { fixedPick: null, name: "Língua Inglesa", shortName: "Inglês" },
+          { fixedPick: null, name: SPANISH, shortName: "Espanhol" },
         ],
         required: true,
         subjects: [],

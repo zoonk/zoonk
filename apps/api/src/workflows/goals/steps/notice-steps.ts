@@ -9,7 +9,6 @@ import {
   repairNoticePlan,
 } from "@zoonk/core/plans/notice-plan-change";
 import { claimNoticeLanding, endNoticeWait } from "@zoonk/core/plans/notice-wait";
-import { logError } from "@zoonk/utils/logger";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 
@@ -17,19 +16,6 @@ export async function claimNoticeLandingStep(goalId: string): Promise<boolean> {
   "use step";
 
   return claimNoticeLanding({ goalId });
-}
-
-export async function logReconcileFailureStep(failure: {
-  error: string;
-  goalId: string;
-  researchId: string;
-}): Promise<void> {
-  "use step";
-
-  logError(
-    "[goalContentWorkflow] Research's reading couldn't be reconciled with the plan:",
-    failure,
-  );
 }
 
 export async function endNoticeWaitStep(goalId: string): Promise<void> {
@@ -87,16 +73,6 @@ export async function repairNoticePlanStep(
   "use step";
 
   await repairNoticePlan(input);
-}
-
-export async function logNoticeRepairFailureStep(failure: {
-  blueprintId: string;
-  error: string;
-  goalId: string;
-}): Promise<void> {
-  "use step";
-
-  logError("[notice] Could not repair an exam graph:", failure);
 }
 
 export async function listNoticeRepairBlueprintsStep(after: string | null): Promise<string[]> {

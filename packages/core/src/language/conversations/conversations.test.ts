@@ -590,7 +590,7 @@ describe("language conversations", () => {
       await deletion.done;
     }
 
-    await expect(failed).resolves.toStrictEqual({ status: "retryable" });
+    await expect(failed).resolves.toStrictEqual({ error: expect.any(Error), status: "retryable" });
 
     await expect(
       completeLanguageConversation({ conversationId, input, runs: reviewRunsInline }),

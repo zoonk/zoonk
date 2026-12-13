@@ -55,8 +55,8 @@ import com.zoonk.android.ui.components.colors
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -233,7 +233,7 @@ private fun chapterBlocks(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Spacer(Modifier.size(24.dp))
-                    ChapterStart(app, navigator, courseId, startChapterId, hasLesson, secondary = true)
+                    ChapterStart(app, navigator, courseId, startChapterId, hasLesson)
                 }
             },
         )
@@ -259,14 +259,12 @@ private fun ChapterStart(
     courseId: String,
     startChapterId: String?,
     hasLesson: Boolean,
-    secondary: Boolean = false,
 ) {
     StartActions(
         app = app,
         navigator = navigator,
         courseId = courseId,
         chapterId = startChapterId,
-        secondary = secondary,
         note = if (hasLesson) null else stringResource(R.string.catalog_chapter_writes_lessons),
     )
 }
@@ -482,7 +480,7 @@ internal fun chapterFacts(
             formatNumber(place.total.toDouble(), locale),
         ).takeIf { withPosition },
         pluralStringResource(R.plurals.catalog_plan_lessons, lessons.size, lessons.size),
-        formatTotalDuration(lessons.sumOf { it.estimatedMinutes }.toDouble(), locale),
+        formatTotalDuration(lessons.sumOf { it.estimatedMinutes }, locale),
     ).factsLine()
 }
 
@@ -518,7 +516,6 @@ internal fun ChapterLessonRows(
                         style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
                     )
                 },
-                meta = { Text(formatMinutes(lesson.estimatedMinutes.toInt(), locale)) },
                 chevronSpace = true,
             )
         }

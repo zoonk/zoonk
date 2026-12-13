@@ -6,13 +6,20 @@ type FoundDay = { date: string; label: string; passage: string };
 
 export type RawExamDaysFinding = {
   dates: FoundDay[];
+  oneDatePerCandidate: boolean;
   sourceTitle: string | null;
   sourceUrl: string | null;
   status: ExamDaysStatus | "unknown";
 };
 
 export type ExamDaysFinding =
-  | { dates: FoundDay[]; source: { title: string | null; url: string }; status: ExamDaysStatus }
+  | {
+      dates: FoundDay[];
+      /** Each day is the whole exam and a candidate sits one, however close the days are. */
+      oneDatePerCandidate: boolean;
+      source: { title: string | null; url: string };
+      status: ExamDaysStatus;
+    }
   | { dates: []; source: null; status: "unknown" };
 
 const UNKNOWN: ExamDaysFinding = { dates: [], source: null, status: "unknown" };
@@ -57,5 +64,10 @@ export function toExamDaysFinding({
     return UNKNOWN;
   }
 
-  return { dates, source: { title: raw.sourceTitle?.trim() || null, url }, status: raw.status };
+  return {
+    dates,
+    oneDatePerCandidate: raw.oneDatePerCandidate,
+    source: { title: raw.sourceTitle?.trim() || null, url },
+    status: raw.status,
+  };
 }

@@ -91,7 +91,7 @@ describe("alignment rules for controls and text", () => {
   });
 
   it("never turns a helper-only row into a title", () => {
-    document.body.innerHTML = `<div data-slot="list-group" data-box="16,0,358,44"><div data-slot="list-row" data-box="16,0,358,44">
+    document.body.innerHTML = `<div data-list="flat" data-slot="list-group" data-box="16,0,358,44"><div data-slot="list-row" data-box="16,0,358,44">
       <span data-slot="list-row-content" data-box="16,0,358,44"><span data-slot="list-row-description" data-box="16,12,200,20">Nothing to review yet</span></span></div></div>`;
 
     assert.equal(read().elements.filter((part) => part.part === "label").length, 0);
@@ -107,7 +107,7 @@ describe("alignment rules for controls and text", () => {
   });
 
   it.each(["web", "android"] as const)(
-    "marks four new relationships unmeasured in an old %s capture",
+    "marks every page rule unmeasured in an old %s capture",
     (platform) => {
       const capture = {
         ...fixtureCapture([]),
@@ -123,10 +123,10 @@ describe("alignment rules for controls and text", () => {
           .filter((finding) => finding.level === "not-measured")
           .map((finding) => finding.rule)
           .toSorted(),
-        ["cut", "line-end", "lone-word", "one-height"],
+        ["centered-lines", "cut", "line-end", "lone-word", "one-height"],
       );
 
-      assert.equal(summary.notMeasured, 4);
+      assert.equal(summary.notMeasured, 5);
       assert.equal(summary.failed, true);
     },
   );

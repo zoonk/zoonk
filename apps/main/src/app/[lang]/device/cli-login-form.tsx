@@ -24,7 +24,7 @@ type FormState = { outcome: CliLoginOutcome } | { failure: CliLoginFailure } | n
 
 /** The code the terminal shows, large, to hold against it; the form sends it as it is. */
 function CodeReadout({ userCode }: { userCode: string }) {
-  const t = useExtracted();
+  const t = useExtracted("deviceLogin");
 
   return (
     <div className="flex justify-center">
@@ -52,7 +52,7 @@ function CodeField({
   onChange: (value: string) => void;
   value: string;
 }) {
-  const t = useExtracted();
+  const t = useExtracted("deviceLogin");
   const id = useId();
 
   const approveOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -94,7 +94,7 @@ function CodeField({
 
 /** Deny, then Approve as the bar's main action. Enter alone never approves a login: the learner presses it. */
 function DecisionButtons({ approveId, hasCode }: { approveId: string; hasCode: boolean }) {
-  const t = useExtracted();
+  const t = useExtracted("deviceLogin");
   const { data, pending } = useFormStatus();
   const deciding = pending ? data?.get("decision") : null;
 
@@ -126,7 +126,7 @@ function DecisionButtons({ approveId, hasCode }: { approveId: string; hasCode: b
 }
 
 function FailureNote({ failure, id }: { failure: CliLoginFailure; id: string }) {
-  const t = useExtracted();
+  const t = useExtracted("deviceLogin");
   const values = { command: LOGIN_COMMAND };
 
   const messages: Record<CliLoginFailure, string> = {
@@ -151,7 +151,7 @@ function FailureNote({ failure, id }: { failure: CliLoginFailure; id: string }) 
 }
 
 function Outcome({ email, outcome }: { email: string; outcome: CliLoginOutcome }) {
-  const t = useExtracted();
+  const t = useExtracted("deviceLogin");
   const approved = outcome === "approved";
 
   const text: Record<CliLoginOutcome, { body: string; title: string }> = {
@@ -189,7 +189,7 @@ function Outcome({ email, outcome }: { email: string; outcome: CliLoginOutcome }
 }
 
 export function CliLoginForm({ email, userCode }: { email: string; userCode?: string }) {
-  const t = useExtracted();
+  const t = useExtracted("deviceLogin");
 
   const errorId = useId();
   const approveId = useId();

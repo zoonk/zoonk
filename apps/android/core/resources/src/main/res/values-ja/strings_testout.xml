@@ -2,50 +2,65 @@
 <!-- eloqnt-fingerprints-v1
 {
   "testout_already_skipped": "d36710a08ae8a8fff0986b2b917835d2bd9bf75a158437a233148326f25a1fbc",
+  "testout_answered": "accdf76cc889bca55540a5a56e3d7c00a8d50004ca7e0c6b07699603d2536bc3",
   "testout_aside_title": "c0e46012d40d0346689be1ecd8bd51e20120a153406475a1b37d35693c8f34a9",
   "testout_continue": "f54a2459e4c5ef5cbd4c0809f41b2362085c9a556540d6e0b90ab567e7dac5ce",
-  "testout_intro_detail": "e73bf192924542073d4309803ea0b27b21db56685c231e6da4d2d68a1f7a6688",
+  "testout_intro_detail": "4a2cd3cac8528c375b8857299929a1f6202c37c73a242c597928b7fa33a27fec",
   "testout_intro_title": "cf349d078ea81bb3b593b01b01bbed188df30b44c9a5e7b7363c272c9c469f5a",
   "testout_lessons_back_one": "20560af8d42594d6ac7284976ad97395211efb870362b3f7c0efad10c16340e4",
   "testout_lessons_back_other": "8be581979188b8027d1032ac19c2804ae77e5240c51efdc7c7d2996615765100",
-  "testout_lessons_left": "18b144b561190ad4f1c7508e2baa4c59ba61a0d4814dacea506d2921d8673143",
+  "testout_lessons_left": "ce241bda43e9f566bc0b74d835edcdd7ca209d9c0083e03642c9041cae8d443e",
   "testout_lessons_off": "59aa6e39129a68f9380d13a308a336ebb99db19127c5d20d50a98e9aee22ddf6",
   "testout_not_passed": "5347016b8176705b38f48094a0190d8efea084b8048bc9d296c515ba84db5955",
-  "testout_not_passed_detail": "8d659ecfc2acfc74363ede79178429d0159b0defee3d3a6af457487d36c28011",
+  "testout_not_passed_detail": "d6c50ab16cd4f02e4c55bc85210d4e31155f9e88ee0c3b19005237d48908aaae",
+  "testout_nothing_to_skip": "18dc7fe1617c5106623e727451ff63bc9affd71fae93c9700d2e4eaae5d1f9b7",
   "testout_passed": "b9667fd7d8d8a36eab0e1815db99a90e99367ea753ea13afec132a365930b0e0",
-  "testout_rule": "14bd2aefb7f65135c4cf5888893c1fd09fe045e277b268391c3375b936d3ecb6",
+  "testout_right": "28ee09537d616adf203cdbee633f3a0350f470cd88d1099adf5a3a9c7186b5af",
+  "testout_rule": "3d204179cae0346211609dc4c15df892e04c8fda875d74808f1fa5b05a4d56ed",
+  "testout_skips_lessons": "ffc2e70e64a3ee3e39d805c5c7495a0fa99cbce8b11a7dfa695a285490fce5ce",
   "testout_start": "0da27b176c6c541df5d3fcbd6e25f888bec55a958ebeaf0b187482619e159bae",
+  "testout_stopped": "0f5de885e8a49f4c0d09c10deb582476c59448196094a0e40bcb3ed67cfdace1",
   "testout_title": "ae6388c96bc781821b1e1925d27425cf34c35505fafdc625896e9918c9ea4f4b",
   "testout_writing": "27f38068717727fdf7dfd8f6e9a71962072f4a96c947603c6c3c68cf1ee2dd66",
-  "testout_writing_detail": "4d165fcf5214f4a1cf37cb48514ec0b7542b0a0a3d26c09becfd6650998f631f",
   "testout_writing_line": "5bb1402664d539c279a73eea5e51c352ea1689c223a694490734c1b17cbd81c3",
-  "testout_writing_questions": "d2d02bdfb14198c6c547eac227ad2d9a6eca1e47dffd0a9661cd6f6d7c046738",
   "testout_writing_title": "234a8202c4d07e772cb72613e02486517b62e7e2bf28e6818e9d1fa57d5b7ea2"
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">テスト：%1$s</string>
     <string name="testout_intro_title">もう知っていますか？</string>
-    <string name="testout_intro_detail">この章の問題にいくつか答えます。よくできると、すでに知っている内容は学習計画からスキップされます。</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
+    <string name="testout_intro_detail">%1$sについての問題です。学習計画では、すでに知っている内容をスキップします。</string>
     <string name="testout_start">テストを始める</string>
     <string name="testout_writing">問題を作成しています</string>
-    <string name="testout_writing_questions">この章の問題を作成しています</string>
     <string name="testout_writing_line">出題するスキルを選んでいます…</string>
     <string name="testout_writing_title">テストを準備しています</string>
-    <string name="testout_writing_detail">この章の問題をいくつか作成しています。準備ができたら、ここでテストを受けられます。</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">%1$d%%正解でこの章をスキップ</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="other">100%%正解すると%dレッスンをスキップ</item>
+    </plurals>
+    <string name="testout_rule">すでに知っている内容のレッスンは、学習計画から外れます。フィードバックは最後にまとめて届きます。</string>
     <string name="testout_aside_title">合格するとスキップできる内容</string>
     <plurals name="testout_lessons_left">
-        <item quantity="other">あと%dレッスン</item>
+        <item quantity="other">%dレッスン</item>
     </plurals>
     <string name="testout_passed">テストに合格しました</string>
     <string name="testout_not_passed">今はわからなくても大丈夫です</string>
-    <string name="testout_not_passed_detail">この章は学習計画に残ります。回答をもとに、ちょうどよいレベルから始められます。</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- A test's result after the learner stopped it early. -->
+    <string name="testout_stopped">回答を保存しました</string>
+    <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
+    <string name="testout_answered">%1$s / %2$s問に回答済み</string>
+    <!-- A test stopped early: how many of its answers were right. -->
+    <plurals name="testout_right">
+        <item quantity="other">%1$s問正解</item>
+    </plurals>
+    <string name="testout_not_passed_detail">これらのレッスンは学習計画に残り、答えに応じて適切なところから始められます。</string>
+    <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
+    <string name="testout_nothing_to_skip">スキップできるレッスンはありません</string>
+    <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">学習計画では、この章をすでにスキップしています。</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="other">学習計画では、すでに知っている内容の%dレッスンをスキップします。</item>
     </plurals>

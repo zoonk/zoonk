@@ -196,7 +196,7 @@ extension TestOutcome where Lead == EmptyView {
   }
 }
 
-/// No test could be made for the goal, which is fine: the first days show what the learner knows.
+/// No test could be made for the goal, which is fine: the learner goes on to their lessons.
 /// The short test's and the Focus test's.
 struct PlacementUnavailable: View {
   /// Onboarding's Continue unless it's given.
@@ -208,7 +208,7 @@ struct PlacementUnavailable: View {
   var body: some View {
     TestOutcome(
       title: Text(
-        "We'll see what you know in your first few days", tableName: "Onboarding",
+        "Let's start with your lessons", tableName: "Onboarding",
         comment: "Title when no test could be made for a goal; nothing is wrong"),
       continueLabel: continueLabel, isSaving: isSaving, failed: failed, onContinue: onContinue)
   }

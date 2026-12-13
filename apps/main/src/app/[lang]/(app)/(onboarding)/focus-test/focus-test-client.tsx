@@ -3,13 +3,11 @@
 import { answerPlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus-test-client-actions";
 import { useRouter } from "@/i18n/navigation";
-import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { readWarmUp } from "@/lib/goals/read-warm-up";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
 import { FocusTestFlow } from "@zoonk/learn/focus-test/focus-test-flow";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 export function FocusTestClient({
   backHref,
@@ -39,10 +37,9 @@ export function FocusTestClient({
           initial={initial}
           onDone={leave}
           plan={{
-            changeFocusHref: "/plan?focus=choose",
+            // A goal still being set up has no plan page to choose a focus on yet.
+            changeFocusHref: backHref === "/plan" ? "/plan?focus=choose" : null,
             decide: (input) => answerPlanChangeAction(goalId, input),
-            setSessionQuestions: (sessionQuestions) =>
-              updateFocusTestAction(goalId, { sessionQuestions, timeZone: getLocalTimeZone() }),
           }}
           readWarmUp={readWarmUp}
           run={null}

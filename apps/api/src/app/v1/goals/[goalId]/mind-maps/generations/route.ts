@@ -21,4 +21,7 @@ async function createGoalMindMapGenerations(
   return NextResponse.json(result.generations, { status: httpStatus.accepted });
 }
 
-export const POST = withApiErrorBoundary(createGoalMindMapGenerations);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/mind-maps/generations",
+  createGoalMindMapGenerations,
+);

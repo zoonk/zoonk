@@ -5,8 +5,8 @@ import { getNamedMonthStart } from "../../exams/_utils/exam-edition-days";
 import { getExamCalendarDay, getPlanExamDays } from "../../exams/_utils/plan-exam-days";
 import { getKeptMonthStart } from "../../exams/kept-month";
 import { isBookedExam, isCourseDateSkipped } from "../../view-models/onboarding/onboarding-steps";
-import { toIsoDate } from "../planner/plan-calendar";
-import { getTargetDateBounds } from "../target-date-range";
+import { toIsoDate } from "../path/plan-date";
+import { getTargetDateBounds } from "../target-date-bounds";
 
 type ExamTarget = { asksNotice: boolean; noticeDate: string | null; targetDate: string | null };
 
@@ -71,14 +71,14 @@ async function findNoticeNextDay({
   }
 
   const blueprint = await prisma.examBlueprint.findUnique({
-    select: { edition: true },
+    select: { edition: true, structure: true },
     where: { id: goal.examBlueprintId },
   });
 
   return (
     getPlanExamDays({
+      blueprint: { edition: blueprint?.edition, structure: blueprint?.structure },
       details: goal.details,
-      edition: blueprint?.edition,
       goalDate,
       today: getExamCalendarDay({ edition: blueprint?.edition, now: new Date() }).today,
     }).days[0]?.date ?? null

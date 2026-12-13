@@ -53,7 +53,7 @@ export type CourseCertificateDetails = z.infer<typeof courseCertificateDetailsSc
 export type LanguageLevelCertificateDetails = z.infer<typeof languageLevelCertificateDetailsSchema>;
 
 /** A plain shape, so the API can add its links without an `allOf` strict clients can't decode. */
-export const certificateFactsShape = {
+const certificateFactsShape = {
   canDo: z
     .array(z.string())
     .meta({ description: "Language level: what the learner can do, in the certificate's words" }),

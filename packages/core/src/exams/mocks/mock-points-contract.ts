@@ -30,7 +30,7 @@ export const mockMarkingSchema = z.object({
 
 export type MockMarking = z.infer<typeof mockMarkingSchema>;
 
-const resultMinimumSchema = z
+export const resultMinimumSchema = z
   .object({
     unit: pointsMinimumSchema.shape.unit.meta({
       description: "`points`, or `percent` of the test's points",
@@ -158,5 +158,9 @@ const writtenTaskWithItems = writtenPartPointsSchema.shape.tasks.element.extend(
 });
 
 export const mockWrittenPartsSchema = z.array(
-  writtenPartPointsSchema.extend({ tasks: z.array(writtenTaskWithItems) }),
+  writtenPartPointsSchema.extend({
+    /** What the notice's scoring called the part when the mock started, when that's another name. */
+    scoringName: z.string().optional(),
+    tasks: z.array(writtenTaskWithItems),
+  }),
 );

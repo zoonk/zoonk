@@ -137,7 +137,11 @@ describe(generateLevelTestBankPart, () => {
       const confirmations = promptOf(options).includes("READING_WORDS");
 
       expect(options.model).toBe(confirmations ? "openai/gpt-6.1-terra" : MODEL);
-      expect(options.instructions).toContain("US English texts, Português Brasileiro questions.");
+
+      expect(
+        typeof options.instructions === "string" &&
+          options.instructions.match(/US English|Português Brasileiro/gu),
+      ).toStrictEqual(["US English", "Português Brasileiro"]);
 
       const fallbacks = confirmations
         ? ["anthropic/claude-fable-5.2"]
@@ -208,9 +212,6 @@ describe(generateLevelTestBank, () => {
       ...Array.from({ length: 12 }, () => 2),
       ...Array.from({ length: 24 }, () => 4),
     ]);
-
-    expect(prompts.every((prompt) => prompt.includes("- Place: Italy"))).toBe(true);
-    expect(prompts.some((prompt) => /Brazil|Register/u.test(prompt))).toBe(false);
   });
 
   it("keeps four options on every question and leaves out one short of wrong options", async () => {

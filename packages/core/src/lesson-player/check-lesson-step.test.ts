@@ -17,7 +17,6 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
-import { getStudySessionSummary } from "../sessions/get-study-session-summary";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { typedGrade } from "./_test-utils/typed-grade";
@@ -155,7 +154,6 @@ describe(checkLessonStep, () => {
       prisma.mistake.findMany({ where: { userId: user.id } }),
       prisma.learnerSkill.findMany({ where: { userId: user.id } }),
       prisma.modelGrade.findMany({ where: { userId: user.id } }),
-      getStudySessionSummary({ input: { timeZone: "UTC" }, sessionId: session.id }),
     ]);
 
     const refused = await check({
@@ -186,11 +184,9 @@ describe(checkLessonStep, () => {
       prisma.mistake.findMany({ where: { userId: user.id } }),
       prisma.learnerSkill.findMany({ where: { userId: user.id } }),
       prisma.modelGrade.findMany({ where: { userId: user.id } }),
-      getStudySessionSummary({ input: { timeZone: "UTC" }, sessionId: session.id }),
     ]);
 
     expect(after).toStrictEqual(before);
-    expect(before[4]).toMatchObject({ status: "ready", summary: { questions: 1 } });
   });
 
   it("keeps a right answer across unfinished sittings and records again after completion", async () => {

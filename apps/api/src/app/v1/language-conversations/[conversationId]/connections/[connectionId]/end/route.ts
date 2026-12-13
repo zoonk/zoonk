@@ -25,4 +25,7 @@ async function endConnection(
   });
 }
 
-export const POST = withApiErrorBoundary(endConnection);
+export const POST = withApiErrorBoundary(
+  "/v1/language-conversations/[conversationId]/connections/[connectionId]/end",
+  endConnection,
+);

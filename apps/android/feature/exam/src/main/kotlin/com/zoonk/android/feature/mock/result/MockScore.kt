@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
@@ -56,11 +57,10 @@ internal fun ScoreStep(
     summary: (@Composable () -> Unit)?,
     review: (@Composable () -> Unit)?,
 ) {
-    val missed = missedMinimum(result.points)
-    val verdict = verdict(view, result).takeIf { missed == null }
+    val verdict = verdict(view, result)
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        ScoreHeader(view, result, missed)
+        ScoreHeader(view, result)
         verdict?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
     }
     summary?.invoke()
@@ -75,7 +75,7 @@ internal fun ScoreDetails(
     about: List<String>,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-        result.points?.takeIf { hasTestRows(it) }?.let { PointsByTest(it) }
+        result.points?.takeIf { hasTestRows(it) }?.let { PointsByTest(it, view.scoreNotes) }
         PassMarks(view)
         if (hasInsights(result)) Insights(result)
         if (about.isNotEmpty() || view.sizeSource.pastEdition != null) {
@@ -90,7 +90,7 @@ internal fun hasDetails(
     about: List<String>,
 ): Boolean =
     hasTestRows(result.points) ||
-        view.passMarks != null ||
+        view.passMarks != null || view.scoreNotes.scale?.passScore != null ||
         hasInsights(result) ||
         about.isNotEmpty() ||
         view.sizeSource.pastEdition != null
@@ -112,11 +112,12 @@ private fun verdict(
     }
 }
 
-/** A [range] reads as one number with "estimated" as its unit. */
+/** A [range] reads as one number with "estimated" as its unit; [minimum] only beside a score in the points it's set in. */
 private data class Score(
     val label: String?,
     val value: String,
     val range: Boolean = false,
+    val minimum: String? = null,
 )
 
 @Composable
@@ -142,6 +143,7 @@ private fun score(
                     },
                 ),
                 stringResource(R.string.mock_result_points_of, formatNumber(points.earned, locale), formatNumber(points.asked, locale)),
+                minimum = points.minimum?.let { minimumLine(it) },
             )
         }
 
@@ -194,11 +196,10 @@ internal fun rightOf(
 private fun ScoreHeader(
     view: MockExam,
     result: MockResult,
-    missed: MissedMinimum?,
 ) {
     val score = score(view, result)
     val title = mockTitle(view.number)
-    val shown = missed?.title ?: score.value
+    val shown = score.value
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // The mock's name is the top bar's, so TalkBack reads it with the number the heading shows.
@@ -210,14 +211,6 @@ private fun ScoreHeader(
                 }.stepHeading(),
         ) {
             when {
-                missed != null -> {
-                    Text(
-                        missed.title,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                }
-
                 score.range -> {
                     Readout(score.value, style = MaterialTheme.typography.displayMedium)
                 }
@@ -227,19 +220,52 @@ private fun ScoreHeader(
                 }
             }
         }
-        result.irt?.takeIf { missed == null }?.let { irt ->
+        result.irt?.let { irt ->
             BandScale(irt.low, irt.high, irt.scale.min, irt.scale.max, Modifier.fillMaxWidth().padding(vertical = 8.dp), page = true)
         }
-        (missed?.line ?: score.label)?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        val objective =
+            result.points?.takeIf { !it.written.isNullOrEmpty() }?.let {
+                stringResource(if (it.parts.size > 1) R.string.mock_result_tests_together else R.string.plan_written_objective)
+            }
+        listOfNotNull(score.label, objective, score.minimum).takeIf { it.isNotEmpty() }?.let {
+            Text(it.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
-        if (missed == null) Delta(result)
+        view.scoreNotes.scale?.let { scale ->
+            scale.score?.let { converted ->
+                val locale = currentLocale()
+                val shown = scale.range?.let { scoreRange(it.low, it.high) } ?: formatNumber(converted, locale)
+                FlowRow(
+                    horizontalArrangement =
+                        Arrangement.spacedBy(
+                            12.dp,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier =
+                        Modifier.semantics(mergeDescendants = true) {
+                        },
+                ) {
+                    Text(
+                        stringResource(R.string.plan_estimated_score),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                    Text(
+                        stringResource(R.string.mock_result_points_of, shown, formatNumber(scale.max, locale)),
+                        style = MaterialTheme.typography.titleLarge.withTabularFigures(),
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                }
+            }
+        }
+        Delta(result)
     }
 }
 
 /**
- * The change since the last mock, for scores on the exam's scale or net of penalties: the header's
- * quietest line. `previous` measures net answers, never points, so a points headline has none.
+ * What the learner gained since the last mock, for scores on the exam's scale or net of penalties: the header's
+ * quietest line; a lower score says nothing. `previous` measures net answers, never points, so a points headline has none.
  */
 @Composable
 private fun Delta(result: MockResult) {
@@ -247,21 +273,19 @@ private fun Delta(result: MockResult) {
     val current = result.irt?.score ?: result.net?.net ?: return
     val previous = result.previous ?: return
     val change = (current - previous).roundToInt()
-    if (change == 0) return
+    if (change <= 0) return
     val number = formatNumber(change.toDouble(), currentLocale())
     val style = MaterialTheme.typography.bodySmall.withTabularFigures()
 
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            painterResource(
-                if (change > 0) R.drawable.ic_trending_up else R.drawable.ic_trending_down,
-            ),
+            painterResource(R.drawable.ic_trending_up),
             contentDescription = null,
             modifier = Modifier.size(with(LocalDensity.current) { style.lineHeight.toDp() }),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            if (change > 0) stringResource(R.string.mock_result_up, number) else stringResource(R.string.mock_result_down, number),
+            stringResource(R.string.mock_result_up, number),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = style,
         )
@@ -347,10 +371,20 @@ private fun AnswerLegendItem(
 
 @Composable
 private fun PassMarks(view: MockExam) {
-    val marks = view.passMarks ?: return
+    val marks = view.passMarks
+    val scale = view.scoreNotes.scale
+    if (marks == null && scale?.passScore == null) return
 
     ResultSection(stringResource(R.string.mock_result_to_pass)) {
-        marks.texts.forEach {
+        scale?.passScore?.let {
+            val locale = currentLocale()
+            Text(
+                stringResource(R.string.mock_result_points_of, formatNumber(it, locale), formatNumber(scale.max, locale)),
+                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        marks?.texts?.forEach {
             Text(
                 AnnotatedString(it, SpanStyle(localeList = LocaleList(marks.language))),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,4 +1,10 @@
-import { type Anchor, PHONE_AND_LAPTOP, type Scenario, type Step } from "./shape.mts";
+import {
+  type Anchor,
+  PHONE_AND_LAPTOP,
+  PINNED_ACTION,
+  type Scenario,
+  type Step,
+} from "./shape.mts";
 
 /** A try's taps: enough to cover its beat. */
 const TRY_TAPS = 30;
@@ -54,35 +60,19 @@ export const STATE_SCENARIOS: Scenario[] = [
   // A detail page's placeholder draws its bar and title where the page does, and nothing the
   // page then moves or removes (S1's rule; S2's back link the shell drew and the page hid).
   ...detailPair({ id: "exam.detail", persona: "ana", proof: "Mock exams", screen: "/exam" }),
-  ...detailPair({
-    id: "completed-lessons",
-    persona: "maya",
-    proof: "Completed lessons",
-    screen: "/completed-lessons",
-  }),
-  ...detailPair({
-    id: "saved-lessons",
-    persona: "maya",
-    proof: "Saved lessons",
-    screen: "/saved-lessons",
-  }),
-  // The plan's reveal, onboarding's last step: from Today the learner opens it, skips the questions
-  // about them, and sees that their plan is ready.
+  ...detailPair({ id: "lessons", persona: "maya", proof: "Your lessons", screen: "/lessons" }),
   {
-    anchors: [],
-    evidence: ["[data-slot=reveal-plan]"],
-    from: "/today",
+    anchors: [PINNED_ACTION],
+    evidence: [
+      "[data-slot=first-set] [data-slot=stop-row][aria-current=step]",
+      '[data-slot=bottom-bar] :text-is("Start")',
+    ],
     id: "onboarding.reveal",
     prerequisites: { persona: { name: "maya" }, state: "reveal" },
     proof: "Your plan is ready",
-    reach: [
-      { click: "See plan" },
-      { click: "More" },
-      { click: "Skip the rest of the questions about you" },
-    ],
-    screen: "/start/[goal]",
+    reach: [],
+    screen: "/today",
     sizes: PHONE_AND_LAPTOP,
-    writes: true,
   },
   // The state after an activity's own action, once the lesson's Check can be pressed: one filled
   // action on the page (the code runner after a run, the rhythm tapper after a try), and a

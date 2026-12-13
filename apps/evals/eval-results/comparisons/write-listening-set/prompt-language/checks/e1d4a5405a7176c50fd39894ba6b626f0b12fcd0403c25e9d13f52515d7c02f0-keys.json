@@ -1,12 +1,3 @@
-{
-  "caseId": "en-cambridge-first-part-2-sentence-completion",
-  "costUsd": 0.037584000000000006,
-  "name": "answer keys",
-  "passed": 5,
-  "problems": [
-    "{\"itemLocator\":\"set.questions[3]\",\"keyedAnswer\":\"wooden spoons\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"“Spoons” should also be accepted. It is heard in the recording and identifies what the volunteers used as labels; the stem does not require the material.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:5f4dc1486671d3bf6057172464271c7b8c54151cbe419d914ea04a73f9469684
+size 495

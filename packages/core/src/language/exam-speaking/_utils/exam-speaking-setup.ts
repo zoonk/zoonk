@@ -42,7 +42,7 @@ function findGoalSpeakingFormat({
   return found ? getSpeakingFormat(found) : null;
 }
 
-async function readGoalSpeakingFormat(
+export async function readGoalSpeakingFormat(
   goal: Goal & { examBlueprint?: { name: string } | null },
 ): Promise<SpeakingFormat | null> {
   if (!hasExamLanguage(goal)) {

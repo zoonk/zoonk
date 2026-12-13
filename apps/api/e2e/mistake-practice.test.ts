@@ -38,7 +38,7 @@ async function createMistakeGoal({
   userId: string;
 }) {
   const [goal, skills, lessons] = await Promise.all([
-    goalFixture({ dailyMinutes: 30, timezone: "UTC", userId }),
+    goalFixture({ timezone: "UTC", userId }),
     Promise.all([skillFixture({ name: "Discounts" }), skillFixture({ name: "Ratios" })]),
     Promise.all([
       libraryLessonFixture({
@@ -125,7 +125,7 @@ test.describe("Mistake practice API", () => {
 
     const [today, study] = await Promise.all([
       prisma.mistake.update({ data: { missedAt: new Date() }, where: { id: mistake.id } }),
-      studySessionFixture({ goalId: goal.id, startedAt: new Date(), status: "active", userId }),
+      studySessionFixture({ goalId: goal.id, startedAt: new Date(), userId }),
     ]);
 
     const anotherItem = await itemFixture({
@@ -145,8 +145,6 @@ test.describe("Mistake practice API", () => {
       sessionId: study.id,
       status: "active",
     });
-
-    const next = await studySessionBlockFixture({ kind: "review", sessionId: study.id });
 
     const blockPath = `/v1/me/mistake-practice?blockId=${block.id}`;
     const answerPath = `/v1/me/mistakes/${today.id}/answers`;
@@ -180,12 +178,10 @@ test.describe("Mistake practice API", () => {
 
       expect(foreignCompletion.status()).toBe(404);
 
-      const premature = await readBody({
+      await readBody({
         response: await api.post(completionPath, { data: completion }),
         schema: mistakePracticeCompletionSchema,
       });
-
-      expect(premature.queue).toBeNull();
 
       await expect(
         prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
@@ -247,11 +243,7 @@ test.describe("Mistake practice API", () => {
       expect(result).toMatchObject({
         brainPower: 2,
         correct: 1,
-        queue: {
-          localDate: study.localDate.toISOString().slice(0, 10),
-          next: { target: { blockId: next.id, kind: "block" } },
-          sessionId: study.id,
-        },
+        goalNext: expect.objectContaining({ status: "set" }),
         total: 1,
       });
 
@@ -267,7 +259,7 @@ test.describe("Mistake practice API", () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "spoken-mistake-limit" });
 
     const [session, lesson] = await Promise.all([
-      studySessionFixture({ startedAt: new Date(), status: "active", userId }),
+      studySessionFixture({ startedAt: new Date(), userId }),
       libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
       usageRecordsFixture({
         count: getUsageRule({ kind: "assist", tier: "free" }).day ?? 0,
@@ -515,13 +507,7 @@ test.describe("Mistake practice API", () => {
       schema: mistakePracticeCompletionSchema,
     });
 
-    expect(counted).toMatchObject({
-      brainPower: 2,
-      correct: 1,
-      missionMoment: null,
-      queue: null,
-      total: 1,
-    });
+    expect(counted).toMatchObject({ brainPower: 2, correct: 1, missionMoment: null, total: 1 });
 
     const again = await readBody({
       response: await api.post("/v1/me/mistake-practice/completions", { data: finish }),

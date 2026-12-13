@@ -1,10 +1,3 @@
-{
-  "caseId": "en-particle-in-a-box-advanced",
-  "costUsd": 0.079112,
-  "name": "answer keys",
-  "passed": 5,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 5
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1545b12ad6db6336f2f826ae5de38a9e301e2c7381708675dd9de66fccf416fd
+size 179

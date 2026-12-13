@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.Dispatcher
@@ -71,14 +72,17 @@ class CodeRunsTest {
 
     private fun TestScope.runs() = LiveCodeRuns(api, AppCache(session, backgroundScope))
 
-    private suspend fun TestScope.run(code: String = "class Main {}") = runs().run(requestId, "java", code).toList()
+    private suspend fun TestScope.run(
+        code: String = "class Main {}",
+        input: List<String> = emptyList(),
+    ) = runs().run(requestId, "java", code, input).toList()
 
     @Test
     fun aRunStreamsHowFarItGotThenWhatItPrinted() =
         runTest {
             responses += stream(fixture)
 
-            val updates = run("class Main { }")
+            val updates = run("class Main { }", input = listOf("tea", ""))
 
             assertEquals(
                 listOf(CodeRunPhase.Starting, CodeRunPhase.Compiling, CodeRunPhase.Running),
@@ -103,6 +107,7 @@ class CodeRunsTest {
             assertEquals("java", body.getValue("language").jsonPrimitive.content)
             assertEquals(requestId.toString(), body.getValue("requestId").jsonPrimitive.content)
             assertEquals("class Main { }", body.getValue("code").jsonPrimitive.content)
+            assertEquals(listOf("tea", ""), body.getValue("input").jsonArray.map { it.jsonPrimitive.content })
         }
 
     @Test

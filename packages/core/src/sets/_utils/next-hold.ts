@@ -1,0 +1,115 @@
+import "server-only";
+import { type Goal } from "@zoonk/db";
+import { toAllowance } from "../../entitlements/_utils/allowance-view";
+import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
+import { loadUsageTotals } from "../../entitlements/_utils/usage-counts";
+import { type Allowance, getReachedCap } from "../../entitlements/contract";
+import { ownExplanationItems } from "../../lesson-player/_utils/lesson-rows";
+import { type HeldStart } from "../../sessions/next-hold-contract";
+import { type GoalNext } from "../set-contract";
+import { type SetClient } from "./set-facts";
+
+/** The lesson-start cap a learner has reached, as a screen says it: its size and when it frees. */
+function toHeldStart({
+  allowance,
+  cap,
+}: {
+  allowance: Allowance;
+  cap: NonNullable<ReturnType<typeof getReachedCap>>;
+}): HeldStart {
+  const item = allowance.items.find(({ kind }) => kind === "lessonStart");
+
+  const limits = {
+    day: item?.dailyLimit,
+    rolling30Days: item?.rollingLimit,
+    total: item?.totalLimit,
+  };
+
+  return {
+    limit: {
+      availableAt:
+        (cap.period === "day" ? allowance.resets.day : cap.availableAt)?.toISOString() ?? null,
+      limit: limits[cap.period] ?? 0,
+      period: cap.period,
+      resource: "lessonStart",
+      tier: cap.tier,
+    },
+    status: "limitReached",
+  };
+}
+
+async function loadAllowance({
+  client,
+  now,
+  userId,
+}: {
+  client: SetClient;
+  now: Date;
+  userId: string;
+}): Promise<Allowance | null> {
+  const [viewer, totals] = await Promise.all([
+    getEntitlementViewerFor(userId, client),
+    loadUsageTotals({ client, now, userId }),
+  ]);
+
+  return viewer && toAllowance({ now, tier: viewer.tier, totals });
+}
+
+/**
+ * The lesson cap that holds each of `lessonIds`, the goal's lessons not yet started in it: set
+ * while the learner's lesson starts are used up, for a lesson they haven't started anywhere. A
+ * lesson already admitted, from the Library or the goal, stays free to continue.
+ */
+export async function loadLessonHolds({
+  client,
+  goal,
+  lessonIds,
+  now,
+}: {
+  client: SetClient;
+  goal: Pick<Goal, "userId">;
+  lessonIds: readonly string[];
+  now: Date;
+}): Promise<Map<string, HeldStart>> {
+  const { userId } = goal;
+  const allowance = lessonIds.length > 0 ? await loadAllowance({ client, now, userId }) : null;
+  const cap = allowance && getReachedCap({ allowance, kind: "lessonStart" });
+
+  if (!allowance || !cap) {
+    return new Map();
+  }
+
+  const [claimed, explained] = await Promise.all([
+    client.usageRecord.findMany({
+      select: { targetId: true },
+      where: {
+        countedAt: { not: null },
+        kind: "lessonStart",
+        targetId: { in: [...lessonIds] },
+        userId,
+      },
+    }),
+    client.lesson.findMany({
+      select: { id: true },
+      where: { id: { in: [...lessonIds] }, planItems: { some: ownExplanationItems(userId).where } },
+    }),
+  ]);
+
+  const admitted = new Set([
+    ...claimed.map(({ targetId }) => targetId),
+    ...explained.map(({ id }) => id),
+  ]);
+
+  const held = toHeldStart({ allowance, cap });
+
+  return new Map(lessonIds.flatMap((id) => (admitted.has(id) ? [] : [[id, held]])));
+}
+
+/** The lesson cap holding what comes next, for the Up next of a finish. */
+export function getNextHold(next: GoalNext): HeldStart | null {
+  if (next.status !== "set") {
+    return null;
+  }
+
+  return next.set.stops.find(({ key }) => key === next.nextKey)?.hold ?? null;
+}

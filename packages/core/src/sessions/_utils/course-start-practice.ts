@@ -1,4 +1,4 @@
-import { type PracticeItem } from "../session-builder";
+import { type PracticeItem } from "./load-practice";
 
 export function mixCourseStartPractice({
   units,

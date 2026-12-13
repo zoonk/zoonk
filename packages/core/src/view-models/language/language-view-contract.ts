@@ -5,6 +5,7 @@ import { USAGE_PERIODS } from "../../entitlements/contract";
 import { speakingMockExamSchema } from "../../language/conversations/conversation-contract";
 import { speakingPaperViewSchema } from "../../language/exam-speaking/speaking-contract";
 import { LANGUAGE_SKILLS } from "../../language/levels/skill-level-rules";
+import { grammarTipSchema } from "../../library/steps/contract/grammar-tip-schema";
 
 const logicalDateSchema = z.iso.date();
 
@@ -156,7 +157,18 @@ export const languageUnitViewSchema = z
       }),
     conversation: practiceCallSchema,
     goalId: uuidSchema().nullable(),
-    grammarTips: z.array(z.object({ text: z.string(), title: z.string() })),
+    grammarTips: z.array(
+      z.object({
+        text: z.string(),
+        tip: grammarTipSchema
+          .optional()
+          .meta({
+            description:
+              "The tip as structured steps, present on tips written as steps; `text` holds the same steps as plain text.",
+          }),
+        title: z.string(),
+      }),
+    ),
     lessons: z
       .array(
         z.object({
@@ -164,11 +176,8 @@ export const languageUnitViewSchema = z
           lessonId: uuidSchema(),
           minutes: z.int().min(0),
           plan: z
-            .enum(["planned", "setAside", "notPlanned"])
-            .meta({
-              description:
-                "Where the learner's plan has it, as `ChapterLesson.plan` says: `planned` and `setAside` count in the Plan's unit row, `notPlanned` is one the plan leaves out",
-            }),
+            .enum(["planned", "notPlanned"])
+            .meta({ description: "Whether the lesson counts in the Plan's unit row." }),
           state: z
             .enum(["done", "next", "upcoming"])
             .meta({
@@ -253,7 +262,6 @@ export const languageUnitsViewSchema = z
       .object({
         canDo: z.string().nullable(),
         lessonId: uuidSchema().meta({ description: "Open it anytime to practice the letters" }),
-        minutes: z.int().min(0),
         pending: z
           .boolean()
           .meta({

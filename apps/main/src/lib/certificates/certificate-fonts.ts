@@ -52,6 +52,7 @@ function loadFonts(key: string, files: FontFile[]): Promise<SatoriFont[]> {
   const fonts = Promise.all(files.map((font) => loadFont(font)));
 
   loaded.set(key, fonts);
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Only drops the failed load so the next certificate tries again; the caller awaits the same promise and gets the failure.
   fonts.catch(() => loaded.delete(key));
   return fonts;
 }

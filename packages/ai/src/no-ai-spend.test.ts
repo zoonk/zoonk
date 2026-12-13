@@ -19,6 +19,39 @@ describe("no AI spend", () => {
     expect(network).not.toHaveBeenCalled();
   });
 
+  it("leaves a test run's own fetches in place with the switch set", async () => {
+    vi.resetModules();
+    vi.stubEnv("ZOONK_NO_AI_SPEND", "1");
+    vi.stubEnv("OPENAI_API_KEY", "openai-test-key");
+    const network = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected network call"));
+    vi.stubGlobal("fetch", network);
+
+    const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable, liveCallFetch }] =
+      await Promise.all([
+        import("./gateway"),
+        import("./direct-providers"),
+        import("./tasks/language/_utils/live-call-provider"),
+      ]);
+
+    expect(isLiveCallAvailable()).toBe(true);
+
+    const options = { maxRetries: 0, prompt: "Hello" };
+
+    await expect(
+      generateText({ ...options, model: zoonkGateway("openai/gpt-test") }),
+    ).rejects.toThrow(/AI Gateway calls are disabled during tests/u);
+
+    await expect(generateText({ ...options, model: directOpenAI("gpt-test") })).rejects.toThrow(
+      /Direct provider calls are disabled during tests/u,
+    );
+
+    await expect(liveCallFetch("https://api.openai.test/hangup")).rejects.toThrow(
+      /Direct provider calls are disabled during tests/u,
+    );
+
+    expect(network).not.toHaveBeenCalled();
+  });
+
   it.each(["1", "true", "hold"])(
     "keeps paid providers offline with the switch set to %s",
     async (value) => {

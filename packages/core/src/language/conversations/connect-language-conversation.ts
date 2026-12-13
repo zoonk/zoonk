@@ -138,7 +138,7 @@ export async function connectLanguageConversation({
 
   if (scheduled.error) {
     await endLiveCall({ connectionId: connection.id, reason: "failed" });
-    return { status: "retryable" };
+    return { error: scheduled.error, status: "retryable" };
   }
 
   return {

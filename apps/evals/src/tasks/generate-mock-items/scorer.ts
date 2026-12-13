@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { assertJudging } from "@/lib/judge";
 import { createFixedScore } from "@/lib/score";
 import { calculateScore } from "@/lib/score-calculation";
 import { type CategoryScore, type TaskScorer, toTokenUsage } from "@/lib/types";
@@ -154,6 +155,8 @@ export const scoreMockItems: TaskScorer<GenerateMockItemsExpected> = async ({
       score: 6,
     });
   }
+
+  assertJudging();
 
   const mix = shuffle([
     ...written.map((question) => ({ ...question, source: "written" as const })),

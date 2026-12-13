@@ -1,9 +1,12 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { claimStudyReminder } from "@zoonk/core/reminders/send-study-reminders";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { RetryableError } from "workflow";
 import { sendStudyReminderPushStep } from "./steps/study-reminder-steps";
@@ -42,14 +45,14 @@ async function dueLearner() {
 
   const goal = await goalFixture({
     createdAt: new Date("2026-10-01T12:00:00Z"),
-    dailyMinutes: 25,
     timezone: "UTC",
     title: "Italian",
     userId: user.id,
   });
 
-  await Promise.all([
-    planFixture({ goalId: goal.id }),
+  const [plan, lesson] = await Promise.all([
+    planFixture({ goalId: goal.id, inputsKey: "path:test" }),
+    libraryLessonFixture({ contentStatus: "completed", title: "Ordering coffee" }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     prisma.studyReminder.create({
       data: {
@@ -67,6 +70,7 @@ async function dueLearner() {
     }),
   ]);
 
+  await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
   return { fid, goal, pushSession, user };
 }
 
@@ -81,8 +85,8 @@ function urlOf(input: RequestInfo | URL): string {
   return input instanceof Request ? input.url : input.toString();
 }
 
-/** Google's token endpoint, FCM and the local mailbox are the only places a reminder reaches. */
-function fakeProviders(fcm: () => Response) {
+/** Google's token endpoint, FCM and the mailbox are the only places a reminder reaches. */
+function fakeProviders(fcm: () => Response, mail = () => Response.json({ ok: true })) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = urlOf(input);
 
@@ -94,7 +98,18 @@ function fakeProviders(fcm: () => Response) {
       return fcm();
     }
 
-    return Response.json({ ok: true });
+    return mail();
+  });
+}
+
+/** Reminders as production sends them: through ZeptoMail, to an address that can receive mail. */
+async function sendAsProduction(userId: string) {
+  vi.stubEnv("MAILER_REMINDERS_API_KEY", "zeptomail-key");
+  vi.stubEnv("STUDY_REMINDER_UNSUBSCRIBE_SECRET", "unsubscribe-secret");
+
+  await prisma.user.update({
+    data: { email: `learner-${randomUUID()}@zoonk.com` },
+    where: { id: userId },
   });
 }
 
@@ -144,8 +159,8 @@ describe(studyReminderWorkflow, () => {
         data: { goalId: goal.id, type: "study_reminder" },
         fid,
         notification: {
-          body: expect.stringContaining("25 minutes"),
-          title: expect.stringContaining("Italian"),
+          body: expect.stringContaining("Italian"),
+          title: expect.stringContaining("Ordering coffee"),
         },
       },
     });
@@ -170,13 +185,46 @@ describe(studyReminderWorkflow, () => {
     });
   });
 
-  it("drops a phone FCM no longer knows, keeping email on", async () => {
+  it("reminds a learner on Saturday when they have yet to study", async () => {
     const { user } = await dueLearner();
-    fakeProviders(() => Response.json({ error: { status: "NOT_FOUND" } }, { status: 404 }));
+
+    vi.setSystemTime(new Date("2026-10-10T19:10:00Z"));
+    fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
 
     await expect(studyReminderWorkflow({ userId: user.id })).resolves.toMatchObject({
+      claim: "claimed",
+      push: "sent",
+    });
+  });
+
+  it("suppresses a reminder when the learner already studied that local day", async () => {
+    const { user } = await dueLearner();
+    const fetch = fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
+
+    await dailyProgressFixtureMany([
+      { date: new Date("2026-10-07T00:00:00Z"), lessonsCompleted: 1, userId: user.id },
+    ]);
+
+    await expect(studyReminderWorkflow({ userId: user.id })).resolves.toStrictEqual({
+      claim: "skipped",
+    });
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("drops a phone FCM no longer knows, keeping email on, without reporting it", async () => {
+    const sent = recordFailureReports();
+    const { user } = await dueLearner();
+    await sendAsProduction(user.id);
+    fakeProviders(() => Response.json({ error: { status: "NOT_FOUND" } }, { status: 404 }));
+
+    await expect(studyReminderWorkflow({ userId: user.id })).resolves.toStrictEqual({
+      claim: "claimed",
+      email: "sent",
       push: "gone",
     });
+
+    expect(sent).toStrictEqual([]);
 
     await expect(
       prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
@@ -204,7 +252,40 @@ describe(studyReminderWorkflow, () => {
     },
   );
 
-  it("retries a push FCM asked to send later, after the wait it named", async () => {
+  it("reports once each provider that refused the day's reminder, by provider and kind", async () => {
+    const sent = recordFailureReports();
+    const { user } = await dueLearner();
+    await sendAsProduction(user.id);
+
+    fakeProviders(
+      () => Response.json({ error: { status: "PERMISSION_DENIED" } }, { status: 403 }),
+      () => Response.json({ error: { code: "TM_4001" } }, { status: 400 }),
+    );
+
+    await expect(studyReminderWorkflow({ userId: user.id })).resolves.toStrictEqual({
+      claim: "claimed",
+      email: "refused",
+      push: "unknown",
+    });
+
+    expect(sent.toSorted((a, b) => (a.key ?? "").localeCompare(b.key ?? ""))).toStrictEqual([
+      {
+        error: undefined,
+        key: "fcm:refused",
+        operation: "A study reminder couldn't be delivered",
+        tags: { "http.status": "403" },
+      },
+      {
+        error: undefined,
+        key: "zeptomail:refused",
+        operation: "A study reminder couldn't be delivered",
+        tags: { "http.status": "400" },
+      },
+    ]);
+  });
+
+  it("retries a push FCM asked to send later, after the wait it named, without reporting it", async () => {
+    const sent = recordFailureReports();
     const { user } = await dueLearner();
 
     fakeProviders(() => new Response(null, { headers: { "Retry-After": "30" }, status: 503 }));
@@ -215,6 +296,7 @@ describe(studyReminderWorkflow, () => {
 
     expect(failure).toBeInstanceOf(RetryableError);
     expect(failure).toMatchObject({ retryAfter: new Date(AT_SEVEN_TEN.getTime() + 30_000) });
+    expect(sent).toStrictEqual([]);
   });
 
   it("sends nothing from yesterday's pending retry once today's reminder went out", async () => {

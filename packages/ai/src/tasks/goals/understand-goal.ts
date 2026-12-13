@@ -16,57 +16,60 @@ import { type RawGoalUnderstanding } from "./understood-goal";
 export type { GoalUnderstanding, UnderstoodGoal } from "./understood-goal";
 
 /**
- * The first wait a new learner sees: Flash Lite passed every check on 53 of 58 goals in 1.59 s p50
- * at $1.41/1k (stored current-prompt run), Luna at minimal reasoning on 55 in 3.98 s at $0.16/1k,
- * and Haiku 5.5 without reasoning on 46, dropping a learner's second goal (8 Nov 2026).
+ * The first wait a new learner sees, within 3 s at p50 and 5 s at p95. Ten runs of 190 goals at
+ * the priority tier this call runs at (11 Dec 2026): Luna at minimal reasoning failed a check on 70
+ * of 1,900 in 2.46 s p50 at $0.40/1k; Flash Lite on 175 in 1.45 s at $2.92/1k, dropping a named
+ * specialty and moving on unrelated goals with each prompt edit. At minimal, as the chain sends
+ * them, Flash Lite failed 59 of 570 (three runs) and Haiku 5.5 68.
  */
-const defaultModel = "google/gemini-3.5-flash-lite";
-const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
+const defaultModel = "openai/gpt-6-luna";
+const defaultReasoning: Reasoning = "minimal";
+const fallbackModels = ["google/gemini-3.5-flash-lite", "anthropic/claude-haiku-5.5"] as const;
 
-/** Flat, with nullable fields, so every provider's structured output reads it the same way. */
+/**
+ * Flat, so every provider's structured output reads it the same way. Text and lists the words don't
+ * give are empty, so only choices and numbers are nullable: Claude Sonnet refuses a schema with more
+ * than 16 nullable fields.
+ */
 const goalSchema = z.object({
   breadth: z.enum(["field", "bounded"]).nullable(),
-  contentCountry: z.string().nullable(),
+  contentCountry: z.string(),
   countryDependent: z.boolean(),
   displayName: z.string(),
-  examCountries: z.array(z.string()).nullable(),
+  examCountries: z.array(z.string()),
   examDay: z.enum(["official", "booked"]).nullable(),
   examMonth: z.number().nullable(),
-  examName: z.string().nullable(),
+  examName: z.string(),
   examNotBooked: z.boolean(),
-  examOption: z.string().nullable(),
-  examSubjects: z.array(z.string()).nullable(),
+  examOption: z.string(),
+  examSubjects: z.array(z.string()),
   examTarget: z.enum(["admission", "score", "position"]).nullable(),
   examYear: z.number().nullable(),
   followUps: z.array(z.string()),
-  institution: z.string().nullable(),
+  institution: z.string(),
   kind: z.enum(["learn", "exam", "language"]),
   languageFocus: z.enum(LANGUAGE_FOCUSES).nullable(),
-  level: z.string().nullable(),
-  nativeLanguage: z.string().nullable(),
+  level: z.string(),
+  nativeLanguage: z.string(),
   ownLevel: z.enum(["none", "basic", "intermediate", "advanced"]).nullable(),
   purpose: z.enum(["overview", "deep", "work", "careerChange", "refresh", "other"]).nullable(),
-  reason: z.string().nullable(),
-  role: z.string().nullable(),
+  reason: z.string(),
+  role: z.string(),
   subject: z.string(),
   subjectIsDiscipline: z.boolean(),
-  targetCourse: z.string().nullable(),
-  targetDate: z.string().nullable(),
-  targetLanguage: z.string().nullable(),
-  targetPosition: z.string().nullable(),
-  targetScore: z.string().nullable(),
+  targetCourse: z.string(),
+  targetDate: z.string(),
+  targetLanguage: z.string(),
+  targetPosition: z.string(),
+  targetScore: z.string(),
   title: z.string(),
 });
 
 const materialSchema = z.object({
-  dailyMinutes: z.number().nullable(),
   goals: z.array(goalSchema),
-  instrument: z.string().nullable(),
-  question: z.string().nullable(),
+  instrument: z.string(),
+  question: z.string(),
   route: z.enum(["goals", "explain", "instrument", "unsafe", "unclear"]),
-  studyDays: z.array(z.number()).nullable(),
-  studyTime: z.string().nullable(),
-  studyTimeNote: z.string().nullable(),
 }) satisfies z.ZodType<RawGoalUnderstanding>;
 
 /**
@@ -96,7 +99,6 @@ export type UnderstandGoalInput = {
 };
 
 export type UnderstandGoalParams = UnderstandGoalInput & {
-  dailyMinutesLimits: { min: number; max: number };
   analytics?: AiGenerationContext;
   model?: string;
   reasoning?: Reasoning;
@@ -175,7 +177,14 @@ ${formatUntrustedInput(toUntrustedFields(input))}
 
 /** Targets are the learner's own; nothing here is a promise. */
 export async function understandGoal(params: UnderstandGoalParams) {
-  const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
+  const {
+    analytics,
+    model = defaultModel,
+    reasoning = defaultReasoning,
+    serviceTier,
+    useFallback = true,
+  } = params;
+
   const userPrompt = buildUserPrompt(params);
 
   const systemPrompt = getSystemPrompt({
@@ -203,7 +212,6 @@ export async function understandGoal(params: UnderstandGoalParams) {
   });
 
   const data = normalizeGoalUnderstanding({
-    dailyMinutesLimits: params.dailyMinutesLimits,
     materialIntent: params.material?.intent ?? null,
     raw: result.output,
     today: params.today,

@@ -65,8 +65,8 @@
     </plurals>
 
     <string name="goalcontent_from_material">From your material</string>
-    <!-- How much of the exam a subject is: "20% of the exam". -->
-    <string name="goalcontent_share_of_exam">%1$s of the exam</string>
+    <string name="goalcontent_score_share">%1$s of your final score</string>
+    <string name="goalcontent_pass_required">Pass required</string>
     <plurals name="goalcontent_topics_known_skipped">
         <item quantity="one">%d topic you already know</item>
         <item quantity="other">%d topics you already know</item>
@@ -89,8 +89,6 @@
     <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Questions</string>
     <string name="goalcontent_chapters">Chapters</string>
-    <!-- The next day the plan studies a subject. -->
-    <string name="goalcontent_next_date">Next date</string>
     <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">Skipped</string>
     <plurals name="goalcontent_lessons_skipped">
@@ -98,20 +96,13 @@
         <item quantity="other">%d lessons</item>
     </plurals>
     <string name="goalcontent_subject_skipped">You took this subject out of your plan.</string>
-    <!-- Why a subject isn't in the learner's plan: their time goes to other subjects first. -->
-    <string name="goalcontent_subject_time">This subject isn\'t in your plan. Other subjects come first.</string>
     <string name="goalcontent_subject_missing">This subject isn\'t in your plan yet.</string>
     <!-- On a module's page, on a plan that isn't for an exam: the learner took this module out of their plan. Followed by a button to add it back. -->
     <string name="goalcontent_module_skipped">You took this module out of your plan.</string>
-    <!-- Why a module isn't in the learner's plan, on a plan that isn't for an exam: their study time goes to modules that matter more first. Followed by a link to change the plan. -->
-    <string name="goalcontent_module_time">This module isn\'t in your plan. Other modules come first.</string>
     <!-- On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet. -->
     <string name="goalcontent_module_missing">This module isn\'t in your plan yet.</string>
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">What it covers</string>
-    <string name="goalcontent_adjust_plan">Adjust plan</string>
-    <!-- Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan. -->
-    <string name="goalcontent_left_out_why">They don\'t fit before your date.</string>
     <string name="goalcontent_add_back">Add it back</string>
     <string name="goalcontent_save_failed">That didn\'t save. Try again.</string>
     <plurals name="goalcontent_chapters_done">

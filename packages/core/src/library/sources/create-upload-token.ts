@@ -1,11 +1,12 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type IssuedSignedToken, issueSignedToken } from "@vercel/blob";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { getSession } from "../../users/get-session";
+import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
 import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
 
 const TOKEN_LIFETIME_MINUTES = 15;
@@ -19,8 +20,6 @@ const UPLOAD_URL_OPTIONS = {
   allowOverwrite: false,
   ttlDays: UNREGISTERED_UPLOAD_DAYS,
 };
-
-const HASH_AS_UUID = /^(?<p1>.{8})(?<p2>.{4}).(?<p3>.{3}).(?<p4>.{3})(?<p5>.{12}).*$/u;
 
 export type SourceUploadToken =
   | { status: "unauthorized" }
@@ -45,13 +44,13 @@ export function isOwnUploadPathname({
 }
 
 export function getUploadClaimId(key: string): string {
-  return createHash("sha256")
-    .update(key)
-    .digest("hex")
-    .replace(HASH_AS_UUID, "$<p1>-$<p2>-8$<p3>-8$<p4>-$<p5>");
+  return getHashedUuid(key);
 }
 
-/** Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing counts against the upload allowance. */
+/**
+ * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing counts against
+ * the upload allowance. A guest's token takes a smaller file, which Blob enforces.
+ */
 export async function createSourceUploadToken({
   pathname,
 }: {
@@ -75,7 +74,7 @@ export async function createSourceUploadToken({
 
   const token = await issueSignedToken({
     allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
-    maximumSizeInBytes: MAX_SOURCE_UPLOAD_BYTES,
+    maximumSizeInBytes: session.user.isAnonymous ? GUEST_MAX_UPLOAD_BYTES : MAX_SOURCE_UPLOAD_BYTES,
     operations: ["put"],
     pathname,
     validUntil: Date.now() + TOKEN_LIFETIME_MS,

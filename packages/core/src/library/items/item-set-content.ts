@@ -1,5 +1,6 @@
 import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type ItemSetKind } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { listeningContentSchema } from "../listening/listening-content";
 
@@ -38,4 +39,8 @@ export function parseItemSetContent({
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The schema was picked by `kind`, so the parsed content belongs to that kind.
   return { content: parsed, kind } as ParsedItemSetContent;
+}
+
+export function readItemSetTitle(content: unknown): string | null {
+  return isJsonObject(content) && typeof content.title === "string" ? content.title : null;
 }

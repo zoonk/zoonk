@@ -1,12 +1,3 @@
-{
-  "caseId": "en-pea-crosses-chance",
-  "costUsd": 0.091272,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"Rarely, about 8% of the time\",\"kind\":\"factualError\",\"workedAnswer\":\"The key is correct: for 100 independent seeds with a 1-in-2 chance of white, the probability of exactly 50 white is C(100,50)/2^100 ≈ 7.96%. The feedback for “About a quarter of the time” is misleading: the four nearby counts it cites (48, 49, 51, and 52) together account for about 30.3% of batches, not most.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f51fbdd73e3c29896196b3dd36a4b79415bf2c67b159cd819c80ebfa863535e9
+size 626

@@ -818,6 +818,29 @@ describe("publishing one reviewed lesson screen version", () => {
     ]);
   });
 
+  it("marks an added dialogue as owing the clips of its lines, and a kept screen as owing none", async () => {
+    const [{ lesson, steps }, skill] = await Promise.all([languageLessonFixture(), skillFixture()]);
+    await prisma.lessonSkill.create({ data: { lessonId: lesson.id, skillId: skill.id } });
+    const dialogue = activityContentFixtures.dialogueSimulator;
+    const fields = { ...dialogue.fields, language: lesson.targetLanguage ?? "" };
+
+    await apply([
+      change(lesson.id, [
+        ...steps.map(({ id }) => ({ id })),
+        { content: { ...dialogue, fields }, kind: "activity" },
+      ]),
+    ]);
+
+    const screens = await current(lesson.id);
+
+    expect(
+      screens.map(({ clipsOwedAt, kind }) => ({ kind, owed: clipsOwedAt !== null })),
+    ).toStrictEqual([
+      ...steps.map(({ kind }) => ({ kind, owed: false })),
+      { kind: "activity", owed: true },
+    ]);
+  });
+
   it("refuses an added question without a skill and flags distractors that are the lesson's translations", async () => {
     const { lesson, steps, word } = await languageLessonFixture();
     await signInProposer();

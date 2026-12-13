@@ -151,6 +151,7 @@ struct MockCurrent: Hashable, Decodable, Sendable {
   var deadline: Date
   var drafts: [MockDraft]
   var kind: Kind?
+  var pace: MockPace?
   var plays: [Plays]
   var questionTotal: Int?
   var questions: [MockQuestion]
@@ -306,23 +307,22 @@ struct MockPoints: Hashable, Decodable, Sendable {
   /// The sitting's written parts, each on its own scale; nil ranges while grades are pending.
   var written: [WrittenPartPoints]?
 
-  /// Each test, and the tests together when they have a minimum. Misses come first, so what would
-  /// eliminate the learner is read before what went fine.
-  /// Misses first, so what would eliminate the learner is read before what went fine. The total
-  /// joins the tests when it has a minimum to judge, or when a missed minimum takes the result's
-  /// headline, which is where the total showed.
+  /// The exam's tests in its order; the total joins them when it has a minimum of its own.
   var tests: [Test] {
-    let together =
-      minimum == nil && !parts.contains(where: { $0.met == false })
-      ? []
-      : [
-        Test(
-          asked: asked, earned: earned, max: max, met: met, minimum: minimum,
-          projected: projected, short: short, name: nil, qualifying: false)
-      ]
-
-    let tests = parts + together
-    return tests.filter { $0.met == false } + tests.filter { $0.met != false }
+    let showObjective = parts.isEmpty && asked > 0 && !writtenRows.isEmpty
+    if parts.count == 1, let only = parts.first, !only.qualifying, only.asked == asked,
+      only.minimum == minimum
+    {
+      return parts
+    }
+    return parts
+      + (minimum == nil && !showObjective
+        ? []
+        : [
+          Test(
+            asked: asked, earned: earned, max: max, met: met, minimum: minimum,
+            projected: projected, short: short, name: nil, qualifying: false)
+        ])
   }
 
   var writtenRows: [WrittenPartPoints] {
@@ -423,11 +423,18 @@ struct MockScoreNotes: Hashable, Decodable, Sendable {
     case rightAnswers
   }
 
+  struct Total: Hashable, Decodable, Sendable {
+    var high: Double
+    var low: Double
+    var max: Double
+  }
+
   struct Scale: Hashable, Decodable, Sendable {
     var max: Double
     var min: Double
     var name: String?
     var passScore: Double?
+    var range: WritingRange?
     var score: Double?
   }
 
@@ -435,6 +442,7 @@ struct MockScoreNotes: Hashable, Decodable, Sendable {
   var noticeScoring: String?
   var relative: Bool
   var scale: Scale?
+  var total: Total?
 }
 
 struct MockLeftOut: Hashable, Decodable, Sendable {

@@ -2,7 +2,7 @@
 
 import { cancelWebPlus } from "@zoonk/core/subscriptions/web-plus-cancellation";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 
 export type CancelPlusResult = "canceled" | "failed" | "unavailable";
 
@@ -10,7 +10,7 @@ export async function cancelPlusAction(): Promise<CancelPlusResult> {
   const { data, error } = await safeAsync(() => cancelWebPlus());
 
   if (error) {
-    logError("[cancelPlusAction] Failed to cancel Plus:", error);
+    reportFailure("Failed to cancel Plus", { error, key: "cancelPlusAction" });
     return "failed";
   }
 

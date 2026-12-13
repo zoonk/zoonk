@@ -9,11 +9,12 @@ import systemPrompt from "./work-field.prompt.md";
 import { WORK_FIELDS } from "./work-fields";
 
 /**
- * Luna and Flash Lite both sorted 12 of 12 on the work-field eval (27 Sep 2026); it runs in the
- * background, so the cheaper wins.
+ * It runs in the background, so the cheapest model that sorts every case right wins. On 12 cases ×
+ * 2 runs (9 Dec 2026), Haiku 5.5, Luna and Flash Lite each sorted all 24, at $0.07, $0.10 and
+ * $0.25 per 1k.
  */
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
+const defaultModel = "anthropic/claude-haiku-5.5";
+const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.5-flash-lite"] as const;
 
 const schema = z.object({ field: z.enum([...WORK_FIELDS, "none"]) });
 

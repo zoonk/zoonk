@@ -74,8 +74,12 @@ struct Course: Codable, Equatable, Identifiable, Sendable {
   var supportsEditions: Bool? = nil
   /// The course's published editions in every language, itself included.
   let editions: [CourseEdition]
+  var estimatedMinutes: Int
+  var lessonCount: Int
   /// The page's example plan; nil for a learner's private course.
   let examplePlan: CoursePlanExample?
+  /// An exam's course: its page gets the learner ready for that exam.
+  var isExam = false
   let generationStatus: CatalogGenerationStatus
   let id: String
   let imageURL: URL?
@@ -133,7 +137,6 @@ struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
 }
 
 struct CourseOutlineLesson: Codable, Equatable, Identifiable, Sendable {
-  let estimatedMinutes: Int
   let id: String
   let title: String
 }
@@ -205,7 +208,6 @@ struct CatalogLesson: Decodable, Equatable, Sendable {
   }
 
   let description: String
-  let estimatedMinutes: Int
   /// Nil until the lesson is written.
   let firstScreen: FirstScreen?
   let id: String

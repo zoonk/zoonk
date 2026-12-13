@@ -1,10 +1,9 @@
 import "server-only";
-import {
-  type LessonQuestionGetPayload,
-  type LessonQuestionThreadGetPayload,
-  prisma,
-} from "@zoonk/db";
+import { type LessonQuestionGetPayload, type LessonQuestionThreadGetPayload } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { changeGoalSelect, toPlanChangeView } from "../../plans/_utils/plan-change-view";
+import { WRITTEN_CADENCES } from "../../plans/path/plan-state";
+import { getLessonsBetweenEssays } from "../../sets/_utils/due-long-task";
 import { readAnswerStatus } from "../answer-status";
 import {
   type LessonQuestionContextSummary,
@@ -48,10 +47,20 @@ function getContextSummary(question: LessonQuestionResourceSource): LessonQuesti
   return { kind, stepId: question.libraryStepId, stepNumber: question.stepNumber };
 }
 
-/** Country offers saved before lessons followed the country's variety carry a `lessonVariety` key. */
-function withoutLessonVariety(value: unknown): unknown {
-  if (typeof value !== "object" || value === null || !("lessonVariety" in value)) {
+/**
+ * Saved offers keep the shape they were offered in. Country offers from before lessons followed the
+ * country's variety carry `lessonVariety`, and essay offers from before essays came between lesson
+ * sets carry `access` and no `lessonsBetween`.
+ */
+function toCurrentOffer(value: unknown): unknown {
+  if (!isJsonObject(value)) {
     return value;
+  }
+
+  if (value.kind === "essay") {
+    const { access: _retired, ...offer } = value;
+    const cadence = WRITTEN_CADENCES.find((option) => option === offer.cadence);
+    return cadence ? { ...offer, lessonsBetween: getLessonsBetweenEssays(cadence) } : offer;
   }
 
   const { lessonVariety: _retired, ...offer } = value;
@@ -59,24 +68,8 @@ function withoutLessonVariety(value: unknown): unknown {
 }
 
 function readToolOffer(value: unknown): TutorToolOffer | null {
-  const parsed = tutorToolOfferSchema.safeParse(withoutLessonVariety(value));
+  const parsed = tutorToolOfferSchema.safeParse(toCurrentOffer(value));
   return parsed.success ? parsed.data : null;
-}
-
-export async function findQuestionPlanChange(
-  questionId: string,
-): Promise<LessonQuestionResource["planChange"]> {
-  const question = await prisma.lessonQuestion.findUnique({
-    ...lessonQuestionResourceQuery,
-    where: { id: questionId },
-  });
-
-  if (!question) {
-    return null;
-  }
-
-  const resource = await toLessonQuestionResource(question);
-  return resource.planChange;
 }
 
 export async function toLessonQuestionResource(

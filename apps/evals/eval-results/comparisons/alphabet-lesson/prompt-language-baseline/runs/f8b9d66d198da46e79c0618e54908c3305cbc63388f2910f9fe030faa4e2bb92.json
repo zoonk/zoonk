@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-ru-cyrillic",
-  "challenger": {
-    "costUsd": 0.00176386,
-    "durationMs": 24373.811833,
-    "hash": "9bb5e4f9987753edbdaccf389a571307e0fe4030b9b618f50c997c903669d2ca",
-    "systemPromptHash": "fb800533e6a995f7cf583e764f862f1f50fc79dac987c3eb5ddbe77dfed5cc9c",
-    "userPromptHash": "7c13f213e9db4fe417400e5eb6c333178e6ce0298669a311820cfa50de30f014"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d938c3df78ee88e209179e67ec3f65cf283ee60fc7d5119ed7065b73b8b54cfe
+size 427

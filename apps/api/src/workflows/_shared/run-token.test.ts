@@ -97,7 +97,7 @@ describe(startOnce, () => {
     getStartMock().mockImplementationOnce(() => conflictWith("unreadable"));
     lastHeardFrom("unreadable", MS_PER_HOUR);
 
-    await expect(startOnce(writeLesson, ["lesson-1"], TOKEN)).rejects.toThrow("unreadable");
+    await expect(startOnce(writeLesson, ["lesson-1"], TOKEN)).rejects.toThrow("World unavailable");
     expect(cancel).not.toHaveBeenCalled();
   });
 

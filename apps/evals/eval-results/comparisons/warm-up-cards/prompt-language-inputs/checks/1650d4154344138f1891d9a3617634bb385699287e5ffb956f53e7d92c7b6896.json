@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-reforma-tributaria",
-  "costUsd": 0,
-  "criteria": [
-    "format"
-  ],
-  "name": "code checks",
-  "passed": 10,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7951812df46f256cabeb09d0781f00036362008097a4cfcc770d6b2be66dbb09
+size 226

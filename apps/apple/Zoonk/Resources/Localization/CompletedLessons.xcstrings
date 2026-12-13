@@ -60,67 +60,67 @@
         }
       }
     },
-    "Completed lessons" : {
-      "comment" : "Title of the page listing the lessons the learner finished",
+    "Completed" : {
+      "comment" : "[lessons-tab] A tab's name on Your lessons: the lessons the learner finished.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abgeschlossene Lektionen"
+            "value" : "Abgeschlossen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecciones completadas"
+            "value" : "Completadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leçons terminées"
+            "value" : "Terminées"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lezioni completate"
+            "value" : "Completate"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完了したレッスン"
+            "value" : "完了済み"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "완료한 레슨"
+            "value" : "완료"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ukończone lekcje"
+            "value" : "Ukończone"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aulas concluídas"
+            "value" : "Concluídas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamamlanan dersler"
+            "value" : "Tamamlananlar"
           }
         }
       }
     },
     "Lessons you finish show up here, so you can do them again anytime." : {
-      "comment" : "Explains what the completed lessons page lists, before there's any",
+      "comment" : "Explains what the Completed tab lists, before there's any",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -178,61 +178,61 @@
         }
       }
     },
-    "No completed lessons yet" : {
-      "comment" : "Title when the learner hasn't finished a lesson for this goal",
+    "Saved" : {
+      "comment" : "[lessons-tab] A tab's name on Your lessons: the lessons the learner saved.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch keine abgeschlossenen Lektionen"
+            "value" : "Gespeichert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay lecciones completadas"
+            "value" : "Guardadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore de leçons terminées"
+            "value" : "Enregistrées"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ancora nessuna lezione completata"
+            "value" : "Salvate"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完了したレッスンはまだありません"
+            "value" : "保存済み"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 완료한 레슨이 없어요"
+            "value" : "저장됨"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie masz jeszcze ukończonych lekcji"
+            "value" : "Zapisane"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhuma aula concluída ainda"
+            "value" : "Salvas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz tamamladığın ders yok"
+            "value" : "Kaydedilenler"
           }
         }
       }
@@ -292,6 +292,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar dene"
+          }
+        }
+      }
+    },
+    "Your lessons" : {
+      "comment" : "Title of the page listing the lessons the learner finished or saved",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Lektionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスン一覧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 레슨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerin"
           }
         }
       }

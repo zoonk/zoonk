@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PlannerLesson } from "../planner/plan-units";
+import { type PlannerLesson } from "../path/plan-units";
 import { keepPastBasicsBands } from "./level-bands";
 
 function lesson(lessonId: string, band: PlannerLesson["band"], skillId: string): PlannerLesson {

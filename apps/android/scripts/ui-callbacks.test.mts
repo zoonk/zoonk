@@ -34,6 +34,8 @@ const REASONS: Record<string, string> = {
     "Private: the store's own upload call, awaited at once.",
   "core/data OnboardingStore.write(replacing, refuse, write)":
     "Private: the store's own write, its cache replacement and which API errors it refuses.",
+  "core/data OwnMindMapStore.changed(change)":
+    "Private: the store's own change to the map's reads it keeps.",
   "core/data PlanStore.saveGoal(write, saved)":
     "Private: the store's own write and what it records once saved.",
   "core/data PlanStore.write(write)": "Private: the store's own write.",
@@ -54,13 +56,12 @@ const REASONS: Record<string, string> = {
   "feature/onboarding PlacementTestViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding PlanLinkViewModel.makeRoom(pause)":
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
-  "feature/onboarding StartGoalViewModel.attach(add)": "Private: the view model's own attach call.",
+  "feature/onboarding StartGoalViewModel.registerThen(then)":
+    "Private: the view model's own send or pick, run once the text held on the device is registered.",
   "feature/onboarding StartGoalViewModel.settle(explanation)":
     "Called in the same frame, before anything suspends: it builds the goal's input.",
   "feature/onboarding StartGoalViewModel.update(transform)":
     "Private: the view model's own state change.",
-  "feature/onboarding UploadRequestViewModel.send(attach)":
-    "Private: the view model's own attach call.",
   "feature/onboarding UploadRequestViewModel.update(change)":
     "Private: the view model's own state change.",
   "feature/plan FarTopicViewModel.update(transform)": "Private: the view model's own state change.",
@@ -81,10 +82,6 @@ const REASONS: Record<string, string> = {
     "Private: the view model's own state change.",
   "feature/practice PatternViewModel.change(transform)":
     "Private: the view model's own state change.",
-  "feature/today ReminderOfferViewModel.save(write)": "Private: the view model's own write.",
-  "feature/today SessionViewModel.followLesson(readDay)":
-    "A suspend function the screen's own coroutine awaits: readDay runs in it and ends with it.",
-  "feature/today SessionViewModel.run(write)": "Private: the view model's own write.",
   "feature/today TodayViewModel.answerExamOver(write)": "Private: the view model's own write.",
   "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",
 };

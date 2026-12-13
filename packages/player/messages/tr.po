@@ -684,11 +684,6 @@ msgid "{value} per {unit}"
 msgstr "{value} ({unit} başına)"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
-msgctxt "ISwdKr"
-msgid "Pick a part of the chart to measure it"
-msgstr "Ölçmek için grafiğin bir bölümünü seç"
-
-#: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
 msgid "Parts of the chart to measure"
 msgstr "Grafiğin ölçülecek bölümleri"
@@ -738,6 +733,17 @@ msgstr "Kod"
 msgctxt "X268UI"
 msgid "Line {number}, yours to edit"
 msgstr "{number} numaralı satırı düzenleyebilirsin"
+
+#: src/activities/code-runner/code-runner-input.tsx
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "it6Lig"
+msgid "Input"
+msgstr "Girdi"
+
+#: src/activities/code-runner/code-runner-input.tsx
+msgctxt "19RdXe"
+msgid "Reset input"
+msgstr "Girdiyi sıfırla"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
@@ -790,9 +796,19 @@ msgid "Expected"
 msgstr "Beklenen"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "Ds4y2J"
+msgid "You changed the input. Run it again to see the new output."
+msgstr "Girdiyi değiştirdin. Yeni çıktıyı görmek için yeniden çalıştır."
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "d8Wy56"
 msgid "You changed the code. Run it again to see the new output."
 msgstr "Kodu değiştirdin. Yeni çıktıyı görmek için tekrar çalıştır."
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "lcg1gh"
+msgid "This output is for your input. Reset the input to check your answer."
+msgstr "Bu çıktı girdin için. Cevabını kontrol etmek için girdiyi sıfırla."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
@@ -808,6 +824,21 @@ msgstr "Çalıştırma tamamlandı."
 msgctxt "PZfuUl"
 msgid "That's the whole run. Check your predictions when you're ready."
 msgstr "Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et."
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "ZyQ9Lj"
+msgid "Line {line} ran."
+msgstr "{line}. satır çalıştırıldı."
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "gDRpaK"
+msgid "{name} is {value}"
+msgstr "{name} değişkeninin değeri {value}"
+
+#: src/activities/code-tracer/code-tracer-activity.tsx
+msgctxt "IgXZty"
+msgid "{read} of {total} input lines read."
+msgstr "{read} / {total} girdi satırı okundu."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "vRrYUS"
@@ -829,16 +860,6 @@ msgctxt "OsfnDf"
 msgid "Step forward to see if you're right."
 msgstr "Tahmininin doğru olup olmadığını görmek için bir adım ilerle."
 
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "ZyQ9Lj"
-msgid "Line {line} ran."
-msgstr "{line}. satır çalıştırıldı."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "gDRpaK"
-msgid "{name} is {value}"
-msgstr "{name} değişkeninin değeri {value}"
-
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
 msgid "Variables"
@@ -853,6 +874,21 @@ msgstr "{value} →"
 msgctxt "KCIwJ3"
 msgid "not set"
 msgstr "değer atanmadı"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "I-ece6"
+msgid "Empty line"
+msgstr "Boş satır"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "filwqD"
+msgid "Read"
+msgstr "Okundu"
+
+#: src/activities/code-tracer/tracer-parts.tsx
+msgctxt "U-tnkA"
+msgid "Read on this step"
+msgstr "Bu adımda okundu"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "nKNuOk"
@@ -1477,6 +1513,14 @@ msgstr "Bir çizgiyi tutamacından yukarı veya aşağı sürükle."
 msgctxt "Ku-lfL"
 msgid "Drag a line up or down by its handle, or use the arrow keys."
 msgstr "Bir çizgiyi tutamacından yukarı veya aşağı sürükle ya da ok tuşlarını kullan."
+
+#: src/activities/line-crossing/line-crossing-parts.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Cevabın"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -2445,6 +2489,7 @@ msgstr "Ritmi başlat"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Devam et"
@@ -2843,13 +2888,6 @@ msgstr "{item}. {result}."
 msgctxt "vPyO9S"
 msgid "Position {position}: {item}. Tap to remove."
 msgstr "{position}. sıra: {item}. Kaldırmak için dokun."
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Cevabın"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -3557,6 +3595,11 @@ msgctxt "ziwOEf"
 msgid "Your example"
 msgstr "Hayatından bir örnek"
 
+#: src/lesson/steps/example-line.tsx
+msgctxt "gybrDm"
+msgid "Everyday example"
+msgstr "Günlük hayattan örnek"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "AlhfZ4"
@@ -3732,19 +3775,22 @@ msgid "This map isn't available anymore."
 msgstr "Bu harita artık kullanılamıyor."
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "CAiqzz"
-msgid "Ask {name} about this call"
-msgstr "{name} ile bu sohbet hakkında konuş"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr "Bu sohbet hakkında"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "WGQBhH"
-msgid "Ask {name} about this speaking mock"
-msgstr "{name} ile bu konuşma deneme sınavı hakkında konuş"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr "Bu konuşma deneme sınavı hakkında"
 
 #: src/questions/ask-call-tutor-button.tsx
-msgctxt "l-k0h1"
-msgid "Ask {name} about this task"
-msgstr "{name} ile bu bölüm hakkında konuş"
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr "Bu bölüm hakkında"
 
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
@@ -3765,6 +3811,30 @@ msgstr "Bu modül hakkında {name} ile konuş"
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
 msgstr "Bu branş hakkında {name} ile konuş"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "xY7fiy"
+msgid "About this chapter"
+msgstr "Bu ünite hakkında"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "zRzcwu"
+msgid "About this mock exam"
+msgstr "Bu deneme sınavı hakkında"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "W40WkX"
+msgid "About this module"
+msgstr "Bu modül hakkında"
+
+#: src/questions/ask-tutor.tsx
+#: src/questions/lesson-question-turn.tsx
+msgctxt "XHGiOR"
+msgid "About this subject"
+msgstr "Bu branş hakkında"
 
 #: src/questions/call-tutor-drawer.tsx
 msgctxt "_gj3u_"
@@ -3816,11 +3886,6 @@ msgid "Questions about this call"
 msgstr "Bu sohbet hakkında sorular"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "XuQ262"
-msgid "About this call"
-msgstr "Bu sohbet hakkında"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "lvM925"
 msgid "Ask questions about this speaking mock"
 msgstr "Bu konuşma deneme sınavı hakkında sorular sor"
@@ -3831,11 +3896,6 @@ msgid "Questions about this speaking mock"
 msgstr "Bu konuşma deneme sınavı hakkında sorular"
 
 #: src/questions/call-tutor-drawer.tsx
-msgctxt "x4cOvx"
-msgid "About this speaking mock"
-msgstr "Bu konuşma deneme sınavı hakkında"
-
-#: src/questions/call-tutor-drawer.tsx
 msgctxt "0AnU41"
 msgid "Ask questions about this task"
 msgstr "Bu bölüm hakkında sorular sor"
@@ -3844,11 +3904,6 @@ msgstr "Bu bölüm hakkında sorular sor"
 msgctxt "gbwlzK"
 msgid "Questions about this task"
 msgstr "Bu bölüm hakkında sorular"
-
-#: src/questions/call-tutor-drawer.tsx
-msgctxt "K1pQ_6"
-msgid "About this task"
-msgstr "Bu bölüm hakkında"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -4047,19 +4102,9 @@ msgid "About your answer"
 msgstr "Cevabın hakkında"
 
 #: src/questions/lesson-question-turn.tsx
-msgctxt "xY7fiy"
-msgid "About this chapter"
-msgstr "Bu ünite hakkında"
-
-#: src/questions/lesson-question-turn.tsx
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "Bu ders hakkında"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "zRzcwu"
-msgid "About this mock exam"
-msgstr "Bu deneme sınavı hakkında"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "l3FRj0"
@@ -4070,16 +4115,6 @@ msgstr "Planın hakkında"
 msgctxt "e0zkbG"
 msgid "About this part"
 msgstr "Bu kısım hakkında"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "W40WkX"
-msgid "About this module"
-msgstr "Bu modül hakkında"
-
-#: src/questions/lesson-question-turn.tsx
-msgctxt "XHGiOR"
-msgid "About this subject"
-msgstr "Bu branş hakkında"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "aEX9_r"
@@ -4157,11 +4192,6 @@ msgctxt "LxqaIF"
 msgid "Questions to {name}"
 msgstr "{name} için sorular"
 
-#: src/questions/tutor-dock.tsx
-msgctxt "IcW6Yo"
-msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
-msgstr "{count, plural, other {{name} için # soru}}"
-
 #. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
 msgctxt "tutorQuestionCount"
@@ -4178,6 +4208,11 @@ msgstr "{name} ile konuş. {name} bunu sana başka bir şekilde açıklayabilir.
 msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Sor"
+
+#: src/questions/tutor-dock.tsx
+msgctxt "3bqnOB"
+msgid "{name} can explain this another way."
+msgstr "{name} bunu sana başka bir şekilde açıklayabilir."
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "13bnyN"
@@ -4249,11 +4284,6 @@ msgstr "Bunu neden çalışıyorum?"
 msgctxt "CIXN98"
 msgid "Why did I miss these questions?"
 msgstr "Bu soruları neden yanlış yaptım?"
-
-#: src/questions/use-tutor-suggestions.ts
-msgctxt "pSjxNB"
-msgid "Why am I studying this today?"
-msgstr "Bugün neden bu konuya çalışıyorum?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "jbL50j"

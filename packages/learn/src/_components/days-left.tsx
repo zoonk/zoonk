@@ -4,11 +4,9 @@ import { useExtracted } from "next-intl";
 
 /**
  * The days left to a date, in the one way every screen writes them: "60 days left", and "~60 days
- * left" when the date itself is an estimate, which never says the day is here. Its words are in a
- * namespace of their own, which public pages get too (`learnSiteMessages`), since the goal menu
- * shows there.
+ * left" when the date itself is an estimate, which never says the day is here.
  */
-export function useDaysLeftText() {
+function useDaysLeftText() {
   const t = useExtracted("daysLeft");
 
   return (days: number, { estimated = false }: { estimated?: boolean } = {}): string => {

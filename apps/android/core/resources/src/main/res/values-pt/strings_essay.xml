@@ -84,7 +84,6 @@
   "essay_see_comments": "8d95e16ecebd3f71f0aa76d19a2452d6ec139bec2d9b2df99b23158e5b6f5dd9",
   "essay_send_failed": "3ae744c1dfc21b96985e67de54f12d3413abb2a98403a152e4f7757f9457cc24",
   "essay_short_exercise": "6301cf2f6db2a1b2a332397d0273b41b85e4b376aef9a17a43926b6d71ea965e",
-  "essay_short_exercise_detail": "fae28cabf30ab119ab49143e42870a8a1b2aa3e3cd2612005df4e506468a3bb5",
   "essay_short_text": "0e857b37d2475ca14fc6076620f753d83d66ccaf8e14811e6eff851f608b36c8",
   "essay_short_title": "3c2e5f3b7a50671069baf21e95b80d0a62de7ae05e26ff3421c9f9c27621b0c8",
   "essay_skip_rewrite": "91e9eae7c03b093686f8acb5df48b7de2a230188d7b53d5ad8c1b118fa6cacab",
@@ -128,8 +127,6 @@
     <string name="essay_writing_practice">Prática de escrita</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Exercício curto de escrita</string>
-    <!-- Under a short writing exercise after a lesson: what it's for. -->
-    <string name="essay_short_exercise_detail">Para usar o que você acabou de aprender</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_write_lines_question">Escreva a questão de %1$d linhas</string>
     <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->

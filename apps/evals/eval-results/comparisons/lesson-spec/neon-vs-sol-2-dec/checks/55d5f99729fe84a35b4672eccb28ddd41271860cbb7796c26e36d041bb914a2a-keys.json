@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-pt-partes-da-flor",
-  "costUsd": 0.07527199999999999,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[2]\",\"keyedAnswer\":\"O centro da flor no galho cresce e vira uma laranja.\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Petal fall alone does not show whether an orange fruit has set. The ovary may grow into an orange, or the blossom may drop without forming fruit. Both outcomes fit the observation.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[8]\",\"keyedAnswer\":\"Pistilo → receber o pólen e virar fruto.\",\"kind\":\"factualError\",\"workedAnswer\":\"The pistil is the intended match, but the wording assigns fruit development to the whole pistil. Its stigma receives pollen, and its ovary develops into the fruit.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0c26bad67d84bf357b3a1e4ac7a437f79dcef763a678dd90cd00ff857c14bc6b
+size 866

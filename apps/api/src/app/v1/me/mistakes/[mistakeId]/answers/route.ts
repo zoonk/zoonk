@@ -37,4 +37,7 @@ async function createMistakePracticeAnswer(
   return NextResponse.json(result.feedback);
 }
 
-export const POST = withApiErrorBoundary(createMistakePracticeAnswer);
+export const POST = withApiErrorBoundary(
+  "/v1/me/mistakes/[mistakeId]/answers",
+  createMistakePracticeAnswer,
+);

@@ -4,9 +4,6 @@ import { planChangeSchema } from "../../plans/plan-change-contract";
 import { answerTimeZoneSchema } from "../contract";
 import { placementLengthSchema } from "./placement-contract";
 
-/** The `source` of the plan changes the test proposes. */
-export const FOCUS_TEST_SOURCE = "focusTest";
-
 const countSchema = z.int().min(0);
 
 const UNCHECKED_PARTS = ["written", "listening", "speaking", "practical"] as const;
@@ -67,9 +64,7 @@ const focusTestSittingSchema = z
         description:
           "Identifies this sitting; a start that finds it open keeps it, and the next sitting gets a new one",
       }),
-    minutes: countSchema.meta({
-      description: "About how long the questions it has left take at the learner's pace",
-    }),
+    minutes: countSchema.meta({ description: "About how long the questions it has left take" }),
     questions: countSchema.meta({
       description: "The most questions this sitting asks, fixed when it started",
     }),
@@ -83,9 +78,7 @@ const focusTestSittingSchema = z
 export type FocusTestSitting = z.infer<typeof focusTestSittingSchema>;
 
 const offerShape = {
-  minutes: countSchema.meta({
-    description: "About how long its questions take at the learner's pace",
-  }),
+  minutes: countSchema.meta({ description: "About how long its questions take" }),
   questions: countSchema,
 };
 
@@ -114,10 +107,10 @@ const focusTestFocusSchema = z
           "The subjects to give more time, up to three, the most needed first. For `proposed`, the subjects the waiting `proposal` gives more time, which may differ from what the test would suggest now",
       }),
     state: z
-      .enum(["ifTimeShort", "proposed", "current", "handPicked", "declined", "suggested"])
+      .enum(["proposed", "current", "handPicked", "declined", "suggested"])
       .meta({
         description:
-          "Read from the plan's focus and the test's own plan changes. `ifTimeShort`: the plan isn't shown yet; saving a daily time that doesn't cover everything sets this focus. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan",
+          "Read from the plan's focus and the test's own plan changes. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan",
       }),
   })
   .meta({ id: "FocusTestFocus" });
@@ -128,10 +121,7 @@ const focusTestCheckpointSchema = z
   .object({
     focus: focusTestFocusSchema
       .nullable()
-      .meta({
-        description:
-          "Where the plan should give more time. Null without a date, with one subject, or on a shown plan whose time covers everything",
-      }),
+      .meta({ description: "Where the plan should give more time. Null with one subject" }),
     lessonsSkipped: countSchema.meta({
       description:
         "The plan's lessons the answers so far skip; 0 when subjects start from the basics for now",
@@ -143,20 +133,8 @@ const suggestsFocusSchema = z
   .boolean()
   .meta({
     description:
-      "The goal has a date and more than one subject, so the test's answers also say where to focus. Without it they only set where each subject starts",
+      "The goal has more than one subject, so the test's answers also say where to focus. Without it they only set where each subject starts",
   });
-
-const SESSION_QUESTIONS = ["off", "on", "paused", "skippedToday"] as const;
-
-const sessionQuestionsSchema = z
-  .enum(SESSION_QUESTIONS)
-  .meta({
-    description:
-      "Whether sessions ask up to three test questions each. `off`: the test hasn't started, or nothing is left for sessions to ask. `paused` and `skippedToday`: the learner's choice",
-    id: "FocusTestSessionQuestions",
-  });
-
-export type SessionQuestions = z.infer<typeof sessionQuestionsSchema>;
 
 export const focusTestViewSchema = z
   .object({
@@ -169,7 +147,6 @@ export const focusTestViewSchema = z
         description:
           "The sitting POST .../placement/sittings would open, or the open one before its first answer; null once the open sitting has an answer and when nothing is left to ask",
       }),
-    sessionQuestions: sessionQuestionsSchema,
     sitting: focusTestSittingSchema
       .nullable()
       .meta({
@@ -193,7 +170,6 @@ export const focusTestSummarySchema = z
         description:
           "`notStarted`: the first sitting. `sitting`: what's left of the open one. `checked`: a further sitting. Null when nothing is left to ask",
       }),
-    sessionQuestions: sessionQuestionsSchema,
     sitting: z
       .object({ answered: countSchema, questions: countSchema })
       .nullable()
@@ -219,23 +195,11 @@ export type PlacementSittingInput = z.infer<typeof placementSittingInputSchema>;
 
 export const focusTestControlsInputSchema = z
   .object({
-    sessionQuestions: z
-      .enum(["on", "paused", "skippedToday"])
-      .optional()
-      .meta({
-        description:
-          "`skippedToday` and `paused` take today's unanswered test questions out of the day's session, until the learner's next day or until `on`. Nothing is recorded as unknown",
-      }),
     suggestion: z
       .enum(["dismissed"])
-      .optional()
       .meta({ description: "Today stops suggesting the test for this goal" }),
-    timeZone: answerTimeZoneSchema,
   })
   .strict()
-  .refine((input) => input.sessionQuestions !== undefined || input.suggestion !== undefined, {
-    error: "Send sessionQuestions or suggestion",
-  })
   .meta({ id: "FocusTestControlsInput" });
 
 export type FocusTestControlsInput = z.infer<typeof focusTestControlsInputSchema>;

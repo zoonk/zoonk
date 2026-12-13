@@ -244,6 +244,36 @@ describe(validateActivity, () => {
     expect(validateActivity({ ...fixtures.chartReader, data: exampleData }).ok).toBe(true);
   });
 
+  it("accepts only clock hours on a time-of-day axis and keeps calendar years numeric", () => {
+    const chart = { ...fixtures.chartReader, data: exampleData };
+
+    const clock = {
+      ...chart.fields,
+      points: chart.fields.points.map(({ y }, index) => ({ x: 10 + index, y })),
+      spans: chart.fields.spans.map((span, index) => ({
+        ...span,
+        from: 10 + 2 * index,
+        to: 11 + 2 * index,
+      })),
+      xIsHour: true,
+      xLabel: "Time",
+    };
+
+    expect(validateActivity(chart).ok).toBe(true);
+    expect(validateActivity({ ...chart, fields: clock }).ok).toBe(true);
+
+    expect(issueCodes({ ...chart, fields: { ...chart.fields, xIsHour: true } })).toContain(
+      "inconsistentFields",
+    );
+
+    expect(
+      issueCodes({
+        ...chart,
+        fields: { ...clock, points: [...clock.points, { x: 13.5, y: 415 }] },
+      }),
+    ).toContain("inconsistentFields");
+  });
+
   it("refuses a named source unless the data was drawn from a table the template can show", () => {
     const cited = fixtures.chartReader;
     const drawnFrom = { observations: ["a", "b", "c", "d"], sourceHash: "hash", table: "t1" };

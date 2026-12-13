@@ -4,17 +4,14 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CHECKPOINT_LEDGER_KINDS } from "../../../checkpoints/_utils/checkpoint-results";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
+import { grantGlasses } from "../../../milestones/grant-glasses";
 import { getBlockElapsedMs, pausedBlockTiming } from "../../../sessions/_utils/block-timing";
 import { completePlanItem } from "../../../sessions/_utils/plan-items";
-import {
-  type ProgressChange,
-  applySessionProgress,
-} from "../../../sessions/_utils/session-progress";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { type CheckpointKind, getAnswersEnergyDelta } from "../../../sessions/brain-power";
-import { oweDaySettlement } from "../../../sessions/settle-owed-session-day";
+import { oweBlockCompletion } from "../../../sessions/settle-owed-session-day";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
-import { recordLearningEvent } from "../../../stats/record-learning-event";
+import { type ProgressChange, creditActivity } from "../../../stats/credit-activity";
 import { type SkillEvidence, addSkillEvidence } from "../../levels/record-language-evidence";
 import { getConversationBrainPower } from "../conversation-rules";
 import { type WrittenFeedback } from "./conversation-feedback";
@@ -118,16 +115,6 @@ async function settleFulfilledUnitCall(
 
   if (item) {
     await completePlanItem(tx, { now, planItemId: item.id, userId });
-
-    await tx.studySessionBlock.updateMany({
-      data: { status: "skipped" },
-      where: {
-        kind: "checkpoint",
-        payload: { equals: item.id, path: ["planItemId"] },
-        session: { goalId: row.goalId, userId },
-        status: "pending",
-      },
-    });
   }
 }
 
@@ -136,18 +123,22 @@ function readPlanItemId(payload: unknown): string | null {
   return typeof planItemId === "string" ? planItemId : null;
 }
 
+/** `glasses` is the pair this call granted, which its story celebrates. */
 function getLedgerContentIds({
   block,
+  glasses,
   planItemId,
   row,
 }: {
   block: StudySessionBlock | null;
+  glasses: string | null;
   planItemId: string | null;
   row: ConversationRow;
 }): Record<string, string> {
   return {
     conversationId: row.id,
     ...(row.chapterId ? { chapterId: row.chapterId } : {}),
+    ...(glasses ? { glasses } : {}),
     ...(planItemId ? { planItemId } : {}),
     ...(block ? { studySessionBlockId: block.id, studySessionId: block.sessionId } : {}),
   };
@@ -197,63 +188,51 @@ export async function settleConversation(
       return unchanged(null);
     }
 
-    const progress = await applySessionProgress(tx, {
-      completion: true,
-      delta: {
-        brainPower,
-        correctAnswers: objectivesMet.length,
-        energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),
-        incorrectAnswers: missed,
-        seconds,
-      },
-      lock,
-      userId,
-    });
+    const glasses = await grantGlasses(tx, { glasses: "heart", userId });
 
     const planItemId = block ? readPlanItemId(block.payload) : null;
 
-    await recordLearningEvent(tx, {
-      brainPower,
-      contentIds: getLedgerContentIds({ block, planItemId, row }),
-      correctAnswers: objectivesMet.length,
-      endedAt: lock.completedAt,
-      energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),
-      goalId: row.goalId,
-      incorrectAnswers: missed,
-      kind: LEDGER_KINDS[row.kind],
-      lessonKind: getLessonKind({ checkpointKind, row }),
-      seconds,
-      startedAt: row.startedAt ?? lock.completedAt,
+    const credit = await creditActivity(tx, {
+      lock,
+      rows: [
+        {
+          brainPower,
+          contentIds: getLedgerContentIds({ block, glasses, planItemId, row }),
+          correctAnswers: objectivesMet.length,
+          energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),
+          goalId: row.goalId,
+          incorrectAnswers: missed,
+          kind: LEDGER_KINDS[row.kind],
+          lessonKind: getLessonKind({ checkpointKind, row }),
+          seconds,
+          startedAt: row.startedAt ?? lock.completedAt,
+          titleSnapshot: row.titleSnapshot,
+        },
+      ],
       timeZone,
-      titleSnapshot: row.titleSnapshot,
       userId,
     });
 
-    if (block) {
-      const finished = await tx.studySessionBlock.updateMany({
+    const finished =
+      block &&
+      (await tx.studySessionBlock.updateMany({
         data: {
-          brainPower,
+          brainPower: credit.brainPower,
           completedAt: lock.completedAt,
           ...(payload && {
             payload: {
               ...payload,
               milestoneReward: {
                 bossWon: checkpoint !== null && checkpoint.kind !== "weekly" && checkpoint.passed,
-                brainPower: progress.brainPower,
+                brainPower: credit.progress.brainPower,
               },
               timing: pausedBlockTiming({ block, now: lock.completedAt }),
             },
           }),
           status: "completed",
         },
-        where: { id: block.id, status: { in: ["active", "pending"] } },
-      });
-
-      if (finished.count > 0) {
-        const source = { id: row.id, kind: "conversation" };
-        await oweDaySettlement(tx, { block, source, timeZone, userId });
-      }
-    }
+        where: { id: block.id, status: "active" },
+      }));
 
     await finishConversationPlanItem(tx, {
       completedAt: lock.completedAt,
@@ -265,10 +244,16 @@ export async function settleConversation(
 
     await settleFulfilledUnitCall(tx, { now: lock.completedAt, payload, row, userId });
 
+    // After the plan items: the set this block closes reads them to decide what's left.
+    if (block && finished && finished.count > 0) {
+      const source = { id: row.id, kind: "conversation" };
+      await oweBlockCompletion(tx, { block, source, timeZone, userId });
+    }
+
     if (input.speakingEvidence) {
       await addSkillEvidence(tx, input.speakingEvidence);
     }
 
-    return progress;
+    return credit.progress;
   });
 }

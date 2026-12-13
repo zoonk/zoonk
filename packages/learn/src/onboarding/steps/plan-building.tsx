@@ -13,17 +13,11 @@ import { FirstLessonRow } from "../../wait/first-lesson-row";
 import { WaitHeading } from "./wait-parts";
 import { isRunStopped } from "./wait-run";
 
-/** Where the learner goes once the plan is ready: the time question, or the plan itself. */
-export type PlanNext = "plan" | "timeQuestion";
-
-/** Before the time question the plan isn't shown yet, so the heading says what comes first. */
-export function PlanReadyHeading({ next }: { next: PlanNext }) {
+export function PlanReadyHeading() {
   const t = useExtracted();
 
-  return next === "plan" ? (
+  return (
     <WaitHeading description={t("See it whenever you're ready.")} title={t("Your plan is ready")} />
-  ) : (
-    <WaitHeading description={t("Then you'll see your plan.")} title={t("One last question")} />
   );
 }
 
@@ -33,7 +27,6 @@ export function PlanBuilding({
   buddy,
   firstLesson,
   holding,
-  next,
   retryInBar,
   run,
   since,
@@ -43,7 +36,6 @@ export function PlanBuilding({
   buddy?: LearnBuddy | null;
   firstLesson: GenerationFirstLesson | null;
   holding: boolean;
-  next: PlanNext;
   retryInBar: boolean;
   run: GenerationRun;
   since: number;
@@ -63,7 +55,7 @@ export function PlanBuilding({
         since={since}
       >
         {holding ? (
-          <PlanReadyHeading next={next} />
+          <PlanReadyHeading />
         ) : (
           <WaitHeading
             buddy={
@@ -81,9 +73,7 @@ export function PlanBuilding({
             description={
               stopped
                 ? t("Your answers are saved.")
-                : t(
-                    "We're choosing what to learn first and fitting it into your days. A new subject can take a minute or two.",
-                  )
+                : t("We're choosing what you learn first. A new subject can take a minute or two.")
             }
             title={stopped ? t("Building your plan stopped") : t("Building your plan")}
           />

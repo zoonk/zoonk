@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-pea-crosses-chance",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:fdfabc1489a942b5b57be114387c5f2fa50b2574b8fe47bfc38a279b94be2645
+size 190

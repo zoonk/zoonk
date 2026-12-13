@@ -1,0 +1,213 @@
+import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
+import { plural } from "./comparisons/words";
+import { getCallCost, getCallsCost, getRunCost } from "./cost";
+import { loadExistingScoredResults, outputsToScore } from "./eval-runner";
+import { formatDollars } from "./format";
+import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
+import { average } from "./math";
+import { type ModelConfig } from "./models";
+import { runsToGenerate } from "./output-generator";
+import { getAllOutputsForTask } from "./output-loader";
+import { getTestCaseRunId } from "./test-case-runs";
+import { type JudgeRun, type OutputEntry, type RegisteredTask } from "./types";
+
+type Price = { basis: string; usd: number } | null;
+
+export type ModelForecast = {
+  generate: number;
+  judge: number;
+  judgment: Price;
+  modelId: string;
+  run: Price;
+};
+
+function tryPrice(price: () => number): number | null {
+  try {
+    return price();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A model's own saved runs on the task price its next ones, with the calls the eval made around
+ * them. A text model new to the task is priced at its rates on the tokens the task's other models
+ * spent, a rough guide; anything else new to the task has no price to go on. A run that measured
+ * $0 billed in units no output recorded (seconds of audio, say), so its price is unknown too.
+ */
+function priceRun({
+  model,
+  outputs,
+  prices,
+}: {
+  model: ModelConfig;
+  outputs: Map<string, OutputEntry[]>;
+  prices: GatewayPrices;
+}): Price {
+  const own = outputs.get(model.id) ?? [];
+
+  if (own.length > 0) {
+    const usd = tryPrice(() =>
+      average(
+        own.map(
+          (run) =>
+            getRunCost({ model, prices, run }) +
+            getCallsCost({ calls: run.extraCalls ?? [], prices }),
+        ),
+      ),
+    );
+
+    return usd ? { basis: `measured on ${own.length} runs`, usd } : null;
+  }
+
+  const others = [...outputs.values()].flat();
+
+  if (model.kind !== "generation" || others.length === 0) {
+    return null;
+  }
+
+  const usd = tryPrice(() =>
+    getCallCost({
+      modelId: model.gatewayModelId,
+      prices,
+      usage: {
+        inputTokens: average(others.map((run) => run.inputTokens)),
+        outputTokens: average(others.map((run) => run.outputTokens)),
+      },
+    }),
+  );
+
+  return usd ? { basis: "estimated from other models' tokens", usd } : null;
+}
+
+/**
+ * Priced from the task's past paid scoring calls. A score saved without one came from a free code
+ * check, which says nothing about what the next paid call costs. Only the scoring judge runs
+ * through OpenAI's batch; a task's own judge keeps its live price.
+ */
+function priceJudgment({
+  judges,
+  mode,
+  prices,
+}: {
+  judges: JudgeRun[];
+  mode: JudgeMode;
+  prices: GatewayPrices;
+}): Price {
+  const usd = tryPrice(() =>
+    average(
+      judges.map((judge) =>
+        getCallCost({
+          modelId: judge.modelId,
+          prices,
+          serviceTier:
+            mode === "batch" && judge.modelId === SCORING_JUDGE_MODEL_ID ? "batch" : undefined,
+          usage: judge.usage,
+        }),
+      ),
+    ),
+  );
+
+  return judges.length > 0 && usd !== null
+    ? { basis: `measured on ${judges.length} paid scores`, usd }
+    : null;
+}
+
+/** Counts the work with the same checks the run uses to decide what to generate and score. */
+export async function forecastTask({
+  fresh,
+  judging,
+  models,
+  prices,
+  runIds,
+  runs,
+  task,
+}: {
+  fresh: boolean;
+  judging: JudgeMode;
+  models: ModelConfig[];
+  prices: GatewayPrices;
+  runIds: ReadonlySet<string>;
+  runs: number;
+  task: RegisteredTask;
+}): Promise<ModelForecast[]> {
+  const saved = await getAllOutputsForTask(task.id);
+
+  const outputs = new Map(
+    [...saved].map(([modelId, modelOutputs]) => [modelId, modelOutputs.outputs] as const),
+  );
+
+  const savedResults = await Promise.all(
+    [...saved.keys()].map((modelId) => loadExistingScoredResults(task.id, modelId)),
+  );
+
+  const judgment =
+    judging === "off"
+      ? null
+      : priceJudgment({
+          judges: savedResults.flat().flatMap((result) => (result.judge ? [result.judge] : [])),
+          mode: judging,
+          prices,
+        });
+
+  return Promise.all(
+    models.map(async (model) => {
+      const planned = fresh ? null : await runsToGenerate(task, model.id, runs);
+      const toScore = fresh ? [] : await outputsToScore(task, model.id, runIds);
+
+      const generated = planned
+        ? planned.runs.map(({ runNumber, testCase }) =>
+            getTestCaseRunId({ runNumber, testCaseId: testCase.id }),
+          )
+        : [...runIds];
+
+      const judged = new Set([...generated, ...toScore.map((output) => output.testCaseId)]);
+
+      return {
+        generate: generated.length,
+        judge: judging === "off" ? 0 : judged.size,
+        judgment,
+        modelId: model.id,
+        run:
+          generated.length === 0
+            ? { basis: "nothing to generate", usd: 0 }
+            : priceRun({ model, outputs, prices }),
+      };
+    }),
+  );
+}
+
+export function forecastTotal(forecasts: ModelForecast[]): { unknown: boolean; usd: number } {
+  const parts = forecasts.flatMap((forecast) => [
+    { count: forecast.generate, price: forecast.run },
+    { count: forecast.judge, price: forecast.judgment },
+  ]);
+
+  const counted = parts.filter((part) => part.count > 0);
+
+  return {
+    unknown: counted.some((part) => part.price === null),
+    usd: counted.reduce((total, part) => total + part.count * (part.price?.usd ?? 0), 0),
+  };
+}
+
+function describe(count: number, noun: string, price: Price): string {
+  if (count === 0) {
+    return `no ${noun}s`;
+  }
+
+  if (!price) {
+    return `${plural(count, noun)} at an unknown price`;
+  }
+
+  return `${plural(count, noun)} × ${formatDollars(price.usd)} (${price.basis}) = ${formatDollars(count * price.usd)}`;
+}
+
+export function formatForecast(taskId: string, forecasts: ModelForecast[]): string {
+  return forecasts
+    .map(
+      (forecast) =>
+        `${taskId} · ${forecast.modelId}: ${describe(forecast.generate, "run", forecast.run)}; ${describe(forecast.judge, "judgment", forecast.judgment)}`,
+    )
+    .join("\n");
+}

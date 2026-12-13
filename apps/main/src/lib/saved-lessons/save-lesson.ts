@@ -2,8 +2,9 @@
 
 import { postFromBrowser } from "@/lib/api/browser-api";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
-import { type SaveLessonInput, saveLessonSchema } from "@zoonk/core/saved-lessons/contract";
+import { type SaveLessonInput } from "@zoonk/core/saved-lessons/contract";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
+import { safeAsync } from "@zoonk/utils/error";
 
 /**
  * From the browser, as a map's save is: a Server Action would expire the learner's tags and render
@@ -16,6 +17,8 @@ async function saveLesson({
   goalId: string;
   input: SaveLessonInput;
 }): Promise<boolean | null> {
+  const contract = safeAsync(() => import("@zoonk/core/saved-lessons/contract"));
+
   const response = await postFromBrowser({
     body: input,
     path: `/v1/goals/${encodeURIComponent(goalId)}/saved-lessons`,
@@ -26,11 +29,12 @@ async function saveLesson({
   }
 
   const json: unknown = await response.json().catch(() => null);
-  return saveLessonSchema.safeParse(json).data?.saved ?? null;
+  const { data: schemas } = await contract;
+  return schemas?.saveLessonSchema.safeParse(json).data?.saved ?? null;
 }
 
 /**
- * Any save can add or take away Saved lessons in the frame's places, even when they already list it:
+ * Any save can add or take away Your lessons in the frame's places, even when they already list it:
  * a read sent before this save, for a removal, may still be on its way.
  */
 export function saveLessonIn(goalId: string): SaveLesson {

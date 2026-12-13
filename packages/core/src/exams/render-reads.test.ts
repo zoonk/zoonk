@@ -1,12 +1,9 @@
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { describe, expect, it, vi } from "vitest";
-import { freezeClock } from "../_test-utils/frozen-clock";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { SESSION_NOW, sessionGoalFixture } from "../sessions/_test-utils/session-goal";
-import { scheduledMockSetup } from "./mocks/_test-utils/scheduled-mock";
-import { getMock } from "./mocks/get-mock";
+import { sessionGoalFixture } from "../sessions/_test-utils/session-goal";
 import { getMockOptions } from "./mocks/get-mock-options";
 import { getExamView } from "./view/get-exam-view";
 
@@ -24,16 +21,6 @@ describe("exam reads", () => {
 
     mockSession(user.id);
     const counts = await countDatabaseStatements(async () => read({ goalId: goal.id }));
-
-    expect(counts.writes).toBe(0);
-    expect(counts.result.status).toBe("ready");
-  });
-
-  it("reads an unstarted mock without writing", async () => {
-    freezeClock();
-    vi.setSystemTime(SESSION_NOW);
-    const { blockId } = await scheduledMockSetup();
-    const counts = await countDatabaseStatements(() => getMock(blockId));
 
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");

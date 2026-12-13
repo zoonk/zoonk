@@ -2,18 +2,13 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
-import { startOnce, waitForRunToken } from "../_shared/run-token";
+import { waitForRunToken } from "../_shared/run-token";
 import { preparePlacementItems } from "./placement-items";
-import {
-  getShortPlanPracticeToken,
-  shortPlanPracticeWorkflow,
-} from "./short-plan-practice-workflow";
 import { readPlacementExamWaitStep } from "./steps/exam-format-step";
 import {
   readPlacementPlanRunIdStep,
   recordPlacementPreparedStep,
 } from "./steps/goal-build-outcome-steps";
-import { readShortPlanPracticeStep } from "./steps/short-plan-practice-step";
 
 export type PlacementItemsInput = {
   analytics?: ContentAnalytics;
@@ -63,9 +58,8 @@ export async function placementItemsWorkflow(
     workflowRunId,
   });
 
-  const [practice] = await Promise.all([
-    readShortPlanPracticeStep(goalId),
-    recordPlacementPreparedStep({ failed, goalId, planRunId, written }),
+  await Promise.all([
+    recordPlacementPreparedStep({ goalId, planRunId }),
     failed > 0
       ? trackGenerationFailedStep({
           analytics,
@@ -74,14 +68,6 @@ export async function placementItemsWorkflow(
         })
       : null,
   ]);
-
-  if (practice) {
-    await startOnce(
-      shortPlanPracticeWorkflow,
-      [{ analytics, goalId, need: practice }],
-      getShortPlanPracticeToken(goalId),
-    );
-  }
 
   return { failed, status: "written", written };
 }

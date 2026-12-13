@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-it-a2-past-weather",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:42502937fae74befa7282cee975a2eff27ed7174e00c8ef1471e815b59a428b6
+size 164

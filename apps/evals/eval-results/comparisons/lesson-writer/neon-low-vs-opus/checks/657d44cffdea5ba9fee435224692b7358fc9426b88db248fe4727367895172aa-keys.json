@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-regra-de-tres-intermediate",
-  "costUsd": 0.069632,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[8]\",\"keyedAnswer\":\"4 horas; “Ignorar a mudança no número de máquinas” is classified as a mistake.\",\"kind\":\"factualError\",\"workedAnswer\":\"The default answer is correct: 3 × (320/120) × (2/4) = 4 hours. But both machine counts can be 4. In that case the machine factor is 4/4 = 1, so adjusting only for the piece count is correct. The feedback incorrectly says a change was ignored.\"}",
-    "{\"itemLocator\":\"screens[9]\",\"keyedAnswer\":\"5 horas; the feedback says the oven adjustment reduces the time.\",\"kind\":\"factualError\",\"workedAnswer\":\"The default answer is correct: 3 × (300/120) × (2/3) = 5 hours. But the ranges also allow a change from 4 ovens to 3. Then the oven factor is 4/3, which increases the bread-only estimate from 7.5 to 10 hours rather than reducing it. If the oven counts are equal, the bread-only estimate is already correct.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:c2e3511415486e242b7466cfd3ef8daaf88e48fbffbae8f6fb17bb92825c830c
+size 1101

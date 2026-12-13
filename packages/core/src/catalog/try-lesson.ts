@@ -8,7 +8,7 @@ type FirstChoiceScreen = Extract<PublicFirstScreen, { kind: "choice" }>;
 
 type TryLessonCandidate = { chapterTitle: string; lessonId: string; number: number };
 
-export type TryLessonPick = TryLessonCandidate & { minutes: number; screen: FirstChoiceScreen };
+export type TryLessonPick = TryLessonCandidate & { screen: FirstChoiceScreen };
 
 type OutlineChapter = { lessons: readonly { id: string }[]; title: string };
 
@@ -18,9 +18,7 @@ const CANDIDATES = 8;
  * A lesson that opens with a guess, else one that opens with a question, among the first lessons of
  * `chapters` in order. Each lesson's read is cached, so a page can look before it decides to show it.
  */
-export async function pickTryLesson(
-  chapters: readonly OutlineChapter[],
-): Promise<TryLessonPick | null> {
+async function pickTryLesson(chapters: readonly OutlineChapter[]): Promise<TryLessonPick | null> {
   const candidates = chapters
     .flatMap((chapter) =>
       chapter.lessons.map((lesson, index) => ({
@@ -36,9 +34,7 @@ export async function pickTryLesson(
       const lesson = await getPublicLibraryLesson({ lessonId: candidate.lessonId });
       const screen = lesson?.firstScreen;
 
-      return lesson && screen?.kind === "choice"
-        ? { ...candidate, minutes: lesson.estimatedMinutes, screen }
-        : null;
+      return lesson && screen?.kind === "choice" ? { ...candidate, screen } : null;
     }),
   );
 

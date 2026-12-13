@@ -5,7 +5,7 @@ import {
   buildsBoundedPath,
   getGraphCourseLevel,
 } from "./_utils/bounded-path";
-import { writesExamExtras } from "./_utils/skill-graph-extras";
+import { listsBlueprintTopics, writesExamExtras } from "./_utils/skill-graph-extras";
 import { hasWrittenOptions } from "./exam-outline";
 import { type SkillGraphParams } from "./skill-graph-calls";
 import template from "./skill-graph.prompt.md";
@@ -84,6 +84,7 @@ export function buildSkillGraphSystemPrompt({
       practitioner,
       product: Boolean(product),
       subjectStart: startsWithSubject({ ...shape, ownLevel }),
+      topics: listsBlueprintTopics({ examBlueprint, goalKind }),
       variety: Boolean(variety),
       writtenOptions: hasWrittenOptions(examBlueprint),
     },

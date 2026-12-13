@@ -1,10 +1,10 @@
 "use client";
 
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type BuddyChoice, BuddyPicker } from "../../buddies/buddy-picker";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
 const NEW_BUDDY_LOOK = { beltColor: "white" as const, energy: 50 };
@@ -13,7 +13,7 @@ export function BuddyStep({
   onAnswer,
   pending,
 }: {
-  onAnswer: (input: OnboardingAnswerInput) => void;
+  onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
 }) {
   const t = useExtracted();

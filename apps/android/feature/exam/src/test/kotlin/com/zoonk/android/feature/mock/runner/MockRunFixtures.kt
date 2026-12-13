@@ -68,9 +68,10 @@ internal fun currentSection(
     resume: Int = 0,
     changesLeft: Int? = null,
     changedItemIds: List<String> = emptyList(),
+    pace: String = "null",
 ): String {
     val changed = changedItemIds.joinToString(",") { "\"$it\"" }
-    return """{"changedItemIds":[$changed],"changesLeft":$changesLeft,"deadline":"$deadline","drafts":[$drafts],"kind":$kind,"plays":[],
+    return """{"changedItemIds":[$changed],"changesLeft":$changesLeft,"deadline":"$deadline","drafts":[$drafts],"kind":$kind,"pace":$pace,"plays":[],
         "questionTotal":$questionTotal,"questions":[$questions],"resume":$resume,"section":$section}"""
 }
 

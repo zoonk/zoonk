@@ -1,18 +1,3 @@
-
-      - MUST be in Brazilian Portuguese
-      - A term: the Selic rate, in depth
-      - s1 (Identificar o que é a Selic) is the opening skill and its name is the goal itself, but s3 and s11 build on it, so it needs a sentence that adds the role it plays for them (a reference rate that is both a target and an effective rate), never "saber o que é a Selic é essencial"
-      - s11 (Distinguir juros nominais e reais) is a Library skill another case uses for choosing between two government bonds: here its sentence is about the Selic, such as telling how high a Selic really is once inflation is taken out, never about choosing a bond
-      - s4, s7 and s14 have no later skills, and their names don't say how they answer the goal, so each needs a sentence
-      - s9 and s10: the Selic acts on inflation through credit and spending over time, with lags; a sentence saying a higher Selic lowers inflation right away or for sure overclaims
-      - No current rate, percentage or date in any sentence
-      - s16 is the outcome: reading a decision about the Selic and its likely effects
-      
-  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
-  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
-  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
-  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
-  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:ade29b44524d8cf2fa5a5c789f91a7144a7bf37723afb4f52d150d43c524bd3f
+size 1906

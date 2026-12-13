@@ -1,14 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for one nursing technician student, built from their own notebook
-      - Follows MATERIAL: the formulas as written (macrogotas: V ÷ (T × 3); microgotas: V ÷ T, with V in mL and T in hours), the notebook's example (600 mL in 8 h: 25 gotas/min and 75 microgotas/min), rounding to a whole number and checking against the prescription, and the teacher's memory aid; nothing contradicts them
-      - A check plans the trap of dividing by 3 for a microgotas set, or forgetting to for a macrogotas one, and a check uses a volume that doesn't divide evenly, rounded to a whole number as the notes say
-      - Every number in a brief is computed right
-      - The application is a prescription on a shift (volume, hours and which set) and asks for the drip rate
-      - No teaching picture, since the material has its own: a formula to explore or a small table comparing the two sets fits where one helps
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:4a005b9d109457a841cae1ecf58757f02992a23730821971b50be79c80a19a3b
+size 1421

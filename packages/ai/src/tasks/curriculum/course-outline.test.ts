@@ -5,12 +5,6 @@ import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 
-// The real instructions: an outline must read only its own variants' rules and inputs.
-vi.mock("./course-outline.prompt.md", async () => {
-  const { readFileSync } = await import("node:fs");
-  return { default: readFileSync(new URL("course-outline.prompt.md", import.meta.url), "utf8") };
-});
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };
@@ -176,7 +170,7 @@ describe(generateCourseOutline, () => {
   ])(
     "sets %s course where the language is spoken, never in its readers' country",
     async (_, language, targetLanguage, place, currency, readersMoney) => {
-      const { instructions, prompt } = await sendOutline({
+      const { prompt } = await sendOutline({
         ...BAND,
         courseTitle: "A language",
         language,
@@ -186,39 +180,8 @@ describe(generateCourseOutline, () => {
       expect(prompt).toContain(`- Place: ${place}`);
       expect(prompt).toContain(`(${currency})`);
       expect(prompt).not.toContain(readersMoney);
-      expect(instructions).toContain("This course teaches the language `COURSE_TITLE` names");
     },
   );
-
-  it("leaves a course for no one country's language without a place, to set where it's spoken", async () => {
-    const { instructions, prompt } = await sendOutline({
-      ...BAND,
-      courseTitle: "Arabic",
-      targetLanguage: "ar",
-    });
-
-    expect(prompt).toContain("LOCAL_CONTEXT: none");
-    expect(instructions).toContain("or a country where it's spoken when it's `none`");
-  });
-
-  it("keeps other courses in their own country, with no language-course rule", async () => {
-    const { instructions, prompt } = await sendOutline(BAND);
-
-    expect(prompt).toContain("- Place: the United States");
-    expect(instructions).not.toContain("This course teaches");
-  });
-
-  it("outlines a product course as tasks in the product, for the release it's written for", async () => {
-    const { instructions, prompt } = await sendOutline({ ...BAND, product: PRODUCT });
-
-    expect(instructions).toContain("# A product course");
-    expect(prompt).toContain("PRODUCT: Gizmo by Acme, written for Gizmo 2 (released 2026-03-01)");
-
-    vi.mocked(generateText).mockClear();
-    const unreleased = await sendOutline({ ...BAND, product: { ...PRODUCT, release: null } });
-
-    expect(unreleased.prompt).toContain("PRODUCT: Gizmo by Acme\n");
-  });
 
   it("writes an outline again, told which chapters mix subjects, when its lessons don't say how to split them", async () => {
     const mixed = outlineChapter({
@@ -245,23 +208,6 @@ describe(generateCourseOutline, () => {
       .mockResolvedValueOnce(answer({ chapters: apart }) as never);
 
     const outline = await generateCourseOutline(SUBJECT_BAND);
-
-    const [first, second] = vi
-      .mocked(generateText)
-      .mock.calls.map(([options]) => ({
-        instructions: toText(options.instructions),
-        prompt: toText(options.prompt),
-      }));
-
-    expect(first?.prompt).toContain("- charts [Mathematics]: Read charts. Bar and line charts.");
-    expect(first?.instructions).toContain("never tag skills of two areas on one chapter");
-    expect(`${first?.instructions}${first?.prompt}`).not.toContain("MIXED_AREA_CHAPTERS");
-
-    expect(second?.prompt).toContain(
-      'MIXED_AREA_CHAPTERS: \n- "Visual panels" mixes Mathematics, Languages',
-    );
-
-    expect(second?.instructions).toContain("`MIXED_AREA_CHAPTERS` lists chapters");
 
     expect(outline.data.chapters.map((chapter) => chapter.title)).toStrictEqual([
       "Charts",

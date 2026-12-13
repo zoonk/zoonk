@@ -1,7 +1,10 @@
 package com.zoonk.android.app
 
+import com.zoonk.android.data.ShownFailureReport
 import io.sentry.Breadcrumb
 import io.sentry.Hint
+import io.sentry.SentryEvent
+import io.sentry.SentryLevel
 import io.sentry.SentryOptions
 import io.sentry.SpanId
 import io.sentry.SpanStatus
@@ -54,6 +57,27 @@ class ErrorReportingTest {
         assertTrue(PropagationTargetsUtils.contain(targets, "https://api.zoonk.com/v1/me"))
         assertFalse(PropagationTargetsUtils.contain(targets, "https://api.zoonk.com.example.com/v1/me"))
         assertFalse(PropagationTargetsUtils.contain(targets, "https://files.example.com/a.png?from=https://api.zoonk.com/v1"))
+    }
+
+    @Test
+    fun aShownFailureIsOneWarningGroupedByKindAndScreenAsMainSendsIt() {
+        val captured = mutableListOf<SentryEvent>()
+        val report = shownFailureReporter(online = { true }, capture = { captured += it })
+
+        report(ShownFailureReport("a change that didn't save", "plan", 400, "VALIDATION_ERROR"))
+
+        val event = captured.single()
+        assertEquals("A learner was shown: a change that didn't save", event.message?.message)
+        assertEquals(SentryLevel.WARNING, event.level)
+        assertEquals(listOf("shown-failure", "a change that didn't save", "plan"), event.fingerprints)
+        assertEquals(mapOf("failure.route" to "/plan", "failure.status" to "400", "failure.code" to "VALIDATION_ERROR"), event.tags)
+    }
+
+    @Test
+    fun aShownFailureWhileOfflineSendsNothing() {
+        val captured = mutableListOf<SentryEvent>()
+        shownFailureReporter(online = { false }, capture = { captured += it })(ShownFailureReport("a change that didn't save", "plan"))
+        assertEquals(emptyList<SentryEvent>(), captured)
     }
 
     private fun sent(breadcrumb: Breadcrumb) =

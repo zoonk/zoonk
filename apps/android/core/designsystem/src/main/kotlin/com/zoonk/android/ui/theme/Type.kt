@@ -119,7 +119,7 @@ data class ZoonkTypography(
     val sectionTitle: TextStyle,
     /** `ListRowTrailing`, `PageSectionDetail`: data that lines up, in `onSurfaceVariant`. */
     val data: TextStyle,
-    /** `PageEyebrow`, uppercase (the `Eyebrow` composable writes it so), in `faint`. */
+    /** Main's `text-2xs font-mono`: `PageEyebrow`, uppercase (the `Eyebrow` composable writes it so), in `faint`, and a week day's letter. */
     val eyebrow: TextStyle,
     /** Matches web's `text-label` for catalog metadata and panel labels outside Material controls. */
     val label: TextStyle,
@@ -158,7 +158,7 @@ internal val ZoonkTypeRoles =
             lead = bodyLarge.role(17f, 400, 26f, -0.01f),
             lessonText = bodyLarge.role(18f, 400, 29.25f),
             context = bodyLarge.role(16f, 400, 26f),
-            question = titleMedium.role(19f, 560, 25.65f, -0.02f).balanced(),
+            question = titleMedium.role(20f, 560, 27f, -0.02f).balanced(),
             sheetTitle = titleMedium.role(18f, 600, 22.5f).balanced(),
             sheetText = bodyLarge.role(15f, 400, 22.5f),
             compact = bodyMedium.role(13f, 400, 18f),

@@ -46,7 +46,7 @@ class AllowanceReadsTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val api = CountingApi(mapOf(ALLOWANCE to ALLOWANCE_BODY))
+    private val api = CountingApi(mapOf(ALLOWANCE to ALLOWANCE_BODY, MATERIAL to """{"revision":null,"sources":[]}"""))
 
     @After
     fun stop() = api.close()
@@ -85,7 +85,7 @@ class AllowanceReadsTest {
                 }
             }
         }
-        rule.waitFor { api.requests(ALLOWANCE) == 1 }
+        rule.waitFor { api.requests(ALLOWANCE) == 1 && api.requests(MATERIAL) == 1 }
         rule.waitForIdle()
         rule.runOnIdle { subscriptionPage = true }
         rule.settle(subscriptions.allowance)
@@ -94,6 +94,7 @@ class AllowanceReadsTest {
     }
 
     private companion object {
+        const val MATERIAL = "/onboarding/material"
         const val ALLOWANCE = "/me/allowance"
         const val ALLOWANCE_BODY =
             """{"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,"resets":{"day":"2026-10-29T00:00:00Z"},"items":[]}"""

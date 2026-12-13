@@ -1,10 +1,35 @@
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { runDeferredWork } from "../_test-utils/deferred-work";
+import { mockAdminSession } from "../_test-utils/mock-session";
+import { withApproval } from "../_test-utils/staff-approval";
+import { renameCourseForAdmin } from "../courses/rename-course";
 import { attachChapterToCourse } from "../library/chapters/attach-course-chapter";
 import { claimLibraryGeneration } from "../library/claims/generation-claim";
+import { pullLessonForFix } from "../library/quality/pull-lesson-for-fix";
+import { revalidateCacheTags } from "./revalidate-cache-tags";
 import { collectCourseContentTags, notifyCourseContent } from "./revalidate-course-content";
+import {
+  COURSE_LIST_CACHE_TAG,
+  getCourseCacheTag,
+  getCourseRouteCacheTag,
+  getExamBlueprintCacheTag,
+  getLibraryLessonCacheTag,
+  getWarmUpCacheTag,
+} from "./tags";
+
+function sentTags(fetch: ReturnType<typeof vi.fn>): unknown[] {
+  return fetch.mock.calls.map((call): unknown => {
+    const init: RequestInit = call[1];
+    return typeof init.body === "string" ? JSON.parse(init.body) : null;
+  });
+}
 
 describe("course cache notifications", () => {
   afterEach(() => {
@@ -14,11 +39,12 @@ describe("course cache notifications", () => {
     vi.useRealTimers();
   });
 
-  it("awaits Main's course invalidation after a direct API outline write", async () => {
+  it("tells Main about a direct API outline write once the response is sent", async () => {
     vi.stubEnv("ZOONK_APP", "api");
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");
     const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetch);
+    const flush = runDeferredWork();
     const [course, chapter] = await Promise.all([courseFixture(), libraryChapterFixture()]);
 
     await attachChapterToCourse({
@@ -28,6 +54,10 @@ describe("course cache notifications", () => {
       position: 0,
     });
 
+    expect(fetch).not.toHaveBeenCalled();
+
+    await flush();
+
     expect(fetch).toHaveBeenCalledWith(
       expect.any(URL),
       expect.objectContaining({
@@ -36,6 +66,76 @@ describe("course cache notifications", () => {
         method: "POST",
       }),
     );
+  });
+
+  it("tells Main about a course Admin renamed, once the new title is saved", async () => {
+    vi.stubEnv("ZOONK_APP", "admin");
+    vi.stubEnv("APP_CACHE_SECRET", "test-secret");
+
+    const [organization, admin] = await Promise.all([
+      organizationFixture({ kind: "brand" }),
+      userFixture({ role: "admin" }),
+    ]);
+
+    const course = await courseFixture({ isPublished: true, organizationId: organization.id });
+    const titles: string[] = [];
+
+    const fetch = vi.fn().mockImplementation(async () => {
+      const stored = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+      titles.push(stored.title);
+      return new Response(null, { status: 200 });
+    });
+
+    mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
+    vi.stubGlobal("fetch", fetch);
+    const flush = runDeferredWork();
+
+    await expect(
+      withApproval(key, (approval) =>
+        renameCourseForAdmin({ approval, courseId: course.id, slug: "renamed", title: "Renamed" }),
+      ),
+    ).resolves.toMatchObject({ status: "renamed" });
+
+    await flush();
+
+    expect(titles).toStrictEqual(["Renamed"]);
+
+    expect(sentTags(fetch)).toStrictEqual([
+      {
+        tags: [
+          getCourseCacheTag(course.id),
+          COURSE_LIST_CACHE_TAG,
+          getCourseRouteCacheTag({ brandSlug: organization.slug, courseSlug: course.slug }),
+          getCourseRouteCacheTag({ brandSlug: organization.slug, courseSlug: "renamed" }),
+        ],
+      },
+    ]);
+  });
+
+  it("pulls a lesson for its fix while Main is unreachable, and tries the notice afterwards", async () => {
+    vi.stubEnv("ZOONK_APP", "api");
+    vi.stubEnv("APP_CACHE_SECRET", "test-secret");
+    const fetch = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    vi.stubGlobal("fetch", fetch);
+    const flush = runDeferredWork();
+    const lesson = await libraryLessonFixture({ contentStatus: "completed" });
+
+    await expect(pullLessonForFix(lesson.id)).resolves.toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+
+    await expect(flush()).rejects.toThrow("fetch failed");
+    expect(sentTags(fetch)).toStrictEqual([{ tags: [getLibraryLessonCacheTag(lesson.id)] }]);
+
+    await expect(pullLessonForFix(lesson.id)).resolves.toBe(false);
+  });
+
+  it.each([
+    getLibraryLessonCacheTag("lesson"),
+    getExamBlueprintCacheTag("blueprint"),
+    getWarmUpCacheTag("warm-up"),
+  ])("refuses to expire %s in only the writing app's cache", (tag) => {
+    expect(() => revalidateCacheTags(["goals:learner", tag])).toThrow("revalidateCourseContent");
   });
 
   it.each(["main"])("does not send from %s", async (app) => {

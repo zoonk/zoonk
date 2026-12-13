@@ -54,6 +54,7 @@ import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.isOnBookPage
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -126,7 +127,7 @@ fun Stage(
                 BookStage(fold, room, center, content)
                 return@CompositionLocalProvider
             }
-            val margin = if (center) 24.dp else TASK_MARGIN
+            val margin = if (center) 24.dp else pageMargin()
             Column(
                 Modifier
                     .fillMaxSize()
@@ -158,6 +159,15 @@ fun Stage(
             }
         }
     }
+}
+
+/** The stage's pieces, from their start edge, in a page that scrolls itself: a finished goal's Today. */
+@Composable
+fun PageStage(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    CompositionLocalProvider(LocalStageAlign provides StageAlign.Start) { Column(modifier, content = content) }
 }
 
 /**

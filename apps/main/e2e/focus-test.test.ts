@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
+import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -40,7 +41,6 @@ async function mapExamGoal({
   );
 
   const plan = await planFixture({
-    coveredShare: null,
     goalId,
     graph: {
       phases: [{ milestone: null, name: "Foundations" }],
@@ -168,7 +168,7 @@ async function loadSaved({ goalId, userId }: { goalId: string; userId: string })
 }
 
 test.describe("An exam's Focus test in onboarding", () => {
-  test("counts an answer once on a bad connection, picks up after a reload and leads to the daily time", async ({
+  test("counts an answer once on a bad connection, picks up after a reload and leads to the plan", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -189,11 +189,17 @@ test.describe("An exam's Focus test in onboarding", () => {
     await expect(question(page, 2)).toBeVisible();
     await expect(page.getByRole("alert").filter({ hasText: "didn't go through" })).toBeHidden();
 
-    await page.reload();
+    const release = await holdScripts(page);
+    await page.reload({ waitUntil: "domcontentloaded" });
 
     await expect(question(page, 2)).toBeVisible();
 
-    await page.getByRole("radio", { name: "Right answer" }).click();
+    const answer = page.getByRole("radio", { name: "Right answer" });
+    await answer.click();
+    await release();
+
+    await expect(answer).toBeChecked();
+
     await page.getByRole("button", { exact: true, name: "Confirm" }).click();
 
     await expect(question(page, 3)).toBeVisible();
@@ -202,7 +208,7 @@ test.describe("An exam's Focus test in onboarding", () => {
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(
-      page.getByRole("heading", { name: "How much time can you study each day?" }),
+      page.getByRole("heading", { level: 1, name: "Choosing your first lessons" }),
     ).toBeVisible();
 
     const saved = await loadSaved({ goalId: goal.id, userId: noProgressUser.id });
@@ -283,7 +289,10 @@ test("a skip that doesn't save says so on the wait for questions, and the same b
   await allowCompletion();
   await skip.click();
 
+  // The skip saved, so onboarding goes on to the plan, whose setup run is the one that failed.
   await expect(
-    page.getByRole("heading", { name: "How much time can you study each day?" }),
+    page.getByRole("heading", { level: 1, name: "Building your plan stopped" }),
   ).toBeVisible();
+
+  await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();
 });

@@ -1,7 +1,5 @@
 "use client";
 
-import { type DragEndEvent } from "@dnd-kit/core";
-import { arrayMove } from "@dnd-kit/sortable";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { useRef, useState } from "react";
 import { useWebHaptics } from "web-haptics/react";
@@ -144,21 +142,14 @@ export function ArrangeWordsInteraction({
     syncSelectedAnswer(next);
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
+  const handleMove = ({ from, to }: { from: number; to: number }) => {
+    const moved = placedWords[from];
 
-    if (!over || active.id === over.id) {
+    if (!moved) {
       return;
     }
 
-    const oldIndex = placedWords.findIndex((pw) => pw.id === String(active.id));
-    const newIndex = placedWords.findIndex((pw) => pw.id === String(over.id));
-
-    if (oldIndex === -1 || newIndex === -1) {
-      return;
-    }
-
-    const reordered = arrayMove(placedWords, oldIndex, newIndex);
+    const reordered = placedWords.toSpliced(from, 1).toSpliced(to, 0, moved);
     setPlacedWords(reordered);
     syncSelectedAnswer(reordered);
   };
@@ -169,9 +160,9 @@ export function ArrangeWordsInteraction({
 
       <ArrangeWordsAnswerArea
         correctWords={correctWords}
-        onDragEnd={handleDragEnd}
-        onDragStart={() => void trigger("selection")}
         isLocked={isLocked}
+        onDragStart={() => void trigger("selection")}
+        onMove={handleMove}
         onRemove={handleRemove}
         placedWords={placedWords}
         result={result}

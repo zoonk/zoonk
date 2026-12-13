@@ -6,7 +6,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { getCatalogCourseNextLesson } from "../next-lesson";
 import { getCatalogCourseProgress } from "../progress";
 import { listFinishedLessonIds, loadViewerFinishedLessons } from "./finished-lessons";
 
@@ -68,13 +67,6 @@ describe("bounded catalog completion ledger", () => {
     await expect(getCatalogCourseProgress({ courseId: catalog.course.id })).resolves.toStrictEqual({
       chapters: [{ chapterId: catalog.chapters[0]!.id, completedLessons: 2, totalLessons: 3 }],
       percentComplete: 67,
-    });
-
-    await expect(
-      getCatalogCourseNextLesson({ courseId: catalog.course.id }),
-    ).resolves.toMatchObject({
-      status: "ready",
-      target: { hasStarted: true, lessonId: unfinished!.id },
     });
   });
 

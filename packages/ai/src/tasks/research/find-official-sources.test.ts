@@ -71,6 +71,16 @@ async function searchReadingPage({
   });
 }
 
+/** The fields the last search's answer schema asks for. */
+async function sentFields(): Promise<string[]> {
+  const call = vi.mocked(generateText).mock.calls.at(-1)?.[0];
+  const output = call?.output as { responseFormat: PromiseLike<{ schema?: unknown }> } | undefined;
+  const format = await output?.responseFormat;
+  const schema = format?.schema as { properties?: object } | undefined;
+
+  return Object.keys(schema?.properties ?? {});
+}
+
 function readPlan(userPrompt: string): unknown {
   return JSON.parse(userPrompt.slice(userPrompt.indexOf("PLAN:\n") + "PLAN:\n".length));
 }
@@ -111,6 +121,70 @@ describe(findOfficialSources, () => {
     });
   });
 
+  it("asks only an exam's search for the board that runs it", async () => {
+    const plan = {
+      country: "ZZ",
+      name: "Dietary Guidelines for Americans",
+      officialDomains: [],
+      queries: ["Dietary Guidelines for Americans USDA"],
+    };
+
+    const upload = await findOfficialSources({ plan, readPage });
+
+    await expect(sentFields()).resolves.not.toContain("board");
+    expect(upload.data.board).toBeNull();
+
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({ board: " Cebraspe ", documents: [], officialFound: false }),
+    );
+
+    const exam = await findOfficialSources({ plan, readPage, topic: "exam" });
+
+    await expect(sentFields()).resolves.toContain("board");
+    expect(exam.data.board).toBe("Cebraspe");
+  });
+
+  it("keeps a guideline's edition when its title doesn't name it, so two editions never read alike", async () => {
+    const guideline = {
+      documentType: "documentation",
+      kind: "official",
+      publisher: "ESHRE",
+      reason: "Current guideline",
+      url: "https://www.eshre.eu/guidelines/rpl.pdf",
+    };
+
+    vi.mocked(generateText).mockResolvedValue({
+      ...createGenerateTextResult({
+        documents: [
+          { ...guideline, edition: "Update 2022", title: "Recurrent pregnancy loss" },
+          {
+            ...guideline,
+            edition: "Update 2022",
+            title: "Recurrent pregnancy loss: an update in 2022",
+          },
+        ],
+        officialFound: true,
+      }),
+      sources: [{ url: "https://www.eshre.eu/" }],
+    } as never);
+
+    const { data } = await findOfficialSources({
+      plan: {
+        country: "ZZ",
+        name: "ESHRE: Recurrent pregnancy loss",
+        officialDomains: ["eshre.eu"],
+        queries: ["ESHRE recurrent pregnancy loss guideline"],
+      },
+      readPage,
+      topic: "guideline",
+    });
+
+    expect(data.documents.map(({ edition, title }) => ({ edition, title }))).toStrictEqual([
+      { edition: "Update 2022", title: "Recurrent pregnancy loss" },
+      { edition: null, title: "Recurrent pregnancy loss: an update in 2022" },
+    ]);
+  });
+
   it("asks for copies on other sites of the documents that couldn't be downloaded", async () => {
     const plan = {
       country: "BR",
@@ -123,9 +197,7 @@ describe(findOfficialSources, () => {
     const search = await findOfficialSources({ plan, readPage, topic: "exam" });
     const copies = await findOfficialSources({ plan, readPage, topic: "exam", unreadable });
 
-    expect(search.systemPrompt).toBe("Find the documents.\n");
     expect(search.userPrompt).not.toContain("UNREADABLE");
-    expect(copies.systemPrompt).toBe("Find the documents.\nFind copies on other sites.\n");
 
     expect(copies.userPrompt).toContain(
       "UNREADABLE:\n- https://documento.vunesp.com.br/edital.pdf",

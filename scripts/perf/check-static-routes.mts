@@ -10,6 +10,7 @@ import {
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { htmlMarkers } from "./html-markers.mts";
 import { getCatalogPlaceholderMatcher, getNavigationRoutes } from "./navigation-routes.mts";
+import { PAGE_SHARE_CARDS, getPageShareCardPaths } from "./page-share-cards.mts";
 import { type PageMeta, getRedirectProblems, hasSetCookie } from "./redirect-artifacts.mts";
 
 type Prerender = {
@@ -42,6 +43,7 @@ const METADATA_SOURCES = [
   "/sitemaps/library-chapters/sitemap/[__metadata_id__]",
   "/sitemaps/library-lessons/sitemap/[__metadata_id__]",
   "/[lang]/share-card",
+  PAGE_SHARE_CARDS,
 ];
 
 const { values } = parseArgs({
@@ -203,6 +205,10 @@ function isSitemapResource(resource: string | undefined): resource is SitemapRes
  * and each page of a sitemap.
  */
 function expectedPaths(source: string): string[] {
+  if (source === PAGE_SHARE_CARDS) {
+    return getPageShareCardPaths();
+  }
+
   const resource = SITEMAP_SOURCE.exec(source)?.groups?.resource;
 
   if (isSitemapResource(resource)) {

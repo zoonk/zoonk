@@ -1,8 +1,7 @@
 import "server-only";
 import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { loadMistakeReplays } from "../mistake-replay";
@@ -57,7 +56,7 @@ export async function addUncheckedBlockMistakes(
   { blockId, mistakeIds, userId }: { blockId: string; mistakeIds: string[]; userId: string },
 ): Promise<boolean> {
   const block = await tx.studySessionBlock.findFirst({
-    where: { id: blockId, session: { userId }, status: { in: ["active", "pending"] } },
+    where: { id: blockId, session: { userId }, status: "active" },
   });
 
   const payload = block ? readBlockPayload(block) : null;

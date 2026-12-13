@@ -64,7 +64,7 @@ export const studyReminderPaths = {
   "/me/study-reminder/offer": {
     post: {
       description:
-        "Send it as the offer (`reminderOffer` in the session's summary) is shown. A learner's offer is claimed once: `claimed` is true only for the call that claimed it.",
+        "A learner's offer is claimed once: `claimed` is true only for the call that claimed it.",
       operationId: "claimCurrentUserStudyReminderOffer",
       requestBody: {
         content: { "application/json": { schema: studyReminderOfferClaimSchema } },

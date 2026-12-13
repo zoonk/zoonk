@@ -5,7 +5,7 @@ import { createContext, use } from "react";
 
 export type WeeklyRecapView = Extract<WeeklyRecapResult, { status: "ready" }>["recap"];
 
-export type LogbookHrefs = { close: string; start: string };
+export type LogbookHrefs = { close: string; collection: string; start: string };
 
 type LogbookValue = { hrefs: LogbookHrefs; learnerName: string | null; recap: WeeklyRecapView };
 

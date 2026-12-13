@@ -47,7 +47,7 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
 
   expect(initial).toMatchObject({
     focusTest: {
-      offer: { minutes: 6, questions: 6 },
+      offer: { minutes: 3, questions: 6 },
       sitting: null,
       subjects: [{ asked: 0 }, { asked: 0 }],
     },
@@ -83,7 +83,7 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
     schema: placementResponseSchema,
   });
 
-  expect(resumed.focusTest?.sitting).toMatchObject({ answered: 1, minutes: 5, questions: 6 });
+  expect(resumed.focusTest?.sitting).toMatchObject({ answered: 1, minutes: 3, questions: 6 });
 
   const completion = await readBody({
     response: await api.post(`${path}/completion`, { data: {} }),
@@ -116,12 +116,12 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
 
   expect(continued.focusTest?.sitting).toMatchObject({ answered: 0 });
 
-  const paused = await readBody({
-    response: await api.patch(path, { data: { sessionQuestions: "paused" } }),
+  const dismissed = await readBody({
+    response: await api.patch(path, { data: { suggestion: "dismissed" } }),
     schema: focusTestSummarySchema,
   });
 
-  expect(paused.sessionQuestions).toBe("paused");
+  expect(dismissed.sitting).toMatchObject({ answered: 0 });
 
   const [empty, basics] = await Promise.all([
     api.patch(path, { data: {} }),

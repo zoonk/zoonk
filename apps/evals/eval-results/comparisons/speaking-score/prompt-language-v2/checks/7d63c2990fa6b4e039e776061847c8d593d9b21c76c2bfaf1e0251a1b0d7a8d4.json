@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-es-dele-b2-proposals-at-level",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 7,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1babf11e6841df400250539e17c1be2814a3fe48a93ee632ab93bfd631cb7de5
+size 211

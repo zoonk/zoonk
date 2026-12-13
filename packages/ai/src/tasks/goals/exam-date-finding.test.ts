@@ -16,6 +16,7 @@ describe(toExamDateFinding, () => {
             { date: "2027-01-24", label: " Prova discursiva " },
             { date: "2027-01-17", label: "Prova objetiva" },
           ],
+          oneDatePerCandidate: false,
           sourceTitle: "Edital nº 1",
           sourceUrl: NOTICE,
           status: "official",
@@ -27,6 +28,7 @@ describe(toExamDateFinding, () => {
         { date: "2027-01-17", label: "Prova objetiva" },
         { date: "2027-01-24", label: "Prova discursiva" },
       ],
+      oneDatePerCandidate: false,
       source: { title: "Edital nº 1", url: NOTICE },
       status: "official",
     });
@@ -41,6 +43,7 @@ describe(toExamDateFinding, () => {
             { date: "2026-09-27", label: "Last year's test" },
             { date: "January 2027", label: "Test" },
           ],
+          oneDatePerCandidate: false,
           sourceTitle: "Edital",
           sourceUrl: NOTICE,
           status: "official",
@@ -56,6 +59,7 @@ describe(toExamDateFinding, () => {
         isSearched: searched,
         raw: {
           dates: [{ date: "2027-01-17", label: "Prova" }],
+          oneDatePerCandidate: false,
           sourceTitle: "Invented",
           sourceUrl: "https://example.com/edital.pdf",
           status: "official",
@@ -71,6 +75,7 @@ describe(toExamDateFinding, () => {
         isSearched: searched,
         raw: {
           dates: [{ date: "2027-03-01", label: "Expected" }],
+          oneDatePerCandidate: false,
           sourceTitle: null,
           sourceUrl: null,
           status: "notPublished",

@@ -1,10 +1,11 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
 import { EXPLANATION_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
+import { getImageScope } from "@zoonk/core/library/lessons/image-scope";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";
+import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
-import { getImageScope } from "../_shared/image-scope";
 import { repeatUntil } from "../_shared/repeat-until";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
@@ -12,24 +13,28 @@ import { setUpPlan } from "../goals/plan-setup";
 import { listPlanSetupTasksStep } from "../goals/steps/goal-plan-steps";
 import { recordGoalRunStep } from "../goals/steps/record-goal-run-step";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
+import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { explainProgressStep } from "./steps/explain-progress-step";
 import {
   type QuestionSkill,
   classifyQuestionStep,
+  declineQuestionStep,
   findExplanationGoFurtherStep,
   findGoFurtherCourseStep,
+  isUnsafeQuestionStep,
   linkExplanationToGoalStep,
   linkGoFurtherCourseStep,
   loadExplainGoalStep,
   resolveQuestionSkillStep,
   saveExplanationStep,
+  startGroundedExplanationStep,
   writeExplanationStep,
 } from "./steps/explain-steps";
 
 export type ExplainQuestionResult = {
   goalId: string;
   lessonId: string | null;
-  status: "failed" | "missing" | "ready" | "reused";
+  status: "declined" | "failed" | "missing" | "ready" | "reused";
 };
 
 const MAX_WRITES = 2;
@@ -115,6 +120,7 @@ async function completeGoFurther({
   lessonId: string;
   writing: ReturnType<typeof writeChecked>;
 }): Promise<void> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- This draft only finds a course to go further: the reused explanation already answered the learner.
   const written = await writing.catch(() => null);
 
   if (!written || written.problems.length > 0) {
@@ -128,6 +134,15 @@ async function completeGoFurther({
   });
 
   await linkGoFurther({ course, goal, lessonId });
+}
+
+async function decline(goalId: string): Promise<Answer> {
+  await declineQuestionStep(goalId);
+  return { result: { goalId, lessonId: null, status: "declined" } };
+}
+
+function getFailureReason(result: ExplainQuestionResult) {
+  return result.status === "declined" ? "declined" : "contentValidationFailed";
 }
 
 function hasSucceeded(result: ExplainQuestionResult): boolean {
@@ -146,7 +161,7 @@ async function finish(result: ExplainQuestionResult): Promise<void> {
         }
       : {
           entityId: result.goalId,
-          reason: "contentValidationFailed",
+          reason: getFailureReason(result),
           status: "error",
           step: WORKFLOW_ERROR_STEP,
         },
@@ -155,6 +170,45 @@ async function finish(result: ExplainQuestionResult): Promise<void> {
 }
 
 type Answer = { goFurther?: () => Promise<void>; result: ExplainQuestionResult };
+
+/**
+ * A question about the learner's own page: written from what the page says and kept private, with
+ * no search for anyone's explanation and nothing public made from it, such as a course to go further.
+ */
+async function answerFromMaterial({
+  context,
+  goal,
+}: {
+  context: Omit<WriteContext, "goal" | "ownerId">;
+  goal: WriteContext["goal"];
+}): Promise<Answer> {
+  const [unsafe] = await Promise.all([
+    isUnsafeQuestionStep({ goal }),
+    waitForMaterialReading({ kind: "sources", sourceIds: goal.sourceIds }),
+  ]);
+
+  if (unsafe) {
+    return decline(goal.id);
+  }
+
+  const ownerId = goal.userId;
+  const skill = await startGroundedExplanationStep({ goal });
+  const written = await writeChecked({ ...context, goal, ownerId });
+
+  if (written.problems.length > 0) {
+    await trackGenerationFailedStep({
+      analytics: context.analytics,
+      contentKind: "explanation",
+      task: "explain-question",
+    });
+
+    return { result: { goalId: goal.id, lessonId: null, status: "failed" } };
+  }
+
+  const saved = await saveAndDraw({ ...context, goal, ownerId, skill, written });
+
+  return { result: { goalId: goal.id, lessonId: saved.lessonId, status: "ready" } };
+}
 
 async function answer({
   goalId,
@@ -173,13 +227,32 @@ async function answer({
     return { result: { goalId, lessonId: null, status: goal ? "ready" : "missing" } };
   }
 
+  if (goal.declined) {
+    return { result: { goalId, lessonId: null, status: "declined" } };
+  }
+
   const context = { analytics: { distinctId: goal.userId, goalId, platform }, workflowRunId };
-  const ownerId = (await classifyQuestionStep({ goal })) ? null : goal.userId;
+
+  if (goal.sourceIds.length > 0) {
+    return answerFromMaterial({ context, goal });
+  }
+
+  const [isGeneral, unsafe] = await Promise.all([
+    classifyQuestionStep({ goal }),
+    isUnsafeQuestionStep({ goal }),
+  ]);
+
+  if (unsafe) {
+    return decline(goalId);
+  }
+
+  const ownerId = isGeneral ? null : goal.userId;
 
   // Written while the identity search runs: discarding a fast model's draft when an earlier
   // explanation is reused costs less than the wait.
   const writing = writeChecked({ ...context, goal, ownerId });
   // A write that fails before it's awaited would otherwise crash the run as an unhandled rejection.
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Its failure is handled where the write is awaited.
   void writing.catch(() => null);
 
   const skill = await resolveQuestionSkillStep({ ...context, goal, ownerId });
@@ -264,6 +337,14 @@ export async function explainQuestionWorkflow({
   await finish(result);
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
   await goFurther?.();
+
+  if (result.status === "missing") {
+    throw new ExpectedRunFailureError("The question's goal no longer exists");
+  }
+
+  if (result.status === "declined") {
+    throw new ExpectedRunFailureError("The question is too harmful to explain");
+  }
 
   if (!hasSucceeded(result)) {
     throw new StreamedRunFailureError(`No explanation: ${result.status}`);

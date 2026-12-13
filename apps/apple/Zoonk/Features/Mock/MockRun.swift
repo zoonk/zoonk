@@ -382,11 +382,13 @@ final class MockRun {
     // Answers are saved first, then the step.
     let refusals = queue.refusals
     let result: MutationResult<MockStepOutcome?>? = await within(timeout) {
-      [queue, store] in
+      [queue, store, domains = kind.invalidating] in
       queue.retryNow()
       await queue.idle()
       guard !Task.isCancelled, queue.refusals == refusals else { return .failed(.unavailable) }
-      return await store.write { api, token in try await request(api, token, blockId) }
+      return await store.write(invalidating: domains) { api, token in
+        try await request(api, token, blockId)
+      }
     }
 
     slowTask.cancel()
@@ -474,6 +476,15 @@ final class MockRun {
     }
   }
 
+  /// A question's time so far: what its draft saved, and the current visit while it's on screen.
+  func timeOnQuestion(_ itemId: String, at instant: ContinuousClock.Instant = .now) -> Duration {
+    let saved = Duration.milliseconds(drafts[itemId]?.durationMs ?? 0)
+
+    guard let shown, shown.itemId == itemId else { return saved }
+
+    return saved + max(.zero, instant - shown.at)
+  }
+
   private func withTimeSpent(_ itemId: String) -> MockDraft {
     var draft = drafts[itemId] ?? .empty(itemId)
     let instant = ContinuousClock.now
@@ -519,5 +530,17 @@ func within<Value: Sendable>(
     let first = await group.next() ?? nil
     group.cancelAll()
     return first
+  }
+}
+
+extension MockRun.Step {
+  /// A graded mock (its last section handed in, finished, or its break ending on a mock out of
+  /// time) completes its block in the day's session, moves progress and the learner model, and
+  /// earns the Goggles glasses the first time, as Android's `FINISHING`.
+  fileprivate var invalidating: Set<DataDomain> {
+    switch self {
+    case .submit, .finish, .endBreak: [.goals, .learnerModel, .userProgress, .userSession]
+    case .startSpeaking: []
+    }
   }
 }

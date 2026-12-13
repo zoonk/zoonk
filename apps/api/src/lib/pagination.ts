@@ -13,6 +13,7 @@ export function decodeCursor(cursor: string): number | null {
     const result = cursorPayloadSchema.safeParse(json);
 
     return result.success ? result.data.offset : null;
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A cursor the client mangled reads as invalid, which the caller answers as the request's error.
   } catch {
     return null;
   }

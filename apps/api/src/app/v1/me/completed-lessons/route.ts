@@ -27,4 +27,4 @@ async function listCompletedLessons(request: Request) {
   });
 }
 
-export const GET = withApiErrorBoundary(listCompletedLessons);
+export const GET = withApiErrorBoundary("/v1/me/completed-lessons", listCompletedLessons);

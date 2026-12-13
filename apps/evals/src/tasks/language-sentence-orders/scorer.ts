@@ -7,7 +7,6 @@ import {
 } from "@zoonk/core/library/language/sentence-orders";
 import { normalizeArrangeWord } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { SENTENCE_ORDERS_SCORE_CATEGORIES } from "./score-categories";
 import { type SentenceOrdersExpected, type SentenceOrdersInput } from "./test-cases";
 
 /** What the pipeline saves for each sentence, with the candidates its review read. */
@@ -174,12 +173,13 @@ export const checkLanguageSentenceOrders: TaskCodeChecks<SentenceOrdersExpected>
   });
 
 export const scoreLanguageSentenceOrders: TaskScorer<SentenceOrdersExpected> = ({
+  criteria,
   output,
   testCase,
 }) =>
   scoreWithCodeChecks({
     check: (value) => checkLanguageSentenceOrders({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: SENTENCE_ORDERS_SCORE_CATEGORIES,
     testCase,
   });

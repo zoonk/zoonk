@@ -67,7 +67,9 @@ describe(challengeQuestionsWorkflow, () => {
     const { empty, goal, held } = await challengeSkills();
 
     vi.mocked(generatePlacementItems).mockResolvedValue(
-      taskResult({ skills: [{ quick: [writtenItem([3, 4]), writtenItem([5, 6])], taps: [] }] }),
+      taskResult({
+        skills: [{ quick: [writtenItem([3, 4]), writtenItem([5, 6])], requests: [], taps: [] }],
+      }),
     );
 
     await expect(

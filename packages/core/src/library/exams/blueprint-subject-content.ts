@@ -35,6 +35,7 @@ export function toSubject({
       : keptOr({ gap: null, id: `${id}.choiceGroup`, kept, value: item.choiceGroup });
 
   const partOf = keptOr({ gap: null, id: `${id}.partOf`, kept, value: item.partOf });
+  const onlyFor = kept.has(`${id}.onlyFor`) ? item.onlyFor : [];
   const group = item.group && groups.has(item.group) ? item.group : null;
 
   const otherGroups = group
@@ -52,6 +53,7 @@ export function toSubject({
     citation: found,
     group,
     name: item.name,
+    ...(onlyFor.length > 0 && { onlyFor }),
     ...(otherGroups.length > 0 && { otherGroups }),
     ...(partOf && { partOf }),
     questions: keptOr({ gap: null, id: `${id}.questions`, kept, value: item.questions }),

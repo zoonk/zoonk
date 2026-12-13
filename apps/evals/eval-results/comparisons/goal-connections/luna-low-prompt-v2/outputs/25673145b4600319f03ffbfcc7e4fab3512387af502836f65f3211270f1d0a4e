@@ -1,1 +1,3 @@
-{"goal":"Eine Mieterhöhung auf Rechtmäßigkeit prüfen","language":"de","skills":[{"description":"Den Mietspiegel und vergleichbare Wohnungen nutzen, um die ortsübliche Vergleichsmiete einzuschätzen.","key":"s1","name":"Die ortsübliche Vergleichsmiete bestimmen","neededBy":["s3"],"outcome":false},{"description":"Prüfen, ob eine Mieterhöhung in Textform begründet ist und die gesetzlichen Fristen einhält.","key":"s2","name":"Form und Fristen einer Mieterhöhung prüfen","neededBy":["s3"],"outcome":false},{"description":"Vergleichsmiete, Kappungsgrenze, Form und Fristen zusammenführen, um eine Erhöhung zu beurteilen.","key":"s3","name":"Eine Mieterhöhung insgesamt beurteilen","neededBy":[],"outcome":true}]}
+version https://git-lfs.github.com/spec/v1
+oid sha256:25673145b4600319f03ffbfcc7e4fab3512387af502836f65f3211270f1d0a4e
+size 725

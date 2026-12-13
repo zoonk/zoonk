@@ -8,7 +8,7 @@ import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { formatLocalContext } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { type ChallengeVisual, writtenChallengeVisualSchema } from "../visuals/visual-schema";
+import { type ChallengeVisual, writtenChallengeVisualOf } from "../visuals/visual-schema";
 import { CHALLENGE_MODELS } from "./challenge-models";
 import promptTemplate from "./challenge-plan.prompt.md";
 import { type ChallengeCaseParams, challengeCaseSchema } from "./challenge-schema";
@@ -29,44 +29,50 @@ const planChoiceSchema = z.object({
   next: z.string(),
 });
 
-const jobPlanSchema = z.object({
-  title,
-  setting,
-  mission,
-  deadline: z.string(),
-  team,
-  skills,
-  meters,
-  facts: z.array(
-    z.object({ id: z.string(), fact: z.string(), derivation: z.string(), known: knownSchema }),
-  ),
-  visuals: z.array(
-    z.object({ id: z.string(), known: knownSchema, visual: writtenChallengeVisualSchema }),
-  ),
-  panels,
-  startDecisionId: z.string(),
-  decisions: z.array(
-    z.object({
-      id: z.string(),
-      situation: z.string(),
-      pull: z.string(),
-      insight: z.string(),
-      skills: z.array(z.string()),
-      visual: z.string().nullable(),
-      choices: z.array(planChoiceSchema),
-    }),
-  ),
-  endings: z.array(z.object({ id: z.string(), result: z.string(), restsOn: z.array(z.string()) })),
-});
+function buildJobPlanSchema({ data }: { data: boolean }) {
+  return z.object({
+    title,
+    setting,
+    mission,
+    deadline: z.string(),
+    team,
+    skills,
+    meters,
+    facts: z.array(
+      z.object({ id: z.string(), fact: z.string(), derivation: z.string(), known: knownSchema }),
+    ),
+    visuals: z.array(
+      z.object({ id: z.string(), known: knownSchema, visual: writtenChallengeVisualOf({ data }) }),
+    ),
+    panels,
+    startDecisionId: z.string(),
+    decisions: z.array(
+      z.object({
+        id: z.string(),
+        situation: z.string(),
+        pull: z.string(),
+        insight: z.string(),
+        skills: z.array(z.string()),
+        visual: z.string().nullable(),
+        choices: z.array(planChoiceSchema),
+      }),
+    ),
+    endings: z.array(
+      z.object({ id: z.string(), result: z.string(), restsOn: z.array(z.string()) }),
+    ),
+  });
+}
 /* oxlint-enable eslint/sort-keys */
 
-const whatIfPlanSchema = jobPlanSchema.omit({ deadline: true });
-
-function getChallengePlanSchema(variant: ChallengeCaseParams["variant"]) {
-  return variant === "work" ? jobPlanSchema : whatIfPlanSchema;
+/** Table-drawn charts only with `DATA`, so a call without tables never reads their schema. */
+function getChallengePlanSchema({ data, variant }: Pick<ChallengeCaseParams, "data" | "variant">) {
+  const jobPlanSchema = buildJobPlanSchema({ data: Boolean(data?.length) });
+  return variant === "work" ? jobPlanSchema : jobPlanSchema.omit({ deadline: true });
 }
 
-export type ChallengePlan = z.infer<typeof whatIfPlanSchema> & { deadline?: string };
+export type ChallengePlan = Omit<z.infer<ReturnType<typeof buildJobPlanSchema>>, "deadline"> & {
+  deadline?: string;
+};
 
 type PlannedVisual = ChallengePlan["visuals"][number];
 
@@ -106,8 +112,10 @@ export function getChallengeSystemPrompt({
   practitioner,
   template,
   variant,
+  variants,
 }: Pick<ChallengeCaseParams, "data" | "field" | "practitioner" | "variant"> & {
   template: string;
+  variants?: Readonly<Record<string, boolean>>;
 }): string {
   const job = variant === "work";
 
@@ -121,6 +129,7 @@ export function getChallengeSystemPrompt({
       practitioner: Boolean(practitioner),
       whatIf: !job,
       work: job && !field,
+      ...variants,
     },
   });
 
@@ -147,7 +156,7 @@ export async function generateChallengePlan(params: ChallengePlanParams) {
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object<ChallengePlan>({ schema: getChallengePlanSchema(params.variant) }),
+        output: Output.object<ChallengePlan>({ schema: getChallengePlanSchema(params) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,

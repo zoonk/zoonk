@@ -1,11 +1,3 @@
-{
-  "caseId": "en-es-ar-a2-voseo-kept",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:1a0c72c398bfe60ee5d8bd65d8c8912d2abff9e40c2537e6896606b9de60a943
+size 183

@@ -1,7 +1,9 @@
 import { CONSOLE_VALUE_SOURCE } from "./console-values";
+import { JAVASCRIPT_INPUT_SOURCE } from "./program-input";
 
 export const JAVASCRIPT_PRELUDE = `"use strict";
 ${CONSOLE_VALUE_SOURCE}
+${JAVASCRIPT_INPUT_SOURCE}
 const __zoonkTimers = [];
 const __zoonkClock = { now: 0, order: 0, nextId: 1 };
 
@@ -77,7 +79,7 @@ globalThis.__zoonkRead = (get) => {
 };
 
 globalThis.__zoonkStep = (line, read) => {
-  __zoonkEmit("step", JSON.stringify([line, read()], __zoonkJson));
+  __zoonkEmit("step", JSON.stringify([line, read(), __zoonkInput.read], __zoonkJson));
 };
 
 globalThis.__zoonkTest = (line, value, read) => {

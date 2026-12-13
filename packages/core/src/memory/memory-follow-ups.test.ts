@@ -17,7 +17,6 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { getSessionInsightFollowUps } from "../sessions/_utils/owe-session-plan-settlement";
 import { runSessionFollowUps } from "./_test-utils/session-follow-ups";
 import { claimDailyInsight } from "./insights/daily-insight";
 import { proposeCallMemory, rememberMemoryCandidate } from "./memory-follow-ups";
@@ -34,9 +33,7 @@ function mockInsight(output: Partial<MemoryInsightOutput>) {
   vi.mocked(generateMemoryInsight).mockResolvedValue({
     data: {
       kind: "tip",
-      lessonFocus: null,
       message: "You miss the last questions more often. Try a short break before them.",
-      skill: null,
       ...output,
     },
     provenance: PROVENANCE,
@@ -111,10 +108,8 @@ describe("memory after a session", () => {
     expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         goal: "ENEM 2026",
-        kinds: ["tip"],
         language: "en",
         signals: expect.stringContaining("Answers in the last 7 days: 14 on 2 days, 50% right."),
-        skills: [],
       }),
     );
 
@@ -127,30 +122,6 @@ describe("memory after a session", () => {
 
     expect(generateMemoryInsight).not.toHaveBeenCalled();
     await expect(findInsights(user.id)).resolves.toHaveLength(1);
-  });
-
-  it("reads a session without a goal for the active goal", async () => {
-    const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-
-    const followUps = await getSessionInsightFollowUps({
-      endedAt: new Date("2026-09-26T23:30:00Z"),
-      goalId: null,
-      timeZone: "America/Sao_Paulo",
-      userId: user.id,
-    });
-
-    expect(followUps).toStrictEqual([
-      {
-        input: {
-          date: "2026-09-26",
-          endedAt: "2026-09-26T23:30:00.000Z",
-          goalId: goal.id,
-          timeZone: "America/Sao_Paulo",
-        },
-        kind: "checkDailyInsight",
-      },
-    ]);
   });
 
   it("runs no model on too little activity", async () => {
@@ -178,7 +149,7 @@ describe("memory after a session", () => {
 
   it("keeps the day's check without an insight when the coach has nothing valid to say", async () => {
     const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-    mockInsight({ kind: "planChange", lessonFocus: "Fractions", skill: 1 });
+    mockInsight({ message: "   " });
 
     await endSessionFor({ goalId: goal.id, userId: user.id });
 
@@ -410,7 +381,6 @@ function rememberFromCall({
     },
     context: {
       language: "pt",
-      now: new Date(),
       provenance: null,
       source: { id: call.conversationId, kind: "call" },
       userId: call.userId,

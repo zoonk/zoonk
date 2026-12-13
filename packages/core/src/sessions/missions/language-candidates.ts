@@ -5,14 +5,12 @@ import { type EntitlementTier } from "../../entitlements/contract";
 import { findDuePronunciationReviews } from "../../language/pronunciation/get-pronunciation-reviews";
 import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "../../language/pronunciation/pronunciation-rules";
 import { type SessionPlanItem } from "../_utils/session-plan-item";
-import { type MissionFactBlock } from "./block-candidates";
 import { hasMissionAllowance } from "./candidate-allowance";
 import { type MissionPick } from "./catalog";
 
 const SECONDS_PER_MINUTE = 60;
 
 export async function languageCandidates({
-  blocks,
   goal,
   items,
   now,
@@ -20,9 +18,8 @@ export async function languageCandidates({
   usage,
   userId,
 }: {
-  blocks: readonly MissionFactBlock[];
   goal: Goal;
-  items: readonly SessionPlanItem[];
+  items: readonly Pick<SessionPlanItem, "chapterId" | "kind" | "status" | "titleSnapshot">[];
   now: Date;
   tier: EntitlementTier;
   usage: UsageTotals;
@@ -36,7 +33,6 @@ export async function languageCandidates({
   const pronunciation = due.length;
 
   const chapterId =
-    blocks.find((block) => block.kind === "learn" && block.payload.chapterId)?.payload.chapterId ??
     items.find((item) => item.status === "todo" && item.chapterId)?.chapterId ??
     items.findLast((item) => item.chapterId)?.chapterId;
 

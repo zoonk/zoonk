@@ -41,12 +41,15 @@ export type MockDraft = {
   revision?: string;
 };
 
+export type MockSectionPace = { essaySeconds: number; questionSeconds: number; startedAt: string };
+
 export type MockCurrentSection = {
   changedItemIds: string[];
   changesLeft: number | null;
   deadline: string;
   drafts: MockDraft[];
   kind: "listening" | "speaking" | null;
+  pace: MockSectionPace | null;
   plays: { played: number; setId: string }[];
   questionTotal: number;
   questions: MockQuestion[];
@@ -123,7 +126,10 @@ export type MockLeftOut = {
     | "writtenInFull";
 };
 
+export type MockTotal = { high: number; low: number; max: number };
+
 export type MockScoreNotes = {
+  total?: MockTotal;
   counts: "points" | "rawPoints" | "rightAnswers";
   noticeScoring: string | null;
   relative: boolean;
@@ -132,6 +138,7 @@ export type MockScoreNotes = {
     min: number;
     name: string | null;
     passScore: number | null;
+    range?: { high: number; low: number };
     score: number | null;
   } | null;
 };

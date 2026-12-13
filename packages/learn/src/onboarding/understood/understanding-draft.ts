@@ -1,48 +1,40 @@
-import { type GoalCreateInput } from "@zoonk/core/goals/goal-contract";
-import {
-  type UnderstoodGoalView,
-  type UnderstoodSchedule,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathGoalCreateInput } from "@zoonk/core/goals/goal-path-contract";
+import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 
 export type UnderstandingDraft = {
   callsRequirePlus: boolean;
   goals: UnderstoodGoalView[];
   lockedGoals: UnderstoodGoalView[];
-  minutesSaid: boolean;
-  schedule: UnderstoodSchedule;
   timeZone: string;
 };
 
 export function toUnderstandingDraft({
   activeGoalsLeft,
   timeZone,
-  understanding: { goals, schedule },
+  understanding: { goals },
 }: {
   activeGoalsLeft: number | null;
   timeZone: string;
-  understanding: { goals: UnderstoodGoalView[]; schedule: UnderstoodSchedule };
+  understanding: { goals: UnderstoodGoalView[] };
 }): UnderstandingDraft {
-  const answered = goals[0]?.draft.details?.answered;
-  const minutesSaid = Array.isArray(answered) && answered.includes("schedule");
   const allowed = activeGoalsLeft ?? goals.length;
 
   return {
     callsRequirePlus: activeGoalsLeft !== null,
     goals: goals.slice(0, allowed),
     lockedGoals: goals.slice(allowed),
-    minutesSaid,
-    schedule,
     timeZone,
   };
 }
 
+/** Only an exam has a date; time said for the goal isn't part of it. */
+function toGoalInput({
+  draft: { targetDate, ...goal },
+}: UnderstoodGoalView): PathGoalCreateInput["goals"][number] {
+  return goal.kind === "exam" ? { ...goal, targetDate } : goal;
+}
+
 /** In the draft's zone, which counted the learner's today for the card's dates. */
-export function toGoalCreateInput(draft: UnderstandingDraft): GoalCreateInput {
-  return {
-    dailyMinutes: draft.schedule.dailyMinutes,
-    goals: draft.goals.map((goal) => goal.draft),
-    studyDays: draft.schedule.studyDays ?? undefined,
-    studyTime: draft.schedule.studyTime ?? undefined,
-    timeZone: draft.timeZone,
-  };
+export function toGoalCreateInput(draft: UnderstandingDraft): PathGoalCreateInput {
+  return { goals: draft.goals.map((goal) => toGoalInput(goal)), timeZone: draft.timeZone };
 }

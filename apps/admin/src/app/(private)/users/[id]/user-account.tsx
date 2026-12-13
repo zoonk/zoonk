@@ -2,6 +2,7 @@ import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { StateMark } from "@/components/state-mark";
 import { getUser } from "@/data/users/get-user";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, toWords } from "@/lib/format";
 import {
   AtSignIcon,
@@ -16,6 +17,7 @@ import {
 export async function UserAccount({ userId }: { userId: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const user = await getUser(userId);
 
   if (!user) {
@@ -49,7 +51,7 @@ export async function UserAccount({ userId }: { userId: string }) {
           {providers.join(", ") || "—"}
         </DetailField>
         <DetailField icon={<LogInIcon aria-hidden="true" />} label="Last login">
-          {formatDate(lastSignIn)}
+          {formatDate(lastSignIn, { timeZone })}
         </DetailField>
         <DetailField icon={<ChartNoAxesColumnIcon aria-hidden="true" />} label="Analytics">
           {user.analyticsDisabled ? (

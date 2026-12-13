@@ -5,7 +5,13 @@ import { formatExamName } from "../../../exams/exam-name";
 import { readTestedLanguage } from "../blueprint-language";
 import { dateSourceWords } from "./exam-publication";
 import { type ExamText } from "./exam-text";
-import { listExamWords, missingExamWords, needsExamWords, toExamWords } from "./exam-words";
+import {
+  fillOfficialWords,
+  listExamWords,
+  missingExamWords,
+  needsExamWords,
+  toExamWords,
+} from "./exam-words";
 import { toExamText } from "./learner-exam";
 
 export const FAILURE_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -18,11 +24,19 @@ export async function loadMissing(
 ) {
   const blueprint = await db.examBlueprint.findUnique({ where: { id: examBlueprintId } });
 
-  if (!blueprint || !needsExamWords({ blueprintLanguage: blueprint.language, language })) {
+  if (!blueprint) {
     return null;
   }
 
+  const languages = { blueprintLanguage: blueprint.language, language };
   const official = incoming ?? toExamText(blueprint);
+
+  if (
+    !needsExamWords(languages) &&
+    !listExamWords(official).some(({ kind }) => kind === "writtenPart")
+  ) {
+    return null;
+  }
 
   const [sources, notices, cutoffs, weights, row] = await Promise.all([
     dateSourceWords(db, official),
@@ -71,7 +85,7 @@ export async function loadMissing(
 
   const list = listExamWords(exam);
 
-  const words = toExamWords(row?.words);
+  const words = fillOfficialWords({ ...languages, list, stored: toExamWords(row?.words) });
 
   return {
     attemptInput: row?.wordingInput,
@@ -82,6 +96,7 @@ export async function loadMissing(
     missing: missingExamWords({ list, words }),
     owner: row?.wordingOwner,
     registered: row?.registered ?? false,
+    wordedBefore: Boolean(row?.wordedAt) || !needsExamWords(languages),
     wordingDue: !row?.wordedAt || row.wordingDue,
     words,
   };
@@ -97,6 +112,11 @@ export function wordingInput({ blueprint, exam, list, words }: WordingState) {
   return createHash("sha256")
     .update(JSON.stringify([formatExamName(blueprint), readTestedLanguage(exam.structure), lines]))
     .digest("hex");
+}
+
+/** Only a written part's own name is owed: it reads by its paper's, so no learner waits for it. */
+export function owesOnlyPartNames({ missing, wordedBefore }: WordingState): boolean {
+  return wordedBefore && missing.length > 0 && missing.every(({ kind }) => kind === "writtenPart");
 }
 
 export function recentlyFailed(state: WordingState) {

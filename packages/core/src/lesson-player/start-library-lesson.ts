@@ -8,8 +8,7 @@ import {
   loadReadingScripts,
 } from "../language/reading-script/_utils/reader-script";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
-import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
-import { type StudyBlockOpening } from "../sessions/open-block-contract";
+import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { trackLessonStarted } from "./_utils/lesson-events";
@@ -26,7 +25,6 @@ import {
   loadProgressAnswers,
   loadProgressSince,
 } from "./_utils/lesson-runs";
-import { resolveLessonStudyOpening } from "./_utils/lesson-study-opening";
 import { loadLessonTakes } from "./_utils/lesson-takes";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
@@ -38,7 +36,6 @@ export type LibraryLessonStartOutcome =
   | Exclude<UsageDecision, { status: "allowed" }>
   | { run: LibraryLessonRun; status: "started" }
   | { status: "notFound" }
-  | { opening: StudyBlockOpening; status: "opened" }
   | { status: "retryable" };
 
 async function loadRunProgress({
@@ -166,21 +163,6 @@ export async function startLibraryLesson({
   }
 
   const now = new Date();
-  // An explicit study opening must resolve to its admitted work before this lesson consumes allowance. Changed or unavailable study work never falls back to a standalone run.
-  const opening = input.opening
-    ? await resolveLessonStudyOpening({
-        lessonId,
-        now,
-        opening: input.opening,
-        timeZone: input.timeZone,
-        userId,
-      })
-    : null;
-
-  if (opening && opening.status !== "admitted") {
-    return opening;
-  }
-
   const lesson = await findStartableLesson({ lessonId, userId });
 
   if (!lesson) {
@@ -189,20 +171,13 @@ export async function startLibraryLesson({
 
   await countLessonTakes({ lessonId, userId });
 
-  // A standalone lesson settles the block of the day it began in, so the day saved here and the run's start share one instant.
-  if (!input.opening) {
-    await saveDayBeforeActivity({ now, timeZone: input.timeZone, userId });
-  }
+  await saveDayBeforeActivity({ now, timeZone: input.timeZone, userId });
 
-  const studySessionId = opening
-    ? opening.sessionId
-    : await findLessonStudySessionId({
-        lessonId: lesson.id,
-        studySessionId: input.studySessionId,
-        userId,
-      });
-
-  const target = input.opening?.target;
+  const studySessionId = await findLessonStudySessionId({
+    lessonId: lesson.id,
+    studySessionId: input.studySessionId,
+    userId,
+  });
 
   const askedRedo =
     studySessionId &&
@@ -210,7 +185,6 @@ export async function startLibraryLesson({
       orderBy: { startedAt: "desc" },
       select: { id: true },
       where: {
-        ...(target?.kind === "block" && { id: target.blockId }),
         kind: "learn",
         lessonId,
         payload: { equals: "asked", path: ["returning"] },
@@ -221,7 +195,7 @@ export async function startLibraryLesson({
 
   const opened = await openLessonRun({
     askedRedoBlockId: askedRedo ? askedRedo.id : null,
-    bindSession: opening !== null,
+    bindSession: studySessionId !== null,
     lesson,
     now,
     studySessionId,

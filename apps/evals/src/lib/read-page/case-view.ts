@@ -1,5 +1,5 @@
 import { type Packet, type PacketOutput } from "@/lib/comparisons/schemas";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { genericValue } from "./generic-output";
 import { type Html, html } from "./html";
 import { type OutputRenderer, type Section } from "./output-renderer";
@@ -25,7 +25,7 @@ function textSections({
   try {
     return renderer.sections({ input, output });
   } catch (error) {
-    logError(
+    logWarning(
       "This output couldn't be drawn by its task's view; it's shown as plain fields.",
       error,
     );

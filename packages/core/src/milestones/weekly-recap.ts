@@ -1,9 +1,14 @@
+import { type DailyProgress } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
-import { toStudiedMinutes } from "../sessions/daily-goal";
+import { isLearningDay } from "../progress/progress-metrics";
+import { toStudiedMinutes } from "../progress/studied-minutes";
 
 const MIN_TURNAROUND_GAIN = 0.2;
 
-export type RecapDay = { correct: number; date: Date; incorrect: number; seconds: number };
+type RecapDay = Pick<
+  DailyProgress,
+  "correctAnswers" | "date" | "incorrectAnswers" | "lessonsCompleted" | "timeSpentSeconds"
+>;
 
 export type WeekNumbers = {
   /** Minutes per studied day, excluding days without study. */
@@ -13,6 +18,7 @@ export type WeekNumbers = {
   questions: number;
 };
 
+/** One week of the learner's days, whichever goals they studied. */
 export function summarizeWeek({
   days,
   weekStart,
@@ -26,31 +32,14 @@ export function summarizeWeek({
     (day) => day.date.getTime() >= weekStart.getTime() && day.date.getTime() < end,
   );
 
-  const studied = inWeek.filter((day) => day.seconds > 0);
-
-  return summarizeWeekTotals({
-    daysStudied: studied.map((day) => day.date),
-    questions: inWeek.reduce((sum, day) => sum + day.correct + day.incorrect, 0),
-    seconds: inWeek.reduce((sum, day) => sum + day.seconds, 0),
-  });
-}
-
-export function summarizeWeekTotals({
-  daysStudied,
-  questions,
-  seconds,
-}: {
-  daysStudied: Date[];
-  questions: number;
-  seconds: number;
-}): WeekNumbers {
-  const minutes = toStudiedMinutes(seconds);
+  const daysStudied = inWeek.filter((day) => isLearningDay(day)).map((day) => day.date);
+  const minutes = toStudiedMinutes(inWeek.reduce((sum, day) => sum + day.timeSpentSeconds, 0));
 
   return {
     averageMinutes: daysStudied.length > 0 ? Math.round(minutes / daysStudied.length) : 0,
     daysStudied: daysStudied.toSorted((a, b) => a.getTime() - b.getTime()),
     minutes,
-    questions,
+    questions: inWeek.reduce((sum, day) => sum + day.correctAnswers + day.incorrectAnswers, 0),
   };
 }
 

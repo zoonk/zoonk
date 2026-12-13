@@ -1,22 +1,21 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
-import { CheckIcon, XIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
+import { useMockScreen } from "./mock-context";
 import { useMockNumber, useMockPercent } from "./mock-labels";
+import { useMockRange } from "./mock-result-breakdown";
 import { ResultSection } from "./mock-result-section";
 import {
   type MockPoints,
-  type Tally,
   type TestRow,
   type WrittenPart,
   getWrittenRows,
-  hasTestRows,
   toTestRows,
 } from "./mock-result-test-rows";
 
@@ -28,10 +27,6 @@ function round(value: number): number {
   return Math.round(value * POINT_DECIMALS) / POINT_DECIMALS;
 }
 
-function toScorePercent({ asked, earned }: Tally): number {
-  return asked > 0 ? (earned / asked) * 100 : 0;
-}
-
 function useFormatMinimum() {
   const points = useMockNumber();
   const percent = useMockPercent();
@@ -40,39 +35,18 @@ function useFormatMinimum() {
     minimum.unit === "percent" ? percent(minimum.value) : points(minimum.value);
 }
 
-function useRequirementLine() {
+/** The least a test asks for, said the same way whether or not the mock exam reached it. */
+export function useMinimumLine() {
   const t = useExtracted();
   const formatMinimum = useFormatMinimum();
-  const percent = useMockPercent();
 
-  return (row: TestRow & { minimum: Minimum }): string => {
-    const values = {
-      minimum: formatMinimum(row.minimum),
-      score: percent(toScorePercent(row)),
-      short: round(row.short ?? 0),
-      unit: row.minimum.unit,
-      value: round(row.minimum.value),
-    };
-
-    if (row.met === false) {
-      return t(
-        "{unit, select, percent {At {score}, below the {minimum} it needs} other {{short, plural, one {# point} other {# points}} short of the {minimum} it needs}}",
-        values,
-      );
-    }
-
-    if (row.met) {
-      return t(
-        "{unit, select, percent {Reached the {minimum} it needs} other {Reached the {value, plural, one {# point} other {# points}} it needs}}",
-        values,
-      );
-    }
-
-    return t(
-      "Needs {unit, select, percent {{minimum} of its points} other {{value, plural, one {# point} other {# points}}}}",
-      values,
-    );
-  };
+  return (minimum: Minimum): string =>
+    t({
+      description:
+        'On a mock exam\'s result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass.',
+      message: "Minimum: {minimum}",
+      values: { minimum: formatMinimum(minimum) },
+    });
 }
 
 function TestRowScore({ row }: { row: TestRow }) {
@@ -80,7 +54,7 @@ function TestRowScore({ row }: { row: TestRow }) {
   const points = useMockNumber();
 
   return (
-    <span className="shrink-0 font-mono text-xs tabular-nums">
+    <span className="shrink-0 text-sm tabular-nums">
       {row.projected === null
         ? t("{correct} of {total}", {
             correct: points(row.earned),
@@ -96,11 +70,10 @@ function TestRowScore({ row }: { row: TestRow }) {
 
 function TestRowLines({ row }: { row: TestRow }) {
   const t = useExtracted();
-  const requirement = useRequirementLine();
-  const { minimum } = row;
+  const minimumLine = useMinimumLine();
 
   const lines = [
-    minimum && requirement({ ...row, minimum }),
+    row.minimum && minimumLine(row.minimum),
     row.qualifying && t("Doesn't count toward the total"),
   ].filter((line) => typeof line === "string");
 
@@ -109,26 +82,22 @@ function TestRowLines({ row }: { row: TestRow }) {
   }
 
   return (
-    <span
-      className={cn(
-        "flex items-center gap-1 text-xs",
-        row.met === false ? "text-destructive-text" : "text-muted-foreground",
-      )}
-    >
-      {row.met === false && <XIcon aria-hidden="true" className="size-3.5 shrink-0" />}
+    <span className="text-muted-foreground flex items-center gap-1 text-xs">
       {row.met === true && <CheckIcon aria-hidden="true" className="size-3.5 shrink-0" />}
       {lines.join(FACT_SEPARATOR)}
     </span>
   );
 }
 
-function TestRowItem({ row }: { row: TestRow }) {
+function TestRowItem({ row, single }: { row: TestRow; single: boolean }) {
   const t = useExtracted();
 
   return (
     <StepRow className="justify-between">
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium">{row.name ?? t("Objective tests together")}</span>
+        <span className="font-medium">
+          {row.name ?? (single ? t("Objective test") : t("Objective tests together"))}
+        </span>
         <TestRowLines row={row} />
       </span>
       <TestRowScore row={row} />
@@ -136,49 +105,20 @@ function TestRowItem({ row }: { row: TestRow }) {
   );
 }
 
-/** What the result leads with when a test's minimum is missed, instead of the score. */
-export function useMissedMinimum(
-  points: MockPoints | null | undefined,
-): { line: string; title: string } | null {
-  const t = useExtracted();
-  const formatMinimum = useFormatMinimum();
-  const percent = useMockPercent();
-  const [first] = hasTestRows(points) ? toTestRows(points) : [];
-
-  if (first?.met !== false || !first.minimum) {
-    return null;
-  }
-
-  return {
-    line: t(
-      "{unit, select, percent {You scored {score}. The minimum is {minimum}.} other {{short, plural, one {# point} other {# points}} short of the minimum, {minimum}.}}",
-      {
-        minimum: formatMinimum(first.minimum),
-        score: percent(toScorePercent(first)),
-        short: round(first.short ?? 0),
-        unit: first.minimum.unit,
-      },
-    ),
-    title:
-      first.name === null
-        ? t("Below the minimum for the exam")
-        : t("Below the minimum in {name}", { name: first.name }),
-  };
-}
-
 function ProjectedLine({ points }: { points: MockPoints }) {
   const t = useExtracted();
   const number = useMockNumber();
+  const { max, projected } = points;
 
-  if (points.projected === null || points.max === null) {
+  if (points.written?.length || projected === null || max === null) {
     return null;
   }
 
   return (
     <p className="text-muted-foreground text-xs">
       {t("About {projected} of {max} points on the whole exam.", {
-        max: number(points.max),
-        projected: number(Math.round(points.projected)),
+        max: number(max),
+        projected: number(Math.round(projected)),
       })}
     </p>
   );
@@ -212,7 +152,7 @@ function UnjudgedLine({ entry }: { entry: MockPoints["unjudged"][number] }) {
 
 function WrittenRowItem({ part }: { part: WrittenPart }) {
   const t = useExtracted();
-  const formatMinimum = useFormatMinimum();
+  const minimumLine = useMinimumLine();
   const formatRange = useFormatPointsRange();
   const formatScore = useFormatScore();
   const { max, range } = part;
@@ -225,37 +165,30 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
           <WrittenStandingLine part={part} />
         ) : (
           <span className="text-muted-foreground text-xs">
-            {[
-              part.minimum &&
-                t(
-                  "Needs {unit, select, percent {{minimum} of its points} other {{value, plural, one {# point} other {# points}}}}",
-                  {
-                    minimum: formatMinimum(part.minimum),
-                    unit: part.minimum.unit,
-                    value: round(part.minimum.value),
-                  },
-                ),
-              t("No points estimate yet"),
-            ]
+            {[part.minimum && minimumLine(part.minimum), t("No points estimate yet")]
               .filter(Boolean)
               .join(FACT_SEPARATOR)}
           </span>
         )}
       </span>
-      {range && max !== null && (
-        <span className="shrink-0 font-mono text-xs tabular-nums">
-          {t("{range} of {max}", {
-            max: formatScore(max),
-            range: formatRange(range, { decimals: part.decimals }),
-          })}
-        </span>
-      )}
+      <span aria-hidden={!range || max === null} className="shrink-0 text-sm tabular-nums">
+        {range && max !== null
+          ? t("{range} of {max}", {
+              max: formatScore(max),
+              range: formatRange(range, { decimals: part.decimals }),
+            })
+          : "—"}
+      </span>
     </StepRow>
   );
 }
 
 export function MockResultPoints({ points }: { points: MockPoints }) {
   const t = useExtracted();
+  const number = useMockNumber();
+  const range = useMockRange();
+  const { runner } = useMockScreen();
+  const { total } = runner.view.scoreNotes;
   const rows = toTestRows(points);
   const written = getWrittenRows(points);
 
@@ -265,11 +198,19 @@ export function MockResultPoints({ points }: { points: MockPoints }) {
         {(rows.length > 0 || written.length > 0) && (
           <StepRows>
             {rows.map((row) => (
-              <TestRowItem key={row.name ?? "total"} row={row} />
+              <TestRowItem key={row.name ?? "total"} row={row} single={points.parts.length === 0} />
             ))}
             {written.map((part) => (
               <WrittenRowItem key={part.name} part={part} />
             ))}
+            {total && (
+              <StepRow className="justify-between">
+                <span className="font-semibold">{t("The full exam")}</span>
+                <span className="shrink-0 text-sm font-semibold tabular-nums">
+                  {t("{correct} of {total}", { correct: range(total), total: number(total.max) })}
+                </span>
+              </StepRow>
+            )}
           </StepRows>
         )}
 

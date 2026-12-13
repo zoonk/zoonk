@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
@@ -21,9 +20,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.feature.exam.FakeMockApi
-import com.zoonk.android.feature.exam.writingPaperApi
-import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalClock
@@ -33,8 +29,6 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Challenge
 import com.zoonk.api.models.ChallengeGeneration
-import com.zoonk.api.models.ChallengeMove
-import com.zoonk.api.models.ChallengeMoveUndo
 import com.zoonk.api.models.ChallengeStart
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.StudyBlockStart
@@ -44,9 +38,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -84,13 +75,11 @@ class ChallengeScreenshots {
     private fun show(
         name: String,
         vararg fields: Pair<String, Any?>,
-        moved: Boolean = false,
         writing: Boolean = false,
         fold: Boolean = false,
         dark: Boolean = false,
         rightToLeft: Boolean = false,
         refused: Boolean = false,
-        mocks: FakeMockApi = FakeMockApi(null),
     ) {
         val challenge: Challenge = decodeFixture("challenge", *fields)
         val api =
@@ -127,19 +116,6 @@ class ChallengeScreenshots {
                     } else {
                         error("Not used")
                     }
-
-                override suspend fun move(
-                    session: AuthenticatedSession,
-                    planItemId: UUID,
-                    timeZone: String,
-                ) = ChallengeMove(UUID.randomUUID(), LocalDate(2026, 11, 2), leftOutEffect, null)
-
-                override suspend fun undoMove(
-                    session: AuthenticatedSession,
-                    planItemId: UUID,
-                    changeId: UUID,
-                    timeZone: String,
-                ) = ChallengeMoveUndo(planItemId)
             }
         val source =
             object : GenerationSource {
@@ -158,10 +134,7 @@ class ChallengeScreenshots {
                 null,
                 ChallengeStore(api, cache) { "UTC" },
                 source,
-                SavedStateHandle(),
-                MockStore(mocks, cache),
             )
-        if (moved) viewModel.moveToMonday()
 
         rule.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = dark) {
@@ -172,7 +145,6 @@ class ChallengeScreenshots {
                     val ui by viewModel.ui.collectAsStateWithLifecycle()
                     val navigator = rememberAppNavigator()
                     when {
-                        ui.moved != null -> ChallengeMoved(ui, viewModel, navigator)
                         writing -> ChallengeView(challenge, ui.copy(writing = true), viewModel, navigator, null) {}
                         else -> ChallengeView(challenge, ui, viewModel, navigator, null) {}
                     }
@@ -185,37 +157,6 @@ class ChallengeScreenshots {
         val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png"), bitmap)
     }
-
-    private val leftOutEffect =
-        com.zoonk.api.ApiJson.decodeFromString(
-            com.zoonk.api.models.PlanEffect
-                .serializer(),
-            """{"endDateAfter":"2026-12-04","endDateBefore":"2026-12-04","lessonsAdded":0,"lessonsRemoved":2,"lessonsLeftOut":["Cell respiration","Photosynthesis"]}""",
-        )
-
-    private val sections =
-        JsonArray(
-            listOf(
-                JsonObject(
-                    mapOf(
-                        "index" to JsonPrimitive(0),
-                        "minutes" to JsonPrimitive(150),
-                        "name" to JsonPrimitive("Linguagens"),
-                        "questions" to JsonPrimitive(45),
-                        "tools" to JsonNull,
-                    ),
-                ),
-                JsonObject(
-                    mapOf(
-                        "index" to JsonPrimitive(1),
-                        "minutes" to JsonPrimitive(150),
-                        "name" to JsonPrimitive("Humanas"),
-                        "questions" to JsonPrimitive(45),
-                        "tools" to JsonNull,
-                    ),
-                ),
-            ),
-        )
 
     private val call =
         com.zoonk.api.ApiJson.parseToJsonElement(
@@ -243,7 +184,7 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneWeekly() = show("phone-weekly", "kind" to "weekly", "startTime" to "09:00", "canMove" to true, "passMark" to null)
+    fun phoneWeekly() = show("phone-weekly", "kind" to "weekly", "passMark" to null)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -276,105 +217,51 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMock() = show("phone-mock", *mock)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMockToday() = show("phone-mock-today", *mock, "date" to "2026-10-29", "status" to "ready")
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMockPreparing() = show("phone-mock-preparing", *mockToday, mocks = writingPaperApi(null, clock.millis()))
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun tabletMockPreparing() = show("tablet-mock-preparing", *mockToday, mocks = writingPaperApi(null, clock.millis()))
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneMockPreparingDark() =
-        show("phone-mock-preparing-dark-more-contrast", *mockToday, mocks = writingPaperApi(null, clock.millis()), dark = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phonePlusRequired() = show("phone-plus", "status" to "plusRequired")
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneStartRefused() = show("phone-start-refused", *mock, refused = true)
+    fun phoneStartRefused() = show("phone-start-refused", refused = true)
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun tabletStartRefused() = show("tablet-start-refused", *mock, refused = true)
+    fun tabletStartRefused() = show("tablet-start-refused", refused = true)
 
     @Test
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     fun phoneStartRefusedAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
-        show("phone-start-refused-font200", *mock, refused = true)
+        show("phone-start-refused-font200", refused = true)
     }
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-land-xxhdpi")
     fun landscapePlusRequiredLargeFont() {
         RuntimeEnvironment.setFontScale(2f)
-        show("landscape-plus-font200", "status" to "plusRequired", "mock" to true, "topics" to JsonArray(emptyList()))
+        show("landscape-plus-font200", "status" to "plusRequired", "topics" to JsonArray(emptyList()))
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneTried() =
+    fun phoneLost() =
         show(
-            "phone-tried",
-            "status" to "tried",
+            "phone-lost",
+            "rematch" to true,
             "reinforcementLessons" to 2,
             "blockId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+            "result" to lost,
         )
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneUpcoming() = show("phone-upcoming", "status" to "upcoming", "date" to "2026-11-04")
-
-    /** A phase duel whose lessons before it aren't done: no day yet, so its line is locked. */
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneUpcomingAfterLessons() = show("phone-upcoming-after-lessons", "status" to "upcoming", "date" to null)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneUpcomingAfterLessonsDark() =
-        show("phone-upcoming-after-lessons-dark-more-contrast", "status" to "upcoming", "date" to null, dark = true)
-
-    /** Today's duel, waiting on today's lessons. */
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneWaitsOnLessons() = show("phone-waits-on-lessons", "status" to "ready", "waitReason" to "lessons")
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMoved() = show("phone-moved", "kind" to "weekly", "canMove" to true, moved = true)
+    fun phoneUpcoming() = show("phone-upcoming", "status" to "upcoming")
 
     private val noTopics = "topics" to JsonArray(emptyList())
 
-    private val mock =
-        arrayOf(
-            "mock" to true,
-            "number" to 3,
-            "examName" to "ENEM",
-            "minutes" to 300,
-            "questions" to 90,
-            "netScored" to false,
-            "sections" to sections,
-            "topics" to JsonArray(emptyList()),
-            "passMark" to null,
-            "date" to "2026-11-01",
-            "startTime" to "13:30",
-            "status" to "upcoming",
-            "canMove" to true,
-        )
-
-    /** Today's mock, still being prepared. */
-    private val mockToday = mock + arrayOf("access" to "preparing", "date" to "2026-10-29", "status" to "ready")
+    /** A fight that wasn't won: ready again, as a rematch. */
+    private val lost =
+        com.zoonk.api.ApiJson
+            .parseToJsonElement("""{"correct":4,"passed":false,"total":8}""")
 
     @Test
     @Config(qualifiers = BOOK)
@@ -418,21 +305,15 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookTriedWithoutTopics() =
-        show("book-tried-no-topics", noTopics, "status" to "tried", "blockId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", fold = true)
-
-    @Test
-    @Config(qualifiers = BOOK)
-    fun bookMock() = show("book-mock", *mock, fold = true)
-
-    @Test
-    @Config(qualifiers = SMALL_BOOK)
-    fun smallBookMock() = show("small-book-mock", *mock, fold = true)
-
-    @Test
-    @Config(qualifiers = BOOK)
-    fun bookMovedRightToLeft() =
-        show("book-moved-rtl", "kind" to "weekly", "canMove" to true, moved = true, fold = true, rightToLeft = true)
+    fun bookLostWithoutTopics() =
+        show(
+            "book-lost-no-topics",
+            noTopics,
+            "rematch" to true,
+            "blockId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+            "result" to lost,
+            fold = true,
+        )
 
     @Test
     @Config(qualifiers = BOOK)
@@ -461,22 +342,6 @@ class ChallengeScreenshots {
     @Test
     @Config(qualifiers = MEDIUM)
     fun mediumWriting() = show("medium-writing", writing = true)
-
-    @Test
-    @Config(qualifiers = BOOK)
-    fun bookMoved() = show("book-moved", "kind" to "weekly", "canMove" to true, moved = true, fold = true)
-
-    @Test
-    @Config(qualifiers = SMALL_BOOK)
-    fun smallBookMoved() = show("small-book-moved", "kind" to "weekly", "canMove" to true, moved = true, fold = true)
-
-    @Test
-    @Config(qualifiers = BOOK, fontScale = 2f)
-    fun bookMovedLargeFont() = show("book-moved-font200", "kind" to "weekly", "canMove" to true, moved = true, fold = true)
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun tabletMoved() = show("tablet-moved", "kind" to "weekly", "canMove" to true, moved = true)
 }
 
 private const val BOOK = "w852dp-h883dp-xhdpi"

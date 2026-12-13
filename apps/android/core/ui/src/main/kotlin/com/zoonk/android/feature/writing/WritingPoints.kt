@@ -3,21 +3,17 @@ package com.zoonk.android.feature.writing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -29,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
+import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -177,18 +174,9 @@ fun RangeMeter(
             MeterPart(MeterPart.Fill.Track, 1f - maybe).takeIf { maybe < 1f },
         )
 
-    BoxWithConstraints(modifier.fillMaxWidth().height(TICK_HEIGHT), contentAlignment = Alignment.CenterStart) {
+    Box(modifier.fillMaxWidth().padding(vertical = TICK_OVERHANG)) {
         MeterParts(parts)
-        minimumShare?.let {
-            val at = maxWidth * it.toFloat().coerceIn(0f, 1f)
-            Box(
-                Modifier
-                    .offset(x = at - TICK_WIDTH / 2)
-                    .size(TICK_WIDTH, TICK_HEIGHT)
-                    .clip(RoundedCornerShape(TICK_WIDTH))
-                    .background(MaterialTheme.colorScheme.onSurface),
-            )
-        }
+        minimumShare?.let { MeterTick(it.toFloat(), Modifier.matchParentSize()) }
     }
 }
 
@@ -247,6 +235,6 @@ private const val MAX_FIXED_DECIMALS = 2
 private const val DEDUCTION_DECIMALS = 1
 private const val PERCENT = 100.0
 private const val FLOAT_SLACK = 1e-9
-private val TICK_HEIGHT = 14.dp
+private val TICK_OVERHANG = 4.dp
 private val TICK_WIDTH = 2.dp
 private const val MAYBE_ALPHA = 0.4f

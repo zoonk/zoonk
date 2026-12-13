@@ -10,19 +10,24 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.revealTodayOf
-import com.zoonk.android.feature.session.DayStep
-import com.zoonk.android.feature.session.DayView
-import com.zoonk.android.feature.session.toDayView
+import com.zoonk.android.feature.session.FakeGoalStopApi
+import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.StopRef
+import com.zoonk.android.feature.session.goalNextJson
+import com.zoonk.android.feature.session.onSet
+import com.zoonk.android.feature.session.ref
+import com.zoonk.android.feature.session.route
+import com.zoonk.android.feature.today.FakeTodayApi
+import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.api.models.GoalStopStart
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,13 +49,16 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class RevealStepTest {
     private val here = AppRoute.GoalSetup(GOAL_ID)
-    private val lesson = AppRoute.Lesson(UUID.randomUUID().toString())
+    private val stopApi = FakeGoalStopApi()
+    private val lesson = (stopApi.start() as GoalStopStart.GoalStopStartedValue).value.opening.route()
+
+    /** The first set's first stop, which Start opens. */
+    private val first: StopRef = onSet("first-set").let { it.ref(UUID.fromString(GOAL_ID), it.set.stops.first()) }
 
     private fun check(
         mark: suspend () -> Unit = {},
         prepareToday: suspend () -> Unit = {},
-        open: suspend (DayView, DayStep, UUID) -> MutationResult<AppRoute?> = { _, _, _ -> MutationResult.Done(lesson) },
-        body: suspend TestScope.(RevealViewModel, DayView) -> Unit,
+        body: suspend TestScope.(RevealViewModel) -> Unit,
     ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val models = ViewModelStore()
@@ -63,10 +71,13 @@ class RevealStepTest {
                     ) = mark()
                 }
             val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
-            val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
-            val vm = RevealViewModel(store, RevealDoors(prepareToday, open))
+            val cache = AppCache(session, backgroundScope)
+            val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
+            val stops =
+                GoalStopStore(stopApi, cache, TodayStore(FakeTodayApi(emptyList()), cache, backgroundScope, timeZone = { "UTC" })) { "UTC" }
+            val vm = RevealViewModel(store, RevealDoors(prepareToday, stops))
             models.put("reveal", vm)
-            body(vm, revealTodayOf().today.toDayView())
+            body(vm)
         } finally {
             models.clear()
             Dispatchers.resetMain()
@@ -89,13 +100,12 @@ class RevealStepTest {
         }
 
     @Test
-    fun aStepOpenedFromAVisitThatEndedOpensNothingOnReturn() {
+    fun aStopOpenedFromAVisitThatEndedOpensNothingOnReturn() {
         val marked = CompletableDeferred<Unit>()
-        var opens = 0
-        check(mark = { marked.await() }, open = { _, _, _ -> MutationResult.Done(lesson).also { opens++ } }) { vm, day ->
+        check(mark = { marked.await() }) { vm ->
             val navigator = navigator()
 
-            vm.start(GOAL_ID, day, day.steps.first())
+            vm.start(GOAL_ID, first)
             runCurrent()
             navigator.select(AppTab.Plan)
             vm.visit.end()
@@ -105,18 +115,18 @@ class RevealStepTest {
             vm.act(navigator)
 
             assertEquals(here, navigator.currentRoute)
-            assertEquals("no step of an ended visit is started", 0, opens)
+            assertTrue("no stop of an ended visit is started", stopApi.starts.isEmpty())
         }
     }
 
     @Test
-    fun aStepOpenedWhileTheSetupIsRecreatedLeadsThereOnce() {
+    fun aStopOpenedWhileTheSetupIsRecreatedLeadsThereOnce() {
         val marked = CompletableDeferred<Unit>()
-        check(mark = { marked.await() }) { vm, day ->
+        check(mark = { marked.await() }) { vm ->
             val navigator = navigator()
 
             // A recreation: no frame acts while it marks and opens; the next one does.
-            vm.start(GOAL_ID, day, day.steps.first())
+            vm.start(GOAL_ID, first)
             marked.complete(Unit)
             runCurrent()
             vm.act(navigator)
@@ -131,10 +141,10 @@ class RevealStepTest {
     @Test
     fun startFromAVisitThatEndedLeadsNowhereOnReturn() {
         val marked = CompletableDeferred<Unit>()
-        check(mark = { marked.await() }) { vm, _ ->
+        check(mark = { marked.await() }) { vm ->
             val navigator = navigator()
 
-            vm.start(GOAL_ID, null, null)
+            vm.start(GOAL_ID, null)
             runCurrent()
             vm.visit.end()
             marked.complete(Unit)
@@ -146,13 +156,13 @@ class RevealStepTest {
     }
 
     @Test
-    fun startWhileTheSetupIsRecreatedLeadsToTodayOnce() {
+    fun startWithoutAFirstSetLeadsToTodayOnceWhileTheSetupIsRecreated() {
         val prepared = CompletableDeferred<Unit>()
-        check(prepareToday = { prepared.await() }) { vm, _ ->
+        check(prepareToday = { prepared.await() }) { vm ->
             val navigator = navigator()
 
             // A recreation: no frame acts while it marks and reads Today; the next one does.
-            vm.start(GOAL_ID, null, null)
+            vm.start(GOAL_ID, null)
             prepared.complete(Unit)
             runCurrent()
             vm.act(navigator)
@@ -166,29 +176,22 @@ class RevealStepTest {
     fun markingFinishesBeforeOpeningAndRepeatedTapsDoNoWork() {
         val marked = CompletableDeferred<Unit>()
         var marks = 0
-        var opens = 0
         check(
             mark = {
                 marks++
                 marked.await()
             },
-            open = { _, _, goal ->
-                assertEquals(UUID.fromString(GOAL_ID), goal)
-                opens++
-                MutationResult.Done(AppRoute.Today)
-            },
-        ) { vm, day ->
-            val step = day.steps.first()
-            vm.start(GOAL_ID, day, step)
-            vm.start(GOAL_ID, day, step)
+        ) { vm ->
+            vm.start(GOAL_ID, first)
+            vm.start(GOAL_ID, first)
             runCurrent()
             assertEquals(1, marks)
-            assertEquals(0, opens)
+            assertTrue(stopApi.starts.isEmpty())
             assertTrue(vm.starting)
             marked.complete(Unit)
             runCurrent()
-            assertEquals(1, opens)
-            assertEquals(Revealed(AppRoute.Today), vm.revealed.value)
+            assertEquals(listOf(UUID.fromString(GOAL_ID) to first.key), stopApi.starts.map { it.first to it.second.stopKey })
+            assertEquals(Revealed(lesson), vm.revealed.value)
             assertFalse(vm.starting)
         }
     }
@@ -196,58 +199,50 @@ class RevealStepTest {
     @Test
     fun markAndOpenFailuresSayWhichFailedAndCanBeRetried() {
         var markFails = true
-        var opens = 0
-        var openFails = true
-        check(
-            mark = { if (markFails) throw ApiException(ApiError.Network) },
-            open = { _, _, _ ->
-                opens++
-                if (openFails) MutationResult.Failed(ApiError.Network) else MutationResult.Done(AppRoute.Today)
-            },
-        ) { vm, day ->
-            val step = day.steps.first()
-
-            vm.start(GOAL_ID, day, step)
+        val opens = stopApi.start
+        stopApi.start = { throw ApiException(ApiError.Network) }
+        check(mark = { if (markFails) throw ApiException(ApiError.Network) }) { vm ->
+            vm.start(GOAL_ID, first)
             runCurrent()
-            assertEquals(0, opens)
+            assertTrue(stopApi.starts.isEmpty())
             assertEquals(RevealFailure.Save, vm.failed)
-            assertTrue(vm.failed != RevealFailure.Open)
             assertNull(vm.revealed.value)
+
             markFails = false
-            vm.start(GOAL_ID, day, step)
+            vm.start(GOAL_ID, first)
             runCurrent()
-            assertEquals(1, opens)
-            assertTrue(vm.failed != RevealFailure.Save)
+            assertEquals(1, stopApi.starts.size)
             assertEquals(RevealFailure.Open, vm.failed)
             assertNull(vm.revealed.value)
-            openFails = false
-            vm.start(GOAL_ID, day, step)
+
+            stopApi.start = opens
+            vm.start(GOAL_ID, first)
             runCurrent()
-            assertEquals(Revealed(AppRoute.Today), vm.revealed.value)
-            assertTrue(vm.failed != RevealFailure.Open)
+            assertEquals(Revealed(lesson), vm.revealed.value)
+            assertNull(vm.failed)
         }
     }
 
     @Test
-    fun aRefreshOnlyOpenLeadsNowhereAndStopsBeingBusy() {
-        check(open = { _, _, _ -> MutationResult.Done(null) }) { vm, day ->
-            vm.start(GOAL_ID, day, day.steps.first())
+    fun aStopThatChangedLeadsNowhereAndStopsBeingBusy() {
+        stopApi.start = { FakeGoalStopApi.startChanged(goalNextJson("review-next")) }
+        check { vm ->
+            vm.start(GOAL_ID, first)
             runCurrent()
 
             assertNull(vm.revealed.value)
             assertFalse(vm.starting)
-            assertTrue(vm.failed != RevealFailure.Open)
+            assertNull(vm.failed)
         }
     }
 
     @Test
-    fun aStepWaitsForTodayBeforeLeadingThereAndKeepsALaterBack() {
+    fun aStopWaitsForTodayBeforeLeadingThereAndKeepsALaterBack() {
         val prepared = CompletableDeferred<Unit>()
-        check(prepareToday = { prepared.await() }) { vm, day ->
+        check(prepareToday = { prepared.await() }) { vm ->
             val navigator = navigator()
-            val step = day.steps.first()
 
-            vm.start(GOAL_ID, day, step)
+            vm.start(GOAL_ID, first)
             runCurrent()
             vm.act(navigator)
             assertEquals(here, navigator.currentRoute)

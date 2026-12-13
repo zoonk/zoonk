@@ -1,15 +1,3 @@
-{
-  "caseId": "en-es-ar-b1-neighbor",
-  "costUsd": 0,
-  "criteria": [
-    "level"
-  ],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [
-    "Sentences too long for B1: \"Los viernes la banda lo vive como su noche, pero entre semana puedo bajar y cortar, sí, tipo diez, incluso poner una alfombra para amortiguar.\""
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 9
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bb269d36480fa0d1d80c3ea8500eaa09ab2f33db7f4bc83b109715abfda09c5c
+size 380

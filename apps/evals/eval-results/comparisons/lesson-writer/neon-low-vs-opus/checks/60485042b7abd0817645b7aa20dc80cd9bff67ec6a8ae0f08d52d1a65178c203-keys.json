@@ -1,12 +1,3 @@
-{
-  "caseId": "en-percent-change-beginner",
-  "costUsd": 0.07428,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"screens[9]\",\"keyedAnswer\":\"11.1%\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The question does not specify whether the raise replaces or follows the spring raise. From winter pay of $2,700, a replacement raise of $300 ÷ $2,700 × 100 ≈ 11.1% restores $3,000. After the stated spring raise, pay is $2,970, so an additional raise of $30 ÷ $2,970 × 100 ≈ 1.0% also restores $3,000.\"}"
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e70ea70e3a6d76422c45227262139210991b7d33eb18eeba0b6bee09a634d8aa
+size 599

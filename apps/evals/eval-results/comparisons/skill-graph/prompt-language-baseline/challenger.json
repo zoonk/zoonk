@@ -1,9 +1,3 @@
-{
-  "model": "openai/gpt-6.1-terra",
-  "pipeline": [
-    "openai/gpt-6.1-terra"
-  ],
-  "reasoning": "provider-default",
-  "settingsHash": "29aa917dd61344b7aff437c5cd7828e2d916777446ea07e16aeba096b449f8c3",
-  "systemPromptHash": "245c358b957b37cd81aa3ae6b896adc4beba96f94646f17f3389ab23f66175a0"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:065be1e5815b0b727880ee3c3a7422c96a548e1599c08c296392c18b8853e0b2
+size 297

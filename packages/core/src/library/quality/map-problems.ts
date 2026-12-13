@@ -52,6 +52,7 @@ function getIdProblems(visual: ExampleMap): string[] {
 function getDisplayNames(language: string): Intl.DisplayNames | null {
   try {
     return new Intl.DisplayNames([language], { type: "region" });
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A language Intl can't name regions in has no names to check against.
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
@@ -192,7 +192,7 @@ function StillNeeded({
   examHref: string | null;
   forExam: boolean;
   preparation: Preparation;
-  stillNeeded: ProgressView["stillNeeded"];
+  stillNeeded: PathProgressView["stillNeeded"];
 }) {
   const t = useExtracted();
   const items = useStillNeeded({ forExam, preparation, stillNeeded });
@@ -237,7 +237,7 @@ export function PreparationDetails({
   lessons: Lessons | null;
   preparation: Preparation;
   share: number;
-  stillNeeded: ProgressView["stillNeeded"];
+  stillNeeded: PathProgressView["stillNeeded"];
   topics: PlanTopics | null;
   value: React.ReactNode;
 }) {

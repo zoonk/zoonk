@@ -57,7 +57,7 @@ export type SeedPlanItem = {
 };
 
 export type SeedPlanChange = {
-  kind: "edited" | "estimateUpdated" | "missedDays" | "resumed" | "testedOut";
+  kind: "edited" | "testedOut";
   status?: "applied" | "proposed";
   reason: SeedText;
   payload: LocalizedObject;
@@ -91,8 +91,7 @@ export type SeedGoal = {
     question?: SeedText;
   };
   targetDate?: Date;
-  dailyMinutes: number;
-  studyTime: string;
+  activityTime: string;
   createdDay: Day;
   /** The warm-up deck onboarding writes for the goal, quizzed while its first lesson is written. */
   warmUp?: readonly SeedWarmUpCard[];
@@ -130,6 +129,14 @@ export type SeedAttempt = {
   };
 };
 
+export type SeedCheckpoint = {
+  day: Day;
+  correct: number;
+  total: number;
+  title: SeedText;
+  win?: "boss" | { weeklyPlanItemId: string };
+};
+
 type SeedHistory = {
   days: number;
   skipChance: number;
@@ -137,7 +144,7 @@ type SeedHistory = {
   accuracy: number;
   energy: number;
   mocks?: { day: Day; correct: number; total: number; title: SeedText }[];
-  checkpoints?: { day: Day; correct: number; total: number; title: SeedText }[];
+  checkpoints?: SeedCheckpoint[];
 };
 
 type SeedConversationScenario = { chapter: string; level: string; content: Prisma.InputJsonValue };
@@ -183,7 +190,6 @@ export type SeedLearner = {
   history: SeedHistory;
   brainPower: number;
   memory: { category: MemoryCategory; statement: SeedText }[];
-  /** A boss badge names its boss's plan item by the day it was fought (`bossDay`). */
-  milestones: { kind: MilestoneKind; key: string; day: Day; shown: boolean; bossDay?: Day }[];
+  milestones: { kind: MilestoneKind; key: string; day: Day; shown: boolean }[];
   languageHistory?: SeedLanguageHistory;
 };

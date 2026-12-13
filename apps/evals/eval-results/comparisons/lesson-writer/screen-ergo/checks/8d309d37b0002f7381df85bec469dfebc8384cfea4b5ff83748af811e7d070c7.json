@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-ux-goals-spot-ai",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:265699281a17d3690281b280f975bb095af53ba19607b33e55db983686e1f718
+size 188

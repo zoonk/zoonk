@@ -91,7 +91,7 @@ fun GoalError.lifted(): Boolean =
 
 fun Refusal.goalLimitReason(): GoalLimitReason =
     when (this) {
-        Refusal.SignUpRequired -> {
+        Refusal.SignUpRequired, is Refusal.GuestBound -> {
             GoalLimitReason.SignUpRequired
         }
 
@@ -125,10 +125,10 @@ fun Refusal.goalLimitReason(): GoalLimitReason =
 
         Refusal.SlowDown,
         Refusal.Unsupported,
+        Refusal.UnreadableLink,
         Refusal.AlreadyRead,
         Refusal.MaterialReading,
         Refusal.UploadUnreadable,
-        is Refusal.DayTooShort,
         is Refusal.MaterialUnavailable,
         -> {
             GoalLimitReason.SlowDown
@@ -148,7 +148,7 @@ fun WriteOutcome<*>.startError(): GoalError =
                     }
                 }
 
-                Refusal.SignUpRequired -> {
+                Refusal.SignUpRequired, is Refusal.GuestBound -> {
                     GoalError.Limit(GoalLimitReason.SignUpRequired)
                 }
 
@@ -157,10 +157,10 @@ fun WriteOutcome<*>.startError(): GoalError =
                 }
 
                 Refusal.Unsupported,
+                Refusal.UnreadableLink,
                 Refusal.AlreadyRead,
                 Refusal.MaterialReading,
                 Refusal.UploadUnreadable,
-                is Refusal.DayTooShort,
                 is Refusal.MaterialUnavailable,
                 -> {
                     GoalError.CouldNotRead

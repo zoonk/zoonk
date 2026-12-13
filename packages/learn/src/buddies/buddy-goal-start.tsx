@@ -2,7 +2,9 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
+import { TUTOR_SUGGESTION_CLASS } from "../conversation/tutor-composer";
 import { TutorMessage, useTutorIdentity } from "../conversation/tutor-identity";
+import { getCarryingPaste } from "../onboarding/entry/carried-material";
 import { GoalBox } from "../onboarding/entry/goal-box";
 import { useGoalExamples } from "../onboarding/entry/goal-examples";
 import { GoalFieldSubmit, useGoalFieldAction } from "../onboarding/entry/goal-field";
@@ -20,8 +22,12 @@ function GoalChips({ onPick }: { onPick: (goal: string) => void }) {
     <ul aria-label={t("Examples")} className="flex flex-wrap gap-2">
       {examples.map(({ label }) => (
         <li className="min-w-0" key={label}>
-          <Button className="max-w-full" onClick={() => onPick(label)} variant="outline">
-            <span className="truncate">{label}</span>
+          <Button
+            className={TUTOR_SUGGESTION_CLASS}
+            onClick={() => onPick(label)}
+            variant="outline"
+          >
+            {label}
           </Button>
         </li>
       ))}
@@ -31,10 +37,13 @@ function GoalChips({ onPick }: { onPick: (goal: string) => void }) {
 
 export function BuddyGoalStart({
   draft = "",
+  onOpenStart,
   onSend,
   status,
 }: {
   draft?: string;
+  /** Opens Start, where a long paste or a link carried from this box goes on as material. */
+  onOpenStart: () => void;
   onSend: (goal: string) => void;
   status: BuddyStatusView;
 }) {
@@ -62,10 +71,15 @@ export function BuddyGoalStart({
         <p>{greeting}</p>
       </TutorMessage>
 
-      <div className="mt-auto flex flex-col gap-2.5 pt-6 pb-3 lg:pb-6">
-        <GoalChips onPick={goal.fill} />
+      <GoalChips onPick={goal.fill} />
 
-        <GoalBox defaultValue={draft} goal={goal}>
+      <div className="mt-auto pb-3 lg:pb-6">
+        <GoalBox
+          classNames={{ words: "[&>textarea]:max-h-[min(8rem,25dvh)]" }}
+          defaultValue={draft}
+          goal={goal}
+          onPaste={getCarryingPaste(onOpenStart)}
+        >
           <GoalFieldSubmit>{t("Build my plan")}</GoalFieldSubmit>
         </GoalBox>
       </div>

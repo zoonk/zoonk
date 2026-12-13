@@ -1,14 +1,9 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import "server-only";
+import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamPicks, NO_EXAM_PICKS, toChosenStructure } from "../../exams/choices/exam-choices";
-import { getWeeklyMockMinutes, listMockClocks } from "../../exams/mocks/mock-plan";
-import { toMockStructure } from "../../exams/mocks/mock-structure";
 import { getWritingSkillIds } from "../../learner/writing-skills";
-import {
-  type ExamStructure,
-  examEditionSchema,
-  topicFrequencySchema,
-} from "../../library/exams/blueprint-contract";
+import { type ExamStructure, topicFrequencySchema } from "../../library/exams/blueprint-contract";
 import { listAnnouncedQuestions } from "../../library/exams/material-formats";
 import { type TopicLevel, listTopicLevels } from "../../library/exams/topic-frequency";
 import {
@@ -16,25 +11,17 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
-import { type ExamDomains, readExamDomains } from "../planner/exam-domain-size";
-import { type MockClock } from "../planner/mock-identity";
-import { type PlanGraph } from "../planner/plan-state";
-import { type ExamSubjectShare } from "../planner/selected-coverage";
-import { getAreaShares, getExamSubjectShares } from "./exam-subject-shares";
+import { type ExamDomains, readExamDomains } from "../path/exam-domain-size";
+import { type PlanGraph } from "../path/plan-state";
+import { type ExamSubjectShare, getAreaShares, getExamSubjectShares } from "./exam-subject-shares";
 
 type ExamFacts = {
   announcements: string[];
   areaShares: Map<string, number> | null;
   examSubjects: ExamSubjectShare[] | null;
   examDomains?: ExamDomains;
-  fullMockMinutes: number;
-  materialExam: boolean;
-  mockClocks: MockClock[];
-  mockMinutes: number;
-  shortMockMinutes: number | null;
   topicLevels: TopicLevel[];
   writtenSkillIds?: string[];
-  writingNotice?: { classTest: boolean; picks: ExamPicks; structure: ExamStructure };
 };
 
 type NoticeBlueprint = LearnerBlueprint<
@@ -47,8 +34,16 @@ function readNoticeBlueprint(goal: Pick<Goal, "examBlueprintId" | "language">) {
     : null;
 }
 
-function readQuestionCount(blueprint: NoticeBlueprint | null) {
-  return examEditionSchema.safeParse(blueprint?.edition).data?.questionCount ?? null;
+function matchPlanAreas(graph: PlanGraph, subjects: ExamStructure["subjects"]) {
+  const areas = [...new Set(graph.skills.flatMap((skill) => skill.area ?? []))];
+  const matches = matchAreasToSubjects({ areas, subjects });
+
+  return new Map(
+    subjects.map(({ name }, index) => [
+      name,
+      [name, ...areas.filter((area) => area !== name && matches.get(area) === index)],
+    ]),
+  );
 }
 
 async function loadNoticeFacts({
@@ -68,25 +63,20 @@ async function loadNoticeFacts({
 
   const parsed = stored && toChosenStructure({ picks, structure: stored });
   const ownerId = blueprint?.ownerId ?? null;
-  const noticeQuestions = readQuestionCount(blueprint);
-
-  const structure = parsed && toMockStructure({ noticeQuestions, ownerId, structure: parsed });
 
   const topicFrequency = topicFrequencySchema.safeParse(blueprint?.topicFrequency).data ?? [];
+  const areasBySubject = matchPlanAreas(graph, parsed?.subjects ?? []);
+  const topicLevels = parsed ? listTopicLevels({ structure: parsed, topicFrequency }) : [];
 
   return {
     announcements: ownerId ? listAnnouncedQuestions(parsed?.formats ?? []) : [],
     areaShares: parsed ? getAreaShares({ graph, structure: parsed }) : null,
-    ...readExamDomains(parsed),
+    ...readExamDomains(parsed, areasBySubject),
     examSubjects: parsed ? getExamSubjectShares({ graph, structure: parsed }) : null,
-    fullMockMinutes: getWeeklyMockMinutes({ fullLength: true, structure }),
-    materialExam: ownerId !== null,
-    mockClocks: listMockClocks(structure),
-    mockMinutes: getWeeklyMockMinutes({ fullLength: false, structure }),
-    shortMockMinutes: ownerId ? getWeeklyMockMinutes({ fullLength: true, structure }) : null,
+    topicLevels: topicLevels.flatMap((level) =>
+      (areasBySubject.get(level.subject) ?? []).map((area) => ({ ...level, subject: area })),
+    ),
     writtenSkillIds: [...getWritingSkillIds({ graph, structure: stored })],
-    ...(stored && { writingNotice: { classTest: Boolean(ownerId), picks, structure: stored } }),
-    topicLevels: parsed ? listTopicLevels({ structure: parsed, topicFrequency }) : [],
   };
 }
 
@@ -105,15 +95,5 @@ export function loadExamFacts({
     return loadNoticeFacts({ blueprint, goal, graph, picks });
   }
 
-  return {
-    announcements: [],
-    areaShares: null,
-    examSubjects: null,
-    fullMockMinutes: getWeeklyMockMinutes({ fullLength: true, structure: null }),
-    materialExam: false,
-    mockClocks: listMockClocks(null),
-    mockMinutes: getWeeklyMockMinutes({ fullLength: false, structure: null }),
-    shortMockMinutes: null,
-    topicLevels: [],
-  };
+  return { announcements: [], areaShares: null, examSubjects: null, topicLevels: [] };
 }

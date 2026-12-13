@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_MEMORY_STATEMENT_LENGTH } from "@zoonk/core/memory/memory-limits";
-import { MAX_CONDITION_NOTE_LENGTH } from "@zoonk/core/profile/questions/profile-question-contract";
+import { MAX_CONDITION_NOTE_LENGTH } from "@zoonk/core/profile/questions/profile-question-rules";
 import { Button } from "@zoonk/ui/components/button";
 import { Label } from "@zoonk/ui/components/label";
 import { Textarea } from "@zoonk/ui/components/textarea";

@@ -10,10 +10,14 @@ import {
   parseStoredUnderstanding,
   toDraftView,
 } from "./_utils/onboarding-draft";
+import { toPathDraftView } from "./_utils/path-draft-view";
 import { reviseUnderstanding } from "./_utils/revise-understanding";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { type OnboardingDraftView } from "./onboarding-contract";
-import { type OnboardingDraftEdit } from "./onboarding-draft-edit-contract";
+import {
+  type OnboardingDraftEdit,
+  type PathOnboardingDraftEdit,
+} from "./onboarding-draft-edit-contract";
 
 export type ReviseOnboardingDraftResult =
   | { draft: OnboardingDraftView; status: "revised" }
@@ -42,6 +46,10 @@ async function applyEdit({
   }
 
   if (edit.field === "targetDate") {
+    if (understanding.goals[edit.goal]?.draft.kind !== "exam") {
+      return { status: "invalid" };
+    }
+
     assertTargetDates({
       targets: [{ path: ["value"], targetDate: edit.value }],
       today: getLearnerToday(draft.timeZone),
@@ -117,7 +125,7 @@ async function applyEdit({
  * Requires ownership; returns conflict during generation or after goal creation, and invalid for an
  * inapplicable edit. Expires no cache tag: rerendering /start would remount the card being fixed.
  */
-export async function reviseOnboardingDraft({
+async function reviseDraft({
   draftId,
   edit,
 }: {
@@ -134,4 +142,12 @@ export async function reviseOnboardingDraft({
   const draft = await findOwnedDraft({ draftId, userId });
 
   return draft ? applyEdit({ draft, edit, userId }) : { status: "notFound" };
+}
+
+export async function revisePathOnboardingDraft(input: {
+  draftId: string;
+  edit: PathOnboardingDraftEdit;
+}) {
+  const result = await reviseDraft({ ...input });
+  return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
 }

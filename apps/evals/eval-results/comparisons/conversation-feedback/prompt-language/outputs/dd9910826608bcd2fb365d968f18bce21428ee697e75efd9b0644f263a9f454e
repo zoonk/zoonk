@@ -1,13 +1,3 @@
-{
-  "wentWell": [
-    "I have an appointment with Doctor Patel on Thursday at ten, but something came up at work",
-    "Could you tell me how much costs the consultation if my insurance doesn't cover it?"
-  ],
-  "improve": {
-    "said": "Could you tell me how much costs the consultation if my insurance doesn't cover it?",
-    "better": "Could you tell me how much the consultation costs if my insurance doesn't cover it?",
-    "why": "Em perguntas indiretas em inglês, a ordem das palavras segue a frase afirmativa normal, dizendo 'how much the consultation costs' em vez de inverter o verbo."
-  },
-  "pronunciation": [],
-  "encouragement": "Você conseguiu remarcar a consulta, explicar os sintomas e perguntar sobre o valor com muita clareza."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:dd9910826608bcd2fb365d968f18bce21428ee697e75efd9b0644f263a9f454e
+size 750

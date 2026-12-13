@@ -19,6 +19,8 @@
   "player_language_pronunciation_tip": "3e585b139f8a1297dd5d84491870d9444af32b621b8342be60ef52f3901ebd6b",
   "player_language_remove": "30032ab536c44c33fcc3905e0549ed60537fce9782a9d92c920f39230e564931",
   "player_language_show_translation": "4d23175614710461c127a5d03aa10ddb3a2f3b65cd2afe552b177b2ceb1d73e4",
+  "player_language_tip_correct": "a9d19e8f17788aa6b8accc2487771df3b2f19f880f1d2b8ff3d7ec04a32cb99d",
+  "player_language_tip_wrong": "b699a722f2e05c093da98eec4e872022e22c0259f8fd2b58fe7014f5a6ccb263",
   "player_language_translate": "2f7bbdfdc824b4da1dd5d09489acda8e9a73fb189eaab05bd88d66f067d20584",
   "player_language_usage": "56a91713474bd7e2ef8fbd6a7d19e7a6b1f2e32b9795f0d616124771b9fd6570",
   "player_language_vocabulary": "3cde074fdc078a7fa0773f9f45ee8a38a66af7044dbed6a54e8dabc9ef09122b",
@@ -65,4 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Lacuna %1$d: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Combine os pares.</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">Errado</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <string name="player_language_tip_correct">Versão correta</string>
 </resources>

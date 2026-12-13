@@ -11,13 +11,12 @@ async function listMilestones() {
     return studySessionError(result);
   }
 
-  const { ceremony, earned, glasses } = result.milestones;
+  const { ceremony } = result.milestones;
 
   return NextResponse.json({
+    ...result.milestones,
     ceremony: ceremony ? serializeMilestone(ceremony) : null,
-    earned: earned.map((milestone) => serializeMilestone(milestone)),
-    glasses,
   });
 }
 
-export const GET = withApiErrorBoundary(listMilestones);
+export const GET = withApiErrorBoundary("/v1/me/milestones", listMilestones);

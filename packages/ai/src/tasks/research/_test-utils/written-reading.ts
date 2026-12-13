@@ -17,6 +17,7 @@ function section(name: string, kind: Section["kind"], tasks: Section["tasks"] = 
     day: null,
     kind,
     minutes: 210,
+    modules: null,
     name,
     navigation: null,
     passages: [],
@@ -32,6 +33,7 @@ function subject(name: string, group: string, choiceGroup: string | null = null)
     group,
     matrix: [],
     name,
+    onlyFor: [],
     otherGroups: [],
     partOf: null,
     passages: [],
@@ -47,7 +49,13 @@ export function reading(): BlueprintExtraction {
   return {
     choiceGroups: [],
     dates: [],
-    edition: { passages: [], questionCount: null, timeZone: null, year: null },
+    edition: {
+      oneDatePerCandidate: false,
+      passages: [],
+      questionCount: null,
+      timeZone: null,
+      year: null,
+    },
     formats: [],
     mock: {
       adaptive: false,

@@ -230,7 +230,7 @@ struct PlanBuildingRun {
         comment: "A phase of building the plan")
     default:
       String(
-        localized: "Fitting the plan into your days", table: "Plan",
+        localized: "Putting your lessons in order", table: "Plan",
         comment: "A phase of building the plan")
     }
   }

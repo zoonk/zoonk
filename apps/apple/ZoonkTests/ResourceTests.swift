@@ -224,6 +224,35 @@ final class ResourceTests: XCTestCase {
     XCTAssertEqual(requests.count, 2)
   }
 
+  /// What the screen showing it reports: a read that failed on our side with nothing to show
+  /// instead, never an offline device, a resource that's gone, or a refresh over kept content.
+  func testOnlyAFailedReadWithNothingToShowCountsAsAFailure() async {
+    let requests = Requests(
+      results: [
+        .failure(URLError(.notConnectedToInternet)),
+        .failure(
+          DecodingError.dataCorrupted(
+            .init(codingPath: [], debugDescription: "A field the app doesn't know"))),
+        .success(1), .failure(APIError.unavailable), .failure(APIError.notFound),
+      ])
+    let resource = makeResource(requests: requests)
+
+    await resource.refresh()
+    XCTAssertEqual(resource.state, .failed(.network))
+    XCTAssertEqual(resource.failedReads, 0)
+
+    await resource.refresh()
+    XCTAssertEqual(resource.state, .failed(.unavailable))
+    XCTAssertEqual(resource.failedReads, 1)
+
+    await resource.refresh()
+    await resource.refresh()
+    XCTAssertEqual(resource.state, .loaded(1))
+    await resource.refresh()
+    XCTAssertEqual(resource.state, .failed(.notFound))
+    XCTAssertEqual(resource.failedReads, 1)
+  }
+
   func testDataThatNoLongerExistsReplacesTheContent() async {
     let requests = Requests(results: [.success(1), .failure(APIError.notFound)])
     let resource = makeResource(requests: requests)

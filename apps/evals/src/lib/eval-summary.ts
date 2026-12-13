@@ -1,4 +1,4 @@
-import { calculateScore, hasValidScore } from "./score-calculation";
+import { calculateScore, comparableScores, fromOlderJudge } from "./score-calculation";
 import { type FailureReason, type TaskEvalResults } from "./types";
 
 const FAILURE_REASONS = ["schema", "provider", "other", "unknown"] as const;
@@ -10,6 +10,9 @@ export type EvalSummary = {
   generated: number;
   scored: number;
   averageScore: number | null;
+  /** Whether the average comes from a judge version older than the current one. */
+  olderJudge: boolean;
+  codeChecks: { passed: number; total: number } | null;
   unscoredImages: string[];
   needsListening: { audioPath: string; caseId: string }[];
   caseIds: { attempted: string[]; generated: string[]; scored: string[] };
@@ -29,7 +32,8 @@ export function aggregateEvalResults({
   failedRuns = [],
 }: Pick<TaskEvalResults, "outputs" | "results" | "failedRuns">): EvalSummary {
   const generatedIds = outputs.map((output) => output.testCaseId);
-  const scored = results.filter((result) => hasValidScore(result));
+  const scored = comparableScores(results);
+  const codeChecked = results.flatMap((result) => (result.codeCheck ? [result.codeCheck] : []));
   const scoredIds = scored.map((result) => result.testCase.id);
 
   const recorded = results.filter(
@@ -51,6 +55,13 @@ export function aggregateEvalResults({
       generated: generatedIds,
       scored: scoredIds,
     },
+    codeChecks:
+      codeChecked.length === 0
+        ? null
+        : {
+            passed: codeChecked.reduce((total, check) => total + check.passed, 0),
+            total: codeChecked.reduce((total, check) => total + check.total, 0),
+          },
     failures: {
       other: countFailures("other"),
       provider: countFailures("provider"),
@@ -70,6 +81,7 @@ export function aggregateEvalResults({
     needsListening: results.flatMap(({ listeningReview, testCase }) =>
       listeningReview ? [{ audioPath: listeningReview.audioPath, caseId: testCase.id }] : [],
     ),
+    olderJudge: scored.some((result) => fromOlderJudge(result)),
     scored: scored.length,
     unscoredImages: results.flatMap(({ imageReview, testCase }) =>
       imageReview ? [testCase.id] : [],
@@ -84,6 +96,18 @@ export function formatKeyFlaws({ keyFlaws }: EvalSummary): string {
 
   const missing = keyFlaws.notRecorded > 0 ? `; ${keyFlaws.notRecorded} outputs not recorded` : "";
   return `${keyFlaws.flagged}/${keyFlaws.itemsScored} items scored; ${keyFlaws.casesAffected.length} ${keyFlaws.casesAffected.length === 1 ? "case" : "cases"}${missing}`;
+}
+
+export function formatAverageScore({ averageScore, olderJudge }: EvalSummary): string {
+  if (averageScore === null) {
+    return "unscored";
+  }
+
+  return olderJudge ? `${averageScore.toFixed(2)} (older judge)` : averageScore.toFixed(2);
+}
+
+export function formatCodeChecks({ codeChecks }: EvalSummary): string {
+  return codeChecks ? `${codeChecks.passed}/${codeChecks.total} parts passed` : "—";
 }
 
 export function formatFailureCounts(summary: EvalSummary): string {

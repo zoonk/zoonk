@@ -1,8 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { getSkillArea } from "../planner/graph-areas";
-import { type PlanGraph } from "../planner/plan-state";
-import { type PlannerLesson } from "../planner/plan-units";
+import { getSkillArea } from "../path/graph-areas";
+import { type PlanGraph } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
 
 const MIN_AREA_ANSWERS = 6;
 

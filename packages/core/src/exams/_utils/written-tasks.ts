@@ -1,4 +1,5 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { getSectionName } from "../../library/exams/written-tasks";
 import { namesMatch } from "./name-match";
 
 function subjectNamesSection(
@@ -8,13 +9,26 @@ function subjectNamesSection(
   return namesMatch(section, name) || (typeof group === "string" && namesMatch(section, group));
 }
 
+/** A paper named as a subject is planned under that subject, its written part included. */
+function getWrittenArea({
+  section,
+  structure,
+}: {
+  section: { name: string; ownName?: string };
+  structure: ExamStructure;
+}): string {
+  return structure.subjects.some(({ name }) => name === section.name)
+    ? section.name
+    : getSectionName(section);
+}
+
 export function getWrittenTaskOptions(structure: ExamStructure) {
   return (structure.mock?.sections ?? [])
     .filter((section) => section.kind === "written")
     .flatMap((section) =>
       (section.tasks ?? []).map((task) => ({
         description: task.description,
-        section: section.name,
+        section: getWrittenArea({ section, structure }),
         subjects:
           task.subjects ??
           structure.subjects
@@ -37,8 +51,8 @@ export function getWrittenSections({
 }): string[] {
   const sections = (structure.mock?.sections ?? [])
     .filter((section) => section.kind === "written" && (section.tasks ?? []).length > 0)
-    .map((section) => section.name)
-    .filter((name) => subjectNamesSection(subject, name));
+    .filter((section) => subjectNamesSection(subject, section.name))
+    .map((section) => getSectionName(section));
 
   return [...new Set(sections)];
 }

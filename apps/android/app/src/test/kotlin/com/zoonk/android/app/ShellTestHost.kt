@@ -61,11 +61,10 @@ val everyPlace: LearnerSummary =
         places =
             LearnerSummaryPlaces(
                 certificates = true,
-                completedLessons = true,
                 exam = true,
+                lessons = true,
                 mindMaps = true,
                 readyMistakes = 0,
-                savedLessons = true,
                 speaking = true,
             ),
     )

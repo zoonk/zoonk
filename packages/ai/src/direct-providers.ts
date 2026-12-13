@@ -7,11 +7,11 @@ const isTest = isTestEnvironment();
 const noAiSpend = isAiSpendDisabled();
 
 function providerFetch() {
-  if (noAiSpend) {
-    return blockAiSpendFetch;
+  if (isTest) {
+    return blockTestProviderFetch;
   }
 
-  return isTest ? blockTestProviderFetch : undefined;
+  return noAiSpend ? blockAiSpendFetch : undefined;
 }
 
 /** Only for what AI Gateway can't serve, such as the GPT-Live call the server hangs up. */

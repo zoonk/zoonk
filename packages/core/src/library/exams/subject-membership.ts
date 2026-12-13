@@ -1,5 +1,5 @@
 import { listSubjectGroups } from "@zoonk/utils/exam-groups";
-import { type ExamStructure, type PartNumbers } from "./blueprint-contract";
+import { type ExamStructure, type PartNumbers, type PartShare } from "./blueprint-contract";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -18,4 +18,14 @@ export function findSubjectPartNumbers({
   subject: Pick<Subject, "partNumbers">;
 }): PartNumbers | undefined {
   return subject.partNumbers?.find((entry) => entry.part === part);
+}
+
+export function findSubjectPartShare({
+  part,
+  subject,
+}: {
+  part: string | null;
+  subject: Pick<Subject, "partShares">;
+}): PartShare | undefined {
+  return subject.partShares?.find((entry) => entry.part === part);
 }

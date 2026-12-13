@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// One job: start or continue today's session.
 struct TodayScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
@@ -23,7 +22,7 @@ struct TodayScreen: View {
       SignInGate(sessionEnded: true)
         .described(
           by: LocalizedStringResource(
-            "Each day's lessons, reviews and practice for your goal.", table: "Today",
+            "Your next lessons, reviews and practice for your goal.", table: "Today",
             comment: "What Today is for, above the way to log back in after a session ended")
         )
         .lonePage()
@@ -42,17 +41,12 @@ struct TodayScreen: View {
   @ViewBuilder
   private var signedIn: some View {
     switch store.today.state {
-    case .loaded(.day(let view)):
-      TodayDayView(view: view)
-        // A new day (midnight, a goal switch) draws fresh: folds and busy taps were the old day's.
-        .id("\(view.goal.id):\(view.session.localDate)")
-    case .loaded(.noGoal(let suggestion)):
-      if let suggestion {
-        TodaySuggestedGoal(suggestion: suggestion)
-          .lonePage()
-      } else {
-        TodayStartGoal()
-      }
+    case .loaded(.goal(let view)):
+      TodayGoalView(view: view)
+        // Another goal draws fresh: open sheets and busy taps were the last one's.
+        .id(view.goal.id)
+    case .loaded(.noGoal):
+      TodayStartGoal()
     case .loaded(.preparing(let goalID, let displayName)):
       TodayPreparing(goalID: goalID, displayName: displayName)
         .lonePage()
@@ -102,24 +96,24 @@ private struct TodayStartGoal: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(SessionStore.self) private var session
   @State private var goal = SentGoal(words: "")
-  @State private var materialDraft = MaterialDraft()
+  @State private var composer = MaterialComposer()
 
   var body: some View {
     // The box keeps what's typed or pasted in it, and an open editor, as the examples come and go.
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
-        GoalStartEntry(part: .examples, goal: $goal)
+        GoalStartEntry(part: .examples, goal: $goal, composer: composer)
       }
     } content: { isBeside in
       ZoonkList {
         resume
         GoalStartEntry(
           part: isBeside ? .form : .whole, showsFreeNote: hasNoAccount, goal: $goal,
-          materialDraft: $materialDraft)
+          composer: composer)
       }
     }
     .loads(onboarding.resume, refreshable: false)
-    .onDisappear { materialDraft.leave() }
+    .onDisappear { composer.leave() }
   }
 
   private var hasNoAccount: Bool {
@@ -214,24 +208,6 @@ private struct UnfinishedGoalCard: View {
   }
 }
 
-private struct TodaySuggestedGoal: View {
-  let suggestion: SuggestedGoal
-  @State private var answer = SuggestedGoalAnswer()
-
-  var body: some View {
-    ZoonkList {
-      SuggestedGoalSection(suggestion: suggestion, answer: answer, buttonsInBar: true)
-    }
-    .bottomBar(note: answer.failed ? BarNote(SuggestedGoalAnswer.failure) : nil) {
-      SuggestedGoalButtons(suggestion: suggestion, answer: answer)
-    }
-    .navigationSubtitle(
-      Text("Welcome back", tableName: "Today", comment: "Greets a learner back with no goal")
-    )
-    .onDisappear { answer.leave() }
-  }
-}
-
 /// A goal left halfway through its questions has no plan coming until they're answered, so Today
 /// says what's missing and leads back to them.
 private struct TodayPreparing: View {
@@ -240,8 +216,6 @@ private struct TodayPreparing: View {
   @Environment(PlanStore.self) private var plans
   @Environment(TodayStore.self) private var store
   @Environment(\.revealStart) private var revealStart
-  @State private var attempt = 0
-  @State private var stoppedFollowing = false
 
   let goalID: String
   let displayName: String
@@ -249,7 +223,7 @@ private struct TodayPreparing: View {
   var body: some View {
     let setup = onboarding.onboarding(goalID: goalID)
     let answersLeft = setup.value?.steps.hasSetupQuestions == true
-    // A made plan is shown once before its first day: Today shows it, so lesson 1 is one press away.
+    // A made plan is shown once before lesson 1: Today shows it, so lesson 1 is one press away.
     // It stays while its start ends the reveal and opens the step.
     let revealLeft =
       setup.value.map { $0.planReadiness.ready && !$0.planRevealed } == true
@@ -257,7 +231,7 @@ private struct TodayPreparing: View {
 
     Group {
       if !answersLeft, revealLeft, let view = setup.value {
-        PlanStep(view: view, placement: .today)
+        PlanStep(view: view)
       } else if answersLeft, let steps = setup.value?.steps {
         setupLeft(
           title: Text(
@@ -271,37 +245,27 @@ private struct TodayPreparing: View {
           ),
           action: Text("Continue", tableName: "Today", comment: "Opens the goal's questions"))
       } else {
-        StateMessage {
-          Label {
-            Text(
-              "Building your \(displayName) plan", tableName: "Today",
-              comment: "A plan is being built for the goal")
-          } icon: {
-            ProgressView()
-          }
-        } description: {
-          Text(
-            "It takes a minute or two. Your first day opens here as soon as it's ready.",
-            tableName: "Today", comment: "While a goal's plan is being built")
-        } actions: {
-          if stoppedFollowing {
-            Button {
-              stoppedFollowing = false
-              attempt += 1
-            } label: {
-              Text("Try again", tableName: "Today", comment: "Retries loading Today")
+        // Main's `TodayPreparing`: the goal's run until its first lessons are planned.
+        GenerationWaitView(
+          title: LocalizedStringResource(
+            "Building your \(displayName) plan", table: "Today",
+            comment: "A plan is being built for the goal"),
+          description: LocalizedStringResource(
+            "It takes a minute or two. Your first lessons open here as soon as they're ready.",
+            table: "Today", comment: "While a goal's plan is being built"),
+          generationID: nil,
+          kind: .firstLesson,
+          readGenerationID: { [plans, goalID] in
+            guard let token = plans.cache.session.authenticatedSession?.bearerToken else {
+              return nil
             }
-            .buttonStyle(.outline)
-          }
-        }
-        .task(id: "\(goalID):\(attempt)") {
-          await waitForPlan()
 
-          // Still here: the build's events ended without the day showing.
-          if !Task.isCancelled {
-            stoppedFollowing = true
-          }
-        }
+            return try? await plans.api.goalGenerationId(token: token, goalId: goalID)
+          },
+          restart: { [onboarding, goalID] in try await onboarding.writeGoal(goalID: goalID) },
+          readResult: readUntilShown,
+          leading: { EmptyView() },
+          trailing: { EmptyView() })
       }
     }
     .loads(setup, refreshable: false)
@@ -335,39 +299,35 @@ private struct TodayPreparing: View {
     }
   }
 
-  /// Follows the plan's build. Once the plan is saved, each further step of the build reads Today
-  /// and the goal's setup again until the first day or the plan's reveal shows, which leaves this
-  /// state and ends the task.
-  private func waitForPlan() async {
-    guard let token = plans.cache.session.authenticatedSession?.bearerToken else {
-      return
-    }
+  /// Reads Today and the goal's setup again once the plan is saved, every two seconds as main's
+  /// `useRefreshUntilShown` does, until the first lessons or the plan's reveal replace this state.
+  private func readUntilShown() async -> Bool {
+    for _ in 0..<15 {
+      async let today: Void = store.today.refresh()
+      async let setup: Void = onboarding.onboarding(goalID: goalID).refresh()
+      _ = await (today, setup)
 
-    if let id = try? await plans.api.goalGenerationId(token: token, goalId: goalID) {
-      var run = PlanBuildingRun()
+      guard isStillPreparing else {
+        return true
+      }
 
       do {
-        for try await event in plans.api.generationEvents(id: id, token: token) {
-          run.record(event)
-
-          if run.isPlanSaved {
-            await refresh()
-          }
-        }
-      } catch {}
+        try await Task.sleep(for: .seconds(2))
+      } catch {
+        return true
+      }
     }
 
-    guard !Task.isCancelled else {
-      return
-    }
-
-    await refresh()
+    return false
   }
 
-  private func refresh() async {
-    async let today: Void = store.today.refresh()
-    async let setup: Void = onboarding.onboarding(goalID: goalID).refresh()
-    _ = await (today, setup)
+  private var isStillPreparing: Bool {
+    guard case .preparing(goalID, _)? = store.today.value else {
+      return false
+    }
+
+    let setup = onboarding.onboarding(goalID: goalID).value
+    return setup.map { !$0.planReadiness.ready || $0.planRevealed } ?? true
   }
 }
 
@@ -433,7 +393,7 @@ private struct TodayGoalPaused: View {
   private var failureNote: BarNote? {
     switch resuming.outcome {
     case .limitReached:
-      BarNote(GoalError.resumeLimit)
+      BarNote(GoalError.resumeLimit, reports: nil)
     case .saved, nil:
       nil
     case .failed:

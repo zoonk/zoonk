@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-regra-de-tres-intermediate",
-  "costUsd": 0.056472,
-  "name": "answer keys",
-  "passed": 2,
-  "problems": [
-    "{\"itemLocator\":\"screens[8]\",\"keyedAnswer\":\"4 horas\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The default key is correct: 3 × (320/120) × (2/4) = 4 hours. But the allowed values include 4 machines both before and after. With those counts, the correct machine factor, its reciprocal, and the omitted factor all equal 1. Both distractors therefore give the correct time of 8 hours.\"}",
-    "{\"itemLocator\":\"screens[9]\",\"keyedAnswer\":\"5 horas\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"The default key is correct: 3 × (300/120) × (2/3) = 5 hours. But the allowed values include 3 ovens both before and after. In that case, 3 × (300/120) = 7.5 hours is correct without an oven adjustment, and both distractors also give 7.5 hours. The feedback about extra ovens does not apply.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7b14e9da7e065a025db30815a7482315ba428b73772a10c18c24dd91a0d0a7a4
+size 995

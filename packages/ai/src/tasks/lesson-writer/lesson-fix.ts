@@ -5,7 +5,7 @@ import { schemaInPrompt } from "../../_utils/schema-in-prompt";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
-import { readsNoviceRules } from "../_utils/novice-rules";
+import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import {
@@ -16,25 +16,26 @@ import {
 } from "./format-lesson-plan";
 import fixPrompt from "./lesson-fix.prompt.md";
 import { normalizeLessonMap } from "./lesson-map";
-import { WRITER_MODELS } from "./lesson-writer";
+import { WRITER_MODELS, getWrittenLessonScope } from "./lesson-writer";
 import { fitWrittenBounds } from "./written-lesson-bounds";
 import {
   type WrittenLesson,
+  type WrittenLessonScope,
   type WrittenScreen,
-  numberedScreenSchema,
-  writtenLessonSchema,
+  lessonMapSchema,
+  numberedScreenSchemaOf,
 } from "./written-lesson-schema";
 
 /**
  * Each fixed screen comes back as `LESSON` shows it, its number among its fields: with the screen
  * nested under `content` instead, Sonnet 5.5 answered flat in 3 of 7 tries (3 Nov 2026).
  */
-const schema = z.object({
-  screens: z.array(numberedScreenSchema),
-  summary: writtenLessonSchema.shape.summary.nullable(),
-});
-
-const fixOutput = schemaInPrompt(schema, { repair: fitWrittenBounds });
+function fixSchemaOf(scope: WrittenLessonScope) {
+  return z.object({
+    screens: z.array(numberedScreenSchemaOf(scope)),
+    summary: lessonMapSchema.nullable(),
+  });
+}
 
 export type FixLessonDraftParams = LessonWritingContext & {
   lesson: WrittenLesson;
@@ -57,7 +58,7 @@ function applyLessonFixes({
   lesson,
   screenCount,
 }: {
-  fixes: z.infer<typeof schema>;
+  fixes: z.infer<ReturnType<typeof fixSchemaOf>>;
   lesson: WrittenLesson;
   screenCount: number;
 }): { changedScreens: number[]; lesson: WrittenLesson } {
@@ -97,14 +98,12 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
     useFallback,
   });
 
-  const novice = readsNoviceRules(params);
-
   const rules = selectPromptVariants({
     template: fixPrompt,
     variants: {
+      ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
       noData: !params.data?.length,
-      novice,
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
       usedSituations: Boolean(params.usedSituations?.length),
@@ -112,6 +111,10 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
   })
     .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)))
     .replaceAll("{{OPTION_CHARACTERS}}", String(getOptionCharacterTarget(params.language)));
+
+  const fixOutput = schemaInPrompt(fixSchemaOf(getWrittenLessonScope(params)), {
+    repair: fitWrittenBounds,
+  });
 
   const systemPrompt = `${rules}\n\n${fixOutput.outputRules}`;
 

@@ -554,7 +554,9 @@ public struct HookContent: Codable, Hashable, Sendable {
 
 public struct ExplanationContent: Codable, Hashable, Sendable {
   public struct ExampleLineSlot: Codable, Hashable, Sendable {
-    public let idea: String
+    /// The everyday example every learner reads without one of their own; lessons written before it
+    /// have none.
+    public let line: String?
   }
 
   public let title: String?
@@ -562,6 +564,34 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   public let visual: LessonVisual?
   public internal(set) var explore: ActivityExploreContent?
   public let exampleLineSlot: ExampleLineSlot?
+  /// Drawn in place of `text` when present.
+  public let tip: GrammarTip?
+}
+
+/// A grammar tip's steps: each one point in the learner's language with a sentence in `language`.
+public struct GrammarTip: Codable, Hashable, Sendable {
+  public struct Part: Codable, Hashable, Sendable {
+    public let text: String
+    public let mark: Bool?
+  }
+
+  public struct Step: Codable, Hashable, Sendable {
+    public let text: String
+    public let parts: [Part]
+    /// None when the learner reads the app in the language the tip teaches.
+    public let translation: String?
+    public let romanization: String?
+    /// At most one step has a mistake.
+    public let mistake: String?
+
+    public var sentence: String {
+      parts.map(\.text).joined()
+    }
+  }
+
+  /// The BCP-47 code of the language its sentences are in.
+  public let language: String
+  public let steps: [Step]
 }
 
 public struct WorkedExampleContent: Codable, Hashable, Sendable {

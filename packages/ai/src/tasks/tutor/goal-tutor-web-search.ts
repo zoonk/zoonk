@@ -1,6 +1,6 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type InferToolInput, type StepResult, generateText, isStepCount, tool } from "ai";
 import { z } from "zod";
 import { zoonkGateway } from "../../gateway";
@@ -149,7 +149,7 @@ async function searchWeb({
   if (error) {
     // A provider's error can quote its request: only its kind is logged.
     if (!abortSignal?.aborted) {
-      logError("[Goal Tutor Web Search Error]", { name: error.name });
+      logWarning("[Goal Tutor Web Search Error]", { name: error.name });
     }
 
     return { status: "unavailable" };

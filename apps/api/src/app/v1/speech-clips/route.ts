@@ -1,4 +1,4 @@
-import { createErrorResponse, errors } from "@/lib/api-errors";
+import { createErrorResponse, errors, serverErrorCausedBy } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { toApiImageUrl } from "@/lib/file-urls";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
@@ -28,14 +28,17 @@ async function postSpeechClip(request: NextRequest) {
   }
 
   if (result.status === "failed") {
-    return createErrorResponse({
-      code: "SPEECH_UNAVAILABLE",
-      message: "No voice could read this text this time",
-      status: SERVICE_UNAVAILABLE,
-    });
+    return serverErrorCausedBy(
+      createErrorResponse({
+        code: "SPEECH_UNAVAILABLE",
+        message: "No voice could read this text this time",
+        status: SERVICE_UNAVAILABLE,
+      }),
+      result.error,
+    );
   }
 
   return usageDecisionError(result);
 }
 
-export const POST = withApiErrorBoundary(postSpeechClip);
+export const POST = withApiErrorBoundary("/v1/speech-clips", postSpeechClip);

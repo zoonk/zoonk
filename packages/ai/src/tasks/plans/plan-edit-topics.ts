@@ -12,16 +12,13 @@ function cleanText(text: string): string {
   return decodeHtmlEntities(text).replaceAll(/\s+/gu, " ").trim();
 }
 
-/** A null `startDate` spreads the topics through what the plan teaches next. */
 export function toTopicsOperation({
   areas,
-  startDate,
   topics,
 }: {
   areas: readonly string[];
-  startDate: string | null;
   topics: readonly PlanEditTopic[];
-}): { kind: "addTopics"; startDate: string | null; topics: PlanEditTopic[] } | null {
+}): { kind: "addTopics"; topics: PlanEditTopic[] } | null {
   const cleaned = topics
     .map((topic) => ({
       area: matchAreas({ areas, values: topic.area ? [topic.area] : [] })[0] ?? null,
@@ -36,5 +33,5 @@ export function toTopicsOperation({
     )
     .slice(0, MAX_TOPICS);
 
-  return cleaned.length > 0 ? { kind: "addTopics", startDate, topics: cleaned } : null;
+  return cleaned.length > 0 ? { kind: "addTopics", topics: cleaned } : null;
 }

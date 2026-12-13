@@ -31,7 +31,6 @@ type EvalLearnerMistake = {
 
 type EvalLearnerGoal = {
   areas: string[];
-  dailyMinutes: number;
   kind: SeedGoal["kind"];
   prompt: string;
   targetDate: string | null;
@@ -67,7 +66,6 @@ function getAreas({ goal, language }: { goal: SeedGoal; language: SeedLanguage }
 function toGoal({ goal, language }: { goal: SeedGoal; language: SeedLanguage }): EvalLearnerGoal {
   return {
     areas: getAreas({ goal, language }),
-    dailyMinutes: goal.dailyMinutes,
     kind: goal.kind,
     prompt: localizeText(goal.prompt, language),
     targetDate: goal.targetDate?.toISOString().slice(0, SEED_LEARNERS_TODAY.length) ?? null,

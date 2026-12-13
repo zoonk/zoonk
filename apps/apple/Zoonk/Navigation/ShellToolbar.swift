@@ -145,7 +145,7 @@ private struct LevelButton: View {
     let belt = level.belt
 
     Button {
-      router.open(.statistics(section: .level))
+      router.open(.statistics())
     } label: {
       LevelLabel(belt: belt, level: level.level, inWords: inWords)
     }
@@ -154,8 +154,10 @@ private struct LevelButton: View {
         "\(String(localized: belt.localizedTitle)), Level \(level.level.formatted(.number.locale(.appLanguage)))",
         tableName: "Progress",
         comment:
-          "Accessible label of the chip that opens Level. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation."
-      ))
+          "Accessible label of the chip that opens Statistics. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation."
+      )
+    )
+    .accessibilityHint(Text(AppTab.statistics.title))
   }
 }
 
@@ -214,6 +216,9 @@ struct GoalSwitcher: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
+  @Environment(\.displayScale) private var displayScale
+  @Environment(\.colorScheme) private var colorScheme
+  @ScaledMetric(relativeTo: .subheadline) private var markWidth: CGFloat = 18
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @State private var pendingGoalId: String?
   @State private var isStartingWaitingGoal = false
@@ -222,6 +227,10 @@ struct GoalSwitcher: View {
   let summary: LearnerSummary
   let isCompact: Bool
   let maxTitleWidth: CGFloat
+
+  private var nameWidth: CGFloat {
+    shownGoal == nil ? maxTitleWidth : max(1, maxTitleWidth - markWidth - 4)
+  }
 
   /// The plain "New goal" row, with nothing in a menu to switch to: one quick explanation
   /// doesn't need a menu, two or more are listed in it.
@@ -250,7 +259,7 @@ struct GoalSwitcher: View {
       return .goal
     }
 
-    if followed == 0 && waiting > 0 {
+    if listsGoals(followed: followed, waiting: waiting) {
       return .yourGoals
     }
 
@@ -266,6 +275,7 @@ struct GoalSwitcher: View {
   var body: some View {
     menu
       .alert(failureTitle, isPresented: $showsFailure) {}
+      .reportsShownFailure(.change, when: showsFailure)
   }
 
   @ViewBuilder
@@ -300,7 +310,11 @@ struct GoalSwitcher: View {
             ForEach(followed, id: \.id) { goal in
               Toggle(isOn: isShown(goal)) {
                 Text(goal.displayName)
-                Text(goalLine(goal))
+                menuMark(goal.displayName, flag: goal.languageFlag)
+
+                if let line = goalLine(goal) {
+                  Text(verbatim: line)
+                }
               }
               // A menu's own checkmark row; the app's switch style draws these dimmed.
               .toggleStyle(.automatic)
@@ -311,6 +325,7 @@ struct GoalSwitcher: View {
                 start(goal)
               } label: {
                 Text(goal.displayName)
+                menuMark(goal.displayName, flag: goal.languageFlag)
 
                 if goal.locked && isGuest {
                   Text(
@@ -383,12 +398,20 @@ struct GoalSwitcher: View {
         }
       } label: {
         if isCompact {
-          Image(systemName: "target")
+          if let goal = shownGoal {
+            GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
+          } else {
+            Image(systemName: "target")
+          }
         } else {
           HStack(spacing: 4) {
+            if let goal = shownGoal {
+              GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
+            }
+
             visibleTitle
               .lineLimit(1)
-              .frame(maxWidth: maxTitleWidth)
+              .frame(maxWidth: nameWidth)
 
             Image(systemName: "chevron.down")
               .imageScale(.small)
@@ -409,6 +432,14 @@ struct GoalSwitcher: View {
     }
   }
 
+  private func menuMark(_ title: String, flag: String?) -> Image? {
+    let renderer = ImageRenderer(
+      content: GoalMark(title: title, flag: flag.flatMap(flagEmoji))
+        .environment(\.colorScheme, colorScheme))
+    renderer.scale = displayScale
+    return renderer.uiImage.map { Image(uiImage: $0.withRenderingMode(.alwaysOriginal)) }
+  }
+
   private var visibleTitle: Text {
     guard tabBarPlacement == .topBar, let name = shownGoal?.displayName else { return triggerTitle }
 
@@ -420,7 +451,7 @@ struct GoalSwitcher: View {
     var title = name[...]
     var fitting = name
     while !title.isEmpty,
-      (fitting as NSString).size(withAttributes: attributes).width > maxTitleWidth
+      (fitting as NSString).size(withAttributes: attributes).width > nameWidth
     {
       title = title.dropLast()
       fitting = String(title).trimmingCharacters(in: .whitespaces) + "…"
@@ -523,27 +554,31 @@ private var startGoalTitle: Text {
     comment: "Opens Today, where the learner starts a goal")
 }
 
-private func goalLine(_ goal: LearnerGoal) -> String {
+/// Nil for a goal under way with nothing to say of it: only an exam's last 30 days are counted.
+private func goalLine(_ goal: LearnerGoal) -> String? {
   switch goal.status {
   case .paused:
-    return String(
+    String(
       localized: "Paused", table: "Navigation", comment: "[goal-tag] A goal the learner paused")
   case .completed:
-    return String(
+    String(
       localized: "Finished", table: "Navigation", comment: "A goal the learner finished")
   case .active, .archived:
-    let time = studyDuration(minutes: goal.dailyMinutes)
-    let perDay = String(
-      localized: "\(time) a day", table: "Navigation",
-      comment: "How long the learner studies a goal each day, such as 45 min a day")
-
-    guard let days = goal.daysLeft else {
-      return perDay
-    }
-
-    let left = daysLeftText(days, estimated: goal.targetDateEstimated).shown
-    return "\(perDay)\u{00A0}· \(left)"
+    examCountdown(goal)
   }
+}
+
+private func examCountdown(_ goal: LearnerGoal) -> String? {
+  guard goal.kind == .exam, let rawDate = goal.targetDate,
+    let examDate = ProgressDate(rawDate)?.date()
+  else { return nil }
+
+  let calendar = Calendar.autoupdatingCurrent
+  let days = calendar.dateComponents(
+    [.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: examDate)
+  ).day
+
+  return days.flatMap { (0...30).contains($0) ? daysLeftText($0, estimated: false).shown : nil }
 }
 
 extension EnvironmentValues {

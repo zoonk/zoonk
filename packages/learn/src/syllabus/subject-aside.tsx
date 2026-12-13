@@ -1,19 +1,15 @@
 "use client";
 
-import {
-  type SyllabusSubject,
-  type SyllabusView,
-} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { DetailAsideSection, DetailProperties, DetailProperty } from "../_components/detail-page";
 import { useExamQuestionsLabel } from "../exam/use-exam-question-count";
-import { useFormatPlanDate } from "../plan/plan-date-text";
 import { type WrittenSubject } from "./subject-written-score";
 import { WrittenStanding, getWrittenScale } from "./subject-written-standing";
+import { type SyllabusSubject, type SyllabusView } from "./syllabus-types";
 
-/** Whether Details has a row to show: a written part with no question count, date or skipped lesson has none. */
+/** Whether Details has a row to show: a written part with no question count or skipped lesson has none. */
 function hasSubjectDetails(subject: SyllabusSubject): boolean {
-  return Boolean(subject.questions || subject.nextDate || subject.lessonsKnown > 0);
+  return Boolean(subject.questions || subject.lessonsKnown > 0);
 }
 
 function SubjectDetails({
@@ -24,7 +20,6 @@ function SubjectDetails({
   subject: SyllabusSubject;
 }) {
   const t = useExtracted();
-  const formatPlanDate = useFormatPlanDate();
   const format = useFormatter();
   const edition = questionsSource?.edition;
   const questionsLabel = useExamQuestionsLabel();
@@ -49,12 +44,6 @@ function SubjectDetails({
           {format.number(subject.questions)}
         </DetailProperty>
       ) : null}
-
-      {subject.nextDate && (
-        <DetailProperty label={t("Next date")} mono>
-          {formatPlanDate(subject.nextDate)}
-        </DetailProperty>
-      )}
 
       {subject.lessonsKnown > 0 && (
         <DetailProperty

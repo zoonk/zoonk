@@ -4,7 +4,7 @@ import { getString, isJsonObject } from "@zoonk/utils/json";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
 import { ESSAY_GRADE_COST_MICROS } from "../../entitlements/limits";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
-import { addDays, toIsoDate } from "../../plans/planner/plan-calendar";
+import { addDays, toIsoDate } from "../../plans/path/plan-date";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type WritingPrompt, writtenAnswerSchema } from "./writing-contract";
 

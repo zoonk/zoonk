@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
-import { createGoalPlan } from "../create-goal-plan";
+import { createGoalPath } from "../create-goal-plan";
 import { claimNoticeLanding, endNoticeWait, getNoticeWaitEnd } from "../notice-wait";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
 
 export async function noticeWaitFixture({
   goalId,
@@ -17,7 +17,7 @@ export async function followNoticeReading({ goalId, graph }: { goalId: string; g
   await noticeWaitFixture({ goalId });
   await claimNoticeLanding({ goalId });
 
-  const followed = await createGoalPlan({ followNotice: true, goalId, graph });
+  const followed = await createGoalPath({ followNotice: true, goalId, graph });
   await endNoticeWait(goalId);
 
   return followed;

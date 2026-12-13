@@ -16,7 +16,6 @@
   "recap_reviews_done": "565bd2bc9c2769350d5a64bfc4da60f8976283068fbd6ee1b839d94214e2b66d",
   "recap_start": "47acd955dbf7ca4baa1a564ca97e47f43d1f299376a6025c459fbdea88752070",
   "recap_time_more": "38804f278701cdf8263612bf493bb4937f7abe8d45fbb1bf308dee32a04c1afe",
-  "recap_trap_hunter_badge_count": "eb1027ddef5cc40c4523bf55a64e4fbabf3083ff534fb5bad66576885e181b7c",
   "recap_up_next": "8567e365aadf722f2ccb20688800d5f7d976c681b40b0ec4ba877f398ade3d7d",
   "recap_what_a_week": "a75e0792c4b7d5ed2e6b6be67b5f213a0291dba9890750d54e256bececa31b62",
   "recap_what_a_week_name": "cb34a59f2577a0d3f364cbcb8c19de800c4e4cb9b2b83a789e51b3a807380217"
@@ -48,11 +47,6 @@
     <string name="recap_new_topics">Yeni konular</string>
     <string name="recap_reviews_done">Tamamlanan tekrarlar</string>
     <string name="recap_mistakes_fixed">Düzeltilen yanlışlar</string>
-    <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Tuzak avcısı rozeti</item>
-        <item quantity="other">Tuzak avcısı rozeti</item>
-    </plurals>
     <string name="recap_most_improved">En çok ilerlediğin konu</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · %2$s → %3$s</string>

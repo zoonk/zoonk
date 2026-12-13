@@ -45,12 +45,15 @@ export async function learnerGoalFixture({
 
   const phaseOf = phases.flatMap((count, phase) => Array.from({ length: count }, () => phase));
 
+  const named = phases.map((_, index) => ({ milestone: null, name: `Phase ${index + 1}` }));
+
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
+      phases: named,
       skills: plannedSkills(skills.map((skill, index) => ({ ...skill, phase: phaseOf[index] }))),
     },
-    phases: phases.map((_, index) => ({ name: `Phase ${index + 1}` })),
+    phases: named,
   });
 
   await Promise.all(

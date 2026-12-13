@@ -6,7 +6,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
 import { getSinglePlanCourseId } from "../../library/curriculum/goal-plan-graph";
 import { type AudienceOpening } from "../../library/curriculum/opening-graph";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
 
 function getPreviousCourseId(goal: Goal): string | null {
   const openingCourse = isJsonObject(goal.openingSkill) ? goal.openingSkill.course : null;

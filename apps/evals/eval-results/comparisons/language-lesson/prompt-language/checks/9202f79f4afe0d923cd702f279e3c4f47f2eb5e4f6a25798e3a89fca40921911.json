@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-en-b1-interview-repeat",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f5e7b78e30c70d52e89443ad57839accfc1bf64fa83cdf35786b74fd4fda67ff
+size 167

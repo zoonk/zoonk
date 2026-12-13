@@ -77,10 +77,10 @@ function useCurriculumCopy(): KindCopy<"curriculum"> {
     phases: {
       ...goal,
       plan: {
-        label: t("Fitting the plan into your days"),
+        label: t("Putting your lessons in order"),
         lines: [
           t("Finding lessons for your goal…"),
-          t("Spreading the skills over your days…"),
+          t("Ordering the skills so each builds on the last…"),
           t("Saving your plan…"),
         ],
       },
@@ -111,11 +111,11 @@ function useFirstLessonCopy(): KindCopy<"firstLesson"> {
   const goal = useGoalPhaseCopy();
 
   return {
-    name: t("Getting your first day ready"),
+    name: t("Getting your first lessons ready"),
     phases: {
       ...goal,
       day: {
-        label: t("Planning your first day"),
+        label: t("Planning your first lessons"),
         lines: [t("Finding lessons for your goal…"), t("Choosing where to start…")],
       },
     },
@@ -193,7 +193,7 @@ function useTestOutQuestionsCopy(): KindCopy<"testOutQuestions"> {
     name: t("Writing your questions"),
     phases: {
       questions: {
-        label: t("Writing questions on this chapter"),
+        label: t("Writing your questions"),
         lines: [t("Picking the skills to ask about…")],
         numbered: questionLines({ count: 8 }),
       },

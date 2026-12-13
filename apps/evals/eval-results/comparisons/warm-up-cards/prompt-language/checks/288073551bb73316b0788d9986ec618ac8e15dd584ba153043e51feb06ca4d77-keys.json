@@ -1,12 +1,3 @@
-{
-  "caseId": "pt-reforma-tributaria",
-  "costUsd": 0.020248,
-  "name": "answer keys",
-  "passed": 9,
-  "problems": [
-    "{\"itemLocator\":\"cards[5]\",\"keyedAnswer\":\"Incidência econômica\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"Legal incidence identifies who must remit the tax; economic incidence identifies who ultimately bears its cost. Economic incidence is not the name for the difference between the two, and neither other option names that difference.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:601528a31d0eb1971dbdbe52470103baa92923cf079edaf489bbe412029763cc
+size 536

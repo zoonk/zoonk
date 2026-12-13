@@ -46,14 +46,18 @@ export type ExamWordTranslations = { words: Record<string, string> };
 
 function buildSystemPrompt({
   language,
+  lines,
   testedLanguage,
-}: Pick<TranslateExamWordsParams, "language" | "testedLanguage">): string {
+}: Pick<TranslateExamWordsParams, "language" | "lines" | "testedLanguage">): string {
   return fillPromptLanguages({
     learnerLanguage: language,
     targetLanguage: testedLanguage ?? undefined,
     template: selectPromptVariants({
       template: promptTemplate,
-      variants: { certificate: Boolean(testedLanguage) },
+      variants: {
+        certificate: Boolean(testedLanguage),
+        writtenPart: lines.some(({ kind }) => kind === "writtenPart"),
+      },
     }),
   });
 }
@@ -74,7 +78,7 @@ export async function translateExamWords({
   testedLanguage = null,
   useFallback = true,
 }: TranslateExamWordsParams) {
-  const systemPrompt = buildSystemPrompt({ language, testedLanguage });
+  const systemPrompt = buildSystemPrompt({ language, lines, testedLanguage });
 
   const userPrompt = formatUntrustedInput({
     EXAM: exam,

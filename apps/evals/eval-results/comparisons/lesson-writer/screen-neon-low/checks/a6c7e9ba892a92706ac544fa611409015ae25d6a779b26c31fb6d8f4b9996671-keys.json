@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-precisao-sensores",
-  "costUsd": 0.06404,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"P é mais preciso, e Q tem o resultado central mais exato.\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed comparison is correct, but one distractor’s feedback gives P’s center as 5.30 V without noting any rounding. The midpoint of its extremes is (5.30 + 5.31)/2 = 5.305 V; Q’s midpoint is exactly 5.00 V.\"}",
-    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"O sensor D, porque suas leituras ficam bem agrupadas, mas afastadas de 100,0 g.\",\"kind\":\"factualError\",\"workedAnswer\":\"D is correct, but the feedback says its center reveals a constant deviation. The three deviations are +3.0, +3.1 and +3.2 g. Their clustering suggests a bias worth investigating; it does not establish that the bias is constant.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:022b02be3dbe8a59b5496ce487ec2077566cdfb275d87272e2593dd53ef8cf63
+size 968

@@ -1,11 +1,3 @@
-{
-  "caseId": "ko-hanguksa-exam",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e7cdacba3887d3d57019a2af5414ca665542451cc8631b87a555212a282506fd
+size 176

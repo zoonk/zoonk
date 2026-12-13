@@ -9,7 +9,6 @@ struct ChallengeScreen: View {
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
-  @Environment(ExamStore.self) private var exam
   @Environment(SettingsStore.self) private var settings
   @Environment(\.practiceHooks) private var hooks
   @Environment(\.dismiss) private var dismiss
@@ -19,21 +18,11 @@ struct ChallengeScreen: View {
   @State private var isStartSlow = false
   @State private var isWriting = false
   @State private var writeLimit: HelpLimit?
-  @State private var pendingExamChoice: [String]?
   @State private var startProblem: LocalizedStringResource?
-  @State private var startFoundPreparing = false
-  @State private var isMoving = false
-  @State private var moveProblem: LocalizedStringResource?
-  @State private var moved: Moved?
   @State private var showsTopics = false
-  /// The start, move or undo in flight: cancelled when the screen goes away, so a closed challenge
-  /// never opens its checkpoint or starts the next request later.
+  /// The start in flight: cancelled when the screen goes away, so a closed challenge never opens
+  /// its checkpoint or starts the next request later.
   @State private var action: Task<Void, Never>?
-
-  private struct Moved: Equatable {
-    let changeId: String
-    let effect: PlanEffect?
-  }
 
   init(planItemId: String, sessionId: String? = nil, blockId: String? = nil) {
     self.planItemId = planItemId
@@ -66,7 +55,7 @@ struct ChallengeScreen: View {
         }
       }
       .studySkipOptions(
-        isStarting || isMoving ? nil : blockId.map { .task(.block($0), sessionID: sessionId) },
+        isStarting ? nil : blockId.map { .task(blockID: $0) },
         showsOptions: topicsTitle != nil
       ) {
         if let topicsTitle {
@@ -113,17 +102,12 @@ struct ChallengeScreen: View {
     // played, as on main.
     let won = (challenge.isDuelIntro || isCall(challenge)) && challenge.status == .done
 
-    return PracticeTaskLayout(
-      note: startNote(challenge), centersContent: challenge.isDuelIntro
-    ) {
+    return PracticeTaskLayout(centersContent: challenge.isDuelIntro) {
       if challenge.isDuelIntro {
         DuelIntroStage(
           challenge: challenge, soundsEnabled: settings.preferences.value?.soundsEnabled ?? true
         )
         .celebratesOnce(id: "challenge:\(itemId)")
-      } else if challenge.mock {
-        MockIntro(
-          challenge: challenge, title: titleString(challenge), isBusy: isStarting || isMoving)
       } else {
         leadingIntro(challenge, won: won)
       }
@@ -158,45 +142,23 @@ struct ChallengeScreen: View {
         FailureLine(message: startProblem).typeStyle(.body)
       }
 
-      if let moveProblem {
-        FailureLine(message: moveProblem).typeStyle(.body)
-      }
-
-      if let moved, let date = challenge.date {
-        HStack(alignment: .firstTextBaseline) {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(movedTo(date, today: challenge.today))
-            Text(movedDetail(moved.effect))
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
-          Spacer()
-          BusyButton(isBusy: isMoving, icon: .undo) {
-            run { await undoMove(moved.changeId) }
-          } label: {
-            Text(
-              "Undo", tableName: "Practice", comment: "Undoes moving a weekly item to another day.")
-          }
-          .buttonStyle(.outline)
-        }
-      }
     } actions: {
       actions(challenge)
     }
     .practiceActionsHidden(!hasActions(challenge))
   }
 
-  /// A call's, a mock's or an older weekly set's intro: its title, what it is and its facts.
+  /// A call's or an older weekly set's intro: its title, what it is and its facts.
   @ViewBuilder
   private func leadingIntro(_ challenge: Components.Schemas.Challenge, won: Bool) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       if isCall(challenge), challenge.kind == .weekly {
         Chip(
           Text(
-            "Conversation", tableName: "Practice", comment: "Over a weekly practice call's title")
+            "Conversation", tableName: "Practice", comment: "Over a practice call's title")
         )
         .padding(.bottom, 2)
-      } else if challenge.rematch, challenge.status != .done, !challenge.mock {
+      } else if challenge.rematch, challenge.status != .done {
         Chip(Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go"))
           .padding(.bottom, 2)
       }
@@ -242,13 +204,13 @@ struct ChallengeScreen: View {
 
   /// The "…" menu's row for what the challenge asks, which opens in a sheet.
   private var topicsTitle: LocalizedStringResource? {
-    guard case .loaded(let challenge) = load, !challenge.mock, !challenge.topics.isEmpty else {
+    guard case .loaded(let challenge) = load, !challenge.topics.isEmpty else {
       return nil
     }
 
     if !challenge.isDuelIntro {
       return LocalizedStringResource(
-        "This week's topics", table: "Practice", comment: "Opens a weekly question set's topics.")
+        "Topics", table: "Practice", comment: "Opens what a question set asks about.")
     }
 
     return challenge.status == .done
@@ -264,14 +226,6 @@ struct ChallengeScreen: View {
       )
   }
 
-  private func movedTo(_ day: String, today: String) -> String {
-    String(
-      localized: "Moved to \(PlanDate.weekdayDay(day, today: today))", table: "Practice",
-      comment:
-        "A weekly item moved later, to the next Monday; the argument is that day, like 'Monday, May 5'."
-    )
-  }
-
   private var title: Text {
     guard case .loaded(let challenge) = load else {
       return Text(
@@ -279,31 +233,6 @@ struct ChallengeScreen: View {
     }
 
     return Text(titleString(challenge))
-  }
-
-  /// The choice a start needs, or the run writing the paper, over the bar.
-  private func startNote(_ challenge: Components.Schemas.Challenge) -> BarNote? {
-    guard !isLocked(challenge) else { return nil }
-
-    if let pendingExamChoice {
-      return BarNote(WritingLabels.choiceLine(pendingExamChoice), tone: .status)
-    }
-
-    guard isPreparing(challenge) else { return nil }
-
-    return BarNote {
-      MockPreparingNote(
-        title: MockPreparing.title, goalID: challenge.goalId, surface: "scheduledMock",
-        read: { [exam, itemId] in
-          await exam.mockWriting(goalId: challenge.goalId, planItemId: itemId)
-        },
-        written: {
-          startFoundPreparing = false
-          await read()
-          return true
-        }
-      )
-    }
   }
 
   @ViewBuilder
@@ -315,14 +244,7 @@ struct ChallengeScreen: View {
       ) {
         hooks.navigate(.subscription)
       }
-    } else if pendingExamChoice != nil {
-      PracticeMainButton(title: LocalizedStringResource("Choose on Today", table: "Mock")) {
-        dismiss()
-        hooks.navigate(.today)
-      }
-    } else if challenge.status == .done || challenge.status == .tried,
-      let blockId = challenge.blockId
-    {
+    } else if challenge.status == .done, let blockId = challenge.blockId {
       if let status = statusLine(challenge) {
         ChallengeStatusLine(status: status)
       }
@@ -332,18 +254,7 @@ struct ChallengeScreen: View {
           "See result", table: "Practice")
       ) {
         dismiss()
-        hooks.navigate(
-          challenge.mock
-            ? .mock(blockId: blockId, sessionId: sessionId)
-            : .checkpoint(blockId: blockId, sessionId: sessionId))
-      }
-    } else if isPreparing(challenge) {
-      PracticeActionRow {
-        scheduleButton(challenge)
-
-        PracticeMainButton(title: MockPreparing.keepStudying) {
-          dismiss()
-        }
+        hooks.navigate(.checkpoint(blockId: blockId, sessionId: sessionId))
       }
     } else if canStart(challenge) {
       // The gate takes the buttons' place until its day has come, then they take it back.
@@ -354,118 +265,38 @@ struct ChallengeScreen: View {
         }
 
         if writeLimit?.letsTry(at: now) ?? true {
-          PracticeActionRow {
-            scheduleButton(challenge)
-
-            PracticeMainButton(
-              title: challenge.status == .started
-                ? LocalizedStringResource(
-                  "Continue", table: "Practice")
-                : LocalizedStringResource(
-                  "Start", table: "Practice", comment: "[start-button] Starts a challenge."),
-              isBusy: isStarting || isWriting,
-              isDisabled: isMoving
-            ) { run { await start(afterWriting: false) } }
-          }
+          PracticeMainButton(
+            title: challenge.status == .started
+              ? LocalizedStringResource(
+                "Continue", table: "Practice")
+              : LocalizedStringResource(
+                "Start", table: "Practice", comment: "[start-button] Starts a challenge."),
+            isBusy: isStarting || isWriting
+          ) { run { await start(afterWriting: false) } }
         }
       }
-    } else {
-      if let status = statusLine(challenge) {
-        ChallengeStatusLine(status: status)
-      }
-
-      scheduleButton(challenge)
+    } else if let status = statusLine(challenge) {
+      ChallengeStatusLine(status: status)
     }
   }
 
-  /// Main's `ScheduleButton`: a weekly item moves to Monday; a mock's date changes from its page.
-  @ViewBuilder
-  private func scheduleButton(_ challenge: Components.Schemas.Challenge) -> some View {
-    if !challenge.mock, challenge.canMove, moved == nil {
-      PracticeSecondaryButton(
-        title: LocalizedStringResource(
-          "Move to Monday", table: "Practice",
-          comment: "Moves a weekly item to next Monday."),
-        icon: .setDate, isBusy: isMoving, isDisabled: isStarting
-      ) { run { await move() } }
-    }
-  }
-
-  private func isPreparing(_ challenge: Components.Schemas.Challenge) -> Bool {
-    pendingExamChoice == nil && writeLimit == nil && canStart(challenge)
-      && (challenge.access == .preparing || startFoundPreparing)
-  }
-
+  /// A lost fight can be fought again right away.
   private func canStart(_ challenge: Components.Schemas.Challenge) -> Bool {
-    [.ready, .started].contains(challenge.status) && challenge.waitReason == nil
+    [.ready, .started].contains(challenge.status)
   }
 
-  /// Main's footer line: where the challenge stands when there's nothing to start yet, or when a
-  /// lost duel comes back.
+  /// Main's footer line: where the challenge stands when there's nothing to start yet.
   private func statusLine(_ challenge: Components.Schemas.Challenge) -> ChallengeStatus? {
     switch challenge.status {
-    case .unrecognized: return nil
-    case .ready, .started:
-      guard challenge.waitReason != nil else {
-        return nil
-      }
-
-      return ChallengeStatus(
-        LocalizedStringResource(
-          "After today's lessons", table: "Today",
-          comment: "A challenge that opens once the lessons before it are done"),
-        mark: .day)
-    case .tried:
-      return ChallengeStatus(
-        CheckpointCopy.rematchTomorrow(lessons: challenge.reinforcementLessons), mark: .rematch)
-    case .waiting:
-      let empty = challenge.questions == 0 && challenge.call == nil && !challenge.mock
-
-      if empty, let date = challenge.date, date > challenge.today {
-        return opensLine(challenge)
-      }
-
-      return ChallengeStatus(
-        empty
-          ? LocalizedStringResource(
-            "This challenge isn't ready yet.", table: "Practice",
-            comment: "A challenge whose questions aren't there yet.")
-          : LocalizedStringResource(
-            "Next time you study", table: "Practice",
-            comment: "A challenge that opens in the learner's next study session."),
-        mark: .day)
-    case .upcoming, .queued:
-      // A mock's page already says when it opens.
-      return challenge.mock ? nil : opensLine(challenge)
-    case .done, .plusRequired:
-      return nil
-    }
-  }
-
-  /// When a challenge opens: its day, else once the lessons before it are done, under a lock.
-  private func opensLine(_ challenge: Components.Schemas.Challenge) -> ChallengeStatus {
-    guard let date = challenge.date.flatMap(Self.parseDay),
-      let today = Self.parseDay(challenge.today)
-    else {
-      return ChallengeStatus(
+    case .upcoming:
+      ChallengeStatus(
         LocalizedStringResource(
           "Opens when you finish the lessons before it", table: "Practice",
           comment: "A challenge waiting for the lessons before it."),
         mark: .locked)
+    case .ready, .started, .done, .plusRequired, .unrecognized:
+      nil
     }
-
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = .gmt
-    let days = max(1, calendar.dateComponents([.day], from: today, to: date).day ?? 1)
-
-    return ChallengeStatus(
-      days == 1
-        ? LocalizedStringResource(
-          "Opens tomorrow", table: "Practice", comment: "A challenge that opens tomorrow.")
-        : LocalizedStringResource(
-          "Opens in \(days) days", table: "Practice",
-          locale: .appLanguage, comment: "How many days until a challenge opens."),
-      mark: .day)
   }
 
   private func isLocked(_ challenge: Components.Schemas.Challenge) -> Bool {
@@ -473,12 +304,10 @@ struct ChallengeScreen: View {
   }
 
   private func hasActions(_ challenge: Components.Schemas.Challenge) -> Bool {
-    // Before its day a mock has nothing to do yet: no pinned bar.
     isLocked(challenge)
-      || (!challenge.mock && challenge.canMove)
       || statusLine(challenge) != nil
-      || [.ready, .started].contains(challenge.status)
-      || ([.done, .tried].contains(challenge.status) && challenge.blockId != nil)
+      || canStart(challenge)
+      || (challenge.status == .done && challenge.blockId != nil)
   }
 
   /// A call that has its block opens on the call's own intro, as main's challenge page does.
@@ -491,26 +320,7 @@ struct ChallengeScreen: View {
   }
 
   private func isCall(_ challenge: Components.Schemas.Challenge) -> Bool {
-    challenge.call != nil && !challenge.mock
-  }
-
-  /// A weekly item says when it is only once it has a start time, as on main.
-  private func when(_ challenge: Components.Schemas.Challenge) -> [String]? {
-    guard let date = challenge.date, challenge.startTime != nil else {
-      return nil
-    }
-
-    return [dayLabel(date, today: challenge.today), challenge.startTime.flatMap(clockTime)]
-      .compactMap(\.self)
-  }
-
-  private func clockTime(_ text: String) -> String? {
-    let parts = text.split(separator: ":").compactMap { Int($0) }
-    guard parts.count >= 2, (0..<24).contains(parts[0]), (0..<60).contains(parts[1]) else {
-      return nil
-    }
-
-    return PlanDate.timeOfDay(minutes: parts[0] * 60 + parts[1])
+    challenge.call != nil
   }
 
   private func titleString(_ challenge: Components.Schemas.Challenge) -> String {
@@ -524,12 +334,6 @@ struct ChallengeScreen: View {
   }
 
   private func title(_ challenge: Components.Schemas.Challenge) -> LocalizedStringResource {
-    if challenge.mock, let number = challenge.number {
-      return LocalizedStringResource(
-        "Mock exam \(number)", table: "Practice", locale: .appLanguage,
-        comment: "Title of a numbered mock exam.")
-    }
-
     if isCall(challenge) {
       if challenge.status == .done {
         return LocalizedStringResource(
@@ -550,15 +354,9 @@ struct ChallengeScreen: View {
           "Beat the Trickster", table: "Practice")
     }
 
-    switch challenge.kind {
-    case .unrecognized: return LocalizedStringResource("Challenge", table: "Practice")
-    case .weekly:
-      return LocalizedStringResource(
-        "Challenge", table: "Practice", comment: "Names a challenge's screen until it loads")
-    case .finalBoss, .boss:
-      return LocalizedStringResource(
-        "Mock exam", table: "Practice", comment: "Title of a mock exam challenge.")
-    }
+    // Only an older plan's weekly quiz is neither a call nor a duel.
+    return LocalizedStringResource(
+      "Challenge", table: "Practice", comment: "Names a challenge's screen until it loads")
   }
 
   private func description(_ challenge: Components.Schemas.Challenge) -> String {
@@ -570,8 +368,8 @@ struct ChallengeScreen: View {
 
     if challenge.kind == .weekly {
       return String(
-        localized: "Questions on what you studied this week.", table: "Practice",
-        comment: "What a weekly set of questions asks.")
+        localized: "Questions on what you studied.", table: "Practice",
+        comment: "What a set of questions asks.")
     }
 
     let count = challenge.questions.flatMap { $0 > 0 ? $0 : nil }
@@ -609,7 +407,7 @@ struct ChallengeScreen: View {
     let facts = facts(challenge)
     let points = challenge.reward.brainPower
     let reward =
-      points > 0 && !challenge.mock
+      points > 0
       ? FactSegments.Fact(
         text: "+\(points.formatted(.number.locale(.appLanguage)))", color: Color(.brainText),
         unit: String(
@@ -631,13 +429,9 @@ struct ChallengeScreen: View {
     return line
   }
 
-  /// A weekly item's or a mock's day leads; a Trickster duel says its count in its sentence.
+  /// A Trickster duel says its count in its sentence.
   private func facts(_ challenge: Components.Schemas.Challenge) -> [String] {
     var facts: [String] = []
-
-    if let when = when(challenge) {
-      facts.append(contentsOf: when)
-    }
 
     if challenge.isDuelIntro {
       return facts
@@ -652,10 +446,6 @@ struct ChallengeScreen: View {
         String(
           localized: "\(questions) questions", table: "Practice",
           locale: .appLanguage, comment: "[assessment-count] How many questions a test asks."))
-    }
-
-    if let date = challenge.date, challenge.status == .upcoming, when(challenge) == nil {
-      facts.append(dayLabel(date, today: challenge.today))
     }
 
     return facts
@@ -690,10 +480,7 @@ struct ChallengeScreen: View {
   @ViewBuilder
   private func gateWords(_ challenge: Components.Schemas.Challenge) -> some View {
     VStack(alignment: .leading, spacing: 4) {
-      if challenge.mock {
-        Text("Mock exams need a subscription", tableName: "Practice")
-          .typeStyle(.body.weight(.semibold))
-      } else if challenge.call != nil {
+      if challenge.call != nil {
         Text(
           "This call needs a subscription", tableName: "Practice"
         )
@@ -716,30 +503,6 @@ struct ChallengeScreen: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private static func parseDay(_ day: String) -> Date? {
-    try? Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day().parse(day)
-  }
-
-  private func dayLabel(_ day: String, today: String) -> String {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = .gmt
-
-    guard let date = Self.parseDay(day), let now = Self.parseDay(today) else { return day }
-
-    let days = calendar.dateComponents([.day], from: now, to: date).day ?? 0
-
-    if days == 0 {
-      return String(
-        localized: "Today", table: "Practice", comment: "A challenge planned for today.")
-    }
-    if days == 1 {
-      return String(
-        localized: "Tomorrow", table: "Practice", comment: "A challenge planned for tomorrow.")
-    }
-
-    return PlanDate.weekdayDay(day, today: today)
   }
 
   private func run(_ work: @escaping @MainActor () async -> Void) {
@@ -772,7 +535,6 @@ struct ChallengeScreen: View {
     isStarting = true
     startProblem = nil
     writeLimit = nil
-    pendingExamChoice = nil
     defer { isStarting = false }
 
     let planItemId = itemId
@@ -782,23 +544,13 @@ struct ChallengeScreen: View {
     }
 
     switch started {
-    case .done(nil):
-      startFoundPreparing = true
-    case .done(let start?):
+    case .done(let start):
       // Closed while the start was answered: nothing opens behind the learner.
       guard !Task.isCancelled else { return }
       dismiss()
-
-      switch start.kind {
-      case .unrecognized: break
-      case .checkpoint:
-        hooks.navigate(.checkpoint(blockId: start.blockId, sessionId: start.sessionId))
-      case .mock: hooks.navigate(.mock(blockId: start.blockId, sessionId: start.sessionId))
-      }
+      hooks.navigate(.checkpoint(blockId: start.blockId, sessionId: start.sessionId))
     case .refused(.conflict(let code)) where code == "QUESTIONS_NEEDED" && !afterWriting:
       await writeThenStart()
-    case .refused(.needsExamChoice(let groups)):
-      pendingExamChoice = groups
     case .refused(.limit(let limit)):
       writeLimit = limit
     case .refused:
@@ -841,88 +593,6 @@ struct ChallengeScreen: View {
     case .obsolete:
       break
     }
-  }
-
-  private func move() async {
-    isMoving = true
-    moveProblem = nil
-    defer { isMoving = false }
-
-    let planItemId = itemId
-    switch await practice.write(
-      .planChanged,
-      { identity in
-        try await practice.api.moveChallenge(token: identity.bearerToken, planItemId: planItemId)
-      })
-    {
-    case .done(let moved):
-      currentPlanItemId = moved.planItemId ?? planItemId
-      self.moved = moved.changeId.map {
-        Moved(changeId: $0, effect: moved.effect.flatMap { try? PracticeJSON.recode($0) })
-      }
-      await read()
-
-      if let moved = self.moved, case .loaded(let challenge) = load, let date = challenge.date {
-        announcePolitely(
-          [movedTo(date, today: challenge.today), movedDetail(moved.effect)].joinedSentences())
-      }
-    case .refused(.invalid(let reason)):
-      moveProblem =
-        reason == "mockCollision"
-        ? LocalizedStringResource(
-          "That day already has The Trickster, a conversation or a mock exam, so this one stays where it is.",
-          table: "Practice",
-          comment:
-            "Moving a weekly item was refused: the day already has one. “The Trickster” is the name of the quiz duel's character."
-        )
-        : LocalizedStringResource(
-          "Your plan can't make room for this challenge on Monday. It stays where it is.",
-          table: "Practice",
-          comment: "Moving a weekly item was refused: no room on Monday.")
-    case .refused, .failed:
-      moveProblem = Self.notDone
-    case .obsolete:
-      break
-    }
-  }
-
-  private func undoMove(_ changeId: String) async {
-    isMoving = true
-    defer { isMoving = false }
-
-    let movedItemId = itemId
-    switch await practice.write(
-      .planChanged,
-      { identity in
-        try await practice.api.undoChallengeMove(
-          token: identity.bearerToken, planItemId: movedItemId, changeId: changeId)
-      })
-    {
-    case .done(let undone):
-      currentPlanItemId = undone.planItemId ?? planItemId
-      moved = nil
-      await read()
-    case .refused, .failed:
-      moveProblem = Self.notDone
-    case .obsolete:
-      break
-    }
-  }
-
-  private func movedDetail(_ effect: PlanEffect?) -> String {
-    let leftOut = effect.flatMap {
-      $0.lessonsRemoved > 0
-        ? PlanChangeEffect.consequence($0, today: PlanDate.today())?.text : nil
-    }
-
-    return [
-      String(
-        localized: "Your plan moved later lessons to make room for it.", table: "Practice",
-        comment: "After moving a weekly item to another day"),
-      leftOut,
-    ]
-    .compactMap(\.self)
-    .joinedSentences()
   }
 
   /// Past this, a start still running says so (main's `START_BOUNDS.slowMs`).
@@ -1065,12 +735,8 @@ private struct ChallengeTopicsSheet: View {
 /// Main's challenge `StatusLine`: where a challenge stands, its mark then its words.
 struct ChallengeStatus {
   enum Mark: String {
-    /// A day or a session it waits for.
-    case day = "calendar.badge.clock"
     /// Lessons that come first.
     case locked = "lock"
-    /// A lost duel's rematch.
-    case rematch = "arrow.counterclockwise"
   }
 
   let words: LocalizedStringResource

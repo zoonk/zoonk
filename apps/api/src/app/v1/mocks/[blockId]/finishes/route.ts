@@ -23,4 +23,4 @@ async function postFinish(
   return NextResponse.json({ status: result.status });
 }
 
-export const POST = withApiErrorBoundary(postFinish);
+export const POST = withApiErrorBoundary("/v1/mocks/[blockId]/finishes", postFinish);

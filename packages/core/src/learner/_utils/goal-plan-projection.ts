@@ -1,5 +1,5 @@
-import { getSkillArea } from "../../plans/planner/graph-areas";
-import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../plans/planner/plan-state";
+import { getSkillArea } from "../../plans/path/graph-areas";
+import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 
 export type ProjectedPlanItem = {
   chapterId: string | null;
@@ -85,34 +85,6 @@ export function toGraphEntries(graph: unknown): SkillEntry[] {
     planItemId: "",
     skillId: skill.skillId,
   }));
-}
-
-/** Resolves merged skills, preserves teaching order, and falls back to the graph when no item teaches a skill. */
-export function projectPlanSkills({
-  graph,
-  items,
-  rows,
-  survivorOf,
-}: {
-  graph: unknown;
-  items: readonly ProjectedPlanItem[];
-  rows: ItemSkillRows;
-  survivorOf: (skillId: string) => string;
-}): { itemSkillIds: Map<string, string[]>; skillIds: string[] } {
-  const expanded = expandItems({ items, skills: rows });
-  const planned = expanded.length > 0 ? expanded : toGraphEntries(graph);
-  const entries = planned.map((entry) => ({ ...entry, skillId: survivorOf(entry.skillId) }));
-  const itemEntries = Map.groupBy(entries, (entry) => entry.planItemId);
-
-  return {
-    itemSkillIds: new Map(
-      items.map((item) => [
-        item.id,
-        unique((itemEntries.get(item.id) ?? []).map((entry) => entry.skillId)),
-      ]),
-    ),
-    skillIds: firstPerSkill(entries).map((entry) => entry.skillId),
-  };
 }
 
 /**

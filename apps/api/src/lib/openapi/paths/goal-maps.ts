@@ -1,10 +1,7 @@
-import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { chapterViewSchema } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
-import { syllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
-import { studySessionErrorCodes } from "../../study-session-errors";
+import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
+import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { replacementGoalResponseSchema } from "../schemas/goals";
-import { areaPracticeResponseSchema } from "../schemas/learn-views";
 import { goalChapterPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -30,7 +27,7 @@ export const goalMapPaths = {
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: chapterViewSchema } },
+          content: { "application/json": { schema: pathChapterViewSchema } },
           description: "The chapter",
         },
         ...readErrors,
@@ -61,52 +58,25 @@ export const goalMapPaths = {
   "/goals/{goalId}/next-level": {
     post: {
       description:
-        "\"Continue at Beginner\" once every lesson of a learn goal's plan is done: the goal is completed and a goal for the next level of its course takes its place, with the same time, study days and what onboarding understood, so nothing is asked again. It isn't another goal against the plan's limits. Research and the curriculum start right away.",
+        "Creates the next level of a finished learn goal. Repeating the request returns the goal created by the first acceptance.",
       operationId: "continueGoalAtNextLevel",
       requestParams: { path: goalPathParamsSchema },
       responses: {
+        "200": {
+          content: { "application/json": { schema: replacementGoalResponseSchema } },
+          description: "The next level that was already started",
+        },
         "201": {
           content: { "application/json": { schema: replacementGoalResponseSchema } },
           description: "The goal for the next level",
         },
         ...readErrors,
         "409": { ...conflictResponse, description: "The plan still has lessons to do" },
-        "422": {
-          ...unprocessableEntityResponse,
-          description:
-            "Not a learn goal, its course has no level after the plan's, or the goal was already continued",
-        },
+        "422": { ...unprocessableEntityResponse, description: "The goal has no next level" },
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Continue a goal at the next level",
       tags: ["Goals"],
-    },
-  },
-  "/goals/{goalId}/refresh-practice": {
-    post: {
-      description:
-        "\"Review\" on Content: the block of today's session that reviews the goal's skills that are fading or due today when one is still to do; otherwise a bonus block of practice on them, weakest first, added to today's session. A bonus block counts as extra time: about ten minutes, as many a day as the learner asks for, with capped Brain Power. Tapping again returns the same unfinished block.",
-      operationId: "createRefreshPractice",
-      requestBody: { content: { "application/json": { schema: studySessionTimeZoneInputSchema } } },
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "201": {
-          content: { "application/json": { schema: areaPracticeResponseSchema } },
-          description: "The practice block and its session",
-        },
-        ...readErrors,
-        "409": {
-          ...conflictResponse,
-          description: `The goal is paused or finished (${studySessionErrorCodes.goalNotActive}), or no more bonus time today (${studySessionErrorCodes.extraTimeUnavailable}, details.reason says why).`,
-        },
-        "422": {
-          ...unprocessableEntityResponse,
-          description: `Nothing is fading or due today. Error code: ${studySessionErrorCodes.nothingToPractice}.`,
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Review fading and due skills",
-      tags: ["Study sessions"],
     },
   },
   "/goals/{goalId}/syllabus": {
@@ -117,7 +87,7 @@ export const goalMapPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: syllabusViewSchema } },
+          content: { "application/json": { schema: pathSyllabusViewSchema } },
           description: "The goal's syllabus",
         },
         ...readErrors,

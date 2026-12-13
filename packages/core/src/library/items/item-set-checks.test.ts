@@ -199,6 +199,25 @@ describe(checkWrittenItemSet, () => {
     });
   });
 
+  it("takes an event's date, label or detail as a timeline's evidence, and nothing else", () => {
+    const timeline = {
+      events: [
+        { date: "1984", detail: null, label: "Diretas Já" },
+        { date: "1988", detail: "Promulgada em outubro.", label: "Nova Constituição" },
+      ],
+      kind: "timeline" as const,
+      title: "Redemocratização",
+    };
+
+    expect(
+      checkVisualEvidence(timeline, ["1984", "Nova Constituição", "Promulgada em outubro."]),
+    ).toStrictEqual({ questions: [[], [], []], set: [] });
+
+    expect(checkVisualEvidence(timeline, ["1985"])).toMatchObject({
+      questions: [["Its evidence isn't in the stimulus."]],
+    });
+  });
+
   it("takes a place with its money value as the map shows it on a tap", () => {
     const shown = new Intl.NumberFormat("pt", {
       currency: "USD",

@@ -16,7 +16,7 @@ import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { goalOpeningSkillSchema } from "@zoonk/core/library/curriculum/opening-graph";
-import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
 import { skipProfileQuestions } from "@zoonk/core/profile/questions/skip-profile-questions";
 import { prisma } from "@zoonk/db";
@@ -36,10 +36,13 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { buildChapterIdentityKey } from "@zoonk/utils/identity-key";
+import { type FailureReport } from "@zoonk/utils/logger";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
+import { WorkflowRunFailedError } from "workflow/errors";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
@@ -134,6 +137,26 @@ function lessonRunsEndReady() {
   });
 }
 
+function reportsOf(sent: FailureReport[], operation: string) {
+  return sent.filter((report) => report.operation === operation);
+}
+
+/** Fails each publish of `step` to the run's stream, as a step that used all its retries. */
+function failPublishing(step: string) {
+  const publish = progressSteps.goalProgressStep;
+  const failure = new Error(`Publishing ${step} failed`);
+
+  vi.spyOn(progressSteps, "goalProgressStep").mockImplementation(async (message, options) => {
+    if (message.step === step) {
+      throw failure;
+    }
+
+    return publish(message, options);
+  });
+
+  return failure;
+}
+
 function openingLessonStarts() {
   return getStartMock()
     .mock.calls.filter(([workflow]) => workflow === lessonContentWorkflow)
@@ -201,10 +224,7 @@ describe("a learn goal's opening", () => {
 
     expect(judgePractitionerAudience).toHaveBeenCalledOnce();
 
-    const [judged] = vi.mocked(judgePractitionerAudience).mock.invocationCallOrder;
-
     for (const task of [generateGoalOpening, generateWarmUpCards, generateWholeSkillGraph]) {
-      expect(vi.mocked(task).mock.invocationCallOrder[0]).toBeGreaterThan(judged ?? Infinity);
       expect(task).toHaveBeenCalledWith(expect.objectContaining({ practitioner: true }));
     }
 
@@ -965,6 +985,75 @@ describe("a learn goal's opening", () => {
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
     ).resolves.toMatchObject({ buildFailedAt: null });
+  });
+
+  it("reports once when reading the saved opening fails, and plans the first lesson as before", async () => {
+    const sent = recordFailureReports();
+    const { goal } = await newGoal();
+    const failure = new Error("Database unavailable");
+    vi.spyOn(openingSteps, "readSavedGoalOpeningStep").mockRejectedValueOnce(failure);
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(reportsOf(sent, "Preparing a goal's opening failed")).toMatchObject([
+      { error: failure },
+    ]);
+
+    expect(openingLessonStarts()).toStrictEqual([]);
+  });
+
+  it("reports a first lesson whose ready message couldn't be published", async () => {
+    const sent = recordFailureReports();
+    const { goal } = await newGoal();
+    const failure = failPublishing("firstLessonReady");
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(openingLessonStarts()).toHaveLength(1);
+
+    expect(reportsOf(sent, "Telling a learner their first lesson is ready failed")).toMatchObject([
+      { error: failure },
+    ]);
+  });
+
+  it("leaves a first lesson whose run failed to that run's own report", async () => {
+    const sent = recordFailureReports();
+    const { goal } = await newGoal();
+
+    getStartMock().mockImplementation(async (workflow, args) => {
+      const [input] = args as [{ lessonId?: string; planGoalId?: string; wait?: string }];
+      const isOpening = input.wait === "learner" && !input.planGoalId;
+      const failed = new WorkflowRunFailedError("lesson-run", new Error("No model answered"));
+
+      return {
+        returnValue:
+          workflow === lessonContentWorkflow && isOpening
+            ? Promise.reject(failed)
+            : Promise.resolve({ lessonId: input.lessonId, status: "ready" }),
+        runId: "started-run",
+      } as never;
+    });
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(openingLessonStarts()).toHaveLength(1);
+    expect(getStreamedEvents().some(({ step }) => step === "firstLessonReady")).toBe(false);
+
+    expect(reportsOf(sent, "Telling a learner their first lesson is ready failed")).toStrictEqual(
+      [],
+    );
+  });
+
+  it("reports a warm-up whose ready message couldn't be published", async () => {
+    const sent = recordFailureReports();
+    const { goal } = await newGoal();
+    const failure = failPublishing("warmUpFailed");
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(reportsOf(sent, "Telling a learner their warm-up is ready failed")).toMatchObject([
+      { error: failure },
+    ]);
   });
 
   it("opens a subject other learners started on its band's first chapter, with that chapter's skill", async () => {

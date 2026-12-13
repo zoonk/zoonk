@@ -39,6 +39,11 @@ function getImageUpload(ownerId: string | null) {
     : { access: "public" as const, fileName: `library/images/${IMAGE_FILE_NAME}` };
 }
 
+/**
+ * Image models may return the white background the style asks for as transparent pixels, which
+ * show the screen behind them and read as black to a checker that ignores alpha. So every picture
+ * is stored on white: the same picture on every platform and theme, and to its check.
+ */
 export async function uploadImageFile({
   image,
   ownerId,
@@ -47,6 +52,7 @@ export async function uploadImageFile({
   ownerId: string | null;
 }) {
   const { data: optimized, error: optimizeError } = await optimizeImage({
+    background: "white",
     image: Buffer.from(image),
   });
 
@@ -66,7 +72,7 @@ export async function uploadImageFile({
   return { height, url: upload.data, width };
 }
 
-type ImageAssetFile = Awaited<ReturnType<typeof uploadImageFile>>;
+export type ImageAssetFile = Awaited<ReturnType<typeof uploadImageFile>>;
 
 function saveAsset({
   checkOwedAt,

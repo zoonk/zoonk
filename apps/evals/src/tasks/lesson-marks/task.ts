@@ -1,8 +1,8 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { type LessonMarksParams, tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
-import { LESSON_MARKS_SCORE_CATEGORIES } from "./score-categories";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { LESSON_MARKS_CRITERIA } from "./criteria";
 import { type LessonMarksEvalOutput, checkLessonMarks, scoreLessonMarks } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -19,7 +19,7 @@ async function generateLessonMarks(
 
 export const lessonMarksTask: Task<MarksCaseInput, LessonMarksEvalOutput> = {
   codeChecks: checkLessonMarks,
-  criteria: readCriteria(LESSON_MARKS_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...LESSON_MARKS_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Tag a written lesson: each screen's idea, underline, example and icon need, and each map idea's about line and icon need",
   generate: generateLessonMarks,
@@ -44,6 +44,5 @@ export const lessonMarksTask: Task<MarksCaseInput, LessonMarksEvalOutput> = {
     waits: "Set by the caller, in lesson marking",
   },
   score: scoreLessonMarks,
-  scoreCategories: LESSON_MARKS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

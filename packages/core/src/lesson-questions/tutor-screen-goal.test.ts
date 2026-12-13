@@ -14,7 +14,8 @@ import {
   stepOfKind,
 } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -44,13 +45,12 @@ async function plannedGoal(userId: string, title = "Get a UX job") {
   });
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     settings: { startDate: "2020-09-28" },
     title,
     userId,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const [chapter] = library.chapters;
 
@@ -118,12 +118,12 @@ async function askAndClaim({
   return { claim: claimed.claim, questionId: created.question.id };
 }
 
-function mockRestDay() {
+function mockFocus() {
   vi.mocked(interpretPlanEdit).mockResolvedValue({
     data: {
       leftOut: [],
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
-      summary: "Sundays stay free.",
+      operations: [{ areas: ["Portfolio"], kind: "focusAreas" }],
+      summary: "Portfolio comes first.",
       understood: true,
     },
     provenance: {
@@ -228,8 +228,43 @@ describe("the buddy on a screen inside a goal", () => {
     expect(JSON.stringify(snapshot.screen)).not.toContain(sentence);
   });
 
+  it("tells the buddy what each lesson of the open set settles in a narrow goal's question", async () => {
+    const user = await userFixture();
+    const sentence = "Ferritin tells iron deficiency apart when inflammation raises it.";
+    const library = await planLibraryFixture({ skills: [{ area: "Labs", lessons: 4 }] });
+
+    const { goal } = await unplannedGoalFixture({
+      settings: { startDate: "2020-09-28" },
+      title: "Anemia in heart failure",
+      userId: user.id,
+    });
+
+    await createGoalPath({
+      goalId: goal.id,
+      graph: {
+        ...library.graph,
+        skills: library.graph.skills.map((skill) => ({ ...skill, goalConnection: sentence })),
+      },
+    });
+
+    mockSession(user.id);
+
+    const { claim } = await askAndClaim({
+      context: { kind: "plan" },
+      question: "Why am I studying this?",
+      target: buddyTarget(goal.id),
+    });
+
+    const snapshot = claim.contextSnapshot;
+    assert(snapshot.scope.kind === "plan" && "today" in snapshot);
+
+    expect(snapshot.today?.items).toContainEqual(
+      expect.objectContaining({ goalConnection: sentence, kind: "lesson" }),
+    );
+  });
+
   it("looks up and changes the goal it was asked under when the learner opens another one mid-answer", async () => {
-    mockRestDay();
+    mockFocus();
     const { answering, asked, other } = await switchGoalsMidAnswer();
 
     await expect(
@@ -243,7 +278,7 @@ describe("the buddy on a screen inside a goal", () => {
     });
 
     await expect(
-      proposeTutorPlanChange({ ...answering, request: "Sunday is a rest day" }),
+      proposeTutorPlanChange({ ...answering, request: "Put Portfolio first" }),
     ).resolves.toMatchObject({ status: "proposed" });
 
     const [onAsked, onOther] = await Promise.all([
@@ -366,7 +401,7 @@ describe("the buddy on a screen inside a goal", () => {
     const answering = { questionId, revision: claim.revision };
 
     await expect(
-      proposeTutorPlanChange({ ...answering, request: "Sunday is a rest day" }),
+      proposeTutorPlanChange({ ...answering, request: "Put Portfolio first" }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(

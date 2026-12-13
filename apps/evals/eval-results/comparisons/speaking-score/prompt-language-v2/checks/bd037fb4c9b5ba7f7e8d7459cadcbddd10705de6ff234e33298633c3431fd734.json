@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-en-cambridge-b2-collaborative-accent",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e20227fa08322d8c70d06ede89b6753464a46299df1bc7ef438bc6c2066091e4
+size 218

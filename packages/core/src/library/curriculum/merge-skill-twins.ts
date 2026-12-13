@@ -3,6 +3,7 @@ import { findTwinCandidates, mergeSkillTwins } from "@zoonk/ai/tasks/curriculum/
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { type LibraryIdentityItem } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import {
   type CurriculumAnalytics,
   type CurriculumScope,
@@ -42,7 +43,7 @@ async function findTwinOf({
     return null;
   }
 
-  const { data } = await safeAsync(() =>
+  const { data, error } = await safeAsync(() =>
     decideLibraryIdentity({
       analytics,
       candidates: siblings.map((sibling) => ({
@@ -57,6 +58,10 @@ async function findTwinOf({
       },
     }),
   );
+
+  if (error) {
+    logWarning("Checking a skill for a twin failed; it's kept apart", error.name);
+  }
 
   const twin = siblings.find((sibling) => sibling.key === data?.match?.id);
   return twin ? [skill.key, twin.key] : null;

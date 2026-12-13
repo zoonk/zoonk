@@ -21,4 +21,4 @@ A screen test in the Apple or Android app breaks whenever the screen's copy or l
 - Framework behavior, static catalogs, config or analytics event names.
 - A second test of what another already guards; keep the cheaper.
 
-A wording, layout or styling fix is checked on the device and in on-demand renders, without a permanent test. Android's renders (`-Pzoonk.shots`) skip in the suite and are a review tool, never goldens.
+A wording, layout or styling fix is checked on the device and in on-demand renders, without a permanent test. Android's renders (`*Screenshots` and `*Shots` classes) are a review tool, never goldens or CI tests: the build runs them only with `-Pzoonk.shots=<folder>`.

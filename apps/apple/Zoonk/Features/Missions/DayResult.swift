@@ -2,19 +2,12 @@ import Foundation
 
 struct DayResult: Decodable, Hashable, Sendable {
   struct MissionMoment: Decodable, Hashable, Sendable {
-    struct FullMeal: Decodable, Hashable, Sendable {
-      let bonus: Int
-      let paid: Bool
-    }
-
     let completed: [StudyMission.Kind]
-    let fullMeal: FullMeal
     let missions: [StudyMission]
   }
 
   struct Reached: Decodable, Hashable, Sendable {
     struct Level: Decodable, Hashable, Sendable {
-      /// The learner's Brain Power at the crossing, the day's bonus included.
       let brainPower: Int
       let color: String
       let level: Int

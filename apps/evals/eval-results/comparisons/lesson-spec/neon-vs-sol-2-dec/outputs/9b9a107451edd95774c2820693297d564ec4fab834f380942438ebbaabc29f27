@@ -1,9 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for beginners
-      - Shells and shared pairs are something to see: the screens that introduce them show the atom or the molecule, and a question that counts electrons in shells or in a shared pair shows the atom or molecule it asks about, without showing the answer
-    
-
-  - A visual only where the learner would otherwise have to picture something to follow or to answer, questions included; every other screen stays text only, the opening scene included unless it shows something the learner needs to see
-  - No decorative visual: no picture of a person or an everyday scene that shows nothing to see, no table that restates its sentence, no picture repeated with nothing new
-  - Each teaching brief states its idea in a plain sentence with the concrete case that shows it, and plans a comparison only where it truly maps
-  - The output is a list of lesson specs; estimated minutes are computed by code; don't evaluate JSON formatting
+version https://git-lfs.github.com/spec/v1
+oid sha256:9b9a107451edd95774c2820693297d564ec4fab834f380942438ebbaabc29f27
+size 981

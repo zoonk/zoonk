@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-glicolise-from-slides",
-  "costUsd": 0.038576,
-  "name": "answer keys",
-  "passed": 0,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"6 ATP\",\"kind\":\"factualError\",\"workedAnswer\":\"The net yield is correctly calculated as 3 × (4 − 2) = 6 ATP. The distractor feedback says the invested ATP leaves the cell (“saem da célula”). It is subtracted because it is consumed inside the cell to phosphorylate glycolytic intermediates, not because it is exported.\"}",
-    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"No citoplasma da célula\",\"kind\":\"factualError\",\"workedAnswer\":\"Cytoplasm is the correct option, but the feedback identifies it as the liquid around the nucleus. That liquid is the cytosol, where glycolysis occurs; the cytoplasm includes both the cytosol and structures suspended in it.\"}"
-  ],
-  "run": 2,
-  "side": "incumbent",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:e132940dba471ccef455b03712fc2ebd1e01e275da70439233995e094ca91c22
+size 922

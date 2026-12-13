@@ -1,17 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for a total beginner in accounting
-      - The hook is a scene that asks nothing: the lesson's main example (a small business with its things, what clients still owe it and what it owes) in one or two everyday sentences, ending on the question the lesson answers (how much of it really belongs to the owner?), with no options and no term the lesson explains (bens, direitos, obrigações, patrimônio líquido)
-      - Explanation first, with at least two explanations or worked examples before the first check
-      - One new term per screen: bens, direitos and obrigações were taught in the earlier lessons and are recalled in a few words, never defined again all on one screen together with patrimônio líquido and a caveat
-      - The hard ideas the skill needs stay, each taught on its own screen before a check uses it, never left out: paying a debt with cash leaves the patrimônio líquido unchanged (the cash and the debt both go down), and the patrimônio líquido isn't the cash in the till. A case with the owner's personal belongings gets at most a one-sentence reminder of the earlier lesson's rule
-      - The amounts are shown with what the app draws (a table that adds up, a before-and-after table, a formula to play with), not pictures; nothing here has to be seen, so the hook's business needs no picture, and a picture never carries numbers
-      - Right after the first explanation, one guess predicts something learners really get wrong, its question never containing its answer and never asking for a calculation the screen before just did; the guess is followed by another explanation or worked example
-      - The explanation where patrimônio líquido lands names it after its everyday meaning, with a comparison only if one truly maps, and the line that keeps it precise: patrimônio líquido isn't the cash in the till
-      - Every check asks only what an earlier screen taught (a regression: an earlier plan's checks asked about ideas no screen had explained)
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:e077aea4bf1dbcc26292ac557094f07d575653352615765a0cd691335f182312
+size 2514

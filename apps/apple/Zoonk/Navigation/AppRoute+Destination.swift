@@ -6,6 +6,7 @@ extension AppRoute {
     ShellGate(requirement: requirement, title: gateTitle, description: gateDescription) {
       screen
     }
+    .failureScreen(failureScreen)
   }
 
   private var gateTitle: LocalizedStringResource {
@@ -25,6 +26,8 @@ extension AppRoute {
     case .speaking:
       LocalizedStringResource(
         "Speaking practice", table: "Voice")
+    case .collection:
+      CollectionCopy.title
     default:
       studyTab?.title ?? AppTab.plan.title
     }
@@ -45,7 +48,8 @@ extension AppRoute {
         comment: "What a language unit page shows, under its title until it can open")
     case .mindMaps:
       LocalizedStringResource(
-        "Each chapter's ideas on one map, to review how they connect.", table: "Navigation",
+        "Mind maps of any topic or your own notes, and of each chapter you study.",
+        table: "Navigation",
         comment: "What the mind maps page shows, under its title until it can open")
     case .exam:
       LocalizedStringResource(
@@ -59,24 +63,25 @@ extension AppRoute {
         "The questions you got wrong, why, and practice until you get them right.",
         table: "Navigation",
         comment: "What the mistakes notebook shows, under its title until it can open")
-    case .completedLessons:
+    case .lessons:
       LocalizedStringResource(
-        "The lessons you've finished, ready to do again anytime.", table: "Navigation",
-        comment: "What the completed lessons page shows, under its title until it can open")
-    case .savedLessons:
-      LocalizedStringResource(
-        "The lessons you save, ready to do again anytime.", table: "Navigation")
+        "The lessons you finish and save, ready to do again anytime.", table: "Navigation",
+        comment: "What Your lessons shows, under its title until it can open")
     case .speaking:
       LocalizedStringResource(
         "Calls in the language you're learning, at your level.", table: "Voice",
         comment: "What speaking practice is, without a goal")
+    case .collection:
+      LocalizedStringResource(
+        "Glasses for your buddy and a medal for every challenge you win.", table: "Buddy",
+        comment: "What the collection page shows, under its title until someone logs in")
     default:
       nil
     }
   }
 
   fileprivate static let planDescription = LocalizedStringResource(
-    "What you'll study each day until your goal, and what it covers.", table: "Navigation",
+    "What you'll study to reach your goal, and what it covers.", table: "Navigation",
     comment: "What the plan shows, under its title until it can open")
 
   @MainActor
@@ -91,16 +96,14 @@ extension AppRoute {
       LanguageUnitScreen(chapterId: chapterId)
     case .mindMaps(let subjectKey):
       MindMapsScreen(subjectKey: subjectKey)
-    case .exam:
-      ExamScreen()
+    case .exam(let speaking):
+      ExamScreen(opensAtSpeaking: speaking)
     case .mockChooser:
       MockChooserScreen()
     case .mistakes:
       MistakesScreen()
-    case .completedLessons:
-      CompletedLessonsScreen()
-    case .savedLessons:
-      SavedLessonsScreen()
+    case .lessons(let saved):
+      LessonsScreen(opensOnSaved: saved)
     case .speaking:
       SpeakingScreen()
     case .statistics(let section):
@@ -118,23 +121,23 @@ extension AppRoute {
         .catalogDestinations()
     case .session:
       SessionScreen()
-    case .sessionSummary(let sessionId):
-      SessionScreen(summarySessionID: sessionId)
     case .logbook:
       LogbookScreen()
+    case .collection:
+      CollectionScreen()
     case .lesson(
-      let lessonId, let sessionId, let fromCatalog, let opening, let activated, let blockId):
+      let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop):
       LessonPlayerScreen(
-        lessonId: lessonId, sessionId: sessionId, fromCatalog: fromCatalog, opening: opening,
-        activated: activated, blockId: blockId)
+        lessonId: lessonId, sessionId: sessionId, fromCatalog: fromCatalog,
+        activated: activated, blockId: blockId, stop: stop)
     case .questionBlock(let sessionId, let blockId):
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):
       MistakePracticeScreen(scope: scope)
-    case .pattern(let patternId, let inDay, let sessionId, let blockId):
-      PatternScreen(patternId: patternId, inDay: inDay, sessionId: sessionId, blockId: blockId)
-    case .testOut(let chapterId, let resultId):
-      TestOutScreen(chapterId: chapterId, resultId: resultId)
+    case .pattern(let patternId):
+      PatternScreen(patternId: patternId)
+    case .testOut(let opening):
+      TestOutScreen(opening: opening)
     case .focusTest(let goalId, let startsTest):
       FocusTestScreen(goalId: goalId, startsTest: startsTest)
     case .placementTest(let goalId):
@@ -154,9 +157,13 @@ extension AppRoute {
     case .mindMap(let goalId, let chapterId):
       MindMapScreen(goalId: goalId, chapterId: chapterId)
     case .mindMapStudy(let goalId, let tab, let start):
-      MindMapReader(goalId: goalId, source: .library(tab), start: start)
-    case .mindMapReview(let review):
-      MindMapReader(goalId: review.goalId, source: .review(review), start: nil)
+      MindMapReader(goalId: goalId, tab: tab, start: start)
+    case .ownMindMap(let id):
+      OwnMindMapScreen(id: id)
+    case .publicMindMap(let slug):
+      LinkedMindMapScreen(link: .page(slug: slug))
+    case .sharedMindMap(let code):
+      LinkedMindMapScreen(link: .shared(code: code))
     case .pronunciation(let goalId):
       PronunciationScreen(goalId: goalId)
     case .conversation(let conversationId):
@@ -200,7 +207,7 @@ extension AppTab {
       }
     case .search:
       SearchScreen()
-    case .mistakes, .savedLessons, .completedLessons, .certificates, .exam, .mockExam, .speaking,
+    case .mistakes, .lessons, .certificates, .exam, .mockExam, .speaking,
       .mindMaps, .statistics, .stats:
       studyRoute?.destination
     }

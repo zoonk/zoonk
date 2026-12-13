@@ -123,4 +123,17 @@ enum AccountFailure: Equatable {
   case signIn
   case usernameTaken
   case validation
+
+  /// What a learner was shown when the failure is on our side, not what they gave or an offline device.
+  var shown: ShownFailure? {
+    switch self {
+    case .signIn:
+      .signIn
+    case .emailCodeDelivery, .accountDeletion:
+      .change
+    case .accountMismatch, .disposableEmail, .invalidCode, .invalidEmail, .network, .rateLimited,
+      .usernameTaken, .validation:
+      nil
+    }
+  }
 }

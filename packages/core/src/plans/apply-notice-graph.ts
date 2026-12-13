@@ -9,22 +9,20 @@ import {
 import { findExamSkillGraph } from "../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
 import { addSharedNoticeSubjects } from "./_utils/add-shared-notice-subjects";
-import { commitPlan } from "./_utils/commit-plan";
-import { followPlanToday } from "./_utils/follow-plan-today";
 import { parsePlanChangePayload, toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanAtToken } from "./_utils/plan-token";
-import { isPlanUnchanged } from "./_utils/plan-unchanged";
-import { computePlan } from "./_utils/replan";
-import { NOTICE_SOURCE } from "./plan-change-contract";
-import { PlanConflictError, withPlanRetry } from "./plan-conflict";
-import { followNoticeGraph, placeFromSharedNotice } from "./planner/follow-notice-graph";
-import { joinOptionSkills } from "./planner/option-skills";
+import { commitPath } from "./path/commit-path";
+import { computePath } from "./path/compute-path";
+import { followNoticeGraph, placeFromSharedNotice } from "./path/follow-notice-graph";
+import { joinOptionSkills } from "./path/option-skills";
 import {
   type PlanGraph,
   type PlanGraphSkill,
   parsePlanGraph,
   parsePlanSettings,
-} from "./planner/plan-state";
+} from "./path/plan-state";
+import { NOTICE_SOURCE } from "./plan-change-contract";
+import { PlanConflictError, withPlanRetry } from "./plan-conflict";
 
 type NoticeRepair = NonNullable<Awaited<ReturnType<typeof prepareNoticeGraphRepair>>>;
 
@@ -281,35 +279,36 @@ async function settleNoticeGraph(input: NoticeGraphInput): Promise<boolean> {
 
   const state = { ...context.state, graph: nextGraph };
 
-  const computed = await computePlan({ context, mode: "forced", state });
+  const computed = await computePath({ context, state });
 
-  if (isPlanUnchanged({ computed, context })) {
+  if (computed.inputsKey === context.plan.inputsKey) {
     return false;
   }
 
   const noticeRemoved = describeDropped({ current, dropped, graph: computed.state.graph });
 
-  const changeId = await commitPlan({
+  await commitPath({
     change:
       noticeRemoved.length > 0
         ? {
             kind: "noticeChanged",
             payload: toPlanChangePayload({
-              effect: { ...computed.effect, noticeRemoved },
               operations: [{ kind: "followNotice" }],
+              pathEffect: {
+                ...computed.effect,
+                topics: [...new Set([...computed.effect.topics, ...noticeRemoved])],
+              },
               source: NOTICE_SOURCE,
             }),
             reason: "",
             status: "applied",
           }
-        : null,
+        : undefined,
     computed,
     context,
     extraWrites: (tx) =>
       verifyNoticeInputs({ addsShared, blueprintId, language, notice: checkedNotice, tx }),
   });
-
-  await followPlanToday({ changeId, context });
 
   return true;
 }

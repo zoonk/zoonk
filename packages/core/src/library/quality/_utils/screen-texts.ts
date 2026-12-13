@@ -46,6 +46,7 @@ function parseObject(content: string): JsonObject | null {
   try {
     const parsed: unknown = JSON.parse(content);
     return isJsonObject(parsed) ? parsed : null;
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A screen whose content isn't JSON has no object fields to map.
   } catch {
     return null;
   }
@@ -91,7 +92,8 @@ export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScre
       return { ...screen, text: prose(screen.text) };
     case "explanation": {
       const title = label(screen.title);
-      return { ...screen, text: prose(screen.text), title };
+      const everydayExample = mapOptional(screen.everydayExample, prose);
+      return { ...screen, everydayExample, text: prose(screen.text), title };
     }
     case "workedExample": {
       const title = label(screen.title);

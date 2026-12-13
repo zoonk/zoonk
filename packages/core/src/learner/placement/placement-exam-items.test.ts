@@ -9,7 +9,6 @@ import { pickPlacementItemSkills } from "../../lookahead/placement-item-skills";
 import { askPlacement } from "../_test-utils/exam-test-goal";
 import { loadSkillEvidence } from "../_utils/load-skill-claims";
 import { applyPlacement } from "./_utils/apply-placement";
-import { pickSessionChecks } from "./_utils/session-placement-items";
 import { answerPlacementQuestion } from "./answer-placement-question";
 
 async function examGoalFixture() {
@@ -58,7 +57,7 @@ function examItemFixture({ blueprintId, skillId }: { blueprintId: string; skillI
 
 describe("placement questions for an exam goal", () => {
   it("keeps written skills out of question writing, placement picks, and objective evidence", async () => {
-    const { blueprint, general, goal, skill: objective, user } = await examGoalFixture();
+    const { blueprint, goal, skill: objective, user } = await examGoalFixture();
     const written = await skillFixture({ name: "Support an argument" });
     const writtenArea = "Written response";
 
@@ -102,7 +101,7 @@ describe("placement questions for an exam goal", () => {
 
     expect(needs.skills.map(({ id }) => id)).toStrictEqual([objective.id]);
 
-    const [wrongBankItem, objectiveItem] = await Promise.all([
+    const [wrongBankItem] = await Promise.all([
       examItemFixture({ blueprintId: blueprint.id, skillId: written.id }),
       examItemFixture({ blueprintId: blueprint.id, skillId: objective.id }),
     ]);
@@ -118,29 +117,6 @@ describe("placement questions for an exam goal", () => {
         },
       }),
     ).resolves.toStrictEqual({ status: "invalidItem" });
-
-    const skills = [written, objective].map((node, index) => ({
-      areaId: `phase:${index}`,
-      areaTitle: `Phase ${index + 1}`,
-      id: node.id,
-      memberSkillIds: [node.id],
-      order: index,
-      phase: index,
-      prerequisiteIds: [],
-      removed: false,
-      sectionTitle: null,
-    }));
-
-    await expect(
-      pickSessionChecks({
-        excludeItemIds: new Set([general.id]),
-        goal: { details: {}, examBlueprintId: blueprint.id, id: goal.id },
-        limit: 4,
-        quickFormat: "multipleChoice",
-        skills,
-        userId: user.id,
-      }),
-    ).resolves.toStrictEqual({ placementItemIds: [objectiveItem.id], placementRecheckItemIds: [] });
 
     const date = new Date("2026-11-20");
 
@@ -211,39 +187,6 @@ describe("placement questions for an exam goal", () => {
     });
   });
 
-  it("gives session placement a general question even when the exam has one", async () => {
-    const { blueprint, general, goal, skill, user } = await examGoalFixture();
-    const other = await skillFixture();
-
-    const [, otherGeneral] = await Promise.all([
-      examItemFixture({ blueprintId: blueprint.id, skillId: skill.id }),
-      itemFixture({ content: choiceItemContent(), skillId: other.id }),
-    ]);
-
-    const skills = [skill, other].map((node, index) => ({
-      areaId: `phase:${index}`,
-      areaTitle: `Phase ${index + 1}`,
-      id: node.id,
-      memberSkillIds: [node.id],
-      order: index,
-      phase: index,
-      prerequisiteIds: [],
-      removed: false,
-      sectionTitle: null,
-    }));
-
-    const { placementItemIds: picked } = await pickSessionChecks({
-      excludeItemIds: new Set(),
-      goal: { details: {}, examBlueprintId: blueprint.id, id: goal.id },
-      limit: 4,
-      quickFormat: "multipleChoice",
-      skills,
-      userId: user.id,
-    });
-
-    expect(picked.toSorted()).toStrictEqual([general.id, otherGeneral.id].toSorted());
-  });
-
   it("asks the subject worth most of the exam first, wherever the plan puts it", async () => {
     const [user, civil, ethics] = await Promise.all([
       userFixture(),
@@ -309,53 +252,6 @@ describe("placement questions for an exam goal", () => {
     await expect(readPlacement(goal.id)).resolves.toMatchObject({
       next: { itemId: ethicsItem.id },
     });
-  });
-
-  it("gives a session's placement question to the subject worth most of the exam first", async () => {
-    const { blueprint, general, goal, skill, user } = await examGoalFixture();
-    const ethics = await skillFixture();
-
-    const [, ethicsItem] = await Promise.all([
-      examItemFixture({ blueprintId: blueprint.id, skillId: skill.id }),
-      examItemFixture({ blueprintId: blueprint.id, skillId: ethics.id }),
-    ]);
-
-    const skills = [
-      { area: "Direito Civil", id: skill.id },
-      { area: "Ética Profissional", id: ethics.id },
-    ].map(({ area, id }, index) => ({
-      areaId: "phase:0",
-      areaTitle: "Phase 1",
-      id,
-      memberSkillIds: [id],
-      order: index,
-      phase: 0,
-      prerequisiteIds: [],
-      removed: false,
-      sectionTitle: area,
-    }));
-
-    const pick = (areaShares: Map<string, number> | null) =>
-      pickSessionChecks({
-        areaShares,
-        excludeItemIds: new Set(),
-        goal: { details: {}, examBlueprintId: blueprint.id, id: goal.id },
-        limit: 1,
-        quickFormat: "multipleChoice",
-        skills,
-        userId: user.id,
-      }).then(({ placementItemIds }) => placementItemIds);
-
-    await expect(
-      pick(
-        new Map([
-          ["Direito Civil", 0.4],
-          ["Ética Profissional", 0.6],
-        ]),
-      ),
-    ).resolves.toStrictEqual([ethicsItem.id]);
-
-    await expect(pick(null)).resolves.toStrictEqual([general.id]);
   });
 
   it("accepts a general multiple-choice question for a true-or-false exam", async () => {

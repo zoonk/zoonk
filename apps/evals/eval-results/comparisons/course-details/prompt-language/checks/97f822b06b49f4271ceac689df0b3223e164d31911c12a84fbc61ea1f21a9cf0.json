@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-fisica-quantica-do-zero",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:91624edbde67ecd287baa8a0ac6b456992e129ffb16a7bc9773804b7c6e74a96
+size 186

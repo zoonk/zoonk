@@ -38,7 +38,7 @@ describe("essay render reads", () => {
     });
 
     const { goal, skills } = await sessionGoalFixture({
-      goal: { dailyMinutes: 90, examBlueprintId: blueprint.id, kind: "exam" },
+      goal: { examBlueprintId: blueprint.id, kind: "exam" },
       userId: user.id,
     });
 

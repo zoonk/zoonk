@@ -9,7 +9,11 @@ import { type FreshnessCommandAccess, approveFreshnessCommand } from "./freshnes
 const SWEEP_INTERVAL_MS = MS_PER_DAY;
 const MAX_DUE_TARGETS = 200;
 
-/** Internal bridge for the research workflow that found the goal's sources. */
+/**
+ * Internal bridge for the research workflow that found the goal's sources. A transaction that
+ * share-locked a source schedules it only after locking it to write: two that each hold the share
+ * lock and then update it deadlock.
+ */
 export async function scheduleFreshnessChecks({
   db = prisma,
   now = new Date(),
@@ -35,10 +39,13 @@ export async function scheduleFreshnessChecks({
         })
       : null,
     sourceIds.length > 0
-      ? db.source.updateMany({
-          data: { nextCheckAt: now },
-          where: { id: { in: sourceIds }, nextCheckAt: null },
-        })
+      ? db.$executeRaw`
+          UPDATE sources SET next_check_at = ${now}, updated_at = CURRENT_TIMESTAMP
+          WHERE id IN (
+            SELECT id FROM sources
+            WHERE id = ANY(${sourceIds}::uuid[]) AND next_check_at IS NULL AND replaced_by_id IS NULL
+            ORDER BY id FOR NO KEY UPDATE
+          )`
       : null,
   ]);
 }

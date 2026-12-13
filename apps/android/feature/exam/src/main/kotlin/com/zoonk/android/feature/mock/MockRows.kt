@@ -94,22 +94,16 @@ fun mockEntryRoute(
     (runningId ?: options.running?.id?.toString())?.let { AppRoute.Mock(it) }
         ?: AppRoute.MockChooser.takeIf { options.options.isNotEmpty() }
 
-/** The page's main action: take a mock exam, an [extra] one when the plan already has one coming, or go back to the one running. */
+/** The page's main action: take a mock exam, or go back to the one running. */
 @Composable
 fun MockEntryButton(
     options: MockOptions,
     onOpen: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
-    extra: Boolean = false,
     runningId: String? = null,
 ) {
     val route = mockEntryRoute(options, runningId) ?: return
-    val label =
-        when {
-            route is AppRoute.Mock -> R.string.mock_continue
-            extra -> R.string.mock_take_extra
-            else -> R.string.mock_take_exam
-        }
+    val label = if (route is AppRoute.Mock) R.string.mock_continue else R.string.mock_take_exam
 
     Button(onClick = { onOpen(route) }, modifier = modifier) {
         Text(stringResource(label))

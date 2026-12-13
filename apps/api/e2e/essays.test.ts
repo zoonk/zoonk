@@ -1,10 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import {
-  MAX_ESSAY_CHARACTERS,
-  writingResultSchema,
-  writingStartSchema,
-} from "@zoonk/core/exams/essays/writing-contract";
+import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
+import { writingResultSchema, writingStartSchema } from "@zoonk/core/exams/essays/writing-contract";
 import {
   WRITING_CHARACTERS_PER_LINE,
   WRITING_MAX_CHARACTERS_PER_LINE,
@@ -134,7 +131,7 @@ async function createEssayBlock(userId: string) {
       writing: { admissionId: null, draft: null, taskKey: TASK.key, unit: "answer" },
     },
     sessionId: session.id,
-    status: "pending",
+    status: "active",
   });
 
   return {
@@ -386,7 +383,7 @@ test.describe("Essays API", () => {
       ).resolves.toMatchObject({
         payload: { itemIds: [], writing: { admissionId: null } },
         startedAt: null,
-        status: "pending",
+        status: "active",
       });
 
       await expect(prisma.writingAdmission.count({ where: { userId } })).resolves.toBe(

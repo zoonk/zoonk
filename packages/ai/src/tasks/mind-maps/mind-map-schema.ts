@@ -50,7 +50,7 @@ export function getMindMapHeadings(language: string): MindMapHeadings {
 }
 
 /** The map never letters em dashes. */
-function cleanText(text: string): string {
+export function cleanMindMapText(text: string): string {
   return text
     .replaceAll(/\s*[—–]\s*/gu, ", ")
     .replaceAll(/\s+/gu, " ")
@@ -59,7 +59,7 @@ function cleanText(text: string): string {
 
 function cleanList({ items, max }: { items: readonly string[]; max: number }): string[] {
   return items
-    .map((item) => cleanText(item))
+    .map((item) => cleanMindMapText(item))
     .filter(Boolean)
     .slice(0, max);
 }
@@ -69,13 +69,13 @@ function normalizeComparison(
 ): MindMapStructure["comparison"] {
   const columns = (comparison?.columns ?? [])
     .map((column) => ({
-      name: cleanText(column.name),
+      name: cleanMindMapText(column.name),
       points: cleanList({ items: column.points, max: MAX_POINTS }),
     }))
     .filter((column) => column.name && column.points.length > 0)
     .slice(0, MAX_COLUMNS);
 
-  const title = cleanText(comparison?.title ?? "");
+  const title = cleanMindMapText(comparison?.title ?? "");
 
   return title && columns.length >= MIN_COLUMNS ? { columns, title } : null;
 }
@@ -84,20 +84,20 @@ function normalizeComparison(
 export function normalizeMindMapStructure(raw: MindMapStructure): MindMapStructure | null {
   const branches = raw.branches
     .map((branch) => ({
-      drawing: cleanText(branch.drawing),
-      explanation: cleanText(branch.explanation),
+      drawing: cleanMindMapText(branch.drawing),
+      explanation: cleanMindMapText(branch.explanation),
       points: cleanList({ items: branch.points, max: MAX_POINTS }),
-      title: cleanText(branch.title),
+      title: cleanMindMapText(branch.title),
     }))
     .filter((branch) => branch.title && branch.explanation)
     .slice(0, MAX_BRANCHES);
 
   const structure = {
     branches,
-    centralIdea: cleanText(raw.centralIdea),
+    centralIdea: cleanMindMapText(raw.centralIdea),
     comparison: normalizeComparison(raw.comparison),
-    summary: cleanText(raw.summary),
-    title: cleanText(raw.title),
+    summary: cleanMindMapText(raw.summary),
+    title: cleanMindMapText(raw.title),
   };
 
   const isComplete =

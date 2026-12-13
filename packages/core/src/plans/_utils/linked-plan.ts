@@ -1,9 +1,10 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { SETUP_SKILL_KEY_PREFIX } from "@zoonk/utils/identity-key";
+import { withOutlineTotals } from "../../courses/_utils/course-outline-totals";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
-import { type PlanLinkOutline } from "../plan-link-contract";
-import { type PlanGraph } from "../planner/plan-state";
+import { type PlanGraph } from "../path/plan-state";
+import { type PathLinkOutline } from "../plan-link-contract";
 
 /** Never the owner's own answers: a link shows only these fields. */
 export async function loadLinkedPlan({
@@ -22,7 +23,16 @@ export async function loadLinkedPlan({
           id: true,
           kind: true,
           language: true,
-          primaryCourse: { select: { description: true, id: true, title: true, visibility: true } },
+          primaryCourse: {
+            select: {
+              description: true,
+              format: true,
+              id: true,
+              isPublished: true,
+              title: true,
+              visibility: true,
+            },
+          },
           subjectIsDiscipline: true,
           targetLanguage: true,
           userId: true,
@@ -36,9 +46,25 @@ export async function loadLinkedPlan({
 
 type LinkedPlan = NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;
 
+export async function getLinkedCourseSize(goal: LinkedPlan["goal"]) {
+  const course = goal.primaryCourse;
+
+  if (!course?.isPublished || course.visibility !== "public") {
+    return null;
+  }
+
+  // An exam can use a single subject as its primary course.
+  if (goal.examBlueprint?.visibility === "public" && course.format !== "exam") {
+    return null;
+  }
+
+  const [size] = await withOutlineTotals([course]);
+  return size;
+}
+
 export async function getLinkSubject(
   goal: LinkedPlan["goal"],
-): Promise<PlanLinkOutline["subject"]> {
+): Promise<PathLinkOutline["subject"]> {
   if (goal.examBlueprint?.visibility === "public") {
     const blueprint = await toLearnerBlueprint({
       blueprint: goal.examBlueprint,

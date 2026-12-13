@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Experimental_DecisionLanguageModel } from "@ai-sdk/provider-utils/experimental-decision";
 import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import {
   type Experimental_DecisionModel,
@@ -230,7 +230,7 @@ export async function evaluateQuestions<const QUESTIONS extends EvaluationQuesti
   }
 
   if (primary.error) {
-    logError(
+    logWarning(
       `Evaluation with ${primaryModel} failed; retrying with ${fallbackModel}.`,
       primary.error,
     );

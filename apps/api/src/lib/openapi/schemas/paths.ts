@@ -53,13 +53,11 @@ export const goalChapterPathParamsSchema = goalPathParamsSchema
   })
   .meta({ id: "GoalChapterPathParams" });
 
-export const goalChapterTestOutResultPathParamsSchema = goalChapterPathParamsSchema
+export const goalTestOutPathParamsSchema = goalPathParamsSchema
   .extend({
-    requestId: uuidSchema().meta({
-      description: "The test-out's own id, the `requestId` its answers were sent with",
-    }),
+    testOutId: uuidSchema().meta({ description: "A test-out sitting, as its start returned it" }),
   })
-  .meta({ id: "GoalChapterTestOutResultPathParams" });
+  .meta({ id: "GoalTestOutPathParams" });
 
 export const itemPathParamsSchema = z
   .object({
@@ -119,11 +117,7 @@ export const planLinkPathParamsSchema = z
   .object({ planId: uuidSchema().meta({ description: "Plan ID from a shared plan link" }) })
   .meta({ id: "PlanLinkPathParams" });
 
-export const suggestedGoalPathParamsSchema = z
-  .object({ suggestionId: uuidSchema().meta({ description: "Suggested goal ID" }) })
-  .meta({ id: "SuggestedGoalPathParams" });
-
-export const studySessionPathParamsSchema = z
+const studySessionPathParamsSchema = z
   .object({ sessionId: uuidSchema().meta({ description: "Study session ID" }) })
   .meta({ id: "StudySessionPathParams" });
 
@@ -137,17 +131,9 @@ export const checkpointPathParamsSchema = z
   })
   .meta({ id: "CheckpointPathParams" });
 
-export const checkpointMovePathParamsSchema = checkpointPathParamsSchema
-  .extend({ changeId: uuidSchema().meta({ description: "The plan change that moved it" }) })
-  .meta({ id: "CheckpointMovePathParams" });
-
 export const challengePathParamsSchema = z
   .object({ planItemId: uuidSchema().meta({ description: "The challenge's plan item ID" }) })
   .meta({ id: "ChallengePathParams" });
-
-export const challengeMovePathParamsSchema = challengePathParamsSchema
-  .extend({ changeId: uuidSchema().meta({ description: "The plan change that moved it" }) })
-  .meta({ id: "ChallengeMovePathParams" });
 
 export const essayPathParamsSchema = z
   .object({
@@ -159,7 +145,7 @@ export const mockPathParamsSchema = z
   .object({
     blockId: uuidSchema().meta({
       description:
-        "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time",
+        "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time",
     }),
   })
   .meta({ id: "MockPathParams" });

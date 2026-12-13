@@ -1,5 +1,6 @@
 import { type ExamBlueprint, prisma } from "@zoonk/db";
 import { type EditionExamDay, getExamEditionDays } from "../../../exams/_utils/exam-edition-days";
+import { countSittingDays } from "../../../exams/_utils/exam-sitting-days";
 import { examEditionSchema } from "../../../library/exams/blueprint-contract";
 import "server-only";
 import {
@@ -28,6 +29,7 @@ async function withSources(
       estimated: false,
       label: day.label,
       registrationClosed: day.registrationClosed,
+      sitting: day.sitting,
       source: source?.url
         ? {
             title: source.title && say({ kind: "cutoffCaption", text: source.title }),
@@ -44,12 +46,14 @@ async function findEditionDates({
   say,
   examMonth,
   examYear,
+  sittingDays,
   today,
 }: {
   edition: unknown;
   say: CaptionReader;
   examMonth: number | null;
   examYear: number | null;
+  sittingDays: number;
   today: string;
 }): Promise<OnboardingExamDate[]> {
   const { days, estimated } = getExamEditionDays({
@@ -57,6 +61,7 @@ async function findEditionDates({
     examMonth,
     examYear,
     from: today,
+    sittingDays,
   });
 
   const ahead = days.filter((day) => day.date >= today);
@@ -67,6 +72,7 @@ async function findEditionDates({
         estimated: true,
         label: day.label,
         registrationClosed: false,
+        sitting: day.sitting,
         source: null,
       }))
     : withSources(ahead, say);
@@ -78,6 +84,7 @@ async function findStoredDates(edition: {
   say: CaptionReader;
   examMonth: number | null;
   examYear: number | null;
+  sittingDays: number;
   today: string;
 }): Promise<Pick<StoredExam, "dates" | "pastYear">> {
   const dates = await findEditionDates(edition);
@@ -94,7 +101,7 @@ export async function readStoredExam({
   blueprint,
   lookup: { exam, language, today },
 }: {
-  blueprint: Pick<ExamBlueprint, "edition" | "id" | "language">;
+  blueprint: Pick<ExamBlueprint, "edition" | "id" | "language" | "structure">;
   lookup: ExamLookup;
 }): Promise<StoredExam> {
   const [localized, say] = await Promise.all([
@@ -107,6 +114,7 @@ export async function readStoredExam({
     examMonth: exam.examMonth ?? null,
     examYear: exam.examYear ?? null,
     say,
+    sittingDays: countSittingDays(blueprint.structure),
     today,
   });
 
@@ -122,7 +130,7 @@ export async function readWordedExam({
   lookup: ExamLookup;
 }): Promise<StoredExam | null> {
   const official = await prisma.examBlueprint.findUnique({
-    select: { edition: true, id: true, language: true },
+    select: { edition: true, id: true, language: true, structure: true },
     where: { id: blueprintId },
   });
 

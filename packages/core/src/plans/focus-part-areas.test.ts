@@ -7,8 +7,8 @@ import { getRequestProgressDateContext } from "../progress/get-request-date-cont
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { findOwnedPlan } from "./_utils/owned-plan";
 import { applyChangeOperations } from "./_utils/part-areas";
-import { createGoalPlan } from "./create-goal-plan";
-import { type LearnerPlanOperation } from "./plan-contract";
+import { createGoalPath } from "./create-goal-plan";
+import { type PathOperation } from "./path/path-operations";
 
 /** A Monday in 2020, before the learning events other tests write, so nobody's pace moves it. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -43,7 +43,6 @@ async function loadContext(focusAreas: string[]) {
   ]);
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 30,
     examBlueprintId: blueprint.id,
     kind: "exam",
     settings: { focusAreas, startDate: "2020-09-28" },
@@ -51,7 +50,7 @@ async function loadContext(focusAreas: string[]) {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   const owned = await findOwnedPlan({ goalId: goal.id, timeZone: "UTC" });
@@ -64,7 +63,7 @@ async function loadContext(focusAreas: string[]) {
 }
 
 async function focus({ areas, from }: { areas: string[]; from: string[] }) {
-  const operations: LearnerPlanOperation[] = [{ areas, kind: "focusAreas" }];
+  const operations: PathOperation[] = [{ areas, kind: "focusAreas" }];
   const result = await applyChangeOperations({ context: await loadContext(from), operations });
 
   if ("error" in result) {

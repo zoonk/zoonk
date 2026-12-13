@@ -84,7 +84,6 @@
   "essay_see_comments": "fb08822e3f1e67e39f418fc3a1a92f4fc1ab708c1f65986cfe15356cf2b3b890",
   "essay_send_failed": "eab999a6d7f51d76ee55b50bff100c053362019d7ed6bed028b5fd5305422fe9",
   "essay_short_exercise": "d3a293e64adae57861caadb790fb4cc9e1dfd2e9e723bc341dcf51a364cf7b3a",
-  "essay_short_exercise_detail": "93662255548447a1999650df0491e4443812f773d07245d1d3a3f545f4e84ada",
   "essay_short_text": "7910b4d873682eb655657fb9d714678196aecf2a43b3e3ad1f1c4d096ada8a59",
   "essay_short_title": "4350de2e1cefaebae58df240e4092aaa269babe40ef5d0eca5cc3150e45fb4cc",
   "essay_skip_rewrite": "539fbb845e730a567ade28dcaa5547e89893dfa7847abfc9fa782829f88e1c53",
@@ -128,8 +127,6 @@
     <string name="essay_writing_practice">文章を書く練習</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">短い記述練習</string>
-    <!-- Under a short writing exercise after a lesson: what it's for. -->
-    <string name="essay_short_exercise_detail">今学んだことを使うため</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_write_lines_question">%1$d行問題を書く</string>
     <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->

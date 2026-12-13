@@ -9,10 +9,10 @@ class PlanLessonsTest {
 
     @Test
     fun theCountsDescribeThePlansLessons() {
-        val planned = lesson(LessonPlan.Planned)
-        val setAside = lesson(LessonPlan.SetAside)
+        val first = lesson(LessonPlan.Planned)
+        val second = lesson(LessonPlan.Planned)
 
-        assertEquals(listOf(planned, setAside), listOf(planned, lesson(LessonPlan.NotPlanned), setAside).planLessons())
+        assertEquals(listOf(first, second), listOf(first, lesson(LessonPlan.NotPlanned), second).planLessons())
     }
 
     @Test

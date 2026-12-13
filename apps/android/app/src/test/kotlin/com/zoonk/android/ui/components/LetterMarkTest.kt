@@ -19,9 +19,9 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.GoalExamCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MeUser
+import com.zoonk.api.models.PathGoalExamCountry
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -59,8 +59,6 @@ class LetterMarkTest {
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,
-                dailyMinutes = 20,
-                daysLeft = null,
                 id = UUID.randomUUID(),
                 isActive = true,
                 isSettingUp = false,
@@ -74,11 +72,10 @@ class LetterMarkTest {
                 countryDependent = false,
                 examCountry = null,
                 examplesCountry = null,
-                languageCountry = GoalExamCountry("US", "United States"),
+                languageCountry = PathGoalExamCountry("US", "United States"),
                 suggested = emptyList(),
                 status = LearnerSummaryGoal.Status.ACTIVE,
-                targetDate = null,
-                targetDateEstimated = false,
+                examDate = null,
                 targetLanguage = null,
                 targetRegion = null,
                 title = "ENEM",

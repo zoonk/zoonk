@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const pl: ExampleSet = {
   career: {
-    goal: "zostać analitykiem danych w pół roku",
-    name: "Analityk danych w pół roku",
+    goal: "zostać analitykiem danych",
+    name: "Analityk danych",
     skipped: "Podstawy SQL",
     topics: [
       { lessons: 6, title: "JOIN-y w SQL" },
@@ -14,24 +14,15 @@ export const pl: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "Powtórka", kind: "review", minutes: 6, title: "Funkcja kwadratowa" },
-      { detail: "Matematyka", kind: "practice", minutes: 7, title: "Zadania z prawdopodobieństwa" },
-      { detail: "Język polski", kind: "lesson", minutes: 8, title: '"Lalka" Prusa' },
-      { detail: "Powtórka", kind: "review", minutes: 4, title: "Genetyka" },
-    ],
-    goal: () => "przygotować się do matury w maju",
+    goal: "przygotować się do matury",
     headline: "Zdać maturę",
-    mock: {
-      firm: ["Planimetria", "Prawdopodobieństwo"],
-      minutes: 180,
-      mistakes: 3,
-      name: "Matematyka",
-      review: ["Funkcja kwadratowa", "Ciągi"],
-      scores: [{ label: "Matematyka", range: "62–70%" }],
+    label: "Matura",
+    lessons: {
+      next: "Ciągi",
+      title: "Funkcja kwadratowa",
+      titles: ["Wierzchołek paraboli", "Miejsca zerowe", "Nierówności kwadratowe"],
     },
-    sittings: ["2027-05-04"],
-    timeZone: "Europe/Warsaw",
+    more: ["zdać egzamin ósmoklasisty", "zdać IELTS"],
     topics: [
       "Funkcja kwadratowa",
       "Ciągi",
@@ -69,5 +60,13 @@ export const pl: ExampleSet = {
     laterChapters: 7,
     name: "Fizyka kwantowa od zera",
     subjects: "Fizyka kwantowa, historia sztuki, jak działa giełda",
+  },
+  writing: {
+    goal: "napisać rozprawkę na maturze",
+    lessons: {
+      next: "Zakończenie",
+      title: "Rozprawka",
+      titles: ["Jak postawić tezę", "Argumenty i przykłady", "Jak odpowiedzieć na kontrargument"],
+    },
   },
 };

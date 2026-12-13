@@ -12,7 +12,7 @@ import { formatLocalContext } from "../_utils/language-context";
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
-import { readsNoviceRules } from "../_utils/novice-rules";
+import { getNoviceVariants } from "../_utils/novice-rules";
 import { type PromptProduct, formatProduct } from "../_utils/product";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
@@ -54,8 +54,11 @@ const systemPrompt = specTemplate.replace("{{ACTIVITIES}}", () => activityRules.
  * table and a molecule explanation without a picture. Gemini 4 Hydrogen scored 8.57 at $181/1k. On
  * the same 14 plans x 2 runs (2 Dec 2026, lesson-spec/neon-vs-sol-2-dec), Gemini 4 Neon cost $401/1k
  * against Sol's $49/1k (p50 220 s against 73 s), and the key solve flagged 18 of its 28 plans (false
- * facts, questions with no right option) against Sol's 2; Amazon Ergo 1.0 cost $65/1k. A learner's own
- * lesson is planned with its scope's models.
+ * facts, questions with no right option) against Sol's 2; Amazon Ergo 1.0 cost $65/1k. On the 26
+ * visual plans x 2 runs (11 Dec 2026, lesson-spec/astra-6-3-visual), GPT-6.3 Astra had 1 run with a
+ * wrong key to Sol's 4 and no visual misses, at $114/1k against $49/1k (p50 30 s against 80 s for
+ * a plan made ahead). The lesson reviewer checks keys downstream, so the keys it saves don't pay
+ * for twice the cost. A learner's own lesson is planned with its scope's models.
  */
 const defaultModel = "openai/gpt-6.1-sol";
 const defaultFallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;
@@ -155,18 +158,16 @@ function buildSystemPrompt(params: LessonSpecParams): string {
 }
 
 function selectSystemPrompt(params: LessonSpecParams): string {
-  const novice = readsNoviceRules(params);
-
   const prompt = selectPromptVariants({
-    template: systemPrompt,
+    template: params.secondTake ? `${systemPrompt}\n${secondTakePrompt}` : systemPrompt,
     variants: {
+      ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
       deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
       noData: !params.data?.length,
-      novice,
       practitioner: Boolean(params.practitioner),
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
@@ -178,7 +179,7 @@ function selectSystemPrompt(params: LessonSpecParams): string {
 
   if (params.secondTake) {
     const screens = `${SECOND_TAKE_SCREENS.min} to ${SECOND_TAKE_SCREENS.max}`;
-    return `${prompt}\n${secondTakePrompt.replaceAll("{{SECOND_TAKE_SCREENS}}", screens)}`;
+    return prompt.replaceAll("{{SECOND_TAKE_SCREENS}}", screens);
   }
 
   return params.quick ? `${prompt}\n${quickLessonPrompt}` : prompt;
@@ -200,7 +201,7 @@ function buildUserPrompt(params: LessonSpecParams): string {
   return `
     LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
     VERB_FORM: ${getVerbForm(params.language)}
-${formatLocalContext(place)}
+${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material })}
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
     LEVEL: ${params.level}
     COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}

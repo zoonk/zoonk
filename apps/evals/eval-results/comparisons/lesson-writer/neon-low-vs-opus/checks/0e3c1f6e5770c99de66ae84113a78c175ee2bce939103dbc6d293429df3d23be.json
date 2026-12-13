@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-pea-crosses-chance",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [
-    "Screen 5: The application reuses the numbers 50, 45, 55 from screen 4. Give it a new situation with its own numbers that takes one step further than the checks."
-  ],
-  "run": 2,
-  "side": "incumbent",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:72f20baeebc45920e6c0c60252d8594d0c68f088a1216702d4e85c40724f3bc7
+size 359

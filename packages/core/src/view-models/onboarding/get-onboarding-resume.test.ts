@@ -73,7 +73,6 @@ describe(getOnboardingResume, () => {
     };
 
     const goal = await goalFixture({
-      dailyMinutes: 30,
       details,
       kind: "exam",
       targetDate: new Date("2026-11-08T00:00:00Z"),
@@ -88,7 +87,6 @@ describe(getOnboardingResume, () => {
     });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      dailyMinutes: 30,
       details,
     });
   });

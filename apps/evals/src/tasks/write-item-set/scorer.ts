@@ -12,7 +12,6 @@ import {
   drawWrittenItemSet,
   repairWrittenItemSet,
 } from "@zoonk/core/library/items/item-set-checks";
-import { WRITE_ITEM_SET_SCORE_CATEGORIES } from "./score-categories";
 
 type WriteItemSetCase = Pick<
   WriteItemSetParams,
@@ -88,10 +87,10 @@ export const checkWriteItemSetOutput: TaskCodeChecks = ({ output, testCase }) =>
   };
 };
 
-export const scoreWriteItemSet: TaskScorer = ({ output, testCase }) =>
+export const scoreWriteItemSet: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkWriteItemSetOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: WRITE_ITEM_SET_SCORE_CATEGORIES,
     testCase,
   });

@@ -17,7 +17,7 @@ import { loadSkillSurvivors } from "./update-learner-skill";
 /** GETs use shared caches; writes use their transaction so they see their own changes. */
 export type LibrarySource = "shared" | TransactionClient;
 
-export async function loadItemSkillRows({
+async function loadItemSkillRows({
   chapterIds,
   lessonIds,
   tx = prisma,

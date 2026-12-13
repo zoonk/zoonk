@@ -16,8 +16,8 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingStep
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -68,15 +68,15 @@ class AnswerQueueTest {
 
     @Test
     fun theNextQuestionShowsWhileTheAnswerIsOnItsWayAndAnswersGoOutOneAtATimeInOrder() =
-        check(listOf("level", "buddy", "schedule", "plan")) { vm, api ->
+        check(listOf("level", "buddy", "tools", "plan")) { vm, api ->
             val held = CompletableDeferred<Unit>()
             api.answerGate = held
-            api.reply = { _, input -> setupView(if (input == LEVEL) listOf("buddy", "schedule", "plan") else listOf("schedule", "plan")) }
+            api.reply = { _, input -> setupView(if (input == LEVEL) listOf("buddy", "tools", "plan") else listOf("tools", "plan")) }
 
             assertTrue(vm.answer(LEVEL))
-            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
+            assertEquals(PathOnboardingStep.BUDDY, vm.flow.current)
             assertTrue(vm.answer(BUDDY))
-            assertEquals(OnboardingStep.SCHEDULE, vm.flow.current)
+            assertEquals(PathOnboardingStep.TOOLS, vm.flow.current)
             runCurrent()
 
             assertEquals(listOf(LEVEL), api.answers.map { it.second })
@@ -84,7 +84,7 @@ class AnswerQueueTest {
             runCurrent()
 
             assertEquals(listOf(LEVEL, BUDDY), api.answers.map { it.second })
-            assertEquals(OnboardingStep.SCHEDULE, vm.flow.current)
+            assertEquals(PathOnboardingStep.TOOLS, vm.flow.current)
             assertTrue(
                 vm.flow.queue.answers
                     .isEmpty(),
@@ -98,7 +98,7 @@ class AnswerQueueTest {
             vm.answer(LEVEL)
             runCurrent()
 
-            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
+            assertEquals(PathOnboardingStep.BUDDY, vm.flow.current)
             assertTrue(vm.flow.queue.failed)
             assertEquals(1, api.answers.size)
 
@@ -109,7 +109,7 @@ class AnswerQueueTest {
 
             assertEquals(2, api.answers.size)
             assertFalse(vm.flow.queue.failed)
-            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
+            assertEquals(PathOnboardingStep.BUDDY, vm.flow.current)
         }
 
     @Test
@@ -124,60 +124,20 @@ class AnswerQueueTest {
             runCurrent()
 
             assertTrue(vm.flow.queue.failed)
-            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
-        }
-
-    @Test
-    fun aDayTooShortBringsTheTimeQuestionBackAndHoldsTheAnswersAfterIt() =
-        check(listOf("schedule", "buddy", "plan")) { vm, api ->
-            val held = CompletableDeferred<Unit>()
-            api.answerGate = held
-            api.refusal =
-                ApiException(
-                    ApiError.Unavailable,
-                    code = "DAY_TOO_SHORT",
-                    status = 422,
-                    details =
-                        buildJsonObject {
-                            put("minutes", 20)
-                            put("goals", 2)
-                        },
-                )
-            vm.answer(schedule(10))
-            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
-            vm.answer(BUDDY)
-            held.complete(Unit)
-            runCurrent()
-
-            assertEquals(OnboardingStep.SCHEDULE, vm.flow.current)
-            assertFalse("the time question shows itself, not a wait for the answer it holds", vm.flow.waitsForAnswers)
-            assertEquals(
-                Refusal.DayTooShort(minutes = 20, goals = 2),
-                vm.flow.queue.refused
-                    ?.dayTooShort,
-            )
-            assertEquals(1, api.answers.size)
-
-            api.refusal = null
-            api.reply = { _, _ -> setupView(listOf("plan")) }
-            vm.answer(schedule(20))
-            runCurrent()
-
-            assertEquals(listOf(schedule(10), schedule(20), BUDDY), api.answers.map { it.second })
-            assertNull(vm.flow.queue.refused)
+            assertEquals(PathOnboardingStep.BUDDY, vm.flow.current)
         }
 
     @Test
     fun anAnswerTheServerCanNotTakeIsRefusedNotRetried() =
-        check(listOf("buddy", "schedule", "plan")) { vm, api ->
+        check(listOf("buddy", "tools", "plan")) { vm, api ->
             api.refusal = ApiException(ApiError.Unavailable, code = "CONSENT_REQUIRED", status = 422)
             vm.answer(BUDDY)
             runCurrent()
 
-            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
+            assertEquals(PathOnboardingStep.BUDDY, vm.flow.current)
             assertFalse(vm.flow.queue.failed)
             assertEquals(
-                OnboardingStep.BUDDY,
+                PathOnboardingStep.BUDDY,
                 vm.flow.queue.refused
                     ?.answer
                     ?.step,
@@ -186,41 +146,41 @@ class AnswerQueueTest {
 
     @Test
     fun aScreenThatReadsTheServerWaitsForTheAnswersBeforeItThenGoesWhereTheStepsSay() =
-        check(listOf("level", "placement", "schedule", "plan")) { vm, api ->
+        check(listOf("level", "placement", "tools", "plan")) { vm, api ->
             val held = CompletableDeferred<Unit>()
             api.answerGate = held
-            api.reply = { _, _ -> setupView(listOf("schedule", "plan")) }
+            api.reply = { _, _ -> setupView(listOf("tools", "plan")) }
 
             vm.answer(input("""{"question":"level","level":"none"}"""))
-            assertEquals(OnboardingStep.PLACEMENT, vm.flow.current)
+            assertEquals(PathOnboardingStep.PLACEMENT, vm.flow.current)
             assertTrue(vm.flow.waitsForAnswers)
             held.complete(Unit)
             runCurrent()
 
-            assertEquals(OnboardingStep.SCHEDULE, vm.flow.current)
+            assertEquals(PathOnboardingStep.TOOLS, vm.flow.current)
             assertFalse(vm.flow.waitsForAnswers)
         }
 
     @Test
     fun anAnswerThatDecidesWhatFollowsKeepsItsScreenAndBackUntilItIsSaved() =
-        check(listOf("level", "reason", "schedule", "plan"), decidesWhatFollows = listOf("reason")) { vm, api ->
-            api.reply = { _, _ -> setupView(listOf("reason", "schedule", "plan"), decidesWhatFollows = listOf("reason")) }
+        check(listOf("level", "reason", "tools", "plan"), decidesWhatFollows = listOf("reason")) { vm, api ->
+            api.reply = { _, _ -> setupView(listOf("reason", "tools", "plan"), decidesWhatFollows = listOf("reason")) }
             vm.answer(LEVEL)
             runCurrent()
             val held = CompletableDeferred<Unit>()
             api.answerGate = held
-            api.reply = { _, _ -> setupView(listOf("schedule", "plan")) }
+            api.reply = { _, _ -> setupView(listOf("tools", "plan")) }
 
             vm.answer(input("""{"question":"reason","reason":"travel"}"""))
-            assertEquals(OnboardingStep.REASON, vm.flow.current)
+            assertEquals(PathOnboardingStep.REASON, vm.flow.current)
             assertTrue(vm.answerPending)
             vm.back()
-            assertEquals(OnboardingStep.REASON, vm.flow.current)
+            assertEquals(PathOnboardingStep.REASON, vm.flow.current)
 
             held.complete(Unit)
             runCurrent()
 
-            assertEquals(OnboardingStep.SCHEDULE, vm.flow.current)
+            assertEquals(PathOnboardingStep.TOOLS, vm.flow.current)
             assertFalse(vm.answerPending)
         }
 
@@ -234,10 +194,10 @@ class AnswerQueueTest {
             runCurrent()
 
             vm.back()
-            assertEquals(OnboardingStep.LEVEL, vm.flow.current)
+            assertEquals(PathOnboardingStep.LEVEL, vm.flow.current)
             val advanced = input("""{"question":"level","level":"advanced"}""")
             vm.answer(advanced)
-            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
+            assertEquals(PathOnboardingStep.BUDDY, vm.flow.current)
             held.complete(Unit)
             runCurrent()
 
@@ -286,29 +246,29 @@ class AnswerQueueTest {
             runCurrent()
 
             assertNull(vm.readyToLeave.value)
-            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
+            assertEquals(PathOnboardingStep.BUDDY, vm.flow.current)
         }
 
     @Test
     fun aCorrectedWaitingAnswerIsTheOneTryAgainSends() =
-        check(listOf("reason", "schedule", "plan"), decidesWhatFollows = listOf("reason")) { vm, api ->
+        check(listOf("reason", "tools", "plan"), decidesWhatFollows = listOf("reason")) { vm, api ->
             api.refusal = ApiException(ApiError.Network)
             vm.answer(CERTIFICATE)
             runCurrent()
             assertTrue(vm.flow.queue.failed)
 
             api.refusal = null
-            api.reply = { _, _ -> setupView(listOf("schedule", "plan")) }
+            api.reply = { _, _ -> setupView(listOf("tools", "plan")) }
             assertTrue(vm.answer(TRAVEL))
             runCurrent()
 
             assertEquals(listOf(CERTIFICATE, TRAVEL), api.answers.map { it.second })
-            assertEquals(OnboardingStep.SCHEDULE, vm.flow.current)
+            assertEquals(PathOnboardingStep.TOOLS, vm.flow.current)
         }
 
     @Test
     fun startOverDropsTheAnswersNotSentAndIgnoresTheReplyOut() =
-        check(listOf("level", "buddy", "schedule", "plan")) { vm, api ->
+        check(listOf("level", "buddy", "tools", "plan")) { vm, api ->
             val held = CompletableDeferred<Unit>()
             api.answerGate = held
             vm.answer(LEVEL)
@@ -332,8 +292,6 @@ class AnswerQueueTest {
         val CERTIFICATE = input("""{"question":"reason","reason":"certificate","words":"DELE"}""")
         val TRAVEL = input("""{"question":"reason","reason":"travel"}""")
 
-        fun schedule(minutes: Int) = input("""{"question":"schedule","dailyMinutes":$minutes}""")
-
-        fun input(json: String): OnboardingAnswerInput = ApiJson.decodeFromString(OnboardingAnswerInput.serializer(), json)
+        fun input(json: String): PathOnboardingAnswerInput = ApiJson.decodeFromString(PathOnboardingAnswerInput.serializer(), json)
     }
 }

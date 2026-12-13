@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-es-dele-a2-role-play-continues-photo",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:f6e4659a2355d82bb94ab530b82b38c3fd1166461d4afe11d0fff14fdbf13780
+size 200

@@ -8,7 +8,7 @@ import {
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../../_utils/plan-input-write";
@@ -257,6 +257,6 @@ export async function publishAlphabetFix({
     throw error;
   }
 
-  revalidateCacheTags([getLibraryLessonCacheTag(lessonId)]);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
   return version;
 }

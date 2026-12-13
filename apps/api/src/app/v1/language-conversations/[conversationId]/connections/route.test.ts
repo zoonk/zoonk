@@ -15,6 +15,7 @@ import {
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER, RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -128,9 +129,11 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     ).resolves.toMatchObject({ endReason: "learner", state: "ended" });
   });
 
-  it("answers a deadline run that can't start as retryable and ends the reservation", async () => {
+  it("answers a deadline run that can't start as retryable, reported once with its error, and ends the reservation", async () => {
+    const sent = recordFailureReports();
     const { conversationId } = await authenticatedCallFixture();
-    vi.mocked(start).mockRejectedValueOnce(new Error("Queue unavailable"));
+    const failure = new Error("Queue unavailable");
+    vi.mocked(start).mockRejectedValueOnce(failure);
     const response = await reserveCall(conversationId);
 
     expect(response.status).toBe(503);
@@ -142,6 +145,37 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     ).resolves.toMatchObject({ costMicros: 0, endReason: "failed", state: "ended" });
 
     expect(createLiveCallSession).not.toHaveBeenCalled();
+
+    expect(sent).toStrictEqual([
+      {
+        error: failure,
+        key: "POST /v1/language-conversations/[conversationId]/connections 503",
+        operation: "API request answered with a server error",
+        tags: undefined,
+      },
+    ]);
+  });
+
+  it("answers a call OpenAI couldn't create as retryable, reported once with its error", async () => {
+    const sent = recordFailureReports();
+    const { conversationId } = await authenticatedCallFixture();
+    const setup = await setupOf(reserveCall(conversationId));
+    const failure = new Error("OpenAI is unavailable");
+    vi.mocked(createLiveCallSession).mockRejectedValueOnce(failure);
+
+    const response = await redeemCall(conversationId, setup.connectionId);
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({ error: { code: "CALL_RETRYABLE" } });
+
+    expect(sent).toStrictEqual([
+      {
+        error: failure,
+        key: "POST /v1/language-conversations/[conversationId]/connections/[connectionId]/sdp 503",
+        operation: "API request answered with a server error",
+        tags: undefined,
+      },
+    ]);
   });
 
   it("rechecks availability at SDP and refuses paused calls without provider creation", async () => {

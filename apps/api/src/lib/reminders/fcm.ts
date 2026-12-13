@@ -2,9 +2,10 @@ import { hasFirebaseServiceAccount, sendFirebaseMessage } from "@zoonk/auth/goog
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type PushOutcome, classifyFcmAnswer } from "./push-outcome";
 import { type ReminderText } from "./reminder-copy";
+import { reportUndeliveredReminder } from "./report-undelivered";
 
 /** The Android app registers a Firebase Installation ID, which FCM v1 targets as `fid`. */
 export async function sendFcmReminder({
@@ -20,7 +21,7 @@ export async function sendFcmReminder({
 }): Promise<PushOutcome> {
   if (!hasFirebaseServiceAccount()) {
     if (getEnvironment() === "production") {
-      logError("FCM isn't configured, so Android study reminders aren't sent.");
+      reportFailure("FCM isn't configured, so Android study reminders aren't sent");
     }
 
     return { status: "skipped" };
@@ -41,14 +42,20 @@ export async function sendFcmReminder({
   );
 
   if (error) {
-    logError("FCM study reminder failed", error);
+    reportUndeliveredReminder({ error, failure: "errored", provider: "fcm" });
     return { status: "unknown" };
   }
 
   await response.body?.cancel();
 
-  return classifyFcmAnswer({
+  const outcome = classifyFcmAnswer({
     retryAfter: response.headers.get("Retry-After"),
     status: response.status,
   });
+
+  if (outcome.status === "unknown") {
+    reportUndeliveredReminder({ failure: "refused", provider: "fcm", status: response.status });
+  }
+
+  return outcome;
 }

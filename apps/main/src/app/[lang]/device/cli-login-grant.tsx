@@ -41,7 +41,7 @@ function GrantRowParts({
 
 /** What the CLI may do, marked: three things it can (each opens its detail), one it can't, how long it stays. */
 export function Grant({ email }: { email: string }) {
-  const t = useExtracted();
+  const t = useExtracted("deviceLogin");
   const id = useId();
   const allowed = <CheckIcon aria-hidden="true" />;
 

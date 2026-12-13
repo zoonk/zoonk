@@ -1,5 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getActivityDay } from "../learner/_utils/activity-day";
 import { projectPersistedEnergy } from "../progress/energy";
 
 /** Call before other learner-row locks: owner then progress matches guest linking; capture completion time only after locking. */
@@ -29,7 +29,7 @@ export async function getCompletionEnergyContext({
   `;
 
   const completedAt = new Date();
-  const completionDate = getDateInTimeZone({ date: completedAt, timeZone });
+  const completionDate = getActivityDay({ finishedAt: completedAt, goal: null, timeZone });
   const progress = await transaction.userProgress.findUniqueOrThrow({ where: { userId } });
 
   const projection = projectPersistedEnergy({

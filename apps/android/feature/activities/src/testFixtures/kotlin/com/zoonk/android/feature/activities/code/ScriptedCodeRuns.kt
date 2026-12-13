@@ -10,15 +10,18 @@ class ScriptedCodeRuns(
 ) : CodeRuns {
     val requests = mutableListOf<Pair<UUID, String>>()
     val languages = mutableListOf<String>()
+    val inputs = mutableListOf<List<String>>()
     var gate: CompletableDeferred<Unit>? = null
 
     override fun run(
         requestId: UUID,
         language: String,
         code: String,
+        input: List<String>,
     ) = flow {
         requests += requestId to code
         languages += language
+        inputs += input
         val (progress, end) = updates.partition { it is CodeRunUpdate.Phase }
         progress.forEach { emit(it) }
         gate?.await()

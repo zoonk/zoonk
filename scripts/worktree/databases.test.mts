@@ -27,8 +27,6 @@ function psql({ database, sql }: { database: string; sql: string }) {
   });
 }
 
-const hasPostgres = psql({ database: "postgres", sql: "SELECT 1" }).status === 0;
-
 const folders: string[] = [];
 const databases: string[] = [];
 
@@ -85,7 +83,7 @@ afterEach(async () => {
   }
 });
 
-describe.skipIf(!hasPostgres)(prepareDatabases, () => {
+describe(prepareDatabases, () => {
   it("adopts a worktree's copies that a command created before setup, keeping their rows", async () => {
     const worktree = linkedWorktree();
     const urls = databaseUrls(worktree);
@@ -134,7 +132,7 @@ describe.skipIf(!hasPostgres)(prepareDatabases, () => {
   });
 });
 
-describe.skipIf(!hasPostgres)(requireSetUpDatabase, () => {
+describe(requireSetUpDatabase, () => {
   it("stops a worktree's Prisma command until setup has created its copy", async () => {
     const worktree = linkedWorktree();
     const url = databaseUrl(worktreeDatabaseName({ mode: "test", worktree }));

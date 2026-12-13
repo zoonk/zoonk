@@ -1,9 +1,9 @@
 import { type CourseLevel } from "@zoonk/db";
 import { getBandRank } from "../../learner/placement/placement-graph";
 import { type OwnLevel } from "../../learner/placement/placement-steps";
-import { getSkillArea } from "../planner/graph-areas";
-import { type PlanGraph } from "../planner/plan-state";
-import { type PlannerLesson } from "../planner/plan-units";
+import { getSkillArea } from "../path/graph-areas";
+import { type PlanGraph } from "../path/plan-state";
+import { type PlannerLesson } from "../path/plan-units";
 
 export function getLevelFloor(level: OwnLevel | null): CourseLevel | null {
   if (level === "intermediate" || level === "advanced") {

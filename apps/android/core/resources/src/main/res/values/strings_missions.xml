@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="missions_done">Missions done</string>
+    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
+    <string name="missions_done_of">%1$s of %2$s</string>
     <string name="missions_brain_power">Brain Power</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BP</string>
@@ -15,7 +16,6 @@
     <string name="missions_finish_chapter">Finish the chapter</string>
     <string name="missions_rematch">Rematch the Trickster</string>
     <string name="missions_challenge">Beat the Trickster</string>
-    <string name="missions_conversation">Have the conversation</string>
     <string name="missions_mock">Take the mock exam</string>
     <string name="missions_essay">Practice writing</string>
     <!-- [action] A verb: a mission to practice. -->
@@ -27,7 +27,6 @@
     <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">Practice %1$s</string>
 
-    <string name="missions_after_lessons">After today\'s lessons</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Go to today\'s review</string>
     <string name="missions_open_new_lesson">Go to today\'s new lesson</string>

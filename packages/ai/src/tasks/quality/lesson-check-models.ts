@@ -9,7 +9,12 @@ import { pickReviewers } from "../../_utils/model-family";
  * over hedges a correct lesson can make, as GPT-6.2 Sol did; Gemini 4 Hydrogen caught 5. On those
  * runs (2 Dec 2026), Gemini 4 Neon caught 9 and held the clean production lesson in all 3 runs
  * ($114/1k, 116 s p95), and Ergo 1.0 caught 5. So an Opus-written lesson has no reviewer outside
- * OpenAI: no other evaluated model helped.
+ * OpenAI: no other evaluated model helped. On the review eval's 43 cases x 2 runs on today's
+ * prompts (11 Dec 2026), after a Claude verifier found real errors in five lessons labeled clean,
+ * GPT-6.3 Astra caught all 50 error runs to GPT-6 Astra's 47 but blocked 15 of 36 clean runs to 1,
+ * mostly over points the verifier found true but minor. A block that a fix and two redrafts don't
+ * clear sets a live lesson aside, and 6.3 has no flex tier ($43/1k against GPT-6 Astra's $28/1k on
+ * flex), so GPT-6 Astra stays.
  */
 const WRITTEN_REVIEWERS = [
   "openai/gpt-6-astra",
@@ -38,8 +43,9 @@ const ALPHABET_REVIEWERS = [
  * Italian words, Grok 4.7, Kimi K3.1 and Flash-Lite read nearly every closed e and o as open. With
  * respellings for nine more pairs (7 Dec 2026), Opus caught 57 of 58 slips over 2 runs and flagged 1 of
  * 34 clean runs, not over a respelling ($37, 20 s p95); Flash caught 13 of 15 respellings ($20). Luna,
- * Terra and Sol blocked 9 to 12 of 12 clean runs over respelling conventions (11 Nov 2026), so no
- * OpenAI model reviews these lessons.
+ * Terra and Sol blocked 9 to 12 of 12 clean runs over respelling conventions (11 Nov 2026), and
+ * GPT-6.3 Astra caught all 60 slips but blocked 28 of 34 clean runs at $36/1k to Opus's $39/1k
+ * (11 Dec 2026), so no OpenAI model reviews these lessons.
  */
 const LANGUAGE_REVIEWERS = ["anthropic/claude-opus-5.5", "google/gemini-3.8-flash"] as const;
 

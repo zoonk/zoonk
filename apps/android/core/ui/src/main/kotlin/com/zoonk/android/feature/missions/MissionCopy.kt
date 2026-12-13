@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.missions
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.DayMission
@@ -9,16 +8,12 @@ import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.api.models.StudyMission.Kind
 
-/** The week's mission is a conversation when the week's item is a call ([weeklyCall]), a Trickster fight otherwise. */
 @Composable
 fun missionName(
     mission: DayMission,
     buddyName: String,
-    weeklyCall: Boolean = false,
-): String {
-    val detail = mission.detail
-
-    return when (mission.kind) {
+): String =
+    when (mission.kind) {
         Kind.UNKNOWN_DEFAULT_OPEN_API -> {
             ""
         }
@@ -32,16 +27,16 @@ fun missionName(
         }
 
         Kind.FINISH_CHAPTER -> {
-            detail?.chapterTitle?.let { stringResource(R.string.missions_finish_chapter_named, it) }
+            mission.chapterTitle?.let { stringResource(R.string.missions_finish_chapter_named, it) }
                 ?: stringResource(R.string.missions_finish_chapter)
         }
 
         Kind.CHALLENGE -> {
-            stringResource(if (detail?.rematch == true) R.string.missions_rematch else R.string.missions_challenge)
+            stringResource(if (mission.rematch) R.string.missions_rematch else R.string.missions_challenge)
         }
 
         Kind.WEEKLY_CHALLENGE -> {
-            stringResource(if (weeklyCall) R.string.missions_conversation else R.string.missions_challenge)
+            stringResource(R.string.missions_challenge)
         }
 
         Kind.MOCK -> {
@@ -69,11 +64,10 @@ fun missionName(
         }
 
         Kind.WEAK_SPOT -> {
-            detail?.areaTitle?.let { stringResource(R.string.missions_practice_area, it) }
+            mission.areaTitle?.let { stringResource(R.string.missions_practice_area, it) }
                 ?: stringResource(R.string.missions_practice)
         }
     }
-}
 
 /** What TalkBack says a tap does, or null when the mission opens nothing. */
 @Composable
@@ -81,7 +75,7 @@ fun missionOpenLabel(
     mission: DayMission,
     buddyName: String,
 ): String? {
-    val opens = mission.opens?.takeIf { !mission.done && mission.waitReason == null } ?: return null
+    val opens = mission.opens?.takeUnless { mission.done } ?: return null
 
     return when (mission.kind) {
         Kind.UNKNOWN_DEFAULT_OPEN_API -> {
@@ -137,17 +131,6 @@ fun missionOpenLabel(
         }
     }
 }
-
-/** A mission's one line under its name: only a mission that waits has one. */
-@Composable
-fun missionStepLine(mission: DayMission): String? =
-    if (mission.waitReason !=
-        null
-    ) {
-        stringResource(R.string.missions_after_lessons)
-    } else {
-        null
-    }
 
 /** The kind a mission's row wears when no block of the day stands for it; the buddy's face and the Trickster come with the characters. */
 val DayMission.learnKind: LearnKind get() = kind.learnKind

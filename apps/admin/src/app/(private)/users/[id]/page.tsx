@@ -11,6 +11,7 @@ import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
 import { AdminUserAvatar } from "@/components/admin-user-avatar";
 import { getUser } from "@/data/users/get-user";
 import { getUserSubscriptions } from "@/data/users/get-user-subscriptions";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { capitalize, formatDate } from "@/lib/format";
 import { getLearnerLabel } from "@/lib/learner-label";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -28,7 +29,7 @@ import { UserMemorySection } from "./user-memory";
 import { UserMessages } from "./user-messages";
 import { UserReminders, UserSettings } from "./user-settings";
 import { UserStudyChart } from "./user-study-chart";
-import { OVERVIEW_DAYS, UserStudySessions } from "./user-study-sessions";
+import { OVERVIEW_DAYS, UserStudyDays } from "./user-study-days";
 import { UserSubscription } from "./user-subscription";
 import { UserSummary, UserSummarySkeleton } from "./user-summary";
 import { USER_TABS, type UserTab } from "./user-tabs";
@@ -88,7 +89,7 @@ function UserTabContent({ tab, userId }: { tab: UserTab | undefined; userId: str
         <UserLearnerSkills userId={userId} />
         <UserActivity userId={userId} />
         <UserLessonKinds userId={userId} />
-        <UserStudySessions userId={userId} />
+        <UserStudyDays userId={userId} />
       </Suspense>
     );
   }
@@ -135,7 +136,7 @@ function UserTabContent({ tab, userId }: { tab: UserTab | undefined; userId: str
         >
           <UserGoals userId={userId} />
           <UserStudyChart userId={userId} />
-          <UserStudySessions limit={OVERVIEW_DAYS} userId={userId} />
+          <UserStudyDays limit={OVERVIEW_DAYS} userId={userId} />
         </AdminDetailColumns>
       </Suspense>
     </>
@@ -145,6 +146,7 @@ function UserTabContent({ tab, userId }: { tab: UserTab | undefined; userId: str
 async function UserHeader({ userId }: { userId: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const [user, subscriptions] = await Promise.all([getUser(userId), getUserSubscriptions(userId)]);
 
   if (!user) {
@@ -156,13 +158,13 @@ async function UserHeader({ userId }: { userId: string }) {
 
   return (
     <AdminDetailHeader
-      alert={user.banned ? "Banned" : null}
+      alert={user.banned ? { state: "banned" } : null}
       facts={[
         name !== user.email && user.email,
         user.role === "admin" && "Admin",
         capitalize(subscriptions.active?.plan ?? "free"),
-        lastActive && `Last active ${formatDate(lastActive)}`,
-        `Joined ${formatDate(user.createdAt)}`,
+        lastActive && `Last active ${formatDate(lastActive, { timeZone })}`,
+        `Joined ${formatDate(user.createdAt, { timeZone })}`,
       ]}
       mark={<AdminUserAvatar size="default" user={user} />}
       menu={
@@ -182,6 +184,7 @@ async function UserHeader({ userId }: { userId: string }) {
 async function UserBanNotice({ userId }: { userId: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const user = await getUser(userId);
 
   if (!user?.banned) {
@@ -191,7 +194,9 @@ async function UserBanNotice({ userId }: { userId: string }) {
   return (
     <AdminNotice
       title={
-        user.banExpires ? `Banned until ${formatDate(user.banExpires)}` : "Banned, no end date"
+        user.banExpires
+          ? `Banned until ${formatDate(user.banExpires, { timeZone })}`
+          : "Banned, no end date"
       }
       tone="destructive"
     >

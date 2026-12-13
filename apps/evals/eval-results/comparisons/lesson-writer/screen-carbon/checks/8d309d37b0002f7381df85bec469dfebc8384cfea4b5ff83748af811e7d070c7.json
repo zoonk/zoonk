@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-ux-goals-spot-ai",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [
-    "Screen 4: Uses an em dash: \"{\"template\":\"findError\",\"prompt\":\"Find the first step where the AI assistant goes off track.\",\"fields\":{\"author\":\"ai\",\"problem\":\"Turn our BiteRun interview notes—where diners say they quit orders after a surprise delivery fee—into a UX goal and way to measure it.\",\"steps\":[{\"id\":\"step1\",\"text\":\"From the notes, diners abandon their carts when the delivery fee appears at the final step.\"},{\"id\":\"step2\",\"text\":\"Set the UX goal to: _Show the delivery fee on the home screen_.\"},{\"id\":\"step3\",\"text\":\"Measure success by checking whether the home screen displays a fee badge on every restaurant.\"},{\"id\":\"step4\",\"text\":\"Summary: Shipping the home-screen fee badge meets the team's UX goal.\"}],\"errorStepId\":\"step2\",\"why\":\"Showing the fee on the home screen is one possible design solution, not a change in diners' experience.\",\"correction\":\"Set the UX goal to: _Fewer diners abandon their order when they see the delivery fee_.\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Step 2 names a feature—putting the fee on the home screen—instead of how diners' experience improves, like fewer orders abandoned over fees. Steps 3 and 4 then track shipping that feature instead of helping diners.\"}}\". Write it without one."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4de96da94bf9d5d712708a208196d3843c3a7529f7dd6143f5a7b039eefd16f5
+size 1524

@@ -3,17 +3,14 @@ import { applyLessonActivityPlan } from "@zoonk/ai/tasks/lesson-spec/lesson-acti
 import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { publishedLesson } from "../lesson-activity-plan/published-lessons";
-import {
-  LESSON_ACTIVITIES_SCORE_CATEGORIES,
-  checkLessonActivities,
-  scoreLessonActivities,
-} from "./scorer";
+import { LESSON_ACTIVITIES_CRITERIA, checkLessonActivities, scoreLessonActivities } from "./scorer";
 import { type LessonActivitiesInput, TEST_CASES } from "./test-cases";
 
 type LessonActivitiesOutput = Awaited<ReturnType<typeof writeLessonActivities>>["data"];
 
 export const lessonActivitiesTask: Task<LessonActivitiesInput, LessonActivitiesOutput> = {
   codeChecks: checkLessonActivities,
+  criteria: LESSON_ACTIVITIES_CRITERIA,
   description:
     "Write only the activity screens an older lesson's revised plan asks for, with the writer's rules and the lesson's own case",
   generate: ({ activities, lessonId, model, reasoning, useFallback }) => {
@@ -52,6 +49,5 @@ export const lessonActivitiesTask: Task<LessonActivitiesInput, LessonActivitiesO
     waits: "A staff person drafting a batch of fixes",
   },
   score: scoreLessonActivities,
-  scoreCategories: LESSON_ACTIVITIES_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

@@ -1,13 +1,3 @@
-{
-  "caseId": "en-cambridge-first-part-2-sentence-completion",
-  "costUsd": 0.035792,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"set.questions[0]\",\"keyedAnswer\":\"railway station\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"Both “railway station” and “station” fit “at a former ___”. Hannah says both, and “station” identifies the chosen site rather than the rejected playground.\"}",
-    "{\"itemLocator\":\"set.questions[2]\",\"keyedAnswer\":\"wooden boxes\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"“Boxes” also completes the sentence: the shop donated boxes, and the volunteers planted herbs in them. The stem does not ask what the boxes were made of.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3f7442ddda5f9cf3a897a3ffdff377742506d092f4f4f6577192c084677fd33a
+size 784

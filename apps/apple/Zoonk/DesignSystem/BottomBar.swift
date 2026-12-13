@@ -410,35 +410,46 @@ struct BarNote: View {
   private var content: AnyView?
   let tone: Tone
   let action: Action?
+  /// How a failure note is reported as it shows: nil for a limit or a refusal it explains.
+  private let reports: ShownFailure?
 
-  init(_ message: LocalizedStringResource, tone: Tone = .failure, action: Action? = nil) {
-    self.init(nil, AttributedString(localized: message), tone: tone, action: action)
+  init(
+    _ message: LocalizedStringResource, tone: Tone = .failure, action: Action? = nil,
+    reports: ShownFailure? = .line
+  ) {
+    self.init(
+      nil, AttributedString(localized: message), tone: tone, action: action, reports: reports)
   }
 
   /// For words already localized, such as a server's message.
-  init(_ message: String, tone: Tone = .failure, action: Action? = nil) {
-    self.init(nil, AttributedString(message), tone: tone, action: action)
+  init(
+    _ message: String, tone: Tone = .failure, action: Action? = nil,
+    reports: ShownFailure? = .line
+  ) {
+    self.init(nil, AttributedString(message), tone: tone, action: action, reports: reports)
   }
 
   init(heading: LocalizedStringResource, _ message: LocalizedStringResource) {
     self.init(
       AttributedString(localized: heading), AttributedString(localized: message), tone: .status,
-      action: nil)
+      action: nil, reports: nil)
   }
 
   /// A note that changes on its own, such as a wait following its run.
   init(@ViewBuilder content: () -> some View) {
-    self.init(nil, AttributedString(), tone: .status, action: nil)
+    self.init(nil, AttributedString(), tone: .status, action: nil, reports: nil)
     self.content = AnyView(content())
   }
 
   private init(
-    _ heading: AttributedString?, _ message: AttributedString, tone: Tone, action: Action?
+    _ heading: AttributedString?, _ message: AttributedString, tone: Tone, action: Action?,
+    reports: ShownFailure?
   ) {
     self.heading = heading
     self.message = message
     self.tone = tone
     self.action = action
+    self.reports = reports
   }
 
   /// What the bar reads politely as this note shows or changes; a failure reads itself at once.
@@ -461,7 +472,7 @@ struct BarNote: View {
     HStack(spacing: 12) {
       switch tone {
       case .failure:
-        FailureLine(message: message)
+        FailureLine(message: message, reports: reports)
       case .status:
         Text(message)
           .foregroundStyle(.mutedForeground)

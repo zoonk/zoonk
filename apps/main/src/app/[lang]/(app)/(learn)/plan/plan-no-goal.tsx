@@ -6,9 +6,13 @@ import {
   PageSubtitle,
   PageTitle,
 } from "@zoonk/learn/_components/page";
+import { MoreSection } from "@zoonk/learn/journey/plan-sections";
 import { getExtracted } from "next-intl/server";
 import { LearnNoGoal } from "../_components/learn-no-goal";
 import { PlanGoalStart } from "./plan-goal-start";
+
+/** On a phone, the way to Mind maps, which every learner has, with or without a plan. */
+const NO_PLAN_LINKS = { exam: null, lessons: null, mindMaps: "/mind-maps", mocks: null };
 
 export async function PlanNoGoal() {
   const t = await getExtracted();
@@ -17,7 +21,7 @@ export async function PlanNoGoal() {
   if (!session) {
     return (
       <LearnNoGoal
-        description={t("What you'll study each day until your goal, and what it covers.")}
+        description={t("What you'll study until your goal, and what it covers.")}
         next="/plan"
         title={t("Plan")}
       />
@@ -30,7 +34,7 @@ export async function PlanNoGoal() {
         <PageHeaderContent>
           <PageTitle>{t("Plan")}</PageTitle>
           <PageSubtitle>
-            {t("Tell us what you want to learn, and we'll plan every day until you get there.")}
+            {t("Tell us what you want to learn, and we'll plan your lessons until you get there.")}
           </PageSubtitle>
         </PageHeaderContent>
       </PageHeader>
@@ -38,6 +42,8 @@ export async function PlanNoGoal() {
       <div className="max-w-column">
         <PlanGoalStart />
       </div>
+
+      <MoreSection hasChildren={false} links={NO_PLAN_LINKS} />
     </Page>
   );
 }

@@ -1,4 +1,4 @@
-import com.zoonk.buildlogic.fixtureFileProperty
+import com.zoonk.buildlogic.fixturePath
 
 plugins {
     id("zoonk.android.library")
@@ -61,7 +61,7 @@ val nativeTutorMathFixtures = rootProject.file("../../packages/player/src/questi
 val syntaxGolden = rootProject.file("../../packages/learn/src/code/fixtures/syntax-golden.json")
 
 tasks.withType<Test>().configureEach {
-    fixtureFileProperty("zoonk.mathFixtures", nativeMathFixtures)
-    fixtureFileProperty("zoonk.tutorMathFixtures", nativeTutorMathFixtures)
-    fixtureFileProperty("zoonk.syntaxGolden", syntaxGolden)
+    fixturePath("zoonk.mathFixtures", nativeMathFixtures)
+    fixturePath("zoonk.tutorMathFixtures", nativeTutorMathFixtures)
+    fixturePath("zoonk.syntaxGolden", syntaxGolden)
 }

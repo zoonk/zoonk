@@ -21,4 +21,7 @@ async function listCourseChapterResources(
   return NextResponse.json({ data: chapters.map((chapter) => toCourseChapter(chapter)) });
 }
 
-export const GET = withApiErrorBoundary(listCourseChapterResources);
+export const GET = withApiErrorBoundary(
+  "/v1/courses/[courseId]/chapters",
+  listCourseChapterResources,
+);

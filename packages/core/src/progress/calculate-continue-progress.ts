@@ -13,7 +13,7 @@ function normalizeCount(value: number): number {
 }
 
 /** Never reaches 100 until every item is complete. */
-export function calculateProgressPercent({
+function calculateProgressPercent({
   completedItems,
   totalItems,
 }: {

@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { chunk } from "@zoonk/utils/chunk";
+import { inWaves } from "@zoonk/utils/waves";
 import {
   type ChangeResolver,
   type PreparedFix,
@@ -28,12 +28,5 @@ async function prepareContentFix(resolvers: readonly ChangeResolver[]): Promise<
 export async function prepareContentFixes(
   batch: readonly (readonly ChangeResolver[])[],
 ): Promise<Prepared[]> {
-  const results: Prepared[] = [];
-
-  for (const part of chunk(batch, CHECKED_AT_ONCE)) {
-    // oxlint-disable-next-line no-await-in-loop -- a part waits for the connections the last one held
-    results.push(...(await Promise.all(part.map((resolvers) => prepareContentFix(resolvers)))));
-  }
-
-  return results;
+  return inWaves(batch, CHECKED_AT_ONCE, prepareContentFix);
 }

@@ -18,7 +18,7 @@ enum class TricksterExpression { Sly, Smug, Defeated }
  */
 class TricksterDrawing(
     private val cracks: Int = 0,
-    /** Main's `view="face"`: cropped to his face for icon sizes, with no shadow or shield. */
+    /** Main's `view="face"`: cropped to his face for icon sizes, with no shadow, arms, tail or shield. */
     private val faceOnly: Boolean = false,
 ) : CharacterDrawing<TricksterExpression> {
     override val viewBox = if (faceOnly) Rect(Offset(25.5f, 51.5f), Size(93f, 93f)) else Rect(0f, 0f, 160f, 160f)
@@ -66,14 +66,18 @@ class TricksterDrawing(
     override fun ArtPainter.draw(face: TricksterExpression) {
         if (!faceOnly) part(CharacterPart.Shadow, Offset(72f, 150f)) { fill(TricksterShapes.shadow, Color.Black, alpha = 0.22f) }
         part(CharacterPart.Body, Offset(72f, 142f)) {
-            part(CharacterPart.ArmLeft, Offset(46f, 116f)) { fill(TricksterShapes.armLeft, Violet) }
-            part(CharacterPart.ArmRight, Offset(98f, 116f)) { fill(TricksterShapes.armRight, Violet) }
+            if (!faceOnly) {
+                part(CharacterPart.ArmLeft, Offset(46f, 116f)) { fill(TricksterShapes.armLeft, Violet) }
+                part(CharacterPart.ArmRight, Offset(98f, 116f)) { fill(TricksterShapes.armRight, Violet) }
+            }
             part(CharacterPart.Head, Offset(72f, 140f)) {
-                part(CharacterPart.Tail, Offset(86f, 88f)) {
-                    fill(TricksterShapes.tail, TricksterShapes.tailFill)
-                    fill(TricksterShapes.tailEnd, TricksterShapes.tailFill)
-                    stroke(TricksterShapes.tailStem, TricksterShapes.tailFill, 13.5f, cap = StrokeCap.Round)
-                    stroke(TricksterShapes.tailShine, Color.White, 2.2f, alpha = 0.55f, cap = StrokeCap.Round)
+                if (!faceOnly) {
+                    part(CharacterPart.Tail, Offset(86f, 88f)) {
+                        fill(TricksterShapes.tail, TricksterShapes.tailFill)
+                        fill(TricksterShapes.tailEnd, TricksterShapes.tailFill)
+                        stroke(TricksterShapes.tailStem, TricksterShapes.tailFill, 13.5f, cap = StrokeCap.Round)
+                        stroke(TricksterShapes.tailShine, Color.White, 2.2f, alpha = 0.55f, cap = StrokeCap.Round)
+                    }
                 }
                 fill(TricksterShapes.head, TricksterShapes.skin)
                 fill(TricksterShapes.shine, Color.White, alpha = 0.45f)

@@ -1,5 +1,6 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { readGatewayOptions } from "../_test-utils/gateway-options";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { findProductPages } from "./find-product-pages";
@@ -53,31 +54,38 @@ describe(findProductPages, () => {
     });
   });
 
-  it("keeps a release's page only when the learner named a release", async () => {
-    vi.mocked(generateText).mockResolvedValue({
-      ...createGenerateTextResult({
-        brandUrl: null,
-        docsUrl: null,
-        productUrl: null,
-        releaseUrl: "https://lumen.example/blog/orbit-notes-5",
-        releasesUrl: "https://lumen.example/releases",
-      }),
-      sources: [{ url: "https://lumen.example/" }],
-    } as never);
+  it.each([
+    {
+      expected: ["brandUrl", "productUrl", "docsUrl", "releasesUrl"],
+      params: { hints: HINTS },
+      title: "a product's own pages when the learner named no release",
+    },
+    {
+      expected: ["brandUrl", "productUrl", "docsUrl", "releasesUrl", "releaseUrl"],
+      params: { hints: { ...HINTS, release: "Orbit Notes 5" } },
+      title: "a named release's page too",
+    },
+    {
+      expected: ["releaseUrl"],
+      params: {
+        hints: { ...HINTS, release: "Orbit Notes 5" },
+        knownWebsite: "https://lumen.example/orbit",
+      },
+      title: "only the release's page for a product the app already has",
+    },
+  ])("asks for $title", async ({ expected, params }) => {
+    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ releaseUrl: null }));
 
-    const unnamed = await findProductPages({ hints: HINTS, officialDomains: ["lumen.example"] });
+    await findProductPages({ ...params, officialDomains: ["lumen.example"] });
 
-    const named = await findProductPages({
-      hints: { ...HINTS, release: "Orbit Notes 5" },
-      officialDomains: ["lumen.example"],
-    });
+    const [options] = vi.mocked(generateText).mock.calls[0] ?? [];
+    const format = await options?.output?.responseFormat;
 
-    expect(unnamed.data).toMatchObject({
-      releaseUrl: null,
-      releasesUrl: "https://lumen.example/releases",
-    });
+    const schema = z
+      .object({ properties: z.record(z.string(), z.unknown()) })
+      .parse(format?.type === "json" ? format.schema : null);
 
-    expect(named.data.releaseUrl).toBe("https://lumen.example/blog/orbit-notes-5");
+    expect(Object.keys(schema.properties).toSorted()).toStrictEqual(expected.toSorted());
   });
 
   it("keeps the learner's product hints away from providers that train, even for shared research", async () => {

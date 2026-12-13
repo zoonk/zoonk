@@ -1,13 +1,3 @@
-
-      - MUST be in Brazilian Portuguese, for candidates of the exam in EXAMS, who studied law
-      - SOURCES holds arts. 3º to 5º of Lei 12.813/2013, and a brief that names one of their provisions names it as SOURCES does. The rule that a conflict of interest doesn't depend on harm to public property or on an advantage received is art. 4º, § 2º. A regression to avoid (production, 8 Nov 2026): a plan cited § 1º for it, which says to consult the Comissão de Ética Pública or the CGU when in doubt
-      - Rules SOURCES doesn't show (impedimento and suspeição in Lei 9.784/1999) are briefed without their article, paragraph or item number
-      - The rules are right: a conflict of interest needs no harm to public property and no advantage received; working for a company interested in one's own decision is a conflict; a direct or indirect interest in the matter is an impedimento, which the servant communicates and then stops acting; amizade íntima or inimizade notória with an interested party allows suspeição, which mere acquaintance doesn't
-      - No screen names the exam, its board or its notice
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:10c6ee63f3ea0a757bfa1347f20e29cbd8a7403826b22a61c19972e1b4e46d0a
+size 1605

@@ -26,8 +26,13 @@ async function twoSittings() {
   const block = await studySessionBlockFixture({
     kind: "learn",
     lessonId: lesson.id,
-    payload: { planItemId: item.id },
+    payload: {
+      planItemId: item.id,
+      timing: { activeAt: now.toISOString(), clock: null, elapsedMs: 0 },
+    },
     sessionId: session.id,
+    startedAt: now,
+    status: "active",
   });
 
   await expect(
@@ -119,7 +124,7 @@ describe("session lesson focus settlement", () => {
   });
 
   it("credits a session lesson's focused duration once when two of its runs finish at once", async () => {
-    const { complete, runIds, session, user } = await twoSittings();
+    const { complete, runIds, user } = await twoSittings();
     const results = await Promise.allSettled(runIds.map((runId) => complete(runId)));
 
     expect(results.map((result) => result.status)).toStrictEqual(["fulfilled", "fulfilled"]);
@@ -128,16 +133,6 @@ describe("session lesson focus settlement", () => {
     await expect(
       prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
     ).resolves.toMatchObject({ timeSpentSeconds: 1800 });
-
-    await expect(
-      prisma.learningEvent.findFirstOrThrow({
-        where: {
-          contentIds: { equals: session.id, path: ["studySessionId"] },
-          kind: "session",
-          userId: user.id,
-        },
-      }),
-    ).resolves.toMatchObject({ seconds: 1800 });
   });
 
   it("credits a session lesson's focused duration once when its later sitting finishes first", async () => {

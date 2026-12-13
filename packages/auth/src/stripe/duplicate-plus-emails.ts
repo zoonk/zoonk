@@ -31,6 +31,7 @@ export type EndedWebPlus = {
 
 /** Stores don't tell the learner's language: it's the app's request's, or English for a store's own notification. */
 export async function readStorePurchaseLocale(): Promise<string> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A store's own notification has no request to read a locale from.
   const { data: locale } = await safeAsync(getRequestLocale);
   return locale ?? DEFAULT_LOCALE;
 }

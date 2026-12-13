@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.onboarding
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -8,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -45,7 +43,6 @@ import com.zoonk.android.feature.warmup.WARM_UP_ID
 import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.beekeepingDeck
 import com.zoonk.android.feature.warmup.rememberReadyHold
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.testing.appString
@@ -54,7 +51,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ExamDocument
-import com.zoonk.api.models.OnboardingLibraryCourse
+import com.zoonk.api.models.PathOnboardingLibraryCourse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -94,7 +91,7 @@ class WarmUpScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun libraryCourseOffer() {
         val course =
-            OnboardingLibraryCourse("zoonk", 2, java.util.UUID.fromString("11111111-1111-4111-8111-111111111111"), "atoms", "Atoms")
+            PathOnboardingLibraryCourse("zoonk", 2, java.util.UUID.fromString("11111111-1111-4111-8111-111111111111"), "atoms", "Atoms")
         compose.setContent {
             ZoonkTheme {
                 Surface {
@@ -179,7 +176,7 @@ class WarmUpScreenshots {
 
                                     1 -> {
                                         val hold = rememberReadyHold(scheduleReady)
-                                        PlanBuilding(MAPPING, onRetry = null, hold = hold, next = PlanNext.TimeQuestion)
+                                        PlanBuilding(MAPPING, onRetry = null, hold = hold, next = PlanNext.Plan)
                                     }
 
                                     2 -> {
@@ -207,7 +204,7 @@ class WarmUpScreenshots {
                                                 failure = null,
                                                 onRetry = null,
                                                 hold,
-                                                PlanNext.TimeQuestion,
+                                                PlanNext.Plan,
                                             )
                                         }
                                     }

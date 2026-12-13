@@ -1,14 +1,16 @@
-// Captures the real goal box as the story's goal is typed: node scripts/typing.mjs <lang> [dpr] [chars per frame]
-// → assets/real/<lang>/seq/typing/NNN.png + manifest.json (the goal-entry view reads `typed`).
+// Captures the real goal box as the story's goal is typed: node scripts/typing.mjs <lang> [dpr] [chars per frame] [career|exam]
+// → assets/real/<lang>/seq/typing/ (the career goal) or seq/typing-exam/, NNN.png + manifest.json
+// (the goal-entry view reads `typed` and `goal`).
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { HARNESS } from "./harness.mjs";
 import { pinStoryClock } from "./story-clock.mjs";
 
-const [lang, dpr = "3", step = "2"] = process.argv.slice(2);
-const view = `${HARNESS}/?view=goal-entry&lang=${lang}`;
-const out = fileURLToPath(new URL(`../assets/real/${lang}/seq/typing/`, import.meta.url));
+const [lang, dpr = "3", step = "2", goal = "career"] = process.argv.slice(2);
+const view = `${HARNESS}/?view=goal-entry&lang=${lang}&goal=${goal}`;
+const seq = goal === "career" ? "typing" : `typing-${goal}`;
+const out = fileURLToPath(new URL(`../assets/real/${lang}/seq/${seq}/`, import.meta.url));
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
@@ -39,5 +41,5 @@ for (const [i, n] of counts.entries()) {
   frames.push({ f, label: String(n), hold: 1, chars: n });
 }
 writeFileSync(out + "manifest.json", JSON.stringify({ frames, errors: [] }, null, 1));
-console.log(lang, frames.length, "frames");
+console.log(lang, seq, frames.length, "frames");
 await browser.close();

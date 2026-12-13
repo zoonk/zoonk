@@ -6,15 +6,15 @@ For each surface the change reaches, walk the main path and the unhappy paths th
 
 - A vague goal, a typo, a goal in another language, an exam the Library doesn't know.
 - Changes an answer, goes back, quits halfway and returns later, on another device.
-- No date, a date too close for the content, studying past the exam, prerequisites set to skip.
+- An exam with no known date, a date too close for the content, studying past the exam, prerequisites set to skip.
 - The goal understanding or the plan takes long: can they tell it's working, and about how long?
 - A guest signs up in the middle: nothing typed is lost.
 
-## Today and sessions
+## Today and sets
 
-- Day one, then the next morning, then after missing three days.
+- Day one, then the next morning, then back after three days away: the same Today, with nothing owed.
 - Leaves midway and comes back; studies on the phone after starting on the laptop.
-- Lessons not ready yet; everything done early; a 5-minute day.
+- Lessons not ready yet; a set finished and the next one opening; a mock or a test next, skipped; one 5-minute lesson and nothing else that day.
 - A device in a different time zone from the goal's.
 
 ## Lessons and practice
@@ -25,7 +25,7 @@ For each surface the change reaches, walk the main path and the unhappy paths th
 
 ## Plan changes and the buddy
 
-- Focus on a subject, "less X", add a topic, change the date or the time a day, skip prerequisites.
+- Focus on a subject, "less X", add a topic, change the exam's date, skip prerequisites.
 - Declines a proposal, undoes a change, asks something ambiguous.
 - The card leads with the one change the learner would notice, the rest behind a tap; the plan shows the same thing afterwards.
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { type PathLinkOutline } from "@zoonk/core/plans/plan-link-contract";
 import {
   Collapsible,
   CollapsibleContent,
@@ -9,51 +10,47 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ListRowChevronSpace } from "../_components/list-group";
-import { useFormatDuration } from "../_utils/time-format";
 import {
   PATH_ROW_CLASS,
   PATH_ROW_LEADING_CLASS,
   PathRowBody,
 } from "../journey/journey-phase-events";
-import { PHASE_END_CLASS, PhaseTitleText } from "../journey/path-phase-row";
+import { PhaseTitleText } from "../journey/path-phase-row";
 import { PhaseNode, RailLine, railProps } from "../journey/rail";
+import { useLessonCount } from "./use-bases-texts";
 import { usePhaseName } from "./use-phase-name";
 
-const MINUTES_PER_HOUR = 60;
-
-type SharedPhase = { hours: number; milestone: string | null; name: string };
-
-/** About as long as the plan says: minutes under an hour, whole hours after. */
-function toApproximateMinutes(hours: number): number {
-  const minutes = Math.round(hours * MINUTES_PER_HOUR);
-  return Math.max(1, minutes < MINUTES_PER_HOUR ? minutes : Math.round(hours) * MINUTES_PER_HOUR);
-}
+type SharedPhase = PathLinkOutline["phases"][number];
 
 function SharedPhaseRow({
   alignChevron,
   edge,
   index,
   phase,
+  showLessonCounts,
 }: {
   alignChevron: boolean;
   edge?: "end" | "start";
   index: number;
   phase: SharedPhase;
+  showLessonCounts: boolean;
 }) {
   const phaseName = usePhaseName();
-  const formatDuration = useFormatDuration();
-  const name = phaseName({ index, kind: "learn", name: phase.name, short: null });
+  const lessonCount = useLessonCount();
+  const name = phaseName({ index, kind: "learn", name: phase.name });
 
   const columns = (
     <>
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-        <PhaseNode state="upcoming" />
+        <PhaseNode mark="untouched" />
       </span>
       <PathRowBody
         value={
-          <span className={PHASE_END_CLASS}>
-            {formatDuration(toApproximateMinutes(phase.hours))}
-          </span>
+          showLessonCounts && (
+            <span className="text-muted-foreground font-mono tabular-nums">
+              {lessonCount(phase.lessons)}
+            </span>
+          )
         }
       >
         <span className="font-semibold tracking-[-0.01em]">
@@ -106,7 +103,13 @@ function getEdge(index: number, lastIndex: number): "end" | "start" | undefined 
 }
 
 /** A shared plan's phases on the rail, each one's milestone behind its chevron. Nobody has walked it yet. */
-export function SharedPlanPath({ phases }: { phases: readonly SharedPhase[] }) {
+export function SharedPlanPath({
+  phases,
+  showLessonCounts,
+}: {
+  phases: readonly SharedPhase[];
+  showLessonCounts: boolean;
+}) {
   const t = useExtracted();
   const alignChevron = phases.some((phase) => phase.milestone);
   const lastIndex = phases.length - 1;
@@ -121,6 +124,7 @@ export function SharedPlanPath({ phases }: { phases: readonly SharedPhase[] }) {
           // oxlint-disable-next-line react/no-array-index-key -- A shared plan's phases are fixed; their order is their identity.
           key={index}
           phase={phase}
+          showLessonCounts={showLessonCounts}
         />
       ))}
     </ol>

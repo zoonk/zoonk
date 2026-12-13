@@ -1,101 +1,41 @@
 "use client";
 
 import { type Mission } from "@zoonk/core/sessions/missions";
-import { Burst } from "@zoonk/ui/components/burst";
 import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
-import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { BrainPowerReadout } from "../_components/moment-readouts";
 import { MissionTrack } from "./mission-track";
 
-type MissionMomentFacts = {
-  completed: readonly Mission["kind"][];
-  fullMeal: { bonus: number; paid: boolean };
-  missions: readonly Mission[];
-};
-
-function getJustDoneMissions({
-  completed,
-  missions,
-}: Pick<MissionMomentFacts, "completed" | "missions">): readonly Mission[] {
-  return missions.filter(
-    (mission) => mission.status === "done" && completed.includes(mission.kind),
-  );
-}
-
-/** What a question did to the day's missions: finished them all, finished some, or nothing. */
-function getMissionMomentKind(facts: MissionMomentFacts): "all" | "one" | null {
-  if (getJustDoneMissions(facts).length === 0 && !facts.fullMeal.paid) {
-    return null;
-  }
-
-  return facts.fullMeal.paid && facts.missions.every((mission) => mission.status === "done")
-    ? "all"
-    : "one";
-}
-
-function PaidBonus({ celebrate, points }: { celebrate: boolean; points: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "relative block",
-        celebrate && "animate-settle origin-left [--settle-from:0.9]",
-      )}
-      data-slot="missions-bonus"
-      style={celebrate ? { animationDelay: `${2 * BEAT_MS}ms` } : undefined}
-    >
-      <BrainPowerReadout delayMs={2 * BEAT_MS} hero points={points} />
-      <Burst className="text-brain top-5 left-9" delayMs={3 * BEAT_MS} />
-    </span>
-  );
-}
-
 /**
- * Says the missions moved and how many are left; the list itself stays on Today and the buddy's
+ * Says the missions moved, with the day's as a track; the list itself stays on Today and the buddy's
  * page, where each mission opens.
  */
-export function MissionMoment({ completed, fullMeal, missions }: MissionMomentFacts) {
+export function MissionMoment({
+  completed,
+  missions,
+}: {
+  completed: readonly Mission["kind"][];
+  missions: readonly Mission[];
+}) {
   const t = useExtracted();
-  const format = useFormatter();
   const titleId = useId();
   const celebrate = useCelebration();
 
-  const justDone = getJustDoneMissions({ completed, missions });
-  const kind = getMissionMomentKind({ completed, fullMeal, missions });
+  const justDone = missions.filter(
+    (mission) => mission.status === "done" && completed.includes(mission.kind),
+  );
 
-  if (!kind) {
+  if (justDone.length === 0) {
     return null;
   }
 
-  const left = missions.filter((mission) => mission.status !== "done").length;
-  const points = format.number(fullMeal.bonus);
-  const payoff = kind === "all";
+  const done = missions.filter((mission) => mission.status === "done").length;
 
   // The track fills each mission this work completed from the step before it.
   const from = missions.map((mission) =>
     justDone.includes(mission) ? { ...mission, done: Math.max(0, mission.total - 1) } : mission,
   );
-
-  const title =
-    left === 0
-      ? t("Today's missions done!")
-      : t("{count, plural, one {Mission done!} other {# missions done!}}", {
-          count: justDone.length,
-        });
-
-  const status = () => {
-    if (left > 0) {
-      return t(
-        "{count, plural, one {# more mission for +{points} Brain Power} other {# more missions for +{points} Brain Power}}",
-        { count: left, points },
-      );
-    }
-
-    return t("You earned +{points} Brain Power.", { points });
-  };
 
   return (
     <section
@@ -103,27 +43,22 @@ export function MissionMoment({ completed, fullMeal, missions }: MissionMomentFa
       className="border-brain/25 bg-brain/5 dark:bg-brain/10 contrast-more:bg-card flex w-full flex-col rounded-xl border p-4"
       data-slot="mission-moment"
     >
-      <div className={cn("flex min-w-0 flex-col", payoff ? "gap-3" : "gap-0.5")}>
-        <div className="flex flex-col gap-0.5" role="status">
-          <h3
-            className={cn(
-              "leading-tight font-semibold text-balance",
-              payoff ? "text-xl" : "text-lg",
-            )}
-            id={titleId}
-          >
-            {title}
-          </h3>
-          <p className={cn("text-muted-foreground text-xs", payoff && "sr-only")}>{status()}</p>
-        </div>
-
-        {payoff && <PaidBonus celebrate={celebrate} points={fullMeal.bonus} />}
+      <div role="status">
+        <h3 className="text-lg leading-tight font-semibold text-balance" id={titleId}>
+          {t("{count, plural, one {Mission done!} other {# missions done!}}", {
+            count: justDone.length,
+          })}
+        </h3>
       </div>
 
       <MissionTrack
         className="mt-4"
         delayMs={BEAT_MS}
         from={celebrate ? from : undefined}
+        label={t("{done, number} of {total, number} missions done", {
+          done,
+          total: missions.length,
+        })}
         missions={missions}
       />
     </section>

@@ -23,6 +23,7 @@ import { CheckpointOptions } from "./checkpoint-options";
 import { useDuelAside } from "./duel-aside";
 import { DuelBand, DuelDecisionLine } from "./duel-band";
 import { getAnswerBeat, getShieldCracks } from "./duel-ending";
+import { loadDuelShowdown } from "./load-duel-showdown";
 import { TricksterArt } from "./trickster-art";
 import { TricksterShield } from "./trickster-shield";
 import { useDuelCount, useDuelQuestions, useIsDuel } from "./use-duel-count";
@@ -171,6 +172,10 @@ function useDuelFeel(): AnswerFeel {
         ? ["select", "crack", "knock", "shatter", "encore"]
         : ["select", "right", "miss", "done"],
     );
+
+    if (isDuel) {
+      void loadDuelShowdown().catch(() => null);
+    }
   }, [isDuel]);
 
   const plain = feedback?.isCorrect ? "right" : "miss";

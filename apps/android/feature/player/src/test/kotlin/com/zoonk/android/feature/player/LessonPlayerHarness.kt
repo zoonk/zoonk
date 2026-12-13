@@ -113,7 +113,6 @@ internal class LessonPlayerHarness(
         targetLanguage: String? = null,
         readingScript: ReadingScript? = null,
         heldAnswer: LessonAnswer? = null,
-        sessionSteps: SessionSteps? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
         val lesson = playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript)
@@ -137,7 +136,6 @@ internal class LessonPlayerHarness(
                 sessions = session,
                 choices = TodayChoices(drafts),
                 drafts = drafts,
-                sessionSteps = sessionSteps,
                 activeGoalId = { GOAL_ID },
                 lessonStarted = catalog.lessonStarted[LESSON_ID],
                 chapters = chapters,
@@ -197,7 +195,7 @@ internal class LessonPlayerHarness(
         }
         if (restoration != null) restoration.setContent(content) else rule.setContent(content)
         rule.waitUntil {
-            api.startGate?.let { api.startOpenings.isNotEmpty() } ?: viewModel.state.value
+            api.startGate?.let { api.startRunIds.isNotEmpty() } ?: viewModel.state.value
                 ?.run
                 .let { it is LessonRun.Started || it is LessonRun.Refused }
         }

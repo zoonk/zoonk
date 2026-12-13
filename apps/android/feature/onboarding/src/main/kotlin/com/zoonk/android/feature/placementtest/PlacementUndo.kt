@@ -70,7 +70,7 @@ internal class PlacementUndoViewModel(
         val asked = visit.number
         viewModelScope.launch {
             when (val result = plans.undo(goalId, changeId)) {
-                is MutationResult.Done -> restoredLessons = result.value.lessonsSkipped.toInt()
+                is MutationResult.Done -> restoredLessons = result.value.lessonsKnown.toInt()
                 is MutationResult.Failed -> failure.send(asked, Unit)
                 MutationResult.Obsolete -> Unit
             }

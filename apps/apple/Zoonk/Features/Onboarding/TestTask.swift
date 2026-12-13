@@ -101,10 +101,7 @@ struct TestClose: View {
     .leavesOnEscape()
     // On the button, so the dialog comes from it.
     .confirmationDialog(
-      question?.stop?.hint.map { Text($0) }
-        ?? Text("Leave", tableName: "Onboarding", comment: "Names a test's ways out behind ✕"),
-      isPresented: $asksWayOut,
-      titleVisibility: question?.stop?.hint == nil ? .hidden : .visible
+      Text(TestCopy.leaveTest), isPresented: $asksWayOut, titleVisibility: .visible
     ) {
       Button(action: finishLater) {
         Text(TestCopy.finishLater)
@@ -116,6 +113,8 @@ struct TestClose: View {
         }
         .disabled(stop.waits)
       }
+    } message: {
+      Text(question?.stop?.hint ?? TestCopy.stopKeepsAnswered)
     }
     .onChange(of: question?.stop == nil) {
       if question?.stop == nil {

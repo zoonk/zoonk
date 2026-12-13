@@ -6,7 +6,8 @@ import {
   type ExamView,
 } from "@zoonk/core/exams/view/exam-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CalendarIcon, FlagIcon, PlayIcon } from "lucide-react";
+import { isInAnotherYear } from "@zoonk/utils/calendar-day";
+import { FlagIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   PageSection,
@@ -14,10 +15,14 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "../_components/page";
-import { useFormatIsoDate, useFormatMomentDate } from "../_utils/iso-date";
+import {
+  useFormatIsoDate,
+  useFormatMomentDate,
+  useIsoToday,
+  useMomentDays,
+} from "../_utils/iso-date";
 import { LearnLink } from "../learn-link";
 import { getMockSubject, useMockTitle } from "../mock/mock-labels";
-import { useFormatPlanDate } from "../plan/plan-date-text";
 import { useExamScreen } from "./exam-context";
 
 const TITLE_ID = "exam-mocks-title";
@@ -25,14 +30,7 @@ const TITLE_ID = "exam-mocks-title";
 /** Past this many columns their labels would touch, so only the newest keeps its words. */
 const LABELED_COLUMNS = 4;
 
-/** Past this many stubs their gaps would take the row, so they close up. */
-const ROOMY_STUBS = 14;
-const ROOMY_STUB_GAP = "6px";
-const TIGHT_STUB_GAP = "2px";
-
 const PERCENT = 100;
-
-const MAX_STUB_GAP_SHARE = 50;
 
 /** An empty column still shows a sliver of fill, so a zero reads as taken. */
 const LEAST_FILL = 4;
@@ -62,35 +60,81 @@ function ColumnLabel({ children, className }: { children?: React.ReactNode; clas
 
 const COLUMN_CLASS = "flex min-w-0 shrink basis-12";
 
-const AXIS_LABEL_CLASS =
-  "block h-auto min-h-5 max-w-full text-center text-balance whitespace-normal";
+const AXIS_LABEL_CLASS = "h-auto min-h-5 flex-col justify-start pt-0.5";
+
+/**
+ * A day under the chart in figures ("28/03"), so it fits under its column in any language, and its
+ * year on a line of its own once it isn't this year's.
+ */
+function useAxisDate() {
+  const formatDate = useFormatIsoDate();
+  const today = useIsoToday();
+
+  return (isoDate: string): { day: string; year: string | null } => ({
+    day: formatDate(isoDate, "axis"),
+    year: isInAnotherYear({ isoDate, today }) ? formatDate(isoDate, "year") : null,
+  });
+}
+
+function AxisDate({ day, year }: { day: string; year: string | null }) {
+  return (
+    <>
+      <span>{day}</span> {year && <span>{year}</span>}
+    </>
+  );
+}
 
 const COLUMN_BODY_CLASS = "group/column flex w-full flex-col items-center gap-1.5 outline-none";
 
 const BAR_CLASS =
   "relative flex h-24 w-full min-w-3 items-end overflow-hidden rounded-lg transition-[outline] group-focus-visible/column:outline-ring/60 group-focus-visible/column:outline-3 group-hover/column:brightness-95";
 
-function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummary }) {
+/**
+ * In a crowded row only the newest column keeps its words, wider than the column: they end on its
+ * edge and run back over the unlabeled columns, never into the next column's words. A running mock
+ * after it takes the axis there with "Continue", and the newest's date stays in its spoken name.
+ */
+const CROWDED_PERCENT_CLASS = "w-full justify-end";
+const CROWDED_DATE_CLASS = "w-full items-end";
+
+function TakenColumn({
+  crowded,
+  dated,
+  labeled,
+  mock,
+}: {
+  crowded: boolean;
+  dated: boolean;
+  labeled: boolean;
+  mock: ExamMockSummary;
+}) {
   const t = useExtracted();
   const { hrefs } = useExamScreen();
   const formatDay = useFormatMomentDate();
+  const axisDate = useAxisDate();
+  const { dayOf } = useMomentDays();
   const share = getMockShare(mock);
   const percent = `${Math.round(share * PERCENT)}%`;
-  const date = formatDay(mock.finishedAt);
+  const axis = labeled && dated ? axisDate(dayOf(mock.finishedAt)) : null;
+  const date = axis ? [axis.day, axis.year].filter(Boolean).join(" ") : formatDay(mock.finishedAt);
   const subject = getMockSubject(mock);
   const name = t("Mock exam {number}", { number: String(mock.number) });
   const label = [name, subject, percent, date].filter(Boolean).join(", ");
 
   const content = (
     <>
-      <ColumnLabel className="text-foreground font-medium">{labeled && percent}</ColumnLabel>
+      <ColumnLabel className={cn("text-foreground font-medium", crowded && CROWDED_PERCENT_CLASS)}>
+        {labeled && percent}
+      </ColumnLabel>
       <span className={cn(BAR_CLASS, "bg-muted")}>
         <span
           className="bg-success w-full rounded-lg"
           style={{ height: `${Math.max(share * PERCENT, LEAST_FILL)}%` }}
         />
       </span>
-      <ColumnLabel className={AXIS_LABEL_CLASS}>{labeled && date}</ColumnLabel>
+      <ColumnLabel className={cn(AXIS_LABEL_CLASS, crowded && CROWDED_DATE_CLASS)}>
+        {axis && <AxisDate {...axis} />}
+      </ColumnLabel>
     </>
   );
 
@@ -109,16 +153,19 @@ function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummar
   );
 }
 
-function RunningColumn({ running }: { running: ExamRunningMock }) {
+function RunningColumn({ crowded, running }: { crowded: boolean; running: ExamRunningMock }) {
   const t = useExtracted();
   const title = useMockTitle();
   const { hrefs } = useExamScreen();
 
-  const label = t("Continue {mock}: {answered, number} of {questions, number} answered", {
+  const resume = t("Continue");
+
+  const progress = t("{answered, number} of {total, number} answered", {
     answered: running.answered,
-    mock: title(running),
-    questions: running.questions,
+    total: running.questions,
   });
+
+  const label = [resume, title(running), progress].join(", ");
 
   return (
     <li aria-current="step" className={COLUMN_CLASS} data-slot="mock-column">
@@ -130,73 +177,12 @@ function RunningColumn({ running }: { running: ExamRunningMock }) {
             className="fill-foreground absolute inset-x-0 bottom-2.5 mx-auto size-4"
           />
         </span>
-        <ColumnLabel className="text-foreground font-sans font-medium">{t("Continue")}</ColumnLabel>
-      </LearnLink>
-    </li>
-  );
-}
-
-function NextColumn({ current }: { current: boolean }) {
-  const t = useExtracted();
-  const formatPlanDate = useFormatPlanDate();
-  const { exam, hrefs } = useExamScreen();
-  const next = exam.nextMock;
-
-  if (!next) {
-    return null;
-  }
-
-  const date = next.date ? formatPlanDate(next.date) : null;
-
-  const label = date
-    ? t("Next mock exam, {date}, {count, plural, one {# question} other {# questions}}", {
-        count: next.questions,
-        date,
-      })
-    : t("Next mock exam, {count, plural, one {# question} other {# questions}}", {
-        count: next.questions,
-      });
-
-  return (
-    <li
-      aria-current={current ? "step" : undefined}
-      className={COLUMN_CLASS}
-      data-slot="mock-column"
-    >
-      <LearnLink
-        aria-label={label}
-        className={COLUMN_BODY_CLASS}
-        href={hrefs.challenge(next.planItemId)}
-      >
-        <ColumnLabel />
-        <span
-          className={cn(BAR_CLASS, "border-foreground/30 justify-center border-2 border-dashed")}
+        <ColumnLabel
+          className={cn("text-foreground font-sans font-medium", crowded && CROWDED_PERCENT_CLASS)}
         >
-          <CalendarIcon aria-hidden="true" className="text-muted-foreground mb-2.5 size-4" />
-        </span>
-        <ColumnLabel className={AXIS_LABEL_CLASS}>{date}</ColumnLabel>
+          {resume}
+        </ColumnLabel>
       </LearnLink>
-    </li>
-  );
-}
-
-function PlannedStubs({ count }: { count: number }) {
-  if (count <= 0) {
-    return null;
-  }
-
-  return (
-    <li
-      aria-hidden="true"
-      className="mt-6.5 flex h-24 min-w-0 grow basis-2/5 items-end justify-between"
-      data-slot="mock-stubs"
-      style={{
-        columnGap: `min(${count > ROOMY_STUBS ? TIGHT_STUB_GAP : ROOMY_STUB_GAP}, ${MAX_STUB_GAP_SHARE / count}%)`,
-      }}
-    >
-      {Array.from({ length: count }, (_, index) => (
-        <span className="bg-muted h-7 max-w-3 min-w-0 flex-1 rounded-full" key={index} />
-      ))}
     </li>
   );
 }
@@ -204,67 +190,66 @@ function PlannedStubs({ count }: { count: number }) {
 function ExamFlag() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
+  const axisDate = useAxisDate();
   const { exam } = useExamScreen();
   const [first] = exam.days;
-  const day = first && !exam.namedMonth ? formatDate(first.date) : null;
-  const date = day && exam.daysEstimated ? t("~{date}", { date: day }) : day;
+  const shown = first && !exam.namedMonth ? first.date : null;
+  const day = shown ? formatDate(shown) : null;
+  const spoken = day && exam.daysEstimated ? t("~{date}", { date: day }) : day;
+  const axis = shown ? axisDate(shown) : null;
 
   return (
     <li
-      aria-hidden={date ? undefined : true}
-      className="flex max-w-1/3 shrink-0 flex-col items-center gap-1.5"
+      aria-hidden={spoken ? undefined : true}
+      className="ms-auto flex max-w-1/3 shrink-0 flex-col items-center gap-1.5"
     >
       <ColumnLabel />
       <span className="flex h-24 items-end pb-5">
         <FlagIcon className="text-foreground size-5" />
       </span>
-      <ColumnLabel className={AXIS_LABEL_CLASS}>{date}</ColumnLabel>
+      <ColumnLabel className={AXIS_LABEL_CLASS}>
+        {axis && (
+          <>
+            <span aria-hidden="true" className="contents">
+              <AxisDate
+                day={exam.daysEstimated ? t("~{date}", { date: axis.day }) : axis.day}
+                year={axis.year}
+              />
+            </span>
+            <span className="sr-only">{spoken}</span>
+          </>
+        )}
+      </ColumnLabel>
     </li>
   );
-}
-
-function useStubsLabel(count: number): string | null {
-  const t = useExtracted();
-
-  return count > 0
-    ? t(
-        "{count, plural, one {# more mock exam planned before the exam} other {# more mock exams planned before the exam}}",
-        { count },
-      )
-    : null;
 }
 
 export function MockColumnsChart({ exam }: { exam: ExamView }) {
   const taken = exam.mocks.toSorted((one, other) => one.finishedAt.localeCompare(other.finishedAt));
   const running = exam.runningMocks;
-  const stubs = exam.remainingPlannedMocks ?? 0;
-  const stubsLabel = useStubsLabel(stubs);
-  const labeled = taken.length + running.length + (exam.nextMock ? 1 : 0) <= LABELED_COLUMNS;
+  const labeled = taken.length + running.length <= LABELED_COLUMNS;
 
   return (
-    <>
-      <ol className="flex items-start gap-2.5" data-slot="mock-columns">
-        {taken.map((mock, index) => (
-          <TakenColumn
-            key={mock.finishedAt}
-            labeled={labeled || index === taken.length - 1}
-            mock={mock}
-          />
-        ))}
-        {running.map((mock) => (
-          <RunningColumn key={mock.id} running={mock} />
-        ))}
-        <NextColumn current={running.length === 0} />
-        <PlannedStubs count={stubs} />
-        {exam.days.length > 0 && <ExamFlag />}
-      </ol>
-      {stubsLabel && <span className="sr-only">{stubsLabel}</span>}
-    </>
+    <ol className="flex items-start gap-2.5" data-slot="mock-columns">
+      {taken.map((mock, index) => (
+        <TakenColumn
+          key={mock.finishedAt}
+          crowded={!labeled}
+          dated={labeled || running.length === 0}
+          labeled={labeled || index === taken.length - 1}
+          mock={mock}
+        />
+      ))}
+      {running.map((mock) => (
+        <RunningColumn crowded={!labeled} key={mock.id} running={mock} />
+      ))}
+      {exam.days.length > 0 && <ExamFlag />}
+    </ol>
   );
 }
 
 export function hasMockColumns(exam: ExamView): boolean {
-  return exam.mocks.length > 0 || exam.runningMocks.length > 0 || exam.nextMock !== null;
+  return exam.mocks.length > 0 || exam.runningMocks.length > 0;
 }
 
 export function MockColumns() {

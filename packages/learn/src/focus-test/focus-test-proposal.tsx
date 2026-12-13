@@ -2,11 +2,10 @@
 
 import {
   type FocusRow,
-  type FocusTestFocus,
   type FocusTestSubject,
-  type FocusTestSummary,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import {
@@ -19,20 +18,24 @@ import {
   OnboardingSubject,
   OnboardingTitle,
 } from "../onboarding/onboarding-frame";
+import { type ChangeEffect } from "../plan-diff/change-names";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { FocusSubjects } from "./focus-test-subjects";
 
-export type Proposal = NonNullable<FocusTestFocus["proposal"]>;
+/** The test's proposal as it arrives, or as the path's answer leaves it. */
+export type Proposal = Pick<PathChangeView, "canApply" | "canUndo" | "id"> & {
+  effect: ChangeEffect | null;
+  quote: string | null;
+};
 export type Decision = "applied" | "declined" | "undone";
 export type ProposalAnswer = { change: Proposal; decision: Decision };
 
 /** What the test's own page can change on the plan; a goal still being set up has none. */
 export type FocusTestPlanActions = {
-  changeFocusHref: string;
+  /** Null while the goal is still being set up, before it has a plan page. */
+  changeFocusHref: string | null;
   /** The change as it stands after the answer; null when it wasn't saved. */
-  decide: (answer: PlanChangeAnswer) => Promise<Proposal | null>;
-  /** The test as it stands after the switch; null when it wasn't saved. */
-  setSessionQuestions: (sessionQuestions: "on" | "paused") => Promise<FocusTestSummary | null>;
+  decide: (answer: PlanChangeAnswer) => Promise<PathChangeView | null>;
 };
 
 export function useProposalAnswer(plan: FocusTestPlanActions | null) {
@@ -124,7 +127,7 @@ export function FocusTestProposal({
       </OnboardingHeading>
 
       <FocusSubjects rows={rows} subjects={subjects} />
-      <PlanEffectDiff dateKind="exam" effect={proposal.effect} repriced={repriced} />
+      <PlanEffectDiff effect={proposal.effect} repriced={repriced} />
     </OnboardingColumn>
   );
 }

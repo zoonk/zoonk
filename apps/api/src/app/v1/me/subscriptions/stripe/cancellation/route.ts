@@ -59,6 +59,15 @@ async function resumeStripeSubscription() {
   return new NextResponse(null, { status: NO_CONTENT });
 }
 
-export const GET = withApiErrorBoundary(getStripeSubscriptionCancellation);
-export const POST = withApiErrorBoundary(cancelStripeSubscription);
-export const DELETE = withApiErrorBoundary(resumeStripeSubscription);
+export const GET = withApiErrorBoundary(
+  "/v1/me/subscriptions/stripe/cancellation",
+  getStripeSubscriptionCancellation,
+);
+export const POST = withApiErrorBoundary(
+  "/v1/me/subscriptions/stripe/cancellation",
+  cancelStripeSubscription,
+);
+export const DELETE = withApiErrorBoundary(
+  "/v1/me/subscriptions/stripe/cancellation",
+  resumeStripeSubscription,
+);

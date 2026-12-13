@@ -9,7 +9,7 @@ import XCTest
 /// in a lesson and in mistake practice, written only on
 /// demand: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/ChartSourceShots`.
 /// With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the light phone pictures are also measured into the
-/// folder's `measured/`, as `pr:media adopt` takes a render.
+/// folder's `measured/`, as `pnpm verify:alignment` reads a render.
 @MainActor
 final class ChartSourceShots: XCTestCase {
   func testWritesPictures() async throws {
@@ -139,7 +139,7 @@ private struct ChartSourceServer: ClientTransport {
     return #"""
       {"status": "ready", "tutorSuggestions": [], "lesson": {
         "id": "\#(Self.lessonId)", "title": "Reading charts",
-        "description": "", "estimatedMinutes": 4, "language": "en", "canDo": null, "chapter": null,
+        "description": "", "language": "en", "canDo": null, "chapter": null,
         "level": "intermediate", "skills": [], "summary": null, "targetLanguage": null,
         "readingScript": null, "scriptChoices": [], "steps": [
           {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b51", "position": 0, "kind": "explanation",

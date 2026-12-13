@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "collection_challenge_wins": "48011eacedd9f81a00a660fb0b1aae14201fb09b53298a3c1ef48433b8bc1dd6",
+  "collection_do_aviator": "c5896d11d309faba9cd7657533231532ec2c4412d41a09bc8382997d6ca6ac08",
+  "collection_do_cat_eye": "85964f4edccb0c7b4fa7b06088b6406d33024110e094fd83f4b38daa260dc63c",
+  "collection_do_diamond": "faf815ca0ba3637cfbe57fa7e34c1a560d8568902324ca2be9445e86d1bff3a4",
+  "collection_do_flip_up": "442d9a6cb1f3865d56bda75c1823f0c5d564d6e7a91b73d0c624f7715d3585ef",
+  "collection_do_goggles": "228a76ce1aab2951edb40bf2ae489bccedbd6954eeb3b72422a81b772730ba71",
+  "collection_do_half_moon": "ad7aea5d23713abdd31e875eafb6ac28d2f0b769f4d5276a261bc4c491dcbaf2",
+  "collection_do_heart": "244530bbd363466f0015ada1509d04c7001b90d600a9239d1928df85f9ee15f4",
+  "collection_do_hexagon": "09064db845bed98c101f7fbbf0ba97055c8dda071dd124f86537193f3956bddc",
+  "collection_do_monocle": "d0fb469e38431ac0d12a136521146b32c88181e403183a25d72971b95e4027d4",
+  "collection_do_retro": "8d106f924ab3e27ca699572d13654d71fb61b6b972d4d50c6738f614b2f5ab00",
+  "collection_do_round": "e307517bcd7c9458b90d9555963b4ef3a0fc814578fdb52ef4a129f16fa739fc",
+  "collection_do_shutter": "b274b7cda2bc56294d84e3fafd799163dbf72e3850c7d2436438afd15970b2ad",
+  "collection_do_star": "2f8d129f32fb4f61e994cd24c0d055fcc60f4c369b2cb11d0ff5e9568c7835a2",
+  "collection_kind_boss": "ad7d2f95af5c499ebd3cd685ab37995624f112535c92c72f64c6165c181f5886",
+  "collection_kind_final_boss": "75be0ccc3b180aee45ba942b28fafc76349d28f495a5e5ae1c8785730412526b",
+  "collection_kind_trickster": "dc7c89707d3e5431072f7bf0a4d43e9b87dfa988db07755b743ab142ae3d3c9b",
+  "collection_more_wins_failed": "e0c7b0bd96a498bed51144ff2187ec1b5505066dac096b8b0485b7a1dbaaa78c",
+  "collection_open_failed": "d7a41ff2a9ca5db849be6c7424b6e53200c9916cb1895e6b0309e29b09b2e35a",
+  "collection_pair_count": "e9b0acabfe2ace38c9cc04184979df62d919617b77f6e89fc0a26c80195a56ee",
+  "collection_pairs_said": "299e61c7756a04446806f8b270c6e3b836b2f88db0d29bce7e90407342e0caf3",
+  "collection_preview": "bdd75184dfb1940b70cb8ef3688db068399a4a667b7d8b20ffcee1887fa63642",
+  "collection_save_failed": "b4d88a068dd2f660afb6a6b28cc4ef5b2967daee984007328a51d49c48ac1faf",
+  "collection_show_earlier_wins": "3bfa9fe27d70a984c66b989312105606badf9d58812c2278f3feb75e7550439c",
+  "collection_title": "22c335443dd7123f5ae91f8834bca0a123fbe84e2477c80bb81822cfca55a2af",
+  "collection_wins_failed": "052d141153c27d98f3cacd62a88cbefba19b07b656ea9622c5f9256b017d381b",
+  "collection_wins_needed": "399c97092d8e34294c8fa763716e9229dc559a8f7ae78c78dee2a7276d67b2ed",
+  "collection_wins_said": "c5fea5984acb6a029abf4e167cfc75f2cc2baf03504a011ec4342ed37fb38cbc"
+}
+-->
+<resources>
+    <!-- The page with the buddy's glasses and the Challenge wins trophy, and the controls that open it. -->
+    <string name="collection_title">コレクション</string>
+    <!-- A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. %1$s is the pair's name. -->
+    <string name="collection_preview">「%1$sを試着」</string>
+    <!-- The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count. -->
+    <string name="collection_challenge_wins">チャレンジ勝利数</string>
+    <!-- A medal of the Challenge wins trophy not reached yet, with the wins it needs. -->
+    <plurals name="collection_wins_needed">
+        <item quantity="other">%1$s勝</item>
+    </plurals>
+    <!-- How many pairs of glasses the buddy owns, read out on the collection's button. -->
+    <plurals name="collection_pairs_said">
+        <item quantity="other">%1$s組のメガネ</item>
+    </plurals>
+    <!-- How many challenges the learner has won, read out on the collection's button. -->
+    <plurals name="collection_wins_said">
+        <item quantity="other">チャレンジで%1$s回勝利</item>
+    </plurals>
+    <string name="collection_kind_trickster">トリックスター</string>
+    <string name="collection_kind_boss">チャレンジ</string>
+    <!-- The plan's last and biggest challenge, a fight with the Trickster. -->
+    <string name="collection_kind_final_boss">最後のチャレンジ</string>
+    <!-- A button under the list of challenge wins that loads older wins. -->
+    <string name="collection_show_earlier_wins">過去の勝利を表示</string>
+    <string name="collection_more_wins_failed">勝利をさらに読み込めませんでした。もう一度お試しください。</string>
+    <string name="collection_wins_failed">うまくいきませんでした。もう一度お試しください。</string>
+    <string name="collection_save_failed">保存できませんでした。もう一度お試しください。</string>
+    <string name="collection_open_failed">このステップを開けませんでした。もう一度お試しください。</string>
+    <!-- Progress toward a pair of glasses, under its meter. -->
+    <string name="collection_pair_count">%1$s/%2$s</string>
+    <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
+    <string name="collection_do_star">チャレンジを始める</string>
+    <string name="collection_do_aviator">トリックスターに勝つ</string>
+    <string name="collection_do_cat_eye">今日のミッションに取り組む</string>
+    <!-- [action] Opens today's review, where the learner reviews what they studied. -->
+    <string name="collection_do_retro">復習</string>
+    <string name="collection_do_monocle">最後のチャレンジを始める</string>
+    <!-- %1$s is the buddy's name. -->
+    <string name="collection_do_diamond">%1$sに質問する</string>
+    <string name="collection_do_heart">会話を始める</string>
+    <string name="collection_do_shutter">発音を練習する</string>
+    <!-- A mission to practice an essay. -->
+    <string name="collection_do_half_moon">小論文を書く練習をする</string>
+    <string name="collection_do_goggles">模試を受ける</string>
+    <string name="collection_do_hexagon">マインドマップを開く</string>
+    <string name="collection_do_flip_up">間違えたところの練習</string>
+    <string name="collection_do_round">続ける</string>
+</resources>

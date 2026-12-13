@@ -233,6 +233,7 @@ describe(searchStoredExam, () => {
           estimated: false,
           label: "Day 2",
           registrationClosed: true,
+          sitting: 1,
           source: officialSource,
         },
         {
@@ -240,6 +241,7 @@ describe(searchStoredExam, () => {
           estimated: false,
           label: "Day 3",
           registrationClosed: true,
+          sitting: 1,
           source: officialSource,
         },
       ],
@@ -336,6 +338,7 @@ describe(searchStoredExam, () => {
           estimated: true,
           label: "Day 1",
           registrationClosed: false,
+          sitting: 0,
           source: null,
         },
         {
@@ -343,6 +346,7 @@ describe(searchStoredExam, () => {
           estimated: true,
           label: "Day 2",
           registrationClosed: false,
+          sitting: 0,
           source: null,
         },
       ],
@@ -364,6 +368,7 @@ describe(searchStoredExam, () => {
         estimated: true,
         label: "Day 1",
         registrationClosed: false,
+        sitting: 0,
         source: null,
       },
     ]);
@@ -460,6 +465,7 @@ describe(searchExamDates, () => {
         { date: "2027-01-17", label: "Objective test" },
         { date: "2027-01-24", label: "Written test" },
       ],
+      oneDatePerCandidate: false,
       source,
       status: "official",
     });
@@ -476,6 +482,7 @@ describe(searchExamDates, () => {
         estimated: false,
         label: "Objective test",
         registrationClosed: false,
+        sitting: 0,
         source,
       },
       {
@@ -483,6 +490,7 @@ describe(searchExamDates, () => {
         estimated: false,
         label: "Written test",
         registrationClosed: false,
+        sitting: 0,
         source,
       },
     ]);
@@ -499,7 +507,14 @@ describe(searchExamDates, () => {
 
   it("doesn't search when a stored official day answers it, but does when the stored days are estimates", async () => {
     const lookup = lookupFor({ examName: `Stored Exam ${randomUUID()}` });
-    const day = { date: "2026-11-08", label: "Day 1", registrationClosed: false, source: null };
+
+    const day = {
+      date: "2026-11-08",
+      label: "Day 1",
+      registrationClosed: false,
+      sitting: 0,
+      source: null,
+    };
 
     await expect(
       searchFor(lookup, {
@@ -557,6 +572,7 @@ describe(toExamFacts, () => {
     estimated: false,
     label: "Objective test",
     registrationClosed: false,
+    sitting: 0,
     source,
   };
 
@@ -583,6 +599,22 @@ describe(toExamFacts, () => {
         stored: null,
       }),
     ).toStrictEqual({ blueprintId: null, dates: [found], pastYear: false, targetDate: null });
+  });
+
+  it("leaves the date for the learner to pick when the search found several sittings", () => {
+    const testDates = ["2027-01-15", "2027-01-16", "2027-01-21"].map((date, sitting) => ({
+      ...found,
+      date,
+      sitting,
+    }));
+
+    expect(
+      toExamFacts({
+        lookup: lookupFor({ examName: `Unstored Exam ${randomUUID()}` }),
+        searched: testDates,
+        stored: null,
+      }).targetDate,
+    ).toBeNull();
   });
 
   it("keeps a stored notice's days when the search found none", () => {

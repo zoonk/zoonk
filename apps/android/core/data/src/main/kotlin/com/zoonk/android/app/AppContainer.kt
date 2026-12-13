@@ -63,9 +63,10 @@ import com.zoonk.android.feature.certificates.CertificatesApi
 import com.zoonk.android.feature.certificates.LiveCertificatesApi
 import com.zoonk.android.feature.challenge.ChallengeStore
 import com.zoonk.android.feature.challenge.LiveChallengeApi
-import com.zoonk.android.feature.challenge.MockScheduleStore
 import com.zoonk.android.feature.checkpoint.CheckpointStore
 import com.zoonk.android.feature.checkpoint.LiveCheckpointApi
+import com.zoonk.android.feature.collection.CollectionStore
+import com.zoonk.android.feature.collection.LiveCollectionApi
 import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
 import com.zoonk.android.feature.completedlessons.LiveCompletedLessonsApi
 import com.zoonk.android.feature.conversation.ConversationStore
@@ -100,7 +101,9 @@ import com.zoonk.android.feature.maps.LiveBaseMapApi
 import com.zoonk.android.feature.memory.LiveMemoryApi
 import com.zoonk.android.feature.memory.MemoryStore
 import com.zoonk.android.feature.mindmaps.LiveMindMapApi
+import com.zoonk.android.feature.mindmaps.LiveOwnMindMapApi
 import com.zoonk.android.feature.mindmaps.MindMapStore
+import com.zoonk.android.feature.mindmaps.OwnMindMapStore
 import com.zoonk.android.feature.mistakes.LiveMistakesApi
 import com.zoonk.android.feature.mistakes.LiveNotebookApi
 import com.zoonk.android.feature.mistakes.MistakesNotebookStore
@@ -111,6 +114,7 @@ import com.zoonk.android.feature.mock.chooser.LiveMockStartApi
 import com.zoonk.android.feature.mock.chooser.MockStarter
 import com.zoonk.android.feature.mock.runner.LiveMockRunApi
 import com.zoonk.android.feature.mock.runner.MockRunStore
+import com.zoonk.android.feature.onboarding.FileHeldTexts
 import com.zoonk.android.feature.onboarding.LiveOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.pattern.LivePatternApi
@@ -133,9 +137,8 @@ import com.zoonk.android.feature.reminders.LiveStudyReminderApi
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.savedlessons.LiveSavedLessonsApi
 import com.zoonk.android.feature.savedlessons.SavedLessonsStore
-import com.zoonk.android.feature.session.LiveStudyApi
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.StudySessionStore
+import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.session.LiveGoalStopApi
 import com.zoonk.android.feature.speaking.LiveSpeakingApi
 import com.zoonk.android.feature.speaking.SpeakingStore
 import com.zoonk.android.feature.stats.LiveStatsApi
@@ -260,6 +263,7 @@ class AppContainer private constructor(
     val plans = PlanStore(LivePlanApi(api), cache, learnerSummary.summary)
     val goalContent = GoalContentStore(LiveGoalContentApi(api), cache)
     val mindMaps = MindMapStore(LiveMindMapApi(api, images), cache)
+    val ownMindMaps = OwnMindMapStore(LiveOwnMindMapApi(api), cache)
 
     // Account and Plus (L1).
     val account = AccountStore(LiveAccountApi(api), sessions, cache)
@@ -320,9 +324,7 @@ class AppContainer private constructor(
             .id
     }
     val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
-    private val studyApi = LiveStudyApi(api)
-    val studyOpener = StudyOpener(studyApi, lessonPlayer.api::write, cache, timeZone)
-    val studySessions = StudySessionStore(studyApi, cache, timeZone)
+    val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
     val recap =
         RecapStore(
             api = { session, goalId, timeZone ->
@@ -362,6 +364,7 @@ class AppContainer private constructor(
             api = LiveOnboardingApi(api, baseMaps),
             cache = cache,
             sessions = sessions,
+            heldTexts = FileHeldTexts(File(context.noBackupFilesDir, "held-texts"), scope),
             startGuest = account::startAsGuest,
         )
     val warmUps = WarmUpStore(LiveWarmUpApi(api), cache, sessions)
@@ -374,13 +377,13 @@ class AppContainer private constructor(
     val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api), cache, completedLessons)
     val patterns = PatternStore(LivePatternApi(api), cache, timeZone)
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
-    val mockSchedule = MockScheduleStore(api, cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
-    val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, drafts, timeZone)
-    val focusTests = FocusTestStore(LiveFocusTestApi(api), cache, studySessions, learnerSummary.summary, timeZone)
+    val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, timeZone)
+    val focusTests = FocusTestStore(LiveFocusTestApi(api), cache)
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 
     val buddy = BuddyStore(LiveBuddyApi(api), cache, timeZone, learnerSummary.summary, scope, isForeground)
+    val collection = CollectionStore(LiveCollectionApi(api), cache, sessions, learningProfile::setBuddyGlasses)
 
     /** Who the shell shows screens to, which its gates read. */
     val learnerAccess: StateFlow<LearnerAccess> =

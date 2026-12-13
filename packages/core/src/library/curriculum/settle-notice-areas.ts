@@ -39,7 +39,10 @@ function readNotice(outline: ExamOutline): Notice {
       skill.topics.length > 0
         ? placeInExam({ area: "", outline, topics: skill.topics }).area || null
         : null,
-    isOption: (area) => Boolean(outline.subjects[match(area).get(area) ?? -1]?.choiceGroup),
+    isOption: (area) => {
+      const subject = outline.subjects[match(area).get(area) ?? -1];
+      return Boolean(subject?.choiceGroup || subject?.onlyFor);
+    },
     partFor: (skill) => {
       const written = [skill.name, skill.area ?? ""]
         .map((text) => findWrittenTaskArea({ area: text, outline }))
@@ -128,7 +131,8 @@ function findPlace({
     return findWrittenPlace({ notice, placedMates, skill });
   }
 
-  // An option's skills are only for learners who pick it, so nothing outside it may need them.
+  // An option's skills, and those of a subject only some options sit, are only for learners who
+  // pick it, so nothing outside it may need them.
   const fits = (area: string | null) =>
     area !== null && (!notice.isOption(area) || dependents.every((item) => item.area === area));
 

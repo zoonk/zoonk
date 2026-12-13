@@ -1,48 +1,27 @@
-import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { type MockWritingSkill } from "@zoonk/core/exams/mocks/prepare-mock-questions";
+import { type CallWait } from "@zoonk/ai/provider-options";
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
-import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
+import { type WritingPick, getExam } from "@zoonk/core/library/items/exam-format-pick";
 import { recordNumericWrite } from "@zoonk/core/library/items/numeric-skills";
+import {
+  type ExamFormatWrite,
+  type WrittenItems,
+  writeExamFormatItems,
+} from "@zoonk/core/library/items/write-skill-items";
 import {
   type ExamFormatPick,
   pickExamFormatSkills,
 } from "@zoonk/core/lookahead/exam-format-skills";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { startPictureChecks } from "../../images/start-picture-checks";
+import { writeItemsWithDrawings } from "../item-drawings";
+import { readItemGuideline } from "../read-item-guideline";
 import { checkMockOverlapStep } from "./check-mock-overlap-step";
 import { checkItemKeysStep } from "./item-keys-step";
 
 /** Enough of a skill's questions in one format for a week of practice and a mock. */
 const EXAM_FORMAT_ITEMS_PER_SKILL = 4;
-
-type WritingPick = Omit<ExamFormatPick, "answerFormat"> & {
-  answerFormat:
-    | ExamFormatPick["answerFormat"]
-    | { format: "trueFalse" | "typed"; entry: null; options: null; select: null };
-};
-
-type ExamFormatWrite = {
-  mock?: MockWritingSkill;
-  analytics?: ContentAnalytics;
-  pick: WritingPick;
-  workflowRunId: string;
-};
-
-type WrittenItems = Awaited<ReturnType<typeof generateItems>>;
-
-function getExam({ answerFormat, skill, style }: WritingPick) {
-  return (
-    skill.exam && {
-      ...skill.exam,
-      optionCount: answerFormat.options ?? skill.exam.optionCount,
-      style: style ?? skill.exam.style,
-    }
-  );
-}
 
 function getOptionCount(pick: WritingPick): number | null {
   return pick.answerFormat.format === "multipleChoice"
@@ -56,65 +35,15 @@ export async function pickExamFormatSkillsStep(goalId: string): Promise<ExamForm
   return pickExamFormatSkills({ goalId });
 }
 
-async function writeExamFormatItemsStep({
-  analytics,
-  count,
-  pick,
-  mock,
-  wait,
-  workflowRunId,
-}: ExamFormatWrite & { count: number; wait: CallWait }): Promise<{
-  items: GeneratedItem[];
-  provenance: WrittenItems["provenance"];
-}> {
+async function writeExamFormatItemsStep(input: Parameters<typeof writeExamFormatItems>[0]) {
   "use step";
-
-  const { entry, format, select } = pick.answerFormat;
-  const exam = getExam(pick);
-  const { skill } = pick;
-  const tables = await loadSkillDataTables([skill.id]);
-
-  const { data, provenance } = await generateItems({
-    analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),
-    count,
-    country: skill.country,
-    data: tables,
-    examFormat: exam
-      ? {
-          ...exam,
-          entry,
-          select,
-          ...(mock && {
-            style: [...new Set([mock.exam?.style, exam.style].filter(Boolean))].join(" "),
-            wrongPenalty: mock.wrongPenalty,
-          }),
-        }
-      : null,
-    format,
-    language: skill.language,
-    level: skill.level ?? "intermediate",
-    practitioner: skill.audience === "practitioner",
-    purpose: mock ? "mock" : "practice",
-    serviceTier: chooseServiceTier({ wait }),
-    skill: { description: skill.description, name: skill.name },
-    targetLanguage: skill.targetLanguage,
-    usedSituations: skill.usedSituations,
-  });
-
-  const drawn = drawGeneratedItems({ items: data.items, tables });
-
-  const items = mock
-    ? drawn.filter(
-        (item) => item.format !== "typed" || item.acceptedAnswers.some((answer) => answer.trim()),
-      )
-    : drawn;
-
-  return { items, provenance };
+  return writeExamFormatItems(input);
 }
 
 async function storeExamFormatItemsStep({
   analytics,
   generated,
+  guideline,
   items,
   pick,
   mock,
@@ -144,6 +73,7 @@ async function storeExamFormatItemsStep({
     provenance,
     select: select ?? undefined,
     skillId: skill.id,
+    source: guideline?.source,
     tables: await loadSkillDataTables([skill.id]),
   });
 
@@ -165,16 +95,16 @@ export async function prepareSkillExamFormatItems({
   mock,
   wait = "later",
   workflowRunId,
-}: ExamFormatWrite & { count?: number; wait?: CallWait }): Promise<number> {
+}: Omit<ExamFormatWrite, "guideline"> & { count?: number; wait?: CallWait }): Promise<number> {
   const { skill } = pick;
+  const guideline = await readItemGuideline({ analytics, skills: [skill], wait, workflowRunId });
+  const write = { analytics, guideline, mock, pick, wait, workflowRunId };
+  const first = await writeExamFormatItemsStep({ ...write, count });
 
-  const written = await writeExamFormatItemsStep({
-    analytics,
-    count,
-    mock,
-    pick,
-    wait,
-    workflowRunId,
+  const written = await writeItemsWithDrawings({
+    first,
+    writeDrawing: (drawing) =>
+      writeExamFormatItemsStep({ ...write, count: drawing.readings.length, drawing }),
   });
 
   const { kept } = await checkItemKeysStep({
@@ -202,6 +132,7 @@ export async function prepareSkillExamFormatItems({
   return storeExamFormatItemsStep({
     analytics,
     generated: written.items.length,
+    guideline,
     items: accepted,
     mock,
     pick,

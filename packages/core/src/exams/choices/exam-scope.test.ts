@@ -234,6 +234,18 @@ describe(scopeExamStructure, () => {
   });
 });
 
+describe("a learner who prepares one subject of a phased exam", () => {
+  it("keeps the subject's own papers, never the paper of a choice they don't take", () => {
+    const direito = scope(["Direito"], examStructureSchema.parse(cacdStructure()));
+
+    expect(direito.mock?.sections.map((section) => section.name)).toStrictEqual([
+      "Prova objetiva da Primeira Fase — primeiro período",
+      "Prova objetiva da Primeira Fase — segundo período",
+      "Direito",
+    ]);
+  });
+});
+
 describe("a learner who prepares an exam's first phase", () => {
   const cacd = examStructureSchema.parse(cacdStructure());
   const firstPhase = scope(["Primeira Fase"], cacd);

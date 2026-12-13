@@ -1,1 +1,3 @@
-{"expectedSentence":"The ship is very big","heard":"The sheep is very big","learnerLanguage":"es","targetLanguage":"en","words":[{"expected":"ship","heard":"sheep","respelling":"SHIP"}]}
+version https://git-lfs.github.com/spec/v1
+oid sha256:899124d6a85e5f658e18479fab5e61ca6fcac369c0042f470dc1b724d4cb5c04
+size 186

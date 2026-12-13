@@ -9,6 +9,7 @@ export type LibraryIdentityKind =
   | "course"
   | "image"
   | "lesson"
+  | "mindMap"
   | "researchSource"
   | "skill"
   | "source";

@@ -14,4 +14,4 @@ async function getCurrentUserEnergyRoute() {
   return NextResponse.json({ energy: resource.energy ? serializeEnergy(resource.energy) : null });
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserEnergyRoute);
+export const GET = withApiErrorBoundary("/v1/me/progress/energy", getCurrentUserEnergyRoute);

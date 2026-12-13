@@ -1,6 +1,6 @@
 import "server-only";
 import { type LessonGetPayload, type LibraryVisibility, prisma } from "@zoonk/db";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getLibraryChapterCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { loadLessonIcons } from "../../lesson-player/_utils/lesson-marks";
 import { isChallengeIdentityKey } from "../../library/challenges/challenge-lesson-spec";
@@ -79,6 +79,7 @@ async function readChapterLessonMaps({
   chapters: readonly ChapterVersion[];
 }): Promise<Map<string, ChapterLessonMap[]>> {
   "use cache";
+  cacheLife("catalog");
 
   const chapterIds = chapters.map((chapter) => chapter.chapterId);
 

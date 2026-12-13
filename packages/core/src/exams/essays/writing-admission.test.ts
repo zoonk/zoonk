@@ -15,9 +15,8 @@ import {
   ESSAY_GRADE_COST_MICROS,
   GUEST_DAILY_SPEND_BUDGET_MICROS,
 } from "../../entitlements/limits";
-import { findCarriedOverSession } from "../../sessions/_utils/current-session";
 import { readEssayContent } from "./_utils/essay-content";
-import { claimEssayGrades } from "./_utils/essay-grade-claims";
+import { claimEssayGrades, releaseEssayGradeClaims } from "./_utils/essay-grade-claims";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { getEssay } from "./get-essay";
 import { toProduceBlock } from "./produce-block";
@@ -158,7 +157,7 @@ describe("writing receipts and drafts", () => {
   });
 
   it("issues one receipt to two starts, hides the key, saves one draft revision, and resumes the same block", async () => {
-    const { block, goal, item, session, user } = await setup();
+    const { block, goal, item, user } = await setup();
     mockSession(user.id);
 
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
@@ -211,14 +210,7 @@ describe("writing receipts and drafts", () => {
     expect(values).toHaveLength(2);
     expect(values[0]).toStrictEqual(values[1]);
 
-    const resumed = await findCarriedOverSession({
-      goalId: goal.id,
-      now: new Date("2026-11-23T14:00:00Z"),
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    expect(resumed?.id).toBe(session.id);
+    vi.setSystemTime(new Date("2026-11-23T14:00:00Z"));
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: { draft: values[0] },
@@ -352,6 +344,34 @@ describe("writing receipts and drafts", () => {
     });
   });
 
+  it("keeps a replacement grading claim when the expired worker releases", async () => {
+    const { item, user } = await setup();
+
+    const { id: admissionId } = await prisma.writingAdmission.create({
+      data: {
+        extra: false,
+        id: crypto.randomUUID(),
+        itemIds: [item.id],
+        localDate: LOCAL_DATE,
+        userId: user.id,
+      },
+    });
+
+    const attemptId = getWritingAttemptId({ admissionId, itemId: item.id });
+    const key = `essay-grade:${attemptId}`;
+    const input = { admissionId, attemptIds: [attemptId], userId: user.id };
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(LOCAL_DATE);
+    const original = await claimEssayGrades(input).finally(() => vi.useRealTimers());
+    await prisma.workClaim.update({ data: { createdAt: new Date(0) }, where: { key } });
+    await claimEssayGrades(input);
+
+    await releaseEssayGradeClaims(original);
+
+    await expect(prisma.workClaim.count({ where: { key } })).resolves.toBe(1);
+  });
+
   it("admits a written test as one unit and its complete answer set still grades the next day", async () => {
     const { goal, item, user } = await setup();
 
@@ -395,7 +415,13 @@ describe("writing receipts and drafts", () => {
 
     await expect(
       claimEssayGrades({ admissionId, attemptIds, userId: user.id }),
-    ).resolves.toStrictEqual(attemptIds.map((attemptId) => ({ attemptId, status: "claimed" })));
+    ).resolves.toStrictEqual(
+      attemptIds.map((attemptId) => ({
+        attemptId,
+        claimedAt: expect.any(Date),
+        status: "claimed",
+      })),
+    );
 
     await expect(
       prisma.writingAdmission.count({

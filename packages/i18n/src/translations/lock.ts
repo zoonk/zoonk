@@ -1,19 +1,11 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isProcessRunning } from "@zoonk/utils/process";
 
 const LOCK = fileURLToPath(
   new URL("../../../../node_modules/.cache/zoonk-i18n.lock", import.meta.url),
 );
-
-function isRunning(pid: number) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function holder() {
   try {
@@ -41,7 +33,7 @@ function claimOrExplain() {
   const pid = Number(holder());
 
   // An empty file is a claim still being written, never a stale one.
-  if (!Number.isInteger(pid) || pid <= 0 || isRunning(pid)) {
+  if (!Number.isInteger(pid) || pid <= 0 || isProcessRunning(pid)) {
     throw new Error(
       "Another translation run is writing this checkout's catalogs. Run this again once it ends.",
     );

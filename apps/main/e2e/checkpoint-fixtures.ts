@@ -12,6 +12,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { pressAnswerKey } from "./answer-key";
+import { ANSWERED } from "./onboarding-fixtures";
 
 const SKILL_NAMES = ["Discounts", "Ratios"];
 const QUESTIONS_PER_SKILL = 3;
@@ -31,6 +32,7 @@ async function createGoalLearner() {
   });
 
   const goal = await goalFixture({
+    details: { answered: [...ANSWERED, "placement"] },
     primaryCourseId: course.id,
     timezone: "UTC",
     title: "Learn percentages",
@@ -86,7 +88,7 @@ export async function createCheckpointLearner() {
         ),
       ),
     ),
-    studySessionFixture({ goalId: goal.id, planVersion: plan.version, userId: user.id }),
+    studySessionFixture({ goalId: goal.id, userId: user.id }),
     ...lessons.map((lesson, index) =>
       lessonSkillFixture({ lessonId: lesson.id, skillId: skills[index]?.id ?? "" }),
     ),
@@ -113,7 +115,7 @@ export async function createCheckpointLearner() {
     sessionId: session.id,
   });
 
-  return { block, boss, user };
+  return { block, boss, goal, user };
 }
 
 async function checkDuelQuestion(page: Page, number: number) {

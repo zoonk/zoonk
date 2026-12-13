@@ -1,10 +1,12 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
-import { updateGoal } from "@zoonk/core/goals/update-goal";
+import { logRefusedInput } from "@/lib/refused-input";
+import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { updatePathGoal } from "@zoonk/core/goals/update-goal";
 import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
 import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join-instrument-waitlist";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
@@ -40,10 +42,15 @@ const createdGoalsSchema = z.object({
 const generationSchema = z.object({ generationId: z.string() });
 
 export async function createOnboardingGoalsAction(input: unknown): Promise<CreateGoalsOutcome> {
-  const parsed = goalCreateInputSchema.safeParse(input);
+  const parsed = pathGoalCreateInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    await logRefusedInput("createOnboardingGoalsAction", parsed.error);
     return { status: "failed" };
+  }
+
+  if (await isBotGuest()) {
+    return { reason: "signUpRequired", status: "limitReached" };
   }
 
   const response = await postAsLearner({ body: parsed.data, path: "/v1/goals" });
@@ -66,16 +73,14 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
 
 export async function getPlacementAction({
   goalId,
-  timeZone,
 }: {
   goalId: string;
-  timeZone: string;
 }): Promise<PlacementOutcome> {
   if (!isUuid(goalId)) {
     return { status: "failed" };
   }
 
-  const result = await getGoalPlacement({ goalId, timeZone });
+  const result = await getGoalPlacement({ goalId });
 
   return result.status === "ready" ? toPlacementOutcome(result.placement) : { status: "failed" };
 }
@@ -94,6 +99,7 @@ export async function startPlacementSittingAction({
   const parsed = placementSittingInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
+    await logRefusedInput("startPlacementSittingAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -116,6 +122,7 @@ export async function answerPlacementAction({
   const parsed = placementAnswerInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
+    await logRefusedInput("answerPlacementAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -136,6 +143,7 @@ export async function finishPlacementAction({
   const parsed = placementCompletionInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
+    await logRefusedInput("finishPlacementAction", parsed.error);
     return null;
   }
 
@@ -156,6 +164,7 @@ export async function finishPlacementTestAction({
   const parsed = placementCompletionInputSchema.safeParse({ ...input, fromScratch: false });
 
   if (!parsed.success || !isUuid(goalId)) {
+    await logRefusedInput("finishPlacementTestAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -193,6 +202,7 @@ export async function joinWaitlistAction(input: unknown): Promise<WaitlistOutcom
   const parsed = instrumentWaitlistJoinSchema.safeParse(input);
 
   if (!parsed.success) {
+    await logRefusedInput("joinWaitlistAction", parsed.error);
     return "failed";
   }
 
@@ -210,7 +220,7 @@ export async function startOverAction(goalIds: unknown): Promise<void> {
     ? goalIds.filter((id): id is string => typeof id === "string" && isUuid(id))
     : [];
 
-  await Promise.all(ids.map((goalId) => updateGoal({ goalId, input: { status: "archived" } })));
+  await Promise.all(ids.map((goalId) => updatePathGoal({ goalId, input: { status: "archived" } })));
 }
 
 export async function retryGenerationAction(goalId: string): Promise<string | null> {

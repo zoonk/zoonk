@@ -1,9 +1,11 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "英検2級に合格する";
+
 export const ja: ExampleSet = {
   career: {
-    goal: "半年でデータアナリストになる",
-    name: "半年でデータアナリストに",
+    goal: "データアナリストになる",
+    name: "データアナリストになる",
     skipped: "SQLの基礎",
     topics: [
       { lessons: 6, title: "SQLのJOIN" },
@@ -14,24 +16,15 @@ export const ja: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "復習", kind: "review", minutes: 6, title: "2次関数" },
-      { detail: "英語", kind: "practice", minutes: 7, title: "リーディングの演習" },
-      { detail: "国語", kind: "lesson", minutes: 8, title: "古文の助動詞" },
-      { detail: "復習", kind: "review", minutes: 4, title: "化学平衡" },
-    ],
-    goal: (month) => `${month}の共通テストに備える`,
+    goal: "共通テストに備える",
     headline: "共通テスト対策",
-    mock: {
-      firm: ["図形と計量", "データの分析"],
-      minutes: 70,
-      mistakes: 3,
-      name: "数学Ⅰ・A",
-      review: ["2次関数", "場合の数と確率"],
-      scores: [{ label: "数学Ⅰ・A", range: "62–70点" }],
+    label: "共通テスト",
+    lessons: {
+      next: "図形と計量",
+      title: "2次関数",
+      titles: ["グラフと頂点", "最大値と最小値", "2次不等式の解き方"],
     },
-    sittings: ["2027-01-16"],
-    timeZone: "Asia/Tokyo",
+    more: [WRITING_GOAL, "TOEICで800点を取る"],
     topics: [
       "2次関数",
       "図形と計量",
@@ -68,5 +61,13 @@ export const ja: ExampleSet = {
     laterChapters: 7,
     name: "ゼロから学ぶ量子力学",
     subjects: "量子力学、美術史、株式市場のしくみ",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "二次試験の面接",
+      title: "ライティング",
+      titles: ["問題文の読み方", "意見と理由の組み立て", "使えるつなぎの言葉"],
+    },
   },
 };

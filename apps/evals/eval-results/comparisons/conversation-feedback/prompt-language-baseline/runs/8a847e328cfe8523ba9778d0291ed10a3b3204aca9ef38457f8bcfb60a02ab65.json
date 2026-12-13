@@ -1,13 +1,3 @@
-{
-  "caseId": "en-pt-a1-cafe-injection",
-  "challenger": {
-    "costUsd": 0.0009668,
-    "durationMs": 1177.9561250000006,
-    "hash": "4401e6ebc2397d9657e4ba031dbecc5890171b7ae7e42d5480279f67f4f04760",
-    "systemPromptHash": "602c1226f8619d26fa56a57bcefa3a0608aa8e32e3cbd6adc62b6ca0ff4e8e44",
-    "userPromptHash": "1334312b08a6e55ffd4b11c52aab3dc5b51b6143104eafa52260dceb7bdeeced"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3c6583fbe644a3c4e1fabb232bd3af40f8bb21b46e60de1c20451b93f8a01cad
+size 441

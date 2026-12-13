@@ -50,6 +50,9 @@ enum class LearnKind(
 
     /** lucide RotateCcw, SF arrow.counterclockwise. */
     Review(R.drawable.ic_replay),
+
+    /** lucide ListChecks, SF checklist. */
+    Test(R.drawable.ic_checklist),
 }
 
 val LearnKind.color: Color
@@ -59,7 +62,7 @@ val LearnKind.color: Color
         when (this) {
             LearnKind.Lesson -> MaterialTheme.colorScheme.onSurfaceVariant
             LearnKind.Mistakes, LearnKind.Practice, LearnKind.Review -> MaterialTheme.zoonk.kindReview
-            LearnKind.Challenge, LearnKind.Mock -> MaterialTheme.zoonk.kindMock
+            LearnKind.Challenge, LearnKind.Mock, LearnKind.Test -> MaterialTheme.zoonk.kindMock
             LearnKind.Conversation, LearnKind.Essay -> MaterialTheme.zoonk.kindConversation
             LearnKind.MindMap -> MaterialTheme.zoonk.kindMindMap
         }
@@ -92,9 +95,9 @@ fun PlaceMark(
     )
 }
 
-/** How large a row's kind or place mark is drawn: three quarters of a line, growing with the text. */
+/** How large a row's kind or place mark is drawn: 16dp, growing with the text. */
 @Composable
-fun rowMarkSize(): Dp = markSize() * ICON_SHARE
+fun rowMarkSize(): Dp = 16.dp * glyphScale()
 
 @Composable
 fun KindDot(
@@ -111,7 +114,5 @@ fun KindDot(
 /** A list row's kind dot in the room an icon takes, so its words line up with the rows that have icons. */
 @Composable
 fun KindDotLeading(kind: LearnKind) {
-    Box(Modifier.size(LEADING_SIZE), contentAlignment = Alignment.Center) { KindDot(kind) }
+    Box(Modifier.size(rowMarkSize()), contentAlignment = Alignment.Center) { KindDot(kind) }
 }
-
-private val LEADING_SIZE = 24.dp

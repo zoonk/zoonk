@@ -7,7 +7,6 @@ import {
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkAlphabetFix } from "@zoonk/core/library/language/alphabet/alphabet-lesson-validator";
 import { alphabetAnswerKeys } from "../alphabet-lesson/answer-keys";
-import { ALPHABET_LESSON_FIX_SCORE_CATEGORIES } from "./score-categories";
 import { type AlphabetLessonFixInput } from "./test-cases";
 
 function listFixedParts({
@@ -56,10 +55,10 @@ function checkFix({
 export const checkAlphabetLessonFixOutput: TaskCodeChecks = ({ output, testCase }) =>
   checkFix({ input: testCase.userInput as AlphabetLessonFixInput, output });
 
-export const scoreAlphabetLessonFix: TaskScorer = ({ output, testCase }) =>
+export const scoreAlphabetLessonFix: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkAlphabetLessonFixOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: ALPHABET_LESSON_FIX_SCORE_CATEGORIES,
     testCase,
   });

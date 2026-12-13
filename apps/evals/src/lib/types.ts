@@ -13,7 +13,7 @@ const stepSchema = z.object({
   score: z.number().min(MIN_SCORE).max(10),
 });
 
-export const scoreSchema = z.object({ steps: z.array(stepSchema) });
+const scoreSchema = z.object({ steps: z.array(stepSchema) });
 
 const judgeCategoryScoreSchema = z.object({
   categoryId: z.string(),
@@ -38,13 +38,15 @@ type Score = z.infer<typeof scoreSchema>;
 export type ScoreStep = z.infer<typeof stepSchema>;
 export type JudgeCategoryScore = z.infer<typeof judgeCategoryScoreSchema>;
 
-export type ScoreCategory = {
-  id: string;
-  label: string;
-  weight: number;
-  expectations: string;
-  readerExpectations?: string;
-};
+/** What readers, and the judge when asked, look for in a task's output. */
+export type Criterion = { expectations: string; id: string; label: string };
+
+/** An image task's rubric: the image judge scores each category and weighs them. */
+export type ScoreCategory = Criterion & { weight: number };
+
+type JudgeProblem = { criterion: string; problem: string; severity: "major" | "minor" };
+
+type CodeCheckSummary = { passed: number; problems: string[]; total: number };
 
 export type CategoryScore = JudgeCategoryScore & { label: string; weight: number };
 
@@ -141,16 +143,19 @@ export function toModelCall({
   };
 }
 
-export type JudgeRun = ModelCall;
+/** `version` is unset on scores from before the judge read each task's criteria. */
+export type JudgeRun = ModelCall & { version?: number };
 
 type ListeningReview = { audioPath: string; conclusion: string };
 
 export type TaskScoreResult = {
   score: number | null;
-  steps: Score["steps"];
+  steps?: Score["steps"];
   categoryScores?: CategoryScore[];
   classification?: ClassificationOutcome;
+  codeCheck?: CodeCheckSummary;
   judge?: JudgeRun;
+  problems?: JudgeProblem[];
   keyFlaws?: KeyFlaw[];
   itemsScored?: number;
   listeningReview?: ListeningReview;
@@ -158,8 +163,9 @@ export type TaskScoreResult = {
 
 type TaskScoreParams<TExpected = unknown> = { output: string; testCase: TestCase<TExpected> };
 
+/** A scorer that calls the judge hands it `criteria`, the task's own. */
 export type TaskScorer<TExpected = unknown> = (
-  params: TaskScoreParams<TExpected>,
+  params: TaskScoreParams<TExpected> & { criteria: Criterion[] },
 ) => Promise<TaskScoreResult> | TaskScoreResult;
 
 /** What code checked in an output, out of `total` parts, before any judge reads it. */
@@ -190,14 +196,17 @@ export type EvalResult = TokenUsage & {
   output: string;
   extraCalls?: ModelCall[];
   calls?: ModelCall[];
-  steps: Score["steps"];
+  score?: number;
+  steps?: Score["steps"];
   categoryScores?: CategoryScore[];
   classification?: ClassificationOutcome;
+  codeCheck?: CodeCheckSummary;
   judge?: JudgeRun;
   keyFlaws?: KeyFlaw[];
   itemsScored?: number;
   listeningReview?: ListeningReview;
   imageReview?: string;
+  problems?: JudgeProblem[];
   duration: number;
 };
 
@@ -226,7 +235,7 @@ export type Task<TInput = never, TOutput = unknown, TExpected = unknown> = {
   codeChecks?: TaskCodeChecks<TExpected>;
   requiresAnswerKeyCheck?: true;
   scoreCategories?: ScoreCategory[];
-  criteria?: Pick<ScoreCategory, "id" | "label" | "expectations">[];
+  criteria?: Criterion[];
   priorities?: TaskPriorities;
   latencyBudget?: LatencyBudget;
   output?: "image" | "realtime" | "speech" | "transcription";
@@ -278,15 +287,19 @@ export type ModelOutputs = {
 
 export type ScoredResult = {
   testCase: TestCase;
-  steps: Score["steps"];
+  /** Unset on results saved before scores were saved; their score comes from `steps`. */
+  score?: number;
+  steps?: Score["steps"];
   outputHash?: string;
   categoryScores?: CategoryScore[];
   classification?: ClassificationOutcome;
+  codeCheck?: CodeCheckSummary;
   judge?: JudgeRun;
   keyFlaws?: KeyFlaw[];
   itemsScored?: number;
   listeningReview?: ListeningReview;
   imageReview?: string;
+  problems?: JudgeProblem[];
 };
 
 export type ScoredTaskResults = { taskId: string; modelId: string; results: ScoredResult[] };

@@ -39,7 +39,7 @@ async function lookUp({
   ...lookup
 }: Lookup & Pick<GoalTutorLookUpRequest, "what"> & { questionId: string }) {
   if (isPlanLookUp(what)) {
-    return lookUpPlanData({ ...lookup, linkScope: await loadLinkScope(questionId), what });
+    return lookUpPlanData({ goal: lookup.goal });
   }
 
   if (isLearnerLookUp(what)) {

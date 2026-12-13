@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-glicolise-from-slides",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 5,
-  "problems": [
-    "Screen 1: Uses \"ATP\" before screen 2 explains it. Explain it in everyday words before this screen uses it, or say it here without the term."
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7522d4b93112adb32b85f7dca9972489e3fa4acb12f239cb49c29a5eabee6ae6
+size 344

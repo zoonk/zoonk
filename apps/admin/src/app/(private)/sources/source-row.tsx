@@ -3,6 +3,7 @@ import { AdminNameCell } from "@/components/admin-name-cell";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { SourceKindIcon } from "@/components/source-kind-icon";
 import { type ListedSource } from "@/data/sources/list-sources";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { capitalize, formatCount, formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
@@ -20,7 +21,8 @@ function usedBy({ examBlueprints, learnerSources }: ListedSource["_count"]): str
 }
 
 /** Private uploads show a fixed label: their title is dropped before it reaches this row. */
-export function SourceRow({ source }: { source: ListedSource }) {
+export async function SourceRow({ source }: { source: ListedSource }) {
+  const timeZone = await getAdminTimeZone();
   const publisher = source.title ? source.publisher : null;
   const language = languageName(source.language);
 
@@ -42,7 +44,7 @@ export function SourceRow({ source }: { source: ListedSource }) {
         title={source.title ?? "Private upload"}
       />
       <TableCell>{capitalize(source.kind)}</TableCell>
-      <TableCell>{formatDate(source.fetchedAt)}</TableCell>
+      <TableCell>{formatDate(source.fetchedAt, { timeZone })}</TableCell>
       <TableCell>
         {source.validUntil ? <span className="md:hidden">Until </span> : null}
         <AdminCheckDate date={source.validUntil} emptyLabel="—" kind="valid-until" />

@@ -1,11 +1,3 @@
-{
-  "caseId": "es-responsabilidad-menor-trastorno-mental",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 13,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 13
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ceaaf3f29208264ae018c0fdcc20742e8afb86b12dc1496e04ce22d85cddb827
+size 204

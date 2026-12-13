@@ -95,7 +95,7 @@ export function LoginFooter({ children, className }: React.ComponentProps<"foote
   return (
     <footer
       className={cn(
-        "text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4",
+        "text-muted-foreground *:[a]:hover:text-primary text-xs *:[a]:underline *:[a]:underline-offset-4",
         className,
       )}
     >

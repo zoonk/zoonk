@@ -1,0 +1,33 @@
+# Tasks and steps
+
+A task is a full-screen flow where the learner does the work: a lesson, a session, a mock, a challenge, a test, a result. [The study loop](study-loop.md) has what a check, a verdict and a task's end look like; [onboarding](onboarding.md) has the flow that builds a plan.
+
+## The frame
+
+- **Every focused task uses `TaskFrame`** (the lesson player shares its parts): ✕ in the top-left corner, asking first when leaving would drop unsent work; the title centered over the column (an essay's is its rubric); an action or "⋯" in the top-right corner, or nothing, never the buddy; and the progress under the title: one segment per graded screen (`TaskHeaderSegments`), one thin bar otherwise, or a bar of the task's own (the Trickster's shield). Escape leaves where leaving loses nothing.
+- **The content starts at the top of the column**, and one action bar is pinned at the bottom (`BottomBar`, with `TaskMainButton`), so the main action and Enter never move between screens. Back sits in the bar's other corner, disabled, never removed, when it can't go back. A second action ("I don't know yet", a mock result's "Continue" beside "Review mistakes") goes in the bar's `secondary` slot (`QuestionSecondAction`), which the bar places, never placed by hand. A quiet action in the column ("Explain first") keeps the column's text edge.
+- **The buddy has one place on every task**: the bar's `ask`, after the main action; where the task's aside shows, the buddy is the composer at the aside's foot instead, and the bar draws no button.
+- The chip over a task's, a card's or a question's title ([craft R3](craft.md#r3-the-line-over-a-title-is-eyebrow)) never holds a control or two sentences, and a counter or a clock the frame doesn't already draw stays mono text at the row's end.
+
+## The column and the aside
+
+- **What the learner needs to answer stays in the column**, at every size, in the phone's order: a question's situation, picture, chart or table right above it, a drill's rule over its question, an essay's instruction over the box, a reading screen's picture leading it.
+- **The task's aside** (`getTaskAsideRootProps`, `TaskAsideContent`) holds what helps, never what's needed to answer: "From the lesson" beside a lesson's question (the explanation or worked example written closest before it among those read, else, only after Check, the one written closest after it), a passage, case, chart or recording several questions share, an essay's motivating texts, the session's queue, a mock's answer sheet, what the Trickster will ask, and the buddy at its foot. It draws no panel, so a rail with only the buddy reads as the page's edge.
+- Where the aside doesn't show, the same content sits in the column (a lesson's "From the lesson" folded into one row under the question until the answer is checked, and inside Explain after it; none under a question asked before its explanation, which offers "Explain first") or a drawer. The learner can collapse the aside; a collapsed task lays out as a narrow one, so what depends on the aside uses the `with-aside` and `without-aside` variants, never `lg`.
+- Once the task is done the aside stays, so the column never moves, holding what sits beside the end (a lesson's summary, a session block's queue naming what Continue opens), never left empty while there's something to keep.
+
+## Answers, results and intros
+
+- **An answer said out loud** is recorded from the bar, where Check is on every other question: one `RecordButton` (`@zoonk/learn/speech/record-button`), placed by a question through `MainActionSlot` and by a screen of its own in its own bar. Stopping sends the answer. The way out without speaking ("I can't talk now") stays a quiet button in the column.
+- **A recap the learner only reads** (the weekly summary, `/logbook`) is one screen read top to bottom and closed by Done: no progress segments, no Back, no chart that needs its own sentence.
+- **Dense results become `Steps`**: one card per thing to say, Continue and Back, and a step with nothing to say is skipped. A result's first step is the one number or verdict that matters. A step's second choice is the bar's outline button, never a text link, and what the task earned follows as its story (`ResultStory`). A step that sits in the aside renders both arrangements on the server, so a reload at any width paints the right one.
+- **Intros**: an anchor (the Trickster's art), a title that says what this is, two or three fact chips, then the state and its action. A rule the first answer shows, and what happens after a loss, wait for that moment. The screen before a call is who answers and what to get across; the call says how it works as it happens. In a session the next task's intro is Up next, where one Start opens it.
+- **A task's end** is a story of screens, and a duel's end its showdown ([the study loop](study-loop.md#a-tasks-end-is-a-story)). The game's names are "Level" and "Score": a level is said with the belt it shows as ("White belt, level 4"), and a belt is never a page's or a stat's name. A language's level (A2, B1+) is always named with its language ("Your English level"), so "Level" alone is always the game's.
+
+## Lesson content
+
+- A lesson shows what it talks about: a picture, a table, a chart or a timeline is rendered from structured content, never described in prose ("in the picture…"). A screen the learner would otherwise have to imagine always shows it, with what the app draws itself first and a generated picture only for how something looks; screens whose words are clear on their own stay text only, and no picture decorates. A picture still being drawn shows its description in its place. Generated media is made once per library step and shared. Questions outside lessons show their figure the same way, drawn before the question is stored, so they never wait.
+- Lessons read like stories: a reading screen leads with its picture, its chart or activity after its words, and a new screen slides in from the side the learner heads to (in place with reduced motion). On a touch screen a swipe left reads on and a swipe right goes back wherever the arrow keys do; a swipe never answers a question.
+- After a miss, "From the lesson" marks the sentence the question rests on only when the lesson writer quoted it word for word and code found it on that screen; the app never guesses the sentence.
+- A lesson gives one personal example at most, on a screen whose idea is abstract or applied, and none when the learner's life adds nothing.
+- Audio is always generated in the target language; never the browser's speech engine.

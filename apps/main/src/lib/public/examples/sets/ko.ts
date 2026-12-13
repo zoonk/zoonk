@@ -1,9 +1,11 @@
 import { type ExampleSet } from "../example-set";
 
+const WRITING_GOAL = "토플 고득점 받기";
+
 export const ko: ExampleSet = {
   career: {
-    goal: "6개월 안에 데이터 분석가 되기",
-    name: "6개월 안에 데이터 분석가 되기",
+    goal: "데이터 분석가 되기",
+    name: "데이터 분석가 되기",
     skipped: "SQL 기초",
     topics: [
       { lessons: 6, title: "SQL JOIN" },
@@ -14,25 +16,15 @@ export const ko: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "자주 나오는 내용 복습", kind: "review", minutes: 6, title: "미분" },
-      { detail: "영어", kind: "practice", minutes: 7, title: "빈칸 추론 문제" },
-      { detail: "자주 나오는 내용 복습", kind: "review", minutes: 4, title: "근현대사" },
-      { detail: "국어", kind: "lesson", minutes: 8, title: "현대시 감상" },
-    ],
-    goal: (month) => `${month} 수능 준비하기`,
+    goal: "수능 준비하기",
     headline: "수능 준비",
-    mock: {
-      firm: ["지수와 로그", "적분"],
-      minutes: 100,
-      mistakes: 3,
-      name: "수학",
-      questions: "30문항",
-      review: ["미분", "수열"],
-      scores: [{ label: "수학", range: "2–3등급" }],
+    label: "수능",
+    lessons: {
+      next: "적분",
+      title: "미분",
+      titles: ["미분계수의 뜻", "다항함수의 도함수", "접선의 방정식"],
     },
-    sittings: ["2026-11-19", "2027-11-18"],
-    timeZone: "Asia/Seoul",
+    more: ["9급 공무원 시험에 합격하기", WRITING_GOAL],
     topics: [
       "미분",
       "적분",
@@ -69,5 +61,13 @@ export const ko: ExampleSet = {
     laterChapters: 7,
     name: "처음부터 배우는 양자역학",
     subjects: "양자역학, 미술사, 주식 시장이 움직이는 원리",
+  },
+  writing: {
+    goal: WRITING_GOAL,
+    lessons: {
+      next: "Speaking",
+      title: "Writing",
+      titles: ["문제를 정확히 읽기", "생각 정리하기", "점수를 올리는 연결어"],
+    },
   },
 };

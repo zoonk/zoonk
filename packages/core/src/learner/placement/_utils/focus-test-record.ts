@@ -4,7 +4,7 @@ import { type Goal, type TransactionClient } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
-import { parsePlanSettings } from "../../../plans/planner/plan-state";
+import { parsePlanSettings } from "../../../plans/path/plan-state";
 import {
   FOCUS_TEST_DETAIL,
   type FocusTestRecord,

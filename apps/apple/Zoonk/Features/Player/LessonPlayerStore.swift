@@ -47,14 +47,20 @@ final class LessonPlayerStore {
 
   let lessonId: String
   private(set) var studySessionId: String?
-  private let opening: LessonOpening?
+  /// The set's block the lesson plays, once its stop started.
+  private(set) var blockId: String?
+  /// Starts the set's stop the lesson was opened for, which gives its run a session. It goes with
+  /// the run's start, as main's lesson page sends it, so the lesson opens before its block exists.
+  private let opensStop: (@MainActor () async -> MutationResult<StudyDestination>)?
+  /// The stop opens something else (written again, held by a limit, gone): it opens there instead.
+  private let opensElsewhere: @MainActor (StudyDestination) -> Void
+  private var stopOpening: Task<MutationResult<StudyDestination>, Never>?
   private var activated: Bool
   /// Set the first time the learner taps or presses a key in the lesson on this visit (`act`). A
   /// run that starts after that keeps their screen; one that starts before resumes them at their
   /// furthest screen.
   private var acted = false
   private var workedHere: Set<String> = []
-  private let onOpened: @MainActor (StudyBlockOpening) -> Void
   private var starting: Task<Void, Never>?
   private var isVisible = true
   private var clock: (input: Components.Schemas.LessonClockInput, send: ClockSend)?
@@ -68,6 +74,8 @@ final class LessonPlayerStore {
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
   private(set) var writingKind = GenerationWait.Kind.lesson
   private var progressRun: String?
+  /// Reads of a lesson readiness says is written, while the lesson read still trails it.
+  private var openTries = 0
   private(set) var warmUp: WarmUp?
   /// What's ready to do while the lesson is written, or instead of it.
   private(set) var alternative: Components.Schemas.ReadyAlternative?
@@ -168,8 +176,6 @@ final class LessonPlayerStore {
   private let canRecord: Bool
   private let defaults: UserDefaults
   private let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
-  /// A start that opened a study block names its session, which the session screen shows.
-  private let sessionStarted: @MainActor (_ sessionID: String) -> Void
   /// Called as the run's start is sent; the call it returns says whether the learner saved the
   /// lesson, as the run started.
   private let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
@@ -177,6 +183,7 @@ final class LessonPlayerStore {
   private(set) var openedAt = Date.now
   /// The lesson's example lines are written once, after the learner's first action.
   private var exampleLinesWriting: Task<Void, Never>?
+  private var exampleLinesWritten = false
   /// Device-graded answers the server hasn't taken yet, oldest first: the lesson can't finish
   /// without them.
   private(set) var held: [HeldAnswer] = []
@@ -196,8 +203,7 @@ final class LessonPlayerStore {
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
-    opening: LessonOpening? = nil, activated: Bool = false,
-    onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in }, api: LessonPlayerAPI,
+    activated: Bool = false, api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
@@ -209,17 +215,20 @@ final class LessonPlayerStore {
     canRecord: Bool = true,
     defaults: UserDefaults = .standard,
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void = { _, _ in },
-    sessionStarted: @escaping @MainActor (_ sessionID: String) -> Void = { _ in },
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
       _ in { _ in }
-    }
+    },
+    blockId: String? = nil,
+    opensStop: (@MainActor () async -> MutationResult<StudyDestination>)? = nil,
+    opensElsewhere: @escaping @MainActor (StudyDestination) -> Void = { _ in }
   ) {
     self.lessonId = lessonId
     self.studySessionId = studySessionId
+    self.blockId = blockId
+    self.opensStop = opensStop
+    self.opensElsewhere = opensElsewhere
     self.fromCatalog = fromCatalog
-    self.opening = opening
     self.activated = activated
-    self.onOpened = onOpened
     self.api = api
     self.cache = cache
     self.preferences = preferences
@@ -230,7 +239,6 @@ final class LessonPlayerStore {
     self.canRecord = canRecord
     self.defaults = defaults
     self.blockFinished = blockFinished
-    self.sessionStarted = sessionStarted
     self.runStarting = runStarting
     cantTalkToday = choices.isChosenToday(.cantTalk)
     cantListenToday = choices.isChosenToday(.cantListen)
@@ -347,11 +355,12 @@ final class LessonPlayerStore {
       case .sessionRequired(let outline):
         screen = .sessionRequired(outline)
       case .notGenerated(let outline):
-        await showWaiting(outline, identity: identity)
+        await showWaiting(outline, identity: identity, refreshed: refresh)
       case .ready(let lesson):
+        openTries = 0
         guard identity != nil else {
           screen = .sessionRequired(
-            LessonOutline(id: lesson.id, title: lesson.title, description: "", estimatedMinutes: 0))
+            LessonOutline(id: lesson.id, title: lesson.title, description: ""))
           return
         }
         if screen != .playing || (!activated && self.lesson != lesson) {
@@ -389,6 +398,7 @@ final class LessonPlayerStore {
 
   func leave() {
     starting?.cancel()
+    stopOpening?.cancel()
     scriptSwitch?.cancel()
   }
 
@@ -494,8 +504,38 @@ final class LessonPlayerStore {
   }
 
   private func beginStart() {
+    beginStopOpening()
     guard starting == nil, let lesson, let identity else { return }
     starting = Task { await start(lesson, identity: identity) }
+  }
+
+  /// Sent once the learner chose to play, while the lesson is still read, so neither waits on the
+  /// other.
+  private func beginStopOpening() {
+    guard let opensStop, stopOpening == nil, studySessionId == nil, activated else { return }
+    stopOpening = Task { await opensStop() }
+  }
+
+  /// False when the stop opens something else, or didn't start: the run waits for a session.
+  private func openedStop() async -> Bool {
+    guard let stopOpening else { return true }
+
+    switch await stopOpening.value {
+    case .done(.lesson(let lessonID, let sessionID, let blockID)) where lessonID == lessonId:
+      studySessionId = sessionID
+      blockId = blockID
+      return true
+    case .done(let elsewhere):
+      if !Task.isCancelled { opensElsewhere(elsewhere) }
+      return false
+    case .failed:
+      self.stopOpening = nil
+      state?.refuseRun(.failed)
+      return false
+    case .obsolete:
+      self.stopOpening = nil
+      return false
+    }
   }
 
   func ensureRun() async -> Bool {
@@ -514,9 +554,11 @@ final class LessonPlayerStore {
   private func start(_ lesson: PlayableLesson, identity: AuthenticatedSession?) async {
     guard let token = identity?.bearerToken else {
       screen = .sessionRequired(
-        LessonOutline(id: lesson.id, title: lesson.title, description: "", estimatedMinutes: 0))
+        LessonOutline(id: lesson.id, title: lesson.title, description: ""))
       return
     }
+
+    guard await openedStop(), isCurrent(identity) else { return }
 
     let api = api
     let studySessionId = studySessionId
@@ -536,10 +578,10 @@ final class LessonPlayerStore {
     await heldAnswersSent()
 
     let runStarted = runStarting(lesson.id)
-    let started = await write(invalidating: opening == nil ? [] : [.userProgress, .userSession]) {
+    let started = await write(invalidating: []) {
       token in
       try await api.startLesson(
-        id: lesson.id, studySessionId: studySessionId, opening: opening, token: token)
+        id: lesson.id, studySessionId: studySessionId, token: token)
     }
 
     let (_, challengeTeam) = await (sounds, team)
@@ -558,7 +600,6 @@ final class LessonPlayerStore {
       runStarted(run.saved)
       startClock(run)
       self.studySessionId = run.sessionId
-      if opening != nil, let sessionId = run.sessionId { sessionStarted(sessionId) }
       self.state?.startRun(
         runId: run.runId, answers: run.answers, held: held.map(\.runAnswer),
         startedAt: run.startedAt, hyperdrive: run.hyperdrive, optionalStepIds: run.optionalStepIds,
@@ -569,9 +610,6 @@ final class LessonPlayerStore {
       heldForRun = []
       sendUnsaved()
     case .failure(let refusal): self.state?.refuseRun(refusal)
-    case .opened(let opening):
-      onOpened(opening)
-      return
     }
     guard var state = self.state else { return }
 
@@ -620,7 +658,8 @@ final class LessonPlayerStore {
 
   /// The learner's first action writes the example lines, never the lesson's opening.
   private func writeExampleLinesOnce() {
-    guard exampleLinesWriting == nil, let first = lesson?.steps.first(where: \.hasExampleLineSlot)
+    guard exampleLinesWriting == nil,
+      let first = lesson?.steps.first(where: { $0.exampleLineSlot != nil })
     else {
       return
     }
@@ -628,18 +667,23 @@ final class LessonPlayerStore {
     let api = api
     exampleLinesWriting = Task {
       _ = await write { token in try await api.requestExampleLines(stepId: first.id, token: token) }
+      await loadExampleLines(afterWrite: true)
     }
   }
 
-  func loadExampleLine(stepId: String) async {
-    guard exampleLines[stepId] == nil, let identity else {
-      return
-    }
+  /// Read as the lesson opens, so a screen already has its line when it shows, and again once the
+  /// lesson's write settles, which wins: what the learner shared can change while it's open.
+  func loadExampleLines(afterWrite: Bool = false) async {
+    guard let identity, let lesson else { return }
+    exampleLinesWritten = exampleLinesWritten || afterWrite
 
-    await exampleLinesWriting?.value
-    let line = await api.getExampleLine(stepId: stepId, token: identity.bearerToken)
-    guard isCurrent(identity), let line else { return }
-    exampleLines[stepId] = line
+    for step in lesson.steps where step.exampleLineSlot != nil {
+      let line = await api.getExampleLine(stepId: step.id, token: identity.bearerToken)
+      guard isCurrent(identity), !Task.isCancelled, afterWrite == exampleLinesWritten else {
+        return
+      }
+      exampleLines[step.id] = line
+    }
   }
 
   /// A screen this build can't play is passed with Continue and sent with the lesson's completion.
@@ -674,7 +718,10 @@ final class LessonPlayerStore {
     }
   }
 
-  private func showWaiting(_ outline: LessonOutline, identity: AuthenticatedSession?) async {
+  /// `refreshed`: the lesson was just read again for readiness that said it's written.
+  private func showWaiting(
+    _ outline: LessonOutline, identity: AuthenticatedSession?, refreshed: Bool
+  ) async {
     guard let identity else {
       screen = .waiting(outline, .notStarted)
       return
@@ -692,6 +739,14 @@ final class LessonPlayerStore {
 
     switch lesson?.status {
     case .generating: waitForWriting(outline)
+    // The lesson read can trail readiness for a moment: it's read again every 2 s, then Try again.
+    case .ready where refreshed && openTries >= 10:
+      openTries = 0
+      screen = .failed
+    case .ready where refreshed:
+      openTries += 1
+      guard (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+      await load(refresh: true)
     case .ready: await load(refresh: true)
     case .failed where lesson?.setAside == true: screen = .waiting(outline, .setAside)
     case .failed, .unrecognized: screen = .waiting(outline, .failed)

@@ -1,14 +1,18 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { CAPSULE_LEDGER_KIND } from "../../../milestones/award-milestones";
-import { getStartOfLocalDay } from "../../_utils/local-time";
 import { countSkippableItems, getChapterSkills } from "./chapter-items";
 import { loadTestOutPlan } from "./test-out-plan";
 
+/** A test stopped early proved too little to withdraw the offer. */
 function failedTest(event: { contentIds: unknown }) {
-  return isJsonObject(event.contentIds) && event.contentIds.testOutPassed === "false";
+  return (
+    isJsonObject(event.contentIds) &&
+    event.contentIds.testOutPassed === "false" &&
+    event.contentIds.testOutStopped !== "true"
+  );
 }
 
 /** Failed offers wait for a studied chapter lesson or the next local day; direct access stays open while lessons remain. */

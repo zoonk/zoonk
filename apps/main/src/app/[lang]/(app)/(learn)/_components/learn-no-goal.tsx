@@ -49,7 +49,9 @@ export async function LearnNoGoal({
               <h2>{t("Start with a goal")}</h2>
             </EmptyTitle>
             <EmptyDescription>
-              {t("Tell us what you want to learn, and we'll plan every day until you get there.")}
+              {t(
+                "Tell us what you want to learn, and we'll plan your lessons until you get there.",
+              )}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

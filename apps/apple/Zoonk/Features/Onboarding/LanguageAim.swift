@@ -30,76 +30,6 @@ struct LanguageAimView: Codable, Equatable, Sendable {
   func name(of choice: String) -> String {
     choice == aim ? label ?? choice : choice
   }
-
-  /// Main's `getAimAhead`: the aim as the plan names it, only while it's among the choices, so a
-  /// learner past their aim isn't told when they'll reach it.
-  var aimAhead: String? {
-    choices.contains { $0.aim == aim } ? label ?? aim : nil
-  }
-
-  /// Main's `PlanAim`: the aims the editor dates by previewing them. A half band's own date isn't
-  /// any choice's, since previewing its band would plan another target.
-  var previewedAims: [String] {
-    choices.map(\.aim).filter { $0 != aim || label == nil || label == aim }
-  }
-
-  /// The aims the planner dates: every choice but the current one, whose date its screen shows.
-  var otherAims: [String] {
-    choices.map(\.aim).filter { $0 != aim }
-  }
-}
-
-extension View {
-  /// Main's `useAimEnds`: when each of `aims` would be reached, from the planner as picking it would
-  /// lay the plan out (`read`, nil without a date). Asked again when `key` changes and only while
-  /// the choices show, since each ask plans the goal again.
-  func readsAimEnds(
-    _ ends: Binding<[String: PlanForecast]>, aims: [String], key: some Equatable,
-    read: @escaping @MainActor @Sendable (String) async -> PlanForecast?
-  ) -> some View {
-    task(id: key) {
-      ends.wrappedValue = [:]
-
-      await withTaskGroup(of: (String, PlanForecast?).self) { group in
-        for aim in aims {
-          group.addTask { (aim, await read(aim)) }
-        }
-
-        for await (aim, end) in group where !Task.isCancelled {
-          ends.wrappedValue[aim] = end
-        }
-      }
-    }
-  }
-}
-
-/// Under an aim to pick: when it's reached at the learner's time, once that's known.
-func aimChoiceDetail(end: PlanForecast?) -> String? {
-  switch end {
-  case .month(let isoDate):
-    String(
-      localized: "Around \(PlanDate.longText(isoDate, month: true))", table: "Onboarding",
-      comment:
-        "Under a language level to aim for: when the learner reaches it; the argument is a month and year, like 'Nov 2027'"
-    )
-  case .year(let isoDate):
-    String(
-      localized: LocalizedStringResource(
-        "aimAroundYear",
-        defaultValue: "Around \(PlanDate.text(isoDate, today: isoDate, grain: .year))",
-        table: "Onboarding",
-        comment:
-          "When a language level is reached. {year} is a year, like \"2031\"."
-      ))
-  case .beyond:
-    String(
-      localized: "In 10+ years", table: "Onboarding",
-      comment:
-        "Under a language level to aim for, when reaching it takes more than ten years at the learner's time."
-    )
-  case nil:
-    nil
-  }
 }
 
 /// Main's `useAimWords`: what each aim lets the learner do.
@@ -174,14 +104,10 @@ extension Text {
   }
 }
 
-/// Main's `AimPicker` on phones: "How far do you want to go?", each aim with when it's reached.
-/// Picking applies it; a change that didn't save keeps the choices open.
+/// Main's `AimPicker` on phones: "How far do you want to go?", each aim to pick. Picking applies
+/// it; a change that didn't save keeps the choices open.
 struct AimChoicesSheet: View {
   let languageAim: LanguageAimView
-  /// When the current aim is reached, as its screen says.
-  var currentEnd: PlanForecast?
-  /// When another aim would be reached, as picking it would lay the plan out.
-  let readEnd: @MainActor @Sendable (String) async -> PlanForecast?
   /// False when it couldn't be saved.
   let pick: (String) async -> Bool
 
@@ -189,7 +115,6 @@ struct AimChoicesSheet: View {
   @Environment(\.legibilityWeight) private var legibility
   @State private var picking: String?
   @State private var failed = false
-  @State private var ends: [String: PlanForecast] = [:]
 
   var body: some View {
     NavigationStack {
@@ -204,9 +129,7 @@ struct AimChoicesSheet: View {
                   title: Text(
                     aimName: languageAim.name(of: choice.aim), style: ChoiceWords.titleStyle,
                     legibility: legibility),
-                  detail: aimChoiceDetail(
-                    end: choice.aim == languageAim.aim ? currentEnd : ends[choice.aim]
-                  ).map { Text($0) })
+                  detail: nil)
               }
             }
             .pickedRow(choice.aim == languageAim.aim)
@@ -233,7 +156,6 @@ struct AimChoicesSheet: View {
       .sheetClose { dismiss() }
     }
     .presentationDetents([.medium, .large])
-    .readsAimEnds($ends, aims: languageAim.otherAims, key: languageAim.aim, read: readEnd)
   }
 
   private func apply(_ aim: String) {

@@ -11,6 +11,7 @@ import {
   getMediaAssetCacheTag,
   getSkillCacheTag,
   getSourceCacheTag,
+  getWarmUpCacheTag,
 } from "../../../cache/tags";
 import {
   lockPlanBlueprintWrite,
@@ -42,6 +43,7 @@ const UNIT_TABLES = {
   lesson: sql`library_lessons`,
   levelTest: sql`language_level_tests`,
   mediaAsset: sql`media_assets`,
+  mindMap: sql`mind_maps`,
   organization: sql`organizations`,
   product: sql`products`,
   sentence: sql`sentences`,
@@ -216,7 +218,11 @@ async function courseCacheTags(courseId: string): Promise<string[]> {
 
 /** The cached reads in every app that show what a fix of `unit` changes. */
 export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
-  if (unit.kind === "examSkillGraph" || unit.kind === "languageSkillGraph") {
+  if (
+    unit.kind === "examSkillGraph" ||
+    unit.kind === "languageSkillGraph" ||
+    unit.kind === "mindMap"
+  ) {
     return [];
   }
 
@@ -258,7 +264,7 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
   }
 
   if (unit.kind === "warmUp") {
-    return [`warm-up:${unit.id}`];
+    return [getWarmUpCacheTag(unit.id)];
   }
 
   if (unit.kind === "lesson") {

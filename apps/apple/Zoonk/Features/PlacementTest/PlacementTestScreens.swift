@@ -112,8 +112,7 @@ struct SkippedCaption<Picture: View>: View {
   }
 }
 
-/// The lesson the plan goes on with, as the highlighted "Up next" row, with its minutes where the
-/// result has them (a course's; a language's has none). Both tests' results draw it.
+/// The lesson the plan goes on with, as the highlighted "Up next" row. Both tests' results draw it.
 struct UpNextLessonRow: View {
   let lesson: PlacementTestResult.NextLesson
 
@@ -122,12 +121,6 @@ struct UpNextLessonRow: View {
     Section {
       ListRow(Text(verbatim: lesson.title), description: Text(TestCopy.upNext)) {
         StatusMark(status: .next)
-      } trailing: {
-        if let minutes = lesson.estimatedMinutes {
-          Text(verbatim: studyDuration(minutes: minutes))
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
-        }
       }
       .currentRow()
       .listRowBackground(Color.clear)

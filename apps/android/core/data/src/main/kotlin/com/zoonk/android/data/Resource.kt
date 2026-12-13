@@ -189,7 +189,7 @@ class Resource<T : Any> internal constructor(
             followSession()
             return
         }
-        val value = result.getOrElse { return fail(it.toApiError(), owner) }
+        val value = result.getOrElse { return fail(it, owner) }
         stored.value = shownState(value)
         loadedAt = timeSource.markNow()
         isInvalidated = false
@@ -198,9 +198,10 @@ class Resource<T : Any> internal constructor(
     }
 
     private suspend fun fail(
-        error: ApiError,
+        cause: Throwable,
         owner: AuthenticatedSession?,
     ) {
+        val error = cause.toApiError()
         fresh.value = LoadState.Failed(error)
         when (error) {
             ApiError.Unauthorized -> {
@@ -215,7 +216,10 @@ class Resource<T : Any> internal constructor(
             }
 
             ApiError.Network, ApiError.Unavailable -> {
-                if (!stored.value.hasContent) stored.value = LoadState.Failed(error)
+                if (!stored.value.hasContent) {
+                    stored.value = LoadState.Failed(error)
+                    if (isShown) ShownFailures.report(ShownFailure.ContentNotLoaded, cause)
+                }
             }
         }
     }

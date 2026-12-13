@@ -1,12 +1,3 @@
-{
-  "caseId": "en-yue-a1-ordering",
-  "costUsd": 0.041408,
-  "name": "answer keys",
-  "passed": 11,
-  "problems": [
-    "{\"itemLocator\":\"practice[1]\",\"keyedAnswer\":\"菠蘿包\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"菠蘿包幾多錢？ names the bun explicitly. If the bun is already understood, 唔該幾多錢？ (“Excuse me, how much is it?”) also asks its price. The prompt does not require the learner to name the bun.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:a6a9c474954dd28e004de468ac87fc71918667cc21bba05e1b2e66a22bb10c5f
+size 505

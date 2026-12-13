@@ -1,10 +1,3 @@
-{
-  "caseId": "pt-en-c2",
-  "costUsd": 0.017943999999999998,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:39bb922c3bb6d44fa15deca7d3cae80f507c9f2cb8b8ef869b2696d066edf4d8
+size 169

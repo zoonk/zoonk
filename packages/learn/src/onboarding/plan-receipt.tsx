@@ -1,30 +1,24 @@
 "use client";
 
-import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { toLanguageAimView } from "@zoonk/core/language/aims/language-aims";
-import {
-  type LevelTestRanges,
-  levelTestResultSchema,
-} from "@zoonk/core/language/level-test/level-test-contract";
+import { type LevelTestRanges } from "@zoonk/core/language/level-test/level-test-contract";
+import { readLevelTestRanges } from "@zoonk/core/language/level-test/level-test-ranges";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
 import { useAudienceNames } from "../_components/audience-mark";
-import { useDaysLeftText } from "../_components/days-left";
-import { daysBetween, getTodayInZone, useFormatIsoDate } from "../_utils/iso-date";
-import { useLearnerClock } from "../_utils/learner-clock";
-import { useFormatDuration } from "../_utils/time-format";
+import { useFormatIsoDate } from "../_utils/iso-date";
 import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
+import { useLevelTestName } from "../language/level-test/use-level-test-name";
 import { readSetupLevel } from "./_utils/setup-level";
 import { OnboardingRailSection } from "./onboarding-rail";
 import { useOwnLevelLabels } from "./steps/level-choices";
 import { useDetailRows, useLanguageRows } from "./understood/use-understood-rows";
 
-const levelTestRangesSchema = levelTestResultSchema.pick({ ranges: true });
+type ReceiptFact = { id: string; label: string; note?: string; value: string };
 
-type ReceiptFact = { count?: string; id: string; label: string; note?: string; value: string };
-
-function isAnswered({ goal, question }: { goal: GoalView; question: string }): boolean {
+function isAnswered({ goal, question }: { goal: GoalPathView; question: string }): boolean {
   const answered = goal.details.answered;
   return Array.isArray(answered) && answered.includes(question);
 }
@@ -32,7 +26,7 @@ function isAnswered({ goal, question }: { goal: GoalView; question: string }): b
 function useLevelText() {
   const ownLevels = useOwnLevelLabels();
 
-  return function levelText(details: GoalView["details"]): string | null {
+  return function levelText(details: GoalPathView["details"]): string | null {
     const level = readSetupLevel(details);
 
     if (!level) {
@@ -43,25 +37,24 @@ function useLevelText() {
   };
 }
 
-function readSavedTestRanges(details: GoalView["details"]): LevelTestRanges | undefined {
+function readSavedTestRanges(details: GoalPathView["details"]): LevelTestRanges | undefined {
   const test = details.levelTest;
 
-  return isJsonObject(test)
-    ? levelTestRangesSchema.safeParse(test.lastResult).data?.ranges
-    : undefined;
+  return isJsonObject(test) ? readLevelTestRanges(test.lastResult) : undefined;
 }
 
-function useLevelFact(goal: GoalView, testRanges?: LevelTestRanges | null): ReceiptFact | null {
+function useLevelFact(goal: GoalPathView, testRanges?: LevelTestRanges | null): ReceiptFact | null {
   const t = useExtracted();
   const levelText = useLevelText();
   const levelRangeFacts = useLevelRangeFacts();
+  const levelTestName = useLevelTestName();
 
   if (goal.kind === "language") {
     const shown = testRanges === undefined ? readSavedTestRanges(goal.details) : testRanges;
     const ranges = levelRangeFacts(shown ?? {});
 
     return ranges.length > 0
-      ? { id: "level", label: t("Level test"), value: ranges.join(" · ") }
+      ? { id: "level", label: levelTestName(goal.targetLanguage), value: ranges.join(" · ") }
       : null;
   }
 
@@ -80,7 +73,7 @@ function useLevelFact(goal: GoalView, testRanges?: LevelTestRanges | null): Rece
       };
 }
 
-function useAudienceFact(goal: GoalView): ReceiptFact | null {
+function useAudienceFact(goal: GoalPathView): ReceiptFact | null {
   const t = useExtracted();
   const names = useAudienceNames();
 
@@ -97,53 +90,36 @@ function useAudienceFact(goal: GoalView): ReceiptFact | null {
     : null;
 }
 
-function useDateFact() {
+function useExamDateFact() {
   const t = useExtracted();
-  const { now } = useLearnerClock();
-  const daysLeftText = useDaysLeftText();
   const formatDate = useFormatIsoDate();
 
-  return function dateFact(goal: GoalView): ReceiptFact | null {
-    const label = goal.kind === "exam" ? t("Exam date") : t("End date");
-
-    if (goal.targetDate) {
-      return {
-        count: daysLeftText(
-          Math.max(
-            0,
-            daysBetween(getTodayInZone({ now, timeZone: goal.timezone }), goal.targetDate),
-          ),
-        ),
-        id: "date",
-        label,
-        value: formatDate(goal.targetDate, "row", { year: "always" }),
-      };
-    }
-
-    if (!isAnswered({ goal, question: "targetDate" })) {
+  return function examDateFact(goal: GoalPathView): ReceiptFact | null {
+    if (goal.kind !== "exam" || (!goal.examDate && !isAnswered({ goal, question: "targetDate" }))) {
       return null;
     }
 
     return {
       id: "date",
-      label,
-      value: goal.kind === "exam" ? t("To be confirmed") : t("None set"),
+      label: t("Exam date"),
+      value: goal.examDate
+        ? formatDate(goal.examDate, "row", { year: "always" })
+        : t("To be confirmed"),
     };
   };
 }
 
-function useReceiptFacts(goal: GoalView, testRanges?: LevelTestRanges | null): ReceiptFact[] {
+function useReceiptFacts(goal: GoalPathView, testRanges?: LevelTestRanges | null): ReceiptFact[] {
   const t = useExtracted();
-  const formatDuration = useFormatDuration();
   const languageRows = useLanguageRows();
   const detailRows = useDetailRows();
-  const dateFact = useDateFact();
+  const examDateFact = useExamDateFact();
   const level = useLevelFact(goal, testRanges);
   const audience = useAudienceFact(goal);
 
-  const facts: (ReceiptFact | null | false)[] = [
+  const facts: (ReceiptFact | null)[] = [
     { id: "title", label: t("Goal"), value: goal.displayName },
-    dateFact(goal),
+    examDateFact(goal),
     ...languageRows({ draft: goal, regionChoices: goal.regionChoices }),
     ...detailRows(
       goal,
@@ -154,21 +130,16 @@ function useReceiptFacts(goal: GoalView, testRanges?: LevelTestRanges | null): R
     ),
     level,
     audience,
-    isAnswered({ goal, question: "schedule" }) && {
-      id: "time",
-      label: t("Time a day"),
-      value: formatDuration(goal.dailyMinutes),
-    },
   ];
 
-  return facts.filter((fact): fact is ReceiptFact => Boolean(fact));
+  return facts.filter((fact) => fact !== null);
 }
 
 export function PlanReceipt({
   goal,
   testRanges,
 }: {
-  goal: GoalView;
+  goal: GoalPathView;
   testRanges?: LevelTestRanges | null;
 }) {
   const t = useExtracted();
@@ -187,19 +158,13 @@ export function PlanReceipt({
               <span
                 className={cn(
                   "wrap-break-word",
-                  (fact.id === "time" || (fact.id === "date" && fact.count)) &&
-                    "font-mono tabular-nums",
+                  fact.id === "date" && goal.examDate && "font-mono tabular-nums",
                 )}
               >
                 {fact.value}
               </span>
               {fact.note && (
                 <span className="text-muted-foreground text-xs wrap-break-word">{fact.note}</span>
-              )}
-              {fact.count && (
-                <span className="text-muted-foreground font-mono text-xs tabular-nums">
-                  {fact.count}
-                </span>
               )}
             </dd>
           </div>

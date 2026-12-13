@@ -29,10 +29,9 @@
   "refresh": false,
   "reinforcement": false,
   "screen": "session",
-  "status": "pending",
+  "status": "active",
   "subject": null,
   "title": null,
-  "waitReason": null,
   "weakest": false,
   "opensInPlayer": false,
   "preparing": false

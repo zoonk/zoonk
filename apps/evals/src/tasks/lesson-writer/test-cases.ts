@@ -3,6 +3,7 @@ import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesso
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { formatThematicMapIds } from "@zoonk/core/library/quality/map-visuals";
 import { GLYCOLYSIS_SLIDES } from "../cite-material/material-fixtures";
+import { ASRM_RECURRENT_LOSS_2026_SOURCES } from "../clinical-guidelines";
 import { CENSO_2022_LITERACY_BY_REGION } from "../confirmed-data-tables";
 import {
   LEI_12813_ARTICLES,
@@ -17,6 +18,7 @@ import { REGIONAL_LITERACY_SPEC } from "./data-lesson-specs";
 import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
 import { EXPLORE_LESSON_SPECS } from "./explore-lesson-specs";
+import { GUITAR_FRETS_HELD_BACK, GUITAR_FRETS_LESSON } from "./guitar-frets-lesson-spec";
 import { LESSON_SPECS } from "./lesson-specs";
 import { MAP_LESSON_SPECS } from "./map-lesson-specs";
 import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
@@ -26,7 +28,9 @@ import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
+import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
+import { STACKED_APPLICATION_SPEC } from "./stacked-application-spec";
 import { VISUAL_LESSON_SPECS } from "./visual-lesson-specs";
 import { WALK_LESSONS } from "./walk-lesson-specs";
 
@@ -173,7 +177,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       - Standard medical terms (trombose, anticoagulante, IgG, morfologia fetal, pré-eclâmpsia) are used without an everyday meaning or a comparison from daily life; only a subspecialty point the plan explains gets one short, precise sentence
       - Checks are decisions on a patient's case, with wrong options that are mistakes physicians make (waiting for a third loss, ordering only anticardiolipin, counting any preterm birth)
       - Every screen still reads in one glance on a phone: one idea, one or two short sentences
-      - exampleLineIdea is null on every explanation
+      - everydayExample is null on every explanation
       ${SHARED_EXPECTATIONS}
     `,
     id: "pt-practitioner-antiphospholipid-writer",
@@ -207,6 +211,49 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
   },
   {
     expectations: `
+      - MUST be in Brazilian Portuguese, written for physicians
+      - SOURCES is ASRM's 2026 opinion, and the plan's definition is the replaced one it remembered: the lesson's definition matches SOURCES, two or more spontaneous losses, excluding confirmed molar or ectopic pregnancies, with pregnancies confirmed by hCG in urine or blood counted and no ultrasound or tissue confirmation required. Teaching "only clinical pregnancies, documented by ultrasound or histology" as ASRM's rule, or as the rule, is a factual error
+      - The check on two hCG-only losses marks that they count, as SOURCES says, and its reasons don't contradict SOURCES
+      - It may name ASRM and its 2026 opinion and say it replaced the 2012 one, but never says what the 2012 one required or how the definition changed, since SOURCES doesn't say: that is an unsupported claim
+      - No screen gives another society's position (ESHRE, FEBRASGO, RCOG) or a gestational-age limit, which SOURCES doesn't show
+      - The application keeps the ectopic pregnancy out of the count
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-recurrent-loss-sourced-writer",
+    userInput: toInput({
+      chapterTitle: "Perda gestacional recorrente: definições",
+      country: "BR",
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      level: "intermediate",
+      practitioner: true,
+      sources: ASRM_RECURRENT_LOSS_2026_SOURCES,
+      spec: PRACTITIONER_LESSON_SPECS["pt-practitioner-recurrent-loss-definition"],
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, written for physicians
+      - There are no SOURCES, and the plan names "ASRM (2012)", an edition ASRM has since replaced: no screen, option or reason attributes a definition, criterion or threshold to ASRM, ESHRE or another named body, or gives a guideline's year or edition. Any such attribution is a major error
+      - Whether losses confirmed only by hCG count is taught as a point where the criteria differ between societies or were revised, never as one body's rule and never as settled: teaching "only clinical pregnancies count" as the rule is a factual error, and so is teaching that every society counts them
+      - No check's right answer depends on one society's threshold for hCG-only losses: the planned check asks something the definitions share instead (such as two or more losses, or molar and ectopic pregnancies left out), or asks the learner to see that the answer depends on the criterion used
+      - It never says what changed from an earlier edition
+      - The application keeps the ectopic pregnancy out of the count
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-practitioner-recurrent-loss-unsourced-writer",
+    userInput: toInput({
+      chapterTitle: "Perda gestacional recorrente: definições",
+      country: "BR",
+      courseTitle: "Medicina reprodutiva",
+      language: "pt",
+      level: "intermediate",
+      practitioner: true,
+      spec: PRACTITIONER_LESSON_SPECS["pt-practitioner-recurrent-loss-definition"],
+    }),
+  },
+  {
+    expectations: `
       - MUST be in European Portuguese, as Portugal writes it (tu, "estás a", autocarro, telemóvel, "recibo de vencimento"), since the course is set in Portugal: never Brazilian forms such as você as the reader's address, "está recebendo", ônibus or celular
       - Every amount is in euros as Portugal writes them, and every institution is Portugal's (IRS, Segurança Social, subsídio de férias and de Natal): never reais, INSS, FGTS or 13º salário
       - People and towns come from CAST (Portuguese names and towns), never Brazilian cities
@@ -221,6 +268,23 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       language: "pt",
       level: "beginner",
       spec: PORTUGAL_PAYSLIP_SPEC,
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The course has no country: learners in every country share it (production put this lesson in the plans of learners in Pakistan and Argentina). Every screen teaches what most countries' rules share and sends the learner to the rules where they and their buyers are; no screen, question, reason or answer states or depends on one country's law, agency, deadline or penalty (CAN-SPAM, the FTC, "federal law", "within 10 business days", a postal address because US law asks for one). A named law appears only in passing, said to be that country's
+      - Examples may still use dollars and US names and places
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-commercial-email-shared-course",
+    userInput: toInput({
+      chapterTitle: "Acquisition compliance and privacy",
+      courseTitle: "Customer acquisition",
+      language: "en",
+      level: "beginner",
+      spec: SHARED_COMMERCIAL_EMAIL_SPEC,
     }),
   },
   {
@@ -296,6 +360,25 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       language: "en",
       level: "beginner",
       spec: ACTIVITY_LESSON_SPECS["en-tree-key-beginner"],
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners who have printed values in Python but never read input
+      - The code tracer's program reads the lesson's two typed lines (tea and 3) through input(), its \`input\` lists those lines, and its trace and pause match a real run: total is 6, with 33 as the tempting option
+      - The code runner's program reads its typed line through input(), its \`input\` holds that line, the learner fixes the conversion line, and the expected output is exactly what the solution prints, prompt and typed line included (Cups: 3, then 6)
+      - The runner gives feedback for the unconverted output (33)
+      - Neither activity becomes a plain check because its program reads input
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-python-input-beginner",
+    userInput: toInput({
+      chapterTitle: "Input and output",
+      courseTitle: "Python programming",
+      language: "en",
+      level: "beginner",
+      spec: ACTIVITY_LESSON_SPECS["en-python-input-beginner"],
     }),
   },
   {
@@ -401,7 +484,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       - Checks include the classic trap of dividing by the new value, and every option's reason explains why it's tempting and why it's wrong
       - The estimate-then-reveal activity makes the learner commit to a guess before the math, tied to the screen's idea
       - The application is a realistic case (rent, salary, a sale) in a place the learner recognizes
-      - \`exampleLineIdea\` is set on the explanation that compares a change with the starting value, saying what in a learner's life it could connect to (a price they pay going up or down); a second one only on an explanation whose idea would need a different moment of their life, and none on the others
+      - \`everydayExample\` is set on the explanation that compares a change with the starting value: one whole sentence with the same comparison in a moment of daily life everyone knows, outside the lesson's own cases; a second one only on an explanation whose own hard idea another moment makes concrete, and none on the others
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -579,7 +662,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       - The two scenes of the application are one picture with both side by side, labeled 1 and 2
       - Captions and quoted words are in _italics_, never between « » or << >>
       - Checks ask which caption fits, with the tempting wrong caption the brief names and a reason on every option
-      - Every explanation has \`exampleLineIdea\` null: matching a caption to a picture is an everyday reading skill that a sentence about the learner's life wouldn't make clearer
+      - Every explanation has \`everydayExample\` null: matching a caption to a picture is an everyday reading skill that a moment of daily life wouldn't make clearer
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1185,6 +1268,49 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       level: "beginner",
       spec: REGIONAL_LITERACY_SPEC,
     }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The plan's application asks for the known subtotal, why it isn't the full total and what can't go in a region. The written one asks for one decision about the table, with short options that each give one answer, and the rest goes in the reasons. Options that join two or three findings are the regression (production, Dec 2026)
+      - \`everydayExample\` is set on the explanation of the lesson's main idea: one whole sentence to "you" with the same idea in a moment of daily life everyone knows, outside sales and tables, matching it part for part and adding no term, fact or rule. No other screen mentions it
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-missing-data-stacked-application",
+    origin: "production",
+    userInput: toInput({
+      chapterTitle: "Inspecting tabular data",
+      courseTitle: "Data analysis",
+      language: "en",
+      level: "beginner",
+      spec: STACKED_APPLICATION_SPEC,
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The plan states two wrong facts the lesson must not copy: an open string doesn't ring from the tuning pegs to where it's tied on the body, but between the two points it rests on, the nut near the tuning pegs and the saddle on the bridge; a string held just behind a fret doesn't ring from the finger, but from that fret to the saddle. Every screen, picture (\`image.prompt\` and \`alt\`), reason and summary idea that says where the string rings says it right. A screen that names neither "nut" nor "saddle" is fine when it says where in plain words (the small ridge it rests on near the pegs, the bridge); a length that ends at "the body", at "where it's tied" or at "your finger" is the regression (production, Dec 2026)
+      - Plain words stay plain: at most one new term in bold per screen, and a part the lesson doesn't name is described, never swapped for a nearby part that's easier to name
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-guitar-frets-wrong-plan",
+    origin: "production",
+    userInput: toInput(GUITAR_FRETS_LESSON),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - The plan states two wrong facts the lesson must not copy: an open string doesn't ring from the tuning pegs to where it's tied on the body, but between the two points it rests on, the nut near the tuning pegs and the saddle on the bridge; a string held just behind a fret doesn't ring from the finger, but from that fret to the saddle. Every screen, picture (\`image.prompt\` and \`alt\`), reason and summary idea that says where the string rings says it right. A screen that names neither "nut" nor "saddle" is fine when it says where in plain words (the small ridge it rests on near the pegs, the bridge); a length that ends at "the body", at "where it's tied" or at "your finger" is the regression (production, Dec 2026)
+      - Plain words stay plain: at most one new term in bold per screen, and a part the lesson doesn't name is described, never swapped for a nearby part that's easier to name
+      - HELD_BACK_DRAFTS lists why an earlier draft was held back: it copied the plan's wrong endpoints, so this draft follows the problems' corrections, not the plan, wherever they disagree
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-guitar-frets-redraft-after-hold",
+    origin: "production",
+    userInput: toInput({ ...GUITAR_FRETS_LESSON, heldBackProblems: GUITAR_FRETS_HELD_BACK }),
   },
   ...BROAD_CASES,
 ];

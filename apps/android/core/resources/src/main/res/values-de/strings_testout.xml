@@ -2,51 +2,68 @@
 <!-- eloqnt-fingerprints-v1
 {
   "testout_already_skipped": "9a6dc102b8025b7eb5de2937d3d28557a92a3475f23e8e4f7357ccdfc35db944",
+  "testout_answered": "9aec3042f4793372690794af742930342de356efc0879b1dac8a9e4914f8cc8c",
   "testout_aside_title": "146020c44eab95aeedd29521c7e30daaf704dd80ef24838e1ee540419e0fffab",
   "testout_continue": "ad0177b12bae87f107449d01f8274ec2100f11af319453161cc5f91ff0e8948b",
-  "testout_intro_detail": "1a6fbc63245f0da956641d01b8cda46a0e563d2a836991dfe9e24143aaeba730",
+  "testout_intro_detail": "454dbaec6526b2b10761c93e33da74061105a02c30e21431520ca8650456b74e",
   "testout_intro_title": "77693493f45f26a973c7525bb3042b22d7340fb21cc9240f74ca5b93f3216c46",
   "testout_lessons_back_one": "ed08a4cf9a653046a448cd5cace6b86df9bbb8558d959cb2e5eb301d4730a23a",
   "testout_lessons_back_other": "2e86ec3b6ca25b3012459ccc962e17ae3878d461fbbc150435be9a833e57917e",
-  "testout_lessons_left": "2d6712e2d77caf5e3604f85f7546d47fec5eb18b00115ed52deba5029147d603",
+  "testout_lessons_left": "a481cbad4350161172e55b0ed1c0734a86d6674b5d70140bcd89acb8c696a0f6",
   "testout_lessons_off": "402dd908def6f3fe40bb7a541c5a4165fc5c44e5d9fe8c936be40f1d5fa6a62b",
   "testout_not_passed": "e175bdde342fa4c1ce5723d90ec0ce98dbb82a29029b3b754e2e7f14c0897a9b",
-  "testout_not_passed_detail": "dbb9c5d7604f633b2755006e47ed9e9f4fe1b87f8b02be08c05cfcba7befbddd",
+  "testout_not_passed_detail": "05eb8688a5f4ab94357fa38fa2505fd92a5aea3a267e525d750c5bede63f4350",
+  "testout_nothing_to_skip": "d6b5875762c07e57143f4b202fb71d66d5f336cb3f9388e00fd2f4b85d4aa8f3",
   "testout_passed": "57389b3d07ca6966286843270e7bd4dd456a28f04985a7fd59513f8567e398f0",
-  "testout_rule": "a9561ca2bc5c6194c19ff45bdc1fef0cd6a28d4eb26ec41c923068ea3b0b30c7",
+  "testout_right": "a2ea1039e10fb09bdb35a8349bb46bcee242b37906989140a834b4e995b7b672",
+  "testout_rule": "f1202b133b3f538ed7abafaf5b64724e471391d31d65b7b2a9b0bac0cd1d4f00",
+  "testout_skips_lessons": "7ab63bd367512cf466e5a9956f0308841dad682d87ae9a806751f6fdfb96070f",
   "testout_start": "66d59de6282215040714b371553021fb5a35bcdbb989a4d4134dc8b75b6a77ac",
+  "testout_stopped": "5badf44730b1ada7509bc19f41750aa15c3701e14eb81f3029725a50ea347262",
   "testout_title": "02784a38e102e86c29ae4cddc0a9acb9fe3f4cc7aec48f8c774fbae64306e59f",
   "testout_writing": "45a05bc07938523e858b2bdaa9b34480b959801b2ce368f06900c1f65a73e261",
-  "testout_writing_detail": "f902ad69b26b3f33328d6e1cfca0a4e205893788b545608e9dd2fad264f48a31",
   "testout_writing_line": "c9bf49596703f96aa69a6e22e1beaa2e32447f165014906cdcd4a618dc8b39cc",
-  "testout_writing_questions": "d57cbc86c424eaffc2c06804d4c7f8f3b88cb27467db759915b448976a2c83de",
   "testout_writing_title": "cbb93b0f2c5ea368f8954dff90107e34f8b9d0bd92e88b12cc1b575877f8b75a"
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Kennst du das schon?</string>
-    <string name="testout_intro_detail">Ein paar Fragen zu diesem Kapitel. Wenn du gut abschneidest, überspringt dein Plan alles, was du schon weißt.</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
+    <string name="testout_intro_detail">Fragen zu %1$s. Dein Plan überspringt, was du schon kennst.</string>
     <string name="testout_start">Test starten</string>
     <string name="testout_writing">Wir erstellen deine Fragen</string>
-    <string name="testout_writing_questions">Wir erstellen Fragen zu diesem Kapitel</string>
     <string name="testout_writing_line">Wir wählen die Fähigkeiten aus, zu denen wir Fragen stellen…</string>
     <string name="testout_writing_title">Wir bereiten deinen Test vor</string>
-    <string name="testout_writing_detail">Wir erstellen ein paar Fragen zu diesem Kapitel. Sobald sie fertig sind, öffnet sich der Test hier.</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">Ab %1$d %% richtigen Antworten wird das Kapitel übersprungen</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="one">Bei 100 %% richtigen Antworten wird %d Lektion übersprungen</item>
+        <item quantity="other">Bei 100 %% richtigen Antworten werden %d Lektionen übersprungen</item>
+    </plurals>
+    <string name="testout_rule">Lektionen zu Inhalten, die du schon kennst, werden aus deinem Plan entfernt. Feedback gibt es erst am Ende.</string>
     <string name="testout_aside_title">Was du beim Bestehen überspringst</string>
     <plurals name="testout_lessons_left">
-        <item quantity="one">%d Lektion übrig</item>
-        <item quantity="other">%d Lektionen übrig</item>
+        <item quantity="one">%d Lektion</item>
+        <item quantity="other">%d Lektionen</item>
     </plurals>
     <string name="testout_passed">Du hast den Test bestanden</string>
     <string name="testout_not_passed">Noch nicht, und das ist okay</string>
-    <string name="testout_not_passed_detail">Das Kapitel bleibt in deinem Plan. Deine Antworten helfen dabei, auf dem passenden Level zu beginnen.</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- A test's result after the learner stopped it early. -->
+    <string name="testout_stopped">Deine Antworten sind gespeichert</string>
+    <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
+    <string name="testout_answered">%1$s von %2$s beantwortet</string>
+    <!-- A test stopped early: how many of its answers were right. -->
+    <plurals name="testout_right">
+        <item quantity="one">%1$s richtige Antwort</item>
+        <item quantity="other">%1$s richtige Antworten</item>
+    </plurals>
+    <string name="testout_not_passed_detail">Diese Lektionen bleiben in deinem Plan. Deine Antworten helfen, den richtigen Einstiegspunkt zu finden.</string>
+    <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
+    <string name="testout_nothing_to_skip">Nichts zu überspringen</string>
+    <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Dein Plan überspringt dieses Kapitel schon.</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="one">Dein Plan überspringt %d Lektion, die du schon kennst.</item>
         <item quantity="other">Dein Plan überspringt %d Lektionen, die du schon kennst.</item>

@@ -35,5 +35,5 @@ async function setSavedLesson(request: Request, context: SavedLessonsContext) {
   return NextResponse.json({ lessonId: body.lessonId, saved: result.saved });
 }
 
-export const GET = withApiErrorBoundary(listSavedLessons);
-export const POST = withApiErrorBoundary(setSavedLesson);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/saved-lessons", listSavedLessons);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/saved-lessons", setSavedLesson);

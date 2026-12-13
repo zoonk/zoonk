@@ -24,26 +24,26 @@
   "citation_slide": "b652e51a549d27dc0b686763494d6fc9b01c118f1d7c480b9c0b35b0a9688c4d",
   "citation_sources_chip": "afa0a4d8d38a03eb600e8aab87e2ff6dbe94efe35df2e799eedd40f3dcfcc9da",
   "close_sheet": "2226e0bb1dd73bd5f3492587f5d4f2cadd3546ebe1a6eae6515e2ffff8ea0418",
-  "daily_time_less": "3c98d57603b40f800e1dc23ae5714758d98c98ef842ecab3e7c9520314e7feb9",
-  "daily_time_more": "31d29913115284a26bf2d97ef839f276dc3915a26cb38a1d97e4d025bcf802d7",
-  "daily_time_suggested": "4c6e8233add2942858ec019bd50aba479510e99796d3ffc0afb9269e8417f19a",
   "diff_line_spoken": "f66f3dacd3e54539f78d1b11c26a47e16c8b32eb8beaa9c1958ff67f5ac38139",
   "disclosure_collapsed": "fa1bad44df758dfa625098ee66aee098f1952e1601d149bb16e36b7a94b449b6",
   "disclosure_expanded": "27af94e7a4369888430cbe0ef55a24057455dfaad9c6d8691aa91621de99a6a1",
+  "exam_choice_counts_as_all": "8dc6ec290c9cad6194de676086027c11c19ad0db25bf9fe8a1563341c5a5aaf8",
+  "exam_choice_counts_as_both": "7fb5790d5140794d3f7ce500b4de32a9614f5d3bed5770e4a8b052b9f04b8cb3",
   "exam_choice_left_out": "7a99f909ce96ebb6703ba360bc7fbd0f268ad71246c749ad82abeaa36b5ec7c7",
   "exam_choice_left_out_several": "4a8a3aea968c3293fb68a79f391b9041c4432e00284d07d0ec9d594c90c1819f",
   "exam_choice_pick_up_to": "bc91020c00a55abae0d9076c716414fe4f88711d43d62c377035330744020468",
+  "field_characters_left": "9c0bb7c61c3ab8b269058d65c1ce4a747347e75898fdd0f99869942e0e0ffd7c",
+  "field_no_characters_left": "fe22b3a9a1a1acb39bf898cc3999d7b53ec1f8ef3c30609a00e1b04b724c0cca",
   "gate_build_plan": "6d554b328e568cb66a6a596ba27486b6155c32c45d4d793c45a4603375e25861",
   "gate_log_in": "3f1e893127f663b43010ec90f4b5e06e7a3ae15633e3cc836bb377fce475fff8",
   "gate_session_ended_description": "b59523da90cecd55cefdac19a297a9dfdfb869598ae315f1d48b053f833b7f72",
   "gate_session_ended_title": "be938fc77b9739081b98f546303c1a70eeec86156f161dcbb62e82cc5a593910",
   "gate_sign_in_title": "8a5e135549f45f9240e7f441a9eb2a59fcfa757ecf0061bf024cdfae6eb85e49",
   "gate_start_goal": "17821e7c9587bbb4ac48675905e0771c0e872a17101e2a77286b2a9628d498fd",
-  "gate_start_goal_description": "a6a7cdd87b6bb69a49890cac0f6c503edd4aa2b33f0f1e77fb1bbcb66dd1f3f3",
+  "gate_start_goal_description": "7d5de495273a1cd2784391e5fe4c7d2cbde2846f74af7b8fd02318d82e5433f7",
   "gate_start_goal_title": "890ceb447f4409567806bae91da4bbdb87508a42861088ee345598a0657a87da",
   "goal_with_variety": "70862f927a401b687ca5e7170e639cb884043f678f16027d898cd87538cfb27c",
   "lesson_summaries_title": "2bc180e0bc0a3d3aa46398616298bf8d1aaffafd192243ce41dc71eec154306f",
-  "lessons_anytime": "2aaf0e7357bc1dec932524129861b1549897e02fa1807f6c3459697d0a7c2bf6",
   "lessons_coming_up": "7f332dc92fb26ef862808d62ffcf668b8c912c8a5a1cb9373eec3d9dc79f02b4",
   "lessons_done": "c72bc8d69bf4896de630a2674b1467b23039094adebf73504ccfb5621b0c4506",
   "lessons_in_your_plan": "06f0b4be9d0a63b8e45eaba3c47e9c61cf85adeafd97438d62c0d76d24643ad9",
@@ -55,13 +55,12 @@
   "load_failed_try_again": "fcf4e2a3446679a6aee46830a337f7c483876aab3a300142110336633923dca5",
   "navigation_back": "30284edc02fe4e1d5d4a19f9019a7b7d7f73f2837a834064626ecfd3c5f0ed7c",
   "navigation_buddy": "845354b26596c0b96604dd4c00bb010be10c1fd2648084cdf8f627f5421a3ef1",
-  "navigation_completed_lessons": "d17a5666a7f7994b01466416fa3a28b57e5cbb493f84921c62f994dcc3e7c4ba",
   "navigation_exam": "828203a28f9e28ccbbcfc159d1f0af2d9eb05b3d41a8481be1db67cbd9c0b9b5",
+  "navigation_lessons": "a783f39ae00eff3b235d908a878206c5199d9ea2f24df90acbe03caf7a52f6a5",
   "navigation_mind_maps": "b1055fb3d20c40e9279c9fa8b6ea86e4c107efe0898763f966e76ce32ec0fa8b",
   "navigation_mistakes": "1f57824caf03c70d707a0fc8563eb96d89bd6c5f2d89f591bfccad8fba00a818",
   "navigation_mock_exam": "7aa78feb97875ee0ce4600c398089af2df4f612e4cb4f7e61dcbeb6d2aef809a",
   "navigation_plan": "2d96bcc0f5c7d720e9743a360f9059afc1a05ebd06c2c905b23725a0c521881a",
-  "navigation_saved_lessons": "f83dd61afe6d5d48c443a19086b7e0eddf0b9a18f1e4c2702c2cf0b9c9392228",
   "navigation_speaking": "3748dc876f90eac9e94c9d3398b10c6b63a9f1c1119d519bfa8b126fbfeac634",
   "navigation_statistics": "50e605bd81c1591010e99f38018ca36a3dfab09a4b2e82af64e80061839b5968",
   "navigation_study": "bbc4c3383534af356e5029461ac65fed0b60433a84719cdaec1ece97cf16af40",
@@ -87,9 +86,7 @@
   "verdict_saved": "e4bb4e81ac6e49cc17a5ebfca846e77618c01ad2925f91d43d8d753a5a0bb934",
   "verdict_saved_said": "aa74d6678c47ede5337a318ade4d3bf40254dba3f8c1e0747ddf266abebf2f6d",
   "verdict_streak": "9185984d519a25bc2b15c98e0fb1478a78e46da4a1c2daf551205c82d05a799b",
-  "web_page_unavailable": "9412c97ce9e2b4e9954ffc571950465206b6af7a2e17ea4c3a50b7dcf5a5a1c2",
-  "weekend_time_differs": "7a9fab227fa9a0e39053fd2465c0d8c904347660aaa3e71c91779f0894fd97e5",
-  "weekend_time_label": "0a35cc6691bf0f1e7887d44aebc5153d9270563e1477afe439af7026f3acd83b"
+  "web_page_unavailable": "9412c97ce9e2b4e9954ffc571950465206b6af7a2e17ea4c3a50b7dcf5a5a1c2"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -98,9 +95,8 @@
     <string name="navigation_buddy">짝꿍</string>
     <string name="navigation_study">학습</string>
     <string name="navigation_mistakes">오답 노트</string>
-    <string name="navigation_saved_lessons">저장한 레슨</string>
-    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished, to do them again. -->
-    <string name="navigation_completed_lessons">완료한 레슨</string>
+    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
+    <string name="navigation_lessons">내 레슨</string>
     <string name="navigation_mock_exam">모의고사</string>
     <string name="navigation_exam">내 시험</string>
     <string name="navigation_speaking">말하기</string>
@@ -117,7 +113,7 @@
     <string name="gate_log_in">로그인</string>
     <string name="gate_build_plan">내 계획 만들기</string>
     <string name="gate_start_goal_title">목표부터 정해 보세요</string>
-    <string name="gate_start_goal_description">배우고 싶은 것을 알려 주세요. 목표를 이룰 때까지 하루하루 학습 계획을 세워 드릴게요.</string>
+    <string name="gate_start_goal_description">배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요.</string>
     <string name="gate_start_goal">새 목표</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
@@ -148,20 +144,19 @@
     <string name="suggestion_other_options">다른 방법</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">최대 %1$d개를 고르세요.</string>
-    <!-- A switch to study a different amount of time a day on weekends. -->
-    <string name="weekend_time_differs">주말 학습 시간 따로 설정</string>
-    <string name="weekend_time_label">주말 학습 시간</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
     <string name="exam_choice_left_out">계획에 포함할 항목을 하나 고르세요.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">최대 %1$d개까지 선택해 계획에 포함해 보세요.</string>
+    <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
+    <string name="exam_choice_counts_as_both">두 자리로 계산</string>
+    <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->
+    <string name="exam_choice_counts_as_all">전체 %1$d자리로 계산</string>
     <string name="disclosure_expanded">펼쳐짐</string>
     <string name="disclosure_collapsed">접힘</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_in_your_plan">내 계획에 포함</string>
-    <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
-    <string name="lessons_anytime">언제든</string>
     <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -180,9 +175,6 @@
     <string name="web_page_unavailable">이 페이지를 열 수 있는 앱이 없어요.</string>
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">하단 패널 닫기</string>
-    <string name="daily_time_suggested">%1$s (추천)</string>
-    <string name="daily_time_less">시간 줄이기</string>
-    <string name="daily_time_more">시간 늘리기</string>
     <!-- {date} is a month and year, like "May 2026". -->
     <string name="citation_sources_chip">출처 · %1$s 확인</string>
     <!-- {date} is a full date, like "May 5, 2026". -->
@@ -212,4 +204,10 @@ Title of the panel that explains a checked answer in full. -->
     <plurals name="verdict_streak">
         <item quantity="other">%d문제 연속 정답</item>
     </plurals>
+    <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
+    <plurals name="field_characters_left">
+        <item quantity="other">남은 글자 수: %d개</item>
+    </plurals>
+    <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
+    <string name="field_no_characters_left">남은 글자 없음</string>
 </resources>

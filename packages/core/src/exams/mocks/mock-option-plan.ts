@@ -13,24 +13,27 @@ export function toSubjectCandidates({
   candidates: readonly MockCandidate[];
   structure: ExamStructure | null;
 }): MockCandidate[] {
-  const matched = candidates.map((candidate) => {
-    const subject = candidate.area
-      ? findAreaSubject({ area: candidate.area, structure })
-      : undefined;
+  const areas = new Set(candidates.map((candidate) => candidate.area));
 
-    const asked = subject && structure && isQuestionSubject({ structure, subject });
+  const matched = new Map(
+    [...areas].map((area) => [area, area ? findAreaSubject({ area, structure }) : undefined]),
+  );
 
-    return { asked, candidate, subject };
-  });
+  const asked = new Set(
+    [...matched.values()].filter(
+      (subject) => subject && structure && isQuestionSubject({ structure, subject }),
+    ),
+  );
 
   // Areas the notice doesn't name still fill a paper; a written or spoken paper's never do.
-  if (!matched.some(({ asked }) => asked)) {
-    return matched.flatMap(({ candidate, subject }) => (subject ? [] : [candidate]));
+  if (asked.size === 0) {
+    return candidates.filter((candidate) => !matched.get(candidate.area));
   }
 
-  return matched.flatMap(({ asked, candidate, subject }) =>
-    asked && subject ? [{ ...candidate, area: subject.name }] : [],
-  );
+  return candidates.flatMap((candidate) => {
+    const subject = matched.get(candidate.area);
+    return subject && asked.has(subject) ? [{ ...candidate, area: subject.name }] : [];
+  });
 }
 
 function getSubjectSectionName(option: MockOption): string {

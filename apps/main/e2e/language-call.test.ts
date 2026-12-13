@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
-import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { prisma } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
 import { createLanguageLearner } from "./language-learner";
@@ -17,12 +16,11 @@ import {
   blockMicrophone,
 } from "./live-peer";
 import { stopTest, testLeave, testQuestion } from "./onboarding-fixtures";
-import { openAs, pressThrough } from "./study-day";
+import { openAs, pressThrough } from "./study-flow";
 import { stubBuddy } from "./tutor-answer";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
-const GOAL_DAYS_AHEAD = 90;
-const ANSWERED = ["reason", "targetDate", "level", "schedule", "buddy", "followUps"];
+const ANSWERED = ["reason", "level", "buddy", "followUps"];
 /** No run voices this bank's clips, so it's dated long ago: a missing clip is asked for on Play. */
 const BANK_WRITTEN_AT = new Date("2026-01-01T00:00:00.000Z");
 
@@ -115,7 +113,6 @@ function onboardingGoal({
     details: { answered: [...ANSWERED, ...PROFILE_QUESTIONS], level: "A2", ...details },
     kind: "language",
     planRevealedAt: null,
-    targetDate: new Date(Date.now() + GOAL_DAYS_AHEAD * MS_PER_DAY),
     ...goal,
   });
 }
@@ -246,11 +243,18 @@ test.describe("Language calls", () => {
     // The result is screens the learner presses through, with the way on only on the last one.
     const wayOn = page.getByRole("link", { name: /^Continue/u });
 
+    const enter = () => page.keyboard.press("Enter");
+
     await expect(wayOn).toBeHidden();
 
-    await pressThrough(page, () => page.keyboard.press("Enter"), wayOn);
+    await pressThrough(page, enter, page.getByRole("heading", { level: 1, name: "To improve" }));
 
-    await expect(page.getByRole("heading", { level: 1, name: "To improve" })).toBeVisible();
+    await expect(wayOn).toBeHidden();
+
+    // What the call earned follows its feedback: a first finished call's Heart glasses.
+    await pressThrough(page, enter, wayOn);
+
+    await expect(page.getByRole("heading", { level: 1, name: "Heart glasses!" })).toBeVisible();
 
     // A save that throws away every cached page leaves a page prerendered per link blank.
     await page.goto("/settings/about-you/watch");
@@ -355,7 +359,10 @@ test.describe("Language calls", () => {
     await stubBuddy({ answers: [{ answer }], page });
     await page.goto(`/conversation/${call.id}`);
 
-    const ask = page.getByRole("button", { name: "Ask Zu about this call" });
+    const ask = page.getByRole("button", { exact: true, name: "Ask Zu" });
+
+    await expect(ask).toHaveAccessibleDescription("About this call");
+
     await ask.click();
 
     const drawer = page.getByRole("dialog", { name: "Zu" });
@@ -403,7 +410,7 @@ test.describe("Language practice in the plan", () => {
 
     await page.goto(`/start/${goal.id}`);
 
-    await expect(page.getByRole("radio", { name: /Level test/u })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /English level test/u })).toBeChecked();
 
     await page.getByRole("button", { exact: true, name: "Start" }).click();
 

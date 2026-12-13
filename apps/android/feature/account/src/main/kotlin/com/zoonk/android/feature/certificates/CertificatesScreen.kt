@@ -232,7 +232,7 @@ private fun NextCertificate(item: CertificateUpNext) {
         AheadCertificate(goal.displayName, Modifier.semantics { contentDescription = spoken })
         item.progress?.let { progress ->
             val share = shownShare(progress)
-            val end = goal.targetDate ?: goal.plan?.endDate
+            val end = goal.examDate
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlowRow(
                     Modifier.fillMaxWidth(),

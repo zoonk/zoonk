@@ -2,6 +2,7 @@ import { AdminSection } from "@/components/admin-section";
 import { StateMark } from "@/components/state-mark";
 import { getUser } from "@/data/users/get-user";
 import { getUserSubscriptions } from "@/data/users/get-user-subscriptions";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { getLearnerLabel } from "@/lib/learner-label";
 import {
@@ -26,16 +27,17 @@ function getCancellationDate(subscription: ActiveSubscription) {
   return subscription.cancelAt ?? subscription.periodEnd;
 }
 
-function ActiveFacts({ subscription }: { subscription: ActiveSubscription }) {
+async function ActiveFacts({ subscription }: { subscription: ActiveSubscription }) {
+  const timeZone = await getAdminTimeZone();
   const cancels = getCancellationDate(subscription);
   const store = getSubscriptionStore(subscription.provider);
 
   const facts = [
     getSubscriptionBilledBy(subscription),
-    subscription.periodStart && `Since ${formatDate(subscription.periodStart)}`,
+    subscription.periodStart && `Since ${formatDate(subscription.periodStart, { timeZone })}`,
     !cancels &&
       subscription.periodEnd &&
-      `${store ? "Renews" : "Ends"} ${formatDate(subscription.periodEnd)}`,
+      `${store ? "Renews" : "Ends"} ${formatDate(subscription.periodEnd, { timeZone })}`,
   ];
 
   return (
@@ -43,7 +45,7 @@ function ActiveFacts({ subscription }: { subscription: ActiveSubscription }) {
       <FactSegments facts={facts} />
       {cancels ? (
         <StateMark state="canceled" tone="attention">
-          Cancels {formatDate(cancels)}
+          Cancels {formatDate(cancels, { timeZone })}
         </StateMark>
       ) : null}
       {store ? <span>Change it in {store.where}.</span> : null}
@@ -57,6 +59,8 @@ function ActiveFacts({ subscription }: { subscription: ActiveSubscription }) {
 /** What they pay for, in a few lines: the plan, who bills it and until when. */
 export async function UserSubscription({ userId }: { userId: string }) {
   "use cache: private";
+
+  const timeZone = await getAdminTimeZone();
 
   const [user, { active, canceled, incomplete }] = await Promise.all([
     getUser(userId),
@@ -106,7 +110,7 @@ export async function UserSubscription({ userId }: { userId: string }) {
           {canceled ? (
             <span>
               Last canceled: {getPlanLabel(canceled.plan)}
-              {canceled.canceledAt ? `, ${formatDate(canceled.canceledAt)}` : ""}
+              {canceled.canceledAt ? `, ${formatDate(canceled.canceledAt, { timeZone })}` : ""}
             </span>
           ) : null}
 

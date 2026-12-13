@@ -1,9 +1,3 @@
-{
-  "model": "anthropic/claude-opus-5.5",
-  "pipeline": [
-    "anthropic/claude-opus-5.5"
-  ],
-  "reasoning": "provider-default",
-  "settingsHash": "5f28ddeddbccfad5d5f93812d1ed28f20e982012b98afd7a6d5b573e494dfe74",
-  "systemPromptHash": "7af788e42e07b0a8b99eb39a8b408104140f5722fc061afb9cdbf452a60418da"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b5b28b4324c6574cf4bfb9d92697f9aca8c1bf386736c2fa125a33be4c13cbfd
+size 307

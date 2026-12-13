@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-glicolise-from-slides",
-  "costUsd": 0.044135999999999995,
-  "name": "answer keys",
-  "passed": 0,
-  "problems": [
-    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"6 ATP\",\"kind\":\"factualError\",\"workedAnswer\":\"The net yield is correctly calculated as 3 × (4 − 2) = 6 ATP. The last distractor’s explanation incorrectly says the invested ATP leaves the cell. Those ATP molecules transfer phosphate to sugar intermediates inside the cell and become ADP.\"}",
-    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"No citoplasma da célula\",\"kind\":\"factualError\",\"workedAnswer\":\"Cytoplasm is the correct option, but the nucleus distractor’s explanation identifies the cytoplasm as the liquid around the nucleus. That liquid is the cytosol, the part of the cytoplasm where glycolysis occurs; the cytoplasm also includes organelles.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:fce8fd9611708180b2bd0abe44847ad2386c09e576b07839eca1ecaf551b9c7e
+size 933

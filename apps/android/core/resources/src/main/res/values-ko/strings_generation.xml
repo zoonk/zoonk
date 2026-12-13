@@ -4,14 +4,14 @@
   "generation_connection_lost": "147cafc6c9c789877c01c0806060e39b94ae76101d71dabb203de6fb8412ee62",
   "generation_connection_lost_description": "7a877cdd7b54619d9122dda99b4acd7804ace01d8ba5fafad380189a8f218263",
   "generation_curriculum": "9a1b4b5c77cbdb2174aae0ad213b6235995a726e7cab5889e228b844e67d54d8",
-  "generation_curriculum_plan": "2970f24b6fbbbbc6da44a24a39741a051cfc0f3fa0286fa31f91d68af639b821",
+  "generation_curriculum_plan": "3f0728f6d77d11f572c44fc4ecb0cf0f9be7629ea708cd87e00858a4d1865597",
   "generation_curriculum_plan_line_1": "897c7ffd5cf4fca7676ede181428601e09ee662025c41beb4c43cf4e2d4f5fa1",
-  "generation_curriculum_plan_line_2": "b5367bb0bd2dadcdde1d627a8e24ee14040c106d482a882ab9abf4d6cb864194",
+  "generation_curriculum_plan_line_2": "daa7a8f70dfa9fceb6661743676a6d4d9a427bcba671e53a00b01825e8befdab",
   "generation_curriculum_plan_line_3": "0035f127cb544f326d1bca115f602aa9be7cf2419f9ceb8c862a1347e7774f2d",
   "generation_failed_description": "ae74d8534a222eb66b1f1a7135778595fce6bfe7ff28dab353c45e3d5af1c023",
   "generation_failed_ours": "d79efc62bc5a737ddcd99133f9f6773d7e2294bc95362faa97daeba25243a780",
-  "generation_first_lesson": "cdadbc52729c4cf4667be0760814b1c377c6927597b682ab42367e57d36a5323",
-  "generation_first_lesson_day": "e44045057e2a6b57d4308306a9d9df5454c3490895f5b8a90c747bf2b834435b",
+  "generation_first_lesson": "ccf453dda114ac4039a0561533c5d306e67864f3fb1f44a197e4fb8c93a8a1e6",
+  "generation_first_lesson_day": "ea9ce02fa093fc9f557dd83287f6919a5996c0e0878561e04af9dd5e2a75bfe4",
   "generation_first_lesson_day_line_1": "a9dfee38deb9cb293bf9a36504b82229b166030dbde94ed62eb43ba3e3f920d4",
   "generation_first_lesson_day_line_2": "a9834739bfe1a79c3eff1b97bd215ec16d226e78bc765fbb497fb7e0fb15caf7",
   "generation_goal": "7c70b8e6fa4328cdb19d3de15a941ef83994fcd3a5ac8e22f88db2dabe1b5da6",
@@ -88,15 +88,15 @@
     <string name="generation_understanding_dates_line_1">시험 일정을 찾아보고 있어요…</string>
     <string name="generation_understanding_dates_line_2">시험을 볼 해의 일정을 찾고 있어요…</string>
     <string name="generation_curriculum">계획을 만들고 있어요</string>
-    <string name="generation_curriculum_plan">일정에 맞춰 계획을 세우고 있어요</string>
+    <string name="generation_curriculum_plan">레슨 순서 정하기</string>
     <string name="generation_curriculum_plan_line_1">목표에 맞는 레슨을 찾고 있어요…</string>
-    <string name="generation_curriculum_plan_line_2">날짜별로 배울 스킬을 정하고 있어요…</string>
+    <string name="generation_curriculum_plan_line_2">각 기술이 앞에서 배운 내용을 바탕으로 이어지도록 순서를 정하고 있어요…</string>
     <string name="generation_curriculum_plan_line_3">계획을 저장하고 있어요…</string>
     <string name="generation_placement">테스트를 준비하고 있어요</string>
     <string name="generation_placement_questions">문제를 만들고 있어요</string>
     <string name="generation_placement_questions_line">문제로 확인할 스킬을 고르고 있어요…</string>
-    <string name="generation_first_lesson">첫날 학습을 준비하고 있어요</string>
-    <string name="generation_first_lesson_day">첫날 학습을 계획하고 있어요</string>
+    <string name="generation_first_lesson">초반 레슨을 준비하고 있어요</string>
+    <string name="generation_first_lesson_day">초반 레슨을 계획하고 있어요</string>
     <string name="generation_first_lesson_day_line_1">목표에 맞는 레슨을 찾고 있어요…</string>
     <string name="generation_first_lesson_day_line_2">어디부터 시작할지 정하고 있어요…</string>
     <string name="generation_level_test">레벨 테스트를 준비하고 있어요</string>

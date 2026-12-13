@@ -1,13 +1,3 @@
-{
-  "wentWell": [
-    "How much is the rent?",
-    "Saturday at two is perfect."
-  ],
-  "improve": {
-    "said": "I can visit the apartment in Saturday?",
-    "better": "Can I visit the apartment on Saturday?",
-    "why": "In English, we use the preposition \"on\" before days of the week, not \"in\"."
-  },
-  "pronunciation": [],
-  "encouragement": "Você conseguiu perguntar o preço do aluguel e marcar a visita com clareza."
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:cd6f39f204f1166deea0e168a286b87e04e8c6ddc518ad9d05a877152ff96c94
+size 430

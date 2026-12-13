@@ -25,13 +25,8 @@ export const FIRST_STEP_KINDS = [
   "challenge",
 ] as const;
 
-/** Days saved before the plan took over missed questions may hold these; reads leave them out. */
-const RETIRED_MISSION_KINDS = ["fixMistake", "pattern"] as const;
-
 export type MissionKind = (typeof MISSION_KINDS)[number];
 export type FirstStepKind = (typeof FIRST_STEP_KINDS)[number];
-
-export const MISSION_RULES = { roomyDayMinutes: 30, shortDayMinutes: 15 } as const;
 
 const missionAnchorSchema = z.object({
   areaId: z.string().optional(),
@@ -49,9 +44,7 @@ const missionDetailSchema = z.object({
   areaTitle: z.string().optional(),
   chapterTitle: z.string().optional(),
   count: z.int().nonnegative().optional(),
-  minutes: z.number().nonnegative().optional(),
   rematch: z.boolean().optional(),
-  title: z.string().optional(),
 });
 
 const missionOpensSchema = z.discriminatedUnion("kind", [
@@ -77,31 +70,13 @@ const missionPickSchema = z.object({
 
 const missionDocumentSchema = z.object({
   picks: z.array(missionPickSchema),
+  /** Picked from the goal's path, so what counts is the day's activity and not the session's blocks. */
+  source: z.literal("path").optional(),
   version: z.literal(1),
 });
 
-const savedKindSchema = z.enum([...MISSION_KINDS, ...RETIRED_MISSION_KINDS]);
-
-const retiredOpensSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("mistakesPractice") }),
-  z.object({ kind: z.literal("pattern"), patternId: z.string() }),
-]);
-
-const savedPickSchema = missionPickSchema.extend({
-  kind: savedKindSchema,
-  opens: z.union([missionOpensSchema, retiredOpensSchema]).optional(),
-});
-
-const savedDocumentSchema = missionDocumentSchema.extend({ picks: z.array(savedPickSchema) });
-
-function isMissionKind(kind: string): kind is MissionKind {
-  return MISSION_KINDS.some((current) => current === kind);
-}
-
-/** What a finished block did to missions, as saved; a retired kind is no longer a mission. */
-export const savedMissionKindsSchema = z
-  .array(savedKindSchema)
-  .transform((kinds) => kinds.filter((kind) => isMissionKind(kind)));
+/** What a finished block did to missions, as saved. */
+export const savedMissionKindsSchema = z.array(z.enum(MISSION_KINDS));
 
 export type MissionDetail = z.infer<typeof missionDetailSchema>;
 export type MissionOpens = z.infer<typeof missionOpensSchema>;
@@ -110,14 +85,5 @@ export type MissionDocument = z.infer<typeof missionDocumentSchema>;
 
 /** Corrupt or future documents fail closed. */
 export function readMissionDocument(value: unknown): MissionDocument | null {
-  const saved = savedDocumentSchema.safeParse(value).data;
-
-  if (!saved) {
-    return null;
-  }
-
-  return {
-    ...saved,
-    picks: saved.picks.flatMap((pick) => missionPickSchema.safeParse(pick).data ?? []),
-  };
+  return missionDocumentSchema.safeParse(value).data ?? null;
 }

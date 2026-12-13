@@ -1,21 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
+import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { fixtureLanguageCode } from "@zoonk/testing/fixtures/level-tests";
 import { learnerGoalFixture } from "../../../packages/core/src/learner/_test-utils/learner-goal";
 import { lowGuessOrderItems } from "../../../packages/core/src/learner/_test-utils/placement-tap-items";
-import {
-  languageLevelTestOutViewSchema,
-  languageLevelTestResultSchema,
-} from "../src/lib/openapi/schemas/language";
+import { languageLevelTestResultSchema } from "../src/lib/openapi/schemas/language";
 import {
   placementAnswerResponseSchema,
   placementCompletionResponseSchema,
   placementResponseSchema,
 } from "../src/lib/openapi/schemas/learner";
 import { planResponseSchema } from "../src/lib/openapi/schemas/plans";
+import { testOutSchema } from "../src/lib/openapi/schemas/test-out";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { tapOption } from "./helpers/choices";
 import { readBody } from "./helpers/response";
@@ -118,13 +116,13 @@ test("a finished placement returns an Undo ID accepted by Plan", async () => {
 
     const { changeId } = completed;
 
-    await expect(finish()).resolves.toMatchObject({ changeId, lessonsSkipped: 1 });
+    await expect(finish()).resolves.toMatchObject({ changeId });
 
     const undone = await apiContext.post(`${goalPath}/plan/changes/${changeId}`, {
       data: { status: "undone" },
     });
 
-    await readBody({ response: undone, schema: planChangeSchema });
+    await readBody({ response: undone, schema: pathChangeViewSchema });
 
     await expect(plan()).resolves.toMatchObject({
       placementTest: { result: { lessonsSkipped: 0 } },
@@ -134,7 +132,7 @@ test("a finished placement returns an Undo ID accepted by Plan", async () => {
   }
 });
 
-test("language placement keeps the level result and hides an unavailable test-out", async () => {
+test("language placement keeps the level result while the next test-out is preparing", async () => {
   const { apiContext, user } = await createAuthenticatedApiContext({
     baseURL: process.env.E2E_BASE_URL ?? "",
     prefix: "level-test-finish",
@@ -210,24 +208,37 @@ test("language placement keeps the level result and hides an unavailable test-ou
 
     await expect(finish()).resolves.toStrictEqual(finished);
 
-    await expect(
-      readBody({ response: await apiContext.get(`${goalPath}/plan`), schema: planResponseSchema }),
-    ).resolves.toMatchObject({
-      placementTest: { nextTestOutLevel: null, result: { attemptId, nextLesson } },
+    const placement = async () => {
+      const plan = await readBody({
+        response: await apiContext.get(`${goalPath}/plan`),
+        schema: planResponseSchema,
+      });
+
+      return plan.placementTest;
+    };
+
+    await expect(placement()).resolves.toMatchObject({ result: { attemptId, nextLesson } });
+
+    // The B2 test-out is offered once the start lessons the finish owes put its lessons on the path.
+    await expect
+      .poll(async () => {
+        const read = await placement();
+        return read?.kind === "language" ? read.nextTestOutLevel : null;
+      })
+      .toBe("B2");
+
+    const writing = await apiContext.post(`${goalPath}/test-outs`, { data: { level: "B2" } });
+
+    const testOut = await readBody({ response: writing, schema: testOutSchema, status: 202 });
+
+    expect(testOut).toMatchObject({
+      generationId: expect.any(String),
+      level: "B2",
+      questions: [],
+      total: 0,
     });
 
-    const testOutPath = `${path}/test-outs`;
-
-    const testOut = await readBody({
-      response: await apiContext.post(testOutPath, { data: { level: "B2" } }),
-      schema: languageLevelTestOutViewSchema,
-    });
-
-    expect(testOut).toMatchObject({ level: "B2", next: null, preparing: false, total: 0 });
-
-    const empty = await apiContext.post(`${testOutPath}/completions`, {
-      data: { attemptId: testOut.attemptId },
-    });
+    const empty = await apiContext.post(`${goalPath}/test-outs/${testOut.id}/completions`);
 
     expect(empty.status()).toBe(404);
   } finally {

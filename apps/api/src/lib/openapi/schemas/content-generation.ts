@@ -67,17 +67,6 @@ export const lessonReadinessSchema = z
   })
   .meta({ id: "LessonReadiness" });
 
-export const sessionPreparationSchema = z
-  .object({
-    preparationId: z
-      .string()
-      .nullable()
-      .meta({
-        description: "The run getting this and the next session's lessons ready; null for guests",
-      }),
-  })
-  .meta({ id: "SessionPreparation" });
-
 export const goalGenerationSchema = z
   .object({
     generationId: generationIdSchema,

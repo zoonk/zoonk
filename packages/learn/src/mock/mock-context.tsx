@@ -11,6 +11,7 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type ContentWriting } from "../generation/writing-wait";
 import { usePreloadBaseMaps } from "../maps/base-map-store";
 import { type DraftSaveStatus } from "./draft-save-queue";
+import { type MockShownQuestion } from "./mock-pace";
 import { type SectionMoves } from "./section-moves";
 
 export type MockPlanOfferOutcome =
@@ -73,6 +74,7 @@ export type MockRunner = {
   saveStatus: DraftSaveStatus;
   savedDrafts: Record<string, MockDraft>;
   savesInFlight: () => Promise<unknown> | null;
+  shown: MockShownQuestion | null;
   slow: boolean;
   speakingWriting: ContentWriting | null;
   startSpeaking: () => Promise<void>;

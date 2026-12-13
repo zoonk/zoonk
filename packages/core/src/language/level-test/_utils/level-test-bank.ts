@@ -12,7 +12,7 @@ import {
   prisma,
 } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { toProvenanceData } from "../../../library/_utils/library-rows";
 import {
   type LevelTestBank,
@@ -69,7 +69,10 @@ export async function keepBankQuestions({
     }
 
     if (questions.length === 0) {
-      logError("[level-test] Removing these questions would leave a stored bank empty", pair);
+      reportFailure("Removing these questions would leave a stored level test bank empty", {
+        tags: { "level-test.language": pair.language, "level-test.target": pair.targetLanguage },
+      });
+
       return { removed: 0 };
     }
 

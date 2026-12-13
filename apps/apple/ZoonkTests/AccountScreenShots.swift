@@ -6,7 +6,7 @@ import XCTest
 /// Review pictures of the statistics, exam and account screens with made-up data, written only on
 /// demand: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test
 /// ONLY_TESTING=ZoonkTests/AccountScreenShots`. With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the
-/// Statistics overview, Activity and Patterns are measured too, for `pr:media adopt`.
+/// Statistics overview, Activity and Patterns are measured too, for `pnpm verify:alignment`.
 @MainActor
 final class AccountScreenShots: XCTestCase {
   func testWritesStatistics() async throws {
@@ -90,7 +90,9 @@ private struct ShotsProgress: ProgressAPIClient {
 
   /// A year of days from a Sunday to today.
   private static var days: [ProgressDate] {
-    let weekday = PlanDate.weekday(today) ?? 0
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    let weekday = calendar.component(.weekday, from: PlanDate.date(today)!) - 1
     let count = 52 * 7 + weekday + 1
     return (0..<count).map { day($0 - count + 1) }
   }

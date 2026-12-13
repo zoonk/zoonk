@@ -1,19 +1,3 @@
-{
-  "caseId": "pt-en-a2-memory-friend",
-  "challenger": {
-    "costUsd": 0.0316692,
-    "durationMs": 36623.097333,
-    "hash": "148ed5ba2dd41ed5fad9ab433a7fc9286d5c94d9459ca708583b21eb890a0b7d",
-    "systemPromptHash": "fd4ad29c8ba6405c3ebc7501a930c475127c92dbe372ffe639a0ae8404bc964d",
-    "userPromptHash": "5b60655254ccbdd6f362a1d4ed9560c8c4ad52471f9d1181957b3261bbcf33ec"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.029169,
-    "durationMs": 34309.25754199999,
-    "hash": "fe70c64d339984e3c86f0f45e2e1528eefa39d2bed42e5754f1d57a3a4c3b3f2",
-    "systemPromptHash": "fd4ad29c8ba6405c3ebc7501a930c475127c92dbe372ffe639a0ae8404bc964d",
-    "userPromptHash": "5b60655254ccbdd6f362a1d4ed9560c8c4ad52471f9d1181957b3261bbcf33ec"
-  },
-  "run": 2
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:c609530d87ffd813073aaba89d000d0b783c897cb6f87c4e3b1835e1bfaae903
+size 758

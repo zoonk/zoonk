@@ -1,8 +1,11 @@
+import { isDeepStrictEqual } from "node:util";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type NumericEntry, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
+import { type DomainShareSubject } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
 import { isUsableBlueprint } from "@zoonk/core/library/exams/blueprint-content";
+import { listShareSubjects } from "@zoonk/core/library/exams/domain-shares";
 import { getFormatShares } from "@zoonk/core/library/exams/format-shares";
 import { getMarkingPenalty } from "@zoonk/core/library/exams/marking-penalty";
 import { toMaterialTopicName } from "@zoonk/core/library/exams/material-topics";
@@ -21,16 +24,27 @@ type ExpectedFact =
   | { kind: "date"; date: string; dateKind?: ExtractionEvalOutput["dates"][number]["kind"] }
   /** `mock` checks the mock's own total, which sizes objective sittings without a count. */
   | { kind: "questionCount"; value: number; in?: "mock" }
-  | { kind: "subject"; name: string; questions?: number }
+  /**
+   * `onlyFor`: the options whose candidates alone sit it, each matched by part of its name; empty
+   * when every candidate does. Without it, who sits the subject isn't checked. `compulsory`: every
+   * candidate sits it, so it's no option of a choice.
+   */
+  | { kind: "subject"; name: string; compulsory?: true; onlyFor?: string[]; questions?: number }
   | { kind: "noSubject"; name: string }
-  /** Without `subject`, any subject may hold the topic. */
-  | { kind: "topic"; subject?: string; topic: string }
+  /** Without `subject`, any subject may hold the topic; `onlyFor` tells apart subjects of one name. */
+  | { kind: "topic"; onlyFor?: string[]; subject?: string; topic: string }
   /** Learner material: every topic names an idea, never a copied line of notes or the subject's own title. */
   | { kind: "shortTopics" }
   | { kind: "group"; subject: string; group: string }
   | { kind: "subjectGroups"; subject: string; groups: string[] }
   | { kind: "groupedSubjects"; groups: string[] }
-  | { kind: "choice"; options: string[]; partOf?: string; take?: number }
+  /**
+   * The part's official domains sit where the domain-share read asks about them, as the part's
+   * headings or as the subjects it seats, whichever level the reading picked.
+   */
+  | { kind: "domains"; domains: string[]; part: string }
+  /** `fixedPicks`: picks candidates take only whole, each option matched by part of its name. */
+  | { kind: "choice"; fixedPicks?: string[][]; options: string[]; partOf?: string; take?: number }
   /** Every candidate sits every subject: no subject is an option of a choice. */
   | { kind: "noChoice" }
   | { kind: "section"; day?: number; minutes?: number; name?: string; questions?: number }
@@ -43,6 +57,9 @@ type ExpectedFact =
       select?: OptionSelect;
       share?: number;
     }
+  | { kind: "noFormat"; format: ExtractionEvalOutput["formats"][number]["kind"] }
+  /** A later module's or section's questions depend on how the candidate did on an earlier one. */
+  | { kind: "adaptive"; value: boolean }
   | { kind: "scoring"; method: NonNullable<ExtractionEvalOutput["mock"]>["scoring"]["method"] }
   /** An empty `part` takes a row of any part, the whole exam's included. */
   | { kind: "markingRow"; part: string[]; points: number; wrongPoints?: number }
@@ -57,15 +74,18 @@ type ExpectedFact =
   | { kind: "totalMinimum"; minimum: PointsMinimum | null }
   | { kind: "finalShare"; parts: string[]; share: number }
   | { kind: "wrongPenalty"; value: number }
-  | { kind: "scale"; max: number; min: number }
+  | { kind: "scale"; max: number; min: number; scores?: number[] | null }
   | { kind: "breakAfter"; minutes: number }
   | { kind: "tools"; mentions: string }
   | { kind: "testedLanguage"; language: string | null }
+  | { kind: "oneDatePerCandidate"; value: boolean }
   | { kind: "timeLimit"; minutes: number }
   | { kind: "session"; mentions: string }
   | { kind: "sharedClock" }
   /** Every written section's tasks added up. */
   | { kind: "writtenTasks"; count: number }
+  /** The written test named so keeps at least this many of its tasks. */
+  | { kind: "writtenTest"; name: string; tasks: number }
   | WrittenTaskFact;
 
 type WrittenTask = {
@@ -82,7 +102,7 @@ type PointsMinimum = { unit: "percent" | "points"; value: number };
 export type ExtractionExpected = { facts: ExpectedFact[]; usable?: boolean };
 
 type Reading = {
-  choiceGroups?: { name: string; take: number }[];
+  choiceGroups?: { fixedPicks?: string[][]; name: string; take: number }[];
   dates: Pick<ExtractionEvalOutput["dates"][number], "date" | "kind">[];
   formats: (Pick<ExtractionEvalOutput["formats"][number], "kind"> & {
     entry?: NumericEntry | null;
@@ -91,7 +111,10 @@ type Reading = {
     share?: number | null;
   })[];
   mock:
-    | (Pick<NonNullable<ExtractionEvalOutput["mock"]>, "timeLimitMinutes" | "totalQuestions"> & {
+    | (Pick<
+        NonNullable<ExtractionEvalOutput["mock"]>,
+        "adaptive" | "timeLimitMinutes" | "totalQuestions"
+      > & {
         scoring: Pick<NonNullable<ExtractionEvalOutput["mock"]>["scoring"], "method"> & {
           finalShares?: { parts: string[]; share: number }[];
           marking?: {
@@ -107,7 +130,7 @@ type Reading = {
             qualifying: boolean;
             questions: number | null;
           }[];
-          scale?: { max: number; min: number } | null;
+          scale?: { max: number; min: number; table?: { scores: number[] } | null } | null;
           totalMinimum?: PointsMinimum | null;
           wrongPenalty?: number | null;
         };
@@ -117,16 +140,21 @@ type Reading = {
         > & {
           breakAfterMinutes?: number | null;
           kind?: string;
+          /** The reading's equal modules, which the stored blueprint lists as sections. */
+          modules?: number | null;
           session?: string | null;
           tasks?: (WrittenTask & { plays?: number | null })[];
           tools?: string | null;
         })[];
       })
     | null;
+  oneDatePerCandidate: boolean;
   questionCount: number | null;
+  shareSubjects: DomainShareSubject[];
   subjects: (Pick<ExtractionEvalOutput["subjects"][number], "name" | "questions" | "topics"> & {
     choiceGroup?: string | null;
     group?: string | null;
+    onlyFor?: string[];
     partOf?: string | null;
   })[];
   testedLanguage: string | null;
@@ -145,7 +173,20 @@ function hasSection({
   reading: Reading;
 }) {
   const sections = [
-    ...(reading.mock?.sections ?? []),
+    ...(reading.mock?.sections ?? []).flatMap((section) => {
+      const { minutes, modules, questions } = section;
+
+      return modules && modules > 1
+        ? [
+            section,
+            {
+              ...section,
+              minutes: minutes === null ? null : minutes / modules,
+              questions: questions === null ? null : questions / modules,
+            },
+          ]
+        : [section];
+    }),
     ...reading.subjects.map((subject) => ({
       day: null,
       minutes: null,
@@ -215,6 +256,45 @@ function hasSubjectGroups({
   );
 }
 
+type ReadSubject = Reading["subjects"][number];
+
+function isSatBy({ onlyFor, subject }: { onlyFor?: string[]; subject: ReadSubject }): boolean {
+  const read = subject.onlyFor ?? [];
+
+  return (
+    onlyFor === undefined ||
+    (read.length === onlyFor.length &&
+      onlyFor.every((option) =>
+        read.some((name) => normalizeString(name).includes(normalizeString(option))),
+      ))
+  );
+}
+
+function findTopicSubjects({
+  fact,
+  reading,
+}: {
+  fact: Extract<ExpectedFact, { kind: "topic" }>;
+  reading: Reading;
+}): ReadSubject[] {
+  const { onlyFor, subject } = fact;
+
+  if (!subject) {
+    return reading.subjects;
+  }
+
+  if (onlyFor === undefined) {
+    const found = findSubject({ name: subject, reading });
+    return found ? [found] : [];
+  }
+
+  return reading.subjects.filter(
+    (item) =>
+      normalizeString(item.name).includes(normalizeString(subject)) &&
+      isSatBy({ onlyFor, subject: item }),
+  );
+}
+
 function findSubject({ name, reading }: { name: string; reading: Reading }) {
   const wanted = normalizeString(name);
   const exact = reading.subjects.find((subject) => normalizeString(subject.name) === wanted);
@@ -241,6 +321,24 @@ function hasGroupedSubjects({
   );
 }
 
+function hasDomains({
+  fact,
+  reading,
+}: {
+  fact: Extract<ExpectedFact, { kind: "domains" }>;
+  reading: Reading;
+}): boolean {
+  const part = normalizeString(fact.part);
+
+  return reading.shareSubjects.some(
+    ({ headings, name }) =>
+      normalizeString(name).includes(part) &&
+      fact.domains.every((domain) =>
+        headings.some((heading) => normalizeString(heading) === normalizeString(domain)),
+      ),
+  );
+}
+
 function hasChoice({
   fact,
   reading,
@@ -262,13 +360,24 @@ function hasChoice({
     fact.partOf === undefined ||
     normalizeString(option?.partOf ?? "").includes(normalizeString(fact.partOf));
 
-  const take = reading.choiceGroups?.find((item) => item.name === group)?.take ?? 1;
+  const stated = reading.choiceGroups?.find((item) => item.name === group);
+  const take = stated?.take ?? 1;
+
+  const hasFixedPick = (expected: string[]) =>
+    (stated?.fixedPicks ?? []).some(
+      (pick) =>
+        pick.length === expected.length &&
+        expected.every((name) =>
+          pick.some((option) => normalizeString(option).includes(normalizeString(name))),
+        ),
+    );
 
   return (
     Boolean(group) &&
     groups.size === 1 &&
     options.every((option) => isInside(option)) &&
-    (fact.take === undefined || take === fact.take)
+    (fact.take === undefined || take === fact.take) &&
+    (fact.fixedPicks ?? []).every((pick) => hasFixedPick(pick))
   );
 }
 
@@ -294,11 +403,13 @@ function hasFormat({
 }
 
 const MOCK_FACT_KINDS = [
+  "adaptive",
   "breakAfter",
   "session",
   "sharedClock",
   "writtenTask",
   "writtenTasks",
+  "writtenTest",
   "finalShare",
   "listeningParts",
   "markingRow",
@@ -458,7 +569,12 @@ function isScoringFactFound({
     case "wrongPenalty":
       return scoring?.wrongPenalty === fact.value;
     case "scale":
-      return scoring?.scale?.min === fact.min && scoring.scale.max === fact.max;
+      return (
+        scoring?.scale?.min === fact.min &&
+        scoring.scale.max === fact.max &&
+        (fact.scores === undefined ||
+          isDeepStrictEqual(scoring.scale.table?.scores ?? null, fact.scores))
+      );
     case "finalShare":
     case "markingRow":
     case "scoredPart":
@@ -489,7 +605,7 @@ function drawsOn({
   const found = findTaskSubjects({ names: task.subjects ?? [], subjects: reading.subjects });
 
   if (fact.drawsOn === null) {
-    return found.length === 0;
+    return found.every((subject) => subject.questions === null);
   }
 
   const wanted = normalizeString(fact.drawsOn);
@@ -535,9 +651,42 @@ function hasSharedClock(reading: Reading): boolean {
   );
 }
 
+const CONDITION_FACT_KINDS = ["adaptive", "timeLimit", "tools"] as const;
+
+type ConditionFact = Extract<MockFact, { kind: (typeof CONDITION_FACT_KINDS)[number] }>;
+
+function isConditionFact(fact: MockFact): fact is ConditionFact {
+  return CONDITION_FACT_KINDS.some((kind) => kind === fact.kind);
+}
+
+/** The exam's conditions as a whole: its clock, what it allows and whether it adapts. */
+function isConditionFound({ fact, reading }: { fact: ConditionFact; reading: Reading }): boolean {
+  const sections = reading.mock?.sections ?? [];
+
+  switch (fact.kind) {
+    case "adaptive":
+      return reading.mock?.adaptive === fact.value;
+    case "tools":
+      return sections.some((section) =>
+        normalizeString(section.tools ?? "").includes(normalizeString(fact.mentions)),
+      );
+    case "timeLimit":
+      return (
+        reading.mock?.timeLimitMinutes === fact.minutes ||
+        sections.some((section) => section.minutes === fact.minutes)
+      );
+    default:
+      return false;
+  }
+}
+
 function isMockFactFound({ fact, reading }: { fact: MockFact; reading: Reading }): boolean {
   if (isScoringFact(fact)) {
     return isScoringFactFound({ fact, scoring: reading.mock?.scoring ?? null });
+  }
+
+  if (isConditionFact(fact)) {
+    return isConditionFound({ fact, reading });
   }
 
   const sections = reading.mock?.sections ?? [];
@@ -564,14 +713,12 @@ function isMockFactFound({ fact, reading }: { fact: MockFact; reading: Reading }
           .flatMap((section) => section.tasks ?? [])
           .reduce((total, task) => total + task.count, 0) === fact.count
       );
-    case "tools":
-      return sections.some((section) =>
-        normalizeString(section.tools ?? "").includes(normalizeString(fact.mentions)),
-      );
-    case "timeLimit":
-      return (
-        reading.mock?.timeLimitMinutes === fact.minutes ||
-        (reading.mock?.sections ?? []).some((section) => section.minutes === fact.minutes)
+    case "writtenTest":
+      return sections.some(
+        (section) =>
+          section.kind === "written" &&
+          normalizeString(section.name).includes(normalizeString(fact.name)) &&
+          (section.tasks ?? []).length >= fact.tasks,
       );
     default:
       return false;
@@ -586,6 +733,18 @@ const isCopiedLine = (topic: string) => COPIED_LINE.test(topic);
 const isTitleOf = ({ name, topic }: { name: string; topic: string }) =>
   normalizeString(toMaterialTopicName(topic)) === normalizeString(toMaterialTopicName(name));
 
+function hasQuestionCount({
+  fact,
+  reading,
+}: {
+  fact: Extract<ExpectedFact, { kind: "questionCount" }>;
+  reading: Reading;
+}): boolean {
+  return fact.in === "mock"
+    ? reading.mock?.totalQuestions === fact.value
+    : getQuestionTotals(reading).includes(fact.value);
+}
+
 function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }): boolean {
   if (isMockFact(fact)) {
     return isMockFactFound({ fact, reading });
@@ -597,22 +756,22 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
         (date) => date.date === fact.date && (!fact.dateKind || date.kind === fact.dateKind),
       );
     case "questionCount":
-      return fact.in === "mock"
-        ? reading.mock?.totalQuestions === fact.value
-        : getQuestionTotals(reading).includes(fact.value);
+      return hasQuestionCount({ fact, reading });
     case "subject":
       return reading.subjects.some(
         (subject) =>
           normalizeString(subject.name).includes(normalizeString(fact.name)) &&
-          (fact.questions === undefined || subject.questions === fact.questions),
+          (fact.questions === undefined || subject.questions === fact.questions) &&
+          isSatBy({ onlyFor: fact.onlyFor, subject }) &&
+          (!fact.compulsory || !subject.choiceGroup),
       );
     case "noSubject":
       return !reading.subjects.some(
         (subject) => normalizeString(subject.name) === normalizeString(fact.name),
       );
     case "topic":
-      return (fact.subject ? [findSubject({ name: fact.subject, reading })] : reading.subjects)
-        .flatMap((subject) => subject?.topics ?? [])
+      return findTopicSubjects({ fact, reading })
+        .flatMap((subject) => subject.topics)
         .some((topic) => normalizeString(topic) === normalizeString(fact.topic));
     case "shortTopics":
       return reading.subjects.every(
@@ -633,10 +792,16 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
       return reading.subjects.every((subject) => !subject.choiceGroup);
     case "groupedSubjects":
       return hasGroupedSubjects({ fact, reading });
+    case "domains":
+      return hasDomains({ fact, reading });
     case "format":
       return hasFormat({ fact, reading });
+    case "noFormat":
+      return reading.formats.every((format) => format.kind !== fact.format);
     case "testedLanguage":
       return reading.testedLanguage === fact.language;
+    case "oneDatePerCandidate":
+      return reading.oneDatePerCandidate === fact.value;
     default:
       return false;
   }
@@ -644,13 +809,24 @@ function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }
 
 function fromExtraction(output: ExtractionEvalOutput): Reading {
   const shares = getFormatShares(
-    output.formats.map((format) => ({ count: format.count ?? null, kind: format.kind })),
+    output.formats.map((format) => ({
+      count: format.count ?? null,
+      kind: format.kind,
+      sections: format.sections,
+    })),
   );
 
   return {
     ...output,
+    choiceGroups: output.choiceGroups.map((group) => ({
+      ...group,
+      fixedPicks: (group.fixedPicks ?? []).map((pick) => pick.options),
+    })),
     formats: output.formats.map((format, index) => ({ ...format, share: shares[index] })),
+    oneDatePerCandidate: output.edition.oneDatePerCandidate,
     questionCount: output.edition.questionCount,
+    // Where the share read finds a part's domains is decided on the checked reading.
+    shareSubjects: listShareSubjects(output.kept),
     testedLanguage: output.testedLanguage?.language ?? null,
   };
 }
@@ -661,7 +837,9 @@ function fromKept({ kept }: ExtractionEvalOutput): Reading {
     dates: kept.edition.dates,
     formats: kept.structure.formats,
     mock: kept.structure.mock,
+    oneDatePerCandidate: kept.edition.oneDatePerCandidate ?? false,
     questionCount: kept.edition.questionCount,
+    shareSubjects: listShareSubjects(kept),
     subjects: kept.structure.subjects,
     testedLanguage: kept.structure.testedLanguage?.language ?? null,
   };

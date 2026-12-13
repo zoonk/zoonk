@@ -1,5 +1,5 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { listWrittenTasks } from "../../library/exams/written-tasks";
+import { getPaperName, listWrittenTasks } from "../../library/exams/written-tasks";
 import { namesMatch } from "../_utils/name-match";
 import { type WrittenProjection } from "./written-points-contract";
 
@@ -51,6 +51,41 @@ export function writtenStanding({
   return range.high < threshold - POINTS_TOLERANCE ? "below" : "overlaps";
 }
 
+/** The name a list of the notice's scoring matches a written part by: its own, or its paper's. */
+export function getScoringName({
+  names,
+  part,
+  structure,
+}: {
+  names: readonly string[];
+  part: string;
+  structure: ExamStructure | null;
+}): string {
+  return names.some((name) => namesMatch(name, part)) ? part : getPaperName({ part, structure });
+}
+
+export function listScoringNames({ mock }: ExamStructure) {
+  return {
+    parts: (mock?.scoring.parts ?? []).map(({ name }) => name),
+    shares: (mock?.scoring.finalShares ?? []).flatMap(({ parts }) => parts),
+  };
+}
+
+export function nameForScoring<Named extends { name: string }>({
+  names,
+  parts,
+  structure,
+}: {
+  names: readonly string[];
+  parts: readonly Named[];
+  structure: ExamStructure;
+}): Named[] {
+  return parts.map((part) => ({
+    ...part,
+    name: getScoringName({ names, part: part.name, structure }),
+  }));
+}
+
 export function scoreWrittenParts({
   rangeForTask,
   structure,
@@ -61,9 +96,11 @@ export function scoreWrittenParts({
   tasks?: readonly WrittenTask[];
 }): Part[] {
   const partRules = structure?.mock?.scoring.parts ?? [];
+  const names = partRules.map((rule) => rule.name);
 
   return [...Map.groupBy(tasks, (task) => task.section)].map(([name, own]) => {
-    const rule = partRules.find((part) => namesMatch(part.name, name));
+    const scoringName = getScoringName({ names, part: name, structure });
+    const rule = partRules.find((part) => namesMatch(part.name, scoringName));
 
     const scored = own.map((task) => ({
       key: task.key,

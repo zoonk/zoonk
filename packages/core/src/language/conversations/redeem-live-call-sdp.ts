@@ -41,7 +41,9 @@ export type RedeemLiveCallSdpResult =
         | "connectionUsed"
         | "previousConnectionClosing"
         | "retryable";
-    };
+    }
+  /** `error` carries the failure it holds, for the route to report. */
+  | { error: Error; status: "retryable" };
 
 type Refusal = Exclude<RedeemLiveCallSdpResult, { status: "ready" }>;
 
@@ -266,7 +268,7 @@ export async function redeemLiveCallSdp({
       refused: created.error instanceof LiveCallCreationRefusedError,
     });
 
-    return { status: "retryable" };
+    return { error: created.error, status: "retryable" };
   }
 
   const { sessionId } = created.data;

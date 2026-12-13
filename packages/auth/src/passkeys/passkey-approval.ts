@@ -70,6 +70,7 @@ export async function verifyPasskeyApproval({
     return false;
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- An assertion that fails verification is a refused approval, not a failure.
   const { data: verification } = await safeAsync(() =>
     verifyAuthenticationResponse({
       credential: {

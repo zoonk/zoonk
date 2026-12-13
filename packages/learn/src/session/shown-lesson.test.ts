@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getShownLesson } from "./shown-lesson";
 
-const asked = { generationId: "run-asked-for", lesson: "notStarted", runStopped: false } as const;
+const asked = { generationId: "run-asked-for", lesson: "notStarted", runEnded: false } as const;
 
 describe(getShownLesson, () => {
   it("shows a lesson the learner asked for as failed once readiness says its writing failed", () => {
@@ -25,10 +25,10 @@ describe(getShownLesson, () => {
     expect(getShownLesson({ ...asked, generationId: null, read }).lesson).toBe("notStarted");
   });
 
-  it("shows the asked-for lesson as failed once its run stops", () => {
+  it("shows the asked-for lesson as failed once its run ends, even one that says it finished, without writing it", () => {
     const read = { generationId: null, setAside: false, status: "notStarted" } as const;
 
-    expect(getShownLesson({ ...asked, read, runStopped: true }).lesson).toBe("failed");
+    expect(getShownLesson({ ...asked, read, runEnded: true }).lesson).toBe("failed");
   });
 
   it("follows the run readiness confirms is writing", () => {

@@ -1,1 +1,3 @@
-{"expectedSentence":"How much is the rent?","heard":"How much is the hent?","learnerLanguage":"pt","targetLanguage":"en","words":[{"expected":"rent?","heard":"hent","respelling":"RÉNT"}]}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3587679ed2a8ac007df352f9a96b11abc35ff50b2a0d6412e809f9e07a6057a9
+size 188

@@ -2,13 +2,37 @@ import "server-only";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { loadDoneUnitIds } from "../../language/units/can-do-events";
 import { readReadingScripts } from "../../learner/facts/reading-scripts";
-import { loadAlphabetIntro } from "../../library/language/alphabet/alphabet-intro";
+import {
+  type AlphabetIntro,
+  loadAlphabetIntro,
+} from "../../library/language/alphabet/alphabet-intro";
 import { loadLanguageGoalContext } from "./_utils/language-goal-context";
+import { type LanguageViewGoal, resolveLanguageViewGoal } from "./_utils/language-view-goal";
 import { type LanguageUnitsView } from "./language-view-contract";
 
 export type LanguageUnitsViewResult =
   | { status: "noGoal" | "notFound" | "notLanguage" | "unauthorized" }
   | { status: "ready"; units: LanguageUnitsView };
+
+async function loadLanguageAlphabet({ goal, userId }: LanguageViewGoal) {
+  return loadAlphabetIntro({ goal, scripts: await readReadingScripts(userId), userId });
+}
+
+/** The Plan links to the alphabet without reading the language units. */
+export async function getLanguageAlphabet(): Promise<AlphabetIntro | null> {
+  "use cache: private";
+
+  const loaded = await resolveLanguageViewGoal();
+
+  if (loaded.status !== "ready") {
+    return null;
+  }
+
+  const { goal, userId } = loaded.context;
+  const alphabet = await loadLanguageAlphabet(loaded.context);
+
+  return inLearnerScript(alphabet, { language: goal.targetLanguage, userId });
+}
 
 /** Requires an owned language goal; units follow teaching order and non-Latin alphabet practice comes first. */
 export async function getLanguageUnitsView(
@@ -26,7 +50,7 @@ export async function getLanguageUnitsView(
 
   const [doneIds, alphabet] = await Promise.all([
     loadDoneUnitIds({ units, userId }),
-    readReadingScripts(userId).then((scripts) => loadAlphabetIntro({ goal, scripts, userId })),
+    loadLanguageAlphabet(loaded.context),
   ]);
 
   const result: LanguageUnitsViewResult = {

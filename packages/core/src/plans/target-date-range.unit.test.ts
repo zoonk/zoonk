@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { assertTargetDates, getTargetDateBounds, isInputRangeError } from "./target-date-range";
+import { getTargetDateBounds } from "./target-date-bounds";
+import { assertTargetDates, isInputRangeError } from "./target-date-range";
 
 const TODAY = "2026-10-14";
 

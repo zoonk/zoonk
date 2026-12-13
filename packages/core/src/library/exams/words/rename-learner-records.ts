@@ -5,7 +5,6 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { toKey } from "../../../view-models/syllabus/_utils/syllabus-subjects";
 import { renameNamedValues } from "./rename-named-values";
-import { renameJoined } from "./rename-stored-names";
 
 type Names = ReadonlyMap<string, string>;
 type Input = { examBlueprintId: string; language: string; names: Names };
@@ -15,7 +14,6 @@ const storedJson = z.record(z.string(), z.json());
 /** Subjects the learner said they know, the focus test's areas and its suggested focus. */
 const GOAL_DETAIL_KEYS = new Set(["areas", "focus", "knownSubjects", "name", "shortName"]);
 const OFFER_KEYS = new Set(["subject", "subjects"]);
-const BLOCK_KEYS = new Set(["areas"]);
 
 /** A requested paper is keyed by its kind, day and subject, as `mockPaperKey` writes it. */
 function renamePaperKey(key: unknown, names: Names): unknown {
@@ -80,24 +78,30 @@ async function renameSubjectQuestions(tx: TransactionClient, goalIds: string[], 
 
   const threads = await tx.lessonQuestionThread.findMany({
     select: { id: true, subjectGoalId: true, subjectKey: true, userId: true },
-    where: { subjectGoalId: { in: goalIds }, subjectKey: { in: [...keys.keys()] } },
+    where: {
+      subjectGoalId: { in: goalIds },
+      subjectKey: { in: [...new Set([...keys.keys(), ...keys.values()])] },
+    },
   });
+
+  const threadKey = (thread: (typeof threads)[number], subjectKey: string | null) =>
+    JSON.stringify([thread.subjectGoalId, thread.userId, subjectKey]);
+
+  const taken = new Set(threads.map((thread) => threadKey(thread, thread.subjectKey)));
 
   for (const thread of threads) {
     const subjectKey = thread.subjectKey ? keys.get(thread.subjectKey) : undefined;
 
-    if (subjectKey && subjectKey !== thread.subjectKey) {
-      // A thread already under the new key keeps it; the old one stays reachable by its own key.
-      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      const taken = await tx.lessonQuestionThread.findFirst({
-        select: { id: true },
-        where: { subjectGoalId: thread.subjectGoalId, subjectKey, userId: thread.userId },
-      });
-
-      if (!taken) {
-        // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-        await tx.lessonQuestionThread.update({ data: { subjectKey }, where: { id: thread.id } });
-      }
+    // A thread already under the new key keeps it; the old one stays reachable by its own key.
+    if (
+      subjectKey &&
+      subjectKey !== thread.subjectKey &&
+      !taken.has(threadKey(thread, subjectKey))
+    ) {
+      // oxlint-disable-next-line no-await-in-loop -- Each thread gets its own key, in turn on the transaction's one connection.
+      await tx.lessonQuestionThread.update({ data: { subjectKey }, where: { id: thread.id } });
+      taken.delete(threadKey(thread, thread.subjectKey));
+      taken.add(threadKey(thread, subjectKey));
     }
   }
 
@@ -145,31 +149,6 @@ async function renameCourseAreas(
   );
 }
 
-/** Today's blocks not yet done keep the areas and titles they were built with. */
-async function renamePendingBlocks(tx: TransactionClient, goalIds: string[], names: Names) {
-  const blocks = await tx.studySessionBlock.findMany({
-    select: { id: true, payload: true },
-    where: { session: { goalId: { in: goalIds } }, status: "pending" },
-  });
-
-  for (const block of blocks) {
-    const named = renameNamedValues(block.payload, names, BLOCK_KEYS);
-
-    const payload =
-      isJsonObject(named) && "title" in named
-        ? { ...named, title: renameJoined(named.title, names) }
-        : named;
-
-    if (!isDeepStrictEqual(payload, block.payload)) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.studySessionBlock.update({
-        data: { payload: storedJson.parse(payload) },
-        where: { id: block.id },
-      });
-    }
-  }
-}
-
 /**
  * What a learner's goal, questions, course and day stored under the exam's names, renamed with
  * them so a lookup by name still finds it and no old wording stays on screen.
@@ -179,5 +158,4 @@ export async function renameLearnerRecords(tx: TransactionClient, input: Input):
 
   await renameSubjectQuestions(tx, goalIds, input.names);
   await renameCourseAreas(tx, input);
-  await renamePendingBlocks(tx, goalIds, input.names);
 }

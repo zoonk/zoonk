@@ -5,9 +5,8 @@ import {
   type CourseDetailsParams,
   generateCourseDetails,
 } from "@zoonk/ai/tasks/courses/course-details";
-import { readCriteria } from "../plain-language-criterion";
 import {
-  COURSE_DETAILS_SCORE_CATEGORIES,
+  COURSE_DETAILS_CRITERIA,
   type CourseDetailsExpected,
   checkCourseDetailsOutput,
   scoreCourseDetails,
@@ -20,7 +19,7 @@ export const courseDetailsTask: Task<
   CourseDetailsExpected
 > = {
   codeChecks: checkCourseDetailsOutput,
-  criteria: readCriteria(COURSE_DETAILS_SCORE_CATEGORIES),
+  criteria: COURSE_DETAILS_CRITERIA,
   description:
     "Write a shared course's public page from its outline: description, landing copy (the promise, audience and outcomes) and 1 or 2 catalog categories",
   generate: (input) => generateCourseDetails({ ...input, country: input.country ?? null }),

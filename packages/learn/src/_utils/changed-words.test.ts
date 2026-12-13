@@ -2,24 +2,70 @@ import { describe, expect, it } from "vitest";
 import { getChangedWords } from "./changed-words";
 
 describe(getChangedWords, () => {
-  it("marks the words between what the sentences share at each end", () => {
-    expect(
-      getChangedWords({
-        answer: "I live here since 2020.",
-        correct: "I've lived here since 2020.",
-      }),
-    ).toStrictEqual({
-      answer: { after: "here since 2020.", before: "", changed: "I live " },
-      correct: { after: "here since 2020.", before: "", changed: "I've lived " },
-    });
-  });
-
-  it("keeps a shared start and end around a one-word change", () => {
-    expect(
-      getChangedWords({ answer: "Eu comi dois pão", correct: "Eu comi dois pães" }),
-    ).toStrictEqual({
-      answer: { after: "", before: "Eu comi dois ", changed: "pão" },
-      correct: { after: "", before: "Eu comi dois ", changed: "pães" },
-    });
+  it.each([
+    {
+      answer: "I live here",
+      case: "a swapped word on both sides",
+      correct: "I've lived here",
+      expected: {
+        answer: [
+          { changed: true, text: "I live" },
+          { changed: false, text: " here" },
+        ],
+        correct: [
+          { changed: true, text: "I've lived" },
+          { changed: false, text: " here" },
+        ],
+      },
+    },
+    {
+      answer: "Ich anrufe dich morgen",
+      case: "only the words a reorder moved",
+      correct: "Ich rufe dich morgen an",
+      expected: {
+        answer: [
+          { changed: false, text: "Ich " },
+          { changed: true, text: "anrufe" },
+          { changed: false, text: " dich morgen" },
+        ],
+        correct: [
+          { changed: false, text: "Ich " },
+          { changed: true, text: "rufe" },
+          { changed: false, text: " dich morgen " },
+          { changed: true, text: "an" },
+        ],
+      },
+    },
+    {
+      answer: "Could you to help me?",
+      case: "an added word on its side alone",
+      correct: "Could you help me?",
+      expected: {
+        answer: [
+          { changed: false, text: "Could you " },
+          { changed: true, text: "to" },
+          { changed: false, text: " help me?" },
+        ],
+        correct: [{ changed: false, text: "Could you help me?" }],
+      },
+    },
+    {
+      answer: "我吃饭了",
+      case: "by character when neither sentence has a space",
+      correct: "我吃了饭",
+      expected: {
+        answer: [
+          { changed: false, text: "我吃饭" },
+          { changed: true, text: "了" },
+        ],
+        correct: [
+          { changed: false, text: "我吃" },
+          { changed: true, text: "了" },
+          { changed: false, text: "饭" },
+        ],
+      },
+    },
+  ])("marks $case", ({ answer, correct, expected }) => {
+    expect(getChangedWords({ answer, correct })).toStrictEqual(expected);
   });
 });

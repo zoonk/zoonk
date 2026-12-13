@@ -1,7 +1,7 @@
 import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import {
   getCourseCacheTag,
   getLibraryChapterCacheTag,
@@ -65,6 +65,7 @@ function toChapterRoute(
 
 async function getCachedChapterHomeRoute(chapterId: string) {
   "use cache";
+  cacheLife("catalog");
   cacheTag(getLibraryChapterCacheTag(chapterId));
 
   const chapter = await prisma.chapter.findUnique({
@@ -81,6 +82,7 @@ async function getCachedChapterHomeRoute(chapterId: string) {
 
 async function getCachedLessonHomeRoute(lessonId: string) {
   "use cache";
+  cacheLife("catalog");
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
   const lesson = await prisma.lesson.findUnique({

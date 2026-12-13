@@ -103,6 +103,12 @@ const TASK_RESULT = {
 
 type RecordedSearch = Awaited<ReturnType<typeof findOfficialSources>>["data"];
 
+async function answerPdf() {
+  return new PageResponse(new TextEncoder().encode("%PDF-1.7"), {
+    headers: { "content-type": "application/pdf" },
+  });
+}
+
 function requestedUrl(input: Parameters<typeof fetch>[0]): string {
   if (typeof input === "string") {
     return input;
@@ -1028,12 +1034,8 @@ describe(researchWorkflow, () => {
     });
 
     vi.mocked(fetch)
-      .mockImplementationOnce(
-        async () =>
-          new PageResponse(new TextEncoder().encode("%PDF-1.7"), {
-            headers: { "content-type": "application/pdf" },
-          }),
-      )
+      .mockImplementationOnce(answerPdf)
+      .mockImplementationOnce(answerPdf)
       .mockImplementation(async () => new PageResponse("Busy", { status: 503 }));
 
     await extractBlueprint({
@@ -1715,6 +1717,23 @@ describe(researchWorkflow, () => {
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       examBlueprintId: null,
       researchUploadReason: "classMaterial",
+    });
+  });
+
+  it("asks the learner for the notice when its reading keeps failing, instead of leaving their plan without it", async () => {
+    const { goal } = await examGoal();
+    await replayTcdfResearch();
+
+    vi.mocked(extractExamBlueprint).mockRejectedValue(new Error("Fetching the notice failed"));
+    vi.mocked(extractQuestionFormats).mockResolvedValue({ ...TASK_RESULT, data: [] });
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
+      reason: "unverified",
+      status: "needsUpload",
+    });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      researchUploadReason: "unverified",
     });
   });
 

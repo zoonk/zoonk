@@ -7,13 +7,14 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { streamTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { choiceGroupSchema } from "./blueprint-choice-schema";
 import { readFollowUps } from "./blueprint-follow-ups";
 import { pointsScoringShape } from "./blueprint-points-schema";
 import { type ReadGrading, writtenTaskSchema } from "./blueprint-written-schema";
 import { cited, citedMany } from "./cited-passages";
 import readingAgainPrompt from "./extract-exam-blueprint-reading-again.prompt.md";
 import systemPrompt from "./extract-exam-blueprint.prompt.md";
-import { applyQuestionFormats, questionFormatSchema } from "./extract-question-formats";
+import { type QuestionFormat } from "./extract-question-formats";
 import { getReadingReasoning } from "./reading-reasoning";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 import { type SubjectTopics, isTopicsCorrection, withEmptyTopics } from "./subject-topics";
@@ -41,19 +42,6 @@ const READING_TIMEOUT = { chunkMs: 60_000, firstChunkMs: 150_000 };
  */
 const CONTENT_FILTER = "content-filter";
 
-/**
- * `fromPercent` only where the notice publishes a linear conversion from the share of right
- * answers; null when it states no scale.
- */
-const scaleSchema = z.object({
-  fromPercent: z.object({ base: z.number(), perPercent: z.number() }).nullable(),
-  max: z.number(),
-  min: z.number(),
-  name: z.string().nullable(),
-  passScore: z.number().nullable(),
-  step: z.number().nullable(),
-});
-
 const navigationSchema = z.object({
   answerChanges: z.number().int().nullable(),
   forwardOnly: z.boolean(),
@@ -63,7 +51,7 @@ const navigationSchema = z.object({
 
 const extractionSchema = z.object({
   /** Empty when candidates take one option of every choice. */
-  choiceGroups: z.array(z.object({ ...citedMany, name: z.string(), take: z.number().int() })),
+  choiceGroups: z.array(choiceGroupSchema),
   dates: z.array(
     z.object({
       ...cited,
@@ -75,11 +63,11 @@ const extractionSchema = z.object({
   ),
   edition: z.object({
     ...citedMany,
+    oneDatePerCandidate: z.boolean(),
     questionCount: z.number().int().nullable(),
     timeZone: z.string().nullable(),
     year: z.number().int().nullable(),
   }),
-  formats: z.array(questionFormatSchema),
   mock: z
     .object({
       ...citedMany,
@@ -91,7 +79,6 @@ const extractionSchema = z.object({
         method: z.enum(["raw", "wrongCancelsRight", "itemResponseTheory", "scaled", "other"]),
         /** The result depends on the other candidates (a percentile, a standardized score). */
         relative: z.boolean(),
-        scale: scaleSchema.nullable(),
         /** For `wrongCancelsRight` (0.25 for +4 and -1); null when the notice gives no numbers. */
         wrongPenalty: z.number().nullable(),
       }),
@@ -102,6 +89,8 @@ const extractionSchema = z.object({
           day: z.number().int().nullable(),
           kind: z.enum(["objective", "written", "listening", "speaking", "practical"]),
           minutes: z.number().int().nullable(),
+          /** Equal, separately timed modules the documents split the section into; code stores each one. */
+          modules: z.number().int().nullable(),
           name: z.string(),
           navigation: navigationSchema.nullable(),
           questions: z.number().int().nullable(),
@@ -135,6 +124,8 @@ const extractionSchema = z.object({
       choiceGroup: z.string().nullable(),
       group: z.string().nullable(),
       name: z.string(),
+      /** The options of a choice whose candidates alone sit it (a specialty's own general part); else empty. */
+      onlyFor: z.array(z.string()),
       /** The other parts that test it too, when the notice tests it in more than one; else empty. */
       otherGroups: z.array(z.string()),
       /** The subject whose question count includes this one's. */
@@ -161,19 +152,27 @@ const extractionSchema = z.object({
 
 type Reading = z.infer<typeof extractionSchema>;
 
-/** The reading's subjects with the topics each one's own read copied (`readSubjectTopics`). */
+/**
+ * The reading's subjects with the topics each one's own read copied (`readSubjectTopics`), and the
+ * formats their own read found (`extractQuestionFormats`).
+ */
 type Extraction = Omit<Reading, "subjects"> & {
+  formats: QuestionFormat[];
   subjects: (Reading["subjects"][number] & SubjectTopics)[];
 };
 
 type Mock = NonNullable<Extraction["mock"]>;
+type Scale = NonNullable<Mock["scoring"]["scale"]>;
 type Section = Mock["sections"][number];
 type Task = Section["tasks"][number];
 type WrittenFields = "handwritten" | "lines" | "officialIdentifier" | "points";
 
 export type BlueprintExtraction = Omit<Extraction, "mock"> & {
   mock:
-    | (Omit<Mock, "sections"> & {
+    | (Omit<Mock, "scoring" | "sections"> & {
+        scoring: Omit<Mock["scoring"], "scale"> & {
+          scale: (Omit<Scale, "table"> & { table?: Scale["table"] }) | null;
+        };
         sections: (Omit<Section, "session" | "tasks"> & {
           session?: Section["session"];
           tasks: (Omit<Task, WrittenFields> &
@@ -211,9 +210,8 @@ export type ExtractExamBlueprintParams = {
 
 /**
  * Never fills a gap from the model's own knowledge. Each subject's topics are read on their own after
- * the reading, which lists the subjects. The question formats are too, tied to the parts it found,
- * and lead the reading's; so are the subjects each written task is on. A read failing leaves the
- * reading as it is.
+ * the reading, which lists the subjects. The question formats are too, tied to the parts it found;
+ * so are the subjects each written task is on (`readFollowUps` says which failures fail it).
  */
 export async function extractExamBlueprint(
   params: ExtractExamBlueprintParams,
@@ -221,13 +219,11 @@ export async function extractExamBlueprint(
   Omit<Awaited<ReturnType<typeof readBlueprint>>, "data"> & { data: BlueprintExtraction }
 > {
   const reading = await readWithFallback(params);
-  // The written tests the formats add as subjects get their topics read too, as in the API's steps.
-  const extraction = withWrittenTestSubjects(withEmptyTopics(reading.data));
+  // The written tests the mock adds as subjects get their topics read too, as in the API's steps.
+  const extraction = withWrittenTestSubjects(withEmptyTopics({ ...reading.data, formats: [] }));
 
   const data =
-    params.readFollowUps === false
-      ? applyQuestionFormats({ extraction, found: [] })
-      : await readFollowUps({ extraction, params });
+    params.readFollowUps === false ? extraction : await readFollowUps({ extraction, params });
 
   return { ...reading, data };
 }
@@ -290,7 +286,7 @@ function describeCorrection(correction: ReadingCorrection): string {
     return describeWholeExamSubjects(correction);
   }
 
-  return `- The subjects' questions add up to ${correction.sum}, but the exam has ${correction.total}.`;
+  return `- The subjects' questions add up to ${correction.sum}, but the exam has ${correction.total}. When candidates of different options sit different subjects outside their own test, each subject not every candidate sits lists its options in \`onlyFor\`.`;
 }
 
 function getInstructions(corrections: readonly ReadingCorrection[]): string {

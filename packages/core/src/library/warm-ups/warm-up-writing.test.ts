@@ -325,7 +325,7 @@ describe("shared warm-up writing", () => {
     const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
     const claim = await claimWarmUp(request);
 
-    // A paper repair or a new main course clears the link and owes a deck for the new scope.
+    // A new main course clears the link and owes a deck for the new scope.
     await prisma.goal.update({ data: { warmUpId: null }, where: { id: request.goalId } });
 
     await expect(writeDeck({ ...request, claim })).resolves.toBeTruthy();

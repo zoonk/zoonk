@@ -76,33 +76,28 @@ describe(writeLessonActivities, () => {
     vi.mocked(generateText).mockResolvedValueOnce(
       createGenerateTextResult({
         screens: [
-          { content: "{}", kind: "activity", screen: 2, template: "categorize" },
-          { content: "{}", kind: "activity", screen: 1, template: "codeRunner" },
+          { content: "{}", screen: 2 },
+          { content: "{}", screen: 1 },
         ],
       }),
     );
 
-    const { data, systemPrompt, userPrompt } = await write();
+    const { data, systemPrompt } = await write();
 
     expect(data).toStrictEqual([
       { index: 1, screen: { content: "{}", kind: "activity", template: "codeRunner" } },
     ]);
 
-    expect(systemPrompt).not.toMatch(/\{\{[A-Z_#/]/u);
-    expect(userPrompt).toContain("2. activity, written as: activity");
-    expect(userPrompt).toContain("SCREENS_TO_WRITE: 2");
-    expect(userPrompt).not.toContain("EARLIER_TRY");
+    expect(systemPrompt).not.toContain("`template`");
   });
 
   it("tells a second try what held the first one back", async () => {
     vi.mocked(generateText).mockResolvedValueOnce(createGenerateTextResult({ screens: [] }));
 
-    const { data, userPrompt } = await write([
+    const { data } = await write([
       { problem: "The solution prints 3.", screen: 1, source: "check" },
     ]);
 
     expect(data).toStrictEqual([]);
-    expect(userPrompt).toContain("EARLIER_TRY:");
-    expect(userPrompt).toContain("- Screen 2 (automatic check): The solution prints 3.");
   });
 });

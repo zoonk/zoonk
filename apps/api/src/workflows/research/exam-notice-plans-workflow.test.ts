@@ -38,7 +38,6 @@ describe(examNoticePlansWorkflow, () => {
     ]);
 
     const goal = await goalFixture({
-      dailyMinutes: 60,
       examBlueprintId: blueprint.id,
       kind: "exam",
       targetDate: new Date(Date.now() + 30 * MS_PER_DAY),
@@ -97,7 +96,10 @@ describe(examNoticePlansWorkflow, () => {
 
     expect(updated.graph).toMatchObject({ skills });
     expect(reused.graph).toMatchObject({ skills });
-    expect(changes).toMatchObject([{ payload: { effect: { noticeRemoved: ["Strategy"] } } }]);
+
+    expect(changes).toMatchObject([
+      { payload: { pathEffect: { topics: expect.arrayContaining(["Strategy"]) } } },
+    ]);
 
     const extraSkills = [extra];
 
@@ -111,11 +113,5 @@ describe(examNoticePlansWorkflow, () => {
     const offered = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     expect(offered.graph).toMatchObject({ extraSkills, skills });
-
-    expect(offered.summary).toMatchObject({
-      advice: {
-        extraOffer: { lessons: 1, operations: [{ kind: "setExtras", skillIds: [outside.id] }] },
-      },
-    });
   });
 });

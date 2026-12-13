@@ -1,13 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "pt-regra-de-tres-intermediate",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 10,
-  "problems": [
-    "Screen 2: The plan shows a picture on this screen, but it shows none. Add it with the brief's data."
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 11
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:abc03cabb5847cc1667aed25c1079620fac71b3ae59860c4961f22e655d2e65c
+size 308

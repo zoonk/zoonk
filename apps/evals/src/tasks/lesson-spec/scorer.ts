@@ -10,7 +10,6 @@ import {
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { getSecondTakeIssues } from "@zoonk/ai/tasks/lesson-spec/second-take-rules";
 import { isJsonObject } from "@zoonk/utils/json";
-import { LESSON_SPEC_SCORE_CATEGORIES } from "./score-categories";
 import { type LessonSpecExpected } from "./visual-test-cases";
 
 function isLessonSpec(value: unknown): value is LessonSpec {
@@ -220,10 +219,10 @@ function checkLessonSpecs({
 export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ output, testCase }) =>
   checkLessonSpecs({ expected: testCase.expected, output });
 
-export const scoreLessonSpec: TaskScorer<LessonSpecExpected> = ({ output, testCase }) =>
+export const scoreLessonSpec: TaskScorer<LessonSpecExpected> = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkLessonSpecOutput({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: LESSON_SPEC_SCORE_CATEGORIES,
     testCase,
   });

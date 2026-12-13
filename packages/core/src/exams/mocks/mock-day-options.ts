@@ -1,4 +1,5 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { getSectionName } from "../../library/exams/written-tasks";
 import { listAreaSections } from "./exam-parts";
 import { type MockOptionView } from "./mock-contract";
 import { estimateMockMinutes } from "./mock-estimate";
@@ -39,13 +40,18 @@ function getDayAreas({
   structure: ExamStructure | null;
 }): string[] {
   const objective = getDayObjectiveSections({ day, structure });
+
+  if (objective.length === 0 && structure?.mock?.sections.length) {
+    return [];
+  }
+
   const named = objective.map((section) => section.name).filter((name) => name.trim().length > 0);
 
   const isOnDay = (subject: Subject) =>
     listAreaSections({ area: subject.name, structure }).some((name) => named.includes(name));
 
   const asked =
-    getMockDays(structure).length > 1 && (named.length > 0 || objective.length === 0)
+    getMockDays(structure).length > 1 && named.length > 0
       ? subjects.filter((subject) => isOnDay(subject))
       : subjects;
 
@@ -89,11 +95,16 @@ function listOptionSections({
       kind: "written" as const,
       minutes: part.minutes,
       name: part.name,
-      questions: countPartEssays(part),
+      questions: sections.some(
+        (source) =>
+          source.kind === "written" && getSectionName(source) === part.name && source.tasks?.length,
+      )
+        ? countPartEssays(part)
+        : null,
       session: part.tasks[0]?.session ?? null,
     }));
 
-  const order = new Map(sections.map((section, index) => [section.name, index]));
+  const order = new Map(sections.map((section, index) => [getSectionName(section), index]));
 
   const covered = [...running, ...written].toSorted(
     (a, b) => (order.get(a.name) ?? sections.length) - (order.get(b.name) ?? sections.length),
@@ -102,9 +113,8 @@ function listOptionSections({
   return covered.length > 0 ? covered : undefined;
 }
 
-function toDayOption({
+export function getFullDayOption({
   day,
-  kind,
   listening,
   pace,
   speaking,
@@ -114,7 +124,6 @@ function toDayOption({
   unpicked,
 }: {
   day: number | null;
-  kind: "full" | "half";
   listening: ReadonlySet<string>;
   pace: number | null;
   speaking: boolean;
@@ -126,7 +135,7 @@ function toDayOption({
   const outline = outlineMock({
     day,
     essays: outlineWrittenPrompts({ day, structure }),
-    fullLength: kind === "full",
+    fullLength: true,
     listening,
     speaking,
     structure,
@@ -137,6 +146,7 @@ function toDayOption({
   );
 
   const asked = outline.written.filter((part) => part.asked).map((part) => part.name);
+  const kind = "full" as const;
   const choices = listLeftOutChoices({ day, kind, unpicked });
   const leftOut = listMockLeftOut({ asked, choices, day, kind, running, structure, typed });
   const questions = outline.sections.reduce((sum, section) => sum + section.questions, 0);
@@ -156,11 +166,20 @@ function toDayOption({
     kind,
     leftOut,
     minutes: outline.minutes,
-    objectiveOnly: kind === "half",
+    objectiveOnly: false,
     questions,
     sections: listOptionSections({ outline, structure }),
     written: asked,
   };
+}
+
+export function isWrittenDay(option: MockOption): boolean {
+  return (
+    option.kind === "full" &&
+    option.questions === 0 &&
+    option.written.length > 0 &&
+    !option.sections?.some(({ kind }) => kind === "speaking")
+  );
 }
 
 export function listDayOptions({
@@ -171,15 +190,16 @@ export function listDayOptions({
   subjects,
   typed,
   unpicked,
-}: Omit<Parameters<typeof toDayOption>[0], "day" | "kind">): MockOption[] {
+}: Omit<Parameters<typeof getFullDayOption>[0], "day">): MockOption[] {
   const days = getMockDays(structure);
   const shared = { listening, pace, speaking, structure, subjects, typed, unpicked };
 
-  const full = days.flatMap<MockOption>((day) => {
-    const both = toDayOption({ ...shared, day, kind: "full" });
+  // A day's whole sitting is the only length a mock has: no paper is cut in half.
+  return days.flatMap<MockOption>((day) => {
+    const both = getFullDayOption({ ...shared, day });
     const parts = getDayWrittenParts({ day, structure });
 
-    if (parts.length === 0) {
+    if (parts.length === 0 || isWrittenDay(both)) {
       return [both];
     }
 
@@ -229,10 +249,9 @@ export function listDayOptions({
       return [both, written];
     }
 
-    const objective = toDayOption({
+    const objective = getFullDayOption({
       ...shared,
       day,
-      kind: "full",
       listening: new Set(),
       speaking: false,
       structure: onlyObjectiveStructure(structure),
@@ -240,8 +259,4 @@ export function listDayOptions({
 
     return [{ ...objective, kind: "objective", objectiveOnly: true }, written, both];
   });
-
-  const halves = days.map((day) => toDayOption({ ...shared, day, kind: "half" }));
-
-  return [...full, ...halves];
 }

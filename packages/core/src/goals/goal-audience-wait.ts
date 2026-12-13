@@ -3,7 +3,7 @@ import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { isMemoryEnabled } from "../memory/_utils/memory-access";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import {
   findAudienceGoal,
   hasAudienceQuestions,

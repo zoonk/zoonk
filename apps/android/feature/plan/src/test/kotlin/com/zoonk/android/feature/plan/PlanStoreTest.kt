@@ -95,13 +95,13 @@ class PlanStoreTest {
 
             next.load()
             next.load()
-            assertEquals(1, api.studyNextReads)
+            assertEquals(1, api.endReads)
 
             store.continueAtNextLevel(goalId)
             next.load()
 
             assertEquals(1, api.continued)
-            assertEquals(2, api.studyNextReads)
+            assertEquals(2, api.endReads)
         }
 
     @Test

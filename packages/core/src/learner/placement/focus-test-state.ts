@@ -27,9 +27,8 @@ const summarySchema = z.object({
   inputsKey: z.string().nullable().default(null),
   /** The questions a start would open with no sitting open; null when nothing can be asked. */
   offerQuestions: z.int().min(1).nullable(),
-  paceMs: z.number().positive(),
   quick: z.int().min(0),
-  /** The subjects a short plan should focus, the most needed first; empty without a date. */
+  /** The subjects the plan should focus, the most needed first. */
   suggested: z.array(suggestedSubjectSchema),
   total: z.int().min(0),
   /** Subjects quick questions can check that have no test answer yet. */
@@ -43,9 +42,7 @@ const recordSchema = z.object({
    * plan stops following it; Undo restores its prior ownership.
    */
   focus: z.array(z.string()).nullable().default(null),
-  pausedAt: z.iso.datetime().nullable().default(null),
   sitting: sittingSchema.nullable().default(null),
-  skippedOn: z.iso.date().nullable().default(null),
   startedAt: z.iso.datetime().nullable().default(null),
   /** What the plan's row, Today and the time question show, kept so they never load the answers. */
   summary: summarySchema.nullable().default(null),

@@ -1,10 +1,7 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isLowGuessTap } from "../../../learner/_utils/placement-guess-rate";
-import {
-  LEVEL_TEST_CHECK_PER_SKILL,
-  type LevelTestBank,
-  type LevelTestConfirmation,
-} from "../level-test-contract";
+import { type LevelTestBank, type LevelTestConfirmation } from "../level-test-contract";
+import { LEVEL_TEST_CHECK_PER_SKILL } from "../level-test-size";
 
 const QUESTION_SKILLS = ["reading", "listening"] as const;
 

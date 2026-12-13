@@ -79,8 +79,6 @@ function FocusTestResult({
   const words = useResultWords();
   const focus = focusTest.checkpoint?.focus ?? null;
   const lessonsSkipped = focusTest.checkpoint?.lessonsSkipped ?? 0;
-  // A goal still being set up has no plan page to choose a focus on.
-  const changesFocus = focus !== null && focus.state !== "ifTimeShort";
 
   return (
     <TestOutcome
@@ -119,14 +117,16 @@ function FocusTestResult({
 
       {plan && (
         <ListGroup>
-          {changesFocus && <PlanFocusRow focus={focus} plan={plan} />}
-          <MoreQuestionsRow
-            focusTest={focusTest}
-            onContinueTest={onContinueTest}
-            plan={plan}
-            pressed={pressed}
-            sitsNow={host === "plan" && focusTest.offer !== null}
-          />
+          {focus && plan.changeFocusHref && (
+            <PlanFocusRow changeFocusHref={plan.changeFocusHref} focus={focus} />
+          )}
+          {host === "plan" && focusTest.offer !== null && (
+            <MoreQuestionsRow
+              focusTest={focusTest}
+              onContinueTest={onContinueTest}
+              pressed={pressed}
+            />
+          )}
         </ListGroup>
       )}
     </TestOutcome>

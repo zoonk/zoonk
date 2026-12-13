@@ -18,10 +18,7 @@ import {
 } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import path from "node:path";
-import {
-  reclaimOrphanedTestEmulators,
-  shutDownIdleEmulators,
-} from "../../apps/android/scripts/emulators.mts";
+import { shutDownIdleEmulators } from "../../apps/android/scripts/emulators.mts";
 import { READY_FILE, swiftPackagesDirectory } from "../../apps/apple/scripts/swift-packages.mts";
 import {
   reclaimOrphanedTestSimulators,
@@ -35,6 +32,7 @@ import { MS_PER_HOUR, MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { tryExclusiveLock } from "../dev/exclusive-lock.mts";
 import { isInside, listProcessDirectories } from "./cleanup.mts";
 import { run } from "./postgres.mts";
+import { removeOrphanedProveBases } from "./prove-bases.mts";
 
 /** Build output nobody touched for this long belongs to a task that stopped; one that resumes rebuilds. */
 export const IDLE_MS = 12 * MS_PER_HOUR;
@@ -352,6 +350,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     }
   }
 
+  await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
   removeUnusedSwiftPackages({ now, remove });
   removeUnusedXcodeCas({ now, remove });
 
@@ -360,7 +359,6 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     trimSimulators(remove, { dryRun });
   }
 
-  reclaimOrphanedTestEmulators({ dryRun, report });
   shutDownIdleEmulators({ dryRun, report });
 
   if (!dryRun) {

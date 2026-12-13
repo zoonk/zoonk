@@ -24,4 +24,4 @@ async function answerQuestion(request: Request) {
     ? NextResponse.json({ question: result.question })
     : profileQuestionError(result.status);
 }
-export const POST = withApiErrorBoundary(answerQuestion);
+export const POST = withApiErrorBoundary("/v1/me/profile-questions/answers", answerQuestion);

@@ -1,3 +1,4 @@
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { DetailField, DetailFields } from "./detail-field";
@@ -28,7 +29,9 @@ export function ProvenanceLine({ provenance }: { provenance: ProvenanceValue }) 
   );
 }
 
-export function ProvenanceFields({ provenance }: { provenance: ProvenanceValue }) {
+export async function ProvenanceFields({ provenance }: { provenance: ProvenanceValue }) {
+  const timeZone = await getAdminTimeZone();
+
   const ids = [
     { label: "Model", value: provenance.model },
     { label: "Prompt version", value: provenance.promptVersion },
@@ -42,7 +45,9 @@ export function ProvenanceFields({ provenance }: { provenance: ProvenanceValue }
           {field.value ?? "—"}
         </DetailField>
       ))}
-      <DetailField label="Generated">{formatDateTime(provenance.generatedAt)}</DetailField>
+      <DetailField label="Generated">
+        {formatDateTime(provenance.generatedAt, { timeZone })}
+      </DetailField>
     </DetailFields>
   );
 }

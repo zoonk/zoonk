@@ -6,16 +6,12 @@ import {
   type ExplainSpokenAnswerSchema,
   explainSpokenAnswer,
 } from "@zoonk/ai/tasks/language/explain-spoken-answer";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
-import { EXPLAIN_SPOKEN_ANSWER_SCORE_CATEGORIES } from "./score-categories";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { EXPLAIN_SPOKEN_ANSWER_CRITERIA } from "./criteria";
 import { TEST_CASES } from "./test-cases";
 
 export const explainSpokenAnswerTask: Task<ExplainSpokenAnswerParams, ExplainSpokenAnswerSchema> = {
-  criteria: readCriteria(
-    EXPLAIN_SPOKEN_ANSWER_SCORE_CATEGORIES,
-    PLAIN_LANGUAGE_CRITERION,
-    LEARNER_INSTRUCTIONS,
-  ),
+  criteria: [...EXPLAIN_SPOKEN_ANSWER_CRITERIA, PLAIN_LANGUAGE_CRITERION, LEARNER_INSTRUCTIONS],
   description:
     "Explain the words of a spoken answer that didn't match, from how the learner's own language works (stored and reused)",
   generate: explainSpokenAnswer,
@@ -40,6 +36,5 @@ export const explainSpokenAnswerTask: Task<ExplainSpokenAnswerParams, ExplainSpo
     reason: "Stored and reused for everyone who says the same thing",
     waits: "Code doesn't say; most likely the learner's request",
   },
-  scoreCategories: EXPLAIN_SPOKEN_ANSWER_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

@@ -62,18 +62,31 @@ export async function countSharedLibrary() {
   return { courses, lessons, skills };
 }
 
-/** A question a kept learner's sitting still holds stays, or that sitting couldn't load it. */
-const COPY_MOCK_QUESTIONS = { mockUses: { none: {} }, runId: SEEDED_MOCK_RUN_ID };
+/**
+ * A question or written prompt a kept learner's sitting still holds stays, or that sitting couldn't
+ * load it: a question by its use, a prompt by the admission that showed it.
+ */
+async function findCopyMockItems() {
+  const admissions = await prisma.writingAdmission.findMany({ select: { itemIds: true } });
+
+  return {
+    id: { notIn: admissions.flatMap(({ itemIds }) => itemIds) },
+    mockUses: { none: {} },
+    runId: SEEDED_MOCK_RUN_ID,
+  };
+}
 
 /** A persona copy's goal gets its own seeded deck, which no goal holds once the copy is gone. */
 const COPY_WARM_UPS = { goals: { none: {} }, identityKey: { contains: ":copy:" } };
 
 /** On the local database, every one of these rows is a test's. */
 export async function countTestLeftovers() {
+  const mockItems = await findCopyMockItems();
+
   const [guestSpendDays, accountDeletions, mockQuestions, warmUps] = await Promise.all([
     prisma.guestSpendDay.count(),
     prisma.accountDeletion.count(),
-    prisma.item.count({ where: COPY_MOCK_QUESTIONS }),
+    prisma.item.count({ where: mockItems }),
     prisma.warmUp.count({ where: COPY_WARM_UPS }),
   ]);
 
@@ -81,10 +94,12 @@ export async function countTestLeftovers() {
 }
 
 export async function clearTestLeftovers() {
+  const mockItems = await findCopyMockItems();
+
   const [guestSpendDays, accountDeletions, mockQuestions, warmUps] = await Promise.all([
     prisma.guestSpendDay.deleteMany(),
     prisma.accountDeletion.deleteMany(),
-    prisma.item.deleteMany({ where: COPY_MOCK_QUESTIONS }),
+    prisma.item.deleteMany({ where: mockItems }),
     prisma.warmUp.deleteMany({ where: COPY_WARM_UPS }),
   ]);
 

@@ -1,5 +1,5 @@
+import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import encodeQR from "qr";
-import { CERTIFICATE_COLORS } from "./certificate-palette";
 import { type ShapedText } from "./shaped-text";
 
 /** The smallest quiet zone `qr` allows; the certificate's paper is the quiet zone, so it's left out. */
@@ -38,7 +38,7 @@ export function ShapedImage({ above, text }: { above: number; text: ShapedText }
 const CHECK = { left: 0.36, long: 0.6, short: 0.3, stroke: 0.12, top: 0.12 };
 
 export function CheckMark({ size }: { size: number }) {
-  const stroke = `${size * CHECK.stroke}px solid ${CERTIFICATE_COLORS.success}`;
+  const stroke = `${size * CHECK.stroke}px solid ${PAPER_COLORS.success}`;
 
   return (
     <div
@@ -101,7 +101,7 @@ export function QrCode({ size, url }: { size: number; url: string }) {
         <div
           key={`${run.y}-${run.start}`}
           style={{
-            background: CERTIFICATE_COLORS.ink,
+            background: PAPER_COLORS.ink,
             height: edge(run.y + 1) - edge(run.y),
             left: edge(run.start),
             position: "absolute",

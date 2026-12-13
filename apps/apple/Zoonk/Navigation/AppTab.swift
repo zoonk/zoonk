@@ -6,31 +6,30 @@ enum AppTab: Hashable {
   case buddy
   case search
   case mistakes
-  case savedLessons
-  case completedLessons
+  case lessons
   case certificates
   case exam
   case mockExam
   case speaking
   case mindMaps
   case statistics
-  /// A statistics page of its own, from the sidebar's Stats group.
+  /// A statistics page of its own, from the sidebar's Statistics group.
   case stats(StatsSection)
 
   /// The sidebar's Study group, in its order. Certificates and the statistics overview aren't in
-  /// the sidebar: the account menu, the belt mark and search open them.
+  /// the sidebar: the account sheet, the belt mark and search open them.
   static let study: [AppTab] = [
-    .mistakes, .mindMaps, .mockExam, .exam, .speaking, .savedLessons, .completedLessons,
+    .mistakes, .mindMaps, .mockExam, .exam, .speaking, .lessons,
   ]
 
-  /// The sidebar's Stats group, in its order.
+  /// The sidebar's Statistics group, in main's order.
   static let stats: [AppTab] = [
-    .stats(.level), .stats(.energy), .stats(.patterns), .stats(.score), .stats(.activity),
+    .stats(.level), .stats(.energy), .stats(.activity), .stats(.score), .stats(.patterns),
   ]
 
   static let sidebarPlaces = study + stats
 
-  /// The Study tabs the learner's goal has. Saved lessons stays while it shows: removing the last
+  /// The Study tabs the learner's goal has. Your lessons stays while it shows: removing the last
   /// save there takes the place away once the learner leaves, as main's sidebar does.
   static func listedStudy(for places: LearnerPlaces?, showing selected: AppTab) -> [AppTab] {
     study.filter { tab in
@@ -38,8 +37,7 @@ enum AppTab: Hashable {
       case .exam, .mockExam: places?.exam == true
       case .speaking: places?.speaking == true
       case .mindMaps: places?.mindMaps == true
-      case .savedLessons: places?.savedLessons == true || selected == .savedLessons
-      case .completedLessons: places?.completedLessons == true
+      case .lessons: places?.lessons == true || selected == .lessons
       case .certificates: places?.certificates == true
       default: true
       }
@@ -49,10 +47,9 @@ enum AppTab: Hashable {
   var studyRoute: AppRoute? {
     switch self {
     case .mistakes: .mistakes
-    case .savedLessons: .savedLessons
-    case .completedLessons: .completedLessons
+    case .lessons: .lessons()
     case .certificates: .certificates
-    case .exam: .exam
+    case .exam: .exam()
     case .mockExam: .mockChooser
     case .speaking: .speaking
     case .mindMaps: .mindMaps()
@@ -78,13 +75,10 @@ enum AppTab: Hashable {
       LocalizedStringResource(
         "Mistakes notebook", table: "Navigation",
         comment: "Study place listing the questions the learner got wrong")
-    case .savedLessons:
+    case .lessons:
       LocalizedStringResource(
-        "Saved lessons", table: "Navigation")
-    case .completedLessons:
-      LocalizedStringResource(
-        "Completed lessons", table: "Navigation",
-        comment: "Study place listing the lessons the learner finished, to do them again")
+        "Your lessons", table: "Navigation",
+        comment: "Study place listing the lessons the learner finished or saved, to do them again")
     case .certificates:
       LocalizedStringResource(
         "Certificates", table: "Navigation",
@@ -119,19 +113,18 @@ enum AppTab: Hashable {
     case .buddy: "face.smiling"
     case .search: "magnifyingglass"
     case .mistakes: "square.and.pencil"
-    case .savedLessons: "bookmark"
-    case .completedLessons: "clock.arrow.circlepath"
+    case .lessons: "clock.arrow.circlepath"
     case .certificates: "rosette"
     case .exam: "graduationcap"
     case .speaking: "mic"
     case .mindMaps: "point.3.connected.trianglepath.dotted"
     case .mockExam: "timer"
     case .statistics: "chart.bar"
-    case .stats(.level): "medal"
+    case .stats(.level): "brain"
     case .stats(.energy): "bolt"
-    case .stats(.patterns): "calendar"
-    case .stats(.score): "chart.line.uptrend.xyaxis"
-    case .stats(.activity): "chart.bar"
+    case .stats(.patterns): "chart.xyaxis.line"
+    case .stats(.score): "target"
+    case .stats(.activity): "calendar.badge.checkmark"
     }
   }
 }

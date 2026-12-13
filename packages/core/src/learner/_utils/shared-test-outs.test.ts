@@ -67,14 +67,13 @@ async function setup() {
     planItemFixture({ lessonId: narrow.id, planId: foreign.id }),
   ]);
 
-  const day = await studySessionFixture({
-    goalId: other.goalId,
-    startedAt: NOW,
-    status: "active",
-    userId: user.id,
-  });
+  const day = await studySessionFixture({ goalId: other.goalId, startedAt: NOW, userId: user.id });
 
-  const pending = await studySessionBlockFixture({ lessonId: narrow.id, sessionId: day.id });
+  const block = await studySessionBlockFixture({
+    lessonId: narrow.id,
+    sessionId: day.id,
+    status: "active",
+  });
 
   const sourcePlan = await loadGoalPlan(source.goalId);
 
@@ -90,6 +89,7 @@ async function setup() {
   const testOut = () => markPlanItemsTestedOut(input);
 
   return {
+    block,
     broadItem,
     chapterItem,
     foreignItem,
@@ -97,7 +97,6 @@ async function setup() {
     other,
     paused,
     pausedItem,
-    pending,
     shared,
     sourceItem,
     testOut,
@@ -127,8 +126,8 @@ describe("test-outs across goals", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.pending.id } }),
-    ).resolves.toStrictEqual(fixture.pending);
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+    ).resolves.toStrictEqual(fixture.block);
 
     const beforeRetry = await prisma.plan.findMany({
       where: { id: { in: [fixture.other.id, fixture.paused.id] } },
@@ -183,8 +182,8 @@ describe("test-outs across goals", () => {
     ).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.pending.id } }),
-    ).resolves.toStrictEqual(fixture.pending);
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+    ).resolves.toStrictEqual(fixture.block);
 
     await expect(
       prisma.planChange.count({ where: { kind: "testedOut", planId: fixture.other.id } }),
@@ -206,8 +205,8 @@ describe("test-outs across goals", () => {
     ).resolves.toMatchObject({ status: "todo" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.pending.id } }),
-    ).resolves.toMatchObject({ status: "pending" });
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+    ).resolves.toMatchObject({ status: "active" });
 
     await expect(
       prisma.followUp.count({ where: { kind: "settleSessionDay", userId: fixture.user.id } }),

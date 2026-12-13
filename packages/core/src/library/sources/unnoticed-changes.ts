@@ -35,15 +35,15 @@ export type OwedSourceChange = {
  */
 export async function oweSourceChangeNotice({
   contentHash,
-  firstReadingHash,
+  previousReadingHash,
   sourceId,
   text,
   topic,
   tx,
 }: {
   contentHash: string;
-  /** `hashFirstReading` of the bytes `text` was read from, for a source stored by that reader. */
-  firstReadingHash: string | null;
+  /** `hashPreviousReading` of the bytes `text` was read from, for a source stored by that reader. */
+  previousReadingHash: string | null;
   sourceId: string;
   text: string | null;
   topic: SourceTopic;
@@ -78,7 +78,7 @@ export async function oweSourceChangeNotice({
     (artifactChanged ? "The published data table file changed." : null);
 
   const isRereading =
-    stored.readVersion < SOURCE_READ_VERSION && firstReadingHash === stored.contentHash;
+    stored.readVersion < SOURCE_READ_VERSION && previousReadingHash === stored.contentHash;
 
   if (!change || isRereading) {
     return {};

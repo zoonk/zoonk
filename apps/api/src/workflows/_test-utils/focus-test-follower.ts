@@ -10,7 +10,6 @@ export async function followWithOutdatedSummary(examBlueprintId: string) {
     asked: 0,
     complete: false,
     offerQuestions: 9,
-    paceMs: 30_000,
     quick: 9,
     suggested: [],
     total: 9,

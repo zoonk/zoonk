@@ -31,6 +31,14 @@ export const COURSE_DOCUMENT = {
   table: sql`courses`,
 } satisfies IndexedDocument;
 
+export const MIND_MAP_DOCUMENT = {
+  alias: sql`mm`,
+  indexed: sql`mm.visibility = 'public'`,
+  language: sql`mm.language`,
+  parts: sql`ARRAY[mm.title, mm.normalized_title, mm.scope]`,
+  table: sql`mind_maps`,
+} satisfies IndexedDocument;
+
 export const SOURCE_DOCUMENT = {
   alias: sql`s`,
   language: sql`s.language`,

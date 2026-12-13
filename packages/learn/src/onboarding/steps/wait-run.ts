@@ -1,5 +1,4 @@
-import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
-import { type PlanReadiness } from "@zoonk/core/plans/time-advice-contract";
+import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type OnboardingFirstLesson } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type PollStatus } from "../../_utils/use-poll";
 import {
@@ -98,33 +97,8 @@ export function getNoticeStop({
 
 export type PlanWaitScreen = "building" | "notice";
 
-type PlanGate = { last: PlanReadiness | null };
-
-/**
- * Until the plan's first answer, the onboarding view's word as the step opened decides. After it, a
- * run that's done leaves the time question to say the plan is still working the time out.
- */
-export function getPlanWait({
-  gate,
-  opened,
-  run,
-}: {
-  gate: PlanGate;
-  opened: PlanReadiness;
-  run: GenerationRun | null;
-}): PlanWaitScreen | null {
-  const { last } = gate;
-  const { readingNotice, ready } = last ?? opened;
-
-  if (ready || (last && !readingNotice && run?.status === "ready")) {
-    return null;
-  }
-
-  return readingNotice ? "notice" : "building";
-}
-
 export function getRevealWait(
-  plan: Pick<PlanView, "notice" | "ready"> | null,
+  plan: Pick<PlanPathView, "notice" | "ready"> | null,
 ): PlanWaitScreen | null {
   if (!plan?.ready) {
     return "building";

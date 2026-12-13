@@ -6,7 +6,7 @@ import { type LessonStepCitation, type PlayableLibraryStep } from "../playable-l
 type CitedRow = Pick<Step, "sourcePage"> & {
   source: Pick<
     Source,
-    "fetchedAt" | "kind" | "mimeType" | "publisher" | "title" | "url" | "visibility"
+    "fetchedAt" | "kind" | "mimeType" | "publisher" | "structure" | "title" | "url" | "visibility"
   > | null;
 };
 

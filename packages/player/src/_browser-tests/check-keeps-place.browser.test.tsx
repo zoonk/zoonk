@@ -1,5 +1,6 @@
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { onDevice } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
@@ -9,6 +10,15 @@ import { missedAnswer, rightAnswer } from "../preview/preview-answers";
 import { previewEntries, previewLesson } from "../preview/preview-catalog";
 import { type PreviewEntry } from "../preview/preview-entry";
 import { localAdapters } from "../preview/preview-lesson";
+
+/** A sound that can't load adds its note to the board whenever the load gives up, check or not. */
+const instrument = vi.hoisted(() => () => ({
+  ready: Promise.resolve(),
+  start: vi.fn(() => vi.fn()),
+  stop: vi.fn(),
+}));
+
+vi.mock("smplr", () => ({ Soundfont: instrument, SplendidGrandPiano: instrument }));
 
 const SIZES = [
   { fontSize: "100%", height: 844, name: "on a phone", width: 390 },
@@ -337,7 +347,7 @@ function isJudged() {
 
 /** A board judged pair by pair has no Check: with its pairs made, its action waits as Continue. */
 async function check() {
-  await press(/^(?:Check|Continue)/u);
+  await press(/^(?:Check|Continue|See answer)/u);
 
   await expect.poll(isJudged).toBe(true);
 
@@ -402,7 +412,17 @@ async function checkHeldAnswer({
   const [first] = lesson.steps;
   const firstAnswer = held ?? (first && (missed ? missedAnswer(first) : rightAnswer(first)));
 
-  renderLessonPlayer({ adapters: adaptersFor(lesson, missed), firstAnswer, lesson });
+  const adapters = adaptersFor(lesson, missed);
+
+  // A guess passed as firstAnswer opens already revealed, so pick it on the screen.
+  if (first?.kind === "hook" && first.content.variant === "guess" && firstAnswer?.kind === "hook") {
+    const option = first.content.options.find((item) => item.id === firstAnswer.optionId)!;
+
+    renderLessonPlayer({ adapters, lesson });
+    await page.getByRole("radio", { name: option.text }).click();
+  } else {
+    renderLessonPlayer({ adapters, firstAnswer, lesson });
+  }
 
   const moved = await checkOnce({ entry, size });
 
@@ -416,9 +436,6 @@ async function checkHeldAnswer({
 
   return [...moved, ...(await checkOnce({ entry, size }))];
 }
-
-/** A guess gets no verdict: the lesson's next screen answers it. */
-const NEVER_CHECKED = new Set(["hook-guess"]);
 
 /**
  * Misses that show more than the preview's own: the starter program's real output with the hint
@@ -459,7 +476,7 @@ const LAYOUT_BY_WIDTH = new Set([
 ]);
 
 function casesFor(entry: PreviewEntry, size: Size) {
-  if (NEVER_CHECKED.has(entry.id) || SAME_CHECK_AS_ANOTHER.has(entry.id)) {
+  if (SAME_CHECK_AS_ANOTHER.has(entry.id)) {
     return [];
   }
 

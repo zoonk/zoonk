@@ -10,12 +10,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pr-title-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
-  pr-title:
+  # A skipped edit must neither replace the last pr-title result nor cancel a check in flight.
+  check-title:
+    if: github.event.action != 'edited' || github.event.changes.title || github.event.changes.base
+    name: ${{ (github.event.action != 'edited' || github.event.changes.title || github.event.changes.base) && 'pr-title' || 'title unchanged' }}
+    concurrency:
+      group: pr-title-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

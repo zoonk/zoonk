@@ -1,9 +1,9 @@
 "use client";
 
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { CheckList } from "../choice-list";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
 type ExamSubject = { name: string; shortName: string | null };
@@ -16,7 +16,7 @@ export function SubjectsLevelStep({
   subjects,
 }: {
   initialKnown: readonly string[];
-  onAnswer: (input: OnboardingAnswerInput) => void;
+  onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   subject: string;
   subjects: ExamSubject[];

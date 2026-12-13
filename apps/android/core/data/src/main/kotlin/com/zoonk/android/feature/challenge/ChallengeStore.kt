@@ -6,15 +6,12 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
-import com.zoonk.api.PreparingAnswer
 import com.zoonk.api.models.Challenge
 import com.zoonk.api.models.ChallengeGeneration
-import com.zoonk.api.models.ChallengeMove
-import com.zoonk.api.models.ChallengeMoveUndo
 import com.zoonk.api.models.ChallengeStart
 import com.zoonk.api.models.StudyBlockStart
-import com.zoonk.api.models.StudySessionTimeZone
 import java.util.UUID
 
 interface ChallengeApi {
@@ -24,30 +21,16 @@ interface ChallengeApi {
         timeZone: String,
     ): Challenge
 
-    /** Null while a mock's questions are still prepared: nothing started. */
     suspend fun start(
         session: AuthenticatedSession,
         planItemId: UUID,
         input: StudyBlockStart,
-    ): ChallengeStart?
+    ): ChallengeStart
 
     suspend fun writeQuestions(
         session: AuthenticatedSession,
         planItemId: UUID,
     ): ChallengeGeneration
-
-    suspend fun move(
-        session: AuthenticatedSession,
-        planItemId: UUID,
-        timeZone: String,
-    ): ChallengeMove
-
-    suspend fun undoMove(
-        session: AuthenticatedSession,
-        planItemId: UUID,
-        changeId: UUID,
-        timeZone: String,
-    ): ChallengeMoveUndo
 }
 
 class LiveChallengeApi(
@@ -63,32 +46,15 @@ class LiveChallengeApi(
         session: AuthenticatedSession,
         planItemId: UUID,
         input: StudyBlockStart,
-    ) = try {
-        perform { api.streamingClients(session).studySessions.startChallenge(planItemId, input) }
-    } catch (_: PreparingAnswer) {
-        null
-    }
+    ) = perform { api.streamingClients(session).studySessions.startChallenge(planItemId, input) }
 
     override suspend fun writeQuestions(
         session: AuthenticatedSession,
         planItemId: UUID,
     ) = perform { api.clients(session).studySessions.createChallengeGeneration(planItemId) }
-
-    override suspend fun move(
-        session: AuthenticatedSession,
-        planItemId: UUID,
-        timeZone: String,
-    ) = perform { api.clients(session).studySessions.moveChallenge(planItemId, StudySessionTimeZone(timeZone)) }
-
-    override suspend fun undoMove(
-        session: AuthenticatedSession,
-        planItemId: UUID,
-        changeId: UUID,
-        timeZone: String,
-    ) = perform { api.clients(session).studySessions.undoChallengeMove(planItemId, changeId, timeZone) }
 }
 
-/** A plan's challenges before they're played: the intro, its start and its move to Monday. */
+/** A plan's challenges before they're played: the intro and its start. */
 class ChallengeStore(
     private val api: ChallengeApi,
     private val cache: AppCache,
@@ -102,23 +68,31 @@ class ChallengeStore(
     suspend fun start(
         planItemId: UUID,
         afterWriting: Boolean,
-    ): MutationResult<ChallengeStart?> =
-        cache.mutate(invalidating = OPENED) { session -> api.start(session, planItemId, StudyBlockStart(afterWriting, timeZone())) }
+    ): MutationResult<ChallengeStart> =
+        cache.mutate(invalidating = OPENED, explained = { it.isChallengeRefusal(afterWriting) }) { session ->
+            api.start(session, planItemId, StudyBlockStart(afterWriting, timeZone()))
+        }
 
     suspend fun writeQuestions(planItemId: UUID): MutationResult<ChallengeGeneration> =
-        cache.mutate(invalidating = emptySet()) { session -> api.writeQuestions(session, planItemId) }
-
-    suspend fun move(planItemId: UUID): MutationResult<ChallengeMove> =
-        cache.mutate(invalidating = PLAN_CHANGED) { session -> api.move(session, planItemId, timeZone()) }
-
-    suspend fun undoMove(
-        planItemId: UUID,
-        changeId: UUID,
-    ): MutationResult<ChallengeMoveUndo> =
-        cache.mutate(invalidating = PLAN_CHANGED) { session -> api.undoMove(session, planItemId, changeId, timeZone()) }
+        cache.mutate(
+            invalidating = emptySet(),
+            shows = ShownFailure.PreparationNotStarted,
+        ) { session -> api.writeQuestions(session, planItemId) }
 
     private companion object {
         val OPENED = setOf(DataDomain.Goals, DataDomain.UserSession)
-        val PLAN_CHANGED = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserSession)
     }
 }
+
+/** A challenge whose lessons remain. */
+const val CHALLENGE_LESSONS_REMAIN = "CONFLICT"
+
+/** A kept intro can say Start after another device already finished this block. */
+const val CHALLENGE_FINISHED = "BLOCK_FINISHED"
+
+/** Its questions aren't written yet: a start before writing writes them. */
+const val CHALLENGE_QUESTIONS_NEEDED = "QUESTIONS_NEEDED"
+
+/** What a challenge's start answers on purpose, which its screen acts on rather than fail. */
+fun MutationResult.Failed.isChallengeRefusal(afterWriting: Boolean): Boolean =
+    code == CHALLENGE_LESSONS_REMAIN || code == CHALLENGE_FINISHED || (code == CHALLENGE_QUESTIONS_NEEDED && !afterWriting)

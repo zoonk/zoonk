@@ -5,28 +5,18 @@ import {
   interpretPlanEdit,
   planEditKindClassifier,
 } from "@zoonk/ai/tasks/plans/plan-edit-intent";
-import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "@zoonk/core/plans/daily-minutes";
 import { CLASS_TEST_FOCUS_TEST_CASES, FOCUS_PART_TEST_CASES } from "./focus-part-cases";
-import { MEMORY_TEST_CASES } from "./memory-cases";
 import { PERSONA_TEST_CASES } from "./persona-cases";
 import { type PlanEditExpected, scorePlanEditIntent } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
-export const planEditIntentTask: Task<
-  Omit<PlanEditParams, "dailyMinutesLimits">,
-  unknown,
-  PlanEditExpected
-> = {
+export const planEditIntentTask: Task<PlanEditParams, unknown, PlanEditExpected> = {
   description: "Turn a learner's plain-words request into the plan changes the planner applies",
   evaluate: createChoiceEvaluation({
     classifier: planEditKindClassifier,
     toOutput: (kind) => ({ kind }),
   }),
-  generate: (params) =>
-    interpretPlanEdit({
-      ...params,
-      dailyMinutesLimits: { max: MAX_PICKABLE_DAILY_MINUTES, min: MIN_DAILY_MINUTES },
-    }),
+  generate: interpretPlanEdit,
   id: "plan-edit-intent",
   name: "Plan edit intent",
   priorities: {
@@ -40,7 +30,6 @@ export const planEditIntentTask: Task<
   testCases: [
     ...TEST_CASES,
     ...PERSONA_TEST_CASES,
-    ...MEMORY_TEST_CASES,
     ...FOCUS_PART_TEST_CASES,
     ...CLASS_TEST_FOCUS_TEST_CASES,
   ],

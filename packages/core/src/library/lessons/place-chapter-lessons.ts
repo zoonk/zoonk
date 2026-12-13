@@ -30,7 +30,7 @@ export async function placeChapterLessons({
     await placeChapterLessonsInTransaction(tx, { chapterId, lessonIds });
   });
 
-  await revalidateCourseContent(await getChapterCacheTags(chapterId));
+  revalidateCourseContent(await getChapterCacheTags(chapterId));
 }
 
 export async function placeChapterLessonsInTransaction(

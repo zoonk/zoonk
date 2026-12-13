@@ -4,17 +4,13 @@ import { redirect } from "@/i18n/navigation";
 import { postAsLearner } from "@/lib/api/learner-api";
 import { loginHref } from "@/lib/auth/login-href";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
-import {
-  CHAPTER_PARAM,
-  LOCALE_FIELD,
-  MINUTES_PARAM,
-  getCourseStartHref,
-  readDailyMinutes,
-} from "@/lib/public/public-hrefs";
-import { courseGoalStartInputSchema } from "@zoonk/core/goals/course-start-contract";
-import { findCourseGoalStart } from "@zoonk/core/goals/start-course-goal";
+import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "@/lib/public/public-hrefs";
+import { logRefusedInput } from "@/lib/refused-input";
+import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
+import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
+import { parseFormField } from "@zoonk/utils/form";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
@@ -46,27 +42,25 @@ function toRefusedOutcome({
 export async function startCourseAction({
   chapterId,
   courseId,
-  dailyMinutes,
   language,
   level,
   timeZone,
 }: {
   chapterId?: string | null;
   courseId: string;
-  dailyMinutes?: number | null;
   language: string;
   level?: OnboardingOwnLevel | null;
   timeZone?: string;
 }): Promise<CourseStartOutcome> {
-  const input = courseGoalStartInputSchema.safeParse({
+  const input = coursePathStartInputSchema.safeParse({
     chapterId: chapterId ?? undefined,
-    dailyMinutes: dailyMinutes ?? undefined,
     language,
     level,
     timeZone,
   });
 
   if (!input.success || !isUuid(courseId)) {
+    await logRefusedInput("startCourseAction", input.error);
     return { status: "failed" };
   }
 
@@ -89,18 +83,13 @@ export async function startCourseAction({
     return { goalId: goal.id, next: "steps", status: "started" };
   }
 
-  const existing = await findCourseGoalStart(courseId);
+  const existing = await findCoursePathStart(courseId);
 
   return {
     goalId: goal.id,
     next: existing && (existing.inOnboarding || !existing.isActive) ? "steps" : "today",
     status: "started",
   };
-}
-
-function readField(formData: FormData, name: string): string | null {
-  const value = formData.get(name);
-  return typeof value === "string" && value ? value : null;
 }
 
 function getFormDestination({
@@ -129,21 +118,15 @@ function getFormDestination({
 
 /** Without JavaScript, someone without a session is asked to log in first: a guest is made in the browser. */
 export async function startCourseFormAction(formData: FormData): Promise<void> {
-  const courseId = readField(formData, "courseId") ?? "";
-  const chapterId = readField(formData, CHAPTER_PARAM);
-  const minutes = readDailyMinutes(readField(formData, MINUTES_PARAM) ?? undefined);
-  const language = readField(formData, LOCALE_FIELD) ?? "";
+  const courseId = parseFormField(formData, "courseId") ?? "";
+  const chapterId = parseFormField(formData, CHAPTER_PARAM) || null;
+  const language = parseFormField(formData, LOCALE_FIELD) ?? "";
   const locale = isValidLocale(language) ? language : DEFAULT_LOCALE;
 
-  const outcome = await startCourseAction({
-    chapterId,
-    courseId,
-    dailyMinutes: minutes,
-    language: locale,
-  });
+  const outcome = await startCourseAction({ chapterId, courseId, language: locale });
 
   redirect({
-    href: getFormDestination({ locale, outcome, start: { chapterId, courseId, minutes } }),
+    href: getFormDestination({ locale, outcome, start: { chapterId, courseId } }),
     locale,
   });
 }

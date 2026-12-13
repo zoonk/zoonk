@@ -64,12 +64,10 @@ function useTimeLeft({ seconds, value }: { seconds: number; value: number }): st
 function MockWritingProgress({
   goalId,
   run,
-  surface,
   title,
 }: {
   goalId: string;
   run: GenerationRun;
-  surface: string;
   title: string;
 }) {
   const { track } = useLearnAnalytics();
@@ -78,7 +76,7 @@ function MockWritingProgress({
     contentKind: "mockPaper",
     enabled: run.status === "following",
     goalId,
-    surface,
+    surface: "mockChooser",
     track,
   });
 
@@ -125,12 +123,10 @@ function MockWritingProgress({
  */
 export function MockPreparingNote({
   goalId,
-  surface,
   title,
   wait,
 }: {
   goalId: string;
-  surface: "mockChooser" | "scheduledMock";
   title: string;
   wait: MockWritingWait;
 }) {
@@ -161,7 +157,7 @@ export function MockPreparingNote({
         run.status === "failed" ? (
           <MockPreparingWords title={title} />
         ) : (
-          <MockWritingProgress goalId={goalId} run={run} surface={surface} title={title} />
+          <MockWritingProgress goalId={goalId} run={run} title={title} />
         )
       }
     </FollowedRun>

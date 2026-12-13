@@ -1,16 +1,13 @@
+import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
+import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../_test-utils/mock-session";
-import * as requestClock from "../learner/facts/request-instant";
 import { getBuddyStatus } from "./get-buddy-status";
 
 const NOW = new Date("2026-10-15T01:00:00Z");
@@ -60,16 +57,20 @@ describe("Buddy request facts", () => {
   });
 
   it.each(["paused", "archived"] as const)(
-    "keeps the stored owned %s goal for missions and the saved buddy choice",
+    "keeps past missions on the %s goal while Buddy shows the current goal’s day",
     async (status) => {
       const user = await userFixture();
 
-      const [selected] = await Promise.all([
+      const [selected, active] = await Promise.all([
         goalFixture({ status, timezone: "UTC", userId: user.id }),
-        goalFixture({ createdAt: new Date("2025-01-01"), userId: user.id }),
+        goalFixture({
+          createdAt: new Date("2025-01-01"),
+          timezone: "America/Sao_Paulo",
+          userId: user.id,
+        }),
       ]);
 
-      await Promise.all([
+      const [, saved] = await Promise.all([
         learningProfileFixture({
           activeGoalId: selected.id,
           buddyGlasses: "round",
@@ -90,10 +91,18 @@ describe("Buddy request facts", () => {
       await expect(getBuddyStatus({})).resolves.toMatchObject({
         buddy: {
           buddy: { glasses: "round", kind: "zu", name: "Mochi", picked: true },
-          today: { goalId: selected.id, localDate: "2026-10-15", missions: [] },
+          today: {
+            goalId: status === "archived" ? active.id : selected.id,
+            localDate: status === "archived" ? "2026-10-14" : "2026-10-15",
+            missions: [],
+          },
         },
         status: "ready",
       });
+
+      await expect(
+        prisma.studySession.findUniqueOrThrow({ where: { id: saved.id } }),
+      ).resolves.toMatchObject({ goalId: selected.id, localDate: TODAY, missions: NO_MISSIONS });
     },
   );
 
@@ -153,7 +162,7 @@ describe("Buddy request facts", () => {
 
       await Promise.all([
         learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-        dailyProgressFixtureMany([{ date: TODAY, timeSpentSeconds: 300, userId: user.id }]),
+        dailyProgressFixtureMany([{ date: TODAY, lessonsCompleted: 1, userId: user.id }]),
         studySessionFixture({
           goalId: goal.id,
           localDate: YESTERDAY,
@@ -173,43 +182,4 @@ describe("Buddy request facts", () => {
       });
     },
   );
-
-  it("keeps the request's carried session when the wall clock later passes its carry end", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ timezone: "UTC", userId: user.id });
-
-    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-
-    const [carried] = await Promise.all([
-      studySessionFixture({
-        goalId: goal.id,
-        localDate: YESTERDAY,
-        missions: NO_MISSIONS,
-        startedAt: new Date("2026-10-14T23:50:00Z"),
-        userId: user.id,
-      }),
-      studySessionFixture({
-        goalId: goal.id,
-        localDate: TODAY,
-        missions: NO_MISSIONS,
-        userId: user.id,
-      }),
-    ]);
-
-    await studySessionBlockFixture({
-      completedAt: new Date("2026-10-15T03:10:00Z"),
-      position: 0,
-      sessionId: carried.id,
-      status: "completed",
-    });
-
-    mockSession(user.id);
-    vi.setSystemTime(new Date("2026-10-15T04:30:00Z"));
-    vi.spyOn(requestClock, "getRequestInstant").mockResolvedValue(new Date("2026-10-15T03:30:00Z"));
-
-    await expect(getBuddyStatus({})).resolves.toMatchObject({
-      buddy: { today: { goalId: goal.id, localDate: "2026-10-14" } },
-      status: "ready",
-    });
-  });
 });

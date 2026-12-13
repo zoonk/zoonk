@@ -4,7 +4,6 @@ import { prisma } from "@zoonk/db";
 const STUDY_DAY = new Date("2026-09-20T00:00:00Z");
 const STUDY_HOUR = 10;
 const STUDY_WEEKDAY = 0;
-const DAILY_MINUTES = 20;
 
 export async function createLearner({ isAnonymous }: { isAnonymous: boolean }) {
   const { id } = await prisma.user.create({
@@ -41,7 +40,6 @@ export async function createSkill() {
 export function createGoal(userId: string) {
   return prisma.goal.create({
     data: {
-      dailyMinutes: DAILY_MINUTES,
       displayName: "Photosynthesis",
       kind: "learn",
       language: "en",

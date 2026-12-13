@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "goalcontent_add_back": "0f802219e6845b94ac94d4ce89852975fc04b8791f5a843a769fa4d8bc7e6a85",
-  "goalcontent_adjust_plan": "ad0b1bb190075f7d1cda4d199e8349a486315d6a97bfa207a71657f5e7423d4e",
   "goalcontent_also_in_exam_count": "b61d23f5380bef9380f52cec3694faeafa4e8bd5ed7d2c20c8a1e21457a87a8a",
   "goalcontent_also_in_exams": "5413d76ed0c4e3fb9e8ac68b3c35d59b7d4706c033a649ab29be66270edfd508",
   "goalcontent_asked_a_lot": "43b3da3cba0dbb63bf08613564c7066d71f8ac3a5e4f0881ebec7d51e482f1a7",
@@ -23,24 +22,22 @@
   "goalcontent_from_material": "b68779814e0f5657b309c7306d0e9ec4d098763fba055e32e3e01ed7977e176a",
   "goalcontent_known": "47fd4be583d447c18bd6710df060a072fa9ea7a3d03e90ec9c374a5f3ff45bb6",
   "goalcontent_known_before": "b36c5ea3d2284bd2f4211f7a94c3d00b8da071318b8c572cadc4e5ca1c965f30",
-  "goalcontent_left_out_why": "7fa4f5ab99745146e480d4b57d794207902833d0f2d82ab7b521f07543fc025f",
   "goalcontent_lessons_known_skipped": "114ddf1fc5554063ef4adc523f8ff39e8bb1b5dbf631e384266f3077720f200a",
   "goalcontent_lessons_skipped": "dc7ea7278845d190ee125171657cd73a9fae78de2f89de0840ca044741bfe465",
   "goalcontent_material_covers": "7b72a578fff806f0997b4461ca3e66d7760957c7da19de28238f86b930b545ba",
   "goalcontent_matrix_title": "6e183eea440439d0fd3a2d3fd44381c7cd3af88e0dc26e2c3fb1f881d8b6f436",
   "goalcontent_module_missing": "7f5e1c1e52d75521a1c88188a35fda3b24d10208199a625846abecb24244b835",
   "goalcontent_module_skipped": "109e3f0cbdfc746bf366e0ff58a5768bb010e851df0d8124afb0508c16b54eec",
-  "goalcontent_module_time": "d5a80e857fda4945f22c34c6edc039aad8fe4e78092927481d188f410598f623",
   "goalcontent_modules": "f1f3bbb9ee6f122205fb84044fb9b158dc30399e8afd6c1e2aa67d9883aabe8c",
   "goalcontent_more_chapters": "299c88859a8d877b96e5489d6667d413145d512fafba2379affd6adc118f8842",
   "goalcontent_new": "573ddc1f641b5ee9e0f6db06f67d3d0736fff0243039fb5c7470d1aafbd17cae",
   "goalcontent_next_chapter": "ff62dcbdea437a9ad8b122d5934c169e271b0dfec3e37bb0a524eb76a8400bd3",
-  "goalcontent_next_date": "0177544db471476c1c35e87e1a5462caac72aec89124a0969d66b49e2436761f",
   "goalcontent_next_unit": "c2087f1996ac395ea418696c09f31c51fd0e848bfcacad44c2836fc1f357952a",
   "goalcontent_not_in_guide": "2fd8b296807cca734e68132515a4a02c86bbd1c818f5d6170c01db87277b3374",
   "goalcontent_not_in_notice": "33b0574c93b9fcee4f4e7ad63758699057f988d7f8ca2370eb9fff75cdfb45d2",
   "goalcontent_not_in_plan": "d7a6ebd686a1cf0704d2beadf39d8aa1d25a92a79a8065bd7d8dc858429d888f",
   "goalcontent_optional_study": "f7d1705b81c180f5bd015fbe2dce14a4ac18dc761a5c2fd49afe82d79e7844c6",
+  "goalcontent_pass_required": "a524abc38aeeb9d0ddbc1cb476601b76d53d97bfe6ebae293e2a32136c314add",
   "goalcontent_practice": "53995bb008cb291a3f105b49baf66d69f5291829fe958c4713589c5ae574966b",
   "goalcontent_practice_action": "41f2b02a45fd5e4a990ac85daf9b2b10a869d29d7071f04c1431914571c03204",
   "goalcontent_practice_chapter": "c6d8e264bb265a90217040f615a86113b8ac8ff7f2d9efdbd97fda71b9caf791",
@@ -52,8 +49,8 @@
   "goalcontent_questions_source_latest": "d9146f2ae98a53f611ff2aa28f98122cfc05ea4d4ef33b05cf415083eda91ae3",
   "goalcontent_right_of_answered": "dd5ac5fc15c99168ad115fc6776cefe2e65ce83e491f258ec08f83ebfcfe29ff",
   "goalcontent_save_failed": "8ffd45efb2777a84d734b688d68acacd572018a0d04677c51cedd27ba3ef1397",
+  "goalcontent_score_share": "28399ce4601af390098ba5dbe510026e6225b733f68a98c28ec7340f3b92abdc",
   "goalcontent_see_all": "f82fb34c5e09975b70ebe76b83d1e75b21ce710f27929123abc688a5967ecfab",
-  "goalcontent_share_of_exam": "0c7fb6c1b0f5b2f2fbed2eea0b92ba6d4f7ac37d6b7a7423ecf673cc45bd5deb",
   "goalcontent_shared_exams_counted": "5acfdd534cddc6b2e7c4708ae1c86478815c149bdc71bb4ce900208b974f8c05",
   "goalcontent_shared_exams_named": "aeab981258d0d3c831816b19c85590a131c7199d119862cf520c1b8f80586015",
   "goalcontent_shared_exams_practice": "c09e62f6e6a06c18084ba3803dc3ef72740d870f0d9ffb3cafbdf885aa6ae6e0",
@@ -66,7 +63,6 @@
   "goalcontent_studied": "77fe506aa903c22ce9224a07cfa0bf15363cca6baf5d207f99b3c5d60f86969b",
   "goalcontent_subject_missing": "c173fa585a202e7f5c039db41d5bd78b0e4c79aad06fe6b4860120fcc328add0",
   "goalcontent_subject_skipped": "52af1e11f8392d71228551ea2b08a2d8aa365f4e90bc58bd950cb21c9f28f90e",
-  "goalcontent_subject_time": "ae93422a222c39727ffe3da5b54630d81d8b2f77dd87bdb9db19cf6f64096e98",
   "goalcontent_subjects": "c6766f1698d9408b3e297e8e1512faa9ce0e6abc8503ef6d4a027ca5d7a1971d",
   "goalcontent_to_review": "e598e585d98c27474196bcb8a7cc5b4130998cf4a779be4fcfd7f40b090cfe97",
   "goalcontent_topic_count": "f1f93c1a7f811ac7eac486451f3babd242a536abf25b9b0f0278b3e93d4c17ff",
@@ -148,8 +144,8 @@
         <item quantity="other">다른 시험 %d개에도 포함</item>
     </plurals>
     <string name="goalcontent_from_material">내 자료에서 가져옴</string>
-    <!-- How much of the exam a subject is: "20% of the exam". -->
-    <string name="goalcontent_share_of_exam">시험 비중 %1$s</string>
+    <string name="goalcontent_score_share">최종 점수의 %1$s</string>
+    <string name="goalcontent_pass_required">합격 필수</string>
     <plurals name="goalcontent_topics_known_skipped">
         <item quantity="other">이미 알던 주제 %d개</item>
     </plurals>
@@ -170,28 +166,19 @@
     <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">문제 수</string>
     <string name="goalcontent_chapters">챕터</string>
-    <!-- The next day the plan studies a subject. -->
-    <string name="goalcontent_next_date">다음 학습일</string>
     <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">건너뜀</string>
     <plurals name="goalcontent_lessons_skipped">
         <item quantity="other">레슨 %d개</item>
     </plurals>
     <string name="goalcontent_subject_skipped">이 과목을 계획에서 뺐어요.</string>
-    <!-- Why a subject isn't in the learner's plan: their time goes to other subjects first. -->
-    <string name="goalcontent_subject_time">이 과목은 계획에 없어요. 다른 과목을 먼저 공부해요.</string>
     <string name="goalcontent_subject_missing">이 과목은 아직 계획에 없어요.</string>
     <!-- On a module's page, on a plan that isn't for an exam: the learner took this module out of their plan. Followed by a button to add it back. -->
     <string name="goalcontent_module_skipped">계획에서 이 모듈을 뺐어요.</string>
-    <!-- Why a module isn't in the learner's plan, on a plan that isn't for an exam: their study time goes to modules that matter more first. Followed by a link to change the plan. -->
-    <string name="goalcontent_module_time">이 모듈은 계획에 없어요. 다른 모듈이 우선이에요.</string>
     <!-- On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet. -->
     <string name="goalcontent_module_missing">이 모듈은 아직 계획에 없어요.</string>
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">다루는 내용</string>
-    <string name="goalcontent_adjust_plan">계획 조정하기</string>
-    <!-- Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan. -->
-    <string name="goalcontent_left_out_why">설정한 날짜 전까지 공부할 시간이 부족해요.</string>
     <string name="goalcontent_add_back">다시 추가하기</string>
     <string name="goalcontent_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <plurals name="goalcontent_chapters_done">

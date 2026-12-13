@@ -1,10 +1,3 @@
-{
-  "caseId": "en-pea-crosses-chance",
-  "costUsd": 0.082728,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3afc542d437fa90b32acd676a171b2c851d497312c25d963caebcbe73a14dafc
+size 171

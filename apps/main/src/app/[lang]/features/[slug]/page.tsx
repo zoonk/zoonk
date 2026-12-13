@@ -1,8 +1,5 @@
-import {
-  MARKETING_CONTENT,
-  getMarketingPageMetadata,
-} from "@/components/marketing/marketing-content";
-import { MarketingPage } from "@/components/marketing/marketing-page";
+import { FEATURE_CONTENT, getFeaturePageMetadata } from "@/components/marketing/feature-content";
+import { FeaturePage } from "@/components/marketing/feature-page";
 import { FEATURE_SLUGS, isFeatureSlug } from "@/lib/public/marketing-pages";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -25,7 +22,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return isFeatureSlug(slug) ? getMarketingPageMetadata(slug) : {};
+  return isFeatureSlug(slug) ? getFeaturePageMetadata(slug) : {};
 }
 
 export default async function Feature({ params }: Props) {
@@ -35,5 +32,5 @@ export default async function Feature({ params }: Props) {
     notFound();
   }
 
-  return <MarketingPage content={await MARKETING_CONTENT[slug]()} slug={slug} />;
+  return <FeaturePage content={await FEATURE_CONTENT[slug]()} slug={slug} />;
 }

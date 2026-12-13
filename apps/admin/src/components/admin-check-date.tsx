@@ -1,3 +1,4 @@
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { StateMark } from "./state-mark";
 
@@ -6,7 +7,7 @@ function isPast(date: Date): boolean {
 }
 
 /** A date and, once it has passed, its mark beside it on the same line. */
-export function AdminCheckDate({
+export async function AdminCheckDate({
   date,
   dateTime = false,
   emptyLabel,
@@ -24,8 +25,9 @@ export function AdminCheckDate({
     return emptyLabel ?? (kind === "valid-until" ? "No end date" : "No check scheduled");
   }
 
+  const timeZone = await getAdminTimeZone();
   const expires = kind === "valid-until";
-  const label = dateTime ? formatDateTime(date) : formatDate(date);
+  const label = dateTime ? formatDateTime(date, { timeZone }) : formatDate(date, { timeZone });
 
   return (
     <span className="inline-flex flex-wrap gap-x-2 gap-y-1 in-[td]:flex-nowrap in-[td]:justify-end">

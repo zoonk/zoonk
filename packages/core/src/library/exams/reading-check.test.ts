@@ -192,6 +192,34 @@ describe(findReadingProblems, () => {
     ]);
   });
 
+  it("gives a checked count to the version of a discipline the check named", () => {
+    const passage = "Analista – Área TI … Raciocínio lógico-matemático | 10";
+    const logic = "Raciocínio Lógico e Matemático";
+
+    const content = reading([
+      { name: `${logic} (Contabilidade)`, questions: 5 },
+      { name: `${logic} (TI)` },
+    ]);
+
+    const problems = findReadingProblems({
+      checked: content.structure.subjects,
+      content,
+      documents: [{ sourceId: "notice", text: passage }],
+      findings: {
+        missingSubjects: [],
+        statedCounts: [{ document: 1, passage, questions: 10, subject: 2 }],
+      },
+    });
+
+    expect(problems).toContainEqual(
+      expect.objectContaining({ kind: "missingCount", questions: 10, subject: `${logic} (TI)` }),
+    );
+
+    expect(problems).not.toContainEqual(
+      expect.objectContaining({ subject: `${logic} (Contabilidade)` }),
+    );
+  });
+
   it("finds subjects' counts that don't add up to the exam's questions", () => {
     const content = reading([
       { name: "Direitos Humanos", questions: 6 },
@@ -221,6 +249,36 @@ describe(findReadingProblems, () => {
     expect(
       findTotal([{ name: "Língua Portuguesa", questions: 40 }, { name: "Raciocínio Lógico" }]),
     ).toStrictEqual([]);
+  });
+
+  it("adds up each specialty's test when its general part has subjects of its own", () => {
+    const content = reading([]);
+    const specialty = { choiceGroup: "Especialidade" };
+
+    const check = (computing: string[]) =>
+      findReadingProblems({
+        checked: [],
+        content: {
+          ...content,
+          edition: { ...content.edition, questionCount: 60 },
+          structure: {
+            ...content.structure,
+            subjects: [
+              noticeSubject("Língua Portuguesa", 10),
+              noticeSubject("Ética", 5, { onlyFor: ["Judiciária"] }),
+              noticeSubject("Informática", 5, { onlyFor: computing }),
+              noticeSubject("Raciocínio Lógico", 5, { onlyFor: ["Contabilidade"] }),
+              noticeSubject("Judiciária", 40, specialty),
+              noticeSubject("Contabilidade", 40, specialty),
+            ],
+          },
+        },
+        documents,
+        findings: { missingSubjects: [], statedCounts: [] },
+      });
+
+    expect(check(["Judiciária", "Contabilidade"])).toStrictEqual([]);
+    expect(check(["Judiciária"])).toStrictEqual([{ kind: "countsOffTotal", sum: 55, total: 60 }]);
   });
 
   it("names subjects that each hold the whole exam, an exam taken in one of several versions", () => {

@@ -125,8 +125,8 @@ function toTeachingContent(
       return {
         content: {
           ...imageField(screen, allowImage),
-          ...(screen.exampleLineIdea?.trim()
-            ? { exampleLineSlot: { idea: screen.exampleLineIdea.trim() } }
+          ...(screen.everydayExample?.trim()
+            ? { exampleLineSlot: { line: screen.everydayExample.trim() } }
             : {}),
           ...exploreField(screen.explore),
           text: screen.text.trim(),
@@ -196,6 +196,7 @@ function parseActivityJson(
 ): { ok: true; value: unknown } | { ok: false; error: string } {
   try {
     return { ok: true, value: JSON.parse(text) };
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A screen the model wrote that isn't JSON is a failed check, returned with its message.
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error), ok: false };
   }

@@ -8,24 +8,21 @@ import com.zoonk.android.feature.plan.varietyNote
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.format.varietyName
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalContentCountry
-import com.zoonk.api.models.GoalDraftOutput
-import com.zoonk.api.models.GoalUnderstandingGoalsSchedule
 import com.zoonk.api.models.LanguageAim
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingExamDate
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathGoalDraftOutput
+import com.zoonk.api.models.PathUnderstoodGoal
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.RegionChoice
 import com.zoonk.api.models.ScriptChoice
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TargetCutoff
-import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -37,7 +34,7 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-enum class EditorKind { Text, Date, Time, Region, Script, Country, Focus }
+enum class EditorKind { Text, Date, Region, Script, Country, Focus }
 
 enum class EditableField(
     val key: String,
@@ -51,7 +48,6 @@ enum class EditableField(
     TargetCourse("targetCourse", EditorKind.Text),
     TargetPosition("targetPosition", EditorKind.Text),
     TargetScore("targetScore", EditorKind.Text),
-    StudyTime("studyTime", EditorKind.Time),
     TargetRegion("targetRegion", EditorKind.Region),
     ReadingScript("readingScript", EditorKind.Script),
     ContentCountry("contentCountry", EditorKind.Country),
@@ -77,9 +73,9 @@ data class GoalFacts(
     val scriptChoices: List<ScriptChoice> = emptyList(),
 )
 
-fun UnderstoodGoal.facts() =
+fun PathUnderstoodGoal.facts() =
     GoalFacts(
-        draft.kind == GoalDraftOutput.Kind.LANGUAGE,
+        draft.kind == PathGoalDraftOutput.Kind.LANGUAGE,
         draft.targetLanguage,
         draft.targetRegion,
         regionChoices.taughtRegion(),
@@ -90,8 +86,8 @@ fun UnderstoodGoal.facts() =
         scriptChoices,
     )
 
-fun Goal.facts() =
-    GoalFacts(kind == Goal.Kind.LANGUAGE, targetLanguage, targetRegion, regionChoices.taughtRegion(), details, displayName, language)
+fun PathGoal.facts() =
+    GoalFacts(kind == PathGoal.Kind.LANGUAGE, targetLanguage, targetRegion, regionChoices.taughtRegion(), details, displayName, language)
 
 private fun List<RegionChoice>.taughtRegion() = firstOrNull { it.taught }?.code
 
@@ -101,6 +97,7 @@ data class UnderstoodRow(
     val value: String,
     val badge: String? = null,
     val note: String? = null,
+    val materialWarning: Boolean = false,
     val source: RowSource? = null,
     val editable: EditableField? = null,
     /** What the editor starts with when the fact has no value of its own yet. */
@@ -129,7 +126,7 @@ class UnderstoodRows(
      * subscription ([callsRequirePlus]) a language plan's calls are locked, so its focus says so.
      */
     fun rows(
-        goal: UnderstoodGoal,
+        goal: PathUnderstoodGoal,
         keepLanguage: Boolean = false,
         callsRequirePlus: Boolean = false,
     ): List<UnderstoodRow> {
@@ -143,6 +140,7 @@ class UnderstoodRows(
                 draft.displayName.orEmpty(),
                 editable = EditableField.DisplayName,
             ),
+            subjectsRow(draft),
             dateRow(draft, goal.examDates),
             countryRow(goal),
         ) + languageRows(goal.facts(), keepLanguage) + detailRows(goal.facts(), goal.cutoff, goal.languageAim) +
@@ -159,12 +157,26 @@ class UnderstoodRows(
             )
     }
 
+    private fun subjectsRow(draft: PathGoalDraftOutput): UnderstoodRow? {
+        if (draft.kind != PathGoalDraftOutput.Kind.EXAM) return null
+        val subjects =
+            (draft.details?.get("examSubjects") as? JsonArray)?.mapNotNull {
+                (it as? JsonPrimitive)
+                    ?.takeIf { subject -> subject.isString }
+                    ?.content
+                    ?.trim()
+                    ?.takeIf(String::isNotEmpty)
+            } ?: return null
+        if (subjects.all { isSaidIn(draft.displayName.orEmpty(), it) }) return null
+        return UnderstoodRow("examSubjects", text(R.string.onboarding_row_subjects), ListFormatter.getInstance(locale).format(subjects))
+    }
+
     /**
      * A country-dependent goal's country, from the learner's words or where they live, which they can
      * change here before anything is built; an exam's, which they can't. Shown even when the
      * title names it: this row is where it changes. A goal whose country is unknown is asked next.
      */
-    fun countryRow(goal: UnderstoodGoal): UnderstoodRow? {
+    fun countryRow(goal: PathUnderstoodGoal): UnderstoodRow? {
         val country = goal.contentCountry ?: return null
         val exam = country.kind == GoalContentCountry.Kind.EXAM
         return UnderstoodRow(
@@ -186,7 +198,7 @@ class UnderstoodRows(
      * before the plan is built. Absent for a goal that can't have a focus.
      */
     private fun focusRow(
-        goal: UnderstoodGoal,
+        goal: PathUnderstoodGoal,
         callsRequirePlus: Boolean,
     ): UnderstoodRow? {
         val focus = goal.languageFocus?.value ?: return null
@@ -205,36 +217,6 @@ class UnderstoodRows(
                     null
                 },
             editable = EditableField.LanguageFocus,
-        )
-    }
-
-    /** Whether the learner gave a time a day: otherwise the default isn't shown as theirs. */
-    fun scheduleRow(
-        schedule: GoalUnderstandingGoalsSchedule,
-        minutesSaid: Boolean,
-    ): UnderstoodRow? {
-        val time = schedule.studyTime?.let(::parseTime)
-        val whenStudied = schedule.studyTimeNote ?: time?.let { formatTimeOfDay(it, locale, is24Hour) }
-        val parts =
-            listOfNotNull(
-                whenStudied,
-                if (minutesSaid) {
-                    text(
-                        R.string.onboarding_row_minutes_a_day,
-                        formatMinutes(schedule.dailyMinutes.toInt(), locale),
-                    )
-                } else {
-                    null
-                },
-            )
-        if (parts.isEmpty()) return null
-
-        return UnderstoodRow(
-            id = "schedule",
-            label = text(R.string.onboarding_row_when_you_study),
-            value = parts.factsLine(),
-            editable = EditableField.StudyTime,
-            editDefault = schedule.studyTime.orEmpty(),
         )
     }
 
@@ -271,6 +253,7 @@ class UnderstoodRows(
             label = text(R.string.onboarding_row_material),
             value = read.ifEmpty { material }.joinToString(", ") { title(it) },
             note = note,
+            materialWarning = missing || unread.isNotEmpty(),
         )
     }
 
@@ -419,12 +402,13 @@ class UnderstoodRows(
     }
 
     private fun dateRow(
-        draft: GoalDraftOutput,
+        draft: PathGoalDraftOutput,
         examDates: List<OnboardingExamDate>,
     ): UnderstoodRow? {
+        if (draft.kind != PathGoalDraftOutput.Kind.EXAM) return null
         draft.targetDate?.let { return ownDateRow(draft, examDates, it.toJavaLocalDate()) }
         // A booked exam's day is the learner's own booking, which the date question asks.
-        if (draft.kind != GoalDraftOutput.Kind.EXAM || draft.details.text("examDay") == "booked") return null
+        if (draft.details.text("examDay") == "booked") return null
 
         val first =
             examDates.firstOrNull()
@@ -447,11 +431,7 @@ class UnderstoodRows(
         if (!estimated) (keptMonthRow(draft, examDates) ?: sittingChoiceRow(draft, examDates))?.let { return it }
 
         val sitting =
-            if (estimated) {
-                examDates
-            } else {
-                ExamSittings.learnerSitting(examDates, today, ExamSittings.namedMonthStart(draft.details, today)) ?: examDates
-            }
+            ExamSittings.learnerSitting(examDates, today, ExamSittings.namedMonthStart(draft.details, today)) ?: examDates
         val day = sitting.firstOrNull() ?: first
 
         return UnderstoodRow(
@@ -467,7 +447,7 @@ class UnderstoodRows(
     }
 
     private fun ownDateRow(
-        draft: GoalDraftOutput,
+        draft: PathGoalDraftOutput,
         examDates: List<OnboardingExamDate>,
         targetDate: LocalDate,
     ): UnderstoodRow {
@@ -484,16 +464,7 @@ class UnderstoodRows(
 
         return UnderstoodRow(
             id = "targetDate",
-            label =
-                text(
-                    if (draft.kind ==
-                        GoalDraftOutput.Kind.EXAM
-                    ) {
-                        R.string.onboarding_row_exam_date
-                    } else {
-                        R.string.onboarding_row_deadline
-                    },
-                ),
+            label = text(R.string.onboarding_row_exam_date),
             value = formatDate(targetDate, locale, DateStyle.Short, today),
             note = note,
             source = (official ?: suggested)?.source?.let { RowSource(it.title, it.url) },
@@ -503,7 +474,7 @@ class UnderstoodRows(
     }
 
     private fun keptMonthRow(
-        draft: GoalDraftOutput,
+        draft: PathGoalDraftOutput,
         examDates: List<OnboardingExamDate>,
     ): UnderstoodRow? {
         val noticeDay = ExamSittings.meantDay(examDates, draft.details, today, goalDate = null)
@@ -530,7 +501,7 @@ class UnderstoodRows(
 
     /** Until the learner picks, the plan counts down to the first sitting. */
     private fun sittingChoiceRow(
-        draft: GoalDraftOutput,
+        draft: PathGoalDraftOutput,
         examDates: List<OnboardingExamDate>,
     ): UnderstoodRow? {
         val open = ExamSittings.openSittings(SITTING_CHOICES, examDates, today)
@@ -581,7 +552,7 @@ class UnderstoodRows(
         }
 
     private fun examYear(
-        draft: GoalDraftOutput,
+        draft: PathGoalDraftOutput,
         dates: List<OnboardingExamDate>,
     ) = ExamSittings.examYear(draft.details) ?: dates.firstOrNull()?.day?.year
 
@@ -604,11 +575,7 @@ class UnderstoodRows(
 }
 
 /** A language certificate's dates come from its official guide, any other exam's from its notice. */
-private fun isGuide(draft: GoalDraftOutput) = draft.kind == GoalDraftOutput.Kind.EXAM && draft.targetLanguage != null
-
-/** Whether the learner said the schedule's time a day themselves. */
-internal fun minutesSaid(goal: UnderstoodGoal?): Boolean =
-    (goal?.draft?.details?.get("answered") as? JsonArray)?.any { (it as? JsonPrimitive)?.contentOrNull == "schedule" } == true
+private fun isGuide(draft: PathGoalDraftOutput) = draft.kind == PathGoalDraftOutput.Kind.EXAM && draft.targetLanguage != null
 
 internal fun Map<String, JsonElement?>?.text(key: String): String? =
     (this?.get(key) as? JsonPrimitive)

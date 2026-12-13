@@ -9,10 +9,10 @@ import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { trackServerEvent } from "../../analytics/server";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startMock } from "./start-mock";
 import { submitMockSection } from "./submit-mock-section";
 
 describe("mock exams", () => {
@@ -25,23 +25,9 @@ describe("mock exams", () => {
     vi.useRealTimers();
   });
 
-  it("shows the conditions, runs without feedback and grades once handed in", async () => {
+  it("runs without feedback and grades once handed in", async () => {
     const flush = runDeferredWork();
     const { blockId, goal } = await scheduledMockSetup();
-    const intro = await getMock(blockId);
-
-    expect(intro).toMatchObject({
-      mock: {
-        current: null,
-        minutes: 15,
-        number: 1,
-        questions: 9,
-        scoring: "raw",
-        sections: [{ name: "Math", questions: 9, status: "upcoming" }],
-        status: "ready",
-      },
-      status: "ready",
-    });
 
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
@@ -133,13 +119,11 @@ describe("mock exams", () => {
       { itemId: rest[0]?.itemId, number: 4, outcome: "right", unsure: true },
     ]);
 
-    const [event, planItem] = await Promise.all([
-      prisma.learningEvent.findFirst({ where: { goalId: goal.id, kind: "mock" } }),
-      prisma.planItem.findFirst({ where: { kind: "mock", plan: { goalId: goal.id } } }),
-    ]);
+    const event = await prisma.learningEvent.findFirst({
+      where: { goalId: goal.id, kind: "mock" },
+    });
 
     expect(event).toMatchObject({ correctAnswers: 6, incorrectAnswers: 3 });
-    expect(planItem?.status).toBe("done");
 
     await expect(submitMockSection({ blockId, input: {}, section: 0 })).resolves.toStrictEqual({
       status: "finished",

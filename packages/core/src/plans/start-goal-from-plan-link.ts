@@ -2,22 +2,21 @@ import { prisma } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findActiveGoalId, loadGoalViews } from "../goals/_utils/goal-view";
-import { type GoalRefusal, createGoals } from "../goals/create-goals";
-import { type GoalView } from "../goals/goal-contract";
+import { type GoalRefusal, createPathGoals } from "../goals/create-goals";
+import { type GoalDraft, type GoalPathView, type GoalView } from "../goals/goal-contract";
 import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
 import { ensureGoalExamWords } from "../library/exams/words/ensure-exam-words";
 import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { getSession } from "../users/get-session";
 import { getLinkSubject, keepPublicGraph, loadLinkedPlan } from "./_utils/linked-plan";
-import { createGoalPlan } from "./create-goal-plan";
-import { DEFAULT_DAILY_MINUTES } from "./daily-minutes";
-import { type PlanLinkStartInput } from "./plan-link-contract";
-import { joinOptionSkills } from "./planner/option-skills";
-import { parsePlanGraph } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { joinOptionSkills } from "./path/option-skills";
+import { parsePlanGraph } from "./path/plan-state";
+import { type PathLinkStartInput, pathLinkStartInputSchema } from "./plan-link-contract";
 
-export type PlanLinkStartResult =
-  | { goal: GoalView; status: "created" | "owner" }
+type PlanLinkStartResult<View = GoalView> =
+  | { goal: View; status: "created" | "owner" }
   | { refusals: GoalRefusal[]; status: "refused" }
   | { status: "invalidReference" | "notFound" | "titleRequired" | "unauthorized" };
 
@@ -29,16 +28,6 @@ async function getOwnGoalView({ goalId, userId }: { goalId: string; userId: stri
 
   const [view] = await loadGoalViews({ activeGoalId, goals: [goal] });
   return view;
-}
-
-/** A time the learner chose answers setup's time question; without one, setup asks it. */
-function readStartTime(dailyMinutes: number | undefined): {
-  dailyMinutes: number;
-  details: Record<string, string[]>;
-} {
-  return dailyMinutes === undefined
-    ? { dailyMinutes: DEFAULT_DAILY_MINUTES, details: {} }
-    : { dailyMinutes, details: { answered: ["schedule"] } };
 }
 
 async function readLinkedGraph(source: NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>) {
@@ -91,13 +80,41 @@ async function loadWordedLinkedPlan(planId: string, userId: string) {
  * Copies only the plan's structure: the owner's answers, dates, pace and progress stay theirs.
  * Guests can start one too.
  */
-export async function startGoalFromPlanLink({
+export type PathLinkStartResult = PlanLinkStartResult<GoalPathView> | { status: "notExam" };
+
+function createLinkedGoal({
+  input,
+  source,
+  title,
+}: {
+  input: PathLinkStartInput;
+  source: NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;
+  title: string;
+}) {
+  const draft: GoalDraft = {
+    examBlueprintId:
+      source.goal.examBlueprint?.visibility === "public" ? source.goal.examBlueprint.id : undefined,
+    kind: source.goal.kind,
+    language: source.goal.language,
+    primaryCourseId:
+      source.goal.primaryCourse?.visibility === "public" ? source.goal.primaryCourse.id : undefined,
+    prompt: title,
+    targetDate: input.targetDate,
+    targetLanguage: source.goal.targetLanguage ?? undefined,
+    title,
+  };
+
+  const origin = { keptReading: { subjectIsDiscipline: source.goal.subjectIsDiscipline } };
+  return createPathGoals({ goals: [draft], timeZone: input.timeZone }, origin);
+}
+
+async function startLinkedGoal({
   input,
   planId,
 }: {
-  input: PlanLinkStartInput;
+  input: PathLinkStartInput;
   planId: string;
-}): Promise<PlanLinkStartResult> {
+}): Promise<PathLinkStartResult> {
   const session = await getSession();
 
   if (!session) {
@@ -112,6 +129,7 @@ export async function startGoalFromPlanLink({
 
   if (source.goal.userId === session.user.id) {
     const goal = await getOwnGoalView({ goalId: source.goal.id, userId: session.user.id });
+
     return goal ? { goal, status: "owner" } : { status: "notFound" };
   }
 
@@ -122,48 +140,18 @@ export async function startGoalFromPlanLink({
     return { status: "titleRequired" };
   }
 
-  const time = readStartTime(input.dailyMinutes);
+  if (input.targetDate !== undefined && source.goal.kind !== "exam") {
+    return { status: "notExam" };
+  }
 
-  const created = await createGoals(
-    {
-      dailyMinutes: time.dailyMinutes,
-      goals: [
-        {
-          details: time.details,
-          examBlueprintId:
-            source.goal.examBlueprint?.visibility === "public"
-              ? source.goal.examBlueprint.id
-              : undefined,
-          kind: source.goal.kind,
-          language: source.goal.language,
-          primaryCourseId:
-            source.goal.primaryCourse?.visibility === "public"
-              ? source.goal.primaryCourse.id
-              : undefined,
-          prompt: title,
-          targetDate: input.targetDate,
-          targetLanguage: source.goal.targetLanguage ?? undefined,
-          title,
-        },
-      ],
-      studyDays: input.studyDays,
-      studyTime: input.studyTime,
-      timeZone: input.timeZone,
-    },
-    { keptReading: { subjectIsDiscipline: source.goal.subjectIsDiscipline } },
-  );
+  const created = await createLinkedGoal({ input, source, title });
 
   if (created.status === "refused") {
     return { refusals: created.refused, status: "refused" };
   }
 
   if (created.status !== "created" || !created.goals[0]) {
-    return {
-      status:
-        created.status === "created" || created.status === "dayTooShort"
-          ? "notFound"
-          : created.status,
-    };
+    return { status: created.status === "created" ? "notFound" : created.status };
   }
 
   const [goal] = created.goals;
@@ -171,14 +159,28 @@ export async function startGoalFromPlanLink({
   // The learner goes from the link straight to this plan's page, so no reveal is owed.
   await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
 
-  await createGoalPlan({
+  await createGoalPath({
     fromPlanLink: { audience: source.goal.audience },
     goalId: goal.id,
     graph: await readLinkedGraph(source),
   });
 
-  return {
-    goal: (await getOwnGoalView({ goalId: goal.id, userId: session.user.id })) ?? goal,
-    status: "created",
-  };
+  const view = await getOwnGoalView({ goalId: goal.id, userId: session.user.id });
+  const resolved = view ?? goal;
+
+  return { goal: resolved, status: "created" };
+}
+
+export function startGoalFromPathLink({
+  input,
+  planId,
+}: {
+  input: PathLinkStartInput;
+  planId: string;
+}): Promise<PathLinkStartResult> {
+  const parsed = pathLinkStartInputSchema.safeParse(input);
+
+  return parsed.success
+    ? startLinkedGoal({ input: parsed.data, planId })
+    : Promise.resolve({ status: "invalidReference" });
 }

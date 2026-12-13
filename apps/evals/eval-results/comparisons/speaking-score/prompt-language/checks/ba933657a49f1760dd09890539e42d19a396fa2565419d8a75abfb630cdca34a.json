@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-de-goethe-b1-presentation-top-band",
-  "costUsd": 0,
-  "criteria": [
-    "evidence"
-  ],
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0d51ed43e39ddce016740c22830b277aa1d7b9cbf0518596df3ae090e2422e2f
+size 216

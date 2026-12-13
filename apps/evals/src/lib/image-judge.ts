@@ -1,5 +1,6 @@
 import { Output, generateText } from "ai";
 import imageJudgePrompt from "./image-judge-system-prompt.md";
+import { assertJudging } from "./judge";
 import { calculateScore } from "./score-calculation";
 import { formatScoreCategories, resolveCategoryScores } from "./score-categories";
 import {
@@ -22,6 +23,8 @@ export async function judgeImage({
   scene: string;
   scoreCategories: ScoreCategory[];
 }): Promise<TaskScoreResult> {
+  assertJudging();
+
   const prompt = `
     **Expectations**
     ${expectations}

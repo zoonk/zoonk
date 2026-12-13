@@ -23,43 +23,26 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
     let title: String?
   }
 
-  /// A block by id, or by its place on a day not opened yet.
+  /// A stop of a goal's path by its key, or the place that does the mission.
   struct Opens: OmittableAPIContent, Hashable, Sendable {
-    struct Ref: Decodable, Hashable, Sendable {
-      let position: Int
-    }
-
     let kind: String
     let areaId: String?
-    let blockId: String?
     let chapterId: String?
-    let ref: Ref?
+    let goalId: String?
+    let setId: String?
+    let stopKey: String?
   }
 
   let detail: Detail?
   let done: Int
   let kind: Kind
-  let minutes: Double?
   let opens: Opens?
   enum Status: String, Decodable { case todo, done }
 
   let status: Status
   let total: Int
-  let waitReason: StudyBlock.WaitReason?
 
   var isDone: Bool { status == .done }
-
-  func opens(_ block: StudyBlock) -> Bool {
-    guard let opens, opens.kind == "block" else {
-      return false
-    }
-
-    if let blockId = opens.blockId {
-      return blockId == block.id
-    }
-
-    return opens.ref?.position == block.position
-  }
 }
 
 extension StudyMission {
@@ -73,9 +56,7 @@ extension StudyMission {
 }
 
 extension StudyMission {
-  /// The week's item is a conversation when it's a call (`weeklyCall`), and a fight with the
-  /// Trickster otherwise.
-  func name(buddy: String, weeklyCall: Bool = false) -> String {
+  func name(buddy: String) -> String {
     switch kind {
     case .review:
       String(
@@ -88,17 +69,10 @@ extension StudyMission {
         String(localized: "Finish “\($0)”", table: "Today", comment: "Mission: finish a chapter")
       }
         ?? String(localized: "Finish the chapter", table: "Today", comment: "Mission")
-    case .challenge:
+    case .challenge, .weeklyChallenge:
       detail?.rematch == true
         ? String(
           localized: "Rematch the Trickster", table: "Today", comment: "Mission: a rematch")
-        : String(
-          localized: "Beat the Trickster", table: "Today", comment: "Mission: a phase challenge")
-    case .weeklyChallenge:
-      weeklyCall
-        ? String(
-          localized: "Have the conversation", table: "Today",
-          comment: "Mission: the week's conversation")
         : String(
           localized: "Beat the Trickster", table: "Today", comment: "Mission: a phase challenge")
     case .mock:
@@ -127,23 +101,20 @@ extension StudyMission {
 
 struct MissionRow: View {
   @Environment(LearnerSummaryStore.self) private var learner
+  @ScaledMetric(relativeTo: .body) private var faceSize = MarkColumnMetrics.width
 
   let mission: StudyMission
   let buddyName: String
   /// What the row is called when it isn't the mission's own name, as a first step's.
   var name: String?
-  /// The week's item is a call.
-  var weeklyCall = false
   /// Its place among the missions a result just completed, which stamp in one after another.
   var justDone: Int?
   var isBusy = false
   var failed = false
   var open: (() -> Void)?
 
-  private var waits: Bool { mission.waitReason != nil }
-
   private var opensSomewhere: Bool {
-    open != nil && !mission.isDone && !waits && mission.opens != nil
+    open != nil && !mission.isDone && mission.opens != nil
   }
 
   var body: some View {
@@ -152,7 +123,11 @@ struct MissionRow: View {
     } words: {
       text
     } value: {
-      trailing
+      if justDone != nil {
+        Text("Just done", tableName: "Today", comment: "A mission the result just completed")
+          .typeStyle(.meta.weight(.medium))
+          .foregroundStyle(.successText)
+      }
     }
     .accessibilityElement(children: .combine)
     .accessibilityValue(
@@ -164,6 +139,7 @@ struct MissionRow: View {
       // Its caller ignores a second tap while it opens, so it keeps its look.
       Button(action: open) {
         row
+          .disclosureChevron(isBusy: isBusy)
       }
       .tint(.primary)
       .accessibilityBusy(isBusy)
@@ -173,12 +149,12 @@ struct MissionRow: View {
   }
 
   private var text: some View {
-    let title = Text(name ?? mission.name(buddy: buddyName, weeklyCall: weeklyCall))
+    let title = Text(name ?? mission.name(buddy: buddyName))
     return VStack(alignment: .leading, spacing: 2) {
       title
         .layoutPart(.label, text: title)
         .typeStyle(.rowTitle)
-        .foregroundStyle((mission.isDone && justDone == nil) || waits ? .mutedForeground : .primary)
+        .foregroundStyle(mission.isDone && justDone == nil ? .mutedForeground : .primary)
 
       if failed {
         FailureLine(
@@ -189,30 +165,6 @@ struct MissionRow: View {
         .layoutPart(.note)
         .typeStyle(.note)
       }
-
-      if !mission.isDone, waits {
-        Text(
-          "After today's lessons", tableName: "Today",
-          comment: "A challenge that opens once the lessons before it are done"
-        )
-        .layoutPart(.note)
-        .typeStyle(.meta)
-        .foregroundStyle(.mutedForeground)
-      }
-    }
-  }
-
-  @ViewBuilder
-  private var trailing: some View {
-    if justDone != nil {
-      Text("Just done", tableName: "Today", comment: "A mission the result just completed")
-        .typeStyle(.meta.weight(.medium))
-        .foregroundStyle(.successText)
-    }
-
-    if opensSomewhere {
-      DisclosureChevron()
-        .coveredBySpinner(isBusy, alignment: .trailing)
     }
   }
 
@@ -224,8 +176,15 @@ struct MissionRow: View {
     } else if mission.isDone {
       StatusMark(status: .done)
     } else if mission.kind == .askBuddy {
-      let buddy = learner.summary.value?.buddy ?? BuddyLook()
-      BuddyFace(kind: buddy.kind, glasses: buddy.glasses)
+      BuddyCharacter(
+        look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
+      )
+      .frame(width: faceSize, height: faceSize)
+      .accessibilityHidden(true)
+    } else if mission.kind == .challenge {
+      TricksterCharacter(faceOnly: true)
+        .frame(width: faceSize, height: faceSize)
+        .accessibilityHidden(true)
     } else {
       KindMark(kind: mission.kind.learnKind)
     }

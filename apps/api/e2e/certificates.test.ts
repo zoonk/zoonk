@@ -1,4 +1,3 @@
-import { request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -11,11 +10,8 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { userFixture } from "@zoonk/testing/fixtures/users";
-import { formatCertificateCode } from "@zoonk/utils/certificate-links";
 import {
   certificateListResponseSchema,
-  certificateSchema,
   goalCertificatesResponseSchema,
 } from "../src/lib/openapi/schemas/certificates";
 import { createAuthenticatedApiContext } from "./helpers/auth";
@@ -28,59 +24,20 @@ test.describe("Certificates API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test("shows a certificate to anyone with its code, and nothing else about the learner", async () => {
-    const user = await userFixture({ name: "Ana Souza" });
-    const goal = await goalFixture({ userId: user.id });
-    const certificate = await certificateFixture({ goalId: goal.id, userId: user.id });
-    const anonymous = await request.newContext({ baseURL });
-    const typed = formatCertificateCode(certificate.code).toLowerCase();
-
-    const response = await anonymous.get(`/v1/certificates/${typed}`);
-    const body = await readBody({ response, schema: certificateSchema });
-
-    expect(response.headers()["x-robots-tag"]).toBe("noindex");
-
-    expect(body).toMatchObject({
-      code: certificate.code,
-      kind: "course",
-      recipientName: "Ana Souza",
-      title: "Quantum physics from scratch",
-    });
-
-    expect(new URL(body.url).pathname).toBe(`/c/${formatCertificateCode(certificate.code)}`);
-
-    expect(new URL(body.imageUrls.print).pathname).toBe(
-      `/en/c/${certificate.code}/image/print.png`,
-    );
-
-    expect(JSON.stringify(body)).not.toContain(user.id);
-    expect(JSON.stringify(body)).not.toContain(goal.id);
-    expect(JSON.stringify(body)).not.toContain(user.email);
-
-    const missing = await Promise.all(
-      ["0000-0000-0000", "not-a-code"].map((code) => anonymous.get(`/v1/certificates/${code}`)),
-    );
-
-    expect(missing.map((item) => item.status())).toStrictEqual([404, 404]);
-
-    await anonymous.dispose();
-  });
-
   test("keeps a locked certificate its owner's: no public page, no links, views still work", async () => {
-    const [{ apiContext, user }, anonymous] = await Promise.all([
-      createAuthenticatedApiContext({ baseURL, prefix: "certificate-locked" }),
-      request.newContext({ baseURL }),
-    ]);
+    const { apiContext, user } = await createAuthenticatedApiContext({
+      baseURL,
+      prefix: "certificate-locked",
+    });
 
     const certificate = await certificateFixture({ issuedAt: null, userId: user.id });
 
-    const [publicRead, list, view] = await Promise.all([
-      anonymous.get(`/v1/certificates/${certificate.code}`),
+    const [list, view] = await Promise.all([
       apiContext.get("/v1/me/certificates"),
       apiContext.post(`/v1/me/certificates/${certificate.code}/views`),
     ]);
 
-    expect([publicRead.status(), view.status()]).toStrictEqual([404, 204]);
+    expect(view.status()).toBe(204);
 
     await expect(
       readBody({ response: list, schema: certificateListResponseSchema }),
@@ -90,7 +47,7 @@ test.describe("Certificates API", () => {
       ],
     });
 
-    await Promise.all([apiContext.dispose(), anonymous.dispose()]);
+    await apiContext.dispose();
   });
 
   test("claims a finished level for the goal and returns the goal's certificates", async () => {

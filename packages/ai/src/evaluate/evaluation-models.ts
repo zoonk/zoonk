@@ -27,6 +27,8 @@ const NATIVE_EVALUATION_MODELS: ReadonlySet<string> = new Set([
   "microsoft/microsoft-decision-1",
   "perplexity/pplx-decider-flash-v1.2",
   "perplexity/pplx-decider-v1.2",
+  "perplexity/pplx-decider-flash-v1.3",
+  "perplexity/pplx-decider-v1.3",
   LUNA_DECISIONS_MODEL_ID,
   "liquid/d1",
   "google/gemini-decision-1",

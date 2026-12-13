@@ -1,19 +1,3 @@
-{
-  "caseId": "visual-pt-juros-compostos",
-  "challenger": {
-    "costUsd": 0.42928200000000005,
-    "durationMs": 204726.38599999994,
-    "hash": "bd00a5995898ef31b28f16b3eb26025ae7f7cdcc4c65f676bb74352453a0a075",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "9a303c7056050fa74d6d708cf2b1b5d26256a748d71302bdfa2b5928e0f480c6"
-  },
-  "failures": [],
-  "incumbent": {
-    "costUsd": 0.042901100000000005,
-    "durationMs": 65106.586624999996,
-    "hash": "efb94cffd173f432d041f12180ef0c9aa5bcb6f6424ed9415ee3004bf4021244",
-    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
-    "userPromptHash": "9a303c7056050fa74d6d708cf2b1b5d26256a748d71302bdfa2b5928e0f480c6"
-  },
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:bb47d9a1282721a229bb6015068ea623dfd1da2d462d0a06112473bc6affbe46
+size 790

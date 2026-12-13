@@ -8,7 +8,6 @@ import { examBlueprintFixture } from "./sources";
 
 const AREA = "Biology";
 const LESSONS_PER_SKILL = 3;
-const SHORT_DAILY_MINUTES = 15;
 
 const GRAPH_LESSONS = 40;
 
@@ -104,14 +103,12 @@ async function createSkill({
 }
 
 export async function goalWithBasesFixture({
-  dailyMinutes = SHORT_DAILY_MINUTES,
   days,
   details = {},
   kind,
   subjectPerTopic = false,
   userId,
 }: {
-  dailyMinutes?: number;
   days: number;
   details?: Record<string, unknown>;
   kind: Extract<GoalKind, "exam" | "learn">;
@@ -133,7 +130,6 @@ export async function goalWithBasesFixture({
   const topicNames = new Set<string>(TOPICS.map((topic) => topic.name));
 
   const goal = await goalFixture({
-    dailyMinutes,
     details: { placementDeclined: true, ...details },
     examBlueprintId: blueprint?.id ?? null,
     kind,

@@ -12,6 +12,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.FocusTestOffer
 import com.zoonk.api.models.FocusTestSummary
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
@@ -20,11 +21,8 @@ import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.PlanPlacementTestLanguage
 import com.zoonk.api.models.PlanPlacementTestLearn
 
-/** The test's first sitting, for a learner who hasn't started it and whose time doesn't cover everything: where a focus would help most. */
-fun focusTestOffer(plan: Plan): FocusTestOffer? =
-    plan.focusTest
-        ?.takeIf { it.state == FocusTestSummary.State.NOT_STARTED && planCoverage(plan) != null }
-        ?.offer
+/** The test's first sitting, for a learner who hasn't started it: where a focus would help most. */
+fun focusTestOffer(plan: Plan): FocusTestOffer? = plan.focusTest?.takeIf { it.state == FocusTestSummary.State.NOT_STARTED }?.offer
 
 /** The test's one line on the plan: what it's for and what it costs, where the learner is, or where its result is. */
 @Composable
@@ -144,9 +142,19 @@ fun PlanPlacementTest.isShown(): Boolean =
         }
     }
 
+/** "Level" alone is the game's level, so the test says whose level it finds. */
+@Composable
+fun levelTestName(language: String?): String =
+    if (language.isNullOrEmpty()) {
+        stringResource(R.string.placementtest_any_language_level_title)
+    } else {
+        stringResource(R.string.placementtest_language_level_title, languageName(language, currentLocale()))
+    }
+
 @Composable
 internal fun PlanPlacementTestRow(
     test: PlanPlacementTest,
+    language: String?,
     onOpen: () -> Unit,
 ) {
     val result = stringResource(R.string.plan_test_result)
@@ -172,7 +180,7 @@ internal fun PlanPlacementTestRow(
         }
     TestRow(
         R.drawable.ic_fast_forward,
-        stringResource(if (test.isLanguage) R.string.placementtest_level_title else R.string.placementtest_title),
+        if (test.isLanguage) levelTestName(language) else stringResource(R.string.placementtest_title),
         end,
         onOpen,
     )

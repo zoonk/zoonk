@@ -2,72 +2,75 @@ import SwiftUI
 
 /// An example fills the field for the learner to edit first. "Build my plan" is the learner's own
 /// press, so goal setup opens already reading their words.
-struct BuddyGoalStart: View {
+struct BuddyGoalStart<Header: View>: View {
   @Environment(\.tutorPlaces) private var places
+  @Environment(AppRouter.self) private var router
+  @Environment(OnboardingStore.self) private var onboarding
   @Environment(\.stacksContent) private var isStacked
 
   let name: String
   @Binding var goal: String
+  @ViewBuilder var header: Header
 
-  @FocusState private var isFocused: Bool
+  @State private var isFocused = false
 
   var body: some View {
     ScrollView {
-      // The hello says the buddy is an AI, since it opens the conversation.
-      Text(
-        "Hi! I'm \(name), your AI study buddy. Tell me what you want to learn, and I'll build your plan.",
-        tableName: "Buddy",
-        comment: "The buddy's hello before the learner has a goal; the argument is its name"
-      )
-      .typeStyle(.message)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .listRowEdges()
-    }
-    .defaultScrollAnchor(.bottom, for: .initialOffset)
-    .scrollDismissesKeyboard(.interactively)
-    .safeAreaBar(edge: .bottom) {
-      VStack(alignment: .leading, spacing: 10) {
+      VStack(alignment: .leading, spacing: 20) {
+        header
+
+        // The hello says the buddy is an AI, since it opens the conversation.
+        Text(
+          "Hi! I'm \(name), your AI study buddy. Tell me what you want to learn, and I'll build your plan.",
+          tableName: "Buddy",
+          comment: "The buddy's hello before the learner has a goal; the argument is its name"
+        )
+        .typeStyle(.message)
+
         TapChips {
           ForEach(examples, id: \.self) { example in
             Button {
               goal = example
             } label: {
               Text(example)
-                .lineLimit(1)
+                .multilineTextAlignment(.leading)
             }
           }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(
           Text("Examples", tableName: "Buddy", comment: "Example goals filled in with one tap"))
-
-        // The typed words share the button's line, and stay level with it as the field grows.
-        AccessibilityStack(alignment: .lastTextBaseline, spacing: 8, stackedSpacing: 0) {
-          MultilineTextField(
-            text: $goal, limit: SentGoal.promptLimit,
-            prompt: Text(
-              "What you want to learn", tableName: "Buddy", comment: "Placeholder of the goal field"
-            ),
-            label: Text("Your goal", tableName: "Buddy", comment: "The goal field for VoiceOver"),
-            onSubmit: start
-          )
-          .lineLimit(1...4)
-          .focused($isFocused)
-          .submitLabel(.go)
-
-          Button(action: start) {
-            Text(
-              "Build my plan", tableName: "Onboarding",
-              comment: "Sends the typed goal to start building a plan")
-          }
-          .buttonStyle(.mainAction)
-          .buttonSizing(isStacked ? .flexible : .automatic)
-          .disabled(!GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: false))
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .inputPanel(isFocused: isFocused)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .listRowEdges()
+      .scenePadding(.vertical)
+    }
+    .scrollDismissesKeyboard(.interactively)
+    .safeAreaBar(edge: .bottom) {
+      // The typed words share the button's line, and stay level with it as the field grows.
+      AccessibilityStack(alignment: .lastTextBaseline, spacing: 8, stackedSpacing: 0) {
+        // A long paste or a lone link goes to Start with the words, whole.
+        MaterialWords(
+          text: $goal, isFocused: $isFocused,
+          prompt: Text(
+            "What you want to learn", tableName: "Buddy", comment: "Placeholder of the goal field"
+          ),
+          label: Text("Your goal", tableName: "Buddy", comment: "The goal field for VoiceOver"),
+          maxLines: isStacked ? 1 : 4,
+          paste: { router.carriesPaste($0, words: goal, onboarding: onboarding) },
+          onSubmit: start)
+
+        Button(action: start) {
+          Text(
+            "Build my plan", tableName: "Onboarding",
+            comment: "Sends the typed goal to start building a plan")
+        }
+        .buttonStyle(.mainAction)
+        .buttonSizing(isStacked ? .flexible : .automatic)
+      }
+      .padding(.horizontal, 12)
+      .padding(.vertical, 8)
+      .inputPanel(isFocused: isFocused)
       .listRowEdges()
       .padding(.vertical, 8)
     }
@@ -77,8 +80,10 @@ struct BuddyGoalStart: View {
     goal.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
+  /// Pressed with nothing typed, it puts the caret in the words, as main's does.
   private func start() {
     guard GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: false) else {
+      isFocused = true
       return
     }
 

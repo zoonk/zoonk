@@ -3,6 +3,10 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  JAVASCRIPT_INPUT_SOURCE,
+  PYTHON_INPUT_SOURCE,
+} from "../../packages/core/src/library/activities/programs/program-input.ts";
+import {
   SQL_JS_CONFIG,
   SQL_LAST_TABLE_SOURCE,
 } from "../../packages/core/src/library/activities/programs/sql-setup.ts";
@@ -48,5 +52,14 @@ describe("the iPhone's SQL worker", () => {
 
     expect(worker).toContain(`const SQL_JS_CONFIG = ${JSON.stringify(SQL_JS_CONFIG)};`);
     expect(worker).toContain(squashed(SQL_LAST_TABLE_SOURCE));
+  });
+});
+
+describe("the iPhone's program workers", () => {
+  it("give a program its input lines as core's checker and the player do", () => {
+    const workers = squashed(read(APPLE_WORKERS));
+
+    expect(workers).toContain(squashed(JAVASCRIPT_INPUT_SOURCE));
+    expect(workers).toContain(squashed(PYTHON_INPUT_SOURCE));
   });
 });

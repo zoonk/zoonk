@@ -5,76 +5,61 @@ import { getActiveGoalsLeft } from "../../../entitlements/_utils/active-goals-le
 import { type EntitlementTier } from "../../../entitlements/contract";
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { getGoalLanguageFlag } from "../../../goals/_utils/goal-language-flag";
-import { type GoalCreateInput, type GoalDraft } from "../../../goals/goal-contract";
+import { type PathGoalCreateInput } from "../../../goals/goal-path-contract";
 import { withPlannableDate } from "../../../plans/target-date-range";
-import { type UnderstoodGoalView, type UnderstoodSchedule } from "../onboarding-contract";
+import { type UnderstoodGoalView } from "../onboarding-contract";
 import { parseStoredUnderstanding } from "./onboarding-draft";
 import { readDetail } from "./onboarding-goals";
+import { toPathGoalDraft } from "./path-draft-view";
 
 export type WaitingGoal = {
   displayName: string;
   id: string;
-  input: GoalCreateInput;
+  input: PathGoalCreateInput;
   languageFlag: string | null;
   locked: boolean;
 };
 
-type StartedCard = { firstGoals: number; live: boolean; places: Set<number> };
+type StartedCard = { legacyCount: number; live: boolean; places: Set<number> };
 
-function readPlace(goal: Goal): number | null {
+function legacyPlace(goal: Goal): number | null {
   const place = isJsonObject(goal.details) ? goal.details.onboardingPlace : null;
   return typeof place === "number" ? place : null;
 }
 
-/**
- * "Looks right" starts the first goals of a card, and a goal started later from its waiting row
- * keeps its place. A goal that moved to its exam goal took its place, so it counts once.
- */
+/** Only goals from before card positions were stored need the original prefix count. */
 function findStartedCards(goals: readonly Goal[]): Map<string, StartedCard> {
   return goals.reduce((cards, goal) => {
-    const onboardingId = readDetail(goal.details, "onboardingId");
+    const onboardingId = goal.onboardingDraftId ?? readDetail(goal.details, "onboardingId");
 
     if (!onboardingId) {
       return cards;
     }
 
-    const card = cards.get(onboardingId) ?? { firstGoals: 0, live: false, places: new Set() };
-    const place = readPlace(goal);
+    const card = cards.get(onboardingId) ?? { legacyCount: 0, live: false, places: new Set() };
+    const place = goal.onboardingPlace ?? legacyPlace(goal);
     const moved = goal.replacesGoalId !== null;
 
     return cards.set(onboardingId, {
-      firstGoals: card.firstGoals + (place === null && !moved ? 1 : 0),
+      legacyCount: card.legacyCount + (place === null && !moved ? 1 : 0),
       live: card.live || goal.status !== "archived",
       places: place === null ? card.places : card.places.add(place),
     });
   }, new Map<string, StartedCard>());
 }
 
-/** Its setup asks the day's time again, which then splits it with the goals typed with it. */
 function toWaitingInput({
   goal,
   place,
-  schedule,
   today,
 }: {
   goal: UnderstoodGoalView;
   place: number;
-  schedule: UnderstoodSchedule;
   today: string;
-}): GoalCreateInput {
-  const { details = {} } = goal.draft;
-  const answered = Array.isArray(details.answered) ? details.answered : [];
+}): PathGoalCreateInput {
+  const draft = toPathGoalDraft(withPlannableDate({ draft: goal.draft, today }));
 
-  const draft: GoalDraft = {
-    ...withPlannableDate({ draft: goal.draft, today }),
-    details: {
-      ...details,
-      answered: answered.filter((answer) => answer !== "schedule"),
-      onboardingPlace: place,
-    },
-  };
-
-  return { dailyMinutes: schedule.dailyMinutes, goals: [draft] };
+  return { goals: [{ ...draft, details: { ...draft.details, onboardingPlace: place } }] };
 }
 
 /**
@@ -118,13 +103,13 @@ export async function findWaitingGoals({
     }
 
     return understanding.goals.flatMap((goal, place) =>
-      place < card.firstGoals || card.places.has(place)
+      place < card.legacyCount || card.places.has(place)
         ? []
         : [
             {
               displayName: goal.draft.displayName ?? defaultDisplayName(goal.draft),
               id: `${draft.id}:${place}`,
-              input: toWaitingInput({ goal, place, schedule: understanding.schedule, today }),
+              input: toWaitingInput({ goal, place, today }),
               languageFlag: getGoalLanguageFlag(goal.draft),
               locked,
             },

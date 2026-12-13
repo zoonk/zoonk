@@ -1,18 +1,31 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
-import { getLearnerActivityDaysSql, utcTodaySql } from "@/data/stats/_utils/learner-activity";
+import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { type Sql, prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 const EARLIER_DAYS_IN_WEEK = 6;
 
 type ActiveLearnerRhythm = { daily: number | null; weekly: number | null };
 
-/** Days before anyone was active are left out, so an all-time average isn't diluted. */
-function getRhythmSeriesSql({ end, start }: { end: Date; start: Date }): Sql {
+/**
+ * Days before anyone was active are left out, so an all-time average isn't diluted, and so are days
+ * after today in the staff zone.
+ */
+function getRhythmSeriesSql({
+  end,
+  start,
+  timeZone,
+}: {
+  end: Date;
+  start: Date;
+  timeZone: string;
+}): Sql {
+  const today = getDateInTimeZone({ date: new Date(), timeZone });
   const activityStart = new Date(start.getTime() - EARLIER_DAYS_IN_WEEK * MS_PER_DAY);
 
   return sql`
@@ -25,7 +38,7 @@ function getRhythmSeriesSql({ end, start }: { end: Date; start: Date }): Sql {
     series AS (
       SELECT GENERATE_SERIES(
         GREATEST(${start}::date, (SELECT MIN(activity.activity_date) FROM activity)),
-        LEAST(${end}::date, ${utcTodaySql}),
+        LEAST(${end}::date, ${today}::date),
         INTERVAL '1 day'
       )::date AS day
     )
@@ -40,17 +53,19 @@ function getRhythmSeriesSql({ end, start }: { end: Date; start: Date }): Sql {
   `;
 }
 
-export const getActiveLearnerAverages = cacheAdminData(async (start: Date, end: Date) => {
-  const [averages] = await prisma.$queryRaw<[ActiveLearnerRhythm]>`
+export const getActiveLearnerAverages = cacheAdminData(
+  async (start: Date, end: Date, timeZone: string) => {
+    const [averages] = await prisma.$queryRaw<[ActiveLearnerRhythm]>`
     SELECT AVG(rhythm.daily)::float AS daily, AVG(rhythm.weekly)::float AS weekly
-    FROM (${getRhythmSeriesSql({ end, start })}) rhythm
+    FROM (${getRhythmSeriesSql({ end, start, timeZone })}) rhythm
   `;
 
-  return { daily: averages.daily ?? 0, weekly: averages.weekly ?? 0 };
-});
+    return { daily: averages.daily ?? 0, weekly: averages.weekly ?? 0 };
+  },
+);
 
 export const getActiveLearnerRhythmTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod) => {
+  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
     const dateBucketSql = getStatsDateBucketSql({ date: sql`rhythm.day`, period });
 
     return prisma.$queryRaw<(ActiveLearnerRhythm & { date: Date })[]>`
@@ -58,7 +73,7 @@ export const getActiveLearnerRhythmTrend = cacheAdminData(
         ${dateBucketSql} AS date,
         AVG(rhythm.daily)::float AS daily,
         AVG(rhythm.weekly)::float AS weekly
-      FROM (${getRhythmSeriesSql({ end, start })}) rhythm
+      FROM (${getRhythmSeriesSql({ end, start, timeZone })}) rhythm
       GROUP BY ${dateBucketSql}
       ORDER BY ${dateBucketSql} ASC
     `;

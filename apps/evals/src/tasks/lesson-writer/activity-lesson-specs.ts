@@ -138,6 +138,89 @@ export const ACTIVITY_LESSON_SPECS = {
     ],
     title: "From Punnett squares to real seeds",
   },
+  "en-python-input-beginner": {
+    canDo: "Write a Python program that asks for values and uses what someone types",
+    description:
+      "Read what someone types with input(), and turn it into a number with int() before doing math with it.",
+    estimatedMinutes: 4,
+    screens: [
+      {
+        activityTemplate: null,
+        brief:
+          "A café's order screen asks for a product and a quantity, then shows the order back. Ask the learner to guess, without scoring, how a program gets words someone types.",
+        kind: "hook",
+        skills: [],
+        visual: null,
+        visualKind: "none",
+      },
+      {
+        activityTemplate: null,
+        brief:
+          'product = input("Product: ") prints the prompt, waits for a line, and stores what was typed as text. Typing tea makes product the text tea.',
+        kind: "explanation",
+        skills: [0],
+        visual: null,
+        visualKind: "none",
+      },
+      {
+        activityTemplate: "codeTracer",
+        brief:
+          'Trace product = input("Product: "), then quantity = int(input("Quantity: ")), then total = quantity * 2, with the typed lines tea and 3. Watch product, quantity and total; pause on total. Tempting wrong answer: 33, from repeating the text "3" twice without int().',
+        kind: "activity",
+        skills: [0, 1],
+        visual: null,
+        visualKind: "template",
+      },
+      {
+        activityTemplate: null,
+        brief:
+          'Ask what input() gives back when someone types 5. Right: the text "5". Tempting wrong answer: the number 5.',
+        kind: "check",
+        skills: [1],
+        visual: null,
+        visualKind: "none",
+      },
+      {
+        activityTemplate: "codeRunner",
+        brief:
+          'The learner fixes line 2, cups = input("Cups: "), so it becomes int(input("Cups: ")) and line 3, print(cups * 2), prints 6 when someone types 3. Left as it is, it prints 33.',
+        kind: "activity",
+        skills: [1],
+        visual: null,
+        visualKind: "template",
+      },
+      {
+        activityTemplate: null,
+        brief:
+          "A tip calculator asks for a bill amount and adds 10%. Ask which conversion the line needs before the math, int() or float(), when someone types 12.50.",
+        kind: "application",
+        skills: [1],
+        visual: null,
+        visualKind: "none",
+      },
+    ],
+    skills: [
+      {
+        description:
+          "Read a line someone types with input(), which prints its prompt and returns the line as text.",
+        example: 'name = input("Name: ") stores Ana when someone types Ana.',
+        hard: false,
+        name: "Read typed input with input()",
+        topic: "Input",
+        useCase: "Asking a user for their name, an amount or a choice.",
+      },
+      {
+        description:
+          "Turn typed text into a number with int() or float() before doing math with it.",
+        example: 'int(input("Age: ")) gives the number 30 when someone types 30.',
+        hard: false,
+        name: "Convert typed text to numbers",
+        topic: "Input",
+        useCase: "Adding up quantities or prices someone types.",
+      },
+    ],
+    title: "Read what someone types with input()",
+  },
   "en-python-range-beginner": {
     canDo: "Make a Python loop run exactly the numbers you want",
     description:

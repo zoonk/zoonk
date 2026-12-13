@@ -27,7 +27,7 @@ function choose(share: boolean) {
  * with the page's. Declining is one tap, like accepting.
  */
 export function UsageDataNotice({ className }: { className: string }) {
-  const t = useExtracted();
+  const t = useExtracted("publicFrame");
 
   return (
     <section

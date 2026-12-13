@@ -11,6 +11,7 @@ import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.writing.WritingTaskName
 import com.zoonk.android.navigation.AppRoute
@@ -421,8 +422,9 @@ class EssayStore(
         durationMs: Long,
     ): MutationResult<WritingResultOutput> =
         cache
-            .mutate { session -> api.submit(session, blockId, EssaySubmissionInput(admissionId, durationMs, text, timeZone())) }
-            .also {
+            .mutate(shows = ShownFailure.AnswersNotSent) { session ->
+                api.submit(session, blockId, EssaySubmissionInput(admissionId, durationMs, text, timeZone()))
+            }.also {
                 if (it is MutationResult.Done) {
                     val essay = essays[blockId]
                     essay.invalidate()

@@ -31,6 +31,25 @@ struct RichInline {
   }
 }
 
+extension RichInline {
+  /// Localizing the values themselves would parse their Markdown again, even a learner's literal answer.
+  init(localized resource: LocalizedStringResource, inserting values: [RichInline]) {
+    var options = AttributedString.LocalizationOptions()
+    options.applyReplacementIndexAttribute = true
+    options.replacements = values.map { _ in "…" }
+    let line = AttributedString(localized: resource, options: options)
+
+    self.init(text: AttributedString())
+    for (index, range) in line.runs[\.replacementIndex] {
+      if let index {
+        self += values[index - 1]
+      } else {
+        self += RichInline(text: AttributedString(line[range]))
+      }
+    }
+  }
+}
+
 extension Text {
   init(_ inline: RichInline, legibility: LegibilityWeight?) {
     let text = Text(inline.text, legibility: legibility)

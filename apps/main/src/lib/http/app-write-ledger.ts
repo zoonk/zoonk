@@ -53,6 +53,7 @@ export async function takeSettledAppWrites({
 }: { from?: string; to?: string } = {}): Promise<boolean> {
   const sent = [...writes].filter((write) => from === undefined || write.page === from);
   sent.forEach((write) => writes.delete(write));
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Only waits for the writes to settle; the screen that sent each one handles its failure.
   await Promise.allSettled(sent.map((write) => write.request));
   [...writes].filter((write) => write.settled).forEach((write) => writes.delete(write));
 

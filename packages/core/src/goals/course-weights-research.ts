@@ -13,7 +13,7 @@ import { readOfficialExamStructure } from "../library/exams/official-exam-struct
 import { requireExamWording } from "../library/exams/words/exam-publication";
 import { readLearnerExamStructure, toLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { lockSourceBlueprint } from "../plans/_utils/plan-source-publication";
-import { type CourseWeights, readCourseWeightSubjects } from "../plans/planner/course-weights";
+import { type CourseWeights, readCourseWeightSubjects } from "../plans/path/course-weights";
 
 export type CourseWeightsLookup = {
   course: string;

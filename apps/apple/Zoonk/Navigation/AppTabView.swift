@@ -55,9 +55,8 @@ struct AppTabView: View {
       } label: {
         TabLabel(tab: .today)
       }
-      // Main counts the day's activities left in the sidebar only, quietly; a tab bar would
-      // show it as an alert.
-      .badge(tabBarPlacement == .sidebar ? learner.summary.value?.todayBlocksLeft ?? 0 : 0)
+      // What comes next, in the sidebar only; a tab bar would show it as an alert.
+      .badge(nextBadge)
 
       Tab(value: AppTab.plan) {
         TabRoot(tab: .plan, tabBarPlacement: $tabBarPlacement)
@@ -104,9 +103,7 @@ struct AppTabView: View {
             }
           }
         } header: {
-          Text(
-            "Stats", tableName: "Navigation",
-            comment: "Sidebar section with a page for each of the learner's statistics")
+          Text(AppTab.statistics.title)
         }
         .defaultVisibility(.hidden, for: .tabBar)
       }
@@ -136,8 +133,19 @@ struct AppTabView: View {
     }
   }
 
+  private var nextBadge: Text? {
+    tabBarPlacement == .sidebar
+      ? learner.summary.value?.next.map { Text(verbatim: $0.kind.learnKind.name) } : nil
+  }
+
+  /// The Study and Statistics places are a learner's own pages, so someone logged out gets none,
+  /// as on main.
   private var isStudyShown: Bool {
-    tabBarPlacement?.listsStudyPlaces == true
+    if case .signedOut = session.state {
+      return false
+    }
+
+    return tabBarPlacement?.listsStudyPlaces == true
   }
 
   private var studyTabs: [AppTab] {
@@ -175,7 +183,7 @@ private struct BuddyTabIcon: View {
 
   private var rendered: UIImage? {
     let missions =
-      if case .day(let view) = today.today.value { view.session.missions } else { [StudyMission]() }
+      today.view?.missions ?? []
 
     let renderer = ImageRenderer(
       content: MissionsRing(done: missions.count(where: \.isDone), total: missions.count) {
@@ -203,6 +211,7 @@ private struct TabRoot: View {
     NavigationStack(path: router.path(for: tab)) {
       tab.root
         .modifier(ShellToolbar(isShown: tab != .search))
+        .failureScreen(tab.failureScreen)
         .navigationDestination(for: AppRoute.self) { route in
           route.destination
         }
@@ -225,8 +234,8 @@ struct AppSheetView: View {
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
-      case .mockSchedule(let itemId, let today):
-        MockScheduleSheet(planItemId: itemId, today: today)
+      case .mindMapMaker:
+        MindMapMakerSheet()
       case .signIn:
         AccountSheet(signsIn: true)
       case .subscription:
@@ -234,9 +243,14 @@ struct AppSheetView: View {
       case .practiceCall(let call):
         TutorPracticeCallSheet(call: call)
       case .tutor(let scope, let quote):
-        TutorPanel(scope: scope, quote: quote)
+        TutorPanel(
+          scope: scope,
+          quote: quote.map {
+            LessonTutorQuote(subject: $0, answer: scope.isAboutCheckedAnswer ? .checked : nil)
+          })
       }
     }
+    .failureScreen(sheet.failureScreen)
     .zoonkSheet()
   }
 }

@@ -2,8 +2,9 @@
 
 import {
   type PlanChangeAnswer,
-  type PlanChangeDecisionInput,
+  type PlanChangeDecision,
 } from "@zoonk/core/plans/plan-decision-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -19,10 +20,12 @@ import { useAppliedLine, useChangeWords, useOfficialDateLine } from "../plan/use
 import { TutorDeepenRows } from "./tutor-deepen-rows";
 import { TUTOR_CARD_WIDTH_CLASS } from "./tutor-offer-card";
 
-type Decision = Extract<PlanChangeDecisionInput["status"], "applied" | "declined" | "undone">;
+type Decision = Extract<PlanChangeDecision["status"], "applied" | "declined" | "undone">;
 
 /** Resolves to the change as it stands now, or null when it wasn't saved. */
-export type DecideTutorPlanChange = (answer: PlanChangeAnswer) => Promise<PlanChangeView | null>;
+export type DecideTutorPlanChange = (answer: PlanChangeAnswer) => Promise<PathChangeView | null>;
+
+type ShownEffect = PathChangeView["effect"];
 
 function useStatusLine(change: PlanChangeView): string | null {
   const t = useExtracted();
@@ -30,17 +33,13 @@ function useStatusLine(change: PlanChangeView): string | null {
 
   switch (change.status) {
     case "applied":
-      return change.effect?.audience
-        ? t("Getting your new plan ready")
-        : appliedLine(change.todaySession, change.effect);
+      return appliedLine(change.effect);
     case "declined":
       return t("Your plan stays as it was.");
     case "undone":
       return t("Undone. Your plan is back as it was.");
     case "replaced":
-      return change.effect?.audience
-        ? t("This suggestion no longer applies.")
-        : t("A newer suggestion replaced this one.");
+      return t("A newer suggestion replaced this one.");
     case "proposed":
       return null;
     default:
@@ -61,7 +60,7 @@ function useAnswer({
 }) {
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
-  const [repriced, setRepriced] = useState(false);
+  const [repriced, setRepriced] = useState<{ effect: ShownEffect } | null>(null);
 
   const answer = (status: Decision) => {
     setFailed(false);
@@ -77,8 +76,17 @@ function useAnswer({
       }
 
       // Accepted, and still waiting: its numbers moved, so it asks again with today's.
-      setRepriced(status === "applied" && answered.status === "proposed");
-      onAnswered(answered);
+      setRepriced(
+        status === "applied" && answered.status === "proposed" ? { effect: answered.effect } : null,
+      );
+
+      onAnswered({
+        ...change,
+        canApply: answered.canApply,
+        canUndo: answered.canUndo,
+        quote: answered.quote ?? change.quote,
+        status: answered.status,
+      });
       // The buttons leave with the answer, so focus stays on the card that says how it went.
       cardRef.current?.focus();
     });
@@ -190,6 +198,7 @@ export function TutorPlanChange({
       className={cn(
         SURFACE_CLASS,
         TUTOR_CARD_WIDTH_CLASS,
+        change.status === "replaced" && "text-muted-foreground",
         "focus-visible:ring-ring/50 flex flex-col gap-3 p-3 outline-none focus-visible:ring-[3px]",
       )}
       data-status={change.status}
@@ -206,7 +215,13 @@ export function TutorPlanChange({
         )}
       </div>
       {proposed && deepen && <TutorDeepenRows deepen={deepen} sameLesson={sameLesson} />}
-      {proposed && <PlanEffectDiff effect={change.effect} repriced={repriced} summary={!deepen} />}
+      {proposed && (
+        <PlanEffectDiff
+          effect={repriced ? repriced.effect : change.effect}
+          repriced={repriced !== null}
+          summary={!deepen}
+        />
+      )}
       {officialDate && <p className="text-sm font-medium">{officialDate}</p>}
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>

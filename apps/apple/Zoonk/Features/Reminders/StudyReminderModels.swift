@@ -20,12 +20,6 @@ struct StudyReminder: Equatable, Sendable {
   let quiet: Bool
 }
 
-/// After a plan lesson, while no reminder is on and none was offered before.
-struct ReminderOffer: Decodable, Hashable, Sendable {
-  let time: String
-  let timeZone: String
-}
-
 /// What a save changes; the rest stays as the server has it.
 struct StudyReminderChange: Equatable, Sendable {
   var time: String?

@@ -5,14 +5,14 @@ import {
   type LanguageLessonParams,
   generateLanguageLesson,
 } from "@zoonk/ai/tasks/language/language-lesson";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
-import { LANGUAGE_LESSON_SCORE_CATEGORIES } from "./score-categories";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { LANGUAGE_LESSON_CRITERIA } from "./criteria";
 import { checkLanguageLessonOutput, scoreLanguageLesson } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonContent> = {
   codeChecks: checkLanguageLessonOutput,
-  criteria: readCriteria(LANGUAGE_LESSON_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...LANGUAGE_LESSON_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Write a language lesson for one language pair: words with respellings and tips for the learner's language, sentences, a pattern tip with practice, writing and summary",
   generate: generateLanguageLesson,
@@ -41,6 +41,5 @@ export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonConten
   },
   requiresAnswerKeyCheck: true,
   score: scoreLanguageLesson,
-  scoreCategories: LANGUAGE_LESSON_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };
