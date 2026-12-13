@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_BREAK, PDF_CONTENT_TYPE } from "../../library/sources/source-contract";
+import { PAGE_BREAK } from "../../library/sources/source-contract";
+import { PDF_CONTENT_TYPE } from "../../library/sources/source-limits";
 import { formatReadingMaterial } from "./reading-material";
 
 const note = {

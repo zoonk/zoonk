@@ -5,7 +5,7 @@ import { type Response, fetch } from "undici";
 import { fetchCompletingChain, isMissingIssuerError } from "./_utils/issuer-certificates";
 import { isPublicUrl, publicAgentFor } from "./_utils/public-url";
 import { readDocumentBody } from "./_utils/read-document-body";
-import { MAX_SOURCE_UPLOAD_BYTES } from "./source-contract";
+import { MAX_SOURCE_UPLOAD_BYTES } from "./source-limits";
 
 // Leave room in the workflow invocation for parsing and storing the document.
 const DOCUMENT_DEADLINE_MS = 120_000;

@@ -8,7 +8,8 @@ import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { answerMaterialQuestion } from "./answer-material-question";
-import { PAGE_BREAK, PPTX_CONTENT_TYPE } from "./source-contract";
+import { PAGE_BREAK } from "./source-contract";
+import { PPTX_CONTENT_TYPE } from "./source-limits";
 
 function mockAnswer(data: { answer: string; found: boolean; refs: string[] }) {
   vi.mocked(answerFromMaterial).mockResolvedValueOnce({

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { loadSourceDocuments } from "./load-source-documents";
 import { parseDocument } from "./parse-document";
-import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "./source-contract";
+import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "./source-limits";
 import { refreshWebSource, storeWebSource } from "./web-sources";
 
 async function webPdf(text: string) {

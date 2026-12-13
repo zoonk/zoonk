@@ -6,7 +6,8 @@ import {
   selectSourcePages,
   toMaterialPages,
 } from "./material-pages";
-import { PAGE_BREAK, PPTX_CONTENT_TYPE } from "./source-contract";
+import { PAGE_BREAK } from "./source-contract";
+import { PPTX_CONTENT_TYPE } from "./source-limits";
 
 const slides = {
   contentHash: "deck-hash",

@@ -27,7 +27,8 @@ import {
 } from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { readLessonMap } from "../lessons/lesson-map";
-import { PAGE_BREAK, PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-contract";
+import { PAGE_BREAK } from "../sources/source-contract";
+import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-limits";
 import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
 import { citePublishedLesson } from "./cite-published-lesson";
 import {

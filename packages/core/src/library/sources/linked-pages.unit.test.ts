@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type LawPage, toLinkedSourcePages } from "./law-pages";
 import { readLinkedPages } from "./linked-pages";
-import { PAGE_BREAK, PDF_CONTENT_TYPE } from "./source-contract";
+import { PAGE_BREAK } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 
 const COVER = [
   "Recurrent Pregnancy Loss",

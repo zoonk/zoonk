@@ -4,9 +4,8 @@ import { logWarning } from "@zoonk/utils/logger";
 import { fetchDocument, toSourceUrl } from "./fetch-document";
 import { findGuestMaterialBound } from "./guest-material-bounds";
 import { type ParsedDocument, hashDocument, parseDocument } from "./parse-document";
-import { isSourceUploadContentType } from "./source-contract";
 import { matchesSourceImageSignature } from "./source-image-signature";
-import { MAX_PASTED_TEXT_LENGTH } from "./source-limits";
+import { MAX_PASTED_TEXT_LENGTH, isSourceUploadContentType } from "./source-limits";
 import { readUploadedBlob } from "./upload-blob";
 
 export type UploadRead =

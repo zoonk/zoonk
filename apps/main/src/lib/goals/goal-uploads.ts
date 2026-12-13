@@ -5,11 +5,11 @@ import {
   GUEST_MAX_UPLOAD_BYTES,
   type GuestMaterialBound,
 } from "@zoonk/core/library/sources/guest-material-bounds";
+import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import {
   MAX_SOURCE_UPLOAD_BYTES,
-  type SourceReadStatus,
   isSourceUploadContentType,
-} from "@zoonk/core/library/sources/source-contract";
+} from "@zoonk/core/library/sources/source-limits";
 import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";

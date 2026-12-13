@@ -9,13 +9,8 @@ import {
 } from "officeparser";
 import { decodePage } from "../sources/decode-page";
 import { OFFICE_LIMITS } from "../sources/parse-document";
-import {
-  DATA_OFFICE_TYPES,
-  DOCX_CONTENT_TYPE,
-  PDF_CONTENT_TYPE,
-  PPTX_CONTENT_TYPE,
-  isJsonDocumentType,
-} from "../sources/source-contract";
+import { DATA_OFFICE_TYPES, isJsonDocumentType } from "../sources/source-contract";
+import { DOCX_CONTENT_TYPE, PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-limits";
 import { findTableNodes, listTaggedTables, pickTaggedPdfTables } from "./tagged-data-tables";
 
 /**

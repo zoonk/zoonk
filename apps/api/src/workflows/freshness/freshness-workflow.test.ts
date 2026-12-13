@@ -29,7 +29,8 @@ import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract"
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { hashPreviousReading } from "@zoonk/core/library/sources/parse-document";
-import { PDF_CONTENT_TYPE, SOURCE_READ_VERSION } from "@zoonk/core/library/sources/source-contract";
+import { SOURCE_READ_VERSION } from "@zoonk/core/library/sources/source-contract";
+import { PDF_CONTENT_TYPE } from "@zoonk/core/library/sources/source-limits";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { prisma } from "@zoonk/db";

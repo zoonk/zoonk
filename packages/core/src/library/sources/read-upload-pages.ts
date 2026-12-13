@@ -6,7 +6,8 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { renderPdfPage } from "./render-pdf-page";
 import { renderPhotoPage } from "./render-photo-page";
-import { PAGE_BREAK, PDF_CONTENT_TYPE, sourceStructureSchema } from "./source-contract";
+import { PAGE_BREAK, sourceStructureSchema } from "./source-contract";
+import { PDF_CONTENT_TYPE } from "./source-limits";
 import { readUploadedBlob } from "./upload-blob";
 
 export async function findOwedUpload(sourceId: string) {

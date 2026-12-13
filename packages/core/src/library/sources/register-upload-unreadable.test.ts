@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { registerSourceUpload } from "./register-upload";
-import { MAX_SOURCE_UPLOAD_BYTES } from "./source-contract";
+import { MAX_SOURCE_UPLOAD_BYTES } from "./source-limits";
 
 function mockStoredFile({
   bytes,

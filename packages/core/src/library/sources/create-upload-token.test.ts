@@ -8,7 +8,7 @@ import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { createSourceUploadToken, isOwnUploadPathname } from "./create-upload-token";
 import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
-import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
+import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-limits";
 
 function uploadPathname(userId: string) {
   return `sources/${userId}/${randomUUID()}-edital.pdf`;

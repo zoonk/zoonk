@@ -8,7 +8,7 @@ import { type RefusedUsage } from "../../entitlements/contract";
 import { releaseUpload, reserveUpload } from "../../entitlements/upload-usage";
 import { getSession } from "../../users/get-session";
 import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
-import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
+import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-limits";
 
 const TOKEN_LIFETIME_MINUTES = 15;
 const TOKEN_LIFETIME_MS = TOKEN_LIFETIME_MINUTES * 60 * 1000;
