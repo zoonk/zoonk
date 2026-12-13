@@ -31,6 +31,8 @@
   "exam_date_tag_estimated_detail": "19f86e2953608612c705056ef10bafb7ffdf3636090dc859461009059e6ba487",
   "exam_day_time": "5a7635462de98daaac42455dbc33c1a0678b06e83fdfaa239d9718794b631b06",
   "exam_days": "cc7bf0124398d42bd0d76357fcdb24e4ab4d3ae86a40d53956ad506c5911a74f",
+  "exam_days_until": "2293d3ccb9e6109baf7245f96e45d643069098d6c8e1448ce79508df6cbd5ecf",
+  "exam_days_until_estimate": "eea127edff86ee72ba288252b2a99839cee77fd5e4592a452164b721d42b970d",
   "exam_did_you_pass": "591a28f0727d2aa57a034b8823c1ec6ccb818e6710be6a2271ed1ed00fb7865c",
   "exam_format_day": "15c8fda7523f6e35aa36a3f01084f9e5c923a5ce498979105e124d6e1a06687f",
   "exam_format_day_length": "b23d24727d07ad883343610b9cd8beeca0e39c4d8c0f33b7f4e8d7285de4593c",
@@ -248,6 +250,16 @@
         <item quantity="one">%d sostenuta</item>
         <item quantity="many">%d sostenute</item>
         <item quantity="other">%d sostenute</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="one">Tra %d giorno</item>
+        <item quantity="many">Tra %d giorni</item>
+        <item quantity="other">Tra %d giorni</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="one">Tra circa %d giorno</item>
+        <item quantity="many">Tra circa %d giorni</item>
+        <item quantity="other">Tra circa %d giorni</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">Domani</string>

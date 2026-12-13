@@ -31,6 +31,8 @@
   "exam_date_tag_estimated_detail": "20915e3d6c964875020ce3feaca703d5b32d75d0cb53aacc308dc6fbc39cc769",
   "exam_day_time": "d837a667cc6cd56abdfbdbc25ab6846eaa5eb32ba5301a4081858e10d5bcbb2b",
   "exam_days": "3674b507e88e844fe86b1583296c4d91320de761c8e49c63ec3dee97e74d8140",
+  "exam_days_until": "dcf73a348a38c9c707cfd221c130bb79ee497781f0e36b9ef0a3a50db603c9ee",
+  "exam_days_until_estimate": "e7fd09efaf575154b17a74f3e6e9f5f79f95211c1be8ffc26f621a7b1124659f",
   "exam_did_you_pass": "c9d0fe38805066376220275d602ddbaaeb0b73196ec94e91f6c033374aa9d3e2",
   "exam_format_day": "601b2b9df2522f75ec55cfc26512306b59cb1392f91bb1514ed8b7ffa52d1d02",
   "exam_format_day_length": "9dbbb26b2d06b508c0a7fe417fb042800c66ba25f79ac06350c536567f11f08f",
@@ -239,6 +241,14 @@
     <plurals name="exam_mocks_taken">
         <item quantity="one">%d çözüldü</item>
         <item quantity="other">%d çözüldü</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="one">%d gün sonra</item>
+        <item quantity="other">%d gün içinde</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="one">Yaklaşık %d gün sonra</item>
+        <item quantity="other">Yaklaşık %d gün içinde</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">Yarın</string>

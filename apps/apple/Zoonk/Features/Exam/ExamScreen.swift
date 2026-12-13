@@ -403,7 +403,7 @@ private struct ExamDays: View {
     let facts = [day.startTime.flatMap(examTimeOfDay), dayName(index, count: count)]
       .compactMap(\.self)
 
-    return HStack(spacing: 24) {
+    return FlowLayout(spacing: 24, rowSpacing: 12) {
       DateLeaf(isoDate: day.date, size: .page, soon: true, today: PlanDate.today())
 
       VStack(alignment: .leading, spacing: 8) {

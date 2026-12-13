@@ -194,7 +194,7 @@ function NameRow({
   return (
     <StepRow>
       {icon}
-      <span className="flex min-w-0 flex-1 gap-x-3 gap-y-1 wrap-anywhere @max-xs:flex-col">
+      <span className="flex min-w-0 flex-1 items-center gap-x-3 gap-y-1 wrap-anywhere @max-xs:flex-col @max-xs:items-stretch">
         <span className="font-medium">{label}</span>
         <span className="text-muted-foreground min-w-0 flex-1 text-end @max-xs:text-start">
           {children}

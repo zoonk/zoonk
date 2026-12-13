@@ -106,13 +106,13 @@ function RedoCount({ count }: { count: number }) {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {count <= MOST_MARKS && (
-        <span aria-hidden="true" className="flex gap-2">
+        <span aria-hidden="true" className="flex max-w-full gap-2">
           {Array.from({ length: count }, (_, index) => (
             <span
-              className="bg-destructive/9 text-destructive-text ring-destructive/40 flex size-11 items-center justify-center rounded-xl ring-1 ring-inset"
+              className="bg-destructive/9 text-destructive-text ring-destructive/40 flex aspect-square w-11 min-w-0 items-center justify-center rounded-xl ring-1 ring-inset"
               key={index}
             >
-              <XIcon className="size-4" />
+              <XIcon className="size-4 max-w-1/2" />
             </span>
           ))}
         </span>
@@ -143,7 +143,7 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
   const [idea, ...more] = lesson.ideas;
 
   return (
-    <section className="flex flex-col items-start gap-6">
+    <section className="flex min-w-0 flex-col gap-6 wrap-anywhere">
       {count > 0 && <RedoCount count={count} />}
       <h2 className="text-title">{lesson.title}</h2>
 

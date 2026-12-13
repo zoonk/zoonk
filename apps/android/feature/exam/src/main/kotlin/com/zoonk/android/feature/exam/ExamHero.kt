@@ -80,7 +80,7 @@ private fun ExamDays(exam: ExamView) {
 private fun Countdown(exam: ExamView) {
     val days = exam.daysLeft?.toInt()?.takeIf { it in 1..COUNTED_DAYS } ?: return
     val shown =
-        pluralStringResource(if (exam.daysEstimated) R.plurals.plan_days_left_estimate else R.plurals.plan_days_left, days, days)
+        pluralStringResource(if (exam.daysEstimated) R.plurals.exam_days_until_estimate else R.plurals.exam_days_until, days, days)
     val spoken =
         if (exam.daysEstimated) pluralStringResource(R.plurals.plan_days_left_estimate_spoken, days, days) else shown
 

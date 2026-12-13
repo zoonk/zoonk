@@ -47,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -838,10 +837,9 @@ internal fun PatternsPage(context: StatsContext) {
 private fun PatternsFinding(summary: PatternsSummary) {
     val locale = currentLocale()
     val days = summary.days
-    val style = MaterialTheme.typography.displayLarge.copy(fontSize = FINDING_SIZE, lineHeight = FINDING_SIZE)
     if (days is Verdict.Even) {
         val same = stringResource(R.string.stats_even_week_same)
-        Readout(stringResource(R.string.stats_even_week_readout, same), strong = same, style = style)
+        Readout(stringResource(R.string.stats_even_week_readout, same), strong = same)
         return
     }
     if (days !is Verdict.Best) {
@@ -858,7 +856,7 @@ private fun PatternsFinding(summary: PatternsSummary) {
                 modifier = Modifier.size(FINDING_ICON),
                 tint = MaterialTheme.colorScheme.tertiary,
             )
-            Readout(day, strong = day, style = style)
+            Readout(day, strong = day)
         }
         Text(
             stringResource(R.string.stats_best_day),
@@ -1009,7 +1007,6 @@ private val WIDE_PATTERN_BAR = 144.dp
 private val PATTERNS_BESIDE = 720.dp
 private val FINDING_ICON = 32.dp
 private val FINDING_GAP = 12.dp
-private val FINDING_SIZE = 48.sp
 private const val PERCENT = 100.0
 private const val DASH = "–"
 private const val LEVELS_PER_BELT = 10L

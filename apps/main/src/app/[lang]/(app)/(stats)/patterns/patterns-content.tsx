@@ -18,7 +18,9 @@ import { getBestDayName } from "./pattern-summary";
 import { TimeRings } from "./time-rings";
 
 function renderDay(chunks: React.ReactNode) {
-  return <span className="inline-block first-letter:uppercase">{chunks}</span>;
+  return (
+    <span className="inline-block max-w-full wrap-anywhere first-letter:uppercase">{chunks}</span>
+  );
 }
 
 function renderUnit(chunks: React.ReactNode) {
@@ -31,7 +33,7 @@ async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
 
   if (patterns.dayVerdict.kind === "even") {
     return (
-      <p className="text-readout text-5xl" data-slot="patterns-finding">
+      <p className="text-readout" data-slot="patterns-finding">
         {t.rich({
           description:
             "The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.",
@@ -55,8 +57,13 @@ async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
       className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1"
       data-slot="patterns-finding"
     >
-      <CrownIcon aria-hidden="true" className="text-success size-8" />
-      <p className="text-readout text-5xl first-letter:uppercase">{dayName}</p>
+      <CrownIcon
+        aria-hidden="true"
+        className="text-success size-8 @max-2xs:row-start-2 @max-2xs:size-5"
+      />
+      <p className="text-readout wrap-anywhere first-letter:uppercase @max-2xs:col-span-2">
+        {dayName}
+      </p>
       <p className="text-muted-foreground col-start-2 text-sm font-medium">{t("Best day")}</p>
     </div>
   );
@@ -86,7 +93,7 @@ export async function PatternsContent() {
   const timesHaveDash = patterns.times.some(hasTooFewAnswers);
 
   return (
-    <ProgressContent>
+    <ProgressContent className="@container">
       <PatternsFinding patterns={patterns} />
 
       <div className="flex flex-col gap-3">

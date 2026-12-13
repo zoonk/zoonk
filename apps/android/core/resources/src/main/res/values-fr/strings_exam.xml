@@ -31,6 +31,8 @@
   "exam_date_tag_estimated_detail": "80adf7dee93780f58b3842d23cbb23698bdf949ab908283fe902463de5b90263",
   "exam_day_time": "e8c87c71d73c459d8841da0a8096c55c8648381a85573c1725793cc9523bf98c",
   "exam_days": "43adba4f27e40b1e4b659971fa2081d893dceef370906b4aabc8231872d7b2a2",
+  "exam_days_until": "0f916484f77820c67c13e0402fdae074c7e792f3e836d2cf268f5cbd9c831a60",
+  "exam_days_until_estimate": "9c7eb249b9156a50cec5e343c9e870d80017d6f2b28953f50a64bc9f7c052627",
   "exam_did_you_pass": "7addad7da85406db26c6605548c7b0f9c7cfe4e1ec7d88c1c6c63d3634240a04",
   "exam_format_day": "841706d73cb0ccd946c83c1e2781ddf35575557c4eeadb05a50d314ab3065c78",
   "exam_format_day_length": "4f153ae6788e43ee6275ce1a8ea4aa6afc6f3dcad41367a42aec1348d538f188",
@@ -248,6 +250,16 @@
         <item quantity="one">%d passé</item>
         <item quantity="many">%d passés</item>
         <item quantity="other">%d passés</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="one">Dans %d jour</item>
+        <item quantity="many">Dans %d jours</item>
+        <item quantity="other">Dans %d jours</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="one">Dans ~%d jour</item>
+        <item quantity="many">Dans ~%d jours</item>
+        <item quantity="other">Dans ~%d jours</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">Demain</string>

@@ -31,6 +31,8 @@
   "exam_date_tag_estimated_detail": "dd1de46ea07c2de7cd8e940a6431e8503c0e05f7a170280fd1007490ec45068c",
   "exam_day_time": "a8703d5ccb90fa7f1234e32ad9e1fbdd48453b7e3996f941ec04b13404636b5e",
   "exam_days": "675976724a83c63f4ed799ac559195a0b99067a450f01754b1b11b5195bee207",
+  "exam_days_until": "683cec0429e938225d3b9781fbe8affcd1fafda6643a035933c77841003e12ff",
+  "exam_days_until_estimate": "c14a6ba1ec788ed9ce2e05b2996ac6f529ab1460ead38db4bc69926515910560",
   "exam_did_you_pass": "5886797d2a02f257a2afc2d6192b7d671f9e2816f1e239a88b08f38b3dfd9591",
   "exam_format_day": "dd0bc44e48c4712674cf0230437cdb6b130caa661a24a0c330c7fa06b377cb5c",
   "exam_format_day_length": "f6ede23224dfd17eca066b07d054979862129a096dc0452d9fff3be4984f6b13",
@@ -248,6 +250,16 @@
         <item quantity="one">%d realizado</item>
         <item quantity="many">%d realizados</item>
         <item quantity="other">%d realizados</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="one">Em %d dia</item>
+        <item quantity="many">Em %d dias</item>
+        <item quantity="other">Em %d dias</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="one">Em ~%d dia</item>
+        <item quantity="many">Em ~%d dias</item>
+        <item quantity="other">Em ~%d dias</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">Amanhã</string>

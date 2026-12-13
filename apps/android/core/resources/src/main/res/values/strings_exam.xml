@@ -149,6 +149,14 @@
         <item quantity="one">%d taken</item>
         <item quantity="other">%d taken</item>
     </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="one">In ~%d day</item>
+        <item quantity="other">In ~%d days</item>
+    </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">Tomorrow</string>
     <!-- Beside the exam day's calendar leaf, on the day. -->

@@ -31,6 +31,8 @@
   "exam_date_tag_estimated_detail": "e539314a203610fecc0468f54f52822f929a4b227613e391e74a8c86756edb49",
   "exam_day_time": "aaa0bce1a42dc7e34048d186384eb7823abb303c07e641038dcc3e60d77d81e4",
   "exam_days": "4982296402af964bba976436d1f398219981602d2bef21121bfcf61754db6838",
+  "exam_days_until": "34f1372ce95c14b74775f24cbec746b0e44df80f6f419cfdf697b882ef48aef1",
+  "exam_days_until_estimate": "db927027e622b37384fc87558646d7d8a5eb0bfa1d8cd8562024097016a667ec",
   "exam_did_you_pass": "8a2013b13213f7e555cfc0579eedf59a814919a3299c1d903669c88c7e3ac9d0",
   "exam_format_day": "daf05f5924a7c2c5a5611a1fbe41db8b6c4fa9c13db2766fb323e6e156c683c4",
   "exam_format_day_length": "88b5766a25a8ec73020bf6d4bda62a1625ee25aba6234eaece4a5521843bedb1",
@@ -257,6 +259,18 @@
         <item quantity="few">%d za tobą</item>
         <item quantity="many">%d za tobą</item>
         <item quantity="other">%d za tobą</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="one">Za %d dzień</item>
+        <item quantity="few">Za %d dni</item>
+        <item quantity="many">Za %d dni</item>
+        <item quantity="other">Za %d dnia</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="one">Za ~%d dzień</item>
+        <item quantity="few">Za ~%d dni</item>
+        <item quantity="many">Za ~%d dni</item>
+        <item quantity="other">Za ~%d dnia</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">Jutro</string>

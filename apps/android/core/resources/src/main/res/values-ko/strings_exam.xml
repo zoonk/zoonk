@@ -31,6 +31,8 @@
   "exam_date_tag_estimated_detail": "35eb00841c26a03efeacecb4409e27f2d5cec7e18fe7f39d92ba577d6d7913c9",
   "exam_day_time": "23a2aeb28391966196e81bbd289b8d8bdd9f42ddb4785fc9e2118242d19f80a7",
   "exam_days": "e520e6e8f47dce5b00f2a390a068ce0c0e621416b2dbd388f5f3d72c0fd5e843",
+  "exam_days_until": "5dd266d3151cc1221dd9c6dc6108f1b4b75ebc0f7c5e88b070c2d7d53714ca9f",
+  "exam_days_until_estimate": "3f6e9d1216f98be1a001626edecdef71ff5dfc2688d2844dc26a5a0804e592f5",
   "exam_did_you_pass": "b08c0b74f17fa2f714140d4779cc875a303d95f76b7e604df5632ac52e6fd15f",
   "exam_format_day": "0d951be16af8812a6b7332babb9f4500b65a00bc313aa96f1624391af000e20c",
   "exam_format_day_length": "3d2f9b937a574b813d697692399c95307d78c61d6750d371f2e5e8cff26db51c",
@@ -230,6 +232,12 @@
     <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
         <item quantity="other">%d회 응시</item>
+    </plurals>
+    <plurals name="exam_days_until">
+        <item quantity="other">%d일 후</item>
+    </plurals>
+    <plurals name="exam_days_until_estimate">
+        <item quantity="other">약 %d일 후</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">내일</string>
