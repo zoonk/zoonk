@@ -6064,15 +6064,9 @@ msgstr "Por critério"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "F4DXOt"
-msgid "You typed your replies, so this estimate leaves out how you sound."
-msgstr "Você digitou suas respostas, então esta estimativa não considera como você fala."
-
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "hsJlm7"
-msgid "Focus"
-msgstr "Foco"
+msgctxt "to5QB7"
+msgid "You typed all your answers, so we didn't score pronunciation."
+msgstr "Como você digitou todas as respostas, a gente não avaliou sua pronúncia."
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6112,6 +6106,11 @@ msgstr "Seu simulado abre assim que estiver pronto."
 msgctxt "Vyzuj3"
 msgid "Try another mock"
 msgstr "Tentar outro simulado"
+
+#: src/language/exam-speaking/exam-speaking-criteria.tsx
+msgctxt "EwC5nZ"
+msgid "On these scales, {band} is the {level} level."
+msgstr "Nessas escalas, {band} corresponde ao nível {level}."
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6411,14 +6410,9 @@ msgid "Near {level}"
 msgstr "Perto do nível {level}"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "EwC5nZ"
-msgid "On these scales, {band} is the {level} level."
-msgstr "Nessas escalas, {band} corresponde ao nível {level}."
-
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "Y8Cr96"
-msgid "You didn't say much, so this estimate is rough."
-msgstr "Você falou pouco, então esta estimativa é menos precisa."
+msgctxt "ACclLH"
+msgid "Your answers were short, so this is a rough estimate, not an official score."
+msgstr "Como suas respostas foram curtas, essa é só uma estimativa aproximada, não uma pontuação oficial."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "p7Ub7O"
@@ -8788,9 +8782,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "Nem todas as tarefas foram feitas, então esta parte ficou sem estimativa."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "O_pcml"
-msgid "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one."
-msgstr "Você digitou a resposta em pelo menos uma tarefa, e o texto não mostra como você fala. Por isso, a parte de conversação ficou sem estimativa. Na próxima vez, responda falando em todas as tarefas para receber uma estimativa."
+msgctxt "3RHkC6"
+msgid "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate."
+msgstr "Não deu para avaliar sua pronúncia pelas respostas digitadas. Fale em todas as tarefas para receber uma estimativa."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"
@@ -8818,9 +8812,9 @@ msgid "Estimated score, from <mono>0</mono> to <mono>{max}</mono>"
 msgstr "Pontuação estimada, de <mono>0</mono> a <mono>{max}</mono>"
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "xQAJsr"
-msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
-msgstr "Você digitou a resposta em pelo menos uma tarefa, então a estimativa não considera sua fala nas tarefas respondidas por texto."
+msgctxt "txObzg"
+msgid "We didn't score pronunciation for tasks you answered only by typing."
+msgstr "A gente não avaliou sua pronúncia nas tarefas em que você só digitou as respostas."
 
 #: src/mock/mock-result-view.tsx
 msgctxt "2mUitd"

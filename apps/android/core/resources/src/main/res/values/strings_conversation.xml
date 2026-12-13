@@ -180,9 +180,8 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">Near %1$s</string>
     <string name="conversation_below_level">Below %1$s</string>
     <string name="conversation_level_line">On these scales, %1$s is the %2$s level.</string>
-    <string name="conversation_typed_note">You typed your replies, so this estimate leaves out how you sound.</string>
-    <string name="conversation_brief_note">You didn\'t say much, so this estimate is rough.</string>
-    <string name="conversation_focus">Focus</string>
+    <string name="conversation_typed_note">You typed all your answers, so we didn\'t score pronunciation.</string>
+    <string name="conversation_brief_note">Your answers were short, so this is a rough estimate, not an official score.</string>
     <string name="conversation_not_rated">Not rated</string>
     <string name="conversation_estimate">An estimate, not an official score.</string>
     <string name="conversation_work_on_first">Work on this first</string>

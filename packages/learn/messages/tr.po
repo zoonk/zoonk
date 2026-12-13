@@ -6064,15 +6064,9 @@ msgstr "Ölçütlere göre"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "F4DXOt"
-msgid "You typed your replies, so this estimate leaves out how you sound."
-msgstr "Cevaplarını yazarak verdiğin için bu tahminde nasıl konuştuğun değerlendirilmedi."
-
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "hsJlm7"
-msgid "Focus"
-msgstr "Öncelik"
+msgctxt "to5QB7"
+msgid "You typed all your answers, so we didn't score pronunciation."
+msgstr "Tüm cevaplarını yazarak verdiğin için telaffuzunu puanlamadık."
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6112,6 +6106,11 @@ msgstr "Deneme sınavın hazır olur olmaz açılacak."
 msgctxt "Vyzuj3"
 msgid "Try another mock"
 msgstr "Başka bir deneme sınavına gir"
+
+#: src/language/exam-speaking/exam-speaking-criteria.tsx
+msgctxt "EwC5nZ"
+msgid "On these scales, {band} is the {level} level."
+msgstr "Bu ölçeklerde {band} puan, {level} düzeyine karşılık gelir."
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6411,14 +6410,9 @@ msgid "Near {level}"
 msgstr "{level} seviyesine yakın"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "EwC5nZ"
-msgid "On these scales, {band} is the {level} level."
-msgstr "Bu ölçeklerde {band} puan, {level} düzeyine karşılık gelir."
-
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "Y8Cr96"
-msgid "You didn't say much, so this estimate is rough."
-msgstr "Cevabın kısa olduğu için bu tahmin pek kesin değil."
+msgctxt "ACclLH"
+msgid "Your answers were short, so this is a rough estimate, not an official score."
+msgstr "Cevapların kısa olduğu için bu yalnızca kaba bir tahmin. Resmî bir puan değil."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "p7Ub7O"
@@ -8788,9 +8782,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "Tüm bölümler tamamlanmadığı için bu oturumun puan tahmini yok."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "O_pcml"
-msgid "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one."
-msgstr "En az bir bölümde yazarak cevap verdin. Yazılı cevaplar nasıl konuştuğunu göstermediği için konuşma oturumunun puan tahmini yok. Puan tahmini almak için bir dahaki sefere her bölümü sesli cevapla."
+msgctxt "3RHkC6"
+msgid "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate."
+msgstr "Yazılı cevaplarına bakarak telaffuzunu puanlayamadık. Puan tahmini almak için her bölümde sesli cevap ver."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"
@@ -8818,9 +8812,9 @@ msgid "Estimated score, from <mono>0</mono> to <mono>{max}</mono>"
 msgstr "Tahmini puan, <mono>0</mono> ile <mono>{max}</mono> arasında"
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "xQAJsr"
-msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
-msgstr "En az bir bölümde yazarak cevap verdin, bu yüzden puan tahmini o bölümde nasıl konuştuğunu hesaba katmıyor."
+msgctxt "txObzg"
+msgid "We didn't score pronunciation for tasks you answered only by typing."
+msgstr "Sadece yazarak cevap verdiğin bölümlerde telaffuzunu puanlamadık."
 
 #: src/mock/mock-result-view.tsx
 msgctxt "2mUitd"

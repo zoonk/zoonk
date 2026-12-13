@@ -52,6 +52,55 @@ function summary(catalogs: Catalog[]) {
 }
 
 describe(checkCatalogs, () => {
+  it("flags gendered invitations even when copies agree, without flagging a ready object", () => {
+    const messages = [
+      {
+        english: "Try another one when you're ready.",
+        translations: {
+          it: "Riprova quando sei pronta.",
+          pl: "Spróbuj, kiedy będziesz gotowy.",
+          pt: "Tente outro quando estiver pronto.",
+        },
+      },
+      {
+        english: "Ready when you are: {next}",
+        translations: {
+          it: "Quando vuoi, è tutto pronto: {next}",
+          pt: "Quando você estiver pronta: {next}",
+        },
+      },
+      { english: "Are you ready?", translations: { pt: "Você está pronta?" } },
+      { english: "See if you're ready.", translations: { it: "Scopri se sei preparato." } },
+      { english: "When you’re ready", translations: { pt: "Quando quiser" } },
+      { english: "Study to be ready.", translations: { pt: "Estude para você ficar preparade." } },
+      {
+        english: "When you’re ready, your plan is ready too.",
+        translations: { pt: "Quando quiser, seu plano está pronto também." },
+      },
+      {
+        english: "Your mock opens when it's ready.",
+        translations: { pt: "Seu simulado abre quando estiver pronto." },
+      },
+    ];
+
+    const copies = [catalog("learn", messages), catalog("android", messages)];
+    const { problems } = checkCatalogs(copies);
+
+    expect(
+      problems.map((problem) => problem.kind === "gendered-ready" && problem.text),
+    ).toStrictEqual(
+      copies.flatMap(() => [
+        "Riprova quando sei pronta.",
+        "Spróbuj, kiedy będziesz gotowy.",
+        "Tente outro quando estiver pronto.",
+        "Quando você estiver pronta: {next}",
+        "Você está pronta?",
+        "Scopri se sei preparato.",
+        "Estude para você ficar preparade.",
+      ]),
+    );
+  });
+
   it("passes when every copy reads the same, whatever its comment or argument names", () => {
     const catalogs = [
       catalog("learn", [

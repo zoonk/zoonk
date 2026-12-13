@@ -68,7 +68,7 @@ function useNoEstimateReason({ done, estimate }: { done: boolean; estimate: Esti
 
   if (estimate.typed) {
     return t(
-      "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one.",
+      "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate.",
     );
   }
 
@@ -126,7 +126,7 @@ function SpeakingStep({ paper }: { paper: SpeakingSectionView }) {
         </StepDetail>
         {paper.estimate.typed && hasPoints(paper.estimate) && (
           <StepDetail className="text-sm">
-            {t("You typed in at least one task, so the estimate leaves out how you sounded there.")}
+            {t("We didn't score pronunciation for tasks you answered only by typing.")}
           </StepDetail>
         )}
         {rule && <StepDetail className="text-sm">{rule}</StepDetail>}

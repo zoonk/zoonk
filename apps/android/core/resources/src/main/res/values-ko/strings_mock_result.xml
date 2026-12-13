@@ -90,8 +90,8 @@
   "mock_result_timing": "44bbb8b7b685ae18337955a14636cf2bed2ae21af29403dc7d07ed2e50614ea1",
   "mock_result_timing_area": "db99e544479a2cc760871169d3c1bfc5e337a399357d04db00aba567366a0804",
   "mock_result_to_pass": "19575bdf8c4bf07719e99657be925bbc03713ecf42ba3cb28f9b880123d6631d",
-  "mock_result_typed_estimate": "bce99314d87cae3a6299df767e7818ef93435e615515ab210adab31b3495312c",
-  "mock_result_typed_no_estimate": "429b16cf87ed30c78149796ad6a0c8e483a8251383c3aa1c4a3bdf7f69345848",
+  "mock_result_typed_estimate": "f7e7eeb44611bb68250baa536835827bf4da181fc77b0d82216490a212a053ba",
+  "mock_result_typed_no_estimate": "6e791d61192e4cfee5b1357d5022d7504be4c60169f20003cd5f341e43e41054",
   "mock_result_unjudged_percent": "2ba3413fb504b65f888051c5047009b042a620df7f6aa9400df983febdcc360a",
   "mock_result_unjudged_points": "b11a0adec0235e5939f20d653b4dc6ea21a4802dcd19b46089db6d978ec8b137",
   "mock_result_unjudged_points_decimal": "817e4650b2168dda6e21aa13cff2b36ff81af4cd029c087976adb00f047591f4",
@@ -263,9 +263,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">예상 점수, 0부터 %1$s까지</string>
     <string name="mock_result_not_every_task">끝내지 않은 과제가 있어서 이 파트의 예상 점수가 없어요.</string>
-    <string name="mock_result_typed_no_estimate">글로 답한 과제가 있어요. 글만으로는 발음이나 말하는 방식을 알 수 없어 말하기 파트의 예상 점수를 낼 수 없어요. 예상 점수를 받으려면 다음에는 모든 과제에 말로 답해 주세요.</string>
+    <string name="mock_result_typed_no_estimate">글로 입력한 답변만으로는 발음을 평가할 수 없었어요. 예상 점수를 확인하려면 모든 과제에서 말로 답해 주세요.</string>
     <string name="mock_result_task_not_graded">채점하지 못한 과제가 있어서 말하기 예상 점수가 없어요.</string>
-    <string name="mock_result_typed_estimate">글로 답한 과제가 있어 그 과제의 발음이나 말하는 방식은 예상 점수에 반영하지 않았어요.</string>
+    <string name="mock_result_typed_estimate">글로만 답한 과제에서는 발음을 평가하지 않았어요.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">합격하려면 이 파트와 듣기를 합쳐 %1$s 이상 받아야 해요(총점 %2$s).</string>
     <string name="mock_result_pass_paper">이 파트에서 %1$s 이상 받아야 합격해요.</string>

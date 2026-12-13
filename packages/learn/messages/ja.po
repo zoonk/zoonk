@@ -6064,15 +6064,9 @@ msgstr "評価項目別"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "F4DXOt"
-msgid "You typed your replies, so this estimate leaves out how you sound."
-msgstr "文字で返答したため、この推定スコアには発音や話し方の評価は含まれていません。"
-
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "hsJlm7"
-msgid "Focus"
-msgstr "重点項目"
+msgctxt "to5QB7"
+msgid "You typed all your answers, so we didn't score pronunciation."
+msgstr "すべての回答を文字で入力したため、発音は採点していません。"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6112,6 +6106,11 @@ msgstr "準備ができ次第、模試が自動で開きます。"
 msgctxt "Vyzuj3"
 msgid "Try another mock"
 msgstr "別の模試に挑戦する"
+
+#: src/language/exam-speaking/exam-speaking-criteria.tsx
+msgctxt "EwC5nZ"
+msgid "On these scales, {band} is the {level} level."
+msgstr "この評価基準では、{band}は{level}レベルに相当します。"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6411,14 +6410,9 @@ msgid "Near {level}"
 msgstr "{level}に近い"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "EwC5nZ"
-msgid "On these scales, {band} is the {level} level."
-msgstr "この評価基準では、{band}は{level}レベルに相当します。"
-
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "Y8Cr96"
-msgid "You didn't say much, so this estimate is rough."
-msgstr "話した内容が少ないため、スコアは大まかな推定です。"
+msgctxt "ACclLH"
+msgid "Your answers were short, so this is a rough estimate, not an official score."
+msgstr "回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "p7Ub7O"
@@ -8788,9 +8782,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "未完了のタスクがあるため、この科目の推定スコアはありません。"
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "O_pcml"
-msgid "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one."
-msgstr "文字入力で答えたタスクがあり、その回答では話し方を評価できないため、スピーキングの推定スコアは出ません。次回はすべてのタスクに声で答えると、推定スコアが出ます。"
+msgctxt "3RHkC6"
+msgid "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate."
+msgstr "文字で入力した回答からは、発音を採点できませんでした。推定スコアを知るには、すべてのタスクで声に出して答えてください。"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"
@@ -8818,9 +8812,9 @@ msgid "Estimated score, from <mono>0</mono> to <mono>{max}</mono>"
 msgstr "推定スコア（<mono>0</mono>〜<mono>{max}</mono>）"
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "xQAJsr"
-msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
-msgstr "文字入力で答えたタスクがあるため、そのタスクでの話し方は推定スコアに反映されていません。"
+msgctxt "txObzg"
+msgid "We didn't score pronunciation for tasks you answered only by typing."
+msgstr "文字入力だけで答えたタスクでは、発音は採点していません。"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "2mUitd"

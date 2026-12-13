@@ -13932,6 +13932,65 @@
         }
       }
     },
+    "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate." : {
+      "comment" : "A speaking paper with a typed task",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhand getippter Antworten konnten wir deine Aussprache nicht bewerten. Sprich bei jeder Aufgabe, um eine Schätzung zu bekommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos evaluar tu pronunciación con respuestas escritas. Responde en voz alta en cada tarea para obtener una estimación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On n’a pas pu évaluer ta prononciation à partir de réponses tapées au clavier. Réponds à voix haute pour chaque tâche afin d’obtenir une estimation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non abbiamo potuto valutare la pronuncia dalle risposte scritte. Per ottenere una stima, rispondi a voce in ogni compito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字で入力した回答からは、発音を採点できませんでした。推定スコアを知るには、すべてのタスクで声に出して答えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글로 입력한 답변만으로는 발음을 평가할 수 없었어요. 예상 점수를 확인하려면 모든 과제에서 말로 답해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na podstawie pisemnych odpowiedzi nie mogliśmy ocenić wymowy. Aby poznać orientacyjny wynik, w każdym zadaniu odpowiedz na głos."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não deu para avaliar sua pronúncia pelas respostas digitadas. Fale em todas as tarefas para receber uma estimativa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılı cevaplarına bakarak telaffuzunu puanlayamadık. Puan tahmini almak için her bölümde sesli cevap ver."
+          }
+        }
+      }
+    },
     "We couldn't start the mock exam. Try again." : {
       "comment" : "Start failed",
       "localizations" : {
@@ -13987,6 +14046,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deneme sınavını başlatamadık. Tekrar dene."
+          }
+        }
+      }
+    },
+    "We didn't score pronunciation for tasks you answered only by typing." : {
+      "comment" : "A speaking estimate with a typed task",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Aufgaben, bei denen du nur getippt hast, haben wir deine Aussprache nicht bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No evaluamos tu pronunciación en las tareas en las que solo respondiste por escrito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On n’a pas évalué ta prononciation pour les tâches où tu as répondu uniquement au clavier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non abbiamo valutato la pronuncia nei compiti in cui hai risposto solo per iscritto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字入力だけで答えたタスクでは、発音は採点していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글로만 답한 과제에서는 발음을 평가하지 않았어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ocenialiśmy wymowy w zadaniach, w których odpowiedzi były wyłącznie pisemne."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente não avaliou sua pronúncia nas tarefas em que você só digitou as respostas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sadece yazarak cevap verdiğin bölümlerde telaffuzunu puanlamadık."
           }
         }
       }
@@ -14937,124 +15055,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu deneme sınavında tüm baraj puanlarına ulaştın."
-          }
-        }
-      }
-    },
-    "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one." : {
-      "comment" : "A speaking paper with a typed task",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast bei mindestens einer Aufgabe getippt. Dabei lässt sich nicht beurteilen, wie du sprichst. Deshalb gibt es für den Prüfungsteil Sprechen keine Schätzung. Sprich beim nächsten Mal bei jeder Aufgabe, um eine Schätzung zu erhalten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respondiste por escrito en al menos una tarea y el texto no permite saber cómo hablas, así que no hay una estimación para la parte de expresión oral. La próxima vez, da tus respuestas en voz alta en todas las tareas para obtenerla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as répondu par écrit à au moins une tâche. Comme cela ne permet pas d’évaluer ta façon de parler, il n’y a pas d’estimation pour la partie orale. La prochaine fois, réponds à chaque tâche à l’oral pour en obtenir une."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai risposto per iscritto ad almeno un compito e il testo non permette di valutare come parli, quindi non c’è una stima per la parte orale. La prossima volta rispondi a voce a tutti i compiti per ottenerla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文字入力で答えたタスクがあり、その回答では話し方を評価できないため、スピーキングの推定スコアは出ません。次回はすべてのタスクに声で答えると、推定スコアが出ます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "글로 답한 과제가 있어요. 글만으로는 발음이나 말하는 방식을 알 수 없어 말하기 파트의 예상 점수를 낼 수 없어요. 예상 점수를 받으려면 다음에는 모든 과제에 말로 답해 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co najmniej jedna odpowiedź została wpisana, a tekst nie pokazuje, jak brzmisz, więc nie ma szacunkowego wyniku części ustnej. Następnym razem odpowiedz na głos w każdym zadaniu, by go otrzymać."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você digitou a resposta em pelo menos uma tarefa, e o texto não mostra como você fala. Por isso, a parte de conversação ficou sem estimativa. Na próxima vez, responda falando em todas as tarefas para receber uma estimativa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En az bir bölümde yazarak cevap verdin. Yazılı cevaplar nasıl konuştuğunu göstermediği için konuşma oturumunun puan tahmini yok. Puan tahmini almak için bir dahaki sefere her bölümü sesli cevapla."
-          }
-        }
-      }
-    },
-    "You typed in at least one task, so the estimate leaves out how you sounded there." : {
-      "comment" : "A speaking estimate with a typed task",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast bei mindestens einer Aufgabe getippt. Die Schätzung berücksichtigt deshalb nicht, wie du bei dieser Aufgabe gesprochen hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respondiste por escrito en al menos una tarea, así que la estimación no tiene en cuenta cómo hablaste en ella."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as répondu par écrit à au moins une tâche, donc l’estimation ne tient pas compte de ta façon de parler pour les réponses concernées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai risposto per iscritto ad almeno un compito, quindi per quei compiti la stima non valuta come parli."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文字入力で答えたタスクがあるため、そのタスクでの話し方は推定スコアに反映されていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "글로 답한 과제가 있어 그 과제의 발음이나 말하는 방식은 예상 점수에 반영하지 않았어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co najmniej jedna odpowiedź została wpisana, więc szacunkowy wynik nie uwzględnia tego, jak brzmisz w tym zadaniu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você digitou a resposta em pelo menos uma tarefa, então a estimativa não considera sua fala nas tarefas respondidas por texto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En az bir bölümde yazarak cevap verdin, bu yüzden puan tahmini o bölümde nasıl konuştuğunu hesaba katmıyor."
           }
         }
       }

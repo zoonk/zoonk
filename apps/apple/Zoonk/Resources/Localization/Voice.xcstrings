@@ -5052,64 +5052,6 @@
         }
       }
     },
-    "Focus" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fokus"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prioridad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重点項目"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "집중할 점"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorytet"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foco"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öncelik"
-          }
-        }
-      }
-    },
     "Getting your call ready" : {
       "localizations" : {
         "de" : {
@@ -14242,64 +14184,6 @@
         }
       }
     },
-    "You didn't say much, so this estimate is rough." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast nicht viel gesagt, deshalb ist diese Einschätzung nur grob."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu respuesta fue breve, así que esta estimación es poco precisa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comme tu as peu parlé, cette estimation est approximative."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai parlato poco, quindi questa stima è approssimativa."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "話した内容が少ないため、スコアは大まかな推定です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답변이 짧아서 정확하게 추정하기 어려워요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wypowiedź jest krótka, więc to tylko przybliżony wynik."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você falou pouco, então esta estimativa é menos precisa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevabın kısa olduğu için bu tahmin pek kesin değil."
-          }
-        }
-      }
-    },
     "You said" : {
       "comment" : "[correction-label] What the learner said in the call",
       "localizations" : {
@@ -14359,60 +14243,60 @@
         }
       }
     },
-    "You typed your replies, so this estimate leaves out how you sound." : {
+    "You typed all your answers, so we didn't score pronunciation." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast deine Antworten getippt, deshalb berücksichtigt diese Schätzung nicht, wie du klingst."
+            "value" : "Du hast alle Antworten getippt. Deshalb haben wir deine Aussprache nicht bewertet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribiste tus respuestas, así que esta estimación no toma en cuenta cómo suenas."
+            "value" : "Como escribiste todas tus respuestas, no evaluamos tu pronunciación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as répondu par écrit, donc cette estimation ne tient pas compte de ta façon de parler."
+            "value" : "Tu as tapé toutes tes réponses au clavier, donc on n’a pas évalué ta prononciation."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai scritto le risposte, quindi questa stima non tiene conto di come parli."
+            "value" : "Hai dato tutte le risposte per iscritto, quindi non abbiamo valutato la pronuncia."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字で返答したため、この推定スコアには発音や話し方の評価は含まれていません。"
+            "value" : "すべての回答を文字で入力したため、発音は採点していません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "답변을 글로 입력해서 이번 예상 점수에는 음성 평가가 포함되지 않아요."
+            "value" : "모든 답변을 글로 입력해서 발음은 평가하지 않았어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiedzi są pisemne, więc szacowany wynik nie uwzględnia tego, jak brzmisz."
+            "value" : "Wszystkie twoje odpowiedzi były pisemne, więc nie ocenialiśmy wymowy."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você digitou suas respostas, então esta estimativa não considera como você fala."
+            "value" : "Como você digitou todas as respostas, a gente não avaliou sua pronúncia."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevaplarını yazarak verdiğin için bu tahminde nasıl konuştuğun değerlendirilmedi."
+            "value" : "Tüm cevaplarını yazarak verdiğin için telaffuzunu puanlamadık."
           }
         }
       }
@@ -14530,6 +14414,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başka bir sohbettesin"
+          }
+        }
+      }
+    },
+    "Your answers were short, so this is a rough estimate, not an official score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Antworten waren kurz. Deshalb ist das nur eine grobe Schätzung und kein offizieller Score."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como tus respuestas fueron breves, este puntaje es solo una estimación y no es oficial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes réponses étaient courtes, donc cette estimation reste approximative. Ce n’est pas un score officiel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue risposte erano brevi, quindi questa è una stima approssimativa, non un punteggio ufficiale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변이 짧아서 점수를 대략적으로만 추정했어요. 공식 점수는 아니에요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje odpowiedzi były krótkie, więc to tylko przybliżony wynik, a nie oficjalny wynik egzaminu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como suas respostas foram curtas, essa é só uma estimativa aproximada, não uma pontuação oficial."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevapların kısa olduğu için bu yalnızca kaba bir tahmin. Resmî bir puan değil."
           }
         }
       }

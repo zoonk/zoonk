@@ -40,7 +40,7 @@
   "conversation_below_level": "a9e67b66d7ace5167fa7f484f1eb2177934051c342156948e5d56cb72be1aad9",
   "conversation_better": "e12a83617a2e17937c910a0aabee363a3e2789f31513400ad6a665c15d1ca091",
   "conversation_brain_power": "e3545924cfcc9dc7c39423202b5790b2848d41b5ba5559ade20ae9fb93c6bad3",
-  "conversation_brief_note": "8f1d5f2918cd6cbf104c15d3a95abf29118086dd47d63d96306a5d89c54cba15",
+  "conversation_brief_note": "d4d840ca22cfc109a3560508993b714d90d91a0455d85045518eb187b0f494fb",
   "conversation_by_criterion": "21516de6192446822ddc62d8e63171392e68e507207606ac3d4216c335b5972f",
   "conversation_call": "772c5273b30667ca5eb20eceec8936d1c9d801b83b1282fad3ec0c93b5c315ad",
   "conversation_call_again": "5f2e4400ef77f27dce6926b6f70b849f25357f5dac6ecf8ed72a93c80a9e7a55",
@@ -82,7 +82,6 @@
   "conversation_estimate": "bec05bb43ab27bede77e4c4c514a869fe06e8b933d4c84e6989197954ec59fd6",
   "conversation_every_criterion": "2e26c3e97727f5b2d836b26c62974e95f8898c19f9fe033b38489fad630fd3ea",
   "conversation_exam_task_title": "fe478a7a0d47c10ec1c3a9a117da140abffdb4dfe8b24add17dba5b954cf3aea",
-  "conversation_focus": "7d613e552720efdff9296d9f1590b94f13a5722cd1aa85d87a1c4931e2df2473",
   "conversation_get_across": "46eadf238d1dbf0351092b95451b6809fdd4494ab25f084c74878ab787b8efc3",
   "conversation_get_ready": "5091f6e23736ee472eef41c82c8949575db9f223129de6590ecf844869e92849",
   "conversation_get_ready_description": "05695d2448621906e0e056684846f1fb4539991a46b3942bce964c04efe1913a",
@@ -177,7 +176,7 @@
   "conversation_type_instead": "0623668d8b3e826d054da35573a39d6df2dc02514c301fe70da99b10dc580ed3",
   "conversation_type_reply": "8534f0b6aea4ea6ccfb8a220adde655a7defa2f72f7777dd07647cbe5dfd3935",
   "conversation_type_reply_hint": "119addb1ffbd281856891c2c58e327049d9eb39307c2042b0bc9e3367b774fa8",
-  "conversation_typed_note": "d7b11eed77bbe3d89e06ea81cfc86a5f033644e9c333ca67c4d04e9fea8d745e",
+  "conversation_typed_note": "1e81a20452a7af71b46d9ae6a5b3d24a0a40e81772be2eee1aacdf94cc30d26e",
   "conversation_unit_challenge": "7f60c6376560b57e6878271d692d64ba68467b56491fe6d90f796293e2d2adf1",
   "conversation_weekly": "45f4d13c61e9d962072e062a5ff37a6a48887abda9f9f98c6ae549d52fbba3b2",
   "conversation_went_well": "743a64ca444c66528a594c0b1a2737d43099c7968547ada067ed3109107d5b0e",
@@ -384,9 +383,8 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">Cerca de %1$s</string>
     <string name="conversation_below_level">Por debajo de %1$s</string>
     <string name="conversation_level_line">En estas escalas, %1$s corresponde al nivel %2$s.</string>
-    <string name="conversation_typed_note">Escribiste tus respuestas, así que esta estimación no toma en cuenta cómo suenas.</string>
-    <string name="conversation_brief_note">Tu respuesta fue breve, así que esta estimación es poco precisa.</string>
-    <string name="conversation_focus">Prioridad</string>
+    <string name="conversation_typed_note">Como escribiste todas tus respuestas, no evaluamos tu pronunciación.</string>
+    <string name="conversation_brief_note">Como tus respuestas fueron breves, este puntaje es solo una estimación y no es oficial.</string>
     <string name="conversation_not_rated">Sin evaluar</string>
     <string name="conversation_estimate">Una estimación, no un puntaje oficial.</string>
     <string name="conversation_work_on_first">Empieza por esto</string>

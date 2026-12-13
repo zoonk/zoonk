@@ -327,7 +327,7 @@ msgstr "Próxima aula: {next}"
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "yYVLVP"
 msgid "Ready when you are: {next}"
-msgstr "Quando você estiver pronto: {next}"
+msgstr "Quando você quiser: {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "16k5_n"
@@ -352,7 +352,7 @@ msgstr "Abaixo, você pode mudar o país que é o foco das suas aulas."
 #: src/lib/tutor-confirmation.ts
 msgctxt "ejo0Qg"
 msgid "Below you can start a short practice call whenever you're ready."
-msgstr "Abaixo você pode começar uma conversa de prática rápida quando estiver pronto."
+msgstr "Aqui embaixo, você pode começar uma conversa rápida para praticar quando quiser."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "c7OWI5"
