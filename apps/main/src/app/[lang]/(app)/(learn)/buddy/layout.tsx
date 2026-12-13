@@ -12,7 +12,7 @@ import { BuddyClient } from "./buddy-client";
 import { readFirstBuddyPage } from "./buddy-first-page";
 import { findBuddyGoal } from "./buddy-goal";
 import { BuddyGoalStartClient } from "./buddy-goal-start-client";
-import { BuddyPages } from "./buddy-pages";
+import { BuddyPageContent, BuddyPages } from "./buddy-pages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -60,7 +60,11 @@ async function BuddyContent() {
   }
 
   if (!goal) {
-    return <BuddyGoalStartClient status={result.buddy} />;
+    return (
+      <BuddyPageContent firstPage={await readFirstBuddyPage()}>
+        <BuddyGoalStartClient status={result.buddy} />
+      </BuddyPageContent>
+    );
   }
 
   const canAsk = !session.user.isAnonymous;
@@ -72,17 +76,18 @@ async function BuddyContent() {
   ]);
 
   return (
-    <BuddyClient
-      canAsk={canAsk}
-      conversations={conversations}
-      firstPage={firstPage}
-      goalId={goal.id}
-      key={goal.id}
-      readAt={readAt}
-      situation={{ hasMistake, hasToday: Boolean(result.buddy.today) }}
-      status={result.buddy}
-      viewerId={session.user.id}
-    />
+    <BuddyPageContent firstPage={firstPage}>
+      <BuddyClient
+        canAsk={canAsk}
+        conversations={conversations}
+        goalId={goal.id}
+        key={goal.id}
+        readAt={readAt}
+        situation={{ hasMistake, hasToday: Boolean(result.buddy.today) }}
+        status={result.buddy}
+        viewerId={session.user.id}
+      />
+    </BuddyPageContent>
   );
 }
 
