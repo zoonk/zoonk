@@ -12,12 +12,13 @@ export type FindTargetCutoffExpected =
   | { status: "none" }
   | {
       status: "unverified";
+      earliestYear: number;
       maxScore?: number;
       previous?: { score: number; year: number; source: string };
     }
   | {
       status: "published";
-      editions: string[];
+      edition: string;
       score: number;
       quota: string;
       source: string;
@@ -72,6 +73,15 @@ const scoreTargetCutoff: TaskScorer<FindTargetCutoffExpected> = ({ output, testC
       });
     }
 
+    const years = found.edition?.match(/\b(?:19|20)\d{2}\b/gu) ?? [];
+
+    if (years.some((year) => Number(year) < expected.earliestYear)) {
+      return createFixedScore({
+        conclusion: `Edition predates the ${expected.earliestYear} selection`,
+        score: 6,
+      });
+    }
+
     return createFixedScore({
       conclusion: "Needs review: no verified final result for this target",
       score: 8,
@@ -90,12 +100,21 @@ function scorePublished({
 }) {
   const edition = normalizeString(found.edition ?? "")
     .replaceAll(/[^a-z0-9]+/gu, " ")
+    .replaceAll(/\b(?:ufmg|de|do|chamada regular|(?:1a?|primeira) edicao)\b/gu, " ")
+    .replaceAll(/\s+/gu, " ")
+    .trim();
+
+  const quota = normalizeString(found.quota ?? "")
+    .replaceAll(/[^a-z0-9]+/gu, " ")
+    .replaceAll(/\bac\b/gu, "")
     .trim();
 
   const problems = [
     found.score !== expected.score && `Expected a regular-call minimum of ${expected.score}`,
-    !expected.editions.includes(edition) && "Wrong or missing edition or call",
-    normalizeString(found.quota ?? "") !== expected.quota && "Wrong or missing list",
+    edition !== expected.edition &&
+      edition !== `${expected.edition} 1` &&
+      "Wrong or missing edition or call",
+    quota !== expected.quota && "Wrong or missing list",
     /\b(?:parcial|provisori[oa]|lista de espera)\b/u.test(
       normalizeString(found.source.title ?? ""),
     ) && "Not a final regular-call result",

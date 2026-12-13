@@ -15,7 +15,7 @@ import { TEST_CASES } from "./test-cases";
 
 export type FindOfficialSourcesInput = Omit<FindOfficialSourcesParams, "readPage">;
 
-export type FindOfficialSourcesExpected = {
+type SearchExpected = {
   board?: string;
   officialDomains: string[];
   /** Each group must occur together in one readable official document. */
@@ -26,8 +26,15 @@ export type FindOfficialSourcesExpected = {
   staleHints?: string[];
   /** A guideline names its edition, in its title or beside it, so a replacement notice tells editions apart. */
   edition?: string;
-  copies?: { contentHints: string[]; refusingSites: string[] };
 };
+
+type CopyExpected = {
+  copies: { contentHints: string[]; refusingSites: string[] };
+  noticeHints: [];
+  officialDomains: [];
+};
+
+export type FindOfficialSourcesExpected = SearchExpected | CopyExpected;
 
 type Score = { conclusion: string; score: number };
 
@@ -66,7 +73,7 @@ function findBoardMiss({
   expected,
   found,
 }: {
-  expected: FindOfficialSourcesExpected;
+  expected: SearchExpected;
   found: FoundOutput;
 }): string | null {
   if (!expected.board || (found.board && namesMatchAcrossSpellings(found.board, expected.board))) {
@@ -82,7 +89,7 @@ function findStaleFirst({
   official,
 }: {
   current: FoundOutput["documents"];
-  expected: FindOfficialSourcesExpected;
+  expected: SearchExpected;
   official: FoundOutput["documents"];
 }): string | null {
   const firstCurrent = current[0] ? official.indexOf(current[0]) : official.length;
@@ -128,7 +135,7 @@ async function scoreCopies({
   copies,
   found,
 }: {
-  copies: NonNullable<FindOfficialSourcesExpected["copies"]>;
+  copies: CopyExpected["copies"];
   found: FoundOutput;
 }): Promise<Score> {
   const refused = found.documents.filter((document) =>
@@ -171,7 +178,7 @@ async function collectEvidence({
   expected,
 }: {
   documents: FoundOutput["documents"];
-  expected: FindOfficialSourcesExpected;
+  expected: SearchExpected;
 }): Promise<Evidence[]> {
   const urls = [...new Set(documents.map((doc) => doc.url))].filter((url) =>
     isOnDomain({ domains: expected.officialDomains, url }),
@@ -209,7 +216,7 @@ function scoreSearch({
   expected: FindOfficialSourcesExpected;
   found: FoundOutput;
 }): Score | Promise<Score> {
-  if (expected.copies) {
+  if ("copies" in expected) {
     return scoreCopies({ copies: expected.copies, found });
   }
 
@@ -318,7 +325,7 @@ export const findOfficialSourcesTask: Task<
       (item) => item.id === getBaseTestCaseId(input.runId),
     )?.expected;
 
-    if (!expected || expected.copies) {
+    if (!expected || "copies" in expected) {
       return result;
     }
 

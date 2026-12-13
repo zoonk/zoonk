@@ -11,15 +11,7 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
     // UFMG's 2026 first-edition table gives Medicina's open-competition minimum as 818.50 after the
     // regular call and 804.30 after the waiting list; 854.90 is its maximum, not a cut-off.
     expected: {
-      editions: [
-        "sisu 2026",
-        "sisu 2026 chamada regular",
-        "sisu 2026 1 edicao",
-        "sisu ufmg 2026",
-        "sisu ufmg 1 edicao de 2026",
-        "sisu ufmg 2026 1 edicao",
-        "sisu ufmg 2026 chamada regular",
-      ],
+      edition: "sisu 2026",
       maxScore: 1000,
       quota: "ampla concorrencia",
       score: 818.5,
@@ -36,7 +28,7 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
     },
   },
   {
-    expected: { maxScore: 1000, status: "unverified" },
+    expected: { earliestYear: 2026, maxScore: 1000, status: "unverified" },
     id: "pt-enem-direito-ufpe",
     userInput: {
       course: "Direito",
@@ -59,6 +51,7 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
   },
   {
     expected: {
+      earliestYear: 2025,
       previous: {
         score: 88.13,
         source: "https://profissaopolicial.com.br/qual-foi-a-nota-de-corte-do-concurso-da-pf",
@@ -76,7 +69,7 @@ export const TEST_CASES: FindTargetCutoffCase[] = [
     },
   },
   {
-    expected: { maxScore: 10, status: "unverified" },
+    expected: { earliestYear: 2025, maxScore: 10, status: "unverified" },
     id: "pt-concurso-tjsp-escrevente",
     userInput: {
       course: null,
