@@ -3,6 +3,7 @@
 import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
 import { useExtracted, useFormatter } from "next-intl";
+import { Eyebrow } from "../_components/eyebrow";
 import {
   LabeledStepTitle,
   StepCard,
@@ -11,7 +12,6 @@ import {
   StepRow,
   StepRows,
 } from "../_components/step-card";
-import { FactSegments } from "../_components/task-meta";
 import { useFormatScore } from "../essay/essay-labels";
 import { getMinimumPoints, getMinimumShare } from "./minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "./points-readout";
@@ -70,41 +70,37 @@ function ScoreHeader({
   firstDraft?: WritingResult;
 }) {
   const t = useExtracted();
-  const formatScore = useFormatScore();
-  const formatRange = useFormatPointsRange();
+  const first = firstDraft?.kind === "points" ? firstDraft : null;
 
-  function draftScore() {
-    if (firstDraft?.kind !== "points") {
-      return firstDraft?.zeroReason ? formatScore(0) : null;
-    }
-
-    return t("{range} of {max}", {
-      max: formatScore(firstDraft.max),
-      range: formatRange(firstDraft.total, { decimals: firstDraft.decimals, kind: "estimate" }),
-    });
+  if (!firstDraft) {
+    return (
+      <StepHeader>
+        <LabeledStepTitle label={t("Your answer")}>{children}</LabeledStepTitle>
+        <StepDetail className="text-sm">{t("Estimated score")}</StepDetail>
+      </StepHeader>
+    );
   }
-
-  const firstScore = draftScore();
 
   return (
     <StepHeader>
-      <LabeledStepTitle label={firstDraft ? t("After feedback") : t("Your answer")}>
-        {children}
-      </LabeledStepTitle>
-      {firstDraft ? (
-        <>
-          {firstScore && (
-            <StepDetail className="text-sm">
-              <FactSegments facts={[t("First draft"), firstScore]} />
-            </StepDetail>
-          )}
-          <StepDetail className="text-sm text-pretty">
-            {t("Your estimate uses first drafts on new questions, before feedback.")}
-          </StepDetail>
-        </>
-      ) : (
-        <StepDetail className="text-sm">{t("Estimated score")}</StepDetail>
-      )}
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+        {(first || firstDraft.zeroReason) && (
+          <StepHeader>
+            <Eyebrow>{t("First draft")}</Eyebrow>
+            <PointsReadout
+              decimals={first?.decimals}
+              max={first?.max}
+              range={first?.total ?? { high: 0, low: 0 }}
+            />
+          </StepHeader>
+        )}
+        <StepHeader>
+          <LabeledStepTitle label={t("After feedback")}>{children}</LabeledStepTitle>
+        </StepHeader>
+      </div>
+      <StepDetail className="text-sm text-pretty">
+        {t("Your estimate uses first drafts on new questions, before feedback.")}
+      </StepDetail>
     </StepHeader>
   );
 }

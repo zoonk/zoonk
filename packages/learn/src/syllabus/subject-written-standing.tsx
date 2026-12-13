@@ -5,7 +5,7 @@ import { PageSection } from "../_components/page";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatScore } from "../essay/essay-labels";
 import { useMinimumLine } from "../exam/use-subject-score";
-import { getMinimumShare } from "../writing/minimum-points";
+import { getMinimumPoints, getMinimumShare } from "../writing/minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "../writing/points-readout";
 import { useWritingTaskName } from "../writing/writing-header";
 import { useFormatPointsRange } from "../writing/writing-labels";
@@ -50,7 +50,14 @@ function PointsScale({ written }: { written: WrittenSubject }) {
   const formatRange = useFormatPointsRange();
   const minimumLine = useMinimumLine();
   const taskName = useWritingTaskName();
-  const { max, minimum, range, tasks } = written.points;
+  const { max, minimum, range, standing, tasks } = written.points;
+
+  const hasVerdict =
+    range &&
+    minimum &&
+    (standing === "met" || standing === "unmeasured") &&
+    getMinimumPoints({ max, minimum }) !== null;
+
   const decimals = written.points.decimals ?? written.decimals;
 
   return (
@@ -73,13 +80,16 @@ function PointsScale({ written }: { written: WrittenSubject }) {
             range={range}
           />
         )}
-        {minimum &&
+        {hasVerdict ? (
+          <WrittenStandingLine part={written.points} />
+        ) : (
+          minimum &&
           (range ? (
             <MinimumLegend>{minimumLine(written.points)}</MinimumLegend>
           ) : (
             <p className="text-muted-foreground text-xs">{minimumLine(written.points)}</p>
-          ))}
-        <WrittenStandingLine part={written.points} />
+          ))
+        )}
       </div>
       {tasks.length > 1 && (
         <StepRows>

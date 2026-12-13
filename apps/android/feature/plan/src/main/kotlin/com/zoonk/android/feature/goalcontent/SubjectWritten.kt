@@ -33,6 +33,7 @@ import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
 import com.zoonk.android.feature.writing.formatPoints
+import com.zoonk.android.feature.writing.minimumPoints
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.feature.writing.readableMinimum
@@ -237,18 +238,32 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("—", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.displaySmall)
-                    Text(stringResource(R.string.essay_not_measured), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.essay_not_measured),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
             max?.let { RangeMeter(range?.low, range?.high, it, minimumShare = share) }
-            minimumLine?.let {
-                if (range != null) {
-                    MinimumLegend(it)
-                } else {
-                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            val hasVerdict = points.standing == WrittenPartPoints.Standing.MET || points.standing == WrittenPartPoints.Standing.UNMEASURED
+            when {
+                range != null && hasVerdict && points.minimumPoints() != null -> {
+                    WrittenStandingLine(points)
+                }
+
+                minimumLine != null && range != null -> {
+                    MinimumLegend(minimumLine)
+                }
+
+                minimumLine != null -> {
+                    Text(
+                        minimumLine,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
-            WrittenStandingLine(points)
         }
         if (points.tasks.size > 1) {
             Column {
@@ -266,7 +281,11 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
                         )
                         if (task.range == null || task.max == null) {
                             val label = stringResource(R.string.essay_not_measured)
-                            Text("—", Modifier.clearAndSetSemantics { contentDescription = label })
+                            Text(
+                                "—",
+                                Modifier.clearAndSetSemantics { contentDescription = label },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         } else {
                             PointsValue(task.range?.low, task.range?.high, task.max, decimals = decimals)
                         }

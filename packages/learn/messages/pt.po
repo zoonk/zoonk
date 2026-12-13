@@ -5250,7 +5250,6 @@ msgstr "Enfrente o Pegadinha"
 #: src/mock/mock-result-points.tsx
 #: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "st8F-L"
 msgid "{range} of {max}"
 msgstr "{range} de {max}"

@@ -66,7 +66,12 @@ private struct SubjectWrittenPoints: View {
           RangeBar(range: points.range, max: max, minimum: minimum)
         }
 
-        if let minimum = points.minimum {
+        if points.range != nil, points.minimumPoints != nil,
+          points.standing == .met || points.standing == .unmeasured
+        {
+          WrittenStandingLine(part: points)
+            .typeStyle(.note)
+        } else if let minimum = points.minimum {
           let text = Text(minimumText(minimum, max: points.max))
 
           if points.range != nil {
@@ -75,9 +80,6 @@ private struct SubjectWrittenPoints: View {
             text.typeStyle(.note).foregroundStyle(.mutedForeground)
           }
         }
-
-        WrittenStandingLine(part: points)
-          .typeStyle(.note)
       }
       .padding(.vertical, 4)
 

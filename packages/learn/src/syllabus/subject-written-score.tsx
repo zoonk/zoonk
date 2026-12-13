@@ -200,12 +200,12 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
         <ListRowContent>
           <ListRowTitle>{answer.title}</ListRowTitle>
           {first && (
-            <ListRowDescription className="text-foreground tabular-nums">
+            <ListRowDescription className="tabular-nums">
               <FactSegments facts={[rewrite && t("First draft"), first]} />
             </ListRowDescription>
           )}
           {rewrite && (
-            <ListRowDescription className="text-foreground tabular-nums">
+            <ListRowDescription className="tabular-nums">
               <FactSegments facts={[t("After feedback"), rewrite]} />
             </ListRowDescription>
           )}

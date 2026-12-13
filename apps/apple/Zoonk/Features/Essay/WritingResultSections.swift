@@ -44,37 +44,36 @@ private struct WritingScoreHeading: View {
   let firstDraft: WritingResult?
 
   var body: some View {
-    Chip(
-      firstDraft == nil
-        ? Text("Your answer", tableName: "Essay", comment: "Over a written answer's score")
-        : Text("After feedback", tableName: "Essay"))
-
-    VStack(alignment: .leading, spacing: 4) {
-      readout
-      if let firstDraft {
-        if let points = firstDraft.points {
-          FactSegments([
-            String(localized: "First draft", table: "Essay"),
-            WritingLabels.range(
-              points.total, of: points.max, decimals: points.decimals, headline: true),
-          ])
-          .typeStyle(.note)
-        } else if firstDraft.zeroReason != nil {
-          FactSegments([String(localized: "First draft", table: "Essay"), WritingLabels.points(0)])
-            .typeStyle(.note)
+    if let firstDraft {
+      FlowLayout(spacing: 32, alignment: .bottom, rowSpacing: 12) {
+        if firstDraft.points != nil || firstDraft.zeroReason != nil {
+          VStack(alignment: .leading, spacing: 12) {
+            Chip(Text("First draft", tableName: "Essay"))
+            PointsReadout(
+              range: firstDraft.points?.total ?? WritingRange(high: 0, low: 0),
+              max: firstDraft.points?.max, decimals: firstDraft.points?.decimals)
+          }
+          .accessibilityElement(children: .combine)
         }
-        Text(
-          "Your estimate uses first drafts on new questions, before feedback.", tableName: "Essay"
-        )
+        VStack(alignment: .leading, spacing: 12) {
+          Chip(Text("After feedback", tableName: "Essay"))
+          readout
+        }
+        .accessibilityElement(children: .combine)
+      }
+      Text("Your estimate uses first drafts on new questions, before feedback.", tableName: "Essay")
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
-      } else {
+    } else {
+      Chip(Text("Your answer", tableName: "Essay", comment: "Over a written answer's score"))
+      VStack(alignment: .leading, spacing: 4) {
+        readout
         Text("Estimated score", tableName: "Essay")
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }
+      .accessibilityElement(children: .combine)
     }
-    .accessibilityElement(children: .combine)
   }
 }
 

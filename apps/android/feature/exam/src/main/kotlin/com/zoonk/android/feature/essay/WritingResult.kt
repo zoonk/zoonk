@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -113,47 +114,36 @@ internal fun WritingResultView(
     }
 }
 
-/** "Your answer" over the score it would get, the same for every result that has one. */
 @Composable
 private fun ScoreHeading(
     firstDraft: WritingGrade?,
     readout: @Composable () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Eyebrow(stringResource(if (firstDraft == null) R.string.essay_your_answer else R.string.essay_after_feedback))
-        Column(
-            Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            readout()
-            if (firstDraft != null) {
-                val first = firstDraft.points
-                val score =
-                    when {
-                        first != null -> {
-                            stringResource(
-                                R.string.essay_points_of,
-                                pointsRange(first.total.low, first.total.high, first.decimals, headline = true),
-                                formatPoints(first.max, currentLocale()),
-                            )
-                        }
-
-                        firstDraft.zeroReason != null -> {
-                            formatPoints(0.0, currentLocale())
-                        }
-
-                        else -> {
-                            null
-                        }
-                    }
-                score?.let { Text(factsLine(stringResource(R.string.essay_first_draft), it), style = MaterialTheme.typography.bodyMedium) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val first = firstDraft?.points
+            if (first != null || firstDraft?.zeroReason != null) {
+                Column(
+                    Modifier.semantics(mergeDescendants = true) {},
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Eyebrow(stringResource(R.string.essay_first_draft))
+                    PointsReadout(first?.total?.low ?: 0.0, first?.total?.high ?: 0.0, first?.max, decimals = first?.decimals ?: 0)
+                }
             }
-            Text(
-                stringResource(if (firstDraft == null) R.string.essay_estimated_score else R.string.essay_estimate_rule),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-            )
+            Column(
+                Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Eyebrow(stringResource(if (firstDraft == null) R.string.essay_your_answer else R.string.essay_after_feedback))
+                readout()
+            }
         }
+        Text(
+            stringResource(if (firstDraft == null) R.string.essay_estimated_score else R.string.essay_estimate_rule),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+        )
     }
 }
 
@@ -281,8 +271,14 @@ private fun WritingProgress(grade: WritingGrade) {
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (fixed.isNotEmpty()) {
+            val label = stringResource(R.string.essay_improved)
+            val line = factsLine(label, fixed.joinToString(", ") { grade.criterionName(it) })
+            val success = MaterialTheme.colorScheme.onTertiaryContainer
             Text(
-                factsLine(stringResource(R.string.essay_improved), fixed.joinToString(", ") { grade.criterionName(it) }),
+                buildAnnotatedString {
+                    append(line)
+                    addStyle(SpanStyle(color = success), 0, label.length)
+                },
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
