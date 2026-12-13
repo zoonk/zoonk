@@ -1,12 +1,11 @@
 import "server-only";
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type LearningEvent, type StudySessionBlock, prisma } from "@zoonk/db";
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
 import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { type ProgressChange } from "../stats/credit-activity";
 import { getSession } from "../users/get-session";
@@ -14,11 +13,10 @@ import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
-import { findLessonFinish, markLessonBlockDone, readFinishedLessonId } from "./_utils/lesson-block";
+import { loadLessonResult } from "./_utils/lesson-block";
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
 import { type SessionAnswer } from "./_utils/session-answers";
-import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
@@ -194,55 +192,40 @@ async function finishQuestionBlock(
   );
 }
 
-function readCompletion(completion: StudyBlockCompletion, { session, userId }: OwnedBlock) {
+type LessonBlock = Parameters<typeof loadLessonResult>[0];
+
+function readCompletion(completion: StudyBlockCompletion, { session, userId }: LessonBlock) {
   return inLearnerScript(
     { completion, status: "ready" as const },
     { fresh: true, language: getGoalContentLanguage(session.goal), userId },
   );
 }
 
-/** Requires the lesson already completed; records its existing reward and time without paying again, including on retries. */
+/** A completed block bound to the run already has its reward and chapter. Other callers can still finish an active block. */
 export async function finishLessonBlock({
   energy = null,
+  saved,
   ...owned
-}: OwnedBlock & {
-  /** Energy before and after the lesson, when its completion just added it. */
+}: LessonBlock & {
   energy?: ProgressChange | null;
+  saved?: {
+    finish: LearningEvent;
+    finishedChapter: StudyBlockCompletion["finishedChapter"];
+    totalBrainPower: number;
+  };
 }): Promise<FinishStudyBlockResult> {
-  const finish = await findLessonFinish(owned);
+  const result =
+    saved && owned.block.status === "completed" ? saved : await loadLessonResult(owned);
 
-  if (!finish) {
+  if (!result) {
     return { status: "lessonNotFinished" };
   }
 
-  const lessonId = owned.block.lessonId ?? readFinishedLessonId(finish.contentIds);
-  const progress = await prisma.userProgress.findUnique({ where: { userId: owned.userId } });
-
-  const { goalId } = owned.session;
-
-  const done = await markLessonBlockDone({
-    block: owned.block,
-    brainPower: finish.brainPower,
-    eventId: finish.id,
-    firstCompletion: finish.kind === "lesson",
-    goalId,
-    lessonId,
-    timeZone: owned.timeZone,
-    userId: owned.userId,
-  });
-
-  if (done) {
-    trackBlockCompleted({ block: owned.block, seconds: finish.seconds, session: owned.session });
-  }
-
-  // Read again: marking the block done may have finished the chapter after `finish` was read.
-  const finishedChapter = await prisma.learningEvent
-    .findUniqueOrThrow({ select: { contentIds: true }, where: { id: finish.id } })
-    .then((event) => readFinishedChapter(event.contentIds));
+  const { finish, finishedChapter, totalBrainPower } = result;
 
   const completion = await completeBlockMoment({
     block: owned.block,
-    brainPowerBefore: Number(progress?.totalBrainPower ?? 0) - finish.brainPower,
+    brainPowerBefore: totalBrainPower - finish.brainPower,
     energy,
     payload: readBlockPayload(owned.block),
     result: {
