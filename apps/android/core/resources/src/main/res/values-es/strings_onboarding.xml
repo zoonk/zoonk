@@ -210,7 +210,7 @@
   "onboarding_reveal_reading_guide": "18fffcdd33fbeae098670d75d65400c715a1b9699264d9808ca6940c6c57dd18",
   "onboarding_reveal_reading_last": "e9fd2849f3f63885a1adf86ca71d40469382bf6a68e79da0296850c6927d22d7",
   "onboarding_reveal_reading_last_title": "7462108e091c331e64028288530a1181e352f5435795ce95d071e7657871357f",
-  "onboarding_reveal_reading_notice": "6b4dbd5fb8c156d700ddaaf9571c426d6d2db92ceb192013a9fc2902d868d539",
+  "onboarding_reveal_reading_notice": "c731f8d3e09ef74173bbce5cf777fedaba2205c7cb566d28a4dd94a3418424c3",
   "onboarding_reveal_reading_step": "f192459a33392c28b4cf768da548b02425b4e1846fa18f79cb31361bb1897a4e",
   "onboarding_reveal_reading_title": "3a3175c128a19391117e9fecee6556e89fc40295c787774fb4c6cb533b6927fd",
   "onboarding_reveal_save_note": "e2009d39e256494fc0dffadbf2bd8dd8fca386c875005fed8764218ee10e6861",
@@ -556,7 +556,7 @@
     <string name="onboarding_library_course_fits">Un curso de la Biblioteca se ajusta a tu objetivo. Empezar ahora</string>
     <string name="onboarding_reveal_reading_title">Leyendo los documentos oficiales del examen</string>
     <string name="onboarding_reveal_reading_last_title">Leyendo los documentos oficiales de la última edición</string>
-    <string name="onboarding_reveal_reading_notice">Tu plan seguirá las materias, los temas y las fechas del examen.</string>
+    <string name="onboarding_reveal_reading_notice">Tu plan se basará en las materias, los temas y las fechas del examen.</string>
     <string name="onboarding_reveal_reading_guide">Tu plan seguirá las secciones, los temas y las fechas de la guía oficial.</string>
     <string name="onboarding_reveal_reading_last">Los documentos de la próxima edición aún no están disponibles, así que tu plan sigue las materias y los temas de la anterior. Te avisaremos cuando salgan los nuevos.</string>
     <string name="onboarding_reveal_reading_done_step">Tu plan, según lo que nos contaste</string>

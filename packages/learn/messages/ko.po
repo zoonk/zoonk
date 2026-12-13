@@ -9459,7 +9459,7 @@ msgstr "다음 시험의 공식 문서가 아직 나오지 않아 지난 시험�
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "Ol76dl"
 msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}"
-msgstr "{document, select, notice {시험의 과목, 주제, 일정에 맞춰 계획을 세울 거예요.} other {공식 안내서의 파트, 주제, 일정에 맞춰 계획을 세울 거예요.}}"
+msgstr "{document, select, notice {시험의 과목, 주제, 일정에 맞춰 계획을 세울 거예요.} other {공식 안내서의 구성과 주제, 일정에 맞춰 계획을 만들고 있어요.}}"
 
 #: src/onboarding/steps/notice-reading.tsx
 #: src/onboarding/steps/plan-building.tsx

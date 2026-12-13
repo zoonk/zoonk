@@ -9459,7 +9459,7 @@ msgstr "Die Unterlagen für die nächste Prüfung sind noch nicht veröffentlich
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "Ol76dl"
 msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}"
-msgstr "{document, select, notice {Dein Plan wird sich nach den Fächern, Themen und Terminen der Prüfung richten.} other {Dein Plan wird sich nach den Prüfungsteilen, Themen und Terminen im offiziellen Leitfaden richten.}}"
+msgstr "{document, select, notice {Dein Plan wird sich nach den Fächern, Themen und Terminen der Prüfung richten.} other {Dein Plan richtet sich nach den Teilen, Themen und Terminen des offiziellen Leitfadens.}}"
 
 #: src/onboarding/steps/notice-reading.tsx
 #: src/onboarding/steps/plan-building.tsx

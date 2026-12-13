@@ -210,7 +210,7 @@
   "onboarding_reveal_reading_guide": "2258335f8c01b08d1d735abfe0e5ffbe45adb128295948a90436b133ed8d9f18",
   "onboarding_reveal_reading_last": "416111d14ae28e87d754817b9fae3a644d823e7d50655660b2b56d6de1f9f21a",
   "onboarding_reveal_reading_last_title": "1701b4129daae701a0ad9287d575870551c22ef0e4f329ad8b095da0ccaab133",
-  "onboarding_reveal_reading_notice": "3c8159838d8182a41ebc5f6fddbae64437c60dbf86c834cbb3e07d332a346464",
+  "onboarding_reveal_reading_notice": "aaadbb3b7f84db97d7a9460eb7b9d75434a86aabbc1444e849b06ad785ad5d22",
   "onboarding_reveal_reading_step": "d5463912999aea3df1315a4856504c601c5b62fbdd53afd901cf6458e9bcb614",
   "onboarding_reveal_reading_title": "b52b3d8cfc4b99fa9b1a23183a8beeb8acbea0788b8a3f0817a3fd1af940a69b",
   "onboarding_reveal_save_note": "29d058ea6d05197ed05a8e9e42f104ed0c718b52e895724250c779b5bb024f15",
@@ -552,7 +552,7 @@
     <string name="onboarding_library_course_fits">목표에 맞는 라이브러리 코스가 있어요. 지금 시작하기</string>
     <string name="onboarding_reveal_reading_title">시험의 공식 문서를 읽고 있어요</string>
     <string name="onboarding_reveal_reading_last_title">지난 시험의 공식 문서를 읽고 있어요</string>
-    <string name="onboarding_reveal_reading_notice">시험 과목과 주제, 일정에 맞게 계획을 세워요.</string>
+    <string name="onboarding_reveal_reading_notice">시험의 과목, 주제, 일정에 맞춰 계획을 세울 거예요.</string>
     <string name="onboarding_reveal_reading_guide">공식 안내서의 구성과 주제, 일정에 맞춰 계획을 만들고 있어요.</string>
     <string name="onboarding_reveal_reading_last">다음 시험의 공식 문서가 아직 나오지 않아 지난 시험의 과목과 주제를 바탕으로 계획을 세워요. 새 문서가 나오면 알려 드릴게요.</string>
     <string name="onboarding_reveal_reading_done_step">알려 주신 내용을 바탕으로 세운 계획</string>

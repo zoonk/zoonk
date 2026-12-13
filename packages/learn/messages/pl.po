@@ -9459,7 +9459,7 @@ msgstr "Dokumenty kolejnej edycji nie są jeszcze dostępne, więc twój plan op
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "Ol76dl"
 msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}"
-msgstr "{document, select, notice {Twój plan uwzględni przedmioty, tematy i terminy egzaminu.} other {Twój plan uwzględni części, tematy i terminy z informatora.}}"
+msgstr "{document, select, notice {Twój plan uwzględni przedmioty, tematy i terminy egzaminu.} other {W twoim planie uwzględnimy części egzaminu, tematy i terminy z oficjalnego informatora.}}"
 
 #: src/onboarding/steps/notice-reading.tsx
 #: src/onboarding/steps/plan-building.tsx

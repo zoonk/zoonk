@@ -210,7 +210,7 @@
   "onboarding_reveal_reading_guide": "53bfd57a8130d6b9bfc9db9cd7fc11dd804a7e1b59c7b86b9712d720b340111f",
   "onboarding_reveal_reading_last": "cd980c082c935f7fab4469745e4ea86728b646f73e89b7ae21b0e5a2aaa0f77a",
   "onboarding_reveal_reading_last_title": "28f911f1fe2fa6a1b6349b74ac783784ed670ced6d8cfcdec557724d2599ec59",
-  "onboarding_reveal_reading_notice": "d3db1e0aed4df3c8553bbdf8ccd020d2a3620520399e543a3d3cc1e19fcb1153",
+  "onboarding_reveal_reading_notice": "48cc402731672d2fec791fc597d088aef10872fa5250980080b8ee79d49d8858",
   "onboarding_reveal_reading_step": "d0d6e62168ebdf15a4518f80f13d75dd0700b8208970db2b5d5027f1cd1ec8c5",
   "onboarding_reveal_reading_title": "c1dd74c4e2592c58ea4290061347933a45661dc9f14d5b670a7206a1d22b9514",
   "onboarding_reveal_save_note": "6d0c0a03be102ac34e743ba0385dc58bd8716c1b7b0f2112cebdc83d82bfc8ec",
@@ -552,7 +552,7 @@
     <string name="onboarding_library_course_fits">ライブラリに目標に合うコースがあります。今すぐ始める</string>
     <string name="onboarding_reveal_reading_title">試験の公式資料を読み込んでいます</string>
     <string name="onboarding_reveal_reading_last_title">前回の試験の公式資料を読み込んでいます</string>
-    <string name="onboarding_reveal_reading_notice">学習計画は試験の科目・トピック・日程に沿って作成されます。</string>
+    <string name="onboarding_reveal_reading_notice">試験の科目とトピック、日程に沿って学習計画を立てます。</string>
     <string name="onboarding_reveal_reading_guide">公式ガイドに記載された各パート・トピック・日程に沿って学習計画を作成します。</string>
     <string name="onboarding_reveal_reading_last">次回の試験の公式資料がまだ公開されていないため、前回の科目とトピックをもとに学習計画を立てます。新しい資料が公開されたらお知らせします。</string>
     <string name="onboarding_reveal_reading_done_step">回答をもとにした学習計画</string>

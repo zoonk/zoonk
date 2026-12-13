@@ -9459,7 +9459,7 @@ msgstr "次回の試験の公式資料がまだ公開されていないため、
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "Ol76dl"
 msgid "{document, select, notice {Your plan will follow the exam's subjects, topics and dates.} other {Your plan will follow the official guide's parts, topics and dates.}}"
-msgstr "{document, select, notice {試験の科目とトピック、日程に沿って学習計画を立てます。} other {公式ガイドのパートとトピック、日程に沿って学習計画を立てます。}}"
+msgstr "{document, select, notice {試験の科目とトピック、日程に沿って学習計画を立てます。} other {公式ガイドに記載された各パート・トピック・日程に沿って学習計画を作成します。}}"
 
 #: src/onboarding/steps/notice-reading.tsx
 #: src/onboarding/steps/plan-building.tsx
