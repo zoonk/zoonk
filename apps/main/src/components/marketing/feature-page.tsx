@@ -57,6 +57,7 @@ async function HeroGoal({ example }: { example: string }) {
   return (
     <>
       <GoalForm
+        promptOnly
         action={getPathname({ href: "/start", locale })}
         example={example}
         id={FEATURE_FORM_ID}

@@ -40,6 +40,7 @@ export async function SiteClosing({
           kind={DEFAULT_BUDDY.kind}
         />
         <GoalForm
+          promptOnly
           action={getPathname({ href: "/start", locale })}
           example={example}
           id={CLOSING_FORM_ID}

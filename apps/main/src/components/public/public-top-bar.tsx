@@ -22,6 +22,7 @@ export function SiteHomeLink() {
   return (
     <Link aria-label={BRAND_NAME} className="st-logo" href="/">
       <ZoonkLogo />
+      {BRAND_NAME}
     </Link>
   );
 }

@@ -154,6 +154,10 @@
 
 .st-logo {
   display: flex;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
   align-items: center;
   width: fit-content;
   margin: -8px;
@@ -859,6 +863,24 @@
     background: var(--st-accent);
   }
 
+  &[data-prompt] {
+    width: 100%;
+    margin-left: 0;
+    padding-left: 5px;
+
+    &::before {
+      left: 0;
+    }
+
+    & [data-slot="goal-example"] {
+      display: none;
+    }
+
+    & textarea::placeholder {
+      color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
+    }
+  }
+
   &:has(textarea:focus, textarea:not(:placeholder-shown))::before {
     display: none;
   }
@@ -1109,6 +1131,15 @@
     text-decoration: underline;
     text-decoration-color: var(--st-line2);
     text-underline-offset: 4px;
+  }
+
+  &.st-goal-choice .st-tree-words {
+    text-decoration: underline var(--st-route);
+    text-underline-offset: 4px;
+  }
+
+  &.st-goal-choice:hover .st-tree-words {
+    text-decoration-color: currentColor;
   }
 
   &:focus-visible {

@@ -58,6 +58,7 @@ export function GoalForm({
   example,
   id,
   noteId,
+  promptOnly = false,
 }: {
   action: string;
   /** Words already in the box after "I want to", for the visitor to send or change. */
@@ -65,8 +66,10 @@ export function GoalForm({
   example: ReactNode;
   id: string;
   noteId?: string;
+  promptOnly?: boolean;
 }) {
   const t = useExtracted("publicGoal");
+  const label = t("I want to");
   const router = useRouter();
   const fieldId = useId();
   const exampleId = useId();
@@ -107,11 +110,11 @@ export function GoalForm({
         }}
       >
         <div className="st-bar-say">
-          <GoalFieldLabel className="st-bar-label" htmlFor={fieldId}>
-            {t("I want to")}
+          <GoalFieldLabel className={promptOnly ? "sr-only" : "st-bar-label"} htmlFor={fieldId}>
+            {label}
           </GoalFieldLabel>
 
-          <div className="st-bar-words group/goal">
+          <div className="st-bar-words group/goal" data-prompt={promptOnly || undefined}>
             <GoalFieldExample id={exampleId}>{example}</GoalFieldExample>
 
             <GoalFieldText
@@ -138,8 +141,7 @@ export function GoalForm({
                   router.push("/start");
                 }
               }}
-              // A blank placeholder makes `:placeholder-shown` say whether the box is empty.
-              placeholder=" "
+              placeholder={promptOnly ? `${label}…` : " "}
               readOnly={sending}
               ref={fieldRef}
               required

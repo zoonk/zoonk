@@ -54,7 +54,6 @@ export type SolutionContent = {
   /** A third of the row each for three cells, half for two. */
   also: { cells: readonly SolutionCell[]; span: CellSpan };
   description: string;
-  /** Four goals from different lives, the first one in the goal box: the solution's own example. */
   examples: readonly [string, string, string, string];
   ideas: readonly [SolutionIdea, SolutionIdea, SolutionIdea, SolutionIdea];
   /** Zu's face on the closing band. */
@@ -120,11 +119,6 @@ async function AlsoInYourPlan({ also }: { also: SolutionContent["also"] }) {
   );
 }
 
-/**
- * A solution page: its promise over the goal box holding the solution's sentence, four example
- * goals hanging from it, the pain in one statement, four ideas in the order the visitor worries
- * about them (each beside a real scene), more of the plan, three questions and the band.
- */
 export async function SolutionPage({
   content,
   slug,
@@ -167,7 +161,6 @@ export async function SolutionPage({
           label={t("Examples")}
           note={t("Start free, no account needed.")}
           noteId={INDEX_NOTE_ID}
-          placeholder={example}
         />
       </IndexHero>
 
