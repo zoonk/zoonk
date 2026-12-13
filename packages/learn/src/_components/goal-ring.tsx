@@ -19,7 +19,7 @@ const CENTER = BOX / 2;
 /** A heavier line at `key` size, where the ring is a mark in a row. */
 const SIZE = {
   day: { box: GOAL_RING_SIZE_CLASS, stroke: 3 },
-  key: { box: "size-3.5 [&>svg:not(:first-child)]:size-2.5", stroke: 5.5 },
+  key: { box: "size-3.5 [&>svg:not(:first-child)]:size-5/7", stroke: 5.5 },
 } as const;
 
 export function GoalRing({
