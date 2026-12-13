@@ -136,7 +136,7 @@ export type CheckedQuestion = {
     workedSteps: string[];
   };
   question: Pick<StudyQuestion, "left" | "options" | "right" | "unit"> &
-    Partial<Pick<StudyQuestion, "citation" | "key">>;
+    Partial<Pick<StudyQuestion, "capsuleKey" | "citation" | "key">>;
   trueFalseLabels: TrueFalseLabels;
 };
 
@@ -156,13 +156,17 @@ function getVerdict({ answer, feedback }: CheckedQuestion): Verdict {
   return "dontKnow" in answer ? "notSure" : "incorrect";
 }
 
-export function firstTryCount({ answer, question }: CheckedQuestion) {
-  if (!question.key || !("misses" in answer) || !answer.misses?.length) {
-    return null;
-  }
+export function isWordBoard(question: CheckedQuestion["question"]) {
+  return question.capsuleKey === "wordMeanings";
+}
 
-  const total = question.key.length;
-  return { right: total - firstMisses(answer.misses).length, total };
+export function correctedMatchTotal({ answer, feedback, question }: CheckedQuestion): number {
+  return !isWordBoard(question) &&
+    feedback.isCorrect &&
+    "misses" in answer &&
+    answer.misses?.length === 1
+    ? (question.key?.length ?? 0)
+    : 0;
 }
 
 export function getQuestionTone(checked: CheckedQuestion): VerdictTone {
@@ -180,8 +184,17 @@ function getRightAnswer({ feedback, question }: CheckedQuestion) {
   return { answer, listed };
 }
 
+function hasMatchMisses({ answer }: CheckedQuestion): boolean {
+  return (
+    "misses" in answer && Boolean(answer.misses) && firstMisses(answer.misses ?? []).length > 0
+  );
+}
+
 /** The pairs a board checked pair by pair first got wrong: the solved board shows each pair as it is. */
-function AnswerMatchMisses({ answer, question }: Pick<CheckedQuestion, "answer" | "question">) {
+export function AnswerMatchMisses({
+  answer,
+  question,
+}: Pick<CheckedQuestion, "answer" | "question">) {
   if (!("misses" in answer) || !answer.misses) {
     return null;
   }
@@ -219,7 +232,7 @@ export function useQuestionExplains({
   return [
     more,
     getRightAnswer(checked).listed,
-    firstTryCount(checked) !== null,
+    !isWordBoard(checked.question) && hasMatchMisses(checked),
     feedback.workedSteps.length > 0,
     Boolean(question.citation),
     notes,
@@ -251,14 +264,14 @@ export function QuestionVerdict({
 
   const { reason } = getVerdictReason({ feedback: checked.feedback.explanation, language: locale });
   const countOf = useCountOf();
-  const count = firstTryCount(checked);
+  const total = correctedMatchTotal(checked);
 
   return (
     <VerdictBar aria-label={t("Answer feedback")} tone={getQuestionTone(checked)}>
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(checked)} />
         <VerdictBarEnd>
-          {count && <VerdictBarCount>{countOf(count.right, count.total)}</VerdictBarCount>}
+          {total > 1 && <VerdictBarCount>{countOf(total - 1, total)}</VerdictBarCount>}
           {end}
         </VerdictBarEnd>
       </VerdictBarHeader>

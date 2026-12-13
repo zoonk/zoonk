@@ -14,9 +14,10 @@ struct CheckedQuestion {
   private static let language = Locale.appLanguage.language.languageCode?.identifier
 
   var count: VerdictCount? {
-    guard let key = question.key, case .matches(_, let misses?) = answer, !misses.isEmpty
+    guard question.isBankQuestion, isCorrect, let key = question.key, key.count > 1,
+      case .matches(_, let misses?) = answer, misses.count == 1
     else { return nil }
-    return (key.count - Set(misses.map(\.left)).count, key.count)
+    return (key.count - 1, key.count)
   }
 
   var verdict: PracticeVerdict {
@@ -67,7 +68,7 @@ struct CheckedQuestion {
     [
       reason.more,
       listedAnswer != nil,
-      misses?.said != nil,
+      question.isBankQuestion && misses?.said != nil,
       !workedSteps.isEmpty,
       question.citation != nil,
       notes,

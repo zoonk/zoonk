@@ -97,6 +97,7 @@ fun QuestionAnswer(
                 onSubmit = onSubmit,
                 modifier = modifier,
             )
+            if (!question.isBankQuestion && check != null) MatchFirstTries(question, check.answer)
         }
 
         QuestionFormat.TrueFalse -> {

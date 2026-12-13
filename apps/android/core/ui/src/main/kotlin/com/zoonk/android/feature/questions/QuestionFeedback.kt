@@ -66,6 +66,8 @@ private fun CheckedQuestion.rightAnswer(): RightAnswer {
     return RightAnswer(answer, answer is Answer.Order || answer is Answer.Matches)
 }
 
+val Question.isBankQuestion: Boolean get() = capsuleKey != "wordMeanings"
+
 private fun CheckedQuestion.hasMatchMisses(): Boolean = (answer as? Answer.Matches)?.misses?.isNotEmpty() == true && question.key != null
 
 /** Worked steps are for a miss: a right answer already took them. */
@@ -80,7 +82,7 @@ fun questionExplains(
     checked: CheckedQuestion?,
     notes: Boolean = false,
 ): Boolean {
-    checked ?: return false
+    if (checked == null || !checked.question.isBankQuestion) return false
     val more = verdictReason(checked.feedback.explanation, currentLocale().toLanguageTag()).more
     return more || checked.rightAnswer().listed || checked.hasMatchMisses() || checked.workedSteps.isNotEmpty() ||
         checked.question.citation != null || notes
@@ -114,22 +116,16 @@ fun QuestionVerdict(
 private fun QuestionVerdictEnd(checked: CheckedQuestion) {
     val feedback = checked.feedback
     val answer = checked.answer as? Answer.Matches
-    val missed =
-        answer
-            ?.misses
-            .orEmpty()
-            .distinctBy { it.left }
-            .size
-    val total =
+    val corrected =
         checked.question.key
             ?.size
-            ?.takeIf { missed > 0 }
-    total?.let { VerdictCount(it - missed, it) }
+            ?.takeIf { it > 1 && checked.question.isBankQuestion && feedback.isCorrect && answer?.misses?.size == 1 }
+    corrected?.let { VerdictCount(it - 1, it) }
     val streak = feedback.hyperdrive?.streak ?: 0
     when {
         feedback.fixedCount > 0 -> VerdictSaveMark(VerdictSave.Fixed)
         feedback.savedToNotebook -> VerdictSaveMark(VerdictSave.Saved)
-        total == null && feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
+        corrected == null && feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
     }
 }
 
@@ -303,7 +299,7 @@ fun WorkedSteps(
 
 /** A learning match's board ends with every pair right, so its result says which pairs the learner first confused. */
 @Composable
-private fun MatchFirstTries(
+internal fun MatchFirstTries(
     question: Question,
     answer: Answer,
 ) {

@@ -88,6 +88,7 @@ import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
 import com.zoonk.android.feature.questions.initialAnswer
+import com.zoonk.android.feature.questions.isBankQuestion
 import com.zoonk.android.feature.questions.isLongText
 import com.zoonk.android.feature.questions.questionExplains
 import com.zoonk.android.feature.questions.verdict
@@ -693,8 +694,6 @@ internal fun IdeasAskButton(
 /** As beside a lesson's explanation, help beside the screen offers only what the learner can send: a guest keeps the Ask. */
 @Composable
 private fun canAskBeside(app: AppContainer) = rememberTutorAccess(app) == TutorAccess.Ask
-
-private val Question.isBankQuestion: Boolean get() = capsuleKey != "wordMeanings"
 
 internal fun runReportTarget(
     screen: String,

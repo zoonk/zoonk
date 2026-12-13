@@ -32,6 +32,7 @@ import {
   countSlots,
   getQuestionAt,
 } from "./question-block-state";
+import { isWordBoard } from "./question-feedback";
 import { isNetScoredQuestion } from "./question-view";
 import { getSayItRun } from "./say-it-run";
 import { SwipeScore } from "./swipe-score";
@@ -161,7 +162,7 @@ export function QuestionBlock({
   const feel = useBlockFeel({ phase });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
   const draft = useDraftAnswer(run.state.index, question);
-  const bankQuestion = question?.capsuleKey === "wordMeanings" ? null : question;
+  const bankQuestion = question && !isWordBoard(question) ? question : null;
   const tutor = bankQuestion ? itemTutor : null;
   const aside = useBlockAside({ question, tutor });
   const screen = `${blockDrill.stage === "idea"}:${run.state.index}`;

@@ -230,6 +230,9 @@ struct QuestionBlockView: View {
       run.drillStage != .idea || run.drill?.lesson == nil
     {
       asked(question, phase: phase).response
+      if !question.isBankQuestion {
+        checked(phase)?.misses
+      }
     }
   }
 
