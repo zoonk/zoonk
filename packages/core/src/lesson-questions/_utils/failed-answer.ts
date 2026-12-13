@@ -33,7 +33,15 @@ export async function markClaimedLessonQuestionAnswerFailed({
     if (givesBack) {
       await tx.usageRecord.updateMany({
         data: { releasedAt: new Date(), targetId: crypto.randomUUID() },
-        where: { kind: "tutorMessage", targetId: questionId, tutorRevision: revision, userId },
+        where: {
+          kind: "tutorMessage",
+          targetId: questionId,
+          userId,
+          // A pre-deploy claim can only be identified safely on its first attempt.
+          ...(revision === 1
+            ? { OR: [{ tutorRevision: 1 }, { tutorRevision: null }] }
+            : { tutorRevision: revision }),
+        },
       });
     }
 

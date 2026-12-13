@@ -157,20 +157,24 @@ describe("the tutor's answer", () => {
   });
 
   it.each([
-    ["TimeoutError", 0],
-    ["AbortError", 1],
-  ] as const)("settles an empty %s from the server's stream outcome", async (name, used) => {
-    mockStoppedAnswer(new DOMException("Stopped", name), false);
-    const { questionId, run } = await startClaimedAnswer();
+    ["TimeoutError", false, 0],
+    ["AbortError", false, 0],
+    ["AbortError", true, 1],
+  ] as const)(
+    "settles %s from the server's stream outcome (words: %s)",
+    async (name, words, used) => {
+      mockStoppedAnswer(new DOMException("Stopped", name), words);
+      const { questionId, run } = await startClaimedAnswer();
 
-    await expect(finishTutorAnswer({ confirmation: null, run })).rejects.toMatchObject({ name });
+      await expect(finishTutorAnswer({ confirmation: null, run })).rejects.toMatchObject({ name });
 
-    await expect(
-      prisma.usageRecord.count({
-        where: { kind: "tutorMessage", releasedAt: null, targetId: questionId },
-      }),
-    ).resolves.toBe(used);
-  });
+      await expect(
+        prisma.usageRecord.count({
+          where: { kind: "tutorMessage", releasedAt: null, targetId: questionId },
+        }),
+      ).resolves.toBe(used);
+    },
+  );
 
   it("marks a learner's cancel as theirs, so its route stays quiet", async () => {
     mockStoppedAnswer(new DOMException("The operation was aborted.", "AbortError"));

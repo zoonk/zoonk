@@ -12,7 +12,8 @@ import { releaseWorkClaim, takeWorkClaim } from "../../../learner/_utils/work-cl
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 
 type Refusal = Exclude<UsageDecision, { status: "allowed" }>;
-type Writing = { status: "allowed"; claimedAt: Date; usageId?: string };
+type Writing = { status: "allowed"; claimedAt: Date; key: string; usageId?: string };
+const CLAIM_MS = 360_000;
 
 /** A fact pick can hand its claim on to the first lesson. Rewriting a paid line never returns it. */
 export async function meterExampleLines<T>({
@@ -36,15 +37,11 @@ export async function meterExampleLines<T>({
     return { status: "unauthorized" };
   }
 
-  const key = `example-lines:${targetId}`;
+  const background = `example-lines:${targetId}`;
+  const learner = `${background}:learner`;
+  const rewrite = `${background}:rewrite`;
 
   const claim = await writeLearnerChange<Writing, Refusal>({ userId }, async (transaction) => {
-    const claimedAt = await takeWorkClaim(transaction, { key, ttlMs: 360_000, userId });
-
-    if (!claimedAt) {
-      return unchanged({ retryAfterSeconds: 1, status: "slowDown" });
-    }
-
     const { decision, recorded, recordId } = await claimUsageInWrite({
       kind: "assist",
       targetId,
@@ -56,18 +53,36 @@ export async function meterExampleLines<T>({
       return unchanged(decision);
     }
 
-    return {
-      claimedAt,
-      status: "allowed",
-      usageId: recorded || recordId === pickedUsageId ? recordId : undefined,
-    };
+    // Let a learner overtake preparation. Only the last empty attempt can return their shared assist.
+    const active =
+      !recorded &&
+      (await transaction.workClaim.findFirst({
+        select: { key: true },
+        where: {
+          createdAt: { gt: new Date(Date.now() - CLAIM_MS) },
+          key: { in: [background, learner, rewrite] },
+        },
+      }));
+
+    if (active && !interactive) {
+      return unchanged({ retryAfterSeconds: 1, status: "slowDown" });
+    }
+
+    const owns = recorded || recordId === pickedUsageId || (active && active.key === background);
+    const preparationKey = owns ? background : rewrite;
+    const key = interactive ? learner : preparationKey;
+    const claimedAt = await takeWorkClaim(transaction, { key, ttlMs: CLAIM_MS, userId });
+
+    return claimedAt
+      ? { claimedAt, key, status: "allowed", usageId: owns ? recordId : undefined }
+      : unchanged({ retryAfterSeconds: 1, status: "slowDown" });
   });
 
   if (claim.status !== "allowed") {
     return claim;
   }
 
-  const { claimedAt, usageId } = claim;
+  const { claimedAt, key, usageId } = claim;
   revalidateCacheTags([getAllowanceCacheTag(userId)]);
   const { data, error } = await safeAsync(run);
 
@@ -77,6 +92,14 @@ export async function meterExampleLines<T>({
     }
 
     if (error && usageId) {
+      const other = await tx.workClaim.findUnique({
+        where: { key: interactive ? background : learner },
+      });
+
+      if (other) {
+        return true;
+      }
+
       await tx.usageRecord.updateMany({
         data: { releasedAt: new Date(), targetId: usageId },
         where: { countedAt: null, id: usageId, kind: "assist", targetId, userId },

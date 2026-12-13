@@ -384,6 +384,26 @@ describe("lesson question answer lifecycle", () => {
     ).resolves.toBe(1);
   });
 
+  it.each([
+    [1, 0],
+    [2, 1],
+  ])("settles a pre-deploy message after empty attempt %i", async (revision, remaining) => {
+    const { question, user } = await createLessonQuestionFixture();
+    const where = { kind: "tutorMessage" as const, targetId: question.id, userId: user.id };
+    await prisma.usageRecord.updateMany({ data: { tutorRevision: null }, where });
+
+    await prisma.lessonQuestion.update({
+      data: { generationRevision: revision, status: "running" },
+      where: { id: question.id },
+    });
+
+    await failLessonQuestionAnswer({ answerShown: false, questionId: question.id, revision });
+
+    await expect(prisma.usageRecord.count({ where: { ...where, releasedAt: null } })).resolves.toBe(
+      remaining,
+    );
+  });
+
   it("admits another attempt on a paid question only while the daily spend budget allows it", async () => {
     const { question, user } = await createLessonQuestionFixture();
     const questionId = question.id;

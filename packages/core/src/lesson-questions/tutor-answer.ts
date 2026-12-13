@@ -282,7 +282,7 @@ export async function finishTutorAnswer({
     };
   } catch (error) {
     await failLessonQuestionAnswer({
-      answerShown: isEndedByLearner(error) || confirmation !== null || run.answer.wroteWords(),
+      answerShown: confirmation !== null || run.answer.wroteWords(),
       questionId: target.questionId,
       revision: target.revision,
     });
