@@ -47,7 +47,8 @@ export function startTarget({ given, view }: Start) {
 }
 
 export function startDate({ given, view }: Start) {
-  return findGivenAnswer(given, "targetDate")?.targetDate ?? view.goal.examDate;
+  const date = findGivenAnswer(given, "targetDate");
+  return date ? date.targetDate : view.goal.examDate;
 }
 
 export function startFollowUps({ given, view }: Start) {

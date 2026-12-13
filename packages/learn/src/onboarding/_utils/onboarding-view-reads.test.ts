@@ -7,12 +7,15 @@ import {
 } from "./onboarding-view-reads";
 
 describe("answers a reopened setup question shows from the goal", () => {
-  it("brings back a reason, and words saved in its place under Something else", () => {
-    expect(readReason({ reason: "travel" })).toStrictEqual({ reason: "travel", words: "" });
+  it("brings back the reason picked, and the words typed with it", () => {
+    expect(readReason({ reason: "travel", reasonChoice: "travel" })).toStrictEqual({
+      reason: "travel",
+      words: "",
+    });
 
-    expect(readReason({ reason: "Talk to my in-laws" })).toStrictEqual({
+    expect(readReason({ reason: "work", reasonChoice: "other" })).toStrictEqual({
       reason: "other",
-      words: "Talk to my in-laws",
+      words: "work",
     });
 
     expect(readReason({})).toStrictEqual({ reason: null, words: "" });

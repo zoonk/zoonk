@@ -38,18 +38,14 @@ export function readRole(details: Record<string, unknown>): { role: string; seco
   return { role: readText(details, "role"), second: readText(details, second) };
 }
 
-/** Words saved in place of a reason came with Something else, or a certificate core couldn't name. */
+/** The reason picked, with the words typed in its place for a certificate or Something else. */
 export function readReason(details: Record<string, unknown>): {
   reason: LanguageReason | null;
   words: string;
 } {
+  const choice = isLanguageReason(details.reasonChoice) ? details.reasonChoice : null;
   const saved = readText(details, "reason");
-
-  if (!saved) {
-    return { reason: null, words: "" };
-  }
-
-  return isLanguageReason(saved) ? { reason: saved, words: "" } : { reason: "other", words: saved };
+  return { reason: choice, words: choice && saved !== choice ? saved : "" };
 }
 
 const TARGET_FIELDS: Record<ExamTarget, string> = {
