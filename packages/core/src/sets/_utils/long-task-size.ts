@@ -6,7 +6,6 @@ import { countFinishedMocksBefore } from "../../exams/mocks/_utils/mock-number";
 import { readMockSpeakingFormat } from "../../exams/mocks/_utils/mock-speaking-format";
 import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
 import { getFullDayOption } from "../../exams/mocks/mock-day-options";
-import { countOptionQuestions } from "../../exams/mocks/mock-option-size";
 import { getMockDays } from "../../exams/mocks/mock-plan";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadExamFacts } from "../../sessions/_utils/exam-structure";
@@ -53,6 +52,6 @@ export async function loadMockPaper({
     identity: { day: paper.day, fullLength: true },
     minutes: paper.minutes,
     number: finished + 1,
-    questions: countOptionQuestions(paper),
+    questions: paper.questions,
   };
 }

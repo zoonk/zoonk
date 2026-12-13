@@ -20,7 +20,7 @@
     <string name="essay_depends_on_choice">The questions depend on this choice: %1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
     <string name="essay_task_depends_on_choice">%1$s depends on this choice: %2$s</string>
-    <string name="essay_choose_on_today">Choose options</string>
+    <string name="essay_choose_groups">Choose %1$s</string>
     <string name="essay_graded_by_level">Graded by level</string>
     <string name="essay_estimated_score">Estimated score</string>
     <string name="essay_written_answer">Written answer</string>

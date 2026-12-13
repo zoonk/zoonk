@@ -6,7 +6,7 @@
   "essay_back_on": "e1675ca5d93f0ac6817d91021d6732af7ecdcb566d26748073d062591a84e2c6",
   "essay_back_to_today": "49e57b63fa02c5ecbbfb714bd6c759b4f631b2b9fa9b5be4112955d3968839af",
   "essay_back_tomorrow": "8a5eb56ccbdb42b7afb94a09040c69c9c6ce1812800df74eed649d612e0d72c8",
-  "essay_choose_on_today": "38178cbba34081b31f617b549b1d28ba7ec9124407a9d1457755a982c1f2bf66",
+  "essay_choose_groups": "606dd666cc0ca3ef82d5b0e4e9cdf16ab4bfce9e41d282f6fd3c202f7d18ba85",
   "essay_comments": "1b6abfee4a53a7452ec8f19e9fb6db1325014a8de5c612521fbf2058202530b1",
   "essay_conflict_body": "9c8cdd1db860bb0f714435063c07dcc31f5dc466324f1f65d2b178a94565568b",
   "essay_conflict_keep": "4aefb7db902e6852620fbb8875e4778fa5126985672bd16e652103e9c669d036",
@@ -141,7 +141,7 @@
     <string name="essay_depends_on_choice">문제는 이 선택에 따라 달라져요: %1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
     <string name="essay_task_depends_on_choice">이 선택에 따라 %1$s의 내용이 달라져요: %2$s</string>
-    <string name="essay_choose_on_today">선택지 고르기</string>
+    <string name="essay_choose_groups">%1$s 선택</string>
     <string name="essay_graded_by_level">수준별 채점</string>
     <string name="essay_estimated_score">예상 점수</string>
     <string name="essay_written_answer">서술형 답변</string>

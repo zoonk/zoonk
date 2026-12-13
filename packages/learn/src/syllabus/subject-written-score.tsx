@@ -37,7 +37,7 @@ export function findWrittenSubject({
   subject,
 }: {
   practice: WrittenPractice | null;
-  subject: SyllabusSubject;
+  subject: Pick<SyllabusSubject, "writtenPart">;
 }): WrittenSubject | null {
   return practice?.subjects?.find(({ points }) => subject.writtenPart === points.name) ?? null;
 }

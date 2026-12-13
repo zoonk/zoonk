@@ -144,13 +144,13 @@ function ChooserMainAction({
 
 /** Start on every screen size, after the list: the choice comes before the action. */
 export function ChooserBar({
-  choose = false,
+  choose,
   disabled,
   onStart,
   ...props
 }: ChooserBarProps & {
   /** The picked option waits for an exam choice, which its row names: the way on is Today's question. */
-  choose?: boolean;
+  choose?: readonly string[] | null;
   disabled: boolean;
   onStart: () => void;
 }) {
@@ -161,7 +161,7 @@ export function ChooserBar({
       {props.gated && <SubscribeMainAction />}
       {!props.gated && choose && (
         <BottomBarActions>
-          <ChooseOnTodayLink />
+          <ChooseOnTodayLink choiceGroups={choose} />
         </BottomBarActions>
       )}
       {!props.gated && !choose && (

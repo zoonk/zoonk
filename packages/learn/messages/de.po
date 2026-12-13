@@ -13259,10 +13259,11 @@ msgctxt "roeX78"
 msgid "{task} depends on this choice: {groups}"
 msgstr "Für {task} ist diese Auswahl erforderlich: {groups}"
 
+#. Button to choose the named exam options before taking the written test. {groups} is a list of notice labels, such as Specialty area.
 #: src/writing/writing-choice.tsx
-msgctxt "pf59DS"
-msgid "Choose options"
-msgstr "Optionen auswählen"
+msgctxt "i9q-8z"
+msgid "Choose {groups}"
+msgstr "{groups} auswählen"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"

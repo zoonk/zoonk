@@ -68,7 +68,7 @@ test.describe("Mocks whenever the learner wants", () => {
     await page.getByRole("button", { name: "Hand in section" }).click();
     await confirmMockHandIn(page);
 
-    await expect(page.getByText(/^Written part · Mathematics$/u)).toBeVisible();
+    await expect(page.locator('[data-slot="mock-meta"]')).toContainText("Prova discursiva");
 
     await expect(page.getByRole("timer", { name: "Time left" })).toHaveText(
       /^(?:30:00|29:[0-5]\d)$/u,
@@ -184,7 +184,9 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await continueToStep(page, "Thesis");
 
-    await expect(page.getByText("Controle externo", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Prova discursiva · Controle externo", { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
   });

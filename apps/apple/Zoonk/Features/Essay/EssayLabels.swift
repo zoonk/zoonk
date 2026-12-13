@@ -137,6 +137,11 @@ enum WritingLabels {
       : String(localized: "Write the question", table: "Essay")
   }
 
+  static func choiceAction(_ choiceGroups: [String]) -> String {
+    let groups = choiceGroups.formatted(.list(type: .and).locale(locale))
+    return String(localized: "Choose \(groups)", table: "Essay")
+  }
+
   /// A written task that waits for an exam choice says which, on the row it limits; `task` names
   /// the one question that waits when others don't.
   static func choiceLine(_ choiceGroups: [String], task: String? = nil) -> String {

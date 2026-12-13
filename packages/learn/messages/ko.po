@@ -13259,10 +13259,11 @@ msgctxt "roeX78"
 msgid "{task} depends on this choice: {groups}"
 msgstr "이 선택에 따라 {task}의 내용이 달라져요: {groups}"
 
+#. Button to choose the named exam options before taking the written test. {groups} is a list of notice labels, such as Specialty area.
 #: src/writing/writing-choice.tsx
-msgctxt "pf59DS"
-msgid "Choose options"
-msgstr "선택지 고르기"
+msgctxt "i9q-8z"
+msgid "Choose {groups}"
+msgstr "{groups} 선택"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"

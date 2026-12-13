@@ -15,6 +15,7 @@ import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
 import { expectSet } from "../../sets/_test-utils/play-stop";
 import { finishedSets } from "../../sets/_test-utils/set-goal";
+import { loadMockPaper } from "../../sets/_utils/long-task-size";
 import { getGoalNext } from "../../sets/get-goal-next";
 import { startStop } from "../../sets/start-stop";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
@@ -797,6 +798,9 @@ describe("written mock sittings", () => {
 
   it("starts a full mock with both assigned essays, and retries a failed answer without regrading the saved answer", async () => {
     const { goal, long, short } = await setup({ objectiveCount: 170 });
+
+    await expect(loadMockPaper({ goal })).resolves.toMatchObject({ minutes: 510, questions: 170 });
+
     const id = await start(goal.id, FULL);
     const started = await view(id);
 
@@ -1116,7 +1120,7 @@ describe("written mock sittings", () => {
     const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
     const { set } = expectSet(read.status === "ready" ? read.next : undefined);
 
-    expect(set.stops).toMatchObject([{ kind: "mock", minutes: 210, questions: 2 }]);
+    expect(set.stops).toMatchObject([{ kind: "mock", minutes: 210, questions: null }]);
 
     await useExtraWriting(user.id);
 

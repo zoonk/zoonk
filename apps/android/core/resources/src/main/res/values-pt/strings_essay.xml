@@ -6,7 +6,7 @@
   "essay_back_on": "ae0cb61e43b4c75f2f55421f211a7305f69831f7c00f2f025c2e40c81479d9e2",
   "essay_back_to_today": "b3b0eb33e2dd4632361c8470472fc970779938f9d86d8cc531f49748d98795e3",
   "essay_back_tomorrow": "e29d29439e9dcdafa20f43a96f21cb553dc95db488a84bd8d996c677611685c0",
-  "essay_choose_on_today": "46017b7baa5ef824e7f89ef7790f5bc16c86df45d89f7e8642bd838dd0ec4cbf",
+  "essay_choose_groups": "72128a29c40fed06efd21780102d9dbbfa380e5b57167439d1a4d5aa46db7929",
   "essay_comments": "ef5a861138bc1c3867d6147fb1a15eaaa6b1dc65e8232cbaec6e66f0c2dd28f1",
   "essay_conflict_body": "7c19369093a90a70ebe570dbda68fddb556675aeb3b20ab1f3475af057d8110e",
   "essay_conflict_keep": "bc766a14c2fe68b0eac103aba9edca98047a35e1052e6a0393a3848cb6da60f9",
@@ -141,7 +141,7 @@
     <string name="essay_depends_on_choice">As questões dependem desta escolha: %1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
     <string name="essay_task_depends_on_choice">%1$s depende desta escolha: %2$s</string>
-    <string name="essay_choose_on_today">Escolher opções</string>
+    <string name="essay_choose_groups">Escolher %1$s</string>
     <string name="essay_graded_by_level">Avaliado por nível</string>
     <string name="essay_estimated_score">Pontuação estimada</string>
     <string name="essay_written_answer">Resposta discursiva</string>

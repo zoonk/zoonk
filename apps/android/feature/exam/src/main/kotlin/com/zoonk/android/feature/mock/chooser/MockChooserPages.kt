@@ -49,6 +49,7 @@ import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
 import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.subscription.GateWords
+import com.zoonk.android.feature.writing.choiceAction
 import com.zoonk.android.feature.writing.choiceLine
 import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.feature.writing.writtenTaskFacts
@@ -166,7 +167,7 @@ internal fun PracticeChooser(
 
             pickedChoice != null -> {
                 Button(onClick = mainAction, modifier = modifier.focus(replacementFocus)) {
-                    Text(stringResource(R.string.essay_choose_on_today))
+                    Text(choiceAction(pickedChoice))
                 }
             }
 

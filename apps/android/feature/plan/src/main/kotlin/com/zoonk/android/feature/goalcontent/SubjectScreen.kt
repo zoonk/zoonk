@@ -47,6 +47,7 @@ import com.zoonk.android.feature.plan.optionalStudyLabel
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.writing.ChooseOnToday
+import com.zoonk.android.feature.writing.choiceAction
 import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
@@ -436,7 +437,7 @@ private fun WriteButton(
     }
     val choice = pendingChoice(written)
     if (choice?.all == true) {
-        Button(onClick = openToday, modifier = modifier, size = ButtonSize.Large) { Text(stringResource(R.string.essay_choose_on_today)) }
+        Button(onClick = openToday, modifier = modifier, size = ButtonSize.Large) { Text(choiceAction(choice.groups)) }
         return
     }
     val returns = returnsOn(actions)

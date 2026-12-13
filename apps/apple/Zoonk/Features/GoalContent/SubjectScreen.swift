@@ -159,11 +159,11 @@ private struct SubjectContent: View {
       // An unfinished task opens where it was left; once the day's grading is used the bar says
       // when it returns instead of offering a tap that would be refused.
       // Every task waiting for an exam choice leaves nothing to write until it's made, on Today.
-      if let written, written.pendingChoice?.all == true {
+      if let choice = written?.pendingChoice, choice.all {
         Button {
           router.showRoot(of: .today)
         } label: {
-          Text("Choose options", tableName: "Plan")
+          Text(WritingLabels.choiceAction(choice.groups))
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -224,7 +224,7 @@ private struct SubjectContent: View {
     return BarNote(
       WritingLabels.choiceLine(choice.groups, task: choice.task), tone: .status,
       action: .init(
-        label: Text("Choose options", tableName: "Plan"),
+        label: Text(WritingLabels.choiceAction(choice.groups)),
         perform: { router.showRoot(of: .today) }))
   }
 

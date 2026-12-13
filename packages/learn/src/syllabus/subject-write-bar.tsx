@@ -125,7 +125,7 @@ export function WriteBottomBar({
         }
       >
         <BottomBarActions ask={ask}>
-          <ChooseOnTodayLink />
+          <ChooseOnTodayLink choiceGroups={choice.groups} />
         </BottomBarActions>
       </BottomBar>
     );

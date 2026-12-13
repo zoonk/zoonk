@@ -84,7 +84,7 @@ private struct MockChooser: View {
   let onStarted: (String) -> Void
 
   private var isOpen: Bool { view.access == .open }
-  private var isWaitingForChoice: Bool { pickedOption.flatMap(pendingChoice) != nil }
+  private var pickedChoice: [String]? { pickedOption.flatMap(pendingChoice) }
   private var severalDays: Bool { view.options.filter { $0.kind == .full }.count > 1 }
   private var pickedOption: MockOption? {
     view.options.first { $0.id == picked }
@@ -233,11 +233,11 @@ private struct MockChooser: View {
       LimitWayOn(limit: limit)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
-    } else if isWaitingForChoice {
+    } else if let pickedChoice {
       Button {
         router.showRoot(of: .today)
       } label: {
-        Text("Choose options", tableName: "Mock")
+        Text(WritingLabels.choiceAction(pickedChoice))
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
@@ -279,7 +279,7 @@ private struct MockChooser: View {
       return BarNote(limit.sentence(), tone: .status)
     }
 
-    if isWaitingForChoice { return nil }
+    if pickedChoice != nil { return nil }
 
     if isPreparing {
       return BarNote {

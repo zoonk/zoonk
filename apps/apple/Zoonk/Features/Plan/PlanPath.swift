@@ -570,6 +570,7 @@ struct PlanSyllabusSection: View {
           PageLink(route: .subject(subjectKey: subject.key)) {
             SyllabusSubjectRow(
               subject: subject, isExam: isExam, sharedExams: syllabus.sharedExams(of: subject),
+              tasks: syllabus.writtenPractice?.subject(for: subject)?.tasks,
               width: $rowWidth)
           }
         }
@@ -731,6 +732,7 @@ struct SyllabusSubjectRow: View {
   let subject: SyllabusSubject
   let isExam: Bool
   var sharedExams: [GoalSyllabus.SharedExam] = []
+  let tasks: [WrittenTaskFact]?
   /// The row's own width, which its section's headings follow.
   @Binding var width: CGFloat
 
@@ -846,6 +848,12 @@ struct SyllabusSubjectRow: View {
           subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground
         )
         .layoutPart(.label, text: Text(subject.shortName))
+
+      if subject.questions == nil, let tasks, !tasks.isEmpty {
+        Text(tasks.map(\.label).joined(separator: " · "))
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
 
       AlsoInExams(exams: sharedExams)
     }

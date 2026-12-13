@@ -206,7 +206,7 @@ class MockChooserScreenshots {
     fun phoneTwoTestsWaitingForAChoice() =
         capture("chooser-phone-two-tests-needs-choice", options = TWO_TESTS_NEEDS_CHOICE) {
             pickWrittenTest()
-            compose.onNodeWithText(appString(R.string.essay_choose_on_today)).assertIsDisplayed()
+            compose.onNodeWithText(appString(R.string.essay_choose_groups, "Specialty")).assertIsDisplayed()
         }
 
     @Test

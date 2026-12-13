@@ -38,14 +38,26 @@ export function useChoiceSentence() {
       : choiceLine(choiceGroups);
 }
 
-/** Today asks the exam's open choices ("which one will you take?"): the way there, as a bar's main action. */
-export function ChooseOnTodayLink() {
+function useChoiceAction(choiceGroups: readonly string[]) {
   const t = useExtracted();
+  const format = useFormatter();
+
+  return t({
+    description:
+      "Button to choose the named exam options before taking the written test. {groups} is a list of notice labels, such as Specialty area.",
+    message: "Choose {groups}",
+    values: { groups: format.list(choiceGroups, { type: "conjunction" }) },
+  });
+}
+
+/** Today asks the exam's open choices ("which one will you take?"): the way there, as a bar's main action. */
+export function ChooseOnTodayLink({ choiceGroups }: { choiceGroups: readonly string[] }) {
+  const action = useChoiceAction(choiceGroups);
   const routes = useLearnRoutes();
 
   return (
     <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.today} size="lg">
-      {t("Choose options")}
+      {action}
     </EnterLink>
   );
 }
@@ -62,7 +74,7 @@ export function ChooseOnToday({
   /** The one task that waits, when others don't, named as the notice names it. */
   task?: string;
 }) {
-  const t = useExtracted();
+  const action = useChoiceAction(choiceGroups);
   const routes = useLearnRoutes();
   const sentence = useChoiceSentence();
 
@@ -72,7 +84,7 @@ export function ChooseOnToday({
         {sentence({ choiceGroups, task })}
       </p>
       <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={routes.today}>
-        {t("Choose options")}
+        {action}
       </LearnLink>
     </div>
   );

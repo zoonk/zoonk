@@ -6,7 +6,7 @@
   "essay_back_on": "856adbafb8ca883483c76789a3757295e158c6046b87a9585c1e5649883f5689",
   "essay_back_to_today": "f63c5b417f9d0200fb6d3a9bee4eab5864a6b36a55b3ef4cefadc4fc434e5b72",
   "essay_back_tomorrow": "f5ab399b3492262d4a07ae3cc0e90b3d3f956c0fbc0ffbdefbe115c49a4e67e6",
-  "essay_choose_on_today": "0702173d0908c17c04870010b8e17f5898ca0b6b9be839ccfa07196d0fe4b9cb",
+  "essay_choose_groups": "5e109d29ed9ed827442867c3d3e4965f1697b671efda57aed7c1929358acb5ba",
   "essay_comments": "d3eb1a202931265d7c92b4282f6476b1b0c9353a2e70d161061a57284721ba38",
   "essay_conflict_body": "2f0428c16af426bb0c554ad46a65b78af18ee19e2a4b8227aff2c24e1b819847",
   "essay_conflict_keep": "5f050698af6159de7644f3ecc4f396ee1bc875a6de62acd688d0a4c2f4e72cd8",
@@ -141,7 +141,7 @@
     <string name="essay_depends_on_choice">問題はこの選択によって変わります：%1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
     <string name="essay_task_depends_on_choice">%1$sはこの選択によって変わります：%2$s</string>
-    <string name="essay_choose_on_today">選択肢を選ぶ</string>
+    <string name="essay_choose_groups">%1$sを選ぶ</string>
     <string name="essay_graded_by_level">レベルで評価</string>
     <string name="essay_estimated_score">推定スコア</string>
     <string name="essay_written_answer">記述答案</string>

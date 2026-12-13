@@ -6,7 +6,7 @@
   "essay_back_on": "8a42f07b12c5ea59c1aadf3b6220c94bf2dac32879f4b268161b21a856f511c0",
   "essay_back_to_today": "05f5e7bdec9461e9f938b1353d2e978f2fe18411197f2c935193e53546bc5295",
   "essay_back_tomorrow": "a9ffec964e4d5d0b797aca4098f424cf93e98fc69d9440423e9f7340645106d2",
-  "essay_choose_on_today": "bc7801b0db962c02a95b4e1c33a7cdf17b1d4cf9711c91db1605703f76b49856",
+  "essay_choose_groups": "27e0cd1603d412c3a5ff7f817535c10558e62df268955b63cddb27e8a30307a0",
   "essay_comments": "1394af1e5f1737669eddc1ab456a70f42aeb36e830fb434b07f23a0d186c8520",
   "essay_conflict_body": "411ce20678e71730f96c21fa875ed56fc94491232f852b39d76d079f4fd865e2",
   "essay_conflict_keep": "84941c0a42d562463ed6aba891970b27946079ea797c8078b26570e383c32642",
@@ -141,7 +141,7 @@
     <string name="essay_depends_on_choice">Sorular bu seçime bağlı: %1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
     <string name="essay_task_depends_on_choice">%1$s bu seçime bağlı: %2$s</string>
-    <string name="essay_choose_on_today">Seçenekleri seç</string>
+    <string name="essay_choose_groups">%1$s seç</string>
     <string name="essay_graded_by_level">Düzeye göre puanlanıyor</string>
     <string name="essay_estimated_score">Tahmini puan</string>
     <string name="essay_written_answer">Yazılı cevap</string>

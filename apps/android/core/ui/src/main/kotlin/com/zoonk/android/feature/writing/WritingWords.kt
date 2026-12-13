@@ -85,10 +85,14 @@ fun gradingReturnsLine(
 fun choiceLine(choiceGroups: List<String>): String =
     stringResource(R.string.essay_depends_on_choice, formatList(choiceGroups, currentLocale()))
 
+@Composable
+fun choiceAction(choiceGroups: List<String>): String =
+    stringResource(R.string.essay_choose_groups, formatList(choiceGroups, currentLocale()))
+
 /**
  * Today asks the exam's open choices ("which one will you take?"), so a written task waiting for
  * one leads there, beside what can still be written. [task] names the one question that waits when
- * others don't. When nothing can be written before the choice, "Choose options" is the main action.
+ * others don't. When every task waits, the choice is the main action.
  */
 @Composable
 fun ChooseOnToday(
@@ -112,7 +116,7 @@ fun ChooseOnToday(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        OutlinedButton(onClick = onChoose, size = ButtonSize.Small) { Text(stringResource(R.string.essay_choose_on_today)) }
+        OutlinedButton(onClick = onChoose, size = ButtonSize.Small) { Text(choiceAction(choiceGroups)) }
     }
 }
 
