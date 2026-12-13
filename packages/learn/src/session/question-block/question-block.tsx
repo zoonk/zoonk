@@ -160,7 +160,7 @@ export function QuestionBlock({
   const { question } = run;
   const feel = useBlockFeel({ phase });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
-  const draft = useDraftAnswer(run.state.index, question);
+  const draft = useDraftAnswer(run.state.index);
   const aside = useBlockAside({ question, tutor });
   const screen = `${blockDrill.stage === "idea"}:${run.state.index}`;
   useScreenAtTop(phase.kind === "finished" ? "finished" : screen);

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -134,7 +135,7 @@ class MistakeLessonMatchTest {
         tap("cat")
         assertEquals(1, api.rawAnswers.size)
 
-        rule.onNodeWithText(appString(R.string.practice_try_again)).performClick()
+        rule.onNodeWithText(appString(R.string.practice_try_again), substring = true).performFirstLinkClick()
         rule.waitForIdle()
         assertEquals(2, api.rawAnswers.size)
     }

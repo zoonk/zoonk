@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding.setup
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -150,6 +152,7 @@ class PlacementStepFlowTest {
         assertEquals(ID, answer.value.attemptId)
     }
 
+    @OptIn(ExperimentalTestApi::class)
     @Test
     fun whileAnAnswerSavesTheWaysOutCannotStopUntilItSettles() {
         val reply = CompletableDeferred<Unit>()
@@ -167,6 +170,8 @@ class PlacementStepFlowTest {
         api.placement = asking(1)
         api.answered = { asking(2) }
         show(mode = "resume", through = gated)
+        rule.onNodeWithText(appString(R.string.onboarding_placement_confirm)).assertIsNotEnabled()
+        rule.onNodeWithText("Complaint").performCustomAccessibilityActionWithLabel(appString(R.string.activities_sortable_move_down))
         tap(appString(R.string.onboarding_placement_confirm))
 
         rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()

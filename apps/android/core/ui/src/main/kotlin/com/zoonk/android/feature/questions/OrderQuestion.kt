@@ -23,20 +23,22 @@ import com.zoonk.android.feature.activities.SortableItem
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.theme.withTabularFigures
 
 @Composable
 internal fun OrderQuestion(
     steps: List<String>,
-    order: List<Int>,
+    order: List<Int>?,
     check: List<Int>?,
     enabled: Boolean,
     onAnswer: (Answer.Order) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val displayed = order ?: steps.indices.toList()
     if (check != null) {
         AnswerOptionGroup(modifier) {
-            order.forEachIndexed { place, index ->
+            displayed.forEachIndexed { place, index ->
                 val result = if (check.getOrNull(place) == index) AnswerResult.Right else AnswerResult.Wrong
                 AnswerOption(
                     marker = place + 1,
@@ -53,16 +55,8 @@ internal fun OrderQuestion(
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (enabled) {
-            Text(
-                text = stringResource(R.string.activities_sorting_drag_steps),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-            )
-        }
         ActivitySortableList(
-            items = order.map { SortableItem(it.toString(), steps.getOrNull(it).orEmpty()) },
+            items = displayed.map { SortableItem(it.toString(), steps.getOrNull(it).orEmpty()) },
             label = stringResource(R.string.activities_sorting_steps_in_your_order),
             onReorder = { ids -> onAnswer(Answer.Order(ids.map(String::toInt))) },
             enabled = enabled,
@@ -72,6 +66,11 @@ internal fun OrderQuestion(
                 Modifier.weight(1f).padding(vertical = 6.dp),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
             )
+        }
+        if (enabled && steps.size == 2 && order == null) {
+            OutlinedButton(onClick = { onAnswer(Answer.Order(displayed)) }) {
+                Text(stringResource(R.string.questions_keep_order))
+            }
         }
     }
 }

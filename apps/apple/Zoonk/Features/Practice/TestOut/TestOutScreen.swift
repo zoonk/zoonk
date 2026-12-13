@@ -179,7 +179,17 @@ private struct TestOutResultView: View {
   private func resultPage(next: (() -> Void)?) -> some View {
     PracticeTaskLayout(isResult: true) {
       PracticeResultTitle(title: title, detail: detail)
-      PracticeResultNumbers(facts: facts)
+      VStack(alignment: .leading, spacing: 12) {
+        PracticeResultNumbers(
+          correct: stoppedEarly ? nil : result.correct, total: result.total, facts: facts)
+        if result.total > 0 {
+          Meter(
+            value: Double(stoppedEarly ? result.answered : result.correct),
+            total: Double(result.total)
+          )
+          .accessibilityHidden(true)
+        }
+      }
     } response: {
       if undo == .failed {
         FailureLine(
@@ -223,19 +233,13 @@ private struct TestOutResultView: View {
       ? LocalizedStringResource(
         "Your answers are saved", table: "Practice",
         comment: "A test's result after the learner stopped it early.")
-      : LocalizedStringResource("Not yet, and that's fine", table: "Practice")
+      : LocalizedStringResource(
+        "Your next lessons", table: "Practice",
+        comment: "How a test affects the lessons in the learner’s plan.")
   }
 
-  /// A test stopped early counts against all its questions, so a right answer never reads as all.
   private var facts: [String] {
-    guard stoppedEarly else {
-      return [
-        String(
-          localized: "\(result.correct) of \(result.total) right", table: "Practice",
-          locale: .appLanguage, comment: "A test-out's right answers out of its questions.")
-      ]
-    }
-
+    guard stoppedEarly else { return [] }
     return [
       String(
         localized: "\(result.answered) of \(result.total) answered", table: "Practice",

@@ -11,7 +11,6 @@ import { QuestionTitle } from "../../_components/question-title";
 import { AnswersSaveError } from "../../_components/save-error";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { getSentDurationMs } from "../../mistakes/drill/drill-types";
-import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSupport } from "../../questions/item-text";
 import {
   QuestionInputs,
@@ -111,7 +110,7 @@ export function PlacementQuestionScreen({
   total: number;
   trueFalseLabels?: TrueFalseLabels;
 }) {
-  const [value, setValue] = useState<PlacementAnswer | null>(() => initialOrderAnswer(question));
+  const [value, setValue] = useState<PlacementAnswer | null>(null);
   // oxlint-disable-next-line react/hook-use-state -- Read once as the question opens, never updated.
   const [shownAt] = useState(() => Date.now());
   // A saved answer opens the next question as a new screen (keyed by its item), so a send kept

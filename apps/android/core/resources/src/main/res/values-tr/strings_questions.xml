@@ -19,6 +19,7 @@
   "questions_invalid_fraction": "e5602db17cc324332d381540401928608b381fae989b8110f6dbc4327e6581c3",
   "questions_invalid_integer": "0ecfbd9bdb84237ca339c57cc7783678fbb8a7c5b996a70794963f2d7bb889f2",
   "questions_invalid_number": "15fade3da8c42f092727d7010bd4f6535fc6421ceedb2d2c9f5bf954a50a9812",
+  "questions_keep_order": "cdc63cdc5e492e5d7c80616bca708cccc03067629f4841fa61f00b5b645157ba",
   "questions_leave_blank": "68eb248a0a1964c60b0d80b199966cb40869fe9e28e714045b1feee7acf7ca47",
   "questions_left_blank": "41b602439d91c4e888d7b8ea603ad7704543ca7b61e9944aa273cbb5ba567e82",
   "questions_mark_correct": "2f2f8579b8e6987b9825df0893db81043acf8e2976156ea1e58bb74cc4899f03",
@@ -30,7 +31,6 @@
   "questions_matched_with": "8250423926cbc872aeea77e2f38b93c7db59886fe04686360d266ac6622a53de",
   "questions_mistakes_fixed": "a215ad447ac56c5a3b44536b82c747c9c747a58907a14c86057d3776d57fb70f",
   "questions_not_quite": "73554ed2b99b75ac002c57ec525c0ce71ae0361f3975c0f8126257d46d05a004",
-  "questions_pick_all": "b00b8afaacce418cbbe2ccbb3253b9918c984e4471f38b5106327ba082b803a5",
   "questions_pick_count": "19c7e25d95bc10f24bda080bac04176be841890abbbe27f253c72db96f743c88",
   "questions_place_right": "ea40b8c702c32cb2469b90ecd499f9e770a6e98e0c4d488ef830e4499c0c4fdd",
   "questions_place_wrong": "544cc054f4f75010fe608f6c3828ef0343c09aea0ea91f91397b68d037cef6e4",
@@ -51,7 +51,7 @@
 }
 -->
 <resources>
-    <string name="questions_pick_all">Uygun olanların tümünü seç.</string>
+    <string name="questions_keep_order">Bu sırayı koru</string>
     <plurals name="questions_pick_count">
         <item quantity="one">%d seçenek seç.</item>
         <item quantity="other">%d seçenek seç.</item>

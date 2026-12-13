@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -60,8 +61,8 @@ class PatternFlowTest {
         answer("salita")
         rule.onNodeWithText(appString(R.string.pattern_see_how_it_went)).performClick()
 
-        rule.onNodeWithText(appString(R.string.practice_save_error)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.practice_try_again)).performClick()
+        rule.onNodeWithText(appString(R.string.practice_save_error), substring = true).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.practice_try_again), substring = true).performFirstLinkClick()
 
         rule.onNodeWithText(appString(R.string.pattern_got_it)).assertIsDisplayed()
         assertEquals(

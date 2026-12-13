@@ -280,7 +280,7 @@ struct MistakePracticeScreen: View {
     case .feedback:
       feedbackActions
     case .answering, .checking, .answerFailed:
-      let answer = step.question?.answerToSubmit(draft)
+      let answer = draft?.complete
       if case .answerFailed(let sent) = state.phase {
         PracticeSaveError(
           failures: state.saveFailures, onReport: { showsSaveReport = true },

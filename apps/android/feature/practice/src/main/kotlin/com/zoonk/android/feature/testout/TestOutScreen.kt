@@ -67,7 +67,9 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.MomentReadouts
+import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -363,16 +365,15 @@ internal fun TestOutQuestions(
         onRetry = viewModel::retry,
         onClose = onClose,
         stop = TestStop(enabled = !ui.pending, onStop = viewModel::stop),
-        // The label shows over the first question only; the others keep its line so the count never moves.
         hint = { question -> label.takeIf { question == questions.first() } },
-        aside = { TestOutAside(page.topic, page.lessonsAhead, rule) },
+        aside = { TestOutAside(page.topic, page.lessonsAhead.takeIf { given > 0 }, rule) },
     )
 }
 
 @Composable
 private fun TestOutAside(
     topic: String,
-    lessonsAhead: Int,
+    lessonsAhead: Int?,
     rule: String,
 ) {
     val title = stringResource(R.string.testout_aside_title)
@@ -381,7 +382,7 @@ private fun TestOutAside(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(topic, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            lessonsAhead.takeIf { it > 0 }?.let {
+            lessonsAhead?.takeIf { it > 0 }?.let {
                 Text(
                     pluralStringResource(R.plurals.testout_lessons_left, it, it),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -461,7 +462,17 @@ internal fun TestOutResult(
                     }
                 },
             ) {
-                MomentReadouts(brainPower = 0, facts = scoreLines(outcome))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MomentReadouts(
+                        brainPower = 0,
+                        score = if (outcome.stoppedEarly) null else MomentScore(answered = outcome.total, correct = outcome.correct),
+                        facts = scoreLines(outcome),
+                    )
+                    if (outcome.total > 0) {
+                        val shown = if (outcome.stoppedEarly) outcome.answered else outcome.correct
+                        Meter(share = shown.toFloat() / outcome.total)
+                    }
+                }
             }
         },
     )
@@ -469,17 +480,15 @@ internal fun TestOutResult(
 
 private val TestOutOutcome.stoppedEarly: Boolean get() = answered < total
 
-/** A test stopped early counts against all its questions, so a right answer never reads as all. */
 @Composable
 private fun scoreLines(outcome: TestOutOutcome): List<String> {
+    if (!outcome.stoppedEarly) return emptyList()
     val locale = currentLocale()
-    val correct = formatNumber(outcome.correct.toDouble(), locale)
+    val answered = formatNumber(outcome.answered.toDouble(), locale)
     val total = formatNumber(outcome.total.toDouble(), locale)
-    if (!outcome.stoppedEarly) {
-        return listOf(pluralStringResource(R.plurals.moment_score, outcome.correct, correct, total))
-    }
+    val correct = formatNumber(outcome.correct.toDouble(), locale)
     return listOf(
-        stringResource(R.string.testout_answered, formatNumber(outcome.answered.toDouble(), locale), total),
+        stringResource(R.string.testout_answered, answered, total),
         pluralStringResource(R.plurals.testout_right, outcome.correct, correct),
     )
 }

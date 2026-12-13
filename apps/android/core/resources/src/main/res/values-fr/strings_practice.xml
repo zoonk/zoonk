@@ -4,7 +4,6 @@
   "practice_already_answered": "7fe9432a1332d0fdf29017ff1c3bec5a6342415d3252db2fbf58a3769805745c",
   "practice_check": "f265d5e786dd2788516f70ee64d3c56eff5c075ac530793a0cbdc30c750064c1",
   "practice_continue": "eba33facb75d6f337aa804f2727e0de04f44ced7aec16f13aff415a53086cbb6",
-  "practice_count": "7b478e57fc27e593aa2cae52f55e8f4bdcb5a935adbafd620c675d8d8e8b689b",
   "practice_done_review": "c0ed4c305a02a183f4709657c03c947ba2a86c0e94c0722d2d8faa18ea5f2125",
   "practice_done_title": "48dc429c4408e302cbb06c4240e84313c9ffd2df5603b1cc89380bde44e62c3a",
   "practice_finish": "2a0892e4f4042c35a8ded465e06f28b1ed4a938c3ae1648448b446338137bb41",
@@ -37,7 +36,6 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">Annuler</string>
     <string name="practice_undo_failed">Ça n’a pas été enregistré. Réessaie.</string>
-    <string name="practice_count">%1$d sur %2$d</string>
     <string name="practice_try_again">Réessayer</string>
     <string name="practice_finish_ready_title">Tu as répondu à tout</string>
     <string name="practice_finish_ready_detail">Termine pour voir tes résultats.</string>

@@ -75,7 +75,6 @@ import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
-import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.feature.questions.verdict
@@ -420,7 +419,7 @@ private fun DuelActions(
         if (question == null || state.feedback != null) {
             Button(busy = state.pending, onClick = viewModel::next, modifier = width) { Text(stringResource(R.string.practice_continue)) }
         } else {
-            val answer = state.selected ?: question.initialAnswer
+            val answer = state.selected
             Button(
                 busy = state.pending,
                 onClick = { answer?.let(viewModel::confirm) },

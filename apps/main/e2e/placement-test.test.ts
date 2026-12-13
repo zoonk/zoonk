@@ -228,7 +228,7 @@ test.describe("Testing what you know from the plan", () => {
     await expectHydrated(retry);
     await retry.click();
 
-    await expect(page.getByRole("heading", { name: "Not yet, and that's fine" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your next lessons" })).toBeVisible();
 
     const finished = await prisma.testOut.findUniqueOrThrow({ where: { id: attemptId } });
 

@@ -19,6 +19,7 @@
   "questions_invalid_fraction": "4aa580f793dc35818a92562f208078b03e99e65673a1799ad31df5e72558fb7c",
   "questions_invalid_integer": "8cab87b43db0b680ce3530a5d04e3acaa94fd87579616fb3dfe0a2076c323de3",
   "questions_invalid_number": "ce2607b91df2ea3dc826b863693902a802089f6968a2decf440a6d488f003e51",
+  "questions_keep_order": "b53d8241438c66e59f1387bb25ecad9efbc7fdaeafc467047447870e61af8eb3",
   "questions_leave_blank": "88e6bc1e00a4112c7a57589f0c32e284d1ba3689932f3a06e342f8ff5914dd79",
   "questions_left_blank": "c6a97c9bcb0639d019f156604aca4060470f02c2fb8b5defa2d540ab96ec82ef",
   "questions_mark_correct": "503dd47e909506e40b15b5c68a7861b9144c2b0285dc34bc91d37823a2f48890",
@@ -30,7 +31,6 @@
   "questions_matched_with": "0dcac052fc7beeb98be796b8eb1830291bcd02c7fac53396bf6a3c27f014202a",
   "questions_mistakes_fixed": "acb3820d35f1709094fe89227d421638143166c71949d72a02490b46c601fd1d",
   "questions_not_quite": "419e640cf09838368ef1d5708a66e8295a21e7bcac5d3ae060ff43f89e60a49e",
-  "questions_pick_all": "5e40865407ecf31cbfc49eac61c494a52e310ca3cd145cc89ca351ab251a8c02",
   "questions_pick_count": "8c1ed8704c4aeb379ded3c51dcdd981221aa00471fa00b31a6258888d5f50e9a",
   "questions_place_right": "c41f5afd11de1b794f173d9615462f73586c693c5b4d72c7acb05ed3e1ebd032",
   "questions_place_wrong": "6dcca0bfa1e4a49352af9de46850a67fcc6077e9dd92adb4c3cb9b6012f43314",
@@ -51,7 +51,7 @@
 }
 -->
 <resources>
-    <string name="questions_pick_all">해당하는 항목을 모두 선택하세요.</string>
+    <string name="questions_keep_order">이 순서 유지</string>
     <plurals name="questions_pick_count">
         <item quantity="other">보기 %d개를 선택하세요.</item>
     </plurals>

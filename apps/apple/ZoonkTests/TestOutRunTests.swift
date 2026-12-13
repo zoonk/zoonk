@@ -7,6 +7,19 @@ import XCTest
 /// learner moved it, and a match waits for every pair before it can go, as on main.
 @MainActor
 final class TestOutRunTests: XCTestCase {
+  func testKeepingTwoStepsChoosesTheDisplayedOrderWithoutSendingIt() async throws {
+    try await readsWhatVoiceOverReads()
+    let order = PracticeQuestion(
+      itemId: "00000000-0000-4000-8000-000000000002", format: .order,
+      question: "Put the steps in order", options: ["Boil the water", "Add the tea"])
+    let sent = SentAnswers()
+    let window = try show(GivingRun(questions: [order], sent: sent).zoonkStyles())
+    try await activate("Keep this order", in: window)
+    XCTAssertTrue(sent.answers.isEmpty)
+    try await activate("Finish", in: window)
+    XCTAssertEqual(sent.answers, [.order([0, 1])])
+  }
+
   func testATestOutsOrderAndMatchQuestionsSendWhatTheLearnerMade() async throws {
     try await readsWhatVoiceOverReads()
 
@@ -31,6 +44,10 @@ final class TestOutRunTests: XCTestCase {
         .accessibilityCustomActions?.first { $0.name == "Move down" }
       return moveDown != nil
     }
+    XCTAssertTrue(
+      accessibilityElements(in: window).contains {
+        $0.accessibilityLabel == "Next" && $0.accessibilityTraits.contains(.notEnabled)
+      }, "An untouched order could be sent")
     let action = try XCTUnwrap(moveDown)
     if let handler = action.actionHandler {
       _ = handler(action)

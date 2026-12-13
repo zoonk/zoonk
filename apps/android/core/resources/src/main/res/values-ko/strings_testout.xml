@@ -11,7 +11,7 @@
   "testout_lessons_back_other": "b01a1a42ab775d095a23a3944d434dedce826fb9e77593b5c87cc6c701a19fe1",
   "testout_lessons_left": "30dc1e098d7a855086552e12a04acd0d81a43b8814b686203abc4e0f13c2e912",
   "testout_lessons_off": "150563e29bca53a5167a2e2323266c2cc2b9e5dd8b52f0e5f040d33f14cc0d97",
-  "testout_not_passed": "d9f443afcae5cd08aa0b1fad272877e284ffe1f3f5d9fb60eed08e5595152156",
+  "testout_not_passed": "2f14bac3a5864579f05a078dae3de9ccd8bc78f46e57261ea320f03e1ad6fec4",
   "testout_not_passed_detail": "77a9f39928c701b4fde87bc8840660ad4ffc928cd229887afdeb382efa853e1a",
   "testout_nothing_to_skip": "7d7e1d50e7a4c1b6cab475fb49f9e59237b683979a10846d55e3265a75adc870",
   "testout_passed": "1a223c5d1a5d7af9d3b62e9fe0a949cd77d17347288b49675902fa70b731cff8",
@@ -46,7 +46,7 @@
         <item quantity="other">레슨 %d개</item>
     </plurals>
     <string name="testout_passed">테스트를 통과했어요</string>
-    <string name="testout_not_passed">아직은 아니지만 괜찮아요</string>
+    <string name="testout_not_passed">다음 레슨</string>
     <!-- A test's result after the learner stopped it early. -->
     <string name="testout_stopped">답변이 저장됐어요</string>
     <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->

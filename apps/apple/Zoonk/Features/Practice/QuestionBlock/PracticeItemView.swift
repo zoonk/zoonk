@@ -137,16 +137,11 @@ struct PickRule: View {
   let select: PracticeSelect
 
   var body: some View {
-    Group {
-      switch select {
-      case .all:
-        Text("Select all that apply.", tableName: "Practice")
-      case .count(let count):
-        Text("Choose \(count) options.", tableName: "Practice")
-      }
+    if case .count(let count) = select {
+      Text("Choose \(count) options.", tableName: "Practice")
+        .typeStyle(.note.weight(.medium))
+        .foregroundStyle(.mutedForeground)
     }
-    .typeStyle(.note.weight(.medium))
-    .foregroundStyle(.mutedForeground)
   }
 }
 
@@ -543,18 +538,31 @@ struct OrderItemView: View {
     // The process board's drawing: checked, the steps stand in the right order, each that moved
     // with the place the learner gave it struck. A check that keeps the right order back leaves
     // the learner's order as it was, unmarked.
-    if let result {
-      let placed: [Int] = if case .order(let order) = result.answer { order } else { [] }
+    let answer = result?.answer ?? draft
+    let placed: [Int] = if case .order(let order) = answer { order } else { [] }
+    if result != nil || isLocked {
       let shown = correctOrder ?? (placed.isEmpty ? Array(steps.indices) : placed)
 
       OrderSteps(
         order: shown, selectedId: $selectedId, text: text,
         checked: { step in check(step, placed: placed, shown: shown) }, onReorder: { _ in })
-    } else if case .order(let order) = question.answerToSubmit(draft) {
-      OrderSteps(
-        order: order, selectedId: $selectedId, text: text, onReorder: { draft = .order($0) }
-      )
-      .disabled(isLocked)
+    } else {
+      let order = placed.isEmpty ? Array(steps.indices) : placed
+      VStack(alignment: .leading, spacing: 12) {
+        OrderSteps(
+          order: order, selectedId: $selectedId, text: text, onReorder: { draft = .order($0) })
+        if steps.count == 2, draft == nil {
+          Button {
+            selectedId = nil
+            draft = .order(order)
+          } label: {
+            Text(
+              "Keep this order", tableName: "Practice",
+              comment: "Chooses the two steps as shown without submitting them.")
+          }
+          .buttonStyle(.outline)
+        }
+      }
     }
   }
 

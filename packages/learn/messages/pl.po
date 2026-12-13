@@ -2606,7 +2606,6 @@ msgstr "Na wszystkie pytania udzielono odpowiedzi."
 
 #: src/checkpoints/checkpoint-duel-view.tsx
 #: src/language/pattern/language-pattern-screen.tsx
-#: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block-header.tsx
 msgctxt "4hxgCC"
 msgid "Question {current, number} of {total, number}"
@@ -4181,7 +4180,6 @@ msgstr "Jeszcze nieznane"
 
 #. A short fact: how many of the questions asked the learner got right, such as “1 of 2 right”. Word every form the same way, so it reads well for 0, 1 and more right answers.
 #: src/focus-test/use-focus-test-texts.ts
-#: src/questions/test-out-run.tsx
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
 msgstr "{correct, plural, =0 {# z {total, number} odpowiedzi było poprawnych} one {# poprawna odpowiedź z {total, number}} few {# poprawne odpowiedzi z {total, number}} many {# poprawnych odpowiedzi z {total, number}} other {# poprawnej odpowiedzi z {total, number}}}"
@@ -11545,11 +11543,6 @@ msgctxt "opT2q1"
 msgid "We checked what often helps with what you picked. Change anything you like."
 msgstr "Na podstawie twoich wyborów zaznaczyliśmy to, co często pomaga. Zmień, co chcesz."
 
-#: src/questions/choice-questions-run.tsx
-msgctxt "-HTKTB"
-msgid "{current, number} of {total, number}"
-msgstr "{current, number} z {total, number}"
-
 #: src/questions/item-set-stimulus.tsx
 msgctxt "_pDdit"
 msgid "Question {position, number} of {count, number} on this recording"
@@ -11621,11 +11614,6 @@ msgid "Type a whole number, like 12."
 msgstr "Wpisz liczbę całkowitą, np. 12."
 
 #: src/questions/pick-rule.tsx
-msgctxt "GXt1ln"
-msgid "Select all that apply."
-msgstr "Zaznacz wszystkie pasujące opcje."
-
-#: src/questions/pick-rule.tsx
 msgctxt "vT9wr2"
 msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, one {Wybierz # opcję.} few {Wybierz # opcje.} other {Wybierz # opcji.}}"
@@ -11673,10 +11661,13 @@ msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "Test zaliczony"
 
+#. On Today, over the button that makes them ready: the lessons the learner studies next.
 #: src/questions/test-out-run.tsx
-msgctxt "ABnCBH"
-msgid "Not yet, and that's fine"
-msgstr "Jeszcze nie, ale to w porządku"
+#: src/today/today-next-wait.tsx
+#: src/today/today-screen.tsx
+msgctxt "FAEHQ7"
+msgid "Your next lessons"
+msgstr "Twoje kolejne lekcje"
 
 #: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
@@ -12037,14 +12028,14 @@ msgid "Wrong place"
 msgstr "Niewłaściwe miejsce"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "Przeciągnij kroki, by ułożyć je w kolejności."
-
-#: src/session/question-block/order-question.tsx
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
 msgstr "Kroki w twojej kolejności"
+
+#: src/session/question-block/order-question.tsx
+msgctxt "jI4Ikl"
+msgid "Keep this order"
+msgstr "Zachowaj tę kolejność"
 
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"
@@ -13029,13 +13020,6 @@ msgstr "Rozumiem"
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
 msgstr "Przygotowujemy twoje kolejne lekcje…"
-
-#. On Today, over the button that makes them ready: the lessons the learner studies next.
-#: src/today/today-next-wait.tsx
-#: src/today/today-screen.tsx
-msgctxt "FAEHQ7"
-msgid "Your next lessons"
-msgstr "Twoje kolejne lekcje"
 
 #: src/today/today-preparing.tsx
 msgctxt "xE9m04"

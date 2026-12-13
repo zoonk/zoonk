@@ -11,7 +11,7 @@
   "testout_lessons_back_other": "c7edf45cc647f2f9c1dd2d392e4bffc4b3098991d12c2504feb36c943b0c2faa",
   "testout_lessons_left": "a1fea1a783e6e26b10691ed070caefff6b4f81d9978b82f39fbf02d158c6cf78",
   "testout_lessons_off": "4c510e1d5f4b6914022f9ebf1937322c5adab2d987c212d9c6daf1c6ad9a9b45",
-  "testout_not_passed": "ef9a262bb4eaf5cfc14c1be74ada7ac61f98e0e369363a63cc20ff2311902531",
+  "testout_not_passed": "d8d035e48336404d6e504b52ad44de90dc81e5c02fdcf5cb4030a81b2593b4e4",
   "testout_not_passed_detail": "6c14fbb06b68571323f7ba27d70b08e134b09b213539286fd504a3059fe88a53",
   "testout_nothing_to_skip": "ddb654da21014b4ac4867449e6f9d109886377d65de7ca83100d82a17b110a87",
   "testout_passed": "c00e15ff62b3c36f6eee32e8c61d977ea65c32a725165dc21458bb858f22c94c",
@@ -50,7 +50,7 @@
         <item quantity="other">%d aulas</item>
     </plurals>
     <string name="testout_passed">Você passou no teste</string>
-    <string name="testout_not_passed">Ainda não, e tudo bem</string>
+    <string name="testout_not_passed">Suas próximas aulas</string>
     <!-- A test's result after the learner stopped it early. -->
     <string name="testout_stopped">Suas respostas estão salvas</string>
     <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->

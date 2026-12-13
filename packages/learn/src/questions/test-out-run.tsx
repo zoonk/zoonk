@@ -4,12 +4,13 @@ import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-label
 import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { MomentReadouts } from "../_components/moment-readouts";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps } from "../_components/steps";
-import { TaskMeta } from "../_components/task-meta";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useSkippedLessonsSentences } from "../plan/use-skipped-lessons-sentences";
 import { ResultStory } from "../session/story/result-story";
@@ -83,33 +84,15 @@ function useResultTitle(outcome: GradedTestOut) {
     return t("You passed the test");
   }
 
-  return outcome.answered < outcome.total
-    ? t("Your answers are saved")
-    : t("Not yet, and that's fine");
-}
-
-function useResultFacts({ answered, correct, total }: GradedTestOut) {
-  const t = useExtracted();
-
-  if (answered < total) {
-    return [
-      t("{answered, number} of {total, number} answered", { answered, total }),
-      t("{correct, number} right", { correct }),
-    ];
-  }
-
-  return [
-    t(
-      "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}",
-      { correct, total },
-    ),
-  ];
+  return outcome.answered < outcome.total ? t("Your answers are saved") : t("Your next lessons");
 }
 
 function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boolean }) {
   const detail = useResultDetail({ outcome, undone });
   const title = useResultTitle(outcome);
-  const facts = useResultFacts(outcome);
+  const t = useExtracted();
+  const { answered, correct, total } = outcome;
+  const stopped = answered < total;
 
   return (
     <StepCard aria-live="polite" role="status">
@@ -118,7 +101,25 @@ function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boole
         <StepDetail>{detail}</StepDetail>
       </StepHeader>
 
-      <TaskMeta facts={facts} />
+      <MomentReadouts
+        brainPower={0}
+        className="w-full"
+        facts={
+          stopped
+            ? [
+                t("{answered, number} of {total, number} answered", { answered, total }),
+                t("{correct, number} right", { correct }),
+              ]
+            : []
+        }
+        score={stopped ? null : { answered, correct }}
+      >
+        {total > 0 && (
+          <Meter className="w-full">
+            <MeterFill className="bg-success" share={(stopped ? answered : correct) / total} />
+          </Meter>
+        )}
+      </MomentReadouts>
     </StepCard>
   );
 }

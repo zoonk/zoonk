@@ -5,7 +5,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -42,7 +41,9 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
@@ -255,15 +256,20 @@ fun SaveErrorText(
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (failures > 1) stringResource(R.string.practice_save_error_repeat) else firstFailureMessage,
-                modifier = Modifier.weight(1f, fill = false).semantics { this.liveRegion = liveRegion },
-                color = MaterialTheme.colorScheme.error,
-                style = textStyle,
-            )
-            onRetry?.let { TextButton(onClick = it) { Text(retryLabel) } }
-        }
+        val message = if (failures > 1) stringResource(R.string.practice_save_error_repeat) else firstFailureMessage
+        Text(
+            text =
+                buildAnnotatedString {
+                    append(message)
+                    if (onRetry != null) {
+                        append(spaceAfterSentence(message))
+                        append(statusLink(retryLabel, onRetry))
+                    }
+                },
+            modifier = Modifier.semantics { this.liveRegion = liveRegion },
+            color = MaterialTheme.colorScheme.error,
+            style = textStyle,
+        )
         if (failures > 1) {
             TextButton(
                 onClick = onReport,

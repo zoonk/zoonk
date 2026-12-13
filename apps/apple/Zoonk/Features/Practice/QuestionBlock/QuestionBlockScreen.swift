@@ -346,7 +346,7 @@ struct QuestionBlockView: View {
   private func answerButtons(phase: QuestionBlockPhase) -> some View {
     let question = run.question
     let accepts = phase.acceptsAnswer
-    let answer = question?.answerToSubmit(run.draft)
+    let answer = run.draft?.complete
 
     PracticeActionRow {
       if run.drill?.kind == .noGuessing {

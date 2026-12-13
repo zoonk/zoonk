@@ -3,7 +3,6 @@
 import { type TestOutResult } from "@zoonk/core/learner/test-out/get-test-out";
 import { type TestOutAnswerInput } from "@zoonk/core/learner/test-out/test-out-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Eyebrow } from "../_components/eyebrow";
@@ -28,10 +27,8 @@ import {
 } from "../session/question-block/question-view";
 import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
 import { useAnswerSaves } from "./_utils/use-answer-saves";
-import { initialOrderAnswer } from "./initial-order-answer";
 import { ItemSupport } from "./item-text";
-
-const PERCENT = 100;
+import { useTestProgress } from "./use-test-progress";
 
 type QuestionsHeader = { closeHref: string; screen: string; title: string };
 
@@ -45,7 +42,6 @@ type TestAnswer = TestOutAnswerInput["answer"];
 
 export type ChoiceQuestionAnswer = { answer: TestAnswer; durationMs: number; itemId: string };
 
-/** Each question starts unanswered, except an order, whose shown order is already an answer. */
 function useQuestionAnswer(question: ChoiceQuestionView | undefined) {
   const itemId = question?.itemId ?? null;
 
@@ -55,7 +51,7 @@ function useQuestionAnswer(question: ChoiceQuestionView | undefined) {
   });
 
   return [
-    (draft.itemId === itemId ? draft.answer : null) ?? initialOrderAnswer(question),
+    draft.itemId === itemId ? draft.answer : null,
     (answer: TestAnswer | null) => setDraft({ answer, itemId }),
   ] as const;
 }
@@ -87,9 +83,7 @@ function useFocusNewQuestion({
 }
 
 function QuestionBody({
-  current,
   hint,
-  hintBesideAside,
   locked,
   media,
   onAnswer,
@@ -97,13 +91,9 @@ function QuestionBody({
   question,
   ref,
   selected,
-  total,
   trueFalseLabels,
 }: {
-  current: number;
   hint: string | null | undefined;
-  /** The aside says the hint too, where it shows. */
-  hintBesideAside: boolean;
   locked: boolean;
   media: React.ReactNode;
   onAnswer: (answer: TestAnswer) => void;
@@ -111,23 +101,11 @@ function QuestionBody({
   question: ChoiceQuestionView;
   ref: React.Ref<HTMLDivElement>;
   selected: TestAnswer | null;
-  total: number;
   trueFalseLabels: TrueFalseLabels;
 }) {
-  const t = useExtracted();
-
   return (
     <div className="flex flex-col gap-4" ref={ref}>
-      <div className="text-muted-foreground flex items-center justify-between gap-3">
-        {hint && (
-          <Eyebrow className={cn("min-w-0", hintBesideAside && "with-aside:hidden")}>
-            {hint}
-          </Eyebrow>
-        )}
-        <p className="ml-auto shrink-0 font-mono text-xs tabular-nums">
-          {t("{current, number} of {total, number}", { current, total })}
-        </p>
-      </div>
+      {hint && <Eyebrow className="min-w-0">{hint}</Eyebrow>}
 
       <section className="flex flex-col gap-4" key={question.itemId}>
         {media}
@@ -182,7 +160,7 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
 }: {
   /** Answers already saved: the run goes on from the next question, or ends on the last. */
   answered: number;
-  aside?: TaskFrameAside | null;
+  aside?: (first: boolean) => TaskFrameAside;
   /** Sends of the finish that failed in a row, kept for Try again. */
   finishFailures: number;
   /** The finish is being sent. */
@@ -246,19 +224,20 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const ended = isLast && sender !== null;
   const failed = saves.failures > 0 || finishFailures > 0;
   const pending = finishing || (ended && saves.saving);
-  const current = Math.min(index + 1, total);
+  const progress = useTestProgress();
+  const locked = pending || failed || ended;
 
   return (
     <TaskFrame
-      aside={aside}
-      exitAsk={index > 0 && <TestWaysOut onStop={finish} waits={pending || failed} />}
+      aside={aside?.(index === 0)}
+      exitAsk={!ended && index > 0 && <TestWaysOut onStop={finish} waits={pending || failed} />}
       exitHref={header.closeHref}
       footer={
         question && (
           <QuestionsFooter
             failures={Math.max(saves.failures, finishFailures)}
             isLast={isLast}
-            locked={pending || failed || ended}
+            locked={locked}
             onDontKnow={() => answer({ dontKnow: true }, "notSure")}
             onNext={() => selected && answer(selected, "check")}
             onRetry={saves.failures > 0 ? saves.retry : finish}
@@ -278,24 +257,18 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
         )
       }
       headerTitle={<TaskHeaderTitle title={header.title} />}
-      progress={{
-        label: t("Question {current, number} of {total, number}", { current, total }),
-        value: (index / Math.max(total, 1)) * PERCENT,
-      }}
+      progress={progress({ answered: ended ? total : index, total })}
     >
       {question && (
         <QuestionBody
-          current={current}
-          hint={question && hint?.(question)}
-          hintBesideAside={Boolean(aside)}
-          locked={pending || failed || ended}
+          hint={hint?.(question)}
+          locked={locked}
           media={renderMedia?.(question)}
           onAnswer={(sent) => answer(sent, "check")}
           onSelect={setSelected}
           question={question}
           ref={questionRef}
           selected={selected}
-          total={total}
           trueFalseLabels={trueFalseLabels}
         />
       )}

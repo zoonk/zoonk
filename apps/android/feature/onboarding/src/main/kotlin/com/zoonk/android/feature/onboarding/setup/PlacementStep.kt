@@ -54,7 +54,6 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
-import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.warmup.ReadyHold
 import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.ui.VisitOf
@@ -178,7 +177,7 @@ internal fun ColumnScope.PlacementQuestion(
     media: @Composable () -> Unit = {},
 ) {
     var draftJson by rememberSaveable { mutableStateOf<String?>(null) }
-    val answer = draftJson?.let { Json.decodeFromString(Answer.serializer(), it) } ?: item.initialAnswer
+    val answer = draftJson?.let { Json.decodeFromString(Answer.serializer(), it) }
     val setAnswer = { picked: Answer? -> draftJson = picked?.let { Json.encodeToString(Answer.serializer(), it) } }
     var sender by rememberSaveable { mutableStateOf<PlacementSender?>(null) }
     val shownAt = remember { SystemClock.elapsedRealtime() }

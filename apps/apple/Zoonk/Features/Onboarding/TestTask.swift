@@ -16,7 +16,7 @@ enum TestTop: Equatable {
 struct TestQuestionTop: Equatable {
   /// A course topic's chapter, "Reading", "Listening", a Focus subject.
   let title: String
-  /// Questions answered before this one.
+  /// Answers given, including the last while the test finishes.
   let answered: Int
   /// The most questions the test asks.
   let total: Int
@@ -29,11 +29,11 @@ struct TestQuestionTop: Equatable {
 
   var segments: TaskSegments {
     TaskSegments(
-      segments: (0..<max(total, answered + 1)).map { index in
+      segments: (0..<total).map { index in
         index < answered ? .done : index == answered ? .current : .ahead
       },
       groups: groups,
-      label: Text(TestCopy.question(answered + 1, of: total)))
+      label: Text(TestCopy.question(min(answered + 1, total), of: total)))
   }
 }
 

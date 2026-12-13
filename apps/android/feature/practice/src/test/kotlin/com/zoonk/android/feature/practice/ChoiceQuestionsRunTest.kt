@@ -100,14 +100,13 @@ class ChoiceQuestionsRunTest {
         assertEquals(1, presses)
     }
 
-    /** A chapter test's order can go as shown and goes as the learner moved it; its match waits for every pair, as main's run does. */
     @OptIn(ExperimentalTestApi::class)
     @Test
     fun aTestsOrderAndMatchQuestionsSendWhatTheLearnerMade() {
         show(questions = listOf(ORDER, MATCH))
-        rule.onNodeWithText(appString(R.string.practice_next)).assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.practice_next)).assertIsNotEnabled()
         rule.onNodeWithText("Boil the water").performCustomAccessibilityActionWithLabel(appString(R.string.activities_sortable_move_down))
-        rule.onNodeWithText(appString(R.string.practice_next)).performClick()
+        rule.onNodeWithText(appString(R.string.practice_next)).assertIsEnabled().performClick()
         answered = 1
         rule.waitForIdle()
 
@@ -117,6 +116,17 @@ class ChoiceQuestionsRunTest {
         rule.onNodeWithText(appString(R.string.practice_finish)).assertIsEnabled().performClick()
 
         assertEquals(listOf(Answer.Order(listOf(1, 0, 2, 3)), Answer.Matches(listOf(1, 3, 2, 0))), answers)
+    }
+
+    @Test
+    fun keepingTwoStepsChoosesTheDisplayedOrderWithoutSendingIt() {
+        show(questions = listOf(ORDER.copy(options = listOf("Boil the water", "Add the tea"))))
+        val finish = rule.onNodeWithText(appString(R.string.practice_finish))
+        finish.assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.questions_keep_order)).performClick()
+        assertTrue(answers.isEmpty())
+        finish.assertIsEnabled().performClick()
+        assertEquals(listOf(Answer.Order(listOf(0, 1))), answers)
     }
 
     private fun tapCard(text: String) {

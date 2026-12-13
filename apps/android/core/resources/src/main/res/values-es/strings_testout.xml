@@ -11,7 +11,7 @@
   "testout_lessons_back_other": "0e408a237747b7909cdffe87d0b19cabee5cc70af45b12e4aa55396545110e6c",
   "testout_lessons_left": "17673ae928f434aab992a956279ee7c63da8fe744cca2fe27c6269f08430e9ed",
   "testout_lessons_off": "6f8ae41a0cb0170f383609603b209646f9e5afb04605f42f91a851cc18db15f8",
-  "testout_not_passed": "a93df887e359d38c304b54ccde85521a26cf01f02c4a27fdde30bf1fa47b2729",
+  "testout_not_passed": "f17fc4e19697f69a5520dfbda93447e8369a2c15ec2e3233905b027a32d52e12",
   "testout_not_passed_detail": "f6f3195a95956615caba158f8998aa39f7295d375e65cd5cd1a852b447c2ddf4",
   "testout_nothing_to_skip": "8994eb7fc24ad5a84e572eab87cd3a231253cf98adc94b0aa22bc5877014477f",
   "testout_passed": "88ba6d648d4f365d792d599af39b6192c4cf5fe041b7ac09478ddcb7f42ffe3f",
@@ -50,7 +50,7 @@
         <item quantity="other">%d lecciones</item>
     </plurals>
     <string name="testout_passed">Aprobaste la prueba</string>
-    <string name="testout_not_passed">Aún no, y está bien</string>
+    <string name="testout_not_passed">Tus próximas lecciones</string>
     <!-- A test's result after the learner stopped it early. -->
     <string name="testout_stopped">Tus respuestas están guardadas</string>
     <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->

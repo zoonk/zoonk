@@ -264,11 +264,6 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
 
   var checksEachPair: Bool { format == .matchPairs && key != nil }
 
-  func answerToSubmit(_ draft: PracticeAnswer?) -> PracticeAnswer? {
-    if let draft { return draft.complete }
-    return format == .order && !options.isEmpty ? .order(Array(options.indices)) : nil
-  }
-
   private enum CodingKeys: String, CodingKey {
     case answered, area, capsuleKey, citation, context, drill, entry, format, image, itemId, key
     case left, mistakeId, options, question, quoted, right, select, set, skillId, unit, visual

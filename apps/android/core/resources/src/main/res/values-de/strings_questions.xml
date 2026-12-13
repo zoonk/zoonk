@@ -19,6 +19,7 @@
   "questions_invalid_fraction": "aaa19a833dffb617cf765e08cbf9b21fde5ab3baced64a89b99affb45fe62d54",
   "questions_invalid_integer": "b42a572c1801ad65afb809cc934244670c9bcfe4f13defc5536eb012f1ed720d",
   "questions_invalid_number": "ef9e00e36bad32dc9c4e8336768a0842c25542588c044b6cae781f69e44080f0",
+  "questions_keep_order": "1bc436f2e3ddfc3932b700eba7678c5236097e9c96daff258054af29c4b2250a",
   "questions_leave_blank": "8caf0b627c60f65f64746d9331729f4b8c8310e98439cb7448866411277e0c68",
   "questions_left_blank": "9d80d4fd3715556bc94d182edfa39429cfbd62587e92a379a4b4065c7e75e024",
   "questions_mark_correct": "acb7e5f06e9759c3dd7c8d98913dcd5b5e76eb0d221d653797f61e5ee953772e",
@@ -30,7 +31,6 @@
   "questions_matched_with": "97628d68b1cd118e24dc5a5560b6af67e432bb22d2a3ceaa86fef1931550cfb6",
   "questions_mistakes_fixed": "b94fa654949463d15703b017a7392de4f2d8b6c1669f270162c46f62bc640ecd",
   "questions_not_quite": "30f56e8678e6522b0808f86ae39a8c224a69c8b7987f3a5a3ff3027bcdadfae6",
-  "questions_pick_all": "e6a9e8849803f03475f76638bac80d04562de14025a9f1e13950cf89c1665e9e",
   "questions_pick_count": "820283360e9e21414e58aeaa0bf66385f5d7a7f0f3324846c50dcbb3e8d8f7d3",
   "questions_place_right": "340f7233ff2d4031ae9acaeb99bacf1cc48c565c0bb89a5c158c32c2a45d168d",
   "questions_place_wrong": "51e5cf95fb542a3db3665f88e0b8d883db56a0804c09c08be843c88382f600e9",
@@ -51,7 +51,7 @@
 }
 -->
 <resources>
-    <string name="questions_pick_all">Wähle alles Zutreffende aus.</string>
+    <string name="questions_keep_order">Diese Reihenfolge beibehalten</string>
     <plurals name="questions_pick_count">
         <item quantity="one">Wähle %d Option aus.</item>
         <item quantity="other">Wähle %d Optionen aus.</item>

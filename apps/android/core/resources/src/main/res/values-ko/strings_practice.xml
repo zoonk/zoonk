@@ -4,7 +4,6 @@
   "practice_already_answered": "d116cac4763026efdf95d47fb045c15b2a04a288e799d22c61ab70cebae92ebf",
   "practice_check": "ab739b6c916697277f454e70fd17c227b5158fc350ce607233a647568de1a8ea",
   "practice_continue": "da13e3dd6965d849db62bd46de1099218078a3364683e7b3f26db8abac2fb254",
-  "practice_count": "1cb11f09c6d3e5240895ddae539b2b459136de1dd519cb981638ae6d578b45e5",
   "practice_done_review": "2e8e0b4e3c4cf93cdf235d5d1f0253bc434c55061adfe6143de659b0db7d5643",
   "practice_done_title": "80df0ae8f09401766c8f07b9646c525134e07a99a168e58afdb085f074052139",
   "practice_finish": "47cce149e769cf79b1fd260c8244a8c2164794f8a35ef26caddce0191fb1882f",
@@ -37,7 +36,6 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">실행 취소</string>
     <string name="practice_undo_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
-    <string name="practice_count">%1$d/%2$d</string>
     <string name="practice_try_again">다시 시도</string>
     <string name="practice_finish_ready_title">더 답할 문제가 없어요</string>
     <string name="practice_finish_ready_detail">마치고 결과를 확인해 보세요.</string>

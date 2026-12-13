@@ -4,7 +4,6 @@
   "practice_already_answered": "4645ce607b4c1ce1a0536769c99adedded786fa71dc84c361bce853185617d72",
   "practice_check": "7f5722940ff6ccfe7f2d1c9789903df11fecd5d5b4e7f981ffdae0697d8f494f",
   "practice_continue": "1474cea75a78117d1045dfcd8a3ca46a164a0bb5b06c84e0e3c86148fa6333c0",
-  "practice_count": "89a033e8aea0e5207d6ab3884a386021209a4d66d675cba06feced9a3d822e3b",
   "practice_done_review": "20efd279454b8c202c6ebc039bc2ecad2e99a55783cf28cefdcafd6af439d4ca",
   "practice_done_title": "828e770b1bbd79674ec860784be02b01ec7aed488a1a8cb9cf502e1dbb35a258",
   "practice_finish": "3e5d2d9c289d5a73ac8846877a269aa3b67a258063a4b200373f6458851b571a",
@@ -37,7 +36,6 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">Annulla</string>
     <string name="practice_undo_failed">Il salvataggio non è riuscito. Riprova.</string>
-    <string name="practice_count">%1$d su %2$d</string>
     <string name="practice_try_again">Riprova</string>
     <string name="practice_finish_ready_title">Hai risposto a tutto</string>
     <string name="practice_finish_ready_detail">Concludi per vedere com’è andata.</string>

@@ -4,7 +4,6 @@
   "practice_already_answered": "3347398909e718469e04c189b1cbe30b21e01a68c77afd662f0a96b1341a6fec",
   "practice_check": "219a07227035d0f246ca24923d1b1fc3e35798e091836043c625d2edc200b852",
   "practice_continue": "7650da6357fd8a77a5319173f7a9b4dcd88da81f0b6271ce4b91ca8e18b0d074",
-  "practice_count": "2495832d1fa508266c5da78af7c7130e0828903d57e9e62888bda375f2e0ae39",
   "practice_done_review": "8283401843db0c1f6f734f3ef5e1a8a334e7fad2d513c6adaf2a50f62cc1efa3",
   "practice_done_title": "53a74236f3cdae8ee59a8fe5db229e63dd18cf7b1cbe8d36a53ba1f0d8f92e3b",
   "practice_finish": "57467ee4da8df62561de47c3fcbf2d12bd02dd81971d07b6b14fca1f3ef7548c",
@@ -37,7 +36,6 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">元に戻す</string>
     <string name="practice_undo_failed">保存できませんでした。もう一度お試しください。</string>
-    <string name="practice_count">%1$d/%2$d</string>
     <string name="practice_try_again">もう一度試す</string>
     <string name="practice_finish_ready_title">すべて回答済みです</string>
     <string name="practice_finish_ready_detail">終了すると結果が見られます。</string>

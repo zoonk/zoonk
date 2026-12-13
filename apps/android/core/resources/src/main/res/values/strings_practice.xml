@@ -11,7 +11,6 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">Undo</string>
     <string name="practice_undo_failed">That didn\'t save. Try again.</string>
-    <string name="practice_count">%1$d of %2$d</string>
     <string name="practice_try_again">Try again</string>
     <string name="practice_finish_ready_title">Nothing left to answer</string>
     <string name="practice_finish_ready_detail">Finish to see how it went.</string>

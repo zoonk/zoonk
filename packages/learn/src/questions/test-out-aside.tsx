@@ -32,17 +32,17 @@ export function useTestOutAside({
   rule: string;
   /** What the test covers: a chapter's name, or a language and its level. */
   title: string;
-}): TaskFrameAside {
+}) {
   const t = useExtracted();
 
-  return {
+  return (first: boolean): TaskFrameAside => ({
     children: (
       <>
         <StepRows>
           <StepRow>
             <BookOpenIcon aria-hidden="true" />
             <span className="min-w-0 flex-1 font-medium">{title}</span>
-            {lessonsAhead > 0 && (
+            {!first && lessonsAhead > 0 && (
               <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
                 {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonsAhead })}
               </span>
@@ -55,5 +55,5 @@ export function useTestOutAside({
     ),
     label: t("What a pass skips"),
     title: t("What a pass skips"),
-  };
+  });
 }

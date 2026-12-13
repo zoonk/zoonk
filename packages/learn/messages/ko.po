@@ -2606,7 +2606,6 @@ msgstr "모든 문제에 답했어요."
 
 #: src/checkpoints/checkpoint-duel-view.tsx
 #: src/language/pattern/language-pattern-screen.tsx
-#: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block-header.tsx
 msgctxt "4hxgCC"
 msgid "Question {current, number} of {total, number}"
@@ -4181,7 +4180,6 @@ msgstr "아직 모름"
 
 #. A short fact: how many of the questions asked the learner got right, such as “1 of 2 right”. Word every form the same way, so it reads well for 0, 1 and more right answers.
 #: src/focus-test/use-focus-test-texts.ts
-#: src/questions/test-out-run.tsx
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
 msgstr "{correct, plural, =0 {맞힌 문제는 #개예요 (전체 {total, number}개)} other {문제 #개를 맞혔어요 (전체 {total, number}개)}}"
@@ -11545,11 +11543,6 @@ msgctxt "opT2q1"
 msgid "We checked what often helps with what you picked. Change anything you like."
 msgstr "선택한 내용에 맞춰 도움이 되는 경우가 많은 방법을 미리 골라 뒀어요. 원하는 대로 바꿔 보세요."
 
-#: src/questions/choice-questions-run.tsx
-msgctxt "-HTKTB"
-msgid "{current, number} of {total, number}"
-msgstr "{current, number}/{total, number}"
-
 #: src/questions/item-set-stimulus.tsx
 msgctxt "_pDdit"
 msgid "Question {position, number} of {count, number} on this recording"
@@ -11621,11 +11614,6 @@ msgid "Type a whole number, like 12."
 msgstr "12 같은 정수를 입력하세요."
 
 #: src/questions/pick-rule.tsx
-msgctxt "GXt1ln"
-msgid "Select all that apply."
-msgstr "해당하는 항목을 모두 선택하세요."
-
-#: src/questions/pick-rule.tsx
 msgctxt "vT9wr2"
 msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, other {보기 #개를 선택하세요.}}"
@@ -11673,10 +11661,13 @@ msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "테스트를 통과했어요"
 
+#. On Today, over the button that makes them ready: the lessons the learner studies next.
 #: src/questions/test-out-run.tsx
-msgctxt "ABnCBH"
-msgid "Not yet, and that's fine"
-msgstr "아직은 아니지만 괜찮아요"
+#: src/today/today-next-wait.tsx
+#: src/today/today-screen.tsx
+msgctxt "FAEHQ7"
+msgid "Your next lessons"
+msgstr "다음 레슨"
 
 #: src/questions/test-out-run.tsx
 msgctxt "Gc9Inh"
@@ -12037,14 +12028,14 @@ msgid "Wrong place"
 msgstr "틀린 위치"
 
 #: src/session/question-block/order-question.tsx
-msgctxt "QE2rXb"
-msgid "Drag the steps into order."
-msgstr "단계를 끌어서 순서대로 놓으세요."
-
-#: src/session/question-block/order-question.tsx
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
 msgstr "내가 정한 단계 순서"
+
+#: src/session/question-block/order-question.tsx
+msgctxt "jI4Ikl"
+msgid "Keep this order"
+msgstr "이 순서 유지"
 
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"
@@ -13029,13 +13020,6 @@ msgstr "확인"
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
 msgstr "다음 레슨을 준비하고 있어요…"
-
-#. On Today, over the button that makes them ready: the lessons the learner studies next.
-#: src/today/today-next-wait.tsx
-#: src/today/today-screen.tsx
-msgctxt "FAEHQ7"
-msgid "Your next lessons"
-msgstr "다음 레슨"
 
 #: src/today/today-preparing.tsx
 msgctxt "xE9m04"

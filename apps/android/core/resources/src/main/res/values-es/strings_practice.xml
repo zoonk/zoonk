@@ -4,7 +4,6 @@
   "practice_already_answered": "9f84378aec868a99b267a9451e9aa9516064e418fafe096796a65abaff45736d",
   "practice_check": "bd74e58aad8c08e30e719fb88373f1232ca8c0b6025926940944fa28ec7e49b4",
   "practice_continue": "5f6522086a795954cbbb061549cf6cbe67861565cea30820e49c149fece50cfc",
-  "practice_count": "9f1f85930dde173fd2706ca86bf1d83c5fee965d865f0374e6785859bfd02770",
   "practice_done_review": "55fc48964238487a4c181033119ab8b7233ad44495159eb21383fd53cb947a3d",
   "practice_done_title": "32497b7285e00d6f811fefeda86433f50d38ed9116f286e14576f647f8edbe00",
   "practice_finish": "0358c780ea26852a101b0253773b60c0bb16436743295c40672d28a50ae524c3",
@@ -37,7 +36,6 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">Deshacer</string>
     <string name="practice_undo_failed">No se guardó. Inténtalo de nuevo.</string>
-    <string name="practice_count">%1$d de %2$d</string>
     <string name="practice_try_again">Reintentar</string>
     <string name="practice_finish_ready_title">No queda nada por responder</string>
     <string name="practice_finish_ready_detail">Termina para ver cómo te fue.</string>

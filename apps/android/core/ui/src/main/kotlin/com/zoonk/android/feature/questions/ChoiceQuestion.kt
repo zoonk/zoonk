@@ -11,7 +11,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -78,20 +77,15 @@ fun ChoiceQuestion(
     }
 }
 
-/** "Choose 2 options." or "Select all that apply." above a question with several picks. */
 @Composable
 fun PickRule(
     select: Select,
     modifier: Modifier = Modifier,
 ) {
-    val text =
-        when (select) {
-            Select.All -> stringResource(R.string.questions_pick_all)
-            is Select.Count -> pluralStringResource(R.plurals.questions_pick_count, select.count, select.count)
-        }
+    if (select !is Select.Count) return
 
     Text(
-        text = text,
+        text = pluralStringResource(R.plurals.questions_pick_count, select.count, select.count),
         modifier = modifier,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,

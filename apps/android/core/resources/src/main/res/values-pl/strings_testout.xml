@@ -11,7 +11,7 @@
   "testout_lessons_back_other": "a600b08b89c4666a5168f76e6accc3837c1ac13e9831451dad500aaa504a9c11",
   "testout_lessons_left": "951e60fc3caf430dc7a073ffd2ad2420b6da506acd4b516157713c65f1ce0ffc",
   "testout_lessons_off": "d536f34f792506af4ea8ea8e0a9447fde4e449f715f9a1088ddf322cd191c77b",
-  "testout_not_passed": "888134274886b6fad6f123a406927a7131ac2ced7a9300845829ba5554944022",
+  "testout_not_passed": "7e9934d6a6c064559e18ab30f13b5859f827ef9860c15d5f11e507fb2e401f17",
   "testout_not_passed_detail": "bebec04c8b07d7a6cba25fb0a218c0bdcc940c3e351651ed864bfcd83cd82610",
   "testout_nothing_to_skip": "f34335d62e1bc742e12d8f57bd25469ffba0f25bb068b744e03f0543e0bebc3a",
   "testout_passed": "98144267b93afd518dd71371439562f76e6ff42ed9cd538bfd9cbe02283796f9",
@@ -52,7 +52,7 @@
         <item quantity="other">%d lekcji</item>
     </plurals>
     <string name="testout_passed">Test zaliczony</string>
-    <string name="testout_not_passed">Jeszcze nie, ale to w porządku</string>
+    <string name="testout_not_passed">Twoje kolejne lekcje</string>
     <!-- A test's result after the learner stopped it early. -->
     <string name="testout_stopped">Twoje odpowiedzi są zapisane</string>
     <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->

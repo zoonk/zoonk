@@ -202,6 +202,8 @@ async function answerRight(page: Page) {
   }
 
   if (await title(ORDER).isVisible()) {
+    await expect(page.getByRole("button", { name: /^(?:Next|Finish)$/u })).toBeDisabled();
+
     await sortSteps(page, ORDER_STEPS);
     return;
   }
@@ -268,7 +270,7 @@ test.describe("A chapter's test", () => {
 
     await expect(
       page.getByRole("progressbar", { name: `Question ${QUESTIONS} of ${QUESTIONS}` }),
-    ).toBeVisible();
+    ).toHaveAttribute("aria-valuenow", "100");
 
     await expect(page.getByText("That didn't go through. Your answers are kept.")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Finish" })).toBeDisabled();
@@ -282,9 +284,7 @@ test.describe("A chapter's test", () => {
     await expectHydrated(retry);
     await retry.click();
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Not yet, and that's fine" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Your next lessons" })).toBeVisible();
   });
 
   test("passes with every kind of question answered right, tells it on its own page, then what it earned, and Enter goes back to the chapter", async ({

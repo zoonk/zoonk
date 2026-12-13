@@ -34,20 +34,13 @@ struct TestOutRun: View {
 
     PracticeTaskLayout {
       if let question {
-        HStack(alignment: .firstTextBaseline) {
-          if shown == 0, lessonsAhead > 0 {
+        if shown == 0, lessonsAhead > 0 {
+          Chip(
             Text(
               "100% right skips \(lessonsAhead) lessons", tableName: "Practice",
               comment:
                 "Over a test's first question: getting every answer right takes this many lessons off the learner's plan."
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-          }
-          Spacer()
-          Text("\(shown + 1) of \(total)", tableName: "Practice")
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
+            ))
         }
 
         asked(question, isLocked: locked).stimulus
@@ -62,7 +55,7 @@ struct TestOutRun: View {
       }
 
       if let question {
-        let picked = question.answerToSubmit(draft)
+        let picked = draft?.complete
         PracticeActionRow {
           QuestionDontKnowButton(
             title: LocalizedStringResource("I don't know yet", table: "Practice"),
@@ -90,7 +83,7 @@ struct TestOutRun: View {
     .testTop(
       .question(
         TestQuestionTop(
-          title: title, answered: shown, total: total,
+          title: title, answered: given, total: total,
           stop: given > 0 && !ended
             ? TestStop(id: question?.itemId ?? "", waits: isPending, action: onStop) : nil)))
   }
@@ -109,7 +102,7 @@ struct TestOutRun: View {
       PracticeChoiceAnswer(
         answer: choice, durationMs: Int(Date.now.timeIntervalSince(shownAt) * 1000),
         itemId: question.itemId))
-    draft = nil
+    if given + 1 < questions.count { draft = nil }
     shownAt = .now
   }
 }

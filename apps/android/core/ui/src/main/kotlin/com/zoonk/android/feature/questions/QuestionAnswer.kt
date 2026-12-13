@@ -78,7 +78,7 @@ fun QuestionAnswer(
             val order = check?.answer as? Answer.Order
             OrderQuestion(
                 steps = question.options.orEmpty(),
-                order = order?.order ?: (draft as? Answer.Order)?.order ?: question.initialAnswer?.order.orEmpty(),
+                order = order?.order ?: (draft as? Answer.Order)?.order,
                 check = order?.let { (check.marked as? Answer.Order)?.order.orEmpty() },
                 enabled = enabled && check == null,
                 onAnswer = onAnswer,

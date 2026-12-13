@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import {
@@ -38,7 +39,7 @@ export function OrderQuestion({
 
   const displayed = result?.order ?? order ?? steps.map((_, index) => index);
 
-  if (result) {
+  if (result || disabled) {
     return (
       <ol className="flex flex-col gap-2">
         {displayed.map((index, place) => {
@@ -66,9 +67,7 @@ export function OrderQuestion({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-sm font-medium">{t("Drag the steps into order.")}</p>
       <SortableList
-        disabled={disabled}
         items={displayed.map((index) => ({ id: String(index), label: steps[index] ?? "" }))}
         label={t("Steps, in your order")}
         onReorder={(ids) => onChange({ order: ids.map(Number) })}
@@ -78,6 +77,16 @@ export function OrderQuestion({
           </span>
         )}
       />
+      {steps.length === 2 && !order && (
+        <Button
+          className="self-start"
+          onClick={() => onChange({ order: [...displayed] })}
+          type="button"
+          variant="outline"
+        >
+          {t("Keep this order")}
+        </Button>
+      )}
     </div>
   );
 }

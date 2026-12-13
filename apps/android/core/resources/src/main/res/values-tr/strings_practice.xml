@@ -4,7 +4,6 @@
   "practice_already_answered": "995f89aa3ddaccda1eb9797d2f0f9cee195fecef7af420fac4e147ddd935b670",
   "practice_check": "f5168c4abd957648c955b2850b934c833acda822588b690bdcfd64ad88f0e195",
   "practice_continue": "16595a3b2d0db683155ec19e7baf4811523690d384931c3f157fbff22bb61fa5",
-  "practice_count": "003e20d11c9df262e89981126ccdbec2aaec86be312a6b59a29f1a900a3e5db6",
   "practice_done_review": "d521a34f64ccc2a7b0f161fe41f9e330eff7cd8537fd05b9b68b6cc589769be7",
   "practice_done_title": "d33a7ff9a9f7e3c53a73ef1649def4ceea7f9f64b7372059b16e5ef1bc25bb30",
   "practice_finish": "72f3e8042d57c3666834679b5b7ff620b869c8094569882d9c9fce6028a25102",
@@ -37,7 +36,6 @@
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_undo">Geri al</string>
     <string name="practice_undo_failed">Kaydedilemedi. Tekrar dene.</string>
-    <string name="practice_count">%1$d / %2$d</string>
     <string name="practice_try_again">Tekrar dene</string>
     <string name="practice_finish_ready_title">Cevaplanacak soru kalmadı</string>
     <string name="practice_finish_ready_detail">Sonucunu görmek için bitir.</string>
