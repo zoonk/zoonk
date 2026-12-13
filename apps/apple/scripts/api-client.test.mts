@@ -206,7 +206,7 @@ describe("cached Apple API client generation", () => {
     }
   });
 
-  it("populates a worktree from an existing cache entry and skips when the cache lock is busy", () => {
+  it("populates a worktree from an existing cache entry without running generation", () => {
     const base = mkdtempSync(path.join(tmpdir(), "zoonk-api-client-sync-"));
 
     try {
@@ -220,7 +220,7 @@ describe("cached Apple API client generation", () => {
         syncCachedApiClient({ appleRoot: secondRoot, cacheBaseDirectory, xcodeBuild: "27B52" }),
       ).toBe(false);
 
-      const built = ensureApiClient({
+      ensureApiClient({
         ...firstCheckout,
         cacheBaseDirectory,
         environment: {},
@@ -230,18 +230,6 @@ describe("cached Apple API client generation", () => {
         },
         xcodeBuild: "27B52",
       });
-
-      const lock = openExclusiveLock({
-        lockPath: `${path.join(cacheBaseDirectory, built.inputHash)}.lock`,
-      });
-
-      try {
-        expect(
-          syncCachedApiClient({ appleRoot: secondRoot, cacheBaseDirectory, xcodeBuild: "27B52" }),
-        ).toBe(false);
-      } finally {
-        closeSync(lock);
-      }
 
       expect(
         syncCachedApiClient({ appleRoot: secondRoot, cacheBaseDirectory, xcodeBuild: "27B52" }),
@@ -254,6 +242,47 @@ describe("cached Apple API client generation", () => {
       rmSync(base, { force: true, recursive: true });
     }
   });
+
+  // `openExclusiveLock` uses macOS `O_EXLOCK`, which Linux ignores.
+  it.runIf(process.platform === "darwin")(
+    "skips syncing when another process holds the cache entry lock",
+    () => {
+      const base = mkdtempSync(path.join(tmpdir(), "zoonk-api-client-lock-"));
+
+      try {
+        const cacheBaseDirectory = path.join(base, "cache");
+        const firstRoot = path.join(base, "wt-1");
+        const secondRoot = path.join(base, "wt-2");
+        const firstCheckout = createCheckoutFixture(firstRoot);
+        createCheckoutFixture(secondRoot);
+
+        const built = ensureApiClient({
+          ...firstCheckout,
+          cacheBaseDirectory,
+          environment: {},
+          generate: ({ outputDirectory }) => {
+            mkdirSync(outputDirectory, { recursive: true });
+            writeFileSync(path.join(outputDirectory, "Client.swift"), "// cached\n");
+          },
+          xcodeBuild: "27B52",
+        });
+
+        const lock = openExclusiveLock({
+          lockPath: `${path.join(cacheBaseDirectory, built.inputHash)}.lock`,
+        });
+
+        try {
+          expect(
+            syncCachedApiClient({ appleRoot: secondRoot, cacheBaseDirectory, xcodeBuild: "27B52" }),
+          ).toBe(false);
+        } finally {
+          closeSync(lock);
+        }
+      } finally {
+        rmSync(base, { force: true, recursive: true });
+      }
+    },
+  );
 
   it("keeps build as the default Makefile target", () => {
     const result = spawnSync("make", ["-C", path.resolve(import.meta.dirname, ".."), "-n"], {
