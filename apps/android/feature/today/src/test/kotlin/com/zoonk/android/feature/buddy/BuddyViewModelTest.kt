@@ -192,8 +192,9 @@ class BuddyViewModelTest {
             val draft = requireNotNull(vm.openConversation(GOAL))
             assertNotEquals(EARLIER, draft)
             assertEquals(draft, buddy(tutor = tutor, saved = saved).openConversation(GOAL))
-            assertTrue(requireNotNull(list.state.value.value).conversations.isEmpty())
-            assertNull(list.state.value.value?.currentId)
+            val remaining = requireNotNull(list.state.value.value)
+            assertTrue(remaining.conversations.isEmpty())
+            assertNull(remaining.currentId)
         }
 
     @Test

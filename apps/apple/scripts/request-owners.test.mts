@@ -19,8 +19,8 @@ const OWNERS: Record<string, string> = {
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
-  "Features/Buddy/BuddyScreen.swift: saving":
-    "Zu's page, which holds its PaneBeside: above the day's pane.",
+  "Features/Buddy/BuddyScreen.swift: deletion, saving":
+    "Buddy holds the split. Changing panes leaves the page in place, and leaving it ends both dialogs.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
     "A certificate's page has no split.",
   "Features/Collection/CollectionScreen.swift: opening, wearing":
