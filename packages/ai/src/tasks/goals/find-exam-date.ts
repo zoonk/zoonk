@@ -20,9 +20,6 @@ const fallbackModels = ["openai/gpt-6-luna"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
 
-/** The learner is waiting on the card. */
-const MAX_STEPS = 5;
-
 const schema = z.object({
   dates: z.array(z.object({ date: z.string(), label: z.string() })),
   oneDatePerCandidate: z.boolean(),
@@ -81,7 +78,6 @@ export async function findExamDate({
     abortSignal,
     analytics,
     fallbackModels,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,

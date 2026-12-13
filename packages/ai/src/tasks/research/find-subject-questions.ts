@@ -19,8 +19,6 @@ const fallbackModels = ["google/gemini-3.8-flash"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
 
-const MAX_STEPS = 5;
-
 const schema = z.object({
   board: z.string().nullable(),
   counts: z.array(z.object({ questions: z.number().int(), subject: z.number().int() })),
@@ -75,7 +73,6 @@ export async function findSubjectQuestions({
     analytics,
     fallbackModels,
     libraryInput: true,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,

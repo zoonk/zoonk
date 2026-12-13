@@ -23,8 +23,6 @@ const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
 
-const MAX_STEPS = 5;
-
 const courseSystemPrompt = `${basePrompt}\n${coursePrompt}`;
 const positionSystemPrompt = `${basePrompt}\n${positionPrompt}`;
 
@@ -96,7 +94,6 @@ export async function findTargetCutoff({
   const { isSearched, output, provenance, usage } = await runSearchTask({
     analytics,
     fallbackModels,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,

@@ -20,8 +20,6 @@ const fallbackModels = ["google/gemini-3.8-flash"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
 
-const MAX_STEPS = 5;
-
 const schema = z.object({
   edition: z.string().nullable(),
   sourceTitle: z.string().nullable(),
@@ -72,7 +70,6 @@ export async function findCourseWeights({
   const { isSearched, output, provenance, usage } = await runSearchTask({
     analytics,
     fallbackModels,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
