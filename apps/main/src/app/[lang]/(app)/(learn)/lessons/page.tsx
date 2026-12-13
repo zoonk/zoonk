@@ -2,17 +2,16 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { listCurrentUserCompletedLessons } from "@zoonk/core/completed-lessons/list-current-user-completed-lessons";
+import { COMPLETED_LESSON_PAGE_SIZE } from "@zoonk/core/completed-lessons/page-size";
 import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list-saved-lessons";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
+import { encodeCursor } from "@zoonk/utils/offset-cursor";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { LearnNoGoal } from "../_components/learn-no-goal";
 import { LearnNotFound } from "../_components/learn-not-found";
 import { LessonsClient } from "./lessons-client";
-
-/** The page holds the whole list, so switching tabs, narrowing it and showing more load nothing. */
-const MAX_LISTED = 1000;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -50,7 +49,11 @@ async function LessonsBody() {
   }
 
   const [completed, saved] = await Promise.all([
-    listCurrentUserCompletedLessons({ goalId: goal.id, limit: MAX_LISTED, offset: 0 }),
+    listCurrentUserCompletedLessons({
+      goalId: goal.id,
+      limit: COMPLETED_LESSON_PAGE_SIZE,
+      offset: 0,
+    }),
     listCurrentUserSavedLessons({ goalId: goal.id }),
   ]);
 
@@ -65,8 +68,11 @@ async function LessonsBody() {
   // A switch of goal on this page starts it over: saves kept for one goal never show in another.
   return (
     <LessonsClient
-      completed={completed.lessons}
-      filter={completed.filter}
+      first={{
+        filter: completed.filter,
+        lessons: completed.lessons,
+        nextCursor: completed.hasMore ? encodeCursor(completed.lessons.length) : null,
+      }}
       goalId={goal.id}
       key={goal.id}
       saved={saved.lessons}
