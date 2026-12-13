@@ -39,6 +39,7 @@ import { getLanguageConversation } from "./get-language-conversation";
 import { listCalls } from "./list-calls";
 import { listUnitCalls } from "./list-unit-calls";
 import { prepareCall } from "./prepare-call";
+import { writePersonalScenario } from "./prepare-language-calls";
 import { startLanguageConversation } from "./start-language-conversation";
 
 const PROVENANCE = {
@@ -462,7 +463,7 @@ describe("language conversations", () => {
       data: {
         costMicros:
           getDailySpendBudgetMicros("free") -
-          getEstimatedCostMicros({ generated: true, kind: "assist" }),
+          getEstimatedCostMicros({ generated: true, kind: "conversation" }),
         createdAt: new Date(),
         generated: true,
         kind: "assist",
@@ -473,8 +474,23 @@ describe("language conversations", () => {
 
     const first = await prepareCall(input);
 
-    expect(first.status).toBe("preparing");
+    if (first.status !== "preparing" || first.writing.kind !== "personal") {
+      throw new Error(first.status);
+    }
+
     await expect(prepareCall(input)).resolves.toStrictEqual(first);
+
+    const attempt = { ...first.writing, attemptId: randomUUID() };
+    vi.mocked(generateConversationScenario).mockRejectedValue(new Error("Writing failed"));
+
+    await expect(writePersonalScenario(attempt)).rejects.toThrow("Writing failed");
+    await expect(writePersonalScenario(attempt)).rejects.toThrow("Writing failed");
+
+    await expect(writePersonalScenario({ ...attempt, attemptId: randomUUID() })).resolves.toBe(
+      false,
+    );
+
+    expect(generateConversationScenario).toHaveBeenCalledTimes(2);
 
     await expect(prepareCall({ ...input, scenarioId: randomUUID() })).resolves.toMatchObject({
       status: "limitReached",
@@ -484,6 +500,68 @@ describe("language conversations", () => {
       status: "limitReached",
     });
   });
+
+  it.each([
+    { cap: 7, period: "rolling30Days", tier: "free" },
+    { cap: 30, period: "day", tier: "plus" },
+  ])(
+    "admits just one last $tier situation without using call minutes",
+    async ({ cap, period, tier }) => {
+      const { goal, user } = await languageGoalFixture();
+
+      if (tier === "plus") {
+        await prisma.subscription.create({
+          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+        });
+      }
+
+      mockSession(user.id);
+
+      await prisma.usageRecord.createMany({
+        data: Array.from({ length: cap - 1 }, () => ({
+          costMicros: getEstimatedCostMicros({ generated: true, kind: "conversation" }),
+          createdAt: new Date(),
+          generated: true,
+          kind: "conversation" as const,
+          targetId: randomUUID(),
+          userId: user.id,
+        })),
+      });
+
+      const requests = ["Order breakfast", "Rent a bicycle"].map((situation) => ({
+        goalId: goal.id,
+        kind: "personal" as const,
+        scenarioId: randomUUID(),
+        situation,
+      }));
+
+      const results = await Promise.all(requests.map((input) => prepareCall(input)));
+      const admitted = results.findIndex(({ status }) => status === "preparing");
+
+      expect(results).toContainEqual(
+        expect.objectContaining({
+          limit: expect.objectContaining({ period, resource: "aiSpend", tier }),
+          status: "limitReached",
+        }),
+      );
+
+      const request = requests[admitted];
+
+      if (!request) {
+        throw new Error("Neither situation was admitted");
+      }
+
+      await expect(prepareCall(request)).resolves.toStrictEqual(results[admitted]);
+
+      await expect(prisma.learnerCallScenario.count({ where: { userId: user.id } })).resolves.toBe(
+        1,
+      );
+
+      await expect(listUnitCalls({ goalId: goal.id })).resolves.toMatchObject({
+        calls: { time: { seconds: tier === "free" ? 120 : 1200 } },
+      });
+    },
+  );
 
   it("never leaves a reusable draft when guest access or the writing budget refuses it", async () => {
     const { goal, user } = await languageGoalFixture();

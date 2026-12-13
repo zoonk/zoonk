@@ -1,6 +1,6 @@
 "use client";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { CoffeeIcon, TicketIcon } from "lucide-react";
+import { CoffeeIcon, TrainFrontIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   ListGroup,
@@ -49,7 +49,7 @@ export function Situation({
 
   const examples = [
     { Icon: CoffeeIcon, text: t("Order breakfast") },
-    { Icon: TicketIcon, text: t("Buy a train ticket") },
+    { Icon: TrainFrontIcon, text: t("Buy a train ticket") },
   ];
 
   return (

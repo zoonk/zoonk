@@ -26,7 +26,7 @@ struct ConversationLiveView: View {
     } secondary: {
       ScrollView {
         VStack(alignment: .leading, spacing: 20) {
-          if conversation.speakingTask == nil {
+          if hasGoals {
             CallGoals(conversation: conversation, met: call.metLabels)
           }
 
@@ -84,17 +84,26 @@ struct ConversationLiveView: View {
     .modifier(CallAnnouncements(call: call, name: conversation.character.name))
   }
 
+  private var hasGoals: Bool {
+    conversation.speakingTask == nil && !conversation.objectives.isEmpty
+  }
+
   private func callColumn(besideAside: Bool) -> some View {
     CallTranscript(call: call, conversation: conversation)
       .safeAreaBar(edge: .top) {
-        if !besideAside, conversation.speakingTask == nil, !conversation.objectives.isEmpty {
+        if !besideAside, hasGoals {
           Button {
             isShowingGoals = true
           } label: {
             ListRow(Text("Call goals", tableName: "Voice", comment: "Goals for the conversation")) {
-              Image(systemName: "target")
+              RowSymbol("target")
             } trailing: {
               Text(verbatim: "\(call.metLabels.count)/\(conversation.objectives.count)")
+                .accessibilityLabel(
+                  Text(
+                    "\(call.metLabels.count) of \(conversation.objectives.count)",
+                    tableName: "Voice",
+                    comment: "Goals met out of all"))
             }
             .disclosureChevron()
           }

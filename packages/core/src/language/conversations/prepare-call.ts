@@ -9,7 +9,7 @@ import {
 } from "../../entitlements/_utils/entitlement-viewer";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { type UsageDecision } from "../../entitlements/contract";
-import { getEstimatedCostMicros, getExamPrepAccess } from "../../entitlements/limits";
+import { getExamPrepAccess } from "../../entitlements/limits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCallStartLimit } from "../exam-speaking/_utils/exam-speaking-setup";
 import { getSpeakingLevel } from "./_utils/conversation-goal";
@@ -63,7 +63,6 @@ async function saveSituation({
     });
 
     const { decision } = await claimUsageInTransaction({
-      costMicros: getEstimatedCostMicros({ generated: true, kind: "assist" }),
       generated: true,
       kind: "conversation",
       now: new Date(),

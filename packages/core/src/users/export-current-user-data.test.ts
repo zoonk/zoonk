@@ -64,6 +64,16 @@ async function createLearnerWithData() {
   await Promise.all([
     buddyQuestionFixture({ goalId: goal.id, userId: user.id }),
     exampleLineFixture(user.id),
+    prisma.learnerCallScenario.create({
+      data: {
+        goalId: goal.id,
+        level: "A2",
+        runId: "test-draft",
+        scenarioId: randomUUID(),
+        situation: "Buy a train ticket",
+        userId: user.id,
+      },
+    }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
     usageRecordsFixture({ costMicros: 1200, count: 1, userId: user.id }),
     learningProfileFixture({ buddyKind: "otto", memoryEnabled: true, userId: user.id }),
@@ -116,6 +126,11 @@ describe(exportCurrentUserData, () => {
           title: "Pass ENEM",
         },
       ],
+      language: {
+        callScenarios: [
+          expect.objectContaining({ goalId: goal.id, situation: "Buy a train ticket" }),
+        ],
+      },
       learnerModel: {
         certificates: [expect.objectContaining({ goalId: goal.id, userId: user.id })],
         milestones: [expect.objectContaining({ userId: user.id })],
@@ -136,6 +151,7 @@ describe(exportCurrentUserData, () => {
 
     expect(data?.buddy.conversations[0]?.questions[0]).not.toHaveProperty("model");
     expect(data?.buddy.exampleLines[0]).not.toHaveProperty("runId");
+    expect(data?.language.callScenarios[0]).not.toHaveProperty("runId");
     expect(data?.usage[0]).not.toHaveProperty("costMicros");
     expect(() => JSON.stringify(data)).not.toThrow();
   });
@@ -152,6 +168,7 @@ describe(exportCurrentUserData, () => {
       account: { email: reader.email },
       buddy: { conversations: [], exampleLines: [] },
       goals: [],
+      language: { callScenarios: [] },
       memory: { facts: [] },
       study: { sessions: [] },
       usage: [],

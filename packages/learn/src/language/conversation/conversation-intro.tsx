@@ -104,7 +104,7 @@ export function CallIntro({
         <h1 className="text-title text-balance">{conversation.title}</h1>
       </header>
 
-      <CharacterRow detail={character.role} name={character.name} />
+      <CharacterRow detail={character.role} place={character.place} name={character.name} />
 
       <p>{conversation.situation}</p>
       <TaskAsideContent

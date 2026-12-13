@@ -17,13 +17,11 @@ export function CriteriaDetails({
   notes,
   scale,
   graded,
-  language,
   level,
 }: {
   graded: readonly GradedCriterion[];
   notes: string[];
   scale: string | null;
-  language: string;
   level: string;
 }) {
   const t = useExtracted();
@@ -48,9 +46,6 @@ export function CriteriaDetails({
                 estimate: estimateText(grade.estimate),
                 standing: standingText(grade.standing, level),
               })}
-            </p>
-            <p className="text-muted-foreground text-xs" lang={language}>
-              {criterion.name}
             </p>
             <p className="text-muted-foreground">{grade.evidence}</p>
             <p>{grade.tip}</p>

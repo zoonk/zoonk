@@ -43,15 +43,18 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.HeldSlot
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.WritingWait
-import com.zoonk.android.ui.components.comesBackLine
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -198,6 +201,9 @@ private fun PracticeIntro(
         lengths = lengths,
         actions = {
             CallAccess(page, model.refusal, exits, CallLock.Longer, minutes in call.plusMinutes) {
+                if (!launcher.micBlocked && call.plusMinutes.isNotEmpty()) {
+                    GateWords(stringResource(CallLock.Longer.title), null, Modifier.reservesRoom())
+                }
                 CallStartActions(
                     launcher,
                     intro.character.name,
@@ -217,6 +223,7 @@ internal fun CallAccess(
     exits: ConversationExits,
     type: CallLock,
     locked: Boolean = false,
+    choosingSituation: Boolean = false,
     action: @Composable () -> Unit,
 ) {
     val limit = (refusal as? CallStart.Limited)?.limit ?: page?.call?.offeredLimit()
@@ -230,7 +237,9 @@ internal fun CallAccess(
                 }
 
                 limit != null && !limitLifted(limit) -> {
-                    GateWords(callLimitTitle(limit), comesBackLine(limit))
+                    val writing = choosingSituation && page?.call?.limit == null && !limit.needsAccount
+                    val words = limitWords(limit, if (writing) LimitSubject.Help else LimitSubject.Calls)
+                    GateWords(words.title, words.line)
                     if (limit.needsAccount) {
                         Button(onClick = { exits.open(AppRoute.Login) }, modifier = Modifier.barAction()) {
                             Text(stringResource(R.string.limit_create_account))
@@ -258,9 +267,6 @@ internal fun CallAccess(
                 }
 
                 else -> {
-                    if (type == CallLock.Longer && !page?.call?.plusMinutes.isNullOrEmpty()) {
-                        GateWords(stringResource(type.title), null, Modifier.reservesRoom())
-                    }
                     action()
                 }
             }
@@ -293,7 +299,7 @@ internal fun PreparingCall(
         lonePage = true,
         blockSkip = blockSkip.copy(busy = blockSkip.busy || model.busy),
         bottomBar = {
-            CallAccess(page, model.refusal, exits, type) {
+            CallAccess(page, model.refusal, exits, type, choosingSituation = choose) {
                 if (model.refusal == CallStart.Failed) {
                     Text(stringResource(R.string.conversation_start_failed), color = MaterialTheme.colorScheme.error)
                 }
@@ -333,6 +339,7 @@ internal fun PreparingCall(
                         val example = stringResource(id)
                         ListRow(
                             headline = { Text(example) },
+                            modifier = Modifier.bleed(LIST_ITEM_INSET),
                             leading = { MarkIcon(if (id == R.string.speaking_ticket) R.drawable.ic_train else R.drawable.ic_coffee) },
                             chevron = false,
                             onClick = { if (!model.busy) text.setTextAndPlaceCursorAtEnd(example) },

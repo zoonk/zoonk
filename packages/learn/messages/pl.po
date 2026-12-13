@@ -275,9 +275,7 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 #: src/exam/mock-columns.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/journey/journey-planless.tsx
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
+#: src/language/conversation/call-result-steps.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -5731,23 +5729,6 @@ msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, =1 {Zwrot, którego możesz użyć} one {# zwrot do wykorzystania} few {# zwroty do wykorzystania} many {# zwrotów do wykorzystania} other {# zwrotu do wykorzystania}}"
 
 #: src/language/conversation/call-preview.tsx
-#: src/language/conversation/call-refusal-copy.ts
-#: src/language/exam-speaking/speaking-paper-section.tsx
-#: src/language/progress/speaking-mock-card.tsx
-msgctxt "hFgARl"
-msgid "Calls are paused"
-msgstr "Rozmowy są wstrzymane"
-
-#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
-#: src/language/conversation/call-preview.tsx
-#: src/language/conversation/call-refusal-copy.ts
-#: src/language/exam-speaking/speaking-paper-section.tsx
-#: src/language/progress/speaking-mock-card.tsx
-msgctxt "bpY1F_"
-msgid "It's the same for everyone right now. Try again later."
-msgstr "Dotyczy to teraz wszystkich. Spróbuj ponownie później."
-
-#: src/language/conversation/call-preview.tsx
 msgctxt "3qV6d_"
 msgid "Get the call ready"
 msgstr "Przygotuj rozmowę"
@@ -5829,6 +5810,17 @@ msgctxt "mWWPs0"
 msgid "You're in another call"
 msgstr "Prowadzisz już inną rozmowę"
 
+#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
+#: src/language/conversation/call-refusal-copy.ts
+msgctxt "bpY1F_"
+msgid "It's the same for everyone right now. Try again later."
+msgstr "Dotyczy to teraz wszystkich. Spróbuj ponownie później."
+
+#: src/language/conversation/call-refusal-copy.ts
+msgctxt "hFgARl"
+msgid "Calls are paused"
+msgstr "Rozmowy są wstrzymane"
+
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "bSm8pu"
 msgid "Start a new call to keep practicing."
@@ -5844,6 +5836,11 @@ msgstr "Ta rozmowa się zakończyła"
 msgctxt "callTakeover"
 msgid "Start here"
 msgstr "Zacznij tutaj"
+
+#: src/language/conversation/call-result-steps.tsx
+msgctxt "gc2Yof"
+msgid "Next task"
+msgstr "Przejdź do następnego zadania"
 
 #: src/language/conversation/call-situation.tsx
 msgctxt "LabLJO"
@@ -6012,7 +6009,7 @@ msgid "Call goals and phrases"
 msgstr "Cele rozmowy i przydatne zwroty"
 
 #: src/language/conversation/conversation-live.tsx
-#: src/language/exam-speaking/speaking-practice-row.tsx
+#: src/language/conversation/use-call-duration.ts
 msgctxt "HmaKic"
 msgid "{time} left"
 msgstr "{time} do końca"
@@ -6475,11 +6472,6 @@ msgstr "To wynik szacunkowy, a nie oficjalny."
 msgctxt "1E_0vf"
 msgid "This task has no estimate"
 msgstr "Brak szacunkowego wyniku tego zadania"
-
-#: src/language/exam-speaking/exam-speaking-result.tsx
-msgctxt "gc2Yof"
-msgid "Next task"
-msgstr "Przejdź do następnego zadania"
 
 #: src/language/exam-speaking/exam-task-intro.tsx
 msgctxt "X_5MNN"

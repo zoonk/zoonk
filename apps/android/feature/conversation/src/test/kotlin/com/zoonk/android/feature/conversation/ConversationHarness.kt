@@ -1,7 +1,9 @@
 package com.zoonk.android.feature.conversation
 
 import android.Manifest
+import android.app.Activity
 import android.app.Application
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -55,6 +57,13 @@ import kotlinx.coroutines.flow.map
 import org.robolectric.Shadows.shadowOf
 import java.io.File
 import java.util.UUID
+
+internal fun ComponentActivity.refuseMicrophone(asksAgain: Boolean) {
+    shadowOf(packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO, asksAgain)
+    // Deliver through Activity so it releases the pending permission request before a retry.
+    val activity = shadowOf(this)
+    activity.receiveResult(activity.nextStartedActivityForResult.intent, Activity.RESULT_CANCELED, null)
+}
 
 /** A conversation screen on fake API reads, a fake call client and fake peers, with the microphone allowed. */
 internal class ConversationHarness {

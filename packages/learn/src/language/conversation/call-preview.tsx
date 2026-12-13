@@ -11,7 +11,7 @@ import {
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { type CallLimit, received, useLiveLimit } from "../../_components/help-limit-notice";
-import { GateWords, SignUpMainAction, SubscribeMainAction } from "../../_components/subscribe-gate";
+import { GateWords, SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskActions } from "../../_components/task-layout";
 import { WritingWait } from "../../generation/writing-wait";
 import { TaskStudyBlockSkipMenu } from "../../session/study-block-skip-menu";
@@ -19,7 +19,7 @@ import { TaskFrame, TaskMainButton } from "../../shell/task-frame";
 import { useTaskActivity } from "../exam-speaking/exam-speaking-labels";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
 import { CallIntroFooter } from "./call-intro-footer";
-import { CallLimitWords } from "./call-limit-message";
+import { CallLimitActions } from "./call-limit-message";
 import { useRefusalCopy } from "./call-refusal-copy";
 import { CallTopics, Situation } from "./call-situation";
 import { CallGateNote } from "./challenge-call-gate";
@@ -71,13 +71,7 @@ function PreviewActions({
   }
 
   if (limit) {
-    return (
-      <>
-        <CallLimitWords limit={limit} />
-        {limit.tier === "guest" && <SignUpMainAction />}
-        {limit.tier === "free" && <SubscribeMainAction />}
-      </>
-    );
+    return <CallLimitActions limit={limit} writing={choose && !page.call?.limit} />;
   }
 
   if (plus) {

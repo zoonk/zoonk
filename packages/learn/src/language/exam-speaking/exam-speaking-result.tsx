@@ -1,6 +1,5 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   type ExamSpeakingFeedbackView,
   type ExamTaskView,
@@ -44,33 +43,6 @@ function listCriteria({
 
 function isGraded(item: { grade: Grade | null }): item is GradedCriterion {
   return item.grade !== null;
-}
-
-function CriterionName({
-  criterion,
-  language,
-}: {
-  criterion: SpeakingCriterionView;
-  language: string;
-}) {
-  const gloss = useCriterionGloss();
-
-  return (
-    <span className="flex min-w-0 flex-col">
-      <span className="font-medium" data-slot="list-row-title">
-        {gloss(criterion)}
-      </span>
-      {criterion.name.toLowerCase() !== gloss(criterion).toLowerCase() && (
-        <span
-          className="text-muted-foreground text-xs"
-          data-slot="list-row-description"
-          lang={language}
-        >
-          {criterion.name}
-        </span>
-      )}
-    </span>
-  );
 }
 
 function useLevelLine({ examTask }: { examTask: ExamTaskView }): string | null {
@@ -132,15 +104,14 @@ function CriterionEstimate({
 }
 
 function CriteriaStep({
-  conversation,
   examTask,
   feedback,
 }: {
-  conversation: LanguageConversationView;
   examTask: ExamTaskView;
   feedback: ExamSpeakingFeedbackView;
 }) {
   const t = useExtracted();
+  const gloss = useCriterionGloss();
   const title = useExamTaskTitle();
   const activity = useTaskActivity();
 
@@ -154,7 +125,9 @@ function CriteriaStep({
         <ResultRows>
           {listCriteria({ examTask, feedback }).map((item) => (
             <ResultRow className="items-start" key={item.criterion.key}>
-              <CriterionName criterion={item.criterion} language={conversation.targetLanguage} />
+              <span className="min-w-0 font-medium" data-slot="list-row-title">
+                {gloss(item.criterion)}
+              </span>
               {isGraded(item) ? (
                 <CriterionEstimate
                   focus={item.criterion.key === feedback.focus}
@@ -209,7 +182,6 @@ function NoGradeStep() {
 export function ExamSpeakingResult({
   ask,
   buddy,
-  conversation,
   earned,
   examTask,
   exitHref,
@@ -221,7 +193,6 @@ export function ExamSpeakingResult({
 }: {
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
-  conversation: LanguageConversationView;
   /** What the call earned, one screen each after its result. */
   earned: readonly StoryBeat[];
   examTask: ExamTaskView;
@@ -233,7 +204,6 @@ export function ExamSpeakingResult({
   historyHref?: string;
 }) {
   const t = useExtracted();
-  const language = conversation.targetLanguage;
   const scale = useLevelLine({ examTask });
   const notes = useEvidenceNotes({ feedback });
   const criteria = feedback ? listCriteria({ examTask, feedback }) : [];
@@ -243,12 +213,7 @@ export function ExamSpeakingResult({
   const steps =
     feedback && graded.length > 0
       ? [
-          {
-            content: (
-              <CriteriaStep conversation={conversation} examTask={examTask} feedback={feedback} />
-            ),
-            id: "criteria",
-          },
+          { content: <CriteriaStep examTask={examTask} feedback={feedback} />, id: "criteria" },
           focus && {
             content: <FocusStep focus={focus} />,
             id: "focus",
@@ -270,13 +235,7 @@ export function ExamSpeakingResult({
       {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
       {replayHref && <CallResultLink href={replayHref}>{t("Try again")}</CallResultLink>}
       {graded.length > 0 && (
-        <CriteriaDetails
-          notes={notes}
-          scale={scale}
-          graded={graded}
-          language={language}
-          level={examTask.level}
-        />
+        <CriteriaDetails notes={notes} scale={scale} graded={graded} level={examTask.level} />
       )}
     </CallResultSteps>
   );

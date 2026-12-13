@@ -20,7 +20,6 @@ struct ExamSpeakingSteps {
     var id: String { criterion.key }
   }
 
-  let conversation: LanguageConversation
   let task: Components.Schemas.ExamSpeakingTask
   let feedback: Components.Schemas.ExamSpeakingFeedback?
 
@@ -51,8 +50,7 @@ struct ExamSpeakingSteps {
 
     var steps = [
       ResultStep(id: "criteria") {
-        ExamCriteriaStep(
-          conversation: conversation, task: task, feedback: feedback, rows: rows)
+        ExamCriteriaStep(task: task, feedback: feedback, rows: rows)
       }
     ]
 
@@ -68,100 +66,6 @@ struct ExamSpeakingSteps {
     return steps
   }
 
-  /// Main's `CriteriaDetails`: each criterion's estimate, evidence and tip.
-  var details: some View {
-    DetailsSheet(title: Text(SpeakingWords.byCriterion)) {
-      ForEach(graded) { item in
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "\(speakingCriterionName(item.criterion.key, officialName: item.criterion.name)) · \(SpeakingEstimateText.text(item.grade.estimate)) · \(ExamCriteriaStep.standingText(item.grade.standing, level: task.level) ?? "")",
-            tableName: "Voice"
-          )
-          .typeWeight(.semibold)
-          Text(item.criterion.name)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-            .typesettingLanguage(.init(identifier: conversation.targetLanguage))
-          Text(item.grade.evidence)
-            .foregroundStyle(.mutedForeground)
-          Text(item.grade.tip)
-        }
-      }
-    }
-  }
-}
-
-/// Main's exam task `CriteriaStep`: the task under its place in the paper, what its estimate
-/// leaves out, and each criterion's estimate against the level.
-private struct ExamCriteriaStep: View {
-  let conversation: LanguageConversation
-  let task: Components.Schemas.ExamSpeakingTask
-  let feedback: Components.Schemas.ExamSpeakingFeedback
-  let rows: [ExamSpeakingSteps.Row]
-
-  var body: some View {
-    let language = conversation.targetLanguage
-
-    Section {
-      VStack(alignment: .leading, spacing: 6) {
-        PageHeader(
-          Text(speakingTaskActivity(task.task.activity, officialName: task.task.name)),
-          chip: Chip(
-            Text(
-              "\(task.title)\u{00A0}· Task \(task.number) of \(task.taskCount)", tableName: "Voice",
-              comment: "An exam task's place in its speaking paper")))
-
-        ForEach(notes, id: \.self) { note in
-          Label(note, systemImage: "info.circle")
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-    }
-
-    Section {
-      ForEach(rows) { row in
-        let name = Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
-
-        HStack(spacing: 12) {
-          VStack(alignment: .leading, spacing: 2) {
-            name
-              .typeWeight(.medium)
-              .layoutPart(.label, text: name)
-            if speakingCriterionName(row.criterion.key, officialName: row.criterion.name)
-              .lowercased() != row.criterion.name.lowercased()
-            {
-              Text(row.criterion.name)
-                .typeStyle(.meta)
-                .foregroundStyle(.mutedForeground)
-                .typesettingLanguage(.init(identifier: language))
-                .layoutPart(.note, text: Text(row.criterion.name))
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-          if let grade = row.grade {
-            estimate(grade, isFocus: row.criterion.key == feedback.focus)
-          } else {
-            let notRated = Text(
-              "Not rated", tableName: "Voice")
-
-            notRated
-              .typeStyle(.body)
-              .foregroundStyle(.mutedForeground)
-              .layoutPart(.value, text: notRated)
-          }
-        }
-        .layoutRow(.listGroup)
-      }
-    } footer: {
-      SectionFooter {
-        Text(
-          "An estimate, not an official score.", tableName: "Voice")
-      }
-    }
-  }
-
   private var notes: [String] {
     var notes: [String] = []
 
@@ -169,14 +73,14 @@ private struct ExamCriteriaStep: View {
       notes.append(level)
     }
 
-    if !feedback.heard {
+    if feedback?.heard == false {
       notes.append(
         String(
           localized: "You typed your replies, so this estimate leaves out how you sound.",
           table: "Voice"))
     }
 
-    if feedback.brief {
+    if feedback?.brief == true {
       notes.append(
         String(
           localized: "You didn't say much, so this estimate is rough.", table: "Voice"))
@@ -200,6 +104,79 @@ private struct ExamCriteriaStep: View {
       localized: "On these scales, \(band) is the \(task.level.rawValue) level.", table: "Voice")
   }
 
+  /// Main's `CriteriaDetails`: each criterion's estimate, evidence and tip.
+  var details: some View {
+    DetailsSheet(title: Text(SpeakingWords.byCriterion)) {
+      ForEach(notes, id: \.self) { note in
+        Label(note, systemImage: "info.circle")
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
+      ForEach(graded) { item in
+        VStack(alignment: .leading, spacing: 4) {
+          Text(
+            "\(speakingCriterionName(item.criterion.key, officialName: item.criterion.name)) · \(SpeakingEstimateText.text(item.grade.estimate)) · \(ExamCriteriaStep.standingText(item.grade.standing, level: task.level) ?? "")",
+            tableName: "Voice"
+          )
+          .typeWeight(.semibold)
+          Text(item.grade.evidence)
+            .foregroundStyle(.mutedForeground)
+          Text(item.grade.tip)
+        }
+      }
+    }
+  }
+}
+
+/// Main's exam task `CriteriaStep`: the task under its place in the paper, what its estimate
+/// leaves out, and each criterion's estimate against the level.
+private struct ExamCriteriaStep: View {
+  let task: Components.Schemas.ExamSpeakingTask
+  let feedback: Components.Schemas.ExamSpeakingFeedback
+  let rows: [ExamSpeakingSteps.Row]
+
+  var body: some View {
+    Section {
+      PageHeader(
+        Text(speakingTaskActivity(task.task.activity, officialName: task.task.name)),
+        chip: Chip(
+          Text(
+            "\(task.title)\u{00A0}· Task \(task.number) of \(task.taskCount)", tableName: "Voice",
+            comment: "An exam task's place in its speaking paper")))
+    }
+
+    Section {
+      ForEach(rows) { row in
+        let name = Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
+
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+          name
+            .typeWeight(.medium)
+            .layoutPart(.label, text: name)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+          if let grade = row.grade {
+            estimate(grade, isFocus: row.criterion.key == feedback.focus)
+          } else {
+            let notRated = Text(
+              "Not rated", tableName: "Voice")
+
+            notRated
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+              .layoutPart(.value, text: notRated)
+          }
+        }
+        .layoutRow(.listGroup)
+      }
+    } footer: {
+      SectionFooter {
+        Text(
+          "An estimate, not an official score.", tableName: "Voice")
+      }
+    }
+  }
+
   private func estimate(_ grade: ExamSpeakingSteps.Grade, isFocus: Bool) -> some View {
     let figure = Text(SpeakingEstimateText.text(grade.estimate))
 
@@ -207,6 +184,7 @@ private struct ExamCriteriaStep: View {
       figure
         .typeWeight(.medium)
         .monospacedDigit()
+        .layoutPart(.value, text: figure)
       if let standing = Self.standingText(grade.standing, level: task.level) {
         Text(standing)
           .typeStyle(.meta)
@@ -216,7 +194,6 @@ private struct ExamCriteriaStep: View {
         Text("Focus", tableName: "Voice").chip()
       }
     }
-    .layoutPart(.value, text: figure)
   }
 
   /// Main's `useStandingText`: where an estimate stands against the task's level.
@@ -436,6 +413,7 @@ private struct SpeakingMockCriteriaStep: View {
               Text("Not rated", tableName: "Voice")
             }
           }
+          .typeStyle(.reading)
           .layoutPart(.value)
         } label: {
           HStack(spacing: 8) {

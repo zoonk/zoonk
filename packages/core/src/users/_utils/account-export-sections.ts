@@ -83,6 +83,7 @@ export async function loadLanguageExport(userId: string) {
     words,
     pronunciationReviews,
     calls,
+    callScenarios,
     mistakePatterns,
     disputedTakes,
     readingScripts,
@@ -98,12 +99,18 @@ export async function loadLanguageExport(userId: string) {
       orderBy: byCreation,
       where: { userId },
     }),
+    prisma.learnerCallScenario.findMany({
+      omit: MODEL_FIELDS,
+      orderBy: byCreation,
+      where: { userId },
+    }),
     prisma.mistakePattern.findMany({ omit: MODEL_FIELDS, orderBy: byCreation, where: { userId } }),
     loadDisputedTakes(userId),
     prisma.learnerLanguage.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 
   return {
+    callScenarios,
     calls,
     disputedTakes,
     levels,

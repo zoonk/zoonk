@@ -8,9 +8,12 @@ import XCTest
 /// On-demand review pictures of every result drawn as steps: each call kind, fresh and reopened,
 /// with the buddy's panel it opens, and a mock's result, at a phone's and an iPad's width, at large
 /// text and in dark mode. Run with `ZOONK_CALLS_CAPTURE` set to a folder and layout capture on; the
-/// suite skips it.
+/// suite skips it. Set `ZOONK_CALLS_PICTURES` to comma-separated scenario names for retakes.
 @MainActor
 final class ResultStepsPictures: XCTestCase {
+  private let pictures = ProcessInfo.processInfo.environment["ZOONK_CALLS_PICTURES"]
+    .map { Set($0.components(separatedBy: ",")) }
+
   private enum Size: String, CaseIterable {
     case phone
     case phoneLarge = "phone-large"
@@ -52,6 +55,7 @@ final class ResultStepsPictures: XCTestCase {
       ("speaking-mock", CallFixtures.speakingMock, false, ["By criterion", "Work on this first"]),
       ("toefl", CallFixtures.toefl, false, ["By criterion", "Work on this first"]),
       ("exam-task", CallFixtures.examTask, false, ["Work on this first"]),
+      ("other-goal", CallFixtures.examTask, false, ["Work on this first"]),
     ]
 
     for (name, json, fresh, walk) in calls {
@@ -62,6 +66,7 @@ final class ResultStepsPictures: XCTestCase {
         try await capture(name, size: size, walk: walk, returns: fresh) {
           ConversationResultView(
             conversation: conversation,
+            activeGoalID: name == "other-goal" ? Self.callID : CallFixtures.goalID,
             day: fresh
               ? DayResult(
                 ceremony: nil, certificates: [], missionMoment: nil,
@@ -158,6 +163,9 @@ final class ResultStepsPictures: XCTestCase {
       LanguageConversation.self, from: Data(CallFixtures.practiceCall.utf8))
     conversation.result = nil
     conversation.status = .ready
+    for index in conversation.objectives.indices {
+      conversation.objectives[index].met = false
+    }
     conversation.minutes = 2
     conversation.hintMeanings = ["Could I have…?"]
     for size in [Size.phone, .phoneLarge, .phoneDark, .wide] {
@@ -194,6 +202,9 @@ final class ResultStepsPictures: XCTestCase {
     dependencies: AppDependencies = .hosted(), navigation: Bool = true,
     @ViewBuilder _ screen: () -> some View
   ) async throws {
+    if let pictures, !pictures.contains(where: { $0.hasPrefix("\(name)-\(size.rawValue)-") }) {
+      return
+    }
     await dependencies.learnerSummaryStore.summary.load()
     let window = try show(
       Group {
@@ -238,6 +249,7 @@ final class ResultStepsPictures: XCTestCase {
   }
 
   private func save(_ name: String) throws {
+    if let pictures, !pictures.contains(name) { return }
     let path = try XCTUnwrap(ProcessInfo.processInfo.environment["ZOONK_CALLS_CAPTURE"])
     XCTAssertTrue(LayoutCapture.isOn, "Capture runner must pass -ZOONK_LAYOUT_CAPTURE 1")
     try writeRender(

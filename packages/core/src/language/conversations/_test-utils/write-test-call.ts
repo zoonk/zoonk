@@ -85,7 +85,8 @@ export async function writeTestCall(writing: CallWriting): Promise<void> {
     case "speakingPaper":
       return writePaper(writing);
     case "personal":
-      return writePersonalScenario(writing);
+      await writePersonalScenario({ ...writing, attemptId: randomUUID() });
+      return;
     case "unitScenario":
       return writeUnitScenario(writing);
     default:

@@ -296,7 +296,6 @@ export function ConversationScreen({
         <ExamSpeakingResult
           ask={askBuddy}
           buddy={buddy}
-          conversation={view}
           earned={earned}
           examTask={view.examTask}
           exitHref={hrefs.exit}

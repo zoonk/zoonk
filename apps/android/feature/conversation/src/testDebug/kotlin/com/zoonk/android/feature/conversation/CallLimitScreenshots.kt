@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.conversation
 
+import android.Manifest
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -8,18 +9,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.feature.livecall.LiveCallFailure
 import com.zoonk.android.feature.speaking.SpeakingHub
+import com.zoonk.android.feature.speaking.SpeakingRead
+import com.zoonk.android.feature.speaking.speakingPaper
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.scaffold.unfoldBook
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -38,6 +45,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -103,21 +111,17 @@ class CallLimitScreenshots {
         compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = contrast) { key(shown.first) { shown.second() } } }
         if (folded) compose.unfoldBook(folds)
         hub("speaking-hub-$size")
+        if (size == "phone") {
+            hub("speaking-paused-loaded-$size", task = "1")
+            hub("speaking-paused-missing-$size", task = "3")
+        }
         if (size == "phone-font200") hub("speaking-history-$size", history = true)
         preview("call-choose-$size", practiceCall(), choose = true)
         preview("call-prepare-$size", practiceCall(), unwritten = true)
         preview("practice-call-sheet-$size", practiceCall())
         if (size == "phone" || size == "phone-font200" || size == "book") {
-            val denied = ConversationHarness()
-            val intro = requireNotNull(denied.api.preview.intro)
-            val blocked = CallLauncher(true, false, {}, {})
-            screen("call-mic-denied-$size") {
-                CallIntro(intro, {}, actions = { CallStartActions(blocked, intro.character.name) })
-            }
-            val retry = CallLauncher(true, true, {}, {})
-            screen("call-mic-retry-$size") {
-                CallIntro(intro, {}, actions = { CallStartActions(retry, intro.character.name) })
-            }
+            preview("call-mic-denied-$size", practiceCall(), micRetry = false)
+            preview("call-mic-retry-$size", practiceCall(), micRetry = true)
             val premium = practiceCall().copy(defaultMinutes = 5)
             preview("practice-plus-$size", premium)
         }
@@ -137,6 +141,11 @@ class CallLimitScreenshots {
         }
         exam.api.stored = examConversation(exam.id, "null").copy(status = LanguageConversation.Status.READY)
         screen("exam-intro-$size") { exam.Conversation() }
+        if (size == "phone") {
+            val locked = ConversationHarness()
+            locked.api.stored = exam.api.stored.copy(id = locked.id, locked = true)
+            screen("exam-locked-$size") { locked.Conversation() }
+        }
         preview("practice-call-sheet-free-limit-$size", practiceCall(limit = limit("free", later)))
         preview("practice-call-sheet-guest-limit-$size", practiceCall(limit = """{"availableAt":null,"period":"total","tier":"guest"}"""))
         preview("practice-call-sheet-lifted-$size", practiceCall(limit = limit("free", Instant.now().minusSeconds(60))))
@@ -155,18 +164,20 @@ class CallLimitScreenshots {
     private fun hub(
         name: String,
         history: Boolean = false,
+        task: String? = null,
     ) {
         val current = UnitCall(UUID.randomUUID(), "Lucía", "Waiter", "Order breakfast at a café in Madrid.", "At the café")
+        val seconds = if (task == null) 420L else 600L
         val calls =
             UnitCalls(
-                call = practiceCall(),
+                call = practiceCall().copy(paused = task != null),
                 current = current,
                 earlier = listOf("On the bus", "Meeting friends").map { UnitCall(UUID.randomUUID(), null, null, null, it) },
                 goalId = UUID.randomUUID(),
-                hasPaper = false,
+                hasPaper = task != null,
                 mock = null,
                 personal = PersonalCall(UUID.randomUUID(), "Pick up a package"),
-                time = CallTime(600, CallTime.Period.DAY, Instant.now().plus(1, ChronoUnit.DAYS).toKotlinInstant(), 420),
+                time = CallTime(600, CallTime.Period.DAY, Instant.now().plus(1, ChronoUnit.DAYS).toKotlinInstant(), seconds),
             )
         val past =
             PastCall(
@@ -188,8 +199,17 @@ class CallLimitScreenshots {
                 listOf(past, past.copy(conversationId = UUID.randomUUID(), title = "Ask for directions", character = "Pedro")),
                 null,
             )
+        val paper = if (task == null) LoadState.Idle else LoadState.Loaded(SpeakingRead.Paper(speakingPaper()))
         screen(name) {
-            SpeakingHub(calls, LoadState.Loaded(page), {}, {}, { true }, route = AppRoute.Speaking(history = history)) {}
+            SpeakingHub(
+                calls,
+                LoadState.Loaded(page),
+                {},
+                {},
+                { true },
+                route = AppRoute.Speaking(task = task, history = history),
+                paper = paper,
+            ) {}
         }
     }
 
@@ -198,6 +218,7 @@ class CallLimitScreenshots {
         call: LanguagePracticeCall,
         choose: Boolean = false,
         unwritten: Boolean = false,
+        micRetry: Boolean? = null,
     ) {
         val harness = ConversationHarness()
         val page = harness.api.preview
@@ -213,16 +234,25 @@ class CallLimitScreenshots {
             } else {
                 previewModel(harness.store)
             }
-        screen(name) {
+        screen(name, prepare = {
+            if (micRetry != null) {
+                shadowOf(compose.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
+                compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).tapForRender()
+                compose.runOnIdle { compose.activity.refuseMicrophone(micRetry) }
+            }
+        }) {
             CallPageContent(model, harness.exits) { _, _, _ -> error("A preview opens no call") }
         }
     }
 
     private fun screen(
         name: String,
+        prepare: () -> Unit = {},
         content: @Composable () -> Unit,
     ) {
         shown = name to content
+        compose.waitForIdle()
+        prepare()
         compose.waitForIdle()
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -231,7 +261,7 @@ class CallLimitScreenshots {
     private fun Problem(limit: Limit.Reached) =
         CallProblem(
             CallProblemKind.Failed(LiveCallFailure.Limit, limit),
-            title = "Lucía",
+            title = "Order at the café",
             actions = CallProblemActions({}, {}, {}, {}, {}),
         )
 
@@ -241,7 +271,7 @@ class CallLimitScreenshots {
             DroppedCall(DroppedReason.Limit, retry = null),
             limit,
             characterName = "Lucía",
-            title = "Lucía",
+            title = "Order at the café",
             actions = DroppedCallActions({}, {}, {}, {}, {}, {}),
         )
 

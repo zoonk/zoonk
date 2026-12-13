@@ -26,6 +26,10 @@ struct CallPreview: View {
 
   private var paused: Bool { practice?.paused == true || visit.refusal == .callsPaused }
 
+  private var writingLimited: Bool {
+    source.choosesSituation && practice?.helpLimit == nil && limited?.needsAccount == false
+  }
+
   private var picked: Int {
     minutes ?? practice?.defaultMinutes ?? intro?.minutes ?? 1
   }
@@ -96,7 +100,9 @@ struct CallPreview: View {
           }
           if paused || limited != nil || lock != nil {
             Section {
-              CallGate(paused: paused, limit: limited, lock: lock)
+              CallGate(
+                paused: paused, limit: limited, lock: lock,
+                limitKind: writingLimited ? nil : .callTime)
             }
           }
         }
@@ -114,7 +120,12 @@ struct CallPreview: View {
     .task(id: limited?.availableAt) {
       if let date = limited?.availableAt, date > .now {
         try? await Task.sleep(for: .seconds(date.timeIntervalSinceNow))
-        if !Task.isCancelled { refresh(source) }
+        guard !Task.isCancelled else { return }
+        if writingLimited {
+          visit.request.outcome = nil
+        } else {
+          refresh(source)
+        }
       }
     }
   }

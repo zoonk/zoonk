@@ -31,7 +31,7 @@ struct SpeakingPaperSection: View {
           taskDetails(task)
             .listRowSeparator(.hidden, edges: .top)
         } label: {
-          taskHeader(task, isOpen: isOpen)
+          taskHeader(task)
             .listRowSeparator(isOpen ? .hidden : .automatic, edges: .bottom)
         }
         .disclosureGroupStyle(.foldUnderLabel)
@@ -57,11 +57,12 @@ struct SpeakingPaperSection: View {
     }
   }
 
-  private func taskHeader(
-    _ task: Components.Schemas.SpeakingPaperTask, isOpen: Bool
-  ) -> some View {
+  private func taskHeader(_ task: Components.Schemas.SpeakingPaperTask) -> some View {
     let asks = speakingTaskActivity(task.activity, officialName: task.name)
-    let showsName = isOpen && asks != task.name
+    let role =
+      task.role == .partner
+      ? String(localized: "With another candidate (AI)", table: "Voice")
+      : String(localized: "With an examiner (AI)", table: "Voice")
     // Main's: how the last try went shows on the row, open or not.
     let lastTry = task.lastTry.flatMap { lastTry in
       lastTry.rated == 0 || paper.level != .unrecognized
@@ -69,11 +70,10 @@ struct SpeakingPaperSection: View {
     }
 
     return ListRow(
-      asks,
-      description: showsName
-        ? Text(task.name).typesettingLanguage(.init(identifier: paper.language)) : nil,
-      descriptionFacts: facts(task), footnote: lastTry,
-      alignment: showsName || lastTry != nil ? .firstTextBaseline : .center
+      asks, description: Text(role),
+      descriptionFacts: task.prepMinutes > 0 ? [preparation(task)] : [], footnote: lastTry,
+      alignment: task.prepMinutes > 0 || lastTry != nil ? .firstTextBaseline : .center,
+      stackedLeadingSpacing: 8
     ) {
       RowSymbol(task.role == .partner ? "person.2" : "person.badge.clock")
     } trailing: {
@@ -127,27 +127,11 @@ struct SpeakingPaperSection: View {
     .layoutNest()
   }
 
-  private func facts(_ task: Components.Schemas.SpeakingPaperTask) -> [String] {
-    let role =
-      task.role == .partner
-      ? String(
-        localized: "With another candidate (AI)", table: "Voice")
-      : String(
-        localized: "With an examiner (AI)", table: "Voice")
-
-    var facts = [role]
-
-    if task.prepMinutes > 0 {
-      facts.append(
-        String(
-          localized:
-            "\(ExamPrepTimer.duration(minutes: task.prepMinutes)) to prepare",
-          table: "Voice",
-          comment:
-            "Time the learner gets to prepare before answering a speaking exam task."))
-    }
-
-    return facts
+  private func preparation(_ task: Components.Schemas.SpeakingPaperTask) -> String {
+    String(
+      localized: "\(ExamPrepTimer.duration(minutes: task.prepMinutes)) to prepare",
+      table: "Voice",
+      comment: "Time the learner gets to prepare before answering a speaking exam task.")
   }
 
   private func lastTryText(

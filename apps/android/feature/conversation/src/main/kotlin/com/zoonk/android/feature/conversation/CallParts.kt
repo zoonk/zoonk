@@ -307,10 +307,9 @@ fun ChecklistRow(
 internal fun SectionTitle(
     text: String,
     modifier: Modifier = Modifier,
-    trailing: String? = null,
 ) {
     com.zoonk.android.ui.components
-        .SectionHeader(text, modifier = modifier, detail = trailing)
+        .SectionHeader(text, modifier = modifier)
 }
 
 /** Main's `CallNote` and `MicNote`: a small line with its icon. */

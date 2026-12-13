@@ -9,7 +9,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { StatusRegion } from "../../_components/status-region";
 import { TaskActions } from "../../_components/task-layout";
 import { TaskMainButton } from "../../shell/task-frame";
-import { CallReason } from "./conversation-parts";
+import { CallReason } from "./call-reason";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, openCallAudio, openTypedCallAudio } from "./use-call-microphone";

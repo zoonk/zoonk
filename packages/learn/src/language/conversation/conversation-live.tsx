@@ -21,10 +21,10 @@ import { useEffect, useRef, useState } from "react";
 import { TaskHeaderTitle, useTaskAsideShown } from "../../_components/task-header";
 import { TaskBody } from "../../_components/task-layout";
 import { formatClock } from "../../_utils/clock";
-import { useCountOf } from "../../_utils/count-of";
 import { TaskFrame } from "../../shell/task-frame";
 import { useTaskRoleNoun } from "../exam-speaking/exam-speaking-labels";
 import { CallAnnouncer, CallControls, CallTurn } from "./call-control";
+import { CallGoalCount } from "./call-goal-count";
 import { CallGoalsSheet, CallObjectives, countMetGoals } from "./call-objectives";
 import { Phrases, PhrasesSheet } from "./call-phrases";
 import { CallEndedStatus } from "./call-problem";
@@ -163,6 +163,7 @@ function CallBody({
           <CharacterRow
             detail={examTask ? roleNoun(examTask.task.role) : character.role}
             name={character.name}
+            place={examTask ? undefined : character.place}
             talking={Boolean(call.turn?.characterSpeaking)}
           />
 
@@ -223,7 +224,6 @@ export function ConversationLive({
   onEnd: () => void;
 }) {
   const t = useExtracted();
-  const countOf = useCountOf();
   const asideShown = useTaskAsideShown();
   const [phrasesOpen, setPhrasesOpen] = useState(false);
   const { remaining, ...progress } = useCallProgress({ call, conversation });
@@ -231,9 +231,11 @@ export function ConversationLive({
   const started = call.turn !== null;
   const goalsTitle = examTask ? t("Your task") : t("Call goals");
 
-  const goalsMet = countOf(
-    countMetGoals(conversation, call.metLabels),
-    conversation.objectives.length,
+  const goalsMet = (
+    <CallGoalCount
+      done={countMetGoals(conversation, call.metLabels)}
+      total={conversation.objectives.length}
+    />
   );
 
   const help = () => {

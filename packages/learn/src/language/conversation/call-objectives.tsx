@@ -16,9 +16,9 @@ import {
 import { PageSectionTitle } from "../../_components/page";
 import { SheetHeader } from "../../_components/sheet-header";
 import { TASK_COLUMN_CLASS } from "../../_components/task-layout";
-import { useCountOf } from "../../_utils/count-of";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { SpeakingCard } from "../exam-speaking/speaking-card";
+import { CallGoalCount } from "./call-goal-count";
 
 export function countMetGoals(conversation: LanguageConversationView, met: string[]): number {
   return conversation.objectives.filter((objective) => met.includes(objective.label)).length;
@@ -34,7 +34,6 @@ export function CallObjectives({
   titled?: boolean;
 }) {
   const t = useExtracted();
-  const countOf = useCountOf();
   const titleId = useId();
   const { objectives } = conversation;
 
@@ -59,8 +58,8 @@ export function CallObjectives({
       {titled && (
         <div className="flex items-center justify-between gap-3">
           <PageSectionTitle id={titleId}>{t("Call goals")}</PageSectionTitle>
-          <span className="text-muted-foreground font-mono text-xs tabular-nums">
-            {countOf(done, objectives.length)}
+          <span className="text-muted-foreground text-xs">
+            <CallGoalCount done={done} total={objectives.length} />
           </span>
         </div>
       )}
@@ -89,7 +88,7 @@ export function CallGoalsSheet({
 }: {
   conversation: LanguageConversationView;
   goalsTitle: string;
-  goalsMet: string;
+  goalsMet: React.ReactNode;
   met: string[];
 }) {
   const [goalsOpen, setGoalsOpen] = useState(false);

@@ -4,6 +4,7 @@ import { getEstimatedCostMicros } from "../limits";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { claimGuestSpend } from "./guest-spend-budget";
+import { findSituationLimit } from "./situation-limit";
 import { countUsage } from "./usage-counts";
 
 type UsageClaim = { decision: UsageDecision; recorded: boolean };
@@ -33,18 +34,7 @@ async function findRefusedLessonReplay({
   return event?.startedAt ?? null;
 }
 
-export async function claimUsageInTransaction({
-  continuing = false,
-  costMicros: reservedCost,
-  generated,
-  preparing = false,
-  kind,
-  now,
-  seconds,
-  targetId,
-  transaction,
-  viewer,
-}: {
+type ClaimInput = {
   /** Continues a start the limits already admitted, so only its use is recorded. */
   continuing?: boolean;
   costMicros?: number;
@@ -56,7 +46,50 @@ export async function claimUsageInTransaction({
   targetId: string;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
-}): Promise<UsageClaim> {
+};
+
+async function evaluateNewClaim({
+  costMicros,
+  generated,
+  kind,
+  now,
+  preparing,
+  transaction,
+  viewer,
+}: Omit<ClaimInput, "targetId" | "seconds" | "continuing"> & {
+  costMicros: number;
+}): Promise<UsageDecision> {
+  if (kind === "conversation" && generated) {
+    const limit = await findSituationLimit({ now, transaction, viewer });
+
+    if (limit) {
+      return { limit, status: "limitReached" };
+    }
+  }
+
+  return evaluateUsage({
+    costMicros,
+    counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
+    generated,
+    kind,
+    now,
+    preparing,
+    tier: viewer.tier,
+  });
+}
+
+export async function claimUsageInTransaction({
+  continuing = false,
+  costMicros: reservedCost,
+  generated,
+  preparing = false,
+  kind,
+  now,
+  seconds,
+  targetId,
+  transaction,
+  viewer,
+}: ClaimInput): Promise<UsageClaim> {
   const existing = await transaction.usageRecord.findUnique({
     where: { userUsageTarget: { kind, targetId, userId: viewer.userId } },
   });
@@ -99,17 +132,9 @@ export async function claimUsageInTransaction({
 
   const costMicros = reservedCost ?? getEstimatedCostMicros({ generated, kind, seconds });
 
-  const decision: UsageDecision = continuing
-    ? { status: "allowed" }
-    : evaluateUsage({
-        costMicros,
-        counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
-        generated,
-        kind,
-        now,
-        preparing,
-        tier: viewer.tier,
-      });
+  const decision = continuing
+    ? { status: "allowed" as const }
+    : await evaluateNewClaim({ costMicros, generated, kind, now, preparing, transaction, viewer });
 
   if (decision.status !== "allowed") {
     return { decision, recorded: false };

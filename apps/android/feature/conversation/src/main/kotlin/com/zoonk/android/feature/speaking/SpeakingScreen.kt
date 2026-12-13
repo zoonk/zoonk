@@ -169,14 +169,13 @@ private fun TaskRow(
         }
     val asks = taskActivity(task.activity, task.name)
     ListRow(
-        headline = { Text(asks) },
+        headline = { if (asks == task.name) Text(inLanguage(asks, paper.language)) else Text(asks) },
         modifier = Modifier.bringIntoViewRequester(requester).bleed(LIST_ITEM_INSET),
         onClick = toggle,
         expanded = open,
         leading = { RoleMark(task.role == SpeakingPaperTask.Role.PARTNER) },
         meta = { Text(taskMinutes(task.minutes.min, task.minutes.max), style = MaterialTheme.typography.bodyMedium) },
         supporting = {
-            if (open && asks != task.name) Text(inLanguage(task.name, paper.language))
             Text(taskRoleLabel(task.role == SpeakingPaperTask.Role.PARTNER))
             prep?.let { Text(it) }
             lastTry?.let { Text(it) }

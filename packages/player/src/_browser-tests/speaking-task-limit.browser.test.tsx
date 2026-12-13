@@ -100,38 +100,50 @@ describe("a speaking task that cannot start", () => {
     await expect.element(second.getByRole("link", { name: "Open" })).not.toBeInTheDocument();
   });
 
-  it("restores preparation when the refusal expires and waits for the learner's tap", async () => {
-    const prepare = vi.fn(async () => ({
-      limit: {
-        availableAt: new Date(Date.now() + 1500).toISOString(),
-        period: "rolling30Days" as const,
-        tier: "free" as const,
-      },
-      status: "limit" as const,
-    }));
+  it.each([
+    ["examSpeaking", "You've used your call time"],
+    ["personal", "You've reached your limit"],
+  ] as const)(
+    "explains the %s limit and waits for a fresh tap after it expires",
+    async (kind, title) => {
+      const prepare = vi.fn(async () => ({
+        limit: {
+          availableAt: new Date(Date.now() + 1500).toISOString(),
+          period: "rolling30Days" as const,
+          tier: "free" as const,
+        },
+        status: "limit" as const,
+      }));
 
-    renderLearnScreen(
-      <CallPreview
-        exitHref="/exam"
-        page={{ intro: null, title: "DELE", topics: ["Describe a photo"] }}
-        source={{ goalId: "abc", kind: "examSpeaking", task: "t2" }}
-        prepare={prepare}
-        reread={vi.fn()}
-        rereading={false}
-        onStart={vi.fn()}
-      />,
-    );
+      renderLearnScreen(
+        <CallPreview
+          exitHref="/speaking"
+          page={{ intro: null, title: "DELE", topics: ["Describe a photo"] }}
+          source={
+            kind === "personal" ? { goalId: "abc", kind } : { goalId: "abc", kind, task: "t2" }
+          }
+          prepare={prepare}
+          reread={vi.fn()}
+          rereading={false}
+          onStart={vi.fn()}
+        />,
+      );
 
-    const start = page.getByRole("button", { name: "Get the call ready" });
-    await start.click();
+      if (kind === "personal") {
+        await page.getByRole("button", { name: "Buy a train ticket" }).click();
+      }
 
-    await expect.element(page.getByText("You've used your call time")).toBeVisible();
-    await expect.element(start).not.toBeInTheDocument();
-    await expect.element(start).toBeVisible();
-    expect(prepare).toHaveBeenCalledOnce();
+      const start = page.getByRole("button", { name: "Get the call ready" });
+      await start.click();
 
-    await start.click();
+      await expect.element(page.getByText(title)).toBeVisible();
+      await expect.element(start).not.toBeInTheDocument();
+      await expect.element(start).toBeVisible();
+      expect(prepare).toHaveBeenCalledOnce();
 
-    expect(prepare).toHaveBeenCalledTimes(2);
-  });
+      await start.click();
+
+      expect(prepare).toHaveBeenCalledTimes(2);
+    },
+  );
 });

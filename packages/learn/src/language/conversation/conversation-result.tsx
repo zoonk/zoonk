@@ -243,8 +243,8 @@ export function ConversationResult({
       nextHref={nextHref}
       steps={steps}
     >
-      {replayHref && <CallResultLink href={replayHref}>{t("Call again")}</CallResultLink>}
       {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
+      {replayHref && <CallResultLink href={replayHref}>{t("Call again")}</CallResultLink>}
     </CallResultSteps>
   );
 }

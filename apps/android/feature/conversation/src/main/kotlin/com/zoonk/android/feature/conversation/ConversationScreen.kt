@@ -542,6 +542,7 @@ internal class CallPermission {
         takeover: Boolean,
         previewId: UUID?,
     ) {
+        denied = false
         this.previewId = previewId
         this.takeover = takeover
         asked = intro
@@ -565,6 +566,8 @@ internal class CallPermission {
 
     fun clear() {
         asked = null
+        previewId = null
+        takeover = false
         denied = false
         granted = false
     }
@@ -610,8 +613,9 @@ internal fun rememberCallLauncher(
             }
         },
         typeInstead = {
+            val takeover = request.takeOver
             request.clear()
-            currentStart(false, request.takeOver)
+            currentStart(false, takeover)
         },
     )
 }

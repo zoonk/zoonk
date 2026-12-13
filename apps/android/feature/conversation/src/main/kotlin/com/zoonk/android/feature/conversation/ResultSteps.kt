@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.conversation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Text
@@ -11,12 +12,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.StepPagerActions
@@ -67,10 +66,11 @@ internal fun ResultSteps(
                 ask = ask,
                 nextLabel = steps.getOrNull(shown + 1)?.title,
             ) { main ->
+                if (yourCalls != null) {
+                    OutlinedButton(onClick = yourCalls) { Text(stringResource(R.string.speaking_your_calls)) }
+                }
                 if (retry != null) {
-                    OutlinedButton(onClick = retry, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }) {
-                        Text(stringResource(retryLabel))
-                    }
+                    OutlinedButton(onClick = retry) { Text(stringResource(retryLabel)) }
                 }
                 options()
                 if (earned != null) {
@@ -82,15 +82,7 @@ internal fun ResultSteps(
         },
     ) {
         item(key = "step-$shown") {
-            Column(Modifier.callItem(), content = step.content)
-            if (yourCalls != null && shown == steps.lastIndex) {
-                ListRow(
-                    modifier = Modifier.callItem(),
-                    headline = { Text(stringResource(R.string.speaking_your_calls)) },
-                    leading = { MarkIcon(R.drawable.ic_history) },
-                    onClick = yourCalls,
-                )
-            }
+            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(16.dp), content = step.content)
         }
     }
 }

@@ -221,12 +221,13 @@ struct CallGate: View {
   let paused: Bool
   let limit: HelpLimit?
   let lock: CallLock?
+  var limitKind: HelpLimit.Kind? = .callTime
 
   var body: some View {
     if paused {
       CallsPaused()
     } else if let limit {
-      let words = limit.words(.callTime)
+      let words = limit.words(limitKind)
       GateWords(title: words.title.map(Text.init), line: words.line.map(Text.init))
         .announcesAlert(words.said)
     } else if let lock {

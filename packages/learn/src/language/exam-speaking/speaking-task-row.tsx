@@ -138,10 +138,7 @@ export function TaskRow({
           </ListRowIcon>
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle>{asks}</ListRowTitle>
-          {open && asks !== task.name && (
-            <ListRowDescription lang={language}>{task.name}</ListRowDescription>
-          )}
+          <ListRowTitle lang={asks === task.name ? language : undefined}>{asks}</ListRowTitle>
           <ListRowDescription>{roleName(task.role)}</ListRowDescription>
           {open && prep(task) && <ListRowDescription>{prep(task)}</ListRowDescription>}
           {task.lastTry && (

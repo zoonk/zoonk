@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { startCallWriting } from "@/lib/call-writing";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
@@ -123,6 +124,43 @@ describe(callContentWorkflow, () => {
 
     await expect(
       prisma.conversationScenario.count({ where: { chapterId: renting.id, level: "A2" } }),
+    ).resolves.toBe(1);
+  });
+
+  it("retries a private situation in the same run without paying for a second one", async () => {
+    const { goal, user } = await languageGoalFixture();
+
+    const draft = await prisma.learnerCallScenario.create({
+      data: {
+        goalId: goal.id,
+        level: "A2",
+        scenarioId: randomUUID(),
+        situation: "Ask about an apartment",
+        userId: user.id,
+      },
+    });
+
+    await prisma.usageRecord.create({
+      data: { generated: true, kind: "conversation", targetId: draft.id, userId: user.id },
+    });
+
+    vi.mocked(generateConversationScenario)
+      .mockRejectedValueOnce(new Error("The model is down"))
+      .mockResolvedValue(modelAnswer(RENTING_SCENARIO));
+
+    const run = await start(callContentWorkflow, [
+      { draftId: draft.id, kind: "personal", userId: user.id },
+    ]);
+
+    await expect(run.returnValue).resolves.toStrictEqual({ status: "written" });
+    expect(generateConversationScenario).toHaveBeenCalledTimes(2);
+
+    await expect(
+      prisma.learnerCallScenario.findUnique({ where: { id: draft.id } }),
+    ).resolves.toMatchObject({ content: RENTING_SCENARIO });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toBe(1);
   });
 

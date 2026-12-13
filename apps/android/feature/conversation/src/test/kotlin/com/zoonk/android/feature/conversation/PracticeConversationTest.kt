@@ -1,20 +1,24 @@
 package com.zoonk.android.feature.conversation
 
+import android.Manifest
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -27,6 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -77,6 +82,30 @@ class PracticeConversationTest {
     }
 
     @Test
+    fun refusingTheMicrophoneTwiceKeepsTheChosenLengthAndLetsTheLearnerType() {
+        show()
+        val minutes = formatMinutes(2, compose.activity.resources.configuration.locales[0])
+        compose
+            .onNodeWithText(minutes)
+            .performScrollTo()
+            .performClick()
+            .assertIsSelected()
+        api.stored = api.stored.copy(minutes = 2)
+        shadowOf(compose.activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
+        compose.onNodeWithText(call).performClick()
+        compose.runOnIdle { compose.activity.refuseMicrophone(asksAgain = true) }
+        compose.onNodeWithText(appString(R.string.conversation_try_again)).performClick()
+        compose.runOnIdle { compose.activity.refuseMicrophone(asksAgain = false) }
+        compose.onNodeWithText(appString(R.string.audio_open_settings)).assertExists()
+        compose.onNodeWithText(minutes).assertIsSelected()
+        assertTrue(api.starts.isEmpty())
+        compose.onNodeWithText(appString(R.string.conversation_type_instead)).performClick()
+        compose.waitForIdle()
+        assertEquals(2L, (api.starts.single() as CallRequest.Practice).minutes)
+        assertEquals(false, harness.transport.microphone)
+    }
+
+    @Test
     fun aDifferentScenarioCannotConnectWithPermissionFromTheFirst() {
         show()
         api.stored = api.stored.copy(situation = "At a different café.")
@@ -110,6 +139,25 @@ class PracticeConversationTest {
         assertTrue(api.starts.isEmpty())
         assertTrue(harness.client.connects.isEmpty())
         compose.onNodeWithText(call).assertExists()
+    }
+
+    @Test
+    fun aSituationWritingLimitDoesNotSayThatCallTimeRanOut() {
+        val source = CallPreparation(kind = CallPreparation.Kind.PERSONAL, goalId = UUID.randomUUID())
+        api.preview = api.preview.copy(intro = null, previewId = null)
+        api.startRefusal =
+            ApiException(
+                ApiError.Unavailable,
+                "CONVERSATION_LIMIT_REACHED",
+                429,
+                ApiJson.parseToJsonElement("""{"tier":"free","period":"day","availableAt":null}"""),
+            )
+        show(CallPageModel(source, harness.store))
+        compose.onNodeWithText(appString(R.string.speaking_ticket)).performClick()
+        compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
+        compose.onNodeWithText(appString(R.string.limit_help_day)).assertExists()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
+        assertTrue(api.starts.isEmpty())
     }
 
     @Test

@@ -115,7 +115,8 @@ struct DroppedCallView: View {
       // A limit's words change when its day comes, in the room they had.
       GateScreen(title: title(now), symbol: symbol, held: limit?.isOpen(at: now) == false) {
         reason(now)
-      } actions: {
+      }
+      .bottomBar {
         actions(now)
       }
     }

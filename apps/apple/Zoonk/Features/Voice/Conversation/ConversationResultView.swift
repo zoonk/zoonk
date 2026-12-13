@@ -5,6 +5,7 @@ struct ConversationResultView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var showsCriteria = false
   let conversation: LanguageConversation
+  let activeGoalID: String?
   /// Nil for a call opened later, which shows only its own result.
   var day: DayResult?
   let replay: (CallSource) -> Void
@@ -21,7 +22,7 @@ struct ConversationResultView: View {
         finalOptions
       }
     } wayOn: {
-      replayButton
+      callOptions
       mainAction
     }
     .sheet(isPresented: $showsCriteria) {
@@ -40,9 +41,7 @@ struct ConversationResultView: View {
     }
 
     if let task = conversation.speakingTask {
-      return ExamSpeakingSteps(
-        conversation: conversation, task: task, feedback: examFeedback
-      ).steps
+      return ExamSpeakingSteps(task: task, feedback: examFeedback).steps
     }
 
     return CallSteps(conversation: conversation, result: result, feedback: callFeedback).steps
@@ -63,7 +62,7 @@ struct ConversationResultView: View {
     } else if let task = conversation.speakingTask {
       topic = .task
       suggestions = TutorSuggestion.speaking(
-        graded: ExamSpeakingSteps(conversation: conversation, task: task, feedback: examFeedback)
+        graded: ExamSpeakingSteps(task: task, feedback: examFeedback)
           .isGraded)
     } else {
       topic = .call
@@ -100,48 +99,56 @@ struct ConversationResultView: View {
     return nil
   }
 
-  /// Main's final options: a new try, then every criterion's evidence and tip.
   @ViewBuilder
   private var finalOptions: some View {
-    if conversation.goalId != nil && !conversation.locked
-      && conversation.speakingTask?.sectionId == nil
-    {
-      Button {
-        router.open(.speaking)
-      } label: {
-        Text("Your calls", tableName: "Voice", comment: "Past calls and feedback")
-      }
-      .buttonStyle(.ghost)
-    }
-    replayButton
+    callOptions
 
     if hasCriteriaDetails {
-      Button {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource("See every criterion", table: "Voice"), icon: nil
+      ) {
         showsCriteria = true
-      } label: {
-        Text("See every criterion", tableName: "Voice")
       }
-      .buttonStyle(.ghost)
     }
   }
 
-  @ViewBuilder private var replayButton: some View {
-    if let source = replaySource {
-      Button {
-        replay(source)
-      } label: {
-        if conversation.kind == .speakingMock {
-          Text("Try another mock", tableName: "Voice")
-        } else if conversation.speakingTask != nil {
-          Text(
-            "Try again", tableName: "Voice",
-            comment: "Starts the same exam task again with a new card")
-        } else {
-          Text("Call again", tableName: "Voice")
-        }
-      }
-      .buttonStyle(.ghost)
+  private var offersHistory: Bool {
+    guard let activeGoalID, conversation.goalId == activeGoalID, !conversation.locked,
+      conversation.speakingTask?.sectionId == nil
+    else { return false }
+
+    switch router.shown.page {
+    case .place(.exam, _), .stack(.exam, _): return false
+    default: return true
     }
+  }
+
+  @ViewBuilder
+  private var callOptions: some View {
+    if offersHistory {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "Your calls", table: "Voice", comment: "Past calls and feedback"), icon: nil
+      ) {
+        router.open(.speaking)
+      }
+    }
+    if let source = replaySource {
+      PracticeSecondaryButton(title: replayTitle, icon: nil) {
+        replay(source)
+      }
+    }
+  }
+
+  private var replayTitle: LocalizedStringResource {
+    if conversation.kind == .speakingMock {
+      return LocalizedStringResource("Try another mock", table: "Voice")
+    }
+    if conversation.speakingTask != nil {
+      return LocalizedStringResource(
+        "Try again", table: "Voice", comment: "Starts the same exam task again with a new card")
+    }
+    return LocalizedStringResource("Call again", table: "Voice")
   }
 
   private var hasCriteriaDetails: Bool {
@@ -150,7 +157,7 @@ struct ConversationResultView: View {
     }
 
     if let task = conversation.speakingTask {
-      return ExamSpeakingSteps(conversation: conversation, task: task, feedback: examFeedback)
+      return ExamSpeakingSteps(task: task, feedback: examFeedback)
         .isGraded
     }
 
@@ -162,7 +169,7 @@ struct ConversationResultView: View {
     if conversation.kind == .speakingMock {
       SpeakingMockSteps(conversation: conversation, feedback: mockFeedback).details
     } else if let task = conversation.speakingTask {
-      ExamSpeakingSteps(conversation: conversation, task: task, feedback: examFeedback).details
+      ExamSpeakingSteps(task: task, feedback: examFeedback).details
     }
   }
 
@@ -456,39 +463,42 @@ private struct CallImproveStep: View {
 
     Section {
       PageHeader(CallSteps.improveTitle)
-    }
 
-    if let improve = feedback?.improve {
-      Section {
-        HStack(spacing: 12) {
-          VStack(alignment: .leading, spacing: 8) {
+      if let improve = feedback?.improve {
+        VStack(alignment: .leading, spacing: 8) {
+          DividedRows {
             labeled(
               Text(
                 "You said", tableName: "Voice",
                 comment: "[correction-label] What the learner said in the call")
             ) {
               Text(improve.said)
+                .foregroundStyle(.mutedForeground)
                 .typesettingLanguage(.init(identifier: language))
                 .layoutPart(.label, text: Text(improve.said))
             }
 
             labeled(Text("Better", tableName: "Voice")) {
-              Text(improve.better)
-                .typeWeight(.semibold)
-                .typesettingLanguage(.init(identifier: language))
+              HStack(spacing: 12) {
+                Text(improve.better)
+                  .typesettingLanguage(.init(identifier: language))
+                  .layoutPart(.label, text: Text(improve.better))
+                  .frame(maxWidth: .infinity, alignment: .leading)
+
+                SpeakButton(sound: .text(improve.better, language: language, personal: true))
+                  .layoutPart(.end, words: false)
+              }
             }
-
-            Text(improve.why)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-              .layoutPart(.note, text: Text(improve.why))
           }
-          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.horizontal, 16)
+          .panel()
 
-          SpeakButton(sound: .text(improve.better, language: language, personal: true))
-            .layoutPart(.end, words: false)
+          Text(improve.why)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .layoutRow(.listGroup)
+        .listRowSeparator(.hidden)
       }
     }
 
@@ -553,15 +563,16 @@ extension CallImproveStep {
       .foregroundStyle(.mutedForeground)
   }
 
-  /// A line of the better way under its small label, as main's `DiffLines` labels them.
-  fileprivate func labeled(_ label: Text, @ViewBuilder content: () -> some View) -> some View {
+  private func labeled(_ label: Text, @ViewBuilder content: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       label
         .typeStyle(.meta.weight(.medium))
         .foregroundStyle(.mutedForeground)
+        .layoutPart(.note, text: label)
       content()
         // A list row otherwise gives a long line one line at large text sizes, ending in "…".
         .fixedSize(horizontal: false, vertical: true)
+        .layoutRow(.listGroup)
     }
   }
 }

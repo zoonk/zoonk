@@ -41,6 +41,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.conversation.CallLimitMessage
 import com.zoonk.android.feature.conversation.CallStar
+import com.zoonk.android.feature.conversation.GoalCount
 import com.zoonk.android.feature.conversation.bandRange
 import com.zoonk.android.feature.conversation.offeredLimit
 import com.zoonk.android.feature.conversation.taskMinutes
@@ -117,10 +118,8 @@ fun SpeakingScreen(
             onRetry = { scope.launch { units.refresh() } },
             onGoHome = { navigator.showRoot(AppTab.Today) },
         ) { calls ->
-            val expandedTask = rememberSaveable(goal, route.task) { mutableStateOf(route.task) }
             val paper = app.speaking.paper(goal)
             val read = if (calls.hasPaper) paper.collectShown().value else LoadState.Idle
-            val tasks = (read.value as? SpeakingRead.Paper)?.paper?.tasks.orEmpty()
             SpeakingHub(
                 calls,
                 past,
@@ -128,38 +127,8 @@ fun SpeakingScreen(
                 retry = { scope.launch { history.refresh() } },
                 more = { app.speaking.more(goal) },
                 route = route,
-                showPause = tasks.none { it.key == expandedTask.value },
-                paper = {
-                    if (calls.hasPaper) {
-                        val context = LocalContext.current
-                        when (val value = read.value) {
-                            is SpeakingRead.Paper -> {
-                                SpeakingPaperSection(
-                                    value.paper,
-                                    goal,
-                                    route.task,
-                                    navigator::open,
-                                    { openWebPage(context, it) },
-                                    title = stringResource(R.string.speaking_exam),
-                                    pausedAtHub = calls.call.paused,
-                                    expandedTask = expandedTask,
-                                )
-                            }
-
-                            SpeakingRead.NotLanguage -> {}
-
-                            null -> {
-                                if (read is LoadState.Failed) {
-                                    LoadFailedMessage(
-                                        onRetry = { scope.launch { paper.refresh() } },
-                                    )
-                                } else {
-                                    PageLoading()
-                                }
-                            }
-                        }
-                    }
-                },
+                paper = read,
+                retryPaper = { scope.launch { paper.refresh() } },
             )
         }
     }
@@ -173,9 +142,11 @@ internal fun SpeakingHub(
     retry: () -> Unit,
     more: suspend () -> Boolean,
     route: AppRoute.Speaking = AppRoute.Speaking(),
-    showPause: Boolean = true,
-    paper: @Composable () -> Unit,
+    paper: LoadState<SpeakingRead>,
+    retryPaper: () -> Unit,
 ) {
+    val expandedTask = rememberSaveable(calls.goalId, route.task) { mutableStateOf(route.task) }
+    val tasks = (paper.value as? SpeakingRead.Paper)?.paper?.tasks.orEmpty()
     var showAll by rememberSaveable { mutableStateOf(false) }
     val goal = calls.goalId.toString()
     TabRootScaffold { padding ->
@@ -198,10 +169,11 @@ internal fun SpeakingHub(
             val showMore = earlier.size < calls.earlier.size
             val paperIndex =
                 2 + earlier.size + listOf(calls.current != null, earlier.isNotEmpty(), showMore, calls.mock != null).count { it }
-            LaunchedEffect(route, past.value, beside) {
+            LaunchedEffect(route, past.value, beside, paper) {
                 if (!requested) return@LaunchedEffect
                 if (route.task != null && calls.hasPaper) {
-                    list.scrollToItem(paperIndex)
+                    if (paper == LoadState.Idle || paper == LoadState.Loading) return@LaunchedEffect
+                    if (tasks.any { it.key == route.task }) list.scrollToItem(paperIndex)
                 } else if (route.history) {
                     if (past.value == null) return@LaunchedEffect
                     if (!beside) list.scrollToItem(if (calls.hasPaper) paperIndex + 1 else paperIndex)
@@ -217,7 +189,7 @@ internal fun SpeakingHub(
                 item("title") {
                     Column(Modifier.pageItem(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         PageTitleRow(stringResource(R.string.navigation_speaking))
-                        TimeLeft(calls, open, showPause)
+                        TimeLeft(calls, open, showPause = tasks.none { it.key == expandedTask.value })
                         if (!calls.call.paused && calls.call.limit == null) SectionHeader(stringResource(R.string.speaking_now))
                     }
                 }
@@ -259,7 +231,33 @@ internal fun SpeakingHub(
                 calls.mock?.let { exam ->
                     item("mock") { SpeakingMockCard(exam, calls.goalId, false, open, Modifier.section(), showStart = !calls.call.paused) }
                 }
-                if (calls.hasPaper) item("paper") { Column(Modifier.section()) { paper() } }
+                if (calls.hasPaper) {
+                    item("paper") {
+                        val context = LocalContext.current
+                        Column(Modifier.section()) {
+                            when (val value = paper.value) {
+                                is SpeakingRead.Paper -> {
+                                    SpeakingPaperSection(
+                                        value.paper,
+                                        calls.goalId,
+                                        route.task,
+                                        open,
+                                        { openWebPage(context, it) },
+                                        title = stringResource(R.string.speaking_exam),
+                                        pausedAtHub = calls.call.paused,
+                                        expandedTask = expandedTask,
+                                    )
+                                }
+
+                                SpeakingRead.NotLanguage -> {}
+
+                                null -> {
+                                    if (paper is LoadState.Failed) LoadFailedMessage(onRetry = retryPaper) else PageLoading()
+                                }
+                            }
+                        }
+                    }
+                }
                 if (!beside) history(past, open, retry, more)
             }
         }
@@ -280,7 +278,7 @@ private fun TimeLeft(
             val text = stringResource(period, formatDuration(time.seconds, currentLocale(), wholeMinutes = true))
             Readout(text, style = MaterialTheme.typography.displaySmall)
             Meter(time.seconds.toFloat() / time.limit, contentDescription = text)
-            if (limit == null) {
+            if (limit == null && time.seconds > 0 && time.seconds < time.limit) {
                 time.resetsAt?.let {
                     val date = it.toJavaInstant().atZone(ZoneId.systemDefault()).toLocalDate()
                     Text(
@@ -417,20 +415,7 @@ private fun CallScore(call: PastCall) {
         }
 
         stars != null -> {
-            if (call.goals > 0) {
-                val goals =
-                    pluralStringResource(
-                        R.plurals.conversation_star_goals_met,
-                        call.met.toInt(),
-                        call.met.toInt(),
-                        count(call.goals),
-                    )
-                Text(
-                    "${count(call.met)}/${count(call.goals)}",
-                    Modifier.clearAndSetSemantics { contentDescription = goals },
-                    style = style,
-                )
-            }
+            if (call.goals > 0) GoalCount(call.met.toInt(), call.goals.toInt())
             val score = pluralStringResource(R.plurals.conversation_stars, stars, stars)
             Row(Modifier.semantics { contentDescription = score }) {
                 repeat(3) { index -> CallStar(index < stars, Modifier.size(16.dp * glyphScale())) }

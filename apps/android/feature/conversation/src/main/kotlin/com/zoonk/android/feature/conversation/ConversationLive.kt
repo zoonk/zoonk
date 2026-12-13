@@ -58,6 +58,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -82,9 +83,12 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.WORDS_MARK
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -132,7 +136,6 @@ internal fun ConversationLive(
     val listState = rememberLazyListState()
     val examTask = conversation.examTask
     val metCount = conversation.objectives.count { it.label in call.metLabels }
-    val goalsMeta = stringResource(R.string.conversation_goals_met, metCount, conversation.objectives.size)
     val character = conversation.character
 
     val asksFirst = ended == null && !ringsFirst(call.phase, continuing)
@@ -187,7 +190,7 @@ internal fun ConversationLive(
         header = {
             CallClock(call, conversation.talkSeconds)
             if (examTask == null && !taskAsideBeside()) {
-                LiveGoals(conversation, call, goalsMeta)
+                LiveGoals(conversation, call, metCount)
             }
         },
         floating = {
@@ -203,7 +206,7 @@ internal fun ConversationLive(
         aside = {
             if (examTask == null) {
                 Column {
-                    SectionTitle(stringResource(R.string.conversation_goals), trailing = goalsMeta)
+                    SectionHeader(stringResource(R.string.conversation_goals)) { GoalCount(metCount, conversation.objectives.size) }
                     Checklist(conversation.objectives, conversation.targetLanguage, met = { it in call.metLabels })
                 }
             } else {
@@ -233,24 +236,39 @@ internal fun ConversationLive(
     }
 }
 
+@Composable
+internal fun GoalCount(
+    met: Int,
+    total: Int,
+) {
+    val locale = currentLocale()
+    val count = formatNumber(total.toDouble(), locale)
+    val description = pluralStringResource(R.plurals.conversation_star_goals_met, met, met, count)
+    Text(
+        "${formatNumber(met.toDouble(), locale)}/$count",
+        Modifier.clearAndSetSemantics { contentDescription = description },
+        style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LiveGoals(
     conversation: LanguageConversation,
     call: LiveCallState,
-    goalsMeta: String,
+    metCount: Int,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     ListRow(
         headline = { Text(stringResource(R.string.conversation_goals)) },
         leading = { MarkIcon(R.drawable.ic_target) },
-        meta = { Text(goalsMeta, style = MaterialTheme.typography.bodyMedium) },
+        meta = { GoalCount(metCount, conversation.objectives.size) },
         onClick = { open = true },
     )
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
-                SectionTitle(stringResource(R.string.conversation_goals), trailing = goalsMeta)
+                SectionHeader(stringResource(R.string.conversation_goals)) { GoalCount(metCount, conversation.objectives.size) }
                 Checklist(conversation.objectives, conversation.targetLanguage, met = { it in call.metLabels })
             }
         }

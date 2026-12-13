@@ -7,7 +7,7 @@ import {
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { SPEAKING_MOCK_CRITERIA } from "@zoonk/core/language/conversations/speaking-mock-format";
 import { LightbulbIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { CHIP_CLASS } from "../../_components/chip";
 import { DetailsDrawer } from "../../_components/details-drawer";
 import { Eyebrow } from "../../_components/eyebrow";
@@ -25,23 +25,9 @@ import { CallNote } from "./call-note";
 import { CallResultLink, CallResultSteps } from "./call-result-steps";
 import { useConversationTitle, useCriterionName } from "./conversation-labels";
 import { EstimateNote, ResultRow, ResultRows } from "./result-rows";
-
-const BAND_DIGITS = 1;
+import { useBandRange } from "./use-band-range";
 
 type Criterion = SpeakingMockFeedback["criteria"][number];
-
-export function useBandRange() {
-  const format = useFormatter();
-
-  const band = (value: number) =>
-    format.number(value, {
-      maximumFractionDigits: BAND_DIGITS,
-      minimumFractionDigits: BAND_DIGITS,
-    });
-
-  return ({ bandHigh, bandLow }: { bandHigh: number; bandLow: number }) =>
-    bandHigh === bandLow ? band(bandLow) : `${band(bandLow)}–${band(bandHigh)}`;
-}
 
 function useBandLabel() {
   const t = useExtracted();

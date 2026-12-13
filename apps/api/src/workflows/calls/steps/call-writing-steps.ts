@@ -23,10 +23,11 @@ type LearnerGoal = { goalId: string; userId: string };
 export type WrittenTaskCard = WrittenExamCard & { task: string };
 
 export async function writePersonalScenarioStep(
-  writing: Extract<CallWriting, { kind: "personal" }>,
-): Promise<void> {
+  writing: Extract<CallWriting, { kind: "personal" }> & { attemptId: string },
+): Promise<boolean> {
   "use step";
-  await writePersonalScenario(writing);
+
+  return writePersonalScenario(writing);
 }
 
 export async function writeUnitScenarioStep(

@@ -18,7 +18,8 @@ import {
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
 import { useCountOf } from "../../_utils/count-of";
 import { useFormatMomentDate } from "../../_utils/iso-date";
-import { useBandRange } from "../conversation/speaking-mock-result";
+import { CallGoalCount } from "../conversation/call-goal-count";
+import { useBandRange } from "../conversation/use-band-range";
 
 export type HistoryProps = {
   history: CallHistory;
@@ -52,10 +53,7 @@ function Score({ item }: { item: CallHistory["items"][number] }) {
 
   return (
     <>
-      <span className="sr-only">{count(item.met, item.goals)}</span>
-      <span aria-hidden="true" className="tabular-nums">
-        {`${item.met}/${item.goals}`}
-      </span>
+      <CallGoalCount done={item.met} total={item.goals} />
       <span
         className="flex"
         aria-label={t(
