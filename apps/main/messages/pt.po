@@ -222,12 +222,12 @@ msgid "Today"
 msgstr "Hoje"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/not-found.tsx
-#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/(subjects)/layout.tsx
+#: src/app/[lang]/(app)/(learn)/plan/not-found.tsx
 #: src/app/[lang]/(app)/(learn)/plan/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-data.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
 #: src/components/learn/journey-page-bar.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
@@ -631,12 +631,6 @@ msgctxt "OsH_hN"
 msgid "Mock exam, timed like the real one"
 msgstr "Simulado com o mesmo tempo da prova"
 
-#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "Y32WR7"
-msgid "What you'll study until your goal, and what it covers."
-msgstr "O que você vai estudar até alcançar seu objetivo e o que ele abrange."
-
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
@@ -651,6 +645,12 @@ msgstr "O que você vai estudar até alcançar seu objetivo e o que ele abrange.
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Montar meu plano"
+
+#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
+msgctxt "Y32WR7"
+msgid "What you'll study until your goal, and what it covers."
+msgstr "O que você vai estudar até alcançar seu objetivo e o que ele abrange."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
 msgctxt "wRaHK-"

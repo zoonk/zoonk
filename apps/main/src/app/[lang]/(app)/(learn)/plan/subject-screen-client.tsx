@@ -13,7 +13,7 @@ import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-a
 import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
 import { useParams } from "next/navigation";
 import { createContext, use, useMemo } from "react";
-import { changePlanAction } from "../journey-actions";
+import { changePlanAction } from "./journey-actions";
 
 type Subject = React.ComponentProps<typeof SubjectScreen>["subject"];
 

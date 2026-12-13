@@ -4,10 +4,11 @@ import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
+import { type LibrarySource, readSurvivorOf } from "../../learner/_utils/plan-library-rows";
 import { type ClaimEvent, listClaimed } from "../../learner/_utils/skill-claims";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
-import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { type MockMiss, type SkillReadiness } from "../path/skill-order";
@@ -18,24 +19,34 @@ import { loadGoalPlannerLessons } from "./planner-lessons";
 import { loadStrongAreas } from "./strong-areas";
 import { findWrittenStartLessonId } from "./written-start";
 
-export async function resolveMergedSkills(graph: PlanGraph): Promise<PlanGraph> {
-  const survivorOf = await loadSkillSurvivors(graph.skills.map((skill) => skill.skillId));
-  const skills = graph.skills.map((skill) => ({ ...skill, skillId: survivorOf(skill.skillId) }));
+export async function resolveMergedSkills(
+  graph: PlanGraph,
+  from: LibrarySource = prisma,
+): Promise<PlanGraph> {
+  const survivorOf = await readSurvivorOf(
+    graph.skills.map((skill) => skill.skillId),
+    from,
+  );
+
+  const groups = Map.groupBy(graph.skills, (skill) => survivorOf(skill.skillId));
 
   return {
     ...graph,
-    skills: skills
-      .filter(
-        (skill, index) => skills.findIndex((other) => other.skillId === skill.skillId) === index,
-      )
-      .map(({ outlined: _outlined, ...skill }) => ({
+    skills: [...groups].flatMap(([skillId, entries]) => {
+      const first = entries[0];
+
+      if (!first) {
+        return [];
+      }
+
+      const { outlined: _outlined, ...skill } = first;
+
+      return {
         ...skill,
-        ...(skills
-          .filter((other) => other.skillId === skill.skillId)
-          .every((other) => other.outlined === true)
-          ? { outlined: true }
-          : {}),
-      })),
+        skillId,
+        ...(entries.every((entry) => entry.outlined === true) ? { outlined: true } : {}),
+      };
+    }),
   };
 }
 
@@ -146,6 +157,7 @@ export async function loadPlannerInputs({
   mockReplan: PlanSettings["mockReplan"];
   now: Date;
   sources?: {
+    blueprint: LearnerExamBlueprint | null;
     exam: Awaited<ReturnType<typeof loadPlannerExamFacts>>;
     readPlanEvents: () => Promise<ClaimEvent[]>;
     prerequisites: Awaited<ReturnType<typeof loadSkillPrerequisites>>;
@@ -170,7 +182,7 @@ export async function loadPlannerInputs({
     currentLanguageLevel,
     mockMisses,
   ] = await Promise.all([
-    loadGoalPlannerLessons({ goal, graph, userId }),
+    loadGoalPlannerLessons({ blueprint: sources?.blueprint, goal, graph, userId }),
     sources?.prerequisites ?? loadSkillPrerequisites(skillIds),
     loadReadiness({ skillIds, targetDate: isExam ? now : null, userId }),
     examFactsRead,

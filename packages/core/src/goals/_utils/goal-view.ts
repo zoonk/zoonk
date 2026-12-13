@@ -103,6 +103,37 @@ function toPlanSummary({
   };
 }
 
+export function toGoalSettings({
+  audience,
+  countries,
+  goal,
+  scripts,
+}: {
+  audience: GoalView["audience"];
+  countries: GoalCountryFields;
+  goal: Goal;
+  scripts: ReadingScripts;
+}) {
+  return {
+    ...countries,
+    ...getReaderScriptView({
+      language: goal.kind === "language" ? goal.targetLanguage : null,
+      scripts,
+      userLanguage: goal.language,
+    }),
+    audience,
+    displayName: goal.displayName,
+    id: goal.id,
+    kind: goal.kind,
+    language: goal.language,
+    regionChoices: getGoalRegionChoices(goal),
+    status: goal.status,
+    targetLanguage: goal.targetLanguage,
+    targetRegion: goal.targetRegion,
+    timezone: goal.timezone,
+  };
+}
+
 function toGoalView({
   activeGoalId,
   audience,
@@ -120,36 +151,24 @@ function toGoalView({
   progress: Awaited<ReturnType<typeof loadPlanProgress>>;
   scripts: ReadingScripts;
 }): GoalView {
-  const language = goal.kind === "language" ? goal.targetLanguage : null;
-
-  const reader = getReaderScriptView({ language, scripts, userLanguage: goal.language });
-
-  const read = (text: string) =>
-    inReadingScript({ language: language ?? "", script: reader.readingScript, text });
+  const settings = toGoalSettings({ audience, countries, goal, scripts });
 
   return {
-    ...reader,
-    ...countries,
-    audience,
+    ...settings,
     createdAt: goal.createdAt.toISOString(),
     details: isJsonObject(goal.details) ? goal.details : {},
-    displayName: goal.displayName,
     examBlueprintId: goal.examBlueprintId,
     examDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
-    id: goal.id,
     isActive: goal.id === activeGoalId,
-    kind: goal.kind,
-    language: goal.language,
     languageFlag: getGoalLanguageFlag(goal),
     plan: plan ? toPlanSummary({ plan, progress }) : null,
     primaryCourseId: goal.primaryCourseId,
     prompt: goal.prompt,
-    regionChoices: getGoalRegionChoices(goal),
-    status: goal.status,
-    targetLanguage: goal.targetLanguage,
-    targetRegion: goal.targetRegion,
-    timezone: goal.timezone,
-    title: read(goal.title),
+    title: inReadingScript({
+      language: goal.kind === "language" ? (goal.targetLanguage ?? "") : "",
+      script: settings.readingScript,
+      text: goal.title,
+    }),
   };
 }
 

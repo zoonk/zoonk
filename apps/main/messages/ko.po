@@ -222,12 +222,12 @@ msgid "Today"
 msgstr "오늘"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/not-found.tsx
-#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/(subjects)/layout.tsx
+#: src/app/[lang]/(app)/(learn)/plan/not-found.tsx
 #: src/app/[lang]/(app)/(learn)/plan/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-data.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
 #: src/components/learn/journey-page-bar.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
@@ -631,12 +631,6 @@ msgctxt "OsH_hN"
 msgid "Mock exam, timed like the real one"
 msgstr "실제 시험과 제한 시간이 같은 모의고사"
 
-#: src/app/[lang]/(app)/(learn)/plan/(subjects)/[subject]/page.tsx
-#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
-msgctxt "Y32WR7"
-msgid "What you'll study until your goal, and what it covers."
-msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용을 확인해 보세요."
-
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
@@ -651,6 +645,12 @@ msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "내 계획 만들기"
+
+#: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
+#: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
+msgctxt "Y32WR7"
+msgid "What you'll study until your goal, and what it covers."
+msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용을 확인해 보세요."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
 msgctxt "wRaHK-"

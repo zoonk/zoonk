@@ -34,33 +34,34 @@ export async function findTaughtSkills({
     return new Set();
   }
 
-  const skill = { skillId: { in: skillIds } };
-  const lesson = { lesson: { skills: { some: skill } } };
-  const visibility = { ownerId: true, visibility: true } as const;
-  const matches = { select: { skillId: true }, where: skill } as const;
+  const course = { courseId: { in: courses.map((entry) => entry.courseId) } };
+  const inCourse = { courses: { some: course } };
 
-  const chapters = await prisma.courseChapter.findMany({
-    select: {
-      chapter: {
-        select: {
-          ...visibility,
-          goalSkills: matches,
-          lessons: {
-            select: { lesson: { select: { ...visibility, skills: matches } } },
-            where: lesson,
+  const placement = {
+    courses: { select: { courseId: true }, where: course },
+    tools: true,
+  } as const;
+
+  const visibility = { ownerId: true, visibility: true } as const;
+
+  const [byLesson, byChapter] = await Promise.all([
+    prisma.lessonSkill.findMany({
+      select: {
+        lesson: {
+          select: {
+            ...visibility,
+            chapters: { select: { chapter: { select: placement } }, where: { chapter: inCourse } },
           },
-          tools: true,
         },
+        skillId: true,
       },
-      courseId: true,
-    },
-    where: {
-      chapter: {
-        OR: [{ goalSkills: { some: skill }, lessons: { some: {} } }, { lessons: { some: lesson } }],
-      },
-      courseId: { in: courses.map((course) => course.courseId) },
-    },
-  });
+      where: { lesson: { chapters: { some: { chapter: inCourse } } }, skillId: { in: skillIds } },
+    }),
+    prisma.chapterSkill.findMany({
+      select: { chapter: { select: { ...visibility, ...placement } }, skillId: true },
+      where: { chapter: { ...inCourse, lessons: { some: {} } }, skillId: { in: skillIds } },
+    }),
+  ]);
 
   const byCourse = new Map(
     courses.map(({ courseId, ownerId, skillIds: ids }) => [
@@ -69,26 +70,28 @@ export async function findTaughtSkills({
     ]),
   );
 
-  function taughtSkills({ chapter, courseId }: (typeof chapters)[number]) {
-    const course = byCourse.get(courseId);
-
-    if (!course || (!withToolChapters && needsTool(chapter.tools))) {
-      return [];
-    }
-
-    const viewerId = course.ownerId;
-
-    const skills = [
-      ...(isVisibleTo({ row: chapter, viewerId }) ? chapter.goalSkills : []),
-      ...chapter.lessons.flatMap(({ lesson: row }) =>
-        isVisibleTo({ row, viewerId }) ? row.skills : [],
-      ),
-    ];
-
-    return skills.flatMap(({ skillId }) => (course.ids.has(skillId) ? [skillId] : []));
+  function counts(
+    skillId: string,
+    row: Parameters<typeof isVisibleTo>[0]["row"],
+    chapter: (typeof byLesson)[number]["lesson"]["chapters"][number]["chapter"],
+  ) {
+    return (
+      (withToolChapters || !needsTool(chapter.tools)) &&
+      chapter.courses.some(({ courseId }) => {
+        const home = byCourse.get(courseId);
+        return home?.ids.has(skillId) && isVisibleTo({ row, viewerId: home.ownerId });
+      })
+    );
   }
 
-  return new Set(chapters.flatMap((chapter) => taughtSkills(chapter)));
+  return new Set([
+    ...byLesson.flatMap(({ lesson, skillId }) =>
+      lesson.chapters.some(({ chapter }) => counts(skillId, lesson, chapter)) ? skillId : [],
+    ),
+    ...byChapter.flatMap(({ chapter, skillId }) =>
+      counts(skillId, chapter, chapter) ? skillId : [],
+    ),
+  ]);
 }
 
 export async function findUntaughtSkills({

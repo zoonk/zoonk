@@ -1,7 +1,6 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../cache/tags";
-import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
 import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
 import { readLessonGoalIds } from "../learner/facts/lesson-goal-ids";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
@@ -9,7 +8,7 @@ import { readRecentCountries } from "../learner/facts/recent-countries";
 import { countReadyMistakes } from "../mistakes/mistake-availability";
 import { getSession } from "../users/get-session";
 import { loadGoalCountryViews } from "./_utils/goal-country-views";
-import { getGoalRegionChoices } from "./_utils/goal-region";
+import { toGoalSettings } from "./_utils/goal-view";
 
 async function activeGoal() {
   const session = await getSession();
@@ -40,25 +39,7 @@ export async function getActiveGoalSettings() {
     return null;
   }
 
-  return {
-    ...view.countries,
-    ...getReaderScriptView({
-      language: goal.kind === "language" ? goal.targetLanguage : null,
-      scripts,
-      userLanguage: goal.language,
-    }),
-    audience: view.audience,
-    displayName: goal.displayName,
-    id: goal.id,
-    kind: goal.kind,
-    language: goal.language,
-    lessons: lessons.includes(goal.id),
-    regionChoices: getGoalRegionChoices(goal),
-    status: goal.status,
-    targetLanguage: goal.targetLanguage,
-    targetRegion: goal.targetRegion,
-    timezone: goal.timezone,
-  };
+  return { ...toGoalSettings({ ...view, scripts }), lessons: lessons.includes(goal.id) };
 }
 
 export async function getActiveGoalPractice(goalId: string) {

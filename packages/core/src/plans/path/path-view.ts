@@ -199,8 +199,8 @@ export async function buildPathView({
     loadGraphPartAreas({ goal, graph }),
     readPendingRedos(context),
     readPlanPlacementTest(context, now),
-    readNoticeFacts(context, blueprint),
-    loadPlanTools({ currentPhase: current, goal, items }),
+    readNoticeFacts(context, goal.kind === "exam" ? blueprint : null),
+    loadPlanTools({ blueprint, currentPhase: current, goal, items }),
   ]);
 
   const path = pathPhasesView({

@@ -174,7 +174,7 @@ async function findChaptersTaughtInPlan(
   );
 }
 
-function loadHeldCertificates(db: TransactionClient, goal: UnitGoal) {
+export function loadHeldCertificates(db: TransactionClient, goal: UnitGoal) {
   return db.certificate.findMany({
     select: { code: true, issuedAt: true, key: true },
     where: {

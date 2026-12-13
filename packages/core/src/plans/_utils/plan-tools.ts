@@ -80,15 +80,17 @@ export async function goalUsesTools(
 }
 
 export async function loadPlanTools({
+  blueprint,
   currentPhase,
   goal,
   items,
 }: {
+  blueprint?: LearnerBlueprint<Pick<ExamBlueprint, "structure">> | null;
   currentPhase: number | null;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
   items: readonly ToolItem[];
 }): Promise<PlanTool[]> {
-  if (!(await goalUsesTools(goal))) {
+  if (!(await goalUsesTools(goal, blueprint))) {
     return [];
   }
 

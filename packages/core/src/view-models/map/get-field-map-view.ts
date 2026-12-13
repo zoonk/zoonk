@@ -1,14 +1,18 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { cacheTag } from "next/cache";
 import { getCertificatesCacheTag } from "../../cache/tags";
+import { COURSE_GOALS } from "../../certificates/_utils/certificate-units";
 import {
   type UnitGoal,
   loadCertificateUnits,
+  loadHeldCertificates,
 } from "../../certificates/_utils/load-certificate-units";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { countSkillStates } from "../../learner/mastery-state";
 import { loadPlanCourse } from "../../plans/_utils/plan-course";
+import { areLessonsFinished } from "../../plans/_utils/plan-end";
 import { loadGoalMap } from "../_utils/goal-map";
 import { listFadingSkills } from "../_utils/group-skills";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
@@ -33,8 +37,20 @@ async function readPlanCertificates({
 }): Promise<FieldMapView["certificates"]> {
   cacheTag(getCertificatesCacheTag(goal.userId));
 
-  if (!plan) {
+  if (!plan || !COURSE_GOALS.has(goal.kind)) {
     return null;
+  }
+
+  // Without a primary course only the whole plan can earn a certificate. An earlier award survives a re-plan.
+  if (!goal.primaryCourseId && !areLessonsFinished(plan)) {
+    const [award] = await loadHeldCertificates(prisma, goal);
+
+    return award
+      ? {
+          earned: [{ code: award.code, courseLevel: null, locked: award.issuedAt === null }],
+          unclaimed: [],
+        }
+      : null;
   }
 
   const { due, held, units } = await loadCertificateUnits({ goal, plan });

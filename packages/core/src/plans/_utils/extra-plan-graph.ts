@@ -1,5 +1,5 @@
 import "server-only";
-import { type Wording } from "../../library/exams/words/learner-exam";
+import { type LearnerExamBlueprint, type Wording } from "../../library/exams/words/learner-exam";
 import { withAskedExtras } from "../path/exam-extras";
 import { type PlanState } from "../path/plan-state";
 import { chooseExamOptionSkills, loadExamOptionSource } from "./exam-option-skills";
@@ -8,10 +8,12 @@ import { resolveMergedSkills } from "./planner-inputs";
 
 export async function loadExtraPlanGraph({
   context,
+  read,
   state,
   wording,
 }: {
   context: PlanContext;
+  read?: { blueprint: LearnerExamBlueprint | null };
   state: PlanState;
   wording?: Wording;
 }) {
@@ -19,8 +21,13 @@ export async function loadExtraPlanGraph({
     goal: context.goal,
     graph: state.graph,
     picks: state.settings,
-    readSource: () => loadExamOptionSource(context.goal, wording),
+    readSource: () => loadExamOptionSource(context.goal, wording, read?.blueprint),
   });
 
-  return { resolved: await resolveMergedSkills(withAskedExtras(chosen, state.settings.extras)) };
+  return {
+    resolved: await resolveMergedSkills(
+      withAskedExtras(chosen, state.settings.extras),
+      read ? "shared" : undefined,
+    ),
+  };
 }

@@ -107,7 +107,7 @@ export async function loadSavedPathBases({
     return loaded.bases;
   }
 
-  const { resolved } = await loadExtraPlanGraph({ context, state, wording });
+  const { resolved } = await loadExtraPlanGraph({ context, read: { blueprint }, state, wording });
 
   const [exam, prerequisites] = await Promise.all([
     loadPlannerExamFacts({ blueprint, goal, graph: resolved, picks: state.settings }),
@@ -125,6 +125,7 @@ export async function loadSavedPathBases({
     known: {
       resolved,
       sources: {
+        blueprint,
         exam,
         prerequisites,
         readPlanEvents: () => readPlanClaimEvents(goal.userId, goal.id),

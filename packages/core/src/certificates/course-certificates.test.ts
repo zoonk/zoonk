@@ -32,7 +32,7 @@ import { celebrateProgress } from "../milestones/celebrate-progress";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { completeLessonPlanItems, completePlanItem } from "../sessions/_utils/plan-items";
 import { reconcileAppleSubscription } from "../subscriptions/reconcile-apple-subscription";
-import { getFieldPathMapView } from "../view-models/map/get-field-map-view";
+import { getFieldPathMapView, getPlanCertificates } from "../view-models/map/get-field-map-view";
 import { claimCourseCertificate } from "./claim-course-certificate";
 import { getPublicCertificate } from "./get-public-certificate";
 import { listCurrentUserCertificates } from "./list-certificates";
@@ -632,6 +632,18 @@ describe(claimCourseCertificate, () => {
     await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
       certificates: [{ courseLevel: null, title: "Quantum physics" }],
       status: "ready",
+    });
+
+    await prisma.planItem.updateMany({
+      data: { completedAt: null, status: "todo" },
+      where: { kind: "lesson", planId: fixture.plan.id },
+    });
+
+    const [certificate] = await listCertificates(fixture.user.id);
+
+    await expect(getPlanCertificates(fixture.goal.id)).resolves.toStrictEqual({
+      earned: [{ code: certificate?.code, courseLevel: null, locked: true }],
+      unclaimed: [],
     });
   });
 
