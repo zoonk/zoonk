@@ -11,12 +11,15 @@ type Week = { days: readonly StudiedDay[]; today: string };
 /** A week as seven small rings, closed on the days studied, with a dot under today. */
 function WeekRings({ days, today }: Week) {
   return (
-    <span aria-hidden="true" className="flex shrink-0 items-start gap-1.5" data-slot="week-rings">
+    <span aria-hidden="true" className="flex shrink-0 gap-1.5" data-slot="week-rings">
       {days.map((day) => (
-        <span className="flex flex-col items-center gap-0.75" key={day.date}>
+        <span className="relative flex justify-center py-1.75" key={day.date}>
           <WeekDayRing isToday={day.date === today} size="key" studied={day.studied} />
           {day.date === today && (
-            <span className="bg-foreground size-1 rounded-full" data-slot="week-rings-today" />
+            <span
+              className="bg-foreground absolute bottom-0 size-1 rounded-full"
+              data-slot="week-rings-today"
+            />
           )}
         </span>
       ))}
