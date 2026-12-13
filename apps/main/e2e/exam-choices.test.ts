@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -109,10 +110,12 @@ test("a choice on Today leaves one Undo, which can be retried after a failed sav
     });
 
     await page.setViewportSize({ height: 844, width: 390 });
-    await page.goto("/today");
+    const release = await holdScripts(page);
+    await page.goto("/today", { waitUntil: "domcontentloaded" });
 
     const spanish = page.getByRole("button", { exact: true, name: "Espanhol" });
     await page.getByRole("button", { exact: true, name: "Choose" }).click();
+    await release();
     await spanish.click();
     const undo = page.getByRole("button", { exact: true, name: "Undo" });
 

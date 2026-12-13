@@ -2,7 +2,7 @@
 
 import { type GoalTodayNoticeKind } from "@zoonk/core/view-models/today/today-notice";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Suspense, lazy, useRef, useState } from "react";
+import { lazy, useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { useTodayScreen } from "./today-context";
@@ -41,17 +41,9 @@ function NoticeOfKind({ kind }: { kind: GoalTodayNoticeKind | null }) {
 
   switch (kind) {
     case "exam":
-      return (
-        <Suspense>
-          <TodayExamMoment />
-        </Suspense>
-      );
+      return <TodayExamMoment />;
     case "examChoice":
-      return (
-        <Suspense>
-          <TodayExamChoice />
-        </Suspense>
-      );
+      return <TodayExamChoice />;
     case "focusTest":
       return <TodayFocusTest />;
     case "insight":
