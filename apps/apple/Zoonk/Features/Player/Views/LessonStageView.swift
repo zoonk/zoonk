@@ -683,10 +683,6 @@ struct LessonActionBar: View {
 }
 
 extension LessonStep {
-  var showsOwnResult: Bool {
-    kind == .challenge
-  }
-
   /// Main's `checksEachPair`: a board that checks each pair as it's made and sends itself with the
   /// last one.
   @MainActor
