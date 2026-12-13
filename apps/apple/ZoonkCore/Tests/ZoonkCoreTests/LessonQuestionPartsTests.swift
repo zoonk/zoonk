@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import Zoonk
+@testable import ZoonkCore
 
 final class LessonQuestionPartsTests: XCTestCase {
   func testATableAndTheLinesAroundItGoAboveTheLinesThatAsk() {

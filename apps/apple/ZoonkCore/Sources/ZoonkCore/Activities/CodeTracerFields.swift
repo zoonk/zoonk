@@ -4,31 +4,16 @@ public struct CodeTracerFields: Decodable, Sendable {
   public struct Value: Decodable, Sendable {
     public let name: String
     public let value: JSONValue
-
-    public init(name: String, value: JSONValue) {
-      self.name = name
-      self.value = value
-    }
   }
 
   public struct Step: Decodable, Sendable {
     public let line: Int
     public let values: [Value]
-
-    public init(line: Int, values: [Value]) {
-      self.line = line
-      self.values = values
-    }
   }
 
   public struct Option: Decodable, Sendable, Identifiable {
     public let id: String
     public let text: String
-
-    public init(id: String, text: String) {
-      self.id = id
-      self.text = text
-    }
   }
 
   public struct Pause: Decodable, Sendable {
@@ -36,13 +21,6 @@ public struct CodeTracerFields: Decodable, Sendable {
     public let question: String
     public let step: Int
     public let variable: String
-
-    public init(options: [Option], question: String, step: Int, variable: String) {
-      self.options = options
-      self.question = question
-      self.step = step
-      self.variable = variable
-    }
   }
 
   public let code: String
@@ -50,16 +28,6 @@ public struct CodeTracerFields: Decodable, Sendable {
   public let pauses: [Pause]
   public let trace: [Step]
   public let watch: [String]
-
-  public init(
-    code: String, language: String, pauses: [Pause], trace: [Step], watch: [String]
-  ) {
-    self.code = code
-    self.language = language
-    self.pauses = pauses
-    self.trace = trace
-    self.watch = watch
-  }
 
   /// Pause position to the option equal to the traced value, as core's `expected`.
   public var expectedPairs: [String: String] {

@@ -104,18 +104,23 @@ function dateStyleScopes(code: string) {
 const CORE_PURITY_RULES: { pattern: RegExp; reason: string }[] = [
   {
     pattern:
-      /\bimport\s+(?:SwiftUI|UIKit|Charts|WebKit|StoreKit|GoogleSignIn|OpenAPIRuntime|ZoonkAPI)\b/gu,
+      /\bimport\s+(?:AppKit|SwiftUI|UIKit|Charts|WebKit|StoreKit|GoogleSignIn|OpenAPIRuntime|ZoonkAPI)\b/gu,
     reason: "ZoonkCore must stay free of UI, platform SDK, and generated API dependencies",
   },
   {
-    pattern: /\bLocalizedStringResource\s*\(|\bString\s*\(\s*localized\s*:/gu,
+    pattern: /\bLocalizedStringResource\b|\bString\s*\(\s*localized\s*:/gu,
     reason: "String Catalog extraction scans only Zoonk; keep localized copy in Zoonk",
   },
   {
     pattern:
-      /\b(?:Locale|Calendar|TimeZone)\s*\.\s*(?:current|autoupdatingCurrent)\b|\bBundle\s*\.\s*main\b|\bUserDefaults\s*\.\s*standard\b/gu,
+      /\b(?:Locale|Calendar|TimeZone)\s*(?:\.\s*(?:current|autoupdatingCurrent)|=\s*\.\s*(?:current|autoupdatingCurrent))\b|\bBundle\s*\.\s*main\b|\bUserDefaults\s*(?:\.\s*standard|=\s*\.\s*standard)\b/gu,
     reason:
       "pass explicit locale, calendar, timeZone, or storage into ZoonkCore so tests stay host-independent",
+  },
+  {
+    pattern:
+      /\bURLSession\s*\.\s*shared\b|\bURL\s*\.\s*(?:cachesDirectory|documentsDirectory|applicationSupportDirectory|temporaryDirectory)\b/gu,
+    reason: "keep live network transport and host filesystem paths in Zoonk, not ZoonkCore",
   },
 ];
 

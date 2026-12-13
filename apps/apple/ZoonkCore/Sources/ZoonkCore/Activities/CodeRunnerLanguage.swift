@@ -8,7 +8,7 @@ public struct CodeRunnerLanguage: Equatable, Sendable {
   public let interpreter: DeviceInterpreter?
 
   @MainActor
-  public init(id: String, descriptor: CodeLanguageDescriptor?, catalog: CodeLanguages = .shared) {
+  public init(id: String, descriptor: CodeLanguageDescriptor?, catalog: CodeLanguages) {
     self.id = id
     name = descriptor?.name ?? catalog.language(named: id)?.name ?? id
     fileName = descriptor?.fileName

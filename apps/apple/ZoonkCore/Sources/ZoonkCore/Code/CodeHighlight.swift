@@ -28,8 +28,10 @@ public enum CodeHighlight {
   /// as `py`, or nil when it has none. A name the catalog doesn't know colors only what reads the
   /// same in most languages.
   @MainActor
-  public static func lines(of code: String, language: String?) -> [[Token]] {
-    lines(of: code, scanner: CodeLanguages.shared.scanner(named: language))
+  public static func lines(
+    of code: String, language: String?, languages: CodeLanguages
+  ) -> [[Token]] {
+    lines(of: code, scanner: languages.scanner(named: language))
   }
 
   public static func lines(of code: String, scanner: CodeScanner) -> [[Token]] {

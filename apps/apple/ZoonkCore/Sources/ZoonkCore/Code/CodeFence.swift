@@ -12,14 +12,6 @@ public struct CodeFence: Equatable, Sendable {
   /// The line after the closing fence; a fence that never closes runs to the text's end.
   public let end: Int
 
-  public init(code: String, language: String?, isClosed: Bool, start: Int, end: Int) {
-    self.code = code
-    self.language = language
-    self.isClosed = isClosed
-    self.start = start
-    self.end = end
-  }
-
   public static func read(_ lines: [String], at index: Int) -> CodeFence? {
     guard lines.indices.contains(index), let opening = lines[index].wholeMatch(of: openingFence)
     else {

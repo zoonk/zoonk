@@ -9,9 +9,6 @@ import Observation
 @MainActor
 @Observable
 public final class CodeLanguages {
-  public static let shared = CodeLanguages(
-    catalog: CodeLanguageCatalog.bundled.merging(CodeLanguageCatalogFile.saved()))
-
   private var byName: [String: Entry]
   @ObservationIgnored private var catalog: CodeLanguageCatalog
   @ObservationIgnored private var fetch: (@Sendable () async -> CodeLanguageCatalog?)?
@@ -104,28 +101,5 @@ extension CodeLanguageCatalog {
     let newIDs = Set(newer.languages.map(\.id))
     return CodeLanguageCatalog(
       languages: newer.languages + languages.filter { !newIDs.contains($0.id) })
-  }
-}
-
-/// The last catalog our servers sent, kept on the device so the next launch colors with it.
-public enum CodeLanguageCatalogFile {
-  public static func saved(at url: URL = defaultURL) -> CodeLanguageCatalog? {
-    guard let data = try? Data(contentsOf: url) else {
-      return nil
-    }
-
-    return try? JSONDecoder().decode(CodeLanguageCatalog.self, from: data)
-  }
-
-  public static func save(_ catalog: CodeLanguageCatalog, at url: URL = defaultURL) {
-    guard let data = try? JSONEncoder().encode(catalog) else {
-      return
-    }
-
-    try? data.write(to: url, options: .atomic)
-  }
-
-  public static var defaultURL: URL {
-    URL.cachesDirectory.appending(path: "code-languages.json")
   }
 }

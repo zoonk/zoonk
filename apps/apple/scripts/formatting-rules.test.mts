@@ -169,6 +169,7 @@ return String(format: "%02d:%02d", minutes / 60, minutes % 60)`;
 
 describe("ZoonkCore purity rules", () => {
   it.each([
+    "import AppKit",
     "import SwiftUI",
     "import UIKit",
     "import Charts",
@@ -176,12 +177,17 @@ describe("ZoonkCore purity rules", () => {
     "import StoreKit",
     "import ZoonkAPI",
     'LocalizedStringResource("Hello", table: "App")',
+    'let title: LocalizedStringResource = "Save"',
     'String(localized: "Hello", table: "App")',
     "let locale = Locale.current",
     "let tz = TimeZone.autoupdatingCurrent",
+    "func day(in zone: TimeZone = .current) {}",
     "let cal = Calendar.current",
     "let lang = Bundle.main.preferredLocalizations",
     "let defaults = UserDefaults.standard",
+    "let defaults: UserDefaults = .standard",
+    "URLSession.shared",
+    "URL.cachesDirectory",
   ])("rejects %s inside ZoonkCore/Sources", (source) => {
     expect(corePurityViolations(source, "ZoonkCore/Example.swift")).toStrictEqual([
       expect.objectContaining({ file: "ZoonkCore/Example.swift", line: 1 }),

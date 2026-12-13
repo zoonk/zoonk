@@ -33,28 +33,80 @@ func waitForTestCondition(
   _ condition: @MainActor () async throws -> Bool
 ) async throws -> Bool {
   let deadline = ContinuousClock.now + timeout
+  var yields = 0
   while try await !condition() {
     guard ContinuousClock.now < deadline else {
       XCTFail(message(), file: file, line: line)
       throw CoreWaitTimeout()
     }
-    try await Task.sleep(for: .milliseconds(20))
+    if yields < 8 {
+      yields += 1
+      await Task.yield()
+    } else {
+      try await Task.sleep(for: .milliseconds(1))
+    }
   }
   return true
 }
 
 final class TestContinuation<Value: Sendable>: Sendable {
-  private let stored = Mutex<Result<Value, any Error>?>(nil)
+  private struct State {
+    var result: Result<Value, any Error>?
+    var waiters: [CheckedContinuation<Result<Value, any Error>?, Never>] = []
+  }
 
-  nonisolated var result: Result<Value, any Error>? { stored.withLock { $0 } }
+  private let state = Mutex(State())
+
+  nonisolated var result: Result<Value, any Error>? { state.withLock { $0.result } }
 
   nonisolated func resume(returning value: Value) { resume(with: .success(value)) }
   nonisolated func resume(throwing error: any Error) { resume(with: .failure(error)) }
 
   nonisolated func resume(with result: Result<Value, any Error>) {
-    stored.withLock { stored in
-      guard case nil = stored else { preconditionFailure("Fixture resumed twice") }
-      stored = result
+    let waiters = state.withLock {
+      state -> [CheckedContinuation<Result<Value, any Error>?, Never>] in
+      guard state.result == nil else { preconditionFailure("Fixture resumed twice") }
+      state.result = result
+      let pending = state.waiters
+      state.waiters = []
+      return pending
+    }
+    for waiter in waiters {
+      waiter.resume(returning: result)
+    }
+  }
+
+  nonisolated func wait(timeout: Duration = .seconds(60)) async -> Result<Value, any Error>? {
+    if let result = state.withLock({ $0.result }) {
+      return result
+    }
+
+    let timeoutTask = Task {
+      try? await Task.sleep(for: timeout)
+      let waiters = self.state.withLock {
+        state -> [CheckedContinuation<Result<Value, any Error>?, Never>] in
+        guard state.result == nil else { return [] }
+        let pending = state.waiters
+        state.waiters = []
+        return pending
+      }
+      for waiter in waiters {
+        waiter.resume(returning: nil)
+      }
+    }
+    defer { timeoutTask.cancel() }
+
+    return await withCheckedContinuation { continuation in
+      let immediate = state.withLock { state -> Result<Value, any Error>? in
+        if let result = state.result {
+          return result
+        }
+        state.waiters.append(continuation)
+        return nil
+      }
+      if let immediate {
+        continuation.resume(returning: immediate)
+      }
     }
   }
 }
@@ -62,16 +114,42 @@ final class TestContinuation<Value: Sendable>: Sendable {
 @MainActor
 final class TestGate {
   private var isOpen = false
+  private var waiters: [CheckedContinuation<Bool, Never>] = []
 
-  func open() { isOpen = true }
+  func open() {
+    guard !isOpen else { return }
+    isOpen = true
+    let pending = waiters
+    waiters = []
+    for waiter in pending {
+      waiter.resume(returning: true)
+    }
+  }
 
   func wait(file: StaticString = #filePath, line: UInt = #line) async {
-    let opened = Task { @MainActor in
-      try await waitForTestCondition("The gate was never opened", file: file, line: line) {
-        self.isOpen
+    guard !isOpen else { return }
+
+    let timeoutTask = Task { @MainActor in
+      try? await Task.sleep(for: .seconds(10))
+      guard !self.isOpen else { return }
+      let pending = self.waiters
+      self.waiters = []
+      for waiter in pending {
+        waiter.resume(returning: false)
       }
     }
-    _ = try? await opened.value
+    defer { timeoutTask.cancel() }
+
+    let opened = await withCheckedContinuation { continuation in
+      if isOpen {
+        continuation.resume(returning: true)
+      } else {
+        waiters.append(continuation)
+      }
+    }
+    if !opened {
+      XCTFail("The gate was never opened", file: file, line: line)
+    }
   }
 }
 
@@ -86,13 +164,11 @@ func withTestContinuation<Value: Sendable>(
 ) async throws -> Value {
   let continuation = TestContinuation<Value>()
   register(continuation)
-  let response = Task { @MainActor in
-    try await waitForTestCondition(
-      "Fixture continuation was never resumed", timeout: .seconds(60), file: file, line: line
-    ) { continuation.result != nil }
+  guard let result = await continuation.wait(timeout: .seconds(60)) else {
+    XCTFail("Fixture continuation was never resumed", file: file, line: line)
+    throw CoreWaitTimeout()
   }
-  _ = try await response.value
-  return try XCTUnwrap(continuation.result, file: file, line: line).get()
+  return try result.get()
 }
 
 func withTestVoidContinuation(
