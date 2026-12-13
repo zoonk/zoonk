@@ -1,4 +1,5 @@
 import { LazyStartClient } from "@/app/[lang]/(app)/(onboarding)/start/lazy-start-client";
+import { DRAFT_PARAM } from "@/app/[lang]/(app)/(onboarding)/start/start-params";
 import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view";
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
@@ -100,7 +101,13 @@ async function loadFirstGoalView(draftId: string | null) {
   return { explanation, start };
 }
 
-async function TodayFirstGoal({ draftId }: { draftId: string | null }) {
+async function TodayFirstGoal({
+  draftId = null,
+  unfinished,
+}: {
+  draftId?: string | null;
+  unfinished?: React.ReactNode;
+}) {
   const t = await getExtracted();
   const { start, explanation } = await loadFirstGoalView(draftId);
   const { allowance, canAttach, draft, goalLimit, needsAccount } = start;
@@ -111,6 +118,7 @@ async function TodayFirstGoal({ draftId }: { draftId: string | null }) {
       canAttach={canAttach}
       defaultGoal=""
       embedded
+      entryNotice={unfinished}
       goalLimit={goalLimit}
       header={
         <>
@@ -160,11 +168,15 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
 }
 
 async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "searchParams">) {
-  const { goal } = await searchParams;
+  const query = await searchParams;
 
   // Read beside Today, which never waits for it.
   const unfinishedGoal = getUnfinishedOnboardingDraft();
-  const [result, reminderGoal] = await Promise.all([loadTodayScreen(), findReminderGoal(goal)]);
+
+  const [result, reminderGoal] = await Promise.all([
+    loadTodayScreen(),
+    findReminderGoal(query.goal),
+  ]);
 
   const reminder = reminderGoal && <LazyReminderGoalNotice goal={reminderGoal} />;
 
@@ -183,8 +195,10 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   );
 
   if (result.status === "noGoal") {
-    const draft = await unfinishedGoal;
-    return <TodayFirstGoal draftId={draft?.draftId ?? null} />;
+    // Reloading a goal sent from Today keeps its reading. Opening Today offers it instead.
+    const draft = query[DRAFT_PARAM] ? await unfinishedGoal : null;
+    const draftId = draft && draft.draftId === query[DRAFT_PARAM] ? draft.draftId : null;
+    return <TodayFirstGoal draftId={draftId} unfinished={unfinished} />;
   }
 
   // A cookie without a session behind it is a learner whose session ended, not someone new.
@@ -193,7 +207,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   }
 
   if (result.status === "unauthorized") {
-    return <TodayFirstGoal draftId={null} />;
+    return <TodayFirstGoal />;
   }
 
   if (result.status === "goalNotActive") {
