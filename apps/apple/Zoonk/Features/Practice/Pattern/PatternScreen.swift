@@ -354,26 +354,20 @@ private struct PatternRuleView: View {
   }
 }
 
-/// Where the learner slipped, with the changed words marked: the first case with its fix, the
-/// others as said.
 private struct PatternCases: View {
   let examples: [Components.Schemas.MistakePattern.ExamplesPayloadPayload]
 
   var body: some View {
-    if let first = examples.first {
-      let parts = ChangedWords.of(answer: first.answer, correct: first.correctAnswer)
-
+    if !examples.isEmpty {
       VStack(alignment: .leading, spacing: 16) {
-        VStack(alignment: .leading, spacing: 8) {
-          CorrectionLine(parts: parts.answer, isRight: false, label: youSaid)
-          CorrectionLine(parts: parts.correct, isRight: true, label: correctVersion)
-        }
+        ForEach(Array(examples.enumerated()), id: \.offset) { index, example in
+          if index > 0 { Divider() }
 
-        ForEach(Array(examples.dropFirst().enumerated()), id: \.offset) { _, example in
-          Divider()
-          CorrectionLine(
-            parts: ChangedWords.of(answer: example.answer, correct: example.correctAnswer).answer,
-            isRight: false, label: youSaid)
+          let parts = ChangedWords.of(answer: example.answer, correct: example.correctAnswer)
+          VStack(alignment: .leading, spacing: 8) {
+            CorrectionLine(parts: parts.answer, isRight: false, label: youSaid)
+            CorrectionLine(parts: parts.correct, isRight: true, label: correctVersion)
+          }
         }
       }
     }
@@ -394,7 +388,6 @@ private struct PatternCases: View {
   }
 }
 
-/// Main's `ContrastRows`: each form with what it goes with, and an example at the row's end.
 private struct PatternContrast: View {
   let contrast: [Components.Schemas.MistakePattern.ContrastPayloadPayload]
 
@@ -404,14 +397,21 @@ private struct PatternContrast: View {
         ForEach(Array(contrast.enumerated()), id: \.offset) { index, row in
           if index > 0 { Divider() }
 
-          HStack(alignment: .firstTextBaseline, spacing: 12) {
-            label(row.label)
-              .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text(row.example)
-              .foregroundStyle(.mutedForeground)
-              .multilineTextAlignment(.trailing)
+          let form = label(row.label)
+          let example = Text(row.example).foregroundStyle(.mutedForeground)
+          ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+              form
+              Spacer(minLength: 12)
+              example
+            }
+            VStack(alignment: .leading, spacing: 4) {
+              form
+              example
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
           }
+          .accessibilityElement(children: .combine)
           .typeStyle(.note)
           .padding(.vertical, 10)
         }
