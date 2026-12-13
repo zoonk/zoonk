@@ -4895,6 +4895,7 @@ msgid "Rename goal"
 msgstr "Renommer l’objectif"
 
 #: src/journey/goal-actions.tsx
+#: src/shell/make-room-sheet.tsx
 msgctxt "qO0E3a"
 msgid "Pause goal"
 msgstr "Mettre l’objectif en pause"
@@ -9220,6 +9221,7 @@ msgstr "Par exemple : <example></example>"
 
 #: src/onboarding/entry/goal-limit-notice.tsx
 #: src/onboarding/steps/plan-wait.tsx
+#: src/shell/make-room-sheet.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Voir le plan"

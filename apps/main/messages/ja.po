@@ -2413,11 +2413,6 @@ msgid "What's in it"
 msgstr "学習計画の内容"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "TRZ5tN"
-msgid "{held} of {total}"
-msgstr "{held}/{total}"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"
 msgid "This plan"
 msgstr "この学習計画"
@@ -2430,6 +2425,7 @@ msgid "Subscribe"
 msgstr "登録する"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+#: src/components/learn/use-goal-slots.ts
 msgctxt "2JMqAA"
 msgid "Make room"
 msgstr "空きを作る"
@@ -4840,6 +4836,11 @@ msgstr "ありがとうございます。資料の内容を確認しています
 msgctxt "p4N05H"
 msgid "Upload"
 msgstr "アップロード"
+
+#: src/components/learn/use-goal-slots.ts
+msgctxt "TRZ5tN"
+msgid "{held} of {total}"
+msgstr "{held}/{total}"
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/feature-tree.tsx

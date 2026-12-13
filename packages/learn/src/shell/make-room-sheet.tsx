@@ -98,6 +98,7 @@ export function MakeRoomSheet({
   }
 
   const goal = state.waiting.displayName;
+  const needsPlan = overLimit && room.action === "swap";
 
   return (
     <Drawer onOpenChange={(open) => !isStarting && room.setOpen(open)} open={state.open}>
@@ -121,7 +122,7 @@ export function MakeRoomSheet({
         </SheetHeader>
 
         <DrawerContent className="flex flex-col gap-4 pt-2">
-          {overLimit ? (
+          {needsPlan ? (
             <LearnLink
               className={buttonVariants({ className: "sm:self-start", size: "lg" })}
               href={routes.journey}
@@ -150,7 +151,7 @@ export function MakeRoomSheet({
           )}
 
           <div className="flex flex-col gap-2">
-            {!overLimit && (
+            {!needsPlan && (
               <p className="text-muted-foreground text-sm">
                 {t({
                   description:

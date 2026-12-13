@@ -2413,11 +2413,6 @@ msgid "What's in it"
 msgstr "What's in it"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-msgctxt "TRZ5tN"
-msgid "{held} of {total}"
-msgstr "{held} of {total}"
-
-#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"
 msgid "This plan"
 msgstr "This plan"
@@ -2430,6 +2425,7 @@ msgid "Subscribe"
 msgstr "Subscribe"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+#: src/components/learn/use-goal-slots.ts
 msgctxt "2JMqAA"
 msgid "Make room"
 msgstr "Make room"
@@ -4840,6 +4836,11 @@ msgstr "Thanks. We're reading it now, and your plan will update in a few minutes
 msgctxt "p4N05H"
 msgid "Upload"
 msgstr "Upload"
+
+#: src/components/learn/use-goal-slots.ts
+msgctxt "TRZ5tN"
+msgid "{held} of {total}"
+msgstr "{held} of {total}"
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/feature-tree.tsx

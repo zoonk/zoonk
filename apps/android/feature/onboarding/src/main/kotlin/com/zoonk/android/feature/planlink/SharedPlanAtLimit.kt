@@ -41,6 +41,8 @@ import java.util.UUID
  */
 internal class PlanLinkRoom(
     val held: HeldGoals,
+    val refreshing: Boolean = false,
+    val onRetry: (() -> Unit)? = null,
     val pause: suspend (UUID) -> Boolean,
 )
 

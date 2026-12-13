@@ -202,7 +202,7 @@ export function GoalSwitcher({
   const followed = goals.filter((goal) => goal.kind !== "explain");
   const explanations = goals.filter((goal) => goal.kind === "explain");
   const [selectedId, setSelectedId] = useOptimistic(activeGoalId);
-  const room = useMakeRoom({ isStarting: isPending, onStartWaiting, startTransition });
+  const room = useMakeRoom("swap", { isStarting: isPending, onStartWaiting, startTransition });
   const MakeRoomSheet = makeRoomSheet.useModule({ enabled: room.state !== null })?.MakeRoomSheet;
   const selected = followed.find((goal) => goal.id === selectedId);
   const hasGoalOptions = followed.length > 0 || waitingGoals.length > 0;

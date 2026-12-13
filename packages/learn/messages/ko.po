@@ -4895,6 +4895,7 @@ msgid "Rename goal"
 msgstr "목표 이름 바꾸기"
 
 #: src/journey/goal-actions.tsx
+#: src/shell/make-room-sheet.tsx
 msgctxt "qO0E3a"
 msgid "Pause goal"
 msgstr "목표 일시 중지"
@@ -9220,6 +9221,7 @@ msgstr "예: <example></example>"
 
 #: src/onboarding/entry/goal-limit-notice.tsx
 #: src/onboarding/steps/plan-wait.tsx
+#: src/shell/make-room-sheet.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "계획 보기"

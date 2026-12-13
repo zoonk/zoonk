@@ -28,31 +28,39 @@ struct MakeRoomSheet: View {
 
   /// The goal there's no room for.
   let displayName: String
-  let start: (String) async throws -> Void
+  let pausesSeparately: Bool
+  let pauseGoal: (String) async throws -> Void
 
   var body: some View {
     NavigationStack {
       Group {
-        switch settings.allowance.freshState {
-        case .loaded(let allowance):
+        switch (settings.allowance.freshState, learner.summary.freshState) {
+        case (.loaded(let allowance), .loaded(let summary)):
           let slots = allowance.activeGoals
           ZoonkList {
             if let limit = slots.limit, slots.used > limit {
               overLimit(used: slots.used, limit: limit)
-            } else if slots.isReached {
-              pauseSections
+            }
+
+            if slots.isReached, pausesSeparately || slots.used == slots.limit {
+              pauseSections(goals: summary.activeFollowedGoals, needsOne: slots.used == slots.limit)
             }
           }
-        case .failed:
+        case (.failed, _), (_, .failed):
           PageLoadFailure {
             Text(
               "Your goals didn't load. Try again", tableName: "Navigation",
               comment:
                 "Spoken label of the toolbar button shown when the learner's goals didn't load")
           } retry: {
-            await settings.allowance.refresh()
+            if case .failed = settings.allowance.freshState {
+              await settings.allowance.refresh()
+            }
+            if case .failed = learner.summary.freshState {
+              await learner.summary.refresh()
+            }
           }
-        case .idle, .loading, .empty:
+        default:
           ProgressView()
         }
       }
@@ -65,11 +73,9 @@ struct MakeRoomSheet: View {
       .toolbarTitleDisplayMode(.inline)
       .sheetClose(isDisabled: pausingGoalID != nil) { dismiss() }
     }
-    .loads(settings.allowance, refreshable: false)
-    .onChange(of: settings.allowance.freshValue, initial: true) {
-      if settings.allowance.freshValue?.activeGoals.isReached == false, pausingGoalID == nil {
-        dismiss()
-      }
+    .loads(settings.allowance, learner.summary, refreshable: false)
+    .onChange(of: hasRoom, initial: true) {
+      if hasRoom { dismiss() }
     }
     .presentationDetents([.medium, .large])
     .interactiveDismissDisabled(pausingGoalID != nil)
@@ -77,6 +83,10 @@ struct MakeRoomSheet: View {
       request.leave()
       pausingGoalID = nil
     }
+  }
+
+  private var hasRoom: Bool {
+    pausingGoalID == nil && settings.allowance.freshValue?.activeGoals.isReached == false
   }
 
   private func overLimit(used: Int, limit: Int) -> some View {
@@ -94,34 +104,38 @@ struct MakeRoomSheet: View {
         Text("Pause goal", tableName: "Plan")
       }
 
-      SubscribeGate(title: nil) {
-        Button {
-          router.sheet = nil
-          router.showRoot(of: .plan)
-        } label: {
-          Text(
-            "See plan", tableName: "Onboarding",
-            comment: "Opens the Plan, whose menu pauses a goal and keeps its progress")
+      if !pausesSeparately {
+        SubscribeGate(title: nil) {
+          Button {
+            router.sheet = nil
+            router.showRoot(of: .plan)
+          } label: {
+            Text(
+              "See plan", tableName: "Onboarding",
+              comment: "Opens the Plan, whose menu pauses a goal and keeps its progress")
+          }
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
         }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
       }
     }
   }
 
   @ViewBuilder
-  private var pauseSections: some View {
+  private func pauseSections(goals: [LearnerGoal], needsOne: Bool) -> some View {
     Section {
-      Text(
-        "That's as many goals as you can study at once. Pause one to start this one.",
-        tableName: "Navigation",
-        comment:
-          "In the sheet that makes room for a goal waiting to start, above the learner's goals"
-      )
-      .foregroundStyle(.mutedForeground)
-      .listRowSeparator(.hidden)
+      if needsOne {
+        Text(
+          "That's as many goals as you can study at once. Pause one to start this one.",
+          tableName: "Navigation",
+          comment:
+            "In the sheet that makes room for a goal waiting to start, above the learner's goals"
+        )
+        .foregroundStyle(.mutedForeground)
+        .listRowSeparator(.hidden)
+      }
 
-      ForEach(learner.summary.value?.activeFollowedGoals ?? []) { goal in
+      ForEach(goals) { goal in
         row(goal)
       }
     } footer: {
@@ -184,13 +198,13 @@ struct MakeRoomSheet: View {
     }
 
     pausingGoalID = goal.id
-    request.run { [start] in
+    request.run { [pauseGoal] in
       var outcome: Bool = false
 
       defer { if !Task.isCancelled { pausingGoalID = nil } }
 
       do {
-        try await start(goal.id)
+        try await pauseGoal(goal.id)
       } catch is CancellationError {
       } catch {
         outcome = true
@@ -210,7 +224,7 @@ struct WaitingGoalRoomSheet: View {
   let waitingGoal: LearnerWaitingGoal
 
   var body: some View {
-    MakeRoomSheet(displayName: waitingGoal.displayName) { pausing in
+    MakeRoomSheet(displayName: waitingGoal.displayName, pausesSeparately: false) { pausing in
       let goalID = try await onboarding.startWaitingGoal(waitingGoal, pausing: pausing)
       try Task.checkCancellation()
       router.sheet = nil
@@ -220,19 +234,15 @@ struct WaitingGoalRoomSheet: View {
 }
 
 struct SharedPlanRoomSheet: View {
-  @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
 
   let displayName: String
 
   var body: some View {
-    MakeRoomSheet(displayName: displayName) { pausing in
+    MakeRoomSheet(displayName: displayName, pausesSeparately: true) { pausing in
       guard case .done(.saved) = await plans.setStatus(.paused, goalId: pausing) else {
         throw MakeRoomFailure()
       }
-
-      try Task.checkCancellation()
-      router.sheet = nil
     }
   }
 }

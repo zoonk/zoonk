@@ -82,7 +82,25 @@ private fun planLinkRoom(app: AppContainer): PlanLinkRoom? {
     val allowance = caps.value ?: return null
     if (allowance.goalStartLimit() != GoalLimitReason.ActiveGoals) return null
     val held = allowance.heldGoals(summary.value?.goals ?: return null) ?: return null
-    return PlanLinkRoom(held) { app.plans.setStatus(it, LearnerSummaryGoal.Status.PAUSED) is MutationResult.Done }
+    val allowanceRead by app.subscriptions.allowance.freshState
+        .collectAsStateWithLifecycle()
+    val summaryRead by app.learnerSummary.summary.freshState
+        .collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val retry: (() -> Unit)? =
+        if (allowanceRead is LoadState.Failed || summaryRead is LoadState.Failed) {
+            {
+                if (allowanceRead is LoadState.Failed) scope.launch { app.subscriptions.allowance.refresh() }
+                if (summaryRead is LoadState.Failed) scope.launch { app.learnerSummary.summary.refresh() }
+            }
+        } else {
+            null
+        }
+    return PlanLinkRoom(
+        held,
+        refreshing = allowanceRead !is LoadState.Loaded || summaryRead !is LoadState.Loaded,
+        onRetry = retry,
+    ) { app.plans.setStatus(it, LearnerSummaryGoal.Status.PAUSED) is MutationResult.Done }
 }
 
 /** Shows only the plan's subject and shape; its owner is sent to their own Plan. */
@@ -102,6 +120,7 @@ internal fun PlanLinkScreen(
     val link = (state as? LoadState.Loaded)?.value
     val scope = rememberCoroutineScope()
 
+    if (room == null && vm.roomOpen) LaunchedEffect(vm.pausing) { vm.closeRoom() }
     LaunchedEffect(link?.owner) { if (link?.owner != null) navigator.showRoot(AppTab.Plan) }
 
     PageScaffold(
@@ -156,19 +175,28 @@ internal fun PlanLinkScreen(
                             GoalSlots(room.held, shown.value.title())
                             if (vm.roomOpen) {
                                 MakeRoomSheet(onDismiss = vm::closeRoom) {
-                                    MakeRoomContent(
-                                        waitingName = shown.value.title(),
-                                        held = room.held,
-                                        pausing = vm.pausing,
-                                        failed = vm.pauseFailed,
-                                        onPause = { vm.makeRoom(it, room.pause) },
-                                        onOpenPlan = {
-                                            vm.closeRoom()
-                                            navigator.showRoot(AppTab.Plan)
-                                        },
-                                        onSubscribe = { navigator.open(AppRoute.Subscription) },
-                                        onDismiss = vm::closeRoom,
-                                    )
+                                    when {
+                                        room.onRetry != null -> {
+                                            LoadFailedMessage(onRetry = room.onRetry, inBar = false)
+                                        }
+
+                                        room.refreshing -> {
+                                            PageLoading()
+                                        }
+
+                                        else -> {
+                                            MakeRoomContent(
+                                                waitingName = shown.value.title(),
+                                                held = room.held,
+                                                pausing = vm.pausing,
+                                                failed = vm.pauseFailed,
+                                                onPause = { vm.makeRoom(it, room.pause) },
+                                                onOpenPlan = null,
+                                                onSubscribe = { navigator.open(AppRoute.Subscription) },
+                                                onDismiss = vm::closeRoom,
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         } else if (signedIn) {

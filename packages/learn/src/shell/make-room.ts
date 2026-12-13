@@ -14,15 +14,18 @@ type MakeRoomState = {
 };
 
 /** The switcher's transition runs the start, so the page under the sheet dims as for a goal switch. */
-export function useMakeRoom({
-  isStarting,
-  onStartWaiting,
-  startTransition,
-}: {
-  isStarting: boolean;
-  onStartWaiting: (start: WaitingStart) => Promise<boolean>;
-  startTransition: TransitionStartFunction;
-}) {
+export function useMakeRoom(
+  action: "pause" | "swap",
+  {
+    isStarting,
+    onStartWaiting,
+    startTransition,
+  }: {
+    isStarting: boolean;
+    onStartWaiting: (start: WaitingStart) => Promise<boolean>;
+    startTransition: TransitionStartFunction;
+  },
+) {
   const [state, setState] = useState<MakeRoomState | null>(null);
 
   const pause = (pauseGoalId: string) => {
@@ -34,15 +37,16 @@ export function useMakeRoom({
     setState({ failed: false, open: true, pausingId: pauseGoalId, waiting });
 
     startTransition(async () => {
-      const { data: started } = await safeAsync(() =>
+      const { data: saved } = await safeAsync(() =>
         onStartWaiting({ pauseGoalId, waitingGoalId: waiting.id }),
       );
 
-      setState({ failed: !started, open: !started, pausingId: pauseGoalId, waiting });
+      setState({ failed: !saved, open: !saved || action === "pause", pausingId: null, waiting });
     });
   };
 
   return {
+    action,
     open: (waiting: WaitingGoal) =>
       setState({ failed: false, open: true, pausingId: null, waiting }),
     pause,

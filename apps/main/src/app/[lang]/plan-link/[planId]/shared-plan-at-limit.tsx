@@ -99,7 +99,7 @@ export function SharedPlanAtLimit({
   const { count, overLimit } = slots(goals.length, limit);
   const [isPending, startTransition] = useTransition();
 
-  const room = useMakeRoom({
+  const room = useMakeRoom("pause", {
     isStarting: isPending,
     onStartWaiting: usePauseToMakeRoom(),
     startTransition,

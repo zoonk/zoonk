@@ -17,9 +17,11 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.onboarding.AT_THE_LIMIT
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.activeGoals
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -71,7 +73,10 @@ class GoalSwitcherWindowTest {
                  "input":{"dailyMinutes":15,"goals":[{"kind":"exam","language":"en","prompt":"pass the bar exam","title":"Bar exam"}]}}
                 """.trimIndent(),
             )
-        app.learnerSummary.summary.replace(learnerSummary().copy(waitingGoals = listOf(waiting)))
+        app.learnerSummary.summary.replace(learnerSummary().copy(goals = activeGoals(), waitingGoals = listOf(waiting)))
+        val allowance = app.subscriptions.allowance
+        allowance.replace(AT_THE_LIMIT)
+        allowance.invalidate()
         GoalSwitcherWindow.app = app
         GoalSwitcherWindow.model = GoalSwitcherViewModel(app, store)
         val scenario = ActivityScenario.launch(GoalSwitcherTestActivity::class.java)
@@ -79,7 +84,10 @@ class GoalSwitcherWindowTest {
             scenario.onActivity { it.compose() }
             rule.onNodeWithContentDescription(appString(R.string.goal_switcher_current_goal, "Learn Python")).performClick()
             rule.onNodeWithText("Bar exam").performClick()
-            rule.onNodeWithContentDescription(appString(R.string.goal_switcher_pause_goal, "Learn Python")).performClick()
+            val pause = rule.onNodeWithContentDescription(appString(R.string.goal_switcher_pause_goal, "Learn Python"))
+            pause.assertDoesNotExist()
+            rule.runOnIdle { allowance.replace(AT_THE_LIMIT) }
+            pause.performClick()
             rule.waitForIdle()
 
             assertEquals(learnerSummary().goals.first().id, GoalSwitcherWindow.model.pausing)

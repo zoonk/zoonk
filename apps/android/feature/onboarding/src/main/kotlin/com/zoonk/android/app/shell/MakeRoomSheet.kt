@@ -86,7 +86,7 @@ internal fun MakeRoomContent(
     pausing: UUID?,
     failed: Boolean,
     onPause: (UUID) -> Unit,
-    onOpenPlan: () -> Unit,
+    onOpenPlan: (() -> Unit)?,
     onSubscribe: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -117,7 +117,7 @@ internal fun MakeRoomContent(
             }
         }
 
-        if (!held.onePauseMakesRoom) {
+        if (!held.onePauseMakesRoom && onOpenPlan != null) {
             Column(Modifier.padding(horizontal = LIST_ITEM_INSET).padding(top = 16.dp)) {
                 AtLimitBar(onSubscribe, onOpenPlan, action = stringResource(R.string.onboarding_go_to_plan))
             }
