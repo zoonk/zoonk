@@ -17,6 +17,13 @@ export function toLevelAnswer(
   return choice === QUICK_TEST ? { level: null, requestPlacement: true } : { level: choice };
 }
 
+export function toLevelChoice(answer: {
+  level: OnboardingOwnLevel | null;
+  requestPlacement?: true;
+}): LevelChoice | null {
+  return answer.requestPlacement ? QUICK_TEST : answer.level;
+}
+
 export function readLevelChoice(details: Record<string, unknown>): LevelChoice | null {
   const own = readOwnLevel(details);
 

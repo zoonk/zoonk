@@ -304,6 +304,7 @@ export function StepsFlow({
           ) : (
             <OnboardingStepScreen
               actions={actions}
+              given={state.queue.given}
               initialTest={state.view === onboarding ? initialTest : null}
               onAnswer={answer}
               onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}

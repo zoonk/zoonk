@@ -11,9 +11,14 @@ import { TextField } from "./text-field";
 
 type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean; subject: string };
 
-export function PurposeStep({ onAnswer, pending, subject }: StepProps) {
+export function PurposeStep({
+  initialPurpose,
+  onAnswer,
+  pending,
+  subject,
+}: StepProps & { initialPurpose: OnboardingPurpose | null }) {
   const t = useExtracted();
-  const [purpose, setPurpose] = useState<OnboardingPurpose | null>(null);
+  const [purpose, setPurpose] = useState(initialPurpose);
 
   const choices: Choice<OnboardingPurpose>[] = [
     {
@@ -123,13 +128,14 @@ function useExamTargetCopy(question: ExamTarget) {
 }
 
 export function TextStep({
+  initialValue,
   onAnswer,
   pending,
   question,
   subject,
-}: StepProps & { question: ExamTarget }) {
+}: StepProps & { initialValue: string; question: ExamTarget }) {
   const copy = useExamTargetCopy(question);
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initialValue);
 
   return (
     <StepForm
@@ -151,12 +157,13 @@ export function TextStep({
 }
 
 export function FollowUpsStep({
+  initialAnswers,
   onAnswer,
   pending,
   questions,
-}: Omit<StepProps, "subject"> & { questions: string[] }) {
+}: Omit<StepProps, "subject"> & { initialAnswers: string[]; questions: string[] }) {
   const t = useExtracted();
-  const [answers, setAnswers] = useState<string[]>(questions.map(() => ""));
+  const [answers, setAnswers] = useState(initialAnswers);
 
   return (
     <StepForm

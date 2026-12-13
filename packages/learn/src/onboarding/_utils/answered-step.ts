@@ -12,6 +12,8 @@ export type AnswerQueue = {
   failed: boolean;
   /** Saves that failed in a row, so a retry that fails again reads differently. */
   failures: number;
+  /** The latest answer to each question this visit, saved or not: a screen Back reopens shows it. */
+  given: OnboardingAnswer[];
   nextId: number;
   /** Back on its question, holding the answers after it. */
   refused: QueuedAnswer | null;
@@ -33,6 +35,7 @@ export const EMPTY_QUEUE: AnswerQueue = {
   answers: [],
   failed: false,
   failures: 0,
+  given: [],
   nextId: 1,
   refused: null,
   sending: null,
@@ -75,14 +78,26 @@ export function getStepsAhead(state: Pick<FlowState, "queue" | "view">): PathOnb
   return state.view.steps.filter((step) => !isCovered({ answers: state.queue.answers, step }));
 }
 
-export function getShownCountry({ queue, view }: Pick<FlowState, "queue" | "view">) {
-  const latest = queue.answers.findLast(({ step }) => step === "contentCountry")?.input;
+export function findGivenAnswer<Question extends OnboardingAnswer["question"]>(
+  given: readonly OnboardingAnswer[],
+  question: Question,
+): Extract<OnboardingAnswer, { question: Question }> | null {
+  return (
+    given.find(
+      (answer): answer is Extract<OnboardingAnswer, { question: Question }> =>
+        answer.question === question,
+    ) ?? null
+  );
+}
 
-  if (latest?.question !== "contentCountry") {
+export function getShownCountry({ queue, view }: Pick<FlowState, "queue" | "view">) {
+  const given = findGivenAnswer(queue.given, "contentCountry");
+
+  if (!given) {
     return view.contentCountry;
   }
 
-  const code = latest.country;
+  const code = given.country;
   const name = code && new Intl.DisplayNames([view.goal.language], { type: "region" }).of(code);
   return { ...view.contentCountry, picked: code && name ? { code, name } : null };
 }
@@ -131,6 +146,7 @@ function enqueue({
       ...queue,
       answers,
       failed: false,
+      given: [...queue.given.filter((given) => given.question !== input.question), input],
       nextId: id + 1,
       refused: answersRefused ? null : queue.refused,
     },

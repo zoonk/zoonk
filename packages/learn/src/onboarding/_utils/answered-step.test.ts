@@ -8,6 +8,7 @@ import {
   answerStep,
   failAnswer,
   findAnswerToSend,
+  findGivenAnswer,
   getShownCountry,
   getStepsAhead,
   goBack,
@@ -286,6 +287,19 @@ describe("going back", () => {
       level,
       { level: "advanced", question: "level" },
     ]);
+  });
+
+  it("reopens a saved question on the learner's latest answer, until setup moves to another goal", () => {
+    const purpose = { purpose: "overview", question: "purpose" } as const;
+    const waiting = answer(start(["purpose", "level"]), purpose, true);
+    const onLevel = saveNext(waiting, ["level"]);
+
+    expect(onLevel.current).toBe("level");
+    expect(findGivenAnswer(goBack(onLevel).queue.given, "purpose")).toStrictEqual(purpose);
+
+    const moved = saveNext(answer(onLevel, level), ["level"], "other-goal");
+
+    expect(moved.queue.given).toStrictEqual([]);
   });
 });
 
