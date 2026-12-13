@@ -1057,6 +1057,8 @@ private struct SpeakingMockSection: View {
         } icon: {
           Image(systemName: "phone.down")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .noticeCard()
       } else if start.isWriting {
         WritingWait(
           title: Text(

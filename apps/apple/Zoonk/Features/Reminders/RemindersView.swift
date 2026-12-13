@@ -52,6 +52,8 @@ struct RemindersView: View {
               Image(systemName: "moon.zzz")
             }
             .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .noticeCard()
           }
         }
       }

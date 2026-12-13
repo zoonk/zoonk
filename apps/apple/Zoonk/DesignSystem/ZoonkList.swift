@@ -33,6 +33,10 @@ struct ZoonkList<Content: View>: View {
     // large text sizes; the hard edge keeps them out.
     .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
     .listStyle(.plain)
+    .contentMargins(.top, isInSheet ? 0 : nil, for: .scrollContent)
+    .transformEnvironment(\.defaultMinListHeaderHeight) { height in
+      if isInSheet { height = 0 }
+    }
     .environment(\.defaultMinListRowHeight, 44)
     .pageColumn()
     .headsPage()
@@ -49,6 +53,8 @@ struct ZoonkList<Content: View>: View {
       ForEach(sections: content) { section in
         Section {
           ForEach(subviews: section.content) { row in
+            let followsTitle =
+              isInSheet && !section.header.isEmpty && row.id == section.content.first?.id
             row
               .background {
                 #if DEBUG
@@ -58,6 +64,7 @@ struct ZoonkList<Content: View>: View {
                 #endif
               }
               .frame(maxWidth: .infinity, alignment: .leading)
+              .listRowInsets(followsTitle ? .top : [], 4)
               .listRowInsets(.vertical, 12)
               .listRowInsets(.horizontal, margin)
               // The list's surface is the row's, so no row bands cross a sheet.

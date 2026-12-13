@@ -486,8 +486,7 @@ private struct PlanRebuildNotice: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .padding(16)
-      .panel()
+      .noticeCard()
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }

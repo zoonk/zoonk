@@ -723,10 +723,11 @@
 
   /*
    * An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves.
-   * A lesson or task fills the window and scrolls inside itself, so it keeps the whole width, also
-   * when it opens over a page (`data-task-layer`).
+   * A task that scrolls inside the window keeps the full width. When its sidebar folds back into
+   * a scrolling page, keep room for the scrollbar that the extra rows can bring.
    */
-  :root:has([data-slot="learn-shell"]):not(:has([data-task-layer])) {
+  :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])),
+  :root:has([data-slot="task-frame"][data-aside]:not([data-fit])) {
     scrollbar-gutter: stable;
   }
 

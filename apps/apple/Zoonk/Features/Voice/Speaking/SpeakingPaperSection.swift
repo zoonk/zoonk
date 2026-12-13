@@ -156,8 +156,7 @@ struct SpeakingPaperSection: View {
       }
       .accessibilityElement(children: .combine)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(16)
-      .panel()
+      .noticeCard()
       .layoutBlock(.card)
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
