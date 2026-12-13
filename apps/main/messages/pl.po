@@ -2180,11 +2180,6 @@ msgctxt "deviceLogin.K3qArd"
 msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
 msgstr "Może uruchamiać poprawki, które dana wersja wprowadza do planów i postępów osób uczących się. Każda poprawka jest rejestrowana jako wykonana przez ciebie."
 
-#: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.z06lTS"
-msgid "It can't change course content by itself."
-msgstr "Nie może samodzielnie zmieniać treści kursu."
-
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.hTEHLL"

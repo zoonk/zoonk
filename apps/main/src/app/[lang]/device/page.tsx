@@ -21,20 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Log in to the Zoonk CLI") };
 }
 
-/** The terminal that asked, an arrow, the account it asks for: the code in both is what to match. */
-function LoginDiagram({ account, code }: { account: React.ReactNode; code?: string }) {
-  return (
-    <div aria-hidden="true" className="flex items-center gap-4">
-      <div className="bg-foreground text-background flex min-h-16 flex-col justify-center rounded-xl px-4 py-2.5 font-mono text-xs leading-relaxed">
-        <span>{`$ ${LOGIN_COMMAND}`}</span>
-        {code && <span className="opacity-60">{code}</span>}
-      </div>
-      <ArrowRightIcon className="text-muted-foreground size-5 shrink-0" />
-      <span className="size-16 shrink-0">{account}</span>
-    </div>
-  );
-}
-
 async function LoginHeader({
   account,
   code,
@@ -47,12 +33,27 @@ async function LoginHeader({
   const t = await getExtracted();
 
   return (
-    <header className="flex flex-col items-center gap-5 text-center">
-      <LoginDiagram account={account} code={code} />
-      <div className="flex flex-col gap-2">
-        <h1 className="text-title">{t("Log in to the Zoonk CLI")}</h1>
-        {email}
+    <header className="@container flex flex-col items-center gap-5">
+      <div className="flex max-w-full items-center gap-3 @max-xs:flex-col">
+        <div
+          aria-hidden="true"
+          className="bg-foreground text-background flex min-h-16 max-w-full min-w-0 flex-col justify-center rounded-xl px-3 py-2.5 font-mono text-xs leading-relaxed wrap-anywhere"
+        >
+          <span>{`$ ${LOGIN_COMMAND}`}</span>
+          {code && <span className="opacity-60">{code}</span>}
+        </div>
+        <ArrowRightIcon
+          aria-hidden="true"
+          className="text-muted-foreground size-5 shrink-0 @max-xs:rotate-90"
+        />
+        <div className="flex max-w-full min-w-0 flex-col items-center gap-1 text-sm">
+          <span aria-hidden="true" className="size-12 shrink-0">
+            {account}
+          </span>
+          {email}
+        </div>
       </div>
+      <h1 className="text-title">{t("Log in to the Zoonk CLI")}</h1>
     </header>
   );
 }
@@ -62,7 +63,7 @@ function CliLoginSkeleton() {
     <>
       <LoginHeader
         account={<Skeleton className="size-full rounded-full" />}
-        email={<Skeleton className="mx-auto h-5 w-56 max-w-full" />}
+        email={<Skeleton className="h-5 w-32 max-w-full" />}
       />
       <Skeleton className="mx-auto h-16 w-72 max-w-full rounded-xl" />
       <div className="flex flex-col gap-4">
@@ -105,7 +106,7 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
       <>
         <LoginHeader
           account={
-            <UserRoundIcon className="bg-muted text-muted-foreground size-full rounded-full p-4" />
+            <UserRoundIcon className="bg-muted text-muted-foreground size-full rounded-full p-3" />
           }
           code={userCode}
         />
@@ -141,7 +142,7 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
 /** Where `pnpm zoonk login` sends staff to approve the login it started; the provider names this page. */
 export default function CliLoginPage({ searchParams }: Props) {
   return (
-    <ColumnScreen className="gap-8">
+    <ColumnScreen className="gap-8 [--page-gutter:16px]">
       <Suspense fallback={<CliLoginSkeleton />}>
         <CliLoginBody searchParams={searchParams} />
       </Suspense>
