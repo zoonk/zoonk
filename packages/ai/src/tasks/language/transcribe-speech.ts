@@ -135,11 +135,15 @@ export async function transcribeSpeech({
     task: "transcribe-speech",
   });
 
-  const result = await transcribe({
-    audio,
-    model: zoonkGateway.transcriptionModel(model),
-    providerOptions: getProviderOptions(language),
-  });
+  const result = await run.attempt(
+    () =>
+      transcribe({
+        audio,
+        model: zoonkGateway.transcriptionModel(model),
+        providerOptions: getProviderOptions(language),
+      }),
+    model,
+  );
 
   const provenance = await run.finish((details) =>
     buildTranscriptionProvenance({ details, requestedModel: model, result }),

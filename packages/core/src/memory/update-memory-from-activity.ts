@@ -126,7 +126,8 @@ async function rememberInOrder({
 export async function proposeMemoryUpdate(
   request: MemoryUpdateRequest,
 ): Promise<ProposedMemoryUpdate | null> {
-  const { goalId, timeZone, userId } = request;
+  const { source, timeZone, userId } = request;
+  const goalId = source.kind === "onboarding" ? source.goalId : request.goalId;
 
   const [enabled, extraction] = await Promise.all([
     isMemoryEnabled(userId),
@@ -153,6 +154,7 @@ export async function proposeMemoryUpdate(
   return {
     candidates: toMemoryCandidates({ facts, today }),
     context: {
+      goalId: goalId ?? undefined,
       language: extraction.language,
       provenance: toProvenanceData(provenance),
       source: extraction.source,

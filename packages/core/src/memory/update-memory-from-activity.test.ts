@@ -147,6 +147,7 @@ describe(updateMemoryFromActivity, () => {
     });
 
     expect(gateMemoryFact).toHaveBeenCalledWith({
+      analytics: { contentScope: "personal", distinctId: user.id },
       candidate: expect.objectContaining({
         evidence: "I want to study Law",
         statement: "Wants Law",
@@ -196,6 +197,7 @@ describe(updateMemoryFromActivity, () => {
     });
 
     expect(reconcileMemoryFact).toHaveBeenCalledWith({
+      analytics: { contentScope: "personal", distinctId: user.id },
       existing: [expect.objectContaining({ id: medicine.id })],
       fact: expect.objectContaining({ intent: "remember", statement: "Wants Law" }),
     });
@@ -503,7 +505,14 @@ describe("memory as follow-up steps", () => {
       throw new Error("Onboarding proposed no facts");
     }
 
-    await expect(gateMemoryCandidate(candidate)).resolves.toStrictEqual({ sensitive: false });
+    await expect(
+      gateMemoryCandidate({ candidate, context: proposed.context }),
+    ).resolves.toStrictEqual({ sensitive: false });
+
+    expect(gateMemoryFact).toHaveBeenCalledWith({
+      analytics: { contentScope: "personal", distinctId: user.id, goalId: goal.id },
+      candidate,
+    });
 
     await rememberMemoryCandidate({
       candidate,
@@ -524,11 +533,14 @@ describe("memory as follow-up steps", () => {
     const proposed = await proposeMemoryUpdate(chat(user.id));
     const candidate = proposed?.candidates[0];
 
-    if (!candidate) {
+    if (!proposed || !candidate) {
       throw new Error("The chat proposed no facts");
     }
 
-    await expect(gateMemoryCandidate(candidate)).rejects.toThrow("model down");
+    await expect(gateMemoryCandidate({ candidate, context: proposed.context })).rejects.toThrow(
+      "model down",
+    );
+
     await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 });

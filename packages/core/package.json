@@ -9,6 +9,7 @@
     }
   },
   "exports": {
+    "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./ai": "./src/ai.ts",
     "./analytics/client": "./src/analytics/client.ts",
     "./analytics/events": "./src/analytics/events.ts",

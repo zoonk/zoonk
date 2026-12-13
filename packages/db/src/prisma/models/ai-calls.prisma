@@ -31,8 +31,8 @@ model AiCall {
   costUsd          Float?   @map("cost_usd")
   gatewayCostUsd   Float?   @map("gateway_cost_usd")
   latencyMs        Int      @map("latency_ms")
-  /// A billed run that threw, such as one whose answer failed its schema. A stream is logged when it
-  /// ends, before its output is checked. Null on rows written before outcomes were recorded.
+  /// Null while the call is pending (id matches runId) and on historical rows without an outcome.
+  /// A failed run keeps any usage its provider reported.
   failed           Boolean?
   createdAt        DateTime @default(now()) @map("created_at")
 
