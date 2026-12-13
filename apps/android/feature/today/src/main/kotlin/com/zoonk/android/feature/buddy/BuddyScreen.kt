@@ -15,6 +15,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,6 +83,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.BuddyStatus
 import com.zoonk.api.models.LearnerSummary
@@ -199,7 +201,7 @@ fun BuddyPage(
             title = { Text(stringResource(R.string.buddy_delete_title)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.buddy_delete_message))
+                    Text(stringResource(R.string.buddy_delete_message), style = LocalTextStyle.current.balanced())
                     TextButton(onClick = {
                         confirming = false
                         navigator.open(AppRoute.Memory)
