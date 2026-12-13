@@ -721,14 +721,16 @@
     color-scheme: light dark;
   }
 
-  /*
-   * An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves.
-   * A sidebar can fold its rows into the page. Keep the same room from the loading screen on,
-   * even when the first step fits in the window.
-   */
-  :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])),
-  :root:has([data-aside]) {
+  /* An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves. */
+  :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])) {
     scrollbar-gutter: stable;
+  }
+
+  /* A sidebar can fold its rows into the page. Keep room for that scrollbar from the first paint. */
+  @media (width >= 64rem) {
+    :root:has([data-aside]) {
+      scrollbar-gutter: stable;
+    }
   }
 
   /*
