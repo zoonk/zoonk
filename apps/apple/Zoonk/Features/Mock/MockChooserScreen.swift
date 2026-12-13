@@ -102,7 +102,6 @@ private struct MockChooser: View {
       ZoonkList {
         lastMockSection
       }
-      .bottomBar(note: barNote) { startAction }
     } content: { isBeside in
       ZoonkList {
         intro
@@ -111,9 +110,7 @@ private struct MockChooser: View {
           lastMockSection
         }
       }
-      .bottomBar(note: isBeside ? nil : barNote) {
-        if !isBeside { startAction }
-      }
+      .bottomBar(note: barNote) { startAction }
       .lonePage(!isBeside)
     }
     .task(id: isPreparing) {
