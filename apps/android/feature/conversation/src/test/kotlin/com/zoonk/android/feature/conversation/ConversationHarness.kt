@@ -2,9 +2,7 @@ package com.zoonk.android.feature.conversation
 
 import android.Manifest
 import android.app.Application
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -22,6 +20,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.data.Written
 import com.zoonk.android.data.apiHttpClient
+import com.zoonk.android.data.recode
 import com.zoonk.android.data.writingWaits
 import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.feature.audio.PlaybackEnd
@@ -38,14 +37,16 @@ import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.CallPage
+import com.zoonk.api.models.CallPreparation
 import com.zoonk.api.models.CompletedLanguageConversation
 import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationCompletionInput
+import com.zoonk.api.models.LanguageConversationIntro
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -117,7 +118,8 @@ internal class ConversationHarness {
     fun Conversation(
         conversationId: UUID = id,
         startWith: Boolean? = null,
-    ) = ConversationContent(model(conversationId), speech, exits, ask, startWith)
+        expected: LanguageConversationIntro? = null,
+    ) = ConversationContent(model(conversationId), speech, exits, ask, startWith, expected = expected)
 
     fun show(
         compose: ComposeContentTestRule,
@@ -167,6 +169,43 @@ private object SilentOutput : AudioOutput {
 internal class FakeConversationApi(
     var stored: LanguageConversation,
 ) : ConversationApi {
+    var preview =
+        CallPage(
+            call =
+                ApiJson.decodeFromString(
+                    """{"character":null,"defaultMinutes":3,"limit":null,"minutes":[1,2,3],"paused":false,"plusMinutes":[5]}""",
+                ),
+            conversationId = null,
+            intro = stored.recode<LanguageConversation, LanguageConversationIntro>(),
+            plusRequired = false,
+            previewId = UUID.randomUUID(),
+            title = stored.title,
+            topics = listOf("Order a drink"),
+        )
+    val reads = mutableListOf<CallPreparation>()
+    val preparations = mutableListOf<CallPreparation>()
+    var readFailure: ApiException? = null
+
+    override suspend fun page(
+        session: AuthenticatedSession?,
+        source: CallPreparation,
+    ): CallPage {
+        reads += source
+        readFailure?.let { throw it }
+        return preview
+    }
+
+    override suspend fun prepare(
+        session: AuthenticatedSession,
+        input: CallPreparation,
+    ): Written<CallPage> {
+        preparations += input
+        startGate?.await()
+        startRefusal?.let { throw it }
+        if (input.blockId != null) checkpoint = checkpointIntro()
+        return writings.removeFirstOrNull()?.let { Written.Writing(it) } ?: Written.Ready(preview)
+    }
+
     val completions = mutableListOf<LanguageConversationCompletionInput>()
     var checkpoint: LanguageCheckpointCall = checkpointIntro()
     var checkpointReads = 0
@@ -191,6 +230,7 @@ internal class FakeConversationApi(
         blockId: UUID,
     ): LanguageCheckpointCall {
         checkpointReads++
+        readFailure?.let { throw it }
         return checkpoint
     }
 
@@ -225,9 +265,10 @@ private val CALL_RESULT =
 
 private fun completed(conversation: LanguageConversation): CompletedLanguageConversation {
     val json = conversationJson(conversation.id, conversation.locked, conversation.kind, CALL_RESULT, met = true)
-    return ApiJson.decodeFromString(
-        json.dropLast(1) + ""","ceremony":null,"certificates":[],"missionMoment":null,"reached":{"energy":null,"level":null}}""",
-    )
+    return ApiJson
+        .decodeFromString<CompletedLanguageConversation>(
+            json.dropLast(1) + ""","ceremony":null,"certificates":[],"missionMoment":null,"reached":{"energy":null,"level":null}}""",
+        ).copy(unit = conversation.unit, goalId = conversation.goalId)
 }
 
 private fun conversationJson(
@@ -238,7 +279,7 @@ private fun conversationJson(
     met: Boolean = false,
 ) = """
     {"character":{"name":"Lucía","place":"Café in Madrid","role":"Waiter"},"exam":null,"examTask":null,"goalId":null,
-    "hints":["Quería un café"],"id":"$id","kind":"${kind.value}","level":"A2","locked":$locked,"minutes":3,
+    "hintMeanings":["I’d like a coffee"],"hints":["Quería un café"],"id":"$id","kind":"${kind.value}","level":"A2","locked":$locked,"minutes":3,
     "objectives":[{"description":"Say what you'd like","label":"Ask for a coffee","met":$met},{"description":"Ask what it costs","label":"Ask the price","met":false}],
     "openingLine":"¡Hola!","result":$result,"runningMockId":null,"situation":"You're at a café.","status":"${if (result == null) "ready" else "completed"}",
     "targetLanguage":"es","title":"Order at the café","unit":null}
@@ -285,3 +326,11 @@ internal fun examConversation(
         "targetLanguage":"es","title":"Valorar propuestas","unit":null}
         """.trimIndent(),
     )
+
+internal fun checkpointModel(
+    block: UUID,
+    store: ConversationStore,
+) = CallPageModel(CallPreparation(kind = CallPreparation.Kind.CHECKPOINT, blockId = block), store)
+
+internal fun previewModel(store: ConversationStore) =
+    CallPageModel(CallPreparation(kind = CallPreparation.Kind.PRACTICE, chapterId = UUID.randomUUID()), store)

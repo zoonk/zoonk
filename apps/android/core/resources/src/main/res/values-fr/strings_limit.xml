@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "limit_call_time_back": "28d3ab4ff08d0946bb3a17f1b2d1ede0313798f48f374b4629e5e8f05615841b",
   "limit_call_time_used": "5ed24440c0b8e09945890413defa31512b4f26f2026c5532ce91dc75258076d0",
   "limit_create_account": "ed409ce630796d67a3ee883b1aae6b3d6d864979d1710f9ae9b5df69ffb7a042",
   "limit_explanations_day": "25ef4134f4daa379442c198d17d028da6824d29f07f58657237fc478f156298c",
@@ -118,8 +117,6 @@
     <string name="limit_runs_day">Plus d’exécutions de code aujourd’hui</string>
     <string name="limit_runs_used">Tu as utilisé toutes tes exécutions de code</string>
     <string name="limit_call_time_used">Tu as utilisé tout ton temps d’appel</string>
-    <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
-    <string name="limit_call_time_back">Tu as de nouveau du temps d’appel</string>
     <string name="limit_lessons_guest">Il te faut un compte pour d’autres leçons</string>
     <string name="limit_lessons_free">Tu as utilisé toutes tes leçons gratuites</string>
     <string name="limit_lessons_day">Limite de nouvelles leçons atteinte pour aujourd’hui</string>

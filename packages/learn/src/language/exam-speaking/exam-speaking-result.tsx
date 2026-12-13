@@ -12,15 +12,11 @@ import { useExtracted } from "next-intl";
 import { CHIP_CLASS } from "../../_components/chip";
 import { Eyebrow } from "../../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../../_components/step-card";
-import { Steps, type StepsItem } from "../../_components/steps";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { ResultStory } from "../../session/story/result-story";
 import { type StoryBeat } from "../../session/story/story-beats";
-import { TaskMainLink } from "../../shell/task-frame";
 import { CallNote } from "../conversation/call-note";
+import { CallResultLink, CallResultSteps } from "../conversation/call-result-steps";
 import { EstimateNote, ResultRow, ResultRows } from "../conversation/result-rows";
-import { TryCallAgain } from "../conversation/try-call-again";
-import { type CallStartOutcome } from "../conversation/use-call-start";
 import { CriteriaDetails } from "./exam-speaking-criteria";
 import {
   useCriterionGloss,
@@ -93,8 +89,12 @@ function useLevelLine({ examTask }: { examTask: ExamTaskView }): string | null {
   });
 }
 
-function useEvidenceNotes({ feedback }: { feedback: ExamSpeakingFeedbackView }): string[] {
+function useEvidenceNotes({ feedback }: { feedback: ExamSpeakingFeedbackView | null }): string[] {
   const t = useExtracted();
+
+  if (!feedback) {
+    return [];
+  }
 
   return [
     !feedback.heard && t("You typed your replies, so this estimate leaves out how you sound."),
@@ -143,8 +143,6 @@ function CriteriaStep({
   const t = useExtracted();
   const title = useExamTaskTitle();
   const activity = useTaskActivity();
-  const levelLine = useLevelLine({ examTask });
-  const notes = useEvidenceNotes({ feedback });
 
   return (
     <>
@@ -152,10 +150,6 @@ function CriteriaStep({
         <StepHeader>
           <Eyebrow>{title(examTask)}</Eyebrow>
           <StepTitle>{activity(examTask.task)}</StepTitle>
-          {levelLine && <StepDetail>{levelLine}</StepDetail>}
-          {notes.map((note) => (
-            <StepDetail key={note}>{note}</StepDetail>
-          ))}
         </StepHeader>
         <ResultRows>
           {listCriteria({ examTask, feedback }).map((item) => (
@@ -180,7 +174,7 @@ function CriteriaStep({
   );
 }
 
-function FocusStep({ focus, language }: { focus: GradedCriterion; language: string }) {
+function FocusStep({ focus }: { focus: GradedCriterion }) {
   const t = useExtracted();
   const gloss = useCriterionGloss();
 
@@ -190,7 +184,6 @@ function FocusStep({ focus, language }: { focus: GradedCriterion; language: stri
         <StepHeader>
           <Eyebrow>{t("Work on this first")}</Eyebrow>
           <StepTitle>{gloss(focus.criterion)}</StepTitle>
-          <StepDetail lang={language}>{focus.criterion.name}</StepDetail>
           <StepDetail>{focus.grade.evidence}</StepDetail>
         </StepHeader>
       </StepCard>
@@ -223,7 +216,8 @@ export function ExamSpeakingResult({
   feedback,
   nextHref,
   nextTaskHref,
-  onTryAgain,
+  replayHref,
+  historyHref,
 }: {
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
@@ -235,15 +229,18 @@ export function ExamSpeakingResult({
   feedback: ExamSpeakingFeedbackView | null;
   nextHref: string;
   nextTaskHref: string | null;
-  onTryAgain: (() => Promise<CallStartOutcome>) | null;
+  replayHref?: string;
+  historyHref?: string;
 }) {
   const t = useExtracted();
   const language = conversation.targetLanguage;
+  const scale = useLevelLine({ examTask });
+  const notes = useEvidenceNotes({ feedback });
   const criteria = feedback ? listCriteria({ examTask, feedback }) : [];
   const graded = criteria.filter((item) => isGraded(item));
   const focus = graded.find(({ criterion }) => criterion.key === feedback?.focus);
 
-  const items: StepsItem[] =
+  const steps =
     feedback && graded.length > 0
       ? [
           {
@@ -251,46 +248,36 @@ export function ExamSpeakingResult({
               <CriteriaStep conversation={conversation} examTask={examTask} feedback={feedback} />
             ),
             id: "criteria",
-            nextLabel: focus ? t("Work on this first") : undefined,
           },
-          focus && { content: <FocusStep focus={focus} language={language} />, id: "focus" },
+          focus && {
+            content: <FocusStep focus={focus} />,
+            id: "focus",
+            title: t("Work on this first"),
+          },
         ].filter((item) => item !== undefined)
       : [{ content: <NoGradeStep />, id: "noGrade" }];
 
-  const wayOn = nextTaskHref ? (
-    <TaskMainLink href={nextTaskHref}>{t("Next task")}</TaskMainLink>
-  ) : (
-    <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>
-  );
-
   return (
-    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
-      {(page) => (
-        <Steps
-          after={page.after}
-          ask={ask}
-          exitHref={exitHref}
-          finalAction={page.next ?? wayOn}
-          finalSecondAction={
-            <>
-              {onTryAgain && (
-                <TryCallAgain
-                  hint={t("Your task opens as soon as its card is ready.")}
-                  kind="examSpeaking"
-                  onTryAgain={onTryAgain}
-                >
-                  {t("Try again")}
-                </TryCallAgain>
-              )}
-              {graded.length > 0 && (
-                <CriteriaDetails graded={graded} language={language} level={examTask.level} />
-              )}
-            </>
-          }
-          items={items}
-          startAtEnd={page.startAtEnd}
+    <CallResultSteps
+      ask={ask}
+      buddy={buddy}
+      earned={earned}
+      exitHref={exitHref}
+      nextHref={nextHref}
+      nextTaskHref={nextTaskHref}
+      steps={steps}
+    >
+      {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
+      {replayHref && <CallResultLink href={replayHref}>{t("Try again")}</CallResultLink>}
+      {graded.length > 0 && (
+        <CriteriaDetails
+          notes={notes}
+          scale={scale}
+          graded={graded}
+          language={language}
+          level={examTask.level}
         />
       )}
-    </ResultStory>
+    </CallResultSteps>
   );
 }

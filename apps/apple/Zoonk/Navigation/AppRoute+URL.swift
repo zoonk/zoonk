@@ -53,6 +53,31 @@ enum AppLink: Equatable {
     case (1, "lessons", _, _): return .route(.lessons(saved: value("tab") == "saved"))
     case (1, "completed-lessons", _, _): return .route(.lessons())
     case (1, "saved-lessons", _, _): return .route(.lessons(saved: true))
+    case (1, "call", _, _):
+      func id(_ key: String) -> String? {
+        guard let id = value(key), UUID(uuidString: id) != nil else { return nil }
+        return id
+      }
+      let goal = id("goalId")
+      guard value("goalId") == nil || goal != nil else { return nil }
+      switch value("kind") {
+      case "practice":
+        guard let chapter = id("chapterId") else { return nil }
+        return .route(.call(.practice(chapterId: chapter, goalId: goal)))
+      case "personal":
+        guard let goal, value("scenarioId") == nil || id("scenarioId") != nil else { return nil }
+        return .route(.call(.personal(goalId: goal, scenarioId: id("scenarioId"))))
+      case "speakingMock":
+        guard let goal else { return nil }
+        return .route(.call(.speakingMock(goalId: goal)))
+      case "examSpeaking":
+        guard let goal, let task = value("task") else { return nil }
+        return .route(.call(.examSpeaking(goalId: goal, task: task)))
+      case "checkpoint":
+        guard let block = id("blockId") else { return nil }
+        return .route(.checkpoint(blockId: block))
+      default: return nil
+      }
     case (1, "speaking", _, _): return .route(.speaking)
     case (2, "buddy", "earlier-questions", _): return .tab(.buddy)
     case (2, "buddy", "new", _): return .buddy(.new(ask: value("ask")))

@@ -12,6 +12,7 @@ import {
   saveExamTaskStep,
   saveSpeakingPaperStep,
   writeExamCardStep,
+  writePersonalScenarioStep,
   writeSpeakingMockStep,
   writeUnitScenarioStep,
 } from "./steps/call-writing-steps";
@@ -102,6 +103,9 @@ async function writeCall(writing: CallWriting): Promise<"written"> {
       break;
     case "speakingPaper":
       await writeSpeakingPaper(writing);
+      break;
+    case "personal":
+      await writePersonalScenarioStep(writing);
       break;
     case "unitScenario":
       await writeUnitScenarioStep(writing);

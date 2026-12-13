@@ -21,7 +21,17 @@ final class AppNavigationTests: XCTestCase {
   }
 
   func testLinksToMainPagesOpenTheirRoutes() throws {
+    let goal = CallFixtures.goalID
+    let scenario = "11111111-1111-4111-8111-111111111111"
     let links: [(String, AppLink)] = [
+      (
+        "https://www.zoonk.com/call?kind=practice&chapterId=\(scenario)&goalId=\(goal)",
+        .route(.call(.practice(chapterId: scenario, goalId: goal)))
+      ),
+      (
+        "https://www.zoonk.com/call?kind=personal&goalId=\(goal)&scenarioId=\(scenario)",
+        .route(.call(.personal(goalId: goal, scenarioId: scenario)))
+      ),
       ("https://www.zoonk.com/today", .tab(.today)),
       ("https://www.zoonk.com/pt/plan", .tab(.plan)),
       ("https://www.zoonk.com/pt/buddy/earlier-questions?cursor=old", .tab(.buddy)),
@@ -87,6 +97,7 @@ final class AppNavigationTests: XCTestCase {
 
   func testLinksWithoutAPlaceInTheAppAreLeftAlone() throws {
     for url in [
+      "https://www.zoonk.com/call?kind=personal&goalId=\(CallFixtures.goalID)&scenarioId=bad",
       "https://www.zoonk.com/pricing",
       "https://www.zoonk.com/learn",
       "https://www.zoonk.com/content/chapters/c1/extra",

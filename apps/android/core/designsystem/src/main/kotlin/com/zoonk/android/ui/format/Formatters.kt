@@ -143,6 +143,7 @@ fun formatProgressShare(
 fun formatDuration(
     totalSeconds: Long,
     locale: Locale,
+    wholeMinutes: Boolean = false,
 ): String {
     val seconds = totalSeconds.coerceAtLeast(0)
     val format = MeasureFormat.getInstance(ULocale.forLocale(locale), MeasureFormat.FormatWidth.SHORT)
@@ -157,6 +158,7 @@ fun formatDuration(
 
     if (seconds == 0L) return unit(0, MeasureUnit.MINUTE)
     if (seconds < SECONDS_PER_MINUTE) return unit(seconds, MeasureUnit.SECOND)
+    if (wholeMinutes) return unit(seconds / SECONDS_PER_MINUTE, MeasureUnit.MINUTE)
 
     val totalMinutes = (seconds.toDouble() / SECONDS_PER_MINUTE).roundToLong()
 

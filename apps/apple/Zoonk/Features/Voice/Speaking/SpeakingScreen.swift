@@ -7,129 +7,297 @@ struct SpeakingScreen: View {
   var body: some View {
     Group {
       if let goalId = summary.summary.value?.activeGoalID {
-        SpeakingPaperView(goalId: goalId, paper: voice.speakingPaper(goalId: goalId))
+        SpeakingHub(
+          goalId: goalId, calls: voice.unitCalls(goalId: goalId),
+          history: voice.callHistory(goalId: goalId)
+        )
+        .id(goalId)
       } else {
-        StateMessage {
-          Label {
-            Text("Speaking practice", tableName: "Voice")
-          } icon: {
-            Image(systemName: "mic")
-          }
-        } description: {
-          Text(
-            "Calls in the language you're learning, at your level.", tableName: "Voice",
-            comment: "What speaking practice is, without a goal")
-        }
-        .lonePage()
+        NotFoundView()
       }
     }
-    .barTitleAfterHero(
-      String(
-        localized: "Speaking practice", table: "Voice"))
+    .barTitleAfterHero(String(localized: AppTab.speaking.title))
   }
 }
 
-private struct SpeakingPaperView: View {
-  @State private var start = SpeakingPaperStart()
+struct SpeakingHub: View {
+  @Environment(VoiceServices.self) private var voice
+  @Environment(AppRouter.self) private var router
+  @State private var more = VisitRequest<Bool>()
+  @State private var expanded = false
 
   let goalId: String
-  let paper: Resource<Components.Schemas.SpeakingPaper>
+  let calls: Resource<UnitCalls>
+  let history: Resource<CallHistory>
 
   var body: some View {
-    content
-      .loads(paper)
-      .onDisappear { start.leave() }
-  }
+    let paper = calls.value?.hasPaper == true ? voice.speakingPaper(goalId: goalId) : nil
+    let resources: [any CachedResource] = [calls, history] + (paper.map { [$0] } ?? [])
 
-  @ViewBuilder
-  private var content: some View {
-    switch paper.state {
-    case .idle, .loading:
-      ProgressView()
-    case .empty, .failed(.notFound):
-      // Main's: a goal with no speaking format has no such page.
-      NotFoundView()
-    case .failed:
-      PageLoadFailure {
-        Label {
-          Text("Speaking practice didn't load", tableName: "Voice", comment: "Loading failed")
-        } icon: {
-          Image(systemName: "wifi.exclamationmark")
-        }
-      } retry: {
-        await paper.refresh()
-      }
-    case .loaded(let value):
-      list(value)
-    }
-  }
-
-  private func list(_ paper: Components.Schemas.SpeakingPaper) -> some View {
     PaneSplit(primaryShare: 0.55) {
-      ZoonkList {
-        exam(paper)
-      }
+      ZoonkList { choices(paper) }
     } secondary: {
-      ZoonkList {
-        tasks(paper)
-      }
+      ZoonkList { past }
     } single: {
       ZoonkList {
-        exam(paper)
-        tasks(paper)
+        choices(paper)
+        past
+      }
+    }
+    .loads(resources)
+    .onDisappear { more.leave() }
+  }
+
+  @ViewBuilder private func choices(_ paper: Resource<Components.Schemas.SpeakingPaper>?)
+    -> some View
+  {
+    Section {
+      PageHeader(AppTab.speaking.title)
+      if let value = calls.value {
+        if value.call.paused {
+          if paper?.value?.hasOpenTask(router.speakingTask) != true {
+            CallsPaused()
+          }
+        } else {
+          if let time = value.time?.value1 {
+            CallTimeLeft(time: time)
+              .task(id: time.resetsAt) {
+                guard let reset = time.resetsAt, reset > .now else { return }
+                try? await Task.sleep(for: .seconds(reset.timeIntervalSinceNow))
+                if !Task.isCancelled { await calls.refresh() }
+              }
+          }
+          if let limit = value.call.helpLimit {
+            LimitNotice(limit: limit, kind: .callTime)
+          }
+        }
+      }
+    }
+    switch calls.state {
+    case .idle, .loading: ProgressView()
+    case .empty, .failed(.notFound): NotFoundView()
+    case .failed: retry(calls)
+    case .loaded(let value):
+      Section {
+        if let current = value.current?.value1 {
+          unit(current, lengths: value.call.minutes)
+        }
+
+        place(.personal(goalId: goalId, scenarioId: nil)) {
+          ListRow(
+            Text("Choose a situation", tableName: "Voice", comment: "Choose a private call topic")
+          ) {
+            RowSymbol("pencil")
+          }
+        }
+        if let personal = value.personal?.value1 {
+          place(.personal(goalId: goalId, scenarioId: personal.scenarioId)) {
+            ListRow(personal.title) { RowSymbol("phone") }
+          }
+        }
+      } header: {
+        if !value.call.paused, value.call.limit == nil {
+          SectionTitle(
+            Text("Call now", tableName: "Voice", comment: "Practice calls available now"))
+        }
+      }
+
+      if !value.earlier.isEmpty {
+        Section {
+          ForEach(value.earlier.prefix(expanded ? value.earlier.count : 5), id: \.chapterId) {
+            unit($0, lengths: [])
+          }
+          if !expanded, value.earlier.count > 5 {
+            Button {
+              expanded = true
+            } label: {
+              showMore
+            }
+          }
+        } header: {
+          SectionTitle(
+            Text("Earlier units", tableName: "Voice", comment: "Units previously studied"))
+        }
+      }
+
+      if let mock = value.mock?.value1, mock != .unrecognized {
+        Section {
+          place(.speakingMock(goalId: goalId)) {
+            ListRow(
+              mock == .ielts
+                ? Text("IELTS speaking mock", tableName: "Voice")
+                : Text("TOEFL speaking mock", tableName: "Voice")
+            ) {
+              RowSymbol("mic")
+            }
+          }
+        }
+      }
+
+      if let paper {
+        switch paper.state {
+        case .loaded(let paper):
+          SpeakingPaperSection(
+            paper: paper, goalId: goalId,
+            title: Text(
+              "Speaking exam", tableName: "Voice", comment: "Speaking tasks for this exam"),
+            pausedAtHub: value.call.paused)
+        case .failed: retry(paper)
+        case .idle, .loading: ProgressView()
+        case .empty: EmptyView()
+        }
       }
     }
   }
 
-  private func exam(_ paper: Components.Schemas.SpeakingPaper) -> some View {
-    Section {
-      PageHeader(
-        paper.title,
-        facts: [
-          String(
-            localized: "\(paper.tasks.count) tasks", table: "Voice", locale: .appLanguage,
-            comment: "How many tasks a speaking exam paper has, before how long it takes"),
-          String(
-            localized:
-              "\(speakingTaskMinutes(min: paper.minutes.min, max: paper.minutes.max)) in the exam",
-            table: "Voice",
-            comment: "How long a speaking exam paper takes in the real exam, after its task count"),
-        ])
+  private var showMore: Text {
+    Text("Show more", tableName: "Voice", comment: "Shows more calls")
+  }
+
+  private func retry(_ resource: any CachedResource) -> some View {
+    Button {
+      Task { await resource.refresh() }
+    } label: {
+      Text("Try again", tableName: "Voice", comment: "Loads calls again")
     }
   }
 
-  private func tasks(_ paper: Components.Schemas.SpeakingPaper) -> some View {
-    SpeakingPaperSection(
-      paper: paper, goalId: goalId, start: start,
-      title: Text("Tasks", tableName: "Voice")
-    ) { [resource = self.paper] in
-      // The server's answer is the access now, even if the read after it fails; a later read (a
-      // subscription bought) replaces it.
-      resource.update { $0.locked() }
-      await resource.refresh()
+  private func place(_ source: CallSource, @ViewBuilder label: () -> some View) -> some View {
+    Button {
+      router.open(.call(source))
+    } label: {
+      label().disclosureChevron()
+    }
+  }
+
+  private func unit(_ unit: Components.Schemas.UnitCall, lengths: [Int]) -> some View {
+    place(.practice(chapterId: unit.chapterId, goalId: goalId)) {
+      ListRow(
+        unit.title,
+        descriptionFacts: [unit.character, unit.role].compactMap(\.self)
+      ) {
+        RowSymbol("phone")
+      } trailing: {
+        if let low = lengths.min(), let high = lengths.max() {
+          Text(speakingTaskMinutes(min: Double(low), max: Double(high)))
+            .typeStyle(.note)
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private var past: some View {
+    if history.value?.items.isEmpty != true {
+      Section {
+        switch history.state {
+        case .idle, .loading: ProgressView()
+        case .empty: EmptyView()
+        case .failed: retry(history)
+        case .loaded(let page):
+          ForEach(page.items, id: \.conversationId) { call in
+            Button {
+              router.open(.conversation(conversationId: call.conversationId))
+            } label: {
+              ListRow(
+                call.title,
+                descriptionFacts: [
+                  call.character, PlanDate.moment(call.endedAt),
+                ]
+              ) {
+                RowSymbol("checkmark.circle")
+              } trailing: {
+                CallStanding(call: call)
+              }
+              .disclosureChevron()
+            }
+          }
+          if page.nextCursor != nil {
+            BusyButton(isBusy: more.isRunning) {
+              more.run { await voice.moreCalls(goalId: goalId) }
+            } label: {
+              if more.outcome == false {
+                Text("Try again", tableName: "Voice", comment: "Loads calls again")
+              } else {
+                showMore
+              }
+            }
+          }
+        }
+      } header: {
+        SectionTitle(Text("Your calls", tableName: "Voice", comment: "Past calls and feedback"))
+      }
     }
   }
 }
 
-extension VoiceServices {
-  /// Only on the learner's tap. `whileWriting` runs when its call must be written first: it starts
-  /// once written.
-  func startConversation(
-    _ input: Components.Schemas.LanguageConversationStartInput,
-    whileWriting: @escaping @MainActor () -> Void
-  ) async -> MutationResult<Refusable<String>> {
-    await cache.mutate { [liveCalls] identity in
-      try await liveCalls.startOnceWritten(
-        input, token: identity.bearerToken, whileWriting: whileWriting)
+private struct CallStanding: View {
+  let call: Components.Schemas.PastCall
+
+  var body: some View {
+    if let stars = call.stars {
+      HStack(spacing: 4) {
+        if call.goals > 0 {
+          Text(verbatim: "\(call.met)/\(call.goals)")
+            .accessibilityLabel(Text("\(call.met) of \(call.goals) goals", tableName: "Voice"))
+        }
+        HStack(spacing: 1) {
+          ForEach(0..<3, id: \.self) { index in
+            Image(systemName: index < stars ? "star.fill" : "star")
+              .foregroundStyle(index < stars ? Color.success : .faint)
+          }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+          Text("\(stars) of 3 stars", tableName: "Voice", comment: "A call's stars"))
+      }
+    } else if let low = call.bandLow, let high = call.bandHigh {
+      Text(low == high ? low.formatted() : "\(low.formatted())–\(high.formatted())")
+    } else if let atLevel = call.atLevel, let rated = call.rated, rated > 0 {
+      Text(verbatim: "\(call.level) \(atLevel)/\(rated)")
     }
   }
+}
 
-  /// Only on the learner's tap. Says so instead of waiting when the call isn't written.
-  func startWrittenConversation(
-    _ input: Components.Schemas.LanguageConversationStartInput
-  ) async -> MutationResult<Written<Refusable<String>>> {
-    await cache.mutate { [liveCalls] identity in
-      try await liveCalls.start(input, token: identity.bearerToken)
+func callTimeLeft(seconds: Int) -> Text {
+  Text("\(callDuration(seconds: seconds)) left", tableName: "Voice", comment: "Remaining call time")
+}
+
+private func callDuration(seconds: Int) -> String {
+  let short = seconds > 0 && seconds < 60
+  return Measurement(
+    value: Double(short ? seconds : seconds / 60),
+    unit: short ? UnitDuration.seconds : .minutes
+  ).formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(.appLanguage))
+}
+
+private struct CallTimeLeft: View {
+  let time: Components.Schemas.CallTime
+
+  var body: some View {
+    let duration = callDuration(seconds: time.seconds)
+    VStack(alignment: .leading, spacing: 8) {
+      BigQuantity(
+        time.period == .rolling30Days
+          ? String(
+            localized: "\(duration) left this month", table: "Voice",
+            comment: "Remaining call time over 30 days")
+          : String(
+            localized: "\(duration) left today", table: "Voice",
+            comment: "Remaining call time today"))
+      Meter(value: Double(time.seconds), total: Double(time.limit))
+      if let reset = time.resetsAt, time.seconds > 0, time.seconds < time.limit {
+        OpeningClock(availableAt: reset) { now in
+          if reset > now {
+            Text(
+              HelpLimit.moreOn(
+                HelpLimit.openingDay(reset, now: now, calendar: .current), tier: .plus)
+            )
+            .typeStyle(.note).foregroundStyle(.mutedForeground)
+          }
+        }
+      }
     }
+    .accessibilityElement(children: .combine)
+    .listRowSeparator(.hidden)
   }
 }

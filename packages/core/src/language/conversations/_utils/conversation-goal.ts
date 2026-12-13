@@ -26,7 +26,7 @@ export async function getSpeakingLevel({
   return toSpeakingLevel({ goal, score: row?.score ?? null });
 }
 
-export function toSpeakingLevel({
+function toSpeakingLevel({
   goal,
   score,
 }: {

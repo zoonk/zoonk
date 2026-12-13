@@ -331,7 +331,7 @@ test.describe("Language calls", () => {
 
     await expect(page.getByText("Calling Linda…")).toBeVisible();
 
-    await page.getByRole("button", { exact: true, name: "End" }).click();
+    await page.getByRole("button", { exact: true, name: "Cancel" }).click();
 
     await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
 

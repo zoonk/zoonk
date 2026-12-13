@@ -5,6 +5,7 @@ import SwiftUI
 struct ConversationLiveView: View {
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @State private var isShowingPhrases = false
+  @State private var isShowingGoals = false
   /// Above the panes: folding or resizing recreates them, and the draft stays.
   @State private var reply = ""
   /// Once: a resize recreating the field mustn't bring the keyboard back.
@@ -56,6 +57,18 @@ struct ConversationLiveView: View {
         }
       }
     }
+    .sheet(isPresented: $isShowingGoals) {
+      NavigationStack {
+        ScrollView {
+          CallGoals(conversation: conversation, met: call.metLabels)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .scenePadding()
+        }
+        .sheetClose { isShowingGoals = false }
+      }
+      .presentationDetents([.medium, .large])
+      .zoonkSheet()
+    }
     .sheet(isPresented: $isShowingPhrases) {
       NavigationStack {
         ScrollView {
@@ -72,7 +85,24 @@ struct ConversationLiveView: View {
   }
 
   private func callColumn(besideAside: Bool) -> some View {
-    CallTranscript(call: call, conversation: conversation, showsGoals: !besideAside)
+    CallTranscript(call: call, conversation: conversation)
+      .safeAreaBar(edge: .top) {
+        if !besideAside, conversation.speakingTask == nil, !conversation.objectives.isEmpty {
+          Button {
+            isShowingGoals = true
+          } label: {
+            ListRow(Text("Call goals", tableName: "Voice", comment: "Goals for the conversation")) {
+              Image(systemName: "target")
+            } trailing: {
+              Text(verbatim: "\(call.metLabels.count)/\(conversation.objectives.count)")
+            }
+            .disclosureChevron()
+          }
+          .buttonStyle(.plain)
+          .scenePadding(.horizontal)
+          .frame(minHeight: 44)
+        }
+      }
       // The controls belong to the call's column, so they stay beside the aside rather than under
       // it, and one column moves them off iPhone Duo's fold.
       .safeAreaBar(edge: .bottom) {
@@ -114,16 +144,11 @@ private struct CallTranscript: View {
 
   let call: LiveCall
   let conversation: LanguageConversation
-  let showsGoals: Bool
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
         CharacterRow(intro: CallIntro(conversation), isTalking: call.signals.isCharacterTalking)
-
-        if showsGoals, conversation.speakingTask == nil {
-          CallGoals(conversation: conversation, met: call.metLabels)
-        }
 
         lines
       }
@@ -286,7 +311,9 @@ private struct CallControls: View {
         isSelected: call.muted, action: call.toggleMute)
 
       control(
-        Text("End", tableName: "Voice"),
+        call.phase == .connecting && !call.continuing
+          ? Text("Cancel", tableName: "Voice", comment: "Stop ringing")
+          : Text("End call", tableName: "Voice"),
         icon: "phone.down.fill", role: .destructive, action: onEnd)
     }
   }
@@ -320,43 +347,39 @@ private struct CallControls: View {
   }
 }
 
-/// The call's elapsed time, and a thin bar filling toward its talk time: a soft length, not a
-/// countdown.
 private struct CallHeader: View {
   let call: LiveCall
 
   var body: some View {
-    TimelineView(.periodic(from: .now, by: 1)) { context in
-      let elapsed = call.elapsed(at: context.date)
-      let talk = TimeInterval(max(call.callSeconds, 1))
-      // Full once the ending started, even when every goal was met early.
-      let progress = call.signals.wrapUp == nil ? min(elapsed, talk) : talk
-      let time = Text(clock(elapsed))
+    if call.liveSince != nil {
+      TimelineView(.periodic(from: .now, by: 1)) { context in
+        let elapsed = call.elapsed(at: context.date)
+        let talk = TimeInterval(max(call.callSeconds, 1))
+        let remaining = max(talk - elapsed, 0)
+        let time = Text(
+          "\(PlanDate.clock(seconds: Int(remaining.rounded(.up)))) left", tableName: "Voice",
+          comment: "Remaining call time")
 
-      VStack(spacing: 4) {
-        HStack(spacing: 6) {
-          Circle()
-            .fill(call.phase == .live ? AnyShapeStyle(.success) : AnyShapeStyle(.faint))
-            .frame(width: 8, height: 8)
+        VStack(spacing: 4) {
+          HStack(spacing: 6) {
+            Circle()
+              .fill(call.phase == .live ? AnyShapeStyle(.success) : AnyShapeStyle(.faint))
+              .frame(width: 8, height: 8)
 
-          time
-            .typeStyle(.body.monospaced())
+            time
+              .typeStyle(.body).monospacedDigit()
+          }
+
+          Meter(value: remaining, total: talk)
+            .frame(width: 96)
         }
-        .opacity(call.liveSince == nil ? 0 : 1)
-
-        Meter(value: progress, total: talk)
-          .frame(width: 96)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+          Text("Call time", tableName: "Voice", comment: "[call-timer] VoiceOver: the call's clock")
+        )
+        .accessibilityValue(time)
       }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        Text("Call time", tableName: "Voice", comment: "[call-timer] VoiceOver: the call's clock")
-      )
-      .accessibilityValue(time)
     }
-  }
-
-  private func clock(_ seconds: TimeInterval) -> String {
-    PlanDate.clock(seconds: Int(seconds))
   }
 }
 
@@ -478,9 +501,20 @@ private struct CallPhrases: View {
       }
       .typeStyle(.body.weight(.semibold))
 
-      ForEach(conversation.hints, id: \.self) { hint in
-        Text(hint)
-          .typesettingLanguage(.init(identifier: conversation.targetLanguage))
+      ForEach(Array(conversation.hints.enumerated()), id: \.offset) { index, hint in
+        HStack {
+          VStack(alignment: .leading, spacing: 2) {
+            Text(hint)
+              .typesettingLanguage(.init(identifier: conversation.targetLanguage))
+            if let meanings = conversation.hintMeanings, meanings.indices.contains(index),
+              !meanings[index].isEmpty
+            {
+              Text(meanings[index]).typeStyle(.note).foregroundStyle(.mutedForeground)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          SpeakButton(sound: .text(hint, language: conversation.targetLanguage, personal: true))
+        }
         Divider()
       }
     }
@@ -494,7 +528,7 @@ private struct CallGoals: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack {
-        Text("Goals of the call", tableName: "Voice")
+        Text("Call goals", tableName: "Voice", comment: "Goals for the conversation")
           .typeStyle(.body.weight(.semibold))
         Spacer()
         Text("\(met.count)/\(conversation.objectives.count)")
@@ -504,7 +538,7 @@ private struct CallGoals: View {
       .accessibilityElement(children: .ignore)
       .accessibilityAddTraits(.isHeader)
       .accessibilityLabel(
-        Text("Goals of the call", tableName: "Voice")
+        Text("Call goals", tableName: "Voice", comment: "Goals for the conversation")
       )
       .accessibilityValue(
         Text(

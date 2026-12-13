@@ -1,5 +1,4 @@
 "use client";
-
 import {
   retryGoalRebuildAction,
   setGoalStatusAction,
@@ -11,6 +10,7 @@ import {
 } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus-test-client-actions";
 import { UploadRequestClient } from "@/components/learn/upload-request-client";
+import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
@@ -168,6 +168,8 @@ export function TodayClient({
   const { goal, userId } = today;
   const goalId = goal.id;
 
+  const learner = useFrameLearner();
+  const places = learner.status === "ready" ? learner.summary.places : null;
   const taps = useStopTaps({ goalId, learner: userId, onNext });
 
   const focusTestActions = useFocusTestSuggestionActions(goalId);
@@ -238,7 +240,11 @@ export function TodayClient({
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
         readAt={readAt}
-        speakingEntry={data.language?.speaking && <SpeakingPracticeRow href="/speaking" />}
+        speakingEntry={
+          places?.speaking && (
+            <SpeakingPracticeRow href="/speaking" seconds={places.callSecondsLeft} />
+          )
+        }
         today={today}
         unfinishedGoal={unfinishedGoal}
       />

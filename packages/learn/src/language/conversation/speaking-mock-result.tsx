@@ -19,22 +19,18 @@ import {
   StepTitle,
   StepTitleNumber,
 } from "../../_components/step-card";
-import { Steps, type StepsItem } from "../../_components/steps";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { ResultStory } from "../../session/story/result-story";
 import { type StoryBeat } from "../../session/story/story-beats";
-import { TaskMainLink } from "../../shell/task-frame";
 import { CallNote } from "./call-note";
+import { CallResultLink, CallResultSteps } from "./call-result-steps";
 import { useConversationTitle, useCriterionName } from "./conversation-labels";
 import { EstimateNote, ResultRow, ResultRows } from "./result-rows";
-import { TryCallAgain } from "./try-call-again";
-import { type CallStartOutcome } from "./use-call-start";
 
 const BAND_DIGITS = 1;
 
 type Criterion = SpeakingMockFeedback["criteria"][number];
 
-function useBandRange() {
+export function useBandRange() {
   const format = useFormatter();
 
   const band = (value: number) =>
@@ -189,7 +185,8 @@ export function SpeakingMockResult({
   exitHref,
   feedback,
   nextHref,
-  onTryAgain,
+  replayHref,
+  historyHref,
 }: {
   ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
@@ -199,7 +196,8 @@ export function SpeakingMockResult({
   exitHref: string;
   feedback: SpeakingMockFeedback | null;
   nextHref: string;
-  onTryAgain: (() => Promise<CallStartOutcome>) | null;
+  replayHref?: string;
+  historyHref?: string;
 }) {
   const t = useExtracted();
   const focus = feedback?.criteria.find((criterion) => criterion.criterion === feedback.focus);
@@ -224,40 +222,18 @@ export function SpeakingMockResult({
       ].filter((step) => step !== false && step !== undefined)
     : [{ content: <NoScoreStep />, id: "noScore", title: null }];
 
-  const items: StepsItem[] = steps.map((step, index) => ({
-    content: step.content,
-    id: step.id,
-    nextLabel: steps[index + 1]?.title ?? undefined,
-  }));
-
-  const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
-
   return (
-    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
-      {(page) => (
-        <Steps
-          after={page.after}
-          ask={ask}
-          exitHref={exitHref}
-          finalAction={page.next ?? wayOn}
-          finalSecondAction={
-            <>
-              {onTryAgain && (
-                <TryCallAgain
-                  hint={t("Your mock opens as soon as it's ready.")}
-                  kind="speakingMock"
-                  onTryAgain={onTryAgain}
-                >
-                  {t("Try another mock")}
-                </TryCallAgain>
-              )}
-              {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
-            </>
-          }
-          items={items}
-          startAtEnd={page.startAtEnd}
-        />
-      )}
-    </ResultStory>
+    <CallResultSteps
+      ask={ask}
+      buddy={buddy}
+      earned={earned}
+      exitHref={exitHref}
+      nextHref={nextHref}
+      steps={steps}
+    >
+      {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
+      {replayHref && <CallResultLink href={replayHref}>{t("Try another mock")}</CallResultLink>}
+      {feedback && feedback.criteria.length > 0 && <CriteriaDetails feedback={feedback} />}
+    </CallResultSteps>
   );
 }

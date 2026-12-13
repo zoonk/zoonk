@@ -101,6 +101,10 @@ export function toCheckpointScenarioUnit({
   return { ...unit, id: unit.chapterId, language: goal.language, targetLanguage };
 }
 
+export function checkpointTopics(unit: LanguageUnit) {
+  return unit.objectives.length > 0 ? unit.objectives : unit.lessons.map((lesson) => lesson.title);
+}
+
 export async function resolveCheckpointCallScenario({
   checkpoint,
   goal,

@@ -9,23 +9,7 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
 
     /// Nil while the unit has no character of its own yet.
     let character: Character?
-    let defaultMinutes: Int
-    let minutes: [Int]
     let paused: Bool
-    let plusMinutes: [Int]
-    /// When no call time is left; the server then sends no lengths.
-    let limit: CallTimeLimit?
-  }
-
-  /// Which call time is used up, and when it comes back.
-  struct CallTimeLimit: Decodable, Equatable, Sendable {
-    let availableAt: Date?
-    let period: String
-    let tier: LearnerTier
-
-    var helpLimit: HelpLimit {
-      .reached(period: period, tier: tier, availableAt: availableAt)
-    }
   }
 
   struct Mistake: Decodable, Equatable, Identifiable, Sendable {
@@ -196,11 +180,8 @@ struct LanguageUnitContent: View {
   @Environment(AppRouter.self) private var router
   @Environment(GoalContentStore.self) private var store
   @Environment(\.legibilityWeight) private var legibilityWeight
-  /// Above the split: folding iPhone Duo recreates its panes, and the call's picker is in one.
-  @State private var callMinutes: Int?
-  @State private var callSetup = PracticeCallSetup()
   @State private var practicing = VisitRequest<PracticeEnd>()
-  /// Above the split too, so folding keeps the lessons the plan leaves out open.
+  /// Above the split, so folding keeps the lessons the plan leaves out open.
   @State private var showsLeftOut: Bool?
   @ScaledMetric(relativeTo: .body) private var markSize = 14.0
 
@@ -257,25 +238,7 @@ struct LanguageUnitContent: View {
         .keyboardShortcut(.defaultAction)
       }
     }
-    .sheet(isPresented: $callSetup.isOpen) {
-      if let conversation = unit.conversation {
-        NavigationStack {
-          ZoonkList {
-            PracticeCallSection(
-              conversation: conversation, chapterId: unit.unit.chapterId, goalId: unit.goalId,
-              minutes: $callMinutes, start: callSetup.start
-            ) { conversationId in
-              callSetup.isOpen = false
-              router.open(.conversation(conversationId: conversationId))
-            }
-          }
-        }
-        .presentationDetents([.medium, .large])
-        .zoonkSheet()
-      }
-    }
     .onDisappear {
-      callSetup.start.leave()
       practicing.leave()
     }
   }
@@ -386,7 +349,7 @@ struct LanguageUnitContent: View {
     reference
   }
 
-  /// Main's `PracticeConversation`: a row that opens the call's setup, or says calls are paused.
+  /// Main's `PracticeConversation`: a row that opens the call's preview, or says calls are paused.
   @ViewBuilder
   private func conversationRow(_ conversation: LanguageUnit.Conversation) -> some View {
     let title = Text(
@@ -402,7 +365,7 @@ struct LanguageUnitContent: View {
       }
     } else {
       Button {
-        callSetup.isOpen = true
+        router.open(.call(.practice(chapterId: unit.unit.chapterId, goalId: unit.goalId)))
       } label: {
         ListRow(
           title,
@@ -624,190 +587,6 @@ struct LanguageUnitContent: View {
     return String(
       localized: "Unit \(position)", table: "Plan", locale: .appLanguage, comment: "A unit's number"
     )
-  }
-}
-
-/// A unit's practice call: its length, and Start. Shared by the unit page and the buddy's offer.
-/// A limit keeps the section's shape: its words take the line under the lengths, and the place
-/// Start holds has the way on until the limit's day comes, then Start again.
-struct PracticeCallSection: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(VoiceServices.self) private var voice
-  /// The line shows a limit on this visit, so its room is kept once the limit lifts.
-  @State private var showedLimit = false
-
-  let conversation: LanguageUnit.Conversation
-  let chapterId: String
-  let goalId: String?
-  @Binding var minutes: Int?
-  let start: CallStart
-  let onStarted: (String) -> Void
-
-  var body: some View {
-    let outcome = start.refusal
-    let refused: HelpLimit? = if case .limit(let limit) = outcome { limit } else { nil }
-    let limit = refused ?? conversation.limit?.helpLimit
-
-    Section {
-      if conversation.paused || outcome == .callsPaused {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(
-            "Calls are paused", tableName: "Plan", comment: "Practice calls are paused for everyone"
-          )
-          Text(
-            "It's the same for everyone right now. Try again later.", tableName: "Plan",
-            comment: "Explains paused practice calls"
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
-      } else {
-        OpeningClock(availableAt: limit?.availableAt) { now in
-          setup(limit: limit.flatMap { $0.isOpen(at: now) ? nil : $0 }, refused: refused)
-        }
-
-        if outcome == .failed || outcome == .callInProgress
-          || outcome == .previousConnectionClosing || outcome == .ended
-        {
-          FailureLine(
-            message: LocalizedStringResource(
-              "The call didn't start. Try again in a moment.", table: "Plan",
-              comment: "Says the practice call didn't start"))
-        }
-      }
-    } header: {
-      SectionTitle(
-        Text(
-          "Practice a conversation", tableName: "Plan",
-          comment: "Section of the unit's practice call"
-        ))
-    } footer: {
-      SectionFooter {
-        if let character = conversation.character {
-          Text(
-            "with \(character.name)\u{00A0}· \(character.role)", tableName: "Plan",
-            comment: "Who the practice call is with: the character's name and role")
-        }
-      }
-    }
-  }
-
-  @ViewBuilder
-  private func setup(limit: HelpLimit?, refused: HelpLimit?) -> some View {
-    let isPlus = learner.summary.value?.tier == .plus
-    let picked = minutes ?? conversation.defaultMinutes
-    let lengths = conversation.minutes + (isPlus ? [] : conversation.plusMinutes)
-    let isLocked = !isPlus && conversation.plusMinutes.contains(picked)
-
-    // With no call time left the server sends no lengths, and there's nothing to pick.
-    if !lengths.isEmpty {
-      Picker(selection: Binding(get: { picked }, set: { minutes = $0 })) {
-        ForEach(lengths, id: \.self) { length in
-          Text(planDurationText(minutes: Double(length))).tag(length)
-        }
-      } label: {
-        Text("Call length", tableName: "Plan", comment: "Picks the practice call's length")
-      }
-    }
-
-    if limit != nil || showedLimit {
-      HeldSlot(gated: limit != nil) {
-        VStack(alignment: .leading) {
-          if let limit {
-            let words = limit.words(.callTime)
-            GateWords(title: words.title.map(Text.init), line: words.line.map(Text.init))
-          }
-        }
-      }
-      .announcesAlert(refused?.words(.callTime).said)
-      .onChange(of: limit != nil, initial: true) { _, limited in
-        if limited {
-          showedLimit = true
-        }
-      }
-    }
-
-    switch PracticeCallAction(limit: limit, isLocked: isLocked, isWriting: start.isWriting) {
-    case .wayOn(let limit):
-      // In Start's row, as Start: the row keeps its height when Start comes back.
-      LimitWayOn(limit: limit)
-    case .subscribe:
-      SubscribeGate(
-        title: Text(
-          "Longer calls need a subscription", tableName: "Plan",
-          comment: "A free learner picked a practice call length their plan doesn't include"))
-    case .writing:
-      WritingWait(
-        title: Text(
-          "Writing your call", tableName: "Plan", comment: "A practice call is being written"),
-        hint: Text(
-          "Your call opens as soon as it's ready.", tableName: "Plan",
-          comment: "A practice call opens by itself once it's written"))
-    case .start(let isEnabled):
-      BusyButton(isBusy: start.isStarting, isRow: true) {
-        startCall(minutes: picked)
-      } label: {
-        Text("Start call", tableName: "Plan", comment: "Starts the practice call")
-      }
-      .disabled(!isEnabled)
-    }
-  }
-
-  private func startCall(minutes: Int) {
-    guard
-      let input: Components.Schemas.LanguageConversationStartInput = try? PracticeJSON.recode(
-        PracticeCallRequest(chapterId: chapterId, goalId: goalId, minutes: minutes))
-    else {
-      return
-    }
-
-    start.start(input, voice: voice, onStarted: onStarted)
-  }
-}
-
-/// The practice call's setup sheet and the start it asks for, presented above the unit's split so a
-/// resize keeps both. Closing the sheet ends its start: a call the learner backed out of never
-/// opens, and its refusal is gone when the sheet opens again.
-@MainActor
-@Observable
-final class PracticeCallSetup {
-  let start = CallStart()
-  var isOpen = false {
-    didSet {
-      if !isOpen {
-        start.leave()
-      }
-    }
-  }
-}
-
-private struct PracticeCallRequest: Encodable {
-  let chapterId: String
-  let goalId: String?
-  let kind = "practice"
-  let minutes: Int
-}
-
-/// What the practice call's one action place holds. A limit's way on takes Start's place until its
-/// day comes: a guest signs up, a free learner subscribes, a subscriber waits on a disabled Start.
-enum PracticeCallAction: Equatable {
-  /// The limit's own way on: an account for a guest, a subscription for a free learner.
-  case wayOn(HelpLimit)
-  /// A free learner picked a length only subscribers get.
-  case subscribe
-  case writing
-  case start(isEnabled: Bool)
-
-  init(limit: HelpLimit?, isLocked: Bool, isWriting: Bool) {
-    if let limit, limit.needsAccount || limit.offersSubscription {
-      self = .wayOn(limit)
-    } else if isLocked {
-      self = .subscribe
-    } else if isWriting {
-      self = .writing
-    } else {
-      self = .start(isEnabled: limit == nil)
-    }
   }
 }
 

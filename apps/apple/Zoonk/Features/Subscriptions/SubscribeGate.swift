@@ -590,7 +590,7 @@ extension HelpLimit {
   }
 
   /// A monthly cap's line: the day its next use comes back, by the learner's clock.
-  private static func moreOn(_ day: OpeningDay, tier: LearnerTier) -> LocalizedStringResource {
+  static func moreOn(_ day: OpeningDay, tier: LearnerTier) -> LocalizedStringResource {
     let isPlus = tier == .plus
 
     switch day {

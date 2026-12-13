@@ -1,7 +1,10 @@
 import "server-only";
+import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { type Goal, prisma } from "@zoonk/db";
+import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
+import { toProvenanceData } from "../../library/_utils/library-rows";
 import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { type LanguageUnit } from "../units/language-units";
 import { findCheckpointUnit, toCheckpointScenarioUnit } from "./_utils/checkpoint-block";
@@ -151,4 +154,32 @@ export async function findNextCallWriting({
   }
 
   return call.kind === "speakingMock" ? { goalId, kind: "speakingMock", userId } : null;
+}
+
+export async function writePersonalScenario({
+  draftId,
+  userId,
+}: Extract<CallWriting, { kind: "personal" }>) {
+  const draft = await prisma.learnerCallScenario.findFirst({
+    include: { goal: true },
+    where: { goal: { kind: "language", userId }, id: draftId, userId },
+  });
+
+  if (!draft || draft.content || !draft.goal.targetLanguage || !isCefrLevel(draft.level)) {
+    return;
+  }
+
+  const { data, provenance } = await generateConversationScenario({
+    analytics: { contentScope: "personal", distinctId: userId, goalId: draft.goalId },
+    learnerLanguage: draft.goal.language,
+    level: draft.level,
+    situation: draft.situation,
+    targetLanguage: draft.goal.targetLanguage,
+    targetRegion: draft.targetRegion,
+  });
+
+  await prisma.learnerCallScenario.updateMany({
+    data: { ...toProvenanceData(provenance), content: data },
+    where: { generatedAt: null, id: draftId, userId },
+  });
 }

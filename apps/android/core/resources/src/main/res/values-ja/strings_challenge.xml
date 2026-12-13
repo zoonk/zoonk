@@ -6,7 +6,6 @@
   "challenge_call_gate": "ece6a014b67d8ccc17f921259be5a95b9ad37220a38192c3269d1c6921e85aad",
   "challenge_call_gate_line": "b7aedd55695a5c29449a93119b63c8dc9722fd8c95cbe5916f81f74dfe5d31a4",
   "challenge_call_goals": "d4a731fd82d6fe7bee8bdfb0857cd3bc7143f7c3c97815d3f030d82198ac01d0",
-  "challenge_call_goals_title": "6c52eb14c577614de421f5690f81f8a4bfdd666ad288802ce2b9a0d23046f950",
   "challenge_call_level": "538b8a8dd399aae3d38e4d791338d93b7e77f9bd2be98b38942b4cb1a3653482",
   "challenge_call_passed": "e1b9b96c16280a0da4514ce837f8671ce1ff412b38986e3f4a35fb5d65380c79",
   "challenge_call_result": "9a52988808947615849c24ffb540e5f317c2e796662a1ef2a103c05920d81e90",
@@ -77,7 +76,6 @@
     </plurals>
     <!-- %1$s is how many goals win the call. -->
     <string name="challenge_call_to_win">目標を%1$s個達成で勝利</string>
-    <string name="challenge_call_goals_title">伝えること</string>
     <string name="challenge_call_passed">チャレンジクリア</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
     <plurals name="challenge_call_result">

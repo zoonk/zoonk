@@ -1,20 +1,13 @@
 "use client";
 
 import { type SpeakingMockExam } from "@zoonk/core/language/conversations/conversation-contract";
-import { Button } from "@zoonk/ui/components/button";
-import { PhoneOffIcon, PlayIcon } from "lucide-react";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { KindDot } from "../../_components/kind-tile";
-import {
-  NoticeCard,
-  NoticeCardContent,
-  NoticeCardDescription,
-  NoticeCardTitle,
-} from "../../_components/notice-card";
-import { WritingWait } from "../../generation/writing-wait";
-import { CallStartNote } from "../conversation/call-limit-message";
+import { LearnLink } from "../../learn-link";
+import { CallsPaused } from "../conversation/calls-paused";
 import { useSpeakingMockTitle } from "../conversation/conversation-labels";
-import { type CallStartOutcome, useCallStart } from "../conversation/use-call-start";
 
 function useSpeakingMockDescription() {
   const t = useExtracted();
@@ -32,20 +25,19 @@ function useSpeakingMockDescription() {
 }
 
 export function SpeakingMockCard({
-  barHasMainAction,
   exam,
-  onStart,
+  href,
   paused,
+  showPause = true,
 }: {
-  barHasMainAction?: boolean;
   exam: SpeakingMockExam;
-  onStart: () => Promise<CallStartOutcome>;
+  href: string;
   paused: boolean;
+  showPause?: boolean;
 }) {
   const t = useExtracted();
   const title = useSpeakingMockTitle();
   const description = useSpeakingMockDescription();
-  const call = useCallStart({ onStart });
 
   return (
     <section aria-labelledby="language-speaking-mock" className="flex flex-col gap-3">
@@ -59,53 +51,17 @@ export function SpeakingMockCard({
         </div>
       </div>
 
-      {(paused || call.paused) && (
-        <NoticeCard>
-          <PhoneOffIcon aria-hidden="true" />
-          <NoticeCardContent>
-            <NoticeCardTitle>{t("Calls are paused")}</NoticeCardTitle>
-            <NoticeCardDescription>
-              {t({
-                description:
-                  'Under the title "Calls are paused": the pause applies to every learner, not only this one.',
-                message: "It's the same for everyone right now. Try again later.",
-              })}
-            </NoticeCardDescription>
-          </NoticeCardContent>
-        </NoticeCard>
+      {paused && showPause && <CallsPaused />}
+
+      {!paused && (
+        <LearnLink
+          className={buttonVariants({ className: "self-start", size: "lg", variant: "outline" })}
+          href={href}
+        >
+          <PlayIcon aria-hidden="true" />
+          {t("Open")}
+        </LearnLink>
       )}
-
-      {!paused &&
-        (call.writing ? (
-          <WritingWait
-            barHasMainAction={barHasMainAction}
-            className="pt-2"
-            hint={t("Your mock opens as soon as it's ready.")}
-            kind="speakingMock"
-            writing={call.writing}
-          />
-        ) : (
-          <>
-            <Button
-              busy={call.isStarting}
-              className="self-start"
-              icon={<PlayIcon aria-hidden="true" />}
-              onClick={call.start}
-              size="lg"
-              variant="outline"
-            >
-              {t({
-                description: "[start-button] Button that starts a learning activity.",
-                message: "Start",
-              })}
-            </Button>
-
-            <CallStartNote
-              call={call}
-              failed={t("The mock didn't start. Try again in a moment.")}
-            />
-          </>
-        ))}
     </section>
   );
 }

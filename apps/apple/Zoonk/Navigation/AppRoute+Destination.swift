@@ -26,8 +26,7 @@ extension AppRoute {
     case .lessons:
       AppTab.lessons.title
     case .speaking:
-      LocalizedStringResource(
-        "Speaking practice", table: "Voice")
+      AppTab.speaking.title
     case .collection:
       CollectionCopy.title
     default:
@@ -168,6 +167,8 @@ extension AppRoute {
       LinkedMindMapScreen(link: .shared(code: code))
     case .pronunciation(let goalId):
       PronunciationScreen(goalId: goalId)
+    case .call(let source):
+      ConversationScreen(preview: source)
     case .conversation(let conversationId):
       ConversationScreen(conversationId: conversationId)
     case .startGoal(let goal, let draftId):

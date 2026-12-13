@@ -14,7 +14,6 @@ import { getEarnedBeats } from "../../session/story/story-beats";
 import { ExamSpeakingResult } from "../exam-speaking/exam-speaking-result";
 import { CallProblem } from "./call-problem";
 import { ConversationIntro } from "./conversation-intro";
-import { useConversationTitle } from "./conversation-labels";
 import { ConversationLive } from "./conversation-live";
 import { ConversationResult } from "./conversation-result";
 import { getDroppedCall } from "./dropped-call";
@@ -22,7 +21,7 @@ import { DroppedCallScreen } from "./dropped-call-screen";
 import { type CallSoFar, newCallSoFar } from "./live-call-so-far";
 import { SpeakingMockResult } from "./speaking-mock-result";
 import { type CallAudio, type TappedCallAudio } from "./use-call-microphone";
-import { type CallStartOutcome } from "./use-call-start";
+import { useFirstStart } from "./use-connect-call";
 import { type LiveCallActions, useLiveCall } from "./use-live-call";
 
 export type { ConversationConnection } from "./use-call-connection";
@@ -36,10 +35,15 @@ export type ConversationActions = LiveCallActions & {
   complete: (
     input: Omit<LanguageConversationCompletionInput, "timeZone">,
   ) => Promise<ConversationCompletion>;
-  startAgain?: () => Promise<CallStartOutcome>;
 };
 
-export type ConversationHrefs = { exit: string; next: string; nextTask?: (task: string) => string };
+export type ConversationHrefs = {
+  replay?: string;
+  history?: string;
+  exit: string;
+  next: string;
+  nextTask?: (task: string) => string;
+};
 
 type RunStart = "call" | "intro" | "takeover";
 
@@ -66,7 +70,7 @@ function LiveCallRun({
   onSaved: (view: CompletedLanguageConversation) => void;
   startWith: RunStart;
 }) {
-  const title = useConversationTitle(conversation);
+  const title = conversation.title;
   const call = useLiveCall({ actions, conversation, earlier, tappedAudio: callAudio });
   const [saving, setSaving] = useState<SaveState | null>(null);
   const { finish, start } = call;
@@ -128,28 +132,7 @@ function LiveCallRun({
     }
   }, [call.phase, save]);
 
-  // The start waits a microtask the cleanup cancels, so Strict Mode's replayed effect starts the
-  // call only once.
-  const autoStarted = useRef(false);
-
-  useEffect(() => {
-    if (startWith === "intro" || autoStarted.current) {
-      return;
-    }
-
-    const replaced = new AbortController();
-
-    queueMicrotask(() => {
-      if (replaced.signal.aborted || autoStarted.current) {
-        return;
-      }
-
-      autoStarted.current = true;
-      void start({ takeover: startWith === "takeover" });
-    });
-
-    return () => replaced.abort();
-  }, [start, startWith]);
+  useFirstStart(startWith, start);
 
   // A reconnect's End ends the call, on what was said; a first call's goes back to its start.
   const end =
@@ -161,6 +144,7 @@ function LiveCallRun({
             return;
           }
 
+          call.cancelStart();
           call.cancel();
           restart("intro");
         }
@@ -178,6 +162,11 @@ function LiveCallRun({
     return (
       <DroppedCallScreen
         dropped={dropped}
+        kind={
+          conversation.planned || conversation.weeklyActivity === "conversation"
+            ? "checkpoint"
+            : conversation.kind
+        }
         limit={call.limit}
         microphoneProblem={call.microphoneProblem}
         name={conversation.character.name}
@@ -294,7 +283,8 @@ export function ConversationScreen({
           exitHref={hrefs.exit}
           feedback={result.feedback?.kind === "speakingMock" ? result.feedback : null}
           nextHref={hrefs.next}
-          onTryAgain={actions.startAgain ?? null}
+          replayHref={hrefs.replay}
+          historyHref={hrefs.history}
         />
       </CelebrationScope>
     );
@@ -315,7 +305,8 @@ export function ConversationScreen({
           nextTaskHref={
             view.examTask.nextTask && hrefs.nextTask ? hrefs.nextTask(view.examTask.nextTask) : null
           }
-          onTryAgain={actions.startAgain ?? null}
+          replayHref={hrefs.replay}
+          historyHref={hrefs.history}
         />
       </CelebrationScope>
     );
@@ -332,6 +323,8 @@ export function ConversationScreen({
           exitHref={hrefs.exit}
           nextHref={hrefs.next}
           result={result}
+          replayHref={hrefs.replay}
+          historyHref={hrefs.history}
         />
       </CelebrationScope>
     );
@@ -340,7 +333,7 @@ export function ConversationScreen({
   return (
     <LiveCallRun
       actions={actions}
-      callAudio={callAudio}
+      callAudio={run.attempt === 0 ? callAudio : undefined}
       conversation={view}
       earlier={run.earlier}
       hrefs={hrefs}

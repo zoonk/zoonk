@@ -16,10 +16,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,10 +33,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -56,10 +51,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.conversation.CallStarter
-import com.zoonk.android.feature.conversation.PracticeCallState
 import com.zoonk.android.feature.conversation.PracticeConversation
-import com.zoonk.android.feature.conversation.rememberPracticeCallState
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.goalcontent.ChapterKey
@@ -81,13 +73,11 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DisclosureRow
-import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.KindDotLeading
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LessonList
 import com.zoonk.android.ui.components.LessonPlan
-import com.zoonk.android.ui.components.LessonProgress
 import com.zoonk.android.ui.components.LessonSummaries
 import com.zoonk.android.ui.components.LessonSummary
 import com.zoonk.android.ui.components.LessonsMeter
@@ -104,13 +94,11 @@ import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
-import com.zoonk.android.ui.scaffold.mainActionWidth
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
@@ -125,7 +113,6 @@ import java.util.UUID
 
 internal class UnitActions(
     val open: (AppRoute) -> Unit,
-    val start: CallStarter,
 )
 
 @Composable
@@ -155,7 +142,7 @@ private fun UnitEntry(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val unit = load.value
-    val actions = remember(navigator) { UnitActions(open = navigator::open, start = app.conversations) }
+    val actions = remember(navigator) { UnitActions(open = navigator::open) }
     // Main reads the selected goal's plan, so a unit of another goal opened from a link marks nothing.
     val summary by app.learnerSummary.summary.collectShown()
     val planGoalId = summary.value?.planGoal?.id
@@ -258,7 +245,6 @@ internal fun UnitPage(
     val aboutLabel = stringResource(R.string.language_unit_about)
     val openLesson = { id: UUID -> actions.open(AppRoute.Lesson(id.toString())) }
     // Practice and reference move between the aside and the page as the window changes, so what's open lives here.
-    val practiceCall = rememberPracticeCallState(unit.conversation.defaultMinutes)
     val expanded = rememberSaveable(saver = EXPANDED_SAVER) { mutableStateListOf() }
 
     PageWithSupportingPane(
@@ -273,7 +259,7 @@ internal fun UnitPage(
                         .semantics { paneTitle = aboutLabel },
                     verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
                 ) {
-                    UnitPractice(unit, actions, practiceCall, expanded)
+                    UnitPractice(unit, actions, expanded)
                     UnitReference(unit, expanded)
                 }
             }
@@ -299,7 +285,7 @@ internal fun UnitPage(
                     }
                 }
                 if (!asideBeside) {
-                    item(key = "practice") { UnitPractice(unit, actions, practiceCall, expanded) }
+                    item(key = "practice") { UnitPractice(unit, actions, expanded) }
                     if (hasReference(unit)) item(key = "reference") { UnitReference(unit, expanded) }
                 }
             }
@@ -408,13 +394,12 @@ private fun UnitObjectives(
 private fun UnitPractice(
     unit: LanguageUnit,
     actions: UnitActions,
-    practiceCall: PracticeCallState,
     expanded: SnapshotStateList<String>,
 ) {
     val chapterId = unit.unit.chapterId
     val rows =
         buildList<@Composable () -> Unit> {
-            add { PracticeConversation(unit.conversation, chapterId, unit.goalId, actions.start, actions.open, state = practiceCall) }
+            add { PracticeConversation(unit.conversation, chapterId, unit.goalId, actions.open) }
             if (unit.canTestOut) add { TestOutRow(onOpen = { actions.open(AppRoute.TestOut(chapterId = chapterId.toString())) }) }
             if (unit.mistakes.isNotEmpty()) {
                 add {

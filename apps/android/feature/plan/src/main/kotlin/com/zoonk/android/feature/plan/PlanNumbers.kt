@@ -106,7 +106,7 @@ internal fun LanguageDetails(
     CanDoList(language.canDo)
     if (language.speaking != null) SpeakingPracticeRow(onOpen = links::speaking, modifier = Modifier.bleed(LIST_ITEM_INSET))
     language.speakingMock?.let { exam ->
-        SpeakingMockCard(exam, language.goal.id, language.speakingMockPaused, start = standing.startCall, open = links::open)
+        SpeakingMockCard(exam, language.goal.id, language.speakingMockPaused, open = links::open)
     }
 }
 

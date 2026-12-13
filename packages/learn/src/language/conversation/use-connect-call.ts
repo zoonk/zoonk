@@ -3,7 +3,7 @@
 import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
 import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
-import { type RefObject, useCallback, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";
 import { type CallLength } from "./live-call-clock";
 import { type LiveCallError, openCall, toConnectionError } from "./live-call-lifecycle";
@@ -70,8 +70,8 @@ export function useConnectCall({
       const isCurrent = () => attempt.current === mine;
 
       setPhase("connecting");
-      const given = audio ?? tappedAudio?.take() ?? null;
-      const opened = await openCall({ audio: given, isCurrent, keepAudio });
+
+      const opened = await openCall({ audio: audio ?? tappedAudio?.take(), isCurrent, keepAudio });
 
       if (!opened) {
         return;
@@ -147,4 +147,32 @@ export function useConnectCall({
   }, []);
 
   return { cancelStart, start };
+}
+
+export function useFirstStart(
+  startWith: "intro" | "call" | "takeover",
+  start: ReturnType<typeof useConnectCall>["start"],
+) {
+  // The start waits a microtask the cleanup cancels, so Strict Mode's replayed effect starts the
+  // call only once.
+  const autoStarted = useRef(false);
+
+  useEffect(() => {
+    if (startWith === "intro" || autoStarted.current) {
+      return;
+    }
+
+    const replaced = new AbortController();
+
+    queueMicrotask(() => {
+      if (replaced.signal.aborted || autoStarted.current) {
+        return;
+      }
+
+      autoStarted.current = true;
+      void start({ takeover: startWith === "takeover" });
+    });
+
+    return () => replaced.abort();
+  }, [start, startWith]);
 }

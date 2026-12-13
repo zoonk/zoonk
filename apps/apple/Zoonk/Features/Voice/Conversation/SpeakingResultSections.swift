@@ -61,7 +61,6 @@ struct ExamSpeakingSteps {
         ResultStep(id: "focus", title: SpeakingWords.workOnThisFirst) {
           SpeakingFocusStep(
             name: speakingCriterionName(focus.criterion.key, officialName: focus.criterion.name),
-            officialName: focus.criterion.name, language: conversation.targetLanguage,
             evidence: focus.grade.evidence, tip: focus.grade.tip)
         })
     }
@@ -113,8 +112,8 @@ private struct ExamCriteriaStep: View {
               comment: "An exam task's place in its speaking paper")))
 
         ForEach(notes, id: \.self) { note in
-          Text(note)
-            .typeStyle(.body)
+          Label(note, systemImage: "info.circle")
+            .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
         }
       }
@@ -124,7 +123,7 @@ private struct ExamCriteriaStep: View {
       ForEach(rows) { row in
         let name = Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
 
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 2) {
             name
               .typeWeight(.medium)
@@ -208,7 +207,6 @@ private struct ExamCriteriaStep: View {
       figure
         .typeWeight(.medium)
         .monospacedDigit()
-        .layoutPart(.value, text: figure)
       if let standing = Self.standingText(grade.standing, level: task.level) {
         Text(standing)
           .typeStyle(.meta)
@@ -218,6 +216,7 @@ private struct ExamCriteriaStep: View {
         Text("Focus", tableName: "Voice").chip()
       }
     }
+    .layoutPart(.value, text: figure)
   }
 
   /// Main's `useStandingText`: where an estimate stands against the task's level.
@@ -298,8 +297,8 @@ struct SpeakingMockSteps {
       steps.append(
         ResultStep(id: "focus", title: SpeakingWords.workOnThisFirst) {
           SpeakingFocusStep(
-            name: speakingCriterionName(focus.key, officialName: nil), officialName: nil,
-            language: conversation.targetLanguage, evidence: focus.evidence, tip: focus.tip)
+            name: speakingCriterionName(focus.key, officialName: nil), evidence: focus.evidence,
+            tip: focus.tip)
         })
     }
 
@@ -441,6 +440,7 @@ private struct SpeakingMockCriteriaStep: View {
         } label: {
           HStack(spacing: 8) {
             name
+              .typeStyle(.reading)
               .typeWeight(.medium)
               .layoutPart(.label, text: name)
             if key == focus {
@@ -448,8 +448,8 @@ private struct SpeakingMockCriteriaStep: View {
                 "Focus", tableName: "Voice")
 
               chip
-                .chip()
                 .layoutPart(.note, text: chip)
+                .chip()
             }
           }
         }
@@ -462,8 +462,6 @@ private struct SpeakingMockCriteriaStep: View {
 /// Main's `FocusStep`: the criterion to work on first under its chip, what showed it, and a tip.
 private struct SpeakingFocusStep: View {
   let name: String
-  let officialName: String?
-  let language: String
   let evidence: String
   let tip: String
 
@@ -472,16 +470,8 @@ private struct SpeakingFocusStep: View {
       VStack(alignment: .leading, spacing: 6) {
         PageHeader(name, chip: Chip(Text(SpeakingWords.workOnThisFirst)))
 
-        if let officialName, officialName.lowercased() != name.lowercased() {
-          Text(officialName)
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-            .typesettingLanguage(.init(identifier: language))
-        }
-
-        Text(evidence)
+        LessonRichText(evidence)
           .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
       }
     }
 

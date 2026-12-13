@@ -4,17 +4,15 @@ import {
   type SpeakingPaperTaskView,
   type SpeakingTaskView,
 } from "@zoonk/core/language/exam-speaking/speaking-contract";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
-import { PlayIcon } from "lucide-react";
+import { UserRoundCheckIcon, UsersRoundIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useState } from "react";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListRowContent,
@@ -23,9 +21,10 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../../_components/list-group";
-import { SubscribeGate } from "../../_components/subscribe-gate";
+import { RevealWhenShown } from "../../_components/reveal-when-shown";
 import { useFormatDuration } from "../../_utils/time-format";
 import { LearnLink } from "../../learn-link";
+import { CallsPaused } from "../conversation/calls-paused";
 import { useCriterionGloss, useTaskActivity, useTaskRoleLabel } from "./exam-speaking-labels";
 
 /** A range keeps its own label, since the shared duration has no range form. */
@@ -67,17 +66,10 @@ function usePrepFact() {
   };
 }
 
-function useTaskFacts() {
-  const roleLabel = useTaskRoleLabel();
-  const minutes = useTaskMinutes();
-  const prepFact = usePrepFact();
-
-  return (task: SpeakingTaskView) =>
-    [roleLabel(task.role), minutes(task.minutes), prepFact(task)]
-      .filter((fact) => fact !== null)
-      .join(FACT_SEPARATOR);
+export function SpeakingRoleIcon({ task }: { task: SpeakingTaskView }) {
+  const Mark = task.role === "partner" ? UsersRoundIcon : UserRoundCheckIcon;
+  return <Mark aria-hidden="true" />;
 }
-
 function useLastTryText() {
   const t = useExtracted();
 
@@ -108,59 +100,57 @@ function useLastTryText() {
 }
 
 export function TaskRow({
-  busy,
-  defaultOpen,
-  index,
+  open,
+  onOpenChange,
   language,
   level,
-  needsSubscription,
-  note,
-  onStart,
+  href,
   paused,
   resultHref,
-  starting,
   task,
 }: {
-  busy: boolean;
-  defaultOpen: boolean;
-  index: number;
+  open: boolean;
+  onOpenChange: (value: boolean) => void;
   language: string;
   level: string;
-  /** The tasks look as they do for a subscriber; "Start" then shows the gate in its place. */
-  needsSubscription: boolean;
-  note?: React.ReactNode;
-  onStart: () => void;
+  href: string;
   paused: boolean;
   resultHref: (conversationId: string) => string;
-  starting: boolean;
   task: SpeakingPaperTaskView;
 }) {
   const t = useExtracted();
   const format = useFormatter();
-  const facts = useTaskFacts();
+  const roleName = useTaskRoleLabel();
+  const minutes = useTaskMinutes();
+  const prep = usePrepFact();
   const gloss = useCriterionGloss();
   const activity = useTaskActivity();
   const lastTryText = useLastTryText();
-  const [gated, setGated] = useState(false);
-  const [open, setOpen] = useState(defaultOpen);
+
   const asks = activity(task);
 
   return (
-    <Collapsible data-slot="speaking-task" onOpenChange={setOpen} open={open}>
+    <Collapsible data-slot="speaking-task" onOpenChange={onOpenChange} open={open}>
       <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} id={getTaskRowId(task.key)}>
         <ListRowLeading>
-          <ListRowIcon className="font-mono text-xs tabular-nums">{index + 1}</ListRowIcon>
+          <ListRowIcon>
+            <SpeakingRoleIcon task={task} />
+          </ListRowIcon>
         </ListRowLeading>
         <ListRowContent>
           <ListRowTitle>{asks}</ListRowTitle>
           {open && asks !== task.name && (
             <ListRowDescription lang={language}>{task.name}</ListRowDescription>
           )}
-          <ListRowDescription>{facts(task)}</ListRowDescription>
+          <ListRowDescription>{roleName(task.role)}</ListRowDescription>
+          {open && prep(task) && <ListRowDescription>{prep(task)}</ListRowDescription>}
           {task.lastTry && (
             <ListRowDescription>{lastTryText(task.lastTry, level)}</ListRowDescription>
           )}
         </ListRowContent>
+        <span className="text-muted-foreground self-center text-xs whitespace-nowrap tabular-nums">
+          {minutes(task.minutes)}
+        </span>{" "}
         <FoldChevron />
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -173,35 +163,32 @@ export function TaskRow({
               ),
             })}
           </p>
-          {gated && <SubscribeGate title={t("Speaking practice needs a subscription")} />}
-          <div className="flex flex-wrap gap-2">
-            {paused && <p className="text-muted-foreground text-sm">{t("Calls are paused")}</p>}
-            {!paused && !gated && (
-              <Button
-                busy={starting}
-                disabled={busy}
-                focusableWhenDisabled
-                icon={<PlayIcon aria-hidden="true" />}
-                onClick={needsSubscription ? () => setGated(true) : onStart}
-                size="sm"
-                variant="outline"
-              >
-                {t({
-                  description: "[start-button] Button that starts a learning activity.",
-                  message: "Start",
-                })}
-              </Button>
-            )}
-            {task.lastTry && (
-              <LearnLink
-                className={buttonVariants({ size: "sm", variant: "outline" })}
-                href={resultHref(task.lastTry.conversationId)}
-              >
-                {t("Last result")}
-              </LearnLink>
-            )}
-          </div>
-          {note}
+          {paused && open && (
+            <>
+              <CallsPaused />
+              <RevealWhenShown />
+            </>
+          )}
+          {(!paused || task.lastTry) && (
+            <div className="flex flex-wrap gap-2">
+              {!paused && (
+                <LearnLink
+                  className={buttonVariants({ size: "sm", variant: "outline" })}
+                  href={href}
+                >
+                  {t("Open")}
+                </LearnLink>
+              )}
+              {task.lastTry && (
+                <LearnLink
+                  className={buttonVariants({ size: "sm", variant: "outline" })}
+                  href={resultHref(task.lastTry.conversationId)}
+                >
+                  {t("Last result")}
+                </LearnLink>
+              )}
+            </div>
+          )}
         </div>
       </CollapsibleContent>
     </Collapsible>

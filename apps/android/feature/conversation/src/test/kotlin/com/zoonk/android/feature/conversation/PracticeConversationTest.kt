@@ -2,32 +2,34 @@ package com.zoonk.android.feature.conversation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
-import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.data.HeldRuns
-import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.Limit
-import com.zoonk.android.ui.components.LimitPeriod
-import com.zoonk.android.ui.components.LimitTier
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.LanguagePracticeCall
+import com.zoonk.api.models.CallPreparation
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.Locale
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
@@ -35,141 +37,123 @@ class PracticeConversationTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val chapter = UUID.fromString("00000000-0000-4000-8000-0000000000a1")
-    private val started = UUID.fromString("00000000-0000-4000-8000-0000000000c2")
-    private val requests = mutableListOf<CallRequest>()
-    private val opened = mutableListOf<AppRoute>()
+    private val harness = ConversationHarness()
+    private val api = harness.api
     private val clock by lazy { TestClock(compose.mainClock) }
+    private val offset by lazy { Duration.between(clock.start, Instant.now()) }
+    private var shown by mutableStateOf(true)
+    private val call get() = appString(R.string.conversation_call, "Lucía")
 
-    private fun show(
-        start: CallStarter,
-        call: LanguagePracticeCall = practiceCall(),
-    ) {
+    private fun show(model: CallPageModel = previewModel(harness.store)) {
         compose.setContent {
-            CompositionLocalProvider(LocalClock provides clock) {
-                ZoonkTheme {
-                    PracticeConversation(
-                        call = call,
-                        chapterId = chapter,
-                        goalId = null,
-                        start = start,
-                        open = { opened += it },
-                    )
+            if (shown) {
+                CompositionLocalProvider(LocalClock provides Clock.offset(clock, offset)) {
+                    ZoonkTheme {
+                        CallPageContent(model, harness.exits) { id, opened, _ ->
+                            harness.Conversation(id, opened?.startWith, opened?.expected)
+                        }
+                    }
                 }
             }
         }
-        compose.onNodeWithText(appString(R.string.conversation_practice)).performClick()
     }
 
     @Test
-    fun aCallBeingWrittenShowsItsWaitThenStartsAgainAndOpensOnceWritten() {
-        val runs = HeldRuns()
-        val answers = ArrayDeque(listOf<CallStart>(CallStart.Writing("run-1"), CallStart.Started(started)))
-        show(start = starting(answers, runs))
-        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
+    fun aStartAnsweredAfterLeavingOpensNothingOnReturn() {
+        val gate = CompletableDeferred<Unit>().also { api.startGate = it }
+        show()
+        compose.onNodeWithText(call).performClick()
         compose.waitForIdle()
-
-        compose.onNodeWithText(appString(R.string.conversation_opens_when_ready)).assertExists()
-        assertEquals(1, requests.size)
-
-        runs.write()
+        shown = false
         compose.waitForIdle()
-        assertEquals(2, requests.size)
-        assertEquals(listOf<AppRoute>(AppRoute.Conversation(started.toString())), opened)
+        shown = true
+        gate.complete(Unit)
+        compose.waitForIdle()
+        assertEquals(1, api.starts.size)
+        assertTrue(harness.client.connects.isEmpty())
+        compose.onNodeWithText(call).performClick()
+        compose.waitForIdle()
+        assertEquals(1, harness.client.connects.size)
     }
 
     @Test
-    fun aCallWrittenAfterItsSheetWasReopenedStartsInTheNewOpening() {
-        val runs = HeldRuns()
-        val late = CompletableDeferred<CallStart>()
-        val state = PracticeCallState(sheetOpen = true, minutes = 3)
-        val starter =
-            callStarter(runs) { request ->
-                requests += request
-                when (requests.size) {
-                    1 -> CallStart.Writing("run-1")
-                    2 -> late.await()
-                    else -> CallStart.Started(started)
-                }
-            }
-        compose.setContent {
-            ZoonkTheme {
-                PracticeConversation(practiceCall(), chapter, null, starter, { opened += it }, state = state)
-            }
-        }
-        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
+    fun aDifferentScenarioCannotConnectWithPermissionFromTheFirst() {
+        show()
+        api.stored = api.stored.copy(situation = "At a different café.")
+        compose.onNodeWithText(call).performClick()
         compose.waitForIdle()
-        runs.write()
-        compose.waitForIdle()
-        assertEquals(2, requests.size)
-        compose.runOnIdle { state.sheetOpen = false }
-        compose.waitForIdle()
-        compose.runOnIdle { state.sheetOpen = true }
-        compose.waitForIdle()
-        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
-        compose.waitForIdle()
-        late.complete(CallStart.Writing("run-2"))
-        compose.waitForIdle()
-        assertEquals(3, requests.size)
-        assertEquals(listOf<AppRoute>(AppRoute.Conversation(started.toString())), opened)
-        assertEquals(false, state.sheetOpen)
+        assertEquals(1, api.starts.size)
+        assertTrue(harness.client.connects.isEmpty())
+        compose.onNodeWithText(api.stored.situation).assertExists()
     }
 
-    /** The refusal's day comes while the sheet is open: Start is back, and tapping it asks the server again. */
+    @Test
+    fun retryingAPrivateSituationUsesTheSameIdAndNeverReadsOrConnectsWithItsText() {
+        val source = CallPreparation(kind = CallPreparation.Kind.PERSONAL, goalId = UUID.randomUUID())
+        val original = api.preview
+        api.preview = original.copy(intro = null, previewId = null)
+        show(CallPageModel(source, harness.store))
+        compose.onNodeWithText(appString(R.string.speaking_breakfast)).performClick()
+        api.startRefusal = ApiException(ApiError.Network)
+        compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
+        compose.waitForIdle()
+        api.startRefusal = null
+        api.preview = original
+        api.writings += "personal"
+        compose.onNodeWithText(appString(R.string.conversation_get_ready)).performClick()
+        compose.waitForIdle()
+        val saved = api.preparations.first()
+        assertEquals(listOf(saved, saved), api.preparations)
+        assertEquals(appString(R.string.speaking_breakfast), saved.situation)
+        assertEquals(saved.scenarioId, api.reads.last().scenarioId)
+        api.reads.forEach { assertNull(it.situation) }
+        assertTrue(api.starts.isEmpty())
+        assertTrue(harness.client.connects.isEmpty())
+        compose.onNodeWithText(call).assertExists()
+    }
+
+    @Test
+    fun aRefusedExamStaysGatedThroughAFailedReadUntilAccessReturns() {
+        val source = CallPreparation(kind = CallPreparation.Kind.SPEAKING_MOCK, goalId = UUID.randomUUID())
+        val model = CallPageModel(source, harness.store)
+        api.preview = api.preview.copy(intro = null, previewId = null)
+        show(model)
+        api.startRefusal = ApiException(ApiError.Unavailable, "PLUS_REQUIRED", 403)
+        api.readFailure = ApiException(ApiError.Network)
+        val prepare = appString(R.string.conversation_get_ready)
+        compose.onNodeWithText(prepare).performClick()
+        compose.waitForIdle()
+        shown = false
+        compose.waitForIdle()
+        shown = true
+        compose.waitForIdle()
+        compose.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
+        compose.onNodeWithText(prepare).assertDoesNotExist()
+        api.readFailure = null
+        compose.runOnIdle { harness.scope.launch { model.page.refresh() } }
+        compose.onNodeWithText(prepare).assertExists()
+        assertEquals(1, api.preparations.size)
+        assertTrue(api.starts.isEmpty())
+    }
+
     @Test
     fun aRefusedStartComesBackOnceItsDayComes() {
-        show(
-            start =
-                callStarter(HeldRuns()) { request ->
-                    requests += request
-                    if (requests.size == 1) {
-                        CallStart.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days, clock.opening))
-                    } else {
-                        CallStart.Started(started)
-                    }
-                },
-        )
-        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
-
+        api.startRefusal =
+            ApiException(
+                ApiError.Unavailable,
+                "CONVERSATION_LIMIT_REACHED",
+                429,
+                ApiJson.parseToJsonElement("""{"tier":"free","period":"rolling30Days","availableAt":"${clock.opening.plus(offset)}"}"""),
+            )
+        show()
+        compose.onNodeWithText(call).performClick()
         compose.onNodeWithText(appString(R.string.limit_call_time_used)).assertExists()
-        compose.onNodeWithText(appString(R.string.limit_more_later_today_or_subscribe)).assertExists()
-
+        api.startRefusal = null
         clock.passOpening()
-        compose.waitUntil(
-            LIFT_TIMEOUT,
-        ) { compose.onAllNodesWithText(appString(R.string.conversation_start)).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText(appString(R.string.limit_try_again_now)).assertDoesNotExist()
-        compose.onNodeWithText(appString(R.string.conversation_start)).performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithText(call).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(call).performClick()
         compose.waitForIdle()
-
-        assertEquals(2, requests.size)
-        assertEquals(listOf<AppRoute>(AppRoute.Conversation(started.toString())), opened)
-    }
-
-    private fun refused(): CallStarter = callStarter(HeldRuns()) { error("A limited sheet never starts a call") }
-
-    private fun minutes(count: Int) = formatMinutes(count, Locale.getDefault())
-
-    private fun top(text: String) = compose.onNodeWithText(text).getBoundsInRoot().top
-
-    private fun starting(
-        answers: ArrayDeque<CallStart>,
-        runs: GenerationSource,
-    ) = callStarter(runs) { request ->
-        requests += request
-        answers.removeFirst()
+        assertEquals(2, api.starts.size)
+        assertEquals(1, harness.client.connects.size)
     }
 }
-
-private const val LIFT_TIMEOUT = 10_000L
-
-private fun practiceCall(
-    limit: String = "null",
-    minutes: String = "[1,2,3]",
-    plusMinutes: String = "[5]",
-): LanguagePracticeCall =
-    ApiJson.decodeFromString(
-        """
-        {"character":{"name":"Lucía","role":"Waiter"},"defaultMinutes":3,"limit":$limit,"minutes":$minutes,"paused":false,"plusMinutes":$plusMinutes}
-        """.trimIndent(),
-    )

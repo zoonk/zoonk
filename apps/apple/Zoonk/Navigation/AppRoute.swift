@@ -62,6 +62,7 @@ enum AppRoute: Hashable, Identifiable {
   case sharedMindMap(code: String)
   case pronunciation(goalId: String? = nil)
   case conversation(conversationId: String)
+  case call(CallSource)
   /// `goal` only fills the box: reading the words waits for the learner's tap. `draftId` opens a
   /// goal typed before and not confirmed yet.
   case startGoal(goal: String? = nil, draftId: String? = nil)

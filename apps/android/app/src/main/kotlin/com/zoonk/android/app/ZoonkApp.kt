@@ -102,6 +102,7 @@ import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.search.TabSearchBar
 import com.zoonk.android.feature.search.rememberTabSearchScroll
+import com.zoonk.android.feature.speaking.callTimeLeft
 import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.navigation.AppNavigator
@@ -467,11 +468,12 @@ private fun AppNavigationSuite(
 ) {
     val route = navigator.currentRoute
     val missions = buddyTabMissions(summary?.missions)
+    val tabs = AppTab.entries.filter { it != AppTab.Speaking || summary?.places?.speaking == true }
 
     when (navigationSuiteType) {
         NavigationSuiteType.NavigationBar -> {
             NavigationBar {
-                AppTab.entries.forEach { tab ->
+                tabs.forEach { tab ->
                     val isSelected = tab == navigator.selectedTab
 
                     NavigationBarItem(
@@ -487,7 +489,7 @@ private fun AppNavigationSuite(
 
         NavigationSuiteType.NavigationRail -> {
             NavigationRail {
-                AppTab.entries.forEach { tab ->
+                tabs.forEach { tab ->
                     val isSelected = tab == navigator.selectedTab
 
                     NavigationRailItem(
@@ -514,7 +516,7 @@ private fun AppNavigationSuite(
                             .verticalScroll(rememberScrollState())
                             .padding(vertical = 12.dp),
                 ) {
-                    AppTab.entries.forEach { tab ->
+                    tabs.filterNot { it == AppTab.Speaking }.forEach { tab ->
                         val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
                         DrawerItem(
                             label = tab.title(summary),
@@ -552,7 +554,25 @@ private fun DrawerLearnerPlaces(
 
     StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
         val isSelected = place == shownPlace
-        val badge = if (place == StudyPlace.Mistakes) summary?.places?.readyMistakes else null
+        val badge =
+            when (place) {
+                StudyPlace.Mistakes -> {
+                    summary?.places?.readyMistakes?.takeIf { it > 0 }?.let {
+                        formatNumber(
+                            it.toDouble(),
+                            currentLocale(),
+                        )
+                    }
+                }
+
+                StudyPlace.Speaking -> {
+                    summary?.places?.callSecondsLeft?.let { callTimeLeft(it) }
+                }
+
+                else -> {
+                    null
+                }
+            }
 
         DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, badge) {
             navigator.open(place.route)
@@ -588,7 +608,7 @@ private fun DrawerItem(
     label: String,
     icon: @Composable () -> Unit,
     selected: Boolean,
-    badge: Long?,
+    badge: String?,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -598,10 +618,10 @@ private fun DrawerItem(
         onClick = onClick,
         icon = { NavigationMark(icon) },
         badge =
-            badge?.takeIf { it > 0 }?.let { count ->
+            badge?.let { count ->
                 {
                     Text(
-                        formatNumber(count.toDouble(), currentLocale()),
+                        count,
                         Modifier.layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Value),
                     )
                 }

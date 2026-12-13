@@ -1,7 +1,7 @@
 "use client";
-
 import { loadCountries } from "@/lib/countries/load-countries";
 import { useWriteNow } from "@/lib/essays/use-write-now";
+import { onNavigationStart } from "@/lib/session/tap-answer";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
@@ -14,10 +14,12 @@ const MAIN_LEARN_ADAPTERS: LearnAdapters = {
   analytics: { track: trackEvent },
   linkComponent: LearningLink,
   loadCountries,
+  onNavigate: onNavigationStart,
   routes: {
     buddy: "/buddy",
     journey: "/plan",
     signUp: "/login",
+    speaking: "/speaking",
     today: "/today",
     upgrade: "/subscription",
   },

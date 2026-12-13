@@ -158,6 +158,7 @@ model Goal {
   activeProfile              UserLearningProfile?
   goalSources                GoalSource[]
   memoryInsights             MemoryInsight[]
+  learnerCallScenarios       LearnerCallScenario[]
   languageConversations      LanguageConversation[]
   mistakePatterns            MistakePattern[]
   mockExams                  MockExam[]

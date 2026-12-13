@@ -1,10 +1,19 @@
 import { type GuestSession } from "@/lib/guest/ensure-guest-session";
 import { learnerStaying } from "@/lib/learner/learner-store";
 
+const listeners = new Set<() => void>();
+export function onNavigationStart(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 const navigations = { count: 0, next: Promise.withResolvers<null>() };
 
 /** Next.js calls it as each navigation starts (`onRouterTransitionStart`), long before its page shows. */
 export function noteNavigationStart(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+
   navigations.count += 1;
   navigations.next.resolve(null);
   navigations.next = Promise.withResolvers();

@@ -78,6 +78,7 @@ internal fun DroppedCallScreen(
     characterName: String,
     title: String,
     actions: DroppedCallActions,
+    lock: CallLock = CallLock.Challenge,
 ) {
     // Once the day the cap gave comes, nothing ran out, and the call can be made again.
     val opened = dropped.reason == DroppedReason.Limit && limitLifted(limit)
@@ -88,15 +89,16 @@ internal fun DroppedCallScreen(
     CallFrame(
         title = { CallTitle(title) },
         onClose = actions.onEnd,
+        showCloseButton = false,
         bottomBar = { DroppedActions(shown.retry, actions) },
         lonePage = true,
     ) {
         item(key = "dropped") {
-            CallOffMessage(droppedTitle(dropped.reason, reached), Modifier.callItem()) {
+            CallOffMessage(droppedTitle(shown.reason, reached, lock), Modifier.callItem()) {
                 if (opened) {
                     Muted(stringResource(R.string.limit_try_again_now))
                 } else {
-                    DroppedReasonText(shown.reason, reached, characterName, actions)
+                    DroppedReasonText(shown.reason, reached, characterName, actions, lock)
                 }
             }
         }
@@ -108,13 +110,14 @@ internal fun DroppedCallScreen(
 private fun droppedTitle(
     reason: DroppedReason?,
     limit: Limit.Reached,
+    lock: CallLock,
 ): String =
     when (reason) {
-        DroppedReason.Limit -> callLimitTitle(limit) ?: stringResource(R.string.limit_call_time_back)
+        DroppedReason.Limit -> callLimitTitle(limit) ?: stringResource(R.string.conversation_dropped_title)
         DroppedReason.CallsPaused -> stringResource(R.string.conversation_paused_title)
         DroppedReason.Ended -> stringResource(R.string.conversation_ended_title)
         DroppedReason.CallInProgress -> stringResource(R.string.conversation_in_progress_title)
-        DroppedReason.PlusRequired -> stringResource(R.string.conversation_challenge_gate_title)
+        DroppedReason.PlusRequired -> stringResource(lock.title)
         DroppedReason.Microphone -> stringResource(R.string.audio_microphone_off_title)
         null -> stringResource(R.string.conversation_dropped_title)
     }
@@ -125,6 +128,7 @@ private fun DroppedReasonText(
     limit: Limit.Reached,
     characterName: String,
     actions: DroppedCallActions,
+    lock: CallLock,
 ) {
     when (reason) {
         null -> {
@@ -151,7 +155,8 @@ private fun DroppedReasonText(
         }
 
         DroppedReason.PlusRequired -> {
-            ChallengeCallGate(actions.onSubscribe, titled = false)
+            lock.line?.let { Muted(stringResource(it)) }
+            OutlinedButton(onClick = actions.onSubscribe) { Text(stringResource(R.string.subscription_subscribe)) }
         }
 
         DroppedReason.Microphone -> {
@@ -170,7 +175,7 @@ private fun DroppedActions(
     retry: DroppedRetry?,
     actions: DroppedCallActions,
 ) {
-    val end = stringResource(R.string.conversation_end_call)
+    val end = stringResource(R.string.conversation_leave)
     when (retry) {
         null -> {
             Button(onClick = actions.onEnd, modifier = Modifier.barAction()) { Text(end) }

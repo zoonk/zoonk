@@ -224,7 +224,6 @@ msgstr "Estudado"
 
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
-#: src/language/unit/practice-conversation.tsx
 #: src/mind-maps/own-map-parts.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
@@ -282,7 +281,6 @@ msgstr "{days, plural, one {Falta cerca de # dia} other {Faltam cerca de # dias}
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/unit/practice-conversation.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
@@ -315,10 +313,7 @@ msgstr "Continuar"
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
 #: src/focus-test/focus-test-screens.tsx
-#: src/language/conversation/checkpoint-call-preparing.tsx
-#: src/language/exam-speaking/speaking-task-row.tsx
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/progress/speaking-mock-card.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
@@ -348,6 +343,7 @@ msgstr "A gente não conseguiu preparar o download. Tente de novo."
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
+#: src/language/conversation/call-control.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
@@ -582,6 +578,7 @@ msgstr "No seu plano"
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
+#: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/finished-chapter-map.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -1104,7 +1101,6 @@ msgstr "{count, plural, one {# aula} many {# aulas} other {# aulas}}"
 
 #: src/_components/subscribe-gate.tsx
 #: src/conversation/tutor-feature-offers.tsx
-#: src/language/unit/practice-conversation.tsx
 #: src/today/today-status-rows.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -1554,6 +1550,8 @@ msgstr "Não foi possível carregar mais chats. Tente de novo."
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "aWpBzj"
@@ -1569,6 +1567,7 @@ msgid "Conversations"
 msgstr "Chats"
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/language/conversation/call-situation.tsx
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "3GLH-d"
 msgid "Examples"
@@ -2382,10 +2381,20 @@ msgstr "Continuar aprendendo"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx
+#: src/language/conversation/call-situation.tsx
+msgctxt "wamcNF"
+msgid "What you'll practice"
+msgstr "O que você vai praticar"
+
+#: src/challenge/challenge-call-intro.tsx
+#: src/challenge/challenge-intro.tsx
+#: src/language/conversation/call-objectives.tsx
 #: src/language/conversation/conversation-intro.tsx
-msgctxt "oTjSo7"
-msgid "What to get across"
-msgstr "O que comunicar"
+#: src/language/conversation/conversation-live.tsx
+#: src/language/conversation/conversation-result.tsx
+msgctxt "mwo6Fc"
+msgid "Call goals"
+msgstr "Objetivos da conversa"
 
 #. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
@@ -3126,6 +3135,8 @@ msgstr "{count, plural, =1 {Praticado a cada aula do seu plano, com correção d
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
+#: src/language/exam-speaking/speaking-task-row.tsx
+#: src/language/progress/speaking-mock-card.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
@@ -5517,9 +5528,12 @@ msgstr "Leitura"
 
 #: src/language/_utils/use-skill-name.ts
 #: src/language/exam-speaking/speaking-paper-section.tsx
+#: src/language/exam-speaking/speaking-practice-row.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/unit/unit-mistakes.tsx
 #: src/mock/mock-speaking.tsx
 #: src/plan/plan-activities.tsx
+#: src/shell/learn-navigation.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "Conversação"
@@ -5673,9 +5687,7 @@ msgid "Your microphone is off"
 msgstr "Seu microfone está desligado"
 
 #: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/checkpoint-call-preparing.tsx
-#: src/language/conversation/try-call-again.tsx
-#: src/language/unit/practice-conversation.tsx
+#: src/language/conversation/call-preview.tsx
 msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
 msgstr "A conversa não começou. Tente de novo em instantes."
@@ -5688,9 +5700,9 @@ msgid "Call {name}"
 msgstr "Conversar com {name}"
 
 #: src/language/conversation/call-intro-footer.tsx
-msgctxt "dCb7CD"
-msgid "Start call"
-msgstr "Começar conversa"
+msgctxt "UJMZ20"
+msgid "Start the call"
+msgstr "Começar a conversa"
 
 #: src/language/conversation/call-limit-message.tsx
 msgctxt "ZJuJDK"
@@ -5713,17 +5725,54 @@ msgctxt "IvKi9v"
 msgid "Your call time is back"
 msgstr "Seu tempo de conversa está de volta"
 
-#: src/language/conversation/call-objectives.tsx
-#: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/conversation-result.tsx
-msgctxt "53_ATX"
-msgid "Goals of the call"
-msgstr "Objetivos da conversa"
-
 #: src/language/conversation/call-phrases.tsx
 msgctxt "L4PVup"
 msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, one {Uma frase que você pode usar} other {Frases que você pode usar}}"
+
+#: src/language/conversation/call-preview.tsx
+#: src/language/conversation/call-refusal-copy.ts
+#: src/language/exam-speaking/speaking-paper-section.tsx
+#: src/language/progress/speaking-mock-card.tsx
+msgctxt "hFgARl"
+msgid "Calls are paused"
+msgstr "As conversas estão em pausa"
+
+#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
+#: src/language/conversation/call-preview.tsx
+#: src/language/conversation/call-refusal-copy.ts
+#: src/language/exam-speaking/speaking-paper-section.tsx
+#: src/language/progress/speaking-mock-card.tsx
+msgctxt "bpY1F_"
+msgid "It's the same for everyone right now. Try again later."
+msgstr "Isso está acontecendo com todo mundo agora. Tente de novo mais tarde."
+
+#: src/language/conversation/call-preview.tsx
+msgctxt "3qV6d_"
+msgid "Get the call ready"
+msgstr "Preparar a conversa"
+
+#: src/language/conversation/call-preview.tsx
+#: src/language/conversation/call-situation.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "Rjn0nn"
+msgid "Choose a situation"
+msgstr "Escolher uma situação"
+
+#: src/language/conversation/call-preview.tsx
+msgctxt "rMZfgB"
+msgid "Getting your call ready"
+msgstr "Preparando sua conversa"
+
+#: src/language/conversation/call-preview.tsx
+msgctxt "tXuVy9"
+msgid "This takes about half a minute."
+msgstr "Isso leva cerca de meio minuto."
+
+#: src/language/conversation/call-preview.tsx
+msgctxt "Qm5B78"
+msgid "A short voice call with an AI character, about this unit."
+msgstr "Uma conversa curta por voz com um personagem de IA sobre esta unidade."
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "ll0AMp"
@@ -5780,24 +5829,6 @@ msgctxt "mWWPs0"
 msgid "You're in another call"
 msgstr "Você está em outra conversa"
 
-#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
-#: src/language/conversation/call-refusal-copy.ts
-#: src/language/exam-speaking/speaking-paper-section.tsx
-#: src/language/progress/speaking-mock-card.tsx
-#: src/language/unit/practice-conversation.tsx
-msgctxt "bpY1F_"
-msgid "It's the same for everyone right now. Try again later."
-msgstr "Isso está acontecendo com todo mundo agora. Tente de novo mais tarde."
-
-#: src/language/conversation/call-refusal-copy.ts
-#: src/language/exam-speaking/speaking-paper-section.tsx
-#: src/language/exam-speaking/speaking-task-row.tsx
-#: src/language/progress/speaking-mock-card.tsx
-#: src/language/unit/practice-conversation.tsx
-msgctxt "hFgARl"
-msgid "Calls are paused"
-msgstr "As conversas estão em pausa"
-
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "bSm8pu"
 msgid "Start a new call to keep practicing."
@@ -5813,6 +5844,16 @@ msgstr "Esta conversa terminou"
 msgctxt "callTakeover"
 msgid "Start here"
 msgstr "Começar aqui"
+
+#: src/language/conversation/call-situation.tsx
+msgctxt "LabLJO"
+msgid "Order breakfast"
+msgstr "Pedir o café da manhã"
+
+#: src/language/conversation/call-situation.tsx
+msgctxt "O70rs1"
+msgid "Buy a train ticket"
+msgstr "Comprar uma passagem de trem"
 
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "EQpfkS"
@@ -5831,6 +5872,7 @@ msgid "No help"
 msgstr "Sem ajuda"
 
 #: src/language/conversation/call-stars-step.tsx
+#: src/language/exam-speaking/your-calls.tsx
 msgctxt "T1FmHH"
 msgid "{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}"
 msgstr "{stars, plural, =0 {# de 3 estrelas} other {# de 3 estrelas}}"
@@ -5856,26 +5898,15 @@ msgctxt "QJJTto"
 msgid "This call needs a subscription"
 msgstr "Esta conversa exige uma assinatura"
 
-#: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "rMZfgB"
-msgid "Getting your call ready"
-msgstr "Preparando sua conversa"
+#: src/language/conversation/challenge-call-gate.tsx
+msgctxt "uIeu_F"
+msgid "Longer calls need a subscription"
+msgstr "Para conversar por mais tempo, é preciso assinar"
 
-#: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "tXuVy9"
-msgid "This takes about half a minute."
-msgstr "Isso leva cerca de meio minuto."
-
-#: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "Qm5B78"
-msgid "A short voice call with an AI character, about this unit."
-msgstr "Uma conversa curta por voz com um personagem de IA sobre esta unidade."
-
-#: src/language/conversation/conversation-intro.tsx
-#: src/language/conversation/conversation-live.tsx
-msgctxt "yw3d7J"
-msgid "{role} · {place}"
-msgstr "{role} · {place}"
+#: src/language/conversation/challenge-call-gate.tsx
+msgctxt "DMe1t1"
+msgid "Speaking practice needs a subscription"
+msgstr "Para praticar conversação, é preciso assinar"
 
 #: src/language/conversation/conversation-labels.ts
 msgctxt "naDR8I"
@@ -5970,29 +6001,31 @@ msgid "Call time"
 msgstr "Tempo da conversa"
 
 #: src/language/conversation/conversation-live.tsx
+#: src/language/exam-speaking/exam-task-intro.tsx
+msgctxt "7UDjVv"
+msgid "Your task"
+msgstr "Sua tarefa"
+
+#: src/language/conversation/conversation-live.tsx
 msgctxt "Dxp-r-"
 msgid "Call goals and phrases"
 msgstr "Objetivos e frases da conversa"
+
+#: src/language/conversation/conversation-live.tsx
+#: src/language/exam-speaking/speaking-practice-row.tsx
+msgctxt "HmaKic"
+msgid "{time} left"
+msgstr "Restam {time}"
 
 #: src/language/conversation/conversation-parts.tsx
 msgctxt "faIr2X"
 msgid "Listen to {text}"
 msgstr "Ouvir {text}"
 
-#: src/language/conversation/conversation-parts.tsx
-msgctxt "R_ySCr"
-msgid "Turn your sound on."
-msgstr "Ligue o som."
-
 #: src/language/conversation/conversation-result.tsx
 msgctxt "sCsjxI"
 msgid "Phrases you said well"
 msgstr "Frases que você falou bem"
-
-#: src/language/conversation/conversation-result.tsx
-msgctxt "Q7grVq"
-msgid "Better"
-msgstr "Uma forma melhor"
 
 #. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
@@ -6000,11 +6033,15 @@ msgctxt "XcNq4y"
 msgid "You said"
 msgstr "Você falou"
 
-#. The call's goals, things to say, that the learner hasn't said yet.
 #: src/language/conversation/conversation-result.tsx
-msgctxt "oFz2zz"
-msgid "Goals still to get across"
-msgstr "Objetivos que ainda faltam comunicar"
+msgctxt "Q7grVq"
+msgid "Better"
+msgstr "Uma forma melhor"
+
+#: src/language/conversation/conversation-result.tsx
+msgctxt "Y03Zze"
+msgid "Still to get across"
+msgstr "Ainda falta abordar"
 
 #: src/language/conversation/conversation-result.tsx
 msgctxt "Ogdmi_"
@@ -6021,6 +6058,21 @@ msgctxt "A4Mc64"
 msgid "To improve"
 msgstr "O que melhorar"
 
+#: src/language/conversation/conversation-result.tsx
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Conversar de novo"
+
+#: src/language/conversation/conversation-result.tsx
+#: src/language/conversation/speaking-mock-result.tsx
+#: src/language/exam-speaking/exam-speaking-result.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Suas conversas"
+
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -6032,14 +6084,14 @@ msgid "Call again, or end the call to get feedback on what you said."
 msgstr "Converse de novo ou encerre a conversa para receber feedback sobre o que você falou."
 
 #: src/language/conversation/dropped-call-screen.tsx
-msgctxt "Hzws31"
-msgid "End call"
-msgstr "Encerrar conversa"
+msgctxt "vxEY29"
+msgid "Leave call"
+msgstr "Sair da conversa"
 
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Conversar de novo"
+#: src/language/conversation/minute-chips.tsx
+msgctxt "0NsJN4"
+msgid "Call length"
+msgstr "Duração da conversa"
 
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "UVsIGR"
@@ -6101,12 +6153,6 @@ msgstr "Este simulado não tem pontuação"
 msgctxt "fGsKy9"
 msgid "Try another one when you're ready."
 msgstr "Tente outro quando quiser."
-
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/progress/speaking-mock-card.tsx
-msgctxt "8uq58m"
-msgid "Your mock opens as soon as it's ready."
-msgstr "Seu simulado abre assim que estiver pronto."
 
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "Vyzuj3"
@@ -6435,22 +6481,10 @@ msgctxt "gc2Yof"
 msgid "Next task"
 msgstr "Próxima tarefa"
 
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-paper-section.tsx
-msgctxt "uBvT9W"
-msgid "Your task opens as soon as its card is ready."
-msgstr "Sua tarefa abre assim que o cartão estiver pronto."
-
 #: src/language/exam-speaking/exam-task-intro.tsx
 msgctxt "X_5MNN"
 msgid "{exam} · Task {number} of {count}"
 msgstr "{exam} · Tarefa {number} de {count}"
-
-#: src/language/exam-speaking/exam-task-intro.tsx
-#: src/language/exam-speaking/speaking-card.tsx
-msgctxt "x8XsYw"
-msgid "Your card"
-msgstr "Seu cartão"
 
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "XHHPD9"
@@ -6478,36 +6512,40 @@ msgctxt "JgLxsC"
 msgid "Start again"
 msgstr "Começar de novo"
 
-#: src/language/exam-speaking/speaking-paper-section.tsx
-msgctxt "cNEc28"
-msgid "The task didn't start. Try again in a moment."
-msgstr "A tarefa não começou. Tente de novo daqui a pouco."
+#: src/language/exam-speaking/speaking-card.tsx
+msgctxt "x8XsYw"
+msgid "Your card"
+msgstr "Seu cartão"
 
 #: src/language/exam-speaking/speaking-paper-section.tsx
 msgctxt "ki33-V"
 msgid "Official format"
 msgstr "Formato oficial"
 
-#: src/language/exam-speaking/speaking-practice-row.tsx
-msgctxt "5MQXxC"
-msgid "Exam-style speaking"
-msgstr "Conversação no formato da prova"
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "kA3HZf"
+msgid "{time} left today"
+msgstr "Restam {time} hoje"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "LdUCtG"
-msgid "Speaking practice"
-msgstr "Prática de conversação"
+msgctxt "Aa2HFQ"
+msgid "{time} left this month"
+msgstr "Restam {time} neste mês"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "xeIdwV"
-msgid "{count, plural, one {# task} other {# tasks}} · {minutes} in the exam"
-msgstr "{count, plural, one {# tarefa · {minutes} na prova} many {# tarefas · {minutes} na prova} other {# tarefas · {minutes} na prova}}"
+msgctxt "ujkMRA"
+msgid "Call now"
+msgstr "Conversar agora"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/mock/mock-result-speaking.tsx
-msgctxt "yhU1et"
-msgid "Tasks"
-msgstr "Tarefas"
+msgctxt "XUZ7Mj"
+msgid "Earlier units"
+msgstr "Unidades anteriores"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Prova oral"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "3wsc3Q"
@@ -6550,11 +6588,6 @@ msgstr "Última tentativa: abaixo do nível {level}"
 msgctxt "3BtroM"
 msgid "Rated on {criteria}."
 msgstr "A avaliação considera {criteria}."
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "DMe1t1"
-msgid "Speaking practice needs a subscription"
-msgstr "Para praticar conversação, é preciso assinar"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "h0uuWx"
@@ -6824,11 +6857,6 @@ msgctxt "pAwPcF"
 msgid "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion."
 msgstr "Repita frases e depois faça uma entrevista curta com um examinador. Ao final, você recebe uma pontuação estimada de 1 a 6 para cada critério."
 
-#: src/language/progress/speaking-mock-card.tsx
-msgctxt "7BEgpM"
-msgid "The mock didn't start. Try again in a moment."
-msgstr "O simulado não começou. Tente de novo daqui a pouco."
-
 #. Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day.
 #: src/language/pronunciation/pronunciation-review-empty.tsx
 msgctxt "uDEJm5"
@@ -6936,21 +6964,6 @@ msgstr "Seus erros"
 msgctxt "8Dx4-Z"
 msgid "About this unit"
 msgstr "Sobre esta unidade"
-
-#: src/language/unit/practice-conversation.tsx
-msgctxt "0NsJN4"
-msgid "Call length"
-msgstr "Duração da conversa"
-
-#: src/language/unit/practice-conversation.tsx
-msgctxt "M91ERw"
-msgid "Your call opens as soon as it's ready."
-msgstr "Sua conversa abre assim que estiver pronta."
-
-#: src/language/unit/practice-conversation.tsx
-msgctxt "uIeu_F"
-msgid "Longer calls need a subscription"
-msgstr "Para conversar por mais tempo, é preciso assinar"
 
 #: src/language/unit/practice-conversation.tsx
 msgctxt "ktIybS"
@@ -8796,6 +8809,11 @@ msgstr "Você digitou a resposta em pelo menos uma tarefa, e o texto não mostra
 msgctxt "fRznnC"
 msgid "A task couldn't be graded, so the speaking part has no estimate."
 msgstr "Não foi possível avaliar uma tarefa, então a parte de conversação ficou sem estimativa."
+
+#: src/mock/mock-result-speaking.tsx
+msgctxt "yhU1et"
+msgid "Tasks"
+msgstr "Tarefas"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "nKGYED"

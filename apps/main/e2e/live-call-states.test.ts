@@ -372,42 +372,31 @@ async function releaseMicrophone(page: Page) {
 
 async function openUnitCall({ learner, page }: { learner: Learner; page: Page }) {
   await page.goto(`/content/units/${learner.renting.id}`);
-  await page.getByRole("button", { name: "Practice a conversation" }).click();
-  const dialog = page.getByRole("dialog", { name: "Practice a conversation" });
-  await dialog.getByText("1 min", { exact: true }).click();
+  await page.getByRole("link", { name: "Practice a conversation" }).click();
+  await page.getByText("1 min", { exact: true }).click();
 
-  await expect(dialog.getByRole("radio", { exact: true, name: "1 min" })).toBeChecked();
+  await expect(page.getByRole("radio", { exact: true, name: "1 min" })).toBeChecked();
 
-  await dialog.getByRole("button", { name: "Continue" }).click();
-
-  await expect(page).toHaveURL(/\/conversation\/[\da-f-]{36}$/u);
-
-  const id = new URL(page.url()).pathname.split("/").at(-1);
-
-  if (!id) {
-    throw new Error("The real unit CTA did not open its call.");
-  }
-
-  return id;
+  return page.url();
 }
 
 async function leaveAndReturn({
-  callId,
+  url,
   learner,
   page,
 }: {
-  callId: string;
+  url: string;
   learner: Learner;
   page: Page;
 }) {
   await page.goBack();
 
   await expect(page).toHaveURL(new RegExp(`/content/units/${learner.renting.id}$`, "u"));
-  await expect(page.getByRole("button", { name: "Practice a conversation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Practice a conversation" })).toBeVisible();
 
   await page.goForward();
 
-  await expect(page).toHaveURL(new RegExp(`/conversation/${callId}$`, "u"));
+  await expect(page).toHaveURL(url);
 }
 
 test.describe("Live call server states", () => {
@@ -420,8 +409,7 @@ test.describe("Live call server states", () => {
     try {
       await holdMicrophone(page);
       await answerLiveCalls(page, "answers");
-      const callId = await openUnitCall({ learner, page });
-      const actions = observeActions({ conversationId: callId, page });
+      const url = await openUnitCall({ learner, page });
       await page.getByRole("button", { name: "Call Linda" }).click();
 
       await expect.poll(() => microphoneSnapshot(page)).toMatchObject({ pending: 1 });
@@ -430,7 +418,7 @@ test.describe("Live call server states", () => {
 
       expect(token).toBeTruthy();
 
-      await leaveAndReturn({ callId, learner, page });
+      await leaveAndReturn({ learner, page, url });
 
       await expect(page.getByRole("button", { name: "Call Linda" })).toBeEnabled();
       expect(getString(await microphoneSnapshot(page), "token")).toBe(token);
@@ -442,10 +430,12 @@ test.describe("Live call server states", () => {
         .toMatchObject({ pending: 0, tracks: ["ended"] });
 
       await expect(page.getByRole("button", { name: "Call Linda" })).toBeEnabled();
-      expect(actions.reserve).toHaveLength(0);
-      expect(actions.sdp).toHaveLength(0);
-      expect(actions.complete).toHaveLength(0);
-      expect(await prisma.liveCallConnection.count({ where: { conversationId: callId } })).toBe(0);
+
+      expect(await prisma.languageConversation.count({ where: { userId: learner.user.id } })).toBe(
+        0,
+      );
+
+      expect(await prisma.liveCallConnection.count({ where: { userId: learner.user.id } })).toBe(0);
     } finally {
       await owned.cleanup();
     }
@@ -468,16 +458,27 @@ test.describe("Live call server states", () => {
       const original = await connectionFor(first.id);
       await closeBehavior({ mode: "hold", request, sessionId: original.providerSessionId });
       await answerLiveCalls(page, "answers");
-      const callId = await openUnitCall({ learner, page });
-      const actions = observeActions({ conversationId: callId, page });
+      await openUnitCall({ learner, page });
       await page.getByRole("button", { name: "Call Linda" }).click();
-      await page.getByRole("button", { name: "Start here" }).click();
+      const takeover = page.getByRole("button", { name: "Start here" });
+
+      await expect(takeover).toBeVisible();
+
+      const url = page.url();
+      const callId = new URL(url).pathname.split("/").at(-1);
+
+      if (!callId) {
+        throw new Error("Missing call id");
+      }
+
+      const actions = observeActions({ conversationId: callId, page });
+      await takeover.click();
 
       await expect
         .poll(() => hangupRequested({ request, sessionId: original.providerSessionId }))
         .toBe(true);
 
-      await leaveAndReturn({ callId, learner, page });
+      await leaveAndReturn({ learner, page, url });
 
       await expect(callAlert(page)).toContainText("The call didn't connect");
 

@@ -6,7 +6,6 @@
   "challenge_call_gate": "12b6e0097a9f68ec905c2d0da92c6ed42192acfb006030f3bc4522e6c06cd3c4",
   "challenge_call_gate_line": "bc65db44613905ceb575394b9e2788a89cd5d37c1fef899bc5770f0b14411cb2",
   "challenge_call_goals": "13bd26f572ac00b79c6ece0ef9dfaec46ef49af8c438d8415531cfc58881ffcd",
-  "challenge_call_goals_title": "b464531720b5e631adf2fc69cdfd4ccf14f82e306b4c792ca5c003f97ade5aff",
   "challenge_call_level": "2029435e015798cac8a7c3cad1d495ab1f18d77ab4d8edde09d81e38e536bf4d",
   "challenge_call_passed": "4805a0e25bf650e7e011540d7b5beb47d48639d04d998a71eb0a75667660b741",
   "challenge_call_result": "c50248137a3ed31c071b3613489290ff261430d324f9a03dc0535851aff75114",
@@ -81,7 +80,6 @@
     </plurals>
     <!-- %1$s is how many goals win the call. -->
     <string name="challenge_call_to_win">Kazanmak için %1$s</string>
-    <string name="challenge_call_goals_title">Anlatman gerekenler</string>
     <string name="challenge_call_passed">Meydan okuma başarıyla tamamlandı</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
     <plurals name="challenge_call_result">

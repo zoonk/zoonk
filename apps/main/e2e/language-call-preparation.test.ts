@@ -108,6 +108,50 @@ async function playCallRuns(page: Page) {
 }
 
 test.describe("Language calls written ahead", () => {
+  test("a private situation stays out of the address and waits for Call after writing", async ({
+    browser,
+  }) => {
+    const { user } = await createLanguageLearner();
+    const page = await openAs(browser, user);
+    const run = await playCallRuns(page);
+    run.failing = false;
+
+    await page.goto("/speaking");
+    await page.getByRole("link", { name: "Choose a situation" }).click();
+    await page.getByRole("button", { name: "Order breakfast" }).click();
+
+    const input = page.getByRole("textbox", { name: "Choose a situation" });
+
+    await expect(input).toHaveValue("Order breakfast");
+
+    await input.fill("Renting");
+    await page.getByRole("button", { name: "Get the call ready" }).click();
+
+    await expect(page.getByText("Getting your call ready")).toBeVisible();
+    await expect(page).not.toHaveURL(/Renting/u);
+
+    const saved = await prisma.learnerCallScenario.findFirstOrThrow({
+      where: { situation: "Renting", userId: user.id },
+    });
+
+    await prisma.learnerCallScenario.update({
+      data: { content: RENTING_SCENARIO, generatedAt: new Date() },
+      where: { id: saved.id },
+    });
+
+    run.written.resolve(null);
+
+    await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(saved.scenarioId, "u"));
+    await expect(page).not.toHaveURL(/Renting/u);
+
+    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
+      0,
+    );
+
+    await page.context().close();
+  });
+
   test("a checkpoint whose call isn't written yet waits for it, can try again, then opens", async ({
     browser,
   }) => {
@@ -116,7 +160,7 @@ test.describe("Language calls written ahead", () => {
     const run = await playCallRuns(page);
 
     await page.goto(`/checkpoint/${block.id}`);
-    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await page.getByRole("button", { exact: true, name: "Get the call ready" }).click();
 
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
 
@@ -132,8 +176,11 @@ test.describe("Language calls written ahead", () => {
     await writeB1Call(renting.id);
     run.written.resolve(null);
 
-    await expect(page).toHaveURL(/\/conversation\//u);
-    await expect(page.getByText(/^Linda · /u)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
+
+    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
+      0,
+    );
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),

@@ -1,5 +1,6 @@
 "use client";
 
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useExtracted } from "next-intl";
@@ -9,7 +10,7 @@ import { TaskFrame, TaskMainButton } from "../../shell/task-frame";
 import { useMicrophoneOffWords } from "./call-intro-footer";
 import { CallLimitReason, useCallLimitTitle } from "./call-limit-message";
 import { useRefusalCopy } from "./call-refusal-copy";
-import { ChallengeCallGate, useChallengeCallGateTitle } from "./challenge-call-gate";
+import { CallGate, useCallGateTitle } from "./challenge-call-gate";
 import { CallOffMessage } from "./conversation-parts";
 import { type DroppedCall } from "./dropped-call";
 import { type CallAudio, openTypedCallAudio } from "./use-call-microphone";
@@ -18,16 +19,18 @@ const REACHED: CallLimit = { period: "day", tier: "plus" };
 
 /** Titled by what stopped the call: only a lost connection "dropped". */
 function useDroppedTitle({
+  kind,
   limit,
   reason,
 }: {
   limit: CallLimit;
   reason: DroppedCall["reason"];
+  kind: LanguageConversationView["kind"];
 }): string {
   const t = useExtracted();
   const copy = useRefusalCopy();
   const limitTitle = useCallLimitTitle(limit);
-  const gateTitle = useChallengeCallGateTitle();
+  const gateTitle = useCallGateTitle(kind);
 
   if (reason === "limit") {
     return limitTitle;
@@ -45,6 +48,7 @@ function useDroppedTitle({
 }
 
 function DroppedCallReason({
+  kind,
   limit,
   microphoneText,
   reason,
@@ -53,6 +57,7 @@ function DroppedCallReason({
   /** What to do about the microphone, when it's what stopped the call; the screen's title names it. */
   microphoneText: string | null;
   reason: DroppedCall["reason"];
+  kind: LanguageConversationView["kind"];
 }) {
   const t = useExtracted();
   const copy = useRefusalCopy();
@@ -66,7 +71,7 @@ function DroppedCallReason({
   }
 
   if (reason === "plusRequired") {
-    return <ChallengeCallGate form="untitled" />;
+    return <CallGate kind={kind} form="untitled" />;
   }
 
   if (reason === "callInProgress" || reason === "callsPaused" || reason === "ended") {
@@ -99,7 +104,7 @@ function DroppedCallActions({
   if (!retry) {
     return (
       <TaskActions>
-        <TaskMainButton onClick={onEnd}>{t("End call")}</TaskMainButton>
+        <TaskMainButton onClick={onEnd}>{t("Leave call")}</TaskMainButton>
       </TaskActions>
     );
   }
@@ -115,7 +120,7 @@ function DroppedCallActions({
       secondary={
         <>
           <Button className="shrink-0" onClick={onEnd} size="lg" variant="outline">
-            {t("End call")}
+            {t("Leave call")}
           </Button>
           {retry === "microphone" && (
             <Button className="shrink-0" onClick={() => onStart(null)} size="lg" variant="outline">
@@ -133,6 +138,7 @@ function DroppedCallActions({
 
 /** A call that dropped can always be ended and saved, and called again when that can work. */
 export function DroppedCallScreen({
+  kind,
   dropped,
   limit,
   microphoneProblem,
@@ -141,6 +147,7 @@ export function DroppedCallScreen({
   ...actions
 }: {
   dropped: DroppedCall;
+  kind: LanguageConversationView["kind"];
   limit: CallLimit | null;
   microphoneProblem: MicrophoneProblem | null;
   name: string;
@@ -154,8 +161,10 @@ export function DroppedCallScreen({
   const liveLimit = useLiveLimit(limit);
   const opened = limit !== null && liveLimit === null;
   const retry = dropped.reason === "limit" && opened ? "callAgain" : dropped.retry;
-  const droppedTitle = useDroppedTitle({ limit: reached, reason: dropped.reason });
+  const t = useExtracted();
+  const droppedTitle = useDroppedTitle({ kind, limit: reached, reason: dropped.reason });
   const microphone = useMicrophoneOffWords({ name, problem: microphoneProblem ?? "blocked" });
+  const reasonTitle = opened ? t("The call dropped") : droppedTitle;
   const microphoneOff = dropped.reason === "microphone" && microphoneProblem !== null;
 
   return (
@@ -164,8 +173,9 @@ export function DroppedCallScreen({
       footer={<DroppedCallActions {...actions} retry={retry} />}
       headerTitle={title}
     >
-      <CallOffMessage title={microphoneOff ? microphone.title : droppedTitle}>
+      <CallOffMessage title={microphoneOff ? microphone.title : reasonTitle}>
         <DroppedCallReason
+          kind={kind}
           limit={reached}
           microphoneText={microphoneOff ? microphone.text : null}
           reason={dropped.reason}

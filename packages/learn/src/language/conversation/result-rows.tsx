@@ -2,7 +2,10 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { ListGroup } from "../../_components/list-group";
 import { PageSectionTitle } from "../../_components/page";
 
-export function ResultRows({ className, ...props }: React.ComponentProps<"ul">) {
+export function ResultRows({
+  className,
+  ...props
+}: React.ComponentProps<"ul"> & { variant?: "panel" }) {
   return (
     <ListGroup
       as="ul"

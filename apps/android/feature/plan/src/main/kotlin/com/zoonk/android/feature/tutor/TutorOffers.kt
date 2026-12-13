@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,8 +49,6 @@ import coil3.compose.AsyncImage
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.feature.conversation.PracticeCallSheet
-import com.zoonk.android.feature.conversation.rememberPracticeCallState
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.plan.varietyNote
@@ -324,7 +320,6 @@ private fun ConversationCallOffer(
 ) {
     val call = offer.call
     val character = call.character
-    val state = rememberPracticeCallState(call.defaultMinutes)
 
     OfferCard(
         title = offer.unitTitle,
@@ -338,8 +333,9 @@ private fun ConversationCallOffer(
         modifier = modifier,
     ) {
         if (!call.paused) {
-            OfferButton(stringResource(R.string.tutor_offer_practice)) { state.sheetOpen = true }
-            PracticeCallSheet(call, offer.chapterId, offer.goalId, routes.startCall, routes.open, state)
+            OfferButton(stringResource(R.string.tutor_offer_practice)) {
+                routes.open(AppRoute.Call("practice", offer.goalId.toString(), offer.chapterId.toString()))
+            }
         }
     }
 }

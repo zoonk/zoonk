@@ -17,7 +17,7 @@ export const EXAM_SPEAKING_CARD_CRITERIA: Criterion[] = [
     label: "The examiner's or partner's script",
   },
   {
-    expectations: `Summary, the character's role and every photo's alt are in the learner's language (a summary to the learner as "you", never a translation of the prompts); instructions, prompts, text, table, place, opening line and hints are in the exam's language and variety; the brief and photo scenes are in English. No emojis and no em dashes. A field in the wrong language breaks the practice for the learner or the voice.`,
+    expectations: `Summary, the character's role and every photo's alt are in the learner's language (a summary to the learner as "you", never a translation of the prompts); instructions, prompts, text, table, place, opening line and hints are in the exam's language and variety; the brief and photo scenes are in English. No emojis and no em dashes. A field in the wrong language breaks the practice for the learner or the voice. Each hint's meaning translates that phrase naturally and faithfully into the learner's language.`,
     id: "languages",
     label: "Right language per field",
   },

@@ -148,8 +148,25 @@ object AppLink {
                         AppRoute.Certificates
                     }
 
+                    "call" -> {
+                        val kind = query["kind"] ?: return null
+                        val goal = query["goalId"]
+                        val chapter = query["chapterId"]
+                        val scenario = query["scenarioId"]
+                        if (listOfNotNull(goal, chapter, scenario).any { !uuid.matches(it) }) return null
+                        if (kind != "practice" && goal == null) return null
+                        val from = query["from"]
+                        when (kind) {
+                            "practice" -> AppRoute.Call(kind, goal, chapter ?: return null, from = from)
+                            "personal" -> AppRoute.Call(kind, goal, scenarioId = scenario)
+                            "speakingMock" -> AppRoute.Call(kind, goal, from = from)
+                            "examSpeaking" -> AppRoute.Call(kind, goal, task = query["task"] ?: return null, from = from)
+                            else -> null
+                        }
+                    }
+
                     "speaking" -> {
-                        AppRoute.Speaking(task = query["task"])
+                        AppRoute.Speaking(task = query["task"], history = fragment == "calls")
                     }
 
                     "settings" -> {

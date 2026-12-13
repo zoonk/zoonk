@@ -1,25 +1,24 @@
 import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { hasActiveSubscription } from "../../auth/subscription";
 import { type AllowanceLimit } from "../../entitlements/contract";
-import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { getSession } from "../../users/get-session";
-import { findLearnerLanguageGoal } from "../_utils/language-goal";
+import { findCallStartLimit } from "../exam-speaking/_utils/exam-speaking-setup";
 import { startExamTask } from "../exam-speaking/_utils/start-exam-task";
-import { resolveCheckpointCallScenario } from "./_utils/checkpoint-block";
+import { checkpointTopics, resolveCheckpointCallScenario } from "./_utils/checkpoint-block";
 import {
   type CheckpointRefusal,
   findBlockConversation,
   findCheckpointBlock,
   startCheckpointCall,
 } from "./_utils/checkpoint-call";
-import { getSpeakingLevel } from "./_utils/conversation-goal";
-import { toScenarioUnit } from "./_utils/conversation-scenario";
 import { createConversation } from "./_utils/create-conversation";
+import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
+import { practiceSource } from "./_utils/practice-source";
 import { findSpeakingMockSetup, findWaitingSpeakingMock } from "./_utils/speaking-mock";
-import { findUnitScenario, getScenarioRegion } from "./_utils/unit-scenario";
 import { type PreparingCall } from "./call-writing-contract";
 import { type LanguageCheckpointCall } from "./checkpoint-call-contract";
 import { type LanguageConversationStartInput } from "./conversation-contract";
@@ -43,45 +42,55 @@ async function startPractice({
   input,
   userId,
 }: {
-  input: Extract<LanguageConversationStartInput, { kind: "practice" }>;
+  input: Extract<LanguageConversationStartInput, { kind: "practice" | "personal" }>;
   userId: string;
-}): Promise<PreparingCall | StartedCall | { status: "callsPaused" }> {
-  const chapter = await prisma.chapter.findFirst({
-    where: { ...libraryRowsVisibleTo(userId), id: input.chapterId },
-  });
+}): Promise<StartLanguageConversationResult> {
+  const data = await practiceSource({ source: input, userId });
 
-  if (!chapter) {
+  if (data === "notLanguage") {
+    return { status: data };
+  }
+
+  if (!data) {
     return { status: "notFound" };
   }
 
-  const { targetLanguage } = chapter;
-
-  if (!targetLanguage) {
-    return { status: "notLanguage" };
+  if (input.kind === "practice" && input.previewId && input.previewId !== data.previewId) {
+    return { status: "notFound" };
   }
 
   if (!isLiveCallAvailable()) {
     return { status: "callsPaused" };
   }
 
-  const goal = await findLearnerLanguageGoal({ goalId: input.goalId, targetLanguage, userId });
-  const level = await getSpeakingLevel({ goal, targetLanguage, userId });
-  const targetRegion = getScenarioRegion(goal);
-  const scenario = await findUnitScenario({ chapterId: chapter.id, level, targetRegion });
+  const { scenario, goal, targetLanguage, level, chapterId, language, writing } = data;
+
+  if (input.kind === "personal" || input.previewId || !scenario) {
+    if (
+      isPlusOnlyLiveCall({ kind: "practice", minutes: input.minutes }) &&
+      !(await hasActiveSubscription())
+    ) {
+      return { status: "plusRequired" };
+    }
+
+    const limit = await findCallStartLimit();
+
+    if (limit) {
+      return { limit, status: "limitReached" };
+    }
+  }
 
   if (!scenario) {
-    const unit = toScenarioUnit({ ...chapter, targetLanguage });
-    const writing = { kind: "unitScenario", level, targetRegion, unit, userId } as const;
     return { status: "preparing", writing };
   }
 
   await saveDayBeforeActivity({ goalId: input.goalId, language: targetLanguage, userId });
 
   const conversation = await createConversation({
-    chapterId: chapter.id,
+    chapterId,
     goal,
     kind: "practice",
-    language: chapter.language,
+    language,
     level,
     markChanged: true,
     minutes: input.minutes,
@@ -134,6 +143,7 @@ async function readCheckpointCall({
     return {
       challenge,
       status: "preparing",
+      topics: checkpointTopics(unit),
       unitTitle: unit.title,
       ...(conversation && { weeklyActivity: "conversation" as const }),
     };
@@ -164,7 +174,7 @@ async function startSpeakingMock({
 }: {
   goalId: string;
   userId: string;
-}): Promise<PreparingCall | StartedCall | { status: "callsPaused" }> {
+}): Promise<StartLanguageConversationResult> {
   const setup = await findSpeakingMockSetup({ goalId, userId });
 
   if (!setup) {
@@ -178,6 +188,12 @@ async function startSpeakingMock({
   const waiting = await findWaitingSpeakingMock(setup);
 
   if (!waiting) {
+    const limit = await findCallStartLimit();
+
+    if (limit) {
+      return { limit, status: "limitReached" };
+    }
+
     return { status: "preparing", writing: { goalId, kind: "speakingMock", userId } };
   }
 

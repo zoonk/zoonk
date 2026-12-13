@@ -901,15 +901,21 @@ extension LiveCallClient {
   @MainActor
   static func live(conversationId: String, voice: VoiceServices, api: LiveCallAPI) -> LiveCallClient
   {
-    let owner = CallOwner()
+    let owner = voice.cache.session.authenticatedSession
 
     return LiveCallClient(
       connect: { takeover in
         // The call holds the plan's call time from its reservation.
         let reservation = await voice.cache.mutate(invalidating: [.allowance]) { identity in
-          owner.identity = identity
-          return try await api.connect(
+          guard owner == identity else { return CallReservation.failed }
+          let answer = try await api.connect(
             conversationId: conversationId, takeover: takeover, token: identity.bearerToken)
+          if case .ready(let setup) = answer, voice.cache.session.authenticatedSession != identity {
+            _ = try? await api.end(
+              conversationId: conversationId, connectionId: setup.connectionId,
+              token: identity.bearerToken)
+          }
+          return answer
         }
 
         guard case .done(let answer) = reservation else {
@@ -920,7 +926,8 @@ extension LiveCallClient {
       },
       redeem: { connectionId, offer, turns in
         let answer = await voice.cache.mutate { identity in
-          try await api.redeemSdp(
+          guard identity == owner else { throw APIError.unavailable }
+          return try await api.redeemSdp(
             conversationId: conversationId, connectionId: connectionId, offer: offer, turns: turns,
             token: identity.bearerToken)
         }
@@ -934,14 +941,14 @@ extension LiveCallClient {
       end: { connectionId in
         // Hanging up is cleanup: it goes out under the learner who reserved the call, even if the
         // session changed since, so the server stops the call's time.
-        guard let identity = owner.identity else {
+        guard let identity = owner else {
           return nil
         }
 
         let ended = try? await api.end(
           conversationId: conversationId, connectionId: connectionId, token: identity.bearerToken)
 
-        if ended != nil {
+        if ended != nil, owner == voice.cache.session.authenticatedSession {
           voice.cache.invalidate([.allowance])
         }
 
@@ -949,7 +956,8 @@ extension LiveCallClient {
       },
       checkObjectives: { connectionId, turns in
         let check = await voice.cache.mutate { identity in
-          try await api.checkObjectives(
+          guard identity == owner else { throw APIError.unavailable }
+          return try await api.checkObjectives(
             conversationId: conversationId, connectionId: connectionId, turns: turns,
             token: identity.bearerToken)
         }
@@ -963,9 +971,4 @@ extension LiveCallClient {
       makeTransport: { WebRTCLiveCallTransport() },
       requestMicrophone: { await AVAudioApplication.requestRecordPermission() })
   }
-}
-
-@MainActor
-private final class CallOwner {
-  var identity: AuthenticatedSession?
 }

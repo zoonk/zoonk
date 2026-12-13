@@ -50,6 +50,7 @@ final class ResultStepsPictures: XCTestCase {
         false, []
       ),
       ("speaking-mock", CallFixtures.speakingMock, false, ["By criterion", "Work on this first"]),
+      ("toefl", CallFixtures.toefl, false, ["By criterion", "Work on this first"]),
       ("exam-task", CallFixtures.examTask, false, ["Work on this first"]),
     ]
 
@@ -65,7 +66,7 @@ final class ResultStepsPictures: XCTestCase {
               ? DayResult(
                 ceremony: nil, certificates: [], missionMoment: nil,
                 reached: DayResult.Reached(energy: 60, level: nil)) : nil,
-            onStartedAgain: { _ in })
+            replay: { _ in })
         }
       }
     }
@@ -111,6 +112,83 @@ final class ResultStepsPictures: XCTestCase {
     }
   }
 
+  func testCallPages() async throws {
+    guard ProcessInfo.processInfo.environment["ZOONK_CALLS_CAPTURE"] != nil else {
+      throw XCTSkip("On-demand review pictures")
+    }
+    let goal = CallFixtures.goalID
+    for screen in [
+      "hub", "hub-guest", "hub-limit", "paper", "paper-paused", "situation", "unit",
+      "unwritten", "paused", "exam", "exam-unwritten", "guest", "limit",
+    ] {
+      let dependencies = AppDependencies.hosted(transport: CallPageTransport(screen: screen))
+      let voice = dependencies.voice
+      let isHub = screen.hasPrefix("hub") || screen.hasPrefix("paper")
+      let router = AppRouter()
+      if screen == "paper-paused" { router.speakingTask = "t1" }
+      for size in [Size.phone, .phoneLarge, .ipad, .phoneDark, .wide] {
+        try await capture(
+          screen, size: size, walk: [], returns: false,
+          dependencies: dependencies, navigation: isHub
+        ) {
+          if isHub {
+            SpeakingHub(
+              goalId: goal, calls: voice.unitCalls(goalId: goal),
+              history: voice.callHistory(goalId: goal)
+            )
+            .environment(router)
+          } else if screen == "exam" || screen == "exam-unwritten" {
+            ConversationScreen(preview: .examSpeaking(goalId: goal, task: "dele-b1-2"))
+          } else {
+            ConversationScreen(
+              preview: screen == "situation"
+                ? .personal(goalId: goal, scenarioId: nil)
+                : .practice(chapterId: Self.callID, goalId: goal))
+          }
+        }
+      }
+    }
+  }
+
+  func testCallInProgress() async throws {
+    guard ProcessInfo.processInfo.environment["ZOONK_CALLS_CAPTURE"] != nil else {
+      throw XCTSkip("On-demand review pictures")
+    }
+    var conversation = try JSONDecoder().decode(
+      LanguageConversation.self, from: Data(CallFixtures.practiceCall.utf8))
+    conversation.result = nil
+    conversation.status = .ready
+    conversation.minutes = 2
+    conversation.hintMeanings = ["Could I have…?"]
+    for size in [Size.phone, .phoneLarge, .phoneDark, .wide] {
+      try await capture("dropped", size: size, walk: [], returns: false) {
+        DroppedCallView(dropped: .init(reason: nil, retry: .callAgain), limit: nil, name: "Lucía") {
+          _ in
+        }
+      }
+      let transport = FakeTransport()
+      let call = LiveCall(conversation: conversation, client: FakeServer().client(transport))
+      await call.start()
+      defer { call.leave() }
+      for live in [false, true] {
+        if live {
+          transport.onEvent?(.started)
+          transport.onEvent?(
+            .transcript(
+              speaker: .character, delta: "¡Hola! ¿Qué te pongo?", startMs: 0, endMs: 1000))
+          transport.onEvent?(
+            .transcript(
+              speaker: .learner, delta: "Quiero un café con leche.", startMs: 1500, endMs: 2600))
+          call.useHelp()
+        }
+        try await capture(live ? "live" : "ringing", size: size, walk: [], returns: false) {
+          ConversationLiveView(
+            call: call, conversation: conversation, saving: nil, onEnd: {}, onRetrySave: {})
+        }
+      }
+    }
+  }
+
   private func capture(
     _ name: String, size: Size, walk: [String], returns: Bool,
     dependencies: AppDependencies = .hosted(), navigation: Bool = true,
@@ -127,7 +205,7 @@ final class ResultStepsPictures: XCTestCase {
       }
       .appDependencies(dependencies)
       .environment(AppRouter())
-      .zoonkStyles())
+      .zoonkStyles().measuresWindow())
     defer { window.isHidden = true }
     window.frame = size.frame
     window.rootViewController?.traitOverrides.horizontalSizeClass =
@@ -275,4 +353,83 @@ private struct CallThreadTransport: ClientTransport {
       ]
     }
     """
+}
+
+private struct CallPageTransport: ClientTransport {
+  let screen: String
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    let goal = CallFixtures.goalID
+    let limit =
+      switch screen {
+      case "guest", "hub-guest": #"{"period":"total","tier":"guest"}"#
+      case "limit", "hub-limit": #"{"period":"day","tier":"free"}"#
+      default: "null"
+      }
+    let call = """
+      {"character":{"name":"Lucía","role":"Barista"},"defaultMinutes":2,"limit":\(limit),
+       "minutes":[1,2],"plusMinutes":[3,5],"paused":\(screen == "paused" || screen == "paper-paused")}
+      """
+    let json: String
+    switch operationID {
+    case "getSpeakingPaper":
+      let exam = try XCTUnwrap(
+        JSONSerialization.jsonObject(with: Data(DeleExamTransport.json.utf8)) as? [String: Any])
+      var paper = try XCTUnwrap(exam["speaking"] as? [String: Any])
+      if screen == "paper-paused" { paper["access"] = "callsPaused" }
+      json = String(decoding: try JSONSerialization.data(withJSONObject: paper), as: UTF8.self)
+    case "listUnitCalls":
+      let seconds = screen == "hub-limit" ? 0 : 317
+      let allowance = """
+        {"limit":600,"seconds":\(seconds),"period":"day","resetsAt":null}
+        """
+      json = """
+        {"call":\(call),"goalId":"\(goal)","hasPaper":\(screen.hasPrefix("paper")),"mock":null,"personal":null,
+         "current":{"chapterId":"\(goal)","title":"Coffee in Madrid","situation":"Ordering at a café",
+         "character":"Lucía","role":"Barista"},
+         "earlier":[{"chapterId":"66666666-6666-4666-8666-666666666666","title":"Greetings",
+         "situation":null,"character":null,"role":null}],
+         "time":\(screen == "hub-guest" ? "null" : allowance)}
+        """
+    case "listCalls" where screen == "hub-guest":
+      json = #"{"items":[],"nextCursor":null}"#
+    case "listCalls":
+      json = """
+        {"items":[{"atLevel":null,"bandHigh":null,"bandLow":null,"character":"Lucía",
+          "conversationId":"\(goal)","endedAt":"2026-12-05T10:00:00.000Z","goals":3,
+          "level":"A2","met":2,"rated":null,"stars":2,"title":"Coffee in Madrid"}],"nextCursor":null}
+        """
+    case "getCallPage" where screen == "exam-unwritten":
+      json = """
+        {"activity":"describePhoto","call":\(call),"conversationId":null,"intro":null,
+         "plusRequired":false,"previewId":null,"title":"DELE B1","topics":["Describir una fotografía"]}
+        """
+    case "getCallPage":
+      let intro =
+        switch screen {
+        case "unwritten", "situation", "exam": "null"
+        default: CallFixtures.practiceCall
+        }
+      let id = screen == "exam" ? #""44444444-1111-4111-8111-111111111111""# : "null"
+      json = """
+        {"call":\(call),"conversationId":\(id),"intro":\(intro),"plusRequired":false,"previewId":null,
+         "title":"Coffee in Madrid","topics":["Ordering a drink","Asking for the bill"]}
+        """
+    case "getLanguageConversation":
+      var ready = try XCTUnwrap(
+        JSONSerialization.jsonObject(with: Data(CallFixtures.examTask.utf8)) as? [String: Any])
+      ready["status"] = "ready"
+      ready["result"] = NSNull()
+      json = String(decoding: try JSONSerialization.data(withJSONObject: ready), as: UTF8.self)
+        .replacingOccurrences(
+          of: #""instructions":[]"#,
+          with: #""instructions":["Describe el mercado. ¿Qué vende la gente?"]"#)
+    default: throw APIError.network
+    }
+    return (
+      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), HTTPBody(json)
+    )
+  }
 }

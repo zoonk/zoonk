@@ -25,7 +25,7 @@ import { useCountOf } from "../../_utils/count-of";
 import { TaskFrame } from "../../shell/task-frame";
 import { useTaskRoleNoun } from "../exam-speaking/exam-speaking-labels";
 import { CallAnnouncer, CallControls, CallTurn } from "./call-control";
-import { CallObjectives, countMetGoals } from "./call-objectives";
+import { CallGoalsSheet, CallObjectives, countMetGoals } from "./call-objectives";
 import { Phrases, PhrasesSheet } from "./call-phrases";
 import { CallEndedStatus } from "./call-problem";
 import { CharacterRow } from "./conversation-parts";
@@ -161,18 +161,10 @@ function CallBody({
       >
         <TaskBody>
           <CharacterRow
-            detail={
-              examTask
-                ? roleNoun(examTask.task.role)
-                : t("{role} · {place}", { place: character.place, role: character.role })
-            }
+            detail={examTask ? roleNoun(examTask.task.role) : character.role}
             name={character.name}
             talking={Boolean(call.turn?.characterSpeaking)}
           />
-
-          <div className="with-aside:hidden">
-            <CallObjectives conversation={conversation} met={call.metLabels} />
-          </div>
 
           <Transcript call={call} conversation={conversation} />
         </TaskBody>
@@ -205,14 +197,15 @@ function useCallProgress({
 }) {
   const t = useExtracted();
   const callSeconds = conversation.minutes * SECONDS_PER_MINUTE;
-  const value = Math.min(PERCENT, (call.elapsedSeconds / callSeconds) * PERCENT);
+  const remaining = Math.max(0, callSeconds - call.elapsedSeconds);
 
   return {
     label: t({
       description: "[call-timer] Labels the timer or time progress for the current voice call.",
       message: "Call time",
     }),
-    value: call.turn?.reason ? PERCENT : value,
+    remaining,
+    value: (remaining / callSeconds) * PERCENT,
   };
 }
 
@@ -233,9 +226,15 @@ export function ConversationLive({
   const countOf = useCountOf();
   const asideShown = useTaskAsideShown();
   const [phrasesOpen, setPhrasesOpen] = useState(false);
-  const progress = useCallProgress({ call, conversation });
+  const { remaining, ...progress } = useCallProgress({ call, conversation });
   const { character, examTask } = conversation;
   const started = call.turn !== null;
+  const goalsTitle = examTask ? t("Your task") : t("Call goals");
+
+  const goalsMet = countOf(
+    countMetGoals(conversation, call.metLabels),
+    conversation.objectives.length,
+  );
 
   const help = () => {
     call.markHelpUsed();
@@ -256,10 +255,8 @@ export function ConversationLive({
             </>
           ),
           label: t("Call goals and phrases"),
-          meta: examTask
-            ? undefined
-            : countOf(countMetGoals(conversation, call.metLabels), conversation.objectives.length),
-          title: examTask ? undefined : t("Goals of the call"),
+          meta: examTask ? undefined : goalsMet,
+          title: examTask ? undefined : goalsTitle,
         }}
         exitHref={null}
         fit="always"
@@ -295,7 +292,9 @@ export function ConversationLive({
               started ? (
                 <>
                   <LiveDot live={call.phase === "live"} />
-                  {formatClock(call.elapsedSeconds * MS_PER_SECOND)}
+                  <span className="font-sans">
+                    {t("{time} left", { time: formatClock(remaining * MS_PER_SECOND) })}
+                  </span>
                 </>
               ) : (
                 NO_BREAK_SPACE
@@ -304,8 +303,16 @@ export function ConversationLive({
             title={conversation.title}
           />
         }
-        progress={progress}
+        progress={started ? progress : undefined}
       >
+        {!asideShown && (
+          <CallGoalsSheet
+            conversation={conversation}
+            met={call.metLabels}
+            goalsTitle={goalsTitle}
+            goalsMet={goalsMet}
+          />
+        )}
         <CallBody call={call} conversation={conversation} />
       </TaskFrame>
 

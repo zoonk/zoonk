@@ -371,13 +371,21 @@ private fun asideFor(challenge: Challenge): Aside? {
     return when {
         challenge.call != null -> {
             challenge.call?.goals?.takeIf { challenge.status != Challenge.Status.DONE }?.let { goals ->
-                val title = stringResource(R.string.challenge_call_goals_title)
+                val title = stringResource(R.string.conversation_goals)
                 Aside(title) { titled ->
                     Column {
                         if (titled) SectionHeader(title)
                         goals.forEach { goal ->
                             ChecklistRow(buildAnnotatedString { append(goal.label) }, done = false, description = goal.description)
                         }
+                    }
+                }
+            } ?: challenge.call?.topics?.takeIf { it.isNotEmpty() && challenge.status != Challenge.Status.DONE }?.let { topics ->
+                val title = stringResource(R.string.conversation_practice_topics)
+                Aside(title) { titled ->
+                    Column {
+                        if (titled) SectionHeader(title)
+                        topics.forEach { topic -> ChecklistRow(buildAnnotatedString { append(topic) }, done = false) }
                     }
                 }
             }

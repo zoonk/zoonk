@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "limit_call_time_back": "23db104ec0b5d5280fdf03f4d9fab9794332c3f339a9993a22ca2ca75f407d3d",
   "limit_call_time_used": "b9bcb65108382548f49358311d977543d316b1680f39225b1d6636ff18df3bcb",
   "limit_create_account": "7d45395b5f556859325a2af008306f06cb1b2545d20f5adf25834cabafa9c813",
   "limit_explanations_day": "37733f93b28d711f885782d44039e3b5004de56f0fd7865b9c0efa1954d5d315",
@@ -114,8 +113,6 @@
     <string name="limit_runs_day">오늘은 더 이상 코드를 실행할 수 없어요</string>
     <string name="limit_runs_used">코드 실행 횟수를 다 사용했어요</string>
     <string name="limit_call_time_used">대화 시간을 다 썼어요</string>
-    <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
-    <string name="limit_call_time_back">다시 대화할 수 있어요</string>
     <string name="limit_lessons_guest">레슨을 더 하려면 계정이 필요해요</string>
     <string name="limit_lessons_free">무료 레슨을 모두 이용했어요</string>
     <string name="limit_lessons_day">오늘은 새 레슨을 더 시작할 수 없어요</string>

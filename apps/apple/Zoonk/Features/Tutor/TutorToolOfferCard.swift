@@ -573,36 +573,3 @@ private struct TutorApplyCard: View {
     }
   }
 }
-
-/// A practice call the buddy offered, set up in a sheet the window presents over the screen, never
-/// from the offer: a resize can take the offer's pane away, and the sheet and a start under way
-/// stay. Closing the sheet ends the start; once the call starts, it opens in the sheet's place.
-struct TutorPracticeCallSheet: View {
-  @Environment(\.dismiss) private var dismiss
-  @Environment(AppRouter.self) private var router
-  @State private var minutes: Int?
-  @State private var start = CallStart()
-
-  let call: Components.Schemas.TutorToolOfferConversationCall
-
-  var body: some View {
-    if let conversation: LanguageUnit.Conversation = try? PracticeJSON.recode(call.call) {
-      NavigationStack {
-        ZoonkList {
-          PracticeCallSection(
-            conversation: conversation, chapterId: call.chapterId, goalId: call.goalId,
-            minutes: $minutes, start: start
-          ) { conversationId in
-            router.open(.conversation(conversationId: conversationId))
-          }
-        }
-        .navigationTitle(Text(call.unitTitle))
-        .navigationBarTitleDisplayMode(.inline)
-        .sheetClose { dismiss() }
-      }
-      .presentationDetents([.medium, .large])
-      .closesOnNavigation()
-      .onDisappear { start.leave() }
-    }
-  }
-}

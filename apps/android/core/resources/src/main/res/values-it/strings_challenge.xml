@@ -6,7 +6,6 @@
   "challenge_call_gate": "332884a90f8ecbb8b5caf3602b28f2e42a29e6a22e678976014549e188a8b29d",
   "challenge_call_gate_line": "0949284f2e1f0d018b6e407fa53c634651286d842d9ca77938adac5de3d23b04",
   "challenge_call_goals": "ec04de5fc8c945d28d924fb77fe2fb81d318148e1b4e275871e1546a0c5e78f0",
-  "challenge_call_goals_title": "250d3448b839f40d9a1e698361ca5e916c8d10d95b9029a452caecfbaa2815a2",
   "challenge_call_level": "39ddb167ab41e643b22c1aa65152583ba7d37c3d822d5f6970c7ee70ddab2c1b",
   "challenge_call_passed": "cbb222981b692fb67b3461bffdccaee28527fa0d00ad6cb9537436a941b76828",
   "challenge_call_result": "4bc350c73406a0720d6e94e16f0c82d69ae3f9ed15909fdcd1792d185e2f0a97",
@@ -85,7 +84,6 @@
     </plurals>
     <!-- %1$s is how many goals win the call. -->
     <string name="challenge_call_to_win">%1$s per vincere</string>
-    <string name="challenge_call_goals_title">Cosa comunicare</string>
     <string name="challenge_call_passed">Sfida superata</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
     <plurals name="challenge_call_result">

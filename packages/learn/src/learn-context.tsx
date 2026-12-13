@@ -42,6 +42,7 @@ export type LearnAdapters = {
   loadCountries: (language: string) => Promise<CountryChoice[] | null>;
   linkComponent: LearnLinkComponent;
   routes: LearnRoutes;
+  onNavigate?: (exit: () => void) => () => void;
   /**
    * Starts a written task the learner asked for (the goal's next, or `taskKey`'s) and opens it.
    * False when it couldn't. Hosts without written practice leave it out.
@@ -79,4 +80,8 @@ export function useWriteNow(): LearnAdapters["writeNow"] {
 
 export function useLearnRoutes(): LearnRoutes {
   return useLearnAdapters().routes;
+}
+
+export function useNavigationListener() {
+  return useLearnAdapters().onNavigate;
 }

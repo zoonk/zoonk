@@ -351,7 +351,6 @@ internal fun TutorSheet(
             signIn = { open(AppRoute.Login) },
             subscribe = { open(AppRoute.Subscription) },
             open = open,
-            startCall = app.conversations,
         )
     val tall = windowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     // The sheet already sits above the keyboard, so typing takes all the height that's left.

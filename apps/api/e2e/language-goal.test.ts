@@ -1,5 +1,10 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import {
+  callHistorySchema,
+  callPageSchema,
+  unitCallsSchema,
+} from "@zoonk/core/language/conversations/call-page-contract";
 import { languageConversationSetupSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { languageLevelTestViewSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { getAlphabetIdentityKey } from "@zoonk/core/library/language/alphabet/alphabet-identity";
@@ -254,10 +259,33 @@ test.describe("Language goal API", () => {
       prefix: "language-call",
     });
 
-    const { renting } = await languageGoalFixture({ userId: user.id });
+    const { arriving, goal, renting } = await languageGoalFixture({ userId: user.id });
+    const source = { chapterId: renting.id, goalId: goal.id, kind: "practice" };
+
+    async function history() {
+      return readBody({
+        response: await apiContext.get(`/v1/goals/${goal.id}/calls`),
+        schema: callHistorySchema,
+      });
+    }
+
+    const units = await readBody({
+      response: await apiContext.get(`/v1/goals/${goal.id}/unit-calls`),
+      schema: unitCallsSchema,
+    });
+
+    expect(units.current?.chapterId).toBe(arriving.id);
+
+    const page = await readBody({
+      response: await apiContext.get("/v1/call-page", { params: source }),
+      schema: callPageSchema,
+    });
+
+    expect(page.intro?.character).toStrictEqual(RENTING_SCENARIO.character);
+    expect(page.previewId).toBeTruthy();
 
     const started = await apiContext.post("/v1/language-conversations", {
-      data: { chapterId: renting.id, kind: "practice", minutes: 2 },
+      data: { ...source, minutes: 2, previewId: page.previewId },
     });
 
     expect(started.status()).toBe(201);
@@ -296,6 +324,8 @@ test.describe("Language goal API", () => {
       404, 404, 422,
     ]);
 
+    expect(await history()).toStrictEqual({ items: [], nextCursor: null });
+
     const reserved = await apiContext.post(
       `/v1/language-conversations/${conversationId}/connections`,
     );
@@ -331,6 +361,7 @@ test.describe("Language goal API", () => {
     });
 
     expect(await again.json()).toStrictEqual(await first.json());
+    expect(await history()).toMatchObject({ items: [{ conversationId, stars: 1 }] });
 
     const [reconnect, lateCheck] = await Promise.all([
       apiContext.post(`/v1/language-conversations/${conversationId}/connections`),

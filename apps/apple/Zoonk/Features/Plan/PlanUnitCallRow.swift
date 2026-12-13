@@ -104,9 +104,9 @@ struct PlanCallGateSheet: View {
   @Environment(\.planSheetOpen) private var sheetOpen
 
   var body: some View {
-    DetailsSheet(title: CallStartFooter.lockedTitle) {
+    DetailsSheet(title: CallLock.planned.title) {
       Section {
-        CallStartFooter.lockedLine
+        CallLock.planned.line?
           .foregroundStyle(.mutedForeground)
       }
     } footer: {

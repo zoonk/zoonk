@@ -2,6 +2,7 @@ package com.zoonk.android.feature.conversation
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
@@ -14,11 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,14 +44,14 @@ import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.ActOn
-import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.api.models.CallPage
 import com.zoonk.api.models.CompletedLanguageConversation
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationIntro
@@ -104,6 +105,8 @@ internal fun ConversationEntry(
     startWith: Boolean? = null,
     from: String? = null,
     mock: String? = null,
+    expected: LanguageConversationIntro? = null,
+    preview: CallPage? = null,
 ) {
     val model =
         viewModel(key = "conversation:$id") {
@@ -126,7 +129,17 @@ internal fun ConversationEntry(
                 scope = app.scope,
             )
         }
-    ConversationContent(model, app.speech, exits, ask, startWith, fromExam = from == FROM_EXAM, fromMock = mock != null)
+    ConversationContent(
+        model,
+        app.speech,
+        exits,
+        ask,
+        startWith,
+        fromExam = from == FROM_EXAM,
+        fromMock = mock != null,
+        expected = expected,
+        preview = preview,
+    )
 }
 
 @Composable
@@ -138,15 +151,13 @@ internal fun ConversationContent(
     startWith: Boolean? = null,
     fromExam: Boolean = false,
     fromMock: Boolean = false,
+    expected: LanguageConversationIntro? = null,
+    preview: CallPage? = null,
 ) {
     val load by model.conversation.collectShown()
     val scope = rememberCoroutineScope()
 
-    OnVisitEnd(model, onEnd = model::endVisit)
-    ActOn(model.againStarted) { id ->
-        exits.close()
-        exits.open(AppRoute.Conversation(id.toString(), from = if (fromExam) FROM_EXAM else null))
-    }
+    CallVisit(model.visit)
 
     when (val state = load) {
         LoadState.Idle, LoadState.Loading -> {
@@ -168,7 +179,7 @@ internal fun ConversationContent(
         }
 
         is LoadState.Loaded -> {
-            Conversation(state.value, model, speech, exits, ask, startWith, fromExam, fromMock)
+            Conversation(state.value, model, speech, exits, ask, startWith, fromExam, fromMock, expected, preview)
         }
     }
 }
@@ -183,6 +194,8 @@ private fun Conversation(
     startWith: Boolean?,
     fromExam: Boolean,
     fromMock: Boolean,
+    expected: LanguageConversationIntro?,
+    preview: CallPage?,
 ) {
     val completed = model.completed
     val conversation = remember(completed, stored) { completed?.recode<CompletedLanguageConversation, LanguageConversation>() ?: stored }
@@ -193,35 +206,74 @@ private fun Conversation(
     }
     val intro = remember(conversation) { conversation.recode<LanguageConversation, LanguageConversationIntro>() }
     val result = conversation.result
-    val title = conversationTitle(conversation)
+    val title = conversation.title
     // A microphone refused from a problem screen goes back to the intro, where the learner can type instead,
     // unless a dropped call is left to save.
     val launcher =
-        rememberCallLauncher(onBlocked = model::cancel) { microphone, takeover -> model.start(conversation, microphone, takeover) }
+        rememberCallLauncher(
+            model.permission,
+            intro,
+            onBlocked = model::cancel,
+        ) { microphone, takeover -> model.start(conversation, microphone, takeover) }
     val onSubscribe = { exits.open(AppRoute.Subscription) }
-    LaunchedEffect(model) { if (startWith != null && result == null) model.startOnce(conversation, startWith) }
+    LifecycleResumeEffect(model, startWith) {
+        if (startWith != null && result == null && !conversation.locked && (expected == null || expected == intro)) {
+            model.startOnce(conversation, startWith)
+        }
+        onPauseOrDispose {}
+    }
 
     val examTask = conversation.examTask
     val goalId = conversation.goalId
+    val from = if (fromExam) FROM_EXAM else null
     val again =
         when {
-            goalId == null -> null
-            conversation.kind == LanguageConversation.Kind.SPEAKING_MOCK -> CallRequest.SpeakingMock(goalId)
-            examTask != null && examTask.sectionId == null -> CallRequest.ExamSpeaking(goalId, examTask.task.key)
-            else -> null
+            conversation.locked || fromMock -> {
+                null
+            }
+
+            conversation.kind == LanguageConversation.Kind.SPEAKING_MOCK && goalId != null -> {
+                AppRoute.Call("speakingMock", goalId.toString(), from = from)
+            }
+
+            examTask != null && examTask.sectionId == null && goalId != null -> {
+                AppRoute.Call("examSpeaking", goalId.toString(), task = examTask.task.key, from = from)
+            }
+
+            examTask != null -> {
+                null
+            }
+
+            conversation.scenarioId != null && goalId != null -> {
+                AppRoute.Call("personal", goalId.toString(), scenarioId = conversation.scenarioId.toString())
+            }
+
+            conversation.unit != null -> {
+                AppRoute.Call("practice", goalId?.toString(), chapterId = conversation.unit?.chapterId.toString())
+            }
+
+            else -> {
+                null
+            }
         }
     val resultActions =
         ResultActions(
             onContinue = exits::close,
             onClose = exits::close,
             tryAgain =
-                again?.let { request ->
-                    TryAgain(
-                        onStart = { model.startAgain(request) },
-                        starting = model.startingAgain,
-                        failed = model.startAgainFailed,
-                        writing = model.againWriting,
-                    )
+                again?.let { route ->
+                    {
+                        exits.close()
+                        exits.open(route.copy(after = conversation.id.toString()))
+                    }
+                },
+            yourCalls =
+                if (goalId == null || fromExam || fromMock || conversation.locked ||
+                    examTask?.sectionId != null
+                ) {
+                    null
+                } else {
+                    ({ exits.open(AppRoute.Speaking(history = true)) })
                 },
             nextTask =
                 examTask?.nextTask?.takeIf { !fromExam }?.let { next ->
@@ -266,7 +318,14 @@ private fun Conversation(
             onClose = exits::close,
             navigate = exits::open,
             goalId = conversation.goalId,
-            lastActions = { main -> Button(onClick = wayOn, modifier = main) { Text(stringResource(wayOnLabel)) } },
+            lastActions = { main ->
+                if (examTask == null && conversation.exam == null) {
+                    resultActions.tryAgain?.let { retry ->
+                        OutlinedButton(onClick = retry) { Text(stringResource(R.string.conversation_call_again)) }
+                    }
+                }
+                Button(onClick = wayOn, modifier = main) { Text(stringResource(wayOnLabel)) }
+            },
             openingSound = SoundCue.Done,
             opening = { page ->
                 when {
@@ -289,6 +348,7 @@ private fun Conversation(
                                 onSubscribe = onSubscribe,
                                 ask = callAsk,
                                 page = page,
+                                actions = resultActions,
                             )
                         }
                     }
@@ -329,22 +389,35 @@ private fun Conversation(
                     onCreateAccount = problemActions.onCreateAccount,
                     onSubscribe = onSubscribe,
                 )
-            DroppedCallScreen(dropped, callState.limit, conversation.character.name, title, actions)
+            DroppedCallScreen(dropped, callState.limit, conversation.character.name, title, actions, conversation.lockReason)
         }
 
-        conversation.locked || callState?.failure == LiveCallFailure.PlusRequired -> {
-            CallIntro(intro, CallIntroStart.PlusRequired, launcher = null, onSubscribe = onSubscribe, onClose = exits::close)
-        }
-
-        callState == null && examTask != null -> {
-            val prepStartedAt by model.prepStartedAt.collectAsStateWithLifecycle(null)
-            ExamTaskIntro(conversation, examTask, prepStartedAt, model::startPrep, exits::close) {
-                CallStartActions(launcher, conversation.character.name)
+        callState == null || callState.failure == LiveCallFailure.PlusRequired -> {
+            val action: @Composable () -> Unit = {
+                CallAccess(
+                    preview,
+                    null,
+                    exits,
+                    conversation.lockReason,
+                    conversation.locked || callState?.failure == LiveCallFailure.PlusRequired,
+                ) {
+                    val label =
+                        if (examTask == null &&
+                            conversation.exam == null
+                        ) {
+                            stringResource(R.string.conversation_call, conversation.character.name)
+                        } else {
+                            null
+                        }
+                    CallStartActions(launcher, conversation.character.name, label = label)
+                }
             }
-        }
-
-        callState == null -> {
-            CallIntro(intro, CallIntroStart.Idle, launcher, onSubscribe = onSubscribe, onClose = exits::close)
+            if (examTask != null) {
+                val prepStartedAt by model.prepStartedAt.collectAsStateWithLifecycle(null)
+                ExamTaskIntro(conversation, examTask, prepStartedAt, model::startPrep, exits::close, actions = action)
+            } else {
+                CallIntro(intro, onClose = exits::close, actions = action)
+            }
         }
 
         save == CallSave.Ended || save == CallSave.TakenOver -> {
@@ -365,6 +438,7 @@ private fun Conversation(
                     null
                 }
             ConversationLive(
+                speech = speech,
                 conversation = conversation,
                 call = callState,
                 continuing = call.continuing,
@@ -450,49 +524,100 @@ private val LanguageConversation.grades: Boolean
 @Stable
 internal class CallLauncher(
     val micBlocked: Boolean,
+    val canAskAgain: Boolean,
     val start: (takeover: Boolean) -> Unit,
     val typeInstead: () -> Unit,
 )
 
+internal class CallPermission {
+    private var asked: LanguageConversationIntro? = null
+    private var previewId: UUID? = null
+    private var takeover = false
+    private var granted by mutableStateOf(false)
+    var denied by mutableStateOf(false)
+        private set
+
+    fun ask(
+        intro: LanguageConversationIntro,
+        takeover: Boolean,
+        previewId: UUID?,
+    ) {
+        this.previewId = previewId
+        this.takeover = takeover
+        asked = intro
+    }
+
+    fun answered(allowed: Boolean) {
+        if (asked == null) return
+        granted = allowed
+        denied = !allowed
+    }
+
+    fun take(
+        intro: LanguageConversationIntro,
+        previewId: UUID?,
+    ): Boolean? {
+        if (!granted) return null
+        val answer = takeover.takeIf { asked == intro && this.previewId == previewId }
+        clear()
+        return answer
+    }
+
+    fun clear() {
+        asked = null
+        denied = false
+        granted = false
+    }
+
+    val ready get() = granted
+    val takeOver get() = takeover
+}
+
 @Composable
 internal fun rememberCallLauncher(
+    request: CallPermission,
+    intro: LanguageConversationIntro,
+    previewId: UUID? = null,
     onBlocked: () -> Unit = {},
     start: (microphone: Boolean, takeover: Boolean) -> Unit,
 ): CallLauncher {
     val context = LocalContext.current
+    val activity = LocalActivity.current
     val currentStart by rememberUpdatedState(start)
     val currentOnBlocked by rememberUpdatedState(onBlocked)
-    var takeover by rememberSaveable { mutableStateOf(false) }
-    var blocked by rememberSaveable { mutableStateOf(false) }
     val allowed = { ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
-                currentStart(true, takeover)
-            } else {
-                blocked = true
-                currentOnBlocked()
-            }
+            request.answered(granted)
+            if (request.denied) currentOnBlocked()
         }
-    LifecycleResumeEffect(Unit) {
-        if (allowed()) blocked = false
+    LifecycleResumeEffect(request.ready, intro) {
+        request.take(intro, previewId)?.let { currentStart(true, it) }
+        if (allowed()) request.clear()
         onPauseOrDispose {}
     }
     return CallLauncher(
-        micBlocked = blocked,
+        micBlocked = request.denied,
+        canAskAgain =
+            request.denied && activity != null &&
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO),
         start = { asked ->
-            takeover = asked
-            if (allowed()) currentStart(true, asked) else permission.launch(Manifest.permission.RECORD_AUDIO)
+            if (allowed()) {
+                currentStart(true, asked)
+            } else {
+                request.ask(intro, asked, previewId)
+                permission.launch(Manifest.permission.RECORD_AUDIO)
+            }
         },
         typeInstead = {
-            blocked = false
-            currentStart(false, takeover)
+            request.clear()
+            currentStart(false, request.takeOver)
         },
     )
 }
 
 @Composable
-private fun NotFound(exits: ConversationExits) {
+internal fun NotFound(exits: ConversationExits) {
     TaskScaffold(onClose = exits::close) { padding ->
         NotFoundMessage(onGoHome = { exits.open(AppRoute.Today) }, Modifier.padding(padding))
     }

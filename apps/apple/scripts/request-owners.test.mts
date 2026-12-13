@@ -31,14 +31,14 @@ const OWNERS: Record<string, string> = {
     "A written task's screen has no split; closing it is leaving the task.",
   "Features/Essay/WritingStartView.swift: asking":
     "The written question's wait has no split; closing it ends following the run, which goes on.",
-  "Features/Exam/ExamScreen.swift: callStart, dateChange, resultSave, speakingStart":
+  "Features/Exam/ExamScreen.swift: dateChange, resultSave":
     "The exam page, which holds its PaneSplit.",
   "Features/Exam/WrittenProjection.swift: writing":
     "Write's own button, in a bottom bar or a sheet's footer, outside any split.",
   "Features/FocusTest/FocusTestFlow.swift: tasks": "The focus test has no split.",
   "Features/GoalContent/ChapterScreen.swift: practicing":
     "The chapter page, which holds its PaneSplit.",
-  "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start, practicing":
+  "Features/GoalContent/LanguageUnitScreen.swift: practicing":
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: cadenceChange, restoring":
     "The subject page, which holds its PaneSplit; the notice and the writing cadence drawn in a pane only borrow them.",
@@ -120,22 +120,18 @@ const OWNERS: Record<string, string> = {
     "Today itself, above its states: the reveal's start ends the reveal, which swaps Today's reveal for the day before the step opens.",
   "Features/Tutor/TutorThreadView.swift: pendingAsk":
     "An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
-  "Features/Tutor/TutorToolOfferCard.swift: start":
-    "The practice call's own sheet, which the router presents above any pane: closing it is leaving.",
   "Features/Tutor/TutorTurnView.swift: blockOpen":
     "The answer owns its link. Its disappearance cancels it, including on resize; another tap is the accepted cost.",
   "Features/Voice/Audio/VoiceAnswerRecorder.swift: grading, recorder":
     "The level test's recorder, which has no split.",
-  "Features/Voice/Conversation/CheckpointCallIntro.swift: starting":
+  "Features/Voice/Conversation/CallPreview.swift: visit":
     "Above the split ConversationIntro draws.",
-  "Features/Voice/Conversation/ConversationResultView.swift: again":
-    "A call's result has no split.",
-  "Features/Voice/Conversation/ConversationScreen.swift: call, restarting":
+  "Features/Voice/Conversation/ConversationScreen.swift: call, connecting, restarting":
     "The live call, above the split ConversationLiveView draws.",
   "Features/Voice/Pronunciation/PronunciationScreen.swift: recorder":
     "A pronunciation round's recording; the round view has no split.",
-  "Features/Voice/Speaking/SpeakingScreen.swift: start":
-    "The speaking paper, which holds its PaneSplit.",
+  "Features/Voice/Speaking/SpeakingScreen.swift: more":
+    "The speaking hub owns history pagination above its PaneSplit.",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
 };
 

@@ -64,7 +64,15 @@ async function ConversationContent({ params, searchParams }: Props) {
       <StoryHostView>
         <ConversationClient
           conversation={result.conversation}
-          fromExam={query.from === "exam"}
+          from={
+            query.from === "exam" ||
+            query.from === "plan" ||
+            query.from === "buddy" ||
+            query.from === "speaking" ||
+            query.from === "unit"
+              ? query.from
+              : undefined
+          }
           fromMock={uuidSchema().safeParse(query.mock).data ?? null}
           tutor={tutor}
         />

@@ -18,8 +18,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.conversation.CallStart
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.TestClock
@@ -108,7 +106,7 @@ class TutorRefusedQuestionTest {
             ) { _, _, _ -> MutationResult.Obsolete }
         val vm =
             TutorViewModel(TutorScope.Plan("goal", "conversation"), store, SavedStateHandle(), clock) { _, _ -> MutationResult.Obsolete }
-        val routes = TutorRoutes(createAccount = {}, signIn = {}, subscribe = {}, open = {}, startCall = callStarter { CallStart.Failed })
+        val routes = TutorRoutes(createAccount = {}, signIn = {}, subscribe = {}, open = {})
 
         compose.setContent {
             CompositionLocalProvider(LocalClock provides clock) {

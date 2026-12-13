@@ -9,7 +9,6 @@ import com.zoonk.android.feature.livecall.setup
 import com.zoonk.api.models.LanguageConversationSetup
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,38 +94,21 @@ class ConversationViewModelTest {
     }
 
     @Test
-    fun anotherTryThatStartsAfterTheLearnerLeftOpensNothingOnReturn() {
-        val held = CompletableDeferred<Unit>()
-        harness.api.startGate = held
-
-        model.startAgain(CallRequest.SpeakingMock(GOAL))
-        model.endVisit()
-        held.complete(Unit)
+    fun aRingingCallLeftBeforeReservationIsReleasedAndNeverStartsAudio() {
+        val gate = CompletableDeferred<Unit>()
+        client.connectGates[1] = gate
+        model.start(conversation, microphone = true)
         idle()
-
-        assertNull(model.againStarted.value)
-        assertFalse(model.startAgainFailed)
-    }
-
-    @Test
-    fun anotherTryWhoseCardIsWrittenAfterTheLearnerLeftIsNotSentAgain() {
-        harness.api.writings += "run-1"
-        val held = CompletableDeferred<Unit>()
-        harness.api.startGate = held
-
-        model.startAgain(CallRequest.SpeakingMock(GOAL))
-        held.complete(Unit)
-        model.endVisit()
+        model.visit.end()
+        gate.complete(Unit)
         idle()
-
-        assertEquals(1, harness.api.starts.size)
-        assertNull(model.againStarted.value)
-        assertNull(model.againWriting)
+        assertNull(model.call)
+        assertEquals(1, client.ended.size)
+        assertEquals(0, harness.transports.size)
     }
 
     private companion object {
         val SECOND: UUID = UUID.fromString("00000000-0000-4000-8000-000000000002")
         val THIRD: UUID = UUID.fromString("00000000-0000-4000-8000-000000000003")
-        val GOAL: UUID = UUID.fromString("00000000-0000-4000-8000-0000000000e1")
     }
 }

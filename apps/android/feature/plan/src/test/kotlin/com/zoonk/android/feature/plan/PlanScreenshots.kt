@@ -30,7 +30,6 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.goalcontent.examSyllabus
 import com.zoonk.android.feature.language.languageProgress
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -1056,7 +1055,7 @@ class PlanScreenshots {
                         standing =
                             when {
                                 placementTest == LANGUAGE_TEST_RESULT -> {
-                                    Standing.Language(languageProgress(level = "B2+"), callStarter { error("The capture opens no call") })
+                                    Standing.Language(languageProgress(level = "B2+"))
                                 }
 
                                 page.isExam -> {

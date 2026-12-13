@@ -184,16 +184,14 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
     if steps.indices.contains(moves.current) {
       let step = steps[moves.current]
 
-      if moves.isLast {
-        finalOptions()
-      }
-
       StepBackButton(
         label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen")
       ) {
         move(to: moves.back, from: step)
       }
       .disabled(moves.back == nil)
+
+      if moves.isLast { finalOptions() }
 
       if let action = step.action {
         action

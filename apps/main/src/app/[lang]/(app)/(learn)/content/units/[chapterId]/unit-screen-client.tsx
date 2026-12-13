@@ -1,7 +1,7 @@
 "use client";
 
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
+import { callHref } from "@/lib/language/call-href";
 import { useAreaPractice } from "@/lib/practice/use-area-practice";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
@@ -18,7 +18,6 @@ export function UnitScreenClient({
   unit: LanguageUnitView;
   upNext: boolean;
 }) {
-  const startConversation = useOpenLanguageConversation();
   const startTestOut = useStartTestOut();
   const practice = useAreaPractice();
   const { chapterId } = unit.unit;
@@ -30,14 +29,13 @@ export function UnitScreenClient({
       actions={{
         practice: async () =>
           goalId ? practice({ areaId: chapterId, goalId }) : "nothingToPractice",
-        startConversation: (minutes) =>
-          startConversation({ chapterId, goalId, kind: "practice", minutes }),
         startTestOut: async () =>
           goalId ? startTestOut({ goalId, scope: { chapterId } }) : { status: "failed" },
       }}
       ask={<MainAskTutor {...tutor} size="task" target={target} />}
       hrefs={{
         back: "/plan",
+        call: callHref({ from: "unit", source: { chapterId, goalId, kind: "practice" } }),
         lesson: (lessonId) => `/learn/${lessonId}`,
         pattern: (patternId) => `/pattern/${patternId}`,
         pronunciation: goalId ? `/pronunciation?goal=${goalId}` : "/pronunciation",

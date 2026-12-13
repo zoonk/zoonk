@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
@@ -14,11 +15,11 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.data.writingWaits
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -45,70 +46,75 @@ class CallWritingWindowTest {
     }
 
     @Test
-    fun aPracticeWaitSurvivesRecreationAndOpensOnce() = practice(fails = false)
+    fun aPracticeWaitSurvivesRecreationAndOnlyReadsTheIntro() = waitForIntro(checkpoint = false, fails = false)
 
     @Test
-    fun aPracticeWaitSurvivesRecreationAndShowsItsFailure() = practice(fails = true)
+    fun aPracticeWaitSurvivesRecreationAndShowsItsFailure() = waitForIntro(checkpoint = false, fails = true)
 
-    private fun practice(fails: Boolean) {
-        val runs = HeldRuns()
-        val id = UUID.randomUUID()
-        var starts = 0
-        val model =
-            CallStartModel(
-                callStarter(runs) {
-                    starts++
-                    if (starts == 1) {
-                        CallStart.Writing("run-1")
-                    } else if (fails) {
-                        CallStart.Failed
-                    } else {
-                        CallStart.Started(id)
-                    }
-                },
-                GenerationKind.ConversationCall,
-            )
-        val opened = mutableListOf<UUID>()
-        open { OpenStartedCall(model) { opened += it } }
-        compose.runOnIdle { model.start(CallRequest.Practice(UUID.randomUUID(), null, 3)) }
+    @Test
+    fun aCheckpointWaitSurvivesRecreationAndOnlyReadsTheIntro() = waitForIntro(checkpoint = true, fails = false)
+
+    @Test
+    fun aCheckpointWaitSurvivesRecreationAndShowsItsFailure() = waitForIntro(checkpoint = true, fails = true)
+
+    @Test
+    fun stoppingBeforeTheStartAnswersDoesNotConnectOnResume() = startWhileChangingWindows(stopped = true)
+
+    @Test
+    fun rotatingBeforeTheStartAnswersConnectsJustOnce() = startWhileChangingWindows(stopped = false)
+
+    private fun startWhileChangingWindows(stopped: Boolean) {
+        val harness = ConversationHarness()
+        val model = previewModel(harness.store)
+        val gate = CompletableDeferred<Unit>()
+        harness.api.startGate = gate
+        open {
+            CallPageContent(model, harness.exits) { id, opened, _ ->
+                harness.Conversation(id, opened?.startWith, opened?.expected)
+            }
+        }
+        compose.runOnIdle { model.call(true, requireNotNull(harness.api.preview.intro)) }
         compose.waitForIdle()
-        recreate()
-        assertEquals(0, model.visit.number)
-        assertEquals("run-1", model.writing.generationId.value)
-        runs.write()
+        assertEquals(1, harness.api.starts.size)
+        val activity = requireNotNull(scenario)
+        if (stopped) activity.moveToState(Lifecycle.State.CREATED) else recreate()
+        gate.complete(Unit)
+        if (stopped) activity.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
-        assertEquals(2, starts)
-        assertNull(model.writing.generationId.value)
-        assertEquals(if (fails) emptyList() else listOf(id), opened)
-        assertEquals(if (fails) CallStartModel.State.Failed else CallStartModel.State.Idle, model.state)
+        if (stopped) assertNull(model.opened)
+        assertEquals(if (stopped) 0 else 1, harness.client.connects.size)
     }
 
-    @Test
-    fun aCheckpointWaitSurvivesRecreationAndOpensItsCall() = checkpoint(fails = false)
-
-    @Test
-    fun aCheckpointWaitSurvivesRecreationAndShowsItsFailure() = checkpoint(fails = true)
-
-    private fun checkpoint(fails: Boolean) {
+    private fun waitForIntro(
+        checkpoint: Boolean,
+        fails: Boolean,
+    ) {
         val harness = ConversationHarness()
         val runs = HeldRuns()
         val sessions = FakeSession(AuthenticatedSession("ana", "token", "local"))
         val store = ConversationStore(harness.api, AppCache(sessions, harness.scope), writingWaits(runs, sessions))
-        val model = CheckpointCallModel(UUID.randomUUID(), store)
+        val model = if (checkpoint) checkpointModel(UUID.randomUUID(), store) else previewModel(store)
         harness.api.writings += "run-1"
-        open { CheckpointCallContent(model, harness.exits, {}, { _, _ -> Text("Conversation") }, {}) }
-        compose.runOnIdle { model.start(null) }
+        open {
+            if (checkpoint) {
+                CheckpointCallContent(model, harness.exits, { _, _, _ -> Text("Conversation") }, {})
+            } else {
+                CallPageContent(model, harness.exits) { _, _, _ -> Text("Conversation") }
+            }
+        }
+        compose.runOnIdle { model.prepare() }
         compose.waitForIdle()
         recreate()
         assertEquals(0, model.visit.number)
         assertEquals("run-1", model.writing.generationId.value)
-        if (fails) harness.api.startRefusal = ApiException(ApiError.Network)
+        if (fails) harness.api.readFailure = ApiException(ApiError.Network)
         runs.write()
         compose.waitForIdle()
-        assertEquals(2, harness.api.starts.size)
+        assertEquals(1, harness.api.preparations.size)
+        assertEquals(0, harness.api.starts.size)
         assertNull(model.writing.generationId.value)
-        assertEquals(if (fails) null else OpenedCall(harness.id, null), model.opened)
-        assertEquals(if (fails) CheckpointCallModel.Start.Failed else CheckpointCallModel.Start.Idle, model.start)
+        assertNull(model.opened)
+        assertEquals(if (fails) CallStart.Failed else null, model.refusal)
     }
 
     private fun open(content: @Composable () -> Unit) {

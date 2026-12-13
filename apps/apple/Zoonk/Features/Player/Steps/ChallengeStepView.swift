@@ -552,10 +552,21 @@ struct ChallengeStepView: View {
             "What you practiced", tableName: "Player"))
         FlowLayout(spacing: 8) {
           ForEach(content.skills) { skill in
-            Text(skill.name)
+            Text(named(skill.name))
               .chip(wraps: true)
           }
         }
+      }
+
+      let counts = Dictionary(grouping: improve, by: \.skill).mapValues(\.count)
+      if let best = counts.values.max(),
+        let practice = content.skills.first(where: { counts[$0.id] == best })
+      {
+        SectionLabel(
+          Text(
+            "Next time, try…", tableName: "Player",
+            comment: "A suggestion for the skill most often missed"))
+        LessonRichText(named(practice.practice)).typeStyle(.reading)
       }
     }
   }

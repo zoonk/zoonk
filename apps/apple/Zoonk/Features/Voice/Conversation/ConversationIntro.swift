@@ -3,13 +3,13 @@ import UIKit
 
 /// What a call's intro shows: from the call, or from a checkpoint's read before the call is made.
 struct CallIntro {
-  struct Character {
+  struct Character: Equatable {
     let name: String
     let place: String
     let role: String
   }
 
-  struct Objective {
+  struct Objective: Equatable {
     let description: String
     let label: String
   }
@@ -18,7 +18,7 @@ struct CallIntro {
   /// Nil before a checkpoint's call is made.
   let conversationId: String?
   let level: String
-  let minutes: Int
+  var minutes: Int
   let objectives: [Objective]
   let situation: String
   let speakingTask: Components.Schemas.ExamSpeakingTask?
@@ -52,7 +52,7 @@ struct CallIntro {
     objectives = intro.objectives.map { Objective(description: $0.description, label: $0.label) }
     situation = intro.situation
     speakingTask = intro.examTask?.value1
-    callsCharacter = intro.examTask == nil
+    callsCharacter = intro.examTask == nil && intro.kind != .speakingMock
     targetLanguage = intro.targetLanguage
     title = intro.title
   }
@@ -60,12 +60,15 @@ struct CallIntro {
 
 struct ConversationIntro<Footer: View>: View {
   let intro: CallIntro
-  /// The call needs a subscription: the gate's words take the sound note's place.
-  var isLocked = false
+  var lock: CallLock?
   /// Whom the learner would call with the microphone blocked: how to go on takes the note's place.
   var microphoneOff: String?
   /// What the bar's last tap couldn't do, over its buttons.
   var barNote: BarNote?
+  var lengths: [Int] = []
+  var minutes: Binding<Int>?
+  var paused = false
+  var limit: HelpLimit?
   @ViewBuilder let footer: Footer
 
   @AccessibilityFocusState private var isStopFocused: Bool
@@ -91,49 +94,34 @@ struct ConversationIntro<Footer: View>: View {
     }
   }
 
-  private var length: String {
-    studyDuration(minutes: intro.minutes)
-  }
-
   @ViewBuilder
   private var about: some View {
     Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Chip(eyebrow)
-          .padding(.bottom, 4)
-
-        Text(
-          intro.speakingTask.map {
-            speakingTaskActivity($0.task.activity, officialName: $0.task.name)
-          } ?? intro.title
-        )
-        .typeStyle(.section)
-
-        Text(intro.speakingTask?.card.summary ?? intro.situation)
-          .foregroundStyle(.mutedForeground)
+      PageHeader(
+        intro.speakingTask.map {
+          speakingTaskActivity($0.task.activity, officialName: $0.task.name)
+        } ?? intro.title)
+      AccessibilityStack(spacing: 12) {
+        CharacterRow(intro: intro, isTalking: false)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        if let task = intro.speakingTask?.task {
+          Text(speakingTaskMinutes(min: task.minutes.min, max: task.minutes.max))
+            .typeStyle(.note)
+        } else if minutes == nil || lengths.isEmpty {
+          Text(studyDuration(minutes: intro.minutes))
+            .typeStyle(.note)
+        }
       }
-      .listRowBackground(Color.clear)
-      .listRowSeparator(.hidden)
-    }
-
-    Section {
-      CharacterRow(intro: intro, isTalking: false)
+      if intro.speakingTask == nil {
+        Text(intro.situation)
+          .typeStyle(.reading)
+      }
     }
 
     if let examTask = intro.speakingTask, examTask.task.prepMinutes > 0,
       let conversationId = intro.conversationId
     {
       ExamPrepTimer(cardId: conversationId, task: examTask.task)
-    }
-  }
-
-  private var eyebrow: Text {
-    if let examTask = intro.speakingTask {
-      Text(speakingTaskMinutes(min: examTask.task.minutes.min, max: examTask.task.minutes.max))
-    } else {
-      Text(
-        "\(length)\u{00A0}· Level \(intro.level)", tableName: "Voice",
-        comment: "A call's length and level, over its title")
     }
   }
 
@@ -145,100 +133,104 @@ struct ConversationIntro<Footer: View>: View {
           .typesettingLanguage(.init(identifier: examTask.language))
       } header: {
         SectionTitle(
-          Text(
-            "Task \(examTask.number) of \(examTask.taskCount)", tableName: "Voice",
-            comment: "Which task of the exam's speaking paper this is"))
-      } footer: {
-        note
+          Text("Your task", tableName: "Voice", comment: "The speaking task to do on this call"))
       }
-    } else {
+    } else if !intro.objectives.isEmpty {
       Section {
         ForEach(intro.objectives, id: \.label) { objective in
-          VStack(alignment: .leading, spacing: 2) {
-            Text(objective.label)
-              .typesettingLanguage(.init(identifier: intro.targetLanguage))
-            Text(objective.description)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+          Label {
+            VStack(alignment: .leading, spacing: 2) {
+              Text(objective.label)
+                .typesettingLanguage(.init(identifier: intro.targetLanguage))
+              if objective.description != objective.label {
+                Text(objective.description).typeStyle(.note).foregroundStyle(.mutedForeground)
+              }
+            }
+          } icon: {
+            Image(systemName: "circle").foregroundStyle(.mutedForeground)
+          }
+        }
+      } header: {
+        SectionTitle(Text("Call goals", tableName: "Voice", comment: "Goals for the conversation"))
+      }
+    }
+    if let minutes, !lengths.isEmpty, intro.callsCharacter {
+      Section {
+        FlowLayout(spacing: 8) {
+          ForEach(lengths, id: \.self) { length in
+            ToggleChip(
+              isOn: minutes.wrappedValue == length, kind: .one,
+              action: { minutes.wrappedValue = length }
+            ) {
+              Text(studyDuration(minutes: length))
+            }
           }
         }
       } header: {
         SectionTitle(
-          Text(
-            "What to get across", tableName: "Voice")
-        )
-      } footer: {
-        note
+          Text("Call length", tableName: "Plan", comment: "Picks the practice call's length"))
       }
     }
   }
 
-  /// A call that can't start needs no sound.
-  @ViewBuilder
-  private var note: some View {
-    if !isLocked, microphoneOff == nil {
-      SectionFooter {
-        SoundNote()
-      }
-    }
-  }
-
-  /// What stopped, under the call it stopped, as a heading of its own so it never reads as a goal.
-  @ViewBuilder
-  private var gate: some View {
-    if isLocked {
-      stop(title: CallStartFooter.lockedTitle, line: CallStartFooter.lockedLine)
+  @ViewBuilder private var gate: some View {
+    if paused || lock != nil || limit != nil {
+      Section { CallGate(paused: paused, limit: limit, lock: lock) }
     } else if let microphoneOff {
-      stop(title: CallMicrophoneOff.title, line: CallMicrophoneOff.text(name: microphoneOff))
-        // It replaces the Call button VoiceOver was on.
-        .accessibilityFocused($isStopFocused)
-        .onAppear { isStopFocused = true }
-    }
-  }
-
-  private func stop(title: Text, line: Text) -> some View {
-    Section {
-      VStack(alignment: .leading, spacing: 4) {
-        title
-          .typeStyle(.section)
-
-        line
-          .foregroundStyle(.mutedForeground)
+      Section {
+        GateWords(title: CallMicrophoneOff.title, line: CallMicrophoneOff.text(name: microphoneOff))
+          .accessibilityFocused($isStopFocused)
+          .onAppear { isStopFocused = true }
       }
-      .accessibilityElement(children: .combine)
-      .listRowBackground(Color.clear)
-      .listRowSeparator(.hidden)
     }
   }
 }
 
-/// A call that needs a subscription shows the same intro with the gate in the call button's place.
-struct CallStartFooter: View {
-  let isLocked: Bool
-  /// Whom the learner calls; nil for an examiner, whose call just starts.
-  let callee: String?
-  let onStart: () -> Void
+enum CallLock {
+  case planned, longer, exam
 
-  static var lockedTitle: Text {
-    Text(
-      "This call needs a subscription", tableName: "Voice")
+  init(_ conversation: LanguageConversation) {
+    if conversation.speakingTask != nil || conversation.kind == .speakingMock {
+      self = .exam
+    } else if conversation.planned == true || conversation.kind == .checkpoint
+      || conversation.weeklyActivity == .conversation
+    {
+      self = .planned
+    } else {
+      self = .longer
+    }
   }
 
-  static var lockedLine: Text {
-    Text(
-      "Your plan goes on without it.", tableName: "Voice")
+  var title: Text {
+    switch self {
+    case .planned: Text("This call needs a subscription", tableName: "Voice")
+    case .longer:
+      Text(
+        "Longer calls need a subscription", tableName: "Plan",
+        comment: "A free learner picked a practice call length their plan doesn't include")
+    case .exam: Text("Speaking practice needs a subscription", tableName: "Voice")
+    }
   }
+
+  var line: Text? {
+    self == .planned ? Text("Your plan goes on without it.", tableName: "Voice") : nil
+  }
+}
+
+struct CallGate: View {
+  let paused: Bool
+  let limit: HelpLimit?
+  let lock: CallLock?
 
   var body: some View {
-    if isLocked {
-      SubscribeButton()
-        .buttonStyle(.mainAction)
-    } else {
-      Button(action: onStart) {
-        CallButtonTitle(callee: callee)
-      }
-      .buttonStyle(.mainAction)
-      .keyboardShortcut(.defaultAction)
+    if paused {
+      CallsPaused()
+    } else if let limit {
+      let words = limit.words(.callTime)
+      GateWords(title: words.title.map(Text.init), line: words.line.map(Text.init))
+        .announcesAlert(words.said)
+    } else if let lock {
+      GateWords(title: lock.title, line: lock.line)
     }
   }
 }
@@ -250,13 +242,11 @@ struct CallButtonTitle: View {
     if let callee {
       Text("Call \(callee)", tableName: "Voice")
     } else {
-      Text("Start call", tableName: "Voice")
+      Text("Start the call", tableName: "Voice", comment: "Calls the examiner")
     }
   }
 }
 
-/// The learner said no to the microphone: nothing is reserved until they choose to type or allow
-/// it in Settings.
 /// A call whose microphone is blocked goes on by typing; its words show in the intro.
 struct CallMicrophoneOff: View {
   @Environment(\.openURL) private var openURL
@@ -294,18 +284,6 @@ struct CallMicrophoneOff: View {
   }
 }
 
-/// The system asks for the microphone when the call starts, so the note is only the sound.
-private struct SoundNote: View {
-  var body: some View {
-    Label {
-      Text(
-        "Turn your sound on.", tableName: "Voice")
-    } icon: {
-      Image(systemName: "speaker.wave.2")
-    }
-  }
-}
-
 struct CharacterRow: View {
   let intro: CallIntro
   let isTalking: Bool
@@ -315,14 +293,20 @@ struct CharacterRow: View {
     let character = intro.character
 
     HStack(spacing: 12) {
-      Text(character.name.prefix(1).uppercased())
-        .typeStyle(.note.weight(.medium))
-        .frame(width: markSize, height: markSize)
-        .background(Color.muted, in: .circle)
-        .overlay {
-          Circle().strokeBorder(isTalking ? Color.mutedForeground : .clear, lineWidth: 1.5)
+      Group {
+        if let role = intro.speakingTask?.task.role {
+          Image(systemName: role == .partner ? "person.2" : "person.badge.clock")
+        } else {
+          Text(character.name.prefix(1).uppercased())
         }
-        .accessibilityHidden(true)
+      }
+      .typeStyle(.note.weight(.medium))
+      .frame(width: markSize, height: markSize)
+      .background(Color.muted, in: .circle)
+      .overlay {
+        Circle().strokeBorder(isTalking ? Color.mutedForeground : .clear, lineWidth: 1.5)
+      }
+      .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 2) {
         Text(character.name)
@@ -342,7 +326,7 @@ struct CharacterRow: View {
                 comment: "Whom the AI plays in an exam task, in place of a real candidate")
             }
           } else {
-            Text("\(character.role)\u{00A0}· \(character.place)")
+            FactSegments([character.role, character.place].filter { !$0.isEmpty })
           }
         }
         .typeStyle(.note)
@@ -357,6 +341,11 @@ private struct ExamTaskCard: View {
   let card: Components.Schemas.SpeakingCard
 
   var body: some View {
+    if card.instructions.isEmpty && card.photos.isEmpty && card.prompts.isEmpty
+      && card.text == nil && card.table == nil
+    {
+      Text(card.summary)
+    }
     ForEach(card.instructions, id: \.self) { line in
       Text(line)
     }

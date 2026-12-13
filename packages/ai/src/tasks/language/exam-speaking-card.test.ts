@@ -22,7 +22,7 @@ vi.mock("ai", async (importOriginal) => {
 const script = {
   character: { name: "Ana", place: "Exam room", role: "examiner" },
   characterBrief: "Ask the candidate about their free time.",
-  hints: ["Let me think."],
+  hints: [{ meaning: "Deixe-me pensar.", phrase: "Let me think." }],
   instructions: ["Answer the examiner's questions."],
   openingLine: "Where do you live?",
   prompts: [],
@@ -65,7 +65,14 @@ describe(generateExamSpeakingCard, () => {
 
     await expect(sentMaterialFields()).resolves.toStrictEqual([]);
     expect(systemPrompt).not.toMatch(/`(?:photos|table|text)`/u);
-    expect(data).toMatchObject({ photos: [], table: null, text: null });
+
+    expect(data).toMatchObject({
+      hintPairs: script.hints,
+      hints: ["Let me think."],
+      photos: [],
+      table: null,
+      text: null,
+    });
   });
 
   it("asks a photo task only for its photos and keeps the first five", async () => {

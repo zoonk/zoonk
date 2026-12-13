@@ -69,6 +69,7 @@ model User {
   testOuts              TestOut[]
   languageSkillLevels   LanguageSkillLevel[]
   learnerWords          LearnerWord[]
+  learnerCallScenarios  LearnerCallScenario[]
   languageConversations LanguageConversation[]
   mistakePatterns       MistakePattern[]
   onboardingDrafts      OnboardingDraft[]

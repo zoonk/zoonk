@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
@@ -11,6 +12,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -26,12 +28,17 @@ import {
 } from "../../_test-utils/learner-lock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
+import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../../entitlements/limits";
 import { writeTestCall } from "./_test-utils/write-test-call";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { type ConversationTurn } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
+import { getCallPage } from "./get-call-page";
 import { getLanguageConversation } from "./get-language-conversation";
+import { listCalls } from "./list-calls";
+import { listUnitCalls } from "./list-unit-calls";
+import { prepareCall } from "./prepare-call";
 import { startLanguageConversation } from "./start-language-conversation";
 
 const PROVENANCE = {
@@ -162,6 +169,356 @@ describe("language conversations", () => {
   });
 
   afterEach(cleanupTestCalls);
+
+  it("lists only reached units, with the remaining free time, before any call exists", async () => {
+    const { arriving, goal, plan, renting, user } = await languageGoalFixture();
+    mockSession(user.id);
+    const getCalls = () => listUnitCalls({ goalId: goal.id });
+    const { result, writes } = await countDatabaseStatements(getCalls);
+
+    expect(writes).toBe(0);
+
+    expect(result).toMatchObject({
+      calls: {
+        current: { chapterId: arriving.id },
+        earlier: [],
+        time: { period: "day", seconds: 120 },
+      },
+    });
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: { chapterId: arriving.id, planId: plan.id },
+    });
+
+    await prisma.usageRecord.create({
+      data: {
+        costMicros: 1,
+        createdAt: new Date(),
+        generated: false,
+        kind: "conversation",
+        seconds: 120,
+        targetId: randomUUID(),
+        userId: user.id,
+      },
+    });
+
+    await expect(getCalls()).resolves.toMatchObject({
+      calls: {
+        call: { limit: { period: "day" }, minutes: [] },
+        current: { chapterId: renting.id, character: RENTING_SCENARIO.character.name },
+        earlier: [{ chapterId: arriving.id }],
+        time: { seconds: 0 },
+      },
+    });
+
+    await expect(
+      prepareCall({ chapterId: arriving.id, goalId: goal.id, kind: "practice" }),
+    ).resolves.toMatchObject({ status: "limitReached" });
+  });
+
+  it("never puts a meaning on the wrong phrase, including old calls that only have hints", async () => {
+    const { renting, user } = await languageGoalFixture();
+    mockSession(user.id);
+    const id = await startPractice(renting.id);
+    const hints = ["Hello", "Goodbye"];
+
+    const hintPairs = [
+      { meaning: "Olá", phrase: "Hello" },
+      { meaning: "Tchau", phrase: "Goodbye" },
+    ];
+
+    async function meanings(pairs?: typeof hintPairs) {
+      await prisma.languageConversation.update({
+        data: { scenario: { ...RENTING_SCENARIO, hints, ...(pairs && { hintPairs: pairs }) } },
+        where: { id },
+      });
+
+      const read = await getLanguageConversation(id);
+
+      if (read.status !== "ready") {
+        throw new Error(read.status);
+      }
+
+      expect(read.conversation.hints).toStrictEqual(hints);
+
+      return read.conversation.hintMeanings;
+    }
+
+    await expect(meanings()).resolves.toBeUndefined();
+    await expect(meanings(hintPairs.toReversed())).resolves.toBeUndefined();
+    await expect(meanings(hintPairs.slice(1))).resolves.toBeUndefined();
+    await expect(meanings(hintPairs)).resolves.toStrictEqual(["Olá", "Tchau"]);
+  });
+
+  it("previews a unit without starting it and refuses to call a different scenario after a region change", async () => {
+    const { goal, renting, user } = await languageGoalFixture();
+    mockSession(user.id);
+    const input = { chapterId: renting.id, goalId: goal.id, kind: "practice" } as const;
+    const { result, writes } = await countDatabaseStatements(() => getCallPage(input));
+
+    expect(writes).toBe(0);
+
+    expect(result).toMatchObject({
+      page: { intro: { title: RENTING_SCENARIO.title } },
+      status: "ready",
+    });
+
+    if (result.status !== "ready" || !result.page.previewId) {
+      throw new Error("Missing preview");
+    }
+
+    await prisma.goal.update({ data: { targetRegion: "GB" }, where: { id: goal.id } });
+
+    await expect(
+      startLanguageConversation({ ...input, minutes: 2, previewId: result.page.previewId }),
+    ).resolves.toMatchObject({ status: "notFound" });
+
+    await expect(getCallPage(input)).resolves.toMatchObject({
+      page: { intro: null, topics: renting.objectives },
+    });
+
+    await expect(prepareCall(input)).resolves.toMatchObject({
+      status: "preparing",
+      writing: { targetRegion: "GB" },
+    });
+
+    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
+      0,
+    );
+
+    expect(generateConversationScenario).not.toHaveBeenCalled();
+  });
+
+  it("identifies the task in an unwritten paper without starting or unlocking it", async () => {
+    const { goal, user } = await languageGoalFixture();
+    mockSession(user.id);
+
+    await prisma.goal.update({
+      data: { details: { examName: "DELE" }, targetLanguage: "es", title: "DELE B2" },
+      where: { id: goal.id },
+    });
+
+    const task = { goalId: goal.id, kind: "examSpeaking", task: "t1" } as const;
+
+    await expect(getCallPage(task)).resolves.toMatchObject({
+      page: {
+        activity: "weighProposals",
+        conversationId: null,
+        plusRequired: true,
+        topics: [expect.stringContaining("Valorar propuestas")],
+      },
+      status: "ready",
+    });
+
+    await expect(prepareCall(task)).resolves.toMatchObject({ status: "plusRequired" });
+
+    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
+      0,
+    );
+  });
+
+  it("pages past calls once each when they finished together", async () => {
+    const { goal, user } = await languageGoalFixture();
+    mockSession(user.id);
+    const endedAt = new Date();
+
+    const ids = Array.from({ length: 21 }, () => randomUUID())
+      .toSorted()
+      .toReversed();
+
+    await prisma.languageConversation.createMany({
+      data: ids.map((id) => ({
+        endedAt,
+        goalId: goal.id,
+        id,
+        kind: "practice" as const,
+        language: "pt",
+        level: "A2",
+        minutes: 2,
+        scenario: RENTING_SCENARIO,
+        startedAt: endedAt,
+        status: "completed" as const,
+        targetLanguage: "en",
+        titleSnapshot: RENTING_SCENARIO.title,
+        userId: user.id,
+      })),
+    });
+
+    const first = await listCalls({ goalId: goal.id });
+
+    if (first.status !== "ready" || !first.history.nextCursor) {
+      throw new Error("Missing first page");
+    }
+
+    const next = await listCalls({ cursor: first.history.nextCursor, goalId: goal.id });
+
+    if (next.status !== "ready") {
+      throw new Error(next.status);
+    }
+
+    expect(next.history.nextCursor).toBeNull();
+
+    expect(
+      [...first.history.items, ...next.history.items].map((item) => item.conversationId),
+    ).toStrictEqual(ids);
+  });
+
+  it("claims a private situation once across concurrent submissions and keeps it available without starting a call", async () => {
+    const { goal, user } = await languageGoalFixture();
+    mockSession(user.id);
+    const source = { goalId: goal.id, kind: "personal", scenarioId: randomUUID() } as const;
+    const input = { ...source, situation: "Book a viewing" };
+    const [first, second] = await Promise.all([prepareCall(input), prepareCall(input)]);
+
+    if (first.status !== "preparing" || first.writing.kind !== "personal") {
+      throw new Error(first.status);
+    }
+
+    expect(second).toStrictEqual(first);
+    expect(JSON.stringify(first.writing)).not.toContain(input.situation);
+
+    await expect(
+      prepareCall({ ...input, situation: "A different situation" }),
+    ).resolves.toMatchObject({ status: "notFound" });
+
+    await expect(listUnitCalls({ goalId: goal.id })).resolves.toMatchObject({
+      calls: { personal: { scenarioId: source.scenarioId, title: input.situation } },
+    });
+
+    vi.mocked(generateConversationScenario).mockResolvedValue({
+      data: RENTING_SCENARIO,
+      provenance: PROVENANCE,
+      systemPrompt: "",
+      usage: undefined as never,
+      userPrompt: "",
+    });
+
+    await writeTestCall(first.writing);
+    await writeTestCall(first.writing);
+
+    expect(generateConversationScenario).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        analytics: expect.objectContaining({ contentScope: "personal" }),
+        situation: input.situation,
+      }),
+    );
+
+    await expect(prepareCall(input)).resolves.toMatchObject({
+      page: { intro: { title: RENTING_SCENARIO.title } },
+      status: "ready",
+    });
+
+    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
+      0,
+    );
+
+    const started = await startLanguageConversation({ ...source, minutes: 2 });
+
+    if (started.status !== "ready") {
+      throw new Error(started.status);
+    }
+
+    await expect(getLanguageConversation(started.conversationId)).resolves.toMatchObject({
+      conversation: { scenarioId: source.scenarioId, unit: null },
+    });
+
+    await expect(
+      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+    ).resolves.toMatchObject([{ generated: true, seconds: 0, targetId: first.writing.draftId }]);
+
+    await expect(listCalls({ goalId: goal.id })).resolves.toMatchObject({ history: { items: [] } });
+
+    const stranger = await languageGoalFixture();
+    mockSession(stranger.user.id);
+
+    await expect(getCallPage(source)).resolves.toMatchObject({ status: "notFound" });
+
+    await expect(getCallPage({ ...source, goalId: stranger.goal.id })).resolves.toMatchObject({
+      status: "notFound",
+    });
+
+    await expect(startLanguageConversation({ ...source, minutes: 2 })).resolves.toMatchObject({
+      status: "notFound",
+    });
+  });
+
+  it("rejoins the admitted situation after it uses the rest of the daily budget, but refuses another one", async () => {
+    const { goal, user } = await languageGoalFixture();
+    mockSession(user.id);
+
+    const input = {
+      goalId: goal.id,
+      kind: "personal",
+      scenarioId: randomUUID(),
+      situation: "Order breakfast",
+    } as const;
+
+    await expect(prepareCall({ goalId: goal.id, kind: "personal" })).resolves.toMatchObject({
+      status: "notFound",
+    });
+
+    await prisma.usageRecord.create({
+      data: {
+        costMicros:
+          getDailySpendBudgetMicros("free") -
+          getEstimatedCostMicros({ generated: true, kind: "assist" }),
+        createdAt: new Date(),
+        generated: true,
+        kind: "assist",
+        targetId: randomUUID(),
+        userId: user.id,
+      },
+    });
+
+    const first = await prepareCall(input);
+
+    expect(first.status).toBe("preparing");
+    await expect(prepareCall(input)).resolves.toStrictEqual(first);
+
+    await expect(prepareCall({ ...input, scenarioId: randomUUID() })).resolves.toMatchObject({
+      status: "limitReached",
+    });
+
+    await expect(startLanguageConversation({ ...input, minutes: 2 })).resolves.toMatchObject({
+      status: "limitReached",
+    });
+  });
+
+  it("never leaves a reusable draft when guest access or the writing budget refuses it", async () => {
+    const { goal, user } = await languageGoalFixture();
+
+    const input = {
+      goalId: goal.id,
+      kind: "personal",
+      scenarioId: randomUUID(),
+      situation: "Check in at a hotel",
+    } as const;
+
+    mockGuestSession(user.id);
+
+    await expect(prepareCall(input)).resolves.toMatchObject({ status: "limitReached" });
+
+    mockSession(user.id);
+
+    await prisma.usageRecord.create({
+      data: {
+        costMicros: getDailySpendBudgetMicros("free") - 1,
+        createdAt: new Date(),
+        generated: true,
+        kind: "assist",
+        targetId: randomUUID(),
+        userId: user.id,
+      },
+    });
+
+    await expect(prepareCall(input)).resolves.toMatchObject({
+      limit: { resource: "aiSpend" },
+      status: "limitReached",
+    });
+
+    await expect(prisma.learnerCallScenario.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
 
   it("sets the call in the goal's country when lessons teach another, and shares the language's own call otherwise", async () => {
     const { goal, renting, user } = await languageGoalFixture();

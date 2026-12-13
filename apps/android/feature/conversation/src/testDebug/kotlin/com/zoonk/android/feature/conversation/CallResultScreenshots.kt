@@ -138,7 +138,7 @@ class CallResultScreenshots {
             "improve":{"said":"Quiero un café con leche.","better":"¿Me pone un café con leche, por favor?","why":"“¿Me pone…?” sounds friendlier when you order."},
             "missedGoals":[],"pronunciation":[{"word":"cuenta","respelling":"KWEN-tah","tip":"Say *kw* together, as in *quick*."}]}},
             "runningMockId":null,"situation":"You're at a café in Madrid.","status":"completed","targetLanguage":"es",
-            "title":"Coffee in Madrid","unit":null}
+            "title":"Coffee in Madrid","unit":{"chapterId":"00000000-0000-4000-8000-0000000000f1","title":"At the café"}}
             """.trimIndent()
 
         fun speakingMock(id: UUID) =

@@ -6,6 +6,7 @@ import {
 import { type CallWriting } from "@zoonk/core/language/conversations/call-writing-contract";
 import {
   prepareSpeakingMock,
+  writePersonalScenario,
   writeUnitScenario,
 } from "@zoonk/core/language/conversations/prepare-language-calls";
 import {
@@ -20,6 +21,13 @@ import {
 type LearnerGoal = { goalId: string; userId: string };
 
 export type WrittenTaskCard = WrittenExamCard & { task: string };
+
+export async function writePersonalScenarioStep(
+  writing: Extract<CallWriting, { kind: "personal" }>,
+): Promise<void> {
+  "use step";
+  await writePersonalScenario(writing);
+}
 
 export async function writeUnitScenarioStep(
   writing: Extract<CallWriting, { kind: "unitScenario" }>,

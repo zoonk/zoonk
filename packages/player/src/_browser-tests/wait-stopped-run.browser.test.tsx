@@ -25,7 +25,14 @@ const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
     </a>
   ),
   loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
+  routes: {
+    buddy: "/buddy",
+    journey: "/plan",
+    signUp: "/login",
+    speaking: "/speaking",
+    today: "/",
+    upgrade: "/plus",
+  },
 };
 
 const QUESTION = "Which gas do plants take in?";

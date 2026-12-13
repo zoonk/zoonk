@@ -8,6 +8,8 @@ final class VoiceServices {
   @ObservationIgnored let liveCalls: LiveCallAPI
   @ObservationIgnored let cache: AppCache
   let player: SpeechPlayer
+  @ObservationIgnored private var calls: [String: Resource<UnitCalls>] = [:]
+  @ObservationIgnored private var histories: [String: Resource<CallHistory>] = [:]
   @ObservationIgnored private var speakingPapers:
     [String: Resource<Components.Schemas.SpeakingPaper>] =
       [:]
@@ -45,6 +47,57 @@ final class VoiceServices {
       return .failed
     case .obsolete:
       return .obsolete
+    }
+  }
+
+  func unitCalls(goalId: String) -> Resource<UnitCalls> {
+    if let value = calls[goalId] { return value }
+    let resource: Resource<UnitCalls> = cache.resource(
+      audience: .signedIn,
+      domains: [.goals, .userProgress, .allowance, .userSubscription, .learningProfile]
+    ) { [liveCalls] session in
+      guard let session else { return nil }
+      return try await liveCalls.unitCalls(goalId: goalId, token: session.bearerToken)
+    }
+    calls[goalId] = resource
+    return resource
+  }
+
+  func callHistory(goalId: String) -> Resource<CallHistory> {
+    if let value = histories[goalId] { return value }
+    let resource: Resource<CallHistory> = cache.resource(
+      audience: .signedIn, domains: [.userProgress, .userSubscription]
+    ) { [liveCalls] session in
+      guard let session else { return nil }
+      return try await liveCalls.history(goalId: goalId, token: session.bearerToken)
+    }
+    histories[goalId] = resource
+    return resource
+  }
+
+  func moreCalls(goalId: String) async -> Bool {
+    let resource = callHistory(goalId: goalId)
+    let revision = resource.revision
+    guard let cursor = resource.value?.nextCursor else { return true }
+    let result = await cache.mutate { [liveCalls] identity in
+      try await liveCalls.history(goalId: goalId, cursor: cursor, token: identity.bearerToken)
+    }
+    guard resource.revision == revision else { return true }
+    switch result {
+    case .done(let page):
+      resource.update { .init(items: $0.items + page.items, nextCursor: page.nextCursor) }
+      return true
+    case .failed: return false
+    case .obsolete: return true
+    }
+  }
+
+  func callPage(_ source: CallSource) -> Resource<CallPage> {
+    cache.resource(
+      audience: .signedIn, domains: [.goals, .userSubscription, .learningProfile, .allowance]
+    ) { [liveCalls] session in
+      guard let session else { return nil }
+      return try await liveCalls.page(source, token: session.bearerToken)
     }
   }
 

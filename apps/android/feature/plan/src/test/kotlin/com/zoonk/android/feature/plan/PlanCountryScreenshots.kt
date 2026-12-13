@@ -20,7 +20,6 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
@@ -29,8 +28,6 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.conversation.CallStart
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountryStore
 import com.zoonk.android.feature.country.LocalCountryCatalog
@@ -227,7 +224,7 @@ class PlanCountryScreenshots {
         goal: LearnerSummaryGoal,
         general: LearnerSummaryGoal,
     ) {
-        val routes = TutorRoutes({}, {}, {}, {}, callStarter { CallStart.Failed })
+        val routes = TutorRoutes({}, {}, {}, {})
 
         fun offer(kind: TutorToolOfferCountry.Kind) =
             TutorToolOffer.TutorToolOfferCountryValue(

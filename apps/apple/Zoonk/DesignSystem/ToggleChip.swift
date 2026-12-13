@@ -6,6 +6,7 @@ import SwiftUI
 /// `FlowLayout`.
 struct ToggleChip<Label: View>: View {
   let isOn: Bool
+  var kind = ChoiceMark.Kind.several
   var words = ToggleChipWords.label
   let action: () -> Void
   @ViewBuilder let label: Label
@@ -15,7 +16,7 @@ struct ToggleChip<Label: View>: View {
       label
     }
     .buttonStyle(ToggleChipStyle(isOn: isOn, words: words))
-    .choiceTraits(.several, isPicked: isOn)
+    .choiceTraits(kind, isPicked: isOn)
   }
 }
 

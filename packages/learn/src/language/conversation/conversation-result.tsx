@@ -5,15 +5,12 @@ import {
   type LanguageConversationView,
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { useExtracted } from "next-intl";
-import { DiffLines } from "../../_components/diff-lines";
 import { StepCard, StepTitle } from "../../_components/step-card";
-import { Steps, type StepsItem } from "../../_components/steps";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ItemLine } from "../../questions/item-text";
-import { ResultStory } from "../../session/story/result-story";
 import { type StoryBeat } from "../../session/story/story-beats";
-import { TaskMainLink } from "../../shell/task-frame";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
+import { CallResultLink, CallResultSteps } from "./call-result-steps";
 import { EarnedStep, StarsStep } from "./call-stars-step";
 import { SpeakButton } from "./conversation-parts";
 import { ResultGroup, ResultRow, ResultRows } from "./result-rows";
@@ -41,7 +38,7 @@ function WentWellStep({
       <StepTitle>{title}</StepTitle>
 
       {met.length > 0 && (
-        <ChecklistRows aria-label={t("Goals of the call")}>
+        <ChecklistRows aria-label={t("Call goals")}>
           {met.map((objective) => (
             <ChecklistRow done key={objective.label} lang={language}>
               {objective.label}
@@ -103,26 +100,28 @@ function BetterWay({
 
   return (
     <div className="flex w-full flex-col gap-2 text-left">
-      <div lang={language}>
-        <DiffLines
-          labels={{
-            added: t("Better"),
-            removed: t({
-              description:
-                "[correction-label] On-screen label for the learner’s original wording in a correction.",
-              message: "You said",
-            }),
-          }}
-          lines={[
-            { kind: "removed", text: improve.said },
-            { kind: "added", text: improve.better },
-          ]}
-        />
-      </div>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-muted-foreground text-compact leading-snug">{improve.why}</p>
-        <SpeakButton language={language} personal text={improve.better} />
-      </div>
+      <ResultRows variant="panel">
+        <ResultRow className="px-4">
+          <span className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">
+              {t({
+                description:
+                  "[correction-label] On-screen label for the learner’s original wording in a correction.",
+                message: "You said",
+              })}
+            </span>
+            <span lang={language}>{improve.said}</span>
+          </span>
+        </ResultRow>
+        <ResultRow className="px-4">
+          <span className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">{t("Better")}</span>
+            <strong lang={language}>{improve.better}</strong>
+          </span>
+          <SpeakButton language={language} personal text={improve.better} />
+        </ResultRow>
+      </ResultRows>
+      <p className="text-muted-foreground text-compact leading-snug">{improve.why}</p>
     </div>
   );
 }
@@ -149,18 +148,15 @@ function ImproveStep({
       {improve && <BetterWay improve={improve} language={language} />}
 
       {missed.length > 0 && (
-        <ChecklistRows
-          aria-label={t({
-            description: "The call's goals, things to say, that the learner hasn't said yet.",
-            message: "Goals still to get across",
-          })}
-        >
-          {missed.map((objective) => (
-            <ChecklistRow done={false} key={objective.label} lang={language}>
-              {objective.label}
-            </ChecklistRow>
-          ))}
-        </ChecklistRows>
+        <ResultGroup id="missed" label={t("Still to get across")}>
+          <ChecklistRows>
+            {missed.map((objective) => (
+              <ChecklistRow done={false} key={objective.label} lang={language}>
+                {objective.label}
+              </ChecklistRow>
+            ))}
+          </ChecklistRows>
+        </ResultGroup>
       )}
 
       {pronunciation.length > 0 && (
@@ -177,6 +173,8 @@ function ImproveStep({
 }
 
 export function ConversationResult({
+  replayHref,
+  historyHref,
   ask,
   buddy,
   conversation,
@@ -186,6 +184,8 @@ export function ConversationResult({
   result,
 }: {
   ask: React.ReactNode;
+  replayHref?: string;
+  historyHref?: string;
   buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
   /** What the call earned, one screen each after its result. */
@@ -234,26 +234,17 @@ export function ConversationResult({
     },
   ].filter((item) => item !== false);
 
-  const items: StepsItem[] = steps.map((step, index) => ({
-    content: step.content,
-    id: step.id,
-    nextLabel: steps[index + 1]?.title ?? undefined,
-  }));
-
-  const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
-
   return (
-    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
-      {(page) => (
-        <Steps
-          after={page.after}
-          ask={ask}
-          exitHref={exitHref}
-          finalAction={page.next ?? wayOn}
-          items={items}
-          startAtEnd={page.startAtEnd}
-        />
-      )}
-    </ResultStory>
+    <CallResultSteps
+      ask={ask}
+      buddy={buddy}
+      earned={earned}
+      exitHref={exitHref}
+      nextHref={nextHref}
+      steps={steps}
+    >
+      {replayHref && <CallResultLink href={replayHref}>{t("Call again")}</CallResultLink>}
+      {historyHref && <CallResultLink href={historyHref}>{t("Your calls")}</CallResultLink>}
+    </CallResultSteps>
   );
 }

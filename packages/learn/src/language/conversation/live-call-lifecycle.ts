@@ -1,11 +1,11 @@
 "use client";
-
-import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useRef, useState } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";
 import { type LiveCallSession } from "./live-call-session";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { type ConversationConnection } from "./use-call-connection";
 import { type LiveCallPhase } from "./use-call-controls";
+import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, openCallAudio } from "./use-call-microphone";
 
 export type LiveCallError =
@@ -27,10 +27,16 @@ export async function openCall({
   isCurrent,
   keepAudio,
 }: {
-  audio: CallAudio | null;
+  audio: CallAudio | null | undefined;
   isCurrent: () => boolean;
   keepAudio: (audio: CallAudio) => boolean;
 }) {
+  // A null handoff was released on leave before the call mounted. Only a fresh tap can ask again.
+  if (document.hidden || audio === null) {
+    audio?.stop();
+    return { audio, live: null };
+  }
+
   const live = loadLiveCallSession();
   const opened = audio ?? (await openCallAudio());
 
@@ -139,20 +145,19 @@ export function useEndCallOnLeave({
   phaseRef: RefObject<LiveCallPhase>;
   release: () => Promise<boolean>;
 }) {
-  useEffect(
-    () => () => {
-      // Cancels a start still waiting; Strict Mode's first setup and cleanup run before any start,
-      // so they cancel nothing.
-      cancelStart();
+  useCallLeave((background) => {
+    if (background && phaseRef.current === "live") {
+      return;
+    }
 
-      if (phaseRef.current === "connecting" || phaseRef.current === "live") {
-        fail(phaseRef.current === "live" ? "dropped" : "connect");
-      } else {
-        void release();
-      }
-    },
-    [cancelStart, fail, phaseRef, release],
-  );
+    cancelStart();
+
+    if (phaseRef.current === "connecting" || phaseRef.current === "live") {
+      fail(phaseRef.current === "live" ? "dropped" : "connect");
+    } else {
+      void release();
+    }
+  });
 }
 
 export function useCallSession() {

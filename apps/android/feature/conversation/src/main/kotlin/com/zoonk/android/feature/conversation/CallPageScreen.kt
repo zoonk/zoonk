@@ -1,0 +1,373 @@
+package com.zoonk.android.feature.conversation
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.TrackShown
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.speaking.CallsPaused
+import com.zoonk.android.feature.subscription.GateWords
+import com.zoonk.android.feature.tutor.TutorScope
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.HeldSlot
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.WritingWait
+import com.zoonk.android.ui.components.comesBackLine
+import com.zoonk.android.ui.components.hasWayOn
+import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.components.needsAccount
+import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.pageTitle
+import com.zoonk.api.models.CallPage
+import com.zoonk.api.models.CallPreparation
+import com.zoonk.api.models.LanguageConversation
+import com.zoonk.api.models.LanguageConversationIntro
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+internal enum class CallLock(
+    @param:StringRes val title: Int,
+    @param:StringRes val line: Int? = null,
+) {
+    Challenge(R.string.conversation_challenge_gate_title, R.string.conversation_challenge_gate_line),
+    Planned(R.string.conversation_challenge_gate_title),
+    Longer(R.string.conversation_longer_calls_gate),
+    Exam(R.string.speaking_gate),
+}
+
+internal val LanguageConversation.lockReason get() =
+    when {
+        kind == LanguageConversation.Kind.CHECKPOINT -> CallLock.Challenge
+        planned == true || weeklyActivity == LanguageConversation.WeeklyActivity.CONVERSATION -> CallLock.Planned
+        kind == LanguageConversation.Kind.PRACTICE -> CallLock.Longer
+        else -> CallLock.Exam
+    }
+
+@Composable
+internal fun CallPageScreen(
+    route: AppRoute.Call,
+    app: AppContainer,
+    navigator: AppNavigator,
+    ask: @Composable (TutorScope.Call) -> Unit,
+) {
+    val model =
+        viewModel {
+            val source =
+                CallPreparation(
+                    kind = CallPreparation.Kind.entries.first { it.value == route.kind },
+                    goalId = route.goalId?.let(UUID::fromString),
+                    chapterId = route.chapterId?.let(UUID::fromString),
+                    task = route.task,
+                    scenarioId = route.scenarioId?.let(UUID::fromString),
+                )
+            CallPageModel(source, app.conversations)
+        }
+    val exits =
+        remember(navigator) {
+            object : ConversationExits {
+                override fun close() = navigator.closeTask()
+
+                override fun open(route: AppRoute) = navigator.open(route)
+            }
+        }
+    CallPageContent(model, exits) { id, opened, preview ->
+        ConversationEntry(id, app, exits, ask, opened?.startWith, route.from, expected = opened?.expected, preview = preview)
+    }
+}
+
+@Composable
+internal fun CallPageContent(
+    model: CallPageModel,
+    exits: ConversationExits,
+    conversation: @Composable (UUID, OpenedCall?, CallPage?) -> Unit,
+) {
+    CallVisit(model.visit)
+    val opened = model.opened
+    if (opened != null) {
+        conversation(opened.conversationId, opened, null)
+        return
+    }
+    val writing by model.writing.generationId.collectAsStateWithLifecycle()
+    if (writing != null) {
+        CallWait(model, exits)
+        return
+    }
+    val scope = rememberCoroutineScope()
+    val resource = model.page
+    key(resource) {
+        val load by resource.collectShown()
+        when (val read = load) {
+            is LoadState.Loaded -> {
+                val page = read.value
+                val id = page.conversationId
+                val intro = page.intro
+                when {
+                    id != null -> conversation(id, null, page)
+                    intro != null -> PracticeIntro(model, page, intro, exits)
+                    else -> PreparingCall(model, page.title, page.topics, exits, page)
+                }
+            }
+
+            is LoadState.Failed -> {
+                if (read.error == ApiError.NotFound) {
+                    NotFound(exits)
+                } else {
+                    TaskScaffold(onClose = exits::close) {
+                        LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, modifier = Modifier.padding(it))
+                    }
+                }
+            }
+
+            LoadState.Empty -> {
+                NotFound(exits)
+            }
+
+            else -> {
+                TaskScaffold(onClose = exits::close) { PageLoading(Modifier.padding(it)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PracticeIntro(
+    model: CallPageModel,
+    page: CallPage,
+    intro: LanguageConversationIntro,
+    exits: ConversationExits,
+) {
+    val call = page.call
+    var minutes by rememberSaveable(page.previewId, call.minutes, call.plusMinutes) { mutableLongStateOf(call.defaultMinutes) }
+    val launcher =
+        rememberCallLauncher(model.permission, intro, page.previewId) { microphone, _ ->
+            model.call(microphone, intro, minutes)
+        }
+    val limited = (model.refusal as? CallStart.Limited)?.limit ?: call.offeredLimit()
+    val blocked = (limited != null && !limitLifted(limited)) || call.paused || model.refusal == CallStart.Paused
+    val lengths: @Composable () -> Unit = {
+        if (!blocked && call.minutes.isNotEmpty()) {
+            LengthChoices(call, minutes) {
+                if (!model.busy) {
+                    minutes = it
+                    model.changeLength()
+                }
+            }
+        }
+    }
+    CallIntro(
+        intro,
+        onClose = exits::close,
+        lengths = lengths,
+        actions = {
+            CallAccess(page, model.refusal, exits, CallLock.Longer, minutes in call.plusMinutes) {
+                CallStartActions(
+                    launcher,
+                    intro.character.name,
+                    starting = model.busy,
+                    failed = model.refusal == CallStart.Failed,
+                    label = stringResource(R.string.conversation_call, intro.character.name),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+internal fun CallAccess(
+    page: CallPage?,
+    refusal: CallStart?,
+    exits: ConversationExits,
+    type: CallLock,
+    locked: Boolean = false,
+    action: @Composable () -> Unit,
+) {
+    val limit = (refusal as? CallStart.Limited)?.limit ?: page?.call?.offeredLimit()
+    val subscribe = { exits.open(AppRoute.Subscription) }
+    val plus = page?.plusRequired == true || refusal == CallStart.PlusRequired || locked
+    HeldSlot(gated = plus || limit != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            when {
+                page?.call?.paused == true || refusal == CallStart.Paused -> {
+                    CallsPaused()
+                }
+
+                limit != null && !limitLifted(limit) -> {
+                    GateWords(callLimitTitle(limit), comesBackLine(limit))
+                    if (limit.needsAccount) {
+                        Button(onClick = { exits.open(AppRoute.Login) }, modifier = Modifier.barAction()) {
+                            Text(stringResource(R.string.limit_create_account))
+                        }
+                    } else if (limit.hasWayOn) {
+                        Button(onClick = subscribe, modifier = Modifier.barAction()) {
+                            Text(stringResource(R.string.subscription_subscribe))
+                        }
+                    }
+                }
+
+                plus -> {
+                    TrackShown(AnalyticsEvent.SubscriptionGateShown)
+                    GateWords(
+                        stringResource(type.title),
+                        type.line?.let { stringResource(it) },
+                        Modifier.semantics {
+                            liveRegion =
+                                LiveRegionMode.Polite
+                        },
+                    )
+                    Button(onClick = subscribe, modifier = Modifier.barAction()) {
+                        Text(stringResource(R.string.subscription_subscribe))
+                    }
+                }
+
+                else -> {
+                    if (type == CallLock.Longer && !page?.call?.plusMinutes.isNullOrEmpty()) {
+                        GateWords(stringResource(type.title), null, Modifier.reservesRoom())
+                    }
+                    action()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PreparingCall(
+    model: CallPageModel,
+    title: String,
+    topics: List<String>,
+    exits: ConversationExits,
+    page: CallPage? = null,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
+    type: CallLock = CallLock.Exam,
+) {
+    val writing by model.writing.generationId.collectAsStateWithLifecycle()
+    if (writing != null) {
+        CallWait(model, exits)
+        return
+    }
+    val choose = model.source.kind == CallPreparation.Kind.PERSONAL && model.source.scenarioId == null
+    val text = rememberTextFieldState()
+    var draftId by rememberSaveable(text.text.toString().trim()) { mutableStateOf<UUID?>(null) }
+    val heading = if (choose) stringResource(R.string.speaking_choose) else title
+    CallFrame(
+        title = {},
+        onClose = exits::close,
+        lonePage = true,
+        blockSkip = blockSkip.copy(busy = blockSkip.busy || model.busy),
+        bottomBar = {
+            CallAccess(page, model.refusal, exits, type) {
+                if (model.refusal == CallStart.Failed) {
+                    Text(stringResource(R.string.conversation_start_failed), color = MaterialTheme.colorScheme.error)
+                }
+                StartCallButton(
+                    starting = model.busy,
+                    enabled = !choose || text.text.isNotBlank(),
+                    label = stringResource(R.string.conversation_get_ready),
+                    modifier = Modifier.barAction(),
+                    onClick = {
+                        val source = model.source
+                        if (choose) {
+                            val id = draftId ?: UUID.randomUUID().also { draftId = it }
+                            model.prepare(source.copy(situation = text.text.toString().trim(), scenarioId = id))
+                        } else {
+                            model.prepare(source)
+                        }
+                    },
+                )
+            }
+        },
+    ) {
+        item("title") { Text(heading, Modifier.callItem().pageTitle(), style = MaterialTheme.typography.headlineMedium) }
+        if (choose) {
+            item("situation") {
+                OutlinedTextField(
+                    state = text,
+                    modifier = Modifier.callItem().semantics { contentDescription = heading },
+                    enabled = !model.busy,
+                    maxLength = MAX_SITUATION,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4),
+                )
+            }
+            item("examples") {
+                Column(Modifier.callItem()) {
+                    SectionTitle(stringResource(R.string.speaking_examples))
+                    listOf(R.string.speaking_breakfast, R.string.speaking_ticket).forEach { id ->
+                        val example = stringResource(id)
+                        ListRow(
+                            headline = { Text(example) },
+                            leading = { MarkIcon(if (id == R.string.speaking_ticket) R.drawable.ic_train else R.drawable.ic_coffee) },
+                            chevron = false,
+                            onClick = { if (!model.busy) text.setTextAndPlaceCursorAtEnd(example) },
+                        )
+                    }
+                }
+            }
+        } else if (topics.isNotEmpty()) {
+            item("topics") {
+                Column(Modifier.callItem()) {
+                    val activity = page?.activity
+                    val labels = if (activity == null) topics else listOf(taskActivity(activity, topics.first()))
+                    SectionTitle(stringResource(R.string.conversation_practice_topics))
+                    labels.forEach { ChecklistRow(AnnotatedString(it), done = false) }
+                }
+            }
+        } else {
+            item("description") { Text(stringResource(R.string.conversation_get_ready_description), Modifier.callItem()) }
+        }
+    }
+}
+
+@Composable
+private fun CallWait(
+    model: CallPageModel,
+    exits: ConversationExits,
+) {
+    CallFrame(title = {}, onClose = exits::close, lonePage = true) {
+        item("waiting") {
+            WritingWait(model.writing, hint = null, modifier = Modifier.callItem()) {
+                Text(stringResource(R.string.conversation_getting_ready), Modifier.pageTitle(), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.conversation_opens_here), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+private const val MAX_SITUATION = 240

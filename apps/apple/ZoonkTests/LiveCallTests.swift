@@ -1126,7 +1126,7 @@ final class LiveCallTests: XCTestCase {
 }
 
 @MainActor
-private final class FakeTransport: LiveCallTransport {
+final class FakeTransport: LiveCallTransport {
   var onEvent: ((LiveServerEvent) -> Void)?
   var onLost: (() -> Void)?
   private(set) var offers = 0
@@ -1190,7 +1190,7 @@ private final class FakeTransport: LiveCallTransport {
 }
 
 @MainActor
-private final class FakeServer {
+final class FakeServer {
   private var reservations: [CallReservation?]
   private let endedAtDeadline: Bool
   private let confirmsHangup: Bool
@@ -1288,7 +1288,7 @@ private final class FakeServer {
 }
 
 extension Components.Schemas.LanguageConversationSetup {
-  fileprivate static func fixture(
+  static func fixture(
     connectionId: String, talkSeconds: Int = 120, continuesCall: Bool = false
   ) -> Self {
     func cue(_ channel: LiveCallCue.ChannelPayload, _ text: String) -> LiveCallCue {

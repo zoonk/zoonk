@@ -1,17 +1,17 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
+import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type ExamTaskView } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
-import { Eyebrow } from "../../_components/eyebrow";
+import { PageSectionTitle } from "../../_components/page";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { TaskFrame } from "../../shell/task-frame";
-import { CharacterRow, SoundNote } from "../conversation/conversation-parts";
+import { CharacterRow } from "../conversation/conversation-parts";
 import { useTaskActivity, useTaskRoleNoun } from "./exam-speaking-labels";
 import { PrepTimer } from "./prep-timer";
 import { SpeakingCard } from "./speaking-card";
-import { useTaskMinutes } from "./speaking-task-row";
+import { SpeakingRoleIcon, useTaskMinutes } from "./speaking-task-row";
 
 export function useExamTaskTitle() {
   const t = useExtracted();
@@ -25,15 +25,19 @@ export function useExamTaskTitle() {
 }
 
 export function ExamTaskIntro({
+  cardId,
   conversation,
   examTask,
   exitHref,
   footer,
+  note,
 }: {
-  conversation: LanguageConversationView;
+  conversation: LanguageConversationIntro;
+  cardId: string;
   examTask: ExamTaskView;
   exitHref: string;
   footer: ReactNode;
+  note: ReactNode;
 }) {
   const t = useExtracted();
   const title = useExamTaskTitle();
@@ -50,13 +54,12 @@ export function ExamTaskIntro({
 
   return (
     <TaskFrame
-      aside={{ label: t("Your card") }}
+      aside={{ label: t("Your task") }}
       exitHref={exitHref}
       footer={footer}
       headerTitle={title(examTask)}
     >
       <header className="flex flex-col gap-2">
-        <Eyebrow className="mb-1">{minutes(examTask.task.minutes)}</Eyebrow>
         <h1
           className="text-title text-balance outline-none"
           lang={asks === examTask.task.name ? conversation.targetLanguage : undefined}
@@ -65,18 +68,26 @@ export function ExamTaskIntro({
         >
           {asks}
         </h1>
-        <p>{examTask.card.summary}</p>
       </header>
 
-      <CharacterRow detail={roleNoun(examTask.task.role)} name={character.name} />
+      <div className="flex items-center justify-between gap-2">
+        <CharacterRow
+          icon={<SpeakingRoleIcon task={examTask.task} />}
+          detail={roleNoun(examTask.task.role)}
+          name={character.name}
+        />
+        <span className="text-muted-foreground text-sm whitespace-nowrap tabular-nums">
+          {minutes(examTask.task.minutes)}
+        </span>
+      </div>
 
-      {examTask.task.prepMinutes > 0 && <PrepTimer cardId={conversation.id} task={examTask.task} />}
+      {examTask.task.prepMinutes > 0 && <PrepTimer cardId={cardId} task={examTask.task} />}
 
       <TaskAsideContent className="w-full">
+        <PageSectionTitle className="mb-2">{t("Your task")}</PageSectionTitle>{" "}
         <SpeakingCard card={examTask.card} language={conversation.targetLanguage} />
       </TaskAsideContent>
-
-      <SoundNote />
+      {note}
     </TaskFrame>
   );
 }

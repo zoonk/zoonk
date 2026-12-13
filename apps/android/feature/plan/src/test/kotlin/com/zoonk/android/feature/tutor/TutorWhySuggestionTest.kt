@@ -13,8 +13,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.conversation.CallStart
-import com.zoonk.android.feature.conversation.callStarter
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -72,7 +70,7 @@ class TutorWhySuggestionTest {
             ) { _, _, _ -> MutationResult.Obsolete }
         val vm =
             TutorViewModel(TutorScope.Step("lesson", "step", stepNumber = 2), store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
-        val routes = TutorRoutes(createAccount = {}, signIn = {}, subscribe = {}, open = {}, startCall = callStarter { CallStart.Failed })
+        val routes = TutorRoutes(createAccount = {}, signIn = {}, subscribe = {}, open = {})
 
         compose.setContent {
             ZoonkTheme {

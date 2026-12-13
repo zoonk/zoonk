@@ -14,11 +14,15 @@ type GradedCriterion = {
 };
 
 export function CriteriaDetails({
+  notes,
+  scale,
   graded,
   language,
   level,
 }: {
   graded: readonly GradedCriterion[];
+  notes: string[];
+  scale: string | null;
   language: string;
   level: string;
 }) {
@@ -29,6 +33,12 @@ export function CriteriaDetails({
 
   return (
     <DetailsDrawer label={t("See every criterion")} title={t("By criterion")} trigger="secondary">
+      {scale && <p className="text-muted-foreground text-sm">{scale}</p>}
+      {notes.map((note) => (
+        <p key={note} className="text-muted-foreground text-sm">
+          {note}
+        </p>
+      ))}
       <ul className="flex flex-col gap-4">
         {graded.map(({ criterion, grade }) => (
           <li className="flex flex-col gap-1 text-sm" key={criterion.key}>

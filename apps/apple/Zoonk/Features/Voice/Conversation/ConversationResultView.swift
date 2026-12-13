@@ -1,24 +1,13 @@
 import SwiftUI
 
 struct ConversationResultView: View {
-  private enum StartFailure: Equatable {
-    case limit(HelpLimit)
-    case failed
-  }
-
-  @Environment(VoiceServices.self) private var voice
   @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
-  private var isStartingAgain: Bool { again.isRunning }
-  @State private var isWritingAgain = false
-  @State private var again = VisitRequest<StartFailure>()
   @State private var showsCriteria = false
-  private var startFailure: StartFailure? { again.outcome }
   let conversation: LanguageConversation
   /// Nil for a call opened later, which shows only its own result.
   var day: DayResult?
-  /// Shows the new call this result started in its place.
-  let onStartedAgain: (String) -> Void
+  let replay: (CallSource) -> Void
 
   /// The call's own result as main's steps for its kind, then what it earned, one screen each.
   var body: some View {
@@ -26,17 +15,14 @@ struct ConversationResultView: View {
       earned: StoryBeat.earned(from: day, id: "call:\(conversation.id)"),
       goalID: conversation.goalId, openingSound: day != nil
     ) { page in
-      ResultSteps(page: page, steps: steps, ask: ask, note: barNote) {
+      ResultSteps(page: page, steps: steps, ask: ask) {
         mainAction
       } finalOptions: {
         finalOptions
       }
     } wayOn: {
+      replayButton
       mainAction
-    }
-    .onDisappear {
-      again.leave()
-      isWritingAgain = false
     }
     .sheet(isPresented: $showsCriteria) {
       criteriaDetails
@@ -117,26 +103,42 @@ struct ConversationResultView: View {
   /// Main's final options: a new try, then every criterion's evidence and tip.
   @ViewBuilder
   private var finalOptions: some View {
-    if let input = againInput {
-      BusyButton(isBusy: isStartingAgain, icon: .retry) {
-        again.run { await startAgain(input) }
+    if conversation.goalId != nil && !conversation.locked
+      && conversation.speakingTask?.sectionId == nil
+    {
+      Button {
+        router.open(.speaking)
       } label: {
-        if conversation.kind == .speakingMock {
-          Text("Try another mock", tableName: "Voice")
-        } else {
-          Text(
-            "Try again", tableName: "Voice",
-            comment: "Starts the same exam task again with a new card")
-        }
+        Text("Your calls", tableName: "Voice", comment: "Past calls and feedback")
       }
       .buttonStyle(.ghost)
     }
+    replayButton
 
     if hasCriteriaDetails {
       Button {
         showsCriteria = true
       } label: {
         Text("See every criterion", tableName: "Voice")
+      }
+      .buttonStyle(.ghost)
+    }
+  }
+
+  @ViewBuilder private var replayButton: some View {
+    if let source = replaySource {
+      Button {
+        replay(source)
+      } label: {
+        if conversation.kind == .speakingMock {
+          Text("Try another mock", tableName: "Voice")
+        } else if conversation.speakingTask != nil {
+          Text(
+            "Try again", tableName: "Voice",
+            comment: "Starts the same exam task again with a new card")
+        } else {
+          Text("Call again", tableName: "Voice")
+        }
       }
       .buttonStyle(.ghost)
     }
@@ -164,26 +166,6 @@ struct ConversationResultView: View {
     }
   }
 
-  /// A new card being written keeps "Try again" busy, and says it opens by itself.
-  private var barNote: BarNote? {
-    if let startFailure {
-      BarNote(
-        startFailureMessage(startFailure), reports: startFailure == .failed ? .line : nil)
-    } else if isWritingAgain {
-      BarNote(writingAgain, tone: .status)
-    } else {
-      nil
-    }
-  }
-
-  private var writingAgain: LocalizedStringResource {
-    conversation.kind == .speakingMock
-      ? LocalizedStringResource(
-        "Your mock opens as soon as it's ready.", table: "Voice")
-      : LocalizedStringResource(
-        "Your task opens as soon as its card is ready.", table: "Voice")
-  }
-
   /// The paper's next task when this one stands alone: a mock's tasks go back to the mock.
   private var nextTask: (key: String, number: Int)? {
     guard let task = conversation.speakingTask, task.sectionId == nil, let next = task.nextTask
@@ -194,22 +176,19 @@ struct ConversationResultView: View {
     return (next, task.number + 1)
   }
 
-  /// A speaking mock, or an exam task outside a mock, starts again with a new card.
-  private var againInput: Components.Schemas.LanguageConversationStartInput? {
-    guard let goalId = conversation.goalId else {
-      return nil
+  private var replaySource: CallSource? {
+    guard !conversation.locked else { return nil }
+    if let goalId = conversation.goalId {
+      if conversation.kind == .speakingMock { return .speakingMock(goalId: goalId) }
+      if let task = conversation.speakingTask, task.sectionId == nil {
+        return .examSpeaking(goalId: goalId, task: task.task.key)
+      }
+      if let scenario = conversation.scenarioId {
+        return .personal(goalId: goalId, scenarioId: scenario)
+      }
     }
-
-    if conversation.kind == .speakingMock {
-      return .LanguageConversationStartInputSpeakingMock(.init(goalId: goalId, kind: .speakingMock))
-    }
-
-    if let task = conversation.speakingTask, task.sectionId == nil {
-      return .LanguageConversationStartInputExamSpeaking(
-        .init(goalId: goalId, kind: .examSpeaking, task: task.task.key))
-    }
-
-    return nil
+    guard let unit = conversation.unit, conversation.callsCharacter else { return nil }
+    return .practice(chapterId: unit.chapterId, goalId: conversation.goalId)
   }
 
   private var mainAction: some View {
@@ -219,63 +198,14 @@ struct ConversationResultView: View {
           "Next task", table: "Voice")
         : LocalizedStringResource("Continue", table: "Voice", comment: "Leaves a call's result")
     ) {
-      if let nextTask {
-        router.speakingTask = nextTask.key
-        router.open(.speaking)
+      if let nextTask, let goalId = conversation.goalId {
+        replay(.examSpeaking(goalId: goalId, task: nextTask.key))
       } else {
         dismiss()
       }
     }
   }
 
-  private func startFailureMessage(_ failure: StartFailure) -> String {
-    let isMock = conversation.kind == .speakingMock
-
-    switch failure {
-    case .limit(let limit):
-      return limit.words(.callTime).said
-    case .failed:
-      return isMock
-        ? String(
-          localized: "The mock didn't start. Try again in a moment.", table: "Voice")
-        : String(
-          localized: "The task didn't start. Try again in a moment.", table: "Voice")
-    }
-  }
-
-  /// Only on the learner's tap.
-  private func startAgain(_ input: Components.Schemas.LanguageConversationStartInput) async
-    -> StartFailure?
-  {
-    var outcome: StartFailure? = nil
-
-    defer {
-      if !Task.isCancelled { isWritingAgain = false }
-    }
-
-    let result = await voice.startConversation(
-      input,
-      whileWriting: {
-        if !Task.isCancelled { isWritingAgain = true }
-      })
-    guard !Task.isCancelled else { return nil }
-    switch result {
-    case .done(.done(let id)):
-      onStartedAgain(id)
-    case .done(.refused(let refusal)):
-      if case .limit(let limit) = CallReservation(refusal: refusal) {
-        outcome = .limit(limit)
-      } else {
-        outcome = .failed
-      }
-    case .failed:
-      outcome = .failed
-    case .obsolete:
-      break
-    }
-
-    return outcome
-  }
 }
 
 /// Main's `ConversationResult`: the stars, what went well, what to improve, then the Brain Power
@@ -355,7 +285,7 @@ private struct CallStarsStep: View {
       if isBossCall, !result.passed {
         Group {
           if conversation.locked {
-            SubscribeGate(title: CallStartFooter.lockedTitle, line: CallStartFooter.lockedLine)
+            SubscribeGate(title: CallLock.planned.title, line: CallLock.planned.line)
           } else {
             Label {
               Text(
@@ -544,7 +474,7 @@ private struct CallImproveStep: View {
 
             labeled(Text("Better", tableName: "Voice")) {
               Text(improve.better)
-                .typeWeight(.medium)
+                .typeWeight(.semibold)
                 .typesettingLanguage(.init(identifier: language))
             }
 
@@ -567,6 +497,9 @@ private struct CallImproveStep: View {
         ForEach(missed, id: \.label) { objective in
           CallGoalRow(label: objective.label, met: false, language: language)
         }
+      } header: {
+        SectionTitle(
+          Text("Still to get across", tableName: "Voice", comment: "Call goals the learner missed"))
       }
     }
 

@@ -88,6 +88,8 @@ val AppRoute.screen: String
 
             is AppRoute.Pronunciation -> "pronunciation"
 
+            is AppRoute.Call -> "call"
+
             is AppRoute.Conversation -> "conversation"
 
             is AppRoute.Explain -> "explain"

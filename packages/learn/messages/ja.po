@@ -224,7 +224,6 @@ msgstr "学習済み"
 
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
-#: src/language/unit/practice-conversation.tsx
 #: src/mind-maps/own-map-parts.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
@@ -282,7 +281,6 @@ msgstr "{days, plural, other {あと約#日}}"
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/unit/practice-conversation.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
@@ -315,10 +313,7 @@ msgstr "続ける"
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
 #: src/focus-test/focus-test-screens.tsx
-#: src/language/conversation/checkpoint-call-preparing.tsx
-#: src/language/exam-speaking/speaking-task-row.tsx
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/progress/speaking-mock-card.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
@@ -348,6 +343,7 @@ msgstr "ダウンロードの準備ができませんでした。もう一度お
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
+#: src/language/conversation/call-control.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
@@ -582,6 +578,7 @@ msgstr "学習計画に含まれる"
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
+#: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/finished-chapter-map.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -1104,7 +1101,6 @@ msgstr "{count, plural, other {#レッスン}}"
 
 #: src/_components/subscribe-gate.tsx
 #: src/conversation/tutor-feature-offers.tsx
-#: src/language/unit/practice-conversation.tsx
 #: src/today/today-status-rows.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -1554,6 +1550,8 @@ msgstr "さらにチャットを読み込めませんでした。もう一度お
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "aWpBzj"
@@ -1569,6 +1567,7 @@ msgid "Conversations"
 msgstr "チャット"
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/language/conversation/call-situation.tsx
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "3GLH-d"
 msgid "Examples"
@@ -2382,10 +2381,20 @@ msgstr "学習を続ける"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx
+#: src/language/conversation/call-situation.tsx
+msgctxt "wamcNF"
+msgid "What you'll practice"
+msgstr "練習する内容"
+
+#: src/challenge/challenge-call-intro.tsx
+#: src/challenge/challenge-intro.tsx
+#: src/language/conversation/call-objectives.tsx
 #: src/language/conversation/conversation-intro.tsx
-msgctxt "oTjSo7"
-msgid "What to get across"
-msgstr "伝えること"
+#: src/language/conversation/conversation-live.tsx
+#: src/language/conversation/conversation-result.tsx
+msgctxt "mwo6Fc"
+msgid "Call goals"
+msgstr "会話の目標"
 
 #. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
@@ -3126,6 +3135,8 @@ msgstr "{count, plural, =1 {学習計画のレッスンごとに練習し、草�
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
+#: src/language/exam-speaking/speaking-task-row.tsx
+#: src/language/progress/speaking-mock-card.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "JfG49w"
@@ -5517,9 +5528,12 @@ msgstr "リーディング"
 
 #: src/language/_utils/use-skill-name.ts
 #: src/language/exam-speaking/speaking-paper-section.tsx
+#: src/language/exam-speaking/speaking-practice-row.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/language/unit/unit-mistakes.tsx
 #: src/mock/mock-speaking.tsx
 #: src/plan/plan-activities.tsx
+#: src/shell/learn-navigation.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "スピーキング"
@@ -5673,9 +5687,7 @@ msgid "Your microphone is off"
 msgstr "マイクがオフです"
 
 #: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/checkpoint-call-preparing.tsx
-#: src/language/conversation/try-call-again.tsx
-#: src/language/unit/practice-conversation.tsx
+#: src/language/conversation/call-preview.tsx
 msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
 msgstr "会話を始められませんでした。少し待ってから、もう一度試してください。"
@@ -5688,8 +5700,8 @@ msgid "Call {name}"
 msgstr "{name}さんと会話練習をする"
 
 #: src/language/conversation/call-intro-footer.tsx
-msgctxt "dCb7CD"
-msgid "Start call"
+msgctxt "UJMZ20"
+msgid "Start the call"
 msgstr "会話を始める"
 
 #: src/language/conversation/call-limit-message.tsx
@@ -5713,17 +5725,54 @@ msgctxt "IvKi9v"
 msgid "Your call time is back"
 msgstr "また会話練習ができます"
 
-#: src/language/conversation/call-objectives.tsx
-#: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/conversation-result.tsx
-msgctxt "53_ATX"
-msgid "Goals of the call"
-msgstr "会話の目標"
-
 #: src/language/conversation/call-phrases.tsx
 msgctxt "L4PVup"
 msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, =1 {使えるフレーズ} other {使えるフレーズ集}}"
+
+#: src/language/conversation/call-preview.tsx
+#: src/language/conversation/call-refusal-copy.ts
+#: src/language/exam-speaking/speaking-paper-section.tsx
+#: src/language/progress/speaking-mock-card.tsx
+msgctxt "hFgARl"
+msgid "Calls are paused"
+msgstr "会話機能を一時停止しています"
+
+#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
+#: src/language/conversation/call-preview.tsx
+#: src/language/conversation/call-refusal-copy.ts
+#: src/language/exam-speaking/speaking-paper-section.tsx
+#: src/language/progress/speaking-mock-card.tsx
+msgctxt "bpY1F_"
+msgid "It's the same for everyone right now. Try again later."
+msgstr "現在、どなたも利用できません。しばらくしてからもう一度お試しください。"
+
+#: src/language/conversation/call-preview.tsx
+msgctxt "3qV6d_"
+msgid "Get the call ready"
+msgstr "会話の準備をする"
+
+#: src/language/conversation/call-preview.tsx
+#: src/language/conversation/call-situation.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "Rjn0nn"
+msgid "Choose a situation"
+msgstr "状況を選ぶ"
+
+#: src/language/conversation/call-preview.tsx
+msgctxt "rMZfgB"
+msgid "Getting your call ready"
+msgstr "会話を準備しています"
+
+#: src/language/conversation/call-preview.tsx
+msgctxt "tXuVy9"
+msgid "This takes about half a minute."
+msgstr "30秒ほどかかります。"
+
+#: src/language/conversation/call-preview.tsx
+msgctxt "Qm5B78"
+msgid "A short voice call with an AI character, about this unit."
+msgstr "このユニットの内容について、AIキャラクターと音声で短い会話をします。"
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "ll0AMp"
@@ -5780,24 +5829,6 @@ msgctxt "mWWPs0"
 msgid "You're in another call"
 msgstr "別の会話が進行中です"
 
-#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
-#: src/language/conversation/call-refusal-copy.ts
-#: src/language/exam-speaking/speaking-paper-section.tsx
-#: src/language/progress/speaking-mock-card.tsx
-#: src/language/unit/practice-conversation.tsx
-msgctxt "bpY1F_"
-msgid "It's the same for everyone right now. Try again later."
-msgstr "現在、どなたも利用できません。しばらくしてからもう一度お試しください。"
-
-#: src/language/conversation/call-refusal-copy.ts
-#: src/language/exam-speaking/speaking-paper-section.tsx
-#: src/language/exam-speaking/speaking-task-row.tsx
-#: src/language/progress/speaking-mock-card.tsx
-#: src/language/unit/practice-conversation.tsx
-msgctxt "hFgARl"
-msgid "Calls are paused"
-msgstr "会話機能を一時停止しています"
-
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "bSm8pu"
 msgid "Start a new call to keep practicing."
@@ -5813,6 +5844,16 @@ msgstr "この会話は終了しました"
 msgctxt "callTakeover"
 msgid "Start here"
 msgstr "ここで始める"
+
+#: src/language/conversation/call-situation.tsx
+msgctxt "LabLJO"
+msgid "Order breakfast"
+msgstr "朝食を注文する"
+
+#: src/language/conversation/call-situation.tsx
+msgctxt "O70rs1"
+msgid "Buy a train ticket"
+msgstr "電車の切符を買う"
 
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "EQpfkS"
@@ -5831,6 +5872,7 @@ msgid "No help"
 msgstr "ヘルプなし"
 
 #: src/language/conversation/call-stars-step.tsx
+#: src/language/exam-speaking/your-calls.tsx
 msgctxt "T1FmHH"
 msgid "{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}"
 msgstr "{stars, plural, =0 {星#個（3個中）} other {星#個（3個中）}}"
@@ -5856,26 +5898,15 @@ msgctxt "QJJTto"
 msgid "This call needs a subscription"
 msgstr "この会話にはサブスクリプションが必要です"
 
-#: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "rMZfgB"
-msgid "Getting your call ready"
-msgstr "会話を準備しています"
+#: src/language/conversation/challenge-call-gate.tsx
+msgctxt "uIeu_F"
+msgid "Longer calls need a subscription"
+msgstr "長めの会話練習にはサブスクリプションが必要です"
 
-#: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "tXuVy9"
-msgid "This takes about half a minute."
-msgstr "30秒ほどかかります。"
-
-#: src/language/conversation/checkpoint-call-preparing.tsx
-msgctxt "Qm5B78"
-msgid "A short voice call with an AI character, about this unit."
-msgstr "このユニットの内容について、AIキャラクターと音声で短い会話をします。"
-
-#: src/language/conversation/conversation-intro.tsx
-#: src/language/conversation/conversation-live.tsx
-msgctxt "yw3d7J"
-msgid "{role} · {place}"
-msgstr "{role}・{place}"
+#: src/language/conversation/challenge-call-gate.tsx
+msgctxt "DMe1t1"
+msgid "Speaking practice needs a subscription"
+msgstr "スピーキングの練習にはサブスクリプションが必要です"
 
 #: src/language/conversation/conversation-labels.ts
 msgctxt "naDR8I"
@@ -5970,29 +6001,31 @@ msgid "Call time"
 msgstr "会話の経過時間"
 
 #: src/language/conversation/conversation-live.tsx
+#: src/language/exam-speaking/exam-task-intro.tsx
+msgctxt "7UDjVv"
+msgid "Your task"
+msgstr "タスク"
+
+#: src/language/conversation/conversation-live.tsx
 msgctxt "Dxp-r-"
 msgid "Call goals and phrases"
 msgstr "会話の目標とフレーズ"
+
+#: src/language/conversation/conversation-live.tsx
+#: src/language/exam-speaking/speaking-practice-row.tsx
+msgctxt "HmaKic"
+msgid "{time} left"
+msgstr "残り{time}"
 
 #: src/language/conversation/conversation-parts.tsx
 msgctxt "faIr2X"
 msgid "Listen to {text}"
 msgstr "「{text}」を聞く"
 
-#: src/language/conversation/conversation-parts.tsx
-msgctxt "R_ySCr"
-msgid "Turn your sound on."
-msgstr "音声をオンにしてください。"
-
 #: src/language/conversation/conversation-result.tsx
 msgctxt "sCsjxI"
 msgid "Phrases you said well"
 msgstr "うまく言えたフレーズ"
-
-#: src/language/conversation/conversation-result.tsx
-msgctxt "Q7grVq"
-msgid "Better"
-msgstr "よりよい言い方"
 
 #. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
@@ -6000,11 +6033,15 @@ msgctxt "XcNq4y"
 msgid "You said"
 msgstr "使った表現"
 
-#. The call's goals, things to say, that the learner hasn't said yet.
 #: src/language/conversation/conversation-result.tsx
-msgctxt "oFz2zz"
-msgid "Goals still to get across"
-msgstr "まだ伝えていないこと"
+msgctxt "Q7grVq"
+msgid "Better"
+msgstr "よりよい言い方"
+
+#: src/language/conversation/conversation-result.tsx
+msgctxt "Y03Zze"
+msgid "Still to get across"
+msgstr "まだ伝えられていないこと"
 
 #: src/language/conversation/conversation-result.tsx
 msgctxt "Ogdmi_"
@@ -6021,6 +6058,21 @@ msgctxt "A4Mc64"
 msgid "To improve"
 msgstr "改善点"
 
+#: src/language/conversation/conversation-result.tsx
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "もう一度つなぐ"
+
+#: src/language/conversation/conversation-result.tsx
+#: src/language/conversation/speaking-mock-result.tsx
+#: src/language/exam-speaking/exam-speaking-result.tsx
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "会話履歴"
+
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -6032,14 +6084,14 @@ msgid "Call again, or end the call to get feedback on what you said."
 msgstr "もう一度会話練習をするか、会話を終了して話した内容へのフィードバックを確認してください。"
 
 #: src/language/conversation/dropped-call-screen.tsx
-msgctxt "Hzws31"
-msgid "End call"
+msgctxt "vxEY29"
+msgid "Leave call"
 msgstr "会話を終了する"
 
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "もう一度つなぐ"
+#: src/language/conversation/minute-chips.tsx
+msgctxt "0NsJN4"
+msgid "Call length"
+msgstr "会話時間"
 
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "UVsIGR"
@@ -6101,12 +6153,6 @@ msgstr "この模試にはスコアがありません"
 msgctxt "fGsKy9"
 msgid "Try another one when you're ready."
 msgstr "準備ができたら、別の模試に挑戦してください。"
-
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/progress/speaking-mock-card.tsx
-msgctxt "8uq58m"
-msgid "Your mock opens as soon as it's ready."
-msgstr "準備ができ次第、模試が自動で開きます。"
 
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "Vyzuj3"
@@ -6435,22 +6481,10 @@ msgctxt "gc2Yof"
 msgid "Next task"
 msgstr "次のタスク"
 
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-paper-section.tsx
-msgctxt "uBvT9W"
-msgid "Your task opens as soon as its card is ready."
-msgstr "カードの準備ができ次第、タスクが自動で開きます。"
-
 #: src/language/exam-speaking/exam-task-intro.tsx
 msgctxt "X_5MNN"
 msgid "{exam} · Task {number} of {count}"
 msgstr "{exam}・タスク{number}／{count}"
-
-#: src/language/exam-speaking/exam-task-intro.tsx
-#: src/language/exam-speaking/speaking-card.tsx
-msgctxt "x8XsYw"
-msgid "Your card"
-msgstr "カード"
 
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "XHHPD9"
@@ -6478,36 +6512,40 @@ msgctxt "JgLxsC"
 msgid "Start again"
 msgstr "最初から始める"
 
-#: src/language/exam-speaking/speaking-paper-section.tsx
-msgctxt "cNEc28"
-msgid "The task didn't start. Try again in a moment."
-msgstr "タスクを開始できませんでした。少し待ってからもう一度試してください。"
+#: src/language/exam-speaking/speaking-card.tsx
+msgctxt "x8XsYw"
+msgid "Your card"
+msgstr "カード"
 
 #: src/language/exam-speaking/speaking-paper-section.tsx
 msgctxt "ki33-V"
 msgid "Official format"
 msgstr "公式の試験形式"
 
-#: src/language/exam-speaking/speaking-practice-row.tsx
-msgctxt "5MQXxC"
-msgid "Exam-style speaking"
-msgstr "試験形式のスピーキング"
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "kA3HZf"
+msgid "{time} left today"
+msgstr "今日の残り時間：{time}"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "LdUCtG"
-msgid "Speaking practice"
-msgstr "スピーキングの練習"
+msgctxt "Aa2HFQ"
+msgid "{time} left this month"
+msgstr "今月の残り時間：{time}"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "xeIdwV"
-msgid "{count, plural, one {# task} other {# tasks}} · {minutes} in the exam"
-msgstr "{count, plural, other {#タスク · 本番では{minutes}}}"
+msgctxt "ujkMRA"
+msgid "Call now"
+msgstr "今すぐ会話"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/mock/mock-result-speaking.tsx
-msgctxt "yhU1et"
-msgid "Tasks"
-msgstr "タスク"
+msgctxt "XUZ7Mj"
+msgid "Earlier units"
+msgstr "前のユニット"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "スピーキング試験"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "3wsc3Q"
@@ -6550,11 +6588,6 @@ msgstr "前回：{level}未満"
 msgctxt "3BtroM"
 msgid "Rated on {criteria}."
 msgstr "{criteria}を基準に評価します。"
-
-#: src/language/exam-speaking/speaking-task-row.tsx
-msgctxt "DMe1t1"
-msgid "Speaking practice needs a subscription"
-msgstr "スピーキングの練習にはサブスクリプションが必要です"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "h0uuWx"
@@ -6824,11 +6857,6 @@ msgctxt "pAwPcF"
 msgid "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion."
 msgstr "文を復唱してから、試験官と短い面接を行います。終了後、各評価項目の推定バンドスコア（1〜6）がわかります。"
 
-#: src/language/progress/speaking-mock-card.tsx
-msgctxt "7BEgpM"
-msgid "The mock didn't start. Try again in a moment."
-msgstr "模試を始められませんでした。少し待ってから、もう一度試してください。"
-
 #. Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day.
 #: src/language/pronunciation/pronunciation-review-empty.tsx
 msgctxt "uDEJm5"
@@ -6936,21 +6964,6 @@ msgstr "間違い"
 msgctxt "8Dx4-Z"
 msgid "About this unit"
 msgstr "このユニットについて"
-
-#: src/language/unit/practice-conversation.tsx
-msgctxt "0NsJN4"
-msgid "Call length"
-msgstr "会話時間"
-
-#: src/language/unit/practice-conversation.tsx
-msgctxt "M91ERw"
-msgid "Your call opens as soon as it's ready."
-msgstr "準備ができ次第、会話画面が開きます。"
-
-#: src/language/unit/practice-conversation.tsx
-msgctxt "uIeu_F"
-msgid "Longer calls need a subscription"
-msgstr "長めの会話練習にはサブスクリプションが必要です"
 
 #: src/language/unit/practice-conversation.tsx
 msgctxt "ktIybS"
@@ -8796,6 +8809,11 @@ msgstr "文字入力で答えたタスクがあり、その回答では話し方
 msgctxt "fRznnC"
 msgid "A task couldn't be graded, so the speaking part has no estimate."
 msgstr "採点できなかったタスクがあるため、スピーキングの推定スコアはありません。"
+
+#: src/mock/mock-result-speaking.tsx
+msgctxt "yhU1et"
+msgid "Tasks"
+msgstr "タスク"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "nKGYED"

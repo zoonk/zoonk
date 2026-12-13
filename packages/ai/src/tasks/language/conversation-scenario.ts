@@ -9,7 +9,7 @@ import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { scenarioSchema } from "./_utils/scenario-schema";
+import { type CallHints, callHints, scenarioSchema } from "./_utils/scenario-schema";
 import promptTemplate from "./conversation-scenario.prompt.md";
 
 /**
@@ -23,12 +23,14 @@ import promptTemplate from "./conversation-scenario.prompt.md";
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] as const;
 
-export type GenerateConversationScenarioSchema = z.infer<typeof scenarioSchema>;
+export type GenerateConversationScenarioSchema = Omit<z.infer<typeof scenarioSchema>, "hints"> &
+  CallHints;
 
-export type GenerateConversationScenarioParams = {
-  unitTitle: string;
-  unitDescription: string;
-  canDo: string[];
+type ScenarioSource =
+  | { situation: string }
+  | { canDo: string[]; unitDescription: string; unitTitle: string };
+
+export type GenerateConversationScenarioParams = ScenarioSource & {
   level: CefrLevel;
   targetLanguage: string;
   /** The learner's country when lessons don't teach its variety: the call is set there instead. */
@@ -47,6 +49,7 @@ function buildSystemPrompt(params: GenerateConversationScenarioParams): string {
       bilingual: !isSameLanguage(params),
       chosenCountry: Boolean(params.targetRegion),
       languagePlace: !params.targetRegion,
+      personal: "situation" in params,
     },
   });
 
@@ -54,12 +57,17 @@ function buildSystemPrompt(params: GenerateConversationScenarioParams): string {
 }
 
 function buildUserPrompt(params: GenerateConversationScenarioParams): string {
-  return `
-    LEVEL: ${params.level}
-    UNIT_TITLE: ${params.unitTitle}
+  const topic =
+    "situation" in params
+      ? `SITUATION: ${JSON.stringify(params.situation)}`
+      : `UNIT_TITLE: ${params.unitTitle}
     UNIT_DESCRIPTION: ${params.unitDescription}
     UNIT_CAN_DO:
-${params.canDo.map((item) => `- ${item}`).join("\n")}
+${params.canDo.map((item) => `- ${item}`).join("\n")}`;
+
+  return `
+    LEVEL: ${params.level}
+    ${topic}
 
 ${formatLocalContext({ country: params.targetRegion ?? null, language: params.targetLanguage, register: false, shared: false })}
   `;
@@ -82,10 +90,15 @@ export async function generateConversationScenario(params: GenerateConversationS
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !("situation" in params) && analytics?.contentScope === "shared",
     systemPrompt,
     task: "conversation-scenario",
   });
 
-  return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };
+  const data: GenerateConversationScenarioSchema = {
+    ...result.output,
+    ...callHints(result.output.hints),
+  };
+
+  return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

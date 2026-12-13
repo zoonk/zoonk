@@ -199,6 +199,11 @@ struct ChallengeScreen: View {
       ChallengeGoalRows(
         goals: goals.map { (label: $0.label, description: $0.description) },
         language: challenge.call?.targetLanguage)
+    } else if let topics = challenge.call?.topics, !topics.isEmpty, !won {
+      SectionTitle(Text("What you'll practice", tableName: "Voice", comment: "Topics for a call"))
+      ForEach(topics, id: \.self) { topic in
+        Label(topic, systemImage: "circle")
+      }
     }
   }
 
@@ -618,7 +623,7 @@ private struct ChallengeGoalRows: View {
     VStack(alignment: .leading, spacing: 0) {
       SectionTitle(
         Text(
-          "What to get across", tableName: "Voice"))
+          "Call goals", tableName: "Voice", comment: "Goals for the conversation"))
 
       ForEach(goals.indices, id: \.self) { index in
         if index > 0 {

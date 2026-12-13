@@ -1,51 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "speaking_eyebrow": "432272c43ffa9ddf449f9c71f82ec0a9efc541476135acb03259ba4a93553bd4",
-  "speaking_facts": "7ebdac316223dc937e220a31afa305d0b1888636803874ef040221b49e4bb2b3",
+  "speaking_breakfast": "21530d29bdf374512f6173aeeed591cea7626f01d0dad5ca755344d1add7331d",
+  "speaking_choose": "85d91abefcc9e8f255d6872bd05c87a5dce9bfc7275182831875f1329194afcf",
+  "speaking_earlier": "2766901612d7202b148d64f58e10ef4218ee63dfd1c6ada7de9adca057170984",
+  "speaking_exam": "cfa1baa3d3ecccdd2b99295de1619fe34cd5668e4251a1f104037ead6ec470ed",
+  "speaking_examples": "e7a9f07c1478539639b4d5ec6deb50df2efa109b66f9e969e66b26b80904b62f",
   "speaking_gate": "397172a3fde6d6f4fcb220d953bc7dfd9bec1dfdc9d55b5acc52cd867e4a966e",
   "speaking_last_at": "02256d71e2c9a6140a058e0fd52cc19d010cab18dd9d24e95838dbc6c41cb84f",
   "speaking_last_below": "2d71a7076739620eb578f26f7b0a69702c04fb44ed34c171aa4d86a2eff984c1",
   "speaking_last_near": "520140b01e4826fd0d149b31b5e0091ebe937bffaf7c4355124ba2b3700c5f00",
   "speaking_last_none": "16276557bfd2eee25905c761c5c0b0eefd694f0950baf8dbdbb29edc4f141aa7",
   "speaking_last_result": "d484872d0aef249897e34465227435e78b2c45c66f026d8ad9abbce8d06a2141",
-  "speaking_mock_failed": "8ddce2bdfd7ae1da74158b267f8ec5465fe4069bee0cd696927f99c30efb0038",
+  "speaking_left_month": "8c5133b30f4ac775bd2f4bd1a0ac02cfaf346c7e2d0803752c9c0b1f8c7e5675",
+  "speaking_left_today": "3dda3352b251a09e87c020a2a9fa3f4dff035db3ae40b67372fb8df21c06e6a1",
   "speaking_mock_ielts": "df6ba5c3e9616ba62bec5779673d5889054bc130f629dd1c461e8be9b8159a57",
-  "speaking_mock_opens": "133f7333f7eea73921d44fd9e890362807e55fbe971f2a602c3e1c1fe58daa77",
   "speaking_mock_start": "367ffbfa099574a97d92e3a3177e01f2f538ef101c52e1ab82c42d635f080ce6",
   "speaking_mock_toefl": "57e2797d0bd2dd781c2203cd5b237096ecfe0c64b48e4acb0236f59ce69593cc",
+  "speaking_now": "41d3498d6b66442b35c8705613028fc8d8efce45c9a3ee90dfa50c4e26b09e33",
   "speaking_official_format": "70db97464ebc2e32071f03d8b4d2b56730b84cb3ab1812f51ef5c49f03b6d5d3",
-  "speaking_opens_when_ready": "0918e39c49b9d7ecfb9107a087800dc9d94a48cdbf0510aead698a982c71cbb1",
   "speaking_prep": "bac9cbf55aeb53107fb1e0da911a0aefc775ba9cc9b809e60b8000b93764c5d9",
   "speaking_prep_shared": "4b55ed35c22eb8083b93912fc41eb4c6917000ec43e10b8cbc52912200ce104c",
   "speaking_rated_on": "844685125821545f8c024f302b50b0cc587d857dc542f44f11f6cb5bcf41543b",
   "speaking_section": "e6e382d4a2e8d81bef09fbd6539ef1a5d73b31b55ee9be5db1a011808b4ed780",
-  "speaking_start_failed": "dfb15d0c587d1796c3e511fd22d09222020816af82e211a2cdea3df9aeff0bfd",
+  "speaking_show_more": "a08c21cdde708fac5d6a80ae9cfb044e9d0835fcd6dedd549478612c79354d3d",
   "speaking_start_task": "5b3aec0bac0c33b93df58e8bf7ec74eae9f9c47e47eda0048bc4bcbe916b2ae6",
-  "speaking_tasks": "0c6c16db6af97fddc5687d7ab90ec78662c529d31d6c80c54fc60ed5c2bd2453",
-  "speaking_title": "dcd07e9a43e0bbf4b2b542e419644cae2cbfdea5c31b624982aa76bf5570f555",
+  "speaking_ticket": "b4db96a56065a468614b45f217185186378ef8eccca92c75f49300ba333f831a",
   "speaking_writing_mock": "d290fa619bf6c213db9d1d5bcb59f66f83883f4686281c7d49af357c25af11c2",
   "speaking_writing_mock_line_1": "2a0651ada3295e16eb166b70b28f92bbfa04a8e72ce141a354cbcef6ed80be1a",
   "speaking_writing_mock_line_2": "22fb62b6c2ad2e14171b775d891f622341f3c37cc7bd79548353b42ec0cfe3da",
   "speaking_writing_mock_line_3": "4b1ef4c8e2360a7f4bcde56a7a82587bf97a67fbbf417016104b66d0cd2e850b",
   "speaking_writing_mock_line_4": "38ced684c536306985962ced260faca9d3316f057bd6e778af3f76514b83b0ca",
-  "speaking_writing_mock_phase": "183bf751f7850780248d02e3161b98c14d190babdfd0ed020860c0f8e56a04e0"
+  "speaking_writing_mock_phase": "183bf751f7850780248d02e3161b98c14d190babdfd0ed020860c0f8e56a04e0",
+  "speaking_your_calls": "3e7a22e0708e7d87ed9f7d852a9a056d59fc139a1c1d4e810161cdbd2d71de71"
 }
 -->
 <resources>
-    <string name="speaking_title">Prática de conversação</string>
-    <string name="speaking_eyebrow">Conversação no formato da prova</string>
-    <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
-    <plurals name="speaking_facts">
-        <item quantity="one">%1$d tarefa · %2$s na prova</item>
-        <item quantity="many">%1$d tarefas · %2$s na prova</item>
-        <item quantity="other">%1$d tarefas · %2$s na prova</item>
-    </plurals>
-    <string name="speaking_tasks">Tarefas</string>
     <string name="speaking_section">Conversação</string>
     <string name="speaking_gate">Para praticar conversação, é preciso assinar</string>
-    <string name="speaking_opens_when_ready">Sua tarefa abre assim que o cartão estiver pronto.</string>
-    <string name="speaking_start_failed">A tarefa não começou. Tente de novo daqui a pouco.</string>
     <string name="speaking_official_format">Formato oficial</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Começar</string>
@@ -63,12 +55,21 @@
     <string name="speaking_mock_toefl">Repita frases e depois faça uma entrevista curta com um examinador. Ao final, você recebe uma pontuação estimada de 1 a 6 para cada critério.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Começar</string>
-    <string name="speaking_mock_opens">Seu simulado abre assim que estiver pronto.</string>
-    <string name="speaking_mock_failed">O simulado não começou. Tente de novo daqui a pouco.</string>
     <string name="speaking_writing_mock">Criando seu simulado</string>
     <string name="speaking_writing_mock_phase">Criando o roteiro do examinador</string>
     <string name="speaking_writing_mock_line_1">Escolhendo seu examinador…</string>
     <string name="speaking_writing_mock_line_2">Criando as perguntas do examinador…</string>
     <string name="speaking_writing_mock_line_3">Ajustando as partes para caberem em cerca de cinco minutos…</string>
     <string name="speaking_writing_mock_line_4">Incluindo frases que podem te ajudar…</string>
+    <string name="speaking_now">Conversar agora</string>
+    <string name="speaking_earlier">Unidades anteriores</string>
+    <string name="speaking_your_calls">Suas conversas</string>
+    <string name="speaking_left_today">Restam %1$s hoje</string>
+    <string name="speaking_left_month">Restam %1$s neste mês</string>
+    <string name="speaking_show_more">Mostrar mais</string>
+    <string name="speaking_choose">Escolher uma situação</string>
+    <string name="speaking_breakfast">Pedir o café da manhã</string>
+    <string name="speaking_ticket">Comprar uma passagem de trem</string>
+    <string name="speaking_examples">Exemplos</string>
+    <string name="speaking_exam">Prova oral</string>
 </resources>

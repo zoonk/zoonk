@@ -149,6 +149,28 @@ model LanguageConversation {
   @@map("language_conversations")
 }
 
+model LearnerCallScenario {
+  id            String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId        String    @map("goal_id") @db.Uuid
+  goal          Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  scenarioId    String    @map("scenario_id") @db.Uuid
+  situation     String
+  level         String    @db.VarChar(3)
+  targetRegion  String?   @map("target_region") @db.VarChar(2)
+  content       Json?
+  model         String?
+  promptVersion String?   @map("prompt_version")
+  runId         String?   @map("run_id")
+  generatedAt   DateTime? @map("generated_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@unique([userId, goalId, scenarioId], name: "learnerGoalScenario")
+  @@index([goalId, createdAt])
+  @@map("learner_call_scenarios")
+}
+
 model ConversationScenario {
   id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   chapterId     String   @map("chapter_id") @db.Uuid

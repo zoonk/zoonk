@@ -89,7 +89,7 @@ class TaskAside(
 private fun TaskTopBar(
     title: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
     closeLabel: String?,
     focus: TitleTarget,
 ) {
@@ -103,11 +103,12 @@ private fun TaskTopBar(
             title = { if (fold == null) Box(Modifier.titleTarget(focus)) { ProvideTextStyle(TASK_TITLE) { title() } } },
             navigationIcon = {
                 if (fold == null) {
-                    CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = closePull()))
+                    onClose?.let { CloseButton(onClick = it, label = closeLabel, modifier = Modifier.offset(x = closePull())) }
                 } else {
                     // Material's bar starts its navigation slot [BAR_INSET] in, so the spacer is that much wider to center the title on the page.
                     Row(Modifier.width(fold.start - BAR_INSET), verticalAlignment = Alignment.CenterVertically) {
-                        CloseButton(onClick = onClose, label = closeLabel, modifier = Modifier.offset(x = closePull()))
+                        onClose?.let { CloseButton(onClick = it, label = closeLabel, modifier = Modifier.offset(x = closePull())) }
+                            ?: Spacer(Modifier.width(CLOSE_WIDTH))
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                             Box(Modifier.titleTarget(focus)) { ProvideTextStyle(TASK_TITLE) { title() } }
                         }
@@ -177,6 +178,7 @@ fun TaskScaffold(
     barBand: (@Composable () -> Unit)? = null,
     barTone: FeedbackTone? = null,
     barArrives: Boolean = false,
+    showCloseButton: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var isConfirmingExit by rememberSaveable { mutableStateOf(false) }
@@ -189,7 +191,11 @@ fun TaskScaffold(
     val frame: @Composable (snackbars: Boolean) -> Unit = { snackbars ->
         WithStatusAction(enabled = bottomBar == null) { retry ->
             Scaffold(
-                topBar = { Box(Modifier.pageBar(focus)) { TaskTopBar(title, actions, onClose = leave, closeLabel, focus.bar) } },
+                topBar = {
+                    Box(
+                        Modifier.pageBar(focus),
+                    ) { TaskTopBar(title, actions, leave.takeIf { showCloseButton }, closeLabel, focus.bar) }
+                },
                 bottomBar = {
                     // A verdict drawn in the page ([BottomBarBand]) still gets a bar when the task has no buttons left.
                     val bandOnly = LocalBarBandSlot.current?.band != null

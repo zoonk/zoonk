@@ -1,9 +1,7 @@
 package com.zoonk.android.feature.conversation
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -52,21 +50,13 @@ class ExamTaskTest {
     }
 
     @Test
-    fun anotherTryWhoseCardIsntWrittenWaitsOnItsRunAndCanBeTriedAgain() {
-        harness.api.stored =
-            examConversation(harness.id, result = """{"brainPower":0,"passed":false,"spokenSeconds":0,"stars":0,"feedback":null}""")
-        harness.api.writings += "run-1"
-        harness.runs.finishes = false
+    fun anotherTryOnlyOpensTheTaskPreview() {
+        harness.api.stored = examConversation(harness.id, NO_ESTIMATE)
         show()
-
         compose.onNodeWithText(appString(R.string.conversation_try_again)).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
-        compose.onAllNodesWithText(appString(R.string.conversation_try_again)).assertCountEquals(1)
-
-        compose.onNodeWithText(appString(R.string.conversation_try_again)).performClick()
-        compose.waitForIdle()
-        assertEquals(2, harness.api.starts.size)
-        assertEquals(listOf<AppRoute>(AppRoute.Conversation(harness.id.toString())), harness.opened)
+        assertEquals(0, harness.api.starts.size)
+        assertEquals(0, harness.api.preparations.size)
+        assertEquals("examSpeaking", (harness.opened.single() as AppRoute.Call).kind)
     }
 }

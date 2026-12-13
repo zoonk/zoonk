@@ -9,9 +9,12 @@ import {
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
+  ListRowTrailing,
 } from "../../_components/list-group";
+import { useCallTimeLeft } from "../conversation/use-call-duration";
 
-export function SpeakingPracticeRow({ href }: { href: string }) {
+export function SpeakingPracticeRow({ href, seconds }: { href: string; seconds?: number }) {
+  const time = useCallTimeLeft(seconds);
   const t = useExtracted();
 
   return (
@@ -23,8 +26,9 @@ export function SpeakingPracticeRow({ href }: { href: string }) {
       </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle>{t("Exam-style speaking")}</ListRowTitle>
+          <ListRowTitle>{t("Speaking")}</ListRowTitle>
         </ListRowContent>
+        {time && <ListRowTrailing className="font-sans">{time}</ListRowTrailing>}
       </ListRowBody>
     </ListRowLink>
   );

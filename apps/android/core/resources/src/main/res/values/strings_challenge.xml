@@ -49,7 +49,6 @@
     </plurals>
     <!-- %1$s is how many goals win the call. -->
     <string name="challenge_call_to_win">%1$s to win</string>
-    <string name="challenge_call_goals_title">What to get across</string>
     <string name="challenge_call_passed">Challenge passed</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
     <plurals name="challenge_call_result">

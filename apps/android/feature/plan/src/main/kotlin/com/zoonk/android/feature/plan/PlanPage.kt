@@ -29,11 +29,8 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.app.LocalNavigationSuiteType
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.conversation.CallStarter
-import com.zoonk.android.feature.conversation.OpenStartedCall
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
@@ -43,7 +40,6 @@ import com.zoonk.android.feature.goalcontent.hasSubjectPages
 import com.zoonk.android.feature.goalcontent.rememberWriteNow
 import com.zoonk.android.feature.language.AlphabetRow
 import com.zoonk.android.feature.language.alphabetSkip
-import com.zoonk.android.feature.speaking.speakingMockStart
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -164,7 +160,7 @@ internal fun PlanPage(
             app.languageProgress.progress[page.goal.id]
                 .collectShown()
                 .value.value
-                ?.let { Standing.Language(it, app.conversations) }
+                ?.let { Standing.Language(it) }
         } else {
             standingOf(
                 page,
@@ -200,11 +196,6 @@ internal fun PlanPage(
     VisitOf(claim.visit)
     val skip = if (isLanguage) alphabetSkip(page.goal.id, app.alphabet) else null
     skip?.let { VisitOf(it.visit) }
-    (standing as? Standing.Language)?.takeIf { it.progress.speakingMock != null }?.let { language ->
-        OpenStartedCall(
-            speakingMockStart(language.progress.goal.id, language.startCall),
-        ) { navigator.open(AppRoute.Conversation(it.toString())) }
-    }
     ActOn(claim.opened, navigator::open)
     val focusTest = page.plan.focusTest
     val editorPage = remember(page.goal, page.plan) { page.editorState() }
@@ -537,7 +528,6 @@ internal sealed interface Standing {
 
     data class Language(
         val progress: LanguageProgress,
-        val startCall: CallStarter,
     ) : Standing
 }
 

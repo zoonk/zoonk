@@ -55,6 +55,14 @@ describe(getLearnerSummary, () => {
     vi.useRealTimers();
   });
 
+  it("offers speaking outside exam formats with the learner's remaining call seconds", async () => {
+    await learnerWithGoal({ kind: "language", targetLanguage: "ja" });
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      places: { callSecondsLeft: 120, speaking: true },
+    });
+  });
+
   it("names the active goal's next stop and the set that starting it opens", async () => {
     vi.setSystemTime(SET_NOW);
     const { goal, lessons, user } = await setGoalFixture();

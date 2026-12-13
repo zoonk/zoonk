@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.Eyebrow
@@ -47,15 +46,9 @@ internal class ResultActions(
     val onContinue: () -> Unit,
     val onClose: () -> Unit,
     /** Null where there's no other try to start (a mock's own task). */
-    val tryAgain: TryAgain?,
+    val tryAgain: (() -> Unit)?,
+    val yourCalls: (() -> Unit)? = null,
     val nextTask: (() -> Unit)?,
-)
-
-internal class TryAgain(
-    val onStart: () -> Unit,
-    val starting: Boolean,
-    val failed: Boolean,
-    val writing: ContentWritingWait?,
 )
 
 /** Main's `ExamSpeakingResult`: the estimate per official criterion, then what to work on first. */
@@ -88,7 +81,7 @@ internal fun ExamSpeakingResult(
                 focus?.let { (criterion, grade) ->
                     add(
                         ResultStep(workOnFirst) {
-                            FocusStep(criterionGloss(criterion.key, criterion.name), criterion.name, grade.evidence, grade.tip, language)
+                            FocusStep(criterionGloss(criterion.key, criterion.name), grade.evidence, grade.tip)
                         },
                     )
                 }
@@ -105,6 +98,7 @@ internal fun ExamSpeakingResult(
         onWayOn = nextTask ?: actions.onContinue,
         ask = ask,
         retry = actions.tryAgain,
+        yourCalls = actions.yourCalls,
     ) {
         if (graded.isNotEmpty()) {
             EveryCriterion(
@@ -150,10 +144,10 @@ private fun CriteriaStep(
             style = MaterialTheme.typography.headlineMedium,
         )
         if (numbered && levelBand != null && task.level != ExamSpeakingTask.Level.UNKNOWN_DEFAULT_OPEN_API) {
-            Note(stringResource(R.string.conversation_level_line, levelBand.toString(), task.level.value))
+            CallNote(stringResource(R.string.conversation_level_line, levelBand.toString(), task.level.value), R.drawable.ic_scale)
         }
-        if (!feedback.heard) Note(stringResource(R.string.conversation_typed_note))
-        if (feedback.brief) Note(stringResource(R.string.conversation_brief_note))
+        if (!feedback.heard) CallNote(stringResource(R.string.conversation_typed_note), R.drawable.ic_keyboard)
+        if (feedback.brief) CallNote(stringResource(R.string.conversation_brief_note), R.drawable.ic_call)
     }
     Column {
         task.criteria.forEachIndexed { index, criterion ->
@@ -222,17 +216,12 @@ private fun CriterionRow(
 @Composable
 private fun FocusStep(
     title: String,
-    official: String?,
     evidence: String,
     tip: String,
-    language: String,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Eyebrow(stringResource(R.string.conversation_work_on_first))
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-        official?.let {
-            Text(inLanguage(it, language), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
         Text(evidence, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
     CallNote(tip, R.drawable.ic_lightbulb)
@@ -345,7 +334,7 @@ private val MOCK_CRITERION_NAMES =
 private fun mockCriterionName(key: String) = MOCK_CRITERION_NAMES[key]?.let { stringResource(it) } ?: key
 
 @Composable
-private fun bandRange(
+internal fun bandRange(
     low: Double,
     high: Double,
 ): String {
@@ -388,7 +377,7 @@ internal fun SpeakingMockResult(
                 add(
                     ResultStep(
                         workOnFirst,
-                    ) { FocusStep(mockCriterionName(it.criterion), null, it.evidence, it.tip, conversation.targetLanguage) },
+                    ) { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
                 )
             }
         }
@@ -400,8 +389,8 @@ internal fun SpeakingMockResult(
         onWayOn = actions.onContinue,
         ask = ask,
         retry = actions.tryAgain,
+        yourCalls = actions.yourCalls,
         retryLabel = R.string.conversation_try_another_mock,
-        retryHint = R.string.speaking_mock_opens,
     ) {
         if (feedback != null && feedback.criteria.isNotEmpty()) {
             EveryCriterion(
@@ -423,7 +412,8 @@ private fun BandStep(
             Eyebrow(title)
             Readout(bandRange(feedback.overall.bandLow, feedback.overall.bandHigh), style = MaterialTheme.typography.displaySmall)
         }
-        Note(stringResource(if (feedback.exam == "toefl") R.string.conversation_mock_band_toefl else R.string.conversation_mock_band_ielts))
+        val scale = if (feedback.exam == "toefl") R.string.conversation_mock_band_toefl else R.string.conversation_mock_band_ielts
+        CallNote(stringResource(scale), R.drawable.ic_scale)
     }
     Note(stringResource(R.string.conversation_mock_estimate))
 }

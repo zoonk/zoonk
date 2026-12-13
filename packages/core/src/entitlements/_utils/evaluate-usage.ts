@@ -140,7 +140,9 @@ function findDailySpendLimit(claim: UsageClaim): AllowanceLimit | null {
   const spent = claim.counts.spentTodayMicros;
   // A call starts while any budget is left and always runs whole; the budget refuses the next one.
   const overBudget =
-    claim.kind === "conversation" ? spent >= budget : spent + claim.costMicros > budget;
+    claim.kind === "conversation" && !claim.generated
+      ? spent >= budget
+      : spent + claim.costMicros > budget;
 
   return claim.costMicros > 0 && overBudget
     ? { limit: budget, period: "day", resource: "aiSpend", tier: claim.tier }

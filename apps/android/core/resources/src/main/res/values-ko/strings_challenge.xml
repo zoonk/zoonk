@@ -6,7 +6,6 @@
   "challenge_call_gate": "8993c53322363daac7da98d87838a897822a142655306c3c0120d17db2fc7ffc",
   "challenge_call_gate_line": "c3a813d6163ae643f2c5efe8b068992cafc156f6dc0ce7cf347109235a9f4f3d",
   "challenge_call_goals": "60d67923745e5589b581147954c837f705cdcb8d0f5c4f7799c83f68293d5859",
-  "challenge_call_goals_title": "604ae3173b4d29ca57827ba71bc760465a74b3fc31013d4b0c9c046673f3cb08",
   "challenge_call_level": "2725e301322bbc3dcda48d49f8a8f2e5d107864118f134d412f42970e21694a3",
   "challenge_call_passed": "fbff66295bfe03341745fd75c28e19e428dfc5c7e30979d18e54d5862e3f31ac",
   "challenge_call_result": "c1405120388d9a441ad562b2da304dab86a6e9a394c14e3e41b4d49234b25155",
@@ -77,7 +76,6 @@
     </plurals>
     <!-- %1$s is how many goals win the call. -->
     <string name="challenge_call_to_win">%1$s개 달성 시 승리</string>
-    <string name="challenge_call_goals_title">전달할 내용</string>
     <string name="challenge_call_passed">챌린지 통과</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
     <plurals name="challenge_call_result">

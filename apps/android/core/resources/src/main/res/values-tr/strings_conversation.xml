@@ -49,6 +49,7 @@
   "conversation_call_time": "e7bd2a27581bfeaec8ea3432aba02ffcaf024d33f9fc86123dcf6f108a0fd553",
   "conversation_calling": "3863052ac888c7488c16bfa6e84848b3877a4e2007991be69746473c470ba4e4",
   "conversation_calls_need_account": "3e0f27f8cf7f5d2c2f702b6420688846fd39cb3c2cc7973407c7f9e699d21b86",
+  "conversation_cancel": "ae35e1445eb24dde06cb0744ae6ecbc289e14e4c267c6a6cc485959a7797b766",
   "conversation_challenge_gate_line": "5a3a48c1deeb0de00b98a316eb513f73eb2be7d8ad7c0455d984874dc290fc41",
   "conversation_challenge_gate_title": "2490822e9a323d68f57a3bd67597156cbb5e3d7227f477c980e5fd8a7e073c1e",
   "conversation_challenge_passed": "c97531855de212d09051773273ba0ee8b4045d85f442522cc55e1a87d19e3f18",
@@ -83,13 +84,12 @@
   "conversation_every_criterion": "fb8d9657b35bb130633e427ede4982083ba41dcf62654745f3973209f4b2e251",
   "conversation_exam_task_title": "a49e4b8b97a0d70feb3daeb550eb5ac4a168403112ba4ca7776a10c623b4aa8f",
   "conversation_focus": "b231b6bd8a510c47ec42527b89c0734c82c74f6a548e0228877d255b71525977",
-  "conversation_get_across": "4666731528aa12893bb418d511ab702f1b774387cfc1b6760e8f4e88556bcf28",
-  "conversation_get_ready": "ef5159c01f27d999d51fe1c4aa6b61ddbf4a5150b7624e50355fff5f57a02682",
+  "conversation_get_ready": "7fdb2bafd46c406a7749a4fa817ec19760aecd6c04c1e345cdd217afb0b4d0bb",
   "conversation_get_ready_description": "cf3352ef953d2e80a80dc29ccff53843982a21a554292477246c9939f1a05a92",
   "conversation_getting_ready": "00db70a4f547e5bd08a0f2c96c970b76e7f19e4be744f21afe89e9de26dfbf1c",
   "conversation_goal_done": "c604c2caaba4ed3b131c8608797c7bd3d9f1494f552f1b33c61102c256dd0e7d",
   "conversation_goal_not_yet": "74f403bda1ad5305a72829e41b444b7bf61ff4d08094080928ea737850f3d47b",
-  "conversation_goals": "833f23a4ed1b6d054a5394f62a07ed4a5f6b053ca61b806b46a64b4f7249538c",
+  "conversation_goals": "b6b4610e02095d05b2dc5dd143f0e64a7e797e562ebcc88b47da99e30e5fd978",
   "conversation_goals_met": "179ebcb3dad8c5c8c72a8d8ea8d2fedf93ebb342ec5fcfce57507834b5abf5c9",
   "conversation_help": "e0a7ef86d86b284f387de5e16a291579130f352924d4847f046ef83d5c202d8d",
   "conversation_ielts_mock": "f1c63c4c6b9b0060597711bc5345994301d7251cd7de5efbc436e36ca2aa8a8b",
@@ -97,6 +97,8 @@
   "conversation_in_progress_title": "ba7f360b7a562e4a6e1fbcb944c6a8cb8e71183c5cbdd4e82019bb473b72b7dd",
   "conversation_intro_meta": "38bd678fa0af1220121d6c5fa95872465e2d3617292c0ce085770005a7c69248",
   "conversation_keep_talking": "e24d8573688331336bdfbbe1c238a7be7cef8ea61758d37c238cedc882620cd0",
+  "conversation_leave": "dedefc9ed9267b72e0b4e139a04ba8462e9fc86602ef38b8d7470f7bd2f54d31",
+  "conversation_left": "1bf1f263f69cbfe6e9880f35977950f7933de83dd8d93606c2f8fa6a453f3ba6",
   "conversation_level_line": "40113a0233d606aa973ba742d6355f783f83c4f6d98ebed0964ab219e7b45b11",
   "conversation_listen_then_answer": "13c186258fd42672355b7c6e47224aaa24df394b5ea0d05cb67b10a7b775858d",
   "conversation_listen_to": "5261251e5e9a8228d164d3e08b944b31f044c17693878933cd316c47705ee608",
@@ -125,13 +127,13 @@
   "conversation_not_rated": "25e07a8a5837b77f563081da373dad50953b0ea9d0e7b62ac6821020fe2c11ab",
   "conversation_not_this_time": "56aa468d1359f4b23ab2c53f4371460ce5ed646ed0e639cd64dff46c580f286f",
   "conversation_opens_here": "2e70142eb226121a3776a81e1c24df11173c9d7cdd6855f8bb14b0ee25b5ff0c",
-  "conversation_opens_when_ready": "ca2a2198e837c55e7b44812dfad0041386384aae4aaeacbbdab232dbe672dc63",
   "conversation_paused": "15b5364c346bfd27cf96814ce9b813939605a7b737d605969755f080c113a56e",
   "conversation_paused_title": "92b769e489033eee9a8af0b9987d251065f7540d9d93ce4fb8c4b22ecbf0131c",
   "conversation_phrase": "9fa5dde8c216ab3a03616f7b45b71952592cb35adde33186ee4f75d646a78130",
   "conversation_phrases": "38ee3229224d9d06d05d982cd4372e24d71af64f1211a0cef4228ac00a8dfab1",
   "conversation_practice": "71134e430d3190ac3f350b90768cd355f18b13c2bfa6bfb57b826be5e5202f10",
   "conversation_practice_call": "f7eb43da3377636f485b1261edb0425e10b68ccc8d660fca4a6f6167b7950b16",
+  "conversation_practice_topics": "70695380a7082fa4e34f30fd49146b194156782afb7139dc7ad84eea5efc77ac",
   "conversation_practice_with": "a32d5487372d592dc3d4e96a0e1d8251db5883091888b7aed1f4151dae4de57e",
   "conversation_prep": "fdf8e7fd6310681cd3580e80615b424c178038d62c19e32271f721572f2dfcc1",
   "conversation_prep_again": "6329b90233d2b615c292f492bfe42117d0ece939db63759a37efd19b5ed229dc",
@@ -150,23 +152,21 @@
   "conversation_saying_goodbye": "75433b1f56e4033f71ca07e685130bbc973961c0b59be128bc939125a56097b3",
   "conversation_scroll_to_latest": "edb34a9161f29f703f23db92d626f665820229194f5976935ff67ef5cdbd2e02",
   "conversation_send": "455b05871ffe41d4370c9387a968131356d1864005bf2e583dfe2c239109ce79",
-  "conversation_sound_note": "fedbb4b81e85d3cde45156884b6c28863e76ffc1f4d6e96db3d6b99975ecc9c1",
   "conversation_star_earned": "a90943ac6d983eb5167c41427873c272a4bc1106a3fc53e9bb0e6acaf52d329a",
   "conversation_star_finished": "f08fc3853726454e5f209b7057992d677b1350c2867b3bb65fddaaaa5603aed4",
   "conversation_star_goals_met": "9dd45f4439a68b54c2b9d3a6479c204dda32df53b02a1ef08016139d75011188",
   "conversation_star_no_help": "be564faf4e713f317d898294d842b15bb27bb7488e0bab6737af9cbba903aa41",
   "conversation_star_not_earned": "94cd7b3c56b9bbd97585bd6904fed55faa61679ac3cf9c4c28d783974499629b",
   "conversation_stars": "a554fbed8c65f644ca9f8b168d587d247b8eb64851530828f3154045a4a229a4",
-  "conversation_start": "9424009ba6cfabe6fedbd0a6d653c4ddd6dcb79e36c3cac0cef482065c9658e8",
+  "conversation_start": "926334a0aa9588dbd99ee6a28a1368c3df7b5e3012ac422ef0d58c223131e5a3",
   "conversation_start_failed": "c0742fecb9dbe7f0b52a7066c323fe97f512fba9b6c87ab836cd1c0f5be6b5af",
   "conversation_start_preparing": "af65331c6f8ece45ee889dadd4217f2818991d0dafa78b59d6d31b34b9198b5a",
   "conversation_still_closing": "3d3be337f612203d938e80813effb134e253683b418e25567cfc5bb6c4bb318a",
-  "conversation_still_to_get_across": "e7515811d2c6469f5b708f58d63611e052b1e5dcdf284e2f500152781aafd3b1",
+  "conversation_still_to_get_across": "2d64ff46c78a858b6892c32448e589b5cea99e13f4c2f144f517119f945d71e6",
   "conversation_take_over": "beb46ecf254ea39f50d99a381164348875bc07d6b01de74a3e81c6c3c50c1c16",
   "conversation_take_your_time": "f9c538ef19e9c6009815fcf6b188ce017965057748e02cf0d0b120292eaf783b",
   "conversation_taken_over": "f4182f963190402d5f532e6f26cdb8065e8cd00b2e5d0643c73d7fe575b1da92",
   "conversation_talking": "0d9f48be85ac58407464fe0753bb4a8de2abbb90ec481c4a7df3d597b1db2aa5",
-  "conversation_time_used": "1e26213f2c4d874cfcabc00a9fb4134f4c433f48bac8192638d203410b258a22",
   "conversation_tip": "8cf10a2c07b697ac9899da479f35cec8d3d774874d7ee167e9173850a3494429",
   "conversation_to_improve": "d6650a87e38113b15214d64cf39a3bdea7b9fdde7823819f5f92e550b187ab7e",
   "conversation_toefl_mock": "03cc9ef9f9163eab3b5e47cdceb38012e78700dd930967c9f25a099a94a0bec2",
@@ -201,7 +201,7 @@
   "conversation_writing_task_phase": "b1402f1417338bccbecbc1d864ded9a47d1f47e553595c467a2460da30bd3120",
   "conversation_you_said": "59a56fbd1a62bfa368aa749a3342918be81d65b1f1d57fdf43219c77c0333c56",
   "conversation_you_said_label": "fca51cb2f4707099ce09c2b8ec95d4017ebdaec4625a43eef69938aaeaf56b8a",
-  "conversation_your_card": "066fac2518006a6bded274e261182d938bb95d87437d4d4d8b0ab0e3d7a80e27",
+  "conversation_your_card": "2c99b149c11161dc8db11b03379b058ae86e6b8062ef62d094fbf12187bb2485",
   "conversation_your_turn": "72789e1fb221e18b06572108c0192b97d20a814a20546eb427a23bdc085ca086"
 }
 -->
@@ -213,8 +213,6 @@
     <string name="conversation_intro_meta">%1$s · Seviye %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
-    <string name="conversation_get_across">Anlatman gerekenler</string>
-    <string name="conversation_sound_note">Cihazının sesini aç.</string>
     <string name="conversation_call">%1$s ile sohbet et</string>
     <string name="conversation_start">Sohbeti başlat</string>
     <string name="conversation_start_failed">Sohbet başlamadı. Biraz sonra tekrar dene.</string>
@@ -237,7 +235,7 @@
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Sohbet süresi</string>
     <string name="conversation_scroll_to_latest">En sona kaydır</string>
-    <string name="conversation_goals">Sohbetin hedefleri</string>
+    <string name="conversation_goals">Sohbet hedefleri</string>
     <string name="conversation_goals_met">%1$s / %2$s</string>
     <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">Tamamlandı</string>
@@ -322,7 +320,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_said_well">İyi kullandığın ifadeler</string>
     <string name="conversation_to_improve">Geliştirilecekler</string>
     <!-- The call's goals, things to say, that the learner hasn't said yet. -->
-    <string name="conversation_still_to_get_across">Henüz söylemediklerin</string>
+    <string name="conversation_still_to_get_across">Henüz dile getiremediklerin</string>
     <string name="conversation_words_to_practice">Sesli söyleyerek çalışacağın kelimeler</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">Söylediğin</string>
@@ -332,9 +330,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_practice_with">%1$s ile · %2$s</string>
     <string name="conversation_call_length">Sohbet süresi</string>
     <string name="conversation_longer_calls_gate">Daha uzun sohbetler için abonelik gerekiyor</string>
-    <string name="conversation_opens_when_ready">Sohbetin hazır olur olmaz açılır.</string>
-    <!-- [start-button] Starts the speaking checkpoint. -->
-    <string name="conversation_get_ready">Başla</string>
+    <string name="conversation_get_ready">Sohbeti hazırla</string>
     <string name="conversation_get_ready_description">Bu ünite hakkında bir yapay zekâ karakteriyle kısa bir sesli sohbet.</string>
     <string name="conversation_getting_ready">Sohbetini hazırlıyoruz</string>
     <string name="conversation_opens_here">Yaklaşık yarım dakika sürer.</string>
@@ -347,7 +343,7 @@ The name of a study step: the week's live voice call in the language being learn
     <!-- Exam speaking tasks: an official exam's speaking task practiced on a call, with an AI in the examiner's place. -->
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s · Bölüm %2$s / %3$s</string>
-    <string name="conversation_your_card">Kartın</string>
+    <string name="conversation_your_card">Bölümün</string>
     <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
     <string name="conversation_preparation">Hazırlık</string>
     <string name="conversation_prep">%1$s, sınavdaki gibi</string>
@@ -410,7 +406,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_writing_task_line_2">Kartın yönergelerini hazırlıyoruz…</string>
     <string name="conversation_writing_task_line_3">Değerlendiricinin söyleyeceklerini hazırlıyoruz…</string>
     <string name="conversation_writing_task_line_4">Yardımcı olacak ifadeler ekliyoruz…</string>
-    <string name="conversation_time_used">%1$s</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">Bir bakış açısını savun</string>
     <!-- What a speaking exam task asks -->
@@ -473,4 +468,8 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_activity_talk_with_examiner">Değerlendiriciyle konuş</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_weigh_proposals">Önerileri değerlendir ve tartış</string>
+    <string name="conversation_left">%1$s kaldı</string>
+    <string name="conversation_leave">Sohbetten çık</string>
+    <string name="conversation_cancel">İptal et</string>
+    <string name="conversation_practice_topics">Neler çalışacaksın</string>
 </resources>

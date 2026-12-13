@@ -156,7 +156,7 @@ function ExamAbout({ entry, lastDays }: { entry: boolean; lastDays: boolean }) {
   );
 }
 
-function ExamSpeaking({ barHasMainAction, opens }: { barHasMainAction: boolean; opens: boolean }) {
+function ExamSpeaking({ opens }: { opens: boolean }) {
   const { exam } = useExamScreen();
   const landing = useRef<HTMLDivElement>(null);
 
@@ -173,19 +173,19 @@ function ExamSpeaking({ barHasMainAction, opens }: { barHasMainAction: boolean; 
 
   return (
     <div className="scroll-mt-24" ref={landing}>
-      <ExamSpeakingContent barHasMainAction={barHasMainAction} />
+      <ExamSpeakingContent />
     </div>
   );
 }
 
-function ExamSpeakingContent({ barHasMainAction }: { barHasMainAction: boolean }) {
-  const { actions, exam, hrefs, openSpeakingTask } = useExamScreen();
+function ExamSpeakingContent() {
+  const { exam, hrefs, openSpeakingTask } = useExamScreen();
 
   if (exam.speaking) {
     return (
       <SpeakingPaperSection
-        barHasMainAction={barHasMainAction}
-        onStart={actions.startExamTask}
+        key={openSpeakingTask}
+        taskHref={hrefs.callTask}
         openTask={openSpeakingTask}
         paper={exam.speaking}
         resultHref={hrefs.examTask}
@@ -199,9 +199,8 @@ function ExamSpeakingContent({ barHasMainAction }: { barHasMainAction: boolean }
 
   return (
     <SpeakingMockCard
-      barHasMainAction={barHasMainAction}
       exam={exam.speakingMock}
-      onStart={actions.startSpeakingMock}
+      href={hrefs.speakingMock}
       paused={exam.speakingMockPaused}
     />
   );
@@ -261,7 +260,7 @@ export function ExamScreen({
           <ExamResultSection />
           {!lastDays && <MockColumns />}
           {exam.format.length === 0 && <ExamMapSection />}
-          <ExamSpeaking barHasMainAction={Boolean(barAction)} opens={opensAt === "speaking"} />
+          <ExamSpeaking opens={opensAt === "speaking"} />
         </DetailContent>
       </DetailLayout>
     </ExamScreenProvider>

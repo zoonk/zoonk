@@ -15,7 +15,14 @@ const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
     </a>
   ),
   loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
+  routes: {
+    buddy: "/buddy",
+    journey: "/plan",
+    signUp: "/login",
+    speaking: "/speaking",
+    today: "/",
+    upgrade: "/plus",
+  },
 };
 
 const OFFERED_CALL: CallOffer = {
@@ -33,19 +40,13 @@ const OFFERED_CALL: CallOffer = {
   unitTitle: "Talking about your projects",
 };
 
-function renderOffer(
-  offer: CallOffer,
-  started: Awaited<ReturnType<TutorCardActions["tools"]["startConversation"]>> = true,
-) {
-  const startConversation = vi.fn<TutorCardActions["tools"]["startConversation"]>(
-    async () => started,
-  );
-
+function renderOffer(offer: CallOffer) {
   const tools: TutorCardActions["tools"] = {
     getGoalContentCountry: () => null,
     getGoalRegion: () => null,
     getHomeCountry: () => null,
     hrefs: {
+      call: ({ chapterId, goalId }) => `/call?chapterId=${chapterId}&goalId=${goalId}`,
       chooseFocus: "/focus",
       chooseMock: "/mock",
       course: () => "/course",
@@ -60,95 +61,24 @@ function renderOffer(
     setGoalContentCountry: vi.fn(),
     setGoalRegion: vi.fn(),
     setHomeCountry: vi.fn(),
-    startConversation,
+
     startTestOut: vi.fn(),
   };
 
   const cards = getTutorCards({ decide: vi.fn(), tools });
 
   render(<LearnProvider adapters={LEARN_ADAPTERS}>{cards.renderToolOffer(offer)}</LearnProvider>);
-
-  return startConversation;
 }
 
 describe("the tutor's call offer", () => {
-  it("names the call once, and its one button opens the length choice that starts it", async () => {
-    const startConversation = renderOffer(OFFERED_CALL);
-
-    await expect.element(page.getByText("Talking about your projects")).toBeVisible();
+  it("links to a read-only preview of the offered unit for its own goal", async () => {
+    renderOffer(OFFERED_CALL);
 
     await expect
-      .element(page.getByText("A short call out loud with Ana, recruiter."))
-      .toBeVisible();
-
-    await expect.element(page.getByText("with Ana · recruiter")).not.toBeInTheDocument();
-
-    await page.getByRole("button", { name: "Practice" }).click();
-
-    await expect
-      .element(page.getByRole("dialog", { name: "Practice a conversation" }))
-      .toBeVisible();
-
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    await expect
-      .poll(() => startConversation.mock.calls)
-      .toStrictEqual([
-        [{ chapterId: OFFERED_CALL.chapterId, goalId: OFFERED_CALL.goalId, minutes: 2 }],
-      ]);
-  });
-
-  it("says calls are paused when the call it starts finds them paused, and starts it once they're back", async () => {
-    const startConversation = renderOffer(OFFERED_CALL, "paused");
-
-    await page.getByRole("button", { name: "Practice" }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    await expect.element(page.getByText("Calls are paused", { exact: true })).toBeVisible();
-
-    await expect
-      .element(page.getByText("It's the same for everyone right now. Try again later."))
-      .toBeVisible();
-
-    await expect
-      .element(page.getByText("The call didn't start. Try again in a moment."))
-      .not.toBeInTheDocument();
-
-    startConversation.mockResolvedValueOnce(true);
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    await expect
-      .element(page.getByRole("dialog", { name: "Practice a conversation" }))
-      .not.toBeInTheDocument();
-
-    expect(startConversation).toHaveBeenCalledTimes(2);
-  });
-
-  it("brings Continue back once a refused call's time comes back, and Continue starts it", async () => {
-    const startConversation = renderOffer(OFFERED_CALL, {
-      limit: {
-        availableAt: new Date(Date.now() + 1500).toISOString(),
-        period: "rolling30Days",
-        tier: "free",
-      },
-    });
-
-    await page.getByRole("button", { name: "Practice" }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    await expect.element(page.getByText("You've used your call time")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Continue" })).not.toBeInTheDocument();
-
-    await expect.element(page.getByRole("button", { name: "Continue" })).toBeVisible();
-    await expect.element(page.getByText("You've used your call time")).not.toBeInTheDocument();
-
-    startConversation.mockResolvedValueOnce(true);
-    await page.getByRole("button", { name: "Continue" }).click();
-
-    await expect
-      .element(page.getByRole("dialog", { name: "Practice a conversation" }))
-      .not.toBeInTheDocument();
-
-    expect(startConversation).toHaveBeenCalledTimes(2);
+      .element(page.getByRole("link", { name: "Practice" }))
+      .toHaveAttribute(
+        "href",
+        `/call?chapterId=${OFFERED_CALL.chapterId}&goalId=${OFFERED_CALL.goalId}`,
+      );
   });
 });

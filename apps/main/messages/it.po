@@ -277,6 +277,7 @@ msgstr "Il tuo esame"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "Parlato"
@@ -654,11 +655,6 @@ msgstr "Crea il mio piano"
 msgctxt "wRaHK-"
 msgid "Your plan at a glance"
 msgstr "Il tuo piano in breve"
-
-#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
-msgctxt "LdUCtG"
-msgid "Speaking practice"
-msgstr "Esercitazione orale"
 
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "wxCaBV"
@@ -2008,16 +2004,17 @@ msgctxt "4566_7"
 msgid "A certificate issued by Zoonk. Anyone with its link can check it."
 msgstr "Un certificato rilasciato da Zoonk. Chiunque abbia il link può verificarlo."
 
+#: src/app/[lang]/call/page.tsx
+#: src/app/[lang]/conversation/[conversationId]/page.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "Conversazione"
+
 #: src/app/[lang]/challenge/[planItemId]/page.tsx
 #: src/app/[lang]/checkpoint/[blockId]/page.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Sfida"
-
-#: src/app/[lang]/conversation/[conversationId]/page.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "Conversazione"
 
 #. The title of a page showing an example certificate, read by screen readers.
 #: src/app/[lang]/demo/[screen]/page.tsx

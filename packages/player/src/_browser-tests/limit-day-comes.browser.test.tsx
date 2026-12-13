@@ -17,7 +17,14 @@ const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
     </a>
   ),
   loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
+  routes: {
+    buddy: "/buddy",
+    journey: "/plan",
+    signUp: "/login",
+    speaking: "/speaking",
+    today: "/",
+    upgrade: "/plus",
+  },
 };
 
 const passed = () => new Date(Date.now() - 60 * 1000).toISOString();
@@ -51,6 +58,7 @@ describe("a limit whose day has come", () => {
     render(
       <LearnProvider adapters={ADAPTERS}>
         <DroppedCallScreen
+          kind="practice"
           dropped={{ reason: "limit", retry: null }}
           limit={{
             availableAt: new Date(Date.now() + 1500).toISOString(),
@@ -78,7 +86,7 @@ describe("a limit whose day has come", () => {
     expect(page.getByText("You can try again now.").element()).toBe(line);
     await expect.element(page.getByRole("link", { name: "Subscribe" })).not.toBeInTheDocument();
     await expect.element(page.getByText("You've used your call time")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Your call time is back")).toBeVisible();
+    await expect.element(page.getByText("The call dropped")).toBeVisible();
   });
 
   it("keeps the lesson's gate when its start is refused with a day this device already shows as past", async () => {

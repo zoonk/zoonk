@@ -11,6 +11,9 @@ class AppLinkTest {
         assertNull(AppLink.parse("/learn/lesson-1?goal=g&day=2026-09-30&ref=lesson:l1"))
     }
 
+    private val goal = "0b3c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
+    private val chapter = "d0000000-0000-4000-8000-000000000001"
+
     private val mainPages: List<Pair<String, AppRoute>> =
         listOf(
             "/" to AppRoute.Today,
@@ -39,6 +42,11 @@ class AppLinkTest {
             "/certificates" to AppRoute.Certificates,
             "/c/K7QF2M9XHD4P" to AppRoute.Certificate("K7QF2M9XHD4P"),
             "/speaking" to AppRoute.Speaking(),
+            "/speaking#calls" to AppRoute.Speaking(history = true),
+            "/call?kind=practice&chapterId=$chapter" to AppRoute.Call("practice", chapterId = chapter),
+            "/call?kind=personal&goalId=$goal" to AppRoute.Call("personal", goal),
+            "/call?kind=examSpeaking&goalId=$goal&task=2" to AppRoute.Call("examSpeaking", goal, task = "2"),
+            "/call?kind=speakingMock&goalId=$goal" to AppRoute.Call("speakingMock", goal),
             "/speaking?task=2" to AppRoute.Speaking(task = "2"),
             "/buddy/earlier-questions?cursor=old" to AppRoute.Buddy(),
             "/buddy/new" to AppRoute.Buddy(startsNew = true),

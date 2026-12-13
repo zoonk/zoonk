@@ -6,7 +6,9 @@ import {
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
 import { type Chapter, type LanguageConversation } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
+import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type CheckpointKind } from "../../../sessions/brain-power";
 import { type ExamTaskSnapshot, type ExamTaskView } from "../../exam-speaking/speaking-contract";
 import { getSpeakingFormat, getSpeakingTask } from "../../exam-speaking/speaking-formats";
@@ -225,6 +227,18 @@ export function getLiveCallBuilder({
   });
 }
 
+function pairedMeanings({ hintPairs, hints }: ConversationScenario) {
+  if (
+    !hintPairs?.length ||
+    hintPairs.length !== hints.length ||
+    hintPairs.some(({ phrase, meaning }, index) => phrase !== hints[index] || !meaning.trim())
+  ) {
+    return {};
+  }
+
+  return { hintMeanings: hintPairs.map((pair) => pair.meaning) };
+}
+
 export function toConversationView({
   checkpointKind = "boss",
   row,
@@ -255,6 +269,7 @@ export function toConversationView({
     exam: data.exam,
     examTask,
     goalId: row.goalId,
+    ...pairedMeanings(data),
     hints: data.hints,
     id: row.id,
     kind: row.kind,
@@ -266,6 +281,11 @@ export function toConversationView({
       met: met.has(objective.label),
     })),
     openingLine: data.openingLine,
+    ...(row.kind === "practice" && row.studyBlockId && { planned: true }),
+    ...(row.kind === "practice" &&
+      !row.chapterId &&
+      isJsonObject(row.scenario) &&
+      isUuid(row.scenario.scenarioId) && { scenarioId: row.scenario.scenarioId }),
     result: toResult({
       checkpointKind,
       examTask,

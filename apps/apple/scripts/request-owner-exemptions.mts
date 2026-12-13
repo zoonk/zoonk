@@ -11,6 +11,4 @@ export const REQUEST_STATES: Record<string, string> = {
     "The answer owns its link and inline outcome. Disappearance cancels it, including on resize, at the accepted cost of another tap.",
   "Features/Voice/Audio/VoiceAnswerRecorder.swift: VoiceAnswerRecorder":
     "Issue is the recording's state, including no speech and the allowance decision, kept with the recorder until another recording or its owning question closes; it is not a separate screen request notice.",
-  "Features/Voice/Conversation/CheckpointCallIntro.swift: CheckpointCallIntro":
-    "The call task keeps this intro above ConversationIntro's split. Starting replaces it with the conversation; closing discards the intro, including its failure and subscription decision.",
 };

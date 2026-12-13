@@ -42,7 +42,6 @@ function StudyLinksList({ places }: { places: LearnerSummaryPlaces }) {
       {places.mindMaps && <LearnSidebarLink label={t("Mind maps")} menu="mindMaps" />}
       {places.exam && <LearnSidebarLink label={t("Mock exam")} menu="mock" />}
       {places.exam && <LearnSidebarLink label={t("Your exam")} menu="exam" />}
-      {places.speaking && <LearnSidebarLink label={t("Speaking")} menu="speaking" />}
       {places.lessons && <LearnSidebarLink label={t("Your lessons")} menu="lessons" />}
     </>
   );

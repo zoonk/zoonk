@@ -32,7 +32,7 @@ export const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = 
     </a>
   ),
   loadCountries: async () => [],
-  routes: { buddy: "#", journey: "#", signUp: "#", today: "#", upgrade: "#" },
+  routes: { buddy: "#", journey: "#", signUp: "#", speaking: "#", today: "#", upgrade: "#" },
 };
 
 const ONE_DONE: Missions = [

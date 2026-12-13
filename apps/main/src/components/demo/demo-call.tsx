@@ -30,7 +30,6 @@ export function DemoCall({ back, call }: { back: string; call: LanguageConversat
           exitHref={back}
           feedback={call.result.feedback}
           nextHref={`${back}#goal`}
-          onTryAgain={null}
         />
       </div>
     );

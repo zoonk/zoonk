@@ -1,27 +1,25 @@
 import SwiftUI
 
-/// A call that already ended opens on its result. A checkpoint's call opens on its intro before
-/// it's made, and its Call makes the call and calls at once, as main's checkpoint page does.
 struct ConversationScreen: View {
   enum Source: Equatable {
     case conversation(String)
-    case checkpoint(blockId: String)
+    case preview(CallSource)
   }
 
   @Environment(VoiceServices.self) private var voice
   @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
-  /// A call in progress can't be swiped away: End hangs it up and saves it.
+  @Environment(\.scenePhase) private var phase
+  @Environment(\.isCoveredByTask) private var covered
   @State private var isInCall = false
   @State private var day: DayResult?
   @State private var started: String?
-  /// The learner tapped Call on the intro: a call written first opens on its intro instead.
-  @State private var callsNow = false
+  @State private var intent: CallIntent?
   @State private var checkpointCall: Resource<LanguageCheckpointCall>?
+  @State private var page: Resource<CallPage>?
+  @State private var prepared: CallSource?
 
   let source: Source
-  /// A running mock's speaking task goes back to the mock without the call's own result: the mock's
-  /// result reads it once the sitting ends.
   var onSaved: (() -> Void)? = nil
 
   init(conversationId: String, onSaved: (() -> Void)? = nil) {
@@ -29,18 +27,32 @@ struct ConversationScreen: View {
     self.onSaved = onSaved
   }
 
+  init(preview: CallSource) {
+    source = .preview(preview)
+  }
+
   init(checkpointBlockId: String) {
-    source = .checkpoint(blockId: checkpointBlockId)
+    source = .preview(.checkpoint(blockId: checkpointBlockId))
   }
 
   var body: some View {
     NavigationStack {
       Group {
-        switch source {
-        case .conversation(let conversationId):
-          conversation(started ?? conversationId, callsRightAway: false)
-        case .checkpoint(let blockId):
-          checkpoint(blockId)
+        if let started {
+          conversation(started)
+        } else if let page, let prepared {
+          preview(page, source: prepared).loads(page)
+        } else {
+          switch source {
+          case .conversation(let id):
+            conversation(id)
+          case .preview(.checkpoint(let blockId)):
+            if let checkpointCall {
+              checkpoint(checkpointCall, blockId: blockId)
+                .loads(checkpointCall)
+            }
+          case .preview: ProgressView()
+          }
         }
       }
       .navigationBarTitleDisplayMode(.inline)
@@ -48,6 +60,7 @@ struct ConversationScreen: View {
         if !isInCall {
           ToolbarItem(placement: .cancellationAction) {
             Button(role: .close) {
+              intent = nil
               dismiss()
             }
           }
@@ -56,39 +69,96 @@ struct ConversationScreen: View {
     }
     .interactiveDismissDisabled(isInCall)
     .onAppear {
-      if case .checkpoint(let blockId) = source, checkpointCall == nil {
-        checkpointCall = voice.checkpointCall(blockId: blockId)
+      if case .preview(let source) = source, page == nil, checkpointCall == nil {
+        refresh(source)
+      }
+    }
+    .onChange(of: phase) { if phase == .background { intent = nil } }
+    .onChange(of: covered) { if covered { intent = nil } }
+    .onChange(of: voice.cache.session.authenticatedSession) { intent = nil }
+    .onDisappear { intent = nil }
+  }
+
+  private func refresh(_ source: CallSource) {
+    if case .checkpoint(let blockId) = source {
+      checkpointCall = voice.checkpointCall(blockId: blockId)
+    } else {
+      prepared = source
+      page = voice.callPage(source)
+    }
+  }
+
+  private func start(_ id: String, _ intent: CallIntent) {
+    guard phase == .active, !covered else { return }
+    self.intent = intent
+    started = id
+  }
+
+  @ViewBuilder private func preview(_ page: Resource<CallPage>, source: CallSource) -> some View {
+    switch page.state {
+    case .idle, .loading: ProgressView()
+    case .empty, .failed(.notFound): NotFoundView()
+    case .failed: CallLoadFailed { Task { await page.refresh() } }
+    case .loaded(let value):
+      if let id = value.conversationId, !value.call.paused, value.call.limit == nil,
+        !value.plusRequired
+      {
+        ProgressView().onAppear { started = id }
+      } else {
+        CallPreview(
+          source: source, title: value.title, topics: value.practiceTopics,
+          intro: value.intro.map { CallIntro($0.value1) }, practice: value.call,
+          previewId: value.previewId, plusRequired: value.plusRequired, refresh: refresh,
+          start: start
+        )
+        .id(value.previewId)
       }
     }
   }
 
-  @ViewBuilder
-  private func checkpoint(_ blockId: String) -> some View {
-    if let started {
-      conversation(started, callsRightAway: callsNow)
-    } else if let call = checkpointCall {
-      if case .LanguageCheckpointCallReady(let made)? = call.value {
-        conversation(made.conversationId, callsRightAway: false, checkpointBlockId: blockId)
-      } else {
-        CheckpointCallIntro(call: call, blockId: blockId) { conversationId, callsNow in
-          self.callsNow = callsNow
-          started = conversationId
-        }
+  @ViewBuilder private func checkpoint(_ call: Resource<LanguageCheckpointCall>, blockId: String)
+    -> some View
+  {
+    let source = CallSource.checkpoint(blockId: blockId)
+    switch call.state {
+    case .idle, .loading: ProgressView()
+    case .empty, .failed(.notFound), .loaded(.LanguageCheckpointCallNotLanguage),
+      .loaded(.LanguageCheckpointCallUnknown):
+      NotFoundView()
+    case .failed: CallLoadFailed { Task { await call.refresh() } }
+    case .loaded(.LanguageCheckpointCallReady(let made)):
+      conversation(made.conversationId, checkpointBlockId: blockId)
+    case .loaded(.LanguageCheckpointCallIntro(let preview)):
+      CallPreview(
+        source: source, title: preview.intro.title, topics: [], intro: CallIntro(preview.intro),
+        refresh: refresh, start: start)
+    case .loaded(.LanguageCheckpointCallPreparing(let preparing)):
+      CallPreview(
+        source: source, title: preparing.unitTitle, topics: preparing.topics ?? [],
+        refresh: refresh, start: start)
+    case .loaded(.LanguageCheckpointCallPlusRequired):
+      StateMessage {
+        CallLock.planned.title
+      } description: {
+        CallLock.planned.line
       }
+      .bottomBar { SubscribeButton().buttonStyle(.mainAction) }
+      .lonePage()
     }
   }
 
   private func conversation(
-    _ conversationId: String, callsRightAway: Bool, checkpointBlockId: String? = nil
+    _ conversationId: String, checkpointBlockId: String? = nil
   ) -> some View {
     ConversationLoad(
-      conversationId: conversationId, callsRightAway: callsRightAway, isInCall: $isInCall,
+      conversationId: conversationId, intent: $intent, isInCall: $isInCall,
       checkpointBlockId: checkpointBlockId, day: $day, onSaved: onSaved,
       onRunningMock: openRunningMock
-    ) { again in
+    ) { source in
       day = nil
-      callsNow = false
-      started = again
+      intent = nil
+      started = nil
+      refresh(source)
     }
     .id(conversationId)
   }
@@ -110,13 +180,13 @@ private struct ConversationLoad: View {
   @Environment(VoiceServices.self) private var voice
 
   let conversationId: String
-  let callsRightAway: Bool
+  @Binding var intent: CallIntent?
   @Binding var isInCall: Bool
   let checkpointBlockId: String?
   @Binding var day: DayResult?
   let onSaved: (() -> Void)?
   let onRunningMock: (String) -> Void
-  let onStartedAgain: (String) -> Void
+  let replay: (CallSource) -> Void
 
   var body: some View {
     let conversation = voice.conversation(id: conversationId)
@@ -136,6 +206,7 @@ private struct ConversationLoad: View {
         .navigationTitle(untitledCall)
     case .failed:
       CallLoadFailed {
+        intent = nil
         Task { await resource.refresh() }
       }
       .navigationTitle(untitledCall)
@@ -144,11 +215,11 @@ private struct ConversationLoad: View {
         RunningMockRedirect(resource: resource, onRunningMock: onRunningMock)
           .navigationTitle(ConversationTitle(conversation: value).text)
       } else if value.result != nil {
-        ConversationResultView(conversation: value, day: day, onStartedAgain: onStartedAgain)
+        ConversationResultView(conversation: value, day: day, replay: replay)
           .navigationTitle(ConversationTitle(conversation: value).text)
       } else {
         LiveCallRun(
-          conversation: value, isInCall: $isInCall, callsRightAway: callsRightAway,
+          conversation: value, isInCall: $isInCall, intent: $intent,
           checkpointBlockId: checkpointBlockId
         ) { saved in
           if let onSaved {
@@ -269,7 +340,9 @@ private struct LiveCallRun: View {
   @State private var restarting: Task<Void, Never>?
   let conversation: LanguageConversation
   @Binding var isInCall: Bool
-  @State var callsRightAway: Bool
+  @Binding var intent: CallIntent?
+  @Environment(\.isCoveredByTask) private var covered
+  @State private var connecting: Task<Void, Never>?
   let checkpointBlockId: String?
   let onSaved: (DayResult?) async -> Void
 
@@ -285,25 +358,44 @@ private struct LiveCallRun: View {
     .studySkipOptions(skipSource)
     .onAppear { makeCall() }
     .onDisappear {
+      connecting?.cancel()
       restarting?.cancel()
       call?.leave()
       isInCall = false
     }
     .onChange(of: call?.phase) { _, phase in
-      isInCall = phase == .connecting || phase == .live
+      isInCall = phase == .connecting || phase == .live || call?.dropped != nil
       if phase == .ended, saving == nil {
         Task { await save() }
       }
     }
     .onChange(of: scenePhase) { _, phase in
+      if phase == .background { dropPendingStart() }
       if phase == .active, let call {
         Task { await call.recheckMicrophone() }
       }
     }
+    .onChange(of: covered) { if covered { dropPendingStart() } }
+  }
+
+  private func dropPendingStart() {
+    connecting?.cancel()
+    restarting?.cancel()
+    if let call, call.phase == .idle || call.phase == .connecting {
+      call.leave()
+    }
+  }
+
+  private func connect(_ call: LiveCall, typing: Bool = false, takeover: Bool = false) {
+    connecting?.cancel()
+    connecting = Task {
+      guard !Task.isCancelled, scenePhase == .active, !covered else { return }
+      if typing { await call.startTyping() } else { await call.start(takeover: takeover) }
+    }
   }
 
   private var skipSource: StudySkipSource? {
-    guard let call, call.phase == .idle, !call.continuing, !callsRightAway,
+    guard let call, call.phase == .idle, !call.continuing, intent == nil,
       call.dropped == nil, saving == nil
     else { return nil }
 
@@ -321,8 +413,9 @@ private struct LiveCallRun: View {
       soFar: soFar)
     call = created
 
-    if callsRightAway {
-      Task { await created.start() }
+    if let intent {
+      self.intent = nil
+      if intent.matches(conversation) { connect(created, typing: intent.typing) }
     }
   }
 
@@ -337,13 +430,10 @@ private struct LiveCallRun: View {
       let soFar = previous.soFar
       previous.leave()
       saving = nil
-      callsRightAway = callNow && !takeover
       call = nil
       makeCall(soFar: soFar)
 
-      if takeover, let call {
-        Task { await call.start(takeover: true) }
-      }
+      if callNow, let call { connect(call, takeover: takeover) }
     }
 
     guard previous.continuing else {
@@ -372,13 +462,16 @@ private struct LiveCallRun: View {
     } else if saving != nil {
       liveView(call)
     } else if let dropped = call.dropped {
-      DroppedCallView(dropped: dropped, limit: call.limit, name: conversation.character.name) {
+      DroppedCallView(
+        dropped: dropped, limit: call.limit, name: conversation.character.name,
+        lock: CallLock(conversation)
+      ) {
         action in
         handle(action, call: call)
       }
     } else if conversation.locked || call.failure == .plusRequired {
-      ConversationIntro(intro: CallIntro(conversation), isLocked: true) {
-        CallStartFooter(isLocked: true, callee: nil) {}
+      ConversationIntro(intro: CallIntro(conversation), lock: CallLock(conversation)) {
+        SubscribeButton().buttonStyle(.mainAction)
       }
     } else if call.phase == .idle, !call.continuing {
       ConversationIntro(
@@ -387,12 +480,16 @@ private struct LiveCallRun: View {
       ) {
         if call.micBlocked {
           CallMicrophoneOff {
-            Task { await call.startTyping() }
+            connect(call, typing: true)
           }
         } else {
-          CallStartFooter(isLocked: false, callee: callee) {
-            Task { await call.start() }
+          Button {
+            connect(call)
+          } label: {
+            CallButtonTitle(callee: callee)
           }
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
         }
       }
     } else if call.phase == .failed, let failure = call.failure {
@@ -428,7 +525,7 @@ private struct LiveCallRun: View {
     case .takeover:
       restart(takeover: true)
     case .type:
-      Task { await call.startTyping() }
+      connect(call, typing: true)
     case .end:
       Task { await save() }
     case .back:

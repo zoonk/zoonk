@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -41,21 +40,28 @@ export function CharacterAvatar({ name, talking }: { name: string; talking: bool
 }
 
 export function CharacterRow({
+  icon,
   detail,
   name,
   talking = false,
 }: {
   detail: string;
+  icon?: React.ReactNode;
   name: string;
   talking?: boolean;
 }) {
   return (
     <div className="flex min-w-0 items-center gap-3" data-slot="character-row">
-      <CharacterAvatar name={name} talking={talking} />
+      {icon ? (
+        <span aria-hidden="true" className={cn(CALL_MARK_CLASS, "bg-secondary")}>
+          {icon}
+        </span>
+      ) : (
+        <CharacterAvatar name={name} talking={talking} />
+      )}
       <p className="text-muted-foreground min-w-0 text-sm leading-snug">
         <span className="text-foreground font-medium">{name}</span>
-        {" · "}
-        <span>{detail}</span>
+        <span className="block text-xs">{detail}</span>
       </p>
     </div>
   );
@@ -124,18 +130,5 @@ export function SpeakButton({
       <SpeechStatusIcon idle={<Volume2Icon aria-hidden="true" />} state={speech.state} />
       <span className="sr-only">{label}</span>
     </Button>
-  );
-}
-
-export function SoundNote() {
-  const t = useExtracted();
-
-  return (
-    <p className="text-muted-foreground text-compact flex items-start gap-3 leading-snug">
-      <LineMarker className="w-4 justify-center">
-        <Volume2Icon aria-hidden="true" className="size-3.5" />
-      </LineMarker>
-      {t("Turn your sound on.")}
-    </p>
   );
 }

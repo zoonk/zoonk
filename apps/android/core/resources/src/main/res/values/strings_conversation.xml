@@ -7,10 +7,8 @@
     <string name="conversation_intro_meta">%1$s · Level %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
-    <string name="conversation_get_across">What to get across</string>
-    <string name="conversation_sound_note">Turn your sound on.</string>
     <string name="conversation_call">Call %1$s</string>
-    <string name="conversation_start">Start call</string>
+    <string name="conversation_start">Start the call</string>
     <string name="conversation_start_failed">The call didn\'t start. Try again in a moment.</string>
     <string name="conversation_challenge_gate_title">This call needs a subscription</string>
     <string name="conversation_challenge_gate_line">Your plan goes on without it.</string>
@@ -32,7 +30,7 @@
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Call time</string>
     <string name="conversation_scroll_to_latest">Scroll to latest</string>
-    <string name="conversation_goals">Goals of the call</string>
+    <string name="conversation_goals">Call goals</string>
     <string name="conversation_goals_met">%1$s of %2$s</string>
     <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">Done</string>
@@ -119,7 +117,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_said_well">Phrases you said well</string>
     <string name="conversation_to_improve">To improve</string>
     <!-- The call's goals, things to say, that the learner hasn't said yet. -->
-    <string name="conversation_still_to_get_across">Goals still to get across</string>
+    <string name="conversation_still_to_get_across">Still to get across</string>
     <string name="conversation_words_to_practice">Words to practice saying</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">You said</string>
@@ -130,9 +128,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_practice_with">with %1$s · %2$s</string>
     <string name="conversation_call_length">Call length</string>
     <string name="conversation_longer_calls_gate">Longer calls need a subscription</string>
-    <string name="conversation_opens_when_ready">Your call opens as soon as it\'s ready.</string>
-    <!-- [start-button] Starts the speaking checkpoint. -->
-    <string name="conversation_get_ready">Start</string>
+    <string name="conversation_get_ready">Get the call ready</string>
     <string name="conversation_get_ready_description">A short voice call with an AI character, about this unit.</string>
     <string name="conversation_getting_ready">Getting your call ready</string>
     <string name="conversation_opens_here">This takes about half a minute.</string>
@@ -145,7 +141,7 @@ The name of a study step: the week's live voice call in the language being learn
     <!-- Exam speaking tasks: an official exam's speaking task practiced on a call, with an AI in the examiner's place. -->
     <!-- The exam and the task's place in its paper, such as "DELE B2 · Task 2 of 4". -->
     <string name="conversation_exam_task_title">%1$s · Task %2$s of %3$s</string>
-    <string name="conversation_your_card">Your card</string>
+    <string name="conversation_your_card">Your task</string>
     <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
     <string name="conversation_preparation">Preparation</string>
     <string name="conversation_prep">%1$s, as in the exam</string>
@@ -208,7 +204,6 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_writing_task_line_2">Writing the card\'s instructions…</string>
     <string name="conversation_writing_task_line_3">Preparing what the examiner says…</string>
     <string name="conversation_writing_task_line_4">Adding phrases you can lean on…</string>
-    <string name="conversation_time_used">%1$s</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">Argue a point of view</string>
     <!-- What a speaking exam task asks -->
@@ -271,4 +266,8 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_activity_talk_with_examiner">Talk with the examiner</string>
     <!-- What a speaking exam task asks -->
     <string name="conversation_activity_weigh_proposals">Weigh up proposals and discuss them</string>
+    <string name="conversation_left">%1$s left</string>
+    <string name="conversation_leave">Leave call</string>
+    <string name="conversation_cancel">Cancel</string>
+    <string name="conversation_practice_topics">What you\'ll practice</string>
 </resources>

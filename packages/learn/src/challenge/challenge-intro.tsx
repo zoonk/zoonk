@@ -50,7 +50,9 @@ export function useChallengeIntroAside(): TaskFrameAside | null {
   const { challenge } = useChallengeScreen();
   const callGoals = challenge.call?.goals && challenge.status !== "done";
 
-  const title = useTopicsTitle() ?? (callGoals ? t("What to get across") : null);
+  const hasTopics = challenge.call?.topics?.length && challenge.status !== "done";
+  const previewTitle = hasTopics ? t("What you'll practice") : null;
+  const title = useTopicsTitle() ?? (callGoals ? t("Call goals") : previewTitle);
 
   return title ? { label: title, title } : null;
 }

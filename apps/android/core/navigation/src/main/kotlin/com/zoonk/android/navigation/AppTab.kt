@@ -10,6 +10,7 @@ enum class AppTab(
 ) {
     Today(AppRoute.Today, R.string.navigation_today, PlaceIcon.Today),
     Plan(AppRoute.Plan(), R.string.navigation_plan, PlaceIcon.Plan),
+    Speaking(AppRoute.Speaking(), R.string.navigation_speaking, PlaceIcon.Speaking),
     Buddy(AppRoute.Buddy(), R.string.navigation_buddy, PlaceIcon.Buddy),
 }
 

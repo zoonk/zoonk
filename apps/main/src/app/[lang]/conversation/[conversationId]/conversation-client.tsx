@@ -2,7 +2,8 @@
 
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
-import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
+import { type CallOrigin, callHref } from "@/lib/language/call-href";
+import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
@@ -51,18 +52,26 @@ function ConversationTutor({
 
 function getHrefs({
   conversation,
-  fromExam,
+  from,
   fromMock,
 }: {
   conversation: LanguageConversationView;
-  fromExam: boolean;
+  from?: CallOrigin;
   fromMock: string | null;
 }): ConversationHrefs {
   if (fromMock) {
     return { exit: `/mock/${fromMock}`, next: `/mock/${fromMock}` };
   }
 
-  if (conversation.kind === "checkpoint") {
+  if (from === "speaking") {
+    return { exit: "/speaking", next: "/speaking", nextTask: (task) => `/speaking?task=${task}` };
+  }
+
+  if (from === "buddy") {
+    return { exit: "/buddy", next: "/buddy" };
+  }
+
+  if (conversation.kind === "checkpoint" || conversation.planned) {
     return { exit: "/today", next: "/session" };
   }
 
@@ -71,7 +80,7 @@ function getHrefs({
     return { exit: unit, next: unit };
   }
 
-  if (fromExam) {
+  if (from === "exam") {
     return { exit: "/exam", next: "/exam", nextTask: (task) => `/exam?task=${task}` };
   }
 
@@ -82,43 +91,91 @@ function getHrefs({
   return { exit: "/plan", next: "/plan" };
 }
 
+function resultLinks({
+  conversation,
+  from,
+}: {
+  conversation: LanguageConversationView;
+  from?: CallOrigin;
+}) {
+  const { examTask, goalId, kind, scenarioId, unit } = conversation;
+
+  if (conversation.locked) {
+    return {};
+  }
+
+  const origin = from ?? (unit ? "unit" : "speaking");
+  const history = goalId && from !== "exam" && !examTask?.sectionId ? "/speaking#calls" : undefined;
+
+  if (examTask && goalId && !examTask.sectionId) {
+    return {
+      history,
+      replay: callHref({
+        from: origin,
+        source: { goalId, kind: "examSpeaking", task: examTask.task.key },
+      }),
+    };
+  }
+
+  if (kind === "speakingMock" && goalId) {
+    return { history, replay: callHref({ from: origin, source: { goalId, kind } }) };
+  }
+
+  if (scenarioId && goalId) {
+    return {
+      history,
+      replay: callHref({ from: origin, source: { goalId, kind: "personal", scenarioId } }),
+    };
+  }
+
+  if (unit) {
+    return {
+      history,
+      replay: callHref({
+        from: origin,
+        source: { chapterId: unit.chapterId, goalId: goalId ?? undefined, kind: "practice" },
+      }),
+    };
+  }
+
+  return { history };
+}
 export function ConversationClient({
   callAudio,
   conversation,
-  fromExam,
+  from,
   fromMock,
   tutor,
 }: {
   callAudio?: TappedCallAudio;
   conversation: LanguageConversationView;
-  fromExam: boolean;
+  from?: CallOrigin;
   fromMock: string | null;
   tutor: Omit<TutorViewer, "goalId">;
 }) {
   const router = useRouter();
   const locale = useAppLocale();
-  const startConversation = useOpenLanguageConversation(fromExam ? { from: "exam" } : {});
-  const { examTask, goalId, id, kind } = conversation;
-  const examTaskKey = examTask && examTask.sectionId === null ? examTask.task.key : null;
+  const { id } = conversation;
 
   const actions = useMemo<ConversationActions>(
     () => ({
       checkObjectives: (input) => checkObjectivesAction(id, input),
-      complete: (input) =>
-        completeConversationAction(id, { ...input, timeZone: getLocalTimeZone() }),
+      complete: async (input) => {
+        const saved = await completeConversationAction(id, {
+          ...input,
+          timeZone: getLocalTimeZone(),
+        });
+
+        if (saved.status === "completed") {
+          readLearnerSummaryAgain();
+        }
+
+        return saved;
+      },
       connect: (input) => connectConversationAction({ conversationId: id, input, locale }),
       end: (connectionId) => endConversationConnectionAction(id, connectionId),
-      ...(kind === "speakingMock" && goalId
-        ? { startAgain: () => startConversation({ goalId, kind: "speakingMock" }) }
-        : {}),
-      ...(examTaskKey && goalId
-        ? {
-            startAgain: () =>
-              startConversation({ goalId, kind: "examSpeaking", task: examTaskKey }),
-          }
-        : {}),
     }),
-    [examTaskKey, goalId, id, kind, locale, startConversation],
+    [id, locale],
   );
 
   const ask = useCallback(
@@ -133,7 +190,10 @@ export function ConversationClient({
       buddy={tutor.buddy}
       callAudio={callAudio}
       conversation={conversation}
-      hrefs={getHrefs({ conversation, fromExam, fromMock })}
+      hrefs={{
+        ...getHrefs({ conversation, from, fromMock }),
+        ...resultLinks({ conversation, from }),
+      }}
       openMock={(mockId) => router.replace(`/mock/${mockId}`)}
     />
   );

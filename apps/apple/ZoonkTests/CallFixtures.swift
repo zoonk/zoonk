@@ -39,7 +39,7 @@ enum CallFixtures {
         }
       },
       "runningMockId": null, "situation": "Ordering at a café", "status": "completed", "targetLanguage": "es",
-      "title": "Coffee in Madrid", "unit": null
+      "title": "Coffee in Madrid", "unit": {"chapterId": "66666666-6666-4666-8666-666666666666", "title": "At the café"}
     }
     """
 
@@ -101,6 +101,38 @@ enum CallFixtures {
       },
       "runningMockId": null, "situation": "IELTS speaking", "status": "completed", "targetLanguage": "en",
       "title": "IELTS speaking mock", "unit": null
+    }
+    """
+
+  static let toefl = """
+    {
+      "challenge": null,
+      "character": {"name": "Examiner", "place": "London", "role": "Examiner"},
+      "exam": "toefl", "examTask": null, "goalId": "\(goalID)",
+      "hints": [], "id": "33333333-3333-4333-8333-333333333333",
+      "kind": "speakingMock", "level": "B2", "locked": false, "minutes": 12,
+      "objectives": [], "openingLine": "Good morning.",
+      "result": {
+        "brainPower": 40, "passed": true, "spokenSeconds": 600, "stars": 0,
+        "feedback": {
+          "kind": "speakingMock", "exam": "toefl", "focus": "vocabulary",
+          "overall": {"bandLow": 5.0, "bandHigh": 5.5},
+          "criteria": [
+            {"criterion": "repetition", "bandLow": 5.0, "bandHigh": 5.5,
+             "evidence": "You repeated every word.", "tip": "Keep the same rhythm."},
+            {"criterion": "elaboration", "bandLow": 5.5, "bandHigh": 5.5,
+             "evidence": "You gave a reason.", "tip": "Link ideas with “so” and “because”."},
+            {"criterion": "vocabulary", "bandLow": 4.5, "bandHigh": 5.0,
+             "evidence": "You repeated “good” and “nice” often.", "tip": "Swap one plain word per answer."},
+            {"criterion": "grammar", "bandLow": 5.0, "bandHigh": 5.0,
+             "evidence": "Mostly simple sentences.", "tip": "Try one “if” sentence per answer."},
+            {"criterion": "delivery", "bandLow": 5.5, "bandHigh": 6.0,
+             "evidence": "Clear and easy to follow.", "tip": "Stress the key word in each sentence."}
+          ]
+        }
+      },
+      "runningMockId": null, "situation": "TOEFL speaking", "status": "completed", "targetLanguage": "en",
+      "title": "TOEFL speaking mock", "unit": null
     }
     """
 

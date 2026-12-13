@@ -3,18 +3,17 @@
 import { type ExamResultInput } from "@zoonk/core/exams/results/exam-result-contract";
 import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { createContext, use } from "react";
-import { type CallStartOutcome } from "../language/conversation/use-call-start";
 
 /** Each resolves to whether it went through. */
 export type ExamActions = {
   report: (input: ExamResultInput) => Promise<boolean>;
   setDate: (isoDate: string) => Promise<boolean>;
-  startExamTask: (task: string) => Promise<CallStartOutcome>;
-  startSpeakingMock: () => Promise<CallStartOutcome>;
 };
 
 export type ExamHrefs = {
   back: string;
+  callTask: (task: string) => string;
+  speakingMock: string;
   challenge: (planItemId: string) => string;
   examTask: (conversationId: string) => string;
   mock: (blockId: string) => string;

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -57,7 +56,6 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.isWideLayout
-import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.withWords
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
@@ -66,7 +64,6 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.models.ExamSpeakingTask
-import com.zoonk.api.models.LanguageCheckpointCallPreparing
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationIntro
 import com.zoonk.api.models.LanguageConversationIntroObjectivesInner
@@ -102,7 +99,9 @@ internal fun CallFrame(
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     barUnderAside: Boolean = false,
     lonePage: Boolean = false,
+    showCloseButton: Boolean = true,
     centered: Boolean = false,
+    wideActions: Boolean = false,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
@@ -111,10 +110,9 @@ internal fun CallFrame(
         bottomBar?.let { bar ->
             {
                 CompositionLocalProvider(LocalWideBar provides wide) {
-                    Box(
-                        Modifier.fillMaxWidth(),
-                        Alignment.Center,
-                    ) { Box(Modifier.widthIn(max = CALL_BAR_WIDTH).fillMaxWidth(), Alignment.CenterEnd) { bar() } }
+                    Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) {
+                        if (wideActions) bar() else Box(Modifier.widthIn(max = CALL_BAR_WIDTH), Alignment.CenterEnd) { bar() }
+                    }
                 }
             }
         }
@@ -126,6 +124,7 @@ internal fun CallFrame(
 
         TaskScaffold(
             onClose = onClose,
+            showCloseButton = showCloseButton,
             modifier = modifier,
             title = title,
             actions = { TaskBlockMenu(blockSkip) },
@@ -188,10 +187,6 @@ internal fun conversationTitle(intro: LanguageConversationIntro): String =
     )
 
 @Composable
-internal fun checkpointCallTitle(challenge: LanguageCheckpointCallPreparing.Challenge): String =
-    callTitle(exam = null, examTask = null, checkpoint = true, weekly = challenge == LanguageCheckpointCallPreparing.Challenge.WEEKLY)
-
-@Composable
 private fun callTitle(
     exam: SpeakingMockExam?,
     examTask: ExamSpeakingTask?,
@@ -225,18 +220,14 @@ internal fun CharacterRow(
     name: String,
     detail: String,
     modifier: Modifier = Modifier,
+    leading: @Composable () -> Unit = { CharacterAvatar(name) },
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        CharacterAvatar(name)
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(name) }
-                append(FACT_SEPARATOR)
-                append(detail)
-            },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        leading()
+        Column {
+            Text(name, style = MaterialTheme.typography.titleMedium)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 

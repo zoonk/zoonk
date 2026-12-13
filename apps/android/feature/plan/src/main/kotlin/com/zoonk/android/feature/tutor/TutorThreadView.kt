@@ -52,7 +52,6 @@ import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.feature.catalog.toUuidOrNull
-import com.zoonk.android.feature.conversation.CallStarter
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.memory.MemoryUndo
 import com.zoonk.android.feature.memory.MemoryUpdated
@@ -88,7 +87,6 @@ class TutorRoutes(
     val signIn: () -> Unit,
     val subscribe: () -> Unit,
     val open: (AppRoute) -> Unit,
-    val startCall: CallStarter,
 )
 
 @Composable

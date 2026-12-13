@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -13,9 +14,11 @@ import {
   examTaskCallFixture,
   speakingSittingFixture,
 } from "../../exams/mocks/_test-utils/speaking-sitting";
+import { getSpeakingPaper } from "../exam-speaking/get-speaking-paper";
 import { getSpeakingSection } from "../exam-speaking/get-speaking-section";
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { getLanguageConversation } from "./get-language-conversation";
+import { listCalls } from "./list-calls";
 
 /** A sitting whose DELE B2 paper is graded whole, so its estimate adds up once shown. */
 async function sittingTask() {
@@ -59,7 +62,31 @@ function replayCompletion(conversationId: string) {
 
 describe("a running mock's speaking task", () => {
   it("withholds its grades on every read until the sitting ends, then shows them", async () => {
-    const { call, mock, sectionId } = await sittingTask();
+    const { call, mock, sectionId, user } = await sittingTask();
+    const { goal } = await languageGoalFixture({ userId: user.id });
+
+    await prisma.goal.update({
+      data: { details: { examName: "DELE" }, targetLanguage: "es", title: "DELE B2" },
+      where: { id: goal.id },
+    });
+
+    await prisma.languageConversation.update({
+      data: { goalId: goal.id, startedAt: new Date() },
+      where: { id: call.id },
+    });
+
+    const readLastTry = async () => {
+      const result = await getSpeakingPaper({ goalId: goal.id });
+
+      if (result.status !== "ready" || !result.paper) {
+        throw new Error("Missing paper");
+      }
+
+      return result.paper.tasks.find((task) => task.key === "t1")?.lastTry;
+    };
+
+    await expect(readLastTry()).resolves.toBeNull();
+    await expect(listCalls({ goalId: goal.id })).resolves.toMatchObject({ history: { items: [] } });
 
     await expect(readCall(call.id)).resolves.toMatchObject({
       result: { feedback: null },
@@ -87,6 +114,12 @@ describe("a running mock's speaking task", () => {
     await prisma.mockExam.update({
       data: { finishedAt: new Date(), status: "finished" },
       where: { id: mock.id },
+    });
+
+    await expect(readLastTry()).resolves.toMatchObject({ conversationId: call.id });
+
+    await expect(listCalls({ goalId: goal.id })).resolves.toMatchObject({
+      history: { items: [{ conversationId: call.id, rated: expect.any(Number) }] },
     });
 
     await expect(readCall(call.id)).resolves.toMatchObject({

@@ -240,7 +240,8 @@ private fun TodayRead(
                                 app.mocks,
                                 read.today.goal.id,
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
-                                isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
+                                speaking = summary.value?.places?.speaking == true,
+                                callSecondsLeft = summary.value?.places?.callSecondsLeft,
                                 lessons = summary.value?.places?.lessons == true,
                                 mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
@@ -511,7 +512,7 @@ internal fun GoalAtRestPage(
                 mocks,
                 goal.id,
                 isExam = false,
-                isLanguage = false,
+                speaking = false,
                 lessons = lessons,
                 navigate = navigate,
             )

@@ -60,15 +60,18 @@ function Stars({
       aria-label={t("{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}", {
         stars: result.stars,
       })}
-      className="flex items-start justify-center gap-6 sm:gap-10"
+      className="grid w-full max-w-sm grid-cols-3 items-start gap-2 sm:gap-6"
       data-slot="call-stars"
     >
       {stars.map((star) => (
-        <li className="flex w-24 flex-col items-center gap-3 text-center" key={star.label}>
+        <li
+          className="flex min-w-0 flex-col items-center gap-3 text-center wrap-anywhere"
+          key={star.label}
+        >
           <StarIcon
             aria-hidden="true"
             className={cn(
-              "size-14 stroke-[1.5]",
+              "size-14 max-w-full stroke-[1.5]",
               star.earned
                 ? cn("fill-success text-success", celebrate && "animate-settle")
                 : "fill-muted text-muted-foreground/30",

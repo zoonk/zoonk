@@ -23,24 +23,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
-import com.zoonk.android.feature.audio.ListenButton
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechStatusIcon
 import com.zoonk.android.feature.audio.SpokenText
@@ -49,25 +42,19 @@ import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BrainPowerCount
-import com.zoonk.android.ui.components.DiffKind
-import com.zoonk.android.ui.components.DiffLine
-import com.zoonk.android.ui.components.DiffLines
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkMotion
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LanguageCallFeedback
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationResult
 import com.zoonk.api.models.LanguageConversationResultFeedback
-import kotlin.math.ceil
 
 /**
  * Main's call result, a step at a time: the stars it earned under the call's title, what went well, what to improve (one
@@ -84,6 +71,7 @@ internal fun ConversationResult(
     onClose: () -> Unit,
     onSubscribe: () -> Unit,
     ask: (@Composable () -> Unit)?,
+    actions: ResultActions,
     page: StoryOpening? = null,
 ) {
     val feedback = (result.feedback as? LanguageConversationResultFeedback.LanguageCallFeedbackValue)?.value
@@ -104,7 +92,17 @@ internal fun ConversationResult(
             if (result.brainPower > 0) add(ResultStep(null, centered = true) { EarnedStep(result.brainPower) })
         }
 
-    ResultSteps(steps, page, onClose, wayOn = stringResource(R.string.steps_continue), onWayOn = onContinue, ask = ask)
+    ResultSteps(
+        steps,
+        page,
+        onClose,
+        wayOn = stringResource(R.string.steps_continue),
+        onWayOn = onContinue,
+        ask = ask,
+        retry = actions.tryAgain,
+        yourCalls = actions.yourCalls,
+        retryLabel = R.string.conversation_call_again,
+    )
 }
 
 /** Main's `StarsStep`: the three stars a call can earn, each under what earns it, and the call's title or a boss's verdict. */
@@ -204,7 +202,7 @@ private fun Stars(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Star(has)
-                Text(
+                WholeWordsText(
                     label,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -229,18 +227,26 @@ private fun Star(earned: Boolean) {
             scaleX = scale.value
             scaleY = scale.value
         }
+    CallStar(earned, size)
+}
+
+@Composable
+internal fun CallStar(
+    earned: Boolean,
+    modifier: Modifier,
+) {
     Box {
         Icon(
             painterResource(R.drawable.ic_star_filled),
             contentDescription = null,
-            modifier = size,
+            modifier = modifier,
             tint = if (earned) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant,
         )
         if (!earned) {
             Icon(
                 painterResource(R.drawable.ic_star_outline),
                 contentDescription = null,
-                modifier = size,
+                modifier = modifier,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = UNEARNED_OUTLINE_ALPHA),
             )
         }
@@ -301,24 +307,25 @@ private fun ImproveStep(
     StepTitle(stringResource(R.string.conversation_to_improve))
     feedback?.improve?.let { improve ->
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DiffLines(
-                lines =
-                    listOf(
-                        DiffLine(DiffKind.Removed, inLanguage(improve.said, language)),
-                        DiffLine(DiffKind.Added, inLanguage(improve.better, language)),
-                    ),
-                added = stringResource(R.string.conversation_better),
-                removed = stringResource(R.string.conversation_you_said_label),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                Text(
-                    improve.why,
-                    Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                SpeakButton(speech, language, improve.better, personal = true)
+            androidx.compose.material3.OutlinedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(stringResource(R.string.conversation_you_said_label), style = MaterialTheme.typography.labelMedium)
+                    Text(inLanguage(improve.said, language), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider()
+                Row(
+                    Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.conversation_better), style = MaterialTheme.typography.labelMedium)
+                        Text(inLanguage(improve.better, language), style = MaterialTheme.typography.titleMedium)
+                    }
+                    SpeakButton(speech, language, improve.better, personal = true)
+                }
             }
+            Text(improve.why, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
     }
     if (missed.isNotEmpty()) {
@@ -359,7 +366,7 @@ private fun ImproveStep(
 }
 
 @Composable
-private fun SpeakButton(
+internal fun SpeakButton(
     speech: SpeechPlayer,
     language: String,
     text: String,

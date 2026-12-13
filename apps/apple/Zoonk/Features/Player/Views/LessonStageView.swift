@@ -202,7 +202,7 @@ struct LessonStageView: View {
               }
 
               VStack(alignment: .leading, spacing: 20) {
-                if spread == nil {
+                if spread == nil, !(step.showsOwnResult && state.currentResult != nil) {
                   LessonIdeaHeader(step: step, map: map)
                   LessonStepView(step: step, state: state, store: store, part: .screen)
                 }
@@ -248,6 +248,9 @@ struct LessonStageView: View {
               {
                 announce(shown, step: step)
               }
+            }
+            .onChange(of: step.showsOwnResult && state.currentResult != nil) {
+              if $1 { scroll.scrollTo(Self.turnId, anchor: .top) }
             }
             // A worked example's newest step is its last. A challenge's turn is its newest
             // decision, which main scrolls into view as little as it can.

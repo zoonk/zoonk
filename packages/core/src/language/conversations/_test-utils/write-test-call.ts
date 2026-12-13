@@ -12,7 +12,11 @@ import {
 } from "../../exam-speaking/write-exam-speaking";
 import { type CallWriting } from "../call-writing-contract";
 import { type LanguageConversationStartInput } from "../conversation-contract";
-import { prepareSpeakingMock, writeUnitScenario } from "../prepare-language-calls";
+import {
+  prepareSpeakingMock,
+  writePersonalScenario,
+  writeUnitScenario,
+} from "../prepare-language-calls";
 import { startLanguageConversation } from "../start-language-conversation";
 
 type LearnerGoal = { goalId: string; userId: string };
@@ -80,6 +84,8 @@ export async function writeTestCall(writing: CallWriting): Promise<void> {
       return prepareSpeakingMock(writing);
     case "speakingPaper":
       return writePaper(writing);
+    case "personal":
+      return writePersonalScenario(writing);
     case "unitScenario":
       return writeUnitScenario(writing);
     default:

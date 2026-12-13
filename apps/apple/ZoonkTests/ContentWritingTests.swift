@@ -22,74 +22,23 @@ final class ContentWritingTests: XCTestCase {
     XCTAssertEqual(intro.weeklyActivity, .conversation)
   }
 
-  func testACallNotWrittenYetStartsOnceTheRunWritingItEnds() async throws {
+  func testFinishingPreparationDoesNotCreateOrConnectACall() async throws {
     let transport = ContentWritingTransport(
-      starts: [.writing("run-1"), .created("call-1")],
+      run: "run-1",
       events: [
         "run-1": #"data: {"entityId":"run-2","status":"started","step":"joinRunningCall"}"#,
         "run-2": #"data: {"status":"completed","step":"callReady"}"#,
       ])
-    var waits = 0
-
-    let started = try await LiveCallAPI(clients: clients(transport)).startOnceWritten(
-      Self.checkpoint, token: "learner-token"
-    ) {
-      waits += 1
-    }
-
-    guard case .done("call-1") = started else {
-      return XCTFail("the call opens once it's written")
-    }
-
-    XCTAssertEqual(waits, 1)
+    let ready = try await LiveCallAPI(clients: clients(transport)).prepare(
+      Self.checkpoint, token: "learner-token")
+    guard case .done = ready else { return XCTFail("the preview is ready to read") }
     let requests = await transport.requests
     XCTAssertEqual(
-      requests,
-      [
-        "startLanguageConversation", "streamGenerationEvents run-1",
-        "streamGenerationEvents run-2", "startLanguageConversation",
-      ])
-  }
-
-  func testACallStillUnwrittenAfterItsRunFailsInsteadOfWaitingAgain() async throws {
-    let transport = ContentWritingTransport(
-      starts: [.writing("run-1"), .writing("run-2")],
-      events: ["run-1": #"data: {"status":"completed","step":"callReady"}"#])
-
-    do {
-      _ = try await LiveCallAPI(clients: clients(transport)).startOnceWritten(
-        Self.checkpoint, token: "learner-token"
-      ) {}
-      XCTFail("a second run right after the first would only loop")
-    } catch {
-      XCTAssertEqual(error as? APIError, .unavailable)
-    }
-
-    let starts = await transport.requests.filter { $0 == "startLanguageConversation" }
-    XCTAssertEqual(starts.count, 2)
-  }
-
-  func testARunThatFailsFailsTheStartWithoutSendingItAgain() async throws {
-    let transport = ContentWritingTransport(
-      starts: [.writing("run-1")],
-      events: ["run-1": #"data: {"status":"error","step":"writeCall"}"#])
-
-    do {
-      _ = try await LiveCallAPI(clients: clients(transport)).startOnceWritten(
-        Self.checkpoint, token: "learner-token"
-      ) {}
-      XCTFail("a failed run fails the start")
-    } catch {
-      XCTAssertTrue(error is GenerationStopped)
-    }
-
-    let starts = await transport.requests.filter { $0 == "startLanguageConversation" }
-    XCTAssertEqual(starts.count, 1)
+      requests, ["prepareCall", "streamGenerationEvents run-1", "streamGenerationEvents run-2"])
   }
 
   func testASetupLessonIsChosenAgainOnceItsRunEnds() async throws {
     let transport = ContentWritingTransport(
-      starts: [],
       events: [
         "run-1": #"data: {"status":"started","step":"writeSetupLessons"}"# + "\n\n"
           + #"data: {"status":"completed","step":"setupLessonsReady"}"#
@@ -105,9 +54,7 @@ final class ContentWritingTests: XCTestCase {
     XCTAssertTrue(answers.isEmpty)
   }
 
-  private static let checkpoint = Components.Schemas.LanguageConversationStartInput
-    .LanguageConversationStartInputCheckpoint(
-      .init(blockId: "block-1", kind: .checkpoint))
+  private static let checkpoint = CallSource.checkpoint(blockId: "block-1").preparation
 
   private func clients(_ transport: ContentWritingTransport) throws -> APIClientFactory {
     APIClientFactory(
@@ -115,18 +62,13 @@ final class ContentWritingTests: XCTestCase {
   }
 }
 
-private enum CallStartAnswer: Sendable {
-  case writing(String)
-  case created(String)
-}
-
 private actor ContentWritingTransport: ClientTransport {
-  private var starts: [CallStartAnswer]
+  private let run: String?
   private let events: [String: String]
   private(set) var requests: [String] = []
 
-  init(starts: [CallStartAnswer], events: [String: String]) {
-    self.starts = starts
+  init(run: String? = nil, events: [String: String]) {
+    self.run = run
     self.events = events
   }
 
@@ -139,23 +81,16 @@ private actor ContentWritingTransport: ClientTransport {
     var headerFields = HTTPFields()
 
     switch operationID {
-    case "startLanguageConversation":
+    case "prepareCall":
       requests.append(operationID)
       headerFields[.contentType] = "application/json"
 
-      switch starts.removeFirst() {
-      case .writing(let run):
-        headerFields[HTTPField.Name("Location")!] = "/v1/generations/\(run)"
-        return (
-          HTTPResponse(status: .accepted, headerFields: headerFields),
-          HTTPBody(#"{"generationId":"\#(run)","status":"generating"}"#)
-        )
-      case .created(let id):
-        return (
-          HTTPResponse(status: .created, headerFields: headerFields),
-          HTTPBody(#"{"conversationId":"\#(id)"}"#)
-        )
-      }
+      let run = try XCTUnwrap(run)
+      headerFields[HTTPField.Name("Location")!] = "/v1/generations/\(run)"
+      return (
+        HTTPResponse(status: .accepted, headerFields: headerFields),
+        HTTPBody(#"{"generationId":"\#(run)","status":"generating"}"#)
+      )
     case "streamGenerationEvents":
       let run = request.path?.split(separator: "/").dropLast().last.map(String.init) ?? ""
       requests.append("\(operationID) \(run)")

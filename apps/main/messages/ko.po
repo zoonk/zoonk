@@ -277,6 +277,7 @@ msgstr "내 시험"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "말하기"
@@ -654,11 +655,6 @@ msgstr "내 계획 만들기"
 msgctxt "wRaHK-"
 msgid "Your plan at a glance"
 msgstr "내 계획 한눈에 보기"
-
-#: src/app/[lang]/(app)/(learn)/speaking/page.tsx
-msgctxt "LdUCtG"
-msgid "Speaking practice"
-msgstr "말하기 연습"
 
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "wxCaBV"
@@ -2008,16 +2004,17 @@ msgctxt "4566_7"
 msgid "A certificate issued by Zoonk. Anyone with its link can check it."
 msgstr "Zoonk에서 발급한 인증서예요. 링크가 있으면 누구나 확인할 수 있어요."
 
+#: src/app/[lang]/call/page.tsx
+#: src/app/[lang]/conversation/[conversationId]/page.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "대화"
+
 #: src/app/[lang]/challenge/[planItemId]/page.tsx
 #: src/app/[lang]/checkpoint/[blockId]/page.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "챌린지"
-
-#: src/app/[lang]/conversation/[conversationId]/page.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "대화"
 
 #. The title of a page showing an example certificate, read by screen readers.
 #: src/app/[lang]/demo/[screen]/page.tsx
