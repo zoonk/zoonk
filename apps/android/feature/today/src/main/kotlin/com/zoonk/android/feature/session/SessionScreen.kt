@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -196,7 +197,7 @@ private fun NextStop(
             val stop = named ?: next?.next
             // Only the set we opened on can predate Search. A skip's answer already says what follows.
             val source = if (day == null) app.goalStops.next[goalId] else app.today.today
-            val opening = remember(route, source) { source.revision }
+            val opening = rememberSaveable(route, source) { source.revision }
             if (source.revision == opening && named == null && (route.stopKey != null || stop == null)) {
                 val fresh by source.freshState.collectAsStateWithLifecycle()
                 when (fresh) {
