@@ -176,6 +176,7 @@
   "conversation_type_instead": "4da8f96d26f710ccc5acfa2065379c17630c2be72d910befed44bd822349e129",
   "conversation_type_reply": "75b832644e2c568f11a3ad319021974d703b1aa3fff6629551e851482727f5bc",
   "conversation_type_reply_hint": "bd0c2ba0102ab4573c33cfa9554a599881b99a5666c0ec00af0f25d42d25208e",
+  "conversation_typed_fluency": "47d308bc77faca4da245c6b3a63abeca3d2a947604760ae7488e045a3fed5b57",
   "conversation_typed_note": "6443b6d88db982ae092238f8b5364ae9c3c1333dd6cfbd17b79be23e81ccb236",
   "conversation_unit_challenge": "93c3a1e7e11733658f5a804caea52cb8fc35a1d7bd26445e39404b5a5d259942",
   "conversation_weekly": "bdcde826dbd684cae2973795b24beac2804d74170de3611b236737d6e9046b36",
@@ -383,6 +384,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">Perto do nível %1$s</string>
     <string name="conversation_below_level">Abaixo de %1$s</string>
     <string name="conversation_level_line">Nessas escalas, %1$s corresponde ao nível %2$s.</string>
+    <string name="conversation_typed_fluency">Como você digitou todas as respostas, sua fluência ficou sem pontuação.</string>
     <string name="conversation_typed_note">Como você digitou todas as respostas, a gente não avaliou sua pronúncia.</string>
     <string name="conversation_brief_note">Como suas respostas foram curtas, essa é só uma estimativa aproximada, não uma pontuação oficial.</string>
     <string name="conversation_not_rated">Não avaliado</string>

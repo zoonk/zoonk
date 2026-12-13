@@ -157,12 +157,12 @@ function branchProblems(occurrences: Occurrence[]): Problem[] {
 }
 
 const LEARNER_READY =
-  /\b(?:you(?:['’]re| are) ready|are you ready|ready when you are|to be ready)\b/iu;
+  /\b(?:you(?:['’]re| are) ready|are you ready|^ready to continue|ready when you are|to be ready)\b/iu;
 
 const GENDERED_READY = {
   it: /\b(?:sei|sarai|sia) (?:pront|preparat)[oa]\b/iu,
   pl: /(?:^|\s)(?:jesteś|będziesz) (?:gotow|przygotowan)[ya]\b/iu,
-  pt: /\b(?:quando (?:você )?estiver|você (?:estiver|está|estar|ficar)) (?:pront|preparad)[oae]\b/iu,
+  pt: /\b(?:^(?:pront|preparad)[oae] para continuar|(?:quando (?:você )?estiver|você (?:estiver|está|estar|ficar)) (?:pront|preparad)[oae])\b/iu,
 };
 
 function readinessProblems(copy: Occurrence): Problem[] {

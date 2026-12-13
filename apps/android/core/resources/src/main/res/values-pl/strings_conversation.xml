@@ -176,6 +176,7 @@
   "conversation_type_instead": "3bac0baaab15a2021ab5ed9b4bd988edc124b206ad39fafd2aba5f752ff01fbb",
   "conversation_type_reply": "d617957cc190baf90b348d82cef00ecbb771f658324a1e1c8482f1ebf1ad9d2e",
   "conversation_type_reply_hint": "7dc0c58d35d1ed1bdd333953fc20afdc01d20b13e89399496ae60617067bd41f",
+  "conversation_typed_fluency": "db9941a29e8bb3dd1ab5fbabd769aa04c2ec5a5f4ec16d1c0022e7cbcbce3195",
   "conversation_typed_note": "29c5eeb5c58da25e126ab8482e13a44f555f9efa57f975c152cd9f26879f8591",
   "conversation_unit_challenge": "1434102458935ea38f486c7ab52ff7c113cf6dc9cf449ad03d811165211d8efe",
   "conversation_weekly": "44b49876efdf9330feb2cb4f14b194ebfcea59fc59a17b7cd2f325abed0880c1",
@@ -385,6 +386,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">Blisko poziomu %1$s</string>
     <string name="conversation_below_level">Poniżej poziomu %1$s</string>
     <string name="conversation_level_line">W tych skalach wynik %1$s odpowiada poziomowi %2$s.</string>
+    <string name="conversation_typed_fluency">Wszystkie twoje odpowiedzi były pisemne, więc nie oceniliśmy płynności wypowiedzi.</string>
     <string name="conversation_typed_note">Wszystkie twoje odpowiedzi były pisemne, więc nie ocenialiśmy wymowy.</string>
     <string name="conversation_brief_note">Twoje odpowiedzi były krótkie, więc to tylko przybliżony wynik, a nie oficjalny wynik egzaminu.</string>
     <string name="conversation_not_rated">Nie oceniono</string>

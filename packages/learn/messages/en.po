@@ -6410,6 +6410,11 @@ msgid "Near {level}"
 msgstr "Near {level}"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
+msgctxt "AffVcL"
+msgid "You typed all your answers, so we didn't score fluency."
+msgstr "You typed all your answers, so we didn't score fluency."
+
+#: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "ACclLH"
 msgid "Your answers were short, so this is a rough estimate, not an official score."
 msgstr "Your answers were short, so this is a rough estimate, not an official score."
@@ -8782,9 +8787,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "Not every task was done, so there's no estimate for this paper."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "3RHkC6"
-msgid "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate."
-msgstr "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate."
+msgctxt "ozT6bn"
+msgid "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate."
+msgstr "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"

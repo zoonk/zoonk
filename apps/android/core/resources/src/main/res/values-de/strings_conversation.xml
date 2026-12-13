@@ -176,6 +176,7 @@
   "conversation_type_instead": "b57cd3eeb677842c6676ec09d4b1c0ddab2db9b0db458f9550d6b3752656041a",
   "conversation_type_reply": "30c893b421a0cc1c259138784c8c279b3f3bcda4d4d0b0e1a416ad48488c6d0a",
   "conversation_type_reply_hint": "02d94fd4b847789566fb2fa411d77972946713c5f492970a43dbfe0a6cff0e4e",
+  "conversation_typed_fluency": "00ef12349a783fb89541a07577a095aa288b16cf0c3f859dad104177e2d8a0f8",
   "conversation_typed_note": "cc3adf634b1a6d7726615929934e68cb866777a06c8bae31d0dcb7a8e865f79b",
   "conversation_unit_challenge": "973920df818016fd91061c79943a7a9904b2c2bdb50bc211f87318ceab03579e",
   "conversation_weekly": "79b82ca78c3e72e7798d57b55f80969145661826e13b96e9d07fc74dee558617",
@@ -381,6 +382,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">Nahe %1$s</string>
     <string name="conversation_below_level">Unter %1$s</string>
     <string name="conversation_level_line">Auf diesen Skalen entspricht %1$s dem Level %2$s.</string>
+    <string name="conversation_typed_fluency">Du hast alle deine Antworten getippt. Deshalb haben wir deinen Redefluss nicht bewertet.</string>
     <string name="conversation_typed_note">Du hast alle Antworten getippt. Deshalb haben wir deine Aussprache nicht bewertet.</string>
     <string name="conversation_brief_note">Deine Antworten waren kurz. Deshalb ist das nur eine grobe Schätzung und kein offizieller Score.</string>
     <string name="conversation_not_rated">Nicht bewertet</string>

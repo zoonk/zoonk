@@ -47,7 +47,7 @@ export function CriteriaDetails({
 
   return (
     <DetailsDrawer label={t("See every criterion")} title={t("By criterion")} trigger="secondary">
-      {levelLine && <p className="text-muted-foreground text-sm">{levelLine}</p>}
+      {levelLine && <p className="text-muted-foreground mb-4 text-sm">{levelLine}</p>}
       <ul className="flex flex-col gap-4">
         {graded.map(({ criterion, grade }) => (
           <li className="flex flex-col gap-1 text-sm" key={criterion.key}>

@@ -6410,6 +6410,11 @@ msgid "Near {level}"
 msgstr "{level}에 가까움"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
+msgctxt "AffVcL"
+msgid "You typed all your answers, so we didn't score fluency."
+msgstr "모든 답변을 글로 입력해서 유창성은 평가하지 않았어요."
+
+#: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "ACclLH"
 msgid "Your answers were short, so this is a rough estimate, not an official score."
 msgstr "답변이 짧아서 점수를 대략적으로만 추정했어요. 공식 점수는 아니에요."
@@ -8782,9 +8787,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "끝내지 않은 과제가 있어서 이 파트의 예상 점수가 없어요."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "3RHkC6"
-msgid "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate."
-msgstr "글로 입력한 답변만으로는 발음을 평가할 수 없었어요. 예상 점수를 확인하려면 모든 과제에서 말로 답해 주세요."
+msgctxt "ozT6bn"
+msgid "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate."
+msgstr "글로 입력한 답변으로는 발음이나 유창성을 평가할 수 없었어요. 예상 점수를 받으려면 모든 과제에서 말로 답해 주세요."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"

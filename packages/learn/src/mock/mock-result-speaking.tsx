@@ -68,7 +68,7 @@ function useNoEstimateReason({ done, estimate }: { done: boolean; estimate: Esti
 
   if (estimate.typed) {
     return t(
-      "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate.",
+      "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate.",
     );
   }
 

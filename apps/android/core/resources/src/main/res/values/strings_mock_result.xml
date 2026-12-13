@@ -166,7 +166,7 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Estimated score, from 0 to %1$s</string>
     <string name="mock_result_not_every_task">Not every task was done, so there\'s no estimate for this paper.</string>
-    <string name="mock_result_typed_no_estimate">We couldn\'t score pronunciation from typed answers. Speak in every task to get an estimate.</string>
+    <string name="mock_result_typed_no_estimate">We couldn\'t score pronunciation or fluency from typed answers. Speak in every task to get an estimate.</string>
     <string name="mock_result_task_not_graded">A task couldn\'t be graded, so the speaking part has no estimate.</string>
     <string name="mock_result_typed_estimate">We didn\'t score pronunciation for tasks you answered only by typing.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->

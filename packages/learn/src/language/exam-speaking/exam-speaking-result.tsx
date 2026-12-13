@@ -110,6 +110,10 @@ function CriteriaStep({
   const activity = useTaskActivity();
   const space = useSentenceSpace();
 
+  const typedNote = examTask.criteria.some((item) => item.voiceOnly && item.key === "fluency")
+    ? t("You typed all your answers, so we didn't score fluency.")
+    : t("You typed all your answers, so we didn't score pronunciation.");
+
   const note = feedback.brief
     ? t("Your answers were short, so this is a rough estimate, not an official score.")
     : t("An estimate, not an official score.");
@@ -119,17 +123,11 @@ function CriteriaStep({
       <StepHeader>
         <Eyebrow>{title(examTask)}</Eyebrow>
         <StepTitle>{activity(examTask.task)}</StepTitle>
-        <StepDetail>
-          {feedback.heard
-            ? note
-            : [t("You typed all your answers, so we didn't score pronunciation."), note].join(
-                space,
-              )}
-        </StepDetail>
+        <StepDetail>{feedback.heard ? note : [typedNote, note].join(space)}</StepDetail>
       </StepHeader>
       <ResultRows>
         {listCriteria({ examTask, feedback }).map((item) => (
-          <ResultRow className="items-start" key={item.criterion.key}>
+          <ResultRow key={item.criterion.key}>
             <CriterionName criterion={item.criterion} language={conversation.targetLanguage} />
             {isGraded(item) ? (
               <CriterionEstimate graded={item} level={examTask.level} />

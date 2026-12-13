@@ -6410,6 +6410,11 @@ msgid "Near {level}"
 msgstr "{level} seviyesine yakın"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
+msgctxt "AffVcL"
+msgid "You typed all your answers, so we didn't score fluency."
+msgstr "Tüm cevaplarını yazdığın için akıcılığını puanlamadık."
+
+#: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "ACclLH"
 msgid "Your answers were short, so this is a rough estimate, not an official score."
 msgstr "Cevapların kısa olduğu için bu yalnızca kaba bir tahmin. Resmî bir puan değil."
@@ -8782,9 +8787,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "Tüm bölümler tamamlanmadığı için bu oturumun puan tahmini yok."
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "3RHkC6"
-msgid "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate."
-msgstr "Yazılı cevaplarına bakarak telaffuzunu puanlayamadık. Puan tahmini almak için her bölümde sesli cevap ver."
+msgctxt "ozT6bn"
+msgid "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate."
+msgstr "Yazılı cevaplarına bakarak telaffuzunu ve akıcılığını puanlayamadık. Tahmini puan almak için her bölümde konuş."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"

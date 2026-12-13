@@ -297,7 +297,7 @@ msgstr "De volta: {next}"
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "kHGBEX"
 msgid "Ready to continue: {next}"
-msgstr "Pronto para continuar: {next}"
+msgstr "Tudo pronto para continuar: {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "wdqkFx"

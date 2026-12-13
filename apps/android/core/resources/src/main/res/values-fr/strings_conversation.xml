@@ -176,6 +176,7 @@
   "conversation_type_instead": "819817e927001acc8e003c3a7d05ae2bdac052a21bf0611da625a7e6faeac5a6",
   "conversation_type_reply": "23f11eb77223717cf8a3fc8c1c49c8c1bc75e24b35f422cf873d6552e3704276",
   "conversation_type_reply_hint": "d6d0cf05d534bdd550b0a0db31873cc5dc2818804b7a527879cbb61edede5038",
+  "conversation_typed_fluency": "a25c28caa671af235c6d42c93ae0b15b7654cea935057dfb45a3ce3f54648ee2",
   "conversation_typed_note": "7c521aec831a68c4a65b200ac0382453e9c5113bd8721f898e5aabadaab7249a",
   "conversation_unit_challenge": "b4e814a1c40cae473cba65587634b8c00530f5688a0a8465b24559ec54221b41",
   "conversation_weekly": "7aff812e4abfc5bd2e53774003eb3a5a7dc33c9b7bcdd7b392726703ebacba57",
@@ -383,6 +384,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">Proche du niveau %1$s</string>
     <string name="conversation_below_level">Sous le niveau %1$s</string>
     <string name="conversation_level_line">Sur ces échelles, %1$s correspond au niveau %2$s.</string>
+    <string name="conversation_typed_fluency">Tu as donné toutes tes réponses par écrit, donc on n’a pas évalué ton aisance à l’oral.</string>
     <string name="conversation_typed_note">Tu as tapé toutes tes réponses au clavier, donc on n’a pas évalué ta prononciation.</string>
     <string name="conversation_brief_note">Tes réponses étaient courtes, donc cette estimation reste approximative. Ce n’est pas un score officiel.</string>
     <string name="conversation_not_rated">Non évalué</string>

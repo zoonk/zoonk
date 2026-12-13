@@ -148,7 +148,13 @@ private fun CriteriaStep(
             style = MaterialTheme.typography.headlineMedium,
         )
         val estimate = stringResource(if (feedback.brief) R.string.conversation_brief_note else R.string.conversation_estimate)
-        Note(if (feedback.heard) estimate else joinSentences(stringResource(R.string.conversation_typed_note), estimate))
+        val typedNote =
+            if (task.criteria.any { it.voiceOnly && it.key == "fluency" }) {
+                R.string.conversation_typed_fluency
+            } else {
+                R.string.conversation_typed_note
+            }
+        Note(if (feedback.heard) estimate else joinSentences(stringResource(typedNote), estimate))
     }
     Column {
         task.criteria.forEachIndexed { index, criterion ->
@@ -169,6 +175,7 @@ private fun CriterionRow(
     Row(
         Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             val gloss = criterionGloss(criterion.key, criterion.name)
@@ -189,7 +196,7 @@ private fun CriterionRow(
             )
         } else {
             val standing = grade.standing
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(horizontalAlignment = Alignment.End) {
                 Text(
                     estimateText(grade.estimate),
                     style = MaterialTheme.typography.titleSmall.copy(fontFamily = GeistMono),

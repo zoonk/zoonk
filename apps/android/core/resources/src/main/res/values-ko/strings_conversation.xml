@@ -176,6 +176,7 @@
   "conversation_type_instead": "8d01b22b1074a3447abb14f08079f33d4af9e1480810bf98a9a7955525765b1c",
   "conversation_type_reply": "b0445377a87ea545baf3fb3a45dfcf86590ef425960e1cbcd89d0f89d9d31133",
   "conversation_type_reply_hint": "14033ff56643c73dd3a1203f70f5707848a15dda08de424d69169e23ad4882fb",
+  "conversation_typed_fluency": "d5d15af8aa1a0ba722e9a325c052fc2658df0989a6677af18666ae276f0d010c",
   "conversation_typed_note": "8a6fb86c9a2a0f14338a1d3a75aaf1fb88c286c84fbb5cb23e7e498e65418677",
   "conversation_unit_challenge": "435050210b09e871b5be5f4f24c01c8652b9cbb4519705edd3776f7a4f009332",
   "conversation_weekly": "f17833e61da0de8ba0513a1be2ea92c851c8ee5604c2e8ef17f565ee73a4bebc",
@@ -379,6 +380,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">%1$s에 가까움</string>
     <string name="conversation_below_level">%1$s 미만</string>
     <string name="conversation_level_line">이 척도에서 %1$s에 해당하면 %2$s 수준이에요.</string>
+    <string name="conversation_typed_fluency">모든 답변을 글로 입력해서 유창성은 평가하지 않았어요.</string>
     <string name="conversation_typed_note">모든 답변을 글로 입력해서 발음은 평가하지 않았어요.</string>
     <string name="conversation_brief_note">답변이 짧아서 점수를 대략적으로만 추정했어요. 공식 점수는 아니에요.</string>
     <string name="conversation_not_rated">평가 없음</string>

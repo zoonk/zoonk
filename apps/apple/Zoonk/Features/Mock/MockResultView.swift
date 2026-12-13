@@ -1218,7 +1218,7 @@ private struct MockSpeakingSection: View {
     if paper.estimate.typed {
       return String(
         localized:
-          "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate.",
+          "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate.",
         table: "Mock", comment: "A speaking paper with a typed task")
     }
 

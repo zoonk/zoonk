@@ -137,7 +137,7 @@ private struct ExamCriteriaStep: View {
       ForEach(rows) { row in
         let name = Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
 
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 2) {
             name
               .typeWeight(.medium)
@@ -179,27 +179,28 @@ private struct ExamCriteriaStep: View {
         table: "Voice")
       : String(localized: "An estimate, not an official score.", table: "Voice")
     if feedback.heard { return estimate }
-    return [
-      String(
-        localized: "You typed all your answers, so we didn't score pronunciation.", table: "Voice"),
-      estimate,
-    ].joinedSentences()
+    let typedNote =
+      task.criteria.contains { $0.voiceOnly && $0.key == "fluency" }
+      ? String(localized: "You typed all your answers, so we didn't score fluency.", table: "Voice")
+      : String(
+        localized: "You typed all your answers, so we didn't score pronunciation.", table: "Voice")
+    return [typedNote, estimate].joinedSentences()
   }
 
   private func estimate(_ grade: ExamSpeakingSteps.Grade) -> some View {
     let figure = Text(SpeakingEstimateText.text(grade.estimate))
 
-    return VStack(alignment: .trailing, spacing: 4) {
+    return VStack(alignment: .trailing, spacing: 2) {
       figure
         .typeWeight(.medium)
         .monospacedDigit()
-        .layoutPart(.value, text: figure)
       if let standing = Self.standingText(grade.standing, level: task.level) {
         Text(standing)
           .typeStyle(.meta)
           .foregroundStyle(grade.standing == .at ? Color.successText : .mutedForeground)
       }
     }
+    .layoutPart(.value)
   }
 
   /// Main's `useStandingText`: where an estimate stands against the task's level.

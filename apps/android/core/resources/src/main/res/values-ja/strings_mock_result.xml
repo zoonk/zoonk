@@ -91,7 +91,7 @@
   "mock_result_timing_area": "0b570d2fb35d28e3ae8b2ac34c011d88aa82a522c4ebf05d5a93580c47beb47b",
   "mock_result_to_pass": "75191c5e3dac41cc86a8aadf1ee2e6afd6bd717fb610695b243d0c05a8629f30",
   "mock_result_typed_estimate": "bf302a95af872b894d27dcae4f23cadc4aac90299d24b7d4bd8bd23cd4c61c28",
-  "mock_result_typed_no_estimate": "f2f7e05513acf17074f501ddc71d39fa664cf1dd105770c005febf91fdc48ce8",
+  "mock_result_typed_no_estimate": "4e83c2abf7c791a5a7c4de9fa6f44731e31f088a18b53afb9cddce6da6e383f1",
   "mock_result_unjudged_percent": "709f68d2a75efb1dd149bf87d8bc3109118e33e03e5a53cfd6505cf60c9200e5",
   "mock_result_unjudged_points": "d07132c60e23accf67123d4c3ca76701e81473139dabbda0aea0db40880286bc",
   "mock_result_unjudged_points_decimal": "eb884059a88bda5c715ad1fe4837d888d1223a1015d50e0ab8ca34e0335a0d7a",
@@ -263,7 +263,7 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">推定スコア（0〜%1$s）</string>
     <string name="mock_result_not_every_task">未完了のタスクがあるため、この科目の推定スコアはありません。</string>
-    <string name="mock_result_typed_no_estimate">文字で入力した回答からは、発音を採点できませんでした。推定スコアを知るには、すべてのタスクで声に出して答えてください。</string>
+    <string name="mock_result_typed_no_estimate">文字で入力した回答では、発音や流暢さを採点できませんでした。推定スコアを出すには、すべてのタスクで声に出して答えてください。</string>
     <string name="mock_result_task_not_graded">採点できなかったタスクがあるため、スピーキングの推定スコアはありません。</string>
     <string name="mock_result_typed_estimate">文字入力だけで答えたタスクでは、発音は採点していません。</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->

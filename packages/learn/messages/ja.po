@@ -6410,6 +6410,11 @@ msgid "Near {level}"
 msgstr "{level}に近い"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
+msgctxt "AffVcL"
+msgid "You typed all your answers, so we didn't score fluency."
+msgstr "すべての回答を文字で入力したため、流暢さは採点しませんでした。"
+
+#: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "ACclLH"
 msgid "Your answers were short, so this is a rough estimate, not an official score."
 msgstr "回答が短かったため、推定スコアはおおよその目安です。公式スコアではありません。"
@@ -8782,9 +8787,9 @@ msgid "Not every task was done, so there's no estimate for this paper."
 msgstr "未完了のタスクがあるため、この科目の推定スコアはありません。"
 
 #: src/mock/mock-result-speaking.tsx
-msgctxt "3RHkC6"
-msgid "We couldn't score pronunciation from typed answers. Speak in every task to get an estimate."
-msgstr "文字で入力した回答からは、発音を採点できませんでした。推定スコアを知るには、すべてのタスクで声に出して答えてください。"
+msgctxt "ozT6bn"
+msgid "We couldn't score pronunciation or fluency from typed answers. Speak in every task to get an estimate."
+msgstr "文字で入力した回答では、発音や流暢さを採点できませんでした。推定スコアを出すには、すべてのタスクで声に出して答えてください。"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"

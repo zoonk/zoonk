@@ -176,6 +176,7 @@
   "conversation_type_instead": "8f04dee3e5d6f6505ef0bd305fa26fc6fa1bbee2a770f25aa704f53c382b4941",
   "conversation_type_reply": "95a84fbff16ebc154383b90c594dc0f7312b5cd482d6a6070cd501706ac81c57",
   "conversation_type_reply_hint": "da16e558cef6817551b2a10979ddd8eacdeafbf39a1a7d92b6bb6b92b9fee570",
+  "conversation_typed_fluency": "9fc73e63861ac875c2469e15dd39bd6ed94757b53886f12bbb8da901d325e86c",
   "conversation_typed_note": "1f03b7a74be392c142a4090ec116fda4caf676f346e2f96772df7aa4fb3de920",
   "conversation_unit_challenge": "be2f467de3625bf94a18fdacc7f157cd215504f41eb482dba0fc85dcdf322ea0",
   "conversation_weekly": "834654e755cc822708ac8c2009b9ece393c92e4ef62889e47da0d091cc51d8f7",
@@ -381,6 +382,7 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">%1$s seviyesine yakın</string>
     <string name="conversation_below_level">%1$s seviyesinin altında</string>
     <string name="conversation_level_line">Bu ölçeklerde %1$s puan, %2$s düzeyine karşılık gelir.</string>
+    <string name="conversation_typed_fluency">Tüm cevaplarını yazdığın için akıcılığını puanlamadık.</string>
     <string name="conversation_typed_note">Tüm cevaplarını yazarak verdiğin için telaffuzunu puanlamadık.</string>
     <string name="conversation_brief_note">Cevapların kısa olduğu için bu yalnızca kaba bir tahmin. Resmî bir puan değil.</string>
     <string name="conversation_not_rated">Değerlendirilmedi</string>

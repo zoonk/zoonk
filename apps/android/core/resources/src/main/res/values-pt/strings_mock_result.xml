@@ -91,7 +91,7 @@
   "mock_result_timing_area": "b340cdae6f6ecac91eda7c2096b88ef89d8e2a3a8dbb958f8cf894b0d86145f0",
   "mock_result_to_pass": "6dc3b595b31c3ff3b0da07327fb963c5ab678ea57c54e6d4c7dd5c2d4b839660",
   "mock_result_typed_estimate": "573682176cbeba6b92306e808f4ca9feef1aebfbabbf0b86fc526f4a545d9ae1",
-  "mock_result_typed_no_estimate": "43e23bb3aec195da364fcbfbd29b2aa39c53dedeefc614a549b4d1bf5b59642e",
+  "mock_result_typed_no_estimate": "433c04207816b214635f98101eb1bbe38445969f60419aaca847a6f554b18a0f",
   "mock_result_unjudged_percent": "b6f11bd230bc544870050a696973e16e93ce713069a0a719642236aed4e9173c",
   "mock_result_unjudged_points": "8dec94f99bd544493058de006958a97019ccfda67369b00fb8e62a73c00ff584",
   "mock_result_unjudged_points_decimal": "9216c740762ccf0b47ae619feabc1ac4f7d0b79ed2f9d11314f961f279009e36",
@@ -287,7 +287,7 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Pontuação estimada, de 0 a %1$s</string>
     <string name="mock_result_not_every_task">Nem todas as tarefas foram feitas, então esta parte ficou sem estimativa.</string>
-    <string name="mock_result_typed_no_estimate">Não deu para avaliar sua pronúncia pelas respostas digitadas. Fale em todas as tarefas para receber uma estimativa.</string>
+    <string name="mock_result_typed_no_estimate">Não deu para calcular a pontuação de pronúncia nem a de fluência com as respostas digitadas. Fale em todas as tarefas para receber uma estimativa.</string>
     <string name="mock_result_task_not_graded">Não foi possível avaliar uma tarefa, então a parte de conversação ficou sem estimativa.</string>
     <string name="mock_result_typed_estimate">A gente não avaliou sua pronúncia nas tarefas em que você só digitou as respostas.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->

@@ -14243,6 +14243,64 @@
         }
       }
     },
+    "You typed all your answers, so we didn't score fluency." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast alle deine Antworten getippt. Deshalb haben wir deinen Redefluss nicht bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribiste todas tus respuestas, así que no te dimos un puntaje en fluidez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as donné toutes tes réponses par écrit, donc on n’a pas évalué ton aisance à l’oral."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai scritto tutte le risposte, quindi non abbiamo valutato la fluidità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての回答を文字で入力したため、流暢さは採点しませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 답변을 글로 입력해서 유창성은 평가하지 않았어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie twoje odpowiedzi były pisemne, więc nie oceniliśmy płynności wypowiedzi."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como você digitou todas as respostas, sua fluência ficou sem pontuação."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm cevaplarını yazdığın için akıcılığını puanlamadık."
+          }
+        }
+      }
+    },
     "You typed all your answers, so we didn't score pronunciation." : {
       "localizations" : {
         "de" : {
