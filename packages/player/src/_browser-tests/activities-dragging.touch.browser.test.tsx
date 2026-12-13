@@ -33,6 +33,23 @@ async function flick(swipe: () => Promise<void>) {
 }
 
 describe("dragging activity items with a finger", () => {
+  it.each([
+    { name: "Corner C", template: "geometryBoard", value: "0" },
+    { name: "Split across the width", template: "areaModel", value: "16" },
+  ] as const)(
+    "$template: the handle follows the finger to the last step",
+    async ({ name, template, value }) => {
+      openActivity({ template });
+      const handle = page.getByRole("slider", { name });
+
+      await expect.element(handle).toBeInViewport();
+
+      await swipeFrom(handle, { x: -40 });
+
+      await expect.element(handle).toHaveAttribute("aria-valuenow", value);
+    },
+  );
+
   it("unit circle: the angle where the finger lands is the one checked", async () => {
     openActivity({ template: "unitCircle" });
     const point = page.getByRole("slider", { name: "Point on the circle" });
