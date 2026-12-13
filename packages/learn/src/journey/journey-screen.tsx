@@ -3,6 +3,7 @@
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useState } from "react";
+import { useOpeningDay } from "../_components/comes-back-words";
 import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
@@ -99,7 +100,11 @@ function JourneyBody({
 }) {
   const t = useExtracted();
   const { goal, plan } = usePlanScreen();
-  const examOver = plan.state === null && !plan.keepsStudying && plan.examDate?.over === true;
+  const reachedEnd = useOpeningDay(plan.examDate?.overAt ?? null) === "open";
+
+  const examOver =
+    plan.state === null && !plan.keepsStudying && (plan.examDate?.over === true || reachedEnd);
+
   const canAdjust = hasPlanChoices({ goal, plan });
   const editor = usePlanEditor(openAdjust);
   const goalMenu = useGoalMenu(goalStatus);

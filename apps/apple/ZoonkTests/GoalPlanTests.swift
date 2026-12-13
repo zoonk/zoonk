@@ -43,10 +43,17 @@ final class GoalPlanTests: XCTestCase {
       #"{"date": "2020-01-01", "earlierNotice": false, "estimated": false, "namedMonth": false, "noSitting": null, "noticeDay": null, "over": false}"#
     let after = betweenDays.replacingOccurrences(of: #""over": false"#, with: #""over": true"#)
 
-    XCTAssertFalse(try goalPlanFixture(examDate: betweenDays).isExamOver)
-    XCTAssertTrue(try goalPlanFixture(examDate: after).isExamOver)
-    XCTAssertFalse(try goalPlanFixture(examDate: after, keepsStudying: true).isExamOver)
-    XCTAssertFalse(try goalPlanFixture(examDate: after, state: "finished").isExamOver)
+    let ending = betweenDays.replacingOccurrences(
+      of: #""over": false"#, with: #""over": false, "overAt": 600"#)
+    let plan = try goalPlanFixture(examDate: ending)
+    let midnight = Date(timeIntervalSinceReferenceDate: 600)
+    XCTAssertFalse(plan.isExamOver(at: midnight.addingTimeInterval(-1)))
+    XCTAssertTrue(plan.isExamOver(at: midnight))
+
+    XCTAssertFalse(try goalPlanFixture(examDate: betweenDays).isExamOver(at: .now))
+    XCTAssertTrue(try goalPlanFixture(examDate: after).isExamOver(at: .now))
+    XCTAssertFalse(try goalPlanFixture(examDate: after, keepsStudying: true).isExamOver(at: .now))
+    XCTAssertFalse(try goalPlanFixture(examDate: after, state: "finished").isExamOver(at: .now))
   }
 
   /// A finished plan offers its next level after an exam choice still open; a course complete
