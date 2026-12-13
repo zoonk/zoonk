@@ -3,7 +3,7 @@
 import { type ChapterLessonChange } from "@zoonk/core/plans/chapter-lessons-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
-import { PlusIcon, Undo2Icon } from "lucide-react";
+import { ListPlusIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { ListRow, ListRowContent, ListRowDescription, ListRowTitle } from "./list-group";
@@ -59,7 +59,7 @@ export function LessonPlanAction({
       </ListRowContent>
       <Button
         busy={pending}
-        icon={undo ? <Undo2Icon /> : <PlusIcon />}
+        icon={undo ? <Undo2Icon /> : <ListPlusIcon />}
         onClick={save}
         variant="outline"
         type="button"

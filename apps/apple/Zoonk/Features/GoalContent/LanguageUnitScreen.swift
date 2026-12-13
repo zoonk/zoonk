@@ -399,13 +399,16 @@ struct LanguageUnitContent: View {
       "Practice a conversation", tableName: "Plan", comment: "Section of the unit's practice call")
 
     if conversation.paused {
-      ListRow(
-        title,
-        description: Text(
-          "Calls are paused", tableName: "Plan", comment: "Practice calls are paused for everyone")
-      ) {
+      ListRow(title) {
         KindDot(kind: .conversation)
+      } trailing: {
+        HStack(spacing: 4) {
+          Image(systemName: "pause.fill").accessibilityHidden(true)
+          Text("Paused", tableName: "Plan", comment: "[status] Practice calls are paused.")
+        }
+        .typeStyle(.meta)
       }
+      .keepsChevronColumn()
     } else {
       Button {
         callSetup.isOpen = true
