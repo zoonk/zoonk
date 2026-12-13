@@ -200,7 +200,7 @@ struct PlanFocusSheet: View {
       router.open(.focusTest(goalId: goal.id))
     } label: {
       ListRow(Text(FocusTestCopy.name), descriptionFacts: FocusTestCopy.planLine(focusTest)) {
-        Image(systemName: "scope")
+        RowSymbol("scope")
       }
       .disclosureChevron()
     }

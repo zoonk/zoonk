@@ -50,10 +50,13 @@ struct ZoonkList<Content: View>: View {
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
       ForEach(sections) { section in
+        let spokenOnly = section.header.first?.containerValues.spokenHeadingOnly == true
+        let opensSheet = isInSheet && section.id == sections.first?.id
+
         Section {
           // A plain list pins its header. Keep the title in the scrollable rows, with any
           // actions in the title responding independently of the rest of the row.
-          if !section.header.isEmpty {
+          if !section.header.isEmpty && !spokenOnly {
             VStack(alignment: .leading, spacing: 0) {
               section.header
             }
@@ -61,7 +64,7 @@ struct ZoonkList<Content: View>: View {
             .buttonStyle(.borderless)
             .layoutSectionText()
             .listRowInsets(.horizontal, margin)
-            .listRowInsets(.top, section.id == sections.first?.id ? listSectionGap + 8 : 10)
+            .listRowInsets(.top, opensSheet ? listSectionGap + 8 : 10)
             .listRowInsets(.bottom, 10)
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
@@ -87,6 +90,8 @@ struct ZoonkList<Content: View>: View {
               }
               .rowLabelColumn()
           }
+        } header: {
+          if spokenOnly { section.header }
         } footer: {
           section.footer
         }
@@ -109,6 +114,7 @@ private struct SectionSeparator {
 }
 
 extension ContainerValues {
+  @Entry var spokenHeadingOnly = false
   @Entry fileprivate var sectionSpacing: ListSectionSpacing?
   @Entry fileprivate var sectionMargins: SectionMargins?
   @Entry fileprivate var sectionSeparator: SectionSeparator?

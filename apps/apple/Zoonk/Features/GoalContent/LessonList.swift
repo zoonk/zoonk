@@ -78,6 +78,7 @@ struct LessonListSection: View {
           .accessibilityElement()
           .accessibilityLabel(title(parts.title))
           .accessibilityAddTraits(.isHeader)
+          .containerValue(\.spokenHeadingOnly, true)
       } else {
         SectionTitle(title(parts.title))
       }
