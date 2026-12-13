@@ -323,10 +323,7 @@ private fun ArgumentSlot(
             .padding(start = 14.dp, end = 14.dp, top = if (isFilled) 0.dp else 10.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        BoxWithConstraints(
-            Modifier.fillMaxWidth().heightIn(min = if (isFilled) CLEAR_ROW else LABEL_ROW),
-            contentAlignment = Alignment.CenterStart,
-        ) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
             val labelWidth = if (isFilled) (maxWidth - CLEAR_ROW).coerceAtLeast(0.dp) else maxWidth
             ActivityCanvasHeader(
                 itemVerticalAlignment = Alignment.CenterVertically,
@@ -339,12 +336,22 @@ private fun ArgumentSlot(
                     }
                 },
             ) {
-                Text(
-                    label,
-                    Modifier.widthIn(max = labelWidth),
-                    color = if (isOpen || isFilled) accent else colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                )
+                Box(
+                    Modifier.widthIn(max = labelWidth).heightIn(min = if (isFilled) CLEAR_ROW else LABEL_ROW),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(
+                        label,
+                        color =
+                            when {
+                                result == AnswerResult.Right -> colors.onTertiaryContainer
+                                result == AnswerResult.Wrong -> colors.onErrorContainer
+                                isOpen || isFilled -> accent
+                                else -> colors.onSurfaceVariant
+                            },
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
             }
             if (onClear != null) {
                 val focus = if (clearFocus == null) Modifier else Modifier.focusRequester(clearFocus)

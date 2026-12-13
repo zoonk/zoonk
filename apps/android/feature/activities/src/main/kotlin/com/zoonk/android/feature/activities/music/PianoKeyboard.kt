@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,10 +99,30 @@ fun PianoKeyboard(
             val whiteWidth = if (narrowest * whiteCount <= maxWidth) fitted else max(fitted, narrowest)
             val width = whiteWidth * whiteCount
             val marked = keys.filter { it.midi in openingMarks }.map { it.center(whiteWidth) }
-            val opening = if (marked.isEmpty()) 0.dp else (marked.min() + marked.max()) / 2 - maxWidth / 2
+            val opening =
+                if (marked.isEmpty() || marked.max() + whiteWidth <= maxWidth) 0.dp else (marked.min() + marked.max()) / 2 - maxWidth / 2
             val openingPx = with(LocalDensity.current) { opening.roundToPx().coerceAtLeast(0) }
             // A resize changes every key's width, so an earlier offset no longer shows the same keys.
             val scroll = remember(maxWidth) { ScrollState(openingPx) }
+            if (onPress == null && width > maxWidth) {
+                LaunchedEffect(scroll, marks) {
+                    val missed = keys.filter { marks[it.midi] == NoteMarkKind.Missed }
+                    if (missed.isEmpty()) return@LaunchedEffect
+                    val checked = keys.filter { it.midi in marks }
+                    val reveal =
+                        listOf(checked, missed, missed.take(1)).first { group ->
+                            group.last().center(whiteWidth) - group.first().center(whiteWidth) + whiteWidth <= maxWidth ||
+                                group.size == 1
+                        }
+                    val start = reveal.first().center(whiteWidth) - whiteWidth / 2
+                    val end = reveal.last().center(whiteWidth) + whiteWidth / 2
+                    val left = with(density) { scroll.value.toDp() }
+                    if (start < left || end > left + maxWidth) {
+                        val target = (start + end - maxWidth) / 2
+                        scroll.animateScrollTo(with(density) { target.roundToPx().coerceIn(0, scroll.maxValue) })
+                    }
+                }
+            }
             val board = Modifier.fadingHorizontalScroll(scroll)
             val described =
                 if (onPress == null) {
