@@ -96,6 +96,7 @@
   "catalog_subject_tech": "ddb94d03f7a9e4b8c6d04258fc7af03e18d8b855f9bd49f3de2275a86c75e747",
   "catalog_subtitle": "4e650424ce79fec6c18c9279d139526677ca5c2530636b863cb987f2b025be30",
   "catalog_this_chapter": "d5b40bef141baa0611d2c7a00ae76dbebeec9583d9e22f157fa063d81a49af30",
+  "catalog_this_version_only": "8bb6e1df06931f49a2e9d80b8bee32434bdc5b6158bbf78f0fa3d6d9d3b7d183",
   "catalog_title": "646c3cddebb4767b2bb817e9329ca457db7918016854a0de3aef8c792439eeab",
   "catalog_try_free": "08e7a0e6860f8417cb58094bab033f117975b7e990e386afeb102791fafa464e",
   "catalog_try_lesson": "dc1d3c4302091c11f36def2e26fe67d36987b147a542b90b39f8d5193c55359b",
@@ -253,4 +254,5 @@
     <string name="catalog_release">Feito para %1$s</string>
     <string name="catalog_release_pinned">Continua na versão %1$s</string>
     <string name="catalog_optional_chapter">Capítulo opcional</string>
+    <string name="catalog_this_version_only">Só esta versão</string>
 </resources>

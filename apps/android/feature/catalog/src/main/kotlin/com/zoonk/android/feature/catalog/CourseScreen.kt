@@ -203,7 +203,16 @@ private fun CourseHero(
             }
         }
 
-        CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
+            course.release?.let {
+                Text(
+                    it.label(course.title),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
         Spacer(Modifier.size(20.dp))
 
         if (subject.label != null) {
@@ -216,11 +225,6 @@ private fun CourseHero(
         if (!promise.isNullOrBlank()) {
             Spacer(Modifier.size(16.dp))
             Text(promise, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
-        }
-
-        course.release?.let {
-            Spacer(Modifier.size(8.dp))
-            Text(it.label(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
 
         // Two public courses can share a title: these facts tell them apart.

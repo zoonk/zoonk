@@ -26,6 +26,7 @@ import {
   parseCourseLandingPageContent,
 } from "@zoonk/core/courses/course-landing-page";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
+import { CourseReleaseLabel } from "@zoonk/learn/course/course-release-label";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { EditionNotice } from "./edition-notice";
@@ -212,6 +213,9 @@ export async function LibraryCoursePage({
 
         <CatalogHero
           crumbs={crumbs}
+          detail={
+            outline.release && <CourseReleaseLabel release={outline.release} title={course.title} />
+          }
           id={`course-title-${course.id}`}
           large={course.format !== "exam" && course.title.length <= LARGE_TITLE_LENGTH}
           lead={getCoursePromise(course)}

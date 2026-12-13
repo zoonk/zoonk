@@ -96,6 +96,7 @@
   "catalog_subject_tech": "30d872418c214abe539ac0e689f4166c4ebba1c59231d65c4dd8a2aea601b77c",
   "catalog_subtitle": "54fdbed265cbf02e17d39da3993033f6e2c92c6dbe9bbb2204b3e90af748b3e7",
   "catalog_this_chapter": "37e80e022da325ac00cf5f2e6f6b990c7ccf6e14c58ef4ecb453aada8c1a838f",
+  "catalog_this_version_only": "eec290361a66f706a89a88383b18d3fcd006c9527f2f29d0660db210096661ff",
   "catalog_title": "a0049692f8902383184e93e6ca213508d370c060f8388ae2d335a16e2596f0e8",
   "catalog_try_free": "a334f5241bfb15eb51ab1bcebec14b665465dde2bb15dee3ab7b7e1d024dfea2",
   "catalog_try_lesson": "e3361cabeb7b7bf727d7732f1bcdd35e3fee81a26f07402182ee077bce2deb4f",
@@ -243,4 +244,5 @@
     <string name="catalog_release">%1$s 기준</string>
     <string name="catalog_release_pinned">%1$s 버전으로 고정</string>
     <string name="catalog_optional_chapter">선택 챕터</string>
+    <string name="catalog_this_version_only">이 버전만</string>
 </resources>

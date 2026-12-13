@@ -6,6 +6,7 @@ import { useLayoutEffect, useState } from "react";
 import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
+import { CourseReleaseLabel } from "../course/course-release-label";
 import { type AlphabetLink } from "../language/units/alphabet-row";
 import { PlanExamOverBar } from "../plan/exam-over-actions";
 import {
@@ -157,7 +158,13 @@ function JourneyBody({
         bottomBar={goalStatus && <JourneyBottomBar examOver={examOver} goalStatus={goalStatus} />}
       >
         <Page data-slot="journey">
-          <PlanHeader>
+          <PlanHeader
+            subtitle={plan.productCourses?.map(({ courseId, release }) => (
+              <span key={courseId}>
+                <CourseReleaseLabel release={release} title={goal.displayName} />
+              </span>
+            ))}
+          >
             {canAdjust && <AdjustPlanButton onAdjust={() => editor.open()} />}
             <JourneyMenu courseHref={courseHref} examHref={links.exam} goal={goalMenu} />
           </PlanHeader>

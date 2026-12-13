@@ -3413,6 +3413,11 @@ msgid "Search countries"
 msgstr "Szukaj kraju"
 
 #: src/course/course-release-label.tsx
+msgctxt "rczj9N"
+msgid "This version only"
+msgstr "Tylko ta wersja"
+
+#: src/course/course-release-label.tsx
 msgctxt "MnGxGF"
 msgid "Stays on {release}"
 msgstr "Pozostaje przy wersji {release}"
@@ -4996,6 +5001,7 @@ msgid "Show fewer chapters"
 msgstr "Pokaż mniej rozdziałów"
 
 #: src/journey/journey-chapters.tsx
+#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"

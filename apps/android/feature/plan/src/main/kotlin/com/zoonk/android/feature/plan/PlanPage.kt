@@ -445,7 +445,7 @@ internal fun PlanContent(
                         if (!page.plan.pendingRedos.isNullOrEmpty()) {
                             item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
                         }
-                        page.plan.productCourses.orEmpty().forEach { product ->
+                        page.plan.productCourses.orEmpty().filter { it.chapters.isNotEmpty() }.forEach { product ->
                             item(key = "product-${product.courseId}", contentType = "product") { ProductCourseSection(product, links) }
                         }
                         if (structure != null) {

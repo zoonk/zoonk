@@ -2,7 +2,6 @@ import { em } from "@/components/marketing/index-hero";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { parseCourseLandingPageContent } from "@zoonk/core/courses/course-landing-page";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
-import { CourseReleaseLabel } from "@zoonk/learn/course/course-release-label";
 import { CheckIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { CatalogMark } from "./catalog-mark";
@@ -81,7 +80,7 @@ export async function CourseFacts({ course, outline }: { course: Course; outline
   const country = outline.contentCountry;
   const forProfessionals = course.audience === "practitioner";
 
-  if (!country && !forProfessionals && !outline.release) {
+  if (!country && !forProfessionals) {
     return null;
   }
 
@@ -89,10 +88,6 @@ export async function CourseFacts({ course, outline }: { course: Course; outline
     <p className="st-note st-chero-facts">
       <FactSegments
         facts={[
-          outline.release && {
-            content: <CourseReleaseLabel release={outline.release} />,
-            key: "release",
-          },
           forProfessionals &&
             t({
               description:

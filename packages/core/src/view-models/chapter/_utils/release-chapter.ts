@@ -7,6 +7,7 @@ import { countSkillStates } from "../../../learner/mastery-state";
 import { findReleaseChapter } from "../../../library/products/learner-releases";
 import { canChooseChapterLessons } from "../../../plans/_utils/chapter-selection";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
+import { loadCourseNumbers } from "../../syllabus/_utils/chapter-numbers";
 
 export async function releaseChapterLocation({
   chapterId,
@@ -32,11 +33,16 @@ export async function releaseChapterLocation({
 
   cacheTag(getCourseCacheTag(chapter.courseId));
 
+  const numbers =
+    chapter.courseId === goal.primaryCourseId
+      ? null
+      : await loadCourseNumbers({ courseId: chapter.courseId, userId: goal.userId });
+
   return {
     counts: countSkillStates([]),
     nextChapterId: null,
     nodes: [],
-    position: chapter.position,
+    position: numbers?.get(chapterId) ?? chapter.position,
     skills: [],
     state: "upcoming" as const,
   };

@@ -238,6 +238,10 @@ describe("a product course the learner already started", () => {
         ],
       },
     });
+
+    await expect(getChapterView({ chapterId: chapter.id, goalId })).resolves.toMatchObject({
+      chapter: { chapter: { position: 4 } },
+    });
   });
 
   it("keeps a pinned course on the chosen release even when the product has moved on", async () => {

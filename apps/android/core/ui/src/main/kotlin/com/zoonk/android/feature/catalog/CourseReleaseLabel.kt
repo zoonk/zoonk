@@ -8,4 +8,9 @@ import com.zoonk.api.models.CourseRelease
 
 @Composable
 @ReadOnlyComposable
-fun CourseRelease.label(): String = stringResource(if (isPinned) R.string.catalog_release_pinned else R.string.catalog_release, name)
+fun CourseRelease.label(title: String): String =
+    when {
+        isPinned && title == name -> stringResource(R.string.catalog_this_version_only)
+        isPinned -> stringResource(R.string.catalog_release_pinned, name)
+        else -> stringResource(R.string.catalog_release, name)
+    }

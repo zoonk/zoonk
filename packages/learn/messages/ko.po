@@ -3413,6 +3413,11 @@ msgid "Search countries"
 msgstr "나라 검색"
 
 #: src/course/course-release-label.tsx
+msgctxt "rczj9N"
+msgid "This version only"
+msgstr "이 버전만"
+
+#: src/course/course-release-label.tsx
 msgctxt "MnGxGF"
 msgid "Stays on {release}"
 msgstr "{release} 버전으로 고정"
@@ -4996,6 +5001,7 @@ msgid "Show fewer chapters"
 msgstr "챕터 목록 접기"
 
 #: src/journey/journey-chapters.tsx
+#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"

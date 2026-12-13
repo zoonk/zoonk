@@ -18,10 +18,11 @@ export function followedCourseIds({ goal, graph }: Follower) {
 }
 
 export async function loadLearnerReleases({
+  chapterId,
   db = prisma,
   goal,
   graph,
-}: Follower & { db?: TransactionClient }) {
+}: Follower & { chapterId?: string; db?: TransactionClient }) {
   const ids = followedCourseIds({ goal, graph });
 
   if (ids.length === 0) {
@@ -32,26 +33,6 @@ export async function loadLearnerReleases({
     orderBy: { id: "asc" },
     select: {
       audience: true,
-      courseChapters: {
-        orderBy: [{ level: "asc" }, { position: "asc" }],
-        select: {
-          chapter: {
-            select: {
-              homeCourseId: true,
-              id: true,
-              identityKey: true,
-              lessons: {
-                select: { lessonId: true },
-                take: 1,
-                where: { lesson: { setAsideAt: null, visibility: "public" } },
-              },
-              outlineStatus: true,
-              title: true,
-            },
-          },
-        },
-        where: { chapter: { visibility: "public" } },
-      },
       id: true,
       isPinned: true,
       product: {
@@ -70,7 +51,7 @@ export async function loadLearnerReleases({
     },
   });
 
-  return courses.flatMap((course) => {
+  const followed = courses.flatMap((course) => {
     const releases = course.product?.releases ?? [];
     const taught = releases.find((release) => release.id === course.productReleaseId);
 
@@ -80,41 +61,66 @@ export async function loadLearnerReleases({
 
     const release = { isPinned: course.isPinned, name: taught.name };
 
-    const available = new Map(
-      releases
-        .filter((candidate) => !course.isPinned && !isNewer(candidate, taught))
-        .map((candidate) => [
-          whatsNewKey({ audience: course.audience, releaseId: candidate.id }),
-          candidate,
-        ]),
+    const keys = course.isPinned
+      ? []
+      : releases
+          .filter((candidate) => !isNewer(candidate, taught))
+          .toSorted((a, b) => (isNewer(a, b) ? -1 : 1))
+          .map(({ id }) => whatsNewKey({ audience: course.audience, releaseId: id }));
+
+    return [{ courseId: course.id, keys, release }];
+  });
+
+  const eligible = followed.flatMap(({ courseId, keys }) =>
+    keys.length > 0
+      ? [{ chapter: { homeCourseId: courseId, identityKey: { in: keys } }, courseId }]
+      : [],
+  );
+
+  const placements =
+    eligible.length === 0
+      ? []
+      : await db.courseChapter.findMany({
+          select: {
+            chapter: { select: { identityKey: true, title: true } },
+            chapterId: true,
+            courseId: true,
+            position: true,
+          },
+          where: {
+            OR: eligible,
+            chapter: {
+              lessons: { some: { lesson: { setAsideAt: null, visibility: "public" } } },
+              outlineStatus: "completed",
+              visibility: "public",
+            },
+            chapterId,
+          },
+        });
+
+  return followed.map(({ courseId, release, keys }) => {
+    const byKey = new Map(
+      placements
+        .filter((row) => row.courseId === courseId)
+        .map((row) => [row.chapter.identityKey, row]),
     );
 
-    const chapters = course.courseChapters
-      .flatMap(({ chapter }, index) => {
-        const version = available.get(chapter.identityKey);
+    const chapters = keys.flatMap((key) => {
+      const row = byKey.get(key);
 
-        if (
-          !version ||
-          chapter.homeCourseId !== course.id ||
-          chapter.outlineStatus !== "completed" ||
-          chapter.lessons.length === 0
-        ) {
-          return [];
-        }
+      return row
+        ? [
+            {
+              chapterId: row.chapterId,
+              courseId,
+              position: row.position + 1,
+              title: row.chapter.title,
+            },
+          ]
+        : [];
+    });
 
-        return [
-          {
-            chapterId: chapter.id,
-            courseId: course.id,
-            position: index + 1,
-            title: chapter.title,
-            version,
-          },
-        ];
-      })
-      .toSorted((a, b) => (isNewer(a.version, b.version) ? -1 : 1));
-
-    return [{ chapters, courseId: course.id, release }];
+    return { chapters, courseId, release };
   });
 }
 
@@ -122,9 +128,7 @@ export async function findReleaseChapter({
   chapterId,
   ...follower
 }: Follower & { chapterId: string; db?: TransactionClient }) {
-  const courses = await loadLearnerReleases(follower);
+  const courses = await loadLearnerReleases({ ...follower, chapterId });
 
-  return courses
-    .flatMap((course) => course.chapters)
-    .find((chapter) => chapter.chapterId === chapterId);
+  return courses.flatMap((course) => course.chapters).at(0);
 }
