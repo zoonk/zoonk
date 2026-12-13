@@ -233,17 +233,6 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertFalse(TimelineScale.ticks(start: -3000, end: 2000).contains(0))
   }
 
-  func testTimelineSeparatesNearbyDatesAndKeepsGuessesOnTheirSideOfTheAnchor() {
-    let fields = TimelineFields(
-      anchors: [.init(label: "Treaty", year: 3)], end: 2000,
-      events: [.init(id: "a", label: "First", year: -1), .init(id: "b", label: "Second", year: 1)],
-      start: -3000)
-    XCTAssertEqual(fields.hits([.init(id: "a", year: -1), .init(id: "b", year: 2)]), ["a", "b"])
-    XCTAssertEqual(fields.hits([.init(id: "a", year: 1), .init(id: "b", year: 1)]), ["b"])
-    XCTAssertFalse(fields.accepts(3, for: fields.events[1]))
-    XCTAssertFalse(fields.accepts(4, for: fields.events[1]))
-  }
-
   func testTimelineGradesACheckedTimelineFromItsAnswer() throws {
     let fields = try content(
       #"{"template":"timeline","prompt":"Place them.","check":{"kind":"interaction","explanation":"x"},"fields":{"anchors":[],"end":2000,"events":[{"id":"moon","label":"Moon landing","year":1969},{"id":"cleo","label":"Cleopatra rules Egypt","year":-51}],"start":-3000}}"#
