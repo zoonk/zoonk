@@ -103,14 +103,14 @@ msgid "Something went wrong. Try again in a moment."
 msgstr "문제가 생겼어요. 잠시 후 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "__wP3o"
-msgid "This code expired. Get a new one."
-msgstr "이 코드는 만료됐어요. 새 코드를 요청해 주세요."
+msgctxt "ldhOgu"
+msgid "This code expired."
+msgstr "인증 코드가 만료됐어요."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "5F-3fe"
-msgid "Too many wrong tries. Get a new code."
-msgstr "코드를 여러 번 잘못 입력했어요. 새 코드를 받아 주세요."
+msgctxt "Ginhup"
+msgid "Too many wrong tries."
+msgstr "인증 코드를 잘못 입력한 횟수가 한도를 넘었어요."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "vnORxw"
@@ -126,11 +126,6 @@ msgstr "이메일로 받은 코드"
 msgctxt "gdlGkp"
 msgid "Send a new code"
 msgstr "새 코드 보내기"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "X1bhjS"
-msgid "Didn't get it?"
-msgstr "코드를 받지 못했나요?"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "qs4xBq"

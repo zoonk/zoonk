@@ -6,6 +6,8 @@ struct EmailLoginView: View {
   @State private var code = EmailVerificationCode()
   @State private var email = LoginEmail()
   @State private var hasSentCode = false
+  @State private var isResending = false
+  @State private var didResend = false
   @FocusState private var focusedField: Field?
 
   private enum Field {
@@ -20,7 +22,8 @@ struct EmailLoginView: View {
           if hasSentCode {
             FormField(
               title: Text("Code from the email", tableName: "Account"),
-              isFocused: focusedField == .code
+              isFocused: focusedField == .code,
+              isInvalid: failure == .invalidCode || code.needsNewCode
             ) {
               FittedTextInput(
                 text: $code.text, limit: EmailVerificationCode.length, digitsOnly: true
@@ -40,7 +43,8 @@ struct EmailLoginView: View {
                 .textContentType(.oneTimeCode)
                 .focused($focusedField, equals: .code)
                 .onSubmit(signIn)
-                .disabled(session.isWorking)
+                .accessibilityHint(failureHint)
+                .disabled(session.isWorking || code.needsNewCode)
               }
             } hint: {
               Text(
@@ -50,7 +54,8 @@ struct EmailLoginView: View {
           } else {
             FormField(
               title: Text("Email", tableName: "Account", comment: "Email sign-in field label"),
-              isFocused: focusedField == .email, isInvalid: email.failure != nil
+              isFocused: focusedField == .email,
+              isInvalid: failure == .invalidEmail || failure == .disposableEmail
             ) {
               TextField(
                 text: $email.text,
@@ -70,55 +75,58 @@ struct EmailLoginView: View {
               .submitLabel(.continue)
               .focused($focusedField, equals: .email)
               .onSubmit(sendEmailCode)
+              .accessibilityHint(failureHint)
               .disabled(session.isWorking)
             }
           }
         }
         .listRowSeparator(.hidden)
 
-        // Sign-in's one exception to the bottom bar: Continue stays under its field, in its
-        // section.
-        VStack(spacing: 12) {
-          if hasSentCode {
-            BusyButton(isBusy: session.isWorking, action: signIn) {
-              Text("Continue", tableName: "Account", comment: "Button that verifies an email code")
-            }
-            .buttonStyle(.mainAction)
-            .disabled(!code.canSubmit && !session.isWorking)
-            .keyboardShortcut(.defaultAction)
-
-            Button {
-              code = EmailVerificationCode()
-              hasSentCode = false
-              session.clearFailure()
-            } label: {
-              Text(
-                "Change email", tableName: "Account",
-                comment: "Button that returns to the email entry step")
-            }
-            .buttonStyle(.ghost)
-            .disabled(session.isWorking)
+        VStack(spacing: 8) {
+          if code.needsNewCode {
+            resendButton
+              .buttonStyle(.mainAction)
+              .keyboardShortcut(.defaultAction)
           } else {
-            BusyButton(isBusy: session.isWorking, action: sendEmailCode) {
-              Text(
-                "Continue", tableName: "Account", comment: "Button that sends an email log in code")
+            BusyButton(
+              isBusy: session.isWorking && !isResending,
+              action: hasSentCode ? signIn : sendEmailCode
+            ) {
+              Text("Continue", tableName: "Account")
             }
             .buttonStyle(.mainAction)
-            .disabled(normalizedEmail.isEmpty && !session.isWorking)
+            .disabled(
+              isResending
+                || (!session.isWorking && (hasSentCode ? !code.canSubmit : normalizedEmail.isEmpty))
+            )
             .keyboardShortcut(.defaultAction)
+          }
+
+          ZStack {
+            Text(verbatim: " ").typeStyle(.note).hidden()
+            if let failure {
+              AccountFailureMessage(failure: failure)
+            } else if didResend {
+              Text(resentMessage)
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+            }
+          }
+          .announcesStatus(didResend ? resentMessage : nil)
+
+          if hasSentCode {
+            ViewThatFits(in: .horizontal) {
+              HStack(spacing: 0) { recoveryActions }.fixedSize(horizontal: true, vertical: false)
+              VStack(spacing: 0) { recoveryActions }
+            }
+            .buttonSizing(.fitted)
           }
         }
         .controlSize(.large)
         .buttonSizing(.flexible)
+        .layoutCellControl("button")
+        .listRowInsets(.top, 0)
         .listRowSeparator(.hidden)
-      }
-
-      if let failure = hasSentCode
-        ? code.displayedFailure(session.failure) : email.failure ?? session.failure
-      {
-        Section {
-          AccountFailureMessage(failure: failure)
-        }
       }
     }
     .readableColumn(480)
@@ -126,9 +134,6 @@ struct EmailLoginView: View {
       Text("Log in", tableName: "Account", comment: "Email login navigation title")
     )
     .toolbarTitleDisplayMode(.inline)
-    .onChange(of: hasSentCode) { _, sent in
-      focusedField = sent ? .code : .email
-    }
     .onChange(of: focusedField) { previous, _ in
       if previous == .email {
         email.leave()
@@ -137,8 +142,55 @@ struct EmailLoginView: View {
     .onChange(of: session.state) { _, state in
       dismissAfterSignIn(state)
     }
-    // The number pad has no Return key, so a complete code signs in on its own.
-    .onChange(of: code.normalized, signIn)
+    .onChange(of: code.normalized) {
+      if code.normalized.count == EmailVerificationCode.length {
+        focusedField = nil
+        signIn()
+      }
+    }
+  }
+
+  private var failure: AccountFailure? {
+    hasSentCode ? code.displayedFailure(session.failure) : email.failure ?? session.failure
+  }
+
+  private var failureHint: Text {
+    failure.map { Text(AccountFailureMessage.message(for: $0)) } ?? Text(verbatim: "")
+  }
+
+  private var resentMessage: String {
+    String(localized: "We emailed you again.", table: "Account")
+  }
+
+  private var resendButton: some View {
+    BusyButton(isBusy: isResending, action: sendEmailCode) {
+      if code.needsNewCode {
+        Text("Send a new code", tableName: "Account")
+      } else {
+        Text("Send again", tableName: "Account")
+      }
+    }
+    .disabled(session.isWorking && !isResending)
+  }
+
+  @ViewBuilder
+  private var recoveryActions: some View {
+    if !code.needsNewCode {
+      resendButton.buttonStyle(.ghost)
+    }
+    Button {
+      code = EmailVerificationCode()
+      hasSentCode = false
+      focusedField = .email
+      didResend = false
+      session.clearFailure()
+    } label: {
+      Text(
+        "Change email", tableName: "Account", comment: "Button that returns to the email entry step"
+      )
+    }
+    .buttonStyle(.ghost)
+    .disabled(session.isWorking || isResending)
   }
 
   private var normalizedEmail: String {
@@ -146,21 +198,31 @@ struct EmailLoginView: View {
   }
 
   private func sendEmailCode() {
-    guard !session.isWorking, !normalizedEmail.isEmpty, email.submit() else {
+    guard !session.isWorking, !isResending, !normalizedEmail.isEmpty, email.submit() else {
       return
     }
 
+    didResend = false
+    isResending = hasSentCode
+    let address = normalizedEmail
     Task {
-      hasSentCode = await session.sendEmailCode(email: normalizedEmail)
+      defer { isResending = false }
+      if await session.sendEmailCode(email: address) {
+        didResend = hasSentCode
+        code = EmailVerificationCode()
+        hasSentCode = true
+        focusedField = .code
+      }
     }
   }
 
   private func signIn() {
     Task {
-      guard hasSentCode, code.canSubmit, !session.isWorking else {
+      guard hasSentCode, code.canSubmit, !isResending, !session.isWorking else {
         return
       }
 
+      didResend = false
       let submittedCode = code.normalized
       await session.signInWithEmailCode(email: normalizedEmail, code: submittedCode)
       code.recordFailure(session.failure, for: submittedCode)

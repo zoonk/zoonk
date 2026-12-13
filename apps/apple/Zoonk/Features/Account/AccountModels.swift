@@ -116,7 +116,9 @@ enum AccountFailure: Equatable {
   case accountDeletion
   case accountMismatch
   case disposableEmail
+  case expiredCode
   case invalidCode
+  case lockedCode
   case invalidEmail
   case network
   case rateLimited
@@ -131,7 +133,8 @@ enum AccountFailure: Equatable {
       .signIn
     case .emailCodeDelivery, .accountDeletion:
       .change
-    case .accountMismatch, .disposableEmail, .invalidCode, .invalidEmail, .network, .rateLimited,
+    case .accountMismatch, .disposableEmail, .expiredCode, .invalidCode, .lockedCode, .invalidEmail,
+      .network, .rateLimited,
       .usernameTaken, .validation:
       nil
     }

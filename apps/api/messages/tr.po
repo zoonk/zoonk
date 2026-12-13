@@ -103,14 +103,14 @@ msgid "Something went wrong. Try again in a moment."
 msgstr "Bir sorun oluştu. Birazdan tekrar dene."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "__wP3o"
-msgid "This code expired. Get a new one."
-msgstr "Bu kodun süresi doldu. Yeni bir kod al."
+msgctxt "ldhOgu"
+msgid "This code expired."
+msgstr "Bu kodun süresi doldu."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "5F-3fe"
-msgid "Too many wrong tries. Get a new code."
-msgstr "Çok fazla yanlış kod girildi. Yeni bir kod al."
+msgctxt "Ginhup"
+msgid "Too many wrong tries."
+msgstr "Çok fazla hatalı deneme yapıldı."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "vnORxw"
@@ -126,11 +126,6 @@ msgstr "E-postadaki kod"
 msgctxt "gdlGkp"
 msgid "Send a new code"
 msgstr "Yeni bir kod gönder"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "X1bhjS"
-msgid "Didn't get it?"
-msgstr "Kod gelmedi mi?"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "qs4xBq"

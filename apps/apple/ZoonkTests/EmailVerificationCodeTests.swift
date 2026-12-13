@@ -3,6 +3,20 @@ import XCTest
 @testable import Zoonk
 
 final class EmailVerificationCodeTests: XCTestCase {
+  func testUnusableCodeStaysUnavailableIfSendingItsReplacementFails() {
+    for failure in [AccountFailure.expiredCode, .lockedCode] {
+      var code = EmailVerificationCode()
+      code.text = "123456"
+      code.recordFailure(failure, for: code.normalized)
+
+      XCTAssertTrue(code.needsNewCode)
+      XCTAssertFalse(code.canSubmit)
+      XCTAssertEqual(code.displayedFailure(.network), .network)
+      code.text = "654321"
+      XCTAssertFalse(code.canSubmit)
+    }
+  }
+
   func testRejectedCodeCannotBeSubmittedAgain() {
     var code = EmailVerificationCode()
     code.text = "123456"

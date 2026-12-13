@@ -1012,7 +1012,6 @@
       }
     },
     "Continue" : {
-      "comment" : "Button that sends an email log in code\nButton that verifies an email code",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1130,7 +1129,7 @@
       }
     },
     "Continue with Google" : {
-      "comment" : "Accessibility label for the native Google sign-in button\nVisible label on the Google sign-in button",
+      "comment" : "Visible label on the Google sign-in button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2903,6 +2902,64 @@
         }
       }
     },
+    "Send again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal senden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a enviar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renvoyer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再送信する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 보내기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij ponownie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar de novo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar gönder"
+          }
+        }
+      }
+    },
     "Send verification code" : {
       "comment" : "Sends an email code for account deletion reauthorization",
       "localizations" : {
@@ -3258,7 +3315,7 @@
       }
     },
     "That code isn't right. Try again." : {
-      "comment" : "Error shown when an email verification code is invalid or expired",
+      "comment" : "Error shown when an email verification code is incorrect",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3375,6 +3432,64 @@
         }
       }
     },
+    "This code expired." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Code ist abgelaufen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código expiró."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code a expiré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo codice è scaduto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコードは有効期限が切れています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증 코드가 만료됐어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten kod już wygasł."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse código expirou."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kodun süresi doldu."
+          }
+        }
+      }
+    },
     "To finish, remove Zoonk from Sign in with Apple." : {
       "comment" : "Explains that Zoonk deletion succeeded but Apple authorization needs manual removal",
       "localizations" : {
@@ -3434,37 +3549,37 @@
         }
       }
     },
-    "Too many tries. Wait a minute, then try again." : {
+    "Too many tries. Try again in a minute." : {
       "comment" : "Error shown when sign-in attempts are temporarily rate limited",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu viele Versuche. Warte eine Minute und versuch es dann noch einmal."
+            "value" : "Zu viele Versuche. Versuch es in einer Minute noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
+            "value" : "Demasiados intentos. Inténtalo de nuevo en un minuto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trop de tentatives. Attends une minute, puis réessaie."
+            "value" : "Trop de tentatives. Réessaie dans une minute."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Troppi tentativi. Aspetta un minuto, poi riprova."
+            "value" : "Troppi tentativi. Riprova tra un minuto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試行回数の上限に達しました。1分待ってからもう一度お試しください。"
+            "value" : "試せる回数の上限に達しました。1分後にもう一度お試しください。"
           }
         },
         "ko" : {
@@ -3476,19 +3591,77 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zbyt wiele prób. Poczekaj minutę i spróbuj ponownie."
+            "value" : "Zbyt wiele prób. Spróbuj ponownie za minutę."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muitas tentativas. Espere um minuto e tente de novo."
+            "value" : "Muitas tentativas. Tente de novo em um minuto."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çok fazla deneme yapıldı. Bir dakika bekle, sonra tekrar dene."
+            "value" : "Çok fazla deneme yapıldı. Bir dakika sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "Too many wrong tries." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viele Fehlversuche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos fallidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de tentatives incorrectes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troppi tentativi errati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードの入力を間違えた回数が上限に達しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증 코드를 잘못 입력한 횟수가 한도를 넘었어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbyt wiele nieudanych prób."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muitas tentativas incorretas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok fazla hatalı deneme yapıldı."
           }
         }
       }
@@ -4078,6 +4251,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kodu gönderemedik. Tekrar dene veya hello@zoonk.com adresine e-posta gönder."
+          }
+        }
+      }
+    },
+    "We emailed you again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir haben dir noch einmal eine E-Mail geschickt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te enviamos otro correo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous t’avons renvoyé un e-mail."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti abbiamo inviato un’altra email."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認メールを再送しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일을 다시 보냈어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponownie wysłaliśmy ci e-mail."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviamos o e-mail novamente."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sana tekrar e-posta gönderdik."
           }
         }
       }

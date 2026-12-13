@@ -5,7 +5,7 @@ import { InputError } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useFormStatus } from "react-dom";
 
-/** What the log in, code and profile setup screens share: a centered title, a field, its error and Continue. */
+/** What the log in, code and profile setup screens share: a centered title, a field, Continue and its status. */
 export function AuthHeader({ children, className }: React.ComponentProps<"header">) {
   return (
     <header className={cn("flex flex-col items-center gap-2 text-center", className)}>
@@ -37,7 +37,7 @@ export function AuthDescription({ children, className, ...props }: React.Compone
 
 export function AuthForm({ children, className, ...props }: React.ComponentProps<"form">) {
   return (
-    <form className={cn("flex w-full flex-col gap-2", className)} {...props}>
+    <form className={cn("flex w-full flex-col gap-4", className)} {...props}>
       {children}
     </form>
   );
@@ -47,11 +47,6 @@ export function AuthField({ children, className }: React.ComponentProps<"fieldse
   return <fieldset className={cn("grid gap-3", className)}>{children}</fieldset>;
 }
 
-/**
- * The one line between a form's field and Continue that says what went wrong, or that something was
- * done. Its room is always there, so Continue doesn't move when it fills, and it sits closer to the
- * field it speaks about than to Continue.
- */
 export function AuthStatus({
   children,
   className,
@@ -61,7 +56,7 @@ export function AuthStatus({
   return (
     <InputError
       aria-live="polite"
-      className={cn("mb-2 min-h-5", tone === "quiet" && "text-muted-foreground", className)}
+      className={cn("-mt-2 min-h-lh", tone === "quiet" && "text-muted-foreground", className)}
       {...props}
     >
       {children}

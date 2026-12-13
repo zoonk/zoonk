@@ -103,14 +103,14 @@ msgid "Something went wrong. Try again in a moment."
 msgstr "Coś poszło nie tak. Spróbuj ponownie za chwilę."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "__wP3o"
-msgid "This code expired. Get a new one."
-msgstr "Ten kod wygasł. Poproś o nowy."
+msgctxt "ldhOgu"
+msgid "This code expired."
+msgstr "Ten kod już wygasł."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "5F-3fe"
-msgid "Too many wrong tries. Get a new code."
-msgstr "Zbyt wiele błędnych prób. Poproś o nowy kod."
+msgctxt "Ginhup"
+msgid "Too many wrong tries."
+msgstr "Zbyt wiele nieudanych prób."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "vnORxw"
@@ -126,11 +126,6 @@ msgstr "Kod z wiadomości e-mail"
 msgctxt "gdlGkp"
 msgid "Send a new code"
 msgstr "Wyślij nowy kod"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "X1bhjS"
-msgid "Didn't get it?"
-msgstr "Kod nie dotarł?"
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "qs4xBq"

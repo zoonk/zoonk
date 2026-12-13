@@ -112,6 +112,11 @@ struct AccountDeletionView: View {
       AccountFailureMessage(failure: code.displayedFailure(session.failure))
       emailReauthenticationButtons
     }
+    .onChange(of: code.normalized) {
+      if code.normalized.count == EmailVerificationCode.length {
+        isCodeFocused = false
+      }
+    }
     .onChange(of: hasSentCode) {
       isCodeFocused = hasSentCode
     }
@@ -222,7 +227,7 @@ struct AccountDeletionView: View {
               tableName: "Account",
               comment: "Account deletion verification code field label")
           )
-          .disabled(session.isWorking)
+          .disabled(session.isWorking || code.needsNewCode)
         }
       }
     } footer: {
@@ -235,17 +240,19 @@ struct AccountDeletionView: View {
   private var emailReauthenticationButtons: some View {
     Group {
       if hasSentCode {
-        BusyButton(isBusy: isPerformingDeletion, role: .destructive) {
-          pendingDeletion = .email
-          isConfirmingDeletion = true
-        } label: {
-          Text(
-            "Verify and delete",
-            tableName: "Account",
-            comment: "Verifies the email code and permanently deletes the account")
+        if !code.needsNewCode {
+          BusyButton(isBusy: isPerformingDeletion, role: .destructive) {
+            pendingDeletion = .email
+            isConfirmingDeletion = true
+          } label: {
+            Text(
+              "Verify and delete",
+              tableName: "Account",
+              comment: "Verifies the email code and permanently deletes the account")
+          }
+          .buttonStyle(.mainAction)
+          .disabled((!code.canSubmit || session.isWorking) && !isPerformingDeletion)
         }
-        .buttonStyle(.mainAction)
-        .disabled((!code.canSubmit || session.isWorking) && !isPerformingDeletion)
 
         BusyButton(isBusy: session.isWorking && !isPerformingDeletion) {
           Task {
@@ -257,7 +264,7 @@ struct AccountDeletionView: View {
             tableName: "Account",
             comment: "Sends a replacement account deletion verification code")
         }
-        .buttonStyle(.ghost)
+        .buttonStyle(code.needsNewCode ? ZoonkButtonStyle.mainAction : .ghost)
         .disabled(isPerformingDeletion)
       } else {
         BusyButton(isBusy: session.isWorking) {
@@ -479,6 +486,7 @@ struct AccountDeletionView: View {
 
     code = EmailVerificationCode()
     hasSentCode = true
+    isCodeFocused = true
   }
 
   private func apply(_ result: AccountDeletionResult) {

@@ -176,6 +176,29 @@ class SignInTest {
         }
 
     @Test
+    fun aNewRejectionReplacesTheResendConfirmation() =
+        runTest {
+            val (sessions, account) = stores()
+            sessions.restore()
+            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
+            signIn.emailField.setTextAndPlaceCursorAtEnd("ana@zoonk.test")
+            signIn.sendCode()
+            advanceUntilIdle()
+            signIn.resendCode()
+            advanceUntilIdle()
+            assertEquals(ResendStatus.Sent, signIn.resend)
+
+            api.codeFailure = ApiException(ApiError.Unavailable, "EMAIL_SIGN_IN_CODE_EXPIRED")
+            signIn.codeField.setTextAndPlaceCursorAtEnd("123456")
+            signIn.checkCode()
+            advanceUntilIdle()
+
+            assertNull(signIn.resend)
+            assertTrue(signIn.needsNewCode)
+            assertEquals(AccountFailure.CodeExpired, signIn.failure)
+        }
+
+    @Test
     fun aCodeRejectedAfterLeavingIsNotAnErrorOnTheNextVisit() =
         runTest {
             val (sessions, account) = stores()

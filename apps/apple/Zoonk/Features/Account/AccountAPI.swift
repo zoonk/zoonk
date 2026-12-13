@@ -6,7 +6,9 @@ enum AccountAPIError: Error, Equatable {
   case accountMismatch
   case appleCredentialMismatch
   case disposableEmail
+  case expiredCode
   case invalidCode
+  case lockedCode
   case invalidEmail
   case invalidAppStorePurchase
   case invalidResponse
@@ -377,15 +379,15 @@ struct AccountAPI {
       return .accountMismatch
     }
 
-    if [
-      "ACCOUNT_DELETION_INVALID_OTP",
-      "ACCOUNT_DELETION_OTP_EXPIRED",
-      "ACCOUNT_DELETION_OTP_LOCKED",
-      "EMAIL_SIGN_IN_CODE_EXPIRED",
-      "EMAIL_SIGN_IN_CODE_INVALID",
-      "EMAIL_SIGN_IN_CODE_LOCKED",
-    ].contains(code) {
+    switch code {
+    case "ACCOUNT_DELETION_OTP_EXPIRED", "EMAIL_SIGN_IN_CODE_EXPIRED":
+      return .expiredCode
+    case "ACCOUNT_DELETION_OTP_LOCKED", "EMAIL_SIGN_IN_CODE_LOCKED":
+      return .lockedCode
+    case "ACCOUNT_DELETION_INVALID_OTP", "EMAIL_SIGN_IN_CODE_INVALID":
       return .invalidCode
+    default:
+      break
     }
 
     if statusCode == 401 {

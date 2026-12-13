@@ -64,8 +64,8 @@ export function EmailLoginForm({ locale }: { locale: SupportedLocale }) {
         />
       </AuthField>
 
-      <AuthStatus id={emailErrorId}>{errorMessage}</AuthStatus>
       <AuthSubmit disabled={mounted && !email.trim()}>{t("Continue")}</AuthSubmit>
+      <AuthStatus id={emailErrorId}>{errorMessage}</AuthStatus>
     </AuthForm>
   );
 }

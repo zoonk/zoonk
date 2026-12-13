@@ -57,74 +57,103 @@ struct ProfileEditorView: View {
         }
 
         Section {
-          FormField(
-            title: Text(
-              "Name", tableName: "Account",
-              comment: "[profile-or-buddy-name] Profile name field label"),
-            isFocused: focusedField == .name, isInvalid: isNameTooLong
-          ) {
-            TextField(
-              text: $name,
-              prompt: Text(
-                "Your name",
-                tableName: "Account",
-                comment:
-                  "Shown on a certificate where the learner's name goes, until they add one to their profile."
-              ).fieldPrompt()
-            ) {
-              Text(
-                "Name", tableName: "Account",
-                comment: "[profile-or-buddy-name] Profile name field label")
-            }
-            .textContentType(.name)
-            .focused($focusedField, equals: .name)
-          } hint: {
-            if isNameTooLong {
-              Text(
-                "Use 150 characters or fewer.", tableName: "Account"
-              )
-              .foregroundStyle(.destructiveText)
-            }
-          }
-
-          // Setup asks only the name: the username it saves is the one suggested, changed in Profile.
-          if !isRequiredSetup || asksUsername {
+          Group {
             FormField(
               title: Text(
-                "Username", tableName: "Account", comment: "Profile username field label"),
-              isFocused: focusedField == .username,
-              isInvalid: usernameStatus == .taken || usernameStatus == .invalid
+                "Name", tableName: "Account",
+                comment: "[profile-or-buddy-name] Profile name field label"),
+              isFocused: focusedField == .name, isInvalid: isNameTooLong
             ) {
-              HStack(spacing: 2) {
-                Text(verbatim: "@")
-                  .foregroundStyle(.mutedForeground)
-                  .accessibilityHidden(true)
-
-                FittedTextInput(text: $username, limit: UsernameStatus.maxLength) {
-                  text, selection in
-                  TextField(
-                    text: text, selection: selection,
-                    prompt: Text(
-                      "username",
-                      tableName: "Account",
-                      comment: "Placeholder for the username field"
-                    ).fieldPrompt()
-                  ) {
-                    Text("Username", tableName: "Account", comment: "Profile username field label")
-                  }
-                  .textInputAutocapitalization(.never)
-                  .autocorrectionDisabled()
-                  .textContentType(.username)
-                  .focused($focusedField, equals: .username)
-                }
+              TextField(
+                text: $name,
+                prompt: Text(
+                  "Your name",
+                  tableName: "Account",
+                  comment:
+                    "Shown on a certificate where the learner's name goes, until they add one to their profile."
+                ).fieldPrompt()
+              ) {
+                Text(
+                  "Name", tableName: "Account",
+                  comment: "[profile-or-buddy-name] Profile name field label")
               }
+              .textContentType(.name)
+              .focused($focusedField, equals: .name)
+              .accessibilityHint(
+                isNameTooLong
+                  ? Text("Use 150 characters or fewer.", tableName: "Account") : Text(verbatim: ""))
             } hint: {
-              usernameHint
+              if isNameTooLong && !isRequiredSetup {
+                Text(
+                  "Use 150 characters or fewer.", tableName: "Account"
+                )
+                .foregroundStyle(.destructiveText)
+              }
             }
+
+            // Setup asks only the name: the username it saves is the one suggested, changed in Profile.
+            if !isRequiredSetup || asksUsername {
+              FormField(
+                title: Text(
+                  "Username", tableName: "Account", comment: "Profile username field label"),
+                isFocused: focusedField == .username,
+                isInvalid: usernameStatus == .taken || usernameStatus == .invalid
+              ) {
+                HStack(spacing: 2) {
+                  Text(verbatim: "@")
+                    .foregroundStyle(.mutedForeground)
+                    .accessibilityHidden(true)
+
+                  FittedTextInput(text: $username, limit: UsernameStatus.maxLength) {
+                    text, selection in
+                    TextField(
+                      text: text, selection: selection,
+                      prompt: Text(
+                        "username",
+                        tableName: "Account",
+                        comment: "Placeholder for the username field"
+                      ).fieldPrompt()
+                    ) {
+                      Text(
+                        "Username", tableName: "Account", comment: "Profile username field label")
+                    }
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .textContentType(.username)
+                    .focused($focusedField, equals: .username)
+                  }
+                }
+              } hint: {
+                usernameHint
+              }
+            }
+          }
+          .disabled(session.isWorking)
+          .listRowSeparator(isRequiredSetup ? .hidden : .automatic)
+          if isRequiredSetup {
+            VStack(spacing: 8) {
+              StepButtons(canContinue: isValid, onContinue: save)
+                .environment(\.isSavingAnswer, session.isWorking)
+              if isNameTooLong {
+                FailureLine(
+                  message: LocalizedStringResource(
+                    "Use 150 characters or fewer.", table: "Account"),
+                  reports: nil
+                )
+                .typeStyle(.note)
+              } else {
+                AccountFailureMessage(failure: saving.outcome?.failure)
+              }
+            }
+            .controlSize(.large)
+            .buttonSizing(.flexible)
+            .layoutCellControl("button")
+            .listRowInsets(.top, 0)
+            .listRowSeparator(.hidden)
           }
         }
 
-        if let failure = saving.outcome?.failure {
+        if !isRequiredSetup, let failure = saving.outcome?.failure {
           Section {
             AccountFailureMessage(failure: failure)
           }
@@ -140,13 +169,9 @@ struct ProfileEditorView: View {
           }
         }
       }
-      .disabled(session.isWorking)
     }
     .bottomBar {
-      if isRequiredSetup {
-        StepButtons(canContinue: isValid, onContinue: save)
-          .environment(\.isSavingAnswer, session.isWorking)
-      } else {
+      if !isRequiredSetup {
         BusyButton(isBusy: session.isWorking, action: save) {
           Text("Save", tableName: "Account", comment: "Button that saves profile changes")
         }

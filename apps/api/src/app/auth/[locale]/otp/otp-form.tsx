@@ -14,6 +14,7 @@ import { getCallbackHref, type getLoginHref } from "../../_utils/auth-redirect";
 import { ChangeEmailLink } from "./change-email-link";
 
 const TOO_MANY_REQUESTS = 429;
+const CODE_STATUS_ID = "code-status";
 
 /** Auth deletes a code that expired or had too many wrong tries, so those two wait for a new code. */
 type OTPStatus =
@@ -108,16 +109,16 @@ function CodeStatus({ resendStatus, status }: { resendStatus: ResendStatus; stat
   const codeMessages: Partial<Record<OTPStatus, string>> = {
     disposableEmail: t("Temporary emails don't work. Use another."),
     error: t("Something went wrong. Try again in a moment."),
-    expired: t("This code expired. Get a new one."),
+    expired: t("This code expired."),
     rateLimited: t("Too many tries. Try again in a minute."),
-    tooManyAttempts: t("Too many wrong tries. Get a new code."),
+    tooManyAttempts: t("Too many wrong tries."),
     wrongCode: t("That code isn't right. Try again."),
   };
 
   const resendMessage = resendMessages[resendStatus];
 
   return (
-    <AuthStatus tone={resendStatus === "sent" ? "quiet" : "error"}>
+    <AuthStatus id={CODE_STATUS_ID} tone={resendStatus === "sent" ? "quiet" : "error"}>
       {resendMessage ?? codeMessages[status]}
     </AuthStatus>
   );
@@ -228,20 +229,21 @@ export function OTPForm({
   return (
     <AuthForm onSubmit={handleSubmit} ref={formRef}>
       <OTPInput
+        aria-describedby={CODE_STATUS_ID}
         aria-label={t("Code from the email")}
         autoFocus
         disabled={isCodeGone}
-        invalid={status === "wrongCode"}
+        invalid={isCodeGone || (status === "wrongCode" && code === rejectedCode)}
         key={codeRound}
         onChange={setCode}
         onComplete={() => formRef.current?.requestSubmit()}
       />
-      <CodeStatus resendStatus={resendCode.status} status={status} />
 
       <OTPActions>
         {isCodeGone ? (
           // The code box turns off with the code, so focus moves on to what the learner does next.
           <Button
+            aria-describedby={CODE_STATUS_ID}
             autoFocus
             busy={resendCode.status === "sending"}
             className="w-full"
@@ -264,22 +266,21 @@ export function OTPForm({
         )}
       </OTPActions>
 
+      <CodeStatus
+        resendStatus={resendCode.status}
+        status={status === "wrongCode" && code !== rejectedCode ? "idle" : status}
+      />
       <OTPLinks>
         {!isCodeGone && (
-          <>
-            {t("Didn't get it?")}
-            {/* Not while a code is checked: its answer would land on the new code's empty box. */}
-            <button
-              aria-busy={resendCode.status === "sending" || undefined}
-              aria-disabled={!canResend || undefined}
-              className={OTP_LINK_CLASS}
-              onClick={canResend ? sendNewCode : undefined}
-              type="button"
-            >
-              <BusyContent>{t("Send again")}</BusyContent>
-            </button>
-            <span aria-hidden="true">{" · "}</span>
-          </>
+          <button
+            aria-busy={resendCode.status === "sending" || undefined}
+            aria-disabled={!canResend || undefined}
+            className={OTP_LINK_CLASS}
+            onClick={canResend ? sendNewCode : undefined}
+            type="button"
+          >
+            <BusyContent>{t("Send again")}</BusyContent>
+          </button>
         )}
 
         <ChangeEmailLink href={loginHref}>{t("Change email")}</ChangeEmailLink>

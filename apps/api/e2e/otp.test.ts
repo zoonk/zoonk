@@ -80,7 +80,7 @@ test.describe("OTP Login Flow", () => {
     const input = page.getByRole("textbox", { name: "Code from the email" });
     const continueButton = page.getByRole("button", { name: /^continue$/iu });
     const wrong = page.getByText("That code isn't right. Try again.");
-    const tooMany = page.getByText("Too many wrong tries. Get a new code.");
+    const tooMany = page.getByText("Too many wrong tries.");
     const checkedCodes: string[] = [];
 
     page.on("request", (request) => {
@@ -114,11 +114,15 @@ test.describe("OTP Login Flow", () => {
     await page.keyboard.press("Enter");
 
     await expect(wrong).toBeVisible();
+    await expect(input).toHaveAccessibleDescription("That code isn't right. Try again.");
 
     await expect(continueButton).toBeDisabled();
 
     await page.keyboard.press("Enter");
     await input.fill("");
+
+    await expect(wrong).toBeHidden();
+
     await input.fill(wrongCode);
 
     await expect(continueButton).toBeDisabled();
@@ -135,7 +139,11 @@ test.describe("OTP Login Flow", () => {
     await expect(continueButton).toHaveCount(0);
     await expect(input).toBeDisabled();
 
-    await page.getByRole("button", { name: "Send a new code" }).click();
+    const sendNewCode = page.getByRole("button", { name: "Send a new code" });
+
+    await expect(sendNewCode).toHaveAccessibleDescription("Too many wrong tries.");
+
+    await sendNewCode.click();
 
     await expect(page.getByText("We emailed you again.")).toBeVisible();
 
@@ -210,7 +218,7 @@ test.describe("OTP Login Flow", () => {
 
     await page.getByRole("textbox", { name: "Code from the email" }).fill(code ?? "");
 
-    await expect(page.getByText("This code expired. Get a new one.")).toBeVisible();
+    await expect(page.getByText("This code expired.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Send a new code" })).toBeVisible();
 
     await cleanupVerifications(email);

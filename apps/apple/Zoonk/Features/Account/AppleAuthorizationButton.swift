@@ -16,7 +16,8 @@ struct AppleAuthorizationButton: View {
       onRequest: prepareRequest,
       onCompletion: handleCompletion
     )
-    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .whiteOutline)
+    .signInWithAppleButtonStyle(colorScheme == .dark ? .black : .white)
+    .id(colorScheme)
     .authenticationButtonFrame()
     .disabled(isDisabled)
   }

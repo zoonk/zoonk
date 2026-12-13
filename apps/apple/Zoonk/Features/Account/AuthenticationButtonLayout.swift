@@ -1,37 +1,42 @@
 import SwiftUI
 
-let authenticationButtonCornerRadius: CGFloat = 6
 let authenticationButtonMaximumWidth: CGFloat = 360
 
 private struct AuthenticationButtonFrame: ViewModifier {
-  @ScaledMetric(relativeTo: .body) private var minimumHeight: CGFloat = 50
-
-  let alignment: Alignment
+  @ScaledMetric(relativeTo: .body) private var height = ZoonkButtonStyle.height(.large)
+  @Environment(\.colorScheme) private var colorScheme
 
   func body(content: Content) -> some View {
-    content.frame(maxWidth: .infinity, minHeight: minimumHeight, alignment: alignment)
+    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+    content
+      .frame(maxWidth: .infinity, minHeight: height)
+      .background(colorScheme == .dark ? Color.black : .white)
+      .clipShape(shape)
+      .contentShape(shape)
+      .overlay {
+        shape.strokeBorder(Color(.input)).allowsHitTesting(false)
+      }
   }
 }
 
 extension View {
-  func authenticationButtonFrame(alignment: Alignment = .center) -> some View {
-    modifier(AuthenticationButtonFrame(alignment: alignment))
+  func authenticationButtonFrame() -> some View {
+    modifier(AuthenticationButtonFrame())
   }
 }
 
 struct AuthenticationButtonStyle: ButtonStyle {
   @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.colorScheme) private var colorScheme
 
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
-      .opacity(opacity(isPressed: configuration.isPressed))
-  }
-
-  private func opacity(isPressed: Bool) -> Double {
-    if !isEnabled {
-      return 0.45
-    }
-
-    return isPressed ? 0.72 : 1
+      .font(.system(.body, weight: .medium))
+      .foregroundStyle(colorScheme == .dark ? Color.white : .black)
+      .multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.horizontal, ZoonkButtonStyle.horizontalPadding(.large))
+      .authenticationButtonFrame()
+      .opacity(isEnabled ? (configuration.isPressed ? 0.72 : 1) : 0.45)
   }
 }

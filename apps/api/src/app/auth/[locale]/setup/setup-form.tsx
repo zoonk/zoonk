@@ -60,13 +60,12 @@ export function SetupProfileForm({
         />
       </AuthField>
 
-      <AuthStatus id={statusId}>
-        {tellsNameTooLong ? t("Use 150 characters or fewer.") : failure}
-      </AuthStatus>
-
       <AuthSubmit disabled={isNameTooLong || (isMounted && !name.trim())}>
         {t("Continue")}
       </AuthSubmit>
+      <AuthStatus id={statusId}>
+        {tellsNameTooLong ? t("Use 150 characters or fewer.") : failure}
+      </AuthStatus>
     </AuthForm>
   );
 }
