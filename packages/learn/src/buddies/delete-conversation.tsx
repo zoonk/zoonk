@@ -11,9 +11,16 @@ import {
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
 import { safeAsync } from "@zoonk/utils/error";
+import { BrainCircuitIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { LearnLink } from "../learn-link";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+} from "../_components/list-group";
 
 export type ConversationDeletion = {
   disabled: boolean;
@@ -47,6 +54,19 @@ export function DeleteConversation({
     }
   }
 
+  const memoryRow = (
+    <ListGroup inert={saving}>
+      <ListRowLink href={memory} onClick={onClose}>
+        <ListRowIcon>
+          <BrainCircuitIcon />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>{t("What {buddy} remembers", { buddy: name })}</ListRowTitle>
+        </ListRowContent>
+      </ListRowLink>
+    </ListGroup>
+  );
+
   return (
     <AlertDialog
       open
@@ -64,11 +84,7 @@ export function DeleteConversation({
               "Messages will be permanently deleted. Your progress, plan and what your buddy remembers will stay.",
             )}
           </AlertDialogDescription>
-          {!saving && (
-            <LearnLink className="underline" href={memory} onClick={onClose}>
-              {t("What {buddy} remembers", { buddy: name })}
-            </LearnLink>
-          )}
+          {memoryRow}
         </AlertDialogHeader>
         {state === "failed" && (
           <p role="alert">{t("Couldn't delete the conversation. Try again.")}</p>

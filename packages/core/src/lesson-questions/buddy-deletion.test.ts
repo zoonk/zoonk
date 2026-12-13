@@ -8,11 +8,65 @@ import { mockSession } from "../_test-utils/mock-session";
 import { loadFirstStepHistory } from "../sessions/missions/first-step-history";
 import { loadDayActivity } from "../sessions/missions/goal-mission-activity";
 import { loadBuddyExport } from "../users/_utils/account-export-sections";
+import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { ABANDONED_ANSWER_MS } from "./answer-status";
 import { createLessonQuestion } from "./create-lesson-question";
 import { deleteBuddyConversation } from "./delete-buddy-conversation";
+import { getLessonQuestionThread } from "./get-lesson-question-thread";
+
+function expire(id: string) {
+  return prisma.lessonQuestion.update({
+    data: { updatedAt: new Date(Date.now() - ABANDONED_ANSWER_MS - 1) },
+    where: { id },
+  });
+}
 
 describe("deleting a Buddy conversation", () => {
+  it("lets the learner continue or delete when a send never reached the answer step", async () => {
+    const { id: userId } = await userFixture();
+    const goal = await goalFixture({ userId });
+    await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+    mockSession(userId);
+    const target = { conversationId: randomUUID(), goalId: goal.id, kind: "plan" } as const;
+
+    const ask = () =>
+      createLessonQuestion({
+        input: { context: { kind: "plan" }, question: "How?", requestId: randomUUID() },
+        target,
+      });
+
+    const first = await ask();
+
+    if (first.status !== "created") {
+      throw new Error(first.status);
+    }
+
+    await expect(ask()).resolves.toMatchObject({ status: "conflict" });
+    await expect(deleteBuddyConversation(target)).resolves.toMatchObject({ status: "conflict" });
+
+    await expire(first.question.id);
+
+    await expect(getLessonQuestionThread({ target })).resolves.toMatchObject({
+      thread: { questions: [{ status: "failed" }] },
+    });
+
+    const next = await ask();
+
+    if (next.status !== "created") {
+      throw new Error(next.status);
+    }
+
+    await expect(
+      claimLessonQuestionAnswer({ questionId: next.question.id }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(deleteBuddyConversation(target)).resolves.toMatchObject({ status: "conflict" });
+
+    await expire(next.question.id);
+
+    await expect(deleteBuddyConversation(target)).resolves.toMatchObject({ status: "deleted" });
+  });
+
   it("keeps first-step and daily credit after removing the only chat", async () => {
     const { id: userId } = await userFixture();
     const goal = await goalFixture({ timezone: "UTC", userId });
@@ -155,10 +209,7 @@ describe("deleting a Buddy conversation", () => {
 
     await expect(deleteBuddyConversation(target)).resolves.toStrictEqual({ status: "conflict" });
 
-    await prisma.lessonQuestion.update({
-      data: { updatedAt: new Date(Date.now() - ABANDONED_ANSWER_MS - 1) },
-      where: { id: question.id },
-    });
+    await expire(question.id);
 
     await expect(deleteBuddyConversation(target)).resolves.toStrictEqual({ status: "deleted" });
   });

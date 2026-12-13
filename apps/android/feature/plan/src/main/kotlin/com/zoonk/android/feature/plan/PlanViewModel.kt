@@ -79,6 +79,7 @@ data class RenameDialog(
 data class EditorChange(
     val change: PlanChange,
     val undone: Boolean = change.status == PlanChange.Status.UNDONE,
+    val fromBuddy: Boolean = false,
     val deciding: Boolean = false,
     val decisionFailed: Boolean = false,
     val repriced: Boolean = false,
@@ -438,7 +439,7 @@ class PlanViewModel(
         decision: PathPlanChangeDecisionInput.Status,
     ) {
         if (trackedChanges.value[change.id]?.deciding == true) return
-        trackedChanges.update { it + (change.id to EditorChange(change, deciding = true)) }
+        trackedChanges.update { it + (change.id to EditorChange(change, fromBuddy = true, deciding = true)) }
         viewModelScope.launch {
             val result = store.decideChange(goalId, change, decision)
             val saved = (result as? MutationResult.Done)?.value

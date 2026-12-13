@@ -105,7 +105,12 @@ function useFocusComposerOnPointer() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (document.activeElement === document.body) {
+    const active = document.activeElement;
+
+    if (
+      !ref.current?.contains(active) &&
+      !active?.closest('[role="menu"], [role="alertdialog"], [role="dialog"]')
+    ) {
       focusComposerOnPointer(ref.current);
     }
   }, []);

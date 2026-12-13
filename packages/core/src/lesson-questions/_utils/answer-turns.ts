@@ -1,6 +1,7 @@
 import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { abandonedPlanRequestWhere } from "../answer-status";
 import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";
 import { getQuestionMistakeId, mistakeQuestionWhere } from "./mistake-scope";
 import { lessonQuestionResourceOmit } from "./question-resource";
@@ -63,9 +64,11 @@ export async function getPriorTurns({
 }
 
 export async function hasBlockingQuestion({
+  now,
   question,
   transaction,
 }: {
+  now: Date;
   question: {
     contextSnapshot: unknown;
     createdAt: Date;
@@ -79,6 +82,7 @@ export async function hasBlockingQuestion({
     transaction.lessonQuestion.findFirst({
       omit: lessonQuestionResourceOmit,
       where: {
+        NOT: abandonedPlanRequestWhere(now),
         OR: [
           { createdAt: { lt: question.createdAt } },
           { createdAt: question.createdAt, id: { lt: question.id } },

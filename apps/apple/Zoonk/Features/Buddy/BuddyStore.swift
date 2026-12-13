@@ -135,7 +135,7 @@ final class BuddyStore {
     Void
   > {
     await saves.save { [api, cache] in
-      let result = await cache.mutate { session in
+      let result = await cache.mutate(invalidating: [.goals]) { session in
         try await api.deleteConversation(
           goalId: goalId, conversationId: id, token: session.bearerToken)
       }

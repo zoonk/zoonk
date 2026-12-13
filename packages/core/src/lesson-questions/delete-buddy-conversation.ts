@@ -1,11 +1,11 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
-import { getBuddyConversationsCacheTag } from "../cache/tags";
+import { getBuddyConversationsCacheTag, getGoalsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { lockLessonQuestionThread } from "./_utils/thread-lock";
-import { ABANDONED_ANSWER_MS } from "./answer-status";
+import { abandonedAnswerWhere, abandonedPlanRequestWhere } from "./answer-status";
 
 type DeleteOutcome = { status: "conflict" | "deleted" | "notFound" };
 
@@ -45,12 +45,14 @@ export async function deleteBuddyConversation({
 
     await lockLessonQuestionThread({ threadId: thread.id, transaction });
 
+    const now = new Date();
+
     const answering = await transaction.lessonQuestion.findFirst({
       select: { id: true },
       where: {
+        NOT: [abandonedAnswerWhere(now), abandonedPlanRequestWhere(now)],
         status: { in: ["pending", "running"] },
         threadId: thread.id,
-        updatedAt: { gte: new Date(Date.now() - ABANDONED_ANSWER_MS) },
       },
     });
 
@@ -63,7 +65,10 @@ export async function deleteBuddyConversation({
   });
 
   if (result.status === "deleted") {
-    revalidateCacheTags([getBuddyConversationsCacheTag(userId, access.goal.id)]);
+    revalidateCacheTags([
+      getBuddyConversationsCacheTag(userId, access.goal.id),
+      getGoalsCacheTag(userId),
+    ]);
   }
 
   return result;

@@ -101,6 +101,11 @@ describe("undoing an applied content suggestion", () => {
       },
     });
 
+    const before = await getGoalPath(goal.id);
+
+    expect(before.status).toBe("ready");
+    expect(before.status === "ready" && before.plan.buddyProposals).toBeUndefined();
+
     await expect(
       deleteBuddyConversation({ conversationId: thread.id, goalId: goal.id }),
     ).resolves.toStrictEqual({ status: "deleted" });

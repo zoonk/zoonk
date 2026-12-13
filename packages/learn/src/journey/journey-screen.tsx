@@ -92,15 +92,28 @@ function useExamOver(): boolean {
   return plan.state === null && !plan.keepsStudying && date !== null && date < today;
 }
 
-function BuddyProposal({
-  proposal,
+function BuddyProposals({
+  proposals,
   decide,
 }: {
-  proposal: PlanChangeView;
+  proposals: PlanChangeView[];
   decide: DecideTutorPlanChange;
 }) {
-  const [answered, setAnswered] = useState<PlanChangeView | null>(null);
-  return <TutorPlanChange change={answered ?? proposal} decide={decide} onAnswered={setAnswered} />;
+  const [answers, setAnswers] = useState<PlanChangeView[]>([]);
+  useLayoutEffect(() => () => setAnswers([]), []);
+
+  const pending = proposals.filter((proposal) => !answers.some(({ id }) => id === proposal.id));
+
+  return [...answers, ...pending].map((change) => (
+    <TutorPlanChange
+      change={change}
+      decide={decide}
+      key={change.id}
+      onAnswered={(saved) =>
+        setAnswers((previous) => [...previous.filter(({ id }) => id !== saved.id), saved])
+      }
+    />
+  ));
 }
 
 function JourneyBody({
@@ -177,10 +190,13 @@ function JourneyBody({
           </PlanHeader>
 
           <PlanRebuildNotice />
-          {decide &&
-            plan.buddyProposals?.map((proposal) => (
-              <BuddyProposal decide={decide} key={proposal.id} proposal={proposal} />
-            ))}
+          {decide && (
+            <BuddyProposals
+              decide={decide}
+              key={plan.planId}
+              proposals={plan.buddyProposals ?? []}
+            />
+          )}
           <PlanTestedOutChange />
 
           <div className="flex flex-col gap-4 empty:hidden min-[72rem]:hidden">

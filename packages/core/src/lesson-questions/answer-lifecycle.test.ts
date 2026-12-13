@@ -13,6 +13,7 @@ import {
   completeLessonQuestionAnswer,
   failLessonQuestionAnswer,
 } from "./answer-lifecycle";
+import { ABANDONED_ANSWER_MS } from "./answer-status";
 import { createLessonQuestion } from "./create-lesson-question";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
 
@@ -166,7 +167,11 @@ describe("lesson question answer lifecycle", () => {
     });
 
     await prisma.lessonQuestion.update({
-      data: { answer: null, status: "pending" },
+      data: {
+        answer: null,
+        status: "pending",
+        updatedAt: new Date(Date.now() - ABANDONED_ANSWER_MS - 1),
+      },
       where: { id: question.id },
     });
 

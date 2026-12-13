@@ -13,7 +13,11 @@ export function readChangesWithUndo(
   return prisma.$transaction(
     (tx) =>
       tx.planChange.findMany({
-        include: { plan: { select: { version: true } }, snapshot: { select: { changeId: true } } },
+        include: {
+          _count: { select: { tutorAnswers: true } },
+          plan: { select: { version: true } },
+          snapshot: { select: { changeId: true } },
+        },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         where:
           "changeId" in input

@@ -26,6 +26,14 @@ export function isAnswerAbandoned({
   return question.status === "running" && question.updatedAt < getAbandonedBefore(now);
 }
 
+export function abandonedPlanRequestWhere(now: Date) {
+  return {
+    contextKind: "plan" as const,
+    status: "pending" as const,
+    updatedAt: { lt: getAbandonedBefore(now) },
+  };
+}
+
 export function abandonedAnswerWhere(now: Date) {
   return { status: "running" as const, updatedAt: { lt: getAbandonedBefore(now) } };
 }

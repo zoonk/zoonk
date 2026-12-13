@@ -46,7 +46,10 @@ class TutorStore(
         goalId: String,
         id: String,
     ): MutationResult<Unit> {
-        val result = cache.mutate { session -> api.deleteConversation(goalId, id, session) }
+        val result =
+            cache.mutate(invalidating = setOf(DataDomain.Goals)) { session ->
+                api.deleteConversation(goalId, id, session)
+            }
         if (result is MutationResult.Done) {
             threads[TutorThreadKey.Plan(goalId, id)].replace(TutorThread.Empty)
             val list = conversations[goalId]

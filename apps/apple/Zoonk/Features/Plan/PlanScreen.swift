@@ -174,6 +174,8 @@ private struct PlanContent: View {
   @State private var adjusting: AdjustPlanSheet.Section?
   @State private var sheet: PlanSheet?
   @State private var isReporting = false
+  @Environment(TutorStore.self) private var tutor
+  @State private var buddyAnswers: [Components.Schemas.PlanChange] = []
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
   @State private var alphabetSkip = VisitRequest<Bool>()
@@ -234,7 +236,7 @@ private struct PlanContent: View {
               } header: {
                 EmptyView()
               }
-              testedOutChange
+              planChanges
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
               PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
             }
@@ -246,7 +248,7 @@ private struct PlanContent: View {
         ZoonkList {
           header(context)
           rebuildNotice
-          testedOutChange
+          planChanges
           PlanSuggestionSection(context: context, answer: $slotAnswer)
           Section {
             PlanPausedRow(context: context)
@@ -279,6 +281,7 @@ private struct PlanContent: View {
     .onDisappear {
       slotAnswer?.editor.cancel()
       slotAnswer = nil
+      buddyAnswers = []
       alphabetSkip.leave()
       rebuildRetry.leave()
       testedOutUndo.leave()
@@ -291,9 +294,21 @@ private struct PlanContent: View {
     let restored: Bool
   }
 
-  @ViewBuilder private var testedOutChange: some View {
-    ForEach(plan.buddyProposals ?? [], id: \.id) { change in
-      BuddyProposal(change: change, goalId: goal.id)
+  @ViewBuilder private var planChanges: some View {
+    let remaining = (plan.buddyProposals ?? []).filter { proposal in
+      !buddyAnswers.contains { $0.id == proposal.id }
+    }
+    ForEach(buddyAnswers + remaining, id: \.id) { change in
+      TutorPlanChangeCard(change: change, lessonId: nil) { decision in
+        switch await tutor.decide(change, goalId: goal.id, decision: decision) {
+        case .done(let saved):
+          buddyAnswers.removeAll { $0.id == saved.id }
+          buddyAnswers.append(saved)
+          return .done(())
+        case .failed(let error): return .failed(error)
+        case .obsolete: return .obsolete
+        }
+      }
     }
     if let change = plan.changes.first(where: { $0.kind == "testedOut" }),
       change.canUndo || change.status == "undone"
@@ -515,26 +530,6 @@ private struct PlanRebuildNotice: View {
   private func startAgain() {
     retry.run { [learner, goalID] in
       await learner.retryRebuild(goalID: goalID)
-    }
-  }
-}
-
-private struct BuddyProposal: View {
-  @Environment(TutorStore.self) private var tutor
-  let change: Components.Schemas.PlanChange
-  let goalId: String
-  @State private var answered: Components.Schemas.PlanChange?
-
-  var body: some View {
-    let current = answered ?? change
-    TutorPlanChangeCard(change: current, lessonId: nil) { decision in
-      switch await tutor.decide(current, goalId: goalId, decision: decision) {
-      case .done(let saved):
-        answered = saved
-        return .done(())
-      case .failed(let error): return .failed(error)
-      case .obsolete: return .obsolete
-      }
     }
   }
 }

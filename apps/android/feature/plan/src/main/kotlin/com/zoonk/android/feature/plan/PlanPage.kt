@@ -410,18 +410,21 @@ internal fun PlanContent(
                                 CountryRebuildNotice(rebuild, edits.isPending(PlanPart.CountryRebuild), edits.retryCountryRebuild)
                             }
                         }
-                        page.plan.buddyProposals.orEmpty().forEach { proposal ->
+                        val answers =
+                            edits.changes.values
+                                .filter { it.fromBuddy }
+                                .map { it.change }
+                        (answers + page.plan.buddyProposals.orEmpty()).distinctBy { it.id }.forEach { proposal ->
                             item(key = proposal.id, contentType = "buddy-proposal") {
                                 val state = edits.changes[proposal.id]
-                                val current = state?.change ?: proposal
                                 TutorPlanChange(
-                                    change = current,
+                                    change = proposal,
                                     deciding = state?.deciding == true,
                                     failed = state?.decisionFailed == true,
                                     repriced = state?.repriced == true,
                                     live = true,
                                     lessonId = null,
-                                    onDecide = { edits.decideProposal(current, it) },
+                                    onDecide = { edits.decideProposal(proposal, it) },
                                 )
                             }
                         }

@@ -185,7 +185,7 @@ export async function claimAnswerInTransaction({
     return { status: "conflict" as const };
   }
 
-  if (await hasBlockingQuestion({ question, transaction })) {
+  if (await hasBlockingQuestion({ now, question, transaction })) {
     return { status: "conflict" as const };
   }
 

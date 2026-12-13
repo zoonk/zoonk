@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { type Locator } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -14,6 +15,27 @@ function readChangeStatus(changeId: string) {
   return prisma.planChange
     .findUniqueOrThrow({ where: { id: changeId } })
     .then((change) => change.status);
+}
+
+async function applyAndUndo(card: Locator, changeId: string) {
+  // The fixture saves the change without its effect, as one from an earlier day: the first tap
+  // works it out from today's path and asks again; the second applies it.
+  await card.getByRole("button", { name: "Change my plan" }).click();
+
+  await expect(card.getByText(REPRICED)).toBeVisible();
+  await expect(card).toHaveAccessibleName("More practice?");
+  expect(await readChangeStatus(changeId)).toBe("proposed");
+
+  await card.getByRole("button", { name: "Change my plan" }).click();
+
+  await expect(card).toHaveAccessibleName("More practice from now on.");
+  await expect.poll(() => readChangeStatus(changeId)).toBe("applied");
+
+  await card.getByRole("button", { name: "Undo" }).click();
+
+  await expect(card).toHaveAccessibleName("More practice?");
+  await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
+  await expect.poll(() => readChangeStatus(changeId)).toBe("proposed");
 }
 
 const MS_PER_HOUR = 3_600_000;
@@ -113,7 +135,8 @@ test.describe("Buddy tab", () => {
       await expect(remove).toHaveCount(0);
 
       await page.goto("/plan");
-      const card = page.getByRole("region", { name: "More practice?" });
+      const card = page.getByRole("region", { name: /practice/u });
+      await applyAndUndo(card, change.id);
       await card.getByRole("button", { name: "Not now" }).click();
 
       await expect.poll(() => readChangeStatus(change.id)).toBe("declined");
@@ -132,13 +155,16 @@ test.describe("Buddy tab", () => {
       });
 
       await stubBuddy({ answers: [{ answer: "Light spreads like a wave." }], page });
-      await page.goto("/buddy");
+      await page.goto("/today");
+      await page.getByRole("link", { name: /^Otto/u }).first().click();
 
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
       const composer = conversation.getByRole("textbox", { name: "Message Otto" });
       const list = page.getByRole("complementary", { name: "Conversations" });
 
       await expectHydrated(composer);
+
+      await expect(composer).toBeFocused();
 
       await expect(list.getByRole("link", { name: /^What is superposition\?/u })).toBeVisible();
       await expect(conversation.getByText("What is superposition?")).toBeHidden();
@@ -354,24 +380,7 @@ test.describe("Buddy tab", () => {
       expect(asked).toStrictEqual([{ question: "I want more practice" }]);
       expect(await readChangeStatus(change.id)).toBe("proposed");
 
-      // The fixture saves the change without its effect, as one from an earlier day: the first tap
-      // works it out from today's path and asks again; the second applies it.
-      await card.getByRole("button", { name: "Change my plan" }).click();
-
-      await expect(card.getByText(REPRICED)).toBeVisible();
-      await expect(card).toHaveAccessibleName(question);
-      expect(await readChangeStatus(change.id)).toBe("proposed");
-
-      await card.getByRole("button", { name: "Change my plan" }).click();
-
-      await expect(card).toHaveAccessibleName("More practice from now on.");
-      await expect.poll(() => readChangeStatus(change.id)).toBe("applied");
-
-      await card.getByRole("button", { name: "Undo" }).click();
-
-      await expect(card).toHaveAccessibleName(question);
-      await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
-      await expect.poll(() => readChangeStatus(change.id)).toBe("proposed");
+      await applyAndUndo(card, change.id);
     });
   });
 
