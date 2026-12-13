@@ -3,7 +3,7 @@ import { settle } from "../_shared/workflow-report";
 import { voiceSharedClip } from "../audio/voice-shared-clip";
 import {
   type LanguagePair,
-  findOwedLevelTestAudioStep,
+  beginLevelTestAudioStep,
   listLevelTestPassagesStep,
   settleLevelTestAudioStep,
 } from "./steps/level-test-bank-steps";
@@ -24,7 +24,7 @@ async function voiceLevelTestAudio({
   analytics?: ContentAnalytics;
   pair: LanguagePair;
 }): Promise<void> {
-  const owed = await findOwedLevelTestAudioStep(pair);
+  const owed = await beginLevelTestAudioStep(pair);
 
   if (!owed) {
     return;

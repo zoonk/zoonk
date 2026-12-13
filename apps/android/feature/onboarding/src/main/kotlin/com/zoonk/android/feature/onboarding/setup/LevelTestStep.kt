@@ -101,7 +101,6 @@ import com.zoonk.api.models.LanguageLevelTestResultResult
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
 import java.util.UUID
-import kotlin.time.Duration
 
 /** The app's speech player for listening questions; absent in previews and some tests. */
 val LocalSetupSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
@@ -137,7 +136,7 @@ internal fun ColumnScope.LevelTestSteps(
     val phase = vm.phase(test)
     val poll = rememberPoll(active = phase == LevelTestPhase.Waiting && !vm.bank.isStopped) { vm.check() }
     val audioQuestion = (phase as? LevelTestPhase.Question)?.question?.takeIf { it.audioPending }?.id
-    val audioPoll = rememberPoll(active = audioQuestion != null, key = audioQuestion, timeout = Duration.INFINITE) { vm.check() }
+    val audioPoll = rememberPoll(active = audioQuestion != null, key = audioQuestion) { vm.check() }
     val context =
         TestContext(
             goalId = goalId,
@@ -413,7 +412,7 @@ private fun ListeningMessage(
                     }
                 }
             }
-            if (question.audioPending) {
+            if (pending) {
                 Text(
                     stringResource(R.string.onboarding_language_test_audio_on_its_way),
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },

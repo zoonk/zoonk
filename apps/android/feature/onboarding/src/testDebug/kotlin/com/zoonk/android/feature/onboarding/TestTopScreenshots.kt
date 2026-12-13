@@ -122,6 +122,13 @@ class TestTopScreenshots(
         }
 
     @Test
+    fun listeningReadFailed() =
+        language("listening-read-failed", listeningQuestion(audioPending = true)) { api ->
+            api.levelTestReadFailure = ApiException(ApiError.Network)
+            repeat(3) { compose.mainClock.advanceTimeBy(3500) }
+        }
+
+    @Test
     fun listeningOnItsWay() = language("listening-on-its-way", listeningQuestion(audioPending = true))
 
     @Test
@@ -150,7 +157,7 @@ class TestTopScreenshots(
         name: String,
         next: String?,
         answered: Int = 5,
-        act: () -> Unit = {},
+        act: (FakeOnboardingApi) -> Unit = {},
     ) {
         val api =
             FakeOnboardingApi().apply {
@@ -166,7 +173,7 @@ class TestTopScreenshots(
                     next?.let { levelTestOf(next = it, answered = answered, attemptId = ATTEMPT, canStop = true) }
                         ?: levelTestOf(answered = answered, attemptId = ATTEMPT)
             }
-        capture(name, api, act)
+        capture(name, api) { act(api) }
     }
 
     private fun capture(

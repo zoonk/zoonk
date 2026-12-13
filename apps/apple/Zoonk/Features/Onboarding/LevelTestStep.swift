@@ -8,7 +8,9 @@ extension LevelTest.Question {
   ) async throws -> Self? {
     var failures = 0
 
-    while failures < 3 {
+    let deadline = ContinuousClock.now + .seconds(600)
+
+    while failures < 3 && ContinuousClock.now < deadline {
       try await Task.sleep(for: interval)
 
       do {
@@ -221,7 +223,7 @@ private struct ListeningMessage: View {
         }
 
         // The row keeps its size when the clip arrives.
-        if question.audioPending || question.audioUnconfirmed {
+        if isWaiting {
           Text(
             "The voice message is on its way…", tableName: "Onboarding",
             comment: "While a level test listening question's recording is still being made"

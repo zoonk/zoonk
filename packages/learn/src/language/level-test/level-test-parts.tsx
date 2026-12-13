@@ -127,7 +127,7 @@ export function ListeningMessage({
           <span className="sr-only">{label}</span>
         </Button>
 
-        {question.audioPending ? (
+        {pending ? (
           <p className="text-muted-foreground min-w-0 flex-1 text-sm" role="status">
             {t("The voice message is on its way…")}
           </p>

@@ -34,7 +34,7 @@ export type LevelTestBankAnalytics = Omit<
 >;
 
 export type LevelTestBankState =
-  | { bank: LevelTestBank; id: string; runId: string; status: "ready"; owesAudio: boolean }
+  | { bank: LevelTestBank; id: string; runId: string; status: "ready"; voicing: boolean }
   | { startedAt: Date | null; status: "preparing" };
 
 export function readBank(row: Pick<LanguageLevelTest, "content"> | null): LevelTestBank | null {
@@ -176,6 +176,7 @@ export async function storeBank({
           ...(levels.some((level) => level.confirmations !== undefined) && { confirmations }),
           questions: [...(current?.questions ?? []), ...questions],
           speaking,
+          voicing: true,
         },
         ...toProvenanceData(provenance),
       },
@@ -257,9 +258,13 @@ export async function loadLevelTestBank(
     return {
       bank,
       id: row.id,
-      owesAudio: row.audioOwedAt !== null && row.audioFailures < AUDIO_FAILURES,
       runId: row.runId,
       status: "ready",
+      voicing:
+        row.audioOwedAt !== null &&
+        row.audioFailures < AUDIO_FAILURES &&
+        isJsonObject(row.content) &&
+        row.content.voicing === true,
     };
   }
 

@@ -60,7 +60,6 @@ export function useLevelTestAudio({
       }
     },
     startNow: false,
-    timeoutMs: Number.POSITIVE_INFINITY,
   });
 }
 

@@ -41,7 +41,7 @@ export type LevelTestContext =
       bankId: string | null;
       bankRunId: string | null;
       bankStartedAt: Date | null;
-      bankOwesAudio: boolean;
+      bankVoicing: boolean;
       owned: LevelTestGoal;
       progress: LevelTestProgress;
       status: "ready";
@@ -169,9 +169,9 @@ export async function loadLevelTestContext(
   return {
     bank: state.status === "ready" ? bankForAttempt(state.bank, goal, progress) : null,
     bankId: state.status === "ready" ? state.id : null,
-    bankOwesAudio: state.status === "ready" && state.owesAudio,
     bankRunId: state.status === "ready" ? state.runId : null,
     bankStartedAt: state.status === "preparing" ? state.startedAt : null,
+    bankVoicing: state.status === "ready" && state.voicing,
     owned: { goal: { ...goal, targetLanguage }, userId },
     progress,
     status: "ready",
@@ -179,11 +179,11 @@ export async function loadLevelTestContext(
 }
 
 async function findQuestionAudio({
-  bankOwesAudio,
+  bankVoicing,
   language,
   question,
 }: {
-  bankOwesAudio: boolean;
+  bankVoicing: boolean;
   language: string;
   question: LevelTestQuestion | LevelTestConfirmation;
 }): Promise<{ audio: SpeechClip | null; audioPending: boolean }> {
@@ -197,13 +197,13 @@ async function findQuestionAudio({
     return { audio: toSpeechClip(clip), audioPending: false };
   }
 
-  return { audio: null, audioPending: bankOwesAudio };
+  return { audio: null, audioPending: bankVoicing };
 }
 
 type LevelTestViewInput = {
   bank: LevelTestBank | null;
   bankStartedAt?: Date | null;
-  bankOwesAudio: boolean;
+  bankVoicing: boolean;
   goal: LevelTestGoal["goal"];
   lastCorrect?: boolean | null;
   progress: LevelTestProgress;
@@ -226,7 +226,7 @@ export async function toLevelTestView(input: LevelTestViewInput): Promise<Langua
 async function toStoredLevelTestView({
   bank,
   bankStartedAt = null,
-  bankOwesAudio,
+  bankVoicing,
   goal,
   lastCorrect = null,
   progress,
@@ -264,7 +264,7 @@ async function toStoredLevelTestView({
           kind: step.kind,
           question: {
             ...(await findQuestionAudio({
-              bankOwesAudio,
+              bankVoicing,
               language: goal.targetLanguage,
               question: step.question,
             })),

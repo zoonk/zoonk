@@ -41,18 +41,16 @@ export async function listOwedLevelTestAudio(): Promise<LanguagePair[]> {
 
 export type OwedLevelTestAudio = { audioFailures: number; audioOwedAt: Date };
 
-/** Internal workflow bridge: null when the bank owes no audio, so a run voices nothing. */
-export async function findOwedLevelTestAudio(
-  pair: LanguagePair,
-): Promise<OwedLevelTestAudio | null> {
-  const row = await prisma.languageLevelTest.findFirst({
-    select: { audioFailures: true, audioOwedAt: true },
-    where: { ...owesAudio, ...pair },
-  });
+/** Only a running or queued job is worth waiting for. A daily retry can still be owed in between. */
+export async function beginLevelTestAudio(pair: LanguagePair): Promise<OwedLevelTestAudio | null> {
+  const [run] = await prisma.$queryRaw<OwedLevelTestAudio[]>`
+    UPDATE language_level_tests
+    SET content = content || '{"voicing":true}'::jsonb
+    WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage}
+      AND audio_owed_at IS NOT NULL AND audio_failures < ${AUDIO_FAILURES}
+    RETURNING audio_failures AS "audioFailures", audio_owed_at AS "audioOwedAt"`;
 
-  return row?.audioOwedAt
-    ? { audioFailures: row.audioFailures, audioOwedAt: row.audioOwedAt }
-    : null;
+  return run ?? null;
 }
 
 /**
@@ -71,13 +69,13 @@ export async function settleLevelTestAudio({
   pair: LanguagePair;
 }): Promise<void> {
   const silent = await listLevelTestPassagesToVoice(pair);
+  const failed = silent.length > 0 && countFailure;
 
-  if (silent.length > 0 && !countFailure) {
-    return;
-  }
-
-  await prisma.languageLevelTest.updateMany({
-    data: silent.length === 0 ? { audioOwedAt: null } : { audioFailures: owed.audioFailures + 1 },
-    where: { ...pair, audioFailures: owed.audioFailures, audioOwedAt: owed.audioOwedAt },
-  });
+  await prisma.$executeRaw`
+    UPDATE language_level_tests
+    SET content = content - 'voicing',
+        audio_owed_at = CASE WHEN ${silent.length === 0} THEN NULL ELSE audio_owed_at END,
+        audio_failures = audio_failures + ${failed ? 1 : 0}
+    WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage}
+      AND audio_failures = ${owed.audioFailures} AND audio_owed_at = ${owed.audioOwedAt}`;
 }
