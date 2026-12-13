@@ -158,10 +158,7 @@ struct PracticeExplainView<Notes: View>: View {
     VStack(alignment: .leading, spacing: 24) {
       if let listed = checked.listedAnswer {
         FeedbackLine(
-          message: LocalizedStringResource(
-            "Right answer: \(placeholder: .object)", table: "Practice",
-            comment: "The right answer in words, under a wrong answer's verdict."),
-          value: listed, labelStyle: .meta.weight(.medium)
+          message: PracticeAnswerText.rightAnswer, value: listed, labelStyle: .meta.weight(.medium)
         )
         .typeStyle(.reading)
       }
