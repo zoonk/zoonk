@@ -37,6 +37,8 @@ Disputed recordings
                                            A learner's voice: never save the output.
 
 Release repairs
+  staff repair-warm-up <goalId> [--apply]  Check whether a first lesson needs a warm-up. With
+                                           --apply, queue the missing deck for that goal.
   staff repair-language-plan-sizes [--apply]
                                            List the language plans whose situations their sizing
                                            stretched past the skill graph's lessons; with --apply,

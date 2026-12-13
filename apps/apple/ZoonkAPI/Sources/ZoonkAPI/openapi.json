@@ -24956,7 +24956,7 @@
     },
     "/warm-ups/{warmUpId}": {
       "get": {
-        "description": "A shared deck of quick guessing cards for a signed-in learner or guest. Includes the answers and reveals so every card works without another request. Only ready decks are served; a missing deck or one still being written or failed returns 404.",
+        "description": "A deck of quick guessing cards for a signed-in learner or guest. A private deck is available only to the learner whose goal currently links it. Includes the answers and reveals so every card works without another request. Only ready decks are served; a missing, inaccessible, unfinished or failed deck returns 404.",
         "operationId": "getWarmUp",
         "security": [
           {
