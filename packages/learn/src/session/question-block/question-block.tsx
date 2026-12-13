@@ -32,7 +32,6 @@ import {
   countSlots,
   getQuestionAt,
 } from "./question-block-state";
-import { isNetScoredQuestion } from "./question-view";
 import { getSayItRun } from "./say-it-run";
 import { SwipeScore } from "./swipe-score";
 import { type QuestionBlockActions, useQuestionBlock } from "./use-question-block";
@@ -250,9 +249,7 @@ function QuestionBlockBody({
     <BottomBarBandSlot>
       <BlockBody phase={phase}>
         <FinishReadyBody phase={phase} />
-        {isNetScoredQuestion({ detail, question }) && (
-          <SwipeScore detail={detail} state={run.state} />
-        )}
+        {question && <SwipeScore answers={run.state.answers} detail={detail} question={question} />}
 
         {question && (
           <BlockQuestion

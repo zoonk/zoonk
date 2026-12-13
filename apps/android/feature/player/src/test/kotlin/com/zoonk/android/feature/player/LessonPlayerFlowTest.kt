@@ -37,6 +37,7 @@ import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.ApiJson
@@ -371,7 +372,7 @@ class LessonPlayerFlowTest {
         assertEquals(listOf(RUN_ID), api.dismissedOffers)
         rule.onNodeWithText(appString(R.string.player_next_lesson)).assertIsEnabled()
         tap(appString(R.string.player_back_to_chapter))
-        assertEquals(1, closed)
+        assertEquals(listOf(AppRoute.Chapter(harness.chapterKey.chapterId.toString())), harness.replaced)
     }
 
     @Test
@@ -758,6 +759,18 @@ class LessonPlayerFlowTest {
         )
         assertEquals(1, api.checks.size)
         assertTrue(!reopened.hasUnsent)
+    }
+
+    @Test
+    fun backToUnitOpensTheLanguageUnitThatContainsTheLesson() {
+        harness.play(listOf(checkStep("quiz")), targetLanguage = "es")
+
+        tap(RIGHT_OPTION)
+        tap(appString(R.string.player_action_check))
+        tap(appString(R.string.player_action_continue))
+        tap(appString(R.string.player_back_to_unit))
+
+        assertEquals(listOf(AppRoute.LanguageUnit(harness.chapterKey.chapterId.toString())), harness.replaced)
     }
 
     @Test

@@ -33,6 +33,8 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.SetPlace
+import com.zoonk.android.feature.questions.TrueFalseWords
+import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
@@ -53,25 +55,26 @@ import com.zoonk.android.ui.theme.zoonkType
 @Composable
 fun SwipeScore(
     tally: NetTally,
-    first: Boolean,
+    words: TrueFalseWords,
 ) {
     val right = pluralStringResource(R.plurals.practice_net_right, tally.right, tally.right)
     val wrong = pluralStringResource(R.plurals.practice_net_wrong, tally.wrong, tally.wrong)
     val net = stringResource(R.string.practice_net, tally.right - tally.wrong)
 
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val tally = stringResource(R.string.practice_net_tally, right, wrong, net)
+        val score = stringResource(R.string.practice_net_tally, right, wrong, net)
+        val text = if (tally.mixed) "${trueFalseLabel(true, words)}/${trueFalseLabel(false, words)} · $score" else score
         val emphasis = SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
         Text(
             text =
                 buildAnnotatedString {
-                    append(tally)
-                    tally.lastIndexOf(net).takeIf { it >= 0 }?.let { addStyle(emphasis, it, it + net.length) }
+                    append(text)
+                    text.lastIndexOf(net).takeIf { it >= 0 }?.let { addStyle(emphasis, it, it + net.length) }
                 },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.zoonkType.data.withTabularFigures(),
         )
-        if (first) {
+        if (tally.first) {
             Text(
                 text = stringResource(R.string.exam_rule_net_cancels),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

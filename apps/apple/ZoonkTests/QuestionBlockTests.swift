@@ -36,18 +36,26 @@ final class QuestionBlockStateTests: XCTestCase {
     XCTAssertEqual(state.phase, .finishing)
   }
 
-  func testNetTallyCountsBlanksAsNeitherAndKeepsEarlierVisits() {
-    var state = QuestionBlockState(questions: [
-      makeQuestion("a", answered: .init(blank: true, isCorrect: false)),
-      makeQuestion("b", answered: .init(blank: false, isCorrect: true)),
-      makeQuestion("c"),
+  func testNetTallySkipsEarlierQuizAnswersAndKeepsBlanksNeutral() {
+    let quiz = makeQuestion("quiz", answered: .init(blank: false, isCorrect: false))
+    var statements = [
+      makeQuestion("a"),
+      makeQuestion("b", answered: .init(blank: true, isCorrect: false)),
+      makeQuestion("c", answered: .init(blank: false, isCorrect: true)),
       makeQuestion("d"),
-    ])
+    ]
+    for index in statements.indices {
+      statements[index].capsuleKey = "statements"
+    }
+    let detail = makeDetail(
+      questions: [quiz] + statements, capsules: [.init(format: .swipe, key: "statements")])
+    var state = QuestionBlockState(questions: detail.questions)
 
-    state.answered(.trueFalse(true), feedback: makeFeedback(isCorrect: false), itemId: "c")
+    state.answered(.trueFalse(true), feedback: makeFeedback(isCorrect: false), itemId: "a")
 
-    XCTAssertEqual(state.netTally, NetTally(blank: 1, right: 1, wrong: 1))
-    XCTAssertEqual(state.netTally.net, 0)
+    let tally = state.netTally(in: detail)
+    XCTAssertEqual(tally, NetTally(blank: 1, first: true, right: 1, scope: .trueFalse, wrong: 1))
+    XCTAssertEqual(tally?.net, 0)
   }
 
   func testResumesAtTheSayItOnceTheQuestionsBeforeItAreAnswered() {
@@ -299,12 +307,14 @@ private func makeDetail(_ ids: [String]) -> QuestionBlockDetail {
   makeDetail(questions: ids.map { makeQuestion($0) })
 }
 
-private func makeDetail(questions: [PracticeQuestion]) -> QuestionBlockDetail {
+private func makeDetail(
+  questions: [PracticeQuestion], capsules: [PracticeCapsule] = []
+) -> QuestionBlockDetail {
   QuestionBlockDetail(
     block: PracticeBlock(
-      capsules: [], checkpoint: nil, estimatedMinutes: 5,
+      capsules: capsules, checkpoint: nil, estimatedMinutes: 5,
       fullReview: false, id: "block", kind: .practice, mistakesOnly: false, netScored: false,
-      questions: 3, status: .active, title: nil, topics: []),
+      questions: questions.count, status: .active, title: nil, topics: []),
     hints: true, questions: questions, trueFalseLabels: .trueFalse)
 }
 

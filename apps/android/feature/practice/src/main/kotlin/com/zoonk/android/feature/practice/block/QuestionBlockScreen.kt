@@ -38,6 +38,7 @@ import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
 import com.zoonk.android.feature.practice.checked
+import com.zoonk.android.feature.practice.netTally
 import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
@@ -337,7 +338,7 @@ internal fun Runner(
                     inlineSet = inlineSet,
                     draft = draft,
                     onDraft = { answer -> saved = Draft(run.index, question.itemId, answer) },
-                    netScored = isNetScored(question, detail),
+                    netScore = netTally(questions, run) { isNetScored(it, detail) },
                 )
             }
         }

@@ -96,14 +96,20 @@ class QuestionRunTest {
     }
 
     @Test
-    fun theNetTallyCountsThisVisitAndAnEarlierOnesBlanksAsNeither() {
+    fun theNetTallySkipsEarlierQuizAnswersAndKeepsBlanksNeutral() {
         val questions =
-            listOf(question("1", AnsweredMark(false, blank = true)), question("2", AnsweredMark(true)), question("3"), question("4"))
+            listOf(
+                question("quiz", AnsweredMark(false)),
+                question("1"),
+                question("2", AnsweredMark(false, blank = true)),
+                question("3", AnsweredMark(true)),
+            )
         val run =
             QuestionRun
                 .begin(questions)
                 .answered(Answer.TrueFalse(true), AnswerFeedback(isCorrect = false))
 
-        assertEquals(NetTally(right = 1, wrong = 1), netTally(questions, run))
+        val tally = netTally(questions, run) { it.itemId != "quiz" }
+        assertEquals(NetTally(right = 1, wrong = 1, first = true, mixed = true), tally)
     }
 }

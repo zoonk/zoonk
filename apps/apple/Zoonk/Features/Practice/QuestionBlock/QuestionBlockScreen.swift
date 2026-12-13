@@ -206,9 +206,8 @@ struct QuestionBlockView: View {
     } else if phase == .finishing {
       ProgressView().frame(maxWidth: .infinity)
     } else if let question = run.question {
-      if run.detail.isNetScored(question) {
-        NetScoreLine(
-          tally: run.state.netTally, first: run.state.index == 0)
+      if let tally = run.state.netTally(in: run.detail) {
+        NetScoreLine(tally: tally)
       }
 
       if let drill = run.drill, run.drillStage == .idea, let lesson = drill.lesson {
@@ -295,13 +294,11 @@ struct QuestionBlockView: View {
     case .alreadyAnswered:
       return Self.alreadyAnswered
     case .feedback:
-      guard let question = run.question, let checked = checked(phase) else {
+      guard let checked = checked(phase) else {
         return nil
       }
 
-      let tally: String? =
-        run.detail.isNetScored(question)
-        ? run.state.netTally.facts.map(\.text).joinedFacts() : nil
+      let tally = run.state.netTally(in: run.detail)?.facts.map(\.text).joinedFacts()
 
       return [checked.announcement, tally].compactMap(\.self).joined(separator: "\n")
     default:
@@ -452,7 +449,14 @@ struct QuestionBlockView: View {
 
 extension NetTally {
   fileprivate var facts: [FactSegments.Fact] {
-    [
+    var facts: [FactSegments.Fact] = []
+    if let scope {
+      let yes = String(localized: TrueFalseWords.label(isTrue: true, labels: scope))
+      let no = String(localized: TrueFalseWords.label(isTrue: false, labels: scope))
+      facts.append(.init(text: "\(yes)/\(no)"))
+    }
+
+    return facts + [
       .init(
         text:
           right == 0
@@ -482,14 +486,13 @@ extension NetTally {
 
 private struct NetScoreLine: View {
   let tally: NetTally
-  let first: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       FactSegments(facts: tally.facts)
         .typeStyle(.data)
 
-      if first {
+      if tally.first {
         Text("A wrong answer cancels a right one", tableName: "Exam", comment: "Net scoring")
           .typeStyle(.meta)
       }

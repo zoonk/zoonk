@@ -411,7 +411,7 @@ internal fun RunQuestion(
     inlineSet: Boolean,
     draft: Answer?,
     onDraft: (Answer?) -> Unit,
-    netScored: Boolean = false,
+    netScore: NetTally? = null,
 ) {
     val drill = question.drill
     val checked = run.phase as? RunPhase.Checked
@@ -425,7 +425,7 @@ internal fun RunQuestion(
     }
 
     if (part.showsScreen) {
-        if (netScored) SwipeScore(netTally(questions, run), first = run.index == 0)
+        if (netScore != null) SwipeScore(netScore, words)
 
         if (drill != null && !drill.isIdeaFirst && previous?.mistakeId != question.mistakeId) {
             DrillNote(drill, openLesson, answered = checked != null)
@@ -450,7 +450,7 @@ internal fun RunQuestion(
     QuestionAnswer(
         question = question,
         words = words,
-        allowBlank = netScored,
+        allowBlank = netScore != null,
         check = checked?.let { AnswerCheck(it.answer, it.feedback.correctAnswer, it.feedback.isCorrect) },
         draft = draft,
         enabled = run.canAnswer,

@@ -207,10 +207,15 @@ private fun CompletionLinks(
     modifier: Modifier = Modifier,
 ) {
     val next = ending.nextLessonId
-    if (next != null) {
-        OutlinedButton(onClick = exits::close) {
-            Text(stringResource(if (lesson.targetLanguage != null) R.string.player_back_to_unit else R.string.player_back_to_chapter))
-        }
+    val chapter = lesson.chapterId
+    if (next != null && chapter != null) {
+        val (route, label) =
+            if (lesson.targetLanguage != null) {
+                AppRoute.LanguageUnit(chapter) to R.string.player_back_to_unit
+            } else {
+                AppRoute.Chapter(chapter) to R.string.player_back_to_chapter
+            }
+        OutlinedButton(onClick = { exits.replace(route) }) { Text(stringResource(label)) }
     }
     Button(onClick = { if (next != null) exits.replace(AppRoute.Lesson(next)) else exits.close() }, modifier = modifier) {
         Text(stringResource(if (next != null) R.string.player_next_lesson else R.string.player_action_continue))
