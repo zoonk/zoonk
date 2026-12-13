@@ -6,6 +6,7 @@ let package = Package(
   platforms: [.iOS(.v26)],
   products: [.library(name: "ZoonkAPI", targets: ["ZoonkAPI"])],
   dependencies: [
+    .package(path: "../ZoonkCore"),
     .package(url: "https://github.com/apple/swift-openapi-generator", exact: "1.14.4"),
     .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.13.4"),
     .package(url: "https://github.com/apple/swift-http-types", from: "1.8.0"),
@@ -14,10 +15,10 @@ let package = Package(
     .target(
       name: "ZoonkAPI",
       dependencies: [
+        .product(name: "ZoonkWire", package: "ZoonkCore"),
         .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
         .product(name: "HTTPTypes", package: "swift-http-types"),
       ],
-      resources: [.copy("code-languages.json")],
       plugins: [.plugin(name: "GenerateAPIClient")]
     ),
     .executableTarget(name: "GenerateSplitSources"),

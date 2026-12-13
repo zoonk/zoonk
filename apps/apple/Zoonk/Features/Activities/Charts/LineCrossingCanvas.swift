@@ -368,7 +368,7 @@ struct LineCrossingCanvas: View {
 }
 
 private struct LineCrossingLabels: View {
-  struct Item: Identifiable {
+  struct Item: Identifiable, Sendable {
     let id: String
     let text: Text
     let segment: LineCrossingLabelLayout.Segment

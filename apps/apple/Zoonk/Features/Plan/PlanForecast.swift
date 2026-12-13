@@ -1,41 +1,6 @@
 import SwiftUI
 
-/// When a plan without a date finishes at a pace, as core forecasts it: by its month while it's
-/// near, by its year once it's far, and with no date once it's past the years a plan lays out.
-enum PlanForecast: Equatable, Sendable {
-  enum Precision: String, Decodable, Sendable {
-    case month
-    case year
-  }
-
-  /// Why a forecast has no date. Only `beyondHorizon` is a finish to show.
-  enum Reason: String, Decodable, Sendable {
-    case beyondHorizon
-    case noStudyDays
-    case nothingLeft
-  }
-
-  case month(String)
-  case year(String)
-  case beyond
-
-  init?(date: String?, precision: Precision?, reason: Reason?) {
-    if let date {
-      self = precision == .year ? .year(date) : .month(date)
-    } else if reason == .beyondHorizon {
-      self = .beyond
-    } else {
-      return nil
-    }
-  }
-
-  var isoDate: String? {
-    switch self {
-    case .month(let date), .year(let date): date
-    case .beyond: nil
-    }
-  }
-
+extension PlanForecast {
   /// The most a plan says it takes.
   static var beyondText: String {
     String(

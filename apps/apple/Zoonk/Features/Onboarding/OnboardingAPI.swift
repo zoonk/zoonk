@@ -193,12 +193,6 @@ private struct BlobPresignRequest: Encodable {
   let payload: Payload
 }
 
-/// Study days Sunday first.
-struct ScheduleWeek: Hashable, Sendable {
-  var studyDays: [Int]
-  var weekendMinutes: Int?
-}
-
 private struct ScheduleWeekInput: Encodable {
   let studyDays: [Int]
   let weekendMinutes: Int?
@@ -214,41 +208,10 @@ private struct ScheduleWeekInput: Encodable {
   }
 }
 
-/// Whether the plan can answer the time question yet: not while it's built, while it owes placement
-/// or while it waits for its exam's official documents to be read (`readingNotice`).
-struct PlanReadiness: Equatable, Sendable {
-  let ready: Bool
-  let readingNotice: Bool
-}
-
 extension PlanReadiness {
   init(_ readiness: Components.Schemas.Onboarding.PlanReadinessPayload) {
     self.init(ready: readiness.ready, readingNotice: readiness.readingNotice)
   }
-}
-
-/// An answer about the plan, which isn't `ready` while the plan can't answer yet.
-protocol PlanAnswer: Equatable, Sendable {
-  var ready: Bool { get }
-  var readingNotice: Bool { get }
-}
-
-extension PlanAnswer {
-  var readiness: PlanReadiness { PlanReadiness(ready: ready, readingNotice: readingNotice) }
-}
-
-/// The day the goals typed together share, split as saving the schedule splits it: this goal's
-/// minutes and the others' together.
-struct DaySplit: Decodable, Equatable, Sendable {
-  let mine: Int
-  let others: Int
-  let rest: Int
-}
-
-/// A daily time the time question offers, with core's split of it.
-struct TimeChoice: Equatable, Sendable {
-  let minutes: Int
-  let split: DaySplit?
 }
 
 extension TimeChoice {
@@ -257,46 +220,6 @@ extension TimeChoice {
       minutes: choice.minutes,
       split: choice.split.map { DaySplit(mine: $0.mine, others: $0.others, rest: $0.rest) })
   }
-}
-
-struct TimeAdvice: PlanAnswer, Decodable {
-  /// When a goal without a date finishes at this time.
-  let endDate: String?
-  let finishReason: PlanForecast.Reason?
-  /// For an exam studying everything: when everything ends at this time, once the plan holds it.
-  let fullCourseEndDate: String?
-  let precision: PlanForecast.Precision?
-  let readingNotice: Bool
-  let ready: Bool
-
-  var forecast: PlanForecast? {
-    PlanForecast(date: endDate, precision: precision, reason: finishReason)
-  }
-}
-
-struct TimeToCover: PlanAnswer, Decodable {
-  struct Suggested: Equatable, Sendable, Decodable {
-    /// `focus` is what's worth most first, never to be said to cover everything.
-    enum Kind: String, Sendable, Decodable {
-      case everything
-      case focus
-    }
-
-    let kind: Kind
-    let minutes: Int
-    let split: DaySplit?
-  }
-
-  /// For a goal that isn't an exam: the date its saved time covers everything by.
-  let fittingDate: String?
-  let pastDate: Bool
-  let readingNotice: Bool
-  let ready: Bool
-  /// The time the question starts on, never more than 4 hours: what covers everything, else what's
-  /// worth most first.
-  let suggested: Suggested?
-  let targetDate: String?
-  let targetDateNamedMonth: Bool
 }
 
 struct LevelTest: Decodable, Equatable, Sendable {

@@ -2,6 +2,8 @@ generate:
   - types
   - client
 accessModifier: public
+additionalImports:
+  - ZoonkWire
 namingStrategy: idiomatic
 nameOverrides:
   __unknown_api_value__: unrecognized
@@ -9,20 +11,20 @@ nameOverrides:
 # screen kind and activity template are index-named and far larger than what it reads.
 typeOverrides:
   schemas:
-    BaseMapGeometry: ZoonkAPI.BaseMapGeometry
+    BaseMapGeometry: ZoonkWire.BaseMapGeometry
     # A syntax profile with a field this build doesn't know still colors, and a language that
     # doesn't decode is skipped instead of failing the catalog.
-    CodeLanguageCatalog: ZoonkAPI.CodeLanguageCatalog
-    LessonMap: LessonSummary
-    LessonStepAnswer: LessonAnswer
-    LessonStepAnswerOutput: LessonAnswer
+    CodeLanguageCatalog: ZoonkWire.CodeLanguageCatalog
+    LessonMap: ZoonkWire.LessonSummary
+    LessonStepAnswer: ZoonkWire.LessonAnswer
+    LessonStepAnswerOutput: ZoonkWire.LessonAnswer
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
-    LessonVisual: ZoonkAPI.LessonVisual
-    PlayableLibraryStep: LessonStep
+    LessonVisual: ZoonkWire.LessonVisual
+    PlayableLibraryStep: ZoonkWire.LessonStep
     # A new reason keeps the row outside the plan, with the plain label.
     NotPlannedReason: Swift.String
-    StudyCheckpoint: "ZoonkAPI.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
-    StudyCheckpointRef: "ZoonkAPI.CheckpointResponse<Components.Schemas.StudyCheckpointRefMock, Components.Schemas.StudyCheckpointRefLesson>"
+    StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
+    StudyCheckpointRef: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointRefMock, Components.Schemas.StudyCheckpointRefLesson>"
     StudyDay: ZoonkAPI.StudyDayResponse
 filter:
   operations:

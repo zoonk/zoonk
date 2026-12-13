@@ -47,6 +47,9 @@
       "kind": "local",
       "path": "ZoonkAPI",
     }, {
+      "kind": "local",
+      "path": "ZoonkCore",
+    }, {
       "kind": "remote",
       "repository": "https://github.com/apple/swift-openapi-runtime",
       "version": {
@@ -157,6 +160,14 @@
         }, {
           "package": "ZoonkAPI",
           "product-name": "ZoonkAPI",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkWire",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "posthog-ios",

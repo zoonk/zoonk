@@ -1,16 +1,5 @@
 import SwiftUI
 
-@MainActor
-struct PlanAudienceVisit {
-  let save = VisitRequest<Bool>()
-  let retry = VisitRequest<Bool>()
-
-  func leave() {
-    save.leave()
-    retry.leave()
-  }
-}
-
 struct PlanAudienceSection: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var asking: GoalAudience.Audience?

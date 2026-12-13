@@ -168,26 +168,6 @@ struct LessonPromptControls: View {
   }
 }
 
-extension LanguageExercise {
-  /// A learner who can't listen today reads a listening sentence, so it stays quiet.
-  func promptAudio(cantListen: Bool) -> URL? {
-    cantListen && kind == .listening ? nil : promptAudio
-  }
-
-  /// Main's `getPlayerStepAudioUrl`.
-  var promptAudio: URL? {
-    let url: String? =
-      switch kind {
-      case .vocabulary: word?.audioUrl
-      case .alphabet: content.audioUrl
-      case .listening: sentence?.audioUrl
-      default: nil
-      }
-
-    return url.flatMap(URL.init(string:))
-  }
-}
-
 /// Per lesson or practice question, above the layout, so folding or unfolding the screen neither
 /// stops nor replays its prompt.
 @MainActor
