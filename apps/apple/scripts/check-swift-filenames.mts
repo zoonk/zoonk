@@ -17,6 +17,7 @@ if (files.length === 0) {
   );
 }
 
+// SwiftPM requires every package manifest to be named Package.swift.
 const byName = Map.groupBy(
   new Set(files.filter((file) => path.basename(file) !== "Package.swift")),
   (file) => path.basename(file),

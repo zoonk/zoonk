@@ -23,6 +23,7 @@ export type Command =
   | { name: "login" }
   | { name: "logout" }
   | { name: "disputedTakes" }
+  | { name: "repair"; apply: boolean; path: string }
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
@@ -57,6 +58,18 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   ["staff seed-example-maps", { arguments: 0, build: exampleMindMapsCommand, options: ["apply"] }],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
+  [
+    "staff repair-language-plan-sizes",
+    {
+      arguments: 0,
+      build: (_args, { apply }) => ({
+        apply: apply === true,
+        name: "repair",
+        path: "/staff/language-plan-size-repair",
+      }),
+      options: ["apply"],
+    },
+  ],
   [
     "staff lesson-activities",
     { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },

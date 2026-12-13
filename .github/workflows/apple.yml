@@ -97,6 +97,20 @@ jobs:
           path: ${{ runner.temp }}/apple-source-packages
           key: ${{ steps.last.outputs.packages-key }}
 
+      - name: Save OpenAPI generator binaries
+        if: steps.last.outputs.api-client-tool-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/zoonk/api-client-tool
+          key: ${{ steps.last.outputs.api-client-tool-key }}
+
+      - name: Save generated ZoonkAPI sources
+        if: steps.last.outputs.api-client-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/zoonk/api-client
+          key: ${{ steps.last.outputs.api-client-key }}
+
       - name: Check String Catalogs
         run: make -C apps/apple strings-check
 

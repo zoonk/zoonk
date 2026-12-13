@@ -1,6 +1,6 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { studyBlockPathParamsSchema } from "@/lib/openapi/schemas/paths";
-import { readBody, readPathParams } from "@/lib/request-input";
+import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-contract";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
@@ -32,11 +32,12 @@ export const POST = withApiErrorBoundary(
 );
 
 async function readStory(
-  _request: NextRequest,
+  request: NextRequest,
   context: RouteContext<"/v1/study-sessions/[sessionId]/blocks/[blockId]/completions">,
 ) {
   const path = await readPathParams(context, studyBlockPathParamsSchema);
-  const outcome = await getStudyBlockStory(path);
+  const query = readQueryParams(request, studySessionTimeZoneInputSchema);
+  const outcome = await getStudyBlockStory({ ...path, ...query });
 
   return outcome.status === "ready" ? NextResponse.json(outcome.story) : studySessionError(outcome);
 }

@@ -13,7 +13,6 @@
   "activities_before_after_no_change": "25d28620595c6ee1135cd8bdcb480ea6edbd72a2a4971e0085f4fa755c79dbe7",
   "activities_before_after_show": "f957889fd41d294b7b39372754358c80b8834226d881fe854c626ca76ef1a48f",
   "activities_chart_description": "587bfab6b1a4c0ef87628388d0dcc359fe55d6a0157bef679c10326d20a0de81",
-  "activities_chart_rate": "d7f5bc50dbe954ca67517ceba6b779d96a07655974e07a695fe10746de6a25b4",
   "activities_chart_span": "3b6a269fda02457d7d28a8acf13be615fc5e7f26cf3cb899c4687171df09190a",
   "activities_chart_spans": "78fd5c41046301f06f167d16b1d00dba10424598957ca5c1f3fd6c5ce726f07d",
   "activities_correct_answer": "58d487710b0c8ead507a0ceafe91976abaf17893d56eebc41697f79145a06d13",
@@ -90,7 +89,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_spans">Partes do gráfico para medir</string>
-    <string name="activities_chart_rate">%1$s por %2$s</string>
     <string name="activities_find_error_ai_asked">Alguém fez uma pergunta a um assistente de IA</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Problema</string>

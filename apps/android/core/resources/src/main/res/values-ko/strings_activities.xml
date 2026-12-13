@@ -13,7 +13,6 @@
   "activities_before_after_no_change": "e7fe901889389c7ff47c2881db3c3c34d2ad37b58eeefe99bcb49f403b96521c",
   "activities_before_after_show": "61fd5fd5122984b221ff183a5ec756435b4f0ea0e5d14894ca753012d51b638d",
   "activities_chart_description": "e6625f57b4b30cdc935df269b6199b75aeac8e7515e27010c3462ece4566ac3a",
-  "activities_chart_rate": "6ea40bcca75f5ee9a17a3ff1a83d7f59693ab412a8ef00d07cec4e24e132e093",
   "activities_chart_span": "aa95b0e70935e69e896fd06557b7b7647c3a0ccd39264a70e1ed3bc1317222d5",
   "activities_chart_spans": "2d429195fb6118b93334efe0c9653784ba6b49d1edf0c0c5babc71ef2ce33391",
   "activities_correct_answer": "68e6e9cccd3e409b90c0290d49fc2eda2486839394384002d8d062165a9730a1",
@@ -90,7 +89,6 @@
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_spans">차트에서 측정할 부분</string>
-    <string name="activities_chart_rate">%1$s (%2$s당)</string>
     <string name="activities_find_error_ai_asked">누군가 AI 도우미에게 물었어요</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">문제</string>

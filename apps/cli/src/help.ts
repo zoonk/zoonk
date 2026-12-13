@@ -36,6 +36,13 @@ Disputed recordings
                                            base64, for eval:spoken-grading to hold in memory.
                                            A learner's voice: never save the output.
 
+Release repairs
+  staff repair-language-plan-sizes [--apply]
+                                           List the language plans whose situations their sizing
+                                           stretched past the skill graph's lessons; with --apply,
+                                           put them back and lay out each path again. Running it
+                                           again finds nothing left.
+
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>
                                            For published lessons written before lessons practised
