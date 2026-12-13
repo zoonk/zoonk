@@ -16,6 +16,7 @@ import {
 import { ActivityPlotAxisX } from "./activity-plot-axis";
 
 const PLOT_HEIGHT = 168;
+const MIN_PLOT_HEIGHT = 120;
 const TOP_ROOM = 28;
 const MARK_RADIUS = 4.5;
 const EXPECTED_RADIUS = 7;
@@ -174,7 +175,7 @@ export function ActivityFormulaChart({
 
   return (
     <ActivityPlot
-      height={fitPlotHeight(PLOT_HEIGHT)}
+      height={fitPlotHeight(PLOT_HEIGHT, MIN_PLOT_HEIGHT)}
       padding={{ left, right, top: TOP_ROOM }}
       xDomain={xDomain}
       xLabel={xLabel}

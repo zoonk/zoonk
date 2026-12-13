@@ -38,8 +38,10 @@ import {
 
 type ChartLine = Line & { id: string; label: string };
 
-const PLOT_HEIGHT = 280;
 const PADDING = { bottom: 28, left: PLOT_TICK_ROOM, right: 12, top: 20 };
+const PLOT_HEIGHT = 280;
+const MIN_DRAWING_HEIGHT = 192;
+const MIN_PLOT_HEIGHT = MIN_DRAWING_HEIGHT + PADDING.top + PADDING.bottom;
 const LINE_CLASSES = ["stroke-viz-highlight", "stroke-viz-secondary"] as const;
 const LINE_TEXT_CLASSES = ["text-viz-highlight", "text-viz-secondary"] as const;
 
@@ -294,7 +296,7 @@ export function LineCrossingChart(props: Parameters<typeof LineCrossingPlot>[0])
       className="**:data-[slot^=plot-axis-title]:text-[min(0.75rem,18px)] [&_svg]:text-[min(0.75rem,18px)]"
       xLabel={props.xLabel}
       yLabel={props.yLabel}
-      height={props.axis === "vertical" ? PLOT_HEIGHT : fitPlotHeight(PLOT_HEIGHT)}
+      height={fitPlotHeight(PLOT_HEIGHT, MIN_PLOT_HEIGHT)}
       padding={{
         ...PADDING,
         left: Math.max(

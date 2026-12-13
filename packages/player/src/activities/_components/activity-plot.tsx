@@ -30,12 +30,10 @@ export function usePlotScales(): PlotScales {
 }
 
 const FULL_PLOT_WIDTH = 448;
-const MIN_HEIGHT_SHARE = 0.72;
 
 /** A narrow chart gives the caption and answer room, keeping the labels and handles at full size. */
-export function fitPlotHeight(height: number) {
-  return (width: number) =>
-    Math.round(height * clamp(width / FULL_PLOT_WIDTH, MIN_HEIGHT_SHARE, 1));
+export function fitPlotHeight(height: number, minimum: number) {
+  return (width: number) => clamp(Math.round((height * width) / FULL_PLOT_WIDTH), minimum, height);
 }
 
 export function ActivityPlot({
@@ -57,7 +55,7 @@ export function ActivityPlot({
   yLabel?: string;
   yDomain: NumericDomain;
 }) {
-  const { ref, width } = useMeasuredWidth<HTMLDivElement>();
+  const { ref, width } = useMeasuredWidth<HTMLDivElement>(undefined, { measureBeforePaint: true });
   const inset = { ...DEFAULT_PADDING, ...padding };
   const height = typeof heightProp === "number" ? heightProp : heightProp(width);
 

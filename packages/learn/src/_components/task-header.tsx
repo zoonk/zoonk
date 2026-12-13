@@ -20,6 +20,7 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
+import { firstTaskControl } from "../_utils/first-task-control";
 import { useAppLocale } from "../_utils/locale";
 import {
   TASK_ASIDE_TOGGLE_CLASS,
@@ -121,12 +122,11 @@ function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | boolean {
   }
 
   const body = header.parentElement?.querySelector<HTMLElement>('[data-slot="task-frame-body"]');
-  const handles = body?.querySelectorAll<SVGElement>('svg [role="slider"][tabindex="0"]');
-  const handle = handles && [...handles].find((element) => element.getClientRects().length > 0);
+  const first = firstTaskControl(body);
 
   // The menu follows the body's first tab stop but can only focus HTML elements itself.
-  if (handle) {
-    handle.focus({ preventScroll: true });
+  if (first instanceof SVGElement) {
+    first.focus({ preventScroll: true });
     return false;
   }
 
