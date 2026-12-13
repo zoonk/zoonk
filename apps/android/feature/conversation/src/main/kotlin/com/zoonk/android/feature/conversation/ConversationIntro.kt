@@ -77,11 +77,8 @@ internal fun CallIntro(
                 label = if (rolePlay) stringResource(R.string.conversation_call, character.name) else null,
             )
         },
-        aside = {
-            goals()
-            CallIntroNote(start)
-        },
-        barUnderAside = true,
+        aside = { goals() },
+        introNote = { CallIntroNote(start, launcher, it) },
     ) { beside ->
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -99,7 +96,6 @@ internal fun CallIntro(
         }
         if (!beside) {
             item(key = "goals") { Column(Modifier.callItem()) { goals() } }
-            item(key = "notice") { CallIntroNote(start, Modifier.callItem()) }
         }
     }
 }
@@ -107,7 +103,8 @@ internal fun CallIntro(
 @Composable
 internal fun CallIntroNote(
     start: CallIntroStart,
-    modifier: Modifier = Modifier,
+    launcher: CallLauncher,
+    modifier: Modifier,
 ) {
     if (start == CallIntroStart.PlusRequired) {
         GateWords(
@@ -115,7 +112,7 @@ internal fun CallIntroNote(
             stringResource(R.string.conversation_challenge_gate_line),
             modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-    } else {
+    } else if (!launcher.micBlocked) {
         CallNote(stringResource(R.string.conversation_sound_note), R.drawable.ic_volume_up, modifier)
     }
 }

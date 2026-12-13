@@ -337,9 +337,7 @@ private fun Conversation(
             val start = if (locked) CallIntroStart.PlusRequired else CallIntroStart.Idle
             if (examTask != null) {
                 val prepStartedAt by model.prepStartedAt.collectAsStateWithLifecycle(null)
-                ExamTaskIntro(conversation, examTask, start, prepStartedAt, model::startPrep, exits::close) {
-                    CallStartActions(launcher, conversation.character.name, start, onSubscribe)
-                }
+                ExamTaskIntro(conversation, examTask, start, launcher, prepStartedAt, model::startPrep, exits::close, onSubscribe)
             } else {
                 CallIntro(intro, start, launcher, onSubscribe = onSubscribe, onClose = exits::close)
             }

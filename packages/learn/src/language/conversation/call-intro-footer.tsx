@@ -11,7 +11,8 @@ import { StatusRegion } from "../../_components/status-region";
 import { SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskActions } from "../../_components/task-layout";
 import { TaskMainButton } from "../../shell/task-frame";
-import { CallReason } from "./conversation-parts";
+import { ChallengeCallGate } from "./challenge-call-gate";
+import { CallReason, SoundNote } from "./conversation-parts";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { type CallAudio, openCallAudio, openTypedCallAudio } from "./use-call-microphone";
 
@@ -95,7 +96,7 @@ function useMicrophoneAsk({
 /**
  * Its status region is mounted from the start, so a line that replaces a refused Start is read out.
  */
-export function CallIntroFooter({
+export function useCallIntroFooter({
   conversation,
   microphoneProblem = null,
   onStart,
@@ -118,11 +119,18 @@ export function CallIntroFooter({
     }
   }, [microphone.problem]);
 
-  if (start === "plusRequired") {
-    return <SubscribeMainAction />;
-  }
+  const locked = start === "plusRequired";
 
-  return (
+  const note = (
+    <>
+      <StatusRegion>{locked && <ChallengeCallGate form="words" />}</StatusRegion>
+      {!locked && !microphone.problem && <SoundNote />}
+    </>
+  );
+
+  const footer = locked ? (
+    <SubscribeMainAction />
+  ) : (
     <>
       <StatusRegion className="outline-none" ref={status} tabIndex={-1}>
         {microphone.problem && <MicrophoneOff name={name} problem={microphone.problem} />}
@@ -158,6 +166,8 @@ export function CallIntroFooter({
       )}
     </>
   );
+
+  return { footer, note };
 }
 
 /** What stopped the microphone and what to do, for a call's footer or a dropped call's screen. */

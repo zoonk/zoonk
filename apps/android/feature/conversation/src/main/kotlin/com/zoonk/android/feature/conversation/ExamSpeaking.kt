@@ -281,10 +281,11 @@ internal fun ExamTaskIntro(
     conversation: LanguageConversation,
     task: ExamSpeakingTask,
     start: CallIntroStart,
+    launcher: CallLauncher,
     prepStartedAt: Long?,
     onStartPrep: () -> Unit,
     onClose: () -> Unit,
-    actions: @Composable () -> Unit,
+    onSubscribe: () -> Unit,
 ) {
     val partner = task.task.role == SpeakingTask.Role.PARTNER
     val name = conversation.character.name
@@ -293,12 +294,9 @@ internal fun ExamTaskIntro(
     CallFrame(
         title = { CallTitle(examTaskTitle(task)) },
         onClose = onClose,
-        bottomBar = actions,
-        aside = {
-            card()
-            CallIntroNote(start)
-        },
-        barUnderAside = true,
+        bottomBar = { CallStartActions(launcher, name, start, onSubscribe) },
+        aside = { card() },
+        introNote = { CallIntroNote(start, launcher, it) },
     ) { beside ->
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -319,7 +317,6 @@ internal fun ExamTaskIntro(
         }
         if (!beside) {
             item(key = "card") { Column(Modifier.callItem()) { card() } }
-            item(key = "notice") { CallIntroNote(start, Modifier.callItem()) }
         }
     }
 }

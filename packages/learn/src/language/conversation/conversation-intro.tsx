@@ -13,9 +13,9 @@ import { TaskStudyBlockSkipMenu } from "../../session/study-block-skip-menu";
 import { TaskFrame } from "../../shell/task-frame";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
-import { CallIntroFooter, type CallIntroFooterState } from "./call-intro-footer";
+import { type CallIntroFooterState, useCallIntroFooter } from "./call-intro-footer";
 import { useConversationTitle } from "./conversation-labels";
-import { CallIntroNote, CharacterRow } from "./conversation-parts";
+import { CharacterRow } from "./conversation-parts";
 import { type CallAudio, type TappedCallAudio, holdCallAudio } from "./use-call-microphone";
 
 type CheckpointStartResult = "cancelled" | "changed" | "failed" | "plusRequired" | "ready";
@@ -58,21 +58,19 @@ export function CheckpointCallIntro({
     }
   };
 
-  const state = rereading ? "starting" : start;
+  const { footer, note } = useCallIntroFooter({
+    conversation,
+    onStart: (audio) => void run(audio),
+    start: rereading ? "starting" : start,
+  });
 
   return (
     <CallIntro
       conversation={conversation}
       exitHref="/today"
-      locked={state === "plusRequired"}
+      footer={footer}
       menu={<TaskStudyBlockSkipMenu disabled={start === "starting"} />}
-      footer={
-        <CallIntroFooter
-          conversation={conversation}
-          onStart={(audio) => void run(audio)}
-          start={state}
-        />
-      }
+      note={note}
     />
   );
 }
@@ -92,14 +90,12 @@ export function ConversationIntro({
 }) {
   const { examTask } = conversation;
 
-  const footer = (
-    <CallIntroFooter
-      conversation={conversation}
-      microphoneProblem={microphoneProblem}
-      onStart={onStart}
-      start={locked ? "plusRequired" : "idle"}
-    />
-  );
+  const { footer, note } = useCallIntroFooter({
+    conversation,
+    microphoneProblem,
+    onStart,
+    start: locked ? "plusRequired" : "idle",
+  });
 
   return examTask ? (
     <ExamTaskIntro
@@ -107,10 +103,10 @@ export function ConversationIntro({
       examTask={examTask}
       exitHref={exitHref}
       footer={footer}
-      locked={locked}
+      note={note}
     />
   ) : (
-    <CallIntro conversation={conversation} exitHref={exitHref} footer={footer} locked={locked} />
+    <CallIntro conversation={conversation} exitHref={exitHref} footer={footer} note={note} />
   );
 }
 
@@ -118,14 +114,14 @@ function CallIntro({
   conversation,
   exitHref,
   footer,
-  locked,
   menu,
+  note,
 }: {
   conversation: LanguageConversationIntro;
   exitHref: string;
   footer: ReactNode;
-  locked: boolean;
   menu?: ReactNode;
+  note: ReactNode;
 }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
@@ -176,7 +172,7 @@ function CallIntro({
         </ChecklistRows>
       </TaskAsideContent>
 
-      <CallIntroNote locked={locked} />
+      {note}
     </TaskFrame>
   );
 }
