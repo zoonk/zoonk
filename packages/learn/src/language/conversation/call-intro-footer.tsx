@@ -6,7 +6,7 @@ import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { HELD_ASK_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { StatusRegion } from "../../_components/status-region";
 import { SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskActions } from "../../_components/task-layout";
@@ -112,8 +112,8 @@ export function useCallIntroFooter({
   const { name } = conversation.character;
   const status = useRef<HTMLDivElement>(null);
 
-  // The message replaces the button the learner pressed: keep their place there, not at the top.
-  useEffect(() => {
+  // Focus the refusal before TaskFrame moves focus from the removed button to the bar.
+  useLayoutEffect(() => {
     if (microphone.problem && document.activeElement === document.body) {
       status.current?.focus();
     }
