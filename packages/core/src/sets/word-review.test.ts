@@ -141,10 +141,7 @@ describe("word meanings", () => {
 
     expect(results).toContainEqual(
       expect.objectContaining({
-        feedback: expect.objectContaining({
-          explanation: "pan → bread · agua → water",
-          savedToNotebook: false,
-        }),
+        feedback: expect.objectContaining({ explanation: null, savedToNotebook: false }),
       }),
     );
 

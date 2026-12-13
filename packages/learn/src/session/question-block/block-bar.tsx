@@ -29,7 +29,7 @@ import {
   type CheckedQuestion,
   QuestionExplain,
   QuestionVerdict,
-  correctedMatchTotal,
+  firstTryCount,
   getQuestionTone,
   useQuestionExplains,
 } from "./question-feedback";
@@ -66,7 +66,7 @@ function VerdictEnd({
   }
 
   return feedback.isCorrect &&
-    !correctedMatchTotal(checked) &&
+    !firstTryCount(checked) &&
     feedback.hyperdrive.streak >= SHOWN_STREAK ? (
     <VerdictBarStreak count={feedback.hyperdrive.streak} />
   ) : null;

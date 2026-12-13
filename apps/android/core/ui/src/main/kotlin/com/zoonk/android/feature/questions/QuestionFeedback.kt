@@ -114,16 +114,22 @@ fun QuestionVerdict(
 private fun QuestionVerdictEnd(checked: CheckedQuestion) {
     val feedback = checked.feedback
     val answer = checked.answer as? Answer.Matches
-    val corrected =
+    val missed =
+        answer
+            ?.misses
+            .orEmpty()
+            .distinctBy { it.left }
+            .size
+    val total =
         checked.question.key
             ?.size
-            ?.takeIf { it > 1 && feedback.isCorrect && answer?.misses?.size == 1 }
-    corrected?.let { VerdictCount(it - 1, it) }
+            ?.takeIf { missed > 0 }
+    total?.let { VerdictCount(it - missed, it) }
     val streak = feedback.hyperdrive?.streak ?: 0
     when {
         feedback.fixedCount > 0 -> VerdictSaveMark(VerdictSave.Fixed)
         feedback.savedToNotebook -> VerdictSaveMark(VerdictSave.Saved)
-        corrected == null && feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
+        total == null && feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
     }
 }
 

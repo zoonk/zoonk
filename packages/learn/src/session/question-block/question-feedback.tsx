@@ -156,10 +156,13 @@ function getVerdict({ answer, feedback }: CheckedQuestion): Verdict {
   return "dontKnow" in answer ? "notSure" : "incorrect";
 }
 
-export function correctedMatchTotal({ answer, feedback, question }: CheckedQuestion): number {
-  return feedback.isCorrect && "misses" in answer && answer.misses?.length === 1
-    ? (question.key?.length ?? 0)
-    : 0;
+export function firstTryCount({ answer, question }: CheckedQuestion) {
+  if (!question.key || !("misses" in answer) || !answer.misses?.length) {
+    return null;
+  }
+
+  const total = question.key.length;
+  return { right: total - firstMisses(answer.misses).length, total };
 }
 
 export function getQuestionTone(checked: CheckedQuestion): VerdictTone {
@@ -175,12 +178,6 @@ function getRightAnswer({ feedback, question }: CheckedQuestion) {
   const answer = feedback.isCorrect || question.key ? null : feedback.correctAnswer;
   const listed = answer !== null && ("order" in answer || "matches" in answer);
   return { answer, listed };
-}
-
-function hasMatchMisses({ answer }: CheckedQuestion): boolean {
-  return (
-    "misses" in answer && Boolean(answer.misses) && firstMisses(answer.misses ?? []).length > 0
-  );
 }
 
 /** The pairs a board checked pair by pair first got wrong: the solved board shows each pair as it is. */
@@ -222,7 +219,7 @@ export function useQuestionExplains({
   return [
     more,
     getRightAnswer(checked).listed,
-    hasMatchMisses(checked),
+    firstTryCount(checked) !== null,
     feedback.workedSteps.length > 0,
     Boolean(question.citation),
     notes,
@@ -254,14 +251,14 @@ export function QuestionVerdict({
 
   const { reason } = getVerdictReason({ feedback: checked.feedback.explanation, language: locale });
   const countOf = useCountOf();
-  const total = correctedMatchTotal(checked);
+  const count = firstTryCount(checked);
 
   return (
     <VerdictBar aria-label={t("Answer feedback")} tone={getQuestionTone(checked)}>
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(checked)} />
         <VerdictBarEnd>
-          {total > 1 && <VerdictBarCount>{countOf(total - 1, total)}</VerdictBarCount>}
+          {count && <VerdictBarCount>{countOf(count.right, count.total)}</VerdictBarCount>}
           {end}
         </VerdictBarEnd>
       </VerdictBarHeader>

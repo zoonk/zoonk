@@ -105,7 +105,7 @@ export function gradeMatch({ answer, ...shown }: ShownMatch & { answer: Question
 
   const explanation = first
     ? `${first.picked.left} → ${first.picked.right} · ${first.confusedWith.left} → ${first.confusedWith.right}`
-    : item.content.reason || null;
+    : item.content.reason;
 
   const attempted = tries
     ? tries.map(({ picked, confusedWith }) => `${picked.left} → ${confusedWith.right}`).join("; ")
