@@ -11,7 +11,7 @@ import { buttonVariants } from "./button";
  */
 const SCROLL_BUTTON_CLASS = cn(
   buttonVariants({ size: "icon-sm", variant: "outline" }),
-  "bg-background hover:bg-muted absolute inset-y-0 z-10 my-auto pointer-coarse:hidden",
+  "bg-background hover:bg-muted absolute inset-y-0 z-10 my-auto focus-visible:ring-inset pointer-coarse:hidden",
 );
 
 /**

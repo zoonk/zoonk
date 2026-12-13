@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.theme.chip
+import com.zoonk.android.ui.theme.TOGGLE_SHAPE
 import com.zoonk.android.ui.theme.zoonk
 
 /**
@@ -30,7 +30,7 @@ fun SelectionChip(
     val colors = MaterialTheme.colorScheme
 
     FilterChip(
-        shape = MaterialTheme.shapes.chip,
+        shape = TOGGLE_SHAPE,
         selected = selected,
         onClick = onClick,
         enabled = enabled,

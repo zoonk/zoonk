@@ -53,7 +53,7 @@ import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.android.ui.theme.chip
+import com.zoonk.android.ui.theme.TOGGLE_SHAPE
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
@@ -295,7 +295,7 @@ private fun ModelEvents(
         fields.events.orEmpty().forEach { event ->
             val on = events[event.name] == 1.0
             FilterChip(
-                shape = MaterialTheme.shapes.chip,
+                shape = TOGGLE_SHAPE,
                 selected = on,
                 onClick = { onToggle(event.name) },
                 label = { Text(event.label) },
