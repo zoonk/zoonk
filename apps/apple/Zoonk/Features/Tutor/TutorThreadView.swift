@@ -22,7 +22,7 @@ extension TutorTurn {
       default: return .tool
       }
     }
-    return planChange?.status == .proposed && planChange?.canApply == true ? .change : .neither
+    return planChange != nil ? .change : .neither
   }
 }
 

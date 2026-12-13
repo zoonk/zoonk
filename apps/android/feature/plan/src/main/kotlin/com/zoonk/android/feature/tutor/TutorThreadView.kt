@@ -126,9 +126,9 @@ internal fun TutorThreadView(
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
     val clock = LocalClock.current
     val today = remember(clock) { LocalDate.now(clock) }
-    val proposal = liveProposal(thread.turns)?.takeIf { vm.goalId != null }
+    val proposal = liveProposal(thread.turns)
     val latestOffer = thread.turns.lastOrNull {
-        it.showsCards && (it.hasToolOffer || (proposal?.canApply == true && it.planChange?.id == proposal.id))
+        it.showsCards && (it.hasToolOffer || (vm.goalId != null && it.planChange != null))
     }
     val days = thread.turns.map { it.day(clock.zone) }
     // A page opens with its hello, dated by the conversation's first day when that wasn't today.
