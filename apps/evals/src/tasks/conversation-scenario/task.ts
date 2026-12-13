@@ -6,12 +6,14 @@ import {
   generateConversationScenario,
 } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { CONVERSATION_SCENARIO_CRITERIA } from "./criteria";
+import { checkScenario, scoreScenario } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const conversationScenarioTask: Task<
   GenerateConversationScenarioParams,
   GenerateConversationScenarioSchema
 > = {
+  codeChecks: checkScenario,
   criteria: CONVERSATION_SCENARIO_CRITERIA,
   description:
     "Write a unit's role-play call at one level: goal, character, opening line, objectives, hints and a private brief for the voice model",
@@ -36,5 +38,6 @@ export const conversationScenarioTask: Task<
     reason: "Cached per chapter, level and country and reused by every learner of the unit there",
     waits: "Prepared ahead in a workflow; a request writes it when missing",
   },
+  score: scoreScenario,
   testCases: TEST_CASES,
 };

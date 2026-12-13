@@ -1,6 +1,7 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type LanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson";
+import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { cleanLanguageTip } from "@zoonk/core/library/language/_utils/clean-language-lesson";
 import { toMarkedParts } from "@zoonk/core/library/language/_utils/grammar-tip";
 import { type LanguageLessonTipInput } from "./test-cases";
@@ -59,13 +60,17 @@ export const checkLanguageLessonTip: TaskCodeChecks = ({ output, testCase }) => 
     ...(written.tip.steps.filter((step) => step.mistake).length > 1
       ? ["More than one step crosses out a mistake."]
       : []),
-    ...tip.steps.flatMap((step, index) =>
-      step.text.includes("`") ? [`Step ${index + 1}'s line uses backticks.`] : [],
-    ),
+    ...findLessonTextProblems(written),
     ...unmarked,
   ];
 
-  return { judgedOutput: output, passed: 4 - Math.min(problems.length, 4), problems, total: 4 };
+  return {
+    blockingProblems: findLessonTextProblems(tip),
+    judgedOutput: output,
+    passed: 4 - Math.min(problems.length, 4),
+    problems,
+    total: 4,
+  };
 };
 
 export const scoreLanguageLessonTip: TaskScorer = ({ criteria, output, testCase }) =>

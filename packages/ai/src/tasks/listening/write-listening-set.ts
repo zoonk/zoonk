@@ -12,7 +12,11 @@ import {
   getPromptLanguageName,
 } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { findListeningSetProblems, repairListeningSet } from "./listening-set-checks";
+import {
+  findListeningRenderProblems,
+  findListeningSetProblems,
+  repairListeningSet,
+} from "./listening-set-checks";
 import {
   LISTENING_QUESTION_FORMATS,
   type ListeningQuestionFormat,
@@ -197,5 +201,7 @@ export async function writeListeningSet(params: WriteListeningSetParams, redraft
       ? await draftAgainWhenFlawed({ countProblems: (output) => output.problems.length, draft })
       : await draft();
 
-  return { data: { problems, set }, provenance, systemPrompt, usage, userPrompt };
+  const data = { problems: [...problems, ...findListeningRenderProblems(set)], set };
+
+  return { data, provenance, systemPrompt, usage, userPrompt };
 }

@@ -31,6 +31,7 @@ const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   raquo: "»",
   rdquo: "”",
   rsquo: "’",
+  szlig: "ß",
 };
 
 const ENTITY = /&(?:#\d{1,7}|#x[\da-f]{1,6}|[a-z]{2,8});/giu;
@@ -40,7 +41,12 @@ const MAX_CODE_POINT = 1_114_111;
 const HEX = 16;
 
 function fromCodePoint(codePoint: number): string | null {
-  return codePoint > 0 && codePoint <= MAX_CODE_POINT ? String.fromCodePoint(codePoint) : null;
+  if (codePoint <= 0 || codePoint > MAX_CODE_POINT) {
+    return null;
+  }
+
+  const character = String.fromCodePoint(codePoint);
+  return /[\p{Cc}\p{Cs}]/u.test(character) ? null : character;
 }
 
 function toAccentedLetter(name: string): string | null {
@@ -72,7 +78,13 @@ function decodeEntity({
     return fromCodePoint(Number.parseInt(hex, HEX));
   }
 
-  return name ? (NAMED_ENTITIES[name] ?? toAccentedLetter(name)) : null;
+  if (!name) {
+    return null;
+  }
+
+  return Object.hasOwn(NAMED_ENTITIES, name)
+    ? (NAMED_ENTITIES[name] ?? null)
+    : toAccentedLetter(name);
 }
 
 /** Some models escape letters as HTML entities in plain text ("l&acirc;mpada"); code keeps them. */

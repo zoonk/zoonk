@@ -4,6 +4,7 @@ import {
   type LanguageLessonContent,
   generateLanguageLesson,
 } from "@zoonk/ai/tasks/language/language-lesson";
+import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { prisma } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
@@ -102,7 +103,8 @@ export function cleanWrittenLanguageLesson({
     cleaned.words.length > 0 &&
     cleaned.sentences.length >= MIN_SENTENCES &&
     Boolean(cleaned.tip.title) &&
-    cleaned.tip.steps.length > 0;
+    cleaned.tip.steps.length > 0 &&
+    findLessonTextProblems(cleaned).length === 0;
 
   return usable ? cleaned : null;
 }

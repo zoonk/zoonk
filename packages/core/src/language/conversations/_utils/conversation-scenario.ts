@@ -1,5 +1,6 @@
 import "server-only";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
+import { checkScenarioText } from "@zoonk/ai/tasks/language/scenario-text";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
 import { prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
@@ -12,6 +13,16 @@ import {
 } from "../conversation-contract";
 import { SPEAKING_MOCK_MINUTES } from "../speaking-mock-format";
 import { findUnitScenario } from "./unit-scenario";
+
+function checkedScenario(data: ConversationScenario): ConversationScenario {
+  const { remaining, scenario } = checkScenarioText(data);
+
+  if (remaining.length > 0) {
+    throw new Error("The scenario has formatting that would show as text.");
+  }
+
+  return scenario;
+}
 
 export function toScenarioUnit(unit: ScenarioUnit): ScenarioUnit {
   const { description, id, language, objectives, targetLanguage, title } = unit;
@@ -47,7 +58,13 @@ export async function writeUnitScenario({
 
   await prisma.conversationScenario.createMany({
     data: [
-      { content: data, ...toProvenanceData(provenance), chapterId: unit.id, level, targetRegion },
+      {
+        content: checkedScenario(data),
+        ...toProvenanceData(provenance),
+        chapterId: unit.id,
+        level,
+        targetRegion,
+      },
     ],
     skipDuplicates: true,
   });
@@ -77,5 +94,5 @@ export async function getSpeakingMockScenario({
     targetLanguage,
   });
 
-  return conversationScenarioSchema.parse(data);
+  return checkedScenario(conversationScenarioSchema.parse(data));
 }

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { generateLanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson-tip";
+import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { done, skipped } from "../lessons/_utils/lesson-activity-stages";
 import { readStagedLessonVersion } from "../lessons/lesson-versions";
@@ -136,7 +137,9 @@ export async function writeLanguageTipDraft({
     tip: written.data.tip,
   });
 
-  const problem = languageTipScriptProblem({ targetLanguage: inputs.targetLanguage, tip: cleaned });
+  const problem =
+    findLessonTextProblems(cleaned)[0] ??
+    languageTipScriptProblem({ targetLanguage: inputs.targetLanguage, tip: cleaned });
 
   if (problem || !cleaned.title || cleaned.steps.length === 0) {
     return done({

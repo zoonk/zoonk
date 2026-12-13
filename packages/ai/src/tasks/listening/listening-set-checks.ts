@@ -4,6 +4,7 @@ import { countWords, replaceEmDashes } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { countListeningVoices } from "../audio/listening-voices";
 import { normalizeTypedAnswer } from "../grading/typed-answer-match";
+import { findPlainTextProblems, stripProseEmphasis } from "../language/learner-text";
 import { fitsTypedQuestion } from "./listening-answer-fit";
 import {
   LISTENING_GENDERS,
@@ -26,9 +27,6 @@ const TITLE_EMPHASIS = /[*_]+/gu;
 const WRITTEN_NOTATION = /[`\\[\](){}~|<>#［］（）]/u;
 const EMPHASIS_MARKS = /[*_]/u;
 
-const PAIRED_PROSE_EMPHASIS =
-  /(?<![\p{L}\p{M}\p{N}*_])(?<mark>\*{1,3}|_{1,3})(?<words>\p{L}[\p{L}\p{M}]*(?:[ ,.'’!?-]+\p{L}[\p{L}\p{M}]*)*[,.!?]?)\k<mark>(?![\p{L}\p{M}\p{N}*_])/gu;
-
 const SPACES = /\s+/gu;
 
 export type ListeningSetRequest = {
@@ -50,7 +48,7 @@ function cleanSpokenLine(text: string): string {
     return line;
   }
 
-  return line.replaceAll(PAIRED_PROSE_EMPHASIS, "$<words>");
+  return stripProseEmphasis(line);
 }
 
 /**
@@ -226,6 +224,18 @@ function findSpokenNotation(text: string): string[] {
   }
 
   return WRITTEN_NOTATION.test(text) || EMPHASIS_MARKS.test(text) || findMath(text) ? [text] : [];
+}
+
+/** Check the selected draft without asking for another. Core checks the rich question text. */
+export function findListeningRenderProblems(set: ListeningSet): string[] {
+  return findPlainTextProblems([
+    set.title,
+    set.speakers.map((speaker) => speaker.name),
+    set.turns.map((turn) => turn.text),
+    set.questions.flatMap((question) =>
+      question.format === "typed" ? question.acceptedAnswers : [],
+    ),
+  ]);
 }
 
 function findScriptProblems(set: ListeningSet): string[] {

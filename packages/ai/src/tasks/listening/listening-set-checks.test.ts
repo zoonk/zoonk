@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { findListeningSetProblems, repairListeningSet } from "./listening-set-checks";
+import {
+  findListeningRenderProblems,
+  findListeningSetProblems,
+  repairListeningSet,
+} from "./listening-set-checks";
 import { type ListeningQuestion, type ListeningSet, toListeningItem } from "./listening-set-schema";
 
 const REQUEST = {
@@ -218,6 +222,23 @@ describe(toListeningItem, () => {
       acceptedAnswers: ["9:30", "9.30 a.m.", "07702 554190", "4 nights", "£68"],
       sampleAnswer: "9:30",
     });
+  });
+});
+
+describe(findListeningRenderProblems, () => {
+  it("checks the title, speaker, script and typed answers before a recording is made", () => {
+    const set = setOf({
+      questions: [{ ...typed("Hadley", "Hadley"), acceptedAnswers: ["Hadley", "H&amp;D"] }],
+      speakers: [{ accent: "British English", gender: "female", name: "**Tom**" }],
+      title: "Booking &amp; payment",
+      turns: [{ speaker: "**Tom**", text: `${LINES.join(" ")} M&uuml;nchen.` }],
+    });
+
+    const problems = findListeningRenderProblems(set).join(" ");
+
+    for (const text of [set.title, "**Tom**", "M&uuml;nchen", "H&amp;D"]) {
+      expect(problems).toContain(text);
+    }
   });
 });
 

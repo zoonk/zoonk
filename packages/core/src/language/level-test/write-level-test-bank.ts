@@ -3,6 +3,7 @@ import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
 import { type LevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank-parts";
 import { type TestLevel } from "@zoonk/ai/tasks/language/level-test-levels";
+import { cleanLevelTestQuestions } from "./_utils/clean-level-test-questions";
 import {
   type LanguagePair,
   type LevelTestBankAnalytics,
@@ -66,9 +67,11 @@ export async function writeLevelTestBankPart({
   });
 
   return {
-    confirmations: levelTestConfirmationsInputSchema.parse(data.confirmations),
+    confirmations: levelTestConfirmationsInputSchema.parse(
+      cleanLevelTestQuestions(data.confirmations),
+    ),
     provenance,
-    questions: data.questions,
+    questions: cleanLevelTestQuestions(data.questions),
   };
 }
 
