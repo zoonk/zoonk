@@ -145,16 +145,32 @@ final class TodayStoreTests: XCTestCase {
     let (next, stop) = try nextStop(of: view)
     let after = try SetFixtures.next("first-set")
     let api = StudyAPIStub(
-      today: .goal(view), skips: StopSkip(next: after, skipped: true, story: nil))
+      today: .goal(view), starts: [.success(.waiting(.writing(.mock, run: "run")))],
+      skips: StopSkip(next: after, skipped: true, story: nil))
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
 
     XCTAssertTrue(stop.isLongTask)
-    _ = await store.skip(StopRequest(stop, in: next, goalID: view.goal.id))
+    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+    _ = await store.start(request)
+    store.today.beginViewing()
+    defer { store.today.endViewing() }
+    await api.holdNextTodayRead()
+    _ = await store.skip(request)
+    await api.waitForHeldTodayRead()
 
     let skipped = await api.skipped
     XCTAssertEqual(skipped.map(\.stopKey), [stop.key])
     XCTAssertEqual(store.view?.next, after)
+    XCTAssertEqual(store.sessionState(for: request.place), store.today.state)
+
+    await api.failTodayReads()
+    store.today.invalidate()
+    await api.releaseTodayRead()
+    await store.today.refresh()
+    XCTAssertEqual(store.today.freshState, .failed(.network))
+    XCTAssertEqual(store.view?.next, after)
+    XCTAssertEqual(store.sessionState(for: request.place), store.today.state)
   }
 
   func testAFinishedStopShowsWhatComesNextOverAReadThatStartedBeforeIt() async throws {

@@ -117,7 +117,7 @@ private struct SessionLoadFailure: View {
   var body: some View {
     PageLoadFailure(inBar: true) {
       Label {
-        Text("The session didn't load", tableName: "Session", comment: "Load failed")
+        Text("This page didn't load", tableName: "Session", comment: "Load failed")
       } icon: {
         Image(systemName: "wifi.exclamationmark")
       }

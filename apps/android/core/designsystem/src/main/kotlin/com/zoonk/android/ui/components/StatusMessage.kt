@@ -45,7 +45,7 @@ import com.zoonk.android.ui.theme.zoonkType
 fun StatusMessage(
     @DrawableRes icon: Int,
     title: String,
-    description: String,
+    description: String?,
     modifier: Modifier = Modifier,
     fillsPage: Boolean = true,
     actions: @Composable ColumnScope.() -> Unit,
@@ -79,14 +79,16 @@ fun StatusMessage(
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineMedium,
                 )
-                Spacer(Modifier.size(12.dp))
-                Text(
-                    text = description,
-                    modifier = Modifier.widthIn(max = READABLE_WIDTH),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.zoonkType.lead,
-                )
+                if (description != null) {
+                    Spacer(Modifier.size(12.dp))
+                    Text(
+                        text = description,
+                        modifier = Modifier.widthIn(max = READABLE_WIDTH),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.zoonkType.lead,
+                    )
+                }
                 Column(
                     modifier = Modifier.spaceAboveWhenShown(32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -124,12 +126,13 @@ fun LoadFailedMessage(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     inBar: Boolean = true,
+    description: String? = stringResource(R.string.load_failed_description),
     actions: @Composable ColumnScope.() -> Unit = {},
 ) {
     StatusMessage(
         icon = R.drawable.ic_warning,
         title = stringResource(R.string.load_failed_title),
-        description = stringResource(R.string.load_failed_description),
+        description = description,
         modifier = modifier.loadFailed(),
         fillsPage = inBar,
     ) {

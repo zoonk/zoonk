@@ -28,7 +28,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AnalyticsEvent
-import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
@@ -51,7 +50,6 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
-import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
@@ -60,6 +58,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StageAlign
+import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -168,7 +167,10 @@ internal fun UpNextScreen(
         val newToReviews = remember(stop.key) { stop.kind == StopKind.Review && reviewStarts.isNew(goalId) }
         val opening = rememberWaitState(viewModel.starting != null)
         val alternative =
-            shown.next.review?.takeIf { !ready && it.key != stop.key && (it.status == StopStatus.Todo || it.status == StopStatus.Active) }
+            shown.next.review?.takeIf {
+                !ready && !failed && it.key != stop.key &&
+                    (it.status == StopStatus.Todo || it.status == StopStatus.Active)
+            }
         val quizzing = waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)
 
         LaunchedEffect(stop.key, waiting || failed) {
@@ -200,7 +202,7 @@ internal fun UpNextScreen(
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
             bottomBar =
-                if (quizzing || ready || alternative != null || limit != null || viewModel.failed || story?.back != null) {
+                if (quizzing || ready || failed || alternative != null || limit != null || viewModel.failed || story?.back != null) {
                     {
                         TaskActionBar {
                             if (viewModel.failed) {
@@ -217,7 +219,7 @@ internal fun UpNextScreen(
                                         Text(stringResource(R.string.subscription_subscribe))
                                     }
                                 }
-                                if (ready) {
+                                if (ready || failed) {
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                                     Button(
                                         busy = viewModel.starting == stop.key,
@@ -226,12 +228,10 @@ internal fun UpNextScreen(
                                         enabled = !busy,
                                     ) {
                                         val label =
-                                            if (stop.status ==
-                                                StopStatus.Active
-                                            ) {
-                                                R.string.session_next_continue
-                                            } else {
-                                                R.string.session_next_start
+                                            when {
+                                                failed -> R.string.load_failed_try_again
+                                                stop.status == StopStatus.Active -> R.string.session_next_continue
+                                                else -> R.string.session_next_start
                                             }
                                         Text(stringResource(label))
                                     }
@@ -290,10 +290,9 @@ internal fun UpNextScreen(
                     refusal?.let { NotWritten(it, onRetry = { start(stop) }, onOpen = navigator::open) }
                     when {
                         failed -> {
-                            GenerationFailureNotice(
-                                GenerationFailure.Generation,
-                                onRetry = { start(stop) },
-                                modifier = Modifier.padding(top = 24.dp),
+                            StageText(
+                                stringResource(R.string.session_next_lesson_failed),
+                                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             )
                         }
 

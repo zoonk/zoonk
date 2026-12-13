@@ -194,9 +194,10 @@ private fun NextStop(
             val next = read.value as? GoalNextView.OnSet
             val named = next?.rows?.firstOrNull { it.key == route.stopKey && !it.isOver && it.status != StopStatus.Later }
             val stop = named ?: next?.next
-            // An older set can lack the step Search just started. Only a fresh read can replace it or send the learner back.
-            if (named == null && (route.stopKey != null || stop == null)) {
-                val source = if (day == null) app.goalStops.next[goalId] else app.today.today
+            // Only the set we opened on can predate Search. A skip's answer already says what follows.
+            val source = if (day == null) app.goalStops.next[goalId] else app.today.today
+            val opening = remember(route, source) { source.revision }
+            if (source.revision == opening && named == null && (route.stopKey != null || stop == null)) {
                 val fresh by source.freshState.collectAsStateWithLifecycle()
                 when (fresh) {
                     is LoadState.Loaded -> Unit
@@ -259,7 +260,11 @@ private fun SessionFailed(
     onRetry: () -> Unit,
 ) {
     TaskScaffold(onClose = navigator::closeTask) { padding ->
-        LoadFailedMessage(onRetry = onRetry, modifier = Modifier.padding(padding))
+        LoadFailedMessage(
+            onRetry = onRetry,
+            modifier = Modifier.padding(padding),
+            description = null,
+        )
     }
 }
 
