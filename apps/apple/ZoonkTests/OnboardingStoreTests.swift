@@ -103,6 +103,15 @@ final class OnboardingStoreTests: XCTestCase {
     }
   }
 
+  func testBackReopensADateSkippedThisVisitWithoutTheGoalsDate() throws {
+    var setup = try view(status: "ready")
+    setup.goal.examDate = "2027-06-01"
+    XCTAssertEqual(setup.datePick(given: nil), "2027-06-01")
+    let skipped = OnboardingAnswer.PathOnboardingAnswerInputTargetDate(
+      .init(question: .targetDate, targetDate: nil))
+    XCTAssertNil(setup.datePick(given: skipped))
+  }
+
   func testAFreshReadyDeckOverridesTheFollowingRunsEarlierFailure() async throws {
     let store = makeStore(event: #"{"status":"completed","step":"warmUpFailed"}"#)
     let followed = await store.followDeck(generationID: "follower-run")

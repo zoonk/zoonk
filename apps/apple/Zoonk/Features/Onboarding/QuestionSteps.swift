@@ -43,7 +43,7 @@ struct QuestionStep: View {
 
       DateQuestion(
         subject: subject, booked: view.bookedExam, examDays: view.examDays,
-        initialDate: givenDate ?? GoalDate.kept(view.goal.examDate, problem: problem),
+        initialDate: view.datePick(given: given),
         problem: problem,
         today: GoalDate.today(now: .now, timeZone: view.goal.timezone), onAnswer: onAnswer)
     case .followUps:
@@ -98,11 +98,6 @@ struct QuestionStep: View {
     return answer.target ?? ""
   }
 
-  private var givenDate: String? {
-    guard case .PathOnboardingAnswerInputTargetDate(let answer) = given else { return nil }
-    return answer.targetDate
-  }
-
   private var givenFollowUps: [String]? {
     guard case .PathOnboardingAnswerInputFollowUps(let answer) = given else { return nil }
     return view.followUps.indices.map {
@@ -123,6 +118,14 @@ struct QuestionStep: View {
 }
 
 extension GoalOnboarding {
+  /// A date given this visit, none included, so a learner who chose no date reopens without one.
+  func datePick(given: OnboardingAnswer?) -> String? {
+    guard case .PathOnboardingAnswerInputTargetDate(let answer) = given else {
+      return GoalDate.kept(goal.examDate, problem: DateProblem(dateProblem))
+    }
+    return answer.targetDate
+  }
+
   func countryPick(given: OnboardingAnswer?) -> CountryChoice? {
     guard case .PathOnboardingAnswerInputContentCountry(let pick) = given else {
       return contentCountry.picked.map { CountryChoice(code: $0.code, name: $0.name) }
@@ -142,7 +145,7 @@ struct SavedAnswers: Decodable {
   }
 
   private enum Key: String, CodingKey {
-    case answered, examTarget, followUps, knownSubjects, level, purpose, reason, role
+    case answered, examTarget, followUps, knownSubjects, level, purpose, reason, reasonChoice, role
     case targetNote, targetPosition, targetScore, tasks
   }
 
@@ -183,13 +186,16 @@ struct SavedAnswers: Decodable {
     (text[.role] ?? "", text[isCareerChange ? .targetPosition : .tasks] ?? "")
   }
 
-  /// Words saved in place of a reason came with Something else, or a certificate core couldn't
-  /// name.
+  /// The reason picked (`reasonChoice`), and the words typed with it, which core saves as `reason`
+  /// in its place.
   var reason: (reason: String?, words: String) {
-    guard let saved = text[.reason], !saved.isEmpty else { return (nil, "") }
+    guard
+      let choice = text[.reasonChoice],
+      Components.Schemas.PathOnboardingAnswerInputReason.ReasonPayload(rawValue: choice) != nil
+    else { return (nil, "") }
 
-    return Components.Schemas.PathOnboardingAnswerInputReason.ReasonPayload(rawValue: saved) == nil
-      ? ("other", saved) : (saved, "")
+    let saved = text[.reason] ?? ""
+    return (choice, saved == choice ? "" : saved)
   }
 
   var examTarget: String? { text[.examTarget] }

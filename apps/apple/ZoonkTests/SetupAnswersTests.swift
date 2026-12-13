@@ -350,10 +350,13 @@ final class SetupAnswersTests: XCTestCase {
       try JSONDecoder().decode(SavedAnswers.self, from: Data(json.utf8))
     }
 
-    XCTAssertEqual(try saved(#"{"reason":"Moving to Lisbon"}"#).reason.reason, "other")
-    XCTAssertEqual(try saved(#"{"reason":"Moving to Lisbon"}"#).reason.words, "Moving to Lisbon")
-    XCTAssertEqual(try saved(#"{"reason":"travel"}"#).reason.reason, "travel")
-    XCTAssertEqual(try saved(#"{"reason":"travel"}"#).reason.words, "")
+    let typed = try saved(#"{"reason":"work","reasonChoice":"other"}"#)
+    XCTAssertEqual(typed.reason.reason, "other")
+    XCTAssertEqual(typed.reason.words, "work")
+    let picked = try saved(#"{"reason":"travel","reasonChoice":"travel"}"#)
+    XCTAssertEqual(picked.reason.reason, "travel")
+    XCTAssertEqual(picked.reason.words, "")
+    XCTAssertNil(try saved(#"{}"#).reason.reason)
 
     let career = try saved(
       #"{"purpose":"careerChange","role":"Nurse","targetPosition":"Analyst","tasks":"Charts"}"#)
