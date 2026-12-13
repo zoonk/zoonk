@@ -27,7 +27,6 @@ import { MarketingQuestions } from "./marketing-questions";
 import { type MarketingQuestion } from "./pages/shared-questions";
 import { Plate, Statement } from "./site-pieces";
 import "@/components/public/public-site.css";
-import "@/components/public/public-site-solutions.css";
 import "@/components/public/public-site-pages.css";
 
 /** One of a solution page's four ideas: its label, its headline, one sentence and the feature it leads to. */
@@ -68,9 +67,6 @@ export type SolutionContent = {
 };
 
 const NUMBERS = ["01", "02", "03", "04"] as const;
-
-/** A headline's sentence that starts its own line on a laptop. */
-export const line = (chunks: ReactNode) => <span className="st-line">{chunks}</span>;
 
 /** A statement's ink sentences; the rest of it is faint. */
 export const ink = (chunks: ReactNode) => <b>{chunks}</b>;

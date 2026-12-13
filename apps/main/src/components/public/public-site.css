@@ -707,6 +707,15 @@
   }
 }
 
+/*
+ * Each sentence of a two-sentence headline starts its own line, and one that has to wrap in a long
+ * language splits evenly, so no word ends up alone under it.
+ */
+.st .st-display .st-line {
+  display: block;
+  text-wrap: balance;
+}
+
 .st-h2 {
   font-size: clamp(44px, 3.889vw, 56px);
   line-height: 1.0714;
@@ -1182,6 +1191,33 @@
     & .st-tree-words {
       margin-top: 0;
       text-wrap: pretty;
+    }
+  }
+}
+
+/* A tree of one kind of goal: its words alone under each node, no kind over them. */
+.st .st-tree-t > .st-tree-words:first-child {
+  margin-top: 0;
+}
+
+/*
+ * On its side, a tree of words alone draws its rail node to node, so it ends on the last one
+ * however many lines each goal takes.
+ */
+@media (width < 64rem) {
+  .st .st-tree-row:not(:has(.st-tree-kind)) {
+    &::before {
+      content: none;
+    }
+
+    & .st-tree-t:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 13.5px;
+      width: 1px;
+      height: 100%;
+      background: var(--st-line2);
     }
   }
 }
@@ -1818,9 +1854,9 @@
   border-top-left-radius: 12px;
 }
 
-/* ================= questions ================= */
 .st-faq {
   align-items: start;
+  grid-template-rows: auto 1fr;
 
   & > .st-h2 {
     grid-column: 1 / span 5;
@@ -1828,131 +1864,109 @@
 
   & > .st-qs {
     grid-column: 7 / span 6;
+    grid-row: 1 / span 2;
     border-top: 1px solid var(--st-line);
   }
 
+  & .st-faq-help {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+    margin-top: 24px;
+
+    & a {
+      color: var(--st-ink);
+    }
+  }
+
   @media (width < 64rem) {
+    & .st-faq-help {
+      margin-top: 20px;
+    }
+
     & > .st-qs {
       margin-top: 40px;
     }
   }
 }
 
-.st-qa {
+.st-qs > details {
+  padding: 0;
+  border: 0;
   border-bottom: 1px solid var(--st-line);
-  padding: 28px 0;
 
-  & summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+  & > summary {
+    position: relative;
+    display: block;
+    padding: 28px 34px 28px 0;
+    border-radius: 0;
     font-size: 20px;
     line-height: 28px;
     font-weight: 500;
     letter-spacing: -0.018em;
-    list-style: none;
-    cursor: pointer;
-    outline: none;
+    color: var(--st-ink);
+    box-shadow: none;
 
-    &::-webkit-details-marker {
+    & > [data-slot="line-marker"],
+    & > :last-child:not(:first-child) {
       display: none;
     }
 
-    & svg {
-      flex: none;
-      width: 18px;
-      height: 18px;
-      color: var(--st-muted);
-      stroke-width: 1.75;
+    /* A plus that loses its upright when open. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      top: 50%;
+      width: 12px;
+      height: 1.5px;
+      margin-top: -0.75px;
+      border-radius: 1px;
+      background: var(--st-muted);
+    }
+
+    &::after {
+      transform: rotate(90deg);
     }
 
     &:focus-visible {
       text-decoration: underline;
+      text-underline-offset: 4px;
     }
   }
 
-  & p {
+  &[open] > summary::after {
+    display: none;
+  }
+
+  & > div {
+    padding: 0 0 28px;
+  }
+
+  & > div p {
     max-width: 520px;
-    margin-top: 22px;
+    padding: 0;
     font-size: 17px;
     line-height: 26px;
     color: var(--st-muted);
     text-wrap: pretty;
   }
 
+  & > div a {
+    color: var(--st-ink);
+  }
+
   @media (width < 64rem) {
-    & summary {
+    & > summary {
       font-size: 18px;
       line-height: 26px;
     }
 
-    & p {
+    & > div p {
       font-size: 16px;
       line-height: 24px;
     }
   }
-}
-
-/* ================= tabs and callouts, for the tool and feature pages ================= */
-.st-tabs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--st-fill);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  color: var(--st-muted);
-
-  & > * {
-    display: flex;
-    align-items: center;
-    height: max(40px, var(--control-height));
-    padding: 0 16px;
-    border-radius: 10px;
-    white-space: nowrap;
-    outline: none;
-  }
-
-  & > [aria-selected="true"],
-  & > [aria-current="true"] {
-    background: var(--st-surface);
-    color: var(--st-ink);
-    box-shadow:
-      0 0 0 1px var(--st-line),
-      0 1px 2px oklch(0.17 0.006 270 / 8%);
-  }
-
-  & > :focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-callout {
-  position: absolute;
-  width: 156px;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-
-  &::before {
-    content: "";
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--st-accent);
-  }
-}
-
-.st-callout-line {
-  position: absolute;
-  height: 1px;
-  margin-top: -0.5px;
-  background: var(--st-lead);
 }
 
 /* ================= the ink band: the closing goal box and the footer ================= */
@@ -2285,95 +2299,6 @@
 
   @media (width < 64rem) {
     font-size: 13px;
-  }
-}
-
-/* The Features tree: each node a group, its features listed under it. */
-.st-tree-group {
-  margin-bottom: 14px;
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  outline: none;
-}
-
-.st-tree-link {
-  font-size: 16px;
-  line-height: 30px;
-  letter-spacing: -0.008em;
-  color: var(--st-muted);
-  outline: none;
-
-  /* Under a finger the rows are 44px apart, so each one's reach ends where the next begins. */
-  @media not (pointer: fine) {
-    padding-block: 7px;
-  }
-
-  &:hover {
-    color: var(--st-ink);
-  }
-}
-
-.st-tree-group,
-.st-tree-link {
-  @apply hit-area;
-  position: relative;
-  border-radius: 4px;
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-@media (width < 64rem) {
-  .st-tree-row[data-groups] {
-    &::before {
-      display: none;
-    }
-
-    & .st-tree-t {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 16px;
-      padding-bottom: 28px;
-
-      &:not(:last-child)::after {
-        content: "";
-        position: absolute;
-        left: 3px;
-        top: 17px;
-        bottom: -10px;
-        width: 1px;
-        background: var(--st-line2);
-      }
-    }
-
-    & .st-tree-group {
-      grid-column: 1 / -1;
-      margin: 0 0 6px;
-      font-size: 18px;
-      line-height: 24px;
-
-      @media not (pointer: fine) {
-        margin-bottom: 10px;
-      }
-    }
-
-    /* A long name wraps inside its column, a long German word with a hyphen; a one-line name keeps its 32px row. */
-    & .st-tree-link {
-      padding-block: 6px;
-      font-size: 15px;
-      line-height: 20px;
-
-      @media not (pointer: fine) {
-        padding-block: 12px;
-      }
-
-      overflow-wrap: break-word;
-      hyphens: auto;
-      hyphenate-limit-chars: 12 4 4;
-    }
   }
 }
 

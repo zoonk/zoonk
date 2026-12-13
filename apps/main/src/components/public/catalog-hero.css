@@ -1,0 +1,129 @@
+@reference "../../app/globals.css";
+
+/* ================= a course's picture ================= */
+.st .st-cmark {
+  --mark: 48px;
+  position: relative;
+  flex: none;
+  display: block;
+  width: var(--mark);
+  height: var(--mark);
+  overflow: hidden;
+  /* An icon is drawn on white: on a dark page it reads as a tile with soft corners. */
+  border-radius: 22%;
+
+  /* The stored icons carry a white margin: the mark shows their middle 80%. */
+  & img {
+    position: absolute;
+    left: -12.5%;
+    top: -12.5%;
+    width: 125%;
+    height: 125%;
+    max-width: none;
+  }
+
+  &[data-flag] {
+    overflow: visible;
+
+    & img {
+      left: 8.3%;
+      top: 50%;
+      width: 83.4%;
+      height: auto;
+      transform: translateY(-50%);
+    }
+  }
+}
+
+/* Beside a headline the mark follows the type, centered on the capitals. */
+.st .st-cmark-title {
+  --mark: 0.93em;
+  display: inline-block;
+  margin-right: 0.16em;
+  vertical-align: -0.1em;
+}
+
+/* ================= the line over a headline: where the page sits ================= */
+.st-crumbs {
+  flex-wrap: wrap;
+  justify-content: var(--st-align-flex);
+  row-gap: 2px;
+}
+
+.st-crumb {
+  @apply hit-area;
+  position: relative;
+  border-radius: 6px;
+  outline: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--st-line2);
+    text-underline-offset: 4px;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+/* The slash between steps is drawn, not read. */
+.st-crumb-step + .st-crumb-step::before {
+  content: "/" / "";
+  margin-right: 8px;
+  color: var(--st-faint);
+  font-weight: 400;
+}
+
+/* ================= first screen ================= */
+.st-chero {
+  /* A name in any language: Japanese keeps its line-start rules strict, and a long word breaks before it leaves the column. */
+  & .st-display[data-name] {
+    overflow-wrap: break-word;
+    line-break: strict;
+  }
+
+  /*
+   * A course's, chapter's or lesson's own name has no highlighted words to keep together, and names
+   * of every length and language land here: its lines are balanced, so none ends on one word alone.
+   */
+  @media (width >= 64rem) {
+    & .st-display[data-name] {
+      text-wrap: balance;
+    }
+
+    & .st-display[data-large] {
+      font-size: clamp(76px, 7.778vw, 112px);
+    }
+  }
+
+  & .st-chero-lead {
+    max-width: 640px;
+    margin: 40px auto 0;
+  }
+
+  & .st-chero-facts {
+    margin-top: 24px;
+  }
+
+  & .st-chero-note {
+    margin-top: 24px;
+  }
+
+  @media (width < 64rem) {
+    & .st-chero-lead {
+      margin-top: 28px;
+    }
+  }
+}
+
+/* ================= the way in: "All courses" beside "All solutions" ================= */
+.st-mfoot {
+  gap: 32px;
+}
+
+.st-sheet-alls {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}

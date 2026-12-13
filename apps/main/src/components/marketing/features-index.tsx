@@ -19,7 +19,7 @@ import { getMenuGroups } from "./marketing-menu-data";
 import { getFeatureNames, getMarketingIndexTitles, getToolNames } from "./marketing-names";
 import { MapPicture, Plate, SplitPlate, ToolDoor } from "./site-pieces";
 import "@/components/public/public-site.css";
-import "@/components/public/public-site-solutions.css";
+import "./features-index.css";
 
 export async function getFeaturesIndexMetadata(): Promise<Metadata> {
   const language = await lang();

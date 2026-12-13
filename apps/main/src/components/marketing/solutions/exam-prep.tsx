@@ -1,10 +1,10 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
-import { em } from "../index-hero";
+import { em, line } from "../index-hero";
 import { getAiLessonsQuestion, getMockScoreQuestion } from "../pages/shared-questions";
 import { Plate, Said, Scene, Stem } from "../site-pieces";
-import { type SolutionContent, ink, line } from "../solution-page";
+import { type SolutionContent, ink } from "../solution-page";
 
 /** The three questions a visitor asks first, the first one open. */
 async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {

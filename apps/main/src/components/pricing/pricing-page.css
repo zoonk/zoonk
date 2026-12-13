@@ -1,15 +1,3 @@
-/*
- * The solution pages and Pricing, in the public site's own tokens (`public-site.css`), scoped to
- * its root (`.st`) the same way.
- */
-
-/* ================= solution pages ================= */
-
-/* A tree of one kind of goal: its words alone under each node, no kind over them. */
-.st .st-tree-t > .st-tree-words:first-child {
-  margin-top: 0;
-}
-
 /* ================= pricing: the two plans hang from the goal box ================= */
 .st .st-plans {
   display: grid;
@@ -294,36 +282,4 @@
   color: var(--st-muted);
   text-align: right;
   white-space: nowrap;
-}
-
-/* ================= headlines ================= */
-/*
- * Each sentence of a two-sentence headline starts its own line, and one that has to wrap in a long
- * language splits evenly, so no word ends up alone under it.
- */
-.st .st-display .st-line {
-  display: block;
-  text-wrap: balance;
-}
-
-/*
- * On its side, a tree of words alone draws its rail node to node, so it ends on the last one
- * however many lines each goal takes.
- */
-@media (width < 64rem) {
-  .st .st-tree-row:not(:has(.st-tree-kind)) {
-    &::before {
-      content: none;
-    }
-
-    & .st-tree-t:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      left: 3px;
-      top: 13.5px;
-      width: 1px;
-      height: 100%;
-      background: var(--st-line2);
-    }
-  }
 }

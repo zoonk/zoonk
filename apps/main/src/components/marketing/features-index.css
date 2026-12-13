@@ -1,0 +1,90 @@
+@reference "../../app/globals.css";
+
+/* The Features tree: each node a group, its features listed under it. */
+.st-tree-group {
+  margin-bottom: 14px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  outline: none;
+}
+
+.st-tree-link {
+  font-size: 16px;
+  line-height: 30px;
+  letter-spacing: -0.008em;
+  color: var(--st-muted);
+  outline: none;
+
+  /* Under a finger the rows are 44px apart, so each one's reach ends where the next begins. */
+  @media not (pointer: fine) {
+    padding-block: 7px;
+  }
+
+  &:hover {
+    color: var(--st-ink);
+  }
+}
+
+.st-tree-group,
+.st-tree-link {
+  @apply hit-area;
+  position: relative;
+  border-radius: 4px;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+@media (width < 64rem) {
+  .st-tree-row[data-groups] {
+    &::before {
+      display: none;
+    }
+
+    & .st-tree-t {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 16px;
+      padding-bottom: 28px;
+
+      &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 17px;
+        bottom: -10px;
+        width: 1px;
+        background: var(--st-line2);
+      }
+    }
+
+    & .st-tree-group {
+      grid-column: 1 / -1;
+      margin: 0 0 6px;
+      font-size: 18px;
+      line-height: 24px;
+
+      @media not (pointer: fine) {
+        margin-bottom: 10px;
+      }
+    }
+
+    /* A long name wraps inside its column, a long German word with a hyphen; a one-line name keeps its 32px row. */
+    & .st-tree-link {
+      padding-block: 6px;
+      font-size: 15px;
+      line-height: 20px;
+
+      @media not (pointer: fine) {
+        padding-block: 12px;
+      }
+
+      overflow-wrap: break-word;
+      hyphens: auto;
+      hyphenate-limit-chars: 12 4 4;
+    }
+  }
+}
