@@ -9,6 +9,22 @@ type Orientation = "horizontal" | "vertical";
 const HIT_RADIUS = 22;
 const FOCUS_RADIUS = 17;
 
+function preventScroll(event: TouchEvent) {
+  if (event.cancelable && event.touches.length === 1) {
+    event.preventDefault();
+  }
+}
+
+// Chromium can cancel captured pointers on SVG shapes even with touch-action: none.
+export function keepSvgDrag(element: SVGElement | null) {
+  if (!element) {
+    return;
+  }
+
+  element.addEventListener("touchmove", preventScroll, { passive: false });
+  return () => element.removeEventListener("touchmove", preventScroll);
+}
+
 export function svgPoint(event: React.PointerEvent<SVGElement>): { x: number; y: number } | null {
   const svg = event.currentTarget.ownerSVGElement;
   const matrix = svg?.getScreenCTM();
@@ -132,12 +148,13 @@ export function ActivityPlaceHandle({
       aria-valuenow={value}
       aria-valuetext={valueText}
       className={cn(
-        "group/handle touch-none outline-none",
-        disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        "group/handle outline-none",
+        disabled ? "cursor-default" : "cursor-grab touch-none active:cursor-grabbing",
         className,
       )}
       data-slot="activity-place-handle"
       onKeyDown={handleKeyDown}
+      ref={disabled ? undefined : keepSvgDrag}
       role="slider"
       tabIndex={disabled ? -1 : 0}
       {...pointer}

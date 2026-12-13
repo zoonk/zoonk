@@ -2,7 +2,7 @@
 
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
-import { svgPoint } from "../_components/activity-place-handle";
+import { keepSvgDrag, svgPoint } from "../_components/activity-place-handle";
 import { FULL_TURN, angleAfterKey, pointerAngle, snapAngle } from "./unit-circle-angle";
 import { onCircle } from "./unit-circle-label";
 import { DialLabel, TangentMark, TrigLegsAndAngle, arcPath } from "./unit-circle-marks";
@@ -60,8 +60,8 @@ function DialHandle({
       aria-valuenow={value}
       aria-valuetext={valueText}
       className={cn(
-        "group/point touch-none outline-none",
-        disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        "group/point outline-none",
+        disabled ? "cursor-default" : "cursor-grab touch-none active:cursor-grabbing",
       )}
       onKeyDown={onKeyDown}
       // oxlint-disable-next-line zoonk/held-press-control -- The slider captures the live pointer to drag. A replayed click cannot capture it.
@@ -76,6 +76,7 @@ function DialHandle({
           onPointer(event);
         }
       }}
+      ref={disabled ? undefined : keepSvgDrag}
       role="slider"
       tabIndex={disabled ? -1 : 0}
     >

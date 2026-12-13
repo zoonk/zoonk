@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
+  checkActivity,
   expectVerdict,
   openActivity,
   press,
@@ -12,6 +13,7 @@ import {
   holdFinger,
   liftFinger,
   slideFinger,
+  swipeFrom,
   swipeUpFrom,
   tap,
 } from "../_test-utils/touch-screen";
@@ -31,6 +33,20 @@ async function flick(swipe: () => Promise<void>) {
 }
 
 describe("dragging activity items with a finger", () => {
+  it("unit circle: the angle where the finger lands is the one checked", async () => {
+    openActivity({ template: "unitCircle" });
+    const point = page.getByRole("slider", { name: "Point on the circle" });
+
+    await expect.element(point).toBeInViewport();
+
+    await swipeFrom(point, { x: -14, y: -51 });
+
+    await expect.element(point).toHaveAttribute("aria-valuenow", "30");
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
   it("labeled diagram: a name held and dragged onto a spot labels it", async () => {
     openActivity({ template: "labeledDiagram" });
 
