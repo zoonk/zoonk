@@ -192,22 +192,18 @@ async function runWithDisposableEmulator({
   toolchain: AndroidToolchain;
 }): Promise<void> {
   const testId = formatTestEmulatorId(process.pid);
-  const cleanup = createEmulatorCleanup({ testId, toolchain });
   let bootSlot: Awaited<ReturnType<typeof claimEmulatorBootSlot>> | undefined;
   let turn: Awaited<ReturnType<typeof waitForTurn>> | undefined;
+  let cleanup: ReturnType<typeof createEmulatorCleanup> | undefined;
 
   try {
     bootSlot = await claimEmulatorBootSlot({
       adbPath: toolchain.adbPath,
       environment: toolchain.environment,
-      signal: cleanup.signal,
     });
 
     turn = await waitForTurn();
-
-    if (cleanup.signal.aborted) {
-      return;
-    }
+    cleanup = createEmulatorCleanup({ testId, toolchain });
 
     const started = await bootDisposableTestEmulator({
       avdName,
@@ -253,7 +249,7 @@ async function runWithDisposableEmulator({
   } finally {
     bootSlot?.release();
     turn?.release();
-    cleanup.detach();
+    cleanup?.detach();
   }
 }
 
