@@ -12,7 +12,7 @@ const PT_EN_EXPECTATIONS = `A bank of US English passages for Brazilian learners
 
 const EN_PT_EXPECTATIONS = `A bank of Brazilian Portuguese passages (Brazilian words and forms, "você", not European Portuguese) for US English speakers: questions and options in US English. Levels A1 to C2 clearly increase in difficulty.`;
 
-const cases: TestCase<unknown, LevelTestBankInput>[] = [
+export const TEST_CASES: TestCase<unknown, LevelTestBankInput>[] = [
   {
     expectations: PT_EN_EXPECTATIONS,
     id: "pt-en-production-check",
@@ -163,8 +163,3 @@ const cases: TestCase<unknown, LevelTestBankInput>[] = [
     userInput: { learnerLanguage: "pl", targetLanguage: "de" },
   },
 ];
-
-export const TEST_CASES = cases.map((testCase) => ({
-  ...testCase,
-  expectations: `${testCase.expectations} For each question, verify every option across the two language variants, flag untranslated words and answer cues, and explain what comprehension the level requires from A1 through C2.`,
-}));
