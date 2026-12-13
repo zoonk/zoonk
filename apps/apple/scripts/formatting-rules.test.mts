@@ -3,7 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, test } from "vitest";
-import { FORMATTING_MODULE, formattingViolations } from "./formatting-rules.mts";
+import {
+  FORMATTING_MODULE,
+  corePurityViolations,
+  formattingViolations,
+} from "./formatting-rules.mts";
 
 const formats = [
   "DateFormatter()",
@@ -160,5 +164,40 @@ return String(format: "%02d:%02d", minutes / 60, minutes % 60)`;
     const expectedSites = 4;
 
     expect(formattingViolations(source, "Screen.swift")).toHaveLength(expectedSites);
+  });
+});
+
+describe("ZoonkCore purity rules", () => {
+  it.each([
+    "import SwiftUI",
+    "import UIKit",
+    "import Charts",
+    "import WebKit",
+    "import StoreKit",
+    "import ZoonkAPI",
+    'LocalizedStringResource("Hello", table: "App")',
+    'String(localized: "Hello", table: "App")',
+    "let locale = Locale.current",
+    "let tz = TimeZone.autoupdatingCurrent",
+    "let cal = Calendar.current",
+    "let lang = Bundle.main.preferredLocalizations",
+    "let defaults = UserDefaults.standard",
+  ])("rejects %s inside ZoonkCore/Sources", (source) => {
+    expect(corePurityViolations(source, "ZoonkCore/Example.swift")).toStrictEqual([
+      expect.objectContaining({ file: "ZoonkCore/Example.swift", line: 1 }),
+    ]);
+  });
+
+  it("allows Foundation, Observation, explicit locales, and comments", () => {
+    const source = `import Foundation
+import Observation
+// import SwiftUI
+// Locale.current
+let text = "Bundle.main"
+func format(locale: Locale, timeZone: TimeZone) -> String {
+  locale.identifier + timeZone.identifier
+}`;
+
+    expect(corePurityViolations(source, "ZoonkCore/Example.swift")).toStrictEqual([]);
   });
 });

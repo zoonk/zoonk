@@ -1,7 +1,7 @@
 PROJECT := Zoonk.xcodeproj
 APP_SCHEME := Zoonk
 UNIT_TEST_SCHEME := ZoonkUnitTests
-SWIFT_SOURCES := Zoonk ZoonkAPI/Package.swift ZoonkAPI/Plugins ZoonkAPI/Sources ZoonkTests ZoonkUITests
+SWIFT_SOURCES := Zoonk ZoonkAPI/Package.swift ZoonkAPI/Plugins ZoonkAPI/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests
 CONFIGURATION ?= Debug
 XCODEBUILD_ARGUMENTS ?=
 # The WebRTC package is a binary download; with the default Keychain credential lookup, xcodebuild
@@ -17,7 +17,7 @@ BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO
 # slower, so there xcodebuild boots the simulator itself once the tests start.
 TEST_ON_DESTINATION := $(if $(and $(CI),$(TEST_DESTINATION)),$(XCODEBUILD_COMMAND) -destination "$(TEST_DESTINATION)",node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND))
 
-.PHONY: build build-ios test test-mac build-mac-tests ui-test format format-check strings-check formatting-check check
+.PHONY: build build-ios test test-core test-mac build-mac-tests ui-test format format-check strings-check formatting-check check
 
 build: build-ios
 
@@ -30,6 +30,9 @@ ui-test: SCHEME := $(APP_SCHEME)
 ui-test: ONLY_TESTING ?= ZoonkUITests
 test ui-test:
 	$(TEST_ON_DESTINATION) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
+
+test-core:
+	swift test --package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
 
 test-mac: MAC_TEST_ACTION := test
 build-mac-tests: MAC_TEST_ACTION := build-for-testing
@@ -52,5 +55,5 @@ formatting-check:
 	node scripts/check-swift-filenames.mts $(SWIFT_SOURCES)
 	node scripts/check-formatting.mts
 
-check: format-check formatting-check test-mac
+check: format-check formatting-check test-core test-mac
 	$(MAKE) strings-check

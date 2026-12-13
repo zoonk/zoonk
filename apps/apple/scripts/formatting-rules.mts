@@ -1,4 +1,4 @@
-import { readFile, readdir } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
 export const FORMATTING_MODULE = "Features/Plan/PlanModels.swift";
@@ -101,7 +101,71 @@ function dateStyleScopes(code: string) {
     .filter((scope) => scope.parameters.length > 0);
 }
 
+const CORE_PURITY_RULES: { pattern: RegExp; reason: string }[] = [
+  {
+    pattern:
+      /\bimport\s+(?:SwiftUI|UIKit|Charts|WebKit|StoreKit|GoogleSignIn|OpenAPIRuntime|ZoonkAPI)\b/gu,
+    reason: "ZoonkCore must stay free of UI, platform SDK, and generated API dependencies",
+  },
+  {
+    pattern: /\bLocalizedStringResource\s*\(|\bString\s*\(\s*localized\s*:/gu,
+    reason: "String Catalog extraction scans only Zoonk; keep localized copy in Zoonk",
+  },
+  {
+    pattern:
+      /\b(?:Locale|Calendar|TimeZone)\s*\.\s*(?:current|autoupdatingCurrent)\b|\bBundle\s*\.\s*main\b|\bUserDefaults\s*\.\s*standard\b/gu,
+    reason:
+      "pass explicit locale, calendar, timeZone, or storage into ZoonkCore so tests stay host-independent",
+  },
+];
+
+export function corePurityViolations(source: string, file: string) {
+  const code = swiftCode(source);
+
+  return CORE_PURITY_RULES.flatMap(({ pattern, reason }) =>
+    [...code.matchAll(pattern)].map((match) => ({
+      call: match[0].replaceAll(/\s+/gu, " "),
+      file,
+      line: code.slice(0, match.index).split("\n").length,
+      reason,
+    })),
+  ).toSorted((a, b) => a.line - b.line);
+}
+
+export async function scanCorePurity(directory: string, relative = "") {
+  try {
+    await access(directory);
+  } catch {
+    return [];
+  }
+
+  const entries = await readdir(directory, { withFileTypes: true });
+
+  const results = await Promise.all(
+    entries.map(async (entry): Promise<ReturnType<typeof corePurityViolations>> => {
+      const file = path.posix.join(relative, entry.name);
+      const full = path.join(directory, entry.name);
+
+      if (entry.isDirectory()) {
+        return scanCorePurity(full, file);
+      }
+
+      return entry.name.endsWith(".swift")
+        ? corePurityViolations(await readFile(full, "utf8"), file)
+        : [];
+    }),
+  );
+
+  return results.flat().toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+}
+
 export async function scanFormatting(directory: string, relative = "") {
+  try {
+    await access(directory);
+  } catch {
+    return [];
+  }
+
   const entries = await readdir(directory, { withFileTypes: true });
 
   const results = await Promise.all(
