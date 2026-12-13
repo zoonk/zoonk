@@ -118,7 +118,7 @@ fun LanguageStepView(
 ) {
     val languages = language.languages
     val prompt = language.prompt
-    val speech = language.speech
+    val speech = language.speech.takeUnless { actions.cantListen }
     val exercise = remember(content.exercise) { content.exercise.toExercise() } ?: return
     val select = { answer: LessonAnswer? -> if (!locked) actions.select(answer) }
     val restore = { answer: LessonAnswer -> if (!locked) actions.restoreAnswer(answer) }
@@ -242,7 +242,7 @@ fun LanguageStepView(
                         result = result,
                         locked = locked,
                         language = languages.learner,
-                        speech = speech.takeUnless { actions.cantListen },
+                        speech = speech,
                         onAnswer = { words ->
                             select(if (words == null && canTalkNow != null) LessonAnswer.Listening(emptyList()) else words)
                         },

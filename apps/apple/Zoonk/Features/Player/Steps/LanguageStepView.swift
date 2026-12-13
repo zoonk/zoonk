@@ -16,7 +16,7 @@ struct LanguageStepView: View {
     case (.multipleChoice, _):
       MultipleChoiceView(exercise: exercise, context: context, part: part)
     case (.translation, _):
-      TranslationView(exercise: exercise, context: context, part: part)
+      TranslationView(exercise: exercise, context: context, part: part, cantListen: cantListen)
     case (.fillBlank, .screen):
       if let question = exercise.content.question {
         LessonQuestionText(text: question)
@@ -398,6 +398,7 @@ private struct TranslationView: View {
   let exercise: LanguageExercise
   let context: LessonStepContext
   let part: LessonStepPart
+  let cantListen: Bool
 
   var body: some View {
     if let word = exercise.word {
@@ -428,17 +429,17 @@ private struct TranslationView: View {
       isLocked: context.isLocked
     ) { id in
       context.select(.translation(selectedOptionId: id))
-      audio.playWord(exercise.translationOptions.first { $0.id == id }?.audioUrl)
+      audio.playWord(
+        exercise.translationOptions.first { $0.id == id }?.audioUrl, cantListen: cantListen)
     }
   }
 }
 
 extension LessonAudio {
   @MainActor
-  fileprivate func playWord(_ audioUrl: String?) {
-    if let url = audioUrl.flatMap(URL.init(string:)) {
-      Task { await play(url) }
-    }
+  fileprivate func playWord(_ audioUrl: String?, cantListen: Bool) {
+    guard !cantListen, let url = audioUrl.flatMap(URL.init(string:)) else { return }
+    Task { await play(url) }
   }
 }
 
@@ -760,7 +761,7 @@ struct ArrangeWordsView<WayOut: View>: View {
         ) {
           picked = slots + [index]
           set(arranged + [option.word])
-          if !isListening || !cantListen { audio.playWord(option.audioUrl) }
+          audio.playWord(option.audioUrl, cantListen: cantListen)
         }
         .accessibilityFocused($focus, equals: .tile(index))
       }

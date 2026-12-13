@@ -18,7 +18,8 @@ internal fun sentence(audioUrl: String?) =
 internal fun bank(
     vararg words: String,
     tileWords: Map<String, String> = emptyMap(),
-) = ApiJson.encodeToString(words.map { WordBankOption(null, null, null, it, tileWords[it]) })
+    audioUrl: String? = null,
+) = ApiJson.encodeToString(words.map { WordBankOption(audioUrl, null, null, it, tileWords[it]) })
 
 internal fun promptWords(vararg words: Pair<String, String?>) =
     words.joinToString(",", "[", "]") { (word, translation) ->
@@ -65,12 +66,13 @@ internal fun step(
 internal fun reading(
     id: String,
     tileWords: Map<String, String> = emptyMap(),
+    audioUrl: String? = null,
 ) = step(
     id,
     StepKind.Reading,
     "reading",
     sentence = sentence(null),
-    wordBank = bank("un", "Yo", "gato.", "veo", tileWords = tileWords),
+    wordBank = bank("un", "Yo", "gato.", "veo", tileWords = tileWords, audioUrl = audioUrl),
     sentenceWords = bank("Yo", "veo", "un", "gato."),
     promptWords = promptWords("I" to "Yo", "see" to "veo", "a" to "un", "cat." to "gato"),
 )
@@ -162,15 +164,18 @@ internal fun vocabulary(
     hints = """{"note":"You say it to a cat.","pronunciationTip":null}""",
 )
 
-internal fun translation(id: String) =
-    step(
-        id,
-        StepKind.Translation,
-        "translation",
-        word = WORD,
-        translations = """[{"audioUrl":null,"id":"w-2","romanization":null,"word":"perro"},{"audioUrl":null,"id":"w-1",
-            "romanization":null,"word":"gato"}]""",
-    )
+internal fun translation(
+    id: String,
+    audioUrl: String? = null,
+) = step(
+    id,
+    StepKind.Translation,
+    "translation",
+    word = WORD,
+    translations =
+        """[{"audioUrl":null,"id":"w-2","romanization":null,"word":"perro"},{"audioUrl":null,"id":"w-1",
+            "romanization":null,"word":"gato"}]""".withAudio(audioUrl),
+)
 
 internal fun multipleChoice(id: String) =
     step(

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -60,6 +61,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -74,6 +76,7 @@ class LanguageStepsFlowTest {
     @get:Rule
     val folder = TemporaryFolder()
 
+    private val speech by lazy { AppContainer.preview(rule.activity).speech }
     private val session = FakeSession(AuthenticatedSession(ANA, "token-a", "local-a"))
     private lateinit var api: FakeLessonPlayerApi
 
@@ -116,7 +119,7 @@ class LanguageStepsFlowTest {
             ZoonkTheme {
                 CompositionLocalProvider(
                     LocalSnackbarHostState provides SnackbarHostState(),
-                    LocalLessonSpeech provides previewSpeech(),
+                    LocalLessonSpeech provides speech,
                 ) {
                     val state by viewModel.state.collectAsState()
                     val ending by viewModel.ending.collectAsState()
@@ -183,6 +186,22 @@ class LanguageStepsFlowTest {
 
         rule.onNodeWithText("Yo veo un gato.").assertExists()
         rule.onNodeWithText("I see a cat.").assertDoesNotExist()
+    }
+
+    @Test
+    fun turningListeningOffKeepsReadingTilesQuiet() {
+        play(listOf(dictation("dictation"), reading("read", audioUrl = "https://audio.zoonk.test/un.mp3")))
+        tap(appString(R.string.player_cant_listen_now))
+        tap("un")
+        rule.runOnIdle { assertNull(speech.playback.value) }
+    }
+
+    @Test
+    fun turningListeningOffKeepsTranslationChoicesQuiet() {
+        play(listOf(dictation("dictation"), translation("translate", audioUrl = "https://audio.zoonk.test/perro.mp3")))
+        tap(appString(R.string.player_cant_listen_now))
+        tap("perro")
+        rule.runOnIdle { assertNull(speech.playback.value) }
     }
 
     @Test
