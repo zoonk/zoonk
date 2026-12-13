@@ -9,7 +9,6 @@
     }
   },
   "exports": {
-    "./course/course-release-label": "./src/course/course-release-label.tsx",
     "./_components/account-ask": "./src/_components/account-ask.tsx",
     "./_components/allowance-context": "./src/_components/allowance-context.tsx",
     "./_components/answer-feel": "./src/_components/answer-feel.tsx",
@@ -143,6 +142,7 @@
     "./conversation/tutor-composer": "./src/conversation/tutor-composer.tsx",
     "./conversation/tutor-conversation-content": "./src/conversation/tutor-conversation-content.tsx",
     "./conversation/tutor-identity": "./src/conversation/tutor-identity.tsx",
+    "./course/course-release-label": "./src/course/course-release-label.tsx",
     "./exam/exam-screen": "./src/exam/exam-screen.tsx",
     "./explain/explain-ending": "./src/explain/explain-ending.tsx",
     "./explain/explain-waiting": "./src/explain/explain-waiting.tsx",
