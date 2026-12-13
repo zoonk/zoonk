@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.plan
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionCard
@@ -40,10 +42,21 @@ fun TestedOutChangeCard(
             if (restored) {
                 SuggestionResult(restoredLessonsLine(change.lessonsKnown.toInt()))
             } else {
-                SuggestionHeader(title)
-                change.skippedLessons?.let { titles ->
-                    titles.forEach { Text(it) }
-                } ?: PlanEffectDiff(change.effect, summary = false)
+                val titles = change.skippedLessons
+                if (titles == null) {
+                    SuggestionHeader(title)
+                    PlanEffectDiff(change.effect, summary = false)
+                } else {
+                    QuietDisclosure(title) {
+                        titles.forEach {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
                 if (change.canUndo && !refused) {
                     SuggestionActions {
                         SuggestionAction(

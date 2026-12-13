@@ -8,7 +8,6 @@
   "placementtest_elementary": "fded639d34a7e8e8b7bf34c8df29fa0fd5cf15711fb0567ec3298b0ef95e9f4e",
   "placementtest_finish_later": "aeb220280d117ad5f6fb6e19a94f5263cc4737a87401d3b8a39752d10677fbba",
   "placementtest_first_lesson": "27b5348ad48ffe1bcfe219519f0fd7622a328aa53727b91c220d2419044d0024",
-  "placementtest_keeps_adjusting": "e584a031736dddc3cacbadf3bc013cc4a79cecee71944448e0eed5be52f1d3a4",
   "placementtest_known_one": "0c89af28ca5ab398382c8be8cf4d833fa1f68904d0ceb1b6227c65487c786ed1",
   "placementtest_known_other": "59ab3b474f38e6f0f9c30b403b3dadcd7948da8664c9d50bb74a59b741f5c073",
   "placementtest_language_level_title": "dd630b5b24e7391eefc08ff4022a9da063fdf10ce07a3f825ecd872e8b6b6c10",
@@ -24,7 +23,6 @@
   "placementtest_offer_title": "5b83715559c9f79653534c63ec7861f2e56d547826b3cbc87eda5ec8c527749b",
   "placementtest_proficient": "4173d31845573df1ed0d7fdca635f91241bb8794bcf19d4375f604d493cd5ffd",
   "placementtest_range": "e3f9b3b75b9e5d325bdc6982c98d28ec36235fdcc7efdbca04f84b4b7245ed0e",
-  "placementtest_reading_only": "f622f7b56089bdd966cf84571d1fbbf22ef4d12f6de553717b18ce7dce1ad3a9",
   "placementtest_reading_range": "46926aa07af8f417594bb0c32737e9fb24e9e9f93c208077e6b8b3bdca3ae489",
   "placementtest_reading_start": "e0a759c9d012beb05039f07775c009d162f726a23345511bd7af56aaf3579424",
   "placementtest_restore": "2d8aa96a98969431e65ea3ce1b53dc06dafae7541f73cba4f37032703e1d23da",
@@ -84,7 +82,6 @@
     <string name="placementtest_done">完了</string>
     <string name="placementtest_not_now">今はやめておく</string>
     <string name="placementtest_your_level">%1$sのレベル</string>
-    <string name="placementtest_keeps_adjusting">答えに合わせて、レッスンが調整されていきます。</string>
     <string name="placementtest_offer_title">簡単そうですね</string>
     <string name="placementtest_offer_quick">コース全体の簡単なテストで、すでに知っているレッスンをスキップできます。</string>
     <string name="placementtest_offer_level">すでに知っていれば、短いテストで%1$sをスキップできます。</string>
@@ -117,7 +114,6 @@
     <string name="placementtest_elementary">初級</string>
     <string name="placementtest_upper_intermediate">中上級</string>
     <string name="placementtest_proficient">熟達</string>
-    <string name="placementtest_reading_only">リーディングのみをテストしました。選んだレベルより上から始めるには、リスニングのテストも必要です。</string>
     <string name="placementtest_reading_start">リーディングの回答をもとに開始レベルが決まりました。</string>
     <string name="placementtest_listening_start">リスニングの回答をもとに開始レベルが決まりました。</string>
 </resources>

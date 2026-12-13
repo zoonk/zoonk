@@ -1,5 +1,13 @@
 import SwiftUI
 
+struct PreviousSetupAnswer {
+  let action: @MainActor () -> Void
+}
+
+extension EnvironmentValues {
+  @Entry var previousSetupAnswer: PreviousSetupAnswer?
+}
+
 /// One way to start: a test with its size and time, or the first lesson by its name.
 struct TestOfferCard: Equatable {
   let id: AnalyticsEvent.TestRow
@@ -30,6 +38,7 @@ struct TestOffer: View {
   var onNotNow: (() -> Void)?
   let onStart: (AnalyticsEvent.TestRow) -> Void
 
+  @Environment(\.previousSetupAnswer) private var previousAnswer
   @State private var picked: AnalyticsEvent.TestRow?
   @State private var offered = false
   /// Each card's own height, so every card takes the tallest and they read as a pair.
@@ -39,6 +48,17 @@ struct TestOffer: View {
     let picked = self.picked ?? preselected
 
     ZoonkList {
+      if let previousAnswer {
+        Button(action: previousAnswer.action) {
+          Label {
+            Text("Your answers", tableName: "Plan")
+          } icon: {
+            Image(systemName: "chevron.backward")
+          }
+        }
+        .disabled(isSaving)
+        .listRowBackground(Color.clear)
+      }
       StepHeader(title: title, description: description)
 
       Section {

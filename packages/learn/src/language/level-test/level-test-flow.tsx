@@ -150,7 +150,6 @@ export function LanguagePlanTestFlow({
         );
       case "result": {
         const { offer } = shown;
-        const next = offer ? testOutLevel : shown.nextTestOutLevel;
 
         return (
           <LevelResult
@@ -169,7 +168,7 @@ export function LanguagePlanTestFlow({
             rail={goal && <PlanReceipt goal={goal} testRanges={shown.result?.ranges ?? null} />}
             result={shown.result}
             targetLanguage={targetLanguage}
-            testOutLevel={onboarding ? null : next}
+            testOutLevel={onboarding ? null : shown.nextTestOutLevel}
           />
         );
       }

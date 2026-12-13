@@ -38,6 +38,7 @@ import com.zoonk.android.data.TestRow
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.focustest.Pressed
 import com.zoonk.android.feature.onboarding.setup.FinishFailed
+import com.zoonk.android.feature.onboarding.setup.LocalSetupLayout
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
@@ -46,6 +47,8 @@ import com.zoonk.android.feature.plan.lessonsSkippedLine
 import com.zoonk.android.feature.plan.phaseKindName
 import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -59,6 +62,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
@@ -123,6 +127,13 @@ internal fun ColumnScope.TestOffer(
     TrackShown(AnalyticsEvent.TestOffered(test, cards.map { it.id }, initial))
 
     SetupContent {
+        LocalSetupLayout.current?.previousAnswer?.let { previous ->
+            TextButton(onClick = previous, enabled = pressed == null, edge = ButtonEdge.Start, leadingIcon = {
+                ButtonIcon(R.drawable.ic_chevron_left)
+            }) {
+                Text(stringResource(R.string.goalcontent_written_answers))
+            }
+        }
         OnboardingHeading(title, sentence)
         Column(
             Modifier.selectableGroup().semantics { contentDescription = title },

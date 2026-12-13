@@ -1,6 +1,7 @@
 "use client";
 
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { BackLink } from "@zoonk/ui/components/page-top";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
@@ -20,6 +21,7 @@ import {
   OnboardingTask,
   OnboardingTitle,
 } from "../onboarding/onboarding-frame";
+import { useOnboardingScreen } from "../onboarding/onboarding-host";
 import { useShown } from "./use-test-analytics";
 
 /** The button a save started from, which shows it's busy while the other waits. */
@@ -198,6 +200,7 @@ export function TestOffer<Value extends string>({
   title: string;
 }) {
   const t = useExtracted();
+  const { bar } = useOnboardingScreen();
   const [picked, setPicked] = useState(initial);
   useShown(onShown);
 
@@ -220,6 +223,22 @@ export function TestOffer<Value extends string>({
           />
         }
       >
+        {bar.onBack && (
+          <div>
+            <BackLink
+              aria-label={t("Your answers")}
+              render={
+                <button
+                  type="button"
+                  onClick={bar.onBack}
+                  disabled={pressed !== null || bar.backDisabled}
+                />
+              }
+            >
+              {t("Your answers")}
+            </BackLink>
+          </div>
+        )}
         <OnboardingHeading>
           <OnboardingTitle>{title}</OnboardingTitle>
           {description && <OnboardingDescription>{description}</OnboardingDescription>}

@@ -451,9 +451,12 @@ internal fun LevelRow(
     name: String,
     label: String,
     muted: Boolean,
+    description: String?,
+    meter: @Composable () -> Unit,
 ) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {
+            if (description != null) contentDescription = "$description $label"
         },
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -463,6 +466,7 @@ internal fun LevelRow(
             style = MaterialTheme.typography.titleMedium,
             color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
         )
+        meter()
     }
 }
 

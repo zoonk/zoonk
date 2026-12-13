@@ -66,6 +66,13 @@ final class PlacementTestShots: XCTestCase {
       "reading": LevelRange(high: "B2", low: "B1"), "listening": LevelRange(high: "B1", low: "A2"),
     ]
 
+    let languageUndo = PlacementResultUndo(
+      goalId: id, changeId: id, lessons: 12, request: VisitRequest<Bool>(), plans: store,
+      disabled: false)
+    let firstResult = LanguageTestResultView(
+      result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
+      failed: false, undo: languageUndo, onContinue: {}, onTestOut: {})
+
     let screens: [(String, Bool, AnyView)] = [
       (
         "01-offer-onboarding", true,
@@ -299,12 +306,14 @@ final class PlacementTestShots: XCTestCase {
             onContinue: {}, onTestOut: {}))
       ),
       (
-        "15-language-result", false,
+        "15c-language-saved-result", false,
         AnyView(
           LanguageTestResultView(
             result: languageResult, targetLanguage: "pt", testOutLevel: "B2", pressed: nil,
             failed: false, onRetake: {}, onContinue: {}, onTestOut: {}))
       ),
+      ("15-language-result", false, AnyView(firstResult)),
+      ("15d-language-large-text", true, AnyView(firstResult.dynamicTypeSize(.accessibility2))),
     ]
 
     for (name, inDark, screen) in screens {

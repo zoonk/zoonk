@@ -78,9 +78,10 @@ export function LevelResult({
   const t = useExtracted();
   const label = useLevelLabel();
   const languageName = useLanguageNameInSentence();
-  const { skipped } = useSkippedLessonsSentences();
+  const { skipped, back } = useSkippedLessonsSentences();
   const { button, pending, undone } = useResultUndo({ changeId: result?.changeId, onUndo });
-  const skippedNow = undone ? 0 : (result?.lessonsSkipped ?? 0);
+  const lessons = result?.lessonsSkipped ?? 0;
+  const skippedNow = undone ? 0 : lessons;
   const nextLesson = undone ? null : result?.nextLesson;
   const action = useResultAction({ nextLesson: onRetake ? null : nextLesson, onboarding });
   const { lessonId } = action;
@@ -95,7 +96,7 @@ export function LevelResult({
       continueLabel={action.label}
       disabled={pending || pressed === "other"}
       failed={failed}
-      lead={<LevelResultLead result={result} undone={undone} />}
+      lead={undone && <OnboardingDescription role="status">{back(lessons)}</OnboardingDescription>}
       onContinue={lessonId ? () => onStartLesson(lessonId) : onDone}
       other={button(pressed !== null)}
       rail={rail}
@@ -103,63 +104,57 @@ export function LevelResult({
     >
       {result && (
         <SkippedCaption lessons={skippedNow}>
-          <LevelRanges ranges={result.ranges} />
+          <LevelRanges
+            ranges={result.ranges}
+            startLevel={result.startLevel}
+            startingSkill={undone ? undefined : result.startingSkill}
+          />
         </SkippedCaption>
       )}
       {nextLesson && <UpNextLesson title={nextLesson.title} />}
-      {onRetake && (
-        <Button
-          className="self-start"
-          disabled={pending || pressed !== null}
-          onClick={onRetake}
-          type="button"
-          variant="link"
-        >
-          {t("Take the test again")}
-        </Button>
-      )}
-      {testOutLevel && (
-        <Button
-          busy={pressed === "other"}
-          className="self-start"
-          disabled={pending || pressed === "main"}
-          onClick={() => onTestOut(testOutLevel)}
-          type="button"
-          variant="link"
-        >
-          {t("Take a test to skip {level}", { level: testOutLevel })}
-        </Button>
-      )}
+      <NextTest
+        onRetake={onRetake}
+        onTestOut={onTestOut}
+        pending={pending}
+        pressed={pressed}
+        testOutLevel={undone ? null : testOutLevel}
+      />
       {ownLanguage && <InterfaceOffer {...ownLanguage} />}
     </TestOutcome>
   );
 }
 
-function LevelResultLead({ result, undone }: { result: LevelTestResult | null; undone: boolean }) {
-  const { back } = useSkippedLessonsSentences();
+function NextTest({
+  onRetake,
+  onTestOut,
+  pending,
+  pressed,
+  testOutLevel,
+}: {
+  onRetake?: () => void;
+  onTestOut: (level: string) => void;
+  pending: boolean;
+  pressed: TestPressed;
+  testOutLevel: string | null;
+}) {
   const t = useExtracted();
 
-  const sentence = () => {
-    if (undone) {
-      return back(result?.lessonsSkipped ?? 0);
-    }
+  if (!onRetake && !testOutLevel) {
+    return null;
+  }
 
-    if (result?.ranges.reading && !result.ranges.listening) {
-      return t(
-        "Only reading was tested. If you chose a level, you won’t start above it without a listening test.",
-      );
-    }
-
-    if (result?.startingSkill === "reading") {
-      return t("Your reading answers set the starting level.");
-    }
-
-    if (result?.startingSkill === "listening") {
-      return t("Your listening answers set the starting level.");
-    }
-
-    return t("Your lessons keep adjusting as you answer.");
-  };
-
-  return <OnboardingDescription role="status">{sentence()}</OnboardingDescription>;
+  return (
+    <Button
+      busy={pressed === "other"}
+      className="self-start"
+      disabled={pending || pressed !== null}
+      onClick={onRetake ?? (() => testOutLevel && onTestOut(testOutLevel))}
+      type="button"
+      variant="link"
+    >
+      {testOutLevel && !onRetake
+        ? t("Take a test to skip {level}", { level: testOutLevel })
+        : t("Take the test again")}
+    </Button>
+  );
 }

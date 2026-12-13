@@ -62,7 +62,7 @@ export function PlanFocusRow({
           <TargetIcon />
         </ListRowIcon>
       }
-      title={t("Your plan's focus")}
+      title={focus.currentSubjects?.length ? t("Change focus") : t("Your plan's focus")}
       trailing={
         chip && (
           <Badge className="font-sans" variant="outline">

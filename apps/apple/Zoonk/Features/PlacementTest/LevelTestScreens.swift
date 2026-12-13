@@ -24,7 +24,7 @@ struct LanguageTestResultView: View {
     ZoonkList {
       StepHeader(
         title: restored ? Text(PlacementTestCopy.lessonsSkipped(0)) : title,
-        description: undo?.restored ?? lead.map { Text(verbatim: $0) })
+        description: undo?.restored)
 
       Section {
         SkippedCaption(lessons: skipped) {
@@ -60,7 +60,7 @@ struct LanguageTestResultView: View {
           .disabled(pressed != nil || undo?.request.isRunning == true)
       }
 
-      if let testOutLevel, !onboarding {
+      if let testOutLevel, !onboarding, onRetake == nil, !restored {
         BusyButton(isBusy: pressed == .other, action: onTestOut) {
           Text("Take a test to skip \(testOutLevel)", tableName: "Onboarding")
             .underline()
@@ -107,12 +107,13 @@ struct LanguageTestResultView: View {
     case "C2": name = String(localized: "Proficient", table: "Onboarding")
     default: return code
     }
-    return [code, name].joinedFacts()
+    return "\(code) (\(name))"
   }
 
   private func row(_ skill: LevelTest.Skill) -> some View {
     VStack(alignment: .leading, spacing: 4) {
       Text(verbatim: languageSkillName(skill.rawValue))
+        .accessibilityLabel(Text(verbatim: heading(skill)))
         .typeStyle(.meta)
         .foregroundStyle(.mutedForeground)
       if let range = result?.ranges?[skill.rawValue] {
@@ -121,6 +122,10 @@ struct LanguageTestResultView: View {
         } else {
           Text("\(label(range.low)) to \(label(range.high))", tableName: "Onboarding")
         }
+        LevelRangeBar(
+          range: range,
+          start: undo?.restored == nil && result?.startingSkill == skill.rawValue
+            ? result?.startLevel : nil)
       } else {
         Text(TestCopy.notTested).foregroundStyle(.mutedForeground)
       }
@@ -131,22 +136,43 @@ struct LanguageTestResultView: View {
     .accessibilityElement(children: .combine)
   }
 
-  private var lead: String? {
-    if result?.ranges?["reading"] != nil, result?.ranges?["listening"] == nil {
-      return String(
-        localized:
-          "Only reading was tested. If you chose a level, you won’t start above it without a listening test.",
-        table: "Onboarding")
+  private func heading(_ skill: LevelTest.Skill) -> String {
+    if undo?.restored == nil, result?.startingSkill == skill.rawValue {
+      return skill == .reading
+        ? String(localized: "Your reading answers set the starting level.", table: "Onboarding")
+        : String(localized: "Your listening answers set the starting level.", table: "Onboarding")
     }
-    switch result?.startingSkill {
-    case "reading":
-      return String(
-        localized: "Your reading answers set the starting level.", table: "Onboarding")
-    case "listening":
-      return String(
-        localized: "Your listening answers set the starting level.", table: "Onboarding")
-    default:
-      return String(localized: "Your lessons keep adjusting as you answer.", table: "Onboarding")
+    return languageSkillName(skill.rawValue)
+  }
+}
+
+private struct LevelRangeBar: View {
+  private static let levels = ["A1", "A2", "B1", "B2", "C1", "C2"]
+  let range: LevelRange
+  let start: String?
+
+  var body: some View {
+    let low = Self.levels.firstIndex(of: range.low) ?? 0
+    let high = Self.levels.firstIndex(of: range.high) ?? low
+    HStack(spacing: 3) {
+      ForEach(Self.levels.indices, id: \.self) { band in
+        ZStack {
+          RoundedRectangle(cornerRadius: 2, style: .continuous)
+            .fill(band >= low && band <= high ? Color.success : Color.surface3)
+            .frame(height: 4)
+          if let start, Self.levels[band] == start {
+            Text(verbatim: start)
+              .font(.caption.monospaced().weight(.medium))
+              .lineLimit(1)
+              .minimumScaleFactor(0.6)
+              .padding(.horizontal, 6)
+              .padding(.vertical, 2)
+              .foregroundStyle(.background)
+              .background(Color.primary, in: Capsule())
+          }
+        }
+      }
     }
+    .accessibilityHidden(true)
   }
 }

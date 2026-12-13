@@ -61,6 +61,7 @@ import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 
 internal data class SetupLayout(
+    val previousAnswer: (() -> Unit)? = null,
     val fold: PageFold?,
     val supportingPane: Boolean,
     val foldAside: Boolean,

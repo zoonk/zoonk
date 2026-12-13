@@ -4107,15 +4107,15 @@ msgid "None"
 msgstr "Nenhum"
 
 #: src/focus-test/focus-test-plan-rows.tsx
+msgctxt "s2lEZy"
+msgid "Change focus"
+msgstr "Mudar o foco"
+
+#: src/focus-test/focus-test-plan-rows.tsx
 #: src/focus-test/focus-test-subjects.tsx
 msgctxt "cFqwm1"
 msgid "Your plan's focus"
 msgstr "Foco do seu plano"
-
-#: src/focus-test/focus-test-plan-rows.tsx
-msgctxt "s2lEZy"
-msgid "Change focus"
-msgstr "Mudar o foco"
 
 #: src/focus-test/focus-test-plan-rows.tsx
 msgctxt "Ko5v76"
@@ -6661,6 +6661,16 @@ msgctxt "VZd78I"
 msgid "Proficient"
 msgstr "Proficiente"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "QKRRdJ"
+msgid "Your reading answers set the starting level."
+msgstr "Suas respostas de leitura definiram o nível inicial."
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "f6VAT_"
+msgid "Your listening answers set the starting level."
+msgstr "Suas respostas de escuta definiram o nível inicial."
+
 #. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
 #: src/language/level-test/level-test-preparing.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -6695,37 +6705,17 @@ msgctxt "1JUjrI"
 msgid "Start at {level}"
 msgstr "Começar no nível {level}"
 
+#: src/language/level-test/level-test-results.tsx
+msgctxt "8Wn8kL"
+msgid "Take a test to skip {level}"
+msgstr "Faça um teste para pular {level}"
+
 #. A quiet action on the result of a placement test opened again from the plan: it offers a new test.
 #: src/language/level-test/level-test-results.tsx
 #: src/placement-test/placement-test-screens.tsx
 msgctxt "p9JOZc"
 msgid "Take the test again"
 msgstr "Fazer o teste de novo"
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "8Wn8kL"
-msgid "Take a test to skip {level}"
-msgstr "Faça um teste para pular {level}"
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "y7UTaa"
-msgid "Only reading was tested. If you chose a level, you won’t start above it without a listening test."
-msgstr "Só a leitura foi avaliada. Se você escolheu um nível, não vai começar acima dele sem fazer um teste de escuta."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "QKRRdJ"
-msgid "Your reading answers set the starting level."
-msgstr "Suas respostas de leitura definiram o nível inicial."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "f6VAT_"
-msgid "Your listening answers set the starting level."
-msgstr "Suas respostas de escuta definiram o nível inicial."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "pdcoIY"
-msgid "Your lessons keep adjusting as you answer."
-msgstr "Suas aulas vão se ajustando conforme você responde."
 
 #. The test that finds a learner's level in a language, such as "English level test".
 #: src/language/level-test/use-level-test-name.ts
@@ -10384,6 +10374,12 @@ msgctxt "SGu5bG"
 msgid "You start here"
 msgstr "Você começa aqui"
 
+#: src/placement-test/test-offer.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "5m07cc"
+msgid "Your answers"
+msgstr "Suas respostas"
+
 #: src/placement-test/use-test-facts.ts
 msgctxt "S0T9Bj"
 msgid "Question {number, number} of up to {total, number}"
@@ -12922,11 +12918,6 @@ msgstr "{complete} de {total} critérios cumpridos"
 msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, one {# versão} other {# versões}}"
-
-#: src/syllabus/subject-written-score.tsx
-msgctxt "5m07cc"
-msgid "Your answers"
-msgstr "Suas respostas"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"

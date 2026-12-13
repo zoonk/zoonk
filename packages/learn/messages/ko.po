@@ -4107,15 +4107,15 @@ msgid "None"
 msgstr "없음"
 
 #: src/focus-test/focus-test-plan-rows.tsx
+msgctxt "s2lEZy"
+msgid "Change focus"
+msgstr "집중 과목 바꾸기"
+
+#: src/focus-test/focus-test-plan-rows.tsx
 #: src/focus-test/focus-test-subjects.tsx
 msgctxt "cFqwm1"
 msgid "Your plan's focus"
 msgstr "계획의 집중 과목"
-
-#: src/focus-test/focus-test-plan-rows.tsx
-msgctxt "s2lEZy"
-msgid "Change focus"
-msgstr "집중 과목 바꾸기"
 
 #: src/focus-test/focus-test-plan-rows.tsx
 msgctxt "Ko5v76"
@@ -6661,6 +6661,16 @@ msgctxt "VZd78I"
 msgid "Proficient"
 msgstr "숙련"
 
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "QKRRdJ"
+msgid "Your reading answers set the starting level."
+msgstr "읽기 답변으로 시작 레벨을 정했어요."
+
+#: src/language/level-test/level-test-parts.tsx
+msgctxt "f6VAT_"
+msgid "Your listening answers set the starting level."
+msgstr "듣기 답변으로 시작 레벨을 정했어요."
+
 #. Shown while the learner waits for their first questions to be prepared. “This” is the wait.
 #: src/language/level-test/level-test-preparing.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -6695,37 +6705,17 @@ msgctxt "1JUjrI"
 msgid "Start at {level}"
 msgstr "{level}부터 시작"
 
+#: src/language/level-test/level-test-results.tsx
+msgctxt "8Wn8kL"
+msgid "Take a test to skip {level}"
+msgstr "테스트를 보고 {level} 건너뛰기"
+
 #. A quiet action on the result of a placement test opened again from the plan: it offers a new test.
 #: src/language/level-test/level-test-results.tsx
 #: src/placement-test/placement-test-screens.tsx
 msgctxt "p9JOZc"
 msgid "Take the test again"
 msgstr "레벨 테스트 다시 하기"
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "8Wn8kL"
-msgid "Take a test to skip {level}"
-msgstr "테스트를 보고 {level} 건너뛰기"
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "y7UTaa"
-msgid "Only reading was tested. If you chose a level, you won’t start above it without a listening test."
-msgstr "읽기만 테스트했어요. 레벨을 선택했더라도 듣기 테스트 없이는 그 레벨보다 높은 단계에서 시작하지 않아요."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "QKRRdJ"
-msgid "Your reading answers set the starting level."
-msgstr "읽기 답변으로 시작 레벨을 정했어요."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "f6VAT_"
-msgid "Your listening answers set the starting level."
-msgstr "듣기 답변으로 시작 레벨을 정했어요."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "pdcoIY"
-msgid "Your lessons keep adjusting as you answer."
-msgstr "답변에 따라 레슨이 계속 조정돼요."
 
 #. The test that finds a learner's level in a language, such as "English level test".
 #: src/language/level-test/use-level-test-name.ts
@@ -10384,6 +10374,12 @@ msgctxt "SGu5bG"
 msgid "You start here"
 msgstr "여기서 시작해요"
 
+#: src/placement-test/test-offer.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "5m07cc"
+msgid "Your answers"
+msgstr "내 답변"
+
 #: src/placement-test/use-test-facts.ts
 msgctxt "S0T9Bj"
 msgid "Question {number, number} of up to {total, number}"
@@ -12922,11 +12918,6 @@ msgstr "전체 {total}개 기준 중 {complete}개 충족"
 msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
 msgstr "{count, plural, other {#개 버전}}"
-
-#: src/syllabus/subject-written-score.tsx
-msgctxt "5m07cc"
-msgid "Your answers"
-msgstr "내 답변"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"

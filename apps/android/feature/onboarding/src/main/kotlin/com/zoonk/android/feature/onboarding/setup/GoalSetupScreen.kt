@@ -280,7 +280,8 @@ fun GoalSetupScreen(
                 LocalWaitBeside provides (fold != null || supportingPaneBeside(maxWidth)),
                 LocalSetupLayout provides
                     SetupLayout(
-                        fold,
+                        fold = fold,
+                        previousAnswer = if (questionBack && vm.leaving == null) ({ vm.back() }) else null,
                         supportingPane = fold == null && (testing == null || bookFold == null),
                         foldAside = testing == null,
                         aside = { view?.let { PlanSoFar(it.goal) } },

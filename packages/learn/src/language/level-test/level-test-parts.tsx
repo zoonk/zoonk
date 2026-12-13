@@ -8,6 +8,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
+import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -22,6 +23,7 @@ import {
 import { type PlaybackTime } from "../../speech/speech-player-provider";
 import { type useSpokenAudio } from "../../speech/use-spoken-audio";
 import { useSkillName } from "../_utils/use-skill-name";
+import { LevelBar } from "../level-bar";
 import { LISTENING_RATE, toHeardLengthMs } from "./level-test-phase";
 
 type ReadyTest = Extract<LanguageLevelTestView, { status: "ready" }>;
@@ -182,13 +184,27 @@ export function useLevelLabel() {
     C2: t("Proficient"),
   };
 
-  return (level: keyof typeof names) => `${level} · ${names[level]}`;
+  return (level: keyof typeof names) => `${level} (${names[level]})`;
 }
 
-export function LevelRanges({ ranges }: { ranges: LevelTestRanges }) {
+export function LevelRanges({
+  ranges,
+  startLevel,
+  startingSkill,
+}: {
+  ranges: LevelTestRanges;
+  startLevel?: string;
+  startingSkill?: "reading" | "listening";
+}) {
   const t = useExtracted();
   const skillName = useSkillName();
   const label = useLevelLabel();
+
+  function startDescription(skill: (typeof RANGE_SKILLS)[number]) {
+    return skill === "reading"
+      ? t("Your reading answers set the starting level.")
+      : t("Your listening answers set the starting level.");
+  }
 
   return (
     <dl className="divide-border divide-y">
@@ -204,7 +220,21 @@ export function LevelRanges({ ranges }: { ranges: LevelTestRanges }) {
         return (
           <div className="flex flex-col gap-1 py-3" key={skill}>
             <dt className="text-muted-foreground text-sm">{skillName(skill)}</dt>
-            <dd className="font-medium text-pretty">{description ?? t("Not tested yet")}</dd>
+            <dd className="flex flex-col gap-2 font-medium text-pretty">
+              {description ?? t("Not tested yet")}
+              {range && (
+                <LevelBar
+                  range={{
+                    high: CEFR_LEVELS.indexOf(range.high),
+                    low: CEFR_LEVELS.indexOf(range.low),
+                    start: skill === startingSkill ? startLevel : undefined,
+                  }}
+                />
+              )}
+              {range && skill === startingSkill && (
+                <span className="sr-only">{startDescription(skill)}</span>
+              )}
+            </dd>
           </div>
         );
       })}

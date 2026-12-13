@@ -10263,64 +10263,6 @@
         }
       }
     },
-    "Only reading was tested. If you chose a level, you won’t start above it without a listening test." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es wurde nur das Lesen getestet. Wenn du ein Level gewählt hast, startest du ohne Hörtest nicht auf einem höheren Level."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo se evaluó la lectura. Si elegiste un nivel, no empezarás en uno superior sin hacer una prueba de escucha."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seule la lecture a été évaluée. Si tu as choisi un niveau, tu ne commenceras pas à un niveau supérieur sans passer un test d’écoute."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "È stata valutata solo la lettura. Se hai scelto un livello, non inizierai da uno superiore senza un test di ascolto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リーディングのみをテストしました。選んだレベルより上から始めるには、リスニングのテストも必要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "읽기만 테스트했어요. 레벨을 선택했더라도 듣기 테스트 없이는 그 레벨보다 높은 단계에서 시작하지 않아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprawdzono tylko czytanie. Jeśli wybierzesz poziom, bez testu ze słuchania nie zaczniesz od wyższego."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só a leitura foi avaliada. Se você escolheu um nível, não vai começar acima dele sem fazer um teste de escuta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yalnızca okuma bölümü test edildi. Bir seviye seçtiysen, dinleme testi olmadan o seviyenin üstünden başlamazsın."
-          }
-        }
-      }
-    },
     "Only what's new or hard" : {
       "comment" : "Level choice detail",
       "localizations" : {
@@ -24203,64 +24145,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlk dersin hazır"
-          }
-        }
-      }
-    },
-    "Your lessons keep adjusting as you answer." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Lektionen passen sich deinen Antworten an."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus lecciones se ajustan a medida que respondes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes leçons s’adaptent au fur et à mesure de tes réponses."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le tue lezioni si adattano man mano che rispondi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "答えに合わせて、レッスンが調整されていきます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답변에 따라 레슨이 계속 조정돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lekcje na bieżąco dostosowują się do twoich odpowiedzi."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suas aulas vão se ajustando conforme você responde."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevap verdikçe derslerin ayarlanmaya devam ediyor."
           }
         }
       }

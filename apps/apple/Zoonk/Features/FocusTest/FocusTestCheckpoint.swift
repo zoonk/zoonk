@@ -62,12 +62,13 @@ struct FocusTestCheckpoint: View {
         title: Text(
           "Give these subjects more time?", tableName: "FocusTest",
           comment: "Title of the focus the Focus test proposes for a plan already there"),
-        description: Text(
-          "Picked from your answers and how much your exam asks about each.",
-          tableName: "FocusTest",
-          comment:
-            "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has."
-        ))
+        description: focus?.suggestionChanged == nil
+          ? Text(
+            "Picked from your answers and how much your exam asks about each.",
+            tableName: "FocusTest",
+            comment:
+              "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has."
+          ) : nil)
 
       focusList
 
@@ -295,9 +296,13 @@ struct FocusTestCheckpoint: View {
     Section {
       if focus != nil, changeFocus != nil {
         ExamSheetRow(
-          title: Text(
-            "Your plan's focus", tableName: "FocusTest",
-            comment: "A row on the Focus test's result: the subjects the plan gives more time"),
+          title: focus?.currentSubjects?.isEmpty == false
+            ? Text(
+              "Change focus", tableName: "FocusTest",
+              comment: "Opens the choice of the subjects the plan gives more time")
+            : Text(
+              "Your plan's focus", tableName: "FocusTest",
+              comment: "A row on the Focus test's result: the subjects the plan gives more time"),
           systemImage: "target",
           tag: planFocusMark,
           isOpen: $showsFocus,

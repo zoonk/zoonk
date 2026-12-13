@@ -8,7 +8,6 @@
   "placementtest_elementary": "924f28afccf9eab8fef984c8f19f85369ee769606ff2a4b9c9d7e87e7249a00f",
   "placementtest_finish_later": "2099ebc0b7541eae9cd14e1369431ff533110624a1f61adf07b63c9f670ae514",
   "placementtest_first_lesson": "df4219f0a06caf4ae9433a9467b06dcd0aadbb89bd97b7cd2a7adcb645cc7ec1",
-  "placementtest_keeps_adjusting": "b69ccd0b562c8250e7eee415bbfd4abd930b562fbe1551cf09da52778502fa5a",
   "placementtest_known_one": "6f57dd777c3bc2b17c3144b5ef7d3f85bae12c624dae04c6cadb9e95e46b2272",
   "placementtest_known_other": "b8e5064dfd80e81571ec225fb8ec143ea9dfb7aee16f5142ffba56c8885bc0c1",
   "placementtest_language_level_title": "13dd69428862f34a6e52361c4ca1bf363dccc05589d2931972c716b7607d2097",
@@ -24,7 +23,6 @@
   "placementtest_offer_title": "40d0f0885cd5ae668bcca1e8ad1a588b0563622973b9c408a1bf074ee1ccab7e",
   "placementtest_proficient": "950d02f9661ee45d288514a553a2122ebdd738cd901f20e743df7cca9e103ffb",
   "placementtest_range": "7144a604c0137cf82ec84f61aaed03b5445ed75bc831950dbe3def1f5e313a6c",
-  "placementtest_reading_only": "94d6f22caa992bdf0022335a688ee76448dd7c698e9c26a96e627837438e6fb5",
   "placementtest_reading_range": "ca3db0f2aa804b77aef60e1f2a48e18af6d09c030f9c00526f6ab4a603394469",
   "placementtest_reading_start": "c63cceeda4a060a188e1868b63ba5bb05735e35dcd1f4d7e4f0605b4dc169341",
   "placementtest_restore": "602b66a042cea529309ccb87080313f2013f2345a5f9f31cad82fde2e75e33e2",
@@ -85,7 +83,6 @@
     <string name="placementtest_done">Fertig</string>
     <string name="placementtest_not_now">Jetzt nicht</string>
     <string name="placementtest_your_level">Dein Level in %1$s</string>
-    <string name="placementtest_keeps_adjusting">Deine Lektionen passen sich deinen Antworten an.</string>
     <string name="placementtest_offer_title">Das sieht leicht für dich aus</string>
     <string name="placementtest_offer_quick">Ein kurzer Test für den ganzen Kurs kann Lektionen überspringen, die du schon kennst.</string>
     <string name="placementtest_offer_level">Mit einem kurzen Test kannst du %1$s überspringen, wenn du es schon kennst.</string>
@@ -119,7 +116,6 @@
     <string name="placementtest_elementary">Grundlegende Kenntnisse</string>
     <string name="placementtest_upper_intermediate">Obere Mittelstufe</string>
     <string name="placementtest_proficient">Fachkundige Sprachverwendung</string>
-    <string name="placementtest_reading_only">Es wurde nur das Lesen getestet. Wenn du ein Level gewählt hast, startest du ohne Hörtest nicht auf einem höheren Level.</string>
     <string name="placementtest_reading_start">Deine Antworten zum Lesen haben das Startlevel festgelegt.</string>
     <string name="placementtest_listening_start">Deine Antworten zum Hören haben das Startlevel festgelegt.</string>
 </resources>

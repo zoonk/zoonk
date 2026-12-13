@@ -535,7 +535,11 @@ test.describe("Language practice in the plan", () => {
 
     await expect(page.getByRole("heading", { name: /^Start at [ABC][12]/u })).toBeVisible();
 
-    await expect(page.getByText(/^Only reading was tested/u)).toBeVisible();
+    await expect(
+      page
+        .getByRole("definition")
+        .filter({ hasText: "Your reading answers set the starting level." }),
+    ).toBeVisible();
 
     await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeEnabled();
 
@@ -543,7 +547,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect(page.getByRole("heading", { name: /^Start at [ABC][12]/u })).toBeVisible();
 
-    await expect(page.getByRole("definition").filter({ hasText: /^[ABC][12] · /u })).toBeVisible();
+    await expect(page.getByRole("definition").filter({ hasText: /^[ABC][12] \(/u })).toBeVisible();
 
     await expect(
       page.getByRole("definition").filter({ hasText: /^Not tested yet$/u }),

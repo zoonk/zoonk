@@ -289,6 +289,10 @@ private struct GoalSteps: View {
     }
     .disabled(flow.leavingFrom != nil)
     .environment(\.onboardingAside, .planSoFar(planFacts))
+    .environment(
+      \.previousSetupAnswer,
+      canGoBack && !flow.answers.isWaiting ? PreviousSetupAnswer(action: back) : nil
+    )
     // VoiceOver and Switch Control press for the learner: their presses always count.
     .environment(
       \.setupBarTouches,

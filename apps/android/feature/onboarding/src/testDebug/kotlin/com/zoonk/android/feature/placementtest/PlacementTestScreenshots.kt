@@ -562,6 +562,6 @@ class PlacementTestScreenshots(
 
         const val READING_ONLY =
             """{"levels":[],"result":{"attemptId":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","finishedAt":"2026-11-21T14:00:00Z","end":"audio_deferred",
-             "startLevel":"A2","startingSkill":"reading","lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}"""
+             "startLevel":"B1","startingSkill":"reading","lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}"""
     }
 }

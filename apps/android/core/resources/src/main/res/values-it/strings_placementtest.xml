@@ -8,7 +8,6 @@
   "placementtest_elementary": "773ef301a7d5bdf233697102e34e7278fcb0b6f4351bb528a4ea9a07e6a1d549",
   "placementtest_finish_later": "dcbfd24f3237e911c58917fb029f219e8addf9553f5584af9d81850da7fc107a",
   "placementtest_first_lesson": "5609aed3c9bdf4ea5027f7d135b4d09c378e853646b728f65ba65ca3e9c9b3c5",
-  "placementtest_keeps_adjusting": "2f0c65956c97150e3480b7c33208761b3791781013408620a145a03642975c28",
   "placementtest_known_one": "333d2c86a94573a90429cff617c1f52a2b938ef26ffa7860ce808b7cbc8722dd",
   "placementtest_known_other": "70a19f98e54c8adab632045c8e9ec73b0d46b097cea116c717fc0b8584fdeead",
   "placementtest_language_level_title": "a6f7e31f7efd8e433466fc9a74971969c1e397d7831fbc22cd51cbd5168f0711",
@@ -24,7 +23,6 @@
   "placementtest_offer_title": "017cc16f08ba6a4c16a4c7aab6d3dcdcf27d9cd70a202d098d5f1cf5030f4465",
   "placementtest_proficient": "cb7927c01256b7ef5af7df55bed6208617463ddc211cea1b9c4cc6a4a27dbd2d",
   "placementtest_range": "9b7249cf8a45a83323f324669a80f6b281fc2f167b800d228b719ac408178e31",
-  "placementtest_reading_only": "31c1ece263bbb61a6d1052ffbea6500307c5ba81bbc3221d10374b58ed3b2373",
   "placementtest_reading_range": "01755a61edf1cea8929366ff848bde3305170af5751f2b02cc34e36df94f99ee",
   "placementtest_reading_start": "baf5a4b106b7720a37b8da67df23ecdae7fb616e72e8fa015279e721c4a21b61",
   "placementtest_restore": "6e302e379509b32b8393b347be1b6ceff67339dee092b2d1ab165cc7b2dd669a",
@@ -86,7 +84,6 @@
     <string name="placementtest_done">Fine</string>
     <string name="placementtest_not_now">Non ora</string>
     <string name="placementtest_your_level">Il tuo livello di %1$s</string>
-    <string name="placementtest_keeps_adjusting">Le tue lezioni si adattano man mano che rispondi.</string>
     <string name="placementtest_offer_title">Sembra facile per te</string>
     <string name="placementtest_offer_quick">Un test rapido su tutto il corso può saltare le lezioni che già conosci.</string>
     <string name="placementtest_offer_level">Con un breve test puoi saltare %1$s se lo conosci già.</string>
@@ -121,7 +118,6 @@
     <string name="placementtest_elementary">Elementare</string>
     <string name="placementtest_upper_intermediate">Intermedio superiore</string>
     <string name="placementtest_proficient">Padronanza</string>
-    <string name="placementtest_reading_only">È stata valutata solo la lettura. Se hai scelto un livello, non inizierai da uno superiore senza un test di ascolto.</string>
     <string name="placementtest_reading_start">Le tue risposte di lettura hanno determinato il livello iniziale.</string>
     <string name="placementtest_listening_start">Le tue risposte di ascolto hanno determinato il livello iniziale.</string>
 </resources>

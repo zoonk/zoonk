@@ -1,7 +1,16 @@
 package com.zoonk.android.feature.placementtest
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -11,7 +20,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
@@ -33,11 +46,13 @@ import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.onboarding.setup.savedResult
+import com.zoonk.android.feature.onboarding.setup.skillName
 import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.LevelRangeBar
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.format.currentLocale
@@ -297,15 +312,7 @@ internal fun ColumnScope.LevelResult(
             } else {
                 stringResource(R.string.placementtest_your_level, languageName(targetLanguage, currentLocale()))
             },
-        lead =
-            stringResource(
-                when {
-                    READING in ranges && LISTENING !in ranges -> R.string.placementtest_reading_only
-                    result.result?.startingSkill?.value == READING -> R.string.placementtest_reading_start
-                    result.result?.startingSkill?.value == LISTENING -> R.string.placementtest_listening_start
-                    else -> R.string.placementtest_keeps_adjusting
-                },
-            ),
+        lead = null,
         action = action,
         onAction = onAction,
         busy = busy || pressed == Pressed.Main,
@@ -314,7 +321,14 @@ internal fun ColumnScope.LevelResult(
         undo = undo,
     ) {
         val skipped = if (undo?.restoredLessons == null) lessons else 0
-        SkippedCaption(skipped) { LevelRanges(ranges, captioned = skipped > 0) }
+        SkippedCaption(skipped) {
+            LevelRanges(
+                startLevel = start,
+                ranges = ranges,
+                captioned = skipped > 0,
+                startingSkill = if (undo?.restoredLessons == null) result.result?.startingSkill?.value else null,
+            )
+        }
         result.result
             ?.nextLesson
             ?.takeIf { undo?.restoredLessons == null }
@@ -327,7 +341,7 @@ internal fun ColumnScope.LevelResult(
                 enabled = !busy && pressed == null && undo?.saving != true,
             )
         }
-        if (testOutLevel != null) {
+        if (testOutLevel != null && onRetake == null && undo?.restoredLessons == null) {
             LinkButton(
                 text = stringResource(R.string.placementtest_skip_level, testOutLevel),
                 onClick = { onTestOut(testOutLevel) },
@@ -351,11 +365,13 @@ private fun levelLabel(code: String): String {
             "C2" -> R.string.placementtest_proficient
             else -> return code
         }
-    return "$code · ${stringResource(name)}"
+    return "$code (${stringResource(name)})"
 }
 
 @Composable
 private fun LevelRanges(
+    startLevel: String?,
+    startingSkill: String?,
     ranges: Map<String, LanguageLevelTestResultResultRangesValue>,
     captioned: Boolean,
 ) {
@@ -368,15 +384,53 @@ private fun LevelRanges(
                 range.low.value == range.high.value -> levelLabel(range.low.value)
                 else -> stringResource(R.string.placementtest_range, levelLabel(range.low.value), levelLabel(range.high.value))
             }
-        LevelRow(
-            com.zoonk.android.feature.onboarding.setup
-                .skillName(skill),
-            label,
-            range == null,
-        )
+        val setsStart = key == startingSkill && range != null
+        val description =
+            if (setsStart) {
+                stringResource(if (key == READING) R.string.placementtest_reading_start else R.string.placementtest_listening_start)
+            } else {
+                null
+            }
+        LevelRow(skillName(skill), label, range == null, description) {
+            if (range != null) RangeMeter(range, if (setsStart) startLevel else null)
+        }
     }
     if (captioned) HorizontalDivider()
 }
+
+@Composable
+private fun RangeMeter(
+    range: LanguageLevelTestResultResultRangesValue,
+    start: String?,
+) {
+    Box(contentAlignment = Alignment.Center) {
+        LevelRangeBar(CEFR_LEVELS.indexOf(range.low.value), CEFR_LEVELS.indexOf(range.high.value))
+        if (start != null) {
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                CEFR_LEVELS.forEach { band ->
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        if (band == start) {
+                            Text(
+                                band,
+                                modifier =
+                                    Modifier
+                                        .background(
+                                            MaterialTheme.colorScheme.onSurface,
+                                            CircleShape,
+                                        ).padding(horizontal = 6.dp, vertical = 2.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 
 private const val READING = "reading"
 private const val LISTENING = "listening"

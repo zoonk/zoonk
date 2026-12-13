@@ -8,7 +8,6 @@
   "placementtest_elementary": "8f0a71b996a6413d2b2fd4427648d5f129fe77d2b29b04a6e3b1b99bbff97754",
   "placementtest_finish_later": "bac12bfd0aeb06c03cbf125672e904817bd31af8863ec00ff87b4132c7107ad7",
   "placementtest_first_lesson": "97780b2408057d8958d6646ed007b6b3e729369e56bc759f37698a7343e31848",
-  "placementtest_keeps_adjusting": "a3e620fb3087b0cd8d99bb4362cd7e04d97981c74e40a76502c039bcd2864189",
   "placementtest_known_one": "2266ba70420963867bef5e75e8c14f7f66b7807bc33261d537f64e2510df26e1",
   "placementtest_known_other": "77f01258e7ef152acaa3669739f59754ac5232abb048a20f8d1966f70f0ae9b3",
   "placementtest_language_level_title": "bcb91c343ccb05ecc59cf1a890f39be8316fd3c781b482f6816e70fc3519e8f9",
@@ -24,7 +23,6 @@
   "placementtest_offer_title": "d55d63178e4388b1f33e42bf4f6e5f9ff5d61de9c5cddf213691c4e868a15c2d",
   "placementtest_proficient": "ae31a4d57ad38fafddda3e6f63bc872e4fecbfe372c3dd4303708c3c2a85999b",
   "placementtest_range": "323d587b7ead46dd4bb3ee91a56c319462139de9b6fc4270ce9f0fe0faaaa2c8",
-  "placementtest_reading_only": "c948e3bb0d64a5b35de6992fff4fbe1af5f1e064982d7f2e6a608f33afd4edf6",
   "placementtest_reading_range": "720e57a1e6b0e80b117eeb4c8801ac7c7807f1e1ed6630690b08c5a2e6e36557",
   "placementtest_reading_start": "af639e926892328263528036c301d87ee21c918df21aa020242e2b6023d3a832",
   "placementtest_restore": "7b78e837d392257e42df115cea8289a86143c023fe67691e1a59a20c3c6861bb",
@@ -85,7 +83,6 @@
     <string name="placementtest_done">Tamam</string>
     <string name="placementtest_not_now">Şimdi değil</string>
     <string name="placementtest_your_level">%1$s seviyen</string>
-    <string name="placementtest_keeps_adjusting">Cevap verdikçe derslerin ayarlanmaya devam ediyor.</string>
     <string name="placementtest_offer_title">Bu sana kolay görünüyor</string>
     <string name="placementtest_offer_quick">Tüm kursta yapacağın kısa bir test, zaten bildiğin dersleri atlayabilir.</string>
     <string name="placementtest_offer_level">Zaten biliyorsan kısa bir testle %1$s düzeyini atlayabilirsin.</string>
@@ -119,7 +116,6 @@
     <string name="placementtest_elementary">Başlangıç</string>
     <string name="placementtest_upper_intermediate">Üst orta seviye</string>
     <string name="placementtest_proficient">Yetkin</string>
-    <string name="placementtest_reading_only">Yalnızca okuma bölümü test edildi. Bir seviye seçtiysen, dinleme testi olmadan o seviyenin üstünden başlamazsın.</string>
     <string name="placementtest_reading_start">Başlangıç seviyen, okuma cevaplarına göre belirlendi.</string>
     <string name="placementtest_listening_start">Başlangıç seviyen, dinleme cevaplarına göre belirlendi.</string>
 </resources>

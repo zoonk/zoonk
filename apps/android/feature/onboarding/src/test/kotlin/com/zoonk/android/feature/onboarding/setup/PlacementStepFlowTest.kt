@@ -142,7 +142,7 @@ class PlacementStepFlowTest {
         rule.onNodeWithText("Why prices move").assertIsDisplayed()
         rule.onNodeWithContentDescription(appPlural(R.plurals.placementtest_lessons_skipped, 4, 4)).assertIsDisplayed()
         rule.onNodeWithText("News, results and expectations").assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.plan_undo)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.placementtest_restore)).assertIsDisplayed()
         tap(appString(R.string.onboarding_continue))
         rule.waitUntil(WAIT_MS) { api.answers.isNotEmpty() }
 

@@ -24,6 +24,14 @@ fun LevelBar(
     modifier: Modifier = Modifier,
 ) = LevelBands(modifier) { band -> bandFill(band, score) }
 
+/** The bands a skill's level lies within, [low] to [high] as indexes of A1 to C2, filled whole. */
+@Composable
+fun LevelRangeBar(
+    low: Int,
+    high: Int,
+    modifier: Modifier = Modifier,
+) = LevelBands(modifier) { band -> if (band in low..high) 1f else 0f }
+
 @Composable
 private fun LevelBands(
     modifier: Modifier,

@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestFocus
@@ -167,7 +168,7 @@ private fun ColumnScope.FocusComparison(
     FocusSubjects(focus.rows, subjects)
     if (!applied && !focus.currentSubjects.isNullOrEmpty()) {
         Note(stringResource(R.string.focustest_plan_focus))
-        Text(focus.currentSubjects.orEmpty().joinToString(" · "))
+        Text(formatList(focus.currentSubjects.orEmpty(), currentLocale()))
     }
 }
 
@@ -181,7 +182,16 @@ private fun ColumnScope.FocusProposal(
 ) {
     val pending = plan.deciding != null
     SetupContent {
-        TestHeader(stringResource(R.string.focustest_proposal_title), stringResource(R.string.focustest_proposal_picked))
+        TestHeader(
+            stringResource(R.string.focustest_proposal_title),
+            if (focus.suggestionChanged ==
+                null
+            ) {
+                stringResource(R.string.focustest_proposal_picked)
+            } else {
+                null
+            },
+        )
         FocusComparison(focus, subjects)
         PlanEffectDiff(proposal.effect, repriced = plan.repriced != null)
         OnboardingActions {
@@ -251,7 +261,7 @@ private fun PlanRows(
         focusRow?.let {
             SheetRow(
                 R.drawable.ic_target,
-                stringResource(R.string.focustest_plan_focus),
+                stringResource(if (it.currentSubjects.isNullOrEmpty()) R.string.focustest_plan_focus else R.string.focustest_change_focus),
                 trailing = planChip(it)?.let { chip -> { Eyebrow(chip) } },
             ) {
                 planLine(it.state)?.let { line -> Note(line) }

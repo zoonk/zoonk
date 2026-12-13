@@ -183,7 +183,7 @@ class LevelTestStepFlowTest {
 
         assertEquals(listOf(true), api.levelTestAnswers.map { it.audioDeferred })
         assertEquals(listOf<Long?>(null), api.levelTestAnswers.map { it.answerIndex })
-        rule.onNodeWithText(appString(R.string.placementtest_reading_only)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.placementtest_reading_start), substring = true).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.placementtest_not_tested)).assertIsDisplayed()
     }
 
@@ -430,7 +430,7 @@ class LevelTestStepFlowTest {
             ApiJson.decodeFromString(
                 """
                 {"levels":[],"result":{"attemptId":"$ATTEMPT","changeId":null,"end":"audio_deferred","finishedAt":"2026-11-26T10:00:00Z",
-                 "lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}
+                 "startLevel":"B1","startingSkill":"reading","lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}
                 """.trimIndent(),
             )
         const val POLL_MS = 3_500L

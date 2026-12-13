@@ -117,13 +117,15 @@ export function FocusTestProposal({
             message: "Give these subjects more time?",
           })}
         </OnboardingTitle>
-        <OnboardingDescription>
-          {t({
-            description:
-              "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.",
-            message: "Picked from your answers and how much your exam asks about each.",
-          })}
-        </OnboardingDescription>
+        {focus.suggestionChanged === undefined && (
+          <OnboardingDescription>
+            {t({
+              description:
+                "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.",
+              message: "Picked from your answers and how much your exam asks about each.",
+            })}
+          </OnboardingDescription>
+        )}
       </OnboardingHeading>
 
       <FocusComparison focus={focus} subjects={subjects} />
