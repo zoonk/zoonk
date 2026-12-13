@@ -74,7 +74,6 @@ import com.zoonk.android.feature.questions.savedAnswerText
 import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -129,7 +128,7 @@ fun MistakesNotebookScreen(
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val read = summary.value
-    val goal = read?.let { it.goals.firstOrNull { goal -> goal.id == it.activeGoalId } }
+    val goalId = read?.activeGoalId
 
     PageScaffold(
         onBack = { navigator.back() },
@@ -137,17 +136,13 @@ fun MistakesNotebookScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
-                goal != null -> {
-                    Notebook(goal.id, app.mistakesNotebook, navigator, read.nextChangeAt)
+                goalId != null -> {
+                    Notebook(goalId, app.mistakesNotebook, navigator, read.nextChangeAt)
                 }
 
                 summary is LoadState.Failed -> {
                     val scope = rememberCoroutineScope()
                     LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
-                }
-
-                read != null -> {
-                    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
                 }
 
                 else -> {
