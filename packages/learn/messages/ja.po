@@ -2947,6 +2947,12 @@ msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "完了したレッスンがここに表示され、いつでももう一度取り組めます。"
 
+#: src/completed-lessons/completed-lessons-view.tsx
+#: src/country/country-picker.tsx
+msgctxt "hKUYhf"
+msgid "Couldn't load the list."
+msgstr "一覧を読み込めませんでした。"
+
 #. [feedback-topic] A question the learner can send.
 #. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
 #: src/conversation/tutor-composer.tsx
@@ -3364,11 +3370,6 @@ msgstr "{count, plural, other {#か国}}"
 msgctxt "n6WiTf"
 msgid "All countries"
 msgstr "すべての国"
-
-#: src/country/country-picker.tsx
-msgctxt "hKUYhf"
-msgid "Couldn't load the list."
-msgstr "一覧を読み込めませんでした。"
 
 #: src/country/country-picker.tsx
 msgctxt "a0lFbM"

@@ -197,9 +197,16 @@ export function CompletedLessonsView({
           (lessons.length === 0 && more.busy ? (
             <Spinner className="self-center" />
           ) : (
-            <Button busy={more.busy} className="self-start" onClick={more.show} variant="outline">
-              {more.failed ? t("Try again") : t("Show more")}
-            </Button>
+            <div className="flex flex-col items-start gap-2">
+              {more.failed && (
+                <p className="text-muted-foreground text-sm" role="alert">
+                  {t("Couldn't load the list.")}
+                </p>
+              )}
+              <Button busy={more.busy} onClick={more.show} variant="outline">
+                {more.failed ? t("Try again") : t("Show more")}
+              </Button>
+            </div>
           ))}
       </DetailContent>
     </>
