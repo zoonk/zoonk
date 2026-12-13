@@ -10,7 +10,7 @@ import {
   type RecordedMistakeSnapshot as MistakeSnapshot,
   withMistakeStimulus,
 } from "../../mistakes/mistake-snapshot";
-import { showInOrder } from "../../sessions/_utils/shown-order";
+import { showChoices } from "../../sessions/_utils/choice-order";
 import { type ChoiceAnswer } from "../contract";
 
 export const GRADABLE_ITEM_FORMATS = [
@@ -60,14 +60,30 @@ export function parseChoiceItem(item: BankItem): ChoiceItem | null {
  * question that comes back tests what the options say rather than where they were. Show, grade and
  * read back an answer from the same showing's item.
  */
-export function showChoiceItem({ item, seed }: { item: ChoiceItem; seed: string }): ChoiceItem {
+export function showChoiceItem({
+  item,
+  seed,
+  sortsOptions,
+}: {
+  item: ChoiceItem;
+  seed: string;
+  sortsOptions?: boolean;
+}): ChoiceItem {
   if (item.format !== "multipleChoice" || item.content.quoted || item.content.fixedOrder) {
     return item;
   }
 
   return {
     ...item,
-    content: { ...item.content, options: showInOrder({ items: item.content.options, seed }) },
+    content: {
+      ...item.content,
+      options: showChoices({
+        items: item.content.options,
+        language: item.language,
+        seed,
+        sortsOptions,
+      }),
+    },
   };
 }
 

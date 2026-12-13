@@ -77,6 +77,7 @@ import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.WorkedSteps
 import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.picks
+import com.zoonk.android.feature.questions.statementOptions
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
@@ -841,7 +842,7 @@ private fun reviewLabels(
     words: TrueFalseWords,
 ): List<String> =
     if (question.format == QuestionFormat.TrueFalse) {
-        listOf(trueFalseLabel(true, words), trueFalseLabel(false, words))
+        statementOptions.map { trueFalseLabel(it.isTrue, words) }
     } else {
         question.options.orEmpty()
     }
@@ -877,6 +878,6 @@ private fun ReviewedOptions(
     }
 }
 
-private fun Answer.asChoice(): Answer = if (this is Answer.TrueFalse) Answer.Choice(if (isTrue) 0 else 1) else this
+private fun Answer.asChoice(): Answer = if (this is Answer.TrueFalse) Answer.Choice(statementOptions.indexOf(this)) else this
 
 private fun StudyQuestionAnswer.toAnswer(): Answer? = runCatching { recode<StudyQuestionAnswer, Answer>() }.getOrNull()

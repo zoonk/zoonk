@@ -24,7 +24,9 @@ import { countSkippableItems } from "./chapter-items";
 import { loadTestOutPlan } from "./test-out-plan";
 import { findTestOutEvent, readTestOutReceipt } from "./test-out-receipt";
 
-const questionRefsSchema = z.array(z.object({ id: z.string(), skillId: z.string() }));
+const questionRefsSchema = z.array(
+  z.object({ id: z.string(), skillId: z.string(), sortsOptions: z.literal(true).optional() }),
+);
 
 type ViewGoal = Pick<
   Goal,
@@ -66,18 +68,23 @@ export async function loadSittingAnswers({
   );
 }
 
-async function loadQuestions(refs: readonly { id: string }[]) {
+async function loadQuestions(refs: ReturnType<typeof readQuestionRefs>) {
   const rows = await prisma.item.findMany({
     include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
     where: { id: { in: refs.map(({ id }) => id) } },
   });
 
-  return refs.flatMap(({ id }) => {
+  return refs.flatMap(({ id, sortsOptions }) => {
     const row = rows.find((candidate) => candidate.id === id);
     const item = row ? parsePlacementItem(row) : null;
 
     return row && item
-      ? [{ ...toPlacementQuestionView(item), set: toItemSetView({ item: row, reveal: false }) }]
+      ? [
+          {
+            ...toPlacementQuestionView({ item, sortsOptions: sortsOptions === true }),
+            set: toItemSetView({ item: row, reveal: false }),
+          },
+        ]
       : [];
   });
 }

@@ -43,13 +43,8 @@ data class TrueFalseCheck(
     val correct: Boolean?,
 )
 
-private enum class Side(
-    val answer: Answer,
-) {
-    False(Answer.TrueFalse(false)),
-    Blank(Answer.DontKnow),
-    True(Answer.TrueFalse(true)),
-}
+val statementOptions = listOf(Answer.TrueFalse(false), Answer.TrueFalse(true))
+private val withBlank = listOf(statementOptions.first(), Answer.DontKnow, statementOptions.last())
 
 /**
  * A statement to judge (main's `TrueFalseQuestion`): a card swiped toward the end for true or the
@@ -73,8 +68,8 @@ fun TrueFalseQuestion(
     val locked = !enabled || check != null
     // A table or code can scroll sideways, which a swipe would fight.
     val scrollsSideways = remember(statement) { parseRichBlocks(statement).any { it is RichBlock.Table || it is RichBlock.Code } }
-    val sides = if (allowBlank) Side.entries else listOf(Side.False, Side.True)
-    val shown = (check?.answer ?: picked)?.let { answer -> Side.entries.firstOrNull { it.answer == answer } }
+    val sides = if (allowBlank) withBlank else statementOptions
+    val shown = check?.answer ?: picked
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (part.showsScreen) {
@@ -82,12 +77,12 @@ fun TrueFalseQuestion(
                 statement = statement,
                 graded = check != null,
                 canSwipe = !locked && !scrollsSideways,
-                onSwipe = { isTrue -> onAnswer(if (isTrue) Side.True.answer else Side.False.answer) },
+                onSwipe = { isTrue -> onAnswer(Answer.TrueFalse(isTrue)) },
             )
         }
 
         if (part.showsTurn) {
-            val choose = { side: Side -> onAnswer(if (shown == side) null else side.answer) }
+            val choose = { side: Answer -> onAnswer(if (shown == side) null else side) }
             PickKeyOptions(count = sides.size, enabled = !locked, onPick = { choose(sides[it]) }) {
                 AnswerOptionGroup {
                     sides.forEachIndexed { index, side ->
@@ -154,14 +149,9 @@ private fun StatementCard(
 
 @Composable
 private fun sideLabel(
-    side: Side,
+    side: Answer,
     words: TrueFalseWords,
-): String =
-    when (side) {
-        Side.Blank -> stringResource(R.string.questions_leave_blank)
-        Side.True -> trueFalseLabel(true, words)
-        Side.False -> trueFalseLabel(false, words)
-    }
+): String = if (side is Answer.TrueFalse) trueFalseLabel(side.isTrue, words) else stringResource(R.string.questions_leave_blank)
 
 /** "True" or "False", or "Right" or "Wrong" where the exam says it that way. */
 @Composable
@@ -190,10 +180,10 @@ fun savedAnswerText(
 
 /** A blank is neither right nor wrong: it stays picked, never red. */
 private fun sideResult(
-    side: Side,
+    side: Answer,
     check: TrueFalseCheck?,
 ): AnswerResult? {
-    val answer = side.answer as? Answer.TrueFalse ?: return null
+    val answer = side as? Answer.TrueFalse ?: return null
     return when {
         check == null -> null
         check.correct == answer.isTrue -> AnswerResult.Right

@@ -20,7 +20,12 @@ export async function loadAttemptState({
   tx: TransactionClient;
 }): Promise<PlacementLoad> {
   const questions = readAttemptQuestions({ attempt, attempts });
-  const next = await loadQuestion(questions.itemId ?? undefined, tx);
+
+  const next = await loadQuestion({
+    itemId: questions.itemId ?? undefined,
+    sortsOptions: attempt.sortsOptions === true,
+    tx,
+  });
 
   const idle = next ? "asking" : "done";
   const pending = coursePreparationFailed(attempt) ? "failed" : "waitingForQuestions";

@@ -184,22 +184,26 @@ class MockRunnerViewModel(
     }
 
     /** The question's [index]th option, tapped or by its number key: picks toggle, and a single pick tapped again clears unless an answer is required. */
-    fun pickOption(index: Int): Boolean {
+    fun pickOption(index: Int) {
         val current = run.value
-        val question = current.question ?: return false
-        val answers = current.optionAnswers(question) ?: return false
-        if (index !in answers.indices) return false
+        val question = current.question ?: return
+        if (index !in
+            question.question.options
+                .orEmpty()
+                .indices
+        ) {
+            return
+        }
         val saved = current.drafts[question.itemId]?.answer
         if (question.question.select.isMulti) {
             val picks = (saved as? Answer.Choices)?.indexes.orEmpty()
             val next = if (index in picks) picks - index else picks + index
             answer(if (next.isEmpty()) null else Answer.Choices(next))
-            return true
+            return
         }
-        val option = answers[index]
-        val picked = option != null && saved == option
+        val option = Answer.Choice(index)
+        val picked = saved == option
         if (!(picked && current.moves.mustAnswer)) answer(if (picked) null else option)
-        return true
     }
 
     /** A typed answer: kept on the device as it's typed, and sent once typing pauses, as main does. */

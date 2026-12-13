@@ -69,7 +69,14 @@ export async function startLanguageLevelTest({ goalId }: { goalId: string }) {
     const continueOnboarding =
       !attempt && !legacy.result && !legacy.placement && legacy.answers.length > 0;
 
-    const fresh: LevelTestProgress = { answers: [], counted: 0, speaking: null, ...start };
+    const fresh: LevelTestProgress = {
+      answers: [],
+      counted: 0,
+      sortsOptions: true,
+      speaking: null,
+      ...start,
+    };
+
     const id = randomUUID();
 
     const progress: LevelTestProgress = {

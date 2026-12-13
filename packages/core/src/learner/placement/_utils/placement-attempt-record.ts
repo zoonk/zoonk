@@ -31,6 +31,7 @@ const attemptSchema = z.object({
     questions: z.int().min(1).max(COURSE_QUESTION_LIMIT),
     topics: z.array(frozenTopicSchema).nullable(),
   }),
+  sortsOptions: z.literal(true).optional(),
 });
 
 const recordSchema = z.object({

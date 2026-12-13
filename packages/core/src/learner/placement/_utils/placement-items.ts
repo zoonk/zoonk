@@ -43,7 +43,13 @@ export function getPlacementBlockId(item: PlacementItem): string {
   return item.id;
 }
 
-export function toPlacementQuestionView(item: PlacementItem) {
+export function toPlacementQuestionView({
+  item,
+  sortsOptions,
+}: {
+  item: PlacementItem;
+  sortsOptions: boolean;
+}) {
   const blockId = getPlacementBlockId(item);
 
   if (item.format === "matchPairs") {
@@ -52,7 +58,9 @@ export function toPlacementQuestionView(item: PlacementItem) {
 
   return item.format === "order"
     ? toOrderQuestion({ blockId, item })
-    : toQuestionView(showChoiceInBlock({ blockId, item }));
+    : toQuestionView(
+        showChoiceInBlock({ blockId, choiceOrder: sortsOptions ? "natural" : "shuffled", item }),
+      );
 }
 
 export type PlacementQuestionView = ReturnType<typeof toPlacementQuestionView>;
@@ -60,9 +68,16 @@ export type PlacementQuestionView = ReturnType<typeof toPlacementQuestionView>;
 export function gradePlacementAnswer({
   answer,
   item,
+  sortsOptions = true,
 }: {
+  sortsOptions?: boolean;
   answer: PlacementAnswerInput["answer"];
   item: PlacementItem;
 }) {
-  return gradeSessionAnswer({ answer, blockId: getPlacementBlockId(item), item });
+  return gradeSessionAnswer({
+    answer,
+    blockId: getPlacementBlockId(item),
+    choiceOrder: sortsOptions ? "natural" : "shuffled",
+    item,
+  });
 }

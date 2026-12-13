@@ -49,7 +49,10 @@ export async function getPublicLibraryLesson({ lessonId }: { lessonId: string })
 
   const [firstStep] = lesson.steps;
   const isWritten = lesson.contentStatus === "completed" && firstStep !== undefined;
-  const firstScreen: PublicFirstScreen | null = isWritten ? toPublicFirstScreen(firstStep) : null;
+
+  const firstScreen: PublicFirstScreen | null = isWritten
+    ? toPublicFirstScreen({ ...firstStep, language: lesson.language })
+    : null;
 
   return {
     description: lesson.description,

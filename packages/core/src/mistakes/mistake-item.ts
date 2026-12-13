@@ -24,7 +24,9 @@ export function getMistakeShowing(
   replay?: MistakeReplay,
 ): string {
   const separates = replay?.kind === "item" && replay.item.format === "matchPairs";
-  return `mistake:${mistake.id}:${mistake.missedAt.getTime()}${separates ? ":v2" : ""}`;
+  const sorts = replay?.kind === "item" && replay.item.format === "multipleChoice";
+  const suffix = separates ? ":v2" : "";
+  return `mistake:${mistake.id}:${mistake.missedAt.getTime()}${sorts ? ":sorted" : suffix}`;
 }
 
 /** A tab keeps the order it was given after a miss elsewhere reorders the mistake, so an answer is graded in the showing it names. */
@@ -69,6 +71,14 @@ export function getPracticeAnswerKeys<Feedback>({
   };
 }
 
+function mistakeOrder(showing: string) {
+  return {
+    blockId: showing.replace(/:sorted$/u, ""),
+    choiceOrder: showing.endsWith(":sorted") ? "natural" : "shuffled",
+    separatesMatches: showing.endsWith(":v2"),
+  } as const;
+}
+
 export function toMistakeQuestion({
   replay,
   showing,
@@ -80,15 +90,7 @@ export function toMistakeQuestion({
   const set = item.set ? withLearnerVisual(item.set) : null;
 
   if (item.format !== "numeric") {
-    return {
-      ...toSessionQuestion({
-        blockId: showing,
-        item,
-        revealMatchKey: true,
-        separatesMatches: showing.endsWith(":v2"),
-      }),
-      set,
-    };
+    return { ...toSessionQuestion({ ...mistakeOrder(showing), item, revealMatchKey: true }), set };
   }
 
   if (!math) {
@@ -109,12 +111,7 @@ export function gradeMistakeItem({
   showing: string;
 }): GradedSessionAnswer {
   if (replay.item.format !== "numeric") {
-    return gradeSessionAnswer({
-      answer,
-      blockId: showing,
-      item: replay.item,
-      separatesMatches: showing.endsWith(":v2"),
-    });
+    return gradeSessionAnswer({ answer, ...mistakeOrder(showing), item: replay.item });
   }
 
   if (!replay.math) {

@@ -191,8 +191,7 @@ struct TrueFalseItemView: View {
   }
 
   private var answers: [PracticeAnswer] {
-    if isReview { return [.trueFalse(true), .trueFalse(false)] }
-    return allowsBlank
+    allowsBlank
       ? [.trueFalse(false), .dontKnow, .trueFalse(true)] : [.trueFalse(false), .trueFalse(true)]
   }
 
@@ -221,9 +220,7 @@ struct TrueFalseStatementCard: View {
   private static let swipeThreshold: CGFloat = 90
 
   var body: some View {
-    LessonTextBlocks(statement)
-      .typeStyle(.section)
-      .foregroundStyle(result == nil ? Color(.foreground) : .mutedForeground)
+    QuestionTitle(text: statement, isMuted: result != nil)
       .padding(20)
       .frame(maxWidth: .infinity, alignment: .topLeading)
       .panel()
@@ -233,7 +230,6 @@ struct TrueFalseStatementCard: View {
         swipe,
         isEnabled: !isLocked && !RichTextBlock.parse(statement).contains(where: \.scrollsSideways)
       )
-      .accessibilityAddTraits(.isHeader)
   }
 
   private var swipe: some Gesture {

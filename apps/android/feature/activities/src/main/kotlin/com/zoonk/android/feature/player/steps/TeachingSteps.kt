@@ -47,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -98,6 +97,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
@@ -577,7 +577,7 @@ internal fun CheckView(
                             ) { overflows = true }
                         }
                     } else {
-                        { RichInlineText(text = it.text) }
+                        null
                     },
             )
 
@@ -951,7 +951,7 @@ fun ChoiceOptions(
     label: String = stringResource(R.string.player_answer_options),
     optionReadingContent: (@Composable (ChoiceOption) -> Unit)? = null,
     onReadingOverflow: (() -> Unit)? = null,
-    optionContent: @Composable (ChoiceOption) -> Unit = { RichInlineText(text = it.text) },
+    optionContent: (@Composable (ChoiceOption) -> Unit)? = null,
 ) {
     val shown =
         options.mapIndexed { index, option ->
@@ -966,6 +966,19 @@ fun ChoiceOptions(
                 }
             ShownOption(index + 1, option, picked, result)
         }
+
+    if (optionContent == null) {
+        ChoiceRows(
+            options = options.map { it.text },
+            picked = shown.indices.filter { shown[it].picked },
+            enabled = !locked && !isChecked,
+            guessed = isGuess,
+            label = label,
+            result = { shown[it].result },
+            onPick = { index -> onSelect(shown[index].takeUnless { it.picked }?.option?.id) },
+        )
+        return
+    }
 
     AnswerOptionGroup(Modifier.semantics { contentDescription = label }, stacked = stacked) {
         shown.chunked(columns).forEach { row ->

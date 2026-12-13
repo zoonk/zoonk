@@ -281,7 +281,9 @@ async function toStoredLevelTestView({
             options: showLevelTestOptions({
               attemptId: progress.attemptId,
               goalId: goal.id,
+              language: goal.targetLanguage,
               question: step.question,
+              sortsOptions: progress.sortsOptions === true,
             }),
             passage: step.question.passage,
             question: step.question.question,

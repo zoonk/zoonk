@@ -297,7 +297,8 @@ private struct MockQuestionCard: View {
     if let practice = question.practice {
       let asked = PracticeQuestionView(
         question: practice, labels: view.trueFalseLabels,
-        allowsBlank: view.scoring == .net && question.format == .trueFalse, result: nil,
+        allowsBlank: view.scoring == .net && question.format == .trueFalse && !run.moves.mustAnswer,
+        result: nil,
         isLocked: isLocked, continuesSet: previous?.set?.id == question.set?.id,
         askedIn: view.blockId, recordingQuestions: recordingQuestions, served: served,
         draft: run.answerBinding(for: question))

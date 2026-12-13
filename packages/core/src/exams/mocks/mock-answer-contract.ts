@@ -21,8 +21,6 @@ export const mockChoiceSchema = z
   ])
   .meta({ id: "MockChoice" });
 
-export type MockChoice = z.infer<typeof mockChoiceSchema>;
-
 const mockNumberSchema = z
   .object({ number: z.number().meta({ description: "A numeric question's answer" }) })
   .strict()

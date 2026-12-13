@@ -108,7 +108,9 @@ async function showMistakeChoice({ mistakeId }: MistakeShowingInput) {
 
 /** The `showing` a practice run gets for this mistake now, which its item answer sends back. */
 export async function mistakeShowing(mistakeId: string): Promise<string> {
-  return getMistakeShowing(await prisma.mistake.findUniqueOrThrow({ where: { id: mistakeId } }));
+  const mistake = await prisma.mistake.findUniqueOrThrow({ where: { id: mistakeId } });
+  const replay = await loadMistakeReplay({ mistake, userId: mistake.userId });
+  return getMistakeShowing(mistake, replay ?? undefined);
 }
 
 /** Where each option of a mistake's replay sits until its next miss, as the learner sees them. */
@@ -156,7 +158,7 @@ export function tapInLevelTest({
   goalId: string;
   questionId: string;
 }): number {
-  const options = Array.from({ length: count }, (_, index) => String(index));
+  const options = Array.from({ length: count }, (_, index) => `option-${index}`);
   const question = { id: questionId, options };
-  return showLevelTestOptions({ attemptId, goalId, question }).indexOf(String(answerIndex));
+  return showLevelTestOptions({ attemptId, goalId, question }).indexOf(`option-${answerIndex}`);
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
 import { type PlacementStatus } from "../placement-contract";
 import {
@@ -8,10 +8,15 @@ import {
   toPlacementQuestionView,
 } from "./placement-items";
 
-export async function loadQuestion(
-  itemId: string | undefined,
-  tx: TransactionClient = prisma,
-): Promise<PlacementQuestionView | null> {
+export async function loadQuestion({
+  itemId,
+  sortsOptions,
+  tx,
+}: {
+  itemId: string | undefined;
+  sortsOptions: boolean;
+  tx: TransactionClient;
+}): Promise<PlacementQuestionView | null> {
   if (!itemId) {
     return null;
   }
@@ -19,7 +24,7 @@ export async function loadQuestion(
   const item = await tx.item.findUnique({ include: ITEM_IMAGE_INCLUDE, where: { id: itemId } });
   const parsed = item ? parsePlacementItem(item) : null;
 
-  return parsed ? toPlacementQuestionView(parsed) : null;
+  return parsed ? toPlacementQuestionView({ item: parsed, sortsOptions }) : null;
 }
 
 export function getStatus({

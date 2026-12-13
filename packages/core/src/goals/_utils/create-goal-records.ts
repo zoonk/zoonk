@@ -115,6 +115,7 @@ export async function insertGoalWithPlan(
 
       details: {
         ...withoutCoreDetails(details),
+        ...(draft.kind === "language" && { levelTest: { sortsOptions: true } }),
         ...getCountryDetails(country, details),
         ...(breadth && { breadth }),
         ...(await resolveNewGoalLanguageFocus({ draft, tx, userId })),

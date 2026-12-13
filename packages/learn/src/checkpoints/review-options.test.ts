@@ -27,7 +27,7 @@ describe(getReviewedOptions, () => {
     ]);
   });
 
-  it("reads a statement's true as the first option and false as the second", () => {
+  it("reads a statement's false as the first option and true as the second", () => {
     expect(
       getReviewedOptions({
         correctAnswer: { isTrue: false },
@@ -36,8 +36,8 @@ describe(getReviewedOptions, () => {
         optionCount: 2,
       }),
     ).toStrictEqual([
-      { index: 0, picked: true, result: "wrong" },
-      { index: 1, picked: false, result: "right" },
+      { index: 0, picked: false, result: "right" },
+      { index: 1, picked: true, result: "wrong" },
     ]);
   });
 

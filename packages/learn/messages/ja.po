@@ -8475,12 +8475,6 @@ msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "{day}日目"
 
-#: src/mock/mock-options.tsx
-#: src/session/question-block/true-false-question.tsx
-msgctxt "-IhwDy"
-msgid "Leave blank"
-msgstr "空欄にする"
-
 #. Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.
 #: src/mock/mock-preparing.tsx
 msgctxt "UaRfLh"
@@ -12090,6 +12084,11 @@ msgstr "差し引き{net}"
 msgctxt "ICrWm9"
 msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
 msgstr "1問間違えると、正解1問分が差し引かれます。自信がないときは空欄にしておきましょう。"
+
+#: src/session/question-block/true-false-question.tsx
+msgctxt "-IhwDy"
+msgid "Leave blank"
+msgstr "空欄にする"
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"

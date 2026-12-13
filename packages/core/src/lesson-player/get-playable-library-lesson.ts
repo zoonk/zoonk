@@ -23,7 +23,7 @@ import { withLearnerLessonVersions } from "./_utils/learner-lesson-versions";
 import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
-import { getLessonSitting, showStepOptions } from "./_utils/shown-step-options";
+import { showLessonSteps } from "./_utils/shown-step-options";
 import { type PlayableLibraryLesson } from "./playable-lesson";
 
 type LessonOutline = Pick<PlayableLibraryLesson, "description" | "id" | "language" | "title">;
@@ -238,7 +238,6 @@ export async function getPlayableLibraryLesson({
     readReadingScripts(userId),
   ]);
 
-  const sitting = getLessonSitting({ finishedAt, lessonId: lesson.id, userId });
   const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
 
   const reader = getReaderScriptView({
@@ -247,7 +246,15 @@ export async function getPlayableLibraryLesson({
     userLanguage: lesson.language,
   });
 
-  const shown = { ...lesson, steps: steps.map((step) => showStepOptions({ seed: sitting, step })) };
+  const shown = {
+    ...lesson,
+    steps: showLessonSteps({
+      finishedAt,
+      lesson: { ...lesson, visibility: cached.access.visibility },
+      steps,
+      userId,
+    }),
+  };
 
   return {
     lesson: {

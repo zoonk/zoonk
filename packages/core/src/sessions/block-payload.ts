@@ -149,6 +149,7 @@ const blockPayloadSchema = z.object({
   skillIds: z.array(z.string()).default([]),
   skipRevision: uuidSchema().optional(),
   skippedAt: z.iso.datetime().optional(),
+  sortsOptions: z.literal(true).optional(),
   story: completionStorySchema.optional(),
   storyFacts: storyFactsSchema.optional(),
   /** Focused time survives switching blocks; only the most recently opened clock runs. */
@@ -218,16 +219,24 @@ export function getUnservedMistakeIds({
 
 /** Answers are saved as shown indexes. Each block keeps the shuffle it opened with. */
 export function getBlockOrder(payload: BlockPayload) {
+  const shuffled = payload.sortsOptions ? "natural" : "shuffled";
+
   return {
-    keepsStoredOrder: !payload.shufflesOptions,
+    choiceOrder: payload.shufflesOptions ? shuffled : "stored",
     separatesMatches: payload.separatesMatches === true,
-  };
+  } as const;
 }
 
 const EMPTY_BLOCK_PAYLOAD: BlockPayload = blockPayloadSchema.parse({});
 
 export function toBlockPayload(fields: Partial<BlockPayload>): BlockPayload {
-  return { ...EMPTY_BLOCK_PAYLOAD, separatesMatches: true, shufflesOptions: true, ...fields };
+  return {
+    ...EMPTY_BLOCK_PAYLOAD,
+    separatesMatches: true,
+    shufflesOptions: true,
+    sortsOptions: true,
+    ...fields,
+  };
 }
 
 /** Reports invalid stored payloads and returns an empty payload rather than interrupting the day. */

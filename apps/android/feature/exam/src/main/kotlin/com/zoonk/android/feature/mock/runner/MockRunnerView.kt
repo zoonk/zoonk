@@ -77,15 +77,17 @@ import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.LocalOptionKeys
+import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PickKeys
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.isShortForText
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.taskColumn
@@ -125,6 +127,7 @@ internal fun MockRunnerView(
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val handIn = { confirming = true }
     val focus = remember { FocusRequester() }
+    val picks = remember { PickKeys() }
     val tip = rememberTooltipState(isPersistent = true)
     val tipSeen = rememberUnsureTipSeen()
     val scope = rememberCoroutineScope()
@@ -143,7 +146,7 @@ internal fun MockRunnerView(
 
     TaskScaffold(
         onClose = onClose,
-        modifier = Modifier.focusRequester(focus).focusable().onKeyEvent { runnerKey(it, viewModel, run, toggleUnsure) },
+        modifier = Modifier.focusRequester(focus).focusable().onKeyEvent { runnerKey(it, viewModel, run, picks, toggleUnsure) },
         title = {
             if (taskAsideBeside()) {
                 Text(mockTitle(run.view.number), Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -186,12 +189,12 @@ internal fun MockRunnerView(
         ) {
             Column(Modifier.taskColumn()) {
                 RunnerProgress(run, pace, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion)
-                Column(Modifier.padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                val margin = if (isShortForText()) 8.dp else 24.dp
+                Column(Modifier.padding(vertical = margin), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                     key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
-                    // The runner's number keys pick the options (`runnerKey`), so they show their keys.
-                    key(
-                        question.itemId,
-                    ) { CompositionLocalProvider(LocalOptionKeys provides true) { MockQuestionCard(viewModel, run, question) } }
+                    key(question.itemId) {
+                        CompositionLocalProvider(LocalPickKeys provides picks) { MockQuestionCard(viewModel, run, question) }
+                    }
                     if (!beside) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             QuestionMap(run, onPick = viewModel::go)
@@ -270,11 +273,12 @@ private fun runnerKey(
     event: KeyEvent,
     viewModel: MockRunnerViewModel,
     run: MockRun,
+    picks: PickKeys,
     onUnsure: () -> Unit,
 ): Boolean {
     if (event.type != KeyEventType.KeyDown || event.nativeKeyEvent.repeatCount > 0) return false
     if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return false
-    event.key.pickIndex()?.let { return viewModel.pickOption(it) }
+    event.key.pickIndex()?.let { return picks.press(it) }
     val last = run.position >= run.questions.lastIndex
     return when (event.key) {
         Key.DirectionRight -> {

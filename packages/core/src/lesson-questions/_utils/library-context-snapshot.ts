@@ -8,7 +8,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_utils/lesson-rows";
 import { findLastLessonFinish } from "../../lesson-player/_utils/lesson-runs";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
-import { getLessonSitting, showStepOptions } from "../../lesson-player/_utils/shown-step-options";
+import { showLessonSteps, showStepOptions } from "../../lesson-player/_utils/shown-step-options";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
@@ -142,12 +142,8 @@ async function getAnswerContext({
     : null;
 }
 
-function isGuess(step: PlayableLibraryStep): boolean {
-  return step.kind === "hook" && step.content.variant === "guess";
-}
-
 function isTeachingStep(step: PlayableLibraryStep): boolean {
-  return !isAnswerableStep(step) && !isGuess(step);
+  return !isAnswerableStep(step) && !(step.kind === "hook" && step.content.variant === "guess");
 }
 
 /**
@@ -233,6 +229,7 @@ async function buildMistakeContext({
       : null;
 
   const step = showStepOptions({
+    language: replay.lesson.language,
     seed: getAnsweredShowing({ answer: practiced?.answer, mistake }),
     step: replay.lesson.step,
   });
@@ -300,9 +297,8 @@ export async function buildLibraryQuestionContextSnapshot({
     return { status: "invalidContext" as const };
   }
 
-  const sitting = getLessonSitting({ finishedAt, lessonId: lesson.id, userId });
   const loaded = await loadPlayableSteps({ lesson: row, rows: row.steps });
-  const lessonRows = loaded.map((step) => showStepOptions({ seed: sitting, step }));
+  const lessonRows = showLessonSteps({ finishedAt, lesson: row, steps: loaded, userId });
   const steps = getRequestedSteps({ context, steps: lessonRows });
 
   if (!steps) {

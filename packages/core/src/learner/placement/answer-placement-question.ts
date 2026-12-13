@@ -253,7 +253,14 @@ export async function answerPlacementQuestion({
     return { status: "invalidItem" };
   }
 
-  const graded = gradePlacementAnswer({ answer: input.answer, item });
+  const sitting = previous ?? readFocusTestRecord(owned.goal)?.sitting;
+
+  const graded = gradePlacementAnswer({
+    answer: input.answer,
+    item,
+    sortsOptions: sitting?.sortsOptions === true,
+  });
+
   const { snapshot } = graded;
   const timeZone = getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone });
 

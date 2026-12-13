@@ -113,7 +113,7 @@ async function pickLevelScopeQuestions({
 }
 
 /** The questions a new sitting asks: a chapter samples its topics, a level one reading and one listening topic. */
-export function pickScopeQuestions(input: {
+export async function pickScopeQuestions(input: {
   goal: ScopeGoal;
   scope: TestOutScope;
   tx: TransactionClient;
@@ -121,7 +121,11 @@ export function pickScopeQuestions(input: {
 }): Promise<ScopeQuestions> {
   const { scope } = input;
 
-  return "chapterId" in scope
+  const picked = await ("chapterId" in scope
     ? pickChapterQuestions({ ...input, chapterId: scope.chapterId })
-    : pickLevelScopeQuestions({ ...input, level: scope.level });
+    : pickLevelScopeQuestions({ ...input, level: scope.level }));
+
+  return picked.status === "ready"
+    ? { ...picked, questions: picked.questions.map((ref) => ({ ...ref, sortsOptions: true })) }
+    : picked;
 }

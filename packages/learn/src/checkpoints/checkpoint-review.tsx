@@ -11,6 +11,7 @@ import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { DetailsDrawer } from "../_components/details-drawer";
 import { PageSectionTitle } from "../_components/page";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
+import { STATEMENT_SIDES } from "../questions/_utils/statement-answer";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { ItemLine, ItemStem, ItemText } from "../questions/item-text";
 import { useTrueFalseLabels } from "../questions/use-true-false-labels";
@@ -43,7 +44,7 @@ function ReviewAnswer({
 
   const labels =
     question.format === "trueFalse"
-      ? [answerLabel(true), answerLabel(false)]
+      ? STATEMENT_SIDES.map((side) => answerLabel(side))
       : (question.options ?? []);
 
   const options = getReviewedOptions({

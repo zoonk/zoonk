@@ -158,6 +158,7 @@ export const levelTestProgressSchema = z.object({
    * it excuses one more take.
    */
   shownFixedSentence: z.string().optional(),
+  sortsOptions: z.literal(true).optional(),
   speaking: z
     .object({ level: z.enum(CEFR_LEVELS), score: z.number().min(0).max(1) })
     .nullable()

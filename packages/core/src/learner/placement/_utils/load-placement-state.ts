@@ -121,7 +121,8 @@ async function loadPlacementFacts({
     seen: answersRead.seenItemIds.has(item.id) || answeredItems.has(item.id),
   }));
 
-  return { ...answersRead, build, exam, items, ownLevel };
+  const sortsOptions = exam.test?.record?.sitting?.sortsOptions === true;
+  return { ...answersRead, build, exam, items, ownLevel, sortsOptions };
 }
 
 type PlacementFacts = Awaited<ReturnType<typeof loadPlacementFacts>>;
@@ -171,7 +172,7 @@ async function checkFirstFocusQuestion({
   itemId: string | undefined;
   tx: TransactionClient;
 }): Promise<boolean> {
-  return (await loadQuestion(itemId, tx)) !== null;
+  return (await loadQuestion({ itemId, sortsOptions: true, tx })) !== null;
 }
 
 async function loadLegacyPlacement({
@@ -243,7 +244,9 @@ async function loadLegacyPlacement({
     waitsForExam: build.waitsForExam,
   });
 
-  const next = askable ? await loadQuestion(found.item?.id, tx) : null;
+  const next = askable
+    ? await loadQuestion({ itemId: found.item?.id, sortsOptions: facts.sortsOptions, tx })
+    : null;
 
   const firstQuestionReady =
     checkReadiness && (await checkFirstFocusQuestion({ itemId: found.item?.id, tx }));

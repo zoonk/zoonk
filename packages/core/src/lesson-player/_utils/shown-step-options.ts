@@ -1,6 +1,7 @@
 import { withLearnerVisual } from "../../library/quality/learner-visual";
 import { hideMatchPairs } from "../../player/contracts/match-order";
 import { hideAnswerOrder } from "../../player/contracts/word-bank-order";
+import { showChoices } from "../../sessions/_utils/choice-order";
 import { showInOrder } from "../../sessions/_utils/shown-order";
 import {
   type PlayableActivityStep,
@@ -10,7 +11,15 @@ import {
 
 type Exercise = PlayableLanguageStep["exercise"];
 
-function showExercise({ exercise, seed }: { exercise: Exercise; seed: string }): Exercise {
+function showExercise({
+  exercise,
+  language,
+  seed,
+}: {
+  exercise: Exercise;
+  language: string;
+  seed: string;
+}): Exercise {
   const { content } = exercise;
 
   const right = showInOrder({
@@ -22,13 +31,21 @@ function showExercise({ exercise, seed }: { exercise: Exercise; seed: string }):
     ...exercise,
     content:
       "options" in content
-        ? { ...content, options: showInOrder({ items: content.options, seed: `${seed}:options` }) }
+        ? {
+            ...content,
+            options: showChoices({ items: content.options, language, seed: `${seed}:options` }),
+          }
         : content,
-    fillBlankOptions: showInOrder({ items: exercise.fillBlankOptions, seed: `${seed}:fillBlank` }),
+    fillBlankOptions: showChoices({
+      items: exercise.fillBlankOptions,
+      language,
+      seed: `${seed}:fillBlank`,
+    }),
     matchColumnsRightItems:
       "pairs" in content ? hideMatchPairs({ pairs: content.pairs, right }) : right,
-    translationOptions: showInOrder({
+    translationOptions: showChoices({
       items: exercise.translationOptions,
+      language,
       seed: `${seed}:translation`,
     }),
     wordBankOptions: hideAnswerOrder({
@@ -39,10 +56,12 @@ function showExercise({ exercise, seed }: { exercise: Exercise; seed: string }):
 }
 
 function showActivity({
+  language,
   seed,
   step,
 }: {
   seed: string;
+  language: string;
   step: PlayableActivityStep;
 }): PlayableActivityStep {
   const { check } = step.content;
@@ -53,7 +72,7 @@ function showActivity({
           ...step.content,
           check: {
             ...check,
-            options: showInOrder({ items: check.options, seed: `${seed}:check` }),
+            options: showChoices({ items: check.options, language, seed: `${seed}:check` }),
           },
         }
       : step.content;
@@ -66,19 +85,29 @@ function showActivity({
   return { ...step, content: { ...content, fields: { ...content.fields, replies } } };
 }
 
-function showScreen({ seed, step }: { seed: string; step: PlayableLibraryStep }) {
+function showScreen({
+  language,
+  opener,
+  seed,
+  step,
+}: {
+  language: string;
+  opener: boolean;
+  seed: string;
+  step: PlayableLibraryStep;
+}) {
   if ("exercise" in step) {
-    return { ...step, exercise: showExercise({ exercise: step.exercise, seed }) };
+    return { ...step, exercise: showExercise({ exercise: step.exercise, language, seed }) };
   }
 
   if (step.kind === "activity") {
-    return showActivity({ seed, step });
+    return showActivity({ language, seed, step });
   }
 
   if (step.kind === "challenge") {
     const nodes = step.content.nodes.map((node) => ({
       ...withLearnerVisual(node),
-      choices: showInOrder({ items: node.choices, seed: `${seed}:${node.id}` }),
+      choices: showChoices({ items: node.choices, language, seed: `${seed}:${node.id}` }),
     }));
 
     return { ...step, content: { ...step.content, nodes } };
@@ -87,18 +116,20 @@ function showScreen({ seed, step }: { seed: string; step: PlayableLibraryStep })
   if (step.kind === "spokenAnswer" && step.listening) {
     return {
       ...step,
-      listening: showExercise({ exercise: step.listening, seed: `${seed}:listening` }),
+      listening: showExercise({ exercise: step.listening, language, seed: `${seed}:listening` }),
     };
   }
 
+  function showOptions<T extends { text: string }>(items: readonly T[]) {
+    return showChoices({ items, language, seed: opener ? undefined : seed });
+  }
+
   if (step.kind === "check") {
-    const options = showInOrder({ items: step.content.options, seed });
-    return { ...step, content: { ...step.content, options } };
+    return { ...step, content: { ...step.content, options: showOptions(step.content.options) } };
   }
 
   if (step.kind === "hook" && step.content.variant === "guess") {
-    const options = showInOrder({ items: step.content.options, seed });
-    return { ...step, content: { ...step.content, options } };
+    return { ...step, content: { ...step.content, options: showOptions(step.content.options) } };
   }
 
   return step;
@@ -111,16 +142,23 @@ function showScreenVisual<T extends PlayableLibraryStep>(step: T): T {
 }
 
 /** One sitting of a lesson runs until the learner's next finish, so a replay after finishing gets new orders. */
-export function getLessonSitting({
+export function showLessonSteps({
   finishedAt,
-  lessonId,
+  lesson,
+  steps,
   userId,
 }: {
   finishedAt: Date | null;
-  lessonId: string;
+  lesson: { id: string; language: string; steps: readonly { id: string }[]; visibility: string };
+  steps: readonly PlayableLibraryStep[];
   userId: string;
-}): string {
-  return `lesson:${userId}:${lessonId}:${finishedAt?.getTime() ?? "first"}`;
+}) {
+  const seed = `lesson:${userId}:${lesson.id}:${finishedAt?.getTime() ?? "first"}`;
+  const opener = lesson.visibility === "public" ? lesson.steps[0]?.id : undefined;
+
+  return steps.map((step) =>
+    showStepOptions({ language: lesson.language, opener: step.id === opener, seed, step }),
+  );
 }
 
 /**
@@ -128,11 +166,15 @@ export function getLessonSitting({
  * option or a word, never a place, so a sitting can move them and a replay tests what they say.
  */
 export function showStepOptions({
+  language = "en",
+  opener = false,
   seed,
   step,
 }: {
   seed: string;
   step: PlayableLibraryStep;
+  language?: string;
+  opener?: boolean;
 }): PlayableLibraryStep {
-  return showScreen({ seed: `${seed}:${step.id}`, step: showScreenVisual(step) });
+  return showScreen({ language, opener, seed: `${seed}:${step.id}`, step: showScreenVisual(step) });
 }

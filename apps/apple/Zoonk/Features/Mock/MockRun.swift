@@ -176,7 +176,8 @@ final class MockRun {
 
         switch question.format {
         case .typed, .numeric, .essay: self?.write(saved)
-        case .multipleChoice, .trueFalse: self?.answer(saved)
+        case .multipleChoice, .trueFalse:
+          if saved != nil || self?.moves.mustAnswer == false { self?.answer(saved) }
         }
       })
   }

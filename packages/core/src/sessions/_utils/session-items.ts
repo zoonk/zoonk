@@ -117,6 +117,8 @@ function serveInBlock({ blockId, item }: { blockId: string; item: MathItem }) {
   return serveMath({ item, seed: `${blockId}:${item.id}` });
 }
 
+type ChoiceOrder = "natural" | "shuffled" | "stored";
+
 /**
  * Each block shows its own option order, so a question that returns tests its options rather than
  * their places. A block made before that (no `shufflesOptions`) keeps the stored order.
@@ -124,13 +126,19 @@ function serveInBlock({ blockId, item }: { blockId: string; item: MathItem }) {
 export function showChoiceInBlock({
   blockId,
   item,
-  keepsStoredOrder = false,
+  choiceOrder = "natural",
 }: {
   blockId: string;
   item: ChoiceItem;
-  keepsStoredOrder?: boolean;
+  choiceOrder?: ChoiceOrder;
 }) {
-  return keepsStoredOrder ? item : showChoiceItem({ item, seed: `${blockId}:${item.id}` });
+  return choiceOrder === "stored"
+    ? item
+    : showChoiceItem({
+        item,
+        seed: `${blockId}:${item.id}`,
+        sortsOptions: choiceOrder === "natural",
+      });
 }
 
 const NO_EXTRAS = { entry: null, key: null, left: null, right: null, select: null, unit: null };
@@ -138,13 +146,13 @@ const NO_EXTRAS = { entry: null, key: null, left: null, right: null, select: nul
 export function toSessionQuestion({
   blockId,
   item,
-  keepsStoredOrder,
+  choiceOrder,
   revealMatchKey = false,
   separatesMatches,
 }: {
   blockId: string;
   item: SessionItem;
-  keepsStoredOrder?: boolean;
+  choiceOrder?: ChoiceOrder;
   revealMatchKey?: boolean;
   separatesMatches?: boolean;
 }) {
@@ -164,10 +172,7 @@ export function toSessionQuestion({
       return { ...NO_EXTRAS, ...toTypedQuestionView(item) };
     case "multipleChoice":
     case "trueFalse":
-      return {
-        ...NO_EXTRAS,
-        ...toQuestionView(showChoiceInBlock({ blockId, item, keepsStoredOrder })),
-      };
+      return { ...NO_EXTRAS, ...toQuestionView(showChoiceInBlock({ blockId, choiceOrder, item })) };
     default:
       throw new Error("Unknown session item format.");
   }
@@ -198,15 +203,15 @@ function gradeChoice({
   answer,
   blockId,
   item,
-  keepsStoredOrder,
+  choiceOrder,
 }: {
   answer: QuestionAnswer;
   blockId: string;
   item: ChoiceItem;
-  keepsStoredOrder?: boolean;
+  choiceOrder?: ChoiceOrder;
 }): GradedSessionAnswer {
   const choice = choiceAnswerSchema.safeParse(answer).data ?? { dontKnow: true as const };
-  const shown = showChoiceInBlock({ blockId, item, keepsStoredOrder });
+  const shown = showChoiceInBlock({ blockId, choiceOrder, item });
   const graded = gradeChoiceAnswer({ answer: choice, item, shown });
 
   return {
@@ -245,13 +250,13 @@ export function gradeSessionAnswer({
   answer,
   blockId,
   item,
-  keepsStoredOrder,
+  choiceOrder,
   separatesMatches,
 }: {
   answer: QuestionAnswer;
   blockId: string;
   item: SessionItem;
-  keepsStoredOrder?: boolean;
+  choiceOrder?: ChoiceOrder;
   separatesMatches?: boolean;
 }): GradedSessionAnswer {
   switch (item.format) {
@@ -269,7 +274,7 @@ export function gradeSessionAnswer({
       return gradeTypedByCode({ answer, item });
     case "multipleChoice":
     case "trueFalse":
-      return gradeChoice({ answer, blockId, item, keepsStoredOrder });
+      return gradeChoice({ answer, blockId, choiceOrder, item });
     default:
       throw new Error("Unknown session item format.");
   }

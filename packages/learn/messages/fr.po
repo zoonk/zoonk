@@ -8475,12 +8475,6 @@ msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "Jour {day}"
 
-#: src/mock/mock-options.tsx
-#: src/session/question-block/true-false-question.tsx
-msgctxt "-IhwDy"
-msgid "Leave blank"
-msgstr "Ne pas répondre"
-
 #. Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.
 #: src/mock/mock-preparing.tsx
 msgctxt "UaRfLh"
@@ -12090,6 +12084,11 @@ msgstr "net : {net}"
 msgctxt "ICrWm9"
 msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
 msgstr "Une mauvaise réponse annule une bonne réponse. Tu hésites ? Ne réponds pas."
+
+#: src/session/question-block/true-false-question.tsx
+msgctxt "-IhwDy"
+msgid "Leave blank"
+msgstr "Ne pas répondre"
 
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"
