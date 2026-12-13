@@ -107,6 +107,23 @@ class SavesTest {
         }
 
     @Test
+    fun aFailedSaveOnReturnKeepsTheNewerBookmarkReadFromTheServer() =
+        runTest(dispatcher) {
+            val saves = saves()
+            saves.set("cells", true)
+            advanceUntilIdle()
+            visit.end()
+
+            val served = false
+            answer = { MutationResult.Failed(ApiError.Network) }
+            saves.set("cells", true)
+            advanceUntilIdle()
+
+            assertEquals(SaveFailure.Save, saves.failed.value)
+            assertEquals(false, saves.states.value.isSaved("cells", served))
+        }
+
+    @Test
     fun aFailureThatLandsAfterTheVisitEndedSaysNothing() =
         runTest(dispatcher) {
             val saves = saves()

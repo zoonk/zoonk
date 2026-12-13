@@ -19,7 +19,7 @@ enum class SaveFailure { Save, Remove }
 class Saves<K : Any>(
     private val cache: AppCache,
 ) {
-    private data class Pending<K>(
+    internal data class Pending<K>(
         val session: AuthenticatedSession,
         val key: K,
     )
@@ -33,9 +33,6 @@ class Saves<K : Any>(
 
     /** Each thing's newest tap while a request for it is out. */
     private val taps = mutableMapOf<Pending<K>, Tap>()
-
-    /** What the server took last for each thing. */
-    private val stored = mutableMapOf<Pending<K>, Boolean>()
 
     private val visits = mutableListOf<WeakReference<SaveVisit<K>>>()
 
@@ -53,19 +50,23 @@ class Saves<K : Any>(
         write: suspend (saved: Boolean) -> MutationResult<Boolean>,
     ) {
         val pending = Pending(cache.session.current ?: return, key)
+        asker.touched.putIfAbsent(pending, null)
         val sending = pending in taps
         taps[pending] = Tap(saved, asker, visit, write)
         show()
         if (!sending) cache.scope.launch { send(pending) }
     }
 
-    /** What [touched] shows of the current learner's saves: every tap on its way, and what the server took for the rest. */
-    internal fun shown(touched: Set<K>): Map<K, Boolean> {
-        val session = cache.session.current
-        val stored = stored.filterKeys { it.session == session && it.key in touched }
-        val taps = taps.filterKeys { it.session == session }.mapValues { it.value.saved }
-        return (stored + taps).mapKeys { it.key.key }
-    }
+    internal fun shown(touched: Map<Pending<K>, Boolean?>): Map<K, Boolean> =
+        buildMap {
+            val session = cache.session.current
+            for ((item, saved) in touched) {
+                if (item.session == session && saved != null) put(item.key, saved)
+            }
+            for ((item, tap) in taps) {
+                if (item.session == session) put(item.key, tap.saved)
+            }
+        }
 
     private suspend fun send(pending: Pending<K>) {
         while (cache.session.current == pending.session) {
@@ -75,7 +76,7 @@ class Saves<K : Any>(
             val newest = taps.getValue(pending)
             when (result) {
                 is MutationResult.Done -> {
-                    stored[pending] = result.value
+                    visits.forEach { it.get()?.touched?.replace(pending, result.value) }
                     if (newest !== tap && newest.saved != result.value) continue
                 }
 
@@ -109,7 +110,8 @@ class SaveVisit<K : Any> internal constructor(
 ) {
     val failed = visit.outcome<SaveFailure>()
 
-    private val touched = mutableSetOf<K>()
+    /** Only this visit's edits can override its read. Null until the server accepts one. */
+    internal val touched = mutableMapOf<Saves.Pending<K>, Boolean?>()
     private val current = MutableStateFlow(saves.shown(touched))
 
     /** Each thing that shows otherwise than the screen was served: on its way, or as the server stored it. */
@@ -127,7 +129,6 @@ class SaveVisit<K : Any> internal constructor(
         key: K,
         saved: Boolean,
     ) {
-        touched += key
         saves.set(key, saved, this, visit.number) { write(key, it) }
     }
 
