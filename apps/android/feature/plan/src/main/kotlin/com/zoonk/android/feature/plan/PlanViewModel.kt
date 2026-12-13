@@ -79,10 +79,6 @@ data class RenameDialog(
 data class EditorChange(
     val change: PlanChange,
     val undone: Boolean = change.status == PlanChange.Status.UNDONE,
-    val fromBuddy: Boolean = false,
-    val deciding: Boolean = false,
-    val decisionFailed: Boolean = false,
-    val repriced: Boolean = false,
     val undoing: Boolean = false,
     val undoFailed: Boolean = false,
     /** The plan said no: this change can't be undone any more, which trying again won't change. */
@@ -438,20 +434,24 @@ class PlanViewModel(
         change: PlanChange,
         decision: PathPlanChangeDecisionInput.Status,
     ) {
-        if (trackedChanges.value[change.id]?.deciding == true) return
-        trackedChanges.update { it + (change.id to EditorChange(change, fromBuddy = true, deciding = true)) }
+        val decisions = outcomes.proposals
+        val started = visit.number
+        if (decisions.value?.get(change.id)?.deciding == true) return
+
+        fun show(state: ProposalDecision) = decisions.send(started, decisions.value.orEmpty() + (change.id to state))
+
+        show(ProposalDecision(change, deciding = true))
         viewModelScope.launch {
             val result = store.decideChange(goalId, change, decision)
             val saved = (result as? MutationResult.Done)?.value
             if (saved != null) dropBasesAdvice()
-            update(change.id) {
-                copy(
+            show(
+                ProposalDecision(
                     change = saved ?: change,
-                    deciding = false,
-                    decisionFailed = result is MutationResult.Failed,
+                    failed = result is MutationResult.Failed,
                     repriced = decision == PathPlanChangeDecisionInput.Status.APPLIED && saved?.status == PlanChange.Status.PROPOSED,
-                )
-            }
+                ),
+            )
         }
     }
 

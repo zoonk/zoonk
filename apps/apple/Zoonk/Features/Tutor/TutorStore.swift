@@ -6,18 +6,22 @@ import Observation
 final class TutorStore {
   @ObservationIgnored private let api: any TutorAPIClient
   @ObservationIgnored private let cache: AppCache
+  @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private var conversations: [String: TutorConversation] = [:]
   @ObservationIgnored private var owner: AuthenticatedSession?
 
   init(api: any TutorAPIClient, cache: AppCache) {
     self.api = api
     self.cache = cache
+    saves = LearnerSaves(cache: cache)
   }
 
   func decide(_ change: Components.Schemas.PlanChange, goalId: String, decision: PlanChangeDecision)
     async -> MutationResult<Components.Schemas.PlanChange>
   {
-    await saveBuddyProposal(change, goalId: goalId, decision: decision, api: api, cache: cache)
+    await saves.save { [api, cache] in
+      await saveBuddyProposal(change, goalId: goalId, decision: decision, api: api, cache: cache)
+    }
   }
 
   func forget(_ scope: TutorScope) {
@@ -64,6 +68,7 @@ final class TutorConversation {
   private let opening: ConversationOpening
   @ObservationIgnored private let api: any TutorAPIClient
   @ObservationIgnored private let cache: AppCache
+  @ObservationIgnored private let saves: LearnerSaves
   /// Main's chosen suggestion: sent by its id while the draft still says it.
   @ObservationIgnored private var draftSuggestion: TutorSuggestion?
   @ObservationIgnored private var preparedOffers: Set<UUID> = []
@@ -76,6 +81,7 @@ final class TutorConversation {
     self.scope = scope
     self.api = api
     self.cache = cache
+    saves = LearnerSaves(cache: cache)
     let key = scope
     let opening = ConversationOpening(isNew: isNew)
     self.opening = opening
@@ -252,14 +258,16 @@ final class TutorConversation {
       return .failed(.unavailable)
     }
 
-    let result = await saveBuddyProposal(
-      change, goalId: goalId, decision: decision, api: api, cache: cache)
-    switch result {
-    case .done(let updated):
-      update(turnID) { $0.planChange = updated }
-      return .done(())
-    case .failed(let error): return .failed(error)
-    case .obsolete: return .obsolete
+    return await saves.save { [self] in
+      let result = await saveBuddyProposal(
+        change, goalId: goalId, decision: decision, api: api, cache: cache)
+      switch result {
+      case .done(let updated):
+        update(turnID) { $0.planChange = updated }
+        return .done(())
+      case .failed(let error): return .failed(error)
+      case .obsolete: return .obsolete
+      }
     }
   }
 

@@ -511,6 +511,54 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertNil(conversation.answeringID)
   }
 
+  func testProposalFailureFollowsTheCardAcrossLayoutsOnlyForThisVisit() async throws {
+    let decisions = TutorPlanDecisions()
+    let held = Held()
+    decisions.decide(.applied, id: "change") { _ in
+      await held.wait()
+      return .failed(.network)
+    }
+    try await held.waitUntilHeld()
+    XCTAssertEqual(decisions["change"]?.isRunning, true)
+    decisions.decide(.declined, id: "change") { _ in
+      XCTFail("The replacement card must not send a second decision")
+      return .done(())
+    }
+    decisions.decide(.declined, id: "other") { _ in .done(()) }
+    held.release()
+    try await waitForTestCondition {
+      decisions["change"]?.outcome == .failed && decisions["other"]?.outcome == .saved(.declined)
+    }
+    decisions.leave()
+    XCTAssertNil(decisions["change"])
+    XCTAssertNil(decisions["other"])
+  }
+
+  func testLeavingPlanKeepsTheDecisionButDropsItsResult() async throws {
+    let held = Held()
+    let api = TutorAPIStub()
+    api.beforeDecision = { await held.wait() }
+    let session = SessionStore.preview(account: .tutorTestAccount)
+    let store = TutorStore(api: api, cache: AppCache(session: session))
+    let decisions = TutorPlanDecisions()
+    var finished = false
+    decisions.decide(.applied, id: "change") { decision in
+      let result = await store.decide(.fixture(id: "change"), goalId: "goal", decision: decision)
+      guard case .obsolete = result else {
+        XCTFail("A decision from the old visit reached the new one")
+        return .done(())
+      }
+      finished = true
+      return .obsolete
+    }
+    try await held.waitUntilHeld()
+    decisions.leave()
+    held.release()
+    try await waitForTestCondition { finished }
+    XCTAssertEqual(api.decidedGoalIds, ["goal"])
+    XCTAssertNil(decisions["change"])
+  }
+
   func testAppliedPlanChangeShowsInItsTurn() async {
     let turn = TutorTurn.fixture(id: "turn", planChange: .fixture(id: "change"))
     let api = TutorAPIStub(thread: TutorThreadPage(turns: [turn], hasMore: false, nextCursor: nil))
@@ -869,6 +917,7 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
   var decideFailure: Error?
   var questionFailure: Error?
   var questionStatus = TutorTurn.Status.completed
+  var beforeDecision: (@MainActor () async -> Void)?
   var beforeAsk: (@MainActor () async -> Void)?
   var beforeThread: (@MainActor () async -> Void)?
   var beforeQuestion: (@MainActor () async -> Void)?
@@ -950,6 +999,8 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
     goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
     token: String
   ) async throws -> Components.Schemas.PathPlanChange {
+    await beforeDecision?()
+    try Task.checkCancellation()
     decidedGoalIds.append(goalId)
 
     if let decideFailure {

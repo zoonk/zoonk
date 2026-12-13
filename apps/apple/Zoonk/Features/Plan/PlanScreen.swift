@@ -175,6 +175,7 @@ private struct PlanContent: View {
   @State private var sheet: PlanSheet?
   @State private var isReporting = false
   @Environment(TutorStore.self) private var tutor
+  @State private var decisions = TutorPlanDecisions()
   @State private var buddyAnswers: [Components.Schemas.PlanChange] = []
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
@@ -281,6 +282,7 @@ private struct PlanContent: View {
     .onDisappear {
       slotAnswer?.editor.cancel()
       slotAnswer = nil
+      decisions.leave()
       buddyAnswers = []
       alphabetSkip.leave()
       rebuildRetry.leave()
@@ -299,7 +301,7 @@ private struct PlanContent: View {
       !buddyAnswers.contains { $0.id == proposal.id }
     }
     ForEach(buddyAnswers + remaining, id: \.id) { change in
-      TutorPlanChangeCard(change: change, lessonId: nil) { decision in
+      TutorPlanChangeCard(change: change, lessonId: nil, decisions: decisions) { decision in
         switch await tutor.decide(change, goalId: goal.id, decision: decision) {
         case .done(let saved):
           buddyAnswers.removeAll { $0.id == saved.id }
