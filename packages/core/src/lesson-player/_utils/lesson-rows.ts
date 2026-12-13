@@ -128,18 +128,15 @@ export async function findPlayableLessonRow({
     : null;
 }
 
-/** Completed runs must bound answers with until; otherwise a later run can select the wrong version. */
 export async function findOpenedVersion({
   lessonId,
   since,
   stepIds = [],
-  until,
   userId,
 }: {
   lessonId: string;
   since?: Date;
   stepIds?: readonly string[];
-  until?: Date;
   userId: string;
 }): Promise<number | null> {
   const opened =
@@ -152,7 +149,7 @@ export async function findOpenedVersion({
           .findFirst({
             orderBy: { answeredAt: "desc" },
             select: { step: { select: { version: true } } },
-            where: { answeredAt: { gte: since, lte: until }, step: { lessonId }, userId },
+            where: { answeredAt: { gte: since }, step: { lessonId }, userId },
           })
           .then((attempt) => attempt?.step ?? null);
 
