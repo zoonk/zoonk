@@ -29124,6 +29124,20 @@
             "type": "string",
             "minLength": 1
           },
+          "charactersPerLine": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Characters a line in a typical hand, as the estimated line count uses"
+          },
+          "maxCharactersPerLine": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "The densest handwriting a board read in full; text past `lines` even at this width is not graded"
+          },
           "place": {
             "description": "The task’s position within the written test in this mock",
             "type": "object",
@@ -29145,20 +29159,6 @@
               "number",
               "total"
             ]
-          },
-          "charactersPerLine": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "Characters a line in a typical hand, as the estimated line count uses"
-          },
-          "maxCharactersPerLine": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "The densest handwriting a board read in full; text past `lines` even at this width is not graded"
           }
         },
         "required": [
@@ -60948,6 +60948,20 @@
             "type": "string",
             "minLength": 1
           },
+          "charactersPerLine": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Characters a line in a typical hand, as the estimated line count uses"
+          },
+          "maxCharactersPerLine": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "The densest handwriting a board read in full; text past `lines` even at this width is not graded"
+          },
           "place": {
             "description": "The task’s position within the written test in this mock",
             "type": "object",
@@ -60970,20 +60984,6 @@
               "total"
             ],
             "additionalProperties": false
-          },
-          "charactersPerLine": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "Characters a line in a typical hand, as the estimated line count uses"
-          },
-          "maxCharactersPerLine": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "The densest handwriting a board read in full; text past `lines` even at this width is not graded"
           }
         },
         "required": [
