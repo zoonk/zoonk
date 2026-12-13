@@ -19,7 +19,7 @@ export function SocialLink({ link }: { link: AuthorSocial }) {
 
 export function SocialLinks() {
   return (
-    <nav className="-mx-3.5 grid w-fit grid-cols-5 sm:grid-cols-9" aria-label="Social media">
+    <nav className="-mx-3.5 grid w-fit grid-cols-5 gap-1 sm:grid-cols-9" aria-label="Social media">
       {SOCIAL_LINKS.map((link) => (
         <SocialLink key={link.label} link={link} />
       ))}
