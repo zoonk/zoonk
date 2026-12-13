@@ -8,7 +8,7 @@ export type EmulatorProcessHandle = Pick<ChildProcess, "off" | "once">;
 export async function startConsolePortListener(): Promise<{
   close: () => void;
   port: number;
-  waitForSerial: (emulatorProcess?: EmulatorProcessHandle) => Promise<string>;
+  waitForSerial: (emulatorProcess?: EmulatorProcessHandle, signal?: AbortSignal) => Promise<string>;
 }> {
   const server = net.createServer();
 
@@ -62,9 +62,16 @@ export async function startConsolePortListener(): Promise<{
       server.close();
     },
     port: address.port,
-    waitForSerial: (emulatorProcess) =>
+    waitForSerial: (emulatorProcess, signal) =>
       new Promise<string>((resolve, reject) => {
+        if (signal?.aborted) {
+          server.close();
+          reject(new Error("Android Emulator launch was cancelled."));
+          return;
+        }
+
         const timer = setTimeout(() => {
+          cleanup();
           server.close();
 
           reject(
@@ -74,33 +81,43 @@ export async function startConsolePortListener(): Promise<{
           );
         }, CONSOLE_PORT_TIMEOUT_MS);
 
-        function onExit(code: number | null, signal: NodeJS.Signals | null) {
+        function cleanup() {
           clearTimeout(timer);
+          emulatorProcess?.off("exit", onExit);
+          emulatorProcess?.off("error", onError);
+          signal?.removeEventListener("abort", onAbort);
+        }
+
+        function onAbort() {
+          cleanup();
           server.close();
-          const detail = signal ? `signal ${signal}` : `status ${code ?? 1}`;
+          reject(new Error("Android Emulator launch was cancelled."));
+        }
+
+        function onExit(code: number | null, exitSignal: NodeJS.Signals | null) {
+          cleanup();
+          server.close();
+          const detail = exitSignal ? `signal ${exitSignal}` : `status ${code ?? 1}`;
           reject(new Error(`Android Emulator exited with ${detail} before reporting its port.`));
         }
 
         function onError(error: Error) {
-          clearTimeout(timer);
+          cleanup();
           server.close();
           reject(error);
         }
 
         emulatorProcess?.once("exit", onExit);
         emulatorProcess?.once("error", onError);
+        signal?.addEventListener("abort", onAbort, { once: true });
 
         serialPromise.then(
           (serial) => {
-            clearTimeout(timer);
-            emulatorProcess?.off("exit", onExit);
-            emulatorProcess?.off("error", onError);
+            cleanup();
             resolve(serial);
           },
           (error: unknown) => {
-            clearTimeout(timer);
-            emulatorProcess?.off("exit", onExit);
-            emulatorProcess?.off("error", onError);
+            cleanup();
             reject(error instanceof Error ? error : new Error(String(error)));
           },
         );

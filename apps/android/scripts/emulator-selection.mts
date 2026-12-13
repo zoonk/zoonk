@@ -1,23 +1,13 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, globSync } from "node:fs";
-import { availableParallelism, homedir, loadavg } from "node:os";
+import { homedir } from "node:os";
 import path from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
-import {
-  type AndroidToolchain,
-  type RunningEmulator,
-  countConnectedEmulators,
-} from "./emulator-process.mts";
-import { parseTestEmulatorOwnerPid } from "./emulators.mts";
+import { type RunningEmulator } from "./emulator-process.mts";
+import { isHeadlessEmulatorId, parseTestEmulatorOwnerPid } from "./emulators.mts";
 
 export type DeviceFamily = "phone" | "tablet";
 
-const BUSY_MAX_EMULATORS = 2;
-const QUIET_MAX_EMULATORS = 4;
 const COMMAND_TIMEOUT_MS = 10_000;
-const POLL_INTERVAL_MS = 2000;
-const REPORT_INTERVAL_MS = 30_000;
-const MAX_WAIT_MS = 600_000;
 
 const FAMILY_TOKENS = {
   phone: ["phone", "pixel", "nexus_4", "nexus_5", "nexus_6", "handset", "mobile"],
@@ -86,38 +76,34 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseClaimedSerials(rawJson: string): Set<string> {
-  try {
-    const parsed: unknown = JSON.parse(rawJson);
+  const parsed: unknown = JSON.parse(rawJson);
 
-    if (!isRecord(parsed) || parsed.success !== true || !isRecord(parsed.data)) {
-      return new Set();
-    }
+  if (!isRecord(parsed) || parsed.success !== true || !isRecord(parsed.data)) {
+    throw new Error("agent-device returned an unexpected Android device status.");
+  }
 
-    const { devices } = parsed.data;
+  const { devices } = parsed.data;
 
-    if (!Array.isArray(devices)) {
-      return new Set();
-    }
+  if (!Array.isArray(devices)) {
+    throw new TypeError("agent-device returned an unexpected Android device status.");
+  }
 
-    const claimed = new Set<string>();
+  const claimed = new Set<string>();
 
-    for (const entry of devices) {
-      if (isRecord(entry) && entry.acquirable === false && isRecord(entry.device)) {
-        const { id } = entry.device;
+  for (const entry of devices) {
+    if (isRecord(entry) && entry.acquirable === false && isRecord(entry.device)) {
+      const { id } = entry.device;
 
-        if (typeof id === "string") {
-          claimed.add(id.toLowerCase());
-        }
+      if (typeof id === "string") {
+        claimed.add(id.toLowerCase());
       }
     }
-
-    return claimed;
-  } catch {
-    return new Set();
   }
+
+  return claimed;
 }
 
-function androidDeviceClaims(
+export function androidDeviceClaims(
   environment: Record<string, string | undefined> = process.env,
 ): Set<string> {
   if (environment.CI) {
@@ -144,70 +130,53 @@ function androidDeviceClaims(
     result = spawnSync(bundled, args, options);
   }
 
-  return result.status === 0 ? parseClaimedSerials(result.stdout) : new Set();
+  if (result.status !== 0) {
+    throw new Error(
+      "Could not check agent-device ownership. Run `agent-device device status --platform android --json` before reusing an emulator.",
+    );
+  }
+
+  return parseClaimedSerials(result.stdout);
 }
 
 export function selectInteractiveEmulator({
   avdName,
-  claimedSerials = androidDeviceClaims(),
+  claimedSerials,
   family,
+  headless = false,
   installedAvds,
+  lockedSerials = new Set(),
   runningEmulators,
 }: {
   avdName: string | undefined;
   claimedSerials?: ReadonlySet<string>;
   family: DeviceFamily;
+  headless?: boolean;
   installedAvds: readonly string[];
+  lockedSerials?: ReadonlySet<string>;
   runningEmulators: readonly RunningEmulator[];
 }): { avdName: string; serial: string | undefined } {
   const candidates = getAvdCandidates({ avdName, family, installedAvds });
+  const defaultAvdName = candidates[0];
+
+  if (!defaultAvdName) {
+    throw new Error(`No installed ${family} AVD is available.`);
+  }
+
+  if (headless) {
+    return { avdName: defaultAvdName, serial: undefined };
+  }
+
+  const resolvedClaims = claimedSerials ?? androidDeviceClaims();
 
   const reusable = runningEmulators.find(
     (emulator) =>
       candidates.includes(emulator.avdName) &&
       parseTestEmulatorOwnerPid(emulator.avdId) === undefined &&
-      !claimedSerials.has(emulator.serial.toLowerCase()),
+      !isHeadlessEmulatorId(emulator.avdId) &&
+      !resolvedClaims.has(emulator.serial.toLowerCase()) &&
+      !lockedSerials.has(emulator.serial.toLowerCase()),
   );
 
-  const selectedAvdName = reusable?.avdName ?? candidates[0];
-
-  if (!selectedAvdName) {
-    throw new Error(`No installed ${family} AVD is available.`);
-  }
-
-  return { avdName: selectedAvdName, serial: reusable?.serial };
-}
-
-export function getMaxRunningEmulators({
-  cpus = availableParallelism(),
-  loadAverage = loadavg()[0] ?? Number.POSITIVE_INFINITY,
-}: { cpus?: number; loadAverage?: number } = {}): number {
-  return loadAverage < cpus ? QUIET_MAX_EMULATORS : BUSY_MAX_EMULATORS;
-}
-
-export async function waitForEmulatorCapacity({
-  adbPath,
-  environment,
-}: Pick<AndroidToolchain, "adbPath" | "environment">): Promise<void> {
-  const deadline = Date.now() + MAX_WAIT_MS;
-  let lastReported = 0;
-
-  while (Date.now() < deadline) {
-    const running = countConnectedEmulators({ adbPath, environment });
-    const limit = getMaxRunningEmulators();
-
-    if (running < limit) {
-      return;
-    }
-
-    if (Date.now() - lastReported >= REPORT_INTERVAL_MS) {
-      lastReported = Date.now();
-      process.stderr.write(`Waiting for an Android emulator slot (${running}/${limit} running).\n`);
-    }
-
-    // oxlint-disable-next-line no-await-in-loop -- polls until a running emulator exits
-    await sleep(POLL_INTERVAL_MS);
-  }
-
-  throw new Error("Timed out waiting for a free Android emulator slot.");
+  return { avdName: reusable?.avdName ?? defaultAvdName, serial: reusable?.serial };
 }

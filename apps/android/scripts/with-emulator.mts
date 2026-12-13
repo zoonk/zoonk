@@ -1,60 +1,30 @@
 import { spawnSync } from "node:child_process";
+import { constants } from "node:os";
 import { applyCommandExit } from "../../../scripts/dev/process.mts";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
+import { type AndroidToolchain, getAndroidToolchain } from "./android-toolchain.mts";
+import { claimEmulatorBootSlot } from "./emulator-locks.mts";
 import {
-  type AndroidToolchain,
-  getAndroidToolchain,
+  assertEmulatorMatchesId,
   listInstalledAvds,
   spawnEmulator,
   stopEmulator,
   waitForBoot,
 } from "./emulator-process.mts";
-import { getAvdCandidates, waitForEmulatorCapacity } from "./emulator-selection.mts";
+import { getAvdCandidates } from "./emulator-selection.mts";
 import { formatTestEmulatorId } from "./emulators.mts";
-import { androidDirectory, runGradleCommand } from "./gradle-command.mts";
-
-type UiTestOptions = { avdName: string | undefined; gradleArgs: string[] };
+import {
+  type UiTestOptions,
+  androidDirectory,
+  filterPrebuildGradleArgs,
+  isDryRunGradleArgs,
+  parseUiTestOptions,
+  runGradleCommand,
+} from "./gradle-command.mts";
 
 const APP_PACKAGES_TO_CLEAN = ["com.zoonk.debug", "com.zoonk.debug.test"];
 const COMMAND_TIMEOUT_MS = 10_000;
-
-export function parseUiTestOptions({
-  arguments: rawArgs,
-  environment = process.env,
-}: {
-  arguments: readonly string[];
-  environment?: Record<string, string | undefined>;
-}): UiTestOptions {
-  const gradleArgs: string[] = [];
-  let avdName = environment.ZOONK_TEST_AVD?.trim() || undefined;
-
-  for (let index = 0; index < rawArgs.length; index += 1) {
-    const arg = rawArgs[index];
-
-    if (arg === "--avd") {
-      const value = rawArgs[index + 1]?.trim();
-
-      if (!value) {
-        throw new Error("--avd requires an AVD name.");
-      }
-
-      avdName = value;
-      index += 1;
-    } else if (arg?.startsWith("--avd=")) {
-      const value = arg.slice("--avd=".length).trim();
-
-      if (!value) {
-        throw new Error("--avd requires an AVD name.");
-      }
-
-      avdName = value;
-    } else if (arg) {
-      gradleArgs.push(arg);
-    }
-  }
-
-  return { avdName, gradleArgs };
-}
+const SIGNAL_EXIT_BASE = 128;
 
 function cleanInheritedPackages({
   adbPath,
@@ -85,7 +55,7 @@ async function runConnectedTests({
   turnEnvironment,
 }: {
   gradleArgs: readonly string[];
-  serial: string;
+  serial?: string;
   toolchain: AndroidToolchain;
   turnEnvironment: Record<string, string> | undefined;
 }): Promise<void> {
@@ -94,28 +64,73 @@ async function runConnectedTests({
   // UnsupportedOperationException on ImmutableCollection.remove when `--serial` is passed.
   const testResult = await runGradleCommand({
     args: [...getConsoleArgs(gradleArgs), ":app:connectedDebugAndroidTest", ...gradleArgs],
-    environment: { ...toolchain.environment, ...turnEnvironment, ANDROID_SERIAL: serial },
+    environment: {
+      ...toolchain.environment,
+      ...turnEnvironment,
+      ...(serial ? { ANDROID_SERIAL: serial } : {}),
+    },
     gradleWrapperPath: toolchain.gradleWrapperPath,
   });
 
   applyCommandExit(testResult);
 }
 
-async function runWithDisposableEmulator({
+async function bootDisposableTestEmulator({
   avdName,
-  gradleArgs,
+  onSpawn,
+  signal,
+  testId,
   toolchain,
 }: {
   avdName: string;
-  gradleArgs: readonly string[];
+  onSpawn: (pid: number) => void;
+  signal: AbortSignal;
+  testId: string;
   toolchain: AndroidToolchain;
-}): Promise<void> {
-  await waitForEmulatorCapacity(toolchain);
-  const turn = await waitForTurn();
+}): Promise<{
+  emulatorProcess: Awaited<ReturnType<typeof spawnEmulator>>["emulatorProcess"];
+  serial: string;
+}> {
+  process.stdout.write(`Starting disposable test emulator (${avdName})...\n`);
 
+  const started = await spawnEmulator({
+    avdName,
+    detached: false,
+    emulatorPath: toolchain.emulatorPath,
+    environment: toolchain.environment,
+    headless: true,
+    id: testId,
+    onSpawn,
+    signal,
+  });
+
+  process.stdout.write(`Waiting for ${avdName} (${started.serial}) to finish booting...\n`);
+
+  await waitForBoot({
+    adbPath: toolchain.adbPath,
+    avdName,
+    emulatorProcess: started.emulatorProcess,
+    environment: toolchain.environment,
+    expectedId: testId,
+    serial: started.serial,
+    signal,
+  });
+
+  return started;
+}
+
+function createEmulatorCleanup({
+  testId,
+  toolchain,
+}: {
+  testId: string;
+  toolchain: AndroidToolchain;
+}) {
+  const controller = new AbortController();
   let emulatorPid: number | undefined;
   let serial: string | undefined;
   let cleanedUp = false;
+  let receivedSignal: NodeJS.Signals | undefined;
 
   const cleanUpEmulator = (): void => {
     if (cleanedUp) {
@@ -129,54 +144,138 @@ async function runWithDisposableEmulator({
         adbPath: toolchain.adbPath,
         emulatorPid,
         environment: toolchain.environment,
+        expectedId: testId,
         serial,
       });
     }
   };
 
+  const onSignal = (signal: NodeJS.Signals): void => {
+    receivedSignal = signal;
+    controller.abort();
+    cleanUpEmulator();
+  };
+
   process.once("exit", cleanUpEmulator);
+  process.on("SIGINT", onSignal);
+  process.on("SIGTERM", onSignal);
+
+  return {
+    detach: () => {
+      process.off("exit", cleanUpEmulator);
+      process.off("SIGINT", onSignal);
+      process.off("SIGTERM", onSignal);
+      cleanUpEmulator();
+
+      if (receivedSignal) {
+        const code = constants.signals[receivedSignal];
+        process.exitCode = code ? SIGNAL_EXIT_BASE + code : 1;
+      }
+    },
+    setPid: (pid: number | undefined) => {
+      emulatorPid = pid;
+    },
+    setSerial: (nextSerial: string) => {
+      serial = nextSerial;
+    },
+    signal: controller.signal,
+  };
+}
+
+async function runWithDisposableEmulator({
+  avdName,
+  gradleArgs,
+  toolchain,
+}: {
+  avdName: string;
+  gradleArgs: readonly string[];
+  toolchain: AndroidToolchain;
+}): Promise<void> {
+  const testId = formatTestEmulatorId(process.pid);
+  const cleanup = createEmulatorCleanup({ testId, toolchain });
+  let bootSlot: Awaited<ReturnType<typeof claimEmulatorBootSlot>> | undefined;
+  let turn: Awaited<ReturnType<typeof waitForTurn>> | undefined;
 
   try {
-    process.stdout.write(`Starting disposable test emulator (${avdName})...\n`);
-
-    const started = await spawnEmulator({
-      avdName,
-      detached: false,
-      emulatorPath: toolchain.emulatorPath,
+    bootSlot = await claimEmulatorBootSlot({
+      adbPath: toolchain.adbPath,
       environment: toolchain.environment,
-      headless: true,
-      id: formatTestEmulatorId(process.pid),
+      signal: cleanup.signal,
     });
 
-    emulatorPid = started.emulatorProcess.pid;
-    serial = started.serial;
-    process.stdout.write(`Waiting for ${avdName} (${serial}) to finish booting...\n`);
+    turn = await waitForTurn();
 
-    await waitForBoot({
-      adbPath: toolchain.adbPath,
+    if (cleanup.signal.aborted) {
+      return;
+    }
+
+    const started = await bootDisposableTestEmulator({
       avdName,
-      environment: toolchain.environment,
-      serial,
+      onSpawn: cleanup.setPid,
+      signal: cleanup.signal,
+      testId,
+      toolchain,
+    });
+
+    cleanup.setPid(started.emulatorProcess.pid);
+    cleanup.setSerial(started.serial);
+    bootSlot.release();
+    bootSlot = undefined;
+
+    assertEmulatorMatchesId({
+      adbPath: toolchain.adbPath,
+      emulatorProcess: started.emulatorProcess,
+      expectedId: testId,
+      serial: started.serial,
     });
 
     cleanInheritedPackages({
       adbPath: toolchain.adbPath,
       environment: toolchain.environment,
-      serial,
+      serial: started.serial,
     });
 
-    process.stdout.write(`Running instrumented tests on ${avdName} (${serial})...\n`);
+    assertEmulatorMatchesId({
+      adbPath: toolchain.adbPath,
+      emulatorProcess: started.emulatorProcess,
+      expectedId: testId,
+      serial: started.serial,
+    });
 
-    await runConnectedTests({ gradleArgs, serial, toolchain, turnEnvironment: turn?.environment });
+    process.stdout.write(`Running instrumented tests on ${avdName} (${started.serial})...\n`);
+
+    await runConnectedTests({
+      gradleArgs,
+      serial: started.serial,
+      toolchain,
+      turnEnvironment: turn?.environment,
+    });
   } finally {
-    process.off("exit", cleanUpEmulator);
+    bootSlot?.release();
     turn?.release();
-    cleanUpEmulator();
+    cleanup.detach();
   }
 }
 
 async function runUiTests(options: UiTestOptions): Promise<void> {
   const toolchain = getAndroidToolchain();
+
+  if (isDryRunGradleArgs(options.gradleArgs)) {
+    const turn = await waitForTurn();
+
+    try {
+      await runConnectedTests({
+        gradleArgs: options.gradleArgs,
+        toolchain,
+        turnEnvironment: turn?.environment,
+      });
+    } finally {
+      turn?.release();
+    }
+
+    return;
+  }
+
   const explicitSerial = toolchain.environment.ANDROID_SERIAL?.trim() || undefined;
   const installedAvds = explicitSerial ? [] : listInstalledAvds(toolchain);
 
@@ -186,10 +285,16 @@ async function runUiTests(options: UiTestOptions): Promise<void> {
 
   process.stdout.write("Building debug and instrumented test APKs...\n");
   const buildTurn = await waitForTurn();
+  const prebuildArgs = filterPrebuildGradleArgs(options.gradleArgs);
 
   try {
     const buildResult = await runGradleCommand({
-      args: ["--console=plain", ":app:assembleDebug", ":app:assembleDebugAndroidTest"],
+      args: [
+        ...getConsoleArgs(prebuildArgs),
+        ":app:assembleDebug",
+        ":app:assembleDebugAndroidTest",
+        ...prebuildArgs,
+      ],
       environment: { ...toolchain.environment, ...buildTurn?.environment },
       gradleWrapperPath: toolchain.gradleWrapperPath,
     });

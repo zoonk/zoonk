@@ -4,19 +4,27 @@ import { waitForTurn } from "../../../scripts/dev/queue.mts";
 import {
   type AndroidToolchain,
   getAndroidToolchain,
+  runSyncCommand,
+} from "./android-toolchain.mts";
+import {
+  type EmulatorLock,
+  claimEmulatorBootSlot,
+  tryLockEmulatorSerial,
+  underChoosingLock,
+} from "./emulator-locks.mts";
+import {
   listInstalledAvds,
   listRunningEmulators,
-  runSyncCommand,
   spawnEmulator,
   waitForBoot,
 } from "./emulator-process.mts";
 import {
   type DeviceFamily,
+  androidDeviceClaims,
   getAvdCandidates,
   selectInteractiveEmulator,
-  waitForEmulatorCapacity,
 } from "./emulator-selection.mts";
-import { prepareEmulatorForLaunch } from "./emulators.mts";
+import { formatHeadlessEmulatorId, prepareEmulatorForLaunch } from "./emulators.mts";
 import { androidDirectory, runGradleCommand } from "./gradle-command.mts";
 
 type CliOptions = { avdName: string | undefined; family: DeviceFamily; headless: boolean };
@@ -95,48 +103,86 @@ async function buildApp({ environment, gradleWrapperPath }: AndroidToolchain): P
   assertReadableFile({ filePath: apkPath, label: "Debug APK" });
 }
 
-async function getOrStartEmulator({
+function tryReserveReusableEmulator({
+  avdName,
+  family,
+  installedAvds,
+  toolchain,
+}: {
+  avdName: string | undefined;
+  family: DeviceFamily;
+  installedAvds: readonly string[];
+  toolchain: AndroidToolchain;
+}): { avdName: string; lock?: EmulatorLock; serial?: string } {
+  return underChoosingLock(() => {
+    const runningEmulators = listRunningEmulators(toolchain);
+    const claimedSerials = androidDeviceClaims(toolchain.environment);
+    const lockedSerials = new Set<string>();
+
+    for (;;) {
+      const selection = selectInteractiveEmulator({
+        avdName,
+        claimedSerials,
+        family,
+        headless: false,
+        installedAvds,
+        lockedSerials,
+        runningEmulators,
+      });
+
+      if (!selection.serial) {
+        return { avdName: selection.avdName };
+      }
+
+      const lock = tryLockEmulatorSerial(selection.serial);
+
+      if (lock) {
+        return { avdName: selection.avdName, lock, serial: selection.serial };
+      }
+
+      lockedSerials.add(selection.serial.toLowerCase());
+    }
+  });
+}
+
+async function startNewEmulator({
   avdName,
   headless,
-  serial,
   toolchain,
 }: {
   avdName: string;
   headless: boolean;
-  serial: string | undefined;
   toolchain: AndroidToolchain;
 }): Promise<string> {
-  if (serial) {
-    process.stdout.write(`Reusing ${avdName} (${serial}).\n`);
-    return serial;
-  }
-
-  await waitForEmulatorCapacity(toolchain);
-  const turn = await waitForTurn();
+  const bootSlot = await claimEmulatorBootSlot(toolchain);
+  let turn: Awaited<ReturnType<typeof waitForTurn>> | undefined;
 
   try {
+    turn = await waitForTurn();
     process.stdout.write(`Starting ${avdName}${headless ? " (headless, read-only)" : ""}...\n`);
 
-    const { serial: startedSerial } = await spawnEmulator({
+    const { serial } = await spawnEmulator({
       avdName,
       detached: true,
       emulatorPath: toolchain.emulatorPath,
       environment: toolchain.environment,
       headless,
+      id: headless ? formatHeadlessEmulatorId(process.pid) : undefined,
     });
 
-    process.stdout.write(`Waiting for ${avdName} (${startedSerial}) to finish booting...\n`);
+    process.stdout.write(`Waiting for ${avdName} (${serial}) to finish booting...\n`);
 
     await waitForBoot({
       adbPath: toolchain.adbPath,
       avdName,
       environment: toolchain.environment,
-      serial: startedSerial,
+      serial,
     });
 
-    return startedSerial;
+    return serial;
   } finally {
     turn?.release();
+    bootSlot.release();
   }
 }
 
@@ -171,25 +217,50 @@ async function runAndroidApp(options: CliOptions): Promise<void> {
 
   await buildApp(toolchain);
 
-  const runningEmulators = listRunningEmulators(toolchain);
+  const reserved = options.headless
+    ? selectInteractiveEmulator({
+        avdName: options.avdName,
+        family: options.family,
+        headless: true,
+        installedAvds,
+        runningEmulators: [],
+      })
+    : tryReserveReusableEmulator({
+        avdName: options.avdName,
+        family: options.family,
+        installedAvds,
+        toolchain,
+      });
 
-  const selection = selectInteractiveEmulator({
-    avdName: options.avdName,
-    family: options.family,
-    installedAvds,
-    runningEmulators,
-  });
+  const serialLock = "lock" in reserved ? reserved.lock : undefined;
 
-  const serial = await getOrStartEmulator({
-    avdName: selection.avdName,
-    headless: options.headless,
-    serial: selection.serial,
-    toolchain,
-  });
+  try {
+    let serial: string;
 
-  prepareEmulatorForLaunch({ adb: toolchain.adbPath, serial });
-  installAndLaunchApp({ adbPath: toolchain.adbPath, environment: toolchain.environment, serial });
-  process.stdout.write(`Zoonk is running on ${selection.avdName} (${serial}).\n`);
+    if (reserved.serial) {
+      serial = reserved.serial;
+      process.stdout.write(`Reusing ${reserved.avdName} (${serial}).\n`);
+
+      await waitForBoot({
+        adbPath: toolchain.adbPath,
+        avdName: reserved.avdName,
+        environment: toolchain.environment,
+        serial,
+      });
+    } else {
+      serial = await startNewEmulator({
+        avdName: reserved.avdName,
+        headless: options.headless,
+        toolchain,
+      });
+    }
+
+    prepareEmulatorForLaunch({ adb: toolchain.adbPath, serial });
+    installAndLaunchApp({ adbPath: toolchain.adbPath, environment: toolchain.environment, serial });
+    process.stdout.write(`Zoonk is running on ${reserved.avdName} (${serial}).\n`);
+  } finally {
+    serialLock?.release();
+  }
 }
 
 if (import.meta.main) {

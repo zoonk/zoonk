@@ -14,6 +14,7 @@ const DAY_S = 24 * HOUR_S;
 
 const COMMAND_TIMEOUT_MS = 10_000;
 const DEFAULT_EMULATOR_CORES = 2;
+const HEADLESS_EMULATOR_ID_PREFIX = "zoonk-headless-";
 const TEST_EMULATOR_ID_PREFIX = "zoonk-test-";
 
 export function getAndroidSdkDirectory(): string {
@@ -53,6 +54,14 @@ export function getEmulatorPath(sdk = getAndroidSdkDirectory()): string {
 export function parseConnectedEmulator(line: string): { serial: string }[] {
   const [serial] = line.trim().split(/\s+/u);
   return serial?.startsWith("emulator-") ? [{ serial }] : [];
+}
+
+export function formatHeadlessEmulatorId(ownerPid = process.pid): string {
+  return `${HEADLESS_EMULATOR_ID_PREFIX}${ownerPid}`;
+}
+
+export function isHeadlessEmulatorId(avdId: string | undefined): boolean {
+  return /^zoonk-headless-\d+$/u.test(avdId?.trim() ?? "");
 }
 
 export function formatTestEmulatorId(ownerPid = process.pid): string {
@@ -297,23 +306,17 @@ export function shutDownIdleEmulators({
     .map(({ serial }) => serial);
 
   for (const serial of serials) {
-    const ownerPid = parseTestEmulatorOwnerPid(getEmulatorId({ adb, serial }));
+    const idle = getIdleMs({ adb, serial });
 
-    if (ownerPid !== undefined && isProcessRunning(ownerPid)) {
-      // Live test run; never kill while tests are executing.
-    } else {
-      const idle = getIdleMs({ adb, serial });
+    if (idle !== undefined && idle >= IDLE_EMULATOR_MS) {
+      const hours = (idle / (HOUR_S * SECOND_MS)).toFixed(1);
 
-      if (idle !== undefined && idle >= IDLE_EMULATOR_MS) {
-        const hours = (idle / (HOUR_S * SECOND_MS)).toFixed(1);
-
-        if (dryRun) {
-          report(`Would shut down ${serial}, unused for ${hours} h`);
-        } else if (run(adb, ["-s", serial, "emu", "kill"]) === undefined) {
-          report(`Couldn't shut down ${serial}, unused for ${hours} h`);
-        } else {
-          report(`Shut down ${serial}, unused for ${hours} h`);
-        }
+      if (dryRun) {
+        report(`Would shut down ${serial}, unused for ${hours} h`);
+      } else if (run(adb, ["-s", serial, "emu", "kill"]) === undefined) {
+        report(`Couldn't shut down ${serial}, unused for ${hours} h`);
+      } else {
+        report(`Shut down ${serial}, unused for ${hours} h`);
       }
     }
   }

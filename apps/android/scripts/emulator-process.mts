@@ -1,158 +1,21 @@
-import { type ChildProcess, type SpawnSyncReturns, spawn, spawnSync } from "node:child_process";
-import { accessSync, constants } from "node:fs";
-import { platform } from "node:os";
-import path from "node:path";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
+import { type AndroidToolchain, readCommand, tryReadCommand } from "./android-toolchain.mts";
 import { startConsolePortListener } from "./console-port-listener.mts";
 import {
   emulatorLaunchArguments,
-  getAdbPath,
-  getAndroidSdkDirectory,
   getEmulatorId,
-  getEmulatorPath,
   isProcessRunning,
   parseConnectedEmulator,
 } from "./emulators.mts";
 import { androidDirectory } from "./gradle-command.mts";
 
-export type AndroidToolchain = {
-  adbPath: string;
-  emulatorPath: string;
-  environment: NodeJS.ProcessEnv;
-  gradleWrapperPath: string;
-};
-
 export type RunningEmulator = { avdId: string | undefined; avdName: string; serial: string };
-
-type CommandOptions = {
-  arguments: readonly string[];
-  command: string;
-  environment: NodeJS.ProcessEnv;
-  timeoutMs?: number;
-  workingDirectory: string;
-};
 
 const BOOT_TIMEOUT_MS = 180_000;
 const COMMAND_TIMEOUT_MS = 10_000;
 const POLL_INTERVAL_MS = 2000;
 const MAX_STDERR_BYTES = 4096;
-
-function executeCommand({
-  arguments: commandArguments,
-  command,
-  environment,
-  timeoutMs,
-  workingDirectory,
-}: CommandOptions): SpawnSyncReturns<string> {
-  return spawnSync(command, [...commandArguments], {
-    cwd: workingDirectory,
-    encoding: "utf8",
-    env: environment,
-    stdio: "pipe",
-    timeout: timeoutMs ?? 0,
-  });
-}
-
-function getCommandError({
-  options,
-  result,
-}: {
-  options: CommandOptions;
-  result: SpawnSyncReturns<string>;
-}): Error {
-  const commandLabel = [options.command, ...options.arguments].join(" ");
-
-  if (result.error) {
-    return new Error(`Failed to run ${commandLabel}: ${result.error.message}`);
-  }
-
-  const output = [result.stderr, result.stdout]
-    .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
-    .join("\n")
-    .trim();
-
-  const details = output ? `\n${output}` : "";
-  return new Error(`${commandLabel} exited with status ${result.status ?? 1}.${details}`);
-}
-
-function readCommand(options: CommandOptions): string {
-  const result = executeCommand(options);
-
-  if (result.error || result.status !== 0) {
-    throw getCommandError({ options, result });
-  }
-
-  return result.stdout.trim();
-}
-
-function tryReadCommand(options: CommandOptions): string | undefined {
-  const result = executeCommand(options);
-
-  if (result.error || result.status !== 0) {
-    return undefined;
-  }
-
-  return result.stdout.trim();
-}
-
-export function runSyncCommand(options: CommandOptions): void {
-  const result = spawnSync(options.command, [...options.arguments], {
-    cwd: options.workingDirectory,
-    encoding: "utf8",
-    env: options.environment,
-    stdio: "inherit",
-  });
-
-  if (result.error || result.status !== 0) {
-    throw getCommandError({ options, result });
-  }
-}
-
-function assertExecutable({
-  filePath,
-  hint,
-  label,
-}: {
-  filePath: string;
-  hint: string;
-  label: string;
-}): void {
-  try {
-    accessSync(filePath, constants.F_OK);
-    accessSync(filePath, constants.X_OK);
-  } catch {
-    throw new Error(`${label} was not found or is not executable at ${filePath}. ${hint}`);
-  }
-}
-
-export function getAndroidToolchain(): AndroidToolchain {
-  const sdkDirectory = getAndroidSdkDirectory();
-  const isWindows = platform() === "win32";
-  const adbPath = getAdbPath(sdkDirectory);
-  const emulatorPath = getEmulatorPath(sdkDirectory);
-  const gradleWrapperPath = path.join(androidDirectory, isWindows ? "gradlew.bat" : "gradlew");
-
-  const sdkHint =
-    "Install the required Android SDK tools or correct ANDROID_HOME/ANDROID_SDK_ROOT.";
-
-  assertExecutable({ filePath: adbPath, hint: sdkHint, label: "adb" });
-  assertExecutable({ filePath: emulatorPath, hint: sdkHint, label: "Android Emulator" });
-
-  assertExecutable({
-    filePath: gradleWrapperPath,
-    hint: isWindows
-      ? "Restore apps/android/gradlew.bat."
-      : "Restore apps/android/gradlew and make it executable with chmod +x.",
-    label: "Gradle wrapper",
-  });
-
-  return {
-    adbPath,
-    emulatorPath,
-    environment: { ...process.env, ANDROID_HOME: sdkDirectory, ANDROID_SDK_ROOT: sdkDirectory },
-    gradleWrapperPath,
-  };
-}
 
 export function listInstalledAvds({
   emulatorPath,
@@ -230,11 +93,15 @@ export async function spawnEmulator({
   environment,
   headless,
   id,
+  onSpawn,
+  signal,
 }: Pick<AndroidToolchain, "emulatorPath" | "environment"> & {
   avdName: string;
   detached: boolean;
   headless: boolean;
   id?: string;
+  onSpawn?: (pid: number) => void;
+  signal?: AbortSignal;
 }): Promise<{ emulatorProcess: ChildProcess; serial: string }> {
   const listener = await startConsolePortListener();
 
@@ -253,6 +120,10 @@ export async function spawnEmulator({
     stdio: ["ignore", "ignore", "pipe"],
   });
 
+  if (emulatorProcess.pid !== undefined) {
+    onSpawn?.(emulatorProcess.pid);
+  }
+
   let stderrTail = "";
 
   emulatorProcess.stderr?.on("data", (chunk: Buffer) => {
@@ -260,7 +131,7 @@ export async function spawnEmulator({
   });
 
   try {
-    const serial = await listener.waitForSerial(emulatorProcess);
+    const serial = await listener.waitForSerial(emulatorProcess, signal);
     emulatorProcess.stderr?.resume();
 
     if (detached) {
@@ -282,18 +153,69 @@ export async function spawnEmulator({
   }
 }
 
+function assertEmulatorAlive(
+  emulatorProcess: ChildProcess | undefined,
+  avdName: string,
+  serial: string,
+): void {
+  if (!emulatorProcess) {
+    return;
+  }
+
+  if (emulatorProcess.exitCode !== null || emulatorProcess.signalCode !== null) {
+    const detail = emulatorProcess.signalCode
+      ? `signal ${emulatorProcess.signalCode}`
+      : `status ${emulatorProcess.exitCode ?? 1}`;
+
+    throw new Error(`Android Emulator "${avdName}" (${serial}) exited with ${detail}.`);
+  }
+}
+
+export function assertEmulatorMatchesId({
+  adbPath,
+  emulatorProcess,
+  expectedId,
+  serial,
+}: {
+  adbPath: string;
+  emulatorProcess?: ChildProcess;
+  expectedId: string;
+  serial: string;
+}): void {
+  assertEmulatorAlive(emulatorProcess, expectedId, serial);
+  const actualId = getEmulatorId({ adb: adbPath, serial });
+
+  if (actualId !== expectedId) {
+    throw new Error(
+      `Emulator ${serial} is no longer owned by this run (expected id "${expectedId}", got "${actualId ?? "none"}").`,
+    );
+  }
+}
+
 export async function waitForBoot({
   adbPath,
   avdName,
+  emulatorProcess,
   environment,
+  expectedId,
   serial,
+  signal,
 }: Pick<AndroidToolchain, "adbPath" | "environment"> & {
   avdName: string;
+  emulatorProcess?: ChildProcess;
+  expectedId?: string;
   serial: string;
+  signal?: AbortSignal;
 }): Promise<void> {
   const deadline = Date.now() + BOOT_TIMEOUT_MS;
 
   while (Date.now() < deadline) {
+    if (signal?.aborted) {
+      throw new Error(`Cancelled while waiting for AVD "${avdName}" (${serial}) to boot.`);
+    }
+
+    assertEmulatorAlive(emulatorProcess, avdName, serial);
+
     const deviceState = tryReadCommand({
       arguments: ["-s", serial, "get-state"],
       command: adbPath,
@@ -311,11 +233,21 @@ export async function waitForBoot({
     });
 
     if (deviceState === "device" && bootCompleted === "1") {
+      if (expectedId) {
+        assertEmulatorMatchesId({ adbPath, emulatorProcess, expectedId, serial });
+      }
+
       return;
     }
 
-    // oxlint-disable-next-line no-await-in-loop -- polls until Android finishes booting
-    await sleep(POLL_INTERVAL_MS);
+    try {
+      // oxlint-disable-next-line no-await-in-loop -- polls until Android finishes booting
+      await sleep(POLL_INTERVAL_MS, null, { signal });
+    } catch {
+      if (signal?.aborted) {
+        throw new Error(`Cancelled while waiting for AVD "${avdName}" (${serial}) to boot.`);
+      }
+    }
   }
 
   throw new Error(
@@ -327,12 +259,17 @@ export function stopEmulator({
   adbPath,
   emulatorPid,
   environment,
+  expectedId,
   serial,
 }: Pick<AndroidToolchain, "adbPath" | "environment"> & {
   emulatorPid?: number;
+  expectedId?: string;
   serial?: string;
 }): void {
-  if (serial) {
+  const canKillSerial =
+    serial !== undefined && (!expectedId || getEmulatorId({ adb: adbPath, serial }) === expectedId);
+
+  if (canKillSerial) {
     spawnSync(adbPath, ["-s", serial, "emu", "kill"], {
       cwd: androidDirectory,
       encoding: "utf8",
