@@ -830,11 +830,13 @@ msgctxt "h5CuXu"
 msgid "I don't know yet"
 msgstr "Non lo so ancora"
 
+#. Source for the number of exam questions in each subject on the official exam.
 #: src/_components/questions-source-text.tsx
 msgctxt "WO4U48"
 msgid "Questions per subject in the {edition}, as counted by <link>{publisher}</link>."
 msgstr "Domande per materia ({edition}), secondo il conteggio di <link>{publisher}</link>."
 
+#. Source for the number of exam questions in each subject on the official exam.
 #: src/_components/questions-source-text.tsx
 msgctxt "ZzIKNp"
 msgid "Questions per subject in the latest exam, as counted by <link>{publisher}</link>."
@@ -1035,12 +1037,9 @@ msgctxt "stepKinds.jpMe3K"
 msgid "Test on every topic"
 msgstr "Test su tutti gli argomenti"
 
-#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
+#. [practice-count] The number of practice or challenge questions outside an exam.
 #: src/_components/stop-copy.ts
-#: src/challenge/challenge-intro-parts.tsx
-#: src/mock/mock-option-labels.ts
-#: src/week/logbook-sections.tsx
-msgctxt "UIUcbm"
+msgctxt "practiceQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# domanda} other {# domande}}"
 
@@ -2599,7 +2598,6 @@ msgid "About this chapter"
 msgstr "Su questo capitolo"
 
 #: src/checkpoints/checkpoint-duel-view.tsx
-#: src/mock/mock-hand-in.tsx
 msgctxt "e-k3Hd"
 msgid "Every question is answered."
 msgstr "Hai risposto a tutte le domande."
@@ -3527,7 +3525,6 @@ msgstr "Domani"
 #: src/today/today-heading.tsx
 #: src/today/today-preparing.tsx
 #: src/today/today-shell.tsx
-#: src/writing/writing-screen.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Oggi"
@@ -3735,6 +3732,7 @@ msgctxt "5WNCuK"
 msgid "Missing an easy question costs more than missing a hard one, so solve the easy ones first."
 msgstr "Sbagliare una domanda facile costa più che sbagliarne una difficile, quindi rispondi prima a quelle facili."
 
+#. The exam scoring rule for easy exam questions.
 #: src/exam/exam-scoring-section.tsx
 msgctxt "RrMj75"
 msgid "Easy questions count more"
@@ -3925,6 +3923,7 @@ msgstr "{share} del punteggio finale"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
+#: src/writing/writing-screen.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Fine"
@@ -8265,6 +8264,12 @@ msgctxt "MVVQnK"
 msgid "{count, plural, one {You're not sure of # answer.} other {You're not sure of # answers.}}"
 msgstr "{count, plural, one {Hai # risposta in dubbio.} other {Hai # risposte in dubbio.}}"
 
+#. A mock exam hand-in. Every exam item has an answer.
+#: src/mock/mock-hand-in.tsx
+msgctxt "XyH-ay"
+msgid "All questions answered"
+msgstr "Tutte le domande hanno una risposta"
+
 #. Before handing in a mock exam with objective and written questions: how many written answers are blank.
 #: src/mock/mock-hand-in.tsx
 msgctxt "KIPpp4"
@@ -8313,6 +8318,18 @@ msgstr "Domanda {number} di {total} · {area}"
 msgctxt "IbIchk"
 msgid "Question {number} of {total}"
 msgstr "Domanda {number} su {total}"
+
+#: src/mock/mock-labels.tsx
+#: src/mock/mock-option-labels.ts
+msgctxt "kyHVVK"
+msgid "Written part"
+msgstr "Parte scritta"
+
+#: src/mock/mock-labels.tsx
+#: src/mock/mock-runner-view.tsx
+msgctxt "sK0sq-"
+msgid "{number} of {total}"
+msgstr "{number} su {total}"
 
 #: src/mock/mock-moves.tsx
 msgctxt "ny5qRG"
@@ -8448,14 +8465,6 @@ msgid "{count, plural, one {# question was a repeat.} other {# questions were re
 msgstr "{count, plural, one {# domanda era già comparsa.} other {# domande erano già comparse.}}"
 
 #: src/mock/mock-option-labels.ts
-#: src/mock/mock-question.tsx
-#: src/mock/mock-runner-view.tsx
-#: src/mock/use-question-cell-label.ts
-msgctxt "kyHVVK"
-msgid "Written part"
-msgstr "Parte scritta"
-
-#: src/mock/mock-option-labels.ts
 msgctxt "EZ8FbD"
 msgid "{count, plural, =2 {Both tests} other {All # tests}}"
 msgstr "{count, plural, =2 {Entrambe le prove} other {Tutte le # prove}}"
@@ -8491,11 +8500,6 @@ msgstr "Torna su questa pagina per iniziare."
 msgctxt "89t5lc"
 msgid "About {time} left"
 msgstr "Ancora circa {time}"
-
-#: src/mock/mock-question.tsx
-msgctxt "VqcJmC"
-msgid "Written part · {area}"
-msgstr "Parte scritta · {area}"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/mock/mock-result-actions.tsx
@@ -8580,11 +8584,6 @@ msgstr "Valuta"
 msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Hai lasciato la risposta in bianco."
-
-#: src/mock/mock-result-essays.tsx
-msgctxt "Ba_giP"
-msgid "Written part · {number} of {total}"
-msgstr "Parte scritta · {number} di {total}"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
@@ -8856,15 +8855,11 @@ msgctxt "mockReviewWrong"
 msgid "Wrong"
 msgstr "Errata"
 
+#. Progress through one section of a mock exam. These are exam questions.
 #: src/mock/mock-runner-view.tsx
 msgctxt "rD-WPb"
 msgid "Questions answered in this section"
 msgstr "Domande a cui hai risposto in questa sezione"
-
-#: src/mock/mock-runner-view.tsx
-msgctxt "sK0sq-"
-msgid "{number} of {total}"
-msgstr "{number} su {total}"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "d9n-z1"
@@ -12792,16 +12787,10 @@ msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, one {{done, number} su # argomento studiato} other {{done, number} su # argomenti studiati}}"
 
-#. [assessment-count] The number of questions in an exam's written test.
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "writtenTestQuestionCount"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# domanda} other {# domande}}"
-
 #: src/syllabus/subject-written-score.tsx
-msgctxt "Ycseyb"
-msgid "{count, plural, one {last answer} other {last # answers}}"
-msgstr "{count, plural, one {ultima risposta} other {ultime # risposte}}"
+msgctxt "mRY4x0"
+msgid "Latest answer"
+msgstr "Ultima risposta"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
@@ -12848,9 +12837,9 @@ msgstr "circa {used} di {lines} righe"
 
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
-msgctxt "SPW5wO"
-msgid "{complete} of {total} criteria complete"
-msgstr "{complete} di {total} criteri completati"
+msgctxt "U2EXlG"
+msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
+msgstr "{total, plural, one {{complete} criterio completato su #} many {{complete} criteri completati su #} other {{complete} criteri completati su #}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
@@ -13260,20 +13249,20 @@ msgstr "<big>{score}</big> su {max}"
 
 #. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
 #: src/writing/writing-choice.tsx
-msgctxt "JsmQZC"
-msgid "Depends on your choice of {groups}"
-msgstr "Dipende dalla scelta di {groups}"
+msgctxt "NESD7K"
+msgid "The questions depend on this choice: {groups}"
+msgstr "Le domande dipendono da questa scelta: {groups}"
 
 #. Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices.
 #: src/writing/writing-choice.tsx
-msgctxt "dwIEAG"
-msgid "{task} depends on your choice of {groups}"
-msgstr "{task} dipende dalla scelta di {groups}"
+msgctxt "roeX78"
+msgid "{task} depends on this choice: {groups}"
+msgstr "{task} dipende da questa scelta: {groups}"
 
 #: src/writing/writing-choice.tsx
-msgctxt "C3wT9_"
-msgid "Choose on Today"
-msgstr "Scegli in Oggi"
+msgctxt "pf59DS"
+msgid "Choose options"
+msgstr "Scegli le opzioni"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
@@ -13432,8 +13421,8 @@ msgstr "Buono"
 
 #. A criterion of a written answer half met.
 #: src/writing/writing-labels.ts
-msgctxt "B0ZRIZ"
-msgid "Partly"
+msgctxt "9O-VX8"
+msgid "Partial"
 msgstr "Parziale"
 
 #. A criterion of a written answer not met.
@@ -13466,21 +13455,6 @@ msgstr "Tutti i criteri sono soddisfatti."
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "Per esempio: {example}"
-
-#: src/writing/writing-points-header.tsx
-msgctxt "0ZJgEc"
-msgid "Minimum to pass the written test: {minimum} points in total"
-msgstr "Minimo per superare la prova scritta: {minimum} punti in totale"
-
-#: src/writing/writing-points-header.tsx
-msgctxt "2Elj6c"
-msgid "Minimum to pass the written test: {minimum} of {max} points in total"
-msgstr "Punteggio minimo totale per superare la prova scritta: {minimum} su {max} punti"
-
-#: src/writing/writing-points-header.tsx
-msgctxt "frKEhM"
-msgid "Minimum to pass the written test: {share} of the points"
-msgstr "Per superare la prova scritta servono almeno {share} dei punti"
 
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"

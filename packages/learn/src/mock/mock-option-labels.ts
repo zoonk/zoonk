@@ -2,6 +2,7 @@
 
 import { type MockOptionView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted, useFormatter } from "next-intl";
+import { writtenTaskFacts } from "../writing/written-task-facts";
 
 /** An exam of several tests (an objective test in the morning, a written one in the afternoon). */
 export function getExamTests(options: readonly MockOptionView[]): number {
@@ -69,35 +70,23 @@ export function useMockOptionDetail() {
   };
 }
 
-export function useMockOptionQuestions() {
-  const t = useExtracted();
-
-  return (questions: number): string =>
-    t({
-      description:
-        "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
-      message: "{count, plural, one {# question} other {# questions}}",
-      values: { count: questions },
-    });
-}
-
 export function useOptionSubjects() {
-  const questions = useMockOptionQuestions();
   const format = useFormatter();
 
   return (option: MockOptionView): string | undefined => {
-    if (option.kind === "area" || option.kind === "written") {
+    if (option.kind === "area") {
       return undefined;
     }
 
     const areas = format.list(option.areas, { type: "conjunction" });
 
-    const written = option.written.map((name) => {
-      const count = option.sections?.find(
+    const written = option.written.flatMap((name) => {
+      const section = option.sections?.find(
         (part) => part.kind === "written" && part.name === name,
-      )?.questions;
+      );
 
-      return option.questions && count ? [name, questions(count)].join(" · ") : name;
+      const facts = writtenTaskFacts(section?.tasks);
+      return option.kind === "written" ? facts : [name, ...facts];
     });
 
     return [areas, ...written].filter(Boolean).join(" · ") || undefined;

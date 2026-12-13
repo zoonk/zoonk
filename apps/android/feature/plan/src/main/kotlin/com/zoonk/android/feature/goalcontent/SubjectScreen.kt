@@ -50,6 +50,7 @@ import com.zoonk.android.feature.writing.ChooseOnToday
 import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
+import com.zoonk.android.feature.writing.writtenTaskFacts
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -309,11 +310,7 @@ private fun SubjectHero(
 @Composable
 private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
     val locale = currentLocale()
-    val questions = written.questions?.toInt()
-    return listOfNotNull(
-        questions?.let { pluralStringResource(R.plurals.goalcontent_written_questions, it, it) },
-        written.minutes?.let { formatMinutes(it.toInt(), locale) },
-    )
+    return writtenTaskFacts(written.tasks, locale) + listOfNotNull(written.minutes?.let { formatMinutes(it.toInt(), locale) })
 }
 
 @Composable

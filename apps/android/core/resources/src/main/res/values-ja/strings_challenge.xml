@@ -45,7 +45,7 @@
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">トリックスターに勝つ</string>
     <string name="challenge_weekly_detail">学習した内容の問題です。</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
+    <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="challenge_questions">
         <item quantity="other">%d問</item>
     </plurals>

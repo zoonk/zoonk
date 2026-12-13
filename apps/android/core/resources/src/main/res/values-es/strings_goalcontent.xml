@@ -74,8 +74,7 @@
   "goalcontent_topics_studied_spoken": "9eaf6f5a07807af290ab19b81cbd2785e2b9a9ace47caf48a47c888ad9dbcccf",
   "goalcontent_written_answers": "7374dc8c5c3467f36960e38d80c480ff21120851efe2f51c833fdf218a253955",
   "goalcontent_written_estimated": "119f48f8d29bd27c4e0129e4e1d1b8a3d43d79efe943cdabd9e4746f1bfff433",
-  "goalcontent_written_last_answer": "dafa2b6d34039ca35a2bc5eb24d3e7b6c7a4eaf757f9cb9ff9499e2cf33dcb05",
-  "goalcontent_written_last_answers": "67b89e22f392b99cad6f154e189d4ac729e7e90de116f000bb4c1e243922edeb",
+  "goalcontent_written_last_answer": "feae95cad6b5228308054105dc162e654f584ff6a5f8831fe21d895d7e537858",
   "goalcontent_written_levels": "6ac01180105ebae0c25ffb55df80a8b7bab0c4f2f67a5249ebb6048bf98b6ef6",
   "goalcontent_written_lines": "792580f182e4c9f642ff7a19a3c147d7cc7b63ef1910d83838af7053c6c4794c",
   "goalcontent_written_minimum": "03bbb4493db33a0ae4a1ffb711e36841552348ef8340e74960f1658431829b9f",
@@ -83,7 +82,6 @@
   "goalcontent_written_minimum_share": "f9756159a5baf2cc4b63b1b825c72468bd6a8c2ee3e78ecee3f3508907894852",
   "goalcontent_written_presentation": "a97afb30404fe22c8a8cda0294e0ca5f170f56908177b277f67d0490073b7c82",
   "goalcontent_written_progress": "3cba02c46c53cf87626eb7eff8a9d247a84219b96dea06539d47f0f7be84cef7",
-  "goalcontent_written_questions": "5de01a093e24a026dc23dee3ba0fe82a50cf4d7c6a4177277178a74369ba69ed",
   "goalcontent_written_versions": "87c2b71e65376a63988ce50dc940f82816e2f8401f526053c0b21c07e2f7efaa"
 }
 -->
@@ -258,20 +256,9 @@
     <string name="goalcontent_written_minimum">Mínimo para aprobar: %1$s</string>
     <string name="goalcontent_written_minimum_of">Mínimo para aprobar: %1$s de %2$s</string>
     <string name="goalcontent_written_levels">Tus respuestas se califican por nivel. Aún no hay una estimación del puntaje para esta prueba.</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
-    <plurals name="goalcontent_written_questions">
-        <item quantity="one">%d pregunta</item>
-        <item quantity="many">%d preguntas</item>
-        <item quantity="other">%d preguntas</item>
-    </plurals>
     <string name="goalcontent_written_minimum_share">Mínimo para aprobar: %1$s de los puntos</string>
     <string name="goalcontent_written_progress">Tu progreso</string>
-    <string name="goalcontent_written_last_answer">última respuesta</string>
-    <plurals name="goalcontent_written_last_answers">
-        <item quantity="one">%d respuesta más reciente</item>
-        <item quantity="many">últimas %d respuestas</item>
-        <item quantity="other">últimas %d respuestas</item>
-    </plurals>
+    <string name="goalcontent_written_last_answer">Respuesta más reciente</string>
     <string name="goalcontent_written_presentation">Presentación y estructura</string>
     <string name="goalcontent_written_answers">Tus respuestas</string>
     <plurals name="goalcontent_written_lines">

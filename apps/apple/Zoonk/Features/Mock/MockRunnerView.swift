@@ -224,7 +224,10 @@ private struct MockQuestionMeta: View {
 
   var body: some View {
     AccessibilityStack {
-      if writtenTestPlace != nil, let area = question.area {
+      if question.format == .essay {
+        let area =
+          question.writing?.part ?? question.area
+          ?? String(localized: "Written part", table: "Mock")
         Chip(Text(verbatim: [MockLabels.title(number: view.number), area].joinedFacts()))
       } else if let area = question.area {
         Chip(Text(area))
@@ -235,11 +238,7 @@ private struct MockQuestionMeta: View {
         Text(
           "\(String(place.number)) of \(String(place.total))", tableName: "Mock",
           comment: "A written test question's place, like '1 of 2'")
-      } else if question.format == .essay {
-        if view.shape?.kind != .written {
-          Text("Written part", tableName: "Mock", comment: "A full mock's essay part")
-        }
-      } else {
+      } else if question.format != .essay {
         let place = sectionPlace
         Text("\(place.number) of \(place.total)", tableName: "Mock", comment: "Question place")
           .monospacedDigit()
@@ -263,14 +262,8 @@ private struct MockQuestionMeta: View {
   }
 
   private var accessibilityPlace: Text {
-    if let place = writtenTestPlace {
-      return Text("Question \(String(place.number)) of \(String(place.total))", tableName: "Mock")
-    }
-
     if question.format == .essay {
-      return question.area.map {
-        Text("Written part\u{00A0}· \($0)", tableName: "Mock", comment: "An essay's place")
-      } ?? Text("Written part", tableName: "Mock", comment: "A full mock's essay part")
+      return Text(verbatim: MockLabels.writtenPlace(question.writing, area: question.area))
     }
 
     let place = sectionPlace
@@ -635,7 +628,7 @@ struct MockSectionCounts {
     if blank == 0, unsure == 0, total > essays {
       parts.append(
         String(
-          localized: "Every question is answered.", table: "Mock",
+          localized: "All questions answered", table: "Mock",
           comment: "Nothing left open when handing in"))
     }
 
@@ -753,13 +746,11 @@ private struct MockAnswerSheet: View {
   private func row(_ question: MockQuestion, at index: Int) -> some View {
     let draft = run.drafts[question.itemId]
 
-    let writtenNumber = run.writtenTestPlace(of: question)?.number
-
     return MockSheetRow(
-      name: question.format == .essay && writtenNumber == nil
-        ? String(localized: "Written part", table: "Mock", comment: "A full mock's essay part")
+      name: question.format == .essay
+        ? MockLabels.writtenPlace(question.writing, area: question.area)
         : String(
-          localized: "Question \(writtenNumber ?? question.number)", table: "Mock",
+          localized: "Question \(question.number)", table: "Mock",
           locale: .appLanguage,
           comment: "A question by number"),
       answered: run.isCountedAsAnswered(question.itemId),
@@ -774,11 +765,8 @@ private struct MockAnswerSheet: View {
 
 extension MockRun {
   func writtenTestPlace(of question: MockQuestion) -> (number: Int, total: Int)? {
-    guard question.format == .essay, let total = current?.questionTotal,
-      total > 1, question.number <= total
-    else { return nil }
-
-    return (question.number, total)
+    guard let place = question.writing?.place, place.total > 1 else { return nil }
+    return (place.number, place.total)
   }
 }
 

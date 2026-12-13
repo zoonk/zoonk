@@ -25,10 +25,10 @@ import { ClockTitle } from "./mock-clock";
 import { useMockScreen } from "./mock-context";
 import { MockFrame } from "./mock-frame";
 import { MockHandInDialog } from "./mock-hand-in";
-import { isNumberedMockQuestion, useMockTitle, useUnsureLabel } from "./mock-labels";
+import { useMockQuestionLabel, useMockTitle, useUnsureLabel, useWrittenPlace } from "./mock-labels";
 import { ItemClock, MovesNote } from "./mock-moves";
 import { MockPaceProvider, useMockPace } from "./mock-pace-context";
-import { MockQuestionCard, MockRecording, useQuestionPlace } from "./mock-question";
+import { MockQuestionCard, MockRecording } from "./mock-question";
 import { useSectionCounts } from "./mock-section-counts";
 
 const PERCENT = 100;
@@ -38,17 +38,26 @@ function RunnerProgress({ question, total }: { question: MockQuestion; total: nu
   const { runner } = useMockScreen();
   const counts = useSectionCounts();
   const title = useMockTitle();
-  const place = useQuestionPlace({ question, total });
-  const writtenOnly = runner.view.shape?.kind === "written";
-  const pace = useMockPace();
+  const label = useMockQuestionLabel();
+  const writtenPlace = useWrittenPlace();
+  const written = question.format === "essay" ? writtenPlace(question) : null;
+  const area = written?.name ?? question.area;
+  const place = written ? written.label : label({ area, number: question.number, total });
 
-  const numbered =
-    question.format !== "essay" || (writtenOnly && isNumberedMockQuestion({ question, total }));
+  const position = written
+    ? written.position
+    : t("{number} of {total}", { number: String(question.number), total: String(total) });
+
+  const pace = useMockPace();
 
   return (
     <>
       <TaskHeaderProgress
-        label={t("Questions answered in this section")}
+        label={t({
+          description: "Progress through one section of a mock exam. These are exam questions.",
+          id: "rD-WPb",
+          message: "Questions answered in this section",
+        })}
         mark={
           pace && { share: pace.mark, tone: pace.verdict === "speedUp" ? "warning" : "neutral" }
         }
@@ -61,22 +70,16 @@ function RunnerProgress({ question, total }: { question: MockQuestion; total: nu
         )}
         data-slot="mock-meta"
       >
-        <Eyebrow aria-hidden="true" className={cn(!question.area && "with-aside:hidden")}>
+        <Eyebrow aria-hidden="true" className={cn(!area && "with-aside:hidden")}>
           <span className="with-aside:hidden">
             {title(runner.view)}
-            {question.area && " · "}
+            {area && " · "}
           </span>
-          {question.area}
+          {area}
         </Eyebrow>
         <span className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums">
           <ItemClock />
-          {numbered ? (
-            <span aria-hidden="true">
-              {t("{number} of {total}", { number: String(question.number), total: String(total) })}
-            </span>
-          ) : (
-            !writtenOnly && <span aria-hidden="true">{t("Written part")}</span>
-          )}
+          {position && <span aria-hidden="true">{position}</span>}
         </span>
         <span className="sr-only">{place}</span>
       </div>

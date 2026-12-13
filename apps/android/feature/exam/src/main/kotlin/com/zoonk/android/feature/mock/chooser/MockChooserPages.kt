@@ -51,6 +51,7 @@ import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.writing.choiceLine
 import com.zoonk.android.feature.writing.gradingReturnsLine
+import com.zoonk.android.feature.writing.writtenTaskFacts
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -355,14 +356,10 @@ private fun mockOptionDetail(
     }
     facts += sections.mapNotNull { it.session }.distinct()
     if (option.areas.isNotEmpty()) facts += formatList(option.areas, currentLocale())
-    if (option.kind != MockOption.Kind.WRITTEN) {
-        for (name in option.written) {
-            facts += name
-            val count = sections.firstOrNull { it.kind == MockOptionSectionsInner.Kind.WRITTEN && it.name == name }?.questions?.toInt()
-            if (option.questions > 0 && count != null && count > 0) {
-                facts += pluralStringResource(R.plurals.exam_questions, count, count)
-            }
-        }
+    for (name in option.written) {
+        if (option.kind != MockOption.Kind.WRITTEN) facts += name
+        val part = sections.firstOrNull { it.kind == MockOptionSectionsInner.Kind.WRITTEN && it.name == name }
+        facts += writtenTaskFacts(part?.tasks, currentLocale())
     }
     return facts.factsLine().ifEmpty { null }
 }

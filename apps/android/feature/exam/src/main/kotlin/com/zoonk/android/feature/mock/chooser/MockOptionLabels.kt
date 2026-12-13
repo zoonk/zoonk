@@ -9,7 +9,6 @@ import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.api.models.MockLeftOut
 import com.zoonk.api.models.MockOption
-import com.zoonk.api.models.MockOptionSectionsInner
 import com.zoonk.api.models.MockShape
 
 /** Main's `getMockOptionKey`: an option is its kind, day and subject. */
@@ -67,9 +66,7 @@ internal fun mockOptionName(
 
 @Composable
 internal fun mockOptionQuestions(option: MockOption): String? {
-    val written = option.sections.orEmpty().filter { it.kind == MockOptionSectionsInner.Kind.WRITTEN }
-    val answers = written.mapNotNull { it.questions }
-    val count = option.questions + if (answers.size == written.size) answers.sum() else 0L
+    val count = option.questions
     if (count <= 0) return null
     return pluralStringResource(R.plurals.exam_questions, count.toInt(), count.toInt())
 }

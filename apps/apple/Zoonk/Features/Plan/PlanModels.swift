@@ -190,6 +190,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
       let decimals: Int?
       let minutes: Int?
       let points: WrittenPartPoints
+      var tasks: [WrittenTaskFact]?
       let questions: Int?
       /// Nil from a server before it said; then a part measured in points is in points.
       let scale: WritingScale?

@@ -10,7 +10,7 @@
   "session_block_practice_mistakes": "7aca9f3d121e4dbeaaa68fc8e1debda20af112cbf90e2701468360a60a6cee2e",
   "session_block_practice_pattern": "60bb25e512cb3a96f6adfb0646f23e1c64cff5a80734759d5019f205ebcb3192",
   "session_block_practice_subject": "c4abba20eb11311922d6a39c0a89af65958b476aeacae22f465df7abc17477b8",
-  "session_block_questions": "71ec008d07ddde547a36bc13ee31d3e21473f15e35f6e33b8b8e08b1a242cc2e",
+  "session_block_questions": "50efdbdce720ebc825bdc1ab569c7ce10b7316d4e2ec0eb5652f6cb358cbfd98",
   "session_block_rematch": "ae747a994ed66d69f11b4f6c41feb68c886e7d8a50615e5d39a889d9ad14f078",
   "session_block_review": "a7e4b82133028f2bdb54cc715822499b71ea16338b99201cf7dd6fb32cd79dae",
   "session_block_what_you_know": "6c3510f4d4b285f649a139ddabadc87c453e89c9eaef8afa543a521a1e70b61f",
@@ -66,12 +66,12 @@
     </plurals>
     <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
     <string name="session_block_practice_pattern">Ćwiczenie: %1$s</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
+    <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d pytanie</item>
         <item quantity="few">%d pytania</item>
         <item quantity="many">%d pytań</item>
-        <item quantity="other">%d pytania</item>
+        <item quantity="other">%d pytań łącznie</item>
     </plurals>
     <string name="session_opening_slow">Otwieramy kolejny krok…</string>
     <string name="session_opening_very_slow">To trwa dłużej niż zwykle. Kolejny krok otworzy się sam, nie musisz klikać ponownie.</string>

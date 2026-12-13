@@ -104,7 +104,7 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.MockExamCurrent
 import com.zoonk.api.models.MockExamSectionsInner
-import com.zoonk.api.models.MockShape
+import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -352,9 +352,9 @@ private fun RunnerProgress(
                 style = meta,
             )
             run.moves.itemSeconds?.let { key(question.itemId) { ItemCountdown(it, onTimeUp = onQuestionTimeUp) } }
-            if (place != null || run.view.shape?.kind != MockShape.Kind.WRITTEN) {
+            if (place != null) {
                 Text(
-                    place?.let { stringResource(R.string.mock_place, it.number, it.total) } ?: stringResource(R.string.mock_written_part),
+                    stringResource(R.string.mock_place, place.number, place.total),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = meta,
                 )
@@ -370,15 +370,18 @@ private fun questionPlace(
     question: MockQuestion,
 ): String {
     val area = question.question.area
-    if (place == null) {
-        return area?.let { stringResource(R.string.mock_written_part_area, it) }
-            ?: stringResource(R.string.mock_written_part)
-    }
-    return if (question.essay) {
-        stringResource(R.string.mock_written_question_place, place.number, place.total)
-    } else {
-        mockQuestionPlace(place.number, place.total, area)
-    }
+    if (question.essay || place == null) return writtenPlace(question.writing, area)
+    return mockQuestionPlace(place.number, place.total, area)
+}
+
+@Composable
+internal fun writtenPlace(
+    writing: WritingPromptOutput?,
+    area: String?,
+): String {
+    val name = writing?.part ?: area ?: stringResource(R.string.mock_written_part)
+    val place = writing?.place ?: return name
+    return if (place.total > 1) factsLine(name, stringResource(R.string.mock_place, place.number, place.total)) else name
 }
 
 /** A timer isn't a live region, so it never reads every second; only a change of pace is announced. */

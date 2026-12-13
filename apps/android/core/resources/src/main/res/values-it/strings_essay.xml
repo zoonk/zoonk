@@ -4,9 +4,9 @@
   "essay_about_lines": "58dce09be9b4c588237dfb8ab41d9ee252de936c9cbfa7d9977c8b44f22ce594",
   "essay_about_time": "4a5f436e4b559c3291dc4a9599a5e54d123563c19f487eef0e1e7f769b8b1a39",
   "essay_back_on": "b8e0e98d21d2a599a8c931e146100b939c809968e83487cf7d79c10a6f994db0",
-  "essay_back_to_today": "5ba0cc4c9a1a4e514069ecb9764763059b1f06930c0460057e2b58f0b04caca3",
+  "essay_back_to_today": "ae3fe3c2a227aa368678df938b7ca3a0fa5933e7166d68571e75dce68f6235d7",
   "essay_back_tomorrow": "63dacd53b609683c1391e97e49dac17fba48879b17ef22c0347c8aded3795d10",
-  "essay_choose_on_today": "857642bcdfc183f6e86c059f97dadf2b0729e34f575a1dc7d02e087b3311b6e6",
+  "essay_choose_on_today": "0902342c4fa66abc3bbf24c4a85485fa26d27f2f75fdec4dad8822254fa2c591",
   "essay_comments": "0ca5e593383f68f45081d29185939b604a637b8038314de353aa6b2d87f67613",
   "essay_conflict_body": "2f8ccf9e5f8c05147efd5b935608ed3bec2b5d0e5960ad4c325be0d993eb68ea",
   "essay_conflict_keep": "761127838a03f0488645d925648da41f7e93f86b051e0cba1cc1019cf0d6d4b5",
@@ -19,7 +19,7 @@
   "essay_criteria_from_notice": "a5a6bc827bac63da46ae88ed6ac4521b41ad932896024d96b44e15e890ae9e4f",
   "essay_criteria_from_notice_practice_key": "c81f874cf9ded40cb9ab52edb28346df5eb791a3b649f9d4478f787d61940f86",
   "essay_criteria_not_counted": "a70af359098044b8f8a4b81399c0b778f654e4b4e0a43eb7ab6749a8bab8a49b",
-  "essay_depends_on_choice": "736502ab266b135990dd8dd1dddacbd5158bec9b7ffffb451568bac1aaa93507",
+  "essay_depends_on_choice": "6378b71f7b68253de0dd4682a0f86a7eda9d2a9c858b723accf8143097eb4a57",
   "essay_errors": "dbd4b6dc71be468c3824f73d100e7657d95d6f46cc24e504b2e5cc787d91af8d",
   "essay_estimated_score": "b17c16512660fdd87f2a3301c6190aab3528137e1005383b110e8aecf913f7a4",
   "essay_exercise_failed": "be77c6178b8f95ca4a2a923e1250daba7c8944e4c549836745a41ac395653110",
@@ -43,7 +43,7 @@
   "essay_left_for_tomorrow": "29f8a79e338ca9f821b2943f185f76d11a44dc3cfecd794bcd0c3b3b0b2676ae",
   "essay_level_complete": "467ed65122c0ae1c90cdcf04f55e3593cf9880612188f9825603082d73d8f6e2",
   "essay_level_missing": "538a8e609059b2becd8283896a8f05682916e78cfa9805e834a74468656ff811",
-  "essay_level_partial": "487437e1cf95355851f5064bddec29c144d8a5a095921b09700ac5ca489051c8",
+  "essay_level_partial": "8d846428d6e3039de2daf9c710670c32389375aeead8f055f321f4eb347f8c95",
   "essay_level_strong": "730f25a2f4cfbc56e289103a65ab31c3d9baa84bfdb9d919a9c1ac148dc60e0d",
   "essay_limit_text": "0acfcabc96ee0f29713173f61e1d07b19b9a34b52a1194655fef04bfbb418bcd",
   "essay_limit_text_any": "f3ac5c1f60377084052e39162b354bced7609414097115f3c755dc88009c835a",
@@ -64,9 +64,6 @@
   "essay_not_saved": "82f05563e8cafaff917a17f119f19506366f4653bf61a3507d43898b9435de42",
   "essay_nothing_left": "8d51b289257b58729fdfe46cace43476b1a578dac6df7e62f6cc249cc7189bd0",
   "essay_nothing_lost": "380245cb164314fcc171e459746bf0c43171fc37cc68079d5f1de533426c08b5",
-  "essay_part_minimum": "b10d94d1b077e521ddce1089b30c29ab2931ef1591dbe5fe9ecda1f2b18a2752",
-  "essay_part_minimum_points": "ba0f47d39afa65d321a7212d071d7454e5b920a74d6d447c8613bd3ad69c819c",
-  "essay_part_minimum_total": "3f574753150d883716f3ddcff4ce18ea042895990ad6874274232952b325a814",
   "essay_past_limit": "d76ba0a6e51903982f91c9110dd1955d4885e3cba33f2bc724041adb1ba0e2f9",
   "essay_past_line": "fd4de7b5c47d6f9d67e3b2c4d252192177e679c770a969fe1f4f5f1565927036",
   "essay_points": "0e05cf280912f501ec271fc4a3586b1be863c74165bb49702be8a07659db356a",
@@ -91,7 +88,7 @@
   "essay_start_about_time": "12455d2bed27470b3b08ded11ecc862c802b7fcb34a5f9c5f72fc1e5c57cbd0c",
   "essay_still_to_work_on": "0f091e72d905f911c4942516729dce52a724913473a1597e851361bdda92d62b",
   "essay_support_text": "2b3e7505dc222c1a4b862305bc765a3962a9b59d27bfc3ca8d10faf69a8b59b1",
-  "essay_task_depends_on_choice": "b2f0da0375c034d3cc6f07fd1a93c45eb9bcc9c5c4ef3124ae8da63f3b54b186",
+  "essay_task_depends_on_choice": "87d4992b65e3e4845e90ce02162b51ecfe51c899ecfd6768c0e9765d6682385b",
   "essay_the_question": "23591ffe401ff8d8fe6725b01aac7c0187f38242d821bf2e30e9af15adcc2a51",
   "essay_try_again": "3879e173596e24a40a0861fd20bff4d9a53c653f5cc0ee85356e127c2581311a",
   "essay_unsaved_body": "205d039e2e2cf353335b8ce91849d2d2bb2929df53a4a7e341eb2ad715a76730",
@@ -141,10 +138,10 @@
     <string name="essay_back_tomorrow">Torna domani: per oggi non ci sono altre valutazioni</string>
     <string name="essay_back_on">Torna il %1$s: per oggi non ci sono altre valutazioni</string>
     <!-- Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices. -->
-    <string name="essay_depends_on_choice">Dipende dalla scelta di %1$s</string>
+    <string name="essay_depends_on_choice">Le domande dipendono da questa scelta: %1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
-    <string name="essay_task_depends_on_choice">%1$s dipende dalla scelta di %2$s</string>
-    <string name="essay_choose_on_today">Scegli in Oggi</string>
+    <string name="essay_task_depends_on_choice">%1$s dipende da questa scelta: %2$s</string>
+    <string name="essay_choose_on_today">Scegli le opzioni</string>
     <string name="essay_graded_by_level">Valutato per livello</string>
     <string name="essay_estimated_score">Punteggio stimato</string>
     <string name="essay_written_answer">Risposta scritta</string>
@@ -235,9 +232,6 @@
     <string name="essay_no_more_grading">Per oggi basta correzioni</string>
     <string name="essay_more_tomorrow">Domani potrai farne altri.</string>
     <string name="essay_left_for_tomorrow">Da fare domani</string>
-    <string name="essay_part_minimum">Per superare la prova scritta servono almeno %1$s dei punti</string>
-    <string name="essay_part_minimum_points">Minimo per superare la prova scritta: %1$s punti in totale</string>
-    <string name="essay_part_minimum_total">Punteggio minimo totale per superare la prova scritta: %1$s su %2$s punti</string>
     <string name="essay_content">Contenuto</string>
     <string name="essay_language_errors">Errori linguistici</string>
     <plurals name="essay_errors">
@@ -312,7 +306,8 @@
     <string name="essay_you_wrote">Hai scritto “%1$s” (%2$s)</string>
     <!-- On a written task the learner skipped, opened again from a link. -->
     <string name="essay_skipped">Hai saltato questo compito.</string>
-    <string name="essay_back_to_today">Oggi</string>
+    <!-- [button] Leaves a finished written task for Today. -->
+    <string name="essay_back_to_today">Fine</string>
     <string name="essay_skip_rewrite">Salta</string>
     <string name="essay_rewrite">Riscrivi</string>
     <string name="essay_finish_failed">Non ha funzionato. Riprova tra poco.</string>

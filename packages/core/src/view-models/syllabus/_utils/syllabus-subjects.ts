@@ -1,6 +1,7 @@
 import { toSlug } from "@zoonk/utils/string";
 import { followsNotice, matchNoticeAreas } from "../../../exams/_utils/match-areas";
 import { namesMatch } from "../../../exams/_utils/name-match";
+import { subjectLabels } from "../../../exams/_utils/subject-labels";
 import { orderByQuestions } from "../../../library/exams/subject-questions";
 import { type TopicFrequencySource } from "../../../library/exams/topic-frequency";
 import { type SyllabusSubject, type SyllabusView } from "../syllabus-contract";
@@ -41,23 +42,6 @@ export function findWrittenPart(
   const named = parts.find((part) => draft.writtenSections?.includes(part));
 
   return named ?? parts.find((part) => draft.areas.includes(part));
-}
-
-/** The notice's count for the subject, or its written part's own when the notice gives none. */
-export function countQuestions({
-  draft,
-  part,
-  practice,
-}: {
-  draft: SubjectDraft;
-  part: string | undefined;
-  practice: SyllabusInput["writtenPractice"];
-}): number | null {
-  return (
-    draft.questions ??
-    practice?.subjects?.find(({ points }) => points.name === part)?.questions ??
-    null
-  );
 }
 
 function toModule(area: string): SubjectDraft {
@@ -133,11 +117,13 @@ export function draftSubjects({
 }): { drafts: SubjectDraft[]; kind: SyllabusView["kind"] } {
   const subjects = notice?.subjects ?? [];
 
-  const { matches, parts } = matchNoticeAreas({ areas, subjects });
+  const { matches, named, parts } = matchNoticeAreas({ areas, subjects });
 
   if (subjects.length === 0 || !followsNotice({ areas, matches })) {
     return { drafts: areas.map((area) => toModule(area)), kind: "modules" };
   }
+
+  const label = subjectLabels({ areas, matches: named, subjects });
 
   const fromNotice = orderByQuestions(
     foldPartsIntoSubjects(
@@ -147,7 +133,7 @@ export function draftSubjects({
         group: subject.group,
         matrix: subject.matrix,
         name: subject.name,
-        noticeShortName: subject.shortName,
+        noticeShortName: label(subject.name),
         partAreas: areas.filter((area) => parts.get(area) === index),
         partOf: subject.partOf ?? null,
         qualifyingParts: subject.qualifyingParts,

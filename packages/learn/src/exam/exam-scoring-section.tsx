@@ -85,7 +85,11 @@ function useScoringRule(): { rule: string; title: string } | null {
         rule: t(
           "Missing an easy question costs more than missing a hard one, so solve the easy ones first.",
         ),
-        title: t("Easy questions count more"),
+        title: t({
+          description: "The exam scoring rule for easy exam questions.",
+          id: "RrMj75",
+          message: "Easy questions count more",
+        }),
       };
     case "raw":
       return { rule: t("Answer every question."), title: t("Each right answer counts one point") };

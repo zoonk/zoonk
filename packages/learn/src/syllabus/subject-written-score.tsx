@@ -107,11 +107,7 @@ function WrittenTrend({ written }: { written: WrittenSubject }) {
     <PageSection>
       <PageSectionHeader>
         <PageSectionTitle>{t("Your progress")}</PageSectionTitle>
-        <PageSectionDetail className="font-mono">
-          {t("{count, plural, one {last answer} other {last # answers}}", {
-            count: samples.length,
-          })}
-        </PageSectionDetail>
+        <PageSectionDetail className="font-mono">{t("Latest answer")}</PageSectionDetail>
       </PageSectionHeader>
       <StepRows>
         <TrendRow
@@ -162,8 +158,9 @@ function useCriteriaResult() {
       ? t({
           description:
             "A past written answer graded by level: how many of its criteria were fully met, out of all of them.",
-          message: "{complete} of {total} criteria complete",
-          values: { complete: String(criteria.complete), total: String(criteria.total) },
+          message:
+            "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}",
+          values: { complete: String(criteria.complete), total: criteria.total },
         })
       : null;
   };

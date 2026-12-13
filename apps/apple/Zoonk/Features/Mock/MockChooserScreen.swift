@@ -237,7 +237,7 @@ private struct MockChooser: View {
       Button {
         router.showRoot(of: .today)
       } label: {
-        Text("Choose on Today", tableName: "Mock")
+        Text("Choose options", tableName: "Mock")
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
@@ -391,16 +391,10 @@ private struct MockChooser: View {
     if !option.areas.isEmpty {
       facts.append(option.areas.formatted(.list(type: .and).locale(.appLanguage)))
     }
-    if option.kind != .written {
-      for name in option.written {
-        facts.append(name)
-        if option.questions > 0,
-          let count = sections.first(where: { $0.kind == .written && $0.name == name })?.questions,
-          count > 0
-        {
-          facts.append(MockLabels.questionCount(count))
-        }
-      }
+    for name in option.written {
+      if option.kind != .written { facts.append(name) }
+      let section = sections.first { $0.kind == .written && $0.name == name }
+      facts.append(contentsOf: (section?.tasks ?? []).map(\.label))
     }
     return facts.isEmpty ? nil : facts.joinedFacts()
   }

@@ -14,7 +14,7 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readLatestWrittenMocks } from "../../learner/facts/written-mocks";
 import { type WrittenSample, readWrittenSamples } from "../../learner/facts/written-samples";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { listWrittenTasks } from "../../library/exams/written-tasks";
+import { listWrittenTasks, statedWritingTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { LESSONS_BETWEEN_ESSAYS } from "../../sets/_utils/due-long-task";
 import { getWrittenTestAreas } from "../path/graph-areas";
@@ -207,6 +207,8 @@ export async function loadWrittenPracticeView({
     subjects: points.map((part) => {
       const ownTasks = tasks.filter((task) => task.section === part.name);
 
+      const stated = statedWritingTasks(ownTasks);
+
       const own = samples.filter(
         ({ prompt }) =>
           prompt.part === part.name || ownTasks.some((task) => task.key === prompt.taskKey),
@@ -225,9 +227,10 @@ export async function loadWrittenPracticeView({
           ...part,
           tasks: part.tasks.map((task) => ({ ...task, writingTask: writingTasks.get(task.key) })),
         },
-        questions: ownTasks.reduce((sum, task) => sum + task.count, 0),
+        ...(stated.length > 0 && { questions: stated.reduce((sum, task) => sum + task.count, 0) }),
         scale: part.scale,
         share,
+        tasks: stated,
         trend: own
           .filter(
             (sample) =>

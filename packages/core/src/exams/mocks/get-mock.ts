@@ -15,7 +15,8 @@ import { parsePlanGraph } from "../../plans/path/plan-state";
 import { BRAIN_POWER_BONUS } from "../../sessions/brain-power";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { reachedSchema } from "../../sessions/reached-schema";
-import { colorExamAreas, getExamAreaColor } from "../exam-area-colors";
+import { type SubjectLabel, subjectLabels } from "../_utils/subject-labels";
+import { type ExamAreaColor, colorExamAreas, getExamAreaColor } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { formatExamName } from "../exam-name";
 import { getPointsScope } from "../scoring/mock-points";
@@ -41,7 +42,9 @@ import {
 } from "./mock-contract";
 import { type MockTypedPart, listSatMockLeftOut } from "./mock-left-out";
 import { getMockDays } from "./mock-plan";
+import { nameMockResult, nameMockShape } from "./mock-result-names";
 import { getMockVerdict } from "./mock-verdict";
+import { mockWritingPlace } from "./mock-writing-place";
 import { withMockWrittenPoints } from "./mock-written-points";
 
 const keptReachedSchema = z.object({
@@ -79,7 +82,17 @@ async function loadMockAreas(owned: OwnedMock) {
   const exam = owned.blueprint && readLearnerExamContent(owned.blueprint);
   const colorFor = getExamAreaColor({ graph, structure: exam?.structure ?? null });
 
-  return { areas, colorFor, year: exam?.edition.year ?? null };
+  const nameOf = subjectLabels({
+    areas: [...areas.values()],
+    subjects: owned.structure?.subjects ?? [],
+  });
+
+  return {
+    areas: new Map([...areas].map(([id, area]) => [id, nameOf(area)])),
+    colorFor,
+    nameOf,
+    year: exam?.edition.year ?? null,
+  };
 }
 
 function getStatus(mock: MockSitting | null): MockView["status"] {
@@ -198,6 +211,33 @@ function describeOwner({
   };
 }
 
+function presentResult({
+  colorFor,
+  nameOf,
+  owned,
+  result,
+}: {
+  colorFor: ExamAreaColor;
+  nameOf: SubjectLabel;
+  owned: OwnedMock;
+  result: MockResult | null;
+}) {
+  if (!result) {
+    return { result: null, verdict: null };
+  }
+
+  const named = nameMockResult({ nameOf, result });
+
+  return {
+    result: { ...named.result, areas: colorExamAreas({ areas: named.result.areas, colorFor }) },
+    verdict: getMockVerdict({
+      nameOf: named.label,
+      result,
+      subjects: owned.structure?.subjects ?? [],
+    }),
+  };
+}
+
 /** Accepts a plan's mock's block id or an anytime mock's own id; running questions contain no answers. */
 export async function getMock(blockId: string): Promise<MockViewResult> {
   const found = await findOwnedMock(blockId);
@@ -215,7 +255,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
 
   const { conditions } = mock;
 
-  const { areas, colorFor, year } = await loadMockAreas(owned);
+  const { areas, colorFor, nameOf, year } = await loadMockAreas(owned);
   const running = mock?.status === "active" ? mock : null;
 
   const breakUntil =
@@ -235,6 +275,8 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       loadMockWeek(mock),
     ]);
 
+  const place = mockWritingPlace(conditions);
+
   return {
     mock: {
       ...describeOwner({ conditions, owned, result: finished.result, typed, year }),
@@ -244,9 +286,9 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       breakUntil: breakUntil?.toISOString() ?? null,
       ...moments,
       checklist: [...MOCK_CHECKLIST],
-      current,
+      current: current && { ...current, questions: current.questions.map(place) },
       day: conditions.day,
-      essays: finished.essays,
+      essays: finished.essays.map(place),
       examQuestions: conditions.examQuestions,
       fullLength: conditions.fullLength,
       minutes: conditions.sections.reduce((sum, section) => sum + section.minutes, 0),
@@ -259,10 +301,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       purpose: conditions.purpose,
       questions: conditions.sections.reduce((sum, section) => sum + section.questions, 0),
       reached: finished.reached,
-      result: finished.result && {
-        ...finished.result,
-        areas: colorExamAreas({ areas: finished.result.areas, colorFor }),
-      },
+      ...presentResult({ colorFor, nameOf, owned, result: finished.result }),
       reusedQuestions: conditions.reused,
       review: finished.review,
       scoring: conditions.scoring,
@@ -272,14 +311,11 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
         current: running ? running.sectionIndex : null,
         finished: mock?.status === "finished",
       }),
-      shape: conditions.shape,
+      shape: nameMockShape(conditions.shape, nameOf),
       speaking,
       startTime: conditions.startTime,
       status: getStatus(mock),
       timeZone: conditions.timeZone,
-      verdict:
-        finished.result &&
-        getMockVerdict({ result: finished.result, subjects: owned.structure?.subjects ?? [] }),
       week,
     },
     status: "ready",

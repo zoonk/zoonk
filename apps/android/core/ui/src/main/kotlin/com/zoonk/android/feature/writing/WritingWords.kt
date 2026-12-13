@@ -18,7 +18,10 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatList
+import com.zoonk.api.models.WrittenTaskFact
+import java.text.NumberFormat
 import java.time.LocalDate
+import java.util.Locale
 
 /**
  * A writing task by the name a learner knows it: a drill as its own short exercise, a whole answer
@@ -85,7 +88,7 @@ fun choiceLine(choiceGroups: List<String>): String =
 /**
  * Today asks the exam's open choices ("which one will you take?"), so a written task waiting for
  * one leads there, beside what can still be written. [task] names the one question that waits when
- * others don't. When nothing can be written before the choice, "Choose on Today" is the main action.
+ * others don't. When nothing can be written before the choice, "Choose options" is the main action.
  */
 @Composable
 fun ChooseOnToday(
@@ -112,3 +115,11 @@ fun ChooseOnToday(
         OutlinedButton(onClick = onChoose, size = ButtonSize.Small) { Text(stringResource(R.string.essay_choose_on_today)) }
     }
 }
+
+fun writtenTaskFacts(
+    tasks: List<WrittenTaskFact>?,
+    locale: Locale,
+): List<String> =
+    tasks.orEmpty().map { task ->
+        if (task.count > 1) "${NumberFormat.getIntegerInstance(locale).format(task.count)} × ${task.description}" else task.description
+    }

@@ -384,7 +384,7 @@ private struct EssayContent: View {
     Button {
       router.showRoot(of: .today)
     } label: {
-      Text("Today", tableName: "Essay", comment: "Leaves a finished written task for Today")
+      Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Today")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

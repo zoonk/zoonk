@@ -17,10 +17,10 @@
     <string name="essay_back_tomorrow">Back tomorrow: no more grading today</string>
     <string name="essay_back_on">Back on %1$s: no more grading today</string>
     <!-- Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices. -->
-    <string name="essay_depends_on_choice">Depends on your choice of %1$s</string>
+    <string name="essay_depends_on_choice">The questions depend on this choice: %1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
-    <string name="essay_task_depends_on_choice">%1$s depends on your choice of %2$s</string>
-    <string name="essay_choose_on_today">Choose on Today</string>
+    <string name="essay_task_depends_on_choice">%1$s depends on this choice: %2$s</string>
+    <string name="essay_choose_on_today">Choose options</string>
     <string name="essay_graded_by_level">Graded by level</string>
     <string name="essay_estimated_score">Estimated score</string>
     <string name="essay_written_answer">Written answer</string>
@@ -105,9 +105,6 @@
     <string name="essay_no_more_grading">No more grading today</string>
     <string name="essay_more_tomorrow">You\'ll have more tomorrow.</string>
     <string name="essay_left_for_tomorrow">Left for tomorrow</string>
-    <string name="essay_part_minimum">Minimum to pass the written test: %1$s of the points</string>
-    <string name="essay_part_minimum_points">Minimum to pass the written test: %1$s points in total</string>
-    <string name="essay_part_minimum_total">Minimum to pass the written test: %1$s of %2$s points in total</string>
     <string name="essay_content">Content</string>
     <string name="essay_language_errors">Language errors</string>
     <plurals name="essay_errors">
@@ -160,7 +157,7 @@
     <!-- A criterion of a written answer mostly met. -->
     <string name="essay_level_strong">Good</string>
     <!-- A criterion of a written answer half met. -->
-    <string name="essay_level_partial">Partly</string>
+    <string name="essay_level_partial">Partial</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Missing</string>
     <string name="essay_no_points_in_notice">The exam notice doesn\'t say how many points each criterion is worth.</string>
@@ -178,7 +175,8 @@
     <string name="essay_you_wrote">You wrote “%1$s” (%2$s)</string>
     <!-- On a written task the learner skipped, opened again from a link. -->
     <string name="essay_skipped">You skipped this task.</string>
-    <string name="essay_back_to_today">Today</string>
+    <!-- [button] Leaves a finished written task for Today. -->
+    <string name="essay_back_to_today">Done</string>
     <string name="essay_skip_rewrite">Skip</string>
     <string name="essay_rewrite">Rewrite</string>
     <string name="essay_finish_failed">That didn\'t go through. Try again in a moment.</string>

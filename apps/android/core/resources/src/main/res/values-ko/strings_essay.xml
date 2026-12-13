@@ -4,9 +4,9 @@
   "essay_about_lines": "73775730018e0057a9cea3f4c966936594a1583a02ed9df574dc66a1d30cfaf6",
   "essay_about_time": "a3d93b84ed8dc803806d7c9f0ee6084f42be1db3156e167018b16d23e0012c3c",
   "essay_back_on": "e1675ca5d93f0ac6817d91021d6732af7ecdcb566d26748073d062591a84e2c6",
-  "essay_back_to_today": "c15624948e54427efddc43e4ed81f3cce5f42207b07a2b46f7171b3214f85f35",
+  "essay_back_to_today": "49e57b63fa02c5ecbbfb714bd6c759b4f631b2b9fa9b5be4112955d3968839af",
   "essay_back_tomorrow": "8a5eb56ccbdb42b7afb94a09040c69c9c6ce1812800df74eed649d612e0d72c8",
-  "essay_choose_on_today": "14bbbd19e926c9327a827b9ec98705d84c152670d0709ff3a53469b3085f7f72",
+  "essay_choose_on_today": "38178cbba34081b31f617b549b1d28ba7ec9124407a9d1457755a982c1f2bf66",
   "essay_comments": "1b6abfee4a53a7452ec8f19e9fb6db1325014a8de5c612521fbf2058202530b1",
   "essay_conflict_body": "9c8cdd1db860bb0f714435063c07dcc31f5dc466324f1f65d2b178a94565568b",
   "essay_conflict_keep": "4aefb7db902e6852620fbb8875e4778fa5126985672bd16e652103e9c669d036",
@@ -19,7 +19,7 @@
   "essay_criteria_from_notice": "f250563d25b53b4ae9aee53cb538ed123bd4fc9c1460702d7f3a6aad0b902887",
   "essay_criteria_from_notice_practice_key": "f9305d7efc0a07a0685c17e474b4166167a412d0867c17480abd05fd54fc4791",
   "essay_criteria_not_counted": "d869371815b464ee432836e7211057281d5926b793c3cdacf5bc4ab5543c0260",
-  "essay_depends_on_choice": "d40b3be8a7d9e59c06001d3b52939a7700b96f5a276be42f34e8187a480f6e26",
+  "essay_depends_on_choice": "04ed9b2e7cfe1152a1ccb11f30341e2aea2408bc03e70297a9fb9448089329f1",
   "essay_errors": "48ffe2e2d853d9cf907de70bf776b813a5b4b31449dd401a17ac31090a30d573",
   "essay_estimated_score": "dbd0295720e1637acadac323a8e758181adfd7fba568721abc80f2730a7f06d8",
   "essay_exercise_failed": "527c23ac1f006463b65c03f5f858e8ff1bfed991807ae0ffb02ecd2dd9840b12",
@@ -43,7 +43,7 @@
   "essay_left_for_tomorrow": "effc9529d42d7d535ca59ccb694e988b2d1b775dcd365a38f1eaffe835007b3c",
   "essay_level_complete": "620932b460a71cee5f0026c228d839b45f90b1ac1f81f2df0a9c85bf61a59086",
   "essay_level_missing": "6d103aee4737cd2a273cf9db6d925b56898fb0e113a56fe95d4158a658aea16b",
-  "essay_level_partial": "ec2284c183abf1fdcec7ba20100d8d5798ab4256878beb6260cb5421e4aa8a0f",
+  "essay_level_partial": "3dfc40bd743e14fb64952643be03ea1bfc4d3f00482fe253666294fcffd4d619",
   "essay_level_strong": "37df72344e024bc9e9657f8c0f7b12343abc8893c82dfd8bfbc5684c781634af",
   "essay_limit_text": "c099d673a550eade8aefd76e5be3da6f9555151852e3faafb3389190e946ce67",
   "essay_limit_text_any": "9b5a51fb4dcf8dc2540ac4b120c8296dd3aff41a067b780327b30925310a24dc",
@@ -64,9 +64,6 @@
   "essay_not_saved": "70d7d956bf4a840c6374d189d9db9a17f6c2fbefe33e171052b1e7c936919d92",
   "essay_nothing_left": "775128f70398f724f4c7416a4bca8615a569c94abe7049d53291bd96c375cc10",
   "essay_nothing_lost": "a9db8f9f176fd9a93fc18eb46a871f09684b71e1a23a082e02d4924d5a20d456",
-  "essay_part_minimum": "8fe510a8d584aa66023896110e048e4a2dc21938dc8039e021d8cb87c531b25b",
-  "essay_part_minimum_points": "bfff3ab5848a5cb2eb8c6a8347f4a7af68eceeaade803f09fa1a90ef9924dc48",
-  "essay_part_minimum_total": "92557ee09a736e0da35a84cc912271255ede51dea8d174cd3beda6e1aa31246f",
   "essay_past_limit": "b91225329a0610a4ab414cbab9209f4ba22e6801f63d22ccc02fc46cbddfd8a8",
   "essay_past_line": "50171b3fa4d68271d0e83ad2d8d8fcb8d9255459a53e794621efc930042a6267",
   "essay_points": "1ff1cf211bb78504d3d5c18fe7044201291d9c802b305a535d953c944b7e8baf",
@@ -91,7 +88,7 @@
   "essay_start_about_time": "80e844b90b352ada91c59c680f10c1849a202e8388b1d04696148b0eb10518fc",
   "essay_still_to_work_on": "56abd496f4267b062d4df382acbb2da4d3f2fc26417ec877e5123e9f14751f1f",
   "essay_support_text": "d3e32fff347ef76936a425459ed85a3439c5c299fce9ea08c5d803eda5d9c855",
-  "essay_task_depends_on_choice": "95acd2f6d800cca242ac0f42a5f67553a6a01d413f4376f61e03f6600572c1ce",
+  "essay_task_depends_on_choice": "17c5e3c91cdda1609ca170c858c794207c5a9f17fb4dfa1ea077428f672ab017",
   "essay_the_question": "112885bb08653146a4319dd23be2ff8c723ba322cc8344d8539eaea3b0fc9b7b",
   "essay_try_again": "d24d9b490de2db58c84f6f6b9da4396051b98fc24347585e8ed4a24bc3621d42",
   "essay_unsaved_body": "5c5a8557c66ae1f46afad7932a925bdd4efafd1dec47cb24df634e60f4c92c60",
@@ -141,10 +138,10 @@
     <string name="essay_back_tomorrow">내일 다시: 오늘은 더 이상 채점할 수 없어요</string>
     <string name="essay_back_on">%1$s에 다시: 오늘은 더 이상 채점할 수 없어요</string>
     <!-- Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices. -->
-    <string name="essay_depends_on_choice">선택한 %1$s에 따라 달라져요</string>
+    <string name="essay_depends_on_choice">문제는 이 선택에 따라 달라져요: %1$s</string>
     <!-- Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices. -->
-    <string name="essay_task_depends_on_choice">%1$s은(는) 선택한 %2$s에 따라 달라져요</string>
-    <string name="essay_choose_on_today">오늘에서 선택하기</string>
+    <string name="essay_task_depends_on_choice">이 선택에 따라 %1$s의 내용이 달라져요: %2$s</string>
+    <string name="essay_choose_on_today">선택지 고르기</string>
     <string name="essay_graded_by_level">수준별 채점</string>
     <string name="essay_estimated_score">예상 점수</string>
     <string name="essay_written_answer">서술형 답변</string>
@@ -223,9 +220,6 @@
     <string name="essay_no_more_grading">오늘은 더 이상 채점할 수 없어요</string>
     <string name="essay_more_tomorrow">내일 다시 이용할 수 있어요.</string>
     <string name="essay_left_for_tomorrow">내일 할 일</string>
-    <string name="essay_part_minimum">서술형 시험 합격에 필요한 최소 점수: 총점의 %1$s</string>
-    <string name="essay_part_minimum_points">서술형 시험 합격에 필요한 총점: %1$s점</string>
-    <string name="essay_part_minimum_total">서술형 시험 합격에 필요한 점수: 총 %2$s점 중 %1$s점</string>
     <string name="essay_content">내용</string>
     <string name="essay_language_errors">언어 오류</string>
     <plurals name="essay_errors">
@@ -274,7 +268,7 @@
     <!-- A criterion of a written answer mostly met. -->
     <string name="essay_level_strong">양호</string>
     <!-- A criterion of a written answer half met. -->
-    <string name="essay_level_partial">일부 충족</string>
+    <string name="essay_level_partial">부분 충족</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">미충족</string>
     <string name="essay_no_points_in_notice">시험 공고에 각 기준의 배점이 나와 있지 않아요.</string>
@@ -292,7 +286,8 @@
     <string name="essay_you_wrote">작성한 내용: “%1$s” (%2$s)</string>
     <!-- On a written task the learner skipped, opened again from a link. -->
     <string name="essay_skipped">이 과제를 건너뛰었어요.</string>
-    <string name="essay_back_to_today">오늘</string>
+    <!-- [button] Leaves a finished written task for Today. -->
+    <string name="essay_back_to_today">완료</string>
     <string name="essay_skip_rewrite">건너뛰기</string>
     <string name="essay_rewrite">고쳐 쓰기</string>
     <string name="essay_finish_failed">처리하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>

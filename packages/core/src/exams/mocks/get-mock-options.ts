@@ -6,6 +6,7 @@ import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
+import { subjectLabels } from "../_utils/subject-labels";
 import { getExamAreaColor } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { getAnytimeMockAccess } from "./_utils/anytime-mock-access";
@@ -20,6 +21,7 @@ import { readMockSupplyRequest } from "./_utils/mock-supply-request";
 import { getBankTypedParts } from "./_utils/mock-typed-parts";
 import { type MockOptionsView, mockConditionsSchema } from "./mock-contract";
 import { nameOptionAreas } from "./mock-options";
+import { nameMockShape } from "./mock-result-names";
 
 export type MockOptionsResult =
   | { status: "ready"; view: MockOptionsView }
@@ -83,7 +85,12 @@ export async function getMockOptions({
     structure: setup.blueprint ? readLearnerExamContent(setup.blueprint).structure : null,
   });
 
-  const options = nameOptionAreas(setup);
+  const nameOf = subjectLabels({
+    areas: setup.goalAreas,
+    subjects: setup.structure?.subjects ?? [],
+  });
+
+  const options = nameOptionAreas({ nameOf, options: setup.options });
   const areas = new Set(options.flatMap((entry) => entry.areas));
 
   return {
@@ -94,7 +101,7 @@ export async function getMockOptions({
       examDocument: getExamDocument(goal),
       examName: setup.examName,
       goalId: goal.id,
-      lastMock,
+      lastMock: lastMock && { ...lastMock, shape: nameMockShape(lastMock.shape, nameOf) },
       options,
       requested:
         option && shape && requestedPlan

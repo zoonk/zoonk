@@ -12,7 +12,7 @@
   "mock_cell_unsure": "519cc892e500fd82654cbe44eacaf0d28c811639e34f367ee4571d51fb55b6f3",
   "mock_continue": "8070e48e065069e0eea5e6091113ae8af12721bd7b3de437712a0c01fb68c95c",
   "mock_continue_section": "f4c54908fdc13388c7c72283863cdbbcc07d605292dda053a726bb0e1553a721",
-  "mock_every_answered": "e1e118db165191d00883314a79ffda807dc90b8d8a260afbe54d625c3be2b254",
+  "mock_every_answered": "14dcdb2cf0a03d045d2b146743ee4e110279983c0b24f3eec6e157d1a27c298a",
   "mock_expired_detail": "f375b0d65761a801a23d90717b1c73ed5e40e3a87dbf34c81432588f2c4747aa",
   "mock_expired_title": "d48c5403e49f7e90586679c83af168cf899f4ba8bba91350b92eae6f4b6c78c0",
   "mock_hand_in": "da6099b9171ccf94a927aa63a020b8f9e2906a1d8a6f1d57ffab1bbc82672932",
@@ -105,9 +105,7 @@
   "mock_writing_texts": "b33d20e798f4faec3021e3780c5664d44295355e127eb8e4e5ab67cb94cfc5af",
   "mock_writing_time_left": "dcbf5fba5f838de88f65f67f454afc0742bd9101eb4f183834d9958dc58b7d93",
   "mock_written_part": "6496121dab5e7ae4edfbab325cf0a3874a934c61b1ec32ab94b94eb071ab6439",
-  "mock_written_part_area": "1cca1b0572584c071b81d022d16b3f0d29da31a22a25a485686f4fd3b7566579",
   "mock_written_question_blank": "6cf817e8fef86208626032e35dcaf7a228b8e761cb39d4d4986f3399ec8bf231",
-  "mock_written_question_place": "8b091522dc0dddeb1c12d5c7dc931bda29507955796ffadb2d75c9e79979e54f",
   "mock_written_questions_blank": "ca6b2715a8fa9bc7fe76c913db0e46b8a3203f4d5aad3e39321def9425f19777"
 }
 -->
@@ -146,11 +144,7 @@
     <!-- Where the learner is among a section's questions: "12 of 45". -->
     <string name="mock_place">%1$d von %2$d</string>
     <string name="mock_written_part">Schriftlicher Teil</string>
-    <!-- %1$s is the essay's area, such as Portuguese. -->
-    <string name="mock_written_part_area">Schriftlicher Teil · %1$s</string>
     <string name="mock_question_place">Frage %1$d von %2$d</string>
-    <!-- A question's position among the questions in an exam's written test. -->
-    <string name="mock_written_question_place">Frage %1$d von %2$d</string>
     <!-- %3$s is the question's area, such as Mathematics. -->
     <string name="mock_question_place_area">Frage %1$d von %2$d · %3$s</string>
     <!-- A button beside "Next" the learner turns on for a question whose answer they aren't sure of, to check it again before handing in; the result shows how those answers went. -->
@@ -193,7 +187,7 @@
         <item quantity="one">Du bist dir bei %d Antwort unsicher.</item>
         <item quantity="other">Du bist dir bei %d Antworten unsicher.</item>
     </plurals>
-    <string name="mock_every_answered">Alle Fragen sind beantwortet.</string>
+    <string name="mock_every_answered">Alle Fragen beantwortet</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->
     <string name="mock_written_question_blank">Die schriftliche Antwort ist leer.</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->

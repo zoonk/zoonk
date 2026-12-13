@@ -142,7 +142,7 @@ describe("exam screen", () => {
               frequency: "high",
               group: "Day 1",
               level: { solid: 1, studied: 1, total: 2 },
-              name: "Mathematics and its Technologies",
+              name: "Math",
               share: 0.5,
               topics: [
                 { frequency: "high", name: "Percentages" },
@@ -182,11 +182,9 @@ describe("exam screen", () => {
     const result = await getExamView({ goalId: goal.id });
     const exam = result.status === "ready" ? result.exam : null;
 
-    expect(exam?.format).toMatchObject([{ day: 1, minutes: 300, parts: [{ name: "Day 1" }] }]);
+    expect(exam?.format).toMatchObject([{ day: 1, minutes: 300, parts: [{ name: "Math" }] }]);
 
-    expect(exam?.map?.subjects.map((subject) => subject.name)).toStrictEqual([
-      "Mathematics and its Technologies",
-    ]);
+    expect(exam?.map?.subjects.map((subject) => subject.name)).toStrictEqual(["Math"]);
   });
 
   it("is only for exam goals", async () => {

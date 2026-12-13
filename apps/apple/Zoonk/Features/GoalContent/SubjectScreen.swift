@@ -163,7 +163,7 @@ private struct SubjectContent: View {
         Button {
           router.showRoot(of: .today)
         } label: {
-          Text("Choose on Today", tableName: "Plan")
+          Text("Choose options", tableName: "Plan")
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -224,7 +224,7 @@ private struct SubjectContent: View {
     return BarNote(
       WritingLabels.choiceLine(choice.groups, task: choice.task), tone: .status,
       action: .init(
-        label: Text("Choose on Today", tableName: "Plan"),
+        label: Text("Choose options", tableName: "Plan"),
         perform: { router.showRoot(of: .today) }))
   }
 
@@ -250,14 +250,8 @@ private struct SubjectContent: View {
   }
 
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
-    [
-      written.questions.map {
-        String(
-          localized: "\($0) questions", table: "Plan",
-          comment: "[assessment-count] A written part's questions")
-      },
-      written.minutes.map { studyDuration(minutes: $0) },
-    ].compactMap(\.self)
+    (written.tasks ?? []).map(\.label)
+      + [written.minutes.map { studyDuration(minutes: $0) }].compactMap(\.self)
   }
 
   private var origin: String? {

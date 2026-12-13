@@ -227,7 +227,9 @@ function LongStopChips({ stop }: { stop: GoalStop }) {
 
   return (
     <span className="flex flex-wrap gap-1.5 ps-7">
-      {stop.questions && <span className={CHIP_CLASS}>{questionCount(stop.questions)}</span>}
+      {stop.questions && (
+        <span className={CHIP_CLASS}>{questionCount(stop.questions, stop.kind)}</span>
+      )}
       {stop.fullPaper && (
         <span className={CHIP_CLASS}>
           {t({

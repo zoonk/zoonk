@@ -125,8 +125,8 @@ private struct SubjectWrittenTrend: View {
           Text("Your progress", tableName: "Plan", comment: "How written answers move")
         ) {
           Text(
-            "last \(samples.count) answers", tableName: "Plan",
-            comment: "How many answers the written trend shows"
+            "Latest answer", tableName: "Plan",
+            comment: "The numbers beside each trend are for the latest graded answer"
           )
           .typeStyle(.data)
         }
@@ -247,7 +247,7 @@ private struct SubjectWrittenAnswers: View {
     guard let criteria = answer.criteria, answer.range == nil else { return nil }
 
     return String(
-      localized: "\(String(criteria.complete)) of \(String(criteria.total)) criteria complete",
+      localized: "\(String(criteria.complete)) of \(criteria.total) criteria complete",
       table: "Plan",
       comment:
         "A past written answer graded by level: how many of its criteria were fully met, out of all of them."

@@ -52,6 +52,7 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.deductionRange
 import com.zoonk.android.feature.writing.formatPoints
+import com.zoonk.android.feature.writing.minimumLine
 import com.zoonk.android.feature.writing.minimumShare
 import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.ui.components.ButtonSize
@@ -65,7 +66,6 @@ import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -155,7 +155,7 @@ private fun PointsHeader(
     val partMax = part?.max
     val percent = part?.minimum?.unit?.value == "percent"
     val share = part?.let { minimumShare(percent, it.minimum.value, it.max) }
-    val partPoints = if (percent) partMax?.let { share?.times(it) } else part?.minimum?.value
+
     val sameScale = partMax == points.max
     val decimals = points.decimals
 
@@ -163,27 +163,8 @@ private fun PointsHeader(
         ScoreHeading { PointsReadout(points.total.low, points.total.high, points.max, decimals = decimals) }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             RangeMeter(points.total.low, points.total.high, points.max, minimumShare = share.takeIf { sameScale })
-            val locale = currentLocale()
-            val label =
-                when {
-                    !sameScale && partPoints != null -> {
-                        val minimum = formatPoints(partPoints, locale)
-                        if (partMax == null) {
-                            stringResource(R.string.essay_part_minimum_points, minimum)
-                        } else {
-                            stringResource(R.string.essay_part_minimum_total, minimum, formatPoints(partMax, locale))
-                        }
-                    }
-
-                    share != null -> {
-                        stringResource(R.string.essay_part_minimum, formatPercent(share, locale))
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
-            if (label != null) {
+            if (part != null) {
+                val label = factsLine(prompt.part, minimumLine(part.minimum.value, percent, partMax))
                 if (sameScale) {
                     MinimumLegend(label)
                 } else {

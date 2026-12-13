@@ -1,6 +1,15 @@
 import SwiftUI
 
 enum MockLabels {
+  static func writtenPlace(_ prompt: WritingPrompt?, area: String?) -> String {
+    let name = prompt?.part ?? area ?? String(localized: "Written part", table: "Mock")
+    guard let place = prompt?.place, place.total > 1 else { return name }
+    let position = String(
+      localized: "\(String(place.number)) of \(String(place.total))", table: "Mock",
+      comment: "A written test question's place, like '1 of 2'")
+    return [name, position].joinedFacts()
+  }
+
   /// How many of the section's questions are answered, beside the answer sheet's title.
   static func answered(_ count: Int) -> LocalizedStringResource {
     count == 0
@@ -76,10 +85,7 @@ enum MockLabels {
   }
 
   static func size(_ option: MockOption) -> String? {
-    let written = (option.sections ?? []).filter { $0.kind == .written }
-    let counts = written.compactMap(\.questions)
-    let count = option.questions + (counts.count == written.count ? counts.reduce(0, +) : 0)
-    return count > 0 ? questionCount(count) : nil
+    option.questions > 0 ? questionCount(option.questions) : nil
   }
 
   static func optionName(_ option: MockOption, severalDays: Bool, tests: Int = 0) -> String {

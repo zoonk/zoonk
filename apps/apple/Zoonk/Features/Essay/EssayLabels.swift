@@ -144,14 +144,14 @@ enum WritingLabels {
 
     guard let task else {
       return String(
-        localized: "Depends on your choice of \(groups)", table: "Essay",
+        localized: "The questions depend on this choice: \(groups)", table: "Essay",
         comment:
           "Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices."
       )
     }
 
     return String(
-      localized: "\(task) depends on your choice of \(groups)", table: "Essay",
+      localized: "\(task) depends on this choice: \(groups)", table: "Essay",
       comment:
         "Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as \"The 60-line question\"; {groups} names the choices."
     )
@@ -199,7 +199,7 @@ enum WritingLabels {
         localized: "Good", table: "Essay", comment: "A criterion of a written answer mostly met.")
     case .partial:
       String(
-        localized: "Partly", table: "Essay", comment: "A criterion of a written answer half met.")
+        localized: "Partial", table: "Essay", comment: "A criterion of a written answer half met.")
     case .missing:
       String(
         localized: "Missing", table: "Essay", comment: "A criterion of a written answer not met.")

@@ -115,7 +115,10 @@ fun MockRun.sectionPlace(
     index: Int = position,
 ): SectionPlace? {
     val total = view.current?.questionTotal?.toInt()
-    if (question.essay && (total == null || total <= 1 || question.number > total)) return null
+    if (question.essay) {
+        val place = question.writing?.place ?: return null
+        return if (place.total > 1) SectionPlace(place.number.toInt(), place.total.toInt()) else null
+    }
     return SectionPlace(
         number = if (total == null) index + 1 else question.number,
         total = total ?: questions.count { !it.essay },

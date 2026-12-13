@@ -16,7 +16,7 @@ export function useChoiceLine() {
     t({
       description:
         "Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.",
-      message: "Depends on your choice of {groups}",
+      message: "The questions depend on this choice: {groups}",
       values: { groups: format.list(choiceGroups, { type: "conjunction" }) },
     });
 }
@@ -32,7 +32,7 @@ export function useChoiceSentence() {
       ? t({
           description:
             'Under a written test where one question waits for an exam choice the learner hasn\'t made. {task} is the question, such as "The 60-line question"; {groups} names the choices.',
-          message: "{task} depends on your choice of {groups}",
+          message: "{task} depends on this choice: {groups}",
           values: { groups: format.list(choiceGroups, { type: "conjunction" }), task },
         })
       : choiceLine(choiceGroups);
@@ -45,7 +45,7 @@ export function ChooseOnTodayLink() {
 
   return (
     <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.today} size="lg">
-      {t("Choose on Today")}
+      {t("Choose options")}
     </EnterLink>
   );
 }
@@ -72,7 +72,7 @@ export function ChooseOnToday({
         {sentence({ choiceGroups, task })}
       </p>
       <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={routes.today}>
-        {t("Choose on Today")}
+        {t("Choose options")}
       </LearnLink>
     </div>
   );

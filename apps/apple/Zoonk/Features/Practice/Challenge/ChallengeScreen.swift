@@ -445,7 +445,9 @@ struct ChallengeScreen: View {
       facts.append(
         String(
           localized: "\(questions) questions", table: "Practice",
-          locale: .appLanguage, comment: "[assessment-count] How many questions a test asks."))
+          locale: .appLanguage,
+          comment: "[practice-count] The number of practice or challenge questions outside an exam."
+        ))
     }
 
     return facts

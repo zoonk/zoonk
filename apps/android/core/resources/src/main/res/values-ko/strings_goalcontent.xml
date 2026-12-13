@@ -74,8 +74,7 @@
   "goalcontent_topics_studied_spoken": "8c46bd7cf551a6174895f711dcb89b9e453fcb6ccc9d6862e2b8fdd696c2b933",
   "goalcontent_written_answers": "3bb5a5aeea2fbccb801dc106210763c5b5122f854f0b3a1aa7936524fb4a27ae",
   "goalcontent_written_estimated": "1daccf2c69513a900bd300817db4fa9effa6db1dee97ebe009c62f478031bb43",
-  "goalcontent_written_last_answer": "a624737bf6517282fc892f68123b158918c5956bfe0d803fbeb6e8d02347a71f",
-  "goalcontent_written_last_answers": "8bded5b0e67f1f9d261e9db4fae9a7eec3c0280531b9f7bcea029a9abc7c664b",
+  "goalcontent_written_last_answer": "c7b1deb886754160b78776294e4dd8eb612d28f3d03d138560394d637fadcd16",
   "goalcontent_written_levels": "66667443b83385120a180bf142bb4590e171f0cd5fc4fd4f199b86c10bf69b36",
   "goalcontent_written_lines": "dcaf490fc4cf3e44b0e1d07876733e395fc4577d411c3e1297d68f82b19905ea",
   "goalcontent_written_minimum": "f04ad2a9fa07b0669b6eef9b0e37bbf870c63fb73495aa0f656f0cb7f1efc21c",
@@ -83,7 +82,6 @@
   "goalcontent_written_minimum_share": "1eb0b880681e22f463d831ff8f1aba48eb6a620da6a0f35edc34d0630f8ce6e6",
   "goalcontent_written_presentation": "1bb87eadbd70ed8f0f224ace6b00dd86e29c1066c2e43a6869ac9a89e113f936",
   "goalcontent_written_progress": "ae0a2e77ddcf4703ee1f9f1c9cd4247a458bd69b356265aab29cc7782c143b35",
-  "goalcontent_written_questions": "10bc1827aca630acea9b28dd96de46051694f3e79073808338a8849dfbd28517",
   "goalcontent_written_versions": "b645790f7f1da79bbee3609e1c7ea4140104edeaf414d26a9b7fb08d765e6445"
 }
 -->
@@ -230,16 +228,9 @@
     <string name="goalcontent_written_minimum">합격에 필요한 최소 점수: %1$s</string>
     <string name="goalcontent_written_minimum_of">합격에 필요한 최소 점수: %2$s점 중 %1$s점</string>
     <string name="goalcontent_written_levels">답변은 수준별로 채점해요. 아직 이 시험의 예상 점수는 확인할 수 없어요.</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
-    <plurals name="goalcontent_written_questions">
-        <item quantity="other">문제 %d개</item>
-    </plurals>
     <string name="goalcontent_written_minimum_share">합격에 필요한 최소 점수: 총점의 %1$s</string>
     <string name="goalcontent_written_progress">내 진도</string>
-    <string name="goalcontent_written_last_answer">마지막 답변</string>
-    <plurals name="goalcontent_written_last_answers">
-        <item quantity="other">마지막 답변 %d개</item>
-    </plurals>
+    <string name="goalcontent_written_last_answer">최근 답변</string>
     <string name="goalcontent_written_presentation">표현 및 구성</string>
     <string name="goalcontent_written_answers">내 답변</string>
     <plurals name="goalcontent_written_lines">

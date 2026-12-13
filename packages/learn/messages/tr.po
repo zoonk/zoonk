@@ -830,11 +830,13 @@ msgctxt "h5CuXu"
 msgid "I don't know yet"
 msgstr "Henüz bilmiyorum"
 
+#. Source for the number of exam questions in each subject on the official exam.
 #: src/_components/questions-source-text.tsx
 msgctxt "WO4U48"
 msgid "Questions per subject in the {edition}, as counted by <link>{publisher}</link>."
 msgstr "{edition} için branş başına soru sayısı, <link>{publisher}</link> sayımına dayanır."
 
+#. Source for the number of exam questions in each subject on the official exam.
 #: src/_components/questions-source-text.tsx
 msgctxt "ZzIKNp"
 msgid "Questions per subject in the latest exam, as counted by <link>{publisher}</link>."
@@ -1035,12 +1037,9 @@ msgctxt "stepKinds.jpMe3K"
 msgid "Test on every topic"
 msgstr "Her konudan test"
 
-#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
+#. [practice-count] The number of practice or challenge questions outside an exam.
 #: src/_components/stop-copy.ts
-#: src/challenge/challenge-intro-parts.tsx
-#: src/mock/mock-option-labels.ts
-#: src/week/logbook-sections.tsx
-msgctxt "UIUcbm"
+msgctxt "practiceQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {# soru}}"
 
@@ -2599,7 +2598,6 @@ msgid "About this chapter"
 msgstr "Bu ünite hakkında"
 
 #: src/checkpoints/checkpoint-duel-view.tsx
-#: src/mock/mock-hand-in.tsx
 msgctxt "e-k3Hd"
 msgid "Every question is answered."
 msgstr "Tüm sorular cevaplandı."
@@ -3527,7 +3525,6 @@ msgstr "Yarın"
 #: src/today/today-heading.tsx
 #: src/today/today-preparing.tsx
 #: src/today/today-shell.tsx
-#: src/writing/writing-screen.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Bugün"
@@ -3735,6 +3732,7 @@ msgctxt "5WNCuK"
 msgid "Missing an easy question costs more than missing a hard one, so solve the easy ones first."
 msgstr "Kolay bir soruyu yanlış yapmak, zor bir soruyu yanlış yapmaktan daha çok puan kaybettirir. Bu yüzden önce kolay soruları çöz."
 
+#. The exam scoring rule for easy exam questions.
 #: src/exam/exam-scoring-section.tsx
 msgctxt "RrMj75"
 msgid "Easy questions count more"
@@ -3925,6 +3923,7 @@ msgstr "Final puana katkı: {share}"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
+#: src/writing/writing-screen.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Tamam"
@@ -8265,6 +8264,12 @@ msgctxt "MVVQnK"
 msgid "{count, plural, one {You're not sure of # answer.} other {You're not sure of # answers.}}"
 msgstr "{count, plural, one {# cevaptan emin değilsin.} other {# cevaptan emin değilsin.}}"
 
+#. A mock exam hand-in. Every exam item has an answer.
+#: src/mock/mock-hand-in.tsx
+msgctxt "XyH-ay"
+msgid "All questions answered"
+msgstr "Tüm sorular cevaplandı"
+
 #. Before handing in a mock exam with objective and written questions: how many written answers are blank.
 #: src/mock/mock-hand-in.tsx
 msgctxt "KIPpp4"
@@ -8313,6 +8318,18 @@ msgstr "Soru {number} / {total} · {area}"
 msgctxt "IbIchk"
 msgid "Question {number} of {total}"
 msgstr "Soru {number} / {total}"
+
+#: src/mock/mock-labels.tsx
+#: src/mock/mock-option-labels.ts
+msgctxt "kyHVVK"
+msgid "Written part"
+msgstr "Yazılı bölüm"
+
+#: src/mock/mock-labels.tsx
+#: src/mock/mock-runner-view.tsx
+msgctxt "sK0sq-"
+msgid "{number} of {total}"
+msgstr "{number} / {total}"
 
 #: src/mock/mock-moves.tsx
 msgctxt "ny5qRG"
@@ -8448,14 +8465,6 @@ msgid "{count, plural, one {# question was a repeat.} other {# questions were re
 msgstr "{count, plural, other {# soru daha önce de sorulmuştu.}}"
 
 #: src/mock/mock-option-labels.ts
-#: src/mock/mock-question.tsx
-#: src/mock/mock-runner-view.tsx
-#: src/mock/use-question-cell-label.ts
-msgctxt "kyHVVK"
-msgid "Written part"
-msgstr "Yazılı bölüm"
-
-#: src/mock/mock-option-labels.ts
 msgctxt "EZ8FbD"
 msgid "{count, plural, =2 {Both tests} other {All # tests}}"
 msgstr "{count, plural, =2 {İki test de} other {Tüm # test}}"
@@ -8491,11 +8500,6 @@ msgstr "Başlatmak için bu sayfaya tekrar gel."
 msgctxt "89t5lc"
 msgid "About {time} left"
 msgstr "Yaklaşık {time} kaldı"
-
-#: src/mock/mock-question.tsx
-msgctxt "VqcJmC"
-msgid "Written part · {area}"
-msgstr "Yazılı bölüm · {area}"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/mock/mock-result-actions.tsx
@@ -8580,11 +8584,6 @@ msgstr "Değerlendir"
 msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Boş bıraktın."
-
-#: src/mock/mock-result-essays.tsx
-msgctxt "Ba_giP"
-msgid "Written part · {number} of {total}"
-msgstr "Yazılı bölüm · {number} / {total}"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
@@ -8856,15 +8855,11 @@ msgctxt "mockReviewWrong"
 msgid "Wrong"
 msgstr "Yanlış"
 
+#. Progress through one section of a mock exam. These are exam questions.
 #: src/mock/mock-runner-view.tsx
 msgctxt "rD-WPb"
 msgid "Questions answered in this section"
 msgstr "Bu oturumda cevaplanan sorular"
-
-#: src/mock/mock-runner-view.tsx
-msgctxt "sK0sq-"
-msgid "{number} of {total}"
-msgstr "{number} / {total}"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "d9n-z1"
@@ -12792,16 +12787,10 @@ msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
 msgstr "{total, plural, one {# konudan {done, number} tanesi çalışıldı} other {# konudan {done, number} tanesi çalışıldı}}"
 
-#. [assessment-count] The number of questions in an exam's written test.
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "writtenTestQuestionCount"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, other {# soru}}"
-
 #: src/syllabus/subject-written-score.tsx
-msgctxt "Ycseyb"
-msgid "{count, plural, one {last answer} other {last # answers}}"
-msgstr "{count, plural, one {son cevap} other {son # cevap}}"
+msgctxt "mRY4x0"
+msgid "Latest answer"
+msgstr "Son cevap"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
@@ -12848,9 +12837,9 @@ msgstr "{lines} satırın yaklaşık {used} kadarı"
 
 #. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
-msgctxt "SPW5wO"
-msgid "{complete} of {total} criteria complete"
-msgstr "{complete} / {total} ölçüt tamamlandı"
+msgctxt "U2EXlG"
+msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
+msgstr "{total, plural, one {{complete} / # ölçüt tamamlandı} other {{complete} / # ölçüt tamamlandı}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
@@ -13260,20 +13249,20 @@ msgstr "<big>{score}</big> / {max}"
 
 #. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
 #: src/writing/writing-choice.tsx
-msgctxt "JsmQZC"
-msgid "Depends on your choice of {groups}"
-msgstr "Seçim yapmana bağlı: {groups}"
+msgctxt "NESD7K"
+msgid "The questions depend on this choice: {groups}"
+msgstr "Sorular bu seçime bağlı: {groups}"
 
 #. Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices.
 #: src/writing/writing-choice.tsx
-msgctxt "dwIEAG"
-msgid "{task} depends on your choice of {groups}"
-msgstr "{task}, {groups} arasından yapacağın seçime bağlı"
+msgctxt "roeX78"
+msgid "{task} depends on this choice: {groups}"
+msgstr "{task} bu seçime bağlı: {groups}"
 
 #: src/writing/writing-choice.tsx
-msgctxt "C3wT9_"
-msgid "Choose on Today"
-msgstr "Bugün seç"
+msgctxt "pf59DS"
+msgid "Choose options"
+msgstr "Seçenekleri seç"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
@@ -13432,8 +13421,8 @@ msgstr "İyi"
 
 #. A criterion of a written answer half met.
 #: src/writing/writing-labels.ts
-msgctxt "B0ZRIZ"
-msgid "Partly"
+msgctxt "9O-VX8"
+msgid "Partial"
 msgstr "Kısmen"
 
 #. A criterion of a written answer not met.
@@ -13466,21 +13455,6 @@ msgstr "Tüm ölçütler tamamlandı."
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "Örneğin: {example}"
-
-#: src/writing/writing-points-header.tsx
-msgctxt "0ZJgEc"
-msgid "Minimum to pass the written test: {minimum} points in total"
-msgstr "Yazılı sınavı geçmek için gereken minimum toplam puan: {minimum} puan"
-
-#: src/writing/writing-points-header.tsx
-msgctxt "2Elj6c"
-msgid "Minimum to pass the written test: {minimum} of {max} points in total"
-msgstr "Yazılı sınavı geçmek için toplam {max} puan üzerinden en az {minimum} puan alman gerekir"
-
-#: src/writing/writing-points-header.tsx
-msgctxt "frKEhM"
-msgid "Minimum to pass the written test: {share} of the points"
-msgstr "Yazılı sınavı geçmek için gereken en düşük puan oranı: {share}"
 
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"

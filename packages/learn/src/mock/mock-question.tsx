@@ -17,7 +17,6 @@ import { isMultiPick } from "../questions/pick-rule";
 import { WritingLineCount } from "../writing/writing-editor";
 import { WritingQuestionBody } from "../writing/writing-question";
 import { useMockScreen } from "./mock-context";
-import { isNumberedMockQuestion, useMockQuestionLabel } from "./mock-labels";
 import { MockOptions, MockPicks, useLocked } from "./mock-options";
 
 const MAX_TYPED_ANSWER = 500;
@@ -105,27 +104,6 @@ function EssayAnswer({ question }: { question: MockQuestion }) {
       )}
     </section>
   );
-}
-
-export function useQuestionPlace({
-  question,
-  total,
-}: {
-  question: MockQuestion;
-  total: number;
-}): string {
-  const t = useExtracted();
-  const label = useMockQuestionLabel();
-
-  if (question.format === "essay") {
-    if (isNumberedMockQuestion({ question, total })) {
-      return label({ number: question.number, total });
-    }
-
-    return question.area ? t("Written part · {area}", { area: question.area }) : t("Written part");
-  }
-
-  return label({ area: question.area, number: question.number, total });
 }
 
 function MockAnswerInput({ question }: { question: MockQuestion }) {

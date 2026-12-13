@@ -248,10 +248,11 @@ describe("written preparation for the saved CGU notice", () => {
       expect(
         objective?.areas.filter((area) =>
           SAVED.subjects.some(
-            ({ name, choiceGroup }) => name === area && choiceGroup === CHOICE.group,
+            ({ name, shortName, choiceGroup }) =>
+              (name === area || shortName === area) && choiceGroup === CHOICE.group,
           ),
         ),
-      ).toStrictEqual(choice ? [SYSTEMS] : []);
+      ).toStrictEqual(choice ? ["Desenvolvimento de Sistemas"] : []);
 
       const availability = choice ? {} : { availability: NEEDS_CHOICE };
 

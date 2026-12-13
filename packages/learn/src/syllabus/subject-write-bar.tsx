@@ -10,25 +10,15 @@ import { useFormatDuration } from "../_utils/time-format";
 import { ChooseOnToday, ChooseOnTodayLink, useChoiceSentence } from "../writing/writing-choice";
 import { useWritingTaskName } from "../writing/writing-header";
 import { useGradingReturnsLine } from "../writing/writing-labels";
+import { writtenTaskFacts } from "../writing/written-task-facts";
 import { type WrittenSubject } from "./subject-written-score";
 
 export function useWrittenFacts({
   minutes,
-  questions,
-}: Pick<WrittenSubject, "minutes" | "questions">): string[] {
-  const t = useExtracted();
+  tasks,
+}: Pick<WrittenSubject, "minutes" | "tasks">): string[] {
   const formatDuration = useFormatDuration();
-
-  return [
-    questions &&
-      t({
-        description: "[assessment-count] The number of questions in an exam's written test.",
-        id: "writtenTestQuestionCount",
-        message: "{count, plural, one {# question} other {# questions}}",
-        values: { count: questions },
-      }),
-    minutes && formatDuration(minutes),
-  ].filter((fact) => typeof fact === "string");
+  return [...writtenTaskFacts(tasks), ...(minutes ? [formatDuration(minutes)] : [])];
 }
 
 type WriteAction = NonNullable<WrittenSubject["writeActions"]>[number];

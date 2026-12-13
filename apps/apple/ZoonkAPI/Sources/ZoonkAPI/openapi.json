@@ -29043,6 +29043,34 @@
               "answer"
             ]
           },
+          "part": {
+            "description": "The written test this task belongs to, when known",
+            "nullable": true,
+            "type": "string",
+            "minLength": 1
+          },
+          "place": {
+            "description": "The task’s position within the written test in this mock",
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "number",
+              "total"
+            ]
+          },
           "charactersPerLine": {
             "type": "integer",
             "minimum": 0,
@@ -50304,6 +50332,13 @@
                   "exclusiveMinimum": true,
                   "maximum": 1
                 },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WrittenTaskFact"
+                  },
+                  "description": "The tasks listed for this written test, excluding provisional practice prompts."
+                },
                 "trend": {
                   "type": "array",
                   "items": {
@@ -50399,6 +50434,24 @@
           "finalWeeksFrom",
           "lessonsBetween",
           "parts"
+        ]
+      },
+      "WrittenTaskFact": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "description"
         ]
       },
       "GoalNextPreparation": {
@@ -55549,6 +55602,13 @@
                 "session": {
                   "nullable": true,
                   "type": "string"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WrittenTaskFact"
+                  },
+                  "description": "The tasks listed for this written test, excluding provisional practice prompts."
                 }
               },
               "required": [
@@ -60339,6 +60399,34 @@
               "drill",
               "answer",
               "__unknown_api_value__"
+            ]
+          },
+          "part": {
+            "description": "The written test this task belongs to, when known",
+            "nullable": true,
+            "type": "string",
+            "minLength": 1
+          },
+          "place": {
+            "description": "The task’s position within the written test in this mock",
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "number",
+              "total"
             ]
           },
           "charactersPerLine": {

@@ -158,18 +158,9 @@
     <string name="goalcontent_written_minimum">Minimum to pass: %1$s</string>
     <string name="goalcontent_written_minimum_of">Minimum to pass: %1$s of %2$s</string>
     <string name="goalcontent_written_levels">Your answers are graded by level. A points estimate isn\'t available for this test yet.</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
-    <plurals name="goalcontent_written_questions">
-        <item quantity="one">%d question</item>
-        <item quantity="other">%d questions</item>
-    </plurals>
     <string name="goalcontent_written_minimum_share">Minimum to pass: %1$s of the points</string>
     <string name="goalcontent_written_progress">Your progress</string>
-    <string name="goalcontent_written_last_answer">last answer</string>
-    <plurals name="goalcontent_written_last_answers">
-        <item quantity="one">last %d answer</item>
-        <item quantity="other">last %d answers</item>
-    </plurals>
+    <string name="goalcontent_written_last_answer">Latest answer</string>
     <string name="goalcontent_written_presentation">Presentation and structure</string>
     <string name="goalcontent_written_answers">Your answers</string>
     <plurals name="goalcontent_written_lines">

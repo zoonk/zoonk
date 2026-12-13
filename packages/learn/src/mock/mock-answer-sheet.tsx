@@ -13,7 +13,7 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PenLineIcon, PencilRulerIcon } from "lucide-react";
+import { PencilRulerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { SheetHeader } from "../_components/sheet-header";
@@ -23,7 +23,7 @@ import { type TaskFrameAside } from "../shell/task-frame";
 import { countsTowardMockProgress } from "./mock-answer-progress";
 import { SectionClock } from "./mock-clock";
 import { useMockScreen } from "./mock-context";
-import { UnsureMark, isNumberedMockQuestion } from "./mock-labels";
+import { UnsureMark, WrittenMark } from "./mock-labels";
 import { MovesNote } from "./mock-moves";
 import { useSectionCounts } from "./mock-section-counts";
 import { SheetSections } from "./mock-sheet-sections";
@@ -75,13 +75,8 @@ function QuestionCell({
   const draft = runner.drafts[question.itemId];
   const isCurrent = index === runner.position;
 
-  const numbered = isNumberedMockQuestion({
-    question,
-    total: runner.view.current?.questionTotal ?? 0,
-  });
-
   const unsure = Boolean(draft?.flagged);
-  const label = useQuestionCellLabel({ numbered, question, unsure });
+  const label = useQuestionCellLabel({ question, unsure });
 
   const isAnswered = countsTowardMockProgress(runner, question.itemId);
 
@@ -99,7 +94,11 @@ function QuestionCell({
       onClick={() => onPick(index)}
       type="button"
     >
-      {numbered ? question.number : <PenLineIcon aria-hidden="true" className="size-4" />}
+      {question.format === "essay" ? (
+        <WrittenMark place={question.writing?.place} />
+      ) : (
+        question.number
+      )}
       {unsure && <UnsureMark className="text-warning absolute inset-e-1.5 top-0" />}
     </button>
   );

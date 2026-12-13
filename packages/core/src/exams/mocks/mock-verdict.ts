@@ -72,9 +72,11 @@ function findPartAndWhole({
  * with no right answer, or no miss, names neither, since estimates still rank subjects there.
  */
 export function getMockVerdict({
+  nameOf = (name) => name,
   result,
   subjects,
 }: {
+  nameOf?: (name: string) => string;
   result: Pick<MockResult, "areas">;
   subjects: readonly Subject[];
 }): MockVerdict {
@@ -106,5 +108,8 @@ export function getMockVerdict({
     return NO_VERDICT;
   }
 
-  return { strongest: strongest?.name ?? null, weakest: weakest?.name ?? null };
+  return {
+    strongest: strongest ? nameOf(strongest.name) : null,
+    weakest: weakest ? nameOf(weakest.name) : null,
+  };
 }

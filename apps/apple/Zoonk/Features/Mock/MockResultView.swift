@@ -161,10 +161,10 @@ struct MockResultView: View {
         })
     }
 
-    for (index, essay) in view.essays.enumerated() {
+    for essay in view.essays {
       steps.append(
         ResultStep(id: "essay-\(essay.itemId)") {
-          MockEssaySections(run: run, essay: essay, number: index + 1, total: view.essays.count)
+          MockEssaySections(run: run, essay: essay)
         })
     }
 
@@ -276,9 +276,9 @@ struct MockResultView: View {
   /// Each part's result.
   @ViewBuilder
   private var partSections: some View {
-    ForEach(Array(view.essays.enumerated()), id: \.element.id) { index, essay in
+    ForEach(view.essays) { essay in
       MockEssaySections(
-        run: run, essay: essay, number: index + 1, total: view.essays.count)
+        run: run, essay: essay)
     }
 
     if let speaking = view.speaking {
@@ -1066,8 +1066,6 @@ private struct MockEssaySections: View {
 
   let run: MockRun
   let essay: MockEssay
-  let number: Int
-  let total: Int
 
   var body: some View {
     Section {
@@ -1082,14 +1080,7 @@ private struct MockEssaySections: View {
         status
       }
     } header: {
-      if total > 1 {
-        SectionTitle(
-          Text(
-            "Written part\u{00A0}· \(number) of \(total)", tableName: "Mock",
-            comment: "Essay of essays"))
-      } else {
-        SectionTitle(Text("Written part", tableName: "Mock", comment: "A full mock's essay part"))
-      }
+      SectionTitle(Text(verbatim: MockLabels.writtenPlace(essay.writing, area: essay.area)))
     }
 
     if let grade = essay.grade {

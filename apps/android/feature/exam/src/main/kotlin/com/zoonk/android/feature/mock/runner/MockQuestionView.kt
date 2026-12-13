@@ -326,10 +326,13 @@ internal fun QuestionCell(
     // A written test's questions are numbered, so two of them don't look the same.
     val writtenNumber = run.sectionPlace(question, index)?.takeIf { question.essay }?.number
     val number =
-        when {
-            writtenNumber != null -> stringResource(R.string.mock_question_number, writtenNumber)
-            question.essay -> stringResource(R.string.mock_written_part)
-            else -> stringResource(R.string.mock_question_number, question.number)
+        if (question.essay) {
+            writtenPlace(
+                question.writing,
+                question.question.area,
+            )
+        } else {
+            stringResource(R.string.mock_question_number, question.number)
         }
     val name = if (unsure) stringResource(R.string.mock_cell_unsure, number) else number
     val states = if (answered) stringResource(R.string.mock_cell_answered) else ""

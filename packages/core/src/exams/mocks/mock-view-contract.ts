@@ -9,6 +9,7 @@ import {
   type WritingPrompt,
   writingNeedsChoiceSchema,
   type writtenAnswerSchema,
+  writtenTasksSchema,
 } from "../essays/writing-contract";
 import { type ExamAreaColorKey } from "../exam-area-colors";
 import { type MockAnswer } from "./mock-answer-contract";
@@ -151,5 +152,6 @@ export const mockOptionSectionsSchema = z.array(
     name: z.string(),
     questions: z.int().nonnegative().nullable(),
     session: z.string().nullable(),
+    tasks: writtenTasksSchema.optional(),
   }),
 );

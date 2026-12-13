@@ -516,8 +516,17 @@ describe("written mock sittings", () => {
       current: {
         questionTotal: 2,
         questions: [
-          { itemId: short.id, number: 1, writing: { taskKey: "short" } },
-          { itemId: long?.id, number: 2, writing: { taskKey: "long" } },
+          {
+            area: "Written test",
+            itemId: short.id,
+            number: 1,
+            writing: { part: "Written test", place: { number: 1, total: 2 }, taskKey: "short" },
+          },
+          {
+            itemId: long?.id,
+            number: 2,
+            writing: { part: "Written test", place: { number: 2, total: 2 }, taskKey: "long" },
+          },
         ],
       },
       minutes: 210,
@@ -594,7 +603,11 @@ describe("written mock sittings", () => {
           },
           status: "graded",
           unsure: true,
-          writing: { partMinimum: PART_MINIMUM },
+          writing: {
+            part: "Written test",
+            partMinimum: PART_MINIMUM,
+            place: { number: 1, total: 2 },
+          },
         },
         { grade: null, status: "blank" },
       ],

@@ -19,6 +19,7 @@ import {
 } from "../_components/list-group";
 import { PageSectionTitle } from "../_components/page";
 import { StepDetail, StepHeader, StepRow, StepRows, StepTitle } from "../_components/step-card";
+import { useQuestionCount } from "../_components/stop-copy";
 import {
   WEEK_DAY_CLASS,
   WEEK_ROW_CLASS,
@@ -116,6 +117,7 @@ function Gain({ children }: { children: string }) {
 }
 
 export function WeekReadouts() {
+  const questionCount = useQuestionCount();
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const { recap } = useLogbook();
@@ -137,14 +139,7 @@ export function WeekReadouts() {
         )}
       </p>
       <p className="flex flex-col gap-1">
-        <BigQuantity className="text-4xl">
-          {t({
-            description:
-              "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
-            message: "{count, plural, one {# question} other {# questions}}",
-            values: { count: recap.week.questions },
-          })}
-        </BigQuantity>
+        <BigQuantity className="text-4xl">{questionCount(recap.week.questions)}</BigQuantity>
         {minutes <= 0 && questions > 0 && (
           <Gain>
             {t({

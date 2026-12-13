@@ -66,67 +66,67 @@
         }
       }
     },
-    "%@ depends on your choice of %@" : {
+    "%@ depends on this choice: %@" : {
       "comment" : "Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as \"The 60-line question\"; {groups} names the choices.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ hängt von deiner Wahl bei %2$@ ab"
+            "value" : "Für %1$@ ist diese Auswahl erforderlich: %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ depends on your choice of %2$@"
+            "value" : "%1$@ depends on this choice: %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ depende de la opción que elijas entre %2$@"
+            "value" : "%1$@ depende de esta elección: %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ dépend de ton choix parmi %2$@"
+            "value" : "%1$@ dépend de ce choix : %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ dipende dalla scelta di %2$@"
+            "value" : "%1$@ dipende da questa scelta: %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@は%2$@の選択によって変わります"
+            "value" : "%1$@はこの選択によって変わります：%2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@은(는) 선택한 %2$@에 따라 달라져요"
+            "value" : "이 선택에 따라 %1$@의 내용이 달라져요: %2$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ zależy od wybranego %2$@"
+            "value" : "%1$@ zależy od tego wyboru: %2$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ depende da sua escolha de %2$@"
+            "value" : "%1$@ depende desta escolha: %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ arasından yapacağın seçime bağlı"
+            "value" : "%1$@ bu seçime bağlı: %2$@"
           }
         }
       }
@@ -2117,61 +2117,61 @@
         }
       }
     },
-    "Depends on your choice of %@" : {
-      "comment" : "Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.",
+    "Done" : {
+      "comment" : "[button] Leaves a finished written task for Today",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hängt von deiner Wahl bei %@ ab"
+            "value" : "Fertig"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depende de la opción que elijas entre %@"
+            "value" : "Listo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dépend de ton choix parmi %@"
+            "value" : "Terminé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dipende dalla scelta di %@"
+            "value" : "Fine"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の選択によって異なります"
+            "value" : "完了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택한 %@에 따라 달라져요"
+            "value" : "완료"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zależy od wybranego %@"
+            "value" : "Gotowe"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depende da sua escolha de %@"
+            "value" : "Concluir"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçim yapmana bağlı: %@"
+            "value" : "Tamam"
           }
         }
       }
@@ -3572,186 +3572,6 @@
         }
       }
     },
-    "Minimum to pass the written test: %@ of %@ points in total" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Bestehen der schriftlichen Prüfung sind insgesamt mindestens %1$@ von %2$@ Punkten nötig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Minimum to pass the written test: %1$@ of %2$@ points in total"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntaje mínimo para aprobar la prueba escrita: %1$@ de %2$@ puntos en total"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum pour réussir l’épreuve écrite : %1$@ points sur %2$@ au total"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punteggio minimo totale per superare la prova scritta: %1$@ su %2$@ punti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "筆記試験の合格に必要な最低点：合計%2$@点中%1$@点"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 시험 합격에 필요한 점수: 총 %2$@점 중 %1$@점"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum punktów potrzebne do zdania egzaminu pisemnego: łącznie %1$@ z %2$@ pkt"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mínimo para passar na prova discursiva: %1$@ de %2$@ pontos no total"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılı sınavı geçmek için toplam %2$@ puan üzerinden en az %1$@ puan alman gerekir"
-          }
-        }
-      }
-    },
-    "Minimum to pass the written test: %@ of the points" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Bestehen der schriftlichen Prüfung brauchst du mindestens %@ der Punkte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntaje mínimo para aprobar la prueba escrita: %@ de los puntos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum requis pour réussir l’épreuve écrite : %@ des points"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per superare la prova scritta servono almeno %@ dei punti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "筆記試験の合格に必要な点数：全体の%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 시험 합격에 필요한 최소 점수: 총점의 %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum do zdania części pisemnej: %@ punktów"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mínimo para passar na prova discursiva: %@ dos pontos"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılı sınavı geçmek için gereken en düşük puan oranı: %@"
-          }
-        }
-      }
-    },
-    "Minimum to pass the written test: %@ points in total" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mindestpunktzahl zum Bestehen der schriftlichen Prüfung: insgesamt %@ Punkte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntaje mínimo para aprobar la prueba escrita: %@ puntos en total"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum pour réussir l’épreuve écrite : %@ points au total"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimo per superare la prova scritta: %@ punti in totale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "筆記試験に合格するための最低点：合計%@点"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 시험 합격에 필요한 총점: %@점"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum do zaliczenia testu pisemnego: %@ pkt łącznie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pontuação mínima para passar na prova discursiva: %@ pontos no total"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılı sınavı geçmek için gereken minimum toplam puan: %@ puan"
-          }
-        }
-      }
-    },
     "Missing" : {
       "comment" : "A criterion of a written answer not met.",
       "localizations" : {
@@ -4162,7 +3982,7 @@
         }
       }
     },
-    "Partly" : {
+    "Partial" : {
       "comment" : "A criterion of a written answer half met.",
       "localizations" : {
         "de" : {
@@ -4180,7 +4000,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partiellement respecté"
+            "value" : "Partiel"
           }
         },
         "it" : {
@@ -4198,7 +4018,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일부 충족"
+            "value" : "부분 충족"
           }
         },
         "pl" : {
@@ -5627,6 +5447,65 @@
         }
       }
     },
+    "The questions depend on this choice: %@" : {
+      "comment" : "Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fragen hängen von dieser Auswahl ab: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las preguntas dependen de esta elección: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les questions dépendent de ce choix : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le domande dipendono da questa scelta: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題はこの選択によって変わります：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제는 이 선택에 따라 달라져요: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pytania zależą od tego wyboru: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As questões dependem desta escolha: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorular bu seçime bağlı: %@"
+          }
+        }
+      }
+    },
     "This answer changed on another device" : {
       "localizations" : {
         "de" : {
@@ -5855,65 +5734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu soru artık sınavında yok"
-          }
-        }
-      }
-    },
-    "Today" : {
-      "comment" : "Leaves a finished written task for Today",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aujourd’hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oggi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dziś"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoje"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün"
           }
         }
       }

@@ -11,7 +11,6 @@ import { getSubjectProgress } from "./subject-progress";
 import { chapterKeyOf, getItemAreas, listSubjectChapters, withoutKey } from "./syllabus-chapters";
 import { type SyllabusInput, type SyllabusItem, hasSyllabusNotice } from "./syllabus-input";
 import {
-  countQuestions,
   draftSubjects,
   findWrittenPart,
   getShortName,
@@ -233,7 +232,7 @@ export function buildSyllabus(
       name: draft.name,
       notPlannedReason,
       qualifyingParts: draft.qualifyingParts,
-      questions: countQuestions({ draft, part: writtenPart, practice: input.writtenPractice }),
+      questions: draft.questions,
       share: draft.share,
       sharedWith: extra ? [] : getSharedWith({ areas: draft.areas, shared }),
       shortName: getShortName({ areaCourses, draft }),

@@ -2,6 +2,7 @@ import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPartQuestions } from "../../library/exams/part-questions";
 import { namesMatch } from "../_utils/name-match";
+import { type SubjectLabel } from "../_utils/subject-labels";
 import { type MockOptionView, type MockShape } from "./mock-contract";
 import { isWrittenDay, listDayOptions } from "./mock-day-options";
 import { estimateMockMinutes } from "./mock-estimate";
@@ -190,22 +191,12 @@ export function listMockOptions({
 }
 
 export function nameOptionAreas({
-  goalAreas,
+  nameOf,
   options,
-  structure,
 }: {
-  goalAreas: readonly string[];
+  nameOf: SubjectLabel;
   options: readonly MockOption[];
-  structure: ExamStructure | null;
 }): MockOption[] {
-  const planNames = Map.groupBy(goalAreas, (area) => findAreaSubject({ area, structure })?.name);
-
-  const nameOf = (name: string) => {
-    const subject = structure?.subjects.find((candidate) => candidate.name === name);
-    const matching = planNames.get(name) ?? [];
-    return (matching.length === 1 ? matching[0] : undefined) ?? subject?.shortName ?? name;
-  };
-
   return options.map((option) => {
     const areas = option.areas.map((name) => nameOf(name));
 

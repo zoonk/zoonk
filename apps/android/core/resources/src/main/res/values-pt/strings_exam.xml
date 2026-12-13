@@ -58,7 +58,7 @@
   "exam_result_saved": "2ae3fc5a7ab30adef3f77d7fd1f3c5476ad85b8b089f28dbad10e042b2d9174b",
   "exam_result_saved_score": "ddc8277b135af8ccb574b49b547ea97f6858009ba2f2aeebf10da174e099eec2",
   "exam_rule_irt": "587d94fcc9821439dc2665f73efd619219590a070c74d323be811308f746ba93",
-  "exam_rule_irt_title": "1924f54c4a56651885f43e09a28f9352af93bb00e696ccf4272c26932acdd432",
+  "exam_rule_irt_title": "1986e35a25801714a2ddcac38e8d4e3eee1cf37d76491fd438925519644afc76",
   "exam_rule_net": "8ff92435a5c7e6f2ec7e6d945dde27b37419c1a6d277247c2dee895936e49b39",
   "exam_rule_net_cancels": "fcae4bb22ffae0bed8f5ddb012ecede9fb77a13768d8a41e9e8432607cc8e2e1",
   "exam_rule_net_costs": "e51fea3d95be03eed93566e5beb72716903f47a919f0ed518decec3c762ca4a2",
@@ -210,7 +210,7 @@
     <string name="exam_rule_net_costs">Uma resposta errada desconta %1$s do valor de uma certa</string>
     <!-- %1$s is a share, such as 50%. -->
     <string name="exam_rule_net">Responda só quando tiver mais de %1$s de certeza.</string>
-    <string name="exam_rule_irt_title">Perguntas fáceis valem mais</string>
+    <string name="exam_rule_irt_title">Questões fáceis valem mais</string>
     <string name="exam_rule_irt">Errar uma questão fácil custa mais do que errar uma difícil, então resolva as fáceis primeiro.</string>
     <string name="exam_rule_raw_title">Cada resposta certa vale um ponto</string>
     <string name="exam_rule_raw">Responda todas as questões.</string>

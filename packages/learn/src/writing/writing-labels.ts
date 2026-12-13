@@ -31,7 +31,7 @@ export function useLevelName() {
       case "strong":
         return t({ description: "A criterion of a written answer mostly met.", message: "Good" });
       case "partial":
-        return t({ description: "A criterion of a written answer half met.", message: "Partly" });
+        return t({ description: "A criterion of a written answer half met.", message: "Partial" });
       case "missing":
         return t({ description: "A criterion of a written answer not met.", message: "Missing" });
       default:

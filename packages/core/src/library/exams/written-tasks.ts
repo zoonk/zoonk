@@ -164,7 +164,9 @@ export function withWrittenTaskKeys({
 function toTask({
   section,
   task,
+  provisional: isProvisional = false,
 }: {
+  provisional?: boolean;
   section: Pick<Section, "minutes" | "name" | "ownName" | "session">;
   task: Task;
 }) {
@@ -177,11 +179,18 @@ function toTask({
     lines: task.lines ?? null,
     minutes: section.minutes && section.minutes > 0 ? section.minutes : null,
     paper: section.name,
+    ...(isProvisional && { provisional: true }),
     points: task.points ?? null,
     section: getSectionName(section),
     session: section.session ?? null,
     subjects: task.subjects ?? null,
   };
+}
+
+export function statedWritingTasks(tasks: readonly ReturnType<typeof toTask>[]) {
+  return tasks
+    .filter((task) => !task.provisional)
+    .map(({ count, description }) => ({ count, description }));
 }
 
 function provisional(description: string, key?: string): Task {
@@ -224,7 +233,11 @@ export function listWrittenTasks({
         const shared = sharesObjectiveClock({ section, sections });
 
         return tasks.map((task) =>
-          toTask({ section: shared ? { ...section, minutes: null } : section, task }),
+          toTask({
+            provisional: !section.tasks?.length,
+            section: shared ? { ...section, minutes: null } : section,
+            task,
+          }),
         );
       });
   }
@@ -236,7 +249,11 @@ export function listWrittenTasks({
   }
 
   return [
-    toTask({ section: essay.section, task: provisional(essay.description, essay.format.taskKey) }),
+    toTask({
+      provisional: true,
+      section: essay.section,
+      task: provisional(essay.description, essay.format.taskKey),
+    }),
   ];
 }
 

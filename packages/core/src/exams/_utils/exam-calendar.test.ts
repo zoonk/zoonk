@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type ExamBlueprint } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getExamFormat } from "../view/_utils/exam-format";
 import { getExamCalendar, getGoalDateKind } from "./exam-calendar";
 
@@ -383,9 +382,24 @@ describe(getExamCalendar, () => {
         })),
       },
       structure: {
+        formats: [],
         mock: {
-          sections: papers.map(([, name, day]) => ({ day, kind: "written", minutes: 240, name })),
+          adaptive: false,
+          citations: [],
+          order: null,
+          scoring: { description: "", method: "raw" as const },
+          sections: papers.map(([, name, day]) => ({
+            day,
+            kind: "written" as const,
+            minutes: 240,
+            name,
+            questions: null,
+          })),
+          timeLimitMinutes: null,
+          totalQuestions: null,
         },
+        rules: [],
+        subjects: [],
       },
     };
 
@@ -397,7 +411,7 @@ describe(getExamCalendar, () => {
           blueprint,
           goal: { ...goal, targetDate: new Date(`${date}T00:00:00Z`) },
         }).days,
-        structure: blueprint.structure as ExamStructure,
+        structure: blueprint.structure,
       }).map((day) => [day.day, day.date]);
 
     const schedule = [

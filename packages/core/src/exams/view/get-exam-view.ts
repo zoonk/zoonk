@@ -18,11 +18,12 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { parsePlanSettings } from "../../plans/path/plan-state";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { getExamPrepAccess } from "../../sessions/_utils/exam-access";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
 import { getExamCalendar, toExamDates, toStageDates } from "../_utils/exam-calendar";
 import { type NoticeDates, loadNoticeDates } from "../_utils/notice-day";
+import { subjectLabels } from "../_utils/subject-labels";
 import { readExamPicks, toChosenStructure } from "../choices/exam-choices";
 import { loadTargetCutoff } from "../cutoffs/load-target-cutoff";
 import { loadGoalScoreEstimate } from "../estimates/load-goal-estimate";
@@ -196,6 +197,13 @@ export async function getExamView({
   const notice = blueprint ? readLearnerExamContent(blueprint).structure : null;
   const structure = readLearnerStructure({ plan, structure: notice });
 
+  const nameOf = subjectLabels({
+    areas: parsePlanGraph(plan?.graph)
+      .skills.map((skill) => skill.area)
+      .filter((area): area is string => Boolean(area)),
+    subjects: structure?.subjects ?? [],
+  });
+
   const scale = getExamScale({ blueprint, goal });
 
   const [inputs, allowance] = await Promise.all([
@@ -218,7 +226,7 @@ export async function getExamView({
     sessionsDone,
   ] = await Promise.all([
     loadMap({ blueprint, goalId, plan, structure, userId }),
-    loadExamHistory({ goalId }),
+    loadExamHistory({ goalId, nameOf }),
     loadGoalScoreEstimate({
       blueprint,
       examPart: inputs.examPart,
@@ -248,6 +256,7 @@ export async function getExamView({
         graph: plan?.graph,
         includesMockExams,
         map,
+        nameOf,
         notice,
         progress: history.progress,
       }),
@@ -260,7 +269,7 @@ export async function getExamView({
       estimate,
       examDocument: getExamDocument(goal),
       examName: getExamName({ blueprint, goal }),
-      format: getExamFormat({ days: calendar.namedMonth ? [] : calendar.days, structure }),
+      format: getExamFormat({ days: calendar.namedMonth ? [] : calendar.days, nameOf, structure }),
       goalId,
       mocks: history.mocks,
       mocksRequirePlus: !includesMockExams,

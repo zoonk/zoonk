@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { subjectLabels } from "../_utils/subject-labels";
+import { getExamFormat } from "../view/_utils/exam-format";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
 import { satBank, satStructure } from "./_test-utils/sat-structure";
 import { getMockFormatMix } from "./mock-format-mix";
 import { planOptionMock } from "./mock-option-plan";
-import { getSubjectShares, listMockOptions } from "./mock-options";
+import { getSubjectShares, listMockOptions, nameOptionAreas } from "./mock-options";
 import { type MockCandidate, countPlannedQuestions } from "./mock-plan";
 import { getMockQuestionsShortfall } from "./mock-shortfall";
 
@@ -99,6 +101,44 @@ function candidates(area: string, count: number): MockCandidate[] {
 }
 
 describe(listMockOptions, () => {
+  it("uses the same ENEM names on both days and in the chooser without changing the subject sent to start a mock", () => {
+    const structure = {
+      ...TWO_DAYS,
+      mock: TWO_DAYS.mock && {
+        ...TWO_DAYS.mock,
+        sections: TWO_DAYS.mock.sections.map((section) =>
+          section.kind === "written"
+            ? { ...section, minutes: 330, name: "Linguagens, Ciências Humanas e redação" }
+            : section,
+        ),
+      },
+      subjects: TWO_DAYS.subjects.map((entry) => ({ ...entry, shortName: null })),
+    };
+
+    const nameOf = subjectLabels({ areas: GOAL_AREAS, subjects: structure.subjects });
+
+    const options = nameOptionAreas({
+      nameOf,
+      options: listMockOptions({ goalAreas: GOAL_AREAS, structure }),
+    });
+
+    expect(options.find((option) => option.kind === "area")).toMatchObject({
+      area: "Linguagens, Códigos e suas Tecnologias",
+      areas: ["Linguagens"],
+    });
+
+    expect(getExamFormat({ days: [], nameOf, structure })).toMatchObject([
+      {
+        minutes: 330,
+        parts: [
+          { name: "Linguagens · Ciências Humanas", questions: 90 },
+          { name: "Redação", written: true },
+        ],
+      },
+      { minutes: 300, parts: [{ name: "Ciências da Natureza · Matemática", questions: 90 }] },
+    ]);
+  });
+
   it("offers each exam day in full and each objective subject", () => {
     const options = listMockOptions({ goalAreas: GOAL_AREAS, structure: TWO_DAYS });
 
@@ -179,6 +219,12 @@ describe(listMockOptions, () => {
     );
 
     expect(first).toMatchObject({ minutes: 330, objectiveOnly: false, written: ["Redação"] });
+
+    expect(first?.sections?.find(({ kind }) => kind === "written")).toMatchObject({
+      questions: null,
+      tasks: [],
+    });
+
     expect(second).toMatchObject({ objectiveOnly: false, written: [] });
   });
 
@@ -226,7 +272,14 @@ describe(listMockOptions, () => {
           minutes: 300,
           objectiveOnly: false,
           questions: 0,
-          sections: [{ questions: 5 }],
+          sections: [
+            {
+              tasks: [
+                { count: 1, description: "peça profissional" },
+                { count: 4, description: "questões discursivas" },
+              ],
+            },
+          ],
           written: ["Prova prático-profissional"],
         },
       ],

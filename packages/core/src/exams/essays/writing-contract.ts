@@ -23,6 +23,14 @@ const writingTaskPosition = {
     .describe("The number of questions in the written test, counting repeats"),
 };
 
+export const writtenTasksSchema = z
+  .array(
+    z
+      .object({ count: z.int().positive(), description: z.string() })
+      .meta({ id: "WrittenTaskFact" }),
+  )
+  .describe("The tasks listed for this written test, excluding provisional practice prompts.");
+
 export const writingTaskSchema = z
   .object({ lines, points, ...writingTaskPosition })
   .meta({ id: "WritingTask", override: { additionalProperties: false } });
@@ -42,7 +50,11 @@ const writingBasisSchema = z.object({
   unit: writingUnitSchema,
 });
 
-export const writingPromptSchema = writingBasisSchema
+const promptFields = writingBasisSchema.extend({
+  part: z.string().min(1).nullish().describe("The written test this task belongs to, when known"),
+});
+
+export const writingPromptSchema = promptFields
   .extend({
     charactersPerLine: z
       .int()
@@ -54,13 +66,17 @@ export const writingPromptSchema = writingBasisSchema
       .describe(
         "The densest handwriting a board read in full; text past `lines` even at this width is not graded",
       ),
+    place: z
+      .object({ number: z.int().positive(), total: z.int().positive() })
+      .optional()
+      .describe("The task’s position within the written test in this mock"),
   })
   .meta({ id: "WritingPrompt" });
 
 /** The widths are measured on real handwriting, so a saved task reads at today's, never its own. */
 export function readWritingPrompt(value: unknown): z.infer<typeof writingPromptSchema> {
   return {
-    ...writingBasisSchema.parse(value),
+    ...promptFields.parse(value),
     charactersPerLine: WRITING_CHARACTERS_PER_LINE,
     maxCharactersPerLine: WRITING_MAX_CHARACTERS_PER_LINE,
   };

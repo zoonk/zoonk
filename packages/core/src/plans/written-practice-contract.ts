@@ -8,6 +8,7 @@ import {
   writingScaleSchema,
   writingTaskSchema,
   writingUnitSchema,
+  writtenTasksSchema,
 } from "../exams/essays/writing-contract";
 import { writtenPartPointsSchema } from "../exams/scoring/written-points-contract";
 import { WRITTEN_CADENCES } from "./path/plan-state";
@@ -37,6 +38,7 @@ const writtenSubjectSchema = z.object({
   questions: z.int().positive().optional(),
   scale: writingScaleSchema.optional(),
   share: z.number().positive().max(1).nullable().optional(),
+  tasks: writtenTasksSchema.optional(),
   trend: z.array(
     z.object({
       contentShare: z.number().min(0).max(1).nullable(),

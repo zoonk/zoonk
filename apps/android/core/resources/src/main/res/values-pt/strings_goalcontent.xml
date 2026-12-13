@@ -45,8 +45,8 @@
   "goalcontent_practice_nothing": "696e23491ad42f464c6c31bc1c01ff0ddfc910fe00812742942b21f8dc0b3d5d",
   "goalcontent_question_count": "0d7ae8e9e4bfa93276e09e232624b60c2828e1b52d0e8d8cdc4d2f98e3966802",
   "goalcontent_questions": "24e4cb34002188f1092c9facc899d371ee7bc23d9efeef7e50176e8e3d5779d5",
-  "goalcontent_questions_source_edition": "0435994f432efdcefbf618aaf2e6c26947e9e32adc7814f146c046f35151be28",
-  "goalcontent_questions_source_latest": "c792cfbaa44289508eec06167666c2eba15ee27cdb5e5e4bfad3ab72700ee8d5",
+  "goalcontent_questions_source_edition": "f7fbd0588717631b1f9a4a424bff605065ef5e8421481b4b8203c866f0341ea6",
+  "goalcontent_questions_source_latest": "56bc5ee2d2f35e881088de0b1b02d29fcfb972e1e3405345a06291181fa3fcf2",
   "goalcontent_right_of_answered": "3b9f155cc159bd7982e76861987343facf432767086f618b1a76f213c555c203",
   "goalcontent_save_failed": "1a06982d233eb5ecfc9e727e502ec5fad5c322a359429ec081814d47077681d9",
   "goalcontent_score_share": "6ce886d89d97c63cce9b03698ba2e9af1429b8cfb352d7431d6e7863f08b7580",
@@ -74,8 +74,7 @@
   "goalcontent_topics_studied_spoken": "a982d19440d771ceed78b060c173ad0dc40bc42ac9426f58fd7aba3b4d3e34a3",
   "goalcontent_written_answers": "1eecf8c389ebf2485124d571c6a6e59f2363b3f29ce9923bd12aced52ffe9ab4",
   "goalcontent_written_estimated": "ef3fc23e70745586bf609befe0ae91fd1a57d8bc92a10da5ccf6b8dac96e099b",
-  "goalcontent_written_last_answer": "cfc1ba20a990b7ea2a55579ac60ea66f41258c6143c1b55f2e366d34a7b9ad37",
-  "goalcontent_written_last_answers": "496e26769f9779a9351ae3a9978338d661a1132d868b97b205199f56fef279c1",
+  "goalcontent_written_last_answer": "68fb82a83835d52884528a8d31dde465a84a241e670fa617407d2c3258134f9a",
   "goalcontent_written_levels": "955bb4c10041cb3aceb9178ebfbdcbd795d4427b45750142a1e137fc3bacd063",
   "goalcontent_written_lines": "b44f19ceca2005ac0030a9c02a04361a7cac872fddd5fc05942cfa02bec84b47",
   "goalcontent_written_minimum": "fc589d65e71207b1990c6dfcaa40c215324d2328a9f914d408b5252e096bb26c",
@@ -83,7 +82,6 @@
   "goalcontent_written_minimum_share": "91ef4c6e57784e58e8bd9eb9860df0bf3e761d68d6785037851a2bceea1204a2",
   "goalcontent_written_presentation": "f92dced7719254e68ad501cf6eac0b80f8315bada96c1fe82572b2ab0a95a196",
   "goalcontent_written_progress": "5a42813541f1fb1efc37c7b191216944fe99da05a1d9e22d1ce3dcd6be19e55e",
-  "goalcontent_written_questions": "6a8cabb96e70e23f9d863f6dc948cc33aab0fb299adc1a53a06ce7598400273b",
   "goalcontent_written_versions": "f2ea7010e4edec5a8c024aa68d47e321ba68d3de10bc5aea8507773bbe90b06c"
 }
 -->
@@ -132,9 +130,9 @@
     <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="goalcontent_optional_study">Opcional</string>
     <!-- %1$s is a past exam edition, such as "2024 exam"; %2$s the site that counted its questions, such as "inep.gov.br". -->
-    <string name="goalcontent_questions_source_edition">Perguntas por matéria na edição %1$s, segundo a contagem de %2$s.</string>
+    <string name="goalcontent_questions_source_edition">Questões por matéria na edição %1$s, segundo a contagem de %2$s.</string>
     <!-- %1$s is the site that counted the questions, such as "inep.gov.br". -->
-    <string name="goalcontent_questions_source_latest">Perguntas por matéria na prova mais recente, segundo a contagem de %1$s.</string>
+    <string name="goalcontent_questions_source_latest">Questões por matéria na prova mais recente, segundo a contagem de %1$s.</string>
     <!-- %1$s is a course, %2$s a university, %3$s the parts of the exam it weighs more, %4$s a link to the source's site. -->
     <string name="goalcontent_course_weights_heavier">Em %1$s na %2$s, %3$s têm mais peso, então seu plano dedica mais tempo a essas partes. Pesos de %4$s.</string>
     <string name="goalcontent_course_weights_even">Em %1$s na %2$s, todas as partes da prova têm o mesmo peso. Pesos de %3$s.</string>
@@ -258,20 +256,9 @@
     <string name="goalcontent_written_minimum">Mínimo para passar: %1$s</string>
     <string name="goalcontent_written_minimum_of">Mínimo para passar: %1$s de %2$s</string>
     <string name="goalcontent_written_levels">Suas respostas são avaliadas por nível. Ainda não há uma estimativa de pontuação para esta prova.</string>
-    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
-    <plurals name="goalcontent_written_questions">
-        <item quantity="one">%d questão</item>
-        <item quantity="many">%d questões</item>
-        <item quantity="other">%d questões</item>
-    </plurals>
     <string name="goalcontent_written_minimum_share">Mínimo para passar: %1$s dos pontos</string>
     <string name="goalcontent_written_progress">Seu progresso</string>
-    <string name="goalcontent_written_last_answer">última resposta</string>
-    <plurals name="goalcontent_written_last_answers">
-        <item quantity="one">última resposta %d</item>
-        <item quantity="many">últimas %d respostas</item>
-        <item quantity="other">últimas %d respostas</item>
-    </plurals>
+    <string name="goalcontent_written_last_answer">Resposta mais recente</string>
     <string name="goalcontent_written_presentation">Apresentação e estrutura</string>
     <string name="goalcontent_written_answers">Suas respostas</string>
     <plurals name="goalcontent_written_lines">
