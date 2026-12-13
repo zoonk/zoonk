@@ -314,8 +314,8 @@ fun ProfileSetupForm(form: ProfileFormViewModel) {
         WorkingButton(
             stringResource(R.string.account_continue),
             isWorking = form.isSaving,
-            enabled = form.canContinue,
-            onClick = form::continueSetup,
+            enabled = form.canSave,
+            onClick = form::save,
         )
     }
 }

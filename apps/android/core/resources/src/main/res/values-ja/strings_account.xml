@@ -26,7 +26,6 @@
   "account_menu_settings": "21d08ec5f6e0424f0d3581f0fcb71ceb060e6cf07515ed39f7853fa259db3a97",
   "account_menu_subscription": "6d617322af0513eea71ac1b24b6de8204801d2e3243ab0cd2cbda44c99d434d0",
   "account_name": "a971d665052f1cea5a5fa46427cc8b6566eb89ff45ae67cdf7140b08e23e3639",
-  "account_name_required": "d2263a53dd605e83453e0d6fba640ee2bb223d183aa43cfcdca62ef87b2328d5",
   "account_name_too_long": "097d61277cca2dd3b6e22a84d03c4160c556afc32e9182c58178ca688e446393",
   "account_new_code_failed": "b0f17daf116254d6c8483e0f461e4fece62dd6ca671833f13e433168b30cef00",
   "account_new_code_sent": "5605f6603c2394963a1eab1a31b66e2bb407f4276d9fdbdf94d699a0b53523df",
@@ -44,7 +43,6 @@
   "account_username": "22070558607c8162570fe7db60f2fd4fa811cb0378f4d1a5045cbb6548df64d4",
   "account_username_available": "0bfdd26903fef343d48c49b74c088289bd34b4be002838275d854eb4b45b587e",
   "account_username_checking": "df653cce097b9f04307e1302b338d53a63b38e11da88ba4b0f0ad79c5461cfcc",
-  "account_username_required": "c66480e83142e9ec2e00be13081ccbb1bae243c3d6cc38c2cceeeb41875eac79",
   "account_username_rules": "ea54270e98801e83b04fc02fa91eee0f4ea7f9007d6771ceb2446c5ebcd3f149",
   "account_username_taken": "05110d5bed96879c0fefc0a6b8f9f521f5e5a75c22c64850ce618f425825d8fd",
   "account_welcome_note": "85494947c3735eccc8f0f2e2d02a5e8847cb441d8fab3bd49cfc48bb02ec3221"
@@ -103,7 +101,4 @@
     <string name="account_menu_log_out">ログアウト</string>
     <string name="account_menu_create_account">無料アカウントを作成する</string>
     <string name="account_sign_out_failed">ログアウトできませんでした。接続状況を確認して、もう一度お試しください。</string>
-    <!-- [profile-or-buddy-name] The supporting text under a required profile name field left empty. -->
-    <string name="account_name_required">名前</string>
-    <string name="account_username_required">ユーザー名</string>
 </resources>

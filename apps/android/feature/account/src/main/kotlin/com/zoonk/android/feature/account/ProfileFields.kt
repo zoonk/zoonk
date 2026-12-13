@@ -47,13 +47,11 @@ fun ProfileFields(
         isEditingUsername || form.username.isEmpty() || form.failure == AccountFailure.UsernameTaken ||
             form.usernameStatus == UsernameStatus.Taken || form.usernameStatus == UsernameStatus.Invalid
     val submit = {
-        if (isSetup) {
-            form.continueSetup()
-        } else if (form.isChanged) {
+        if (isSetup || form.isChanged) {
             form.save()
         }
     }
-    val nameHint = nameError(form)
+    val nameHint = if (form.isNameTooLong) stringResource(R.string.account_name_too_long) else null
     LaunchedEffect(Unit) { if (isSetup) nameFocus.requestFocus() }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -73,7 +71,7 @@ fun ProfileFields(
                 nameHint?.takeUnless { isSetup }?.let { hint ->
                     { Text(hint, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                 },
-            isError = form.isNameTooLong || form.showNameRequired,
+            isError = form.isNameTooLong,
             lineLimits = TextFieldLineLimits.SingleLine,
             readOnly = form.isSaving,
             keyboardOptions =
@@ -90,7 +88,7 @@ fun ProfileFields(
         )
 
         val status = form.usernameStatus
-        val isWrong = form.showUsernameRequired || status == UsernameStatus.Invalid || status == UsernameStatus.Taken
+        val isWrong = status == UsernameStatus.Invalid || status == UsernameStatus.Taken
         val hint = if (showsUsernameField) usernameHint(form) else null
         if (showsUsernameField) {
             OutlinedTextField(
@@ -143,21 +141,13 @@ private fun usernameHint(form: ProfileFormViewModel): String? =
         UsernameStatus.Available -> stringResource(R.string.account_username_available, form.username)
         UsernameStatus.Taken -> stringResource(R.string.account_username_taken, form.username)
         UsernameStatus.Invalid -> stringResource(R.string.account_username_rules)
-        UsernameStatus.Idle -> if (form.showUsernameRequired) stringResource(R.string.account_username_required) else null
+        UsernameStatus.Idle -> null
     }
 
 @Composable
 fun ProfileSaveFailure(form: ProfileFormViewModel) {
     profileSaveError(form)?.let { FailureText(it) }
 }
-
-@Composable
-private fun nameError(form: ProfileFormViewModel): String? =
-    when {
-        form.showNameRequired -> stringResource(R.string.account_name_required)
-        form.isNameTooLong -> stringResource(R.string.account_name_too_long)
-        else -> null
-    }
 
 @Composable
 private fun profileSaveError(form: ProfileFormViewModel): String? =

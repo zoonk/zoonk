@@ -26,7 +26,6 @@
   "account_menu_settings": "0dad92e7c49c9af585d547f3ece19190d2a0da5782ef9154da6e9fbda6f136bb",
   "account_menu_subscription": "ec3ab83075d2898c31ea816766bb38fb0fea57790fc8276e56440b60d1f31eef",
   "account_name": "476e803faef5f2ae05f2e5160152b3cc67e2b5e2d79de39d400844d3242a28a4",
-  "account_name_required": "d55d5b7e30ba59d48f2b52c1a7be420690121a7cbd23dbb12f10bb8fe30237f2",
   "account_name_too_long": "50859025621593213cc448c74ba13555118cd7c301feb888ea68948c4b6893ca",
   "account_new_code_failed": "4ce90ea9af144aa9347712b4802278d71643ec73d96b2825fdf5eac5e0f6ad89",
   "account_new_code_sent": "faf01187c33a4b1c768b9c9cc0a68e198c363b9941a533976914971ec29e2e56",
@@ -44,7 +43,6 @@
   "account_username": "06418da10607cb3d75eaad34592a15817b53d92d42dd7716f8c5ce646c281630",
   "account_username_available": "2b02e8e0dbb22766ce17c8c70cee84c539732221d701d365cf6b2d2e08c85519",
   "account_username_checking": "5782f5c9f4b15085e55849fd2ca977abcef1792bb951e1dc149e81476f045a25",
-  "account_username_required": "2079b730652a532d54179bb06bbf2ee4d866b51da61265e37edbcb87a59132fa",
   "account_username_rules": "8ef9083ad8275c1253a1666ae8eb0ab6728288b635dc4cfc980248f442349d65",
   "account_username_taken": "61ebc5e8d49d410b475bf335bad35a3988ccb4991212eaf7b6f9de340dc24e68",
   "account_welcome_note": "6fb853eddde99b48735ed1d46e46fba658e8a75632151e21ef11b74502bcb079"
@@ -103,7 +101,4 @@
     <string name="account_menu_log_out">Wyloguj się</string>
     <string name="account_menu_create_account">Załóż bezpłatne konto</string>
     <string name="account_sign_out_failed">Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.</string>
-    <!-- [profile-or-buddy-name] The supporting text under a required profile name field left empty. -->
-    <string name="account_name_required">Imię</string>
-    <string name="account_username_required">Nazwa użytkownika</string>
 </resources>
