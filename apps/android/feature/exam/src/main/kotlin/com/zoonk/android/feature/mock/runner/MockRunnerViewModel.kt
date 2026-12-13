@@ -494,6 +494,7 @@ class MockRunnerViewModel(
                 position = resume,
                 reached = resume,
                 drafts = storedDrafts,
+                failedDrafts = kept.associateBy(MockDraft::itemId),
                 changed = view.chargedPositions(questions),
                 timeUp = (deadline != null && clock.now() >= deadline) || questionTimeUp,
             )

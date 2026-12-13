@@ -238,6 +238,9 @@ internal fun StepHeader(
     }
 }
 
+private val DraftSaveStatus.hasNote: Boolean
+    get() = this != DraftSaveStatus.Saved && this != DraftSaveStatus.Saving
+
 /** [MockStepStatus] just above a step's bar, as main's sits, while it has something to say. */
 @Composable
 internal fun mockStepNote(
@@ -245,7 +248,7 @@ internal fun mockStepNote(
     run: MockRun,
 ): (@Composable () -> Unit)? {
     val saveStatus by viewModel.saveStatus.collectAsStateWithLifecycle()
-    val says = saveStatus == DraftSaveStatus.Retrying || saveStatus == DraftSaveStatus.Refused || run.error || run.slow
+    val says = saveStatus.hasNote || run.error || run.slow
     return if (says) ({ Column { MockStepStatus(viewModel, run) } }) else null
 }
 
@@ -259,7 +262,7 @@ private fun MockStepStatus(
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
 
     when (saveStatus) {
-        DraftSaveStatus.Retrying -> {
+        DraftSaveStatus.Retrying, DraftSaveStatus.Resending -> {
             Row(live, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.mock_save_retry),
@@ -267,7 +270,9 @@ private fun MockStepStatus(
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = viewModel::retrySaves) { Text(stringResource(R.string.mock_try_again)) }
+                TextButton(onClick = viewModel::retrySaves, busy = saveStatus == DraftSaveStatus.Resending) {
+                    Text(stringResource(R.string.mock_try_again))
+                }
             }
         }
 
@@ -285,6 +290,8 @@ private fun MockStepStatus(
         DraftSaveStatus.Saved, DraftSaveStatus.Saving -> {}
     }
 
+    if (saveStatus.hasNote) return
+
     when {
         run.error -> {
             Text(
@@ -296,8 +303,15 @@ private fun MockStepStatus(
         }
 
         run.slow -> {
+            val message =
+                when (run.busy) {
+                    MockStep.EndBreak, MockStep.StartSpeaking -> R.string.challenge_start_slow
+                    MockStep.Finish -> R.string.explain_slow
+                    MockStep.Submit -> R.string.mock_step_slow
+                    null -> return
+                }
             Text(
-                stringResource(R.string.mock_step_slow),
+                stringResource(message),
                 live,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,

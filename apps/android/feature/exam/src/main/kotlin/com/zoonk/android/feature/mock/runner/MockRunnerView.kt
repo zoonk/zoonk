@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,6 +83,7 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -154,7 +156,11 @@ internal fun MockRunnerView(
         actions = {
             if (!taskAsideBeside()) {
                 val label = stringResource(R.string.mock_answer_sheet)
-                TextButton(onClick = { sheetOpen = true }, Modifier.semantics { contentDescription = label }) {
+                TextButton(
+                    onClick = { sheetOpen = true },
+                    modifier = Modifier.semantics { contentDescription = label },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                ) {
                     Text(stringResource(R.string.mock_sheet))
                 }
             }
@@ -636,7 +642,7 @@ internal fun SheetSections(
     val counts = run.counts
     val locale = currentLocale()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (titled) Text(stringResource(R.string.mock_sections), style = MaterialTheme.typography.titleSmall)
+        if (titled) SectionLabel(stringResource(R.string.mock_sections))
         run.view.sections.forEachIndexed { index, section ->
             val mark =
                 when (section.status) {
@@ -670,7 +676,7 @@ internal fun SheetSections(
                         stringResource(R.string.mock_handed_in)
                     } else {
                         stringResource(
-                            R.string.mock_section_answered_of,
+                            R.string.testout_answered,
                             formatNumber((if (current) counts.answered else 0).toDouble(), locale),
                             formatNumber(total.toDouble(), locale),
                         )

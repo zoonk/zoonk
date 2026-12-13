@@ -64,6 +64,11 @@ final class MockDraftQueue {
 
   func wasRefused(_ itemId: String) -> Bool { refused.contains(itemId) }
 
+  func replay(_ draft: MockDraft) {
+    failedDrafts[draft.itemId] = draft
+    add(draft)
+  }
+
   func add(_ draft: MockDraft) {
     guard !isStopped else {
       return
