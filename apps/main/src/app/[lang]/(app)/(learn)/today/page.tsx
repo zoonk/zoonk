@@ -173,7 +173,6 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
 async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "searchParams">) {
   const query = await searchParams;
 
-  // Read beside Today, which never waits for it.
   const unfinishedGoal = getUnfinishedOnboardingDraft();
 
   const [result, reminderGoal] = await Promise.all([
@@ -183,11 +182,9 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
 
   const reminder = reminderGoal && <LazyReminderGoalNotice goal={reminderGoal} />;
 
-  const unfinished = (
-    <Suspense>
-      <UnfinishedGoalOffer goal={unfinishedGoal} />
-    </Suspense>
-  );
+  // The box would jump if the offer arrived above it later. A study day can stream it separately.
+  const offer = <UnfinishedGoalOffer goal={unfinishedGoal} />;
+  const unfinished = <Suspense>{offer}</Suspense>;
 
   // With no set to show, the card leads the page.
   const banner = (
@@ -205,7 +202,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
       return <TodayFirstGoal draftId={draft.draftId} />;
     }
 
-    return <TodayFirstGoal unfinished={unfinished} />;
+    return <TodayFirstGoal unfinished={offer} />;
   }
 
   // A cookie without a session behind it is a learner whose session ended, not someone new.
