@@ -8414,6 +8414,100 @@
         }
       }
     },
+    "/library/lessons/{lessonId}/place": {
+      "post": {
+        "description": "Saves the furthest screen and confirmed unscored choices on an unfinished run. Repeated writes merge without moving progress backward. This never grades an answer or finishes a lesson.",
+        "operationId": "updateLibraryLessonPlace",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save a place in a lesson",
+        "tags": [
+          "Library lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Lesson ID"
+            },
+            "required": true,
+            "description": "Lesson ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonPlaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated: progress saved; ignored: unchanged or no longer active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonPlaceResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/library/lessons/{lessonId}/completions": {
       "post": {
         "description": "Finishes a run once every screen that takes an answer was answered or explicitly skipped through `skippedWritingStepIds`, or once \"I know this\" got every check right. Only typed-answer screens can be explicitly skipped, in any lesson: these choices are recorded on the run without calling the grader, adding an answer verdict or changing future runs. A screen the app can't show (a step kind or value newer than the build), sent in `unplayableStepIds` after the learner passed it, isn't needed either and gets no grade, answer or mistake. A speaking screen and a dictation (a listening screen whose sentence is its own answer) are never needed, since the app leaves them out for a learner who can't talk or listen today; an answered one still counts. In a language lesson of a language the learner has a plan for, it accepts any screens their plan could have served, since the app's copy may predate a plan change: a kind of practice (words, listening, writing or speaking) they didn't finish isn't needed, unless only the summary would be left; an answered screen of it still counts. Adds Brain Power, Energy and the day's totals; a replay counts as a review. Repeating it returns the saved result without counting twice. A completion can include a placement offer. On a completed run, sending `dismissPlacementOffer: true` with the same run ID dismisses the offer and returns the completion.",
@@ -26340,6 +26434,176 @@
         ],
         "additionalProperties": false
       },
+      "LessonPlaceInput": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/LessonPlace"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "place",
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "LessonPlace": {
+        "type": "object",
+        "properties": {
+          "atMap": {
+            "type": "boolean",
+            "description": "Whether the learner reached the lesson map"
+          },
+          "challenges": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPlaceChallenge"
+            }
+          },
+          "examples": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPlaceExample"
+            }
+          },
+          "guesses": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPlaceGuess"
+            }
+          },
+          "missing": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPlaceMissing"
+            }
+          },
+          "samples": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Writing screens where the learner requested a sample instead of submitting an answer"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The furthest screen reached in the lesson"
+          }
+        },
+        "required": [
+          "atMap",
+          "challenges",
+          "examples",
+          "guesses",
+          "missing",
+          "samples",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "Unscored progress across unfinished sittings this week. Saved answers take precedence."
+      },
+      "LessonPlaceChallenge": {
+        "type": "object",
+        "properties": {
+          "choiceIds": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "choiceIds",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "Confirmed decisions in order, empty after the introduction"
+      },
+      "LessonPlaceExample": {
+        "type": "object",
+        "properties": {
+          "shown": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "shown",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "How many lines of the worked example the learner has seen"
+      },
+      "LessonPlaceGuess": {
+        "type": "object",
+        "properties": {
+          "optionId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "optionId",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "A revealed guess. A null option means the learner asked for the answer."
+      },
+      "LessonPlaceMissing": {
+        "type": "object",
+        "properties": {
+          "pictureReady": {
+            "type": "boolean"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "pictureReady",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "A question needed after an incomplete finish. The picture arrived late if pictureReady is true. Otherwise the answer did not save."
+      },
       "LibraryLessonCompletionInput": {
         "type": "object",
         "properties": {
@@ -43204,6 +43468,22 @@
         ],
         "additionalProperties": false
       },
+      "LessonPlaceResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "updated",
+              "ignored"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
       "LibraryLessonCompletion": {
         "type": "object",
         "properties": {
@@ -44734,6 +45014,13 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          "place": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonPlace"
+              }
+            ]
           },
           "replay": {
             "type": "boolean",
@@ -68509,6 +68796,13 @@
               "scriptChoices"
             ],
             "additionalProperties": false
+          },
+          "place": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonPlace"
+              }
+            ]
           },
           "resume": {
             "description": "Saved answers from unfinished sittings, oldest first.",

@@ -104,7 +104,7 @@ struct LessonPlayerScreen: View {
 
     return LessonPlayerStore(
       lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog,
-      activated: activated,
+      activated: activated, keepsPlace: host == nil,
       api: player.api, cache: player.cache, preferences: player.preferences,
       saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
       lessonResource: player.lesson(id: lessonId, hostedAs: host),

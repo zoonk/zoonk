@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.player
 
 import androidx.lifecycle.SavedStateHandle
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
@@ -21,6 +23,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -76,6 +79,174 @@ class LessonStartTest {
             runStarting = runStarting,
         )
     }
+
+    @Test fun reopenedLessonKeepsTheRevealedGuessAndTheWorkedExampleStageAcrossBack() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(hookGuessStep(FIRST), workedExampleStep(ONE), checkStep(TWO)))
+            api.load = LessonLoad.Ready(lesson)
+            api.startGate = CompletableDeferred()
+            val first = player(tapped = true)
+            first.open(lesson)
+            first.select(LessonAnswer.Hook("yes"))
+            first.check()
+            first.dispatch(LessonAction.Continue)
+            first.dispatch(LessonAction.Continue)
+            first.dispatch(LessonAction.GoBack)
+            api.startGate!!.complete(Unit)
+            advanceUntilIdle()
+            runCurrent()
+
+            val place = api.places.single().place
+            lesson = lesson.copy(place = place)
+            val reopened = player(tapped = true)
+            reopened.open(lesson)
+            val opening = reopened.state.value!!
+            assertEquals(ONE, opening.currentStep?.id)
+            api.runPlace = place
+            advanceUntilIdle()
+            assertEquals(2, reopened.state.value!!.revealed[ONE])
+            reopened.dispatch(LessonAction.GoBack)
+            val state = reopened.state.value!!
+            assertEquals(LessonAnswer.Hook("yes"), state.answers[FIRST])
+            assertEquals("No", state.results[FIRST]?.correctAnswer)
+            assertTrue(state.firstVerdicts.isEmpty())
+            runCurrent()
+            assertEquals(1, api.places.size)
+        }
+
+    @Test fun aSampleSurvivesAnOfflineExitWithoutBecomingAnAttempt() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(typedAnswerStep(ONE), summaryStep(LAST)))
+            api.load = LessonLoad.Ready(lesson)
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            val first = player(tapped = true, draftStore = drafts)
+            first.open(lesson)
+            advanceUntilIdle()
+            val previous = CompletableDeferred<Unit>()
+            api.placeResponse = { if (it.place.stepId.toString() == ONE) previous.await() else throw ApiException(ApiError.Network) }
+            first.dispatch(LessonAction.DontKnow(ONE))
+            first.dispatch(LessonAction.Continue)
+            runCurrent()
+            previous.complete(Unit)
+            runCurrent()
+            val original = api.places.last()
+            api.placeResponse = { api.runPlace = it.place }
+
+            val reopened = player(tapped = true, draftStore = drafts)
+            reopened.open(lesson)
+            advanceUntilIdle()
+            assertEquals(original, api.places.last())
+            val state = reopened.state.value!!
+            assertEquals(LAST, state.currentStep?.id)
+            assertEquals("Because it maps chances.", state.results[ONE]?.correctAnswer)
+            assertTrue(state.firstVerdicts.isEmpty())
+            reopened.dispatch(LessonAction.Continue)
+            advanceUntilIdle()
+            assertEquals(listOf(listOf(ONE)), api.skippedWriting)
+            assertTrue(api.checks.isEmpty())
+        }
+
+    @Test fun reconnectSendsTheOriginalRunOnlyForTheLearnerWhoLeftIt() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(hookGuessStep(ONE), checkStep(TWO)))
+            api.load = LessonLoad.Ready(lesson)
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            val vm = player(tapped = true, draftStore = drafts)
+            vm.open(lesson)
+            advanceUntilIdle()
+            api.placeResponse = { throw ApiException(ApiError.Network) }
+            vm.dispatch(LessonAction.DontKnow(ONE))
+            runCurrent()
+            val held = api.places.single()
+            assertEquals(
+                null,
+                held.place.guesses
+                    .single()
+                    .optionId,
+            )
+
+            val network = MutableSharedFlow<Unit>()
+            val saves = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            saves.reconnect(drafts, network)
+            runCurrent()
+            val owner = session.current
+            session.session = AuthenticatedSession("bia", "another", "another")
+            drafts.follow { DraftsChange("bia") }
+            api.placeResponse = {}
+            network.emit(Unit)
+            runCurrent()
+            assertEquals(1, api.places.size)
+
+            session.session = owner
+            drafts.follow { DraftsChange("ana") }
+            repeat(2) {
+                network.emit(Unit)
+                runCurrent()
+            }
+            assertEquals(listOf(held, held), api.places)
+        }
+
+    @Test fun onlyConfirmedChallengeChoicesComeBackUntilTheRunOwnsTheDebrief() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(chartChallengeStep(ONE)))
+            api.load = LessonLoad.Ready(lesson)
+            val first = player(tapped = true)
+            first.open(lesson)
+            advanceUntilIdle()
+            first.dispatch(LessonAction.Continue)
+            val confirmed = LessonAnswer.Challenge(listOf("fine-scan"))
+            first.select(confirmed)
+            first.dispatch(LessonAction.Continue)
+            first.select(LessonAnswer.Challenge(listOf("fine-scan", "park-peak")))
+            runCurrent()
+
+            val paths =
+                api.places.map {
+                    it.place.challenges
+                        .single()
+                        .choiceIds
+                }
+            assertEquals(listOf(emptyList(), confirmed.choiceIds), paths)
+            api.runPlace = api.places.last().place
+            val second = player(tapped = true)
+            second.open(lesson)
+            advanceUntilIdle()
+            val resumed = second.state.value!!
+            assertEquals(confirmed, resumed.answers[ONE])
+            assertEquals(2, resumed.revealed[ONE])
+            assertTrue(resumed.results.isEmpty())
+
+            val answer = """{"kind":"challenge","choiceIds":["park-a","park-c-anyway"]}"""
+            api.runAnswers = "[${runAnswerJson(ONE, false, answer)}]"
+            val third = player(tapped = true)
+            third.open(lesson)
+            advanceUntilIdle()
+            val debrief = third.state.value!!
+            assertEquals(LessonPhase.Feedback, debrief.phase)
+            assertEquals(3, debrief.revealed[ONE])
+            assertEquals(LessonAnswer.Challenge(listOf("park-a", "park-c-anyway")), debrief.answers[ONE])
+        }
+
+    @Test fun aReopenedRecoveryStopsForTheMissingPictureBeforeTheMapAndKeepsTheSavedVerdict() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(checkStep(ONE), explanationStep(FIRST), checkStep(TWO), lessonMapStep()))
+            api.load = LessonLoad.Ready(lesson)
+            api.runAnswers = answered(ONE)
+            api.runPlace =
+                ApiJson.decodeFromString(
+                    """{"stepId":"$TWO","atMap":true,"challenges":[],"examples":[],"guesses":[],"samples":[],
+                   "missing":[{"stepId":"$ONE","pictureReady":false},{"stepId":"$TWO","pictureReady":true}]}""",
+                )
+            val vm = player(tapped = true)
+            vm.open(lesson)
+            advanceUntilIdle()
+            val state = vm.state.value!!
+            assertEquals(TWO, state.currentStep?.id)
+            assertEquals(LessonNotice.PictureReady, state.notice)
+            assertEquals(setOf(TWO), state.recovery.keys)
+            assertEquals(true, state.results[ONE]?.isCorrect)
+            assertTrue(api.places.isEmpty())
+        }
 
     @Test fun aSaveTheServerTookAfterTheRunStartedWinsOverWhatTheRunSaid() =
         runTest(dispatcher) {

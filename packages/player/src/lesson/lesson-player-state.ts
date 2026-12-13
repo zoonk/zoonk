@@ -1,3 +1,4 @@
+import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
@@ -68,6 +69,8 @@ export type LessonPlayerState = {
   hasMap: boolean;
   helped: string[];
   lessonId: string;
+  localPlace?: LessonPlace;
+  resumedPlace?: LessonPlace;
   /**
    * The first miss on a question the learner fixes themselves, while its verdict shows: its tiles
    * are marked and the answer stays hidden until "Try again".
@@ -128,14 +131,16 @@ export type LessonPlayerAction =
       saved: boolean;
       startedAt: string;
       optionalStepIds?: string[];
+      place?: LessonPlace;
       type: "runStarted";
     }
-  | { answers: LessonRunAnswers; type: "unsentPlaced" }
+  | { answers: LessonRunAnswers; recovered?: LessonPlace[]; type: "unsentPlaced" }
   | {
       answers: LessonRunAnswers;
       optionalStepIds?: string[];
       pictures?: LessonPicture[];
       runId?: string;
+      place?: LessonPlace;
       type: "runResynced";
     }
   | { issue?: CheckIssue; stepId: string; type: "checkFailed" }

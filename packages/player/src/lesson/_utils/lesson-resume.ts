@@ -1,10 +1,11 @@
-import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
+import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { enterPosition } from "./lesson-flow";
+import { restorePlace } from "./lesson-place";
 import { fromRunAnswer } from "./lesson-results";
-import { isRetryStep } from "./lesson-steps";
 import { omitKeys, pickKeys } from "./records";
 
 type ShownAnswer = { answer: LessonRunAnswers[number]; step: PlayableLibraryStep };
@@ -61,36 +62,34 @@ function getRetried(answers: LessonRunAnswers): string[] {
   return [...new Set(stepIds.filter((stepId, index) => stepIds.indexOf(stepId) !== index))];
 }
 
-function getResumePosition({
-  answered,
-  lessonLength,
-  queue,
-  steps,
-}: {
-  answered: ReadonlySet<string>;
-  lessonLength: number;
-  queue: string[];
-  steps: LessonPlayerState["steps"];
-}): number {
-  const isAnswerable = (stepId: string) => {
-    const step = steps[stepId];
+function getResumePosition(state: LessonPlayerState, lessonLength: number): number {
+  const { queue, steps, resumedPlace, results } = state;
+
+  const isAnswerable = (id: string) => {
+    const step = steps[id];
     return step !== undefined && isAnswerableStep(step);
   };
 
   const open = queue.findIndex(
-    (stepId, index) => isAnswerable(stepId) && (index >= lessonLength || !answered.has(stepId)),
+    (id, index) => isAnswerable(id) && (index >= lessonLength || !results[id]),
   );
 
-  if (open === -1) {
-    return queue.length;
+  const limit = open === -1 ? queue.length : open;
+  const reached = resumedPlace ? queue.indexOf(resumedPlace.stepId) : -1;
+
+  if (Object.keys(state.missing).length > 0 || (resumedPlace?.atMap && state.hasMap)) {
+    return limit;
   }
 
-  const readingBefore = queue
-    .slice(0, open)
-    .toReversed()
-    .findIndex((stepId) => isAnswerable(stepId));
+  const last = queue.slice(0, limit).findLastIndex((id) => isAnswerable(id));
+  const previous = steps[queue[last] ?? ""];
+  const reading = previous?.kind === "challenge" ? last : last + 1;
 
-  return readingBefore === -1 ? 0 : open - readingBefore;
+  if (reached >= last && reached !== -1) {
+    return Math.min(reached, limit);
+  }
+
+  return reading;
 }
 
 function getShownAnswers(state: LessonPlayerState, answers: LessonRunAnswers): ShownAnswer[] {
@@ -174,14 +173,21 @@ function getLessonQueue(state: LessonPlayerState): { position: number; queue: st
 export function mergeUntouched(
   state: LessonPlayerState,
   answers: LessonRunAnswers,
+  place?: LessonPlace,
 ): LessonPlayerState {
   const known = answers.filter((answer) => answer.stepId in state.steps);
   const inView = isAtEnd(state) ? null : (state.queue[state.position] ?? null);
   const inPlay = inView !== null && !(inView in state.results) ? inView : null;
 
+  const replacesSample = (id: string) =>
+    state.skippedWritingStepIds.includes(id) && known.some((answer) => answer.stepId === id);
+
   const untouched = Object.values(state.steps)
     .filter(
-      (step) => isAnswerableStep(step) && !state.actedOn.includes(step.id) && step.id !== inPlay,
+      (step) =>
+        isAnswerableStep(step) &&
+        (!state.actedOn.includes(step.id) || replacesSample(step.id)) &&
+        step.id !== inPlay,
     )
     .map((step) => step.id);
 
@@ -203,22 +209,27 @@ export function mergeUntouched(
   const owed = missedOnce.filter((id) => kept.indexOf(id) === kept.lastIndexOf(id));
   const queue = [...kept, ...owed];
 
-  const merged = {
-    ...state,
-    answers: { ...omitKeys(state.answers, untouched), ...restored.answers },
-    firstVerdicts: { ...pickKeys(state.firstVerdicts, state.actedOn), ...getRunVerdicts(known) },
-    queue: state.quickCheck ? state.queue : queue,
-    quickCheck: state.quickCheck && { ...state.quickCheck, returnQueue: queue },
-    results: { ...omitKeys(state.results, untouched), ...restored.results },
-    retried: [
-      ...new Set([
-        ...state.retried.filter((id) => !untouched.includes(id)),
-        ...getRetried(saved),
-        ...missedOnce,
-      ]),
-    ],
-    revealed: restored.revealed,
-  };
+  const merged = restorePlace(
+    {
+      ...state,
+      answers: { ...omitKeys(state.answers, untouched), ...restored.answers },
+      firstVerdicts: { ...pickKeys(state.firstVerdicts, state.actedOn), ...getRunVerdicts(known) },
+      queue: state.quickCheck ? state.queue : queue,
+      quickCheck: state.quickCheck && { ...state.quickCheck, returnQueue: queue },
+      results: { ...omitKeys(state.results, untouched), ...restored.results },
+      retried: [
+        ...new Set([
+          ...state.retried.filter((id) => !untouched.includes(id)),
+          ...getRetried(saved),
+          ...missedOnce,
+        ]),
+      ],
+      revealed: restored.revealed,
+      skippedWritingStepIds: state.skippedWritingStepIds.filter((id) => !restored.results[id]),
+    },
+    place,
+    inPlay,
+  );
 
   const losesResult = inView !== null && inView !== inPlay && !(inView in merged.results);
   return losesResult ? enterPosition(merged, state.position) : merged;
@@ -227,24 +238,20 @@ export function mergeUntouched(
 export function resumeLesson(
   state: LessonPlayerState,
   answers: LessonRunAnswers,
+  place?: LessonPlace,
 ): LessonPlayerState {
   const known = answers.filter((answer) => answer.stepId in state.steps);
 
-  if (known.length === 0) {
+  if (known.length === 0 && (!place || !state.steps[place.stepId])) {
     return state;
   }
 
   const resumed = {
-    ...requeueRetries(restoreAnswers(state, known), known),
+    ...restorePlace(requeueRetries(restoreAnswers(state, known), known), place),
     firstVerdicts: getRunVerdicts(known),
   };
 
-  const position = getResumePosition({
-    answered: new Set(known.map((answer) => answer.stepId)),
-    lessonLength: state.queue.length,
-    queue: resumed.queue,
-    steps: state.steps,
-  });
+  const position = getResumePosition(resumed, state.queue.length);
 
   if (position >= resumed.queue.length) {
     return finishScreens({ ...resumed, position: resumed.queue.length - 1 }, "ready");

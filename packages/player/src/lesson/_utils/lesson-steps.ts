@@ -15,8 +15,6 @@ const READ_KINDS = new Set<StepKind>([
   "workedExample",
 ]);
 
-const RETRY_KINDS = new Set<StepKind>(["activity", "check"]);
-
 const EXPLAINING_KINDS = new Set<StepKind>(["explanation", "workedExample"]);
 
 const QUESTION_KINDS = new Set<StepKind>(["activity", "check", "typedAnswer"]);
@@ -49,10 +47,6 @@ export function getAnsweredStep({
 
 export function canSelfCorrect(step: PlayableLibraryStep): boolean {
   return isLanguageStep(step) && SELF_CORRECT_KINDS.has(step.kind);
-}
-
-export function isRetryStep(step: PlayableLibraryStep): boolean {
-  return RETRY_KINDS.has(step.kind);
 }
 
 export function isQuestionStep(step: PlayableLibraryStep): boolean {

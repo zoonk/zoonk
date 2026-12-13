@@ -25,6 +25,7 @@ import { CANT_TALK_TODAY, CANT_WRITE_TODAY, setChosenToday } from "./use-today-c
 type ActionsInput = {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
+  learnerId: string | null;
   lesson: Pick<LessonPlayerLesson, "id" | "language" | "steps">;
   state: LessonPlayerState;
   track: (event: AnalyticsEvent) => void;
@@ -42,7 +43,6 @@ function analyticsFor(check: CheckContext, lessonId: string): AnalyticsEvent | n
   return null;
 }
 
-/** A guess's "I don't know yet" shows the answer here and is never sent: it counts as nothing. */
 function revealWithoutGuess({
   dispatch,
   step,
@@ -105,6 +105,7 @@ function useCompletionSave({
         answers: restarted.answers,
         optionalStepIds: restarted.optionalStepIds,
         pictures,
+        place: restarted.place,
         runId: restarted.runId,
         type: "runResynced",
       });
@@ -136,11 +137,12 @@ export function useLessonPlayerActions({
   adapters,
   dispatch,
   lesson,
+  learnerId,
   state,
   track,
   writeExampleLines,
 }: ActionsInput) {
-  const lessonRun = useLessonRun({ adapters, dispatch, lesson });
+  const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
 
   const { gradeOnServer, recordInBackground, submitSpokenAnswer } = useStepGrading({
@@ -248,6 +250,7 @@ export function useLessonPlayerActions({
           return;
         }
 
+        void ensureRun();
         dispatch({ stepId, type: "skipWriting" });
       },
       engage: () => {
@@ -300,5 +303,5 @@ export function useLessonPlayerActions({
     ],
   );
 
-  return { actions, reopen: lessonRun.reopen };
+  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces };
 }

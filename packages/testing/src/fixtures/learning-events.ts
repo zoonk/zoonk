@@ -9,7 +9,7 @@ const DEFAULT_LESSON_SECONDS = 180;
  * UTC.
  */
 export async function learningEventFixture(
-  attrs: FixtureAttrs<LearningEvent, "contentIds"> & Pick<LearningEvent, "userId">,
+  attrs: FixtureAttrs<LearningEvent, "contentIds" | "place"> & Pick<LearningEvent, "userId">,
 ) {
   const endedAt = attrs.endedAt ?? new Date();
   const seconds = attrs.seconds ?? DEFAULT_LESSON_SECONDS;

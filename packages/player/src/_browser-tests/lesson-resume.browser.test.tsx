@@ -42,6 +42,25 @@ async function answerRight() {
 }
 
 describe("coming back to a lesson", () => {
+  it("keeps the summary after the last check with the checked answer one screen back", async () => {
+    const check = teachingStep("check");
+    const lesson = buildLesson([check, teachingStep("summary")]);
+    const resume = [runAnswer({ answer: { kind: "check", optionId: "likely" }, stepId: check.id })];
+
+    const adapters = buildAdapters(lesson, {
+      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+    });
+
+    renderLessonPlayer({ adapters, lesson, resume });
+
+    await expect.element(page.getByText(/An electron doesn't follow a path/u)).toBeVisible();
+
+    await page.getByRole("button", { name: "Previous screen" }).click();
+
+    await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeChecked();
+    expect(adapters.completeLesson).not.toHaveBeenCalled();
+  });
+
   it("only preselects an answer supplied when the player opens, checking it on a learner tap", async () => {
     const first = teachingStep("check");
     const lesson = buildLesson([first]);

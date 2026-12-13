@@ -1,0 +1,21 @@
+import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
+import { logRefusedInput } from "@/lib/refused-input";
+import { lessonPlaceInputSchema } from "@zoonk/core/lesson-player/lesson-place-contract";
+import {
+  type LessonPlaceOutcome,
+  updateLessonPlace,
+} from "@zoonk/core/lesson-player/update-lesson-place";
+
+export const POST = appPostRoute<{ lessonId: string }>(
+  "lessonPlaceRoute",
+  async (request, { lessonId }): Promise<LessonPlaceOutcome> => {
+    const input = lessonPlaceInputSchema.safeParse(await readJsonBody(request));
+
+    if (!input.success) {
+      await logRefusedInput("lessonPlaceRoute", input.error);
+      return { status: "notFound" };
+    }
+
+    return updateLessonPlace({ input: input.data, lessonId });
+  },
+);

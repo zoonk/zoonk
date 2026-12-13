@@ -1,6 +1,8 @@
 import Foundation
 import OpenAPIRuntime
 
+typealias LessonPlace = Components.Schemas.LessonPlace
+
 struct PlayableLesson: Hashable, Sendable {
   let id: String
   let title: String
@@ -12,6 +14,7 @@ struct PlayableLesson: Hashable, Sendable {
   let summary: LessonSummary?
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
   var resume: [LessonRunAnswer] = []
+  var place: LessonPlace?
   var saved: Bool? = nil
   /// Nil for a lesson whose language is written one way.
   var scripts: ReadingScripts? = nil
@@ -58,6 +61,7 @@ struct LessonRunStart: Hashable, Sendable {
   /// When this sitting's run started: earlier answers came from sittings before it.
   let startedAt: Date
   let answers: [LessonRunAnswer]
+  var place: LessonPlace?
   let hyperdrive: LessonHyperdriveStart
   let optionalStepIds: [String]
   /// The learner saved the lesson to do again.
@@ -136,7 +140,8 @@ struct LessonPlayerAPI: Sendable {
             chapterID: lesson.chapter?.id, steps: lesson.steps,
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
-            resume: (ready.resume ?? []).map(lessonRunAnswer), saved: ready.saved,
+            resume: (ready.resume ?? []).map(lessonRunAnswer), place: ready.place?.value1,
+            saved: ready.saved,
             scripts: ReadingScripts(
               language: lesson.targetLanguage, current: lesson.readingScript?.value1,
               choices: lesson.scriptChoices),
@@ -179,7 +184,7 @@ struct LessonPlayerAPI: Sendable {
         LessonRunStart(
           runId: run.runId, sessionId: run.sessionId, clockId: run.clockId,
           startedAt: run.startedAt,
-          answers: run.answers.map(lessonRunAnswer),
+          answers: run.answers.map(lessonRunAnswer), place: run.place?.value1,
           hyperdrive: LessonHyperdriveStart(
             knownStepIds: Set(run.hyperdrive.knownStepIds), streak: run.hyperdrive.streak),
           optionalStepIds: run.optionalStepIds ?? [], saved: run.saved))
@@ -195,6 +200,21 @@ struct LessonPlayerAPI: Sendable {
       return .failure(Self.refusal(try? response.body.json, status: 429))
     case .badRequest, .internalServerError, .undocumented:
       return .failure(.failed)
+    }
+  }
+
+  func updatePlace(id: String, input: Components.Schemas.LessonPlaceInput, token: String)
+    async throws -> Bool
+  {
+    let output = try await clients.perform(token: token) {
+      try await $0.updateLibraryLessonPlace(path: .init(lessonId: id), body: .json(input))
+    }
+
+    switch output {
+    case .ok(let response): return try response.body.json.status == .updated
+    case .unauthorized: throw APIError.unauthorized
+    case .badRequest, .notFound: return false
+    case .internalServerError, .undocumented: throw APIError.network
     }
   }
 

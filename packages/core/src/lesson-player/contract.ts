@@ -11,6 +11,7 @@ import { completionStorySchema } from "../sessions/completion-story-contract";
 import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
+import { lessonPlaceSchema } from "./lesson-place-contract";
 
 export const MAX_TYPED_ANSWER_LENGTH = 1000;
 
@@ -219,6 +220,7 @@ export const libraryLessonRunSchema = z
       .array(uuidSchema())
       .optional()
       .describe("Questions with late numbered pictures"),
+    place: lessonPlaceSchema.optional(),
     replay: z
       .boolean()
       .meta({

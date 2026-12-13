@@ -132,6 +132,11 @@ const CANONICAL_OPERATIONS = [
     operationId: "updateLibraryLessonClock",
     path: "/library/lessons/{lessonId}/clock",
   },
+  {
+    method: "post",
+    operationId: "updateLibraryLessonPlace",
+    path: "/library/lessons/{lessonId}/place",
+  },
   { method: "post", operationId: "createStepCheck", path: "/steps/{stepId}/checks" },
   {
     method: "post",

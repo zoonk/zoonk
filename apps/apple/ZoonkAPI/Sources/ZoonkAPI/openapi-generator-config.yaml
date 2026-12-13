@@ -14,6 +14,7 @@ typeOverrides:
     # doesn't decode is skipped instead of failing the catalog.
     CodeLanguageCatalog: ZoonkAPI.CodeLanguageCatalog
     LessonMap: LessonSummary
+    LessonPlaceGuess: ZoonkAPI.LessonPlaceGuess
     LessonStepAnswer: LessonAnswer
     LessonStepAnswerOutput: LessonAnswer
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
@@ -257,5 +258,6 @@ filter:
     - setCurrentUserReadingScript
     - updateGoalFocusTest
     - updateLibraryLessonClock
+    - updateLibraryLessonPlace
     - updateMemoryFact
     - updateOwnLevel

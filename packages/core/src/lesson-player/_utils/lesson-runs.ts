@@ -177,7 +177,7 @@ export function findResumableRun(
 /** Progress survives a weekend, but a lesson left longer than a week starts over. */
 const PROGRESS_WINDOW_MS = MS_PER_WEEK;
 
-type ProgressRun = Pick<LearningEvent, "contentIds" | "startedAt">;
+type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
 
 function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
   return {
@@ -233,8 +233,13 @@ export async function loadProgressRuns({
 
   return client.learningEvent.findMany({
     orderBy: { startedAt: "asc" },
-    select: { contentIds: true, startedAt: true },
-    where: { ...lessonRuns, endedAt: null, startedAt: { gte: after, lte: until } },
+    select: { contentIds: true, id: true, place: true, startedAt: true },
+    where: {
+      ...lessonRuns,
+      ...NOT_A_CAPSULE,
+      endedAt: null,
+      startedAt: { gte: after, lte: until },
+    },
   });
 }
 

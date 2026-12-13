@@ -1,0 +1,128 @@
+import { type Step } from "@zoonk/db";
+import { filterSkippedSteps } from "../../language/activities/language-activities";
+import { loadProgressAnswers, loadProgressRuns } from "../../lesson-player/_utils/lesson-runs";
+import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
+import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
+import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
+import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
+import { listChallengePaths } from "../../library/challenges/challenge-graph";
+import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { safeParseStepContent } from "../../library/steps/contract/step-contract";
+import { type NextContext } from "./load-goal-next";
+import { type StopProgress } from "./stop-view";
+
+type Screen = Pick<Step, "id" | "kind">;
+
+async function challengeShare({
+  client,
+  place,
+  answered,
+}: Pick<NextContext, "client"> & { place?: LessonPlace; answered: Set<string> }) {
+  const path = place?.challenges.find((mark) => mark.stepId === place.stepId);
+
+  if (!path?.choiceIds.length || answered.has(path.stepId)) {
+    return 0;
+  }
+
+  const row = await client.step.findUnique({
+    select: { content: true },
+    where: { id: path.stepId },
+  });
+
+  const challenge = safeParseStepContent("challenge", row?.content).data;
+
+  if (!challenge) {
+    return 0;
+  }
+
+  const paths = listChallengePaths(challenge).filter(({ steps }) =>
+    path.choiceIds.every((id, index) => steps[index]?.choice.id === id),
+  );
+
+  const longest = Math.max(...paths.map(({ steps }) => steps.length));
+  return longest > 0 ? path.choiceIds.length / longest : 0;
+}
+
+function passedScreens({
+  answered,
+  place,
+  steps,
+}: {
+  answered: Set<string>;
+  place?: LessonPlace;
+  steps: Screen[];
+}) {
+  const lastAnswer = steps.findLastIndex((step) => answered.has(step.id));
+
+  const reached = Math.max(
+    lastAnswer,
+    steps.findIndex((step) => step.id === place?.stepId),
+  );
+
+  const read = steps.filter((step, index) => !isAnswerableStep(step) && index < reached);
+
+  return new Set([
+    ...read.map((step) => step.id),
+    ...answered,
+    ...(place?.samples ?? []),
+    ...(place?.guesses.map((guess) => guess.stepId) ?? []),
+  ]);
+}
+
+export async function lessonStopProgress({
+  client,
+  facts,
+  goal,
+  lessonId,
+  now,
+}: Pick<NextContext, "client" | "facts" | "goal" | "now"> & {
+  lessonId: string;
+}): Promise<StopProgress> {
+  const userId = goal.userId;
+
+  const [rows, runs] = await Promise.all([
+    client.step.findMany({
+      orderBy: { position: "asc" },
+      select: { id: true, kind: true },
+      where: { lessonId, ...CURRENT_STEPS },
+    }),
+    loadProgressRuns({ client, lessonId, until: now, userId }),
+  ]);
+
+  const since = runs[0]?.startedAt;
+
+  if (!since) {
+    return { answered: 0, screens: null };
+  }
+
+  const steps = filterSkippedSteps({ activities: facts.settings.skippedActivities, steps: rows });
+  const { place } = savedPlace({ places: readPlaces(runs), steps });
+  const progress = { lessonId, since, userId };
+
+  const [answers, takes] = await Promise.all([
+    loadProgressAnswers(progress),
+    steps.some((step) => step.kind === "spokenAnswer") ? loadLessonTakes(progress) : [],
+  ]);
+
+  const ids = new Set(steps.filter((step) => isAnswerableStep(step)).map((step) => step.id));
+
+  const answered = new Set(
+    [...answers.map((answer) => answer.stepId), ...takes.map((take) => take.questionId)].filter(
+      (id) => ids.has(id),
+    ),
+  );
+
+  const passed = passedScreens({ answered, place, steps });
+  const partial = await challengeShare({ answered, client, place });
+
+  const retries = steps.filter((step) => {
+    if (!isRetryStep(step)) {
+      return false;
+    }
+
+    const attempts = answers.filter((answer) => answer.stepId === step.id);
+    return attempts.length === 1 && !attempts[0]?.isCorrect;
+  });
+
+  return { answered: passed.size + partial, screens: steps.length + retries.length };
+}

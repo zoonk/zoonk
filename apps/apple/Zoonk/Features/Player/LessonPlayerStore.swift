@@ -63,6 +63,7 @@ final class LessonPlayerStore {
   private var workedHere: Set<String> = []
   private var starting: Task<Void, Never>?
   private var isVisible = true
+  private var hasLeft = false
   private var clock: (input: Components.Schemas.LessonClockInput, send: ClockSend)?
   /// Every clock change on its way, with the restart an ignored one waits for.
   private var clockSends: [UUID: Task<Void, Never>] = [:]
@@ -70,6 +71,7 @@ final class LessonPlayerStore {
   /// main's catalog answer, and a guest's lesson ends with "Build my plan". Opened anywhere else in
   /// the app, a guest's lesson ends as a learner's.
   private let fromCatalog: Bool
+  private let keepsPlace: Bool
   private(set) var screen = Screen.loading
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
   private(set) var writingKind = GenerationWait.Kind.lesson
@@ -190,6 +192,8 @@ final class LessonPlayerStore {
   /// Device-graded answers given before the run started, held with its id once it does.
   private var heldForRun: [(_ runId: String) -> HeldAnswer] = []
   private var heldOnDevice: HeldLessonAnswers?
+  private var placeSaves: LessonPlaceSaves?
+  private var localPlace: LessonPlace?
   private var sendFailed = false
   /// Each screen's held answers being sent now, so finishing waits for them.
   private var saving: [String: Task<Void, Never>] = [:]
@@ -203,7 +207,7 @@ final class LessonPlayerStore {
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
-    activated: Bool = false, api: LessonPlayerAPI,
+    activated: Bool = false, keepsPlace: Bool = true, api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
@@ -228,6 +232,7 @@ final class LessonPlayerStore {
     self.opensStop = opensStop
     self.opensElsewhere = opensElsewhere
     self.fromCatalog = fromCatalog
+    self.keepsPlace = keepsPlace
     self.activated = activated
     self.api = api
     self.cache = cache
@@ -304,6 +309,7 @@ final class LessonPlayerStore {
 
   /// An unwritten lesson waits for the learner's tap, since writing it runs AI.
   func load(refresh: Bool = false) async {
+    hasLeft = false
     let identity = session.authenticatedSession
 
     // Another session's answers are never sent with this one's.
@@ -311,6 +317,8 @@ final class LessonPlayerStore {
       if self.identity != nil { activated = false }
       held = []
       heldOnDevice = nil
+      placeSaves = nil
+      localPlace = nil
       clock = nil
     }
 
@@ -387,7 +395,8 @@ final class LessonPlayerStore {
     var state = LessonPlayerState(
       lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
-    state.resume(from: lesson.resume)
+    localPlace = nil
+    state.resume(from: lesson.resume, place: keepsPlace ? lesson.place : nil)
     leaveOutSpeaking(&state, opening: true)
     self.state = state
     works = [:]
@@ -397,9 +406,11 @@ final class LessonPlayerStore {
   }
 
   func leave() {
+    hasLeft = true
+    scriptSwitch?.cancel()
+    guard localPlace == nil || state?.runId != nil else { return }
     starting?.cancel()
     stopOpening?.cancel()
-    scriptSwitch?.cancel()
   }
 
   @discardableResult
@@ -526,7 +537,7 @@ final class LessonPlayerStore {
       blockId = blockID
       return true
     case .done(let elsewhere):
-      if !Task.isCancelled { opensElsewhere(elsewhere) }
+      if !hasLeft && !Task.isCancelled { opensElsewhere(elsewhere) }
       return false
     case .failed:
       self.stopOpening = nil
@@ -552,13 +563,14 @@ final class LessonPlayerStore {
   }
 
   private func start(_ lesson: PlayableLesson, identity: AuthenticatedSession?) async {
-    guard let token = identity?.bearerToken else {
+    guard let identity else {
       screen = .sessionRequired(
         LessonOutline(id: lesson.id, title: lesson.title, description: ""))
       return
     }
 
     guard await openedStop(), isCurrent(identity) else { return }
+    let token = identity.bearerToken
 
     let api = api
     let studySessionId = studySessionId
@@ -574,8 +586,14 @@ final class LessonPlayerStore {
       HeldLessonAnswers(learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults)
     }
     held = heldOnDevice?.read() ?? []
+    if keepsPlace {
+      placeSaves = LessonPlaceSaves(
+        lessonId: lesson.id, identity: identity, cache: cache, api: api, defaults: defaults)
+    }
     sendUnsaved()
     await heldAnswersSent()
+    await placeSaves?.sending?.value
+    guard isCurrent(identity) else { return }
 
     let runStarted = runStarting(lesson.id)
     let started = await write(invalidating: []) {
@@ -600,14 +618,18 @@ final class LessonPlayerStore {
       runStarted(run.saved)
       startClock(run)
       self.studySessionId = run.sessionId
+      let place = keepsPlace ? run.place : nil
       self.state?.startRun(
-        runId: run.runId, answers: run.answers, held: held.map(\.runAnswer),
+        runId: run.runId, answers: run.answers, place: place, held: held.map(\.runAnswer),
         startedAt: run.startedAt, hyperdrive: run.hyperdrive, optionalStepIds: run.optionalStepIds,
         keepsScreen: acted, workedStepIds: workedHere)
       for answer in heldForRun {
         hold(answer(run.runId))
       }
       heldForRun = []
+      if let localPlace {
+        placeSaves?.keep(localPlace, runId: run.runId)
+      }
       sendUnsaved()
     case .failure(let refusal): self.state?.refuseRun(refusal)
     }
@@ -700,8 +722,10 @@ final class LessonPlayerStore {
   private func changeWhatCanBeAnswered(_ change: (inout LessonPlayerState) -> Void) {
     guard var state else { return }
     let wasEnded = state.completion != nil
+    let before = state.currentStep?.id
     change(&state)
     self.state = state
+    if before != state.currentStep?.id { savePlace() }
 
     if !wasEnded {
       finishIfCompleted()
@@ -980,13 +1004,28 @@ final class LessonPlayerStore {
     return struggleSeen != state.currentStep?.id
   }
 
+  private func savePlace() {
+    guard keepsPlace, let identity, isCurrent(identity), let state,
+      let place = state.place(after: localPlace, workedStepIds: workedHere), place != localPlace
+    else { return }
+    localPlace = place
+    if let runId = state.runId {
+      placeSaves?.keep(place, runId: runId)
+    }
+  }
+
   func continueLesson() {
     act()
     explaining = nil
     writeExampleLinesOnce()
     sendUnsaved()
     leaveSpokenTake()
+    let quick = state?.quickCheck != nil
+    if let step = state?.currentStep, step.kind == .challenge || step.kind == .workedExample {
+      workedHere.insert(step.id)
+    }
     state?.continueLesson()
+    if !quick { savePlace() }
     finishIfCompleted()
   }
 
@@ -1009,6 +1048,7 @@ final class LessonPlayerStore {
     act()
     writeExampleLinesOnce()
     state?.explainFirst()
+    savePlace()
   }
 
   func knowThis() {
@@ -1020,13 +1060,16 @@ final class LessonPlayerStore {
   func dontKnow() {
     act()
     guard let stepId = state?.currentStep?.id else { return }
+    workedHere.insert(stepId)
     state?.dontKnow(stepId)
+    savePlace()
   }
 
   func skipWriting() {
     activate()
     choices.setChosenToday(.cantWrite, true)
     state?.skipWriting()
+    savePlace()
     finishIfCompleted()
   }
 
@@ -1111,6 +1154,7 @@ final class LessonPlayerStore {
 
       self.state?.resolve(
         step.id, result: LessonStepResult(grade, attemptId: attemptId), counts: answer.isRecorded)
+      if step.kind == .hook { savePlace() }
       sendUnsaved()
       finishIfCompleted()
       return
@@ -1184,6 +1228,7 @@ final class LessonPlayerStore {
   /// when the save came and then failed.
   func sendUnsaved() {
     sendClock()
+    placeSaves?.send()
     for stepId in Set(held.map(\.stepId)) {
       guard saving[stepId] == nil else {
         sendAgain.insert(stepId)
@@ -1361,6 +1406,7 @@ final class LessonPlayerStore {
     case .done(.completed(let summary)):
       // The run ended, so its clock sends nothing more.
       clock = nil
+      placeSaves?.finished(runId: runId)
       state?.completionSaved(summary)
 
       if let studySessionId, let block = summary.block {
@@ -1387,7 +1433,10 @@ final class LessonPlayerStore {
           if case .ready(let lesson) = lessonResource.value { lesson.steps.map(playable) } else {
             []
           }
-        state?.resync(answers: run.answers, optionalStepIds: run.optionalStepIds, lesson: steps)
+        state?.resync(
+          answers: run.answers, place: keepsPlace ? run.place : nil,
+          optionalStepIds: run.optionalStepIds, lesson: steps)
+        savePlace()
       } else if case .obsolete = restarted {
         return
       } else {

@@ -12,6 +12,10 @@ import {
   lessonClockInputSchema,
   lessonClockResultSchema,
 } from "@zoonk/core/lesson-player/lesson-clock-contract";
+import {
+  lessonPlaceInputSchema,
+  lessonPlaceResultSchema,
+} from "@zoonk/core/lesson-player/lesson-place-contract";
 import { challengeTeamSchema } from "@zoonk/core/library/challenges/challenge-team";
 import {
   lessonFitSchema,
@@ -139,6 +143,30 @@ export const libraryLessonPaths = {
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
       summary: "Get where a Library lesson fits",
+      tags: ["Library lessons"],
+    },
+  },
+  "/library/lessons/{lessonId}/place": {
+    post: {
+      description:
+        "Saves the furthest screen and confirmed unscored choices on an unfinished run. Repeated writes merge without moving progress backward. This never grades an answer or finishes a lesson.",
+      operationId: "updateLibraryLessonPlace",
+      requestBody: {
+        content: { "application/json": { schema: lessonPlaceInputSchema } },
+        required: true,
+      },
+      requestParams: { path: lessonPathParamsSchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: lessonPlaceResultSchema } },
+          description: "updated: progress saved; ignored: unchanged or no longer active",
+        },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "404": notFoundResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Save a place in a lesson",
       tags: ["Library lessons"],
     },
   },

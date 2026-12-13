@@ -241,6 +241,7 @@ export const playableLibraryLessonResponseSchema = z
             "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
         }),
       lesson: playableLessonSchema.extend(readerScriptFields),
+      place: libraryLessonRunSchema.shape.place,
       resume: libraryLessonRunSchema.shape.answers
         .optional()
         .describe("Saved answers from unfinished sittings, oldest first."),

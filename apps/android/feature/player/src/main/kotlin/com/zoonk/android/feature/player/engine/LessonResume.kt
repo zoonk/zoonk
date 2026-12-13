@@ -2,7 +2,7 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.api.models.LessonPlace
 
 /** Each screen's first answer, oldest first; a take the learner disputed counts neither way, so it's none, nor a break in a streak. */
 internal fun runVerdicts(answers: List<RunAnswer>): Map<String, Boolean> =
@@ -20,19 +20,17 @@ private fun retriedIn(answers: List<RunAnswer>): List<String> {
     return stepIds.filterIndexed { index, id -> stepIds.indexOf(id) != index }.distinct()
 }
 
-/** Back to the reading right before the first screen still to answer, so the learner has its context. */
-private fun LessonPlayerState.resumePosition(
-    queue: List<String>,
-    answered: Set<String>,
-    lessonLength: Int,
-): Int {
-    val isAnswerable = { id: String -> steps[id]?.isAnswerable == true }
-    val open =
-        queue.indices.firstOrNull { index -> isAnswerable(queue[index]) && (index >= lessonLength || queue[index] !in answered) }
-            ?: return queue.size
-    val readingBefore = queue.take(open).asReversed().indexOfFirst(isAnswerable)
+private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
+    val firstOpen = queue.indexOfFirst { steps[it]?.isAnswerable == true && it !in results }
+    val bound = if (firstOpen < 0) lessonLength else firstOpen
+    if (firstOpen >= 0 && queue[firstOpen] in recovery) return firstOpen
 
-    return if (readingBefore == -1) 0 else open - readingBefore
+    val reached = resumedPlace?.let { queue.indexOf(it.stepId.toString()) } ?: -1
+    if (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps) return bound
+    val last = queue.take(bound).indexOfLast { steps[it]?.isAnswerable == true }
+    if (reached >= 0 && reached >= last) return minOf(reached, bound)
+    if (last >= 0 && steps[queue[last]]?.content is StepContent.Challenge) return last
+    return last + 1
 }
 
 /** Each screen as its last answer left it, a challenge on its ending. */
@@ -51,15 +49,19 @@ private fun LessonPlayerState.answeredAs(saved: List<RunAnswer>): LessonPlayerSt
 internal fun LessonPlayerState.resume(
     answers: List<RunAnswer>,
     now: Long,
+    place: LessonPlace? = null,
 ): LessonPlayerState {
     val known = answers.filter { it.stepId in steps }
 
-    if (known.isEmpty()) return this
+    if (known.isEmpty() && place == null) return this
 
     val missed = missedOnce(known)
     val resumedQueue = queue + missed
-    val position = resumePosition(resumedQueue, known.map(RunAnswer::stepId).toSet(), queue.size)
-    val resumed = copy(firstVerdicts = runVerdicts(known), queue = resumedQueue, retried = retriedIn(known) + missed).answeredAs(known)
+    val resumed =
+        copy(firstVerdicts = runVerdicts(known), queue = resumedQueue, retried = retriedIn(known) + missed)
+            .answeredAs(known)
+            .restorePlace(place)
+    val position = resumed.resumePosition(queue.size)
 
     if (position >= resumedQueue.size) return resumed.copy(position = resumedQueue.size - 1).finish(CompletionStatus.Ready, now)
 
@@ -77,8 +79,10 @@ internal fun LessonPlayerState.fillUntouched(
     val inPlay = currentStep?.id?.takeIf { it !in results }
     val saved =
         answers.filter {
-            it.stepId in steps && it.stepId != inPlay && it.stepId !in workedStepIds && it.stepId !in this.answers &&
-                it.stepId !in results
+            val id = it.stepId
+            val sample = id in skippedWritingStepIds && id in results
+            val untouched = id !in workedStepIds && (id !in this.answers || this.answers[id] is LessonAnswer.Challenge) && id !in results
+            id in steps && id != inPlay && (sample || untouched)
         }
 
     val hydrated = copy(firstVerdicts = firstVerdicts + runVerdicts(answers))
@@ -98,6 +102,7 @@ internal fun LessonPlayerState.fillUntouched(
             queue = if (quickCheck == null) queue + owed else queue,
             quickCheck = quickCheck?.copy(returnQueue = lessonQueue + owed),
             retried = (retried + retriedIn(saved) + owed).distinct(),
+            skippedWritingStepIds = skippedWritingStepIds - filled,
             rounds = rounds + filled.associateWith { round(it) + 1 },
         ).answeredAs(saved)
 }
@@ -109,13 +114,15 @@ internal fun LessonPlayerState.revealAnswer(stepId: String): LessonPlayerState {
 
     return when (val content = step.content) {
         is StepContent.TypedAnswer -> {
-            val sample = StepResult(isCorrect = false, checked = false, correctAnswer = content.content.sampleAnswer)
-            shown.copy(results = results + (stepId to sample), skippedWritingStepIds = (skippedWritingStepIds + stepId).distinct())
+            shown.copy(
+                results = results + (stepId to content.sample()),
+                skippedWritingStepIds = (skippedWritingStepIds + stepId).distinct(),
+            )
         }
 
         is StepContent.Guess -> {
             val answer = revealGuess(step, optionId = null) ?: return this
-            shown.copy(results = results + (stepId to answer))
+            shown.copy(answers = answers - stepId, results = results + (stepId to answer))
         }
 
         else -> {

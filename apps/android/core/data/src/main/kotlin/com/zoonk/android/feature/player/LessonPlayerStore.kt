@@ -20,6 +20,7 @@ import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
 import com.zoonk.api.models.LessonGeneration
+import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
@@ -62,6 +63,12 @@ interface LessonPlayerApi {
         stepId: String,
         input: LessonStepCheckInput,
     ): LessonStepCheckResult
+
+    suspend fun place(
+        session: AuthenticatedSession,
+        lessonId: String,
+        input: LessonPlaceInput,
+    )
 
     suspend fun clock(
         session: AuthenticatedSession,
@@ -170,6 +177,14 @@ class LiveLessonPlayerApi(
         input: LessonStepCheckInput,
     ) = perform { api.streamingClients(session).libraryLessons.createStepCheck(UUID.fromString(stepId), input) }
 
+    override suspend fun place(
+        session: AuthenticatedSession,
+        lessonId: String,
+        input: LessonPlaceInput,
+    ) {
+        perform { api.clients(session).libraryLessons.updateLibraryLessonPlace(UUID.fromString(lessonId), input) }
+    }
+
     override suspend fun clock(
         session: AuthenticatedSession,
         lessonId: String,
@@ -268,6 +283,8 @@ class LessonPlayerStore(
     val api: LessonPlayerApi,
     cache: AppCache,
 ) {
+    val places = LessonPlaceSaves(api, cache)
+
     // A language lesson leaves out what the learner's goals for that language skip, and its field and tool versions
     // follow the plan it's in, or the active goal's plan for one in none, so it follows their goals and active goal.
     private val lessons =

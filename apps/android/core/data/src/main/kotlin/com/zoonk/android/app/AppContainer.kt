@@ -408,6 +408,7 @@ class AppContainer private constructor(
     init {
         scope.launch {
             sessions.restore()
+            lessonPlayer.places.reconnect(drafts, networkAvailable)
             reminders.reconcile()
         }
         scope.launch { sessions.keepRestoreKeys() }

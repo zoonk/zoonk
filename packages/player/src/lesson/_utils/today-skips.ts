@@ -8,7 +8,9 @@ type SkipNotice = Extract<LessonPlayerState["notice"], "speakingSkipped" | "writ
 
 type SkippedLists = Pick<LessonPlayerState, "skippedWritingStepIds" | "unavailableStepIds">;
 
-function isWritingStep(step: PlayableLibraryStep | undefined): boolean {
+export function isWritingStep(
+  step: PlayableLibraryStep | undefined,
+): step is Extract<PlayableLibraryStep, { kind: "typedAnswer" }> {
   return step?.kind === "typedAnswer" && !isNumberAnswer(step.content.acceptedAnswers);
 }
 

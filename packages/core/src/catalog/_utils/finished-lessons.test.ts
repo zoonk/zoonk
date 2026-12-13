@@ -28,7 +28,7 @@ describe("bounded catalog completion ledger", () => {
       userId: learner.id,
     });
 
-    const { id: _id, ...event } = seed;
+    const { id: _id, place: _place, ...event } = seed;
 
     await prisma.learningEvent.createMany({
       data: [

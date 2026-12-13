@@ -17,8 +17,8 @@ export type StopBlock = Pick<
   "estimatedMinutes" | "id" | "payload" | "sessionId" | "startedAt" | "status"
 >;
 
-/** How far a started stop is: its questions or screens answered, and a lesson's answerable screens. */
-export type StopProgress = { answerable: number | null; answered: number };
+/** How far a started stop is: its questions or screens answered, and a lesson's screens. */
+export type StopProgress = { screens: number | null; answered: number };
 
 /** What a stop's row shows that only its content or its block knows. */
 export type StopContext = StopProgress & {
@@ -148,7 +148,7 @@ export function toStopView({
     answeredShare: getAnsweredShare({
       context,
       status,
-      total: sized.kind === "lesson" ? context.answerable : sized.questions,
+      total: sized.kind === "lesson" ? context.screens : sized.questions,
     }),
     blockId: block?.id ?? null,
     canSkip: open && !required,

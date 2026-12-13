@@ -2,7 +2,7 @@
 
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type Dispatch, useCallback, useRef } from "react";
-import { type LessonPlayerAction } from "./lesson-player-state";
+import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters } from "./lesson-player-types";
 import {
   type HeldAnswer,
@@ -13,15 +13,20 @@ import {
   useHeldAnswers,
 } from "./use-held-answers";
 import { useLessonClock } from "./use-lesson-clock";
+import { useLessonPlace } from "./use-lesson-place";
 
 export function useLessonRun({
   adapters,
   dispatch,
   lesson,
+  learnerId,
+  state,
 }: {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
   lesson: HeldLesson;
+  learnerId: string | null;
+  state: LessonPlayerState;
 }) {
   const runRef = useRef<Promise<StartedRun | null> | null>(null);
   const beforeStartRef = useRef<(() => Promise<boolean>) | null>(null);
@@ -30,6 +35,15 @@ export function useLessonRun({
   const screensRef = useRef(new Map<string, ScreenQueue>());
   const heldRef = useRef(new Map<string, HeldAnswer>());
   const { closeClock, flushClock, resendClock, runClock } = useLessonClock(adapters);
+
+  const replayPlaces = useLessonPlace({
+    learnerId,
+    lessonId: lesson.id,
+    place: state.localPlace,
+    runRef,
+    status: state.run.status,
+    update: adapters.updateLessonPlace,
+  });
 
   const startRun = useCallback(
     async (input?: { runId: string }) => {
@@ -53,7 +67,10 @@ export function useLessonRun({
 
     const recover = beforeStartRef.current;
     beforeStartRef.current = null;
-    const starting = recover ? recover().then(() => startRun()) : startRun();
+    const places = replayPlaces();
+
+    const starting =
+      recover || places ? Promise.all([recover?.(), places]).then(() => startRun()) : startRun();
 
     const run = starting.then((outcome) => {
       if (outcome.reason === "opened") {
@@ -66,6 +83,7 @@ export function useLessonRun({
           held: [...heldRef.current.values()].map(({ check }) => toRunAnswer({ check, lesson })),
           hyperdrive: outcome.hyperdrive,
           optionalStepIds: outcome.optionalStepIds,
+          place: outcome.place,
           replay: outcome.replay,
           runId: outcome.runId,
           saved: outcome.saved,
@@ -83,7 +101,7 @@ export function useLessonRun({
 
     runRef.current = run;
     return run;
-  }, [dispatch, lesson, startRun]);
+  }, [dispatch, lesson, replayPlaces, startRun]);
 
   const keepPending = useCallback(<T>(request: Promise<T>): Promise<T> => {
     pendingRef.current.add(request);
@@ -162,6 +180,7 @@ export function useLessonRun({
     keepGrade,
     keepPending,
     reopen,
+    replayPlaces,
     resendUnsaved,
     startRun,
   };

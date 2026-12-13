@@ -32,6 +32,7 @@ model LearningEvent {
   brainPower       Int               @default(0) @map("brain_power")
   energyDelta      Float             @default(0) @map("energy_delta")
   contentIds       Json              @default("{}") @map("content_ids")
+  place            Json?
   titleSnapshot    String?           @map("title_snapshot")
   createdAt        DateTime          @default(now()) @map("created_at")
 

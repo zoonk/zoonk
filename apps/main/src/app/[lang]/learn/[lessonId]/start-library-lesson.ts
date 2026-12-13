@@ -52,6 +52,7 @@ function toStartOutcome({
           hyperdrive: run.data.hyperdrive,
           learnerId,
           optionalStepIds: run.data.optionalStepIds,
+          place: run.data.place,
           reason: "started",
           replay: run.data.replay,
           runId: run.data.runId,
