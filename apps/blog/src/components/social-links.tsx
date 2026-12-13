@@ -10,7 +10,7 @@ export function SocialLink({ link }: { link: AuthorSocial }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={link.label}
-      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex size-11 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-[3px]"
+      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 hit-area relative flex size-11 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
     >
       <link.icon size={16} />
     </a>
