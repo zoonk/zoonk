@@ -93,7 +93,7 @@ fun StopRow(
     val writing = stop.writing && !stop.isOver
     val style = if (tile) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall
     val facts = stopFacts(stop)
-    val line = if (stop.kind.isLong) null else stopLine(stop)
+    val line = if (stop.kind.isLong) stop.summary else stopLine(stop)
     val hasFooter = tile && (facts.isNotEmpty() || line != null || footer != null)
 
     DayQueueRow(

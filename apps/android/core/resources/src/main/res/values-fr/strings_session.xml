@@ -15,6 +15,7 @@
   "session_block_review": "afd863ddd1c62ca758a71c1097e539cc65ed2cc653f3482a4e33f5d273ef9dbd",
   "session_block_what_you_know": "29d769ef1d128879ac05973a5a2fbe6fbd656be928a1040aa77421b7776b19cc",
   "session_day_done_caption": "315447dd045326d37b9f9e46f35bcbba773a18973784538b6112aef31b0449a6",
+  "session_defer_mock": "6d8c20b3eb26a264d398ce0ac15c543f017c0fa83262e7c8ffdec53fdacc94e0",
   "session_next_continue": "7a9fa061c18068c3a1ff2d144812949a01fed3626f2bb5b9ac9b9174e9cc5543",
   "session_next_lesson_ready": "6bd01547980cf502e95a4332b9d661791236479936c3618d1a2e880c3552875d",
   "session_next_review_now": "983840dfcd8de6ab169bc7c4771d2ad7bddc1f7c9c0fb72b7a1ae180d1d8bfc0",
@@ -113,4 +114,5 @@
         <item quantity="many">%1$s leçons</item>
         <item quantity="other">%1$s leçons</item>
     </plurals>
+    <string name="session_defer_mock">Déplacer après la prochaine série de leçons</string>
 </resources>

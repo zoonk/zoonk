@@ -160,6 +160,15 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
     case writing
   }
 
+  struct Paper: Decodable, Hashable, Sendable {
+    let day: Int?
+    let canDefer: Bool
+    let requested: Bool
+  }
+
+  var paper: Paper?
+  var needsIntro: Bool { kind == .mock && status == .todo }
+
   let answeredShare: Double
   let big: Bool
   let blockId: String?

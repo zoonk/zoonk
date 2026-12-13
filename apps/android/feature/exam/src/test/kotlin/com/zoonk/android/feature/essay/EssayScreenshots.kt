@@ -251,7 +251,16 @@ class EssayScreenshots {
     @Test
     @Config(qualifiers = "w390dp-h844dp-xxhdpi")
     fun draftConflict() {
-        rule.setContent { ZoonkTheme { DraftConflictDialog(onKeepThis = {}, onUseOther = {}) } }
+        rule.setContent {
+            ZoonkTheme {
+                DraftConflictDialog(
+                    here = "The river flooded after three days of rain.",
+                    other = "The river flooded when the snow melted.",
+                    onKeepThis = {},
+                    onUseOther = {},
+                )
+            }
+        }
         rule.waitForIdle()
         writeRender(File(folder, "04c-draft-conflict.png"), rule.onNode(isDialog()).captureRender().asAndroidBitmap())
     }

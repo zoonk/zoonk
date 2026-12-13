@@ -5,6 +5,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.GoalMockDeferralInput
 import com.zoonk.api.models.GoalNext
 import com.zoonk.api.models.GoalStopSkip
 import com.zoonk.api.models.GoalStopSkipInput
@@ -46,6 +47,12 @@ class FakeGoalStopApi : GoalStopApi {
         gate?.await()
         return start()
     }
+
+    override suspend fun deferMock(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        body: GoalMockDeferralInput,
+    ) = next()
 
     override suspend fun skip(
         session: AuthenticatedSession,

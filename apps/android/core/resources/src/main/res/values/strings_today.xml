@@ -101,4 +101,5 @@
         <item quantity="one">%1$d question left</item>
         <item quantity="other">%1$d questions left</item>
     </plurals>
+    <string name="today_view_test">View test</string>
 </resources>

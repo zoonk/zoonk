@@ -56,6 +56,7 @@
   "today_title": "aad21e290bd4e5efcfc1d41cb8041f7b69b70346b6b474c3cd08bab1449da86f",
   "today_undo": "3c776fd3df00ce3975ac6b1dbac36a4adaa99d0b9759a7803e17abb1d1d834e1",
   "today_unfinished_setup": "4ba0201ad0e73586ad031e8c088066f3d538bb033c0241315591f115dc043989",
+  "today_view_test": "a182f6759823ab03a9cf9d2b5648c69cd276d29492bd871b41dd33fc2f6f4564",
   "today_week_day": "d559da0d0a4c849b2679660d74791f8b73fb48127ea328313f9cc5006cfa249d",
   "today_week_gain": "c9a78d4bea19c9d62649f452efc05743ebc3cfe3f3ad0a426ca9893a173f3aaf",
   "today_week_loss": "f7206466984f2a7b5e7e7c5a6875816e8a92a7721e5e0535976bede1bf8b303c",
@@ -167,4 +168,5 @@
         <item quantity="many">%1$d preguntas por responder</item>
         <item quantity="other">%1$d preguntas por responder</item>
     </plurals>
+    <string name="today_view_test">Ver simulacro</string>
 </resources>

@@ -11,7 +11,7 @@ import { mockPaperKey, oweMockPaper } from "../exams/mocks/_utils/mock-supply-re
 import { type MockShape } from "../exams/mocks/mock-contract";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
-import { writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { loadNewDayMissions } from "./_utils/day-record";
@@ -98,8 +98,36 @@ async function planTarget({
   return review?.status === "todo" ? planReviewBlock({ facts, goal }) : "changed";
 }
 
-function askForMockPaper({ goal, paper }: { goal: Goal; paper: MockShape }): Promise<void> {
-  return writeLearnerChange({ userId: goal.userId }, (tx) => oweMockPaper({ goal, paper, tx }));
+/** The attempt rolled back before asking for supply. Another device may have moved the paper since. */
+function askForMockPaper({
+  attempt,
+  facts,
+  paper,
+}: {
+  attempt: Attempt;
+  facts: SetFacts;
+  paper: MockShape;
+}) {
+  const { goal, input } = attempt;
+
+  return writeLearnerChange({ lockPlanIds: [facts.planId], userId: goal.userId }, async (tx) => {
+    const current = await loadSetFacts({
+      client: tx,
+      goal,
+      now: new Date(),
+      projected: facts.oldLayout ? facts.items : null,
+      timeZone: input.timeZone,
+    });
+
+    const target = current && findStopTarget({ ...input, facts: current });
+
+    if (target?.kind !== "stop" || target.stop.kind !== "mock" || target.stop.saved?.blockId) {
+      return unchanged(false);
+    }
+
+    await oweMockPaper({ goal, paper, tx });
+    return true;
+  });
 }
 
 async function passOver({
@@ -185,7 +213,11 @@ async function answerRefusal({
     case "questionsNeeded":
       return answerQuestionsNeeded({ attempt, facts, plan, target });
     case "preparing":
-      await askForMockPaper({ goal, paper: refusal.paper });
+      if (!(await askForMockPaper({ attempt, facts, paper: refusal.paper }))) {
+        return answerChanged({ goal });
+      }
+
+      revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
 
       return {
         status: "writingNeeded",

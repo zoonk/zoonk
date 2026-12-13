@@ -69,23 +69,25 @@ function StartButton({
 export function useNextStopStart({
   alternative,
   limited,
+  moving,
   state,
   stop,
 }: {
   alternative: NextStopAlternative | null;
   limited: boolean;
+  moving: boolean;
   state: "failed" | "ready" | "waiting";
   stop: NextStopView;
 }) {
   const shown = state === "waiting" ? (alternative ?? stop) : stop;
 
   const start = useSessionAction({
-    action: () => shown.start(),
-    enterKey: !limited && (state !== "waiting" || alternative !== null),
+    action: async () => moving || shown.start(),
+    enterKey: !moving && !limited && (state !== "waiting" || alternative !== null),
   });
 
   const wait = useSlowWait(start.isPending);
-  return { busy: start.isPending, failed: start.failed, run: start.run, wait };
+  return { busy: moving || start.isPending, failed: start.failed, run: start.run, wait };
 }
 
 function BarNote({

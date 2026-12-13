@@ -14,6 +14,7 @@ import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.plan.PlanOp
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
+import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.SetStop
@@ -80,7 +81,7 @@ class TodayViewModel(
         tap: TodayTap,
     ) {
         val next = model.set ?: return
-        if (model.isLocked(stop) || stop.writing) {
+        if (model.isLocked(stop) || stop.writing || stop.needsIntro) {
             if (pending != null) return
             tapFailure.clear()
             route.send(
@@ -95,7 +96,19 @@ class TodayViewModel(
     fun openMission(
         read: TodayRead.Day,
         stop: StopRef,
-    ) = open(read, TodayTap.Mission(stop.key), stop)
+    ) {
+        val target = (read.next as? GoalNextView.OnSet)?.rows?.firstOrNull { it.key == stop.key }
+        if (target?.needsIntro == true) {
+            if (pending == null) {
+                route.send(
+                    visit,
+                    TodayRoute(AppRoute.Session(goalId = stop.goalId.toString(), stopKey = stop.key), stop.goalId, read.week.today),
+                )
+            }
+        } else {
+            open(read, TodayTap.Mission(stop.key), stop)
+        }
+    }
 
     /** A stop that's gone by now opens nothing: Today already draws what came back. */
     private fun open(

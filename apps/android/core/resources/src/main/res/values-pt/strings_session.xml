@@ -15,6 +15,7 @@
   "session_block_review": "893d17cae9055b3aa6e1ec98b9de1f6ce0bac63cd45788b7fb1122d1b3afa9fb",
   "session_block_what_you_know": "9b5359a0466c6ad81b838068ba12c7cb8eccecf2617c2939bf4cd846dcc3a2bf",
   "session_day_done_caption": "b72da27623ae8d4a254dca87419b212f46a57e98df300160eeade7d1e4c6354d",
+  "session_defer_mock": "db84538c3777197abfa04ebed1da24d93013ab62de3798598c46ac4353ec414e",
   "session_next_continue": "43842b11264159fbce04c87dc7ee8b057a0176c607cff018b07f7fd34ac4cab7",
   "session_next_lesson_ready": "aa2b76d34f9c61bd20fcebf1f72f4bcca88c0329f097f822979199ad5a3207d6",
   "session_next_review_now": "634b3567ef12a6b1be938baf19a60cea473d4b00ca1c87744c446c0b81d872b7",
@@ -113,4 +114,5 @@
         <item quantity="many">%1$s aulas</item>
         <item quantity="other">%1$s aulas</item>
     </plurals>
+    <string name="session_defer_mock">Mover para depois do próximo bloco de aulas</string>
 </resources>

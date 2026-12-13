@@ -173,6 +173,18 @@ struct UpNextScreen: View {
           line
         }
 
+        if let paper = stop.paper, paper.canDefer {
+          Button {
+            move(stop, day: paper.day)
+          } label: {
+            Text(
+              "Move after the next set of lessons", tableName: "Session",
+              comment: "Moves this mock exam so the learner can do the next lessons first.")
+          }
+          .buttonStyle(.outline)
+          .disabled(starting.isRunning)
+        }
+
         if stop.kind == .review {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
@@ -340,6 +352,7 @@ struct UpNextScreen: View {
 
   private func writing(_ stop: GoalStop) -> StopWriting? {
     today.writing(StopPlace(goalID: goalID, stopKey: stop.key))
+      ?? (stop.paper?.requested == true ? .writing(.mock, run: nil) : nil)
   }
 
   /// A cap holding the lesson until it opens again: the one its start was refused with, or the free
@@ -379,6 +392,21 @@ struct UpNextScreen: View {
     }
 
     return warmUp.deckID
+  }
+
+  private func move(_ stop: GoalStop, day: Int?) {
+    guard !starting.isRunning else { return }
+    let request = StopRequest(stop, in: next, goalID: goalID)
+    starting.run {
+      switch await today.deferMock(request, day: day) {
+      case .done(let next):
+        guard !Task.isCancelled else { return nil }
+        draw(next)
+        return false
+      case .failed: return true
+      case .obsolete: return nil
+      }
+    }
   }
 
   private func start(_ stop: GoalStop) {

@@ -3,7 +3,7 @@ import { type WrittenCadence } from "../../plans/path/plan-state";
 import { SET_LESSONS } from "./cut-set";
 
 /** So close to the exam, a full paper would take the place of rest. */
-const NO_MOCK_DAYS = 3;
+export const NO_MOCK_DAYS = 3;
 
 const FIRST_MOCK_AFTER_SETS = 5;
 const SETS_BETWEEN_MOCKS = 10;

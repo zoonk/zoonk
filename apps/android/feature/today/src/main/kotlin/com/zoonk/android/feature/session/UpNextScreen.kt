@@ -32,6 +32,7 @@ import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.LessonWritingProgress
@@ -58,6 +59,7 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NextStopState
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StageAlign
 import com.zoonk.android.ui.components.StepBackButton
@@ -136,11 +138,17 @@ internal fun UpNextScreen(
                 status == LessonReadiness.Status.FAILED.value -> StopLesson.Failed
                 else -> StopLesson.Ready
             }
-        val stopRun = viewModel.stopRun?.collectAsStateWithLifecycle()?.value
+        val wait = shown.wait ?: StopWait.Mock.takeIf { stop.paper?.requested == true }
+        val stopRun =
+            viewModel.stopRun
+                ?.collectAsStateWithLifecycle()
+                ?.value
+                ?.takeIf { wait != null }
+        val pending = wait != null && !viewModel.followedStop
         val failed = lesson == StopLesson.Failed
-        val waiting = lesson == StopLesson.Writing || stopRun != null
-        val ready = lesson == StopLesson.Ready && stopRun == null && refusal == null && limit == null
-        val waitKind = shown.wait?.kind?.takeIf { stopRun != null } ?: known?.kind ?: GenerationKind.Lesson
+        val waiting = lesson == StopLesson.Writing || stopRun != null || pending
+        val ready = lesson == StopLesson.Ready && !waiting && refusal == null && limit == null
+        val waitKind = wait?.kind?.takeIf { stopRun != null } ?: known?.kind ?: GenerationKind.Lesson
         val lessonRun by viewModel.run.collectAsStateWithLifecycle()
         val busy = viewModel.starting != null || skips.busy
         val hold = rememberReadyHold(ready)
@@ -152,7 +160,7 @@ internal fun UpNextScreen(
                 if (stopRun == null) {
                     "lesson"
                 } else {
-                    shown.wait
+                    wait
                         ?.name
                         ?.lowercase()
                         .orEmpty()
@@ -181,11 +189,11 @@ internal fun UpNextScreen(
             val lessonId = followed ?: return@LaunchedEffect
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followLesson(lessonId, shown.asked, shown.generationId) }
         }
-        LaunchedEffect(shown.wait) { shown.wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
+        LaunchedEffect(wait) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
         fun start(target: SetStop) {
             if (target.kind == StopKind.Review) reviewStarts.note(goalId)
-            viewModel.start(shown.next.ref(goalId, target), afterWriting = target.key == stop.key && shown.wait != null)
+            viewModel.start(shown.next.ref(goalId, target), afterWriting = target.key == stop.key && wait != null)
         }
 
         val skip =
@@ -279,6 +287,15 @@ internal fun UpNextScreen(
                         stop,
                         line = if (newToReviews) stringResource(R.string.session_review_intro_early) else null,
                     )
+                    stop.paper?.takeIf { it.canDefer }?.let { paper ->
+                        OutlinedButton(
+                            onClick = { viewModel.deferMock(shown.next.ref(goalId, stop), paper.day) },
+                            enabled = !busy,
+                            modifier = Modifier.padding(top = 16.dp),
+                        ) {
+                            Text(stringResource(R.string.session_defer_mock))
+                        }
+                    }
                     if (ready && stop.kind == StopKind.Review) ReviewIntro(Modifier.padding(top = 24.dp))
                     if (written && !hold.holding) {
                         Text(
@@ -297,11 +314,17 @@ internal fun UpNextScreen(
                             )
                         }
 
+                        stopRun != null && wait == StopWait.Mock -> {
+                            Column(
+                                Modifier.padding(top = 24.dp),
+                            ) { MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun) }
+                        }
+
                         stopRun != null -> {
                             Column(Modifier.padding(top = 24.dp)) { LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null) }
                         }
 
-                        waiting || hold.holding -> {
+                        !pending && (waiting || hold.holding) -> {
                             // Only the lesson's readiness says whether its writing stopped.
                             val run =
                                 when {

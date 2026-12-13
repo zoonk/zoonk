@@ -13,6 +13,7 @@ import { type GoalNextSet, getSetLine, getSetRows, getStopKind } from "./set-sto
 import { StopSkipMenu } from "./study-block-skip-menu";
 
 export type UpNextActions = {
+  defer?: (day: number | null) => Promise<boolean>;
   /** Reads a lesson still being written again; left out where the stop is always ready. */
   readLesson?: (lessonId: string) => Promise<LessonReadiness | null>;
   refresh: () => void;
@@ -128,6 +129,10 @@ export function UpNext({
       writing={writing}
       stop={{
         about: isReview && <ReviewIntro />,
+        defer:
+          stop.paper?.canDefer && actions.defer
+            ? actions.defer.bind(null, stop.paper.day)
+            : undefined,
         id: stop.key,
         kind: getStopKind(stop),
         lessonId: stop.lessonId,

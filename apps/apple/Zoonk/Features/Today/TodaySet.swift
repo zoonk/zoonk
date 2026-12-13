@@ -165,9 +165,15 @@ struct TodayActions: View {
         }
 
         button(.main) {
-          stop.status == .active
-            ? Text("Continue", tableName: "Today", comment: "Continues today's session")
-            : Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")
+          if stop.needsIntro {
+            Text(
+              "View test", tableName: "Today", comment: "Opens the details before the clock starts."
+            )
+          } else if stop.status == .active {
+            Text("Continue", tableName: "Today", comment: "Continues today's session")
+          } else {
+            Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")
+          }
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -204,7 +210,9 @@ struct TodayActions: View {
     }
   }
 
-  private func button(_ action: TodayGoalView.Tap, @ViewBuilder label: () -> Text) -> some View {
+  private func button<Label: View>(_ action: TodayGoalView.Tap, @ViewBuilder label: () -> Label)
+    -> some View
+  {
     BusyButton(isBusy: busy == action) {
       tap(action)
     } label: {

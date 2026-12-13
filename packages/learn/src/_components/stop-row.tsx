@@ -242,13 +242,16 @@ function LongStopChips({ stop }: { stop: GoalStop }) {
 }
 
 function TileDetail({ stop }: { stop: GoalStop }) {
-  const line = useStopLine()(stop);
+  const stopLine = useStopLine();
+  const long = isLongStop(stop);
+  const line = long ? stop.summary : stopLine(stop);
 
-  if (isLongStop(stop)) {
-    return <LongStopChips stop={stop} />;
-  }
-
-  return line && <p className="text-muted-foreground ps-7 text-xs text-pretty">{line}</p>;
+  return (
+    <>
+      {line && <p className="text-muted-foreground ps-7 text-xs text-pretty">{line}</p>}
+      {long && <LongStopChips stop={stop} />}
+    </>
+  );
 }
 
 type StopLineProps = {

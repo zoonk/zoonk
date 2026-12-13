@@ -9,6 +9,7 @@ import com.zoonk.api.models.GoalReviewStop
 import com.zoonk.api.models.GoalSet
 import com.zoonk.api.models.GoalStop
 import com.zoonk.api.models.GoalStopKind
+import com.zoonk.api.models.GoalStopPaper
 import com.zoonk.api.models.NextLevelCourse
 import com.zoonk.api.models.NextLevelOffer
 import com.zoonk.api.models.PathNextLevelOffer
@@ -35,6 +36,7 @@ data class SetStop(
     val big: Boolean = false,
     /** A mock with the exam's real paper and clock. */
     val fullPaper: Boolean = false,
+    val paper: GoalStopPaper? = null,
     val canSkip: Boolean = false,
     /** The lesson cap that holds it: a lesson the learner hasn't started, once their lesson starts are used up. */
     val hold: Limit.Reached? = null,
@@ -44,6 +46,8 @@ data class SetStop(
     val lessonId: UUID? = null,
     val planItemId: UUID? = null,
 ) {
+    val needsIntro: Boolean get() = kind == StopKind.Mock && status == StopStatus.Todo
+
     val isOver: Boolean
         get() = status == StopStatus.Done || status == StopStatus.Skipped || status == StopStatus.Known
 }
@@ -202,6 +206,7 @@ fun GoalStop.toSetStop(): SetStop? {
         answeredShare = answeredShare.toFloat(),
         big = big,
         fullPaper = fullPaper,
+        paper = paper,
         canSkip = canSkip,
         hold = hold?.reached(),
         writing = wait == GoalStop.Wait.WRITING,

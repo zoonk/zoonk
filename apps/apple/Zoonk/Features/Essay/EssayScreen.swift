@@ -128,6 +128,68 @@ private struct UnstartedWriting: View {
   }
 }
 
+private struct DraftComparison: View {
+  let writer: EssayWriter
+  let other: String
+
+  var body: some View {
+    ZoonkList {
+      Section {
+        Text("This answer changed on another device", tableName: "Essay")
+          .font(.headline)
+          .accessibilityAddTraits(.isHeader)
+        Text(
+          "The version you choose will replace the other one.", tableName: "Essay",
+          comment: "Choosing either draft replaces the other copy of the answer.")
+      }
+      Section {
+        answer(writer.text)
+      } header: {
+        Text("This device", tableName: "Essay", comment: "The draft being edited here.")
+      }
+      Section {
+        answer(other)
+      } header: {
+        Text("Other device", tableName: "Essay", comment: "The draft saved on another device.")
+      }
+    }
+    .bottomBar {
+      Button {
+        writer.useTheOther()
+      } label: {
+        Text(
+          "Use the other", tableName: "Essay",
+          comment:
+            "A choice between two versions of one written answer: replace what's typed here with the version saved on another device."
+        )
+      }
+      .buttonStyle(.outline)
+      Button {
+        Task { await writer.keepThisOne() }
+      } label: {
+        Text(
+          "Keep this one", tableName: "Essay",
+          comment:
+            "A choice between two versions of one written answer: keep what's typed on this device and save it over the other."
+        )
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    }
+  }
+
+  private func answer(_ text: String) -> some View {
+    Group {
+      if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        Text("Empty answer", tableName: "Essay", comment: "A draft the learner cleared.")
+      } else {
+        Text(verbatim: text)
+      }
+    }
+    .textSelection(.enabled)
+  }
+}
+
 private struct EssayContent: View {
   @Environment(PracticeStore.self) private var practice
   @Environment(ExamStore.self) private var store
@@ -227,33 +289,12 @@ private struct EssayContent: View {
         isPresented: $showsSaveReport,
         context: FeedbackContext(screen: "essay", reportType: .saveFailure), isReport: true
       )
-      .alert(
-        Text("This answer changed on another device", tableName: "Essay"),
-        isPresented: Binding(get: { writer.conflict != nil }, set: { _ in })
-      ) {
-        Button {
-          Task { await writer.keepThisOne() }
-        } label: {
-          Text(
-            "Keep this one", tableName: "Essay",
-            comment:
-              "A choice between two versions of one written answer: keep what's typed on this device and save it over the other."
-          )
+      .sheet(isPresented: Binding(get: { writer.conflict != nil }, set: { _ in })) {
+        if let other = writer.conflict {
+          DraftComparison(writer: writer, other: other.text)
+            .interactiveDismissDisabled()
+            .zoonkSheet()
         }
-        .keyboardShortcut(.defaultAction)
-        // A destructive role makes SwiftUI add Cancel, which leaves the draft unresolved.
-        Button {
-          writer.useTheOther()
-        } label: {
-          Text(
-            "Use the other", tableName: "Essay",
-            comment:
-              "A choice between two versions of one written answer: replace what's typed here with the version saved on another device."
-          )
-        }
-      } message: {
-        Text(
-          "Keep the version you're writing here, or switch to the other one.", tableName: "Essay")
       }
       .alert(
         Text("Your answer isn't saved yet", tableName: "Essay"),

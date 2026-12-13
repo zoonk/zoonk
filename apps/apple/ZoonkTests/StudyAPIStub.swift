@@ -121,6 +121,11 @@ actor StudyAPIStub: StudyAPIClient {
     return try starts.removeFirst().get()
   }
 
+  func deferMock(token: String, request: StopRequest, day: Int?) async throws -> GoalNext {
+    guard let prepared else { throw APIError.unavailable }
+    return prepared
+  }
+
   func skipStop(token: String, request: StopRequest) async throws -> StopSkip {
     skipped.append(request)
     guard let skips else { throw APIError.unavailable }

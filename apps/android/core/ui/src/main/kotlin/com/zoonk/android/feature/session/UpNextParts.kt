@@ -46,7 +46,7 @@ fun UpNextStop(
         )
     }
     StageTitle(title ?: stopTitle(stop))
-    (line ?: stopLine(stop).takeIf { state == NextStopState.Ready })?.let { StageText(it) }
+    (line ?: stopLine(stop).takeIf { state == NextStopState.Ready || stop.kind == StopKind.Mock })?.let { StageText(it) }
     content?.invoke()
 }
 

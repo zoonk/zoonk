@@ -68,4 +68,5 @@
         <item quantity="one">%1$s lesson</item>
         <item quantity="other">%1$s lessons</item>
     </plurals>
+    <string name="session_defer_mock">Move after the next set of lessons</string>
 </resources>

@@ -11962,6 +11962,11 @@ msgctxt "uPG65F"
 msgid "Saving your progress…"
 msgstr "Guardando tu progreso…"
 
+#: src/session/next-stop-screen.tsx
+msgctxt "PWWvmc"
+msgid "Move after the next set of lessons"
+msgstr "Mover después del siguiente bloque de lecciones"
+
 #: src/session/next-stop-steps.tsx
 #: src/wait/lesson-wait-status.tsx
 msgctxt "KPgx8T"
@@ -12943,6 +12948,11 @@ msgctxt "jrDQIZ"
 msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, one {{done, number} de # lección} other {{done, number} de # lecciones}}"
 
+#: src/today/today-action.tsx
+msgctxt "A-KOLP"
+msgid "View test"
+msgstr "Ver simulacro"
+
 #. Button that asks for the next lessons to be made ready.
 #: src/today/today-action.tsx
 msgctxt "vjjzth"
@@ -13281,9 +13291,24 @@ msgid "This answer changed on another device"
 msgstr "Esta respuesta cambió en otro dispositivo"
 
 #: src/writing/writing-conflict-dialog.tsx
-msgctxt "RaNNM6"
-msgid "Keep the version you're writing here, or switch to the other one."
-msgstr "Conserva la versión que estás escribiendo aquí o cambia a la otra."
+msgctxt "FTk8bk"
+msgid "The version you choose will replace the other one."
+msgstr "La versión que elijas reemplazará la otra."
+
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "wPwDM0"
+msgid "This device"
+msgstr "Este dispositivo"
+
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "B9r8CT"
+msgid "Other device"
+msgstr "Otro dispositivo"
+
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "GqYyB7"
+msgid "Empty answer"
+msgstr "Respuesta vacía"
 
 #. A choice between two versions of one written answer: replace what's typed here with the version saved on another device.
 #: src/writing/writing-conflict-dialog.tsx

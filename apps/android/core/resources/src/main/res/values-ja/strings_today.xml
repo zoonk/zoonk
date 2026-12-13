@@ -56,6 +56,7 @@
   "today_title": "3e44fea6c603f0bd840cc45c505c065a1a34db58f9dca0c8c992872480d8e113",
   "today_undo": "72156bf0e257c1f3b56ba11d75b85df7977376f38e67aea8d7a1629c65aa4a58",
   "today_unfinished_setup": "95d15b88902da2c27407db296529be0b4bb215fe7665a6fd792825e618c7e772",
+  "today_view_test": "706f28e0fbc6501f2d00443059e6c108895e3dfe9680f4d4b23f1628ffa49f7c",
   "today_week_day": "ab92f589c4934756cf81b5f559915c216062b2750394e4d913a4e6e9d5f7986a",
   "today_week_gain": "1a1204c14e6c2c7c359c315c6e26123040cd10ccd22179fcaa90aa8e016da20d",
   "today_week_loss": "3fd4e353395aaa72e803ba829a90264aee0d9053e641684a3dd438d2eebe2914",
@@ -159,4 +160,5 @@
     <plurals name="today_questions_left">
         <item quantity="other">残り%1$d問</item>
     </plurals>
+    <string name="today_view_test">模試を見る</string>
 </resources>

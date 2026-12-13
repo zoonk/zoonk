@@ -8,8 +8,11 @@
   "essay_back_tomorrow": "298c38c5a171894061139c4a15c73e1cc64501744723e18f49ad3ec1504ecd78",
   "essay_choose_on_today": "93118d3842719b7486012859c6cbf9d40808dea89f48955eb74806d5e891acc0",
   "essay_comments": "ead8097d597c8ed660f894f6c6222b66b66f892482d749eb51e91462ea808342",
-  "essay_conflict_body": "8b8e91a2afb2a2712bca4d1aeb9fdff9e9825c6cb45664aa7cf1172cc36a3053",
+  "essay_conflict_body": "bd41fe7709a0460734509233a6c99e5b2872cb3908b069352a47b488bf165434",
+  "essay_conflict_empty": "6dbef73aeb2215d440155eb6f52898796e79da98754c27f4c7db8380fdba18ba",
+  "essay_conflict_here": "611b2788cc9bb3e76824dede9bf3f9bc009e10cfabdd0c429e38a1d038e80bd6",
   "essay_conflict_keep": "c9168f30d61785f9b6c21db8d388236cad5b60f452815cfb42261df37c2c90c6",
+  "essay_conflict_other": "1c52e1ec896e5bfc8397bcf095377b7c86e9a9c7c5c313a1678564e7021df9e6",
   "essay_conflict_title": "522742e62369a12aad779f61fecb02f32b2359d5c7844fc0b5708b85e84f04e7",
   "essay_conflict_use_other": "2cea9a5b412c963d9dc5166d21615fa11b4263b7628c90bf5b26c68ec6f02771",
   "essay_content": "3a769c663f0e2f46a705c9015e9ffb8bcd2df41cfed4080473cb7dd2cf3080a8",
@@ -215,7 +218,10 @@
         <item quantity="other">około %1$d z %2$d wiersza · końcówka nie będzie sprawdzana</item>
     </plurals>
     <string name="essay_conflict_title">Ta odpowiedź została zmieniona na innym urządzeniu</string>
-    <string name="essay_conflict_body">Zachowaj wersję, którą piszesz tutaj, albo przełącz się na tę drugą.</string>
+    <string name="essay_conflict_body">Wybrana wersja zastąpi drugą.</string>
+    <string name="essay_conflict_here">To urządzenie</string>
+    <string name="essay_conflict_other">Inne urządzenie</string>
+    <string name="essay_conflict_empty">Pusta odpowiedź</string>
     <!-- A choice between two versions of one written answer: keep what's typed on this device and save it over the other. -->
     <string name="essay_conflict_keep">Zachowaj tę</string>
     <!-- A choice between two versions of one written answer: replace what's typed here with the version saved on another device. -->

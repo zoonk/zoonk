@@ -29,7 +29,14 @@ export type StopContext = StopProgress & {
   /** True for the challenges a goal needs won to finish, which no skip takes away. */
   required: boolean;
   /** A long task's real size, read from the paper it will sit. */
-  size: { minutes: number | null; number: number | null; questions: number | null } | null;
+  size: {
+    paper?: GoalStop["paper"];
+    summary?: string | null;
+    title?: string | null;
+    minutes: number | null;
+    number: number | null;
+    questions: number | null;
+  } | null;
 };
 
 type StopSource = PlannedStop & Partial<Pick<GoalSetStop, "status">>;
@@ -130,6 +137,12 @@ function getAnsweredShare({
   return status === "active" && total ? Math.min(1, context.answered / total) : 0;
 }
 
+function stopWords(stop: StopSource, { lesson, size }: StopContext) {
+  return stop.kind === "lesson"
+    ? { summary: lesson?.description ?? null, title: lesson?.title ?? stop.title }
+    : { summary: size?.summary ?? null, title: size?.title ?? null };
+}
+
 /** A stop as a screen reads it, before or after its set opens. */
 export function toStopView({
   context,
@@ -156,11 +169,11 @@ export function toStopView({
     key: stop.key,
     lessonId: stop.lessonId,
     number: size?.number ?? null,
+    ...(size?.paper && { paper: size.paper }),
     planItemId: stop.planItemId,
     sessionId: block?.sessionId ?? null,
     status,
-    summary: stop.kind === "lesson" ? (lesson?.description ?? null) : null,
-    title: stop.kind === "lesson" ? (lesson?.title ?? stop.title) : null,
+    ...stopWords(stop, context),
     wait: open && lesson?.writing ? "writing" : null,
   };
 }

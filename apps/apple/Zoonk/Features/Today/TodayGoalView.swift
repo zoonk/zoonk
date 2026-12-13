@@ -328,7 +328,7 @@ struct TodayGoalView: View {
     guard case .set(let next) = view.next else { return }
 
     // Past the free lessons, the stop's own screen says so, with no request to be refused.
-    if stop.hold != nil {
+    if stop.hold != nil || stop.needsIntro {
       tapTask.outcome = nil
       router.openStudy(.upNext(StopPlace(goalID: view.goal.id, stopKey: stop.key)))
       return
@@ -418,7 +418,13 @@ struct TodayGoalView: View {
     guard let opens = mission.opens else { return }
 
     if let request = opens.stop {
-      start(request, as: .mission(mission.kind))
+      if let stop = view.next.open?.stops.first(where: { $0.key == request.stopKey }),
+        stop.needsIntro
+      {
+        router.openStudy(.upNext(request.place))
+      } else {
+        start(request, as: .mission(mission.kind))
+      }
     } else {
       router.open(opens, goalID: view.goal.id)
     }

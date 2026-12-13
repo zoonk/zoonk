@@ -8,8 +8,11 @@
   "essay_back_tomorrow": "f5ab399b3492262d4a07ae3cc0e90b3d3f956c0fbc0ffbdefbe115c49a4e67e6",
   "essay_choose_on_today": "73948ee5c244d2fa3e33417ab90cdd12b086ad012f559f20f35c69554413c7bd",
   "essay_comments": "d3eb1a202931265d7c92b4282f6476b1b0c9353a2e70d161061a57284721ba38",
-  "essay_conflict_body": "2f0428c16af426bb0c554ad46a65b78af18ee19e2a4b8227aff2c24e1b819847",
+  "essay_conflict_body": "1ffe9ba8e0078a56565ee1152ca2bcb520291416ce9a0a26c91abe6d82665fc4",
+  "essay_conflict_empty": "e1bc7188e2d4df208567007e5d37157abb1880f8f127f00869d6150642a4566c",
+  "essay_conflict_here": "7197e1e35ebba8b31d00ea491f68ec35400f49830ce817ecf115fb7dd9cd6e37",
   "essay_conflict_keep": "5f050698af6159de7644f3ecc4f396ee1bc875a6de62acd688d0a4c2f4e72cd8",
+  "essay_conflict_other": "ed126b3813c99f2d3c1053c73b526e43a526ccdb934c84cafd1f3e762d0aab78",
   "essay_conflict_title": "476faf8bfead263bc4adc0dd0e839ec876a735fd28eef306492bcb70d4fb485c",
   "essay_conflict_use_other": "fcf8cd481ee05ec85b6dd64af521bc2c84c15597e2fef2fa4e16ba7243b630b5",
   "essay_content": "2c5637c82f95010fadee013e1efe2ae6620ea490ef29300b7feba6a1ce518106",
@@ -197,7 +200,10 @@
         <item quantity="other">約%1$d行／%2$d行 · 末尾は読まれません</item>
     </plurals>
     <string name="essay_conflict_title">別の端末で答案が変更されました</string>
-    <string name="essay_conflict_body">ここで書いている内容を残すか、別の端末の内容に切り替えられます。</string>
+    <string name="essay_conflict_body">選んだバージョンで、もう一方が置き換わります。</string>
+    <string name="essay_conflict_here">このデバイス</string>
+    <string name="essay_conflict_other">別のデバイス</string>
+    <string name="essay_conflict_empty">回答なし</string>
     <!-- A choice between two versions of one written answer: keep what's typed on this device and save it over the other. -->
     <string name="essay_conflict_keep">この内容を残す</string>
     <!-- A choice between two versions of one written answer: replace what's typed here with the version saved on another device. -->

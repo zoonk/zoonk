@@ -111,7 +111,9 @@ export function StopWords({
       <StageTitle>{stop.title}</StageTitle>
 
       <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4">
-        {isReady && stop.line && <p className={LINE_CLASS}>{stop.line}</p>}
+        {(isReady || stop.kind === "mock") && stop.line && (
+          <p className={LINE_CLASS}>{stop.line}</p>
+        )}
 
         {failed && (
           <p className={LINE_CLASS} role="status">

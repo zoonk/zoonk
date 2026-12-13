@@ -56,6 +56,7 @@
   "today_title": "b69d58f9401506149db4ba92980b9ce7e6143e7848dfa4b969e1e46e4f9d4273",
   "today_undo": "2a52260eef91144a06c80c4bf973f1dff576d744508abb4298546d39ef2a0bf2",
   "today_unfinished_setup": "38557b424c51c7a2d7189d257a91c12a3b3e49fbaf3a309260911dc63000ad3e",
+  "today_view_test": "becbccaebea27e106404ab20c7220a64ced77c17bcb07141eb9f76330a1c1c43",
   "today_week_day": "4027d9b220d1e62a115dbf721f012996eb312662abf7a94434aa8d4e24eacfbc",
   "today_week_gain": "851d6e029095e080637d6046bb35cc2c718af3797d7c5a2c42eee19f8e45477c",
   "today_week_loss": "477d0b00acf5dbae44b8029fe37ccf427d276d690790b8881fa3d1715d170584",
@@ -167,4 +168,5 @@
         <item quantity="many">Encore %1$d questions</item>
         <item quantity="other">Encore %1$d questions</item>
     </plurals>
+    <string name="today_view_test">Voir le test</string>
 </resources>

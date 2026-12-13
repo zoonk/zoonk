@@ -141,7 +141,7 @@ function toStopOpen({
 }): StopOpen {
   const { goal } = today;
 
-  if (stop.hold) {
+  if (stop.hold || (stop.kind === "mock" && stop.status === "todo")) {
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 
@@ -171,7 +171,7 @@ export function TodayClient({
   const taps = useStopTaps({ goalId, learner: userId, onNext });
 
   const focusTestActions = useFocusTestSuggestionActions(goalId);
-  const missionLinks = useMissionLinks({ goalId, openStop: taps.startStop });
+  const missionLinks = useMissionLinks({ goalId, next, openStop: taps.startStop });
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 

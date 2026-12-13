@@ -63,6 +63,18 @@ export const stopSchema = z
         description:
           "A mock's or a test's place among the ones the goal has had, from 1. Null for other stops",
       }),
+    paper: z
+      .object({
+        canDefer: z
+          .boolean()
+          .describe("Whether this unstarted paper can move behind the next lesson set"),
+        day: z.int().positive().nullable().describe("The exam day, null for a single-day exam"),
+        requested: z
+          .boolean()
+          .describe("A request for this paper exists and its preparation can be followed"),
+      })
+      .meta({ id: "GoalStopPaper" })
+      .optional(),
     planItemId: uuidSchema()
       .nullable()
       .meta({
@@ -83,7 +95,10 @@ export const stopSchema = z
         description:
           "`later`: a review that opens once the goal's first lesson of the day is finished. `todo`: free to start. `active`: started and not finished. `known`: a lesson a test or a placement found the learner knows, so it was never served",
       }),
-    summary: z.string().nullable().meta({ description: "A lesson's one line on what it teaches" }),
+    summary: z
+      .string()
+      .nullable()
+      .meta({ description: "What a lesson teaches, or the tasks on a written paper" }),
     title: z
       .string()
       .nullable()

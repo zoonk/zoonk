@@ -15,6 +15,7 @@
   "session_block_review": "4b7f4d080a0f534a6ff786c0d9ee413d2a1b933464af8f56e4a11b529d4842c2",
   "session_block_what_you_know": "18d36f3a50e7473f4c70af5421894bcbfb67dca65c339b5c45b9356c462d1822",
   "session_day_done_caption": "09d26039d5b9f95265d634343794ecd7b633daa5ea33f1c518ab12ee3d1b5844",
+  "session_defer_mock": "03d3994cc256213f32fe482629fdf26395f586f7c098aac6b314aa99ad0c179b",
   "session_next_continue": "e0fabce12834cc2bd85645092b456a1fcd3fa2de57648fd60bbc4081578ee889",
   "session_next_lesson_ready": "0ecf5ee001d9b58732bd7036ec908c85cc61f538ce88c7369dae8f16b5842869",
   "session_next_review_now": "02f94ccb03efccbd4109434d250e7054717982adf080f9f56b3edf62c592b924",
@@ -105,4 +106,5 @@
     <plurals name="session_set_lessons">
         <item quantity="other">%1$sレッスン</item>
     </plurals>
+    <string name="session_defer_mock">次のレッスンの後に移動</string>
 </resources>

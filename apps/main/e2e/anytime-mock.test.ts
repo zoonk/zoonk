@@ -13,7 +13,7 @@ import { expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import { continueToStep } from "./result-steps";
 import { openAs } from "./study-flow";
-import { findTodayStart, seedMockStop } from "./study-set";
+import { seedMockStop } from "./study-set";
 
 async function confirmMockHandIn(page: Page) {
   const mockId = new URL(page.url()).pathname.split("/").at(-1);
@@ -225,7 +225,21 @@ test.describe("Mocks whenever the learner wants", () => {
       );
 
       await page.goto("/today");
-      await findTodayStart(page).click();
+      await page.getByRole("link", { name: "View test" }).click();
+      const start = page.getByRole("button", { exact: true, name: "Start" });
+
+      await expect(start).toBeEnabled();
+
+      await page.reload();
+
+      await expect(start).toBeEnabled();
+      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+      await expect(
+        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      ).resolves.toMatchObject({ requestedMock: null });
+
+      await start.click();
       await lookup;
       await page.clock.fastForward(60_000);
 
@@ -244,7 +258,7 @@ test.describe("Mocks whenever the learner wants", () => {
 
       expect(new URL(request.url()).searchParams.get("namespace")).toBe(namespace);
 
-      const start = page.getByRole("button", { exact: true, name: "Start" });
+      await expect(page.getByText(/About .+ left/u)).toBeVisible();
 
       await expect(
         writing.getByRole("listitem").filter({ hasText: "Writing the questions" }),

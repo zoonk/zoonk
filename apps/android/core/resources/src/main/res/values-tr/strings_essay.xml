@@ -8,8 +8,11 @@
   "essay_back_tomorrow": "a9ffec964e4d5d0b797aca4098f424cf93e98fc69d9440423e9f7340645106d2",
   "essay_choose_on_today": "42101f1a15f8d4b4a5654f1ada4db35e2548a5e36a2ec70149f0a48129428462",
   "essay_comments": "1394af1e5f1737669eddc1ab456a70f42aeb36e830fb434b07f23a0d186c8520",
-  "essay_conflict_body": "411ce20678e71730f96c21fa875ed56fc94491232f852b39d76d079f4fd865e2",
+  "essay_conflict_body": "7b6bd51fb8542e87c2f02f0f0acf6d08f594f0613220907ae1d156054e8de799",
+  "essay_conflict_empty": "92f3f9ef51944d62b0a3e99734fd5d2137c1022d5aa976c45068f635e7592246",
+  "essay_conflict_here": "b2b4f253beb25c83ed92dd1dc61a8064a151dc67599d729656a1cf12d8f42e12",
   "essay_conflict_keep": "84941c0a42d562463ed6aba891970b27946079ea797c8078b26570e383c32642",
+  "essay_conflict_other": "b645baa80003ff076f9ccc8b9e61689646ff6d6bb5a3508766b8e0eb22d15939",
   "essay_conflict_title": "da309cd8c83cd2786ffa919c956bbe02396fcfbd71aec18efaf3ba458ee56e07",
   "essay_conflict_use_other": "65d6d14e46f069f7eda9c5abb1bd647987539736ce8412e6fe20743cb4c62cbd",
   "essay_content": "055be29bcb468580aafa60eed4f5f90b848d0b21f9d60cd823142112f7fc5bc9",
@@ -203,7 +206,10 @@
         <item quantity="other">yaklaşık %1$d/%2$d satır · sonu okunmayacak</item>
     </plurals>
     <string name="essay_conflict_title">Bu cevap başka bir cihazda değişti</string>
-    <string name="essay_conflict_body">Burada yazdığın sürümü koru ya da diğerine geç.</string>
+    <string name="essay_conflict_body">Seçtiğin sürüm diğerinin yerini alacak.</string>
+    <string name="essay_conflict_here">Bu cihaz</string>
+    <string name="essay_conflict_other">Diğer cihaz</string>
+    <string name="essay_conflict_empty">Boş cevap</string>
     <!-- A choice between two versions of one written answer: keep what's typed on this device and save it over the other. -->
     <string name="essay_conflict_keep">Bu sürümü koru</string>
     <!-- A choice between two versions of one written answer: replace what's typed here with the version saved on another device. -->

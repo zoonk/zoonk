@@ -8,8 +8,11 @@
   "essay_back_tomorrow": "d53d4fecaf1180f47f3f97176a392edb4dafe7628e46053f6391f684bcfbc8db",
   "essay_choose_on_today": "59d8cfbf77e9c2335125cf9730078f483498c81be9c574319f6b4b7d137d7c95",
   "essay_comments": "3620187ec50cd012a22fb764bdb311af265f30c90121387bf04cf95bf5c3adad",
-  "essay_conflict_body": "edbaf5c352431f9bc32cc35f9e3ca6dee21c19966a63042412ba0bf75969505c",
+  "essay_conflict_body": "2d25f4606bffe48763d43e250fd17665a420315010328619d70045b1d47756a7",
+  "essay_conflict_empty": "637594ce1cdb0ece4de3b6e521c214e825201c234f0f3110c695d6f834b79278",
+  "essay_conflict_here": "cf9b409e74757805ed8c284c938546494eeaf83b8b50facb0b87be5ef816d487",
   "essay_conflict_keep": "920358017c0627ffa5c9758f407b5037d6ca5242f10001b2eb9782225e24aa3c",
+  "essay_conflict_other": "88465f4c918aeaab5a13442f2ac8df395f94e55397c6e2d1f707c24199042081",
   "essay_conflict_title": "980a78d4829fceba578d0e94ebf69a68ff318b37aa4a20169b083d3d12266f82",
   "essay_conflict_use_other": "6d3ac41d19ad8fe3de94a9e96c17ea0a182721ba2fd5780325119bcef62e6aad",
   "essay_content": "355a893d2ac1bc7642ea4461f7bc4d663eb6f3fe8478b4a36ebd18afe5f4c651",
@@ -209,7 +212,10 @@
         <item quantity="other">environ %1$d lignes sur %2$d · la fin ne sera pas lue</item>
     </plurals>
     <string name="essay_conflict_title">Cette réponse a changé sur un autre appareil</string>
-    <string name="essay_conflict_body">Garde la version que tu écris ici ou passe à l’autre.</string>
+    <string name="essay_conflict_body">La version que tu choisiras remplacera l’autre.</string>
+    <string name="essay_conflict_here">Cet appareil</string>
+    <string name="essay_conflict_other">Autre appareil</string>
+    <string name="essay_conflict_empty">Réponse vide</string>
     <!-- A choice between two versions of one written answer: keep what's typed on this device and save it over the other. -->
     <string name="essay_conflict_keep">Garder celle-ci</string>
     <!-- A choice between two versions of one written answer: replace what's typed here with the version saved on another device. -->

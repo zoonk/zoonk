@@ -114,6 +114,25 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertNil(cache.session.authenticatedSession)
   }
 
+  func testViewingAndMovingAPaperDoesNotStartOrSkipIt() async throws {
+    let view = try SetFixtures.today("mock-next")
+    let (next, stop) = try nextStop(of: view)
+    let request = StopRequest(stop, in: next, goalID: view.goal.id)
+    let after = try SetFixtures.next("first-set")
+    let api = StudyAPIStub(today: .goal(view), prepared: after)
+    let store = TodayStore(api: api, cache: signedInCache())
+    await store.today.load()
+
+    let viewed = await store.startNext()
+    XCTAssertEqual(viewed.destination, .upNext(request.place))
+    _ = await store.deferMock(request, day: nil)
+    let starts = await api.started
+    let skips = await api.skipped
+    XCTAssertTrue(starts.isEmpty)
+    XCTAssertTrue(skips.isEmpty)
+    XCTAssertEqual(store.view?.next, after)
+  }
+
   func testSkippingALongTaskShowsWhatFollowsIt() async throws {
     let view = try SetFixtures.today("mock-next")
     let (next, stop) = try nextStop(of: view)

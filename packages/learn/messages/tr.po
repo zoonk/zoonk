@@ -11962,6 +11962,11 @@ msgctxt "uPG65F"
 msgid "Saving your progress…"
 msgstr "İlerlemeni kaydediyoruz…"
 
+#: src/session/next-stop-screen.tsx
+msgctxt "PWWvmc"
+msgid "Move after the next set of lessons"
+msgstr "Sonraki derslerden sonraya taşı"
+
 #: src/session/next-stop-steps.tsx
 #: src/wait/lesson-wait-status.tsx
 msgctxt "KPgx8T"
@@ -12943,6 +12948,11 @@ msgctxt "jrDQIZ"
 msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, other {{done, number} / # ders}}"
 
+#: src/today/today-action.tsx
+msgctxt "A-KOLP"
+msgid "View test"
+msgstr "Deneme sınavını gör"
+
 #. Button that asks for the next lessons to be made ready.
 #: src/today/today-action.tsx
 msgctxt "vjjzth"
@@ -13281,9 +13291,24 @@ msgid "This answer changed on another device"
 msgstr "Bu cevap başka bir cihazda değişti"
 
 #: src/writing/writing-conflict-dialog.tsx
-msgctxt "RaNNM6"
-msgid "Keep the version you're writing here, or switch to the other one."
-msgstr "Burada yazdığın sürümü koru ya da diğerine geç."
+msgctxt "FTk8bk"
+msgid "The version you choose will replace the other one."
+msgstr "Seçtiğin sürüm diğerinin yerini alacak."
+
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "wPwDM0"
+msgid "This device"
+msgstr "Bu cihaz"
+
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "B9r8CT"
+msgid "Other device"
+msgstr "Diğer cihaz"
+
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "GqYyB7"
+msgid "Empty answer"
+msgstr "Boş cevap"
 
 #. A choice between two versions of one written answer: replace what's typed here with the version saved on another device.
 #: src/writing/writing-conflict-dialog.tsx

@@ -15,6 +15,7 @@
   "session_block_review": "ad44a6d66274e63b8c3695b8521cf6384f6ed44390d247b904cb9f478b27dbb9",
   "session_block_what_you_know": "478cf5bc9fc6ae3f9206edfb9e2d3dfbc6cd0b8839af307725548103307dfe98",
   "session_day_done_caption": "0b66d1a4bab44b12a4f603f39caf2018559470486c9f57b7a970464d037c642c",
+  "session_defer_mock": "e6406a158fe84a6c9390ffb4341333d16bf326a339c06dec9c1e3719c80682f0",
   "session_next_continue": "a1acc9a6160e497ac262238e9acc08d0d544a0dedb634aec0ee1b92989cbd215",
   "session_next_lesson_ready": "ce9735361a0434fb41aaacffa5e1b0de7c50ff0ef3c13a8461ea42f86b1da322",
   "session_next_review_now": "ed691cd6c53e326431ba57db17742a9f2cc275105f4e6e7e6409fcfc04cac5cd",
@@ -109,4 +110,5 @@
         <item quantity="one">%1$s ders</item>
         <item quantity="other">%1$s ders</item>
     </plurals>
+    <string name="session_defer_mock">Sonraki derslerden sonraya taşı</string>
 </resources>

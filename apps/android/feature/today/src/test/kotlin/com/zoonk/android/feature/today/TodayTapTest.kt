@@ -89,6 +89,20 @@ class TodayTapTest {
         }
 
     @Test
+    fun openingAnUnstartedPaperGoesToItsIntroWithoutSendingStart() =
+        runTest(dispatcher) {
+            val viewModel = today()
+            val exam = TodayModel(todayRead("mock-next"))
+            val paper = exam.set!!.next!!
+
+            viewModel.start(exam, paper, TodayTap.Stop(paper.key))
+            advanceUntilIdle()
+
+            assertEquals(1, owed(viewModel).size)
+            assertEquals(0, api.starts.size)
+        }
+
+    @Test
     fun aTapOpensItsStopWhileTodayStays() =
         runTest(dispatcher) {
             val viewModel = today()

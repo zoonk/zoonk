@@ -45,7 +45,8 @@ struct UpNextWords: View {
         StageStartWords(
           chip: stop.kind.name == stop.displayTitle ? nil : Text(verbatim: stop.kind.name),
           value: stop.minutes.map { Text(studyDuration(minutes: $0)) },
-          title: stop.displayTitle, line: line ?? (isReady ? stop.summary : nil))
+          title: stop.displayTitle,
+          line: line ?? (isReady || stop.kind == .mock ? stop.summary : nil))
 
         if isReady {
           StopFacts(stop: stop)

@@ -76,7 +76,7 @@ fun MockPreparingNote(
 }
 
 @Composable
-private fun MockWritingProgress(
+fun MockWritingProgress(
     title: String,
     run: GenerationRun,
 ) {

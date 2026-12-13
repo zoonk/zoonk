@@ -1,6 +1,8 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { sumOf } from "@zoonk/utils/number";
 import { useExtracted } from "next-intl";
 import { type PhaseStatus, getPhaseProgress } from "../generation/_utils/phase-progress";
 import {
@@ -10,8 +12,9 @@ import {
 } from "../generation/generation-kinds";
 import { type GenerationRun, toHeldRun } from "../generation/generation-run";
 import { getActiveStepLabel } from "../generation/generation-step-label";
-import { PhaseStatusText } from "../generation/generation-wait";
+import { PhaseStatusText, useGenerationProgress } from "../generation/generation-wait";
 import { useGenerationCopy } from "../generation/use-generation-copy";
+import { useMockTimeLeft } from "../mock/mock-preparing";
 
 const DOT_CLASS: Record<PhaseStatus, string> = {
   active: "bg-success ring-success ring-offset-background size-2 ring-2 ring-offset-2",
@@ -45,6 +48,21 @@ function useReadyText() {
   };
 }
 
+function MockEstimate({
+  run,
+  seconds,
+  step,
+}: {
+  run: GenerationRun;
+  seconds: number;
+  step: string;
+}) {
+  const kind = "mockPaper";
+  const value = useGenerationProgress({ kind, run });
+  const left = useMockTimeLeft({ seconds, value });
+  return [step, left].join(FACT_SEPARATOR);
+}
+
 /**
  * The next stop being written, as one line under its title: a dot for each of the run's real steps
  * and the name of the one it's on. `held` is a lesson written while the learner stayed on the
@@ -64,6 +82,18 @@ export function WritingSteps({
   const progress = getPhaseProgress({ definition: getGenerationKind(kind), run: shown });
   const step = getActiveStepLabel({ copy: copy.phases, progress, run: shown });
   const ready = useReadyText()(kind);
+  const label = step ?? copy.name;
+
+  const status =
+    kind === "mockPaper" && progress.progress < 100 ? (
+      <MockEstimate
+        run={run}
+        seconds={sumOf(progress.phases.map((phase) => phase.seconds))}
+        step={label}
+      />
+    ) : (
+      label
+    );
 
   return (
     <div className="flex min-h-6 items-center gap-4" data-slot="writing-steps">
@@ -90,7 +120,7 @@ export function WritingSteps({
         aria-live="polite"
         className="text-muted-foreground min-w-0 text-base leading-6 lg:text-xl"
       >
-        {held ? ready : (step ?? copy.name)}
+        {held ? ready : status}
       </p>
     </div>
   );

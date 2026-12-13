@@ -16,8 +16,12 @@ import { TodayBar } from "./today-bar";
 import { useTodayScreen } from "./today-context";
 import { TodayExamOver } from "./today-exam-over";
 
-function useStartLabel({ status }: GoalStop): string {
+function useStartLabel({ kind, status }: GoalStop): string {
   const t = useExtracted();
+
+  if (kind === "mock" && status === "todo") {
+    return t("View test");
+  }
 
   return status === "active"
     ? t("Continue")

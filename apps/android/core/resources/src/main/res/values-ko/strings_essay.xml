@@ -8,8 +8,11 @@
   "essay_back_tomorrow": "8a5eb56ccbdb42b7afb94a09040c69c9c6ce1812800df74eed649d612e0d72c8",
   "essay_choose_on_today": "14bbbd19e926c9327a827b9ec98705d84c152670d0709ff3a53469b3085f7f72",
   "essay_comments": "1b6abfee4a53a7452ec8f19e9fb6db1325014a8de5c612521fbf2058202530b1",
-  "essay_conflict_body": "9c8cdd1db860bb0f714435063c07dcc31f5dc466324f1f65d2b178a94565568b",
+  "essay_conflict_body": "71278bf9719322f88c65910912821a09fb533e2599181239c9960b5bcbff1609",
+  "essay_conflict_empty": "d2b5f13a84a872bbac97ba40ed5ada1072e3ca2ad0b55ae2319dc651ecb4284e",
+  "essay_conflict_here": "e8d240ea568d47b64c84c127b4f6d6a8edc3199d6b911198b803c472a2827796",
   "essay_conflict_keep": "4aefb7db902e6852620fbb8875e4778fa5126985672bd16e652103e9c669d036",
+  "essay_conflict_other": "34f50470a61f6ad1908bd46e8678367b50a42d0a6c25d8ce18e324c8d2260114",
   "essay_conflict_title": "6ffebbc7a945cd1bc531d1b786ae17313f0d4d6e1ead31162f92ec944d8c3198",
   "essay_conflict_use_other": "9b6df9718aa0e82477ed2e7ffd956387682a3e62aa9207beaf34d144b81bd150",
   "essay_content": "eced6e16cd92ab304c3aa529b17cee73ddbd80a79323fd359322a0877f56070d",
@@ -197,7 +200,10 @@
         <item quantity="other">약 %1$d/%2$d줄 · 끝부분은 읽지 않아요</item>
     </plurals>
     <string name="essay_conflict_title">다른 기기에서 답변이 변경됐어요</string>
-    <string name="essay_conflict_body">여기서 작성 중인 버전을 유지하거나 다른 버전으로 바꿀 수 있어요.</string>
+    <string name="essay_conflict_body">선택한 버전이 다른 버전을 대체해요.</string>
+    <string name="essay_conflict_here">이 기기</string>
+    <string name="essay_conflict_other">다른 기기</string>
+    <string name="essay_conflict_empty">답변 없음</string>
     <!-- A choice between two versions of one written answer: keep what's typed on this device and save it over the other. -->
     <string name="essay_conflict_keep">이 버전 유지</string>
     <!-- A choice between two versions of one written answer: replace what's typed here with the version saved on another device. -->

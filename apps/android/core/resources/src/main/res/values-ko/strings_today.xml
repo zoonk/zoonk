@@ -56,6 +56,7 @@
   "today_title": "719025c4339875f2d1bd6e752656015e789f87ef5af3ed78c00a2b97039d94d8",
   "today_undo": "9631335eaaa3cda6e2f70ce96f80d08a20d9b48341ba0b0687044d68c73f1297",
   "today_unfinished_setup": "85dcdcafa7e48b83388f8bde6faea000d00c9d61560687c14fa7ff385a10f04d",
+  "today_view_test": "e0dafa0c166b4aef5cf148b7940ab934b371e849bdc259e966b89228c6c766e5",
   "today_week_day": "6ffd24ae4c88b2fc6ca865c9fbeab15d731bc0f9f8c5d466c94653cbd0c2fe97",
   "today_week_gain": "e9d8d6f9e431ba48011ccc8c218e491440ecfa8a4cb1e7548af443d17aca2363",
   "today_week_loss": "924948a17c74cbe72674e3683174658fa1a4808cb276c3a50c2c3cc4ccd41ad2",
@@ -159,4 +160,5 @@
     <plurals name="today_questions_left">
         <item quantity="other">남은 질문 %1$d개</item>
     </plurals>
+    <string name="today_view_test">모의고사 확인</string>
 </resources>

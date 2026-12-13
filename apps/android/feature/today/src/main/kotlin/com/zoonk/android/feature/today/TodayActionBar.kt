@@ -157,7 +157,13 @@ private fun StartActions(
             enabled = !waiting,
             focusableWhenDisabled = waiting,
         ) {
-            Text(stringResource(if (stop.status == StopStatus.Active) R.string.today_continue_session else R.string.today_start_session))
+            val action =
+                when {
+                    stop.needsIntro -> R.string.today_view_test
+                    stop.status == StopStatus.Active -> R.string.today_continue_session
+                    else -> R.string.today_start_session
+                }
+            Text(stringResource(action))
         }
     }
 }

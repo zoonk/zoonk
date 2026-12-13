@@ -1,9 +1,12 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { readMockWriting } from "@/lib/mocks/read-mock-writing";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { type StopWait } from "@/lib/session/session-stop-param";
+import { deferMockAction } from "@/lib/session/stop-actions";
+import { answerHere, stayingHere } from "@/lib/session/tap-answer";
 import { useSkipStop, useStartStop } from "@/lib/session/use-stop-taps";
 import { useOpenSession } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
@@ -11,6 +14,7 @@ import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
 import { UpNext } from "@zoonk/learn/session/up-next";
 import { safeAsync } from "@zoonk/utils/error";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { type ComponentProps, useState } from "react";
 
 const EXIT_HREF = "/today";
@@ -132,9 +136,15 @@ export function GoalUpNext({
   const router = useRouter();
   const saveFailed = useChangeSaveFailed();
   const { came, onNext } = useCameBack({ goalId, next: read, rereads });
-  const { ended, writing } = useStopWriting({ goalId, wait: came ? null : wait });
   const next = came?.next ?? read;
   const stop = came?.stop ?? opened;
+  const currentWait = came ? null : wait;
+
+  const { ended, writing } = useStopWriting({
+    goalId,
+    wait: stop.paper?.requested ? "mockPaper" : currentWait,
+  });
+
   const startStop = useStartStop({ onNext });
   const skipStop = useSkipStop({ onNext, surface: "nextStop" });
   const { extra, hosted, story } = facts;
@@ -147,6 +157,23 @@ export function GoalUpNext({
     <UpNext
       {...shown}
       actions={{
+        defer: async (day) => {
+          const result = await answerHere(
+            noteAppWrite(deferMockAction({ day, goalId, setId, timeZone: getLocalTimeZone() })),
+            stayingHere(),
+          );
+
+          if (typeof result === "string") {
+            return result === "left";
+          }
+
+          if (!result.answer) {
+            return false;
+          }
+
+          onNext(result.answer);
+          return true;
+        },
         readLesson: readLessonReadiness,
         refresh: () => router.refresh(),
         skip: async (skipped) => {

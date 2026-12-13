@@ -151,7 +151,21 @@ final class TodayStore {
       return .done(.today)
     }
 
+    if stop.needsIntro { return .done(.upNext(StopPlace(goalID: view.goal.id, stopKey: stop.key))) }
     return await start(StopRequest(stop, in: next, goalID: view.goal.id))
+  }
+
+  func deferMock(_ request: StopRequest, day: Int?) async -> MutationResult<GoalNext> {
+    let result = await saves.save { [api, cache] in
+      await cache.mutate(invalidating: Self.stopDomains) { identity in
+        try await api.deferMock(token: identity.bearerToken, request: request, day: day)
+      }
+    }
+    if case .done(let next) = result {
+      writings.removeValue(forKey: request.place)
+      show(next, goalID: request.goalID)
+    }
+    return result
   }
 
   func skip(_ request: StopRequest) async -> MutationResult<StopSkip> {

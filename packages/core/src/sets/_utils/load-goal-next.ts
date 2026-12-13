@@ -28,7 +28,7 @@ export type NextContext = {
   facts: SetFacts;
   goal: Goal;
   now: Date;
-  readMockPaper?: () => ReturnType<typeof loadMockPaper>;
+  readMockPaper?: (day?: number | null) => ReturnType<typeof loadMockPaper>;
   readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
   readReviewStructure?: () => Promise<ExamStructure | null>;

@@ -51,7 +51,7 @@ function MockPreparingWords({ title }: { title: string }) {
   );
 }
 
-function useTimeLeft({ seconds, value }: { seconds: number; value: number }): string {
+export function useMockTimeLeft({ seconds, value }: { seconds: number; value: number }): string {
   const t = useExtracted();
   const duration = useFormatDuration();
   const left = (seconds * (100 - value)) / 100;
@@ -86,7 +86,7 @@ function MockWritingProgress({
   const value = useGenerationProgress({ kind: "mockPaper", run });
   const progress = getPhaseProgress({ definition: getGenerationKind("mockPaper"), run });
   const weights = progress.phases.map((phase) => phase.seconds);
-  const timeLeft = useTimeLeft({ seconds: sumOf(weights), value });
+  const timeLeft = useMockTimeLeft({ seconds: sumOf(weights), value });
 
   // The bar's note reads out what changes in it; the step's status says each step once instead
   // of every tick of the bar and the time left.

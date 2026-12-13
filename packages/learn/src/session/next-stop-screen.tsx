@@ -2,9 +2,12 @@
 
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
+import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { useExtracted } from "next-intl";
 import { type LearnKind } from "../_components/kind-tile";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
+import { ChangeSaveError } from "../_components/save-error";
 import { Stage, StageObject } from "../_components/stage";
 import { StopsLine } from "../_components/stops-line";
 import { type FollowedRunProps } from "../generation/generation-follower";
@@ -19,6 +22,7 @@ import { type LessonReadiness } from "./session-types";
 import { type StoryEnd } from "./story/story";
 import { StoryFrame } from "./story/story-frame";
 import { useNextStop } from "./use-next-stop";
+import { useSessionAction } from "./use-session-action";
 
 /** `notStarted`: the learner asked for the lesson and the run they started hasn't taken it yet. */
 export type NextStopLesson = "failed" | "notStarted" | "ready" | "writing";
@@ -27,6 +31,7 @@ export type NextStopLesson = "failed" | "notStarted" | "ready" | "writing";
 export type NextStopView = {
   /** More about this kind of stop, behind a row under its line. */
   about?: React.ReactNode;
+  defer?: () => Promise<boolean>;
   id: number | string;
   kind: LearnKind;
   lessonId: string | null;
@@ -101,6 +106,25 @@ function getFollowed({
     : { kind: lessonKind, onReady: refresh, onRunStopped: readiness.runEnded };
 }
 
+function MoveButton({
+  move,
+  disabled,
+}: {
+  move: ReturnType<typeof useSessionAction>;
+  disabled: boolean;
+}) {
+  const t = useExtracted();
+
+  return (
+    <div>
+      <Button variant="outline" disabled={disabled} busy={move.isPending} onClick={move.run}>
+        {t("Move after the next set of lessons")}
+      </Button>
+      {move.failed && <ChangeSaveError />}
+    </div>
+  );
+}
+
 /**
  * Up next: a line of stops with the next one large, its kind and minutes, its title and one
  * sentence, and one Start. The wait for a lesson being written, a write that failed and a cap that
@@ -152,9 +176,12 @@ export function NextStopScreen({
   const arrives = Boolean(story?.arrives);
   const barState = getBarState({ failed, isReady });
 
+  const move = useSessionAction({ action: stop.defer ?? (() => Promise.resolve(false)) });
+
   const starting = useNextStopStart({
     alternative,
     limited: Boolean(limit),
+    moving: move.isPending,
     state: barState,
     stop,
   });
@@ -208,6 +235,9 @@ export function NextStopScreen({
                     start={stop.start}
                     {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
                   />
+                )}
+                {stop.defer && (
+                  <MoveButton move={move} disabled={starting.busy && !move.isPending} />
                 )}
               </StopWords>
             )}

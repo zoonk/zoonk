@@ -1096,6 +1096,46 @@ describe("written mock sittings", () => {
     });
   });
 
+  it("keeps a mixed day a full mock and counts its objective questions separately", async () => {
+    const { goal } = await setup();
+    await finishedSets({ count: 5, goalId: goal.id });
+    const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
+    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+
+    expect(set.stops).toMatchObject([
+      { kind: "mock", minutes: 510, questions: 170, summary: null, title: null },
+    ]);
+  });
+
+  it("keeps one request across starts and reloads while the written paper is being prepared", async () => {
+    const { goal, user } = await setup({ shortOnly: true, structure: writtenOnly() });
+    await finishedSets({ count: 5, goalId: goal.id });
+    const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
+    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+    const input = { goalId: goal.id, setId: set.id, stopKey: "mock", timeZone: "UTC" };
+
+    await expect(startStop(input)).resolves.toMatchObject({
+      status: "writingNeeded",
+      writing: { kind: "mock" },
+    });
+
+    await expect(startStop(input)).resolves.toMatchObject({
+      status: "writingNeeded",
+      writing: { kind: "mock" },
+    });
+
+    await expect(getGoalNext({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      next: { set: { stops: [{ paper: { requested: true }, status: "todo" }] } },
+    });
+
+    await expect(
+      prisma.followUp.count({ where: { kind: "prepareMockSupply", userId: user.id } }),
+    ).resolves.toBe(1);
+
+    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(prisma.writingAdmission.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
   it("admits a mock stop's essays after the day's extra writing is used", async () => {
     const { goal, user } = await setup({ structure: writtenOnly() });
 
@@ -1103,7 +1143,15 @@ describe("written mock sittings", () => {
     const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
     const { set } = expectSet(read.status === "ready" ? read.next : undefined);
 
-    expect(set.stops).toMatchObject([{ kind: "mock", minutes: 210, questions: 2 }]);
+    expect(set.stops).toMatchObject([
+      {
+        kind: "mock",
+        minutes: 210,
+        questions: null,
+        summary: "Short question · Long question",
+        title: "Written test",
+      },
+    ]);
 
     await useExtraWriting(user.id);
 

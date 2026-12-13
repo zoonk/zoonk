@@ -56,6 +56,7 @@
   "today_title": "4571ac57ebfc1a4c491a45f4e655f05def10147594e8fbf5114c34f2abf3304a",
   "today_undo": "fcde3175d0767e57480ca8463800a357f7d37b3ca2660098219373c5924566e4",
   "today_unfinished_setup": "63552fcd908f127e7b7f53b480d9d4a5b01c644527a676d3b907f919e2fc3b6d",
+  "today_view_test": "ab18b58181b3dad5093458606dd811cd525b661644599c7a00765ad4b8031d18",
   "today_week_day": "e18e70f33a0cc3948dfce01692711b5ff6ffbebf9bf5fdca5280b28613582f5c",
   "today_week_gain": "12f55205ffc8ffa240f77a9e5f505b9cdf4a079315b1baa25b37dd0e382922f0",
   "today_week_loss": "9942d6f6d50b2368c5e35337a77333066c8fccc5cde183b334a1a190a40071e1",
@@ -163,4 +164,5 @@
         <item quantity="one">%1$d soru kaldı</item>
         <item quantity="other">%1$d soru kaldı</item>
     </plurals>
+    <string name="today_view_test">Deneme sınavını gör</string>
 </resources>
