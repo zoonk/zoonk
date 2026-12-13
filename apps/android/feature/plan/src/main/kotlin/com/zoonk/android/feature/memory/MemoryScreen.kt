@@ -16,8 +16,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +84,19 @@ fun MemoryScreen(
     val screen = viewModel { MemoryViewModel(app.memory, createSavedStateHandle()) }
     val scope = rememberCoroutineScope()
     VisitOf(screen.visit)
+    val removal = screen.removal
+    LaunchedEffect(removal) {
+        if (removal == null) return@LaunchedEffect
+        val message =
+            when (removal.status) {
+                MemoryUndo.Failed -> R.string.memory_undo_retry
+                MemoryUndo.Changed -> R.string.memory_undo_failed
+                else -> R.string.memory_removed
+            }
+        val action = R.string.memory_undo.takeIf { removal.status.canUndo }
+        val result = app.snackbars.showForResult(message, action)
+        screen.finishRemoval(removal, undo = result == SnackbarResult.ActionPerformed)
+    }
 
     PageScaffold(onBack = {
         navigator.back()
@@ -145,10 +160,6 @@ private fun Loaded(
         trailing = { Switch(checked = memory.enabled, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = memory.enabled, role = Role.Switch, onValueChange = screen::setEnabled),
     )
-
-    screen.lastChange?.let { change ->
-        Box(Modifier.padding(horizontal = LIST_ITEM_INSET)) { MemoryUpdated(listOf(change), screen.lastUndo, onUndo = screen::undo) }
-    }
 
     if (screen.saveFailed) {
         Text(

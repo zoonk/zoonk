@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -22,7 +23,9 @@ import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,8 +44,7 @@ class AppSnackbarsTest {
     @After
     fun close() = scenario.close()
 
-    @Test
-    fun aSnackbarForWorkThatOutlivesItsWindowShowsInTheNextOne() {
+    private fun launchWindow(answer: CompletableDeferred<Unit>) {
         val application = RuntimeEnvironment.getApplication()
         shadowOf(application.packageManager).addOrUpdateActivity(
             ActivityInfo().apply {
@@ -50,11 +52,42 @@ class AppSnackbarsTest {
                 packageName = application.packageName
             },
         )
-        val answer = CompletableDeferred<Unit>()
         SnackbarTest.app = AppContainer.preview(application)
         SnackbarTest.sender = FeedbackSender({ _, _ -> answer.await() }, FakeSession(null))
         scenario = ActivityScenario.launch(SnackbarTestActivity::class.java)
+    }
 
+    @Test
+    fun withdrawingAnActionLeavesTheNextOneUsableOnceAcrossRecreation() {
+        launchWindow(CompletableDeferred())
+        val app = SnackbarTest.app
+        val undo = appString(R.string.memory_undo)
+        val results = mutableListOf<SnackbarResult>()
+        val first =
+            app.scope.launch {
+                results += app.snackbars.showForResult(R.string.memory_removed, R.string.memory_undo)
+            }
+        rule.onNodeWithText(undo).assertIsDisplayed()
+        rule.runOnIdle {
+            app.scope.launch {
+                results += app.snackbars.showForResult(R.string.memory_undo_retry, R.string.memory_undo)
+            }
+            first.cancel()
+        }
+        rule.onNodeWithText(appString(R.string.memory_undo_retry)).assertIsDisplayed()
+        rule.waitForIdle()
+        scenario.recreate()
+        rule.onNodeWithText(undo).performClick()
+        rule.waitForIdle()
+        scenario.recreate()
+        rule.onNodeWithText(undo).assertDoesNotExist()
+        assertEquals(listOf(SnackbarResult.ActionPerformed), results)
+    }
+
+    @Test
+    fun aSnackbarForWorkThatOutlivesItsWindowShowsInTheNextOne() {
+        val answer = CompletableDeferred<Unit>()
+        launchWindow(answer)
         rule.runOnIdle { SnackbarTest.sheet.open() }
         rule.onNodeWithText(appString(R.string.feedback_message)).performTextInput("The timer skips a second")
         rule.onNodeWithText(appString(R.string.feedback_email)).performTextInput("ana@example.com")

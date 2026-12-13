@@ -16,6 +16,7 @@
   "memory_empty": "19aa15e54368ed437cb427b65f5c3e1b3ab3aaf8143b85f5d4452b1d19c7d91d",
   "memory_fact_options": "afca0a0db6d8b985e7263c1cc577222ecabc29e2755967fb1b82de8a97741649",
   "memory_fact_source": "7f1c55ecc7fab0c8f9b53724d837496e5449e0a3e79a9094fdfe30308de7dad5",
+  "memory_removed": "c0e93860e2d588cd5eddd257b57f81004ba984b9c44eabdc46593a0457ad02cd",
   "memory_save_failed": "6d8cec92ee463727590f337eba1110cf3bfd84c14456e1574456a7b8b1910782",
   "memory_source_call": "7061df26cb4eca7762d80ec32dba8ec57572799c09d6a5b4c5580c6e755e96a0",
   "memory_source_chat": "20fd37647da869519c0d4255b66021194c12095ad28e05cf620763451536f7de",
@@ -58,6 +59,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Reformule pour que ça corresponde à ta situation.</string>
     <string name="memory_edit_label">Ce que Zoonk retient</string>
+    <string name="memory_removed">Supprimé de la mémoire</string>
     <string name="memory_updated">Mémoire mise à jour :</string>
     <plurals name="memory_updated_more">
         <item quantity="one">et %d autre modification</item>

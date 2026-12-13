@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Main's `MemoryUpdated`: what changed in memory, one line beside memory's mark with Undo closing
-/// it. Under the buddy's answer that made the change, and on the Memory page after a deletion.
+/// The changes under the Buddy answer that made them.
 struct MemoryUpdated: View {
   /// A fact as it is now and as it was: an added fact has no previous, a deleted one no fact.
   struct Change: Equatable {

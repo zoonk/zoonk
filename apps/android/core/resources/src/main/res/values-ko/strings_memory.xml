@@ -16,6 +16,7 @@
   "memory_empty": "dca7b86b8e8dfbe32e40f0c999d02024eb0936d1d908baaba84e4ba06875c693",
   "memory_fact_options": "4b353083286056e1844199aa1f77e3c66bc03225736c7a58e9f5f06c80b4ed69",
   "memory_fact_source": "8b95152edecc6dbceeb44b558d941dddf6b2e375276a4eab1ef49281b68097c6",
+  "memory_removed": "9b7074d3d5bcd0ef8e7aa529d3b4e655b1770d82245c187320520859f09f9716",
   "memory_save_failed": "104eff9b2ca3a2aef3bdbf72ffc22bd5590692a960731f5acbfcdc0bad5b0929",
   "memory_source_call": "678f758613da5ad649ad5f9ef9d0e9205ccac53f8ebc97a964aa8955013d7eba",
   "memory_source_chat": "107ca14e4138514c63245f0b65d48d2434ed9d5d1877f2dce40fc579ca795b60",
@@ -58,6 +59,7 @@
     <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">실제 상황에 맞게 고쳐 주세요.</string>
     <string name="memory_edit_label">Zoonk가 기억하는 내용</string>
+    <string name="memory_removed">메모리에서 삭제했어요</string>
     <string name="memory_updated">메모리 업데이트:</string>
     <plurals name="memory_updated_more">
         <item quantity="other">그리고 변경 사항 %d개 더</item>
