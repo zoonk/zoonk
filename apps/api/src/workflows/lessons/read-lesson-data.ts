@@ -1,37 +1,12 @@
-import { type CallWait } from "@zoonk/ai/provider-options";
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { generateNamedData } from "@zoonk/ai/tasks/data-tables/name-data";
-import {
-  linkLessonDataTables,
-  loadLessonDataInput,
-} from "@zoonk/core/library/data-tables/lesson-data-input";
+import { linkLessonDataTables } from "@zoonk/core/library/data-tables/lesson-data-input";
 import { loadLessonDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
-import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import { type LessonDataRequest, nameLessonData } from "@zoonk/core/library/data-tables/name-data";
 import { findDataTablesForWriter } from "../research/find-data-tables-for-writer";
 
-type LessonDataRequest = {
-  analytics?: ContentAnalytics;
-  lessonId: string;
-  workflowRunId: string;
-  wait?: CallWait;
-};
-
-async function nameLessonDataStep({ analytics, lessonId, wait, workflowRunId }: LessonDataRequest) {
+async function nameLessonDataStep(input: Parameters<typeof nameLessonData>[0]) {
   "use step";
-
-  const lesson = await loadLessonDataInput(lessonId);
-
-  if (!lesson) {
-    return null;
-  }
-
-  const { data } = await generateNamedData({
-    ...lesson.prompt,
-    analytics: toContentAnalytics({ analytics, scope: lesson, workflowRunId }),
-    wait,
-  });
-
-  return { privateInput: lesson.prompt.isPrivate, requests: data.data };
+  return nameLessonData(input);
 }
 
 async function loadLinkedDataStep({

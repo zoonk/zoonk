@@ -4,12 +4,12 @@ import {
   getLookupTopic,
   isOfficialSite,
 } from "@zoonk/core/library/sources/source-lookup-identity";
+import { type ReplacedSource } from "@zoonk/core/library/sources/write-source-notice";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getWorkflowMetadata } from "workflow";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
 import { findSourcesStep } from "./steps/find-sources-step";
 import {
-  type ReplacedSource,
   acceptSourceStep,
   findStoredSourceStep,
   readSourceLookupStep,

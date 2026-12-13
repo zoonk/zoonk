@@ -137,11 +137,11 @@ final class TutorConversation {
   }
 
   var canSendDraft: Bool {
-    canAsk && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    canAsk && (hasUnsentQuestion || !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
   }
 
   func send() async {
-    let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    let question = unresolved?.question ?? draft.trimmingCharacters(in: .whitespacesAndNewlines)
 
     guard !question.isEmpty else {
       return

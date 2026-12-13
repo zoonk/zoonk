@@ -1,5 +1,10 @@
+import { AuthMain } from "@/components/auth-frame";
 import { getAuthPageLocale } from "@/i18n/page-locale";
-import { HeldPressScript, KeepTypingScript } from "@zoonk/ui/components/head-scripts";
+import {
+  HeldPressScript,
+  KeepTypingScript,
+  PendingLinkScript,
+} from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
@@ -12,6 +17,9 @@ import "../../globals.css";
 
 /** Apps open these pages in a new document, so the CDN must answer before any function runs. */
 export const ensureStatic = "shell";
+
+/** Only the supported languages have these pages; any other answers with the app's 404 page. */
+export const unstable_paramMatching = { locale: "not-found" };
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((supported) => ({ locale: supported }));
@@ -31,12 +39,11 @@ export default async function AuthLayout({ children }: LayoutProps<"/auth/[local
       <head>
         <KeepTypingScript />
         <HeldPressScript />
+        <PendingLinkScript />
       </head>
       <body className="bg-background font-sans antialiased">
         <NextIntlClientProvider>
-          <main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-28 pb-0 [--page-dock:0px] [--page-gutter:--spacing(4)]">
-            {children}
-          </main>
+          <AuthMain>{children}</AuthMain>
           <Toaster />
           <HeldPressCommit />
           <AuthAnalytics />

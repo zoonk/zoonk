@@ -44,6 +44,42 @@ function words(step: ReturnType<typeof showStepOptions>, list: "sentence" | "ban
 }
 
 describe(showStepOptions, () => {
+  it("opens without a matching row, keeps repeated cards and resumes in the same order", () => {
+    for (const rights of [
+      ["a", "b"],
+      ["a", "b", "c"],
+      ["a", "a", "b", "c"],
+      ["a", "b", "c", "d", "e"],
+    ]) {
+      const pairs = rights.map((right, i) => ({ left: String(i), right }));
+
+      const step: PlayableLanguageStep = {
+        ...reading,
+        exercise: {
+          ...reading.exercise,
+          content: { pairs },
+          kind: "matchColumns",
+          matchColumnsRightItems: rights.toReversed(),
+        },
+        kind: "matchColumns",
+      };
+
+      for (const seed of ["first", "second", "third", "fourth"]) {
+        const shown = showStepOptions({ seed, step });
+
+        if (shown.kind !== "matchColumns") {
+          throw new Error("Expected a matching step");
+        }
+
+        const column = shown.exercise.matchColumnsRightItems;
+
+        expect(column.toSorted()).toStrictEqual(rights);
+        expect(column.some((right, index) => right === rights[index])).toBe(false);
+        expect(showStepOptions({ seed, step })).toStrictEqual(shown);
+      }
+    }
+  });
+
   it("keeps a reading's sentence in its order, since apps check the arranged answer against it", () => {
     const shown = showStepOptions({ seed: "sitting", step: reading });
 

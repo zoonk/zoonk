@@ -63,7 +63,7 @@ export async function studySessionBlockFixture(
     payload !== null &&
     !Array.isArray(payload) &&
     !("shufflesOptions" in payload)
-      ? { ...payload, shufflesOptions: true }
+      ? { separatesMatches: true, ...payload, shufflesOptions: true }
       : payload;
 
   return prisma.studySessionBlock.create({

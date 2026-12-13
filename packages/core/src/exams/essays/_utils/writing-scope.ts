@@ -37,6 +37,14 @@ function findNamedSubjects({ structure, task }: { structure: ExamStructure; task
 }
 
 function findNamedTaskGroups({ structure, task }: { structure: ExamStructure; task: Task }) {
+  const paperSubjects = structure.subjects.filter(
+    (subject) => subject.name === task.paper || subject.choiceGroup === task.paper,
+  );
+
+  if (paperSubjects.length > 0) {
+    return paperSubjects;
+  }
+
   const words = new Set(toNameWords(task.description));
 
   return structure.subjects.filter(({ choiceGroup, group }) =>

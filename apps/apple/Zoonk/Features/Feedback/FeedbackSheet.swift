@@ -252,6 +252,9 @@ private struct FeedbackForm: View {
       }
     }
     .disabled(store.state == .submitting)
+    .onChange(of: store.topic) { _, _ in
+      store.clearFailure()
+    }
     .onChange(of: store.email) { _, _ in
       store.clearFailure()
     }

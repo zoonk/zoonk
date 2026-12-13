@@ -84,3 +84,12 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
 ]);
 
 export type ActivityAnswer = z.infer<typeof activityAnswerSchema>;
+
+export function firstAssignments({
+  links,
+}: Extract<ActivityAnswer, { kind: "links" }>): Extract<ActivityAnswer, { kind: "assignment" }> {
+  return {
+    kind: "assignment",
+    pairs: Object.fromEntries(links.toReversed().map(({ from, to }) => [from, to])),
+  };
+}

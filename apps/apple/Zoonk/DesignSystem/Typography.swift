@@ -46,7 +46,7 @@ extension TypeStyle {
     size: 15, relativeTo: .subheadline, weight: .regular, lineHeight: 1.5)
   /// A lesson's question.
   static let question = TypeStyle(
-    size: 19, relativeTo: .title3, weight: .semibold, tracking: -0.02)
+    size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02, lineHeight: 1.35)
   static let spokenSentence = TypeStyle(
     size: 24, relativeTo: .title2, weight: .semibold, tracking: -0.02, lineHeight: 1.25)
   /// An explanation's heading over its running text.
@@ -72,6 +72,8 @@ extension TypeStyle {
   /// A long answer the learner writes, main's essay box: reading size with relaxed lines.
   static let writing = TypeStyle(
     size: 16, relativeTo: .callout, weight: .regular, lineHeight: 1.625)
+  static let answerOption = TypeStyle(
+    size: 15, relativeTo: .subheadline, weight: .medium, lineHeight: 1.6)
   /// A screen's action.
   static let button = TypeStyle(size: 15, relativeTo: .subheadline, weight: .medium)
   /// Text in the app; text without a role takes it.

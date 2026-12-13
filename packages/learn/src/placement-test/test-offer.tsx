@@ -38,7 +38,7 @@ const CARD_CLASS = "ring-input flex items-center gap-4 rounded-xl p-4 ring-1 rin
 
 const CARD_OPTION_CLASS = cn(
   CARD_CLASS,
-  "has-focus-visible:ring-ring/50 has-focus-visible:has-data-checked:ring-ring/50 cursor-pointer leading-normal font-normal has-focus-visible:ring-[3px] has-data-checked:ring-transparent",
+  "has-focus-visible:ring-ring/50 has-focus-visible:has-aria-checked:ring-ring/50 cursor-pointer leading-normal font-normal has-focus-visible:ring-[3px] has-aria-checked:ring-transparent",
   CHOICE_CARD_PICKED_CLASS,
 );
 

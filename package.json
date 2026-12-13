@@ -87,19 +87,19 @@
     "@types/node": "catalog:",
     "@zoonk/tsconfig": "workspace:*",
     "jsdom": "catalog:",
-    "knip": "6.52.0",
+    "knip": "6.55.0",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm": "3.1.0",
     "micromark-extension-gfm": "3.0.0",
-    "neon": "9.15.0",
-    "oxc-parser": "0.161.0",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "neon": "9.15.5",
+    "oxc-parser": "0.162.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "portless": "0.19.0",
     "sharp": "catalog:",
-    "tsrs": "7.1.0-beta.tsrs9",
-    "turbo": "2.11.13",
+    "tsrs": "7.1.0-rc.3",
+    "turbo": "2.11.14",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
@@ -107,12 +107,12 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^26",
+      "version": "^26.15.0",
       "onFail": "download"
     }
   },
   "engines": {
     "node": "^26"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.29.0"
 }

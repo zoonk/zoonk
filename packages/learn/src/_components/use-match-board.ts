@@ -60,14 +60,14 @@ function useMoveLine({
   say,
   total,
 }: {
-  explainMiss?: (attempt: MatchTry) => string | null;
+  explainMiss?: (attempt: MatchTry, side: MatchSide) => string | null;
   say: (side: MatchSide, index: number) => string;
   total: number;
 }) {
   const t = useExtracted();
   const space = useSentenceSpace();
 
-  return function moveLine(move: MatchMove, pairs: readonly number[]): string | null {
+  return function moveLine(move: MatchMove, { pairs, selected }: MatchBoardState): string | null {
     if (move.kind === "none" || move.kind === "select") {
       return null;
     }
@@ -86,7 +86,7 @@ function useMoveLine({
     }
 
     if (move.kind === "miss") {
-      const why = explainMiss?.(move.attempt);
+      const why = selected && explainMiss?.(move.attempt, selected.side);
       const line = fill(t("{left} and {right} don't go together.", { left, right }));
       return [line, why].filter(Boolean).join(space);
     }
@@ -129,7 +129,7 @@ export function useMatchBoard({
   say,
 }: {
   disabled?: boolean;
-  explainMiss?: (attempt: MatchTry) => string | null;
+  explainMiss?: (attempt: MatchTry, side: MatchSide) => string | null;
   finished?: FinishedBoard;
   isPair?: (attempt: MatchTry) => boolean;
   /** Whether number keys pick cards and Esc lets go of one; off while something over the screen has them. */
@@ -161,7 +161,7 @@ export function useMatchBoard({
     }
 
     const next = tapCard(board, { index, isPair, side, total });
-    const line = moveLine(next.move, next.board.pairs);
+    const line = moveLine(next.move, next.board);
     setBoard(next.board);
 
     if (line) {
@@ -242,6 +242,7 @@ export function useMatchBoard({
     /** The last try, while it was a wrong one. */
     missed: board.missed,
     paired: pairedCount(pairs),
+    selected: board.selected,
     /** For each left card, its partner's place when the board shows rows: solved or revealed. */
     solved,
   };

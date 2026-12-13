@@ -92,7 +92,7 @@ describe(flaggedContentWorkflow, () => {
     vi.mocked(start).mockClear();
   });
 
-  it("writes a flagged lesson again from the changed source and a law's drills in place", async () => {
+  it("rewrites a flagged lesson and replaces its law’s fill-in-the-blank drill in place", async () => {
     const [law, skill, lesson] = await Promise.all([
       sourceFixture({
         extractedText: LAW_TEXT,
@@ -107,7 +107,7 @@ describe(flaggedContentWorkflow, () => {
 
     const [drill] = await Promise.all([
       itemFixture({
-        format: "trueFalse",
+        format: "typed",
         generatedAt: writtenBefore,
         language: "pt",
         skillId: skill.id,
@@ -118,7 +118,28 @@ describe(flaggedContentWorkflow, () => {
     ]);
 
     const flagIds = await flagLawChange(law.id);
-    vi.mocked(generateStatuteDrills).mockResolvedValueOnce(drillResult());
+
+    vi.mocked(generateStatuteDrills).mockResolvedValueOnce(
+      taskResult({
+        drills: [
+          {
+            acceptedAnswers: ["quinze"],
+            context: null,
+            difficulty: "medium" as const,
+            format: "typed" as const,
+            image: null,
+            keyPoints: ["Prazo para a posse"],
+            question:
+              "A posse ocorrerá no prazo de ____ dias contados da publicação do ato de provimento.",
+            reference: "Art. 13",
+            sampleAnswer:
+              "A posse ocorrerá no prazo de quinze dias contados da publicação do ato de provimento.",
+            visual: null,
+          },
+        ],
+        dropped: [],
+      }),
+    );
 
     await expect(flaggedContentWorkflow({ flagIds })).resolves.toStrictEqual({
       drillsRewritten: 1,
@@ -133,7 +154,7 @@ describe(flaggedContentWorkflow, () => {
     expect(vi.mocked(generateStatuteDrills).mock.calls[0]?.[0]).toMatchObject({
       articles: [{ reference: "Art. 13", text: expect.stringContaining("quinze dias") }],
       count: 1,
-      style: "cebraspe",
+      style: "typed",
     });
 
     const [pulled, rewritten, drillFlag] = await Promise.all([
@@ -143,7 +164,7 @@ describe(flaggedContentWorkflow, () => {
     ]);
 
     expect(pulled.contentStatus).toBe("failed");
-    expect(rewritten.content).toMatchObject({ statement: expect.stringContaining("quinze dias") });
+    expect(rewritten).toMatchObject({ content: { acceptedAnswers: ["quinze"] }, format: "typed" });
     expect(drillFlag.status).toBe("rewritten");
   });
 

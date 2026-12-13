@@ -147,7 +147,7 @@ function BuddyDialog({
       }}
       open
     >
-      <DrawerPopup>
+      <DrawerPopup className="max-h-[calc(100dvh-1rem)] sm:max-h-[80dvh]" opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>{t("Your buddy")}</DrawerTitle>
         </SheetHeader>

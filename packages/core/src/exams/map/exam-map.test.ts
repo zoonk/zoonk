@@ -255,7 +255,15 @@ describe("a qualifying test", () => {
   );
 
   it("weighs in the plan what its points would have when the notice states no minimum", () => {
-    expect(listPlanShares(prelims(null))).toStrictEqual([0.5, 0.5]);
+    const structure = prelims(null);
+    const map = buildExamMap({ examName: "UPSC", frequency: [], skills: [], structure });
+
+    expect(listPlanShares(structure)).toStrictEqual([0.5, 0.5]);
+
+    expect(map.subjects.find((item) => item.name === "CSAT")).toMatchObject({
+      qualifyingParts: [{ max: 200, minimum: null, name: "Paper II" }],
+      share: 0,
+    });
   });
 
   it("keeps the plan's counted shares as the result's when no test is qualifying", () => {
@@ -270,7 +278,22 @@ describe("a qualifying phase that retests the counted subjects", () => {
   const written = 0.125 * (1 - 0.0625);
 
   it("counts the written tests for the whole result and the first phase's own subject for none", () => {
-    const shares = listSubjectShares(cacdStructure());
+    const structure = cacdStructure();
+    const { subjects } = buildExamMap({ examName: "CACD", frequency: [], skills: [], structure });
+
+    expect(subjects.find(({ name }) => name === "História Mundial")).toMatchObject({
+      qualifyingParts: [
+        { max: 240, minimum: { unit: "points", value: 120 }, name: "Primeira Fase" },
+      ],
+      share: 0,
+    });
+
+    const law = subjects.find(({ name }) => name === "Direito");
+
+    expect(law?.share).toBe(0.125);
+    expect(law?.qualifyingParts).toBeUndefined();
+
+    const shares = listSubjectShares(structure);
 
     expect(shares[worldHistory]).toBe(0);
     expect(shares.toSpliced(worldHistory, 1)).toStrictEqual(Array.from({ length: 9 }, () => 0.125));
@@ -371,7 +394,7 @@ describe("mixed paper map shares", () => {
     expect(map.subjects.map((item) => item.share)).toStrictEqual([0.8, 0.1, 0.1]);
   });
 
-  it("uses the average known share for the essay while retaining relative objective weights", () => {
+  it("never presents an assumed essay weight as a share of the score", () => {
     const structure = scored({
       scoring: {},
       subjects: [subject("A", 80), subject("B", 20), ...grouped("Paper", ["Essay"])],
@@ -379,19 +402,13 @@ describe("mixed paper map shares", () => {
 
     const map = buildExamMap({ examName: "ENEM", frequency: [], skills: [], structure });
 
-    expect(map.subjects.map((item) => item.share)).toStrictEqual([0.8 / 1.5, 0.2 / 1.5, 1 / 3]);
+    expect(map.subjects.map((item) => item.share)).toStrictEqual([null, null, null]);
   });
 
-  it("counts a choice and its nested options once when assuming an essay share", () => {
+  it("leaves the choice shares unknown when the essay has no weight", () => {
     const structure = { ...enem, subjects: [...enem.subjects, ...grouped("Written", ["Essay"])] };
     const map = buildExamMap({ examName: "ENEM", frequency: [], skills: [], structure });
 
-    expect(map.subjects.map((item) => item.share)).toStrictEqual([
-      1 / 3,
-      5 / 90 / 1.5,
-      5 / 90 / 1.5,
-      1 / 3,
-      1 / 3,
-    ]);
+    expect(map.subjects.map((item) => item.share)).toStrictEqual([null, null, null, null, null]);
   });
 });

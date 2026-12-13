@@ -8,6 +8,10 @@ import {
 import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { loadChallengeLessonDraft } from "@zoonk/core/library/challenges/challenge-lesson-draft";
 import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "@zoonk/core/library/generation/content-analytics";
+import {
   canRedraftLesson,
   getLessonGenerationState,
   isLessonSavedByRun,
@@ -31,7 +35,6 @@ import {
   fixLessonContent,
   writeLessonContent,
 } from "@zoonk/core/library/lessons/write-lesson-content";
-import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { type LessonStreamStep } from "./lesson-progress-step";
 
 export type LessonWriteOutcome =
