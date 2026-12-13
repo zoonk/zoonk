@@ -46,7 +46,7 @@ fun mockMeasure(
     mock: ExamMockSummary,
     points: Boolean = mock.hasPartMarks,
 ): String? {
-    if (mock.shape?.kind == MockShape.Kind.WRITTEN) return null
+    if (mock.total <= 0 || mock.shape?.kind == MockShape.Kind.WRITTEN) return null
 
     val locale = currentLocale()
     if (mock.scoring == ExamMockSummary.Scoring.NET) {

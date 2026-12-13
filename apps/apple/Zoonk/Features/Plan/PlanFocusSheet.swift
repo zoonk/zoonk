@@ -14,19 +14,8 @@ struct PlanFocusRow: View {
       Button {
         isOpen = true
       } label: {
-        // Names too long to sit beside the title go under it, so the title never squeezes.
-        ViewThatFits(in: .horizontal) {
-          ListRow(title) {
-            Image(systemName: "target")
-          } trailing: {
-            Text(verbatim: names)
-          }
-
-          ListRow(title, description: Text(verbatim: names)) {
-            Image(systemName: "target")
-          }
-        }
-        .disclosureChevron()
+        SettingRowLabel(title: title, systemImage: "target", value: Text(verbatim: names))
+          .disclosureChevron()
       }
       .sheet(isPresented: $isOpen) {
         PlanFocusSheet(goal: goal, plan: plan, store: store)

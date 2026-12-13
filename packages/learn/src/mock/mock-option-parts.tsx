@@ -11,7 +11,7 @@ export function OptionSize({ option }: { option: MockOptionView }) {
   const count = countOptionQuestions(option);
 
   return (
-    <span className="flex flex-col items-end gap-1.5">
+    <span className="stacked:items-start flex flex-col items-end gap-1.5">
       {count > 0 && <span>{questions(count)}</span>}
       <span>{duration(option.minutes)}</span>
     </span>

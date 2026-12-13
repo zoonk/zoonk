@@ -186,6 +186,19 @@ internal fun PracticeChooser(
         }
     }
 
+    val lastMock: (@Composable ColumnScope.() -> Unit)? =
+        view.lastMock?.let { last ->
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionHeader(stringResource(R.string.mock_chooser_last_mock))
+                    MockSummaryRow(
+                        last,
+                        onOpen = last.blockId?.let { { navigator.open(AppRoute.Mock(it.toString())) } },
+                    )
+                }
+            }
+        }
+
     ChooserPage(
         listState = listState,
         onEnter = mainAction,
@@ -214,19 +227,7 @@ internal fun PracticeChooser(
                 else -> null
             },
         bar = { TaskActions { main -> action(main) } },
-        aside =
-            view.lastMock?.let { last ->
-                {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionHeader(stringResource(R.string.mock_chooser_last_mock))
-                        MockSummaryRow(
-                            last,
-                            onOpen = last.blockId?.let { { navigator.open(AppRoute.Mock(it.toString())) } },
-                            stacked = true,
-                        )
-                    }
-                }
-            },
+        aside = lastMock,
     ) { asideBeside ->
         item(key = "hero", contentType = "hero") {
             PageTitleRow(stringResource(R.string.mock_chooser_bar_title))
@@ -245,6 +246,9 @@ internal fun PracticeChooser(
                     }
                 }
             }
+        }
+        if (!asideBeside && lastMock != null) {
+            item(key = "lastMock") { Column(content = lastMock) }
         }
     }
 }
@@ -413,7 +417,7 @@ private fun ChoiceRow(
 ) {
     // At large text the counts move under the bar, so the name keeps its whole words.
     val stacked = LocalDensity.current.fontScale >= STACK_SCALE
-    val dataStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize)
+    val dataStyle = MaterialTheme.zoonkType.data
     val interaction = remember { MutableInteractionSource() }
     val size: @Composable () -> Unit = {
         choice.questions?.let { Text(it, style = dataStyle) }

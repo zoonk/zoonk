@@ -20,13 +20,9 @@ export function ChooserLastMock({
   }
 
   return (
-    <DetailAsideSection
-      className="max-[72rem]:hidden"
-      title={t("Your last mock exam")}
-      titleId="mock-chooser-last-mock-title"
-    >
+    <DetailAsideSection title={t("Your last mock exam")} titleId="mock-chooser-last-mock-title">
       <ListGroup>
-        <MockSummaryRow href={mock.blockId ? resultHref(mock.blockId) : null} mock={mock} stacked />
+        <MockSummaryRow href={mock.blockId ? resultHref(mock.blockId) : null} mock={mock} />
       </ListGroup>
     </DetailAsideSection>
   );

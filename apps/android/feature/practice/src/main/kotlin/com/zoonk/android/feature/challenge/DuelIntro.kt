@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.isShortForText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Challenge
 
@@ -164,6 +165,6 @@ private fun Prize(
             modifier = Modifier.size(24.dp),
             tint = MaterialTheme.zoonk.brainText,
         )
-        Text(shown, color = MaterialTheme.zoonk.brainText, style = MaterialTheme.typography.headlineSmall)
+        Text(shown, color = MaterialTheme.zoonk.brainText, style = MaterialTheme.typography.headlineSmall.withTabularFigures())
     }
 }

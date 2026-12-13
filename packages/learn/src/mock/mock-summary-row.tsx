@@ -14,7 +14,7 @@ import {
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { useFormatMomentDate } from "../_utils/iso-date";
-import { getMockSubject, useMockNumber } from "./mock-labels";
+import { getMockSubject, useMockNumber, useMockTitle } from "./mock-labels";
 
 function useMeasureText() {
   const t = useExtracted();
@@ -39,20 +39,15 @@ function useMeasureText() {
   };
 }
 
-export function MockSummaryRow({
-  href,
-  mock,
-  stacked = false,
-}: {
-  href: string | null;
-  mock: ExamMockSummary;
-  stacked?: boolean;
-}) {
-  const t = useExtracted();
+export function MockSummaryRow({ href, mock }: { href: string | null; mock: ExamMockSummary }) {
+  const title = useMockTitle();
   const formatDay = useFormatMomentDate();
   const measure = useMeasureText();
   const date = formatDay(mock.finishedAt);
   const subject = getMockSubject(mock);
+  const score = mock.total > 0 && mock.shape?.kind !== "written" ? measure(mock) : null;
+
+  const detail = [score, subject].filter(Boolean).join(" · ");
 
   const content = (
     <>
@@ -61,13 +56,10 @@ export function MockSummaryRow({
       </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle>{t("Mock exam {number}", { number: String(mock.number) })}</ListRowTitle>
-          <ListRowDescription>{subject ? `${date} · ${subject}` : date}</ListRowDescription>
-          {stacked && (
-            <ListRowDescription className="tabular-nums">{measure(mock)}</ListRowDescription>
-          )}
+          <ListRowTitle>{title(mock)}</ListRowTitle>
+          {detail && <ListRowDescription className="tabular-nums">{detail}</ListRowDescription>}
         </ListRowContent>
-        {!stacked && <ListRowTrailing>{measure(mock)}</ListRowTrailing>}
+        <ListRowTrailing>{date}</ListRowTrailing>
       </ListRowBody>
     </>
   );

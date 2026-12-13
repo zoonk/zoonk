@@ -1,14 +1,12 @@
 package com.zoonk.android.feature.missions
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.buddy.MissionsRing
 import com.zoonk.android.ui.characters.Buddy
@@ -40,10 +38,11 @@ fun MissionsRow(
                 headline = { Text(title) },
                 modifier = modifier,
                 onClick = open,
+                leadingIsGlyph = false,
                 leading = {
                     val size = rowMarkSize()
-                    MissionsRing(done, total, Modifier.size(size).requiredSize(size + 4.dp)) {
-                        Buddy(buddy, Modifier.size(size), crop = BuddyCrop.Face)
+                    MissionsRing(done, total, Modifier.size(size)) {
+                        Buddy(buddy, Modifier.size(size * 0.75f), crop = BuddyCrop.Face)
                     }
                 },
                 meta = {

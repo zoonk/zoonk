@@ -39,6 +39,7 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MonthReadout
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SettingValue
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -139,7 +140,7 @@ internal fun ExamDateRow(
         onClick = onOpen,
         busy = busy,
         leading = { MarkIcon(R.drawable.ic_flag) },
-        meta = { Text(examDateValue(examDate), color = MaterialTheme.colorScheme.onSurface) },
+        meta = { SettingValue(examDateValue(examDate)) },
     )
 }
 

@@ -93,7 +93,9 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.taskAsideBeside
+import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Challenge
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -492,6 +494,7 @@ private fun Facts(
 ) {
     if (facts.isEmpty() && prize == null) return
     val brain = MaterialTheme.zoonk.brainText
+    val words = MaterialTheme.typography.bodySmall.toSpanStyle()
     val amount = prize?.let { stringResource(R.string.missions_points, it) }
     val unit = stringResource(R.string.missions_brain_power_short)
     val spoken = (facts + listOfNotNull(prize?.let { stringResource(R.string.challenge_prize, it) })).factsLine()
@@ -501,12 +504,12 @@ private fun Facts(
             amount?.let {
                 if (facts.isNotEmpty()) append(FACT_SEPARATOR)
                 withStyle(SpanStyle(color = brain)) { append(it) }
-                append(" $unit")
+                withStyle(words) { append(" $unit") }
             }
         },
         modifier = Modifier.semantics { contentDescription = spoken },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.zoonkType.data.withTabularFigures(),
     )
 }
 

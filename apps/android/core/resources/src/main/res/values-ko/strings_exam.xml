@@ -20,7 +20,6 @@
   "exam_coming_today": "ade6365cfe58a0ce2c7f7de4367e37e105b7eebae68a51401a068277d08c27c0",
   "exam_coming_tomorrow": "7dffff978a8fbc6bfd5cff6caa2d29867088b88290a0135e8ab46782b5c98269",
   "exam_continue": "d45d9017f9d96325dcddce518455e995282935f127108725f4c8e793475ac139",
-  "exam_current": "08a96b9deaf6d5694db54727bb765548b952259a89c9c38d6713489ba93f42d4",
   "exam_cutoff_goal": "e74c7edc64e335a2f9a2ffcc8167d85b3c99ad108d19ed9c88fa9e94a4cabfac",
   "exam_cutoff_score": "520616049cc5e187bed87a896ea826a004427e04aad67bd16163f617ee7a442e",
   "exam_cutoff_source": "22eec72cea12b9b74d4d59e55d749363eb8afe4e25ba560f630652411d22d2a1",
@@ -188,8 +187,6 @@
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">%1$s 소요</string>
     <string name="exam_about">시험 정보</string>
-    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
-    <string name="exam_current">현재</string>
     <string name="exam_scoring_title">점수 계산 방식</string>
     <string name="exam_rule_net_cancels">한 문제 틀리면 정답 한 문제의 점수만큼 깎여요</string>
     <!-- %1$s is a share, such as 25%. -->

@@ -66,8 +66,8 @@ import kotlin.math.roundToInt
  * least 48dp tall. [highlighted] is the learner's place, on `muted` with `lg` corners reaching 10dp
  * past the words, as main's, or on [highlightColor] where the list's own surface is already `muted` (search's results), in
  * [highlightShape] where a list rounds its rows more; a row with [expanded] opens what's under it, TalkBack hearing whether
- * it's open after [stateDescription]. [meta] (numbers, a date, the Plus mark) ends the headline and
- * moves under it when the words would get too little room. [trailing] is a control at the row's end,
+ * it's open after [stateDescription]. [meta] (numbers, a date, the Plus mark) ends the row and
+ * moves below its words when the words would get too little room. [trailing] is a control at the row's end,
  * such as a switch or a button (main's `SettingRow`). [leading] is a mark at least a line tall, or a
  * larger picture (an avatar). A [busy] row's end (its chevron, or its [meta] without one) turns
  * into a spinner while it works ([BusyContent]); a row that isn't [enabled] dims, and with
@@ -113,6 +113,7 @@ fun ListRow(
     chevron: Boolean = onClick != null && expanded == null && trailing == null,
     chevronSpace: Boolean = false,
     headlineBasis: Dp? = null,
+    leadingIsGlyph: Boolean = true,
 ) {
     require(leading == null || lead == null)
     val openWords = expanded?.let { stringResource(if (it) R.string.disclosure_expanded else R.string.disclosure_collapsed) }
@@ -185,7 +186,7 @@ fun ListRow(
                                     .sizeIn(
                                         minWidth = markSlot,
                                         minHeight = markSlot,
-                                    ).glyphNudge(markSlot, nudge)
+                                    ).glyphNudge(markSlot, if (leadingIsGlyph) nudge else 0.dp)
                                     .layoutPart(LayoutPart.LIST, if (lead != null) LayoutPart.Part.Lead else LayoutPart.Part.Mark),
                                 contentAlignment = Alignment.Center,
                             ) { content() }
@@ -428,9 +429,9 @@ private fun RowContent(
     // As the words' own style lays a line out at this text size, nonlinear scaling included.
     val line = remember(firstLine, measurer) { measurer.measure("A", firstLine, maxLines = 1).size.height }
     Layout(
-        contents = listOf(mark ?: {}, title, value ?: {}, descriptions ?: {}),
+        contents = listOf(mark ?: {}, title, descriptions ?: {}, value ?: {}),
         modifier = modifier,
-    ) { (marks, titles, values, notes), constraints ->
+    ) { (marks, titles, notes, values), constraints ->
         val loose = Constraints(maxWidth = constraints.maxWidth)
         val markPlaceable = marks.firstOrNull()?.measure(loose)
         val wordsStart = markPlaceable?.let { it.width + LEADING_GAP.roundToPx() } ?: 0
@@ -473,11 +474,8 @@ private fun RowContent(
             var y = wordsInset + wordsTop
             titlePlaceable.placeRelative(wordsStart, y)
             y += titlePlaceable.height
-            under?.let {
-                it.placeRelative(wordsStart, y)
-                y += it.height
-            }
             notesPlaceable?.placeRelative(wordsStart, y)
+            under?.placeRelative(wordsStart, y + (notesPlaceable?.height ?: 0))
             if (beside) valuePlaceable?.let { it.placeRelative(constraints.maxWidth - it.width, (height - it.height) / 2) }
         }
     }

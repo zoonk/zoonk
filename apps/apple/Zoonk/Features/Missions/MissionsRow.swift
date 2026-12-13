@@ -4,6 +4,7 @@ import SwiftUI
 /// missions in the sheet it opens.
 struct MissionsRow: View {
   @Environment(LearnerSummaryStore.self) private var learner
+  @ScaledMetric(relativeTo: .body) private var markSize = MarkColumnMetrics.width
 
   let missions: [StudyMission]
   @Binding var isOpen: Bool
@@ -20,8 +21,7 @@ struct MissionsRow: View {
       title: Text("Missions", tableName: "Today", comment: "Today's row of the day's missions"),
       isOpen: $isOpen, onDismiss: onDismiss
     ) {
-      MissionsFace(missions: missions, size: 20)
-        .frame(width: MarkColumnMetrics.width)
+      MissionsFace(missions: missions, size: markSize)
     } trailing: {
       Text("\(done) of \(missions.count)", tableName: "DesignSystem")
     } content: {

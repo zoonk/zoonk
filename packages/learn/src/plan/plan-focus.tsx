@@ -307,7 +307,7 @@ export function FocusRow() {
           <ListRowContent>
             <ListRowTitle>{t("Where to focus")}</ListRowTitle>
           </ListRowContent>
-          <ListRowTrailing>{names ?? t("Not set")}</ListRowTrailing>
+          <ListRowTrailing className="font-sans">{names ?? t("Not set")}</ListRowTrailing>
         </ListRowBody>
       </ListRowButton>
       <FocusSheet onOpenChange={setOpen} open={open} />

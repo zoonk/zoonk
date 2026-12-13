@@ -20,7 +20,6 @@
   "exam_coming_today": "f2745798c45ff25d99e0979638874fdb2f8e49f8e1deff84a49ffcd3bf3fdc32",
   "exam_coming_tomorrow": "432a65a1bc02f05cf9e39103eebb18c61547fd77306550d29a4a462151783109",
   "exam_continue": "3413847e1dcecb8d66650ca7303770fd5bca551cf8ce37850176d394c36c3bb5",
-  "exam_current": "2fa365b93ba5b3847b6542fba09efea3c8a4d1e91e0c40a2f9afda6ed7d50dd6",
   "exam_cutoff_goal": "195c281c60e4e9e8bd7d94450a17e192c1a21ca928faa0d9a095cb8625d105e5",
   "exam_cutoff_score": "330bc803926a44c3d98bf7812d1b747c048c1942b063899ec77a28a6e13eac72",
   "exam_cutoff_source": "0dabd3580d22e9055ab95d7e14e0d22fd000b9dee764081efc2c9b982bb4f1b2",
@@ -195,8 +194,6 @@
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">%1$s lang</string>
     <string name="exam_about">Über die Prüfung</string>
-    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
-    <string name="exam_current">Aktuell</string>
     <string name="exam_scoring_title">So wird der Score berechnet</string>
     <string name="exam_rule_net_cancels">Eine falsche Antwort hebt eine richtige auf</string>
     <!-- %1$s is a share, such as 25%. -->

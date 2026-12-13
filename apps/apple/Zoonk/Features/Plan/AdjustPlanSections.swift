@@ -20,13 +20,12 @@ struct AdjustPlanSections<Language: View>: View {
     if let bases = plan.bases, !bases.items.isEmpty {
       Section {
         Button(action: changeBases) {
-          ListRow(
-            Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites")
-          ) {
-            Image(systemName: "square.3.layers.3d")
-          } trailing: {
-            Text(verbatim: planLessonCount(bases.remainingLessons()))
-          }
+          SettingRowLabel(
+            title: Text(
+              "Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"),
+            systemImage: "square.3.layers.3d",
+            value: Text(verbatim: planLessonCount(bases.remainingLessons()))
+          )
           .disclosureChevron()
         }
       }

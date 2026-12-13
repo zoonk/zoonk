@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.SettingValue
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.readOnlyFieldState
 import com.zoonk.api.models.PathBase
@@ -57,7 +58,7 @@ internal fun PlanBases(
     ListRow(
         headline = { Text(stringResource(R.string.plan_prerequisites)) },
         leading = { MarkIcon(R.drawable.ic_layers) },
-        meta = { Text(lessonCount(lessonsOf(bases.items) { it.choice }.toInt())) },
+        meta = { SettingValue(lessonCount(lessonsOf(bases.items) { it.choice }.toInt())) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = {
             drafts.bases = BasesDraft()

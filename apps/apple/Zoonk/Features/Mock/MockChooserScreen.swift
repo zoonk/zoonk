@@ -99,7 +99,7 @@ private struct MockChooser: View {
 
   var body: some View {
     Group {
-      if view.lastMock?.blockId != nil {
+      if view.lastMock != nil {
         PaneSplit {
           ZoonkList {
             intro
@@ -212,9 +212,9 @@ private struct MockChooser: View {
 
   @ViewBuilder
   private var lastMockSection: some View {
-    if let last = view.lastMock, let blockId = last.blockId {
+    if let last = view.lastMock {
       Section {
-        MockSummaryRow(mock: last, blockId: blockId)
+        MockSummaryRow(mock: last)
       } header: {
         SectionTitle(
           Text("Your last mock exam", tableName: "Mock", comment: "The latest mock taken"))
@@ -466,24 +466,32 @@ enum MockPreparing {
 struct MockSummaryRow: View {
   @Environment(AppRouter.self) private var router
   let mock: ExamMockSummary
-  let blockId: String
 
   var body: some View {
-    Button {
-      router.open(.mock(blockId: blockId))
-    } label: {
-      ListRow(Text(MockLabels.title(number: mock.number)), description: Text(verbatim: detail)) {
-        StatusMark(status: .done)
+    if let blockId = mock.blockId {
+      Button {
+        router.open(.mock(blockId: blockId))
+      } label: {
+        row.disclosureChevron()
       }
-      .disclosureChevron()
+    } else {
+      row
     }
   }
 
-  private var detail: String {
-    let day = PlanDate.moment(mock.finishedAt)
+  private var row: some View {
     let subject = mock.shape?.kind == .area ? mock.shape?.area : nil
-    let dateAndSubject = [day, subject].compactMap { $0 }.joinedFacts()
-    return mock.total > 0 ? "\(dateAndSubject)\n\(score)" : dateAndSubject
+    let result = mock.total > 0 && mock.shape?.kind != .written ? score : nil
+    let detail = [result, subject].compactMap { $0 }.joinedFacts()
+
+    return ListRow(
+      Text(MockLabels.title(number: mock.number)),
+      description: detail.isEmpty ? nil : Text(verbatim: detail).monospacedDigit()
+    ) {
+      StatusMark(status: .done)
+    } trailing: {
+      Text(verbatim: PlanDate.moment(mock.finishedAt))
+    }
   }
 
   private var score: String {

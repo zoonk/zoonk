@@ -736,8 +736,6 @@ private struct SubjectReadouts: View {
   }
 }
 
-/// Main's `SubjectDetails`: the subject's questions on the exam, when the plan studies it next and
-/// the lessons it skips.
 private struct SubjectDetails: View {
   let subject: SyllabusSubject
   let edition: String?
@@ -750,7 +748,6 @@ private struct SubjectDetails: View {
         if questions > 0 {
           row(questionsLabel) {
             Text(questions, format: .number)
-              .typeStyle(.data)
           }
         }
 
@@ -788,6 +785,7 @@ private struct SubjectDetails: View {
   private func row(_ label: Text, @ViewBuilder value: () -> some View) -> some View {
     LabeledContent {
       value()
+        .typeStyle(.note.monospacedDigit())
         .foregroundStyle(Color(.foreground))
     } label: {
       label

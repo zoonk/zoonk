@@ -116,11 +116,10 @@ struct ExamDateRow: View {
 
   var body: some View {
     Button(action: open) {
-      ListRow(Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")) {
-        Image(systemName: "flag")
-      } trailing: {
-        Text(verbatim: value)
-      }
+      SettingRowLabel(
+        title: Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date"),
+        systemImage: "flag", value: Text(verbatim: value)
+      )
       .disclosureChevron()
     }
   }

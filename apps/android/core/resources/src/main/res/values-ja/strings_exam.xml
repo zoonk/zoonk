@@ -20,7 +20,6 @@
   "exam_coming_today": "6f9f2b7138e7b4345e161b1a5552b7a79bcaaf988ed0266f35382773c166cb63",
   "exam_coming_tomorrow": "30aa7b000294bdab1d9f0b010c5f9bc84fcf1017d693cc3308fe4cddff2eb7c4",
   "exam_continue": "bacb14ee781384b699b680184bd45464577f2e9083151612cbd039b63ab4b872",
-  "exam_current": "a4c2bab05b11a4295ec1c8ef565472e68ae0c3aac48fbe262114a79dd83797d1",
   "exam_cutoff_goal": "3bd38761971d9db80c901ae9d3798a495571ecb57a98eab3f3b159d0f6c64afd",
   "exam_cutoff_score": "2eafd31f8e76d60d874ec08c55ba37c2f93b253d7668fc4e70f373aa9bf845fd",
   "exam_cutoff_source": "4e0c77e8cbd1b359c0b476a6d1b1845464b6369bd860d7d145e8fcc930297f54",
@@ -188,8 +187,6 @@
     <!-- [duration] How long an exam day lasts, beside its date and start time. %1$s is a duration, such as "5 h 30 min". -->
     <string name="exam_format_day_length">所要時間は%1$s</string>
     <string name="exam_about">試験について</string>
-    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
-    <string name="exam_current">現在</string>
     <string name="exam_scoring_title">スコアの仕組み</string>
     <string name="exam_rule_net_cancels">1問間違えると、正解1問分のスコアが引かれます</string>
     <!-- %1$s is a share, such as 25%. -->

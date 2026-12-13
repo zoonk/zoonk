@@ -3822,7 +3822,6 @@ msgstr "과목별"
 
 #: src/exam/mock-columns.tsx
 #: src/mock/mock-labels.tsx
-#: src/mock/mock-summary-row.tsx
 msgctxt "y7pLO8"
 msgid "Mock exam {number}"
 msgstr "{number}회 모의고사"
