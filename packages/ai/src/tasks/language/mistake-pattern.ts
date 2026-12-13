@@ -12,9 +12,10 @@ import { normalizeMistakePattern } from "./mistake-pattern-rules";
 import promptTemplate from "./mistake-pattern.prompt.md";
 
 /**
- * On 8 cases × 4 runs (13 Dec 2026), Luna and Haiku delivered 24/24 expected drills and left
- * all 4 unrelated sets alone. Flash Lite 3.5 missed 9 drills. Luna stays first at $0.46 per 1k
- * against Haiku's $1.17 (eval-results/fallbacks/mistake-pattern, standard rates).
+ * On 8 cases × 4 runs, Luna and Haiku delivered 24/24 expected drills and left all 4 unrelated
+ * sets alone. Flash Lite 3.5 missed 9 drills. Luna stays first at $0.46 per 1k against Haiku's
+ * $1.17 at standard rates. See eval-results/outputs/mistake-pattern for Luna and Flash Lite
+ * (10 Dec 2026) and eval-results/fallbacks/mistake-pattern for Haiku (13 Dec 2026).
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
