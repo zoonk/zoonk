@@ -102,7 +102,8 @@ const OWNERS: Record<string, string> = {
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
   "Features/Session/Story/Story.swift: keepingGoing, reminding, wearing":
     "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",
-  "Features/Session/UpNextScreen.swift: starting": "Up next, above the split NextStopWait draws.",
+  "Features/Session/UpNextScreen.swift: moving, starting":
+    "Up next owns both actions above the split NextStopWait draws.",
   "Features/Settings/MemoryView.swift: changes":
     "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":

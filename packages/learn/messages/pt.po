@@ -13288,7 +13288,7 @@ msgstr "Escolher em Hoje"
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
 msgid "This answer changed on another device"
-msgstr "Esta resposta mudou em outro dispositivo"
+msgstr "Esta resposta mudou em outro aparelho"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "FTk8bk"
@@ -13298,12 +13298,12 @@ msgstr "A versão escolhida vai substituir a outra."
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "wPwDM0"
 msgid "This device"
-msgstr "Este dispositivo"
+msgstr "Este aparelho"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "B9r8CT"
 msgid "Other device"
-msgstr "Outro dispositivo"
+msgstr "Outro aparelho"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "GqYyB7"

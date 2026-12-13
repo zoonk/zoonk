@@ -4211,7 +4211,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outro dispositivo"
+            "value" : "Outro aparelho"
           }
         },
         "tr" : {
@@ -5793,7 +5793,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta resposta mudou em outro dispositivo"
+            "value" : "Esta resposta mudou em outro aparelho"
           }
         },
         "tr" : {
@@ -5910,7 +5910,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este dispositivo"
+            "value" : "Este aparelho"
           }
         },
         "tr" : {
