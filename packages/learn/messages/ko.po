@@ -2632,6 +2632,7 @@ msgstr "트릭스터"
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
+#: src/session/use-block-copy.ts
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "챌린지"
