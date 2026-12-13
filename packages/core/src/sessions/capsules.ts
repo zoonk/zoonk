@@ -12,9 +12,9 @@ export type CapsuleFormat = (typeof CAPSULE_FORMATS)[number];
 
 const CAPSULE_QUESTIONS = 3;
 const MATCH_LABEL_HEADROOM = 1.25;
-const MAX_MATCH_LABEL_LENGTH = Math.ceil(MATCH_SIDE_TARGET * MATCH_LABEL_HEADROOM);
+export const MAX_MATCH_LABEL_LENGTH = Math.ceil(MATCH_SIDE_TARGET * MATCH_LABEL_HEADROOM);
 const MAX_MATCH_LABEL_WORDS = 5;
-const MAX_LIGHT_MATCH_PAIRS = 5;
+export const MAX_LIGHT_MATCH_PAIRS = 5;
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 export type DueSkill = { lessonId: string | null; skillId: string; title: string };
@@ -59,7 +59,7 @@ export function groupIntoCapsules(skills: readonly DueSkill[]): CapsuleGroup[] {
   });
 }
 
-function isShortMatchLabel(label: unknown): boolean {
+export function isShortMatchLabel(label: unknown): boolean {
   if (typeof label !== "string") {
     return false;
   }

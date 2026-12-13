@@ -23,11 +23,17 @@ import { SESSION_ITEM_FORMATS } from "../../sessions/_utils/session-items";
 import { toMinutes } from "../../sessions/block-minutes";
 import { type BlockCapsule, type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
+import { loadWordBoard } from "./load-word-board";
 
 type Drill = BlockPayload["drills"][number];
 
 /** A day's Review, as its block holds it once started. */
-export type DailyReview = { capsules: BlockCapsule[]; drills: Drill[]; questions: number };
+export type DailyReview = {
+  capsules: BlockCapsule[];
+  drills: Drill[];
+  questions: number;
+  wordBoard?: BlockPayload["wordBoard"];
+};
 
 type ReviewGroup = { capsule: BlockCapsule } | { drill: Drill };
 type ReviewStructure = () => Promise<ExamStructure | null>;
@@ -167,15 +173,18 @@ async function chooseReview(
 
   const kept = plan.skills.filter((skill) => !skill.removed).map((skill) => skill.id);
 
-  const claims = await loadClaimCapsules({
-    ...audience,
-    claimSkillIds,
-    recordingReview: {
-      skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
-      todayStart: getStartOfLocalDay({ localDate: day.today, timeZone: day.timeZone }),
-    },
-    reserved: drilled,
-  });
+  const [wordBoard, claims] = await Promise.all([
+    loadWordBoard(day),
+    loadClaimCapsules({
+      ...audience,
+      claimSkillIds,
+      recordingReview: {
+        skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
+        todayStart: getStartOfLocalDay({ localDate: day.today, timeZone: day.timeZone }),
+      },
+      reserved: drilled,
+    }),
+  ]);
 
   const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
 
@@ -192,6 +201,7 @@ async function chooseReview(
   ];
 
   const taken = takeWholeGroups({
+    cap: QUESTION_CAP - Number(Boolean(wordBoard)),
     groups: groups.map((group) =>
       ("drill" in group ? group.drill.itemIds : group.capsule.itemIds).map(() => group),
     ),
@@ -202,13 +212,24 @@ async function chooseReview(
     drills: taken.flatMap((group) => ("drill" in group ? [group.drill] : [])),
   };
 
+  if (wordBoard) {
+    review.capsules.unshift({
+      format: "matchPairs",
+      itemIds: [wordBoard.id],
+      key: "wordMeanings",
+      lessonId: null,
+      skillIds: [],
+      title: wordBoard.question,
+    });
+  }
+
   const questions = countQuestions([...review.capsules, ...review.drills]);
 
-  return questions > 0 ? { ...review, questions } : null;
+  return questions > 0 ? { ...review, questions, ...(wordBoard && { wordBoard }) } : null;
 }
 
 /**
- * The goal's Review for its local day: mistakes from before today first, then a question on each
+ * The goal's Review for its local day: mistakes from before today, a word board, then a question on each
  * claim the plan rests on that no answer has confirmed yet, then the skills due, ten questions at
  * most with every drill and capsule whole. Null when there's nothing to ask. What doesn't fit is
  * left where it was, for the notebook or a later day.
@@ -234,6 +255,7 @@ export function toReviewPayload(review: DailyReview): BlockPayload {
   return toBlockPayload({
     capsules: review.capsules,
     daily: true,
+    ...(review.wordBoard && { wordBoard: review.wordBoard }),
     drills: review.drills,
     skillIds: [...new Set(review.capsules.flatMap((capsule) => capsule.skillIds))],
   });

@@ -177,7 +177,9 @@ struct QuestionBlockView: View {
 
   /// Main's `BlockMenu`: the question in view.
   private func reportTarget(_ phase: QuestionBlockPhase) -> FeedbackContext? {
-    guard let question = run.question, run.drillStage != .idea else { return nil }
+    guard let question = run.question, question.isBankQuestion, run.drillStage != .idea else {
+      return nil
+    }
 
     switch phase {
     case .answering, .checking, .answerFailed, .alreadyAnswered, .feedback:

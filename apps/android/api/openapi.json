@@ -32548,6 +32548,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
+                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -32635,7 +32636,8 @@
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,
@@ -42687,7 +42689,7 @@
           "test",
           "review"
         ],
-        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
+        "description": "`practice`: questions on what the set taught. `trickster`: the Trickster's fight. `call`: a language goal's phase call. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
       },
       "LearnerSummaryWaitingGoal": {
         "type": "object",
@@ -55141,7 +55143,8 @@
                       "itemId": {
                         "type": "string",
                         "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                       },
                       "key": {
                         "nullable": true,
@@ -59836,6 +59839,7 @@
                 },
                 "capsuleKey": {
                   "nullable": true,
+                  "description": "The capsule this question belongs to. `wordMeanings` is a match board of the learner's own words. Null outside a capsule.",
                   "type": "string"
                 },
                 "citation": {
@@ -59923,7 +59927,8 @@
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "Identifies the question when answering the block. On a `wordMeanings` board this identifies the saved board and has no bank item for tutoring or item reports."
                 },
                 "key": {
                   "nullable": true,

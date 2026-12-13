@@ -8,6 +8,7 @@ import { recordSessionAttempt } from "./record-session-attempt";
 import { type GradedSessionAnswer, type SessionItem } from "./session-items";
 import { settleSavedSessionRecheck } from "./settle-saved-session-recheck";
 import { type StudySessionRow } from "./study-session-access";
+import { scheduleMeanings } from "./word-board";
 
 type StudyAnswerRecord = {
   block: StudySessionBlock;
@@ -45,10 +46,13 @@ export async function recordStudyAnswer({
 }: StudyAnswerRecord) {
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
+  const payload = readBlockPayload(block);
+  const board = payload.wordBoard?.id === item.id ? payload.wordBoard : null;
+
   const corrected =
     graded.correction !== undefined &&
     block.kind === "review" &&
-    readBlockPayload(block).capsules.some((capsule) => capsule.itemIds.includes(item.id));
+    payload.capsules.some((capsule) => capsule.itemIds.includes(item.id));
 
   const restore = passedOverMiss && !corrected;
 
@@ -62,15 +66,28 @@ export async function recordStudyAnswer({
     },
     itemId: item.id,
     language: item.language,
-    mistake: getAnswerMistake({ blank, graded }),
+    mistake: board ? null : getAnswerMistake({ blank, graded }),
     purpose: "learning",
-    skillId: item.skillId,
+    skillId: board ? null : item.skillId,
     studySessionId: sessionId,
     timeZone,
     userId,
   } satisfies LearnerAnswer;
 
-  const claimed = await recordSessionAttempt({ blockId: block.id, input: learnerAnswer });
+  const claimed = await recordSessionAttempt({
+    blockId: block.id,
+    input: learnerAnswer,
+    withAnswer: board
+      ? (tx, attempt) =>
+          scheduleMeanings({
+            answer: input.answer,
+            attempt,
+            board,
+            correctAnswer: graded.correctAnswer,
+            tx,
+          })
+      : undefined,
+  });
 
   if (claimed.status !== "ready") {
     return claimed;

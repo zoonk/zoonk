@@ -138,7 +138,7 @@ export function QuestionBlock({
   lessonHref = null,
   renderSayIt,
   title = null,
-  tutor,
+  tutor: itemTutor,
 }: {
   actions: SessionActions;
   buddy?: LearnBuddy | null;
@@ -161,6 +161,8 @@ export function QuestionBlock({
   const feel = useBlockFeel({ phase });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
   const draft = useDraftAnswer(run.state.index, question);
+  const bankQuestion = question?.capsuleKey === "wordMeanings" ? null : question;
+  const tutor = bankQuestion ? itemTutor : null;
   const aside = useBlockAside({ question, tutor });
   const screen = `${blockDrill.stage === "idea"}:${run.state.index}`;
   useScreenAtTop(phase.kind === "finished" ? "finished" : screen);
@@ -188,9 +190,9 @@ export function QuestionBlock({
           menu={
             <BlockMenu
               target={
-                blockDrill.stage === "idea" || !question
+                blockDrill.stage === "idea" || !bankQuestion
                   ? null
-                  : { contentId: question.itemId, contentKind: "item" }
+                  : { contentId: bankQuestion.itemId, contentKind: "item" }
               }
             />
           }

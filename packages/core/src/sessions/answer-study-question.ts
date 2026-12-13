@@ -24,20 +24,28 @@ import {
 import { loadAnsweredTranscript } from "./_utils/set-transcript";
 import { settleSavedSessionRecheck } from "./_utils/settle-saved-session-recheck";
 import { type StudySessionRow, findOwnedStudyBlock } from "./_utils/study-session-access";
-import { getBlockItemIds, getBlockOrder, readBlockPayload } from "./block-payload";
+import { isWordBoardAnswer, wordBoardItem } from "./_utils/word-board";
+import {
+  type BlockPayload,
+  getBlockItemIds,
+  getBlockOrder,
+  readBlockPayload,
+} from "./block-payload";
 import { getHyperdriveLevel, scoreAnswers } from "./brain-power";
 import { type StudyAnswerInput, type StudyAnswerResult } from "./contract";
 
 async function isPassedOverMiss({
   isCorrect,
   item,
+  payload,
   session,
 }: {
   isCorrect: boolean;
   item: SessionItem;
+  payload: BlockPayload;
   session: StudySessionRow;
 }): Promise<boolean> {
-  if (isCorrect || !session.goalId || !item.skillId) {
+  if (isCorrect || payload.wordBoard?.id === item.id || !session.goalId || !item.skillId) {
     return false;
   }
 
@@ -121,7 +129,25 @@ async function gradeStudyAnswer({
   };
 }
 
-async function loadStudyItem({ itemId, practiceIds }: { itemId: string; practiceIds: string[] }) {
+async function loadStudyItem({
+  block,
+  input,
+  payload,
+}: {
+  block: StudySessionBlock;
+  input: StudyAnswerInput;
+  payload: BlockPayload;
+}) {
+  const { itemId } = input;
+
+  if (payload.wordBoard?.id === itemId) {
+    return isWordBoardAnswer(payload.wordBoard, input.answer)
+      ? wordBoardItem(payload.wordBoard)
+      : null;
+  }
+
+  const practiceIds = block.kind === "practice" ? payload.itemIds : [];
+
   const row = await prisma.item.findUnique({
     include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
     where: { id: itemId },
@@ -170,10 +196,7 @@ export async function answerStudyQuestion({
   }
 
   const [item, previous] = await Promise.all([
-    loadStudyItem({
-      itemId: input.itemId,
-      practiceIds: block.kind === "practice" ? payload.itemIds : [],
-    }),
+    loadStudyItem({ block, input, payload }),
     prisma.attempt.findFirst({
       orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
       where: {
@@ -229,7 +252,12 @@ export async function answerStudyQuestion({
     graded,
     input,
     item,
-    passedOverMiss: await isPassedOverMiss({ isCorrect: drilled.isCorrect, item, session }),
+    passedOverMiss: await isPassedOverMiss({
+      isCorrect: drilled.isCorrect,
+      item,
+      payload,
+      session,
+    }),
     session,
     sessionId,
     userId,

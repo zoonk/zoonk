@@ -654,7 +654,7 @@ internal fun runTutorScope(
     val checked = run.phase as? RunPhase.Checked
     return when {
         run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
-        !question.tutorAvailable -> null
+        !question.tutorAvailable || !question.isBankQuestion -> null
         else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
     }
 }
@@ -694,12 +694,14 @@ internal fun IdeasAskButton(
 @Composable
 private fun canAskBeside(app: AppContainer) = rememberTutorAccess(app) == TutorAccess.Ask
 
+private val Question.isBankQuestion: Boolean get() = capsuleKey != "wordMeanings"
+
 internal fun runReportTarget(
     screen: String,
     question: Question?,
     run: QuestionRun,
 ): FeedbackTarget? {
-    if (question == null || run.stage == DrillStage.Ideas) return null
+    if (question == null || !question.isBankQuestion || run.stage == DrillStage.Ideas) return null
     return FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(question.itemId))
 }
 
