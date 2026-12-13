@@ -64,6 +64,7 @@ sealed interface StartScreen {
     @Serializable
     data class Sending(
         val goal: String,
+        val words: String = goal,
     ) : StartScreen
 
     @Serializable
@@ -222,8 +223,6 @@ class StartGoalViewModel(
 
     val failedEdit get() = editFailure.value
 
-    private var isSending = false
-
     /** The session this flow's words, material and answers belong to. */
     private var sessionKey: String? = saved.owner
     private var sessionHasAccount = saved.owner != null
@@ -247,7 +246,7 @@ class StartGoalViewModel(
 
     val words =
         handle.saveable(key = "goalWords", saver = TextFieldState.Saver) {
-            TextFieldState((saved.screen as? StartScreen.Sending)?.goal ?: goal.orEmpty())
+            TextFieldState((saved.screen as? StartScreen.Sending)?.words ?: goal.orEmpty())
         }
 
     /** Material a screenshot or a test puts in the box, as a draft brings it back. */
@@ -471,7 +470,7 @@ class StartGoalViewModel(
         words: String = goal,
         intent: MaterialIntent? = null,
     ) {
-        if (isSending) return
+        if (flow.screen is StartScreen.Sending) return
         val sourceIds = composer.sourceIds.map(UUID::fromString).ifEmpty { null }
         val materialIntent =
             when (intent.takeIf { sourceIds != null }) {
@@ -479,7 +478,6 @@ class StartGoalViewModel(
                 MaterialIntent.Understand -> GoalUnderstandingInput.MaterialIntent.UNDERSTAND
                 MaterialIntent.Questions, null -> null
             }
-        isSending = true
         val sentBy = sessionKey
         val editor = flow.takeIf { it.editingMaterial }
         val fromEntry = flow.screen == StartScreen.Entry || flow.screen == StartScreen.Intent
@@ -488,7 +486,7 @@ class StartGoalViewModel(
         entryError = null
         update {
             it.copy(
-                screen = StartScreen.Sending(goal),
+                screen = StartScreen.Sending(goal, words),
                 editingMaterial = false,
                 waitStartedAt = attempt.submittedAt,
                 attemptId = attempt.attemptId,
@@ -496,8 +494,10 @@ class StartGoalViewModel(
         }
         viewModelScope.launch {
             val outcome = store.sendAttempt(attempt, analytics, goal, language, sourceIds, materialIntent)
-            isSending = false
-            if (sentBy != null && sessionKey != sentBy) return@launch
+            if (flow.screen !is StartScreen.Sending || flow.attemptId != attempt.attemptId || (sentBy != null && sessionKey != sentBy)) {
+                if (outcome is WriteOutcome.Done) store.forgetSent(outcome.value.id.toString())
+                return@launch
+            }
             when (outcome) {
                 is WriteOutcome.Done -> {
                     if (fromEntry && sourceIds != null) unsent?.complete()

@@ -161,7 +161,7 @@ private fun planLinkOf(): PlanLink =
     )
 
 class FakeOnboardingApi : OnboardingApi {
-    var understood: (String) -> PathOnboardingDraft = { understoodDraft(prompt = it) }
+    var understood: suspend (String) -> PathOnboardingDraft = { understoodDraft(prompt = it) }
     var draft: PathOnboardingDraft = understoodDraft()
     var refusal: ApiException? = null
     var events: Flow<GenerationEvent> = flowOf()

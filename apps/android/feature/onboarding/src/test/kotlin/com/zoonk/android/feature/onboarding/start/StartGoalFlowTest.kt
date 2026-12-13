@@ -962,6 +962,54 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun backWhileSendingKeepsTheEditedGoalWhenTheDraftArrives() {
+        val reply = CompletableDeferred<Unit>()
+        api.understood = {
+            reply.await()
+            readingDraft(prompt = it)
+        }
+        show()
+        sendGoal("learn Portuguese")
+        rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
+
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("learn Portuguese").performTextReplacement("learn Brazilian Portuguese")
+        reply.complete(Unit)
+        rule.waitForIdle()
+
+        rule.onNodeWithText("learn Brazilian Portuguese").assertIsDisplayed()
+        assertFalse(store.wasSentHere(DRAFT_ID))
+    }
+
+    @Test
+    fun aLateFailureAfterSystemBackLeavesTheReplacementSendAlone() {
+        val first = CompletableDeferred<Unit>()
+        val second = CompletableDeferred<Unit>()
+        api.understood = {
+            if (it == "learn Portuguese") {
+                first.await()
+                throw ApiException(ApiError.Network)
+            }
+            second.await()
+            understoodDraft(prompt = it)
+        }
+        show()
+        sendGoal("learn Portuguese")
+        rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
+        rule.runOnUiThread { backDispatcher.onBackPressed() }
+        rule.onNode(hasSetTextAction()).performTextReplacement("learn Brazilian Portuguese")
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+
+        first.complete(Unit)
+        rule.waitForIdle()
+        rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
+        second.complete(Unit)
+        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        assertEquals(listOf("learn Portuguese", "learn Brazilian Portuguese"), api.understandCalls.map { it.goal })
+    }
+
+    @Test
     fun leavingADraftTakesBackWhatItsTapAllowed() {
         api.understood = { readingDraft(prompt = it) }
         show()

@@ -180,6 +180,10 @@ fun StartGoalScreen(
                 { vm.backToBox() }
             }
 
+            is StartScreen.Sending -> {
+                { vm.backToEntry(screen.words) }
+            }
+
             is StartScreen.Draft -> {
                 {
                     val draft =
