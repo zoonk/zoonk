@@ -233,6 +233,7 @@ export type Task<TInput = never, TOutput = unknown, TExpected = unknown> = {
   evaluate?: (input: TaskGenerateInput<TInput>) => Promise<TaskResult<TOutput>>;
   score?: TaskScorer<TExpected>;
   codeChecks?: TaskCodeChecks<TExpected>;
+  readerOutput?: (params: { input: Record<string, unknown>; output: string }) => string;
   requiresAnswerKeyCheck?: true;
   scoreCategories?: ScoreCategory[];
   criteria?: Criterion[];
