@@ -8,7 +8,7 @@ struct CompletedLessonsList: View {
   @Environment(CompletedLessonsStore.self) private var store
   @State private var group: String?
 
-  let goalId: String
+  let goalId: String?
   /// The learner's own day, which decides whether a lesson's day names its year.
   let today: String
   let header: LessonsHeader
@@ -97,9 +97,7 @@ struct CompletedLessonsList: View {
             CompletedLessonRow(lesson: lesson, goalId: goalId)
           }
         } header: {
-          SectionTitle(Text(month.title)) {
-            Text(month.lessons.count, format: .number)
-          }
+          SectionTitle(Text(month.title))
         }
       }
 
@@ -245,26 +243,28 @@ private struct CompletedLessonRow: View {
   @Environment(\.groupTones) private var tones
 
   let lesson: CompletedLesson
-  let goalId: String
+  let goalId: String?
 
   var body: some View {
-    if lesson.available {
-      Button {
-        router.open(.lesson(lessonId: lesson.lessonId))
-      } label: {
-        row
-      }
-      .savesLesson(
-        LessonSaveTarget(
-          lessonId: lesson.lessonId, title: lesson.title, chapterTitle: lesson.chapterTitle),
-        goalId: goalId, server: lesson.saved)
-    } else {
+    if !lesson.available {
       HStack(spacing: RowSaveToggle.gap) {
         row
-        RowSaveSpace()
+        if goalId != nil { RowSaveSpace() }
       }
       .accessibilityElement(children: .combine)
+    } else if let goalId {
+      Button(action: replay) { row }
+        .savesLesson(
+          LessonSaveTarget(
+            lessonId: lesson.lessonId, title: lesson.title, chapterTitle: lesson.chapterTitle),
+          goalId: goalId, server: lesson.saved)
+    } else {
+      Button(action: replay) { row.disclosureChevron() }
     }
+  }
+
+  private func replay() {
+    router.open(.lesson(lessonId: lesson.lessonId))
   }
 
   private var row: some View {
@@ -277,10 +277,15 @@ private struct CompletedLessonRow: View {
         .foregroundStyle(.primary)
         .frame(maxWidth: .infinity, alignment: .leading)
 
-      Text(dayNumber)
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(Text(PlanDate.longText(lesson.finishedOn)))
+      HStack(spacing: 4) {
+        Image(systemName: "calendar")
+          .imageScale(.small)
+          .accessibilityHidden(true)
+        Text(dayNumber)
+          .accessibilityLabel(Text(PlanDate.longText(lesson.finishedOn)))
+      }
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
     }
   }
 

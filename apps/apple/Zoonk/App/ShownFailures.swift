@@ -169,9 +169,9 @@ extension AppSheet {
     switch self {
     case .account: .settings
     case .feedback: .support
-    case .makeRoom: .plan
+    case .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps
-    case .signIn: .login
+    case .signIn, .signInAfterLesson: .login
     case .subscription: .subscription
     case .practiceCall: .speaking
     case .tutor: .buddy

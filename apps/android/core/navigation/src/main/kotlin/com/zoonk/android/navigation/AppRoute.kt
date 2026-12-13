@@ -506,7 +506,7 @@ val AppRoute.requirement: Requirement
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMap, is AppRoute.MindMapStudy,
-            AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.Speaking, is AppRoute.TestOut,
+            is AppRoute.Speaking, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.Goal
 
@@ -518,7 +518,7 @@ val AppRoute.requirement: Requirement
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
             is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook,
-            is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
+            AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Conversation, is AppRoute.Explain, AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Requirement.Account

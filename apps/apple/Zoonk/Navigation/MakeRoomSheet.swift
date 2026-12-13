@@ -1,66 +1,59 @@
 import SwiftUI
 
-/// A goal the free plan has no room for, a waiting one or a shared plan: pausing one of the learner's
-/// goals makes the room, and `start` does both in the way the place it opens from needs.
+var makeRoomTitle: Text {
+  Text(
+    "Make room", tableName: "PlanLink",
+    comment: "Opens the sheet that pauses a goal to make room for a shared plan")
+}
+
+var goalSlotsTitle: LocalizedStringResource {
+  LocalizedStringResource(
+    "Your goals", table: "PlanLink", comment: "Over the goals that fill every slot")
+}
+
+func goalSlotCount(used: Int, limit: Int) -> LocalizedStringResource {
+  LocalizedStringResource(
+    "\(used) of \(limit)", table: "PlanLink",
+    comment: "How many goals the learner follows of how many they can, as in “3 of 3”")
+}
+
 struct MakeRoomSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
   @State private var pausingGoalID: String?
   private var failed: Bool { request.outcome ?? false }
   @State private var request = VisitRequest<Bool>()
 
   /// The goal there's no room for.
   let displayName: String
-  /// Pauses the goal with this id and starts the one there's no room for; a throw says it didn't.
   let start: (String) async throws -> Void
 
   var body: some View {
     NavigationStack {
-      ZoonkList {
-        Section {
-          Text(
-            "That's as many goals as you can study at once. Pause one to start this one.",
-            tableName: "Navigation",
-            comment:
-              "In the sheet that makes room for a goal waiting to start, above the learner's goals"
-          )
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-
-          ForEach(activeGoals) { goal in
-            row(goal)
-          }
-        } footer: {
-          SectionFooter {
-            if failed {
-              FailureLine(
-                message: LocalizedStringResource(
-                  "We couldn't start this goal. Try again.", table: "Navigation",
-                  comment: "A goal waiting in the goal switcher didn't start"))
+      Group {
+        switch settings.allowance.freshState {
+        case .loaded(let allowance):
+          let slots = allowance.activeGoals
+          ZoonkList {
+            if let limit = slots.limit, slots.used > limit {
+              overLimit(used: slots.used, limit: limit)
+            } else if slots.isReached {
+              pauseSections
             }
           }
-        }
-
-        Section {
-          Text(
-            "Or subscribe to study more goals at once.", tableName: "Navigation",
-            comment: "In the sheet that makes room for a goal waiting to start, above Subscribe"
-          )
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-
-          Button {
-            router.present(.subscription)
-          } label: {
-            Text("Subscribe", tableName: "Navigation", comment: "Opens the subscription")
-              .frame(maxWidth: .infinity)
+        case .failed:
+          PageLoadFailure {
+            Text(
+              "Your goals didn't load. Try again", tableName: "Navigation",
+              comment:
+                "Spoken label of the toolbar button shown when the learner's goals didn't load")
+          } retry: {
+            await settings.allowance.refresh()
           }
-          .buttonStyle(.outline)
-          .controlSize(.large)
-          .disabled(pausingGoalID != nil)
-          .listRowInsets(.vertical, 0)
-          .listRowSeparator(.hidden)
+        case .idle, .loading, .empty:
+          ProgressView()
         }
       }
       .navigationTitle(
@@ -72,6 +65,12 @@ struct MakeRoomSheet: View {
       .toolbarTitleDisplayMode(.inline)
       .sheetClose(isDisabled: pausingGoalID != nil) { dismiss() }
     }
+    .loads(settings.allowance, refreshable: false)
+    .onChange(of: settings.allowance.freshValue, initial: true) {
+      if settings.allowance.freshValue?.activeGoals.isReached == false, pausingGoalID == nil {
+        dismiss()
+      }
+    }
     .presentationDetents([.medium, .large])
     .interactiveDismissDisabled(pausingGoalID != nil)
     .onDisappear {
@@ -80,8 +79,82 @@ struct MakeRoomSheet: View {
     }
   }
 
-  private var activeGoals: [LearnerGoal] {
-    learner.summary.value?.followedGoals.filter { $0.status == .active } ?? []
+  private func overLimit(used: Int, limit: Int) -> some View {
+    Section {
+      LabeledContent {
+        Text(goalSlotCount(used: used, limit: limit)).typeStyle(.data)
+      } label: {
+        Text(goalSlotsTitle)
+      }
+
+      LabeledContent {
+        Text(verbatim: "× " + (used - limit + 1).formatted(.number.locale(.appLanguage)))
+          .typeStyle(.data)
+      } label: {
+        Text("Pause goal", tableName: "Plan")
+      }
+
+      SubscribeGate(title: nil) {
+        Button {
+          router.sheet = nil
+          router.showRoot(of: .plan)
+        } label: {
+          Text(
+            "See plan", tableName: "Onboarding",
+            comment: "Opens the Plan, whose menu pauses a goal and keeps its progress")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var pauseSections: some View {
+    Section {
+      Text(
+        "That's as many goals as you can study at once. Pause one to start this one.",
+        tableName: "Navigation",
+        comment:
+          "In the sheet that makes room for a goal waiting to start, above the learner's goals"
+      )
+      .foregroundStyle(.mutedForeground)
+      .listRowSeparator(.hidden)
+
+      ForEach(learner.summary.value?.activeFollowedGoals ?? []) { goal in
+        row(goal)
+      }
+    } footer: {
+      SectionFooter {
+        if failed {
+          FailureLine(
+            message: LocalizedStringResource(
+              "We couldn't start this goal. Try again.", table: "Navigation",
+              comment: "A goal waiting in the goal switcher didn't start"))
+        }
+      }
+    }
+
+    Section {
+      Text(
+        "Or subscribe to study more goals at once.", tableName: "Navigation",
+        comment: "In the sheet that makes room for a goal waiting to start, above Subscribe"
+      )
+      .foregroundStyle(.mutedForeground)
+      .listRowSeparator(.hidden)
+
+      Button {
+        router.present(.subscription)
+      } label: {
+        Text("Subscribe", tableName: "Navigation", comment: "Opens the subscription")
+          .frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.outline)
+      .controlSize(.large)
+      .disabled(pausingGoalID != nil)
+      .listRowInsets(.vertical, 0)
+      .listRowSeparator(.hidden)
+    }
   }
 
   private func row(_ goal: LearnerGoal) -> some View {
@@ -145,3 +218,23 @@ struct WaitingGoalRoomSheet: View {
     }
   }
 }
+
+struct SharedPlanRoomSheet: View {
+  @Environment(AppRouter.self) private var router
+  @Environment(PlanStore.self) private var plans
+
+  let displayName: String
+
+  var body: some View {
+    MakeRoomSheet(displayName: displayName) { pausing in
+      guard case .done(.saved) = await plans.setStatus(.paused, goalId: pausing) else {
+        throw MakeRoomFailure()
+      }
+
+      try Task.checkCancellation()
+      router.sheet = nil
+    }
+  }
+}
+
+private struct MakeRoomFailure: Error {}

@@ -22,7 +22,7 @@ import { SheetHeader } from "../_components/sheet-header";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark } from "./goal-mark";
-import { type MakeRoom } from "./make-room";
+import { type MakeRoom, type OverGoalLimit } from "./make-room";
 
 type PausableGoal = {
   displayName: string;
@@ -77,20 +77,19 @@ function PausableGoalRow({
   );
 }
 
-/**
- * The switcher's own namespace only: it also opens over public pages, which carry no other learn
- * messages.
- */
 export function MakeRoomSheet({
   goals,
   isStarting,
+  overLimit,
   room,
 }: {
   goals: PausableGoal[];
   isStarting: boolean;
+  overLimit: OverGoalLimit | null;
   room: MakeRoom;
 }) {
   const t = useExtracted("goalSwitcher");
+  const common = useExtracted();
   const routes = useLearnRoutes();
   const { state } = room;
 
@@ -106,22 +105,43 @@ export function MakeRoomSheet({
         <SheetHeader>
           <DrawerTitle>{t("Make room for {goal}", { goal })}</DrawerTitle>
           <DrawerDescription>
-            {t("That's as many goals as you can study at once. Pause one to start this one.")}
+            {overLimit ? (
+              <span className="mt-2 grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2">
+                <span>{t("Your goals")}</span>
+                <span className="text-foreground text-end font-medium tabular-nums">
+                  {overLimit.count}
+                </span>
+                <span>{common("Pause goal")}</span>
+                <span className="text-foreground text-end font-medium tabular-nums">{`× ${overLimit.pauses}`}</span>
+              </span>
+            ) : (
+              t("That's as many goals as you can study at once. Pause one to start this one.")
+            )}
           </DrawerDescription>
         </SheetHeader>
 
         <DrawerContent className="flex flex-col gap-4 pt-2">
-          <ListGroup aria-label={t("Your goals")} role="list" variant="panel">
-            {goals.map((pausable) => (
-              <PausableGoalRow
-                goal={pausable}
-                isStarting={isStarting}
-                key={pausable.id}
-                onPause={() => room.pause(pausable.id)}
-                pausing={state.pausingId === pausable.id}
-              />
-            ))}
-          </ListGroup>
+          {overLimit ? (
+            <LearnLink
+              className={buttonVariants({ className: "sm:self-start", size: "lg" })}
+              href={routes.journey}
+              onClick={() => room.setOpen(false)}
+            >
+              {common("See plan")}
+            </LearnLink>
+          ) : (
+            <ListGroup aria-label={t("Your goals")} role="list" variant="panel">
+              {goals.map((pausable) => (
+                <PausableGoalRow
+                  goal={pausable}
+                  isStarting={isStarting}
+                  key={pausable.id}
+                  onPause={() => room.pause(pausable.id)}
+                  pausing={state.pausingId === pausable.id}
+                />
+              ))}
+            </ListGroup>
+          )}
 
           {state.failed && !isStarting && (
             <p className="text-destructive-text text-sm" role="alert">
@@ -130,13 +150,15 @@ export function MakeRoomSheet({
           )}
 
           <div className="flex flex-col gap-2">
-            <p className="text-muted-foreground text-sm">
-              {t({
-                description:
-                  "Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.",
-                message: "Or subscribe to study more goals at once.",
-              })}
-            </p>
+            {!overLimit && (
+              <p className="text-muted-foreground text-sm">
+                {t({
+                  description:
+                    "Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.",
+                  message: "Or subscribe to study more goals at once.",
+                })}
+              </p>
+            )}
             <LearnLink
               className={buttonVariants({
                 className: "sm:self-start",

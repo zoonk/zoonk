@@ -182,7 +182,7 @@ const learnerSummarySchema = z
           .boolean()
           .meta({
             description:
-              "The active goal has a completed lesson (`GET /me/completed-lessons`) or a saved one (`GET /goals/{goalId}/saved-lessons`) to list",
+              "The current goal has a completed or saved lesson, or the learner has a completed lesson when no goal is selected",
           }),
         mindMaps: z
           .boolean()
@@ -195,7 +195,7 @@ const learnerSummarySchema = z
           .min(0)
           .meta({
             description:
-              "How many of the active goal's open notebook mistakes have practice material",
+              "Open mistakes with practice material in the current goal, or across the learner's history when no goal is selected",
           }),
         speaking: z.boolean(),
       })

@@ -25,7 +25,7 @@ import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark, NoGoalMark } from "./goal-mark";
 import { type GoalKind, type WaitingGoal, WaitingOption } from "./goal-menu-row";
 import { hasNothingToSwitch } from "./goal-switch-options";
-import { type WaitingStart, useMakeRoom } from "./make-room";
+import { type OverGoalLimit, type WaitingStart, useMakeRoom } from "./make-room";
 
 const makeRoomSheet = createOnDemand(() => import("./make-room-sheet"));
 
@@ -176,6 +176,7 @@ export function GoalSwitcher({
   newGoalHref,
   onSelect,
   onStartWaiting,
+  overLimit,
   placement = "bar",
   waitingGoals,
 }: {
@@ -190,6 +191,7 @@ export function GoalSwitcher({
   onSelect: (goalId: string) => Promise<boolean>;
   /** Resolves to whether the waiting goal started, after pausing `pauseGoalId` for it when given. */
   onStartWaiting: (start: WaitingStart) => Promise<boolean>;
+  overLimit: OverGoalLimit | null;
   placement?: SwitcherPlacement;
   waitingGoals: WaitingGoal[];
 }) {
@@ -277,6 +279,7 @@ export function GoalSwitcher({
                   goal={goal}
                   isStarting={isPending}
                   key={goal.id}
+                  overLimitLabel={overLimit?.label}
                   onMakeRoom={hasAccount ? () => void openMakeRoom(goal) : null}
                   onStart={(waitingGoalId) =>
                     startTransition(async () => {
@@ -327,6 +330,7 @@ export function GoalSwitcher({
         <MakeRoomSheet
           goals={followed.filter((goal) => goal.status === "active")}
           isStarting={isPending}
+          overLimit={overLimit}
           room={room}
         />
       )}

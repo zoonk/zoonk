@@ -81,7 +81,6 @@
   "player_getting_lesson_ready": "d9f1152b8ddfeb981957ca6ae7a1ad6e2684da0db2fbea9493ceb2ea8300772e",
   "player_guess_chip": "14e424f42a05bd3765bf320e582766b9069412c1d2e04292e93c7a620393f602",
   "player_guest_limit_description": "1509cb85384b949f358b60194e28d2c7798fc29526263d9da0498154a8f60016",
-  "player_guest_save_note": "0492c1126c85faf2a6634e30de7a2e223d61a19a5b57c824ba3de7c2e6feb972",
   "player_how_to_say": "33f4bfe8545f50fdf06a9351451a83ce8f43b9cf67d06f177b30ca7fd61910ce",
   "player_idea_position": "2dbc67faf679b2bcdadae13c977f21f211d38a6235baf6b16e83af505d4c4c54",
   "player_in_your_own_words": "cf363329efd586e3992676e7e7c69f6a636e7af349209169863cebd20035ba97",
@@ -415,7 +414,6 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s / %2$s ders</item>
         <item quantity="other">%1$s / %2$s ders</item>
     </plurals>
-    <string name="player_guest_save_note">İlerlemeni kaydet; öğrendiklerini pekiştirmen için daha sonra kısa bir tekrar karşına çıkacak.</string>
     <string name="player_build_my_plan">Planımı oluştur</string>
     <string name="player_create_account_to_save">Ücretsiz hesap oluştur</string>
     <string name="player_nothing_left_title">Cevaplanacak soru kalmadı</string>

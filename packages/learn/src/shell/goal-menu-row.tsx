@@ -22,18 +22,20 @@ export function WaitingOption({
   isStarting,
   onMakeRoom,
   onStart,
+  overLimitLabel,
 }: {
   goal: WaitingGoal;
   isStarting: boolean;
   /** Null for a guest, whose locked row goes to sign-up. */
   onMakeRoom: (() => void) | null;
   onStart: (waitingGoalId: string) => void;
+  overLimitLabel?: string;
 }) {
   const t = useExtracted("goalSwitcher");
   const routes = useLearnRoutes();
 
   const lockedLine = onMakeRoom
-    ? t("Pause a goal to start it")
+    ? (overLimitLabel ?? t("Pause a goal to start it"))
     : t({
         description:
           "A short status, not a button, under a goal a guest typed and can't start yet. Creating a free account lets them start it; tapping the row opens sign-up.",

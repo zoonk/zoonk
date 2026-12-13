@@ -1,3 +1,4 @@
+import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
@@ -7,7 +8,6 @@ import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { LearnNoGoal } from "../_components/learn-no-goal";
 import { LearnNotFound } from "../_components/learn-not-found";
 import { LessonsClient } from "./lessons-client";
 
@@ -19,7 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Your lessons") };
 }
 
-/** `listed` only where the sidebar lists the page: the placeholder, which can't know, and never without a goal. */
 async function LessonsBar({ listed = false }: { listed?: boolean }) {
   const t = await getExtracted();
 
@@ -36,25 +35,27 @@ async function LessonsBar({ listed = false }: { listed?: boolean }) {
 async function LessonsBody() {
   const goal = await getCurrentGoal();
 
-  if (!goal) {
+  const [completed, saved] = await Promise.all([
+    listCurrentUserCompletedLessons({ goalId: goal?.id, limit: MAX_LISTED, offset: 0 }),
+    goal ? listCurrentUserSavedLessons({ goalId: goal.id }) : null,
+  ]);
+
+  if (completed.status === "unauthorized") {
     const t = await getExtracted();
 
     return (
-      <LearnNoGoal
-        bar={<LessonsBar />}
-        description={t("The lessons you finish and save, ready to do again anytime.")}
-        next="/lessons"
-        title={t("Your lessons")}
-      />
+      <>
+        <LessonsBar />
+        <AuthGatePage
+          description={t("The lessons you finish and save, ready to do again anytime.")}
+          next="/lessons"
+          title={t("Your lessons")}
+        />
+      </>
     );
   }
 
-  const [completed, saved] = await Promise.all([
-    listCurrentUserCompletedLessons({ goalId: goal.id, limit: MAX_LISTED, offset: 0 }),
-    listCurrentUserSavedLessons({ goalId: goal.id }),
-  ]);
-
-  if (completed.status !== "ready" || saved.status !== "ready") {
+  if (completed.status !== "ready" || (saved && saved.status !== "ready")) {
     return (
       <NotFoundPage>
         <LearnNotFound />
@@ -67,9 +68,9 @@ async function LessonsBody() {
     <LessonsClient
       completed={completed.lessons}
       filter={completed.filter}
-      goalId={goal.id}
-      key={goal.id}
-      saved={saved.lessons}
+      goalId={goal?.id}
+      key={goal?.id}
+      saved={saved?.lessons ?? []}
     />
   );
 }

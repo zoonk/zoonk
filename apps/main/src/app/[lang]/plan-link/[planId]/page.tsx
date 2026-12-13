@@ -94,10 +94,14 @@ async function loadHeldGoals(signedIn: boolean) {
 
   const summary = await getLearnerSummary();
 
-  return (summary?.goals ?? []).flatMap(
-    ({ displayName, id, languageFlag, status, targetLanguage, targetRegion }) =>
-      status === "active" ? [{ displayName, id, languageFlag, targetLanguage, targetRegion }] : [],
+  const goals = (summary?.goals ?? []).flatMap(
+    ({ displayName, id, kind, languageFlag, status, targetLanguage, targetRegion }) =>
+      status === "active" && kind !== "explain"
+        ? [{ displayName, id, languageFlag, targetLanguage, targetRegion }]
+        : [],
   );
+
+  return { goals, limit: limit.limit };
 }
 
 /** Only the subject shows in titles and previews: never the owner, their progress or answers. */
@@ -178,7 +182,12 @@ async function PlanLinkBody({ params }: Props) {
           {heldGoals && (
             <ClientMessagesProvider scope="learn">
               <MainLearnProvider>
-                <SharedPlanAtLimit goals={heldGoals} planId={planId} title={title} />
+                <SharedPlanAtLimit
+                  goals={heldGoals.goals}
+                  limit={heldGoals.limit}
+                  planId={planId}
+                  title={title}
+                />
               </MainLearnProvider>
             </ClientMessagesProvider>
           )}

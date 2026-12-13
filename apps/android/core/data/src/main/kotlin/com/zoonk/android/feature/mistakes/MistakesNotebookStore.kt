@@ -18,7 +18,7 @@ import com.zoonk.api.models.MistakeList
 import java.util.UUID
 
 data class NotebookKey(
-    val goalId: UUID,
+    val goalId: UUID?,
     val fixed: Boolean,
 )
 

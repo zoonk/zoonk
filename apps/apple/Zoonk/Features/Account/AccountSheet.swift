@@ -46,6 +46,7 @@ struct AccountSheet: View {
   /// A guest gets sign-in instead of the hub. Any sign-in made in the sheet closes it once the
   /// profile is set up.
   let signsIn: Bool
+  private let onSignedIn: (() -> Void)?
 
   @Environment(\.dismiss) private var dismiss
   @Environment(LearnerSummaryStore.self) private var learner
@@ -56,8 +57,9 @@ struct AccountSheet: View {
   @State private var opensAt: AccountPage?
 
   /// `page` opens over the hub as if picked there, so back leads to the hub.
-  init(signsIn: Bool = false, page: AccountPage? = nil) {
+  init(signsIn: Bool = false, page: AccountPage? = nil, onSignedIn: (() -> Void)? = nil) {
     self.signsIn = signsIn
+    self.onSignedIn = onSignedIn
     _opensAt = State(initialValue: page)
   }
 
@@ -122,6 +124,7 @@ struct AccountSheet: View {
     .onChange(of: isSignedInForGood) { wasSignedIn, isSignedIn in
       if wasSignedIn == false, isSignedIn == true {
         dismiss()
+        onSignedIn?()
       }
     }
   }

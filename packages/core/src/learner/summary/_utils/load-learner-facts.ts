@@ -13,16 +13,28 @@ export type LearnerFacts = {
   blueprintNames: Record<string, string>;
   currentEnergy: number | null;
   hasCertificates: boolean;
+  hasLessons: boolean;
   lastActiveAt: Date | null;
-  /** The goals with a completed or a saved lesson to list. */
-  lessonGoalIds: string[];
   recentStudyDays: StudyDay[];
   /** The learner's speaking score, by language. */
   speakingScores: Record<string, number>;
   totalBrainPower: bigint | null;
 };
 
-export async function loadLearnerFacts(userId: string): Promise<LearnerFacts> {
+export async function loadLearnerFacts({
+  activeGoalId,
+  userId,
+}: {
+  activeGoalId: string | null;
+  userId: string;
+}): Promise<LearnerFacts> {
+  const goalId = activeGoalId ? sql`${activeGoalId}::uuid` : null;
+  const runs = completedLessonRuns({ goalId, userId: sql`u.id` });
+
+  const saves = goalId
+    ? sql`OR EXISTS (${savedLessonsForGoal({ goalId, userId: sql`u.id` })})`
+    : sql``;
+
   const rows = await prisma.$queryRaw<LearnerFacts[]>`
     SELECT
       up.current_energy AS "currentEnergy",
@@ -33,15 +45,7 @@ export async function loadLearnerFacts(userId: string): Promise<LearnerFacts> {
         FROM goals g JOIN exam_blueprints b ON b.id = g.exam_blueprint_id
         WHERE g.user_id = u.id
       ) AS "blueprintNames",
-      (
-        SELECT coalesce(json_agg(g.id), '[]'::json)
-        FROM goals g
-        WHERE g.user_id = u.id AND g.status <> 'archived'
-          AND (
-            EXISTS (${completedLessonRuns({ goalId: sql`g.id`, userId: sql`u.id` })})
-            OR EXISTS (${savedLessonsForGoal({ goalId: sql`g.id`, userId: sql`u.id` })})
-          )
-      ) AS "lessonGoalIds",
+      (EXISTS (${runs}) ${saves}) AS "hasLessons",
       EXISTS (SELECT 1 FROM certificates c WHERE c.user_id = u.id) AS "hasCertificates",
       (
         SELECT coalesce(json_object_agg(l.language, l.score), '{}'::json)

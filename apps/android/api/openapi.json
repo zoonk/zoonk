@@ -2192,7 +2192,7 @@
     },
     "/me/completed-lessons": {
       "get": {
-        "description": "The goal's completed lessons, one per lesson, newest first by the last time the learner finished it, so a replay moves a lesson to the top. A lesson counts for the goal when the learner finished it and it's in the goal's plan (finishing a lesson checks it off in every plan) or the learner studied it while the goal was active. Review capsules, skipped and tested-out lessons, practice and unfinished runs are left out. `available` indicates whether the lesson can be replayed and saved. Group the rows by `finishedOn`. `group` narrows the list to one of the plan's groups, which `filter` lists with how many completed lessons each has. A replay can shift later pages by one: skip a lesson already shown.",
+        "description": "The learner's completed lessons, one per lesson, newest first by the last time the learner finished it, so a replay moves a lesson to the top. Without `goalId` every finished lesson counts, including those studied without a goal, and `filter` is null. With `goalId` a lesson counts for the goal when the learner finished it and it's in the goal's plan (finishing a lesson checks it off in every plan) or the learner studied it while the goal was active. Review capsules, skipped and tested-out lessons, practice and unfinished runs are left out. `available` indicates whether the lesson can be replayed. `group` narrows the list to one of the plan's groups, which `filter` lists with how many completed lessons each has. A replay can shift later pages by one: skip a lesson already shown.",
         "operationId": "listCurrentUserCompletedLessons",
         "security": [
           {
@@ -2211,13 +2211,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
+              "description": "Restricts completed lessons to this goal. Omit for the learner’s entire history.",
               "type": "string",
               "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The goal whose completed lessons to list"
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "required": true,
-            "description": "The goal whose completed lessons to list"
+            "description": "Restricts completed lessons to this goal. Omit for the learner’s entire history."
           },
           {
             "in": "query",
@@ -42204,7 +42203,7 @@
               },
               "lessons": {
                 "type": "boolean",
-                "description": "The active goal has a completed lesson (`GET /me/completed-lessons`) or a saved one (`GET /goals/{goalId}/saved-lessons`) to list"
+                "description": "The current goal has a completed or saved lesson, or the learner has a completed lesson when no goal is selected"
               },
               "mindMaps": {
                 "type": "boolean",
@@ -42214,7 +42213,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "How many of the active goal's open notebook mistakes have practice material"
+                "description": "Open mistakes with practice material in the current goal, or across the learner's history when no goal is selected"
               },
               "speaking": {
                 "type": "boolean"

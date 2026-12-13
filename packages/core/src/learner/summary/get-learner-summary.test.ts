@@ -2,11 +2,13 @@ import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -16,6 +18,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
 import { mockAccountSession } from "../../_test-utils/mock-session";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
@@ -52,6 +55,41 @@ describe(getLearnerSummary, () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("opens the guest's lesson and mistakes after sign-up without a goal", async () => {
+    const [account, guest, lesson, skill] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      libraryLessonFixture(),
+      skillFixture(),
+    ]);
+
+    const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
+
+    await Promise.all([
+      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
+      learningEventFixture({
+        contentIds: { lessonId: lesson.id },
+        endedAt: NOW,
+        lessonKind: "library",
+        userId: guest.id,
+      }),
+      mistakeFixture({ itemId: item.id, skillId: skill.id, userId: guest.id }),
+    ]);
+
+    signIn(account);
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      places: { lessons: false, readyMistakes: 0 },
+    });
+
+    await linkGuestAccount({ account, guestUserId: guest.id });
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      activeGoalId: null,
+      places: { lessons: true, readyMistakes: 1 },
+    });
   });
 
   it("names the active goal's next stop and the set that starting it opens", async () => {

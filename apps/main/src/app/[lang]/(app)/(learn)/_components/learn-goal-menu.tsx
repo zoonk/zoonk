@@ -1,8 +1,10 @@
 "use client";
 
+import { useGoalSlots } from "@/components/learn/use-goal-slots";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
+import { getActiveGoalLimit } from "@zoonk/core/entitlements/limits";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -31,6 +33,7 @@ function PendingAppGoalMenu(props: GoalMenuProps) {
 }
 
 function GoalMenu({ placement, visitor }: GoalMenuProps) {
+  const slots = useGoalSlots();
   const learner = useFrameLearner();
   const navigation = useOnboardingNavigation();
 
@@ -42,7 +45,11 @@ function GoalMenu({ placement, visitor }: GoalMenuProps) {
     return <PendingAppGoalMenu placement={placement} visitor={visitor} />;
   }
 
-  const { waitingGoals } = learner.summary;
+  const { goals, tier, waitingGoals } = learner.summary;
+  const limit = getActiveGoalLimit(tier);
+  const active = goals.filter((goal) => goal.status === "active" && goal.kind !== "explain").length;
+
+  const overLimit = limit === null ? null : slots(active, limit).overLimit;
 
   const startWaiting = async ({
     pauseGoalId,
@@ -87,11 +94,12 @@ function GoalMenu({ placement, visitor }: GoalMenuProps) {
       activeGoalId={learner.summary.activeGoalId}
       explanationHref="/explain"
       exploreHref="/courses"
-      goals={toSwitcherGoals(learner.summary.goals)}
+      goals={toSwitcherGoals(goals)}
       hasAccount={!learner.summary.identity.isAnonymous}
       newGoalHref="/start"
       onSelect={switchGoal}
       onStartWaiting={startWaiting}
+      overLimit={overLimit}
       placement={placement}
       waitingGoals={toSwitcherWaitingGoals(waitingGoals)}
     />

@@ -37,7 +37,7 @@ export function MistakePracticeClient({
   backHref: string;
   /** A day's block goes on to the session's next stop, as the day's other blocks do. */
   doneHref?: string;
-  goalId: string;
+  goalId?: string;
   practice: RunProps["practice"];
   scope: PracticeScope;
   trueFalseLabels: RunProps["trueFalseLabels"];

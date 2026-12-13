@@ -81,7 +81,6 @@
   "player_getting_lesson_ready": "71fe263efbd0e5a51507c2b92abf67a667f23c41787cf3951abc0a8d8cf6530f",
   "player_guess_chip": "13b685cc605e07731bfd0f1ba8973c59f6633864a668a35788da8c2df5bab055",
   "player_guest_limit_description": "b38a18bb21ace7c8095ee20b6ad51af1d8a632bd6bb0c6e55e60cab52bff6b77",
-  "player_guest_save_note": "ccd1dd6e5f132f148a0fd34736a425a5e5360be479520969b9e8891af86d8537",
   "player_how_to_say": "1b44aa7cc563615bee92d7f9c2a3abb66a0d79b7bd7d2e4ffb500c048bc34c18",
   "player_idea_position": "db451d50c0547389429d4d38cf4f99eb085e300e909cd1f121dccc9e1e06ffd8",
   "player_in_your_own_words": "c30664fcfa24a2b51a5afe52427107df4c8c98726bcf5204852186a9cc68ea1c",
@@ -409,7 +408,6 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_lesson_of">
         <item quantity="other">레슨 %1$s/%2$s</item>
     </plurals>
-    <string name="player_guest_save_note">진도를 저장하면 나중에 짧은 복습으로 배운 내용을 오래 기억하도록 도와드려요.</string>
     <string name="player_build_my_plan">내 계획 만들기</string>
     <string name="player_create_account_to_save">무료 계정 만들기</string>
     <string name="player_nothing_left_title">더 답할 문제가 없어요</string>

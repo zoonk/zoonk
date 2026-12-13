@@ -122,40 +122,30 @@ export function LessonsScreen({
   /** The group in the page's address, which picking one changes in place. */
   group: string | null;
   hrefs: LessonsHrefs;
-  save: SaveLesson;
+  save: SaveLesson | null;
   /** Newest save first. */
   saved: readonly SavedLesson[];
   /** The tab in the page's address; none is Completed. */
   tab: LessonsTab | null;
 }) {
   const t = useExtracted();
-  const saves = useLessonSaves(save);
   const groupsTitle = useGroupsTitle(filter?.kind ?? "subjects");
-  const savedLessons = useSavedLessons({ completed, saved, saves });
-  const current = tab ?? "completed";
+  const current = save && tab === "saved" ? "saved" : "completed";
   const shownGroup = filter?.groups.find((candidate) => candidate.key === group)?.key ?? null;
   const tones = getGroupTones(filter);
   const groupsBeside = current === "completed" && filter;
 
-  const tabs = [
-    {
-      key: "completed" as const,
-      name: t({
-        description:
-          "[lessons-tab] A tab's name on Your lessons: the lessons the learner finished.",
-        id: "lessonsCompletedTab",
-        message: "Completed",
-      }),
-    },
-    {
-      key: "saved" as const,
-      name: t({
-        description: "[lessons-tab] A tab's name on Your lessons: the lessons the learner saved.",
-        id: "lessonsSavedTab",
-        message: "Saved",
-      }),
-    },
-  ];
+  const completedList = (saves: LessonSaves | null) => (
+    <CompletedLessonsView
+      filter={filter}
+      group={shownGroup}
+      groupsTitle={groupsTitle}
+      hrefs={hrefs.completed}
+      lessons={completed}
+      saves={saves}
+      tones={tones}
+    />
+  );
 
   return (
     <DetailLayout
@@ -190,45 +180,87 @@ export function LessonsScreen({
         </DetailHeroText>
       </DetailHero>
 
-      <PageTabsGroup>
-        <PageTabs data-slot="lessons-tabs" label={t("Your lessons")}>
-          {tabs.map((view) => {
-            const href = hrefs.tab(view.key);
-
-            return (
-              <PageTab
-                current={view.key === current}
-                href={href}
-                key={view.key}
-                onSelect={() => showView(href)}
-              >
-                {view.name}
-              </PageTab>
-            );
-          })}
-        </PageTabs>
-
-        {current === "completed" ? (
-          <CompletedLessonsView
-            filter={filter}
-            group={shownGroup}
-            groupsTitle={groupsTitle}
-            hrefs={hrefs.completed}
-            lessons={completed}
-            saves={saves}
-            tones={tones}
-          />
-        ) : (
-          <DetailContent>
-            <SavedLessonsView
-              hintTitle={completed[0]?.title ?? null}
-              href={hrefs.savedLesson}
-              lessons={savedLessons}
-              saves={saves}
-            />
-          </DetailContent>
-        )}
-      </PageTabsGroup>
+      {save ? (
+        <LessonTabs completed={completed} current={current} hrefs={hrefs} save={save} saved={saved}>
+          {completedList}
+        </LessonTabs>
+      ) : (
+        completedList(null)
+      )}
     </DetailLayout>
+  );
+}
+
+function LessonTabs({
+  children,
+  completed,
+  current,
+  hrefs,
+  save,
+  saved,
+}: {
+  children: (saves: LessonSaves) => React.ReactNode;
+  completed: readonly CompletedLesson[];
+  current: LessonsTab;
+  hrefs: LessonsHrefs;
+  save: SaveLesson;
+  saved: readonly SavedLesson[];
+}) {
+  const t = useExtracted();
+  const saves = useLessonSaves(save);
+  const savedLessons = useSavedLessons({ completed, saved, saves });
+
+  const tabs = [
+    {
+      key: "completed" as const,
+      name: t({
+        description:
+          "[lessons-tab] A tab's name on Your lessons: the lessons the learner finished.",
+        id: "lessonsCompletedTab",
+        message: "Completed",
+      }),
+    },
+    {
+      key: "saved" as const,
+      name: t({
+        description: "[lessons-tab] A tab's name on Your lessons: the lessons the learner saved.",
+        id: "lessonsSavedTab",
+        message: "Saved",
+      }),
+    },
+  ];
+
+  return (
+    <PageTabsGroup>
+      <PageTabs data-slot="lessons-tabs" label={t("Your lessons")}>
+        {tabs.map((view) => {
+          const href = hrefs.tab(view.key);
+
+          return (
+            <PageTab
+              current={view.key === current}
+              href={href}
+              key={view.key}
+              onSelect={() => showView(href)}
+            >
+              {view.name}
+            </PageTab>
+          );
+        })}
+      </PageTabs>
+
+      {current === "completed" ? (
+        children(saves)
+      ) : (
+        <DetailContent>
+          <SavedLessonsView
+            hintTitle={completed[0]?.title ?? null}
+            href={hrefs.savedLesson}
+            lessons={savedLessons}
+            saves={saves}
+          />
+        </DetailContent>
+      )}
+    </PageTabsGroup>
   );
 }

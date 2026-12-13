@@ -13,7 +13,6 @@ import {
   readLessonsTab,
 } from "@zoonk/learn/lessons/lessons-screen";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
 
 const PAGE = "/lessons";
 const SAVED = "/lessons?tab=saved";
@@ -36,11 +35,10 @@ export function LessonsClient({
 }: {
   completed: CompletedLesson[];
   filter: CompletedLessonFilter | null;
-  goalId: string;
+  goalId?: string;
   saved: SavedLesson[];
 }) {
   const query = useSearchParams();
-  const save = useMemo(() => saveLessonIn(goalId), [goalId]);
 
   return (
     <LessonsScreen
@@ -48,7 +46,7 @@ export function LessonsClient({
       filter={filter}
       group={query.get("group")}
       hrefs={HREFS}
-      save={save}
+      save={goalId ? saveLessonIn(goalId) : null}
       saved={saved}
       tab={readLessonsTab(query.get("tab"))}
     />

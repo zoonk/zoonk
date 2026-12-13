@@ -122,7 +122,7 @@ struct LessonCompletionView: View {
       beats: beats(summary), goalID: summary.finishedChapter?.goalId ?? summary.block?.goalId,
       testedOut: completion.testedOut, live: true, soundsOverride: soundsEnabled,
       end: hasLeads ? { end in AnyView(leads(end)) } : nil,
-      lastActions: hasLeads ? nil : { AnyView(completionLinks) })
+      lastActions: hasLeads ? nil : { AnyView(actionBar) })
   }
 
   private func beats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
@@ -143,7 +143,7 @@ struct LessonCompletionView: View {
 
   private var hasLeads: Bool {
     (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
-      || planReveal != nil || guestEnding != nil
+      || planReveal != nil || guestEnding?.fit != nil
   }
 
   /// The page after the story when the lesson leads somewhere: its offers over the way on.
@@ -377,8 +377,8 @@ struct LessonCompletionView: View {
 
   @ViewBuilder
   private var guestEndingView: some View {
-    if completion.status == .saved, let guestEnding {
-      LessonGuestEndingView(ending: guestEnding)
+    if completion.status == .saved, let fit = guestEnding?.fit {
+      LessonGuestEndingView(fit: fit)
     }
   }
 
@@ -430,7 +430,7 @@ struct LessonCompletionView: View {
   @ViewBuilder
   private func guestActions(_ ending: LessonGuestEnding) -> some View {
     Button {
-      routes.signIn()
+      router.present(.signInAfterLesson)
     } label: {
       Text(
         "Create a free account", tableName: "Player")
@@ -734,65 +734,50 @@ struct LessonGuestEnding: Hashable {
 }
 
 private struct LessonGuestEndingView: View {
-  let ending: LessonGuestEnding
+  let fit: LessonFit
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 20) {
-      if let fit = ending.fit {
-        GroupBox {
-          VStack(alignment: .leading, spacing: 12) {
-            if let course = fit.course {
-              Label {
-                VStack(alignment: .leading, spacing: 2) {
-                  Text(course.title)
-                    .typeStyle(.body.weight(.semibold))
-                  Text(
-                    "\(course.chapterCount) chapters\u{00A0}· about \(studyDuration(minutes: max(1, (course.minutes + 30) / 60) * 60))",
-                    tableName: "Player", comment: "A course's size at the end of a guest's lesson"
-                  )
-                  .typeStyle(.note)
-                  .foregroundStyle(.mutedForeground)
-                }
-              } icon: {
-                Image(systemName: "book")
-              }
+    GroupBox {
+      VStack(alignment: .leading, spacing: 12) {
+        if let course = fit.course {
+          Label {
+            VStack(alignment: .leading, spacing: 2) {
+              Text(course.title)
+                .typeStyle(.body.weight(.semibold))
+              Text(
+                "\(course.chapterCount) chapters\u{00A0}· about \(studyDuration(minutes: max(1, (course.minutes + 30) / 60) * 60))",
+                tableName: "Player", comment: "A course's size at the end of a guest's lesson"
+              )
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
             }
-
-            VStack(alignment: .leading, spacing: 6) {
-              HStack(alignment: .firstTextBaseline) {
-                Text(fit.chapterTitle)
-                  .typeStyle(.meta.weight(.medium))
-                Spacer()
-                Text(
-                  "\(fit.lessonNumber) of \(fit.lessonCount) lessons", tableName: "Player",
-                  comment: "The lesson's place in its chapter"
-                )
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
-              }
-
-              MeterParts(
-                parts: (0..<max(1, fit.lessonCount)).map {
-                  MeterParts.Part(fill: $0 < fit.lessonNumber ? .color(.success) : .track)
-                })
-            }
+          } icon: {
+            Image(systemName: "book")
           }
-        } label: {
-          Text(
-            "This is part of", tableName: "Player")
+        }
+
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(alignment: .firstTextBaseline) {
+            Text(fit.chapterTitle)
+              .typeStyle(.meta.weight(.medium))
+            Spacer()
+            Text(
+              "\(fit.lessonNumber) of \(fit.lessonCount) lessons", tableName: "Player",
+              comment: "The lesson's place in its chapter"
+            )
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+          }
+
+          MeterParts(
+            parts: (0..<max(1, fit.lessonCount)).map {
+              MeterParts.Part(fill: $0 < fit.lessonNumber ? .color(.success) : .track)
+            })
         }
       }
-
-      Label {
-        Text(
-          "Save your progress and a quick review comes back to help it stick.", tableName: "Player",
-          comment:
-            "At the end of a guest's lesson: once saved, Zoonk brings back a quick review later")
-      } icon: {
-        Image(systemName: "calendar.badge.clock")
-      }
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
+    } label: {
+      Text(
+        "This is part of", tableName: "Player")
     }
   }
 }

@@ -86,6 +86,7 @@ import com.zoonk.android.ui.components.LocalControlsBesideWords
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphInk
+import com.zoonk.android.ui.components.largeButtonHeight
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -187,8 +188,9 @@ fun PaperclipButton(
     enabled: Boolean = true,
 ) {
     // On its own row the glyph lines up with the words' start; beside the words it sits centered, as main's at `@xl`.
-    val edge = if (LocalControlsBesideWords.current) Alignment.Center else Alignment.CenterStart
-    IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+    val beside = LocalControlsBesideWords.current
+    val edge = if (beside) Alignment.Center else Alignment.CenterStart
+    IconButton(onClick = onClick, modifier = if (beside) modifier.size(largeButtonHeight()) else modifier, enabled = enabled) {
         Box(Modifier.fillMaxSize(), contentAlignment = edge) {
             Icon(
                 painterResource(R.drawable.ic_attach_file),

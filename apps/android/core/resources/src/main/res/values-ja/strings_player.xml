@@ -81,7 +81,6 @@
   "player_getting_lesson_ready": "52af08e49c675d8e4d78a639d86971ef63444d99dcc4e40aafeba8a7c18bb5f7",
   "player_guess_chip": "e0b1b2ad4e86734077d0bed3cdef21b9953c754e8110255e329663680ba0b97a",
   "player_guest_limit_description": "b9ee01300cdd0d9f754bb357ee39bbcfd9cd701b7ca716750a6b50facb0e531c",
-  "player_guest_save_note": "e641f4dff9e460b68ae9331cc86166c9d91405d509c19168426f24221799772e",
   "player_how_to_say": "badc9184d5969cac2974d9902fd210aea15640d2c4f3547fb1df8d467921d7b1",
   "player_idea_position": "3ec508fe59b9878b28a88ba9f11973144f9cc249d0195602e9b87417b643a02e",
   "player_in_your_own_words": "dcc06bab3f5e7ab90af3845352784775bcf2368f878f9844f0021ab6e6b142ea",
@@ -409,7 +408,6 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_lesson_of">
         <item quantity="other">%1$s / %2$sレッスン</item>
     </plurals>
-    <string name="player_guest_save_note">学習の記録を保存すると、あとで短い復習が出てきて、学んだことが身につきやすくなります。</string>
     <string name="player_build_my_plan">学習計画を作る</string>
     <string name="player_create_account_to_save">無料アカウントを作成する</string>
     <string name="player_nothing_left_title">すべて回答済みです</string>

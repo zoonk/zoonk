@@ -3,7 +3,6 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
-import { redirect } from "@/i18n/navigation";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
 import { mistakePracticeInputSchema } from "@zoonk/core/mistakes/contract";
@@ -13,7 +12,6 @@ import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { MistakePracticeClient } from "./practice-client";
 import { PracticeSkeleton } from "./practice-skeleton";
@@ -79,8 +77,7 @@ function getBackHref({ blockId, mockPage }: PracticeScope): string {
 }
 
 async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
-  const [language, session, goal, query, tutor] = await Promise.all([
-    lang(),
+  const [session, goal, query, tutor] = await Promise.all([
     getSession(),
     getCurrentGoal(),
     searchParams,
@@ -93,15 +90,10 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
     return <AuthGateScreen next={getPracticeHref(scope)} />;
   }
 
-  if (!goal) {
-    redirect({ href: "/start", locale: language });
-    return null;
-  }
-
   const result = await getMistakePractice({
     blockId: scope.blockId,
     // A mock's run follows the sitting's goal, which may not be the current one.
-    goalId: scope.mockId ? undefined : goal.id,
+    goalId: scope.mockId ? undefined : goal?.id,
     includeAllFormats: true,
     mockId: scope.mockId,
     skillId: scope.skillId,
@@ -122,7 +114,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
           <MistakePracticeClient
             backHref={getBackHref(scope)}
             doneHref={scope.blockId ? "/session" : undefined}
-            goalId={goal.id}
+            goalId={goal?.id}
             practice={result.practice}
             scope={{ blockId: scope.blockId, mockId: scope.mockId, skillId: scope.skillId }}
             trueFalseLabels={result.trueFalseLabels}

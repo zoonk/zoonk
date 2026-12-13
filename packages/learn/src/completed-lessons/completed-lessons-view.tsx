@@ -10,12 +10,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DetailContent } from "../_components/detail-page";
 import { ListGroup } from "../_components/list-group";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "../_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { PageTab, PageTabs } from "../_components/page-tabs";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { type LessonSaves } from "../saved-lessons/use-lesson-saves";
@@ -59,7 +54,7 @@ function MonthSection({
   hrefs: CompletedLessonsHrefs;
   lessons: readonly CompletedLesson[];
   month: string;
-  saves: LessonSaves;
+  saves: LessonSaves | null;
   tones: GroupTones;
 }) {
   const formatDate = useFormatIsoDate();
@@ -71,7 +66,6 @@ function MonthSection({
         <PageSectionTitle className="first-letter:uppercase" id={titleId}>
           {formatDate(`${month}-01`, "sentenceMonth")}
         </PageSectionTitle>
-        <PageSectionDetail>{lessons.length}</PageSectionDetail>
       </PageSectionHeader>
 
       <ListGroup as="ul">
@@ -153,7 +147,7 @@ function LessonMonths({
 }: {
   hrefs: CompletedLessonsHrefs;
   lessons: readonly CompletedLesson[];
-  saves: LessonSaves;
+  saves: LessonSaves | null;
   tones: GroupTones;
 }) {
   const t = useExtracted();
@@ -199,7 +193,7 @@ export function CompletedLessonsView({
   groupsTitle: string;
   hrefs: CompletedLessonsHrefs;
   lessons: readonly CompletedLesson[];
-  saves: LessonSaves;
+  saves: LessonSaves | null;
   tones: GroupTones;
 }) {
   const t = useExtracted();

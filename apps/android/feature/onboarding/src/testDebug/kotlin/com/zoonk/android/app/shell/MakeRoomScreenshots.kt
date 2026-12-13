@@ -49,6 +49,10 @@ class MakeRoomScreenshots {
     fun phone() = capture("make-room-phone")
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun overLimit() = capture("make-room-over", overLimit = true)
+
+    @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun phoneDarkMoreContrast() = capture("make-room-phone-dark-more-contrast", dark = true, moreContrast = true)
 
@@ -86,8 +90,10 @@ class MakeRoomScreenshots {
         moreContrast: Boolean = false,
         pausing: Boolean = false,
         failed: Boolean = false,
+        overLimit: Boolean = false,
     ) {
         val goals = listOf(goal(1, "Quantum physics"), goal(2, "Spanish for a year abroad in Buenos Aires", "ar"), goal(3, "Bar exam"))
+        val active = if (overLimit) goals + goal(4, "Chemistry") else goals
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 Surface(Modifier.fillMaxSize()) {
@@ -100,10 +106,11 @@ class MakeRoomScreenshots {
                             Box(Modifier.padding(top = 24.dp)) {
                                 MakeRoomContent(
                                     waitingName = "Statistics",
-                                    active = goals,
+                                    held = HeldGoals(active, used = active.size.toLong(), limit = 3),
                                     pausing = goals.first().id.takeIf { pausing },
                                     failed = failed,
                                     onPause = {},
+                                    onOpenPlan = {},
                                     onSubscribe = {},
                                     onDismiss = {},
                                 )

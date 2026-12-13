@@ -26,7 +26,7 @@ struct TodayPracticeSection: View {
   @Environment(ExamStore.self) private var exam
   @Environment(LearnerSummaryStore.self) private var learner
 
-  let goalID: String
+  let goalID: String?
   var language: LanguageTodayView?
   var mockIsNext = false
 
@@ -34,7 +34,7 @@ struct TodayPracticeSection: View {
     let places = learner.summary.value?.places
 
     PageSection {
-      if places?.exam == true, !mockIsNext {
+      if let goalID, places?.exam == true, !mockIsNext {
         TodayMockRow(options: exam.mockOptions(goalId: goalID))
       }
 
@@ -52,14 +52,16 @@ struct TodayPracticeSection: View {
         }
       }
 
-      PageLink(route: .mistakes) {
-        ListRow(
-          Text("Mistakes notebook", tableName: "Today", comment: "Opens the mistakes notebook")
-        ) {
-          RowSymbol(LearnKind.mistakes.systemImage)
-        } trailing: {
-          if let ready = places?.readyMistakes, ready > 0 {
-            MistakesCount(ready: ready)
+      if goalID != nil || (places?.readyMistakes ?? 0) > 0 {
+        PageLink(route: .mistakes) {
+          ListRow(
+            Text("Mistakes notebook", tableName: "Today", comment: "Opens the mistakes notebook")
+          ) {
+            RowSymbol(LearnKind.mistakes.systemImage)
+          } trailing: {
+            if let ready = places?.readyMistakes, ready > 0 {
+              MistakesCount(ready: ready)
+            }
           }
         }
       }

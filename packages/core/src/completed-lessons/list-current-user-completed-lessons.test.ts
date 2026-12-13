@@ -53,7 +53,7 @@ async function learnerWithGoals() {
 }
 
 async function listFor(
-  goalId: string,
+  goalId: string | undefined,
   page: { group?: string; limit?: number; offset?: number } = {},
 ) {
   const result = await listCurrentUserCompletedLessons(
@@ -89,6 +89,43 @@ describe(listCurrentUserCompletedLessons, () => {
     await expect(
       listCurrentUserCompletedLessons(completedLessonListInputSchema.parse({ goalId: goal.id })),
     ).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("pages only the signed-in learner's history without a goal, including visits before any plan", async () => {
+    const [user, other, first, last, foreign] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+    ]);
+
+    const archived = await goalFixture({ status: "archived", userId: user.id });
+
+    await Promise.all([
+      finishedRun({
+        endedAt: "2026-10-20T15:00:00Z",
+        goalId: archived.id,
+        lessonId: first.id,
+        userId: user.id,
+      }),
+      finishedRun({ endedAt: "2026-10-21T15:00:00Z", lessonId: last.id, userId: user.id }),
+      finishedRun({ endedAt: "2026-10-22T15:00:00Z", lessonId: foreign.id, userId: other.id }),
+    ]);
+
+    mockSession(user.id);
+
+    await expect(listFor(undefined, { group: "old", limit: 1 })).resolves.toMatchObject({
+      filter: null,
+      hasMore: true,
+      lessons: [{ group: null, lessonId: last.id }],
+    });
+
+    await expect(listFor(undefined, { limit: 1, offset: 1 })).resolves.toMatchObject({
+      filter: null,
+      hasMore: false,
+      lessons: [{ lessonId: first.id }],
+    });
   });
 
   it("shows a Serbian completed lesson and chapter in the learner's script", async () => {

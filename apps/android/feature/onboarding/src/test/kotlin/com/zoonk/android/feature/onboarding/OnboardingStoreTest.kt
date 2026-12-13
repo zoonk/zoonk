@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding
 
+import com.zoonk.android.app.shell.heldGoals
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -8,12 +9,14 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathGoalDraft
 import com.zoonk.api.models.PlanLinkStartInput
@@ -32,6 +35,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 class OnboardingStoreTest {
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
@@ -210,7 +214,21 @@ class OnboardingStoreTest {
                 availableAt = "\"2026-11-20T09:00:00Z\"",
             ).goalStartLimit(),
         )
-        assertEquals(GoalLimitReason.ActiveGoals, allowance("free", room, """{"limit":3,"used":3}""").goalStartLimit())
+        val full = allowance("free", room, """{"limit":3,"used":3}""")
+        assertEquals(GoalLimitReason.ActiveGoals, full.goalStartLimit())
+        val goal = learnerSummary().goals.single()
+        val active = List(4) { goal.copy(id = UUID(0, it.toLong())) }
+        val explanation = goal.copy(kind = LearnerSummaryGoal.Kind.EXPLAIN)
+        val paused = goal.copy(status = LearnerSummaryGoal.Status.PAUSED)
+        val atLimit = requireNotNull(full.heldGoals(active.take(3) + explanation + paused))
+        assertEquals(active.take(3), atLimit.active)
+        assertTrue(atLimit.onePauseMakesRoom)
+        val reduced = allowance("free", room, """{"limit":3,"used":4}""")
+        val overLimit = requireNotNull(reduced.heldGoals(active))
+        assertFalse(overLimit.onePauseMakesRoom)
+        assertEquals(2L, overLimit.pausesNeeded)
+        assertNull(allowance("free", room).heldGoals(active))
+        assertNull(allowance("free", room, """{"limit":3,"used":2}""").heldGoals(active.take(2)))
         assertNull(allowance("free", room, """{"limit":3,"used":2}""").goalStartLimit())
 
         val noneToday = """"dailyLimit":3,"rollingLimit":10,"totalLimit":null,"usedToday":3,"usedLast30Days":3,"usedTotal":3"""

@@ -130,7 +130,7 @@ struct LearnerLevel: Equatable, Sendable {
 struct LearnerPlaces: Equatable, Sendable {
   let certificates: Bool
   let exam: Bool
-  /// The goal has a lesson completed or saved, for Your lessons.
+  /// The learner has lessons to list for their current selection, including no goal.
   let lessons: Bool
   let mindMaps: Bool
   let readyMistakes: Int
@@ -356,6 +356,10 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
 extension LearnerSummary {
   var followedGoals: [LearnerGoal] {
     goals.filter { $0.kind != .explain && $0.status != .archived }
+  }
+
+  var activeFollowedGoals: [LearnerGoal] {
+    followedGoals.filter { $0.status == .active }
   }
 
   var openExplanations: [LearnerGoal] {

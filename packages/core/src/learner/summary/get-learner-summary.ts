@@ -195,10 +195,10 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
 
   const [subscription, facts, { listed, phaseFacts }, day, ready] = await Promise.all([
     isAnonymous ? null : getActiveSubscription(),
-    loadLearnerFacts(userId),
+    loadLearnerFacts({ activeGoalId, userId }),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
-    activeGoal ? countReadyMistakes({ goalId: activeGoal.id, userId }) : 0,
+    countReadyMistakes({ goalId: activeGoal?.id, userId }),
   ]);
 
   const tier = getTier({ isAnonymous, subscription });

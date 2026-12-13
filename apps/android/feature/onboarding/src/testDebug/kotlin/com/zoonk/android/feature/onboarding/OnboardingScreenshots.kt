@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.app.shell.heldGoals
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -1364,7 +1365,10 @@ class OnboardingScreenshots {
                 },
                 "setup-buddy" to { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("buddy", "plan")) } }) },
                 "plan-link" to { PlanLink(FakeOnboardingApi()) },
-                "plan-link-at-limit" to { PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(heldGoals()) { true }) },
+                "plan-link-at-limit" to {
+                    val held = requireNotNull(AT_THE_LIMIT.heldGoals(activeGoals()))
+                    PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(held) { true })
+                },
                 "course-start" to { CourseStart(AppRoute.CourseStart(COURSE)) },
                 "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE)) },
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
@@ -1449,7 +1453,7 @@ class OnboardingScreenshots {
             )
         }
 
-        private fun heldGoals(): List<LearnerSummaryGoal> {
+        private fun activeGoals(): List<LearnerSummaryGoal> {
             val goal = learnerSummary().goals.single()
             return listOf(
                 goal,

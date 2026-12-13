@@ -2,6 +2,8 @@ import { safeAsync } from "@zoonk/utils/error";
 import { type TransitionStartFunction, useState } from "react";
 import { type WaitingGoal } from "./goal-menu-row";
 
+export type OverGoalLimit = { count: string; label: string; pauses: string };
+
 export type WaitingStart = { pauseGoalId?: string; waitingGoalId: string };
 
 type MakeRoomState = {

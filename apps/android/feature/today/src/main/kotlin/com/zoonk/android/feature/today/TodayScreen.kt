@@ -109,6 +109,8 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.LearnerSummaryPlaces
+import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
 import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.launch
@@ -316,6 +318,7 @@ private fun FirstGoal(
         padding = padding,
         goal = goal,
         explanation = explanation,
+        places = summary?.places,
         // Main names the box where other sections stand beside it, or where the goal menu doesn't start a goal.
         titled = explanation != null || summary?.waitingGoals?.isNotEmpty() == true,
         guest = summary?.identity?.isAnonymous == true,
@@ -344,6 +347,7 @@ internal fun FirstGoalPage(
     error: GoalError?,
     onSend: (String) -> Unit,
     navigate: (AppRoute) -> Unit,
+    places: LearnerSummaryPlaces? = null,
     unfinished: @Composable () -> Unit = {},
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
@@ -363,9 +367,14 @@ internal fun FirstGoalPage(
         TodayPage(PaddingValues()) {
             TodayPageHeader(stringResource(R.string.today_title))
             if (explanation != null) ExplanationContinue(explanation, navigate)
+            if (places != null) {
+                TodayPracticeRows(MistakeListAvailability(places.readyMistakes), null, null, places.lessons, navigate)
+            }
             unfinished()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (titled) SectionHeader(title = stringResource(R.string.today_start_goal))
+                if (titled || places?.lessons == true || (places?.readyMistakes ?: 0) > 0) {
+                    SectionHeader(title = stringResource(R.string.today_start_goal))
+                }
                 GoalBox(
                     state = goal,
                     onSubmit = onSend,

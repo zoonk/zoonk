@@ -15,31 +15,22 @@ export function getPlaces({
   goal: LearnerSummaryGoal | null;
   readyMistakes: number;
 }): LearnerSummaryPlaces {
-  if (!goal || !activeGoal) {
-    return {
-      certificates: facts.hasCertificates,
-      exam: false,
-      lessons: false,
-      mindMaps: true,
-      readyMistakes: 0,
-      speaking: false,
-    };
-  }
-
-  const speakingScore = activeGoal.targetLanguage
+  const speakingScore = activeGoal?.targetLanguage
     ? (facts.speakingScores[activeGoal.targetLanguage] ?? null)
     : null;
 
   return {
     certificates: facts.hasCertificates,
-    exam: goal.kind === "exam",
-    lessons: facts.lessonGoalIds.includes(goal.id),
+    exam: goal?.kind === "exam",
+    lessons: facts.hasLessons,
     mindMaps: true,
     readyMistakes,
-    speaking: hasSpeakingPaper({
-      blueprintName: facts.blueprintNames[activeGoal.id] ?? null,
-      goal: activeGoal,
-      speakingScore,
-    }),
+    speaking:
+      activeGoal !== null &&
+      hasSpeakingPaper({
+        blueprintName: facts.blueprintNames[activeGoal.id] ?? null,
+        goal: activeGoal,
+        speakingScore,
+      }),
   };
 }

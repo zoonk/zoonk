@@ -240,7 +240,6 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s of %2$s lesson</item>
         <item quantity="other">%1$s of %2$s lessons</item>
     </plurals>
-    <string name="player_guest_save_note">Save your progress and a quick review comes back to help it stick.</string>
     <string name="player_build_my_plan">Build my plan</string>
     <string name="player_create_account_to_save">Create a free account</string>
     <string name="player_nothing_left_title">Nothing left to answer</string>

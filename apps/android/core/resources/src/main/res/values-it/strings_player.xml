@@ -81,7 +81,6 @@
   "player_getting_lesson_ready": "599a6e3f558f1fa12da952b45313f5001c0f584ce6d6ddab8d9d538ffb4b307a",
   "player_guess_chip": "71a8ed97c3741e5032f044eb1d3ade658323dbc83fda159e5d5322105e777c66",
   "player_guest_limit_description": "8f04e2cb80d1f9fc021db020c689a109c015b11670bec97700cf7684a4c3e42d",
-  "player_guest_save_note": "5a4156dcb471ab473501fde9afc37961dfca539c0a4f87f9709d3a7f28f77d08",
   "player_how_to_say": "0e5a02dbd5179648d1f653f37514ad7978353683abbd39fb490e73b5a38e10a6",
   "player_idea_position": "04bee26fb88899ef8b1c6135bc4f13bd87f139e17dcd41de12777b05f9bfcf69",
   "player_in_your_own_words": "c6f32f4877774327a482c55aa46166816a99cefb48f88644cab7decfb72c9cbc",
@@ -421,7 +420,6 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s di %2$s lezioni</item>
         <item quantity="other">%1$s di %2$s lezioni</item>
     </plurals>
-    <string name="player_guest_save_note">Salva i tuoi progressi: più avanti, un breve ripasso ti aiuterà a ricordare ciò che hai imparato.</string>
     <string name="player_build_my_plan">Crea il mio piano</string>
     <string name="player_create_account_to_save">Crea un account gratuito</string>
     <string name="player_nothing_left_title">Hai risposto a tutto</string>

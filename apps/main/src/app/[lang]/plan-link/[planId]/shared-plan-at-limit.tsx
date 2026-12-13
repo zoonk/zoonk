@@ -1,6 +1,7 @@
 "use client";
 
 import { setGoalStatusAction } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
+import { useGoalSlots } from "@/components/learn/use-goal-slots";
 import { Link, useRouter } from "@/i18n/navigation";
 import { answerHere, stayingHere } from "@/lib/session/tap-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -81,21 +82,21 @@ function usePauseToMakeRoom() {
   };
 }
 
-/**
- * A learner whose goals fill every slot sees them, and this plan as the dashed one that doesn't fit:
- * "Make room" pauses one to start it, and Subscribe gives more slots.
- */
 export function SharedPlanAtLimit({
   goals,
+  limit,
   planId,
   title,
 }: {
   goals: HeldGoal[];
+  limit: number;
   planId: string;
   title: string;
 }) {
   const t = useExtracted();
   const titleId = useId();
+  const slots = useGoalSlots();
+  const { count, overLimit } = slots(goals.length, limit);
   const [isPending, startTransition] = useTransition();
 
   const room = useMakeRoom({
@@ -120,9 +121,7 @@ export function SharedPlanAtLimit({
     >
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>{t("Your goals")}</PageSectionTitle>
-        <PageSectionDetail className="font-mono tabular-nums">
-          {t("{held} of {total}", { held: String(goals.length), total: String(goals.length) })}
-        </PageSectionDetail>
+        <PageSectionDetail className="font-mono tabular-nums">{count}</PageSectionDetail>
       </PageSectionHeader>
 
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3">
@@ -151,7 +150,7 @@ export function SharedPlanAtLimit({
         </div>
       </PlanLinkStartBar>
 
-      <MakeRoomSheet goals={goals} isStarting={isPending} room={room} />
+      <MakeRoomSheet goals={goals} isStarting={isPending} overLimit={overLimit} room={room} />
     </PageSection>
   );
 }

@@ -9599,65 +9599,6 @@
         }
       }
     },
-    "Save your progress and a quick review comes back to help it stick." : {
-      "comment" : "At the end of a guest's lesson: once saved, Zoonk brings back a quick review later",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speicher deinen Fortschritt. Später kommt eine kurze Wiederholung, damit das Gelernte hängen bleibt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda tu progreso y tendrás un repaso breve más adelante para recordar lo que aprendiste."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistre ta progression : tu retrouveras plus tard une courte révision pour mieux retenir."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salva i tuoi progressi: più avanti, un breve ripasso ti aiuterà a ricordare ciò che hai imparato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習の記録を保存すると、あとで短い復習が出てきて、学んだことが身につきやすくなります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "진도를 저장하면 나중에 짧은 복습으로 배운 내용을 오래 기억하도록 도와드려요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapisz postępy, a później pojawi się krótka powtórka, która pomoże ci utrwalić wiedzę."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salve seu progresso e a gente traz uma revisão rápida depois para te ajudar a fixar o que aprendeu."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlerlemeni kaydet; öğrendiklerini pekiştirmen için daha sonra kısa bir tekrar karşına çıkacak."
-          }
-        }
-      }
-    },
     "Saving your progress…" : {
       "comment" : "In place of a lesson's end title until the lesson is saved",
       "localizations" : {

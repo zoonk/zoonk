@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,7 +75,6 @@ import com.zoonk.android.feature.questions.savedAnswerText
 import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -129,7 +129,6 @@ fun MistakesNotebookScreen(
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val read = summary.value
-    val goal = read?.let { it.goals.firstOrNull { goal -> goal.id == it.activeGoalId } }
 
     PageScaffold(
         onBack = { navigator.back() },
@@ -137,17 +136,15 @@ fun MistakesNotebookScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
-                goal != null -> {
-                    Notebook(goal.id, app.mistakesNotebook, navigator, read.nextChangeAt)
+                read != null -> {
+                    key(read.identity.userId, read.activeGoalId) {
+                        Notebook(read.activeGoalId, app.mistakesNotebook, navigator, read.nextChangeAt)
+                    }
                 }
 
                 summary is LoadState.Failed -> {
                     val scope = rememberCoroutineScope()
                     LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
-                }
-
-                read != null -> {
-                    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
                 }
 
                 else -> {
@@ -166,7 +163,7 @@ fun MistakesNotebookScreen(
  */
 @Composable
 internal fun Notebook(
-    goalId: UUID,
+    goalId: UUID?,
     store: MistakesNotebookStore,
     navigator: AppNavigator,
     nextChangeAt: Long? = null,
@@ -302,7 +299,7 @@ private class NotebookLessonViewModel(
 /** One of the notebook's lists: what's to fix or what's fixed, under the tabs that switch them or under its own title. */
 @Composable
 private fun NotebookList(
-    goalId: UUID,
+    goalId: UUID?,
     fixed: Boolean,
     store: MistakesNotebookStore,
     lesson: NotebookLessonViewModel,
@@ -317,7 +314,13 @@ private fun NotebookList(
 ) {
     val key = NotebookKey(goalId, fixed)
     val loaded by store.notebooks[key].collectShown()
-    val pattern by store.patterns[goalId].collectShown()
+    val pattern =
+        goalId?.let {
+            store.patterns[it]
+                .collectShown()
+                .value.value
+                ?.pattern
+        }
     val scope = rememberCoroutineScope()
     var loadingMore by remember(key) { mutableStateOf(false) }
     var moreFailed by remember(key) { mutableStateOf(false) }
@@ -350,7 +353,7 @@ private fun NotebookList(
             list = list,
             failed = loaded is LoadState.Failed,
             fixed = fixed,
-            pattern = pattern.value?.pattern?.takeUnless { fixed },
+            pattern = pattern?.takeUnless { fixed },
             loadingMore = loadingMore,
             moreFailed = moreFailed,
         )

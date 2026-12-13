@@ -107,6 +107,11 @@ private struct TodayStartGoal: View {
     } content: { isBeside in
       ZoonkList {
         resume
+        if let summary = learner.summary.value, summary.activeGoalID == nil,
+          summary.places.lessons || summary.places.readyMistakes > 0
+        {
+          TodayPracticeSection(goalID: nil)
+        }
         GoalStartEntry(
           part: isBeside ? .form : .whole, showsFreeNote: hasNoAccount, goal: $goal,
           composer: composer)

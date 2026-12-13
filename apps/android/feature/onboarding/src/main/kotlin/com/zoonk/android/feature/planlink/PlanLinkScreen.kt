@@ -24,7 +24,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.MakeRoomContent
 import com.zoonk.android.app.shell.MakeRoomSheet
+import com.zoonk.android.app.shell.heldGoals
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
@@ -56,7 +58,6 @@ import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkOutline
@@ -79,9 +80,9 @@ private fun planLinkRoom(app: AppContainer): PlanLinkRoom? {
     val caps by app.subscriptions.allowance.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
     val allowance = caps.value ?: return null
-    if (allowance.tier == AllowanceResponse.Tier.GUEST || allowance.goalStartLimit() != GoalLimitReason.ActiveGoals) return null
-    val goals = summary.value?.goals?.filter { it.status == LearnerSummaryGoal.Status.ACTIVE } ?: return null
-    return PlanLinkRoom(goals) { app.plans.setStatus(it, LearnerSummaryGoal.Status.PAUSED) is MutationResult.Done }
+    if (allowance.goalStartLimit() != GoalLimitReason.ActiveGoals) return null
+    val held = allowance.heldGoals(summary.value?.goals ?: return null) ?: return null
+    return PlanLinkRoom(held) { app.plans.setStatus(it, LearnerSummaryGoal.Status.PAUSED) is MutationResult.Done }
 }
 
 /** Shows only the plan's subject and shape; its owner is sent to their own Plan. */
@@ -152,17 +153,23 @@ internal fun PlanLinkScreen(
                     ) {
                         Heading(shown.value)
                         if (room != null) {
-                            GoalSlots(room.goals, shown.value.title())
+                            GoalSlots(room.held, shown.value.title())
                             if (vm.roomOpen) {
-                                MakeRoomSheet(
-                                    waitingName = shown.value.title(),
-                                    active = room.goals,
-                                    pausing = vm.pausing,
-                                    failed = vm.pauseFailed,
-                                    onPause = { vm.makeRoom(it, room.pause) },
-                                    onSubscribe = { navigator.open(AppRoute.Subscription) },
-                                    onDismiss = vm::closeRoom,
-                                )
+                                MakeRoomSheet(onDismiss = vm::closeRoom) {
+                                    MakeRoomContent(
+                                        waitingName = shown.value.title(),
+                                        held = room.held,
+                                        pausing = vm.pausing,
+                                        failed = vm.pauseFailed,
+                                        onPause = { vm.makeRoom(it, room.pause) },
+                                        onOpenPlan = {
+                                            vm.closeRoom()
+                                            navigator.showRoot(AppTab.Plan)
+                                        },
+                                        onSubscribe = { navigator.open(AppRoute.Subscription) },
+                                        onDismiss = vm::closeRoom,
+                                    )
+                                }
                             }
                         } else if (signedIn) {
                             StartForm(vm)

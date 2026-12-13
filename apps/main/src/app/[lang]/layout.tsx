@@ -89,6 +89,7 @@ export const instant = {
         mockPage: null,
         moved: null,
         next: null,
+        offset: null,
         period: null,
         plan: null,
         ref: null,

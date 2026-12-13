@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.planlink.AtLimitBar
 import com.zoonk.android.feature.subscription.SubscribeButton
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
@@ -34,41 +35,58 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.goalSpokenName
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.CloseButton
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LearnerSummaryGoal
 import java.util.UUID
 
-/**
- * A waiting goal the free plan has no room for: pausing one of the [active] goals starts it, in one
- * request, so a start the server refuses pauses nothing. [pausing] is the goal that request pauses,
- * and a start that [failed] is said here, since the sheet covers the window's snackbars.
- */
+internal class HeldGoals(
+    val active: List<LearnerSummaryGoal>,
+    val used: Long,
+    val limit: Long,
+) {
+    val pausesNeeded get() = used - limit + 1
+    val onePauseMakesRoom get() = pausesNeeded == 1L && active.size.toLong() == used
+
+    @Composable
+    fun count(): String {
+        val locale = currentLocale()
+        return stringResource(R.string.planlink_goals_held, formatNumber(used.toDouble(), locale), formatNumber(limit.toDouble(), locale))
+    }
+}
+
+internal fun AllowanceResponse.heldGoals(goals: List<LearnerSummaryGoal>): HeldGoals? {
+    val limit = activeGoals.limit ?: return null
+    if (tier == AllowanceResponse.Tier.GUEST || activeGoals.used < limit) return null
+    val active = goals.filter { it.kind != LearnerSummaryGoal.Kind.EXPLAIN && it.status == LearnerSummaryGoal.Status.ACTIVE }
+    return HeldGoals(active, activeGoals.used, limit)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MakeRoomSheet(
-    waitingName: String,
-    active: List<LearnerSummaryGoal>,
-    pausing: UUID?,
-    failed: Boolean,
-    onPause: (UUID) -> Unit,
-    onSubscribe: () -> Unit,
     onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
-        MakeRoomContent(waitingName, active, pausing, failed, onPause, onSubscribe, onDismiss)
+        content()
     }
 }
 
 @Composable
 internal fun MakeRoomContent(
     waitingName: String,
-    active: List<LearnerSummaryGoal>,
+    held: HeldGoals,
     pausing: UUID?,
     failed: Boolean,
     onPause: (UUID) -> Unit,
+    onOpenPlan: () -> Unit,
     onSubscribe: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -86,15 +104,28 @@ internal fun MakeRoomContent(
                 Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 CloseButton(onDismiss, Modifier.iconButtonEdge(ButtonEdge.End).offset(x = CLOSE_INK), stringResource(R.string.close_sheet))
             }
-            Text(
-                stringResource(R.string.goal_switcher_make_room_description),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (held.onePauseMakesRoom) {
+                Text(
+                    stringResource(R.string.goal_switcher_make_room_description),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else {
+                val count = formatNumber(held.pausesNeeded.toDouble(), currentLocale())
+                SectionHeader(stringResource(R.string.goal_switcher_your_goals), detail = held.count())
+                SectionHeader(stringResource(R.string.plan_pause_goal), detail = "× $count")
+            }
+        }
+
+        if (!held.onePauseMakesRoom) {
+            Column(Modifier.padding(horizontal = LIST_ITEM_INSET).padding(top = 16.dp)) {
+                AtLimitBar(onSubscribe, onOpenPlan, action = stringResource(R.string.onboarding_go_to_plan))
+            }
+            return@Column
         }
 
         Column(Modifier.padding(vertical = 8.dp)) {
-            active.forEachIndexed { index, goal ->
+            held.active.forEachIndexed { index, goal ->
                 if (index > 0) ListDivider()
                 ActiveGoalRow(goal, busy = pausing == goal.id, enabled = pausing == null, onPause = { onPause(goal.id) })
             }

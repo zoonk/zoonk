@@ -15,9 +15,9 @@ import com.zoonk.api.models.CompletedLessonList
 import kotlinx.coroutines.flow.first
 import java.util.UUID
 
-/** A goal's completed lessons, or only those of one of its plan's groups (a `key` of the list's filter). */
+/** All the learner's completed lessons, narrowed to a goal or one of its groups when selected. */
 data class CompletedLessonsQuery(
-    val goalId: UUID,
+    val goalId: UUID?,
     val group: String? = null,
 )
 

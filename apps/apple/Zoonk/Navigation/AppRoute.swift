@@ -78,6 +78,7 @@ enum AppRoute: Hashable, Identifiable {
   enum Requirement {
     case none
     case account
+    case history
     case goal
   }
 
@@ -98,7 +99,9 @@ enum AppRoute: Hashable, Identifiable {
   /// `AuthGateScreen`).
   var requirement: Requirement {
     switch self {
-    case .subject, .exam, .mockChooser, .mistakes, .lessons, .speaking:
+    case .lessons, .mistakes:
+      .history
+    case .subject, .exam, .mockChooser, .speaking:
       .goal
     // Every learner makes maps of their own, whatever their goal.
     case .chapter, .languageUnit, .mindMaps, .statistics, .certificates, .certificate,

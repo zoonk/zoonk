@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -12,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,10 +25,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -76,15 +82,20 @@ import java.util.UUID
  */
 @Composable
 internal fun CompletedLessons(
-    goalId: UUID,
+    goalId: UUID?,
     today: LocalDate,
     store: CompletedLessonsStore,
-    saves: LessonSavesViewModel,
+    saves: LessonSavesViewModel?,
     listState: LazyListState,
     header: @Composable () -> Unit,
     onOpen: (UUID) -> Unit,
 ) {
-    val states by saves.states.collectAsStateWithLifecycle()
+    val states =
+        saves
+            ?.states
+            ?.collectAsStateWithLifecycle()
+            ?.value
+            .orEmpty()
     var group by rememberSaveable(goalId) { mutableStateOf<String?>(null) }
     val query = CompletedLessonsQuery(goalId, group)
     val resource = store.lessons[query]
@@ -169,11 +180,10 @@ internal fun CompletedLessons(
                     SectionHeader(
                         formatDate(month, locale, DateStyle.MonthName, today).replaceFirstChar { it.titlecase(locale) },
                         Modifier.padding(bottom = 8.dp),
-                        detail = formatNumber(lessons.size.toDouble(), locale),
                     )
                     lessons.forEachIndexed { index, lesson ->
                         val saved = states.isSaved(lesson.lessonId, lesson.saved)
-                        LessonRow(lesson, first = index == 0, tones, saved, onToggle = { saves.set(lesson.lessonId, !saved) }, onOpen)
+                        LessonRow(lesson, first = index == 0, tones, saved, saves, onOpen)
                     }
                 }
             }
@@ -262,12 +272,15 @@ private fun LessonRow(
     first: Boolean,
     tones: Map<String, Color>,
     saved: Boolean,
-    onToggle: () -> Unit,
+    saves: LessonSavesViewModel?,
     onOpen: (UUID) -> Unit,
 ) {
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         if (!first) ListDivider()
-        if (lesson.available) {
+        if (saves == null) {
+            LessonRowContent(lesson, tones, onClick = if (lesson.available) ({ onOpen(lesson.lessonId) }) else null)
+        } else if (lesson.available) {
+            val onToggle = { saves.set(lesson.lessonId, !saved) }
             LessonSaveRow(saved, onToggle) { longPressLabel, onLongPress ->
                 LessonRowContent(
                     lesson,
@@ -296,7 +309,18 @@ private fun LessonRowContent(
     ListRow(
         headline = { Text(lesson.title) },
         leading = if (tones.isEmpty()) null else ({ GroupDot(lesson.group?.let { tones[it] }) }),
-        meta = { Text(formatNumber(lesson.finishedOn.day.toDouble(), currentLocale())) },
+        meta = {
+            val locale = currentLocale()
+            val date = formatDate(lesson.finishedOn.toJavaLocalDate(), locale, DateStyle.LongYear)
+            Row(
+                Modifier.clearAndSetSemantics { contentDescription = date },
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(formatNumber(lesson.finishedOn.day.toDouble(), locale))
+            }
+        },
         onClick = onClick,
         onLongClickLabel = onLongClickLabel,
         onLongClick = onLongClick,

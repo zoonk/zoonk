@@ -45,7 +45,9 @@ struct ShellGate<Content: View>: View {
     let access = LearnerAccess(session: session, summary: learner.summary.value)
 
     switch (requirement, access) {
-    case (.none, _), (_, .signedIn), (_, .learner), (.account, .noGoal):
+    case (.history, .signedIn):
+      GoalLoading()
+    case (.none, _), (_, .signedIn), (_, .learner), (.account, .noGoal), (.history, .noGoal):
       content
     case (_, .restoring):
       Color.clear
@@ -130,7 +132,17 @@ struct ShownGoalPage<Content: View>: View {
     if let goal = learner.summary.value?.shownGoal {
       content(goal)
         .id(goal.id)
-    } else if case .failed = learner.summary.state {
+    } else {
+      GoalLoading()
+    }
+  }
+}
+
+private struct GoalLoading: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+
+  var body: some View {
+    if case .failed = learner.summary.state {
       PageLoadFailure {
         Label {
           Text(

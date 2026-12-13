@@ -23,6 +23,8 @@ extension AppRoute {
       LocalizedStringResource("Your exam", table: "Exam", comment: "Exam page title")
     case .mockChooser:
       LocalizedStringResource("An extra mock exam", table: "Mock")
+    case .lessons:
+      AppTab.lessons.title
     case .speaking:
       LocalizedStringResource(
         "Speaking practice", table: "Voice")

@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,7 +30,6 @@ import com.zoonk.android.feature.savedlessons.SavedLessons
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -58,7 +57,6 @@ fun LessonsScreen(
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val read = summary.value
-    val goalId = read?.activeGoalId
     val scope = rememberCoroutineScope()
     val title = stringResource(R.string.navigation_lessons)
 
@@ -68,18 +66,16 @@ fun LessonsScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
-                goalId != null -> {
-                    // `finishedOn` is the goal's local day, and the summary is read again at its midnight.
-                    val today = LocalDate.now(read.timeZone?.let(ZoneId::of) ?: ZoneId.systemDefault())
-                    Lessons(goalId, today, opensOnSaved, app) { navigator.open(AppRoute.Lesson(it.toString())) }
+                read != null -> {
+                    key(read.identity.userId, read.activeGoalId) {
+                        // `finishedOn` is the goal's local day, and the summary is read again at its midnight.
+                        val today = LocalDate.now(read.timeZone?.let(ZoneId::of) ?: ZoneId.systemDefault())
+                        Lessons(read.activeGoalId, today, opensOnSaved, app) { navigator.open(AppRoute.Lesson(it.toString())) }
+                    }
                 }
 
                 summary is LoadState.Failed -> {
                     LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
-                }
-
-                read != null -> {
-                    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
                 }
 
                 else -> {
@@ -93,15 +89,21 @@ fun LessonsScreen(
 /** One visit of saves for both tabs, so a lesson saved or removed on one shows as it is on the other. */
 @Composable
 private fun Lessons(
-    goalId: UUID,
+    goalId: UUID?,
     today: LocalDate,
     opensOnSaved: Boolean,
     app: AppContainer,
     onOpen: (UUID) -> Unit,
 ) {
-    var saved by rememberSaveable(goalId) { mutableStateOf(opensOnSaved) }
-    val saves = rememberLessonSaves(app.savedLessons, goalId, app.snackbars)
     val listState = rememberLazyListState()
+    if (goalId == null) {
+        val header = @Composable { PageTitleRow(stringResource(R.string.navigation_lessons)) }
+        CompletedLessons(null, today, app.completedLessons, null, listState, header, onOpen)
+        return
+    }
+
+    var saved by rememberSaveable { mutableStateOf(opensOnSaved) }
+    val saves = rememberLessonSaves(app.savedLessons, goalId, app.snackbars)
     val header = @Composable { LessonsHeader(saved) { saved = it } }
 
     if (saved) {

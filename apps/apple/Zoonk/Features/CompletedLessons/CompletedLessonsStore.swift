@@ -44,9 +44,9 @@ struct CompletedLessonsPage: Equatable, Sendable {
   var filter: CompletedLessonsFilter?
 }
 
-/// A goal's completed lessons, or only those of one of its plan's groups.
+/// Without a selected goal the list covers the learner's full history.
 struct CompletedLessonsQuery: Hashable, Sendable {
-  let goalId: String
+  let goalId: String?
   var group: String?
 }
 

@@ -3,8 +3,10 @@ import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view"
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
+import { getMenu } from "@/lib/menu";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   CURRENT_ROW_CLASS,
@@ -17,7 +19,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
-import { TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
+import { TodayPageHeader, TodayPractice } from "@zoonk/learn/today/today-at-rest";
 import { TodayShell } from "@zoonk/learn/today/today-shell";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
@@ -95,14 +97,22 @@ async function UnfinishedGoalOffer({ goal }: { goal: Promise<UnfinishedGoal | nu
 async function loadFirstGoalView(draftId: string | null) {
   "use cache: private";
 
-  const [start, explanation] = await Promise.all([loadStartView(draftId), loadOpenExplanation()]);
+  const [start, explanation, summary] = await Promise.all([
+    loadStartView(draftId),
+    loadOpenExplanation(),
+    getLearnerSummary(),
+  ]);
 
-  return { explanation, start };
+  return { explanation, places: summary?.places, start };
 }
 
 async function TodayFirstGoal({ draftId }: { draftId: string | null }) {
-  const t = await getExtracted();
-  const { start, explanation } = await loadFirstGoalView(draftId);
+  const [t, { start, explanation, places }] = await Promise.all([
+    getExtracted(),
+    loadFirstGoalView(draftId),
+  ]);
+
+  const history = places && (places.lessons || places.readyMistakes > 0);
   const { allowance, canAttach, draft, goalLimit, needsAccount } = start;
 
   return (
@@ -116,10 +126,19 @@ async function TodayFirstGoal({ draftId }: { draftId: string | null }) {
         <>
           <TodayPageHeader title={t("Today")} />
           {explanation && <ExplanationContinue explanation={explanation} />}
+          {history && (
+            <TodayPractice
+              className="min-[72rem]:flex"
+              lessons={places.lessons}
+              lessonsHref={getMenu("lessons").url}
+              mistakes={{ ready: places.readyMistakes }}
+              mistakesHref={getMenu("mistakes").url}
+            />
+          )}
         </>
       }
       initialDraft={draft}
-      keepsTitle={explanation !== null}
+      keepsTitle={explanation !== null || history}
       needsAccount={needsAccount}
       planId={null}
     />

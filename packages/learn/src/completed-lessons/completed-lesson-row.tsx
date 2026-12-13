@@ -6,12 +6,14 @@ import {
 } from "@zoonk/core/completed-lessons/contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { CalendarDaysIcon } from "lucide-react";
 import { useFormatter } from "next-intl";
 import {
   ListRow,
   ListRowBody,
   ListRowContent,
   ListRowLeading,
+  ListRowLink,
   ListRowLinkWithAction,
   ListRowTitle,
   ListRowTrailing,
@@ -68,6 +70,17 @@ function BookmarkSpace() {
   );
 }
 
+function LessonDay({ date }: { date: string }) {
+  const format = useFormatter();
+
+  return (
+    <time className="inline-flex items-center gap-1 tabular-nums" dateTime={date}>
+      <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
+      {format.number(Number(date.slice(DAY_START)))}
+    </time>
+  );
+}
+
 /** Its bookmark saves the lesson for later without opening it. */
 export function LessonRow({
   href,
@@ -77,10 +90,9 @@ export function LessonRow({
 }: {
   href: string;
   lesson: CompletedLesson;
-  saves: LessonSaves;
+  saves: LessonSaves | null;
   tones: GroupTones;
 }) {
-  const format = useFormatter();
   const state = { saved: lesson.saved, target: lesson.lessonId };
 
   const body = (
@@ -95,9 +107,7 @@ export function LessonRow({
           <ListRowTitle>{lesson.title}</ListRowTitle>
         </ListRowContent>
         <ListRowTrailing>
-          <time className="tabular-nums" dateTime={lesson.finishedOn}>
-            {format.number(Number(lesson.finishedOn.slice(DAY_START)))}
-          </time>
+          <LessonDay date={lesson.finishedOn} />
         </ListRowTrailing>
       </ListRowBody>
     </>
@@ -107,8 +117,16 @@ export function LessonRow({
     return (
       <div className="flex items-center gap-1">
         <ListRow className="min-w-0 flex-1 gap-3">{body}</ListRow>
-        <BookmarkSpace />
+        {saves && <BookmarkSpace />}
       </div>
+    );
+  }
+
+  if (!saves) {
+    return (
+      <ListRowLink href={href} lessonWritten>
+        {body}
+      </ListRowLink>
     );
   }
 
