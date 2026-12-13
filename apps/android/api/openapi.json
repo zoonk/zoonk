@@ -27651,8 +27651,8 @@
         "type": "object",
         "properties": {
           "day": {
+            "description": "The exam day being moved. Omit or send null only for a paper without a numbered day.",
             "nullable": true,
-            "description": "The exam day of the paper being moved",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -27664,12 +27664,11 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "description": "The device's IANA time zone for the day shown. Moving a paper does not change the saved zone.",
             "type": "string"
           }
         },
         "required": [
-          "day",
           "setId"
         ],
         "additionalProperties": false

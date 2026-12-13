@@ -25,6 +25,7 @@ import { getGoalNext } from "./get-goal-next";
 import { requestSetQuestionsFor } from "./set-questions";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
+import { deferMockBodySchema } from "./stop-action-contract";
 
 function setClock() {
   freezeClock();
@@ -340,7 +341,13 @@ describe("a long task between two sets", () => {
     const { goal } = await examGoalFixture({ plus: true, written: true });
     const goalId = goal.id;
     await ensureOpenSetFor({ goalId, userId: goal.userId });
-    const request = { day: 1, goalId, setId: await readSetId(goalId), timeZone: SET_ZONE };
+    const current = await readNext(goalId);
+    const fields = { goalId, setId: current.set.id, timeZone: SET_ZONE };
+
+    await expect(deferMock(fields)).resolves.toMatchObject({ next: current });
+    await expect(deferMock({ ...fields, day: 2 })).resolves.toMatchObject({ next: current });
+
+    const request = { ...fields, day: 1 };
     const moved = await deferMock(request);
 
     expect(moved).toMatchObject({ next: { set: { kind: "lessons" } }, status: "ready" });
@@ -379,21 +386,47 @@ describe("a long task between two sets", () => {
     await expect(prisma.mockExam.count({ where: { goalId, status: "active" } })).resolves.toBe(0);
   });
 
+  it.each([{}, { day: null }])(
+    "moves a single-day paper with the native request %j",
+    async (fields) => {
+      setClock();
+      const { goal } = await examGoalFixture({ plus: true });
+
+      const body = deferMockBodySchema.parse({
+        ...fields,
+        setId: await readSetId(goal.id),
+        timeZone: SET_ZONE,
+      });
+
+      await expect(deferMock({ ...body, goalId: goal.id })).resolves.toMatchObject({
+        next: { set: { kind: "lessons" } },
+        status: "ready",
+      });
+    },
+  );
+
   it("keeps the last paper in place when moving it would promise a sitting during rest", async () => {
     setClock();
     const { goal } = await examGoalFixture({ plus: true });
 
+    const timeZone = "Pacific/Kiritimati";
+
     await prisma.goal.update({
-      data: { targetDate: new Date("2026-10-04T00:00:00Z") },
+      data: { targetDate: new Date("2026-10-05T00:00:00Z") },
       where: { id: goal.id },
     });
 
-    const current = await readNext(goal.id);
+    const home = await readNext(goal.id);
+
+    expect(home.set.stops).toMatchObject([{ paper: { canDefer: true } }]);
+
+    const shown = await getGoalNext({ goalId: goal.id, timeZone });
+    const current = expectSet(shown.status === "ready" ? shown.next : undefined);
 
     expect(current.set.stops).toMatchObject([{ kind: "mock", paper: { canDefer: false } }]);
 
     await expect(
-      deferMock({ day: null, goalId: goal.id, setId: current.set.id, timeZone: SET_ZONE }),
+      deferMock({ day: null, goalId: goal.id, setId: current.set.id, timeZone }),
     ).resolves.toMatchObject({ next: current });
   });
 

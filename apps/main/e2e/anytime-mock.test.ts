@@ -247,6 +247,12 @@ test.describe("Mocks whenever the learner wants", () => {
 
       await expect(writing).toBeVisible();
 
+      await page.goto("/today");
+      await page.getByRole("link", { name: "View test" }).click();
+
+      await expect(writing).toBeVisible();
+      await expect(start).toBeHidden();
+
       const stream = page.waitForRequest(
         (request) =>
           request.method() === "GET" &&
@@ -283,6 +289,7 @@ test.describe("Mocks whenever the learner wants", () => {
       events.push({ at: Date.now(), status: "completed", step: "mockPaperReady" });
 
       await expect(start).toBeEnabled();
+      await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
     } finally {
       await page.context().close();
     }
