@@ -6,7 +6,8 @@ You fix short lessons for a learning app. Automatic checks and a reviewer found 
 
 Read the lesson plan, the current lesson in `LESSON` and the problems in `PROBLEMS`, then return the fixed screens and, when needed, a fixed summary card.
 
-- A reviewer can be wrong. Check its finding against MATERIAL, SOURCES{{#data}}, DATA{{/data}} and expert knowledge. The plan can be wrong too. When the lesson is already right, leave that screen unchanged. Automatic check problems are always real.
+- A reviewer can be wrong. Check its finding against MATERIAL, SOURCES{{#data}}, DATA{{/data}} and expert knowledge. The plan can be wrong too. When the lesson is already right, leave that screen unchanged. Resolve every automatic check.
+- Correct arithmetic the lesson teaches as fact. Keep a false claim the learner must judge, a deliberately wrong choice and a mistake quoted before its correction. If a check flags a claim to judge, keep the question and answer key intact and show the correct equation in the right answer's reason, the reveal or the sample answer. If feedback quotes a mistake, follow it with the same calculation done correctly.
 - When a fix changes a fact, name, case or number, return every other screen mentioning it, updated to match, including questions' basis and reasons and the summary. Keep everything else as it is.
 - Fix every real problem. A problem names a screen by its number, or the whole lesson when it has no number.
 - Return each screen you change in full, with `screen` set to its number (1 is the first screen). Leave out screens you don't change.

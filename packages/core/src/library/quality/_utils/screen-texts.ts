@@ -2,7 +2,12 @@ import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { type TextLayout } from "@zoonk/utils/text-flaws";
 
-type ScreenText = { layout: TextLayout | null; prose: boolean; text: string };
+export type ScreenText = {
+  layout: TextLayout | null;
+  prose: boolean;
+  role?: "answer" | "distractor" | "feedback" | "question" | "rightOption";
+  text: string;
+};
 
 const PROSE = { layout: "blocks", prose: true } as const;
 const LABEL = { layout: "inline", prose: false } as const;
@@ -16,28 +21,47 @@ function mapOptional(text: string | null, rewrite: (text: string) => string): st
   return text === null ? null : rewrite(text);
 }
 
-type ActivityRewrites = { label: TextRewrite; prose: TextRewrite };
+function textRewrites(map: TextMap) {
+  const as = (kind: TextKind, role?: ScreenText["role"]) => (text: string) =>
+    text ? map({ ...kind, role, text }) : text;
 
-function mapProse(value: JsonObject, keys: readonly string[], rewrite: TextRewrite): JsonObject {
-  return Object.fromEntries(
-    Object.entries(value).map(([key, entry]) => [
-      key,
-      keys.includes(key) && typeof entry === "string" ? rewrite(entry) : entry,
-    ]),
-  );
+  const [prose, label, formula] = [as(PROSE), as(LABEL), as(FORMULA)];
+
+  const ask = as(PROSE, "question");
+  const answer = as(PROSE, "answer");
+  const feedback = as(PROSE, "feedback");
+
+  const optionLabel = (correct: unknown) =>
+    correct === false ? as(LABEL, "distractor") : as(LABEL, "rightOption");
+
+  const reason = (correct: unknown) => (correct === true ? answer : feedback);
+
+  return { answer, ask, feedback, formula, label, optionLabel, prose, reason };
 }
 
-function mapCheckProse(check: JsonObject, { label, prose }: ActivityRewrites): JsonObject {
+type ActivityRewrites = ReturnType<typeof textRewrites>;
+
+function mapProse(value: JsonObject, key: string, rewrite: TextRewrite): JsonObject {
+  const text = value[key];
+  return typeof text === "string" ? { ...value, [key]: rewrite(text) } : value;
+}
+
+function mapCheckProse(check: JsonObject, rewrites: ActivityRewrites): JsonObject {
   const { options } = check;
+  const { ask, optionLabel, prose, reason } = rewrites;
+  const question = mapProse(check, "question", check.kind === "choice" ? ask : prose);
 
   return {
-    ...mapProse(check, ["question", "explanation"], prose),
+    ...mapProse(question, "explanation", prose),
     ...(Array.isArray(options) && {
-      options: options.map((option) =>
-        isJsonObject(option)
-          ? mapProse(mapProse(option, ["text"], label), ["reason"], prose)
-          : option,
-      ),
+      options: options.map((option) => {
+        if (!isJsonObject(option)) {
+          return option;
+        }
+
+        const labeled = mapProse(option, "text", optionLabel(option.isCorrect));
+        return mapProse(labeled, "reason", reason(option.isCorrect));
+      }),
     }),
   };
 }
@@ -70,7 +94,7 @@ function mapActivityProse({
   const { check } = parsed;
 
   const prose = {
-    ...mapProse(parsed, ["prompt"], rewrites.prose),
+    ...mapProse(parsed, "prompt", rewrites.prose),
     ...(isJsonObject(check) && { check: mapCheckProse(check, rewrites) }),
   };
 
@@ -79,13 +103,18 @@ function mapActivityProse({
 }
 
 export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScreen {
-  const as = (kind: TextKind) => (text: string) => (text ? map({ ...kind, text }) : text);
-  const [prose, label, formula] = [as(PROSE), as(LABEL), as(FORMULA)];
+  const rewrites = textRewrites(map);
+  const { answer, ask, feedback, formula, label, optionLabel, prose, reason } = rewrites;
 
   switch (screen.kind) {
     case "hookGuess": {
-      const [question, reveal] = [prose(screen.question), prose(screen.reveal)];
-      const options = screen.options.map((option) => ({ ...option, text: label(option.text) }));
+      const [question, reveal] = [ask(screen.question), answer(screen.reveal)];
+
+      const options = screen.options.map((option) => ({
+        ...option,
+        text: optionLabel(option.isCorrect)(option.text),
+      }));
+
       return { ...screen, options, question, reveal };
     }
     case "hookText":
@@ -108,13 +137,13 @@ export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScre
       return { ...screen, problem, result, steps, title };
     }
     case "check": {
-      const [context, question] = [mapOptional(screen.context, prose), prose(screen.question)];
-      const reasons = screen.options.map((option) => prose(option.reason));
+      const [context, question] = [mapOptional(screen.context, prose), ask(screen.question)];
+      const reasons = screen.options.map((option) => reason(option.isCorrect)(option.reason));
 
       const options = screen.options.map((option, index) => ({
         ...option,
         reason: reasons[index] ?? option.reason,
-        text: label(option.text),
+        text: optionLabel(option.isCorrect)(option.text),
       }));
 
       return { ...screen, context, options, question };
@@ -125,7 +154,7 @@ export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScre
 
       const commonMistakes = screen.math.commonMistakes.map((mistake) => ({
         ...mistake,
-        reason: prose(mistake.reason),
+        reason: feedback(mistake.reason),
       }));
 
       return {
@@ -137,11 +166,11 @@ export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScre
       };
     }
     case "typedAnswer": {
-      const [context, question] = [mapOptional(screen.context, prose), prose(screen.question)];
-      return { ...screen, context, question, sampleAnswer: prose(screen.sampleAnswer) };
+      const [context, question] = [mapOptional(screen.context, prose), ask(screen.question)];
+      return { ...screen, context, question, sampleAnswer: answer(screen.sampleAnswer) };
     }
     case "activity":
-      return { ...screen, content: mapActivityProse({ content: screen.content, label, prose }) };
+      return { ...screen, content: mapActivityProse({ content: screen.content, ...rewrites }) };
     default:
       throw new Error("Unknown written screen kind.");
   }

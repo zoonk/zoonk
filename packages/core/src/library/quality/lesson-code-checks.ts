@@ -106,8 +106,12 @@ function getTextProblems({
 }: Pick<ScreenCheckInput, "language" | "level"> & { screen: WrittenScreen }): Problem[] {
   const texts = getScreenTexts(screen);
 
+  const answers = texts
+    .filter(({ role }) => role === "answer" || role === "rightOption")
+    .map(({ text }) => removeCodeFences(text));
+
   const textProblems = texts.flatMap((screenText) => {
-    const { prose, text } = screenText;
+    const { prose, role, text } = screenText;
     const words = removeCodeFences(text);
     const phrases = findLessonPhrases({ language, text: words });
     const positions = hasShuffledOptions(screen) ? findOptionPositionReferences(words) : [];
@@ -132,9 +136,12 @@ function getTextProblems({
           problem: `This sentence is too long for a ${level} learner; split it: "${sentence}"`,
         }),
       ),
-      ...findArithmeticErrors({ language, text: words }).map((error) => ({
+      ...findArithmeticErrors({ answers, language, role, text: words }).map((error) => ({
         code: "arithmetic" as const,
-        problem: `Wrong arithmetic: ${error}`,
+        problem:
+          role === "question"
+            ? `In the question, ${error} If the learner must judge this claim, keep it and show the correct equation in the reason for the right choice, reveal or sample answer. Otherwise fix the calculation.`
+            : `Wrong arithmetic: ${error}`,
       })),
     ];
   });
