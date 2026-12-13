@@ -45,12 +45,14 @@ function useStartLabel({ failed, started }: { failed: boolean; started: boolean 
 
 function StartButton({
   busy,
+  disabled,
   failed,
   focus,
   onStart,
   started,
 }: {
   busy: boolean;
+  disabled: boolean;
   failed: boolean;
   focus: boolean;
   onStart: () => void;
@@ -60,7 +62,14 @@ function StartButton({
   const ref = useFocusWhenWritten(focus);
 
   return (
-    <QuestionMainAction action="start" busy={busy} enter="host" onPress={onStart} ref={ref}>
+    <QuestionMainAction
+      action="start"
+      busy={busy}
+      disabled={disabled}
+      enter="host"
+      onPress={onStart}
+      ref={ref}
+    >
       {label}
     </QuestionMainAction>
   );
@@ -87,7 +96,7 @@ export function useNextStopStart({
   });
 
   const wait = useSlowWait(start.isPending);
-  return { busy: moving || start.isPending, failed: start.failed, run: start.run, wait };
+  return { busy: start.isPending, failed: start.failed, moving, run: start.run, wait };
 }
 
 function BarNote({
@@ -135,6 +144,7 @@ function MainPlace({
     return (
       <StartButton
         busy={start.busy}
+        disabled={start.moving}
         failed={state === "failed"}
         focus={focus}
         onStart={start.run}
@@ -144,7 +154,7 @@ function MainPlace({
   }
 
   return alternative ? (
-    <EnterButton busy={start.busy} enter="host" onClick={start.run}>
+    <EnterButton disabled={start.moving} busy={start.busy} enter="host" onClick={start.run}>
       {alternative.action}
     </EnterButton>
   ) : (

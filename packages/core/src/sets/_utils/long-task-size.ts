@@ -76,29 +76,31 @@ export async function loadMockPaper({
     unpicked: [],
   });
 
-  const { shape } = readMockSupplyRequest(goal.requestedMock);
+  const { shape, papers } = readMockSupplyRequest(goal.requestedMock);
+  const key = mockPaperKey(paper);
   const written = isWrittenDay(paper);
 
-  const tasks = written
-    ? getDayWrittenParts({ day: paper.day, structure })
-        .filter((part) =>
-          paper.sections?.some(
-            (section) =>
-              section.kind === "written" &&
-              section.name === part.name &&
-              section.questions !== null,
-          ),
-        )
-        .flatMap((part) => part.tasks)
-        .map(({ count, description }) => (count > 1 ? `${count} × ${description}` : description))
-    : [];
+  const tasks =
+    paper.written.length > 0
+      ? getDayWrittenParts({ day: paper.day, structure })
+          .filter((part) =>
+            paper.sections?.some(
+              (section) =>
+                section.kind === "written" &&
+                section.name === part.name &&
+                section.questions !== null,
+            ),
+          )
+          .flatMap((part) => part.tasks)
+          .map(({ count, description }) => (count > 1 ? `${count} × ${description}` : description))
+      : [];
 
   return {
     identity: { day: paper.day, fullLength: true as const },
     minutes: paper.minutes,
     number: finished + 1,
     questions: paper.questions,
-    requested: shape !== null && mockPaperKey(shape) === mockPaperKey(paper),
+    requested: shape !== null && mockPaperKey(shape) === key && papers.includes(key),
     summary: tasks.join(FACT_SEPARATOR) || null,
     title: written ? paper.written.join(FACT_SEPARATOR) : null,
   };

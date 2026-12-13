@@ -150,7 +150,7 @@ internal fun UpNextScreen(
         val ready = lesson == StopLesson.Ready && !waiting && refusal == null && limit == null
         val waitKind = wait?.kind?.takeIf { stopRun != null } ?: known?.kind ?: GenerationKind.Lesson
         val lessonRun by viewModel.run.collectAsStateWithLifecycle()
-        val busy = viewModel.starting != null || skips.busy
+        val busy = viewModel.starting != null || viewModel.moving || skips.busy
         val hold = rememberReadyHold(ready)
         val warmUpId = known?.takeIf { refusal == null && !hold.over }?.warmUpId
         val quiz = rememberWaitQuiz(warmUpId, warmUps)
@@ -287,13 +287,27 @@ internal fun UpNextScreen(
                         stop,
                         line = if (newToReviews) stringResource(R.string.session_review_intro_early) else null,
                     )
+                    if (wait == StopWait.Mock && waiting) {
+                        Column(Modifier.padding(top = 12.dp)) {
+                            MockWritingProgress(null, stopRun ?: GenerationRun())
+                        }
+                    }
                     stop.paper?.takeIf { it.canDefer }?.let { paper ->
                         OutlinedButton(
                             onClick = { viewModel.deferMock(shown.next.ref(goalId, stop), paper.day) },
                             enabled = !busy,
+                            busy = viewModel.moving,
                             modifier = Modifier.padding(top = 16.dp),
                         ) {
                             Text(stringResource(R.string.session_defer_mock))
+                        }
+                        if (viewModel.moveFailed) {
+                            Text(
+                                stringResource(R.string.today_save_failed),
+                                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                         }
                     }
                     if (ready && stop.kind == StopKind.Review) ReviewIntro(Modifier.padding(top = 24.dp))
@@ -314,11 +328,7 @@ internal fun UpNextScreen(
                             )
                         }
 
-                        stopRun != null && wait == StopWait.Mock -> {
-                            Column(
-                                Modifier.padding(top = 24.dp),
-                            ) { MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun) }
-                        }
+                        wait == StopWait.Mock -> {}
 
                         stopRun != null -> {
                             Column(Modifier.padding(top = 24.dp)) { LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null) }

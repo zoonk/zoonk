@@ -93,7 +93,7 @@ fun StopRow(
     val writing = stop.writing && !stop.isOver
     val style = if (tile) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall
     val facts = stopFacts(stop)
-    val line = if (stop.kind.isLong) stop.summary else stopLine(stop)
+    val line = if (stop.kind.isLong) null else stopLine(stop)
     val hasFooter = tile && (facts.isNotEmpty() || line != null || footer != null)
 
     DayQueueRow(
@@ -198,6 +198,7 @@ private fun stopFacts(stop: SetStop): List<String> {
     if (!stop.kind.isLong) return emptyList()
     return listOfNotNull(
         stop.questions?.let { pluralStringResource(R.plurals.session_block_questions, it, it) },
+        stop.summary,
         if (stop.fullPaper) stringResource(R.string.session_stop_real_paper) else null,
     )
 }

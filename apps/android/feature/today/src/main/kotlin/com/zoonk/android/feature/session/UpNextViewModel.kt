@@ -119,12 +119,18 @@ class UpNextViewModel(
     var followedStop by mutableStateOf(false)
         private set
 
+    private val moveFailure = visit.outcome<Unit>()
+    val moveFailed get() = moveFailure.value != null
+    var moving by mutableStateOf(false)
+        private set
+
     fun deferMock(
         stop: StopRef,
         day: Long?,
     ) {
-        if (starting != null) return
-        starting = stop.key
+        if (moving || starting != null) return
+        moving = true
+        moveFailure.clear()
         failure.clear()
         val started = visit.number
         viewModelScope.launch {
@@ -134,12 +140,12 @@ class UpNextViewModel(
                 }
 
                 is MutationResult.Failed -> {
-                    failure.send(started, Unit)
+                    moveFailure.send(started, Unit)
                 }
 
                 MutationResult.Obsolete -> {}
             }
-            starting = null
+            moving = false
         }
     }
 
@@ -147,7 +153,8 @@ class UpNextViewModel(
         stop: StopRef,
         afterWriting: Boolean = false,
     ) {
-        if (starting != null) return
+        if (moving || starting != null) return
+        moveFailure.clear()
         starting = stop.key
         failure.clear()
         val started = visit.number

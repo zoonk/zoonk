@@ -236,9 +236,7 @@ export function NextStopScreen({
                     {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
                   />
                 )}
-                {stop.defer && (
-                  <MoveButton move={move} disabled={starting.busy && !move.isPending} />
-                )}
+                {stop.defer && <MoveButton move={move} disabled={starting.busy} />}
               </StopWords>
             )}
           </Stage>

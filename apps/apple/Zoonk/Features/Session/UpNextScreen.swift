@@ -17,6 +17,7 @@ struct UpNextScreen: View {
 
   @State private var came: (from: NextSet, next: NextSet)?
   @State private var starting = VisitRequest<Bool>()
+  @State private var moving = VisitRequest<Bool>()
   /// Taps that left a stop waiting here, so a retry the same run answers follows it again.
   @State private var waits = 0
   @State private var lessonRead: LessonRead?
@@ -48,7 +49,10 @@ struct UpNextScreen: View {
     }
     // Its free lessons left say whether the next one is held, as the task before it just changed.
     .loads(today.today, refreshable: false)
-    .onDisappear { starting.leave() }
+    .onDisappear {
+      starting.leave()
+      moving.leave()
+    }
   }
 
   private func content(_ stop: GoalStop) -> some View {
@@ -75,7 +79,7 @@ struct UpNextScreen: View {
     }
     .announcesStatus(refusedLine(readiness))
     .studySkipOptions(
-      stop.canSkip && !starting.isRunning
+      stop.canSkip && !starting.isRunning && !moving.isRunning
         ? .next(StopRequest(stop, in: next, goalID: goalID), stop, skipped: skipped) : nil,
       showsOptions: false,
       label: Text("More options for \(stop.displayTitle)", tableName: "Today")
@@ -104,7 +108,7 @@ struct UpNextScreen: View {
       dots: story?.dots, set: next,
       kind: lessonKind, deckID: deckID, goalID: goalID, held: held,
       isWritten: lessonRead?.status == .ready,
-      isWaiting: readiness == .writing || held != nil, note: note(stop, readiness: readiness)
+      isWaiting: readiness == .writing || held != nil, note: startFailure
     ) { _ in
       Section {
         UpNextLine(
@@ -117,7 +121,7 @@ struct UpNextScreen: View {
     } upNext: {
       words(stop, readiness: readiness)
     } actions: {
-      actions(stop, readiness: readiness, isHeld: held != nil)
+      actions(stop, readiness: readiness, isHeld: held != nil).disabled(moving.isRunning)
     }
   }
 
@@ -174,7 +178,7 @@ struct UpNextScreen: View {
         }
 
         if let paper = stop.paper, paper.canDefer {
-          Button {
+          BusyButton(isBusy: moving.isRunning) {
             move(stop, day: paper.day)
           } label: {
             Text(
@@ -183,6 +187,12 @@ struct UpNextScreen: View {
           }
           .buttonStyle(.outline)
           .disabled(starting.isRunning)
+          if moving.outcome == true {
+            FailureLine(
+              message: LocalizedStringResource(
+                "That didn't save. Try again.", table: "Today",
+                comment: "A change couldn't be saved"))
+          }
         }
 
         if stop.kind == .review {
@@ -238,9 +248,11 @@ struct UpNextScreen: View {
       return stop.kind == .lesson ? AnyView(Text(Self.lessonReady)) : nil
     }
 
-    guard readiness == .writing, stop.kind != .mock else {
+    guard readiness == .writing else {
       return nil
     }
+
+    if stop.kind == .mock { return AnyView(mockSteps(stop)) }
 
     return AnyView(
       Label {
@@ -318,7 +330,7 @@ struct UpNextScreen: View {
     }
   }
 
-  private func note(_ stop: GoalStop, readiness: StopReadiness) -> BarNote? {
+  private var startFailure: BarNote? {
     if starting.outcome == true {
       return BarNote(
         LocalizedStringResource(
@@ -326,23 +338,21 @@ struct UpNextScreen: View {
           comment: "Opening the next step failed"))
     }
 
-    guard stop.kind == .mock, readiness == .writing else {
-      return nil
-    }
+    return nil
+  }
 
-    return BarNote {
-      MockPreparingNote(
-        title: MockPreparing.title, goalID: goalID, surface: "nextStop",
-        read: { [exam, goalID] in
-          let writing = await exam.mockWriting(goalId: goalID)
-          if writing?.status == MockWriting.Status.none { ended = stop.key }
-          return writing
-        },
-        written: {
-          ended = stop.key
-          return true
-        })
-    }
+  private func mockSteps(_ stop: GoalStop) -> some View {
+    MockPreparingNote(
+      title: MockPreparing.title, goalID: goalID, surface: "nextStop",
+      read: { [exam, goalID] in
+        let writing = await exam.mockWriting(goalId: goalID)
+        if writing?.status == MockWriting.Status.none { ended = stop.key }
+        return writing
+      },
+      written: {
+        ended = stop.key
+        return true
+      }, inline: true)
   }
 
   private func readiness(_ stop: GoalStop) -> StopReadiness {
@@ -395,9 +405,10 @@ struct UpNextScreen: View {
   }
 
   private func move(_ stop: GoalStop, day: Int?) {
-    guard !starting.isRunning else { return }
+    guard !starting.isRunning, !moving.isRunning else { return }
+    starting.outcome = nil
     let request = StopRequest(stop, in: next, goalID: goalID)
-    starting.run {
+    moving.run {
       switch await today.deferMock(request, day: day) {
       case .done(let next):
         guard !Task.isCancelled else { return nil }
@@ -410,7 +421,8 @@ struct UpNextScreen: View {
   }
 
   private func start(_ stop: GoalStop) {
-    guard !starting.isRunning else { return }
+    guard !starting.isRunning, !moving.isRunning else { return }
+    moving.outcome = nil
 
     if stop.kind == .review {
       ReviewIntro.noteStart(goalID: goalID)

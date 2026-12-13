@@ -2,7 +2,6 @@ import { type Request, type Route } from "@playwright/test";
 import { playMock, readRunningMock } from "./exam-fixtures";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
-import { findTodayStart } from "./study-set";
 
 const NOT_THROUGH = "That didn't go through. Your answers are saved. Try again in a moment.";
 
@@ -50,9 +49,17 @@ test.describe("Exam goal", () => {
 
     await asPersona(browser, { persona: "exam", state: "mock-ready" }, async ({ page, user }) => {
       await page.goto("/today");
-      await findTodayStart(page).click();
+      await page.getByRole("link", { name: "View test" }).click();
 
-      await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
+      const start = page.getByRole("button", { exact: true, name: "Start" });
+      const timer = page.getByRole("timer", { name: "Time left" });
+
+      await expect(start).toBeEnabled();
+      await expect(timer).toBeHidden();
+
+      await start.click();
+
+      await expect(timer).toBeVisible();
 
       const mock = await readRunningMock({ goalId: user.goalId, userId: user.id });
 

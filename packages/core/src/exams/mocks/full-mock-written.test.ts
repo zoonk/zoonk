@@ -30,6 +30,7 @@ import { WRITING_MAX_CHARACTERS_PER_LINE } from "../essays/writing-lines";
 import { loadWrittenProjection } from "../estimates/written-projection";
 import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
+import { readMockSupplyRequest } from "./_utils/mock-supply-request";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { gradeMockEssays } from "./grade-mock-essays";
@@ -1103,7 +1104,13 @@ describe("written mock sittings", () => {
     const { set } = expectSet(read.status === "ready" ? read.next : undefined);
 
     expect(set.stops).toMatchObject([
-      { kind: "mock", minutes: 510, questions: 170, summary: null, title: null },
+      {
+        kind: "mock",
+        minutes: 510,
+        questions: 170,
+        summary: "Short question · Long question",
+        title: null,
+      },
     ]);
   });
 
@@ -1134,6 +1141,17 @@ describe("written mock sittings", () => {
 
     await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
     await expect(prisma.writingAdmission.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    await prisma.goal.update({
+      data: { requestedMock: { ...readMockSupplyRequest(saved.requestedMock), papers: [] } },
+      where: { id: goal.id },
+    });
+
+    await expect(getGoalNext({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      next: { set: { stops: [{ paper: { requested: false }, status: "todo" }] } },
+    });
   });
 
   it("admits a mock stop's essays after the day's extra writing is used", async () => {

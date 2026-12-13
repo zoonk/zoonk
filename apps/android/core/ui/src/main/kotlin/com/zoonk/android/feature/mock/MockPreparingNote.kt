@@ -1,9 +1,14 @@
 package com.zoonk.android.feature.mock
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,10 +18,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -77,7 +85,7 @@ fun MockPreparingNote(
 
 @Composable
 fun MockWritingProgress(
-    title: String,
+    title: String?,
     run: GenerationRun,
 ) {
     val kind = GenerationKind.MockPaper
@@ -88,6 +96,31 @@ fun MockWritingProgress(
     val minutes = ceil(seconds / SECONDS_PER_MINUTE).toLong().coerceAtLeast(1)
     val left = stringResource(R.string.mock_writing_time_left, formatDuration(minutes * SECONDS_PER_MINUTE, currentLocale()))
     val line = if (run.status == GenerationRun.Status.Ready) stringResource(R.string.mock_writing_done) else listOf(step, left).factsLine()
+
+    if (title == null) {
+        Row(
+            Modifier.clearAndSetSemantics {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = line
+            },
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                progress.phases.forEach { phase ->
+                    val color =
+                        when (phase.status) {
+                            PhaseStatus.Pending -> MaterialTheme.colorScheme.surfaceContainerHighest
+                            PhaseStatus.Failed -> MaterialTheme.colorScheme.error
+                            PhaseStatus.Active, PhaseStatus.Completed -> MaterialTheme.colorScheme.tertiary
+                        }
+                    Box(Modifier.size(if (phase.status == PhaseStatus.Active) 10.dp else 8.dp).background(color, CircleShape))
+                }
+            }
+            Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
+        return
+    }
 
     // On a wide bar the bar keeps a short note's width (main's `max-w-sm`) instead of crossing the page.
     val align = barNoteTextAlign()

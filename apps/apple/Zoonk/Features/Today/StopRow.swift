@@ -21,7 +21,7 @@ extension GoalStop {
   }
 
   /// How many questions it asks: a long task's chip, a Review's line.
-  fileprivate var questionCount: String? {
+  var questionCount: String? {
     questions.map {
       String(
         localized: "\($0) questions", table: "Session", locale: .appLanguage,
@@ -31,7 +31,7 @@ extension GoalStop {
 
   /// The tile's one muted line: what a lesson teaches, or how many questions a Review asks.
   fileprivate var tileLine: String? {
-    summary ?? (kind == .review ? questionCount : nil)
+    isLongTask ? nil : summary ?? (kind == .review ? questionCount : nil)
   }
 
   fileprivate var facts: [String] {
@@ -39,6 +39,7 @@ extension GoalStop {
 
     return [
       questionCount,
+      summary,
       fullPaper
         ? String(
           localized: "The real paper", table: "Session",

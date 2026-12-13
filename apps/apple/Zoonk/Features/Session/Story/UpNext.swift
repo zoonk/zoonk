@@ -46,13 +46,19 @@ struct UpNextWords: View {
           chip: stop.kind.name == stop.displayTitle ? nil : Text(verbatim: stop.kind.name),
           value: stop.minutes.map { Text(studyDuration(minutes: $0)) },
           title: stop.displayTitle,
-          line: line ?? (isReady || stop.kind == .mock ? stop.summary : nil))
+          line: line ?? detail)
 
-        if isReady {
-          StopFacts(stop: stop)
-        }
+        if isReady, stop.kind != .mock { StopFacts(stop: stop) }
       }
     }
+  }
+
+  private var detail: String? {
+    if stop.kind == .mock {
+      let parts = [stop.questionCount, stop.summary].compactMap { $0 }
+      return parts.isEmpty ? nil : parts.joinedFacts()
+    }
+    return isReady ? stop.summary : nil
   }
 }
 
