@@ -327,17 +327,8 @@ private struct PlusStoreControls: SubscriptionStoreControlStyle {
       }
     } confirmation: { option in
       VStack(spacing: 8) {
-        FactSegments(facts: [
-          price(of: option),
-          FactSegments.Fact(
-            text: String(
-              localized: "Cancel anytime.", table: "Subscriptions",
-              comment:
-                "Reassurance next to the subscribe button: the learner can cancel whenever they want."
-            ), color: .mutedForeground),
-        ])
-        .typeStyle(.note)
-        .multilineTextAlignment(.center)
+        FactSegments(facts: [price(of: option)])
+          .typeStyle(.body.weight(.medium))
 
         Button(action: option.subscribe) {
           Text("Subscribe", tableName: "Subscriptions")
