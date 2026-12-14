@@ -16,6 +16,6 @@ export async function GET(
   _request: Request,
   { params }: RouteContext<"/[lang]/b/[brandSlug]/c/[courseSlug]/share-card">,
 ) {
-  const { brandSlug, courseSlug } = await params;
-  return createCourseOpenGraphImage({ brandSlug, courseSlug });
+  const { brandSlug, courseSlug, lang } = await params;
+  return createCourseOpenGraphImage({ brandSlug, courseSlug, lang });
 }
