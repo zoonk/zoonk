@@ -2,10 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_reasoning_argument_ready": "d5776d348badba41cf229379a6d2d033cd01ed9a17c5c993a9a162a6934ad85d",
-  "activities_reasoning_badge_build_argument": "dff31541d9af56e1585aaf0a477ef3575b2b0b25f233e6666616602544e67a5e",
-  "activities_reasoning_badge_compare_sources": "c055210305b2ca6d14369e90ca0b6ac5c02b3647fd60d0a614c3682e3a421677",
-  "activities_reasoning_badge_explore_map": "2988859551e3f5cade8281f560e71cbe8709c7d737a135e46ca23a5ad916efde",
-  "activities_reasoning_badge_fill_square": "610bb633940622b74431a2915adc0c4d99e3b77dfe1606562cf57bd8684433cf",
   "activities_reasoning_claim": "ed6d526eb3e833a0856480b58d5278b7e2b0e95b9de7c53488ace2ddfa3eec26",
   "activities_reasoning_evidence": "8ae7c54e66d415f45640ef459de46dbce2308a50f0a73e3fe41151fe17b165fd",
   "activities_reasoning_evidence_chosen": "5ef2a399cff54a57b03470545c60dc9b96e464a921f07e37d5f0bbd0490345ff",
@@ -88,7 +84,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A grid like a Punnett square, where the learner fills each square. -->
-    <string name="activities_reasoning_badge_fill_square">칸 채우기</string>
     <string name="activities_reasoning_grid_punnett">%1$s의 퍼넷 사각형: 왼쪽에는 %2$s (%3$s) 항목이 세로로, 위쪽에는 %4$s (%5$s) 항목이 가로로 놓여 있어요.</string>
     <string name="activities_reasoning_grid_sums">%1$s: 왼쪽에는 %2$s (%3$s) 항목이 세로로, 위쪽에는 %4$s (%5$s) 항목이 가로로 놓여 있고, 각 칸에는 두 값의 합이 들어가요.</string>
     <string name="activities_reasoning_grid_products">%1$s: 왼쪽에는 %2$s (%3$s) 항목이 세로로, 위쪽에는 %4$s (%5$s) 항목이 가로로 놓여 있고, 각 칸에는 두 값의 곱이 들어가요.</string>
@@ -115,7 +110,6 @@
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
     <string name="activities_reasoning_grid_what_goes">%1$d번 칸에는 어떤 값이 들어가나요?</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
-    <string name="activities_reasoning_badge_compare_sources">자료 비교하기</string>
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">표시하기: %1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
@@ -133,7 +127,6 @@
     <!-- Legend entry: a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">잘못 표시한 부분</string>
     <!-- A map the learner explores by tapping its numbered places. -->
-    <string name="activities_reasoning_badge_explore_map">지도 살펴보기</string>
     <!-- A map has at least two places. The second number is the total, never one. -->
     <string name="activities_reasoning_map_clues" tools:ignore="PluralsCandidate">%2$d개 단서 중 %1$d개 찾음</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
@@ -198,7 +191,6 @@
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_united_kingdom">영국</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
-    <string name="activities_reasoning_badge_build_argument">주장 뒷받침하기</string>
     <string name="activities_reasoning_claim">주장</string>
     <string name="activities_reasoning_evidence">근거</string>
     <string name="activities_reasoning_reasoning">논리적 설명</string>

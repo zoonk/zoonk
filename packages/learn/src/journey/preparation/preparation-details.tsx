@@ -33,7 +33,7 @@ function EstimateWaits({ preparation }: { preparation: Preparation }) {
       data-slot="estimate-waits"
     >
       <KindDot className="-translate-y-px" kind="mock" />
-      {t("Take a full or half mock exam to see your estimated score.")}
+      {t("Answer more mock exam questions across subjects to get an estimated score.")}
     </p>
   );
 }
@@ -66,8 +66,9 @@ function EstimatedScore({ preparation }: { preparation: Preparation }) {
     return (
       <WrittenProjectionScore
         goalId={preparation.goalId}
+        mocks={score?.mocks}
         projection={preparation.writtenProjection}
-        source={score ? source : null}
+        source={score && preparation.writtenProjection.objectiveSource === "recent" ? source : null}
       />
     );
   }
@@ -80,7 +81,7 @@ function EstimatedScore({ preparation }: { preparation: Preparation }) {
     <div className="flex flex-col" data-slot="estimated-score">
       <p className="flex min-w-0 flex-col gap-1">
         <span className="text-label">{t("Estimated score")}</span>
-        <span className="text-readout text-2xl leading-tight">{scoreRange(score)}</span>
+        <span className="text-readout text-3xl leading-tight">{scoreRange(score)}</span>
         <span className="text-muted-foreground text-xs">{source}</span>
       </p>
     </div>
@@ -106,10 +107,29 @@ function useMeasureNote({ forExam, preparation }: { forExam: boolean; preparatio
       );
 }
 
-function Readout({ share, value }: { share: number; value: React.ReactNode }) {
+function Readout({
+  forExam,
+  scoreFirst,
+  share,
+  value,
+}: {
+  forExam: boolean;
+  scoreFirst: boolean;
+  share: number;
+  value: React.ReactNode;
+}) {
+  const t = useExtracted();
+
   return (
     <div className="flex flex-col gap-2" data-slot="preparation-readout">
-      <span className="text-readout text-[2.5rem] leading-none">
+      {forExam && <span className="text-label">{t("Study progress")}</span>}
+      <span
+        className={
+          scoreFirst
+            ? "text-readout text-xl leading-tight"
+            : "text-readout text-[2.5rem] leading-none"
+        }
+      >
         {typeof value === "string" ? <BigQuantity>{value}</BigQuantity> : value}
       </span>
       <Meter>
@@ -243,11 +263,21 @@ export function PreparationDetails({
 }) {
   const t = useExtracted();
   const note = useMeasureNote({ forExam, preparation });
+  const projection = preparation.writtenProjection;
+
+  const leadWithScore =
+    forExam &&
+    (preparation.estimatedScore ||
+      projection?.objective ||
+      projection?.parts.some((part) => part.range));
+
+  const estimate = <EstimatedScore preparation={preparation} />;
 
   return (
     <div className="flex flex-col gap-6">
-      <Readout share={share} value={value} />
-      <EstimatedScore preparation={preparation} />
+      {leadWithScore && estimate}
+      <Readout forExam={forExam} scoreFirst={Boolean(leadWithScore)} share={share} value={value} />
+      {!leadWithScore && estimate}
       <PreparationParts
         forExam={forExam}
         lessons={lessons}

@@ -10,6 +10,7 @@ import { QuestionTitle } from "../_components/question-title";
 import { TaskHeaderSegments, TaskHeaderTitle } from "../_components/task-header";
 import { TaskActionBar } from "../_components/task-layout";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
+import { focusQuestion } from "../questions/focus-question";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { ItemSupport } from "../questions/item-text";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
@@ -89,7 +90,7 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
   const verdict = feedback?.itemId === question.itemId ? { isCorrect: feedback.isCorrect } : null;
 
   return (
-    <div className="flex flex-col gap-4" data-slot="checkpoint-question">
+    <div className="flex flex-col gap-4" data-slot="checkpoint-question" ref={focusQuestion}>
       <ItemSupport context={question.context} image={question.image} visual={question.visual} />
       <QuestionTitle text={question.question} />
 

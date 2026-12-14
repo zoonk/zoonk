@@ -2,10 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_reasoning_argument_ready": "faab57eb1901f85b81e43712b6f9a78461f67dd4b8f333ceb3dd2b35368a5af2",
-  "activities_reasoning_badge_build_argument": "415fa10097665d96c04bc48ee8dddfccf877f6e5c3643187a19ec35b576fe7f9",
-  "activities_reasoning_badge_compare_sources": "bc4da6a82ce9bae80e90272b1eeafbbaa688591eb1e33063bac691229f4f1e6d",
-  "activities_reasoning_badge_explore_map": "adde62dfe8d5b584d2d3967405624256f26f82bb704fef9d18e1b94465e45079",
-  "activities_reasoning_badge_fill_square": "3b2dc87fb8ed05448a6a502258f77c35e938b07cee5916a2f9c5988a8c957a2f",
   "activities_reasoning_claim": "392d6c9212b31a20112e243332490e1eec0fe95828f14a14c4ac3c708c00f0c4",
   "activities_reasoning_evidence": "c2ccd2822d1960931aa99ded4d9b76435e695c6064d12091873203fbce7ab410",
   "activities_reasoning_evidence_chosen": "4f49cd67140b1295a994dd4fa3b44ddb3afa0c75cbb5f9759097d71502853c20",
@@ -88,7 +84,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A grid like a Punnett square, where the learner fills each square. -->
-    <string name="activities_reasoning_badge_fill_square">Completa el cuadro</string>
     <string name="activities_reasoning_grid_punnett">Un cuadro de Punnett para %1$s: %2$s (%3$s) a un lado, %4$s (%5$s) arriba.</string>
     <string name="activities_reasoning_grid_sums">%1$s: %2$s (%3$s) a un lado, %4$s (%5$s) arriba; cada casilla muestra su suma.</string>
     <string name="activities_reasoning_grid_products">%1$s: %2$s (%3$s) a un lado, %4$s (%5$s) arriba; cada casilla muestra su producto.</string>
@@ -119,7 +114,6 @@
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
     <string name="activities_reasoning_grid_what_goes">¿Qué va en la casilla %1$d?</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
-    <string name="activities_reasoning_badge_compare_sources">Compara las fuentes</string>
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">Marcar: %1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
@@ -137,7 +131,6 @@
     <!-- Legend entry: a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">Marca incorrecta</string>
     <!-- A map the learner explores by tapping its numbered places. -->
-    <string name="activities_reasoning_badge_explore_map">Explora el mapa</string>
     <!-- A map has at least two places. The second number is the total, never one. -->
     <string name="activities_reasoning_map_clues" tools:ignore="PluralsCandidate">Pistas encontradas: %1$d de %2$d</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
@@ -204,7 +197,6 @@
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_united_kingdom">Reino Unido</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
-    <string name="activities_reasoning_badge_build_argument">Construye un argumento</string>
     <string name="activities_reasoning_claim">Afirmación</string>
     <string name="activities_reasoning_evidence">Evidencia</string>
     <string name="activities_reasoning_reasoning">Razonamiento</string>

@@ -27,6 +27,7 @@ const NOTIFICATION = {
   purchased: 4,
   recovered: 1,
   renewed: 2,
+  restarted: 7,
 } as const;
 
 // Pub/Sub signs pushes with Google's keys; these stand in for them and for the service account's.
@@ -589,7 +590,7 @@ describe("Google Play subscriptions", () => {
       expect(google.acknowledgements).toHaveLength(1);
     });
 
-    it("keeps access until the period ends after the learner cancels", async () => {
+    it("keeps access until the period ends after the learner cancels, and renews again once they keep Plus", async () => {
       const user = await userFixture();
       const purchaseToken = makePurchaseToken();
       const expiryTime = new Date(Date.now() + 10 * MS_PER_DAY);
@@ -619,6 +620,17 @@ describe("Google Play subscriptions", () => {
       });
 
       await expect(hasPlus(user.id)).resolves.toBe(true);
+
+      setPurchase(purchaseToken, { accountId: user.id, acknowledged: true, expiryTime });
+      await pushSubscriptionChange(purchaseToken, NOTIFICATION.restarted);
+
+      await expect(findGoogleSubscription(purchaseToken)).resolves.toMatchObject({
+        cancelAt: null,
+        cancelAtPeriodEnd: false,
+        canceledAt: null,
+        periodEnd: expiryTime,
+        status: "active",
+      });
     });
 
     it("ends access when the subscription expires", async () => {

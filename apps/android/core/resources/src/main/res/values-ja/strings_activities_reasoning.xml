@@ -2,10 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_reasoning_argument_ready": "ba1705556f7b2cb07931573a9826c7a86b967ab228736fc1c42e33b0eb282a98",
-  "activities_reasoning_badge_build_argument": "ce42b15f9a27e318daf8d0418de19c4fd5ecc6a4fb9d01bcdd4970e08c7ded62",
-  "activities_reasoning_badge_compare_sources": "bfb3aeef35c0872b8d85c3dca98c22d7927c7b3d5aeddd7cf857b83b1603c2e2",
-  "activities_reasoning_badge_explore_map": "3b9c56a7c2e4a1f6f559030a02974ef03f125726715fe0419efed5bf9e4581d0",
-  "activities_reasoning_badge_fill_square": "0ba658f20462995148bba6ba6bedf5257c171c0c08347afb4f7ea8c6075bb8d1",
   "activities_reasoning_claim": "b3f165c666542c76f2659de813d44a96937df64a182005bcea9bcae48213b59e",
   "activities_reasoning_evidence": "4901f0135f22cb54af520b63b8e657192934c28897ec47dbd9760e236497de4e",
   "activities_reasoning_evidence_chosen": "295b370733eecf16ef07c3c0b93b6c3983d9f188d5e2694af765709a7c767871",
@@ -88,7 +84,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A grid like a Punnett square, where the learner fills each square. -->
-    <string name="activities_reasoning_badge_fill_square">マスを埋める</string>
     <string name="activities_reasoning_grid_punnett">%1$sのパネットの方形：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並んでいます。</string>
     <string name="activities_reasoning_grid_sums">%1$s：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並び、各マスには対応する2つの数を足した値が入ります。</string>
     <string name="activities_reasoning_grid_products">%1$s：左側に%2$s（%3$s）、上側に%4$s（%5$s）が並び、各マスには対応する2つの数を掛けた値が入ります。</string>
@@ -115,7 +110,6 @@
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
     <string name="activities_reasoning_grid_what_goes">%1$d番のマスに入る数は何ですか？</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
-    <string name="activities_reasoning_badge_compare_sources">資料を比べる</string>
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">印を付ける：%1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
@@ -133,7 +127,6 @@
     <!-- Legend entry: a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">誤って印を付けた箇所</string>
     <!-- A map the learner explores by tapping its numbered places. -->
-    <string name="activities_reasoning_badge_explore_map">地図を探索する</string>
     <!-- A map has at least two places. The second number is the total, never one. -->
     <string name="activities_reasoning_map_clues" tools:ignore="PluralsCandidate">%2$d個中%1$d個の手がかりを発見</string>
     <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
@@ -198,7 +191,6 @@
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_united_kingdom">イギリス</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
-    <string name="activities_reasoning_badge_build_argument">論を組み立てる</string>
     <string name="activities_reasoning_claim">主張</string>
     <string name="activities_reasoning_evidence">根拠</string>
     <string name="activities_reasoning_reasoning">理由づけ</string>

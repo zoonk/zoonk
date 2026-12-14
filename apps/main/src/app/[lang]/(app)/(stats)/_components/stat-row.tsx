@@ -10,8 +10,8 @@ import {
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 
-/** Narrower in a phone's narrow row, so the drawing stays on its title's line beside the value. */
-const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14";
+/** As on Apple, a stacked value starts under its label and the drawing gives way. */
+const DRAWING_CLASS = "w-20 shrink-0 @max-2xs:w-14 stacked:hidden";
 
 /**
  * A stat on Statistics: its mark, its name, its fact drawn small, and its value, opening its page.
@@ -37,22 +37,22 @@ export function StatRow({
       <ListRowLeading className="w-6 [&_.lucide]:size-3.5">{mark}</ListRowLeading>
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle>{title}</ListRowTitle>
+          <ListRowTitle className="[&:lang(ja)]:[word-break:auto-phrase]">{title}</ListRowTitle>
         </ListRowContent>
-        <ListRowTrailing className="grow justify-end gap-3">
+        <ListRowTrailing className="stacked:justify-start grow justify-end gap-3">
           {children}
-          <span className="text-foreground w-12 text-end font-medium">{value}</span>
+          <span className="text-foreground stacked:w-auto w-12 text-end font-medium">{value}</span>
         </ListRowTrailing>
       </ListRowBody>
     </>
   );
 
   return href ? (
-    <ListRowLink href={href} prefetch>
+    <ListRowLink className="@max-2xs:gap-2" href={href} prefetch>
       {content}
     </ListRowLink>
   ) : (
-    <ListRow>{content}</ListRow>
+    <ListRow className="@max-2xs:gap-2">{content}</ListRow>
   );
 }
 
