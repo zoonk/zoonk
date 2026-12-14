@@ -16,7 +16,7 @@ export function TodayShell() {
     <PageWithAside
       aside={<div aria-hidden="true" />}
       asideClassName={TODAY_ASIDE_CLASS}
-      asideLabel={t("Your week")}
+      asideLabel={t("Your progress")}
     >
       <Page>
         <div className={TODAY_MAIN_CLASS}>

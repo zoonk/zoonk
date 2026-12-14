@@ -5373,6 +5373,8 @@ msgstr "내 준비도"
 
 #: src/journey/standing-sheet.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/today/today-screen.tsx
+#: src/today/today-shell.tsx
 #: src/today/today-status-rows.tsx
 msgctxt "dcRwV1"
 msgid "Your progress"
@@ -13097,12 +13099,6 @@ msgstr "{goal} 계획을 만들고 있어요"
 msgctxt "OIEga9"
 msgid "It takes a minute or two. Your first lessons open here as soon as they're ready."
 msgstr "1~2분 정도 걸려요. 초반 레슨이 준비되는 대로 여기에 표시돼요."
-
-#: src/today/today-screen.tsx
-#: src/today/today-shell.tsx
-msgctxt "32z8oG"
-msgid "Your week"
-msgstr "이번 주"
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
 #: src/today/today-status-rows.tsx
