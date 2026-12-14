@@ -5,7 +5,7 @@ How to measure requests, memory, leaks, CPU and jank for the Android app on an e
 ## Set up the emulator
 
 - Start only main and the API from your checkout, with the mailbox that comes along for sign-in codes: `pnpm dev main api` to iterate, `pnpm start main api` for timings. Debug builds call the URL it writes to `apps/android/local-development.properties`; on the emulator, `localhost` names resolve to the host machine at `10.0.2.2`. A request that fails after 30 seconds with `SocketTimeoutException` means the app lacks `ACCESS_LOCAL_NETWORK` (see [the local API](../../../../apps/android/setup.md#local-api)).
-- Boot your AVD once and keep it: `emulator -avd <avd> -no-window -no-snapshot-save &` with a name from `emulator -list-avds`, then `adb wait-for-device`. Install and launch: `pnpm android:phone -- <avd>`.
+- Boot your AVD once and keep it via `pnpm android:phone -- --headless <avd>` (or manually with `emulator -avd <avd> -read-only -no-snapshot-load -no-window -no-audio -no-boot-anim -no-metrics -cores 2 -gpu host &` on Apple Silicon, then `adb wait-for-device`).
 - Sign in as a persona copy (`pnpm dev:persona <name>`) with the token recipe in [Android setup's local API](../../../../apps/android/setup.md#local-api), and open pages with the link recipe there.
 - Other agents may run Zoonk on another emulator: pass `-s <serial>` to every `adb` command (`adb devices`), and take your app's process: `PID=$(adb -s $SERIAL shell pidof com.zoonk.debug)`.
 

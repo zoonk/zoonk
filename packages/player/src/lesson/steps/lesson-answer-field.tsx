@@ -2,7 +2,8 @@
 
 import { MAX_TYPED_ANSWER_LENGTH } from "@zoonk/core/lesson-player/contract";
 import { focusOnPointer, usesOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
-import { Input } from "@zoonk/ui/components/input";
+import { SignKey } from "@zoonk/learn/questions/sign-key";
+import { InputGroup, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
@@ -92,20 +93,24 @@ export function LessonAnswerField({
   return (
     <div className="flex flex-col gap-2" ref={fieldRef}>
       {isNumber ? (
-        <Input
-          aria-describedby={hintId}
-          aria-label={label}
-          autoComplete="off"
-          className="h-12 w-48 text-base tabular-nums sm:text-lg"
-          enterKeyHint="done"
-          inputMode="decimal"
-          maxLength={MAX_TYPED_ANSWER_LENGTH}
-          onChange={(event) => onChange(event.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={t("Your answer")}
-          readOnly={isLocked}
-          value={value}
-        />
+        <InputGroup className="h-12 w-48">
+          <SignKey disabled={isLocked} onChange={onChange} text={value} />
+
+          <InputGroupInput
+            aria-describedby={hintId}
+            aria-label={label}
+            autoComplete="off"
+            className="text-base tabular-nums sm:text-lg"
+            enterKeyHint="done"
+            inputMode="decimal"
+            maxLength={MAX_TYPED_ANSWER_LENGTH}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={t("Your answer")}
+            readOnly={isLocked}
+            value={value}
+          />
+        </InputGroup>
       ) : (
         <Textarea
           aria-describedby={hintId}

@@ -1,10 +1,10 @@
 "use client";
 
 import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";
+import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { type CallLength } from "./live-call-clock";
 import { type LiveCallError, openCall, toConnectionError } from "./live-call-lifecycle";
 import { type LiveCallSession } from "./live-call-session";

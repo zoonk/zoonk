@@ -38,6 +38,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -137,7 +138,7 @@ private fun CriteriaRow(writing: WritingPromptOutput) {
         ListRow(
             headline = { Text(stringResource(R.string.essay_grading_criteria)) },
             onClick = { open = true },
-            supporting = { Text(detail) },
+            supporting = listRowDescription(detail),
         )
         HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
     }

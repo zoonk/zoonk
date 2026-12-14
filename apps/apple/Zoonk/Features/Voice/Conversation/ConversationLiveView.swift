@@ -524,7 +524,7 @@ private struct CallPhrases: View {
           .frame(maxWidth: .infinity, alignment: .leading)
           SpeakButton(sound: .text(hint, language: conversation.targetLanguage, personal: true))
         }
-        Divider()
+        RowDivider()
       }
     }
   }

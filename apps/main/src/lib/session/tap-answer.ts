@@ -1,27 +1,24 @@
 import { type GuestSession } from "@/lib/guest/ensure-guest-session";
 import { learnerStaying } from "@/lib/learner/learner-store";
+import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
 
-const listeners = new Set<() => void>();
-export function onNavigationStart(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-const navigations = { count: 0, next: Promise.withResolvers<null>() };
+let nextOpen = Promise.withResolvers<"left">();
 
-/** Next.js calls it as each navigation starts (`onRouterTransitionStart`), long before its page shows. */
-export function noteNavigationStart(): void {
-  for (const listener of listeners) {
-    listener();
-  }
-
-  navigations.count += 1;
-  navigations.next.resolve(null);
-  navigations.next = Promise.withResolvers();
+/** A new destination can replace another tap even if it never leaves this page. */
+function supersedeOpen() {
+  nextOpen.resolve("left");
+  nextOpen = Promise.withResolvers();
 }
 
-function staysSince(count: number, learner?: string): () => Promise<boolean> {
+function currentTap() {
+  const here = currentVisit();
+  const open = nextOpen;
+  return () => here() && open === nextOpen;
+}
+
+function staysSince(here: () => boolean, learner?: string): () => Promise<boolean> {
   const learnerHere = learnerStaying(learner);
-  return async () => (await learnerHere()) && count === navigations.count;
+  return async () => (await learnerHere()) && here();
 }
 
 /**
@@ -29,12 +26,12 @@ function staysSince(count: number, learner?: string): () => Promise<boolean> {
  * when known) still holds the session and starts no navigation, even one still loading.
  */
 export function stayingHere(learner?: string): () => Promise<boolean> {
-  return staysSince(navigations.count, learner);
+  return staysSince(currentTap(), learner);
 }
 
 /** A tap that opens something is the learner's newest intent: an open tapped before it gives way. */
 export function openingHere(learner?: string): () => Promise<boolean> {
-  noteNavigationStart();
+  supersedeOpen();
   return stayingHere(learner);
 }
 
@@ -43,12 +40,12 @@ export function openingHere(learner?: string): () => Promise<boolean> {
  * the visitor who tapped, and counts navigations from the tap, so leaving during the sign-in counts.
  */
 export function openingAsGuest(signIn: Promise<GuestSession>): () => Promise<boolean> {
-  noteNavigationStart();
-  const { count } = navigations;
+  supersedeOpen();
+  const here = currentTap();
 
   return async () => {
     const guest = await signIn;
-    return staysSince(count, guest.status === "ready" ? guest.learnerId : undefined)();
+    return staysSince(here, guest.status === "ready" ? guest.learnerId : undefined)();
   };
 }
 
@@ -59,7 +56,7 @@ export function openingAsGuest(signIn: Promise<GuestSession>): () => Promise<boo
  * it still checks who holds the session: React holds every navigation until a pending async
  * transition ends, so a tap waiting inside one would hold the learner's tab press until it was done.
  */
-export function answerHere<T>(
+export async function answerHere<T>(
   request: Promise<T>,
   stillHere: () => Promise<boolean>,
 ): Promise<{ answer: T } | "failed" | "left"> {
@@ -68,8 +65,12 @@ export function answerHere<T>(
     () => "failed" as const,
   );
 
-  return Promise.race([
-    navigations.next.promise.then(() => "left" as const),
-    answered.then(async (result) => ((await stillHere()) ? result : "left")),
-  ]);
+  const result = await untilNavigation(
+    Promise.race([
+      nextOpen.promise,
+      answered.then(async (answer) => ((await stillHere()) ? answer : ("left" as const))),
+    ]),
+  );
+
+  return result === LEFT ? "left" : result;
 }

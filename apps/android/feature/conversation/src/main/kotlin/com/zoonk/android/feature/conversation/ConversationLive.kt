@@ -83,6 +83,7 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.WORDS_MARK
@@ -334,7 +335,7 @@ private fun Turn(
         val said = spokenAs(stringResource(R.string.conversation_you_said, WORDS_MARK), text, conversation.targetLanguage)
         Box(modifier, contentAlignment = Alignment.CenterEnd) {
             LearnerBubble(Modifier.fillMaxWidth(BUBBLE_SHARE).wrapContentWidth(Alignment.End).clearAndSetSemantics { this.text = said }) {
-                Text(words, style = MaterialTheme.zoonkType.message)
+                ReadingText(words, style = MaterialTheme.zoonkType.message)
             }
         }
     } else {

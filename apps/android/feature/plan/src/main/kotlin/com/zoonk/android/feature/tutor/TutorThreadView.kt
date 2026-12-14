@@ -68,11 +68,13 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.richtext.MarkdownText
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.TutorToolOffer
@@ -136,7 +138,7 @@ internal fun TutorThreadView(
     LazyColumn(
         state = list,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = if (page == null) 16.dp else pageMargin(), vertical = 16.dp),
         verticalArrangement = threadArrangement(page == null, notice = failure != null || limit != null),
     ) {
         page?.header?.let { header -> item(key = "header", contentType = "header") { header() } }
@@ -308,7 +310,7 @@ fun TutorGreeting(
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(text, style = MaterialTheme.zoonkType.message)
+        ReadingText(text, style = MaterialTheme.zoonkType.message)
         action?.invoke()
     }
 }
@@ -413,7 +415,7 @@ private fun TurnLayout(
                 )
             }
             LearnerBubble {
-                Text(question, style = MaterialTheme.zoonkType.message)
+                ReadingText(question, style = MaterialTheme.zoonkType.message)
             }
         }
 

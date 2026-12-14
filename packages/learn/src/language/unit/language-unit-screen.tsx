@@ -126,7 +126,9 @@ function UnitPractice({
 
       <ListGroup>
         <PracticeConversation conversation={unit.conversation} href={hrefs.call} />
-        {unit.canTestOut && <TestOutStartRow onStart={actions.startTestOut} />}
+        {unit.canTestOut && (
+          <TestOutStartRow scope="unit" title={unit.unit.title} onStart={actions.startTestOut} />
+        )}
         {unit.mistakes.length > 0 && (
           <Disclosure
             aside={unit.mistakes.length}

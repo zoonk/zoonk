@@ -1,10 +1,9 @@
 "use client";
 
+import { onNavigationStart } from "@zoonk/utils/page-visit";
 import { useEffect, useEffectEvent } from "react";
-import { useNavigationListener } from "../../learn-context";
 
 export function useCallLeave(onLeave: (background: boolean) => void) {
-  const listen = useNavigationListener();
   const leave = useEffectEvent(onLeave);
 
   useEffect(() => {
@@ -16,17 +15,17 @@ export function useCallLeave(onLeave: (background: boolean) => void) {
       }
     };
 
-    const stop = listen?.(exit);
+    const stop = onNavigationStart(exit);
     document.addEventListener("visibilitychange", hidden);
     globalThis.addEventListener("pagehide", exit);
     globalThis.addEventListener("popstate", exit);
 
     return () => {
-      stop?.();
+      stop();
       document.removeEventListener("visibilitychange", hidden);
       globalThis.removeEventListener("pagehide", exit);
       globalThis.removeEventListener("popstate", exit);
       exit();
     };
-  }, [listen]);
+  }, []);
 }

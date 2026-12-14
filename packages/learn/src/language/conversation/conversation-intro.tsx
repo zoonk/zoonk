@@ -2,7 +2,6 @@
 
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { Eyebrow } from "../../_components/eyebrow";
@@ -11,6 +10,7 @@ import { SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { useFormatDuration } from "../../_utils/time-format";
 import { TaskFrame } from "../../shell/task-frame";
+import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
 import { CallIntroFooter } from "./call-intro-footer";

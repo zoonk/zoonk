@@ -400,7 +400,15 @@ private fun UnitPractice(
     val rows =
         buildList<@Composable () -> Unit> {
             add { PracticeConversation(unit.conversation, chapterId, unit.goalId, actions.open) }
-            if (unit.canTestOut) add { TestOutRow(onOpen = { actions.open(AppRoute.TestOut(chapterId = chapterId.toString())) }) }
+            if (unit.canTestOut) {
+                add {
+                    TestOutRow(
+                        title = unit.unit.title,
+                        isUnit = true,
+                        onOpen = { actions.open(AppRoute.TestOut(chapterId = chapterId.toString())) },
+                    )
+                }
+            }
             if (unit.mistakes.isNotEmpty()) {
                 add {
                     DisclosureRow(

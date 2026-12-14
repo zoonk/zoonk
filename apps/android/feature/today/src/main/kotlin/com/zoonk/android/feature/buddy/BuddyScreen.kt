@@ -65,6 +65,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.BuddyStatus
 import com.zoonk.api.models.LearnerSummary
@@ -210,7 +211,7 @@ fun BuddyPage(
                     BuddyHeader(
                         look,
                         talked = talked,
-                        if (pinHeader) Modifier.padding(horizontal = 16.dp) else Modifier,
+                        if (pinHeader) Modifier.padding(horizontal = pageMargin()) else Modifier,
                         face = face,
                         energy = {
                             FlowRow(

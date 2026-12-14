@@ -2,13 +2,13 @@
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { HELD_ASK_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { StatusRegion } from "../../_components/status-region";
 import { TaskActions } from "../../_components/task-layout";
 import { TaskMainButton } from "../../shell/task-frame";
+import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { CallReason } from "./call-reason";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { useCallLeave } from "./use-call-leave";

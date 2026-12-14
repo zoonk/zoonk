@@ -22,6 +22,8 @@ struct LessonStageView: View {
 
   private static let turnId = "turn"
   private static let screenId = "screen"
+  /// How long the bar takes to rise to a verdict.
+  private static let verdictRise = 250
 
   /// What a step has added under the rest, where the page may have run out of room: "Show the
   /// next step" adds a worked example's step, and each decision a challenge's replies and what
@@ -263,6 +265,18 @@ struct LessonStageView: View {
             }
             .onChange(of: decisionVisual(step)) { _, visual in
               if spread == nil, visual != nil { showDecisionVisual(scroll) }
+            }
+            // As main's `RevealWhenShown`, a checked answer scrolls into sight over the verdict
+            // under it, a screen come back to already checked included, once the bar has its
+            // new height.
+            .onChange(of: isChecked, initial: true) { _, isChecked in
+              guard isChecked else { return }
+              Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(Self.verdictRise))
+                withAnimation(reduceMotion ? nil : .default) {
+                  scroll.scrollTo(ActivityStepView.answerId)
+                }
+              }
             }
             // Raising the keyboard reveals only a field's text; the learner's turn shows whole above
             // the action bar instead. Typing to Ask leaves the lesson where it is.
@@ -689,10 +703,6 @@ struct LessonActionBar: View {
 }
 
 extension LessonStep {
-  var showsOwnResult: Bool {
-    kind == .challenge
-  }
-
   /// Main's `checksEachPair`: a board that checks each pair as it's made and sends itself with the
   /// last one.
   @MainActor

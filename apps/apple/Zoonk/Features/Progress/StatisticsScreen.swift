@@ -397,6 +397,7 @@ private struct StatRowDays: View {
 }
 
 private struct StatsSelection<Outline: InsettableShape>: ViewModifier {
+  @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.statsSectionOpen) private var sectionOpen
 
   let section: StatsSection
@@ -408,7 +409,11 @@ private struct StatsSelection<Outline: InsettableShape>: ViewModifier {
     content
       .background {
         if isShown {
-          shape.fill(.selectedTint).padding(-6)
+          if contrast == .increased {
+            shape.strokeBorder(.input, lineWidth: 1).padding(-6)
+          } else {
+            shape.fill(.selectedTint).padding(-6)
+          }
         }
       }
       .accessibilityAddTraits(isShown ? .isSelected : [])

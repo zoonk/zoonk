@@ -32,7 +32,7 @@ struct SpeakingPaperSection: View {
             .listRowSeparator(.hidden, edges: .top)
         } label: {
           taskHeader(task)
-            .listRowSeparator(isOpen ? .hidden : .automatic, edges: .bottom)
+            .modifier(RowSeparators(hidden: isOpen ? .bottom : []))
         }
         .disclosureGroupStyle(.foldUnderLabel)
       }
