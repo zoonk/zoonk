@@ -1,0 +1,62 @@
+name: Restore the last Android build
+description: >-
+  Restores the build main saved last for this job, so Gradle reruns only the tasks whose inputs
+  changed since and Kotlin recompiles only the files a change reaches. With `save`, it saves this
+  commit's build for the next run instead.
+
+inputs:
+  build:
+    description: >-
+      The job whose build to restore or save, such as `tests-1`, `checks` or `release`. Each job
+      keeps its own, because each one runs different tasks.
+    required: true
+  save:
+    description: "`true` saves this commit's build instead of restoring the last one."
+    default: "false"
+
+outputs:
+  restored:
+    description: "`true` when a build was restored, this commit's or an earlier one."
+    value: ${{ steps.build.outputs.cache-matched-key != '' }}
+
+runs:
+  using: composite
+  steps:
+    # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
+    # a fresh checkout on another runner reuses them. The newest build main saved is restored: a
+    # pull request builds on top of it, and so does the next commit on main.
+    - name: Restore the last build
+      id: build
+      if: inputs.save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        # The save below lists the same paths: a cache is only found under the paths it was saved with.
+        path: |
+          apps/android/.gradle
+          apps/android/build
+          apps/android/*/build
+          apps/android/*/*/build
+          apps/android/build-logic/.gradle
+        key: ${{ runner.os }}-${{ runner.arch }}-android-${{ inputs.build }}-build-v1-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-android-${{ inputs.build }}-build-v1-
+
+    # A configuration cache entry names dependency files by path, and the Gradle home that holds them
+    # is saved and restored on its own, so an entry from another run can point at files that are
+    # gone. Reports only pile up from one build to the next.
+    - name: Trim what the next build can't reuse
+      if: inputs.save == 'true'
+      shell: bash
+      run: rm -rf apps/android/.gradle/configuration-cache apps/android/build/reports
+
+    - name: Save this build
+      if: inputs.save == 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: |
+          apps/android/.gradle
+          apps/android/build
+          apps/android/*/build
+          apps/android/*/*/build
+          apps/android/build-logic/.gradle
+        key: ${{ runner.os }}-${{ runner.arch }}-android-${{ inputs.build }}-build-v1-${{ github.sha }}

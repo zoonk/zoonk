@@ -8,24 +8,24 @@ const DEFAULT_MODULE_WEIGHT = 25;
 /** Modules whose tests run in `style` or that contain no unit tests. */
 const EXCLUDED_MODULES = new Set([":lint-checks", ":core:resources"]);
 
-/** Measured CI test durations (including `:app`'s cross-module compile path); new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
+/** Each module's test task in seconds on a CI runner; new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
 const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":api": 4,
-  ":app": 55,
-  ":core:data": 15,
-  ":core:designsystem": 25,
-  ":core:navigation": 4,
-  ":core:ui": 20,
-  ":feature:account": 24,
-  ":feature:activities": 9,
-  ":feature:catalog": 19,
-  ":feature:conversation": 34,
-  ":feature:exam": 10,
-  ":feature:onboarding": 36,
-  ":feature:plan": 20,
-  ":feature:player": 105,
-  ":feature:practice": 20,
-  ":feature:today": 11,
+  ":app": 30,
+  ":core:data": 17,
+  ":core:designsystem": 30,
+  ":core:navigation": 3,
+  ":core:ui": 40,
+  ":feature:account": 28,
+  ":feature:activities": 15,
+  ":feature:catalog": 21,
+  ":feature:conversation": 40,
+  ":feature:exam": 17,
+  ":feature:onboarding": 26,
+  ":feature:plan": 25,
+  ":feature:player": 93,
+  ":feature:practice": 24,
+  ":feature:today": 19,
 };
 
 export function extractModules(settingsText: string): string[] {
