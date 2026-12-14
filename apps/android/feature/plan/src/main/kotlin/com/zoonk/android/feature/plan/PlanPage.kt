@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,6 +30,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.app.LocalNavigationSuiteType
+import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -72,7 +72,6 @@ import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
-import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
@@ -581,16 +580,6 @@ private fun ExamOverBar(
             onArchive = onArchive,
             onKeepStudying = { edits.change(PlanPart.FullCourse, keepStudying(true), PlanAsker.SaysFailure) },
         )
-    }
-}
-
-@Composable
-fun rememberGoalSelection(app: AppContainer): (LearnerSummaryGoal) -> Unit {
-    val scope = rememberCoroutineScope()
-    return { goal ->
-        scope.launch {
-            if (app.switchGoal(goal.id) == false) app.snackbars.show(R.string.goal_switcher_failed)
-        }
     }
 }
 

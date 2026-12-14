@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.LoadState
@@ -64,7 +65,6 @@ import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.plan.ActiveGoalsMenu
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
-import com.zoonk.android.feature.plan.rememberGoalSelection
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
@@ -455,9 +455,10 @@ private fun GoalAtRest(
     summary: LearnerSummary?,
     padding: PaddingValues,
 ) {
+    val selectGoal = rememberGoalSelection(app)
     GoalAtRestPage(
         goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
-        activeGoals = { modifier -> ActiveGoalsMenu(summary?.goals.orEmpty(), rememberGoalSelection(app), modifier) },
+        activeGoals = { modifier -> ActiveGoalsMenu(summary?.goals.orEmpty(), selectGoal, modifier) },
         lessons = summary?.places?.lessons == true,
         viewModel = viewModel,
         today = app.today,

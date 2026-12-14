@@ -1,9 +1,10 @@
 package com.zoonk.android.app.shell
 
 import android.content.pm.ActivityInfo
-import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +14,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -20,6 +22,7 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.plan.ActiveGoalsMenu
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -36,12 +39,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -49,15 +54,94 @@ class GoalSwitcherWindowTest {
     @get:Rule
     val rule: ComposeTestRule = createEmptyComposeRule()
 
-    @Test
-    fun aStartCompletedBetweenWindowsOpensSetupAfterItsWaitingRowDisappears() {
-        val application = RuntimeEnvironment.getApplication()
+    private val application = RuntimeEnvironment.getApplication()
+
+    @Before
+    fun registerWindow() {
         shadowOf(application.packageManager).addOrUpdateActivity(
             ActivityInfo().apply {
                 name = GoalSwitcherTestActivity::class.java.name
                 packageName = application.packageName
             },
         )
+    }
+
+    @Test
+    fun anActiveGoalSavesOnceAcrossAResize() = switchGoal(saved = true, leave = false)
+
+    @Test
+    fun aFailedSwitchIsReportedOnceAfterAResize() = switchGoal(saved = false, leave = false)
+
+    @Test
+    fun leavingTheTabDoesNotCancelTheSwitch() = switchGoal(saved = true, leave = true)
+
+    @Test
+    fun aFailedSwitchIsNotReportedOnTheNextVisit() = switchGoal(saved = false, leave = true)
+
+    private fun switchGoal(
+        saved: Boolean,
+        leave: Boolean,
+    ) {
+        val app = AppContainer.preview(application)
+        val goals = learnerSummary().goals
+        val picked = goals.single()
+        val answer = CompletableDeferred<Boolean>()
+        val writes = mutableListOf<UUID>()
+        val switching =
+            GoalSwitch {
+                writes += it
+                answer.await()
+            }
+        val model = GoalSelectionViewModel(app.sessions) { switching.select(it, emptyList()) { true } }
+        val visible = mutableStateOf(true)
+        lateinit var host: SnackbarHostState
+
+        fun GoalSwitcherTestActivity.menu() {
+            setContent {
+                ZoonkTheme {
+                    host = rememberWindowSnackbars(app)
+                    if (visible.value) ActiveGoalsMenu(goals, rememberGoalSelection(app))
+                }
+            }
+        }
+
+        ActivityScenario.launch(GoalSwitcherTestActivity::class.java).use { scenario ->
+            scenario.onActivity {
+                it.viewModelStore.put("androidx.lifecycle.ViewModelProvider.DefaultKey:${GoalSelectionViewModel::class.java.name}", model)
+                it.menu()
+            }
+            rule.onNodeWithText(appString(R.string.goal_switcher_your_goals)).performClick()
+            rule.onNodeWithText(picked.displayName).performClick()
+            rule.waitForIdle()
+            assertEquals(picked.id, switching.pending.value)
+            if (leave) {
+                rule.runOnIdle { visible.value = false }
+                rule.waitForIdle()
+            }
+            setWindowQualifiers("w1280dp-h900dp")
+            scenario.recreate()
+            answer.complete(saved)
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            visible.value = true
+            scenario.onActivity { it.menu() }
+            rule.waitForIdle()
+            assertEquals(if (saved) 1L else 0L, switching.revision)
+            assertNull(switching.pending.value)
+            val message = if (!saved && !leave) appString(R.string.goal_switcher_failed) else null
+            assertEquals(message, host.currentSnackbarData?.visuals?.message)
+            rule.runOnIdle { host.currentSnackbarData?.dismiss() }
+            rule.waitForIdle()
+            setWindowQualifiers("w411dp-h891dp")
+            scenario.recreate()
+            scenario.onActivity { it.menu() }
+            rule.waitForIdle()
+            assertNull(host.currentSnackbarData)
+            assertEquals(listOf(picked.id), writes)
+        }
+    }
+
+    @Test
+    fun aStartCompletedBetweenWindowsOpensSetupAfterItsWaitingRowDisappears() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val gate = CompletableDeferred<Unit>()
         val api = FakeOnboardingApi().apply { createGate = gate }
@@ -73,10 +157,16 @@ class GoalSwitcherWindowTest {
             )
         app.learnerSummary.summary.replace(learnerSummary().copy(waitingGoals = listOf(waiting)))
         GoalSwitcherWindow.app = app
-        GoalSwitcherWindow.model = GoalSwitcherViewModel(app, store)
+        GoalSwitcherWindow.model = GoalSwitcherViewModel(store)
         val scenario = ActivityScenario.launch(GoalSwitcherTestActivity::class.java)
         try {
-            scenario.onActivity { it.compose() }
+            scenario.onActivity {
+                it.viewModelStore.put(
+                    "androidx.lifecycle.ViewModelProvider.DefaultKey:${GoalSwitcherViewModel::class.java.name}",
+                    GoalSwitcherWindow.model,
+                )
+                it.compose()
+            }
             rule.onNodeWithContentDescription(appString(R.string.goal_switcher_current_goal, "Learn Python")).performClick()
             rule.onNodeWithText("Bar exam").performClick()
             rule.onNodeWithContentDescription(appString(R.string.goal_switcher_pause_goal, "Learn Python")).performClick()
@@ -119,16 +209,6 @@ object GoalSwitcherWindow {
 }
 
 class GoalSwitcherTestActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) {
-            viewModelStore.put(
-                "androidx.lifecycle.ViewModelProvider.DefaultKey:${GoalSwitcherViewModel::class.java.name}",
-                GoalSwitcherWindow.model,
-            )
-        }
-    }
-
     fun compose() {
         setContent {
             ZoonkTheme {

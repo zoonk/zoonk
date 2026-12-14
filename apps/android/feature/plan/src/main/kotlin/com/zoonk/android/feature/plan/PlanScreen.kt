@@ -40,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.LocalNavigationSuiteType
+import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
@@ -285,6 +286,7 @@ private fun PlanSetupLeft(
     val viewModel = planViewModel(app, goal.id)
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     val paused = goal.status == LearnerSummaryGoal.Status.PAUSED
+    val selectGoal = rememberGoalSelection(app)
 
     Text(text = goal.displayName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     PlanTitleWithGoalMenu(goal, app, navigator)
@@ -307,7 +309,7 @@ private fun PlanSetupLeft(
         if (paused && viewModel.resumeFailure == ResumeFailure.GoalLimit) {
             val summary by app.learnerSummary.summary.collectShown()
             Text(stringResource(R.string.plan_goal_limit_reached))
-            ActiveGoalsMenu(summary.value?.goals.orEmpty(), rememberGoalSelection(app))
+            ActiveGoalsMenu(summary.value?.goals.orEmpty(), selectGoal)
         } else if (paused) {
             Button(
                 onClick = { viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE) },
