@@ -118,10 +118,22 @@ function getNextKey({
   review: { key: string; status: GoalStop["status"] } | null;
   stops: readonly GoalStop[];
 }): string | null {
-  const open = stops.find((stop) => stop.status === "todo" || stop.status === "active");
-  const reviewNext = review?.status === "active" || review?.status === "todo";
+  if (review?.status === "active" || review?.status === "todo") {
+    return review.key;
+  }
 
-  return reviewNext ? review.key : (open?.key ?? null);
+  const open = stops.filter((stop) => stop.status === "todo" || stop.status === "active");
+  const [first] = open;
+
+  // An admitted lesson stays open past the cap. A closing practice still needs the set's lessons.
+  if (first?.hold) {
+    return (
+      open.find((stop) => stop.status === "active" || (stop.kind === "lesson" && !stop.hold))
+        ?.key ?? first.key
+    );
+  }
+
+  return first?.key ?? null;
 }
 
 function toShownSet({ facts }: Pick<NextContext, "facts">): ShownSet | "finished" | "preparing" {

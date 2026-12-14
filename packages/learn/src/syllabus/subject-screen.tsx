@@ -15,7 +15,7 @@ import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { LearnPageBar } from "../shell/learn-bar";
 import { namesModules } from "./names-modules";
 import { useAlsoIn } from "./shared-exams";
-import { SubjectAside } from "./subject-aside";
+import { SubjectAside, hasSubjectDetails } from "./subject-aside";
 import { SubjectChapters } from "./subject-chapters";
 import { SubjectCovers } from "./subject-covers";
 import { SubjectMatrix } from "./subject-matrix";
@@ -185,11 +185,13 @@ export function SubjectScreen({
   return (
     <DetailLayout
       aside={
-        <SubjectAside
-          questionsSource={syllabus.questionsSource}
-          subject={subject}
-          written={written}
-        />
+        (written || hasSubjectDetails(subject)) && (
+          <SubjectAside
+            questionsSource={syllabus.questionsSource}
+            subject={subject}
+            written={written}
+          />
+        )
       }
       asideLabel={isModule ? t("About this module") : t("About this subject")}
       bar={

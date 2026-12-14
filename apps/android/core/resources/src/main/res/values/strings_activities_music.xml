@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="activities_music_badge_play_it">Play it</string>
     <string name="activities_music_badge_ear_training">Ear training</string>
     <!-- Reading music while it plays. -->
-    <string name="activities_music_badge_read_listen">Read and listen</string>
     <string name="activities_music_badge_tap_along">Tap along</string>
 
     <string name="activities_music_note_sharp">%1$s sharp</string>

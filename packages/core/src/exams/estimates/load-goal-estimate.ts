@@ -176,7 +176,7 @@ function getRecentMockEvidence({
 }
 
 /** `examPart`: the goal prepares only some of the exam's subjects, so no mock speaks for the whole exam's score. */
-export async function loadGoalScoreEstimate({
+export async function loadGoalScoreEvidence({
   blueprint,
   completeObjective = false,
   examPart,
@@ -188,7 +188,7 @@ export async function loadGoalScoreEstimate({
   examPart: boolean;
   goal: Pick<Goal, "examBlueprintId" | "id" | "title">;
   ledgerMocks: readonly LedgerMock[];
-}): Promise<EstimatedScore | null> {
+}) {
   const recent = await loadRecentMocks(goal.id, completeObjective);
 
   const mocks = completeObjective
@@ -211,9 +211,41 @@ export async function loadGoalScoreEstimate({
   }
 
   const examScale = await loadExamScale(goal, blueprint);
+
+  const estimate = await estimateFromMocks({
+    examBlueprintId: goal.examBlueprintId,
+    examScale,
+    ledgerMocks,
+    mocks,
+  });
+
+  const short =
+    mocks.length > 0 &&
+    mocks.every(
+      ({ conditions }) =>
+        isJsonObject(conditions) &&
+        conditions.fullLength === false &&
+        conditions.purpose !== "placement" &&
+        readMockShape(conditions)?.kind !== "area",
+    );
+
+  return estimate && { estimate, short };
+}
+
+async function estimateFromMocks({
+  examBlueprintId,
+  examScale,
+  ledgerMocks,
+  mocks,
+}: {
+  examBlueprintId: string | null;
+  examScale: ExamScale | null;
+  ledgerMocks: readonly LedgerMock[];
+  mocks: readonly RecentMock[];
+}): Promise<EstimatedScore | null> {
   const abilities = examScale ? [] : getIrtAbilities(mocks);
   const scale: EstimatedScore["scale"] = examScale ?? (abilities.length > 0 ? "irt" : "percent");
-  const reports = await loadReports({ examBlueprintId: goal.examBlueprintId, scale });
+  const reports = await loadReports({ examBlueprintId, scale });
   const calibration = getEstimateCalibration(reports);
 
   if (scale === "irt") {
@@ -224,7 +256,11 @@ export async function loadGoalScoreEstimate({
       : null;
   }
 
-  const percent = estimateScoreRange(weighByPoints(toScoredMocks(mocks)) ?? ledgerMocks);
+  const scored = toScoredMocks(mocks);
+
+  const percent = estimateScoreRange(
+    weighByPoints(scored) ?? (ledgerMocks.length > 0 ? ledgerMocks : scored),
+  );
 
   if (!percent) {
     return null;

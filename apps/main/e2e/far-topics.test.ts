@@ -102,16 +102,21 @@ test.describe("Far topics", () => {
     await page.context().close();
   });
 
-  test("write their lessons only once the learner taps", async ({ browser }) => {
+  test("retrying a read writes nothing until the learner asks for the lessons", async ({
+    browser,
+  }) => {
     const { far, user } = await createLearner();
     const page = await openAs(browser, user);
     const outline = await stubOutline(page);
 
+    await page.route(OUTLINE_URL, (route) => route.abort(), { times: 1 });
     await page.goto("/plan/inference");
 
     await page.getByRole("button", { name: new RegExp(far.name, "u") }).click();
     const sheet = page.getByRole("dialog", { name: far.name });
     const see = sheet.getByRole("button", { name: "Get them ready" });
+
+    await sheet.getByRole("button", { name: "Try again" }).click();
 
     await expect(see).toBeVisible();
     expect(outline.requested).toBe(0);
