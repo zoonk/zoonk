@@ -22,7 +22,11 @@ import basePrompt from "./language-sentence-orders.prompt.md";
  * wrong order a learner is told is right counts three times a right one refused, so low runs.
  * Carbon stays at high, its default, where it was measured. Haiku 5.5 at low (9 Dec 2026, 8
  * lessons × 2 runs through the review) passed 44 of 56 order checks to Terra's 41 of 48 and kept 2
- * wrong orders in one run at $6.37 per 1k against $8.88, too small a saving to risk one.
+ * wrong orders in one run at $6.37 per 1k against $8.88, too small a saving to risk one. With
+ * answers that leave out a word or use a distractor tile (14 Dec 2026, 11 lessons x 3 runs through
+ * the review), Terra passed 200 of 222 order checks at $8.48 per 1k, keeping "É alta" for "Ela é
+ * alta" in 2 runs; Carbon at the high level it runs at passed 207 of 215, but reasoned about 20k
+ * tokens a call ($393 per 1k, 205 s p50) where its provider default reasons about 550 ($28, 18 s).
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";
