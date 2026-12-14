@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PROJECTS } from "./config.mts";
 import { assertPullRequestOpen, cancelBuilds, deploy, getAppUrl } from "./deployment.mts";
+import { sandboxManifest } from "./sandbox-manifest.mts";
 
 type Call = { url: URL; body: Record<string, unknown>; method: string };
 
@@ -88,6 +89,10 @@ describe(deploy, () => {
     expect(submissions.map((call) => call.body.project)).toStrictEqual(
       PROJECTS.map((project) => project.id),
     );
+
+    expect(submissions.find((call) => call.body.project === "api-project")?.body).toMatchObject({
+      meta: { ciCommitSha: "tested-sha", ciSandboxManifest: sandboxManifest("tested-sha") },
+    });
 
     for (const call of submissions) {
       expect(call.body).toMatchObject({

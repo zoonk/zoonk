@@ -119,6 +119,42 @@ async function saveReadyLesson(input: Parameters<typeof saveLessonContent>[0]) {
 }
 
 describe(saveLessonContent, () => {
+  it("counts each missing runner once per lesson across duplicate saves without retaining arbitrary tags", async () => {
+    const { lesson, skill, workflowRunId } = await claimedLesson();
+    const before = await prisma.codeLanguageDemand.findMany();
+
+    const screens = ["CLJ", "clojure", "zig", "py", "sql", "lisp", "person@example.invalid"].map(
+      (tag) => ({
+        ...screen(skill.id),
+        content: { ...content, context: [`~~~${tag}`, "example", "~~~"].join("\n") },
+      }),
+    );
+
+    const input = {
+      language: "en",
+      lessonId: lesson.id,
+      screens,
+      summary: { ideas: [], shape: "hub" as const },
+      workflowRunId,
+    };
+
+    await saveLessonContent(input);
+    await saveLessonContent(input);
+    const after = await prisma.codeLanguageDemand.findMany({ orderBy: { language: "asc" } });
+
+    expect(
+      after.filter(
+        (row) =>
+          !before.some((old) => old.language === row.language && old.lessons === row.lessons),
+      ),
+    ).toStrictEqual(
+      ["Clojure", "Zig"].map((language) => ({
+        language,
+        lessons: (before.find((row) => row.language === language)?.lessons ?? 0) + 1,
+      })),
+    );
+  });
+
   it("banks a standalone check and records its lesson answer against the item", async () => {
     const [{ lesson, skill, workflowRunId }, user] = await Promise.all([
       claimedLesson(),

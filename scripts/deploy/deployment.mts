@@ -3,6 +3,7 @@ import { appendFile } from "node:fs/promises";
 import { z } from "zod";
 import { github, vercel, waitFor } from "./api.mts";
 import { BUILD_ENV, PROJECTS, requiredEnv } from "./config.mts";
+import { sandboxManifest } from "./sandbox-manifest.mts";
 
 type Target = "preview" | "staging" | "production";
 type Project = (typeof PROJECTS)[number];
@@ -226,6 +227,9 @@ async function deployApp({
       },
       meta: {
         ciCommitSha: requiredEnv("DEPLOY_SHA"),
+        ...(project.app === "api"
+          ? { ciSandboxManifest: sandboxManifest(requiredEnv("DEPLOY_SHA")) }
+          : {}),
         ciRunId: `${requiredEnv("GITHUB_RUN_ID")}-${requiredEnv("GITHUB_RUN_ATTEMPT")}`,
         ...(target === "preview" ? { ciPreviewPr: requiredEnv("PR_NUMBER") } : {}),
       },

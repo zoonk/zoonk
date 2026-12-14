@@ -88,3 +88,16 @@ App builds generate Prisma but never migrate a database. Each deployment workflo
 Run `pnpm test:deploy` for deployment orchestration tests and `pnpm --filter @zoonk/utils test src/url.test.ts src/origin.test.ts` for API URL/origin behavior. Tests intercept the provider HTTP calls and Neon CLI execution; they never deploy or migrate a live database.
 
 Local tests exercise orchestration at the provider boundaries. They do not verify live credentials, remote builds, migration permissions, or Vercel-protected cross-project requests.
+
+## Report unused code runner bases offline
+
+Each API deployment records `ciSandboxManifest`, a SHA-256 digest of the ordered names in [sandbox-bases.json](../scripts/deploy/sandbox-bases.json) and its `ciCommitSha`. The list travels in Git because staging and production check out only part of the repository. Regenerate it after a recipe change from the repository root with `pnpm --filter @zoonk/core --silent sandbox:manifest > scripts/deploy/sandbox-bases.json`. The Core manifest test checks every name against the recipes, including retired languages.
+
+Run `pnpm deploy:report-bases <API-project-ID> <inventory.json>` on a redacted local export. It makes no service calls. The input has four keys. [The synthetic example](../scripts/deploy/report-sandbox-bases.test.mts) shows the exact fields.
+
+- `deployments`, `sandboxes` and `snapshots` each have `projectId`, `capturedAt` (Unix milliseconds), `complete: true`, `next: null` and `rows`. Combine every page from the same API project within the last hour. Mark incomplete if anything changed during capture or any pages, environments or references might be missing.
+- `deployments.productionId` identifies the live release. Rows come from an independent, unfiltered deployment listing with ID, project ID and Git SHA. Include every retained deployment, even rollbacks, staging, previews and pending builds. Never select by metadata availability or age.
+- `manifests` has one record per deployment ID with its project ID, actual deployment metadata and the ordered base names from that commit. Set `recipesVerified` only with independent evidence the manifest test passed on that exact SHA. A deployment predating these records blocks the report. The digest checks consistency. It cannot establish that a supplied export is complete or authentic.
+- `sandboxes` and `snapshots` contain the listed bases and their snapshots, joined by `currentSnapshotId`. Include timestamps in milliseconds and reported sizes in bytes. Keep absent values unknown.
+
+A nonempty `blocked` reason rules out every candidate. Otherwise, a row with `hold: null` identifies a stopped, verified base outside the current and deployed manifests with more than 14 days since its last change or use. `candidateBytes` sums those snapshot sizes. The report never deletes anything and gives no authority to delete.

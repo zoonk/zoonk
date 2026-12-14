@@ -18,6 +18,7 @@ import {
   type ActivityTemplate,
 } from "./define-activity-template";
 import { sampleExpression } from "./expression/sample-expression";
+import { runnerLanguageProblem } from "./runner-languages";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
 import { answerCapacityIssues, issue } from "./templates/_utils/template-helpers";
 
@@ -220,26 +221,33 @@ function dataIssues(
 
 function fieldIssues(
   template: ActivityTemplate,
-  content: { data?: unknown; fields: unknown },
+  content: { data?: unknown; fields: unknown; template: string },
+  before?: unknown,
 ): ActivityIssue[] {
+  const problem = runnerLanguageProblem({ before, content });
+
   return [
+    ...(problem ? [issue("inconsistentFields", "fields.language", problem)] : []),
     ...dataIssues(template, content),
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
   ];
 }
 
-function ruleIssues(content: ActivityStepContent): ActivityIssue[] {
+function ruleIssues(content: ActivityStepContent, before?: unknown): ActivityIssue[] {
   const template = getActivityTemplate(content.template);
 
   if (!template) {
     return [issue("unknownTemplate", "template", `Unknown template "${content.template}"`)];
   }
 
-  return [...fieldIssues(template, content), ...checkIssues(template, content)];
+  return [...fieldIssues(template, content, before), ...checkIssues(template, content)];
 }
 
-export function validateActivity(input: unknown): ActivityValidationResult {
+export function validateActivity(
+  input: unknown,
+  { before }: { before?: unknown } = {},
+): ActivityValidationResult {
   if (!isJsonObject(input)) {
     return { issues: [issue("invalidSchema", "", "An activity must be an object")], ok: false };
   }
@@ -272,7 +280,7 @@ export function validateActivity(input: unknown): ActivityValidationResult {
     return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
   }
 
-  const issues = ruleIssues(parsed.data);
+  const issues = ruleIssues(parsed.data, before);
 
   if (issues.length > 0) {
     return { issues, ok: false };
