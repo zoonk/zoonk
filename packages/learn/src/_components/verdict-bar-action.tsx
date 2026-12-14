@@ -13,10 +13,7 @@ export function VerdictBarAction(
 ) {
   return (
     <Button
-      className={cn(
-        VERDICT_END_CLASS,
-        "decoration-muted-foreground/50 hover:decoration-muted-foreground shrink text-end leading-4 underline-offset-2",
-      )}
+      className={cn(VERDICT_END_CLASS, "shrink text-end leading-4")}
       data-slot="verdict-action"
       data-verdict-end=""
       variant="link"

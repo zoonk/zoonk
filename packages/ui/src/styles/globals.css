@@ -8,6 +8,20 @@
 @import "./shimmer.css";
 @import "tw-animate-css";
 
+@utility soft-link {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, var(--foreground) 30%, transparent);
+  text-underline-offset: 0.25rem;
+
+  &:is(:hover, :active, :focus-visible, [data-held]) {
+    text-decoration-color: currentColor;
+  }
+
+  @media (prefers-contrast: more) {
+    text-decoration-color: currentColor;
+  }
+}
+
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
     @slot;

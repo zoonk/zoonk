@@ -730,7 +730,9 @@ private struct UnderstoodRowView: View {
               Label {
                 Text(
                   "Source: \(source.name)", tableName: "Onboarding",
-                  comment: "Where an official fact comes from, a link to it")
+                  comment: "Where an official fact comes from, a link to it"
+                )
+                .softLink()
               } icon: {
                 Image(systemName: "arrow.up.right")
               }

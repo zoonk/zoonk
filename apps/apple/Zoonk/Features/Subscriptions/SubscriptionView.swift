@@ -1176,7 +1176,9 @@ private struct PlusQuestions: View {
         Link(destination: AccountLinks.fairUse) {
           Text(
             "Read our fair use policy", tableName: "Subscriptions",
-            comment: "Opens the fair use policy")
+            comment: "Opens the fair use policy"
+          )
+          .softLink()
         }
       } label: {
         question(
@@ -1298,6 +1300,7 @@ extension AttributedString {
   private static func helpLink(_ words: String) -> AttributedString {
     var link = AttributedString(words)
     link.link = AccountLinks.support
+    link.underlineStyle = .softLink
     return link
   }
 }

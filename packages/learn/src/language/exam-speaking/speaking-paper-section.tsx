@@ -132,7 +132,12 @@ export function SpeakingPaperSection({
       )}
 
       <PageSectionFooter>
-        <a className="hit-area relative" href={paper.source} rel="noreferrer" target="_blank">
+        <a
+          className="hit-area soft-link relative"
+          href={paper.source}
+          rel="noreferrer"
+          target="_blank"
+        >
           {t("Official format")}
         </a>
       </PageSectionFooter>

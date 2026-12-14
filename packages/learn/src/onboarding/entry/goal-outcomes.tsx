@@ -225,10 +225,7 @@ function WaitlistNote({
       <p className="text-muted-foreground text-sm" role="status">
         {t("Create an account so we can let you know.")}
         {space}
-        <PendingLink
-          className="text-foreground font-medium underline underline-offset-4"
-          href={signUpHref}
-        >
+        <PendingLink className="text-foreground soft-link font-medium" href={signUpHref}>
           {t("Create a free account")}
         </PendingLink>
       </p>

@@ -397,7 +397,7 @@ struct TutorAnswerBlock: Identifiable {
 
     for run in parsed.runs where run.link != nil {
       if linksEnabled {
-        parsed[run.range].underlineStyle = .single
+        parsed[run.range].underlineStyle = .softLink
       } else {
         parsed[run.range].link = nil
       }

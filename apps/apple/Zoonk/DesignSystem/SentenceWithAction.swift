@@ -53,7 +53,7 @@ struct SentenceWithAction: View {
     var link = AttributedString(action)
     link.link = URL(string: "zoonk-sentence:action")
     link.foregroundColor = isBusy ? Color(.mutedForeground) : Color(.foreground)
-    link.underlineStyle = .single
+    link.underlineStyle = .softLink
     return link
   }
 

@@ -21,7 +21,7 @@ struct DataNote: View {
   private func name(_ source: String, url: URL) -> AttributedString {
     var name = AttributedString(source)
     name.link = url
-    name.underlineStyle = .single
+    name.underlineStyle = .softLink
     return name
   }
 }

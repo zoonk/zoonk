@@ -275,7 +275,7 @@ private struct PlanNoToolsPath: View {
         comment:
           "A link that switches the plan to learning from examples, without installing tools."
       )
-      .underline()
+      .softLink()
       .multilineTextAlignment(.leading)
     }
     .typeStyle(.body)

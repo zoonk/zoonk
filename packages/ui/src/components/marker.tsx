@@ -5,7 +5,7 @@ import { type VariantProps, cva } from "class-variance-authority";
 import * as React from "react";
 
 const markerVariants = cva(
-  "group/marker text-muted-foreground [a]:hover:text-foreground relative flex min-h-4 w-full items-center gap-2 text-left text-sm [&_svg:not([class*='size-'])]:size-4 [a]:underline [a]:underline-offset-3",
+  "group/marker text-muted-foreground [a]:hover:text-foreground [a]:soft-link relative flex min-h-4 w-full items-center gap-2 text-left text-sm [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -37,7 +37,7 @@ function MarkerContent({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="marker-content"
       className={cn(
-        "*:[a]:hover:text-foreground min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3",
+        "*:[a]:hover:text-foreground *:[a]:soft-link min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center",
         className,
       )}
       {...props}

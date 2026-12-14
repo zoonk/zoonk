@@ -180,7 +180,7 @@ struct AppLanguageAction: View {
           tableName: "Onboarding",
           comment: "Opens the app's settings to switch its language: the language's own name"
         )
-        .underline()
+        .softLink()
       }
       .resultLinkRow()
     }

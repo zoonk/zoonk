@@ -121,7 +121,7 @@ struct LoginView: View {
   private func linked(_ title: AttributedString, to url: URL) -> AttributedString {
     var link = title
     link.link = url
-    link.underlineStyle = .single
+    link.underlineStyle = .softLink
     return link
   }
 }

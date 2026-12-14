@@ -298,7 +298,7 @@ func linkingSource(_ sentence: String, publisher: String, url: URL) -> Attribute
 
   if let range = text.range(of: publisher, options: .backwards) {
     text[range].link = url
-    text[range].underlineStyle = .single
+    text[range].underlineStyle = .softLink
   }
 
   return text

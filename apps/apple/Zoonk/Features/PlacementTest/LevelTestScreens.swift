@@ -59,7 +59,7 @@ struct LanguageTestResultView: View {
       if let testOutLevel, !onboarding {
         BusyButton(isBusy: pressed == .other, action: onTestOut) {
           Text(verbatim: PlacementTestCopy.testOut(testOutLevel))
-            .underline()
+            .softLink()
         }
         .resultLinkRow()
         .disabled(pressed == .main || undo?.request.isRunning == true)

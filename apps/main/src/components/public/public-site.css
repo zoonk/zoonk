@@ -395,7 +395,7 @@
 }
 
 .st-more {
-  @apply hit-area;
+  @apply hit-area soft-link;
   position: relative;
   display: inline-flex;
   align-items: center;

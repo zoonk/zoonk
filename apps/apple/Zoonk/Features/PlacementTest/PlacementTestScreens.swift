@@ -50,7 +50,7 @@ struct PlacementTestResultView: View {
       if let onRetake {
         Button(action: onRetake) {
           Text(PlacementTestCopy.takeTestAgain)
-            .underline()
+            .softLink()
         }
         .resultLinkRow()
         .disabled(isSaving)

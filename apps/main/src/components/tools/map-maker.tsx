@@ -43,7 +43,7 @@ function stampRefusal(refusal: Refusal): Refusal {
   return { ...refusal, limit: { ...refusal.limit, ...arrived } };
 }
 
-const LINK_CLASS = "text-foreground font-medium underline underline-offset-4";
+const LINK_CLASS = "text-foreground font-medium soft-link";
 
 const limitNotice = createOnDemand(() => import("./tool-limit-notice"));
 
