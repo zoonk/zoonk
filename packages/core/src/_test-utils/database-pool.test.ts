@@ -5,8 +5,6 @@ const ACQUISITION_DEADLINE_MS = 12_000;
 
 describe(createDatabasePool, () => {
   it("retires idle connections between requests while a transaction survives a long pause", async () => {
-    vi.stubEnv("VERCEL_REGION", "iad1");
-    vi.stubEnv("VERCEL_URL", "example.invalid");
     const pool = createDatabasePool(process.env.DATABASE_URL);
     const transaction = await pool.connect();
 
@@ -34,7 +32,6 @@ describe(createDatabasePool, () => {
       await transaction.query("COMMIT");
     } finally {
       vi.useRealTimers();
-      vi.unstubAllEnvs();
       transaction.release(true);
       await pool.end();
     }
