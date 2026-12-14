@@ -36,7 +36,7 @@ export function isSkillConfirmed({ answers }: { answers: readonly SkillEvidence[
   return readSkillConfirmation(answers) === "confirmed";
 }
 
-function readSkillConfirmation(answers: readonly SkillEvidence[], today?: Date) {
+export function getConfirmationEvidence(answers: readonly SkillEvidence[]) {
   const seen = new Set<string>();
 
   const independent = answers.filter((answer) => {
@@ -63,12 +63,18 @@ function readSkillConfirmation(answers: readonly SkillEvidence[], today?: Date) 
   const quick = fresh.filter((answer) => isQuickChoice(answer));
   const lowGuess = fresh.filter((answer) => canConfirm(answer));
 
+  return { blockedOn, blocker, lowGuess, quick };
+}
+
+function readSkillConfirmation(answers: readonly SkillEvidence[], today?: Date) {
+  const { blockedOn, blocker, lowGuess, quick } = getConfirmationEvidence(answers);
+
   if (quick.length === 0 || lowGuess.length < LOW_GUESS_ANSWERS_TO_SKIP) {
     return "incomplete";
   }
 
   if (
-    reset === -1 ||
+    !blocker ||
     (blockedOn &&
       [...quick, ...lowGuess].some((answer) => answer.localDate && answer.localDate > blockedOn))
   ) {
