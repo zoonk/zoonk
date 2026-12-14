@@ -1,4 +1,5 @@
 @import "@zoonk/ui/styles/globals.css";
+@import "@zoonk/ui/styles/typography.css";
 
 @source "../../";
 @source "../../../../packages/ui/src";

@@ -27,6 +27,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonMap
@@ -38,7 +39,7 @@ internal fun OpeningMap(map: LessonMap) {
     var expanded by remember { mutableStateOf<Int?>(null) }
 
     Column(Modifier.fillMaxWidth()) {
-        Text(
+        ReadingText(
             stringResource(R.string.player_opening_map_title),
             modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

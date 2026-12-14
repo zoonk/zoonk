@@ -66,8 +66,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_from_the_lesson">From the lesson</string>
     <string name="player_offer_taking_time">Taking your time? %1$s can explain it another way.</string>
     <string name="player_offer_no_thanks">No thanks</string>
-    <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
-    <string name="player_ask_something_else">Ask something else</string>
     <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">This question was already checked a few times today, so this answer doesn\'t count.</string>
     <plurals name="player_key_points">
