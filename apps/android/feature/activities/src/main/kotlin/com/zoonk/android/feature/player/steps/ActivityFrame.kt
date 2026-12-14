@@ -50,6 +50,7 @@ import com.zoonk.android.feature.activities.music.notationPlayerRenderer
 import com.zoonk.android.feature.activities.music.rhythmTapperRenderer
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
@@ -232,8 +233,12 @@ internal fun ActivityView(
     QuestionScene {
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                renderer?.badge?.invoke(content.content)?.let { Eyebrow(stringResource(it.label), icon = it.icon) }
-                QuestionText(numericQuestion ?: frame.prompt)
+                val title = numericQuestion ?: frame.prompt
+                renderer?.badge?.invoke(content.content)?.let { badge ->
+                    val label = stringResource(badge.label)
+                    if (!opensTitle(label, title)) Eyebrow(label, icon = badge.icon)
+                }
+                QuestionText(title)
             }
             StepPicture(step, PictureFrame.Question)
             if (canvasOnScreen) canvas()

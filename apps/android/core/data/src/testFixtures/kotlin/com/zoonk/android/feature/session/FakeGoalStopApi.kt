@@ -70,6 +70,7 @@ class FakeGoalStopApi : GoalStopApi {
     override suspend fun blockStory(
         session: AuthenticatedSession,
         block: CompletedStudyBlock,
+        timeZone: String,
     ) = story()
 
     override suspend fun startWriting(

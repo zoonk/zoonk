@@ -1,8 +1,5 @@
 import "server-only";
-import {
-  type TypedAnswerCorrection,
-  gradeTypedAnswer,
-} from "@zoonk/ai/tasks/grading/grade-typed-answer";
+import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { inReadingScript } from "@zoonk/utils/reading-script";
@@ -94,6 +91,8 @@ async function gradeTypedStep({
   if (!useModel) {
     return gradeTypedByCode({ answer: answer.text, content, lesson });
   }
+
+  const { gradeTypedAnswer } = await import("@zoonk/ai/tasks/grading/grade-typed-answer");
 
   const { data } = await gradeTypedAnswer({
     acceptedAnswers: content.acceptedAnswers,

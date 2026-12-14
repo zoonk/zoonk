@@ -176,9 +176,14 @@ describe("the buddy on a screen inside a goal", () => {
     });
   });
 
-  it("reads the plan with the lesson screen a learner asks about", async () => {
+  it("keeps a private course's words private when a learner asks about a step with a plan", async () => {
     const { lesson, steps, user } = await setupPlayableLesson();
     const goal = await goalWithEmptyPlan(user.id);
+    const course = await courseFixture({ userId: user.id, visibility: "private" });
+    const chapter = await libraryChapterFixture({ homeCourseId: course.id });
+
+    await prisma.lesson.update({ data: { homeChapterId: chapter.id }, where: { id: lesson.id } });
+
     mockSession(user.id);
     const step = stepOfKind(steps, "explanation");
 
@@ -192,8 +197,14 @@ describe("the buddy on a screen inside a goal", () => {
 
     expect(claim.contextSnapshot).toMatchObject({
       goal: { title: goal.title },
+      privateContent: true,
       scope: { kind: "plan" },
-      screen: { lesson: { title: lesson.title }, scope: { kind: "step" } },
+      screen: {
+        chapter: { title: chapter.title },
+        course: { title: course.title },
+        lesson: { title: lesson.title },
+        scope: { kind: "step" },
+      },
     });
   });
 
