@@ -109,9 +109,7 @@ async function answersMatchScope({
       },
     });
 
-    if (matches !== answerMistakes.size) {
-      return false;
-    }
+    return matches === answerMistakes.size;
   }
 
   return true;
