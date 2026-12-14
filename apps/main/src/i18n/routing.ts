@@ -1,4 +1,9 @@
-import { DEFAULT_LOCALE, LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  SUPPORTED_LOCALES,
+  getPrerenderLocales,
+} from "@zoonk/utils/locale";
 import { defineRouting } from "next-intl/routing";
 
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -12,3 +17,5 @@ export const routing = defineRouting({
   localePrefix: "as-needed",
   locales: SUPPORTED_LOCALES,
 });
+
+export const prerenderLocales = getPrerenderLocales({ e2e: process.env.E2E_TESTING === "true" });

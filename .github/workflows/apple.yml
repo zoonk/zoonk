@@ -16,6 +16,7 @@ on:
       - .github/workflows/native-changes.yml
       - .github/actions/apple-last-build/**
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,12 +37,14 @@ jobs:
   format:
     name: Swift formatting
     needs: changes
-    if: needs.changes.outputs.changed == 'true'
+    # On `main`, the `build` job runs formatting and ZoonkCore tests so push runs use 2 macOS
+    # runners instead of 3, avoiding macOS runner queue waits and cutting billable macOS minutes.
+    if: github.event_name == 'pull_request' && needs.changes.outputs.changed == 'true'
     runs-on: xcode-27
     timeout-minutes: 15
     concurrency:
       group: ${{ github.workflow }}-format-${{ github.event.pull_request.number || github.run_id }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      cancel-in-progress: true
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -50,6 +53,18 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
+
+      - name: Identify Xcode toolchain
+        id: xcode
+        run: xcodebuild -version | shasum -a 256 | awk '{ print "version=" $1 }' >> "$GITHUB_OUTPUT"
+
+      - name: Restore ZoonkCore build cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: apps/apple/ZoonkCore/.build
+          key: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkCore/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}-
 
       - name: Check Swift formatting
         run: make -C apps/apple format-check formatting-check
@@ -60,9 +75,9 @@ jobs:
   build:
     needs: changes
     # Pull requests check formatting and run the native ZoonkCore unit suite (~seconds): on this
-    # runner, a change to the API contract or to many files recompiles the whole app for about 10
-    # minutes. Agents run the hosted Mac unit tests locally.
-    if: github.event_name == 'push' && needs.changes.outputs.changed == 'true'
+    # runner, a change to the API contract or to many files recompiles the whole app. Agents run
+    # the hosted Mac unit tests locally.
+    if: github.event_name != 'pull_request' && needs.changes.outputs.changed == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -75,6 +90,28 @@ jobs:
         with:
           build: device
 
+      - name: Restore ZoonkCore build cache
+        id: zoonkcore-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: apps/apple/ZoonkCore/.build
+          key: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.last.outputs.xcode-version }}-${{ hashFiles('apps/apple/ZoonkCore/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.last.outputs.xcode-version }}-
+
+      - name: Check Swift formatting
+        run: make -C apps/apple format-check formatting-check
+
+      - name: Run ZoonkCore tests
+        run: make -C apps/apple test-core
+
+      - name: Save ZoonkCore build cache
+        if: github.ref == 'refs/heads/main' && steps.zoonkcore-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: apps/apple/ZoonkCore/.build
+          key: ${{ steps.zoonkcore-cache.outputs.cache-primary-key }}
+
       - name: Build iPhone and iPad app
         env:
           # CI only checks that the app compiles, so it skips debug info.
@@ -84,6 +121,13 @@ jobs:
             -skipPackageUpdates
             COMPILER_INDEX_STORE_ENABLE=NO
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+            COMPILATION_CACHE_ENABLE_CACHING=YES
+            COMPILATION_CACHE_CAS_PATH=${{ runner.temp }}/apple-cas
+            COMPILATION_CACHE_LIMIT_SIZE=2048M
+            CLANG_ENABLE_PREFIX_MAPPING=YES
+            CLANG_ENABLE_PROJECT_PREFIX_MAPPING=YES
+            SWIFT_ENABLE_PREFIX_MAPPING=YES
+            SWIFT_ENABLE_PROJECT_PREFIX_MAPPING=YES
         run: make -C apps/apple build
 
       - name: Trim unused Swift package binaries
@@ -91,21 +135,21 @@ jobs:
         run: sh apps/apple/scripts/prune-swift-packages.sh "${{ runner.temp }}/apple-source-packages"
 
       - name: Save Swift packages
-        if: steps.last.outputs.packages-hit != 'true'
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.packages-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/apple-source-packages
           key: ${{ steps.last.outputs.packages-key }}
 
       - name: Save OpenAPI generator binaries
-        if: steps.last.outputs.api-client-tool-hit != 'true'
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.api-client-tool-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/zoonk/api-client-tool
           key: ${{ steps.last.outputs.api-client-tool-key }}
 
       - name: Save generated ZoonkAPI sources
-        if: steps.last.outputs.api-client-hit != 'true'
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.api-client-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/zoonk/api-client
@@ -114,16 +158,27 @@ jobs:
       - name: Check String Catalogs
         run: make -C apps/apple strings-check
 
+      - name: Trim build cache bloat
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.build-hit != 'true'
+        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/ModuleCache.noindex
+
       - name: Save this build
-        if: steps.last.outputs.build-hit != 'true'
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.build-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: apps/apple/DerivedData/Make
           key: ${{ steps.last.outputs.build-key }}
 
+      - name: Save LLVM compilation cache
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.cas-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/apple-cas
+          key: ${{ steps.last.outputs.cas-key }}
+
   test:
     needs: changes
-    if: github.event_name == 'push' && needs.changes.outputs.changed == 'true'
+    if: github.event_name != 'pull_request' && needs.changes.outputs.changed == 'true'
     runs-on: xcode-27
     timeout-minutes: 25
     steps:
@@ -150,6 +205,13 @@ jobs:
             -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
             COMPILER_INDEX_STORE_ENABLE=NO
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+            COMPILATION_CACHE_ENABLE_CACHING=YES
+            COMPILATION_CACHE_CAS_PATH=${{ runner.temp }}/apple-cas
+            COMPILATION_CACHE_LIMIT_SIZE=2048M
+            CLANG_ENABLE_PREFIX_MAPPING=YES
+            CLANG_ENABLE_PROJECT_PREFIX_MAPPING=YES
+            SWIFT_ENABLE_PREFIX_MAPPING=YES
+            SWIFT_ENABLE_PROJECT_PREFIX_MAPPING=YES
         run: make -C apps/apple test-mac
 
       - name: Report unit test results
@@ -160,9 +222,20 @@ jobs:
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/apple-unit-tests.xcresult" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Trim build cache bloat
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.build-hit != 'true'
+        run: rm -rf apps/apple/DerivedData/Make/Logs apps/apple/DerivedData/Make/Index.noindex apps/apple/DerivedData/Make/ModuleCache.noindex
+
       - name: Save this build
-        if: steps.last.outputs.build-hit != 'true'
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.build-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: apps/apple/DerivedData/Make
           key: ${{ steps.last.outputs.build-key }}
+
+      - name: Save LLVM compilation cache
+        if: github.ref == 'refs/heads/main' && steps.last.outputs.cas-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/apple-cas
+          key: ${{ steps.last.outputs.cas-key }}

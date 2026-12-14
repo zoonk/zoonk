@@ -35,6 +35,15 @@ outputs:
   build-hit:
     description: "`true` when this commit's own build was restored."
     value: ${{ steps.build.outputs.cache-hit }}
+  cas-key:
+    description: The key to save this commit's LLVM compilation cache under.
+    value: ${{ steps.cas.outputs.cache-primary-key }}
+  cas-hit:
+    description: "`true` when this commit's own LLVM compilation cache was restored."
+    value: ${{ steps.cas.outputs.cache-hit }}
+  xcode-version:
+    description: The Xcode toolchain digest.
+    value: ${{ steps.xcode.outputs.version }}
 
 runs:
   using: composite
@@ -94,9 +103,18 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: apps/apple/DerivedData/Make
-        key: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved', '.github/workflows/apple.yml', '.github/actions/apple-last-build/**') }}-${{ github.sha }}
+        key: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-v2-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved', '.github/workflows/apple.yml', '.github/actions/apple-last-build/**') }}-${{ github.sha }}
         restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved', '.github/workflows/apple.yml', '.github/actions/apple-last-build/**') }}-
+          ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-v2-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved', '.github/workflows/apple.yml', '.github/actions/apple-last-build/**') }}-
+
+    - name: Restore LLVM compilation cache
+      id: cas
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ${{ runner.temp }}/apple-cas
+        key: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-cas-${{ steps.xcode.outputs.version }}-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-cas-${{ steps.xcode.outputs.version }}-
 
     - name: Make the checkout match the restored build
       shell: bash

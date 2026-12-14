@@ -1,8 +1,6 @@
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { page } from "vitest/browser";
-import { atViewport } from "../_test-utils/browser-viewport";
-import { onDevice } from "../_test-utils/device-media";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { commands, page } from "vitest/browser";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
 import { type LessonPlayerAdapters, type LessonPlayerAnswer } from "../lesson/lesson-player-types";
@@ -189,7 +187,7 @@ async function settledPlaces() {
         throw new Error("The screen is still being drawn.");
       }
     },
-    { interval: 120, timeout: 8000 },
+    { interval: 25, timeout: 8000 },
   );
 
   return readPlaces();
@@ -334,7 +332,7 @@ function mainAction() {
 }
 
 async function press(name: RegExp) {
-  await expect.poll(() => mainAction()?.textContent).toMatch(name);
+  await expect.poll(() => mainAction()?.textContent, { interval: 10 }).toMatch(name);
 
   mainAction()?.click();
 }
@@ -349,7 +347,7 @@ function isJudged() {
 async function check() {
   await press(/^(?:Check|Continue|See answer)/u);
 
-  await expect.poll(isJudged).toBe(true);
+  await expect.poll(isJudged, { interval: 10 }).toBe(true);
 
   return settledPlaces();
 }
@@ -432,7 +430,7 @@ async function checkHeldAnswer({
 
   await press(/^Try again/u);
 
-  await expect.poll(() => mainAction()?.textContent).toMatch(/^Check/u);
+  await expect.poll(() => mainAction()?.textContent, { interval: 10 }).toMatch(/^Check/u);
 
   return [...moved, ...(await checkOnce({ entry, size }))];
 }
@@ -502,12 +500,23 @@ function casesFor(entry: PreviewEntry, size: Size) {
     .map((item) => ({ ...item, entry, id: entry.id, size, sizeName: size.name }));
 }
 
-const CASES = SIZES.flatMap((size) => previewEntries.flatMap((entry) => casesFor(entry, size)));
+const HARNESS_VIEWPORT = { height: 720, width: 1280 };
+
+const DEVICE_DEFAULTS = {
+  colorScheme: "light" as const,
+  contrast: "no-preference" as const,
+  forcedColors: "none" as const,
+  reducedMotion: "no-preference" as const,
+};
 
 /** A rhythm is tapped after the sound's set-up, which a learner who skipped it never sees again. */
 const DEVICE_DELAY_KEY = "zoonk:rhythm-device-delay";
 
 describe("what's on a question's screen when its answer is checked", () => {
+  beforeAll(async () => {
+    await commands.emulateMedia({ reducedMotion: "reduce" });
+  });
+
   beforeEach(() => localStorage.setItem(DEVICE_DELAY_KEY, "skipped"));
 
   afterEach(() => {
@@ -515,23 +524,26 @@ describe("what's on a question's screen when its answer is checked", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(CASES)(
-    "stays where it was: $id, $try, $sizeName",
-    async ({ entry, held, missed, size }) => {
-      vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  afterAll(async () => {
+    document.documentElement.style.removeProperty("font-size");
+    await page.viewport(HARNESS_VIEWPORT.width, HARNESS_VIEWPORT.height);
+    await commands.emulateMedia(DEVICE_DEFAULTS);
+  });
+
+  describe.each(SIZES)("$name", (size) => {
+    beforeAll(async () => {
       document.documentElement.style.fontSize = size.fontSize;
+      await page.viewport(size.width, size.height);
+    });
 
-      onTestFinished(() => {
-        document.documentElement.style.removeProperty("font-size");
-      });
+    it.each(previewEntries.flatMap((entry) => casesFor(entry, size)))(
+      "stays where it was: $id, $try",
+      async ({ entry, held, missed }) => {
+        vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+        const moved = await checkHeldAnswer({ entry, held, missed, size });
 
-      await onDevice({ reducedMotion: "reduce" }, () =>
-        atViewport(size, async () => {
-          const moved = await checkHeldAnswer({ entry, held, missed, size });
-
-          expect(moved).toStrictEqual([]);
-        }),
-      );
-    },
-  );
+        expect(moved).toStrictEqual([]);
+      },
+    );
+  });
 });

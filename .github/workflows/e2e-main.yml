@@ -20,9 +20,7 @@ permissions:
 
 concurrency:
   group: e2e-main-${{ github.event.pull_request.number || github.run_id }}
-  # A newer push waits for the running suite instead of cancelling it, so a busy PR's suite still
-  # finishes. GitHub keeps one run pending, the newest.
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # One job builds Main and the API into turbo's remote cache, and every suite restores that build.
 # Each app's build bakes in the other's address, so every job runs them at the same fixed ones.
@@ -69,25 +67,28 @@ jobs:
         id: cache-keys
         run: |
           echo "lockfile=${{ hashFiles('pnpm-lock.yaml') }}" >> "$GITHUB_OUTPUT"
-          echo "sources=${{ hashFiles('apps/main/**/*.ts', 'apps/main/**/*.tsx', 'apps/api/**/*.ts', 'packages/**/*.ts', 'packages/**/*.tsx') }}" >> "$GITHUB_OUTPUT"
+          echo "main-sources=${{ hashFiles('apps/main/**/*.ts', 'apps/main/**/*.tsx', 'packages/**/*.ts', 'packages/**/*.tsx') }}" >> "$GITHUB_OUTPUT"
+          echo "api-sources=${{ hashFiles('apps/api/**/*.ts', 'apps/api/**/*.tsx', 'packages/**/*.ts', 'packages/**/*.tsx') }}" >> "$GITHUB_OUTPUT"
 
       # Turbopack's build caches: a warm build compiles only what changed since the cache's run, and
       # one from before a lockfile change still holds every package that didn't change. The API's
       # is its own entry, which the API's E2E job restores too (`e2e-api.yml`).
       - name: Restore Main's build cache
+        id: main-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: apps/main/.next-e2e/cache
-          key: nextjs-e2e-main-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.sources }}
+          key: nextjs-e2e-main-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.main-sources }}
           restore-keys: |
             nextjs-e2e-main-${{ steps.cache-keys.outputs.lockfile }}-
             nextjs-e2e-main-
 
       - name: Restore the API's build cache
+        id: api-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: apps/api/.next-e2e/cache
-          key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.sources }}
+          key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.api-sources }}
           restore-keys: |
             nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-
             nextjs-e2e-api-
@@ -110,15 +111,37 @@ jobs:
         uses: ./.github/actions/wait-for-postgres
 
       # Main's build prerenders the catalog from the database. Through turbo's cache, so unchanged
-      # inputs restore the last build; `main` always builds, since only a build refreshes the
-      # Turbopack caches every pull request starts from.
+      # inputs restore the last build; `main` forces a rebuild only for an app whose Turbopack cache
+      # key missed, so pull requests start warm without rebuilding unchanged apps on `main`.
       - name: Build Main and the API
         id: build
+        env:
+          IS_MAIN: ${{ github.ref == 'refs/heads/main' }}
+          MAIN_CACHE_HIT: ${{ steps.main-cache.outputs.cache-hit }}
+          API_CACHE_HIT: ${{ steps.api-cache.outputs.cache-hit }}
         run: |
           pnpm --filter @zoonk/db db:setup:e2e
-          /usr/bin/time -v -o "$RUNNER_TEMP/build-time.txt" \
-            pnpm turbo run build:e2e --filter main --filter api --env-mode=loose \
-            --log-order=stream --log-prefix=none ${{ github.ref == 'refs/heads/main' && '--force' || '' }}
+          force_filters=()
+          cached_filters=()
+          if [ "$IS_MAIN" = "true" ] && [ "$MAIN_CACHE_HIT" != "true" ]; then
+            force_filters+=(--filter main)
+          else
+            cached_filters+=(--filter main)
+          fi
+          if [ "$IS_MAIN" = "true" ] && [ "$API_CACHE_HIT" != "true" ]; then
+            force_filters+=(--filter api)
+          else
+            cached_filters+=(--filter api)
+          fi
+          build_script="$RUNNER_TEMP/run-e2e-build.sh"
+          : > "$build_script"
+          if [ "${#force_filters[@]}" -gt 0 ]; then
+            printf 'pnpm turbo run build:e2e %s --env-mode=loose --log-order=stream --log-prefix=none --force\n' "${force_filters[*]}" >> "$build_script"
+          fi
+          if [ "${#cached_filters[@]}" -gt 0 ]; then
+            printf 'pnpm turbo run build:e2e %s --env-mode=loose --log-order=stream --log-prefix=none\n' "${cached_filters[*]}" >> "$build_script"
+          fi
+          /usr/bin/time -v -o "$RUNNER_TEMP/build-time.txt" bash -euo pipefail "$build_script"
 
       - name: Report the build's time and memory
         run: pnpm perf:build-metrics --metrics "$RUNNER_TEMP/build-time.txt"
@@ -179,18 +202,18 @@ jobs:
       # A pull request's own entries would serve only its later runs, and in the repository's
       # shared cache storage they evict main's, which every pull request restores.
       - name: Save Main's build cache
-        if: always() && steps.build.outcome == 'success' && github.ref == 'refs/heads/main'
+        if: always() && steps.build.outcome == 'success' && github.ref == 'refs/heads/main' && steps.main-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: apps/main/.next-e2e/cache
-          key: nextjs-e2e-main-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.sources }}
+          key: nextjs-e2e-main-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.main-sources }}
 
       - name: Save the API's build cache
-        if: always() && steps.build.outcome == 'success' && github.ref == 'refs/heads/main'
+        if: always() && steps.build.outcome == 'success' && github.ref == 'refs/heads/main' && steps.api-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: apps/api/.next-e2e/cache
-          key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.sources }}
+          key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.api-sources }}
 
   # One comment per pull request, posted once a page's first load moves or can't be compared yet,
   # and updated on later runs.

@@ -18,7 +18,6 @@
     "db:setup": "node scripts/worktree/setup.mts --skip-install",
     "design:sketch": "node scripts/design/sketch.mts",
     "deploy": "node scripts/deploy/run.mts",
-    "deploy:ci-required": "node scripts/deploy/ci-required.mts",
     "deploy:cleanup": "node scripts/deploy/cleanup.mts",
     "deploy:database": "node scripts/deploy/database.mts",
     "deploy:require-ci": "node scripts/deploy/require-ci.mts",

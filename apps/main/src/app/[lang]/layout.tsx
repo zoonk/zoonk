@@ -1,7 +1,7 @@
 import { MainFeedbackProvider } from "@/components/feedback/main-feedback-provider";
 import { MainSpeechProvider } from "@/components/speech/main-speech-provider";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
-import { routing } from "@/i18n/routing";
+import { prerenderLocales } from "@/i18n/routing";
 import { RefreshStalePages } from "@/lib/http/refresh-stale-pages";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
 import {
@@ -174,5 +174,5 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
 }
 
 export function generateStaticParams() {
-  return routing.locales.map((language) => ({ lang: language }));
+  return prerenderLocales.map((language) => ({ lang: language }));
 }

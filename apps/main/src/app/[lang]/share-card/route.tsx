@@ -1,4 +1,4 @@
-import { routing } from "@/i18n/routing";
+import { prerenderLocales } from "@/i18n/routing";
 import { OpenGraphBrand } from "@/lib/metadata/open-graph-brand";
 import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight";
 import { getOpenGraphWordBreak } from "@/lib/metadata/open-graph-word-break";
@@ -24,7 +24,7 @@ export const maxDuration = 10;
 const EXAMPLE_FADES = [{ opacity: 0.8 }, { opacity: 0.5 }, { opacity: 0.24 }];
 
 export function generateStaticParams() {
-  return routing.locales.map((language) => ({ lang: language }));
+  return prerenderLocales.map((language) => ({ lang: language }));
 }
 
 function GoalField({ action, example, lead }: { action: string; example: string; lead: string }) {

@@ -14,6 +14,13 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: SupportedLocale = "en";
 
+/** Default plus one non-default locale: E2E builds verify static rendering and localized routing without prerendering all ten. */
+const E2E_PRERENDER_LOCALES: readonly SupportedLocale[] = [DEFAULT_LOCALE, "pt"];
+
+export function getPrerenderLocales({ e2e }: { e2e: boolean }): readonly SupportedLocale[] {
+  return e2e ? E2E_PRERENDER_LOCALES : SUPPORTED_LOCALES;
+}
+
 export const LOCALE_COOKIE = "ZOONK_LOCALE";
 
 export function isValidLocale(value: string): value is SupportedLocale {

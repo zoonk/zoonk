@@ -7,7 +7,7 @@ import {
   type SitemapResource,
   getSitemapPageIds,
 } from "../../apps/main/src/data/sitemaps/sitemap-page-ids.ts";
-import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
+import { getPrerenderLocales } from "../../packages/utils/src/locale.ts";
 import { htmlMarkers } from "./html-markers.mts";
 import { getCatalogPlaceholderMatcher, getNavigationRoutes } from "./navigation-routes.mts";
 import { PAGE_SHARE_CARDS, getPageShareCardPaths } from "./page-share-cards.mts";
@@ -204,9 +204,11 @@ function isSitemapResource(resource: string | undefined): resource is SitemapRes
  * generates must be prerendered: each locale of a route whose only dynamic segment is the language,
  * and each page of a sitemap.
  */
+const prerenderLocales = getPrerenderLocales({ e2e: process.env.E2E_TESTING === "true" });
+
 function expectedPaths(source: string): string[] {
   if (source === PAGE_SHARE_CARDS) {
-    return getPageShareCardPaths();
+    return getPageShareCardPaths(prerenderLocales);
   }
 
   const resource = SITEMAP_SOURCE.exec(source)?.groups?.resource;
@@ -223,7 +225,7 @@ function expectedPaths(source: string): string[] {
     return [];
   }
 
-  return SUPPORTED_LOCALES.map((locale) => source.replace("[lang]", locale));
+  return prerenderLocales.map((locale) => source.replace("[lang]", locale));
 }
 
 async function routeArtifacts({
