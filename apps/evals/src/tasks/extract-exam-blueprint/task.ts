@@ -9,6 +9,7 @@ import { listShareSubjects } from "@zoonk/core/library/exams/domain-shares";
 import { getFormatShares } from "@zoonk/core/library/exams/format-shares";
 import { getMarkingPenalty } from "@zoonk/core/library/exams/marking-penalty";
 import { toMaterialTopicName } from "@zoonk/core/library/exams/material-topics";
+import { isContradiction, listOpenProblems } from "@zoonk/core/library/exams/reading-check";
 import { findTaskSubjects } from "@zoonk/core/library/exams/written-task-subjects";
 import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
@@ -99,7 +100,12 @@ type WrittenTask = {
 
 type PointsMinimum = { unit: "percent" | "points"; value: number };
 
-export type ExtractionExpected = { facts: ExpectedFact[]; usable?: boolean };
+export type ExtractionExpected = {
+  facts: ExpectedFact[];
+  usable?: boolean;
+  /** Counts in the source for separate tests, outside this sitting. */
+  separateTests?: string;
+};
 
 type Reading = {
   choiceGroups?: { fixedPicks?: string[][]; name: string; take: number }[];
@@ -830,7 +836,7 @@ function fromExtraction(output: ExtractionEvalOutput): Reading {
 
   return {
     ...output,
-    choiceGroups: output.choiceGroups.map((group) => ({
+    choiceGroups: (output.choiceGroups ?? []).map((group) => ({
       ...group,
       fixedPicks: (group.fixedPicks ?? []).map((pick) => pick.options),
     })),
@@ -869,6 +875,64 @@ function describeFact(fact: ExpectedFact): string {
   return JSON.stringify(fact);
 }
 
+function checkReading({
+  expected,
+  parsed,
+}: {
+  expected?: ExtractionExpected;
+  parsed: ExtractionEvalOutput;
+}) {
+  const { structure } = parsed.kept;
+  const problems = listOpenProblems({ problems: parsed.reading?.problems ?? [], structure });
+
+  const omissions = problems.flatMap((problem) => {
+    if (problem.kind === "unconfirmed") {
+      return [];
+    }
+
+    if (isContradiction(problem)) {
+      return [JSON.stringify(problem)];
+    }
+
+    if (problem.kind === "missingSubject") {
+      const name = normalizeString(problem.name);
+
+      const excluded = expected?.facts.some(
+        (fact) => fact.kind === "noSubject" && normalizeString(fact.name) === name,
+      );
+
+      const taught = structure.subjects.some((subject) =>
+        subject.topics.some((topic) => normalizeString(topic).replace(/^\d+[. ]+/u, "") === name),
+      );
+
+      return excluded || taught ? [] : [problem.name];
+    }
+
+    if (problem.kind === "missingCount") {
+      const name = normalizeString(problem.subject);
+
+      const held = structure.mock?.sections.some(
+        (section) =>
+          normalizeString(section.name).includes(name) &&
+          (section.questions === problem.questions ||
+            section.tasks?.reduce((total, task) => total + task.count, 0) === problem.questions),
+      );
+
+      return held || problem.citation.sourceId === expected?.separateTests
+        ? []
+        : [`${problem.subject} (${problem.questions})`];
+    }
+
+    return [];
+  });
+
+  const warnings = problems.flatMap((problem) =>
+    problem.kind === "unconfirmed" ? [problem.subject ?? problem.part] : [],
+  );
+
+  return { omissions, warnings };
+}
+
 const scoreExtraction: TaskScorer<ExtractionExpected> = ({ output, testCase }) => {
   const parsed = parseOutput(output);
 
@@ -894,10 +958,14 @@ const scoreExtraction: TaskScorer<ExtractionExpected> = ({ output, testCase }) =
   const { found, total } = parsed.passageCheck;
   const passageShare = total === 0 ? 0 : found / total;
 
+  const { omissions, warnings } = checkReading({ expected: testCase.expected, parsed });
+
   const conclusion = [
     `Facts kept ${facts.length - dropped.length}/${facts.length} (read ${facts.length - unread.length})`,
     `passages found ${found}/${total}`,
-    parsed.reading ? `problems left ${parsed.reading.problems.length}` : "",
+    parsed.reading && `problems left ${omissions.length}`,
+    omissions.length > 0 && `Unresolved reading: ${omissions.join(", ")}`,
+    warnings.length > 0 && `Unconfirmed: ${warnings.join(", ")}`,
     dropped.length > 0 ? `missing: ${dropped.map((fact) => describeFact(fact)).join("; ")}` : "",
     usableWrong
       ? `research would ${isUsable ? "store" : "not store"} it as the exam's blueprint`
@@ -906,10 +974,8 @@ const scoreExtraction: TaskScorer<ExtractionExpected> = ({ output, testCase }) =
     .filter(Boolean)
     .join(". ");
 
-  return createFixedScore({
-    conclusion,
-    score: MIN_SCORE + SCORE_RANGE * (FACT_WEIGHT * factShare + PASSAGE_WEIGHT * passageShare),
-  });
+  const score = MIN_SCORE + SCORE_RANGE * (FACT_WEIGHT * factShare + PASSAGE_WEIGHT * passageShare);
+  return createFixedScore({ conclusion, score: omissions.length > 0 ? Math.min(score, 8) : score });
 };
 
 export const extractExamBlueprintTask: Task<

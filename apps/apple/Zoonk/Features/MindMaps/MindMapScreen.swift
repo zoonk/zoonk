@@ -95,7 +95,7 @@ struct MindMapScreen: View {
         Task { await map.refresh() }
       }
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     }
   }
 }
@@ -287,7 +287,7 @@ struct ZoomableRemoteImage: View {
         }
         .lonePage()
       } else {
-        ProgressView()
+        PageLoading()
       }
     }
     .task(id: load.key(picture.url)) {

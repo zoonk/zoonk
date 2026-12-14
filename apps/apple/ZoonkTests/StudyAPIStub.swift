@@ -83,6 +83,7 @@ actor StudyAPIStub: StudyAPIClient {
   }
 
   func serve(_ today: TodayContent) {
+    failsTodayReads = false
     self.today = today
   }
 

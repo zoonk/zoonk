@@ -40,7 +40,7 @@
   "conversation_below_level": "90772f8234bf9da3b922fe2108e50c2bde268823a5e921fddc304b85659314f8",
   "conversation_better": "6e124bb6a9c85725f2e10c420f7350f294c571ee21c2efbb7a1ab126bf79f2d8",
   "conversation_brain_power": "e19f0c63c1ccbccbd32932cd78312911e9b723f021e3ebd5bb466a0979da13f3",
-  "conversation_brief_note": "23ec57f583f314edc48e200b7d3e75330d2ce04cfbd9d8768a8a9c621357bcb6",
+  "conversation_brief_note": "3ce51d50198652524cfa1134b551b0b31d470744988fbf52869e0fd96b274ee7",
   "conversation_by_criterion": "27bfea7c64369b0cd0f3772166d6eb9e1fa27554822ecce41eb83b7d32d189c7",
   "conversation_call": "113bbbc390adb61204a0a83d0dad905be87605137b5feb1a986b43b6b8201d81",
   "conversation_call_again": "09c72620130c261b0f420089e23476a64d59935c8fdc601d0c6122cf1b93c1ed",
@@ -82,7 +82,6 @@
   "conversation_estimate": "58a2cf7b3724109a52c7805aefe728daf6731bcc7258348b775f60496a9f9f37",
   "conversation_every_criterion": "a484b19a5c37822f4f74e44bfb099804a0c91c1cc3372291cb08ecf53d709daf",
   "conversation_exam_task_title": "e00fd77859b3feb1ef6bc3d5710b3b71a3a8196ab0474f04d2b034a11a3169ac",
-  "conversation_focus": "8a1708217c160a1012e7464c37a44d1d71bed688ed7b57de898e8309e4babdcb",
   "conversation_get_across": "197693beee12c70bc1920ee8569472e9996bd901e229a8cc9d6a58a7c331422d",
   "conversation_get_ready": "f50550514412d294e2deb342374864903e368426b3fa6a1dd370718c25520e2c",
   "conversation_get_ready_description": "dc81828358ad61ad1f2de59331c0eeedf025e9e600fe79599aabb4370453f734",
@@ -177,7 +176,8 @@
   "conversation_type_instead": "3bac0baaab15a2021ab5ed9b4bd988edc124b206ad39fafd2aba5f752ff01fbb",
   "conversation_type_reply": "d617957cc190baf90b348d82cef00ecbb771f658324a1e1c8482f1ebf1ad9d2e",
   "conversation_type_reply_hint": "7dc0c58d35d1ed1bdd333953fc20afdc01d20b13e89399496ae60617067bd41f",
-  "conversation_typed_note": "e29d32b5ab947689ec1feeacba4431bb0ef05510891a843045d13ef0c66fe943",
+  "conversation_typed_fluency": "db9941a29e8bb3dd1ab5fbabd769aa04c2ec5a5f4ec16d1c0022e7cbcbce3195",
+  "conversation_typed_note": "29c5eeb5c58da25e126ab8482e13a44f555f9efa57f975c152cd9f26879f8591",
   "conversation_unit_challenge": "1434102458935ea38f486c7ab52ff7c113cf6dc9cf449ad03d811165211d8efe",
   "conversation_weekly": "44b49876efdf9330feb2cb4f14b194ebfcea59fc59a17b7cd2f325abed0880c1",
   "conversation_went_well": "56da984bc19fed21c326e9944074014a9dbb7b8ee335a83f018da3b16dc3b90e",
@@ -386,9 +386,9 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_near_level">Blisko poziomu %1$s</string>
     <string name="conversation_below_level">Poniżej poziomu %1$s</string>
     <string name="conversation_level_line">W tych skalach wynik %1$s odpowiada poziomowi %2$s.</string>
-    <string name="conversation_typed_note">Odpowiedzi są pisemne, więc szacowany wynik nie uwzględnia tego, jak brzmisz.</string>
-    <string name="conversation_brief_note">Wypowiedź jest krótka, więc to tylko przybliżony wynik.</string>
-    <string name="conversation_focus">Priorytet</string>
+    <string name="conversation_typed_fluency">Wszystkie twoje odpowiedzi były pisemne, więc nie oceniliśmy płynności wypowiedzi.</string>
+    <string name="conversation_typed_note">Wszystkie twoje odpowiedzi były pisemne, więc nie ocenialiśmy wymowy.</string>
+    <string name="conversation_brief_note">Twoje odpowiedzi były krótkie, więc to tylko przybliżony wynik, a nie oficjalny wynik egzaminu.</string>
     <string name="conversation_not_rated">Nie oceniono</string>
     <string name="conversation_estimate">To wynik szacunkowy, a nie oficjalny.</string>
     <string name="conversation_work_on_first">Najpierw popracuj nad tym</string>

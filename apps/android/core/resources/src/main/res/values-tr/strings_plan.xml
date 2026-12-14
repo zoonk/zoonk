@@ -151,6 +151,7 @@
   "plan_exam_date_not_set": "e82eb5041fa032d4d674c4303293ef68f69c1ca71266d5c9057ca7cb08be4f06",
   "plan_exam_day_about": "95a3c5d4ff473ecb9b1b9b3ab1deffdff12d4093982712fa5594622d2574eb3c",
   "plan_exam_day_on": "caa474296f4a208267724b1a61696a1bcea39cf891c172e1de6c1f9fc4005eb1",
+  "plan_exam_replace_subject": "5f93dd449711b56df237da4e40074181d7b0f81aaf017af6e2e0819bbbf83302",
   "plan_extra_offer_title": "763941f8a5b967dcad0d46f2db56ab0c7f1812c677f17c613fcc413de66e7989",
   "plan_far_explain": "b607679dfca47b917df9d70e27efab93a69a2776828e810581ddbd5d2b71b332",
   "plan_far_lessons": "686defb96cf1edbce263f227bc04c64dd329d3507374baa9caf09a4e9ad19fde",
@@ -610,6 +611,8 @@
     <string name="plan_exam_choice_question">%1$s: Hangisini seçeceksin?</string>
     <!-- %1$s is a group of the exam's subjects of which each candidate takes several, such as the modules of a course. -->
     <string name="plan_exam_choice_question_several">%1$s: Hangilerini seçeceksin?</string>
+    <!-- The learner named a subject that could not be matched to the exam. -->
+    <string name="plan_exam_replace_subject">“%1$s” yerine hangi dersi seçmek istersin?</string>
     <string name="plan_exam_choice_not_set">Belirtilmedi</string>
     <string name="plan_prerequisites">Ön bilgiler</string>
     <string name="plan_prerequisites_description">Konularının temel aldığı şeyler. Ne kadar çalışacağını seç.</string>

@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { checkOrderCandidates, toOrderCandidates } from "./sentence-orders";
 
 const SENTENCE = {
+  distractors: [],
   sentence: "Plants grow in many places",
   translation: "Plants grow in many places",
+  translationDistractors: [],
 };
 
 type Reviewed = Awaited<ReturnType<typeof checkSentenceOrders>>["data"]["sentences"];
@@ -82,7 +84,7 @@ describe(checkOrderCandidates, () => {
   it("in the learner's own language, reviews the sentence's orders once and gives them to the translation", async () => {
     const candidates = toOrderCandidates({
       generated: { sentences: [{ otherOrders: ["In many places plants grow"] }] },
-      sameLanguage: true,
+      languages: { learnerLanguage: "en", targetLanguage: "en" },
       sentences: [SENTENCE],
     });
 
@@ -104,10 +106,48 @@ describe(checkOrderCandidates, () => {
 
     expect(vi.mocked(checkSentenceOrders).mock.calls[0]?.[0].sentences).toStrictEqual([
       {
-        ...SENTENCE,
+        sentence: SENTENCE.sentence,
         sentenceCandidates: ["In many places plants grow"],
+        translation: SENTENCE.translation,
         translationCandidates: [],
       },
+    ]);
+  });
+
+  it("keeps an approved translation built with a distractor tile or without a dropped pronoun", async () => {
+    const sentence = {
+      distractors: [],
+      sentence: "Ho preso l'autobus",
+      translation: "Eu peguei o ônibus",
+      translationDistractors: ["tomei", "trem"],
+    };
+
+    const languages = { learnerLanguage: "pt", targetLanguage: "it" };
+
+    const candidates = toOrderCandidates({
+      generated: {
+        sentences: [
+          {
+            otherOrders: [],
+            otherTranslationOrders: ["Eu tomei o ônibus", "Peguei o ônibus", "Eu peguei o metrô"],
+          },
+        ],
+      },
+      languages,
+      sentences: [sentence],
+    });
+
+    expect(candidates[0]?.otherTranslationOrders).toStrictEqual([
+      "Eu tomei o ônibus",
+      "Peguei o ônibus",
+    ]);
+
+    mockReview([{ sentenceKeep: [], translationKeep: [true, true] }]);
+
+    await expect(
+      checkOrderCandidates({ ...languages, candidates, sentences: [sentence] }),
+    ).resolves.toStrictEqual([
+      { otherOrders: [], otherTranslationOrders: ["Eu tomei o ônibus", "peguei o ônibus"] },
     ]);
   });
 });

@@ -1,6 +1,7 @@
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   type BlueprintContent,
+  type ExamDate,
   type ExamEdition,
   type ExamStructure,
   type TopicFrequency,
@@ -283,12 +284,19 @@ function mapStructure({
 }
 
 function mapEdition(edition: ExamEdition, say: SayExamWord): ExamEdition {
+  const localize = (day: ExamDate) => ({
+    ...day,
+    label: isText(day.label) ? (say({ kind: "dateLabel", text: day.label }) ?? "") : day.label,
+  });
+
+  const { expectedFrom } = edition;
+
   return {
     ...edition,
-    dates: edition.dates.map((day) => ({
-      ...day,
-      label: isText(day.label) ? (say({ kind: "dateLabel", text: day.label }) ?? "") : day.label,
-    })),
+    dates: edition.dates.map(localize),
+    ...(expectedFrom && {
+      expectedFrom: { ...expectedFrom, dates: expectedFrom.dates.map(localize) },
+    }),
   };
 }
 

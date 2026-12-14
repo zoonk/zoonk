@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -249,19 +250,19 @@ internal fun LineWithIcon(
 internal fun PlanLine(
     startsHere: Boolean,
     modifier: Modifier = Modifier,
-    untilExam: Boolean = false,
+    lessonCount: Int = 0,
 ) {
     val line =
         when {
-            startsHere -> R.string.catalog_plan_line_chapter
-            untilExam -> R.string.catalog_plan_line_exam
-            else -> R.string.catalog_plan_line
+            startsHere -> stringResource(R.string.catalog_plan_line_chapter)
+            lessonCount > 0 -> pluralStringResource(R.plurals.catalog_at_level, lessonCount, lessonCount)
+            else -> stringResource(R.string.catalog_plan_line)
         }
-    LineWithIcon(icon = R.drawable.ic_map, text = stringResource(line), modifier = modifier)
+    LineWithIcon(icon = R.drawable.ic_map, text = line, modifier = modifier)
 }
 
 /**
- * Main's start block: "Build my plan" (or "Continue your plan" for a goal that follows the course),
+ * Main's start block: "Start course" (or "Continue your plan" for a goal that follows the course),
  * "Try a lesson" where the page has one to scroll to, and the visitor's note under them.
  */
 @Composable
@@ -311,7 +312,7 @@ internal fun StartActions(
                 busy = saving,
                 trailingIcon = ForwardIcon,
             ) {
-                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_build_plan))
+                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course))
             }
 
             if (onTryLesson != null) {

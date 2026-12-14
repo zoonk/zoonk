@@ -7,10 +7,16 @@ import {
   summarizeByLanguage,
 } from "@/lib/case-languages";
 import { assertWithinForecast } from "@/lib/comparisons/forecast";
+import { hashJson } from "@/lib/comparisons/identity";
 import { plural } from "@/lib/comparisons/words";
 import { runInOrder } from "@/lib/concurrency";
 import { getCallsCost } from "@/lib/cost";
-import { getTaskResults, removeModelResultRuns, scoreOutputs } from "@/lib/eval-runner";
+import {
+  getTaskResults,
+  loadExistingScoredResults,
+  removeModelResultRuns,
+  scoreOutputs,
+} from "@/lib/eval-runner";
 import {
   type EvalSummary,
   HISTORICAL_ATTEMPTS_NOTE,
@@ -42,7 +48,11 @@ import {
   getModelDisplayName,
 } from "@/lib/models";
 import { generateOutputs } from "@/lib/output-generator";
-import { getAllOutputsForTask, removeModelOutputRuns } from "@/lib/output-loader";
+import {
+  findTestCaseForOutput,
+  getAllOutputsForTask,
+  removeModelOutputRuns,
+} from "@/lib/output-loader";
 import { forecastTask, forecastTotal, formatForecast } from "@/lib/run-forecast";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
@@ -63,14 +73,19 @@ import {
   type TestCase,
 } from "@/lib/types";
 import { RUNS_PER_TEST_CASE, TASK_GROUPS, getTaskById } from "@/tasks";
+import { checkVerdicts } from "@/tasks/check-cited-facts/task";
+import { countUncoveredSkills } from "@/tasks/course-outline/scorer";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 
 type ReportRow = {
+  unscoredMissingSkills?: number;
   results: EvalResult[];
   summary: EvalSummary;
   languages: LanguageSummary[];
+  modelName: string;
   meetsBudget: boolean | null;
   modelId: string;
   sampled: number;
@@ -140,7 +155,7 @@ function parseCliArgs() {
     (taskId) => getTaskById(taskId) ?? fail(`Unknown task: ${taskId}`),
   );
 
-  const modelIds = values.model ?? [];
+  const modelIds = [...new Set(values.model)];
   const unknownModel = modelIds.find((modelId) => !getModelById(modelId));
 
   if (
@@ -342,6 +357,7 @@ function reportModel({
   task,
 }: ModelRun & { prices: GatewayPrices; sampled: number; task: RegisteredTask }): ReportRow {
   const stats = getStatsFromResults({ evalResults, prices });
+  const model = getModelById(modelId);
 
   return {
     languages: summarizeByLanguage({ results: evalResults.results, testCases: task.testCases }),
@@ -350,6 +366,7 @@ function reportModel({
       latency: { p50: stats.latencyP50, p95: stats.latencyP95 },
     }),
     modelId,
+    modelName: model ? getModelDisplayName({ model, outputs: evalResults.outputs }) : modelId,
     results: evalResults.results,
     sampled,
     spent: spent ?? getSpent(stats),
@@ -362,6 +379,69 @@ function formatPerLabel(stats: TaskStats): string {
   return (stats.classification?.perLabel ?? [])
     .map((item) => `${item.label} ${item.correct}/${item.total}`)
     .join(", ");
+}
+
+async function countUnscoredGaps(
+  task: RegisteredTask,
+  { modelId, outputs, results }: TaskEvalResults,
+) {
+  const scored = new Set(results.map((result) => result.testCase.id));
+  const unscored = outputs.filter((entry) => !scored.has(entry.testCaseId));
+
+  if (unscored.length === 0) {
+    return 0;
+  }
+
+  const saved = unscored.some((entry) => !entry.caseInputHash)
+    ? await loadExistingScoredResults(task.id, modelId)
+    : [];
+
+  const inputs = new Map(
+    saved.map((result) => [result.outputHash, hashJson(result.testCase.userInput)]),
+  );
+
+  return unscored.reduce((count, entry) => {
+    const testCase = findTestCaseForOutput({ task, testCaseId: entry.testCaseId });
+    const input = entry.caseInputHash ?? inputs.get(hashJson(entry));
+
+    return testCase && hashJson(testCase.userInput) === input
+      ? count + countUncoveredSkills({ output: entry.output, testCase })
+      : count;
+  }, 0);
+}
+
+function formatChecks({ row, taskId }: { row: ReportRow; taskId: string }): string {
+  if (taskId === "check-cited-facts" && row.results.length > 0) {
+    const verdicts = row.results.map((result) => checkVerdicts(result));
+    const valid = verdicts.filter((result) => result !== null);
+    const accepted = valid.flatMap((result) => result.accepted).length;
+    const missed = valid.flatMap((result) => result.missed).length;
+    const supported = valid.reduce((sum, result) => sum + result.positives, 0);
+    const invalid = verdicts.length - valid.length;
+    const decision = accepted > 0 || invalid > 0 ? "Reject · " : "";
+    return `${decision}${accepted} unsupported accepted · ${supported - missed}/${supported} supported kept${invalid ? ` · ${invalid} invalid batches` : ""}`;
+  }
+
+  const checks = formatCodeChecks(row.summary);
+
+  if (taskId !== "course-outline") {
+    return checks;
+  }
+
+  const unscored = row.unscoredMissingSkills ?? 0;
+
+  const uncovered = row.results.reduce(
+    (sum, result) => sum + countUncoveredSkills(result),
+    unscored,
+  );
+
+  if (uncovered === 0) {
+    return checks;
+  }
+
+  const detail = unscored > 0 ? ` (${unscored} in unscored outlines)` : "";
+  const scored = row.summary.codeChecks ? ` · ${checks} in scored outlines` : "";
+  return `Reject for coverage · ${uncovered} requested skills missing${detail}${scored}`;
 }
 
 function formatRow({
@@ -380,11 +460,11 @@ function formatRow({
     : "—";
 
   return [
-    model ? getModelDisplayName(model) : row.modelId,
+    row.modelName,
     model?.kind ?? "",
     formatAverageScore(row.summary),
     accuracy,
-    formatCodeChecks(row.summary),
+    formatChecks({ row, taskId }),
     formatKeyFlaws(row.summary),
     formatDollars(row.stats.costPer1000Runs),
     formatSeconds(row.stats.latencyP50),
@@ -407,14 +487,14 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
     "Model",
     "Kind",
     "Avg score (scored outputs)",
-    "Accuracy",
-    "Code checks",
+    task.evaluationLabel ? `${task.evaluationLabel} accuracy` : "Accuracy",
+    task.id === "goal-specificity" ? "Goal split checks" : "Code checks",
     "Judge-flagged key flaws",
-    "Cost / 1k runs",
+    "Estimated cost / 1k runs",
     "p50",
     "p95",
     ...(task.latencyBudget ? ["Budget"] : []),
-    "Scored / sampled",
+    task.evaluationLabel ? "Full outputs scored / sampled" : "Scored / sampled",
     "Attempted (recorded)",
     "Generated",
     "Generation failures",
@@ -427,6 +507,8 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
   return [
     `\n### ${task.name} (${task.id})\n`,
     HISTORICAL_ATTEMPTS_NOTE,
+    `Wait: ${TASK_WAITS[task.id]}. Estimates per 1k runs use the current tier. Timings come from recorded runs.`,
+    "Spend includes recorded charges only. Missing historical calls and unknown audio prices are excluded.\n",
     ...(task.latencyBudget ? [`Latency budget: ${formatLatencyBudget(task.latencyBudget)}\n`] : []),
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,
@@ -484,7 +566,15 @@ async function runTask({
   );
 
   if (task.id !== "language-audio") {
-    return models.map((model) => reportModel({ ...model, prices, sampled: runIds.size, task }));
+    return Promise.all(
+      models.map(async (model) => {
+        const row = reportModel({ ...model, prices, sampled: runIds.size, task });
+
+        return task.id === "course-outline"
+          ? { ...row, unscoredMissingSkills: await countUnscoredGaps(task, model.evalResults) }
+          : row;
+      }),
+    );
   }
 
   const shared = models.reduce(
@@ -521,14 +611,9 @@ async function runTask({
 
     return reportModel({
       ...model,
-      evalResults: {
-        ...evalResults,
-        failedRuns: evalResults.failedRuns?.filter((run) => shared.has(run.testCaseId)),
-        outputs: evalResults.outputs.filter((output) => shared.has(output.testCaseId)),
-        results,
-      },
+      evalResults: { ...evalResults, results },
       prices,
-      sampled: shared.size,
+      sampled: runIds.size,
       task,
     });
   });
@@ -654,6 +739,11 @@ async function savedModelIds(taskId: string): Promise<string[]> {
 }
 
 function caseNote(result: EvalResult): string {
+  if (result.classification?.labelOnly) {
+    const { expected, predicted } = result.classification;
+    return `- ${result.testCase.id} · classification only · expected ${expected}, got ${predicted ?? "no label"}`;
+  }
+
   const score = hasValidScore(result) ? calculateScore(result).toFixed(2) : "needs a look";
   const { codeCheck } = result;
 
@@ -681,7 +771,6 @@ function formatCaseNotes(rows: ReportRow[]): string {
     .join("\n");
 }
 
-/** `--saved` with no task: every task with how many models have saved scores, by group. */
 async function listSavedTasks() {
   const groups = await Promise.all(
     TASK_GROUPS.map(async (group) => {
@@ -691,7 +780,9 @@ async function listSavedTasks() {
 
       return [
         `\n${group.name}`,
-        ...counts.map(([taskId, count]) => `  ${taskId}: ${plural(count, "model")} scored`),
+        ...counts.map(
+          ([taskId, count]) => `  ${taskId}: ${plural(count, "model")} with saved results`,
+        ),
       ].join("\n");
     }),
   );

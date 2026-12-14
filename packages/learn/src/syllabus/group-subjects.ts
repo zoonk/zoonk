@@ -16,7 +16,7 @@ function getGroupKey(subject: GroupableSubject, modules: boolean): string {
     return EXTRA_KEY;
   }
 
-  if (modules || subject.group === null) {
+  if ((modules && !("choice" in subject)) || subject.group === null) {
     return UNGROUPED_KEY;
   }
 

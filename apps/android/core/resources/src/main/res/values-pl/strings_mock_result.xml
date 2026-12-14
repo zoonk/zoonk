@@ -92,8 +92,8 @@
   "mock_result_timing": "be0c32295be84faea227d0aea95d53ae408c7a10d1c25e82aebe29562a2752c4",
   "mock_result_timing_area": "88db0de96b2e42b1cc8b18183986ea69c35da3fc72ef1fe1b2ae6d7b30136693",
   "mock_result_to_pass": "4eed3a08fa38b107f3478897edf35ddcd0ec1680c6c19a6b319f097913402074",
-  "mock_result_typed_estimate": "190637d69bee40a9b670e0722dc4e9f5e2c9a97db92ef90cea3b25342d536db2",
-  "mock_result_typed_no_estimate": "4acccd991abc139ff8caa234c3315924855ec7b25e775c8c0ad0922b85c7450b",
+  "mock_result_typed_estimate": "b173c3282ee207cfd9d6c0d23637cda3a1194bb3babb03c4c2dca525218dbe6c",
+  "mock_result_typed_no_estimate": "bdf7e88003b43edd38e4618bd7baa3de36ebf7f0987282e2f75a4c1e25457ae9",
   "mock_result_unjudged_percent": "e65104d33ba84f2accfdf631822591ba43ea8db26b57bc5884c53d98a1560c2b",
   "mock_result_unjudged_points": "f082ada9f0165c3418f4fdd515a94497cf66efce7d34125b1151498330b56e2b",
   "mock_result_unjudged_points_decimal": "22d1ceed468496fe143a8da073d641a8fe3c00a6f804b2a4cb0d04bd1fa14ebc",
@@ -302,9 +302,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Szacunkowy wynik w skali od 0 do %1$s</string>
     <string name="mock_result_not_every_task">Nie wykonano wszystkich zadań, więc nie ma szacunkowego wyniku tej części.</string>
-    <string name="mock_result_typed_no_estimate">Co najmniej jedna odpowiedź została wpisana, a tekst nie pokazuje, jak brzmisz, więc nie ma szacunkowego wyniku części ustnej. Następnym razem odpowiedz na głos w każdym zadaniu, by go otrzymać.</string>
+    <string name="mock_result_typed_no_estimate">Na podstawie pisemnych odpowiedzi nie mogliśmy ocenić wymowy ani płynności wypowiedzi. Odpowiadaj na głos w każdym zadaniu, żeby poznać swój przybliżony wynik.</string>
     <string name="mock_result_task_not_graded">Nie udało się ocenić zadania, więc nie ma szacunkowego wyniku części ustnej.</string>
-    <string name="mock_result_typed_estimate">Co najmniej jedna odpowiedź została wpisana, więc szacunkowy wynik nie uwzględnia tego, jak brzmisz w tym zadaniu.</string>
+    <string name="mock_result_typed_estimate">Nie ocenialiśmy wymowy w zadaniach, w których odpowiedzi były wyłącznie pisemne.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">Na egzaminie trzeba uzyskać co najmniej %1$s z %2$s łącznie za tę część i słuchanie.</string>
     <string name="mock_result_pass_paper">W tej części egzaminu trzeba uzyskać co najmniej %1$s.</string>

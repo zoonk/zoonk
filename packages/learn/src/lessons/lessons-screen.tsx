@@ -14,6 +14,7 @@ import { getGroupTones } from "../completed-lessons/completed-lesson-row";
 import {
   type CompletedLessonsHrefs,
   CompletedLessonsView,
+  type CompletedList,
   GroupTabs,
   showView,
   useGroupsTitle,
@@ -112,16 +113,18 @@ export function LessonsScreen({
   filter,
   group,
   hrefs,
+  list,
   save,
   saved,
   tab,
 }: {
-  /** Newest first. */
+  /** Every lesson read this visit, including ones saved in another group. */
   completed: readonly CompletedLesson[];
   filter: CompletedLessonFilter | null;
   /** The group in the page's address, which picking one changes in place. */
   group: string | null;
   hrefs: LessonsHrefs;
+  list: CompletedList;
   save: SaveLesson;
   /** Newest save first. */
   saved: readonly SavedLesson[];
@@ -133,7 +136,6 @@ export function LessonsScreen({
   const groupsTitle = useGroupsTitle(filter?.kind ?? "subjects");
   const savedLessons = useSavedLessons({ completed, saved, saves });
   const current = tab ?? "completed";
-  const shownGroup = filter?.groups.find((candidate) => candidate.key === group)?.key ?? null;
   const tones = getGroupTones(filter);
   const groupsBeside = current === "completed" && filter;
 
@@ -164,7 +166,7 @@ export function LessonsScreen({
           <DetailAsideSection title={groupsTitle} titleId={GROUPS_TITLE_ID}>
             <PageTabsColumn label={groupsTitle}>
               <GroupTabs
-                current={shownGroup}
+                current={group}
                 filter={filter}
                 hrefs={hrefs.completed}
                 row
@@ -211,10 +213,10 @@ export function LessonsScreen({
         {current === "completed" ? (
           <CompletedLessonsView
             filter={filter}
-            group={shownGroup}
+            group={group}
             groupsTitle={groupsTitle}
             hrefs={hrefs.completed}
-            lessons={completed}
+            list={list}
             saves={saves}
             tones={tones}
           />

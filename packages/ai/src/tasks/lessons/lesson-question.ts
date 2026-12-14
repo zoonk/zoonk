@@ -1,5 +1,5 @@
 import "server-only";
-import { type Reasoning, buildProviderOptions } from "@zoonk/ai/provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "@zoonk/ai/provider-options";
 import { generateText, streamText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration, streamTaskGeneration } from "../../provenance/run-task-generation";
@@ -229,7 +229,12 @@ function createLessonQuestionGenerationOptions({
       question,
     }),
     model,
-    providerOptions: buildProviderOptions({ fallbackModels, model, useFallback }),
+    providerOptions: buildProviderOptions({
+      fallbackModels,
+      model,
+      serviceTier: taskServiceTier("lesson-question"),
+      useFallback,
+    }),
     reasoning,
   };
 }

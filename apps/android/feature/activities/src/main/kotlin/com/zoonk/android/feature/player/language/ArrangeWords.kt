@@ -16,7 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -68,6 +67,7 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.WordBankScene
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.TooltipBox
 import kotlinx.coroutines.launch
 
 internal enum class ArrangeKind { Reading, Listening }

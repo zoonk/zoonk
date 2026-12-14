@@ -32,7 +32,7 @@ struct ExplainScreen: View {
                 await resource.refresh()
               }
             case .idle, .loading, .empty, .loaded:
-              ProgressView()
+              PageLoading()
             }
           }
           .closesTask()

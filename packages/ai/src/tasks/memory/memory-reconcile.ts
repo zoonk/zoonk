@@ -1,6 +1,7 @@
 import "server-only";
 import { classify } from "../../evaluate/classify";
 import { type EvaluationRunDetails } from "../../evaluate/evaluate-questions";
+import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import {
   type MemoryFactIntent,
   type MemoryReconcileAction,
@@ -43,13 +44,14 @@ type MemoryReconcileRun = EvaluationRunDetails & {
  * is nothing to compare, so no model is called.
  */
 export async function reconcileMemoryFact(
-  input: MemoryReconcileInput,
+  input: MemoryReconcileInput & { analytics?: AiGenerationContext },
 ): Promise<MemoryReconcileRun | null> {
   if (input.existing.length === 0) {
     return null;
   }
 
   const result = await classify({
+    analytics: input.analytics,
     fallbackModel: FALLBACK_EVALUATION_MODEL,
     input: memoryReconcileClassifier.toInput(input),
     instructions: memoryReconcileClassifier.instructions,

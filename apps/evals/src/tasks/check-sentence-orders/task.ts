@@ -105,6 +105,13 @@ export const checkSentenceOrdersTask: Task<
   generate: checkSentenceOrders,
   id: "check-sentence-orders",
   name: "Check sentence orders",
+  priorities: {
+    distribution: "shared",
+    first: "quality",
+    reads: "The lesson accepts the word orders the reviewer keeps",
+    reason: "A wrong verdict can reject a natural answer",
+    waits: "The lesson is being prepared before the learner answers",
+  },
   score: scoreVerdicts,
   testCases: TEST_CASES,
 };

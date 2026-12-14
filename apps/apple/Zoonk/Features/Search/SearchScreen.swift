@@ -274,10 +274,13 @@ struct SearchScreen: View {
 /// Main's `CommandGroupLabel`: a search group's small uppercase label, quieter than a page's
 /// section titles.
 private struct SearchGroupLabel: View {
+  @Environment(\.legibilityWeight) private var legibility
+
   let title: Text
 
   var body: some View {
     title
+      .font(TypeStyle.label.runFont(legibility: legibility))
       .typeStyle(.label)
       .foregroundStyle(.faint)
       .accessibilityAddTraits(.isHeader)

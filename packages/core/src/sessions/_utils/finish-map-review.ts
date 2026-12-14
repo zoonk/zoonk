@@ -1,6 +1,5 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
@@ -9,7 +8,7 @@ import { readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { oweBlockCompletion } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
-import { getCreditedBlockMinutes, pausedBlockTiming } from "./block-timing";
+import { getCreditedBlockSeconds, pausedBlockTiming } from "./block-timing";
 import { finishEmptyBlock, finishNeutralMoment } from "./finish-empty-block";
 import { completePlanItem } from "./plan-items";
 import { type StudySessionRow } from "./study-session-access";
@@ -30,13 +29,10 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
   const payload = readBlockPayload(block);
   const timing = pausedBlockTiming({ block, now: lock.completedAt });
 
-  const minutes = getCreditedBlockMinutes({
-    completedAt: lock.completedAt,
-    estimatedMinutes: block.estimatedMinutes ?? 0,
-    startedAt: new Date(lock.completedAt.getTime() - timing.elapsedMs),
+  const seconds = getCreditedBlockSeconds({
+    elapsedMs: timing.elapsedMs,
+    estimatedMinutes: block.estimatedMinutes,
   });
-
-  const seconds = Math.round((minutes * MS_PER_MINUTE) / MS_PER_SECOND);
 
   await tx.studySessionBlock.update({
     data: { completedAt: lock.completedAt, payload: { ...payload, timing }, status: "completed" },

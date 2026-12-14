@@ -2,7 +2,6 @@ import { LazyStartClient } from "@/app/[lang]/(app)/(onboarding)/start/lazy-star
 import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view";
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
@@ -205,11 +204,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <LearnNotFound bar={null} />
-      </NotFoundPage>
-    );
+    return <LearnNotFound bar={null} />;
   }
 
   const { today } = result.data;

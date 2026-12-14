@@ -37,7 +37,6 @@ const PLAN = {
 
 const SEARCHED = { objective: "Fontes atuais.", search_queries: ["ADI 1194 STF cláusula"] };
 
-/** A source as the gateway sends it (14 Oct 2026), not as `@ai-sdk/gateway` declares it. */
 const STF_SOURCE = {
   excerpts: ["O STF julgou a ADI 1194.", "Tese fixada."],
   publish_date: "2026-09-01",
@@ -111,16 +110,15 @@ describe(createSearchWebTool, () => {
   });
 
   it("gives the buddy at most five sources of up to 1,500 characters each, once each", async () => {
-    // As `@ai-sdk/gateway` declares a source, should the gateway's output change to match it.
     const sources = Array.from({ length: 7 }, (_, index) => ({
-      excerpt: "a".repeat(2000),
-      publishDate: null,
+      excerpts: ["a".repeat(2000)],
+      publish_date: null,
       title: "Fonte",
       url: `https://example.com/${index}`,
     }));
 
     vi.mocked(generateText).mockResolvedValueOnce(
-      searchResult({ results: [STF_SOURCE, STF_SOURCE, ...sources], searchId: "search-1" }),
+      searchResult({ results: [STF_SOURCE, STF_SOURCE, ...sources], search_id: "search-1" }),
     );
 
     const result = await search(["ADI 1194 STF"]);

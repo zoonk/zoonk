@@ -520,7 +520,6 @@ class LessonPlayerViewModel(
         }
     }
 
-    /** A Start runs a fresh clock on the server at sequence 0; a lesson outside a study block has none. */
     private fun runClock(run: LibraryLessonRun) {
         clock = run.clockId?.let { LessonClock(LessonClockInput(it, run.runId, 0, LessonClockInput.State.RUNNING)) }
         sendClock()
@@ -878,7 +877,7 @@ class LessonPlayerViewModel(
                         usedHelp = step.id in state.helped,
                     )
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
-                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText)
+                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText.orEmpty())
             }
     }
 
@@ -1132,7 +1131,7 @@ class LessonPlayerViewModel(
     private fun gradeOnServer(
         step: LessonStep,
         pending: PendingCheck,
-        answerText: String?,
+        answerText: String,
     ) {
         dispatch(LessonAction.CheckStarted(step.id))
         work.launch {

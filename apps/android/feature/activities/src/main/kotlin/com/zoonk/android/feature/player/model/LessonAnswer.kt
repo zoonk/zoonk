@@ -275,7 +275,11 @@ data class StepResult(
     val heard: SpokenHeard? = null,
     val disputeId: String? = null,
     val disputed: Boolean = false,
-)
+) {
+    companion object {
+        const val BAR_ANSWER_LENGTH = 120
+    }
+}
 
 fun LessonStepCheckResult.toStepResult(answerText: String?): StepResult =
     StepResult(

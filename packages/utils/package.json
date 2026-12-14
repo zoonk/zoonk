@@ -67,6 +67,7 @@
     "./negative-money": "./src/negative-money.ts",
     "./number": "./src/number.ts",
     "./number-format-flaws": "./src/number-format-flaws.ts",
+    "./offset-cursor": "./src/offset-cursor.ts",
     "./org": "./src/org.ts",
     "./origin": "./src/origin.ts",
     "./page-visit": "./src/page-visit.ts",

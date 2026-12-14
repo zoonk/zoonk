@@ -10,7 +10,7 @@ export function getShieldCracks({ broken, segments }: { broken: number; segments
   return broken * 2 >= segments ? 2 : 1;
 }
 
-/** The answer that decides the duel plays the same as any other: the ending waits for the showdown. */
+/** Every answer sounds its hit or block. Only an undecided duel plays the act. */
 export function getAnswerBeat(isCorrect: boolean): { act: TricksterActName; sound: SoundName } {
   return isCorrect ? { act: "flinch", sound: "crack" } : { act: "smug", sound: "knock" };
 }

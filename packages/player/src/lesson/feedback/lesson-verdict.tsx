@@ -325,7 +325,7 @@ export function LessonVerdict({
   const unchecked = useUncheckedReason(result);
 
   const { reason } = getVerdictReason({
-    feedback: fixing || !result.checked ? null : result.feedback,
+    feedback: fixing || unchecked ? null : result.feedback,
     language: lesson.language,
   });
 

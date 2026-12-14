@@ -204,20 +204,22 @@ struct PaneSpace: Equatable {
     hinge.map { width - $0.lowerBound } ?? 0
   }
 
-  /// Decided on the shares, so the hinge never collapses the panes; where there's a hinge, they meet
-  /// at it.
   func panes(primaryShare: CGFloat) -> Panes? {
+    if let hinge {
+      guard min(hinge.lowerBound, width - hinge.upperBound) >= Self.minimumPane else {
+        return nil
+      }
+
+      return Panes(primary: hinge.lowerBound, gap: hinge.upperBound - hinge.lowerBound)
+    }
+
     // A hundredth of a point of slack, so a share like 1 - 0.55 doesn't miss the minimum by a
     // floating-point rounding error.
     guard width * min(primaryShare, 1 - primaryShare) >= Self.minimumPane - 0.01 else {
       return nil
     }
 
-    guard let hinge else {
-      return Panes(primary: width * primaryShare, gap: 0)
-    }
-
-    return Panes(primary: hinge.lowerBound, gap: hinge.upperBound - hinge.lowerBound)
+    return Panes(primary: width * primaryShare, gap: 0)
   }
 }
 
