@@ -48,7 +48,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    # A shard takes up to 8 minutes when it has no build to start from.
+    # A shard takes 7 to 8 minutes when it has no build to start from, which downloads every
+    # dependency too.
     timeout-minutes: 15
     concurrency:
       group: ${{ github.workflow }}-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
@@ -106,8 +107,9 @@ jobs:
     # they never queue behind a separate serial compile step.
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    # Either takes up to 11 minutes when it has no build to start from.
-    timeout-minutes: 15
+    # Either takes 10 to 12 minutes when it has no build to start from, which downloads every
+    # dependency too.
+    timeout-minutes: 20
     concurrency:
       group: ${{ github.workflow }}-${{ matrix.job }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
