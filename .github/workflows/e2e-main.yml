@@ -317,7 +317,7 @@ jobs:
             fi
             mapfile -t files <<< "$selected"
             pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
-              --log-prefix=none -- --project=${{ matrix.project }} --workers=2 "${files[@]}"
+              --log-prefix=none -- --project=${{ matrix.project }} --workers=3 "${files[@]}"
           else
             pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
               --log-prefix=none -- --project=${{ matrix.project }} --workers=2

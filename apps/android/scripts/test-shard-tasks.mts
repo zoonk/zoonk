@@ -9,22 +9,22 @@ const EXCLUDED_MODULES = new Set([":lint-checks", ":core:resources"]);
 
 /** Measured CI test durations in seconds; new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
 const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
-  ":api": 5,
-  ":app": 20,
-  ":core:data": 35,
-  ":core:designsystem": 43,
-  ":core:navigation": 10,
-  ":core:ui": 36,
-  ":feature:account": 25,
-  ":feature:activities": 35,
-  ":feature:catalog": 15,
-  ":feature:conversation": 41,
-  ":feature:exam": 25,
-  ":feature:onboarding": 38,
-  ":feature:plan": 50,
-  ":feature:player": 111,
-  ":feature:practice": 25,
-  ":feature:today": 79,
+  ":api": 4,
+  ":app": 14,
+  ":core:data": 15,
+  ":core:designsystem": 25,
+  ":core:navigation": 4,
+  ":core:ui": 20,
+  ":feature:account": 24,
+  ":feature:activities": 9,
+  ":feature:catalog": 19,
+  ":feature:conversation": 34,
+  ":feature:exam": 10,
+  ":feature:onboarding": 36,
+  ":feature:plan": 20,
+  ":feature:player": 75,
+  ":feature:practice": 20,
+  ":feature:today": 11,
 };
 
 export function parseShardSpec(spec: string): { current: number; total: number } {

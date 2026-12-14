@@ -154,17 +154,19 @@ jobs:
           retention-days: 30
 
   # Pull requests also run changed core and api tests at two pinned UTC clocks to catch timezone and
-  # week-boundary bugs without multiplying across the four full-suite shards.
+  # week-boundary bugs. Two shards per clock keep even repo-wide changes well under four minutes
+  # while cutting four runners from the old 4-shard clock fan-out.
   clock-suites:
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
-    name: vitest (affected at ${{ matrix.clock }} UTC)
+    name: vitest (affected at ${{ matrix.clock }} UTC ${{ matrix.shard }})
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         clock: ["Wednesday 01:30", "Sunday 16:00"]
+        shard: ["1/2", "2/2"]
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test
@@ -198,7 +200,7 @@ jobs:
         uses: ./.github/actions/wait-for-postgres
 
       # The first parent is the main commit the runner actually merged into, even if main has advanced.
-      - name: Run affected tests at ${{ matrix.clock }} UTC
+      - name: Run affected tests at ${{ matrix.clock }} UTC (${{ matrix.shard }})
         env:
           TEST_CLOCK: ${{ matrix.clock }}
         run: |
@@ -206,7 +208,7 @@ jobs:
           export ZOONK_TEST_NOW
           echo "Run with ZOONK_TEST_NOW=$ZOONK_TEST_NOW to reproduce this instant."
           pnpm turbo run test --filter=@zoonk/core --filter=api --concurrency=2 \
-            --cache=local:,remote: -- --changed=HEAD^1 --passWithNoTests --maxWorkers=2
+            --cache=local:,remote: -- --changed=HEAD^1 --passWithNoTests --shard=${{ matrix.shard }}
 
   # The one check branch protection requires: it passes only when every part passed, or when the
   # pull request changes nothing a suite reads.

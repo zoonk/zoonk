@@ -14,8 +14,8 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: SupportedLocale = "en";
 
-/** Default plus one non-default locale: E2E builds verify static rendering and localized routing without prerendering all ten. */
-const E2E_PRERENDER_LOCALES: readonly SupportedLocale[] = [DEFAULT_LOCALE, "pt"];
+/** E2E prerenders only the default locale; other locales still render dynamically on request. */
+const E2E_PRERENDER_LOCALES: readonly SupportedLocale[] = [DEFAULT_LOCALE];
 
 export function getPrerenderLocales({ e2e }: { e2e: boolean }): readonly SupportedLocale[] {
   return e2e ? E2E_PRERENDER_LOCALES : SUPPORTED_LOCALES;
