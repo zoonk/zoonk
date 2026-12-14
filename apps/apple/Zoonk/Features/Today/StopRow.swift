@@ -20,6 +20,10 @@ extension GoalStop {
     return kind.name
   }
 
+  fileprivate var rowTitle: String {
+    kind == .trickster ? [displayTitle, learnKind.name].joinedFacts() : displayTitle
+  }
+
   fileprivate var questionCount: String? {
     questions.map {
       String(
@@ -30,6 +34,13 @@ extension GoalStop {
 
   var tileLine: String? {
     summary ?? (kind == .mock || kind == .test ? nil : questionCount)
+  }
+
+  fileprivate var rowDetail: String? {
+    guard kind == .review, summary == nil, let questionCount else { return tileLine }
+    let scope = String(
+      localized: "What you've studied", table: "AboutYou", comment: "About you row")
+    return [scope, questionCount].joinedFacts()
   }
 
   fileprivate var facts: [String] {
@@ -129,7 +140,7 @@ private struct StopValue: View {
       } else if let minutes = stop.minutes {
         Text(studyDuration(minutes: minutes))
           .typeStyle(.data)
-      } else if !mission {
+      } else if !mission && isBusy {
         Color.clear.frame(width: 16, height: 1)
       }
     }
@@ -203,7 +214,7 @@ extension GoalStop {
         localized: "Counts toward a mission", table: "Today",
         comment: "A block that moves today's missions") : nil
 
-    return [displayTitle + (state ?? ""), note, duration].compactMap(\.self).joinedFacts()
+    return [rowTitle + (state ?? ""), note, duration].compactMap(\.self).joinedFacts()
   }
 }
 
@@ -225,7 +236,7 @@ struct StopRow: View {
     ) {
       StopMark(stop: stop)
     } words: {
-      let title = Text(verbatim: stop.displayTitle)
+      let title = Text(verbatim: stop.rowTitle)
 
       title
         .layoutPart(.label, text: title)
@@ -237,7 +248,7 @@ struct StopRow: View {
           .layoutPart(.note)
       }
     } value: {
-      if !stop.isOver {
+      if !stop.isOver && (mission || isLocked || stop.minutes != nil || isBusy) {
         StopValue(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy)
       }
     }
@@ -246,7 +257,7 @@ struct StopRow: View {
   }
 }
 
-/// The stop that comes next, as the list's highlighted tile: its title a size up, then one line on
+/// The stop that comes next, as the list's highlighted tile: its title in bold, then one line on
 /// what it teaches, or a long task's facts as chips.
 struct StopTile: View {
   let stop: GoalStop
@@ -262,7 +273,9 @@ struct StopTile: View {
   @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
 
-  private let style = TypeStyle.nextBlockTitle
+  private let style = TypeStyle.rowTitle.weight(.semibold)
+
+  private var hasValue: Bool { mission || isLocked || stop.minutes != nil || isBusy }
 
   var body: some View {
     let capHeight = style.uiFont(dynamicTypeSize, legibility: legibility).capHeight
@@ -276,14 +289,14 @@ struct StopTile: View {
           .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
 
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-          Text(verbatim: stop.displayTitle)
-            .layoutPart(.label, text: Text(verbatim: stop.displayTitle))
+          Text(verbatim: stop.rowTitle)
+            .layoutPart(.label, text: Text(verbatim: stop.rowTitle))
             .typeStyle(style)
-            .wholeWords(stop.displayTitle, in: style)
+            .wholeWords(stop.rowTitle, in: style)
             .foregroundStyle(isLocked ? Color.mutedForeground : Color(.foreground))
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          if !isStacked {
+          if !isStacked && hasValue {
             valuePart.report(value)
               .capitalsLevel(.data, with: style)
               .fixedSize()
@@ -304,13 +317,13 @@ struct StopTile: View {
     .padding(.vertical, 4)
     .frame(maxWidth: .infinity, alignment: .leading)
     .contentShape(.rect)
-    .currentRow()
+    .currentRow(keepsSeparators: true, fill: .surface3)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
         verbatim: ([stop.spoken(isLocked: isLocked, mission: mission)] + stop.facts).joinedFacts())
     )
-    .accessibilityHint(Text(verbatim: showsSummary ? stop.tileLine ?? "" : ""))
+    .accessibilityHint(Text(verbatim: showsSummary ? stop.rowDetail ?? "" : ""))
     .accessibilityValue(
       Text("Next", tableName: "Today", comment: "[schedule-label] The day's next block"))
   }
@@ -322,11 +335,11 @@ struct StopTile: View {
   /// Under the line, from where the title starts: the minutes once content stacks, then the one
   /// line on what it teaches, a long task's facts and a failed open.
   @ViewBuilder private func footer(value: StopValue) -> some View {
-    if isStacked {
+    if isStacked && hasValue {
       value
     }
 
-    if showsSummary, let line = stop.tileLine {
+    if showsSummary, let line = stop.rowDetail {
       Text(verbatim: line)
         .typeStyle(.meta)
         .foregroundStyle(.mutedForeground)

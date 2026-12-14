@@ -23,11 +23,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.SetFollowing
 import com.zoonk.android.feature.session.SetStop
 import com.zoonk.android.feature.session.StepOpenFailed
+import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopMark
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.isLong
@@ -40,6 +42,7 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -48,7 +51,7 @@ import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * The set's stops as rows, the one at [nextKey] as the highlighted tile, then what comes after the set. [row] draws each stop,
- * passing [StopRow] the divider it's given: no hairline sits against the tile or under the last row.
+ * passing [StopRow] the divider it's given: no hairline sits under the last row.
  */
 @Composable
 fun StopRows(
@@ -62,9 +65,8 @@ fun StopRows(
 ) {
     Column(modifier) {
         stops.forEachIndexed { index, stop ->
-            val after = stops.getOrNull(index + 1)
             key(stop.key) {
-                row(stop, stop.key == nextKey, if (after == null) following != null else after.key != nextKey)
+                row(stop, stop.key == nextKey, index < stops.lastIndex || following != null)
             }
         }
         following?.let { FollowingRow(it) }
@@ -72,7 +74,7 @@ fun StopRows(
 }
 
 /**
- * One stop: its kind's mark, its title and its minutes. The next one is the tile, a size up with the lesson's one line or a
+ * One stop: its kind's mark, its title and its minutes. The next one is the tile, in bold with the lesson's one line or a
  * long task's facts under its title, then [footer]. One that's over is its mark and a quiet title.
  */
 @Composable
@@ -92,9 +94,24 @@ fun StopRow(
 ) {
     val tile = isNext && !stop.isOver
     val writing = stop.writing && !stop.isOver
-    val style = if (tile) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall
+    val title = stopTitle(stop)
+    val style = MaterialTheme.typography.titleSmall
+    val hasValue = locked || mission || stop.minutes != null || busy
     val facts = stopFacts(stop)
-    val line = if (stop.kind.isLong) null else stopLine(stop)
+    val line =
+        when {
+            stop.kind.isLong -> {
+                null
+            }
+
+            stop.kind == StopKind.Review && stop.summary == null && stop.questions != null -> {
+                factsLine(stringResource(R.string.profile_questions_row_studies), stopLine(stop))
+            }
+
+            else -> {
+                stopLine(stop)
+            }
+        }
     val hasFooter = tile && (facts.isNotEmpty() || line != null || footer != null)
 
     DayQueueRow(
@@ -129,12 +146,12 @@ fun StopRow(
             },
         headlineStyle = style,
         meta =
-            if (stop.isOver) null else ({ StopValue(stop, locked, mission) }),
+            if (stop.isOver || !hasValue) null else ({ StopValue(stop, locked, mission) }),
         trailing = trailing,
     ) {
         Text(
-            stopTitle(stop),
-            style = if (tile) style else LocalTextStyle.current,
+            if (stop.kind == StopKind.Trickster) factsLine(title, stringResource(R.string.story_kind_challenge)) else title,
+            style = if (tile) style.copy(fontWeight = FontWeight.SemiBold) else LocalTextStyle.current,
             color = if (stop.isOver || locked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -228,7 +245,7 @@ private fun stopState(
         else -> null
     }
 
-/** A row of Today's list: the next one as a tile on `muted`, the others over a hairline. */
+/** A row of Today's list: the next one as a highlighted tile, the others over a hairline. */
 @Composable
 fun DayQueueRow(
     onClick: (() -> Unit)?,
@@ -254,6 +271,7 @@ fun DayQueueRow(
             focusableWhenDisabled = waiting,
             busy = busy,
             highlighted = isNext,
+            highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             highlightShape = RoundedCornerShape(ZoonkRadius.xl),
             stateDescription = stateDescription,
             leading = leading,
@@ -264,6 +282,6 @@ fun DayQueueRow(
             trailing = trailing,
             chevron = false,
         )
-        if (!isNext && divider) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
+        if (divider) HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
     }
 }

@@ -504,12 +504,10 @@ export function readAlignment({
 
         const visible = framed ? control : element;
 
-        const ink = inkOf(
-          visible,
-          (child) => part !== "value" || !child.matches("[data-slot=week-rings-today]"),
-        );
-
-        const isText = part !== "mark" && part !== "end";
+        const ink = inkOf(visible);
+        // The weekday letters, rings and today's dot share one chart. Its first letter sits above the row's center.
+        const chart = part === "value" && visible.querySelector("[data-slot=week-rings]");
+        const isText = part !== "mark" && part !== "end" && !chart;
 
         return {
           bounds: bounds(boxOf(visible)),

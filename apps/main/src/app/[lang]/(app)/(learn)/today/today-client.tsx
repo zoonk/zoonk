@@ -172,7 +172,26 @@ export function TodayClient({
   const taps = useStopTaps({ goalId, learner: userId, onNext });
 
   const focusTestActions = useFocusTestSuggestionActions(goalId);
-  const missionLinks = useMissionLinks({ goalId, openStop: taps.startStop });
+
+  const missionLinks = useMissionLinks({
+    goalId,
+    openStop: (request) => {
+      const { setId, stopKey } = request;
+
+      const stop =
+        next.status === "set" && next.set.id === setId
+          ? next.set.stops.find((item) => item.key === stopKey)
+          : null;
+
+      if (stop?.hold) {
+        router.push(getSessionHref({ goalId, limit: null, stopKey }));
+        return Promise.resolve(true);
+      }
+
+      return taps.startStop(request);
+    },
+  });
+
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 

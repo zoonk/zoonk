@@ -104,33 +104,20 @@ async function loadExamLine({ facts, goal }: Pick<NextContext, "facts" | "goal">
   };
 }
 
-/**
- * A Review that's under way or free to start comes before the set's next stop: it's free once the
- * day's first lesson is finished, wherever that lesson was, a set finished earlier today included.
- */
-function getNextKey({
-  review,
-  stops,
-}: {
-  review: { key: string; status: GoalStop["status"] } | null;
-  stops: readonly GoalStop[];
-}): string | null {
-  if (review?.status === "active" || review?.status === "todo") {
-    return review.key;
+/** A lesson started elsewhere stays available even when the next new lesson is held. */
+function nextStopIndex(stops: readonly GoalStop[]): number {
+  const open = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
+
+  if (!stops[open]?.hold) {
+    return open;
   }
 
-  const open = stops.filter((stop) => stop.status === "todo" || stop.status === "active");
-  const [first] = open;
+  const admitted = stops.findIndex(
+    (stop) =>
+      stop.status === "active" || (stop.kind === "lesson" && !stop.hold && stop.status === "todo"),
+  );
 
-  // An admitted lesson stays open past the cap. A closing practice still needs the set's lessons.
-  if (first?.hold) {
-    return (
-      open.find((stop) => stop.status === "active" || (stop.kind === "lesson" && !stop.hold))
-        ?.key ?? first.key
-    );
-  }
-
-  return first?.key ?? null;
+  return admitted === -1 ? open : admitted;
 }
 
 function toShownSet({ facts }: Pick<NextContext, "facts">): ShownSet | "finished" | "preparing" {
@@ -178,11 +165,14 @@ export async function loadSetAgenda({
 
   const stops = await toStopViews({ client, facts, goal, now, readMockPaper, set });
 
+  const nextIndex = nextStopIndex(stops);
+
   const review = await loadReviewStop({
     client,
     facts,
     goal,
     longTask: set.kind !== "lessons",
+    nextIndex,
     readReviewClaims,
     readReviewPlan,
     readReviewStructure,
@@ -191,7 +181,10 @@ export async function loadSetAgenda({
   });
 
   return {
-    nextKey: getNextKey({ review, stops }),
+    nextKey:
+      review?.status === "active" || review?.status === "todo"
+        ? review.key
+        : (stops[nextIndex]?.key ?? null),
     review,
     set: {
       id: set.id ?? getGoalSetId({ goalId: goal.id, kind: set.kind, number: set.number }),

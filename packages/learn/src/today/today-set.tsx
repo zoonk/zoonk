@@ -69,7 +69,7 @@ export function TodaySet({ className, next }: { className?: string; next: GoalNe
       {title && (
         <>
           <PageSectionTitle id={SET_TITLE_ID}>{title}</PageSectionTitle>
-          <SetMeter className="mt-2.5 mb-3" next={next} />
+          <SetMeter className="mt-1.5 mb-2 sm:mt-2.5 sm:mb-3" next={next} />
         </>
       )}
 

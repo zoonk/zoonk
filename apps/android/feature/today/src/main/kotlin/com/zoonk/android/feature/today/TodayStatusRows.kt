@@ -27,6 +27,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.comesBackDay
@@ -45,6 +46,7 @@ internal fun TodayStatusRows(
 ) {
     val missions = model.read.missions
     Column(modifier) {
+        SectionHeader(stringResource(R.string.plan_your_progress))
         model.allowance?.let {
             LimitRow(it) { aside.navigate(AppRoute.Subscription) }
             HorizontalDivider()

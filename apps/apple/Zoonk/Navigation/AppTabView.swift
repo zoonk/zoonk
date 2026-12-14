@@ -160,14 +160,31 @@ struct AppTabView: View {
 }
 
 private struct TabLabel: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.displayScale) private var displayScale
+
   let tab: AppTab
 
   var body: some View {
     Label {
       Text(tab.title)
     } icon: {
-      Image(systemName: tab.systemImage)
+      if tab == .stats(.level), let belt = learner.summary.value?.level?.belt,
+        let image = levelImage(belt)
+      {
+        Image(uiImage: image)
+      } else {
+        Image(systemName: tab.systemImage)
+      }
     }
+  }
+
+  private func levelImage(_ belt: ProgressBelt) -> UIImage? {
+    let renderer = ImageRenderer(
+      content: Belt(belt: belt).frame(width: 22).environment(\.colorScheme, colorScheme))
+    renderer.scale = displayScale
+    return renderer.uiImage?.withRenderingMode(.alwaysOriginal)
   }
 }
 

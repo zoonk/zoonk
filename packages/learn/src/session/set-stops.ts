@@ -35,7 +35,9 @@ function isOpen({ status }: GoalStop): boolean {
 /** The set's own place: while the day's review comes next, the stop that follows it. */
 function getPlaceKey({ nextKey, set }: SetPlace): string | null {
   const next = set.stops.find((stop) => stop.key === nextKey);
-  return (next ?? set.stops.find((stop) => isOpen(stop)))?.key ?? null;
+  const open = set.stops.filter(isOpen);
+  const lesson = open.find((stop) => stop.kind === "lesson" && !stop.hold);
+  return (next ?? lesson ?? open[0])?.key ?? null;
 }
 
 type StopStatus = Pick<GoalStop, "status">;

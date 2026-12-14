@@ -92,10 +92,15 @@ class TodayViewModel(
         }
     }
 
-    fun openMission(
-        read: TodayRead.Day,
+    internal fun openMission(
+        model: TodayModel,
         stop: StopRef,
-    ) = open(read, TodayTap.Mission(stop.key), stop)
+    ) {
+        val next = model.set
+        val shown = next?.rows?.firstOrNull { next.ref(model.goalId, it) == stop }
+        val tap = TodayTap.Mission(stop.key)
+        if (shown != null) start(model, shown, tap) else open(model.read, tap, stop)
+    }
 
     /** A stop that's gone by now opens nothing: Today already draws what came back. */
     private fun open(

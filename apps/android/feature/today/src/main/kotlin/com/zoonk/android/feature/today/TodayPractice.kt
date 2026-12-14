@@ -10,8 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.collectShown
@@ -25,8 +23,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.LanguageTodaySpeaking
 import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.MockOptions
@@ -134,12 +130,7 @@ private fun MistakesRow(
     PracticeRow(
         icon = PlaceIcon.Mistakes.icon,
         title = stringResource(R.string.today_mistakes_notebook),
-        trailing = {
-            Text(
-                text = formatNumber(ready.toDouble(), currentLocale()),
-                modifier = Modifier.semantics { contentDescription = countLabel },
-            )
-        },
+        trailing = { Text(countLabel) },
     ) { navigate(AppRoute.Mistakes) }
 }
 

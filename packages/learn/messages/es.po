@@ -1089,6 +1089,12 @@ msgctxt "TWsknG"
 msgid "The real paper"
 msgstr "El examen real"
 
+#: src/_components/stop-row.tsx
+#: src/profile-questions/about-you-names.tsx
+msgctxt "OjkF5k"
+msgid "What you've studied"
+msgstr "Lo que estudiaste"
+
 #. The last row of the learner's list of lessons: what they study after these. {title} names a chapter or a topic.
 #: src/_components/stop-row.tsx
 msgctxt "G8XUt3"
@@ -5367,6 +5373,7 @@ msgstr "Tu preparación"
 
 #: src/journey/standing-sheet.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/today/today-status-rows.tsx
 msgctxt "dcRwV1"
 msgid "Your progress"
 msgstr "Tu progreso"
@@ -11281,11 +11288,6 @@ msgstr "Por diversión"
 msgctxt "MtgfzO"
 msgid "How you learn"
 msgstr "Cómo aprendes"
-
-#: src/profile-questions/about-you-names.tsx
-msgctxt "OjkF5k"
-msgid "What you've studied"
-msgstr "Lo que estudiaste"
 
 #. What the learner likes to watch.
 #: src/profile-questions/about-you-names.tsx

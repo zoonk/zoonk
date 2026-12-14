@@ -1900,7 +1900,7 @@
         (question, "question"), (screenTitle, "screenTitle"), (lessonText, "lessonText"),
         (lead, "lead"), (reading, "reading"), (message, "message"), (writing, "writing"),
         (button, "button"), (body, "body"), (rowTitle, "rowTitle"),
-        (nextBlockTitle, "nextBlockTitle"), (sectionTitle, "sectionTitle"),
+        (sectionTitle, "sectionTitle"),
         (smallButton, "smallButton"), (note, "note"), (meta, "meta"), (data, "data"),
         (label, "label"), (verdictWord, "verdictWord"), (tag, "tag"),
         (chip, "chip"), (small, "small"), (readout, "readout"), (momentReadout, "momentReadout"),

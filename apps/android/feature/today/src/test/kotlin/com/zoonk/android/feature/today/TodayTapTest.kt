@@ -11,6 +11,8 @@ import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.TODAY_GOAL
+import com.zoonk.android.feature.session.goalNextJson
+import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.todayRead
 import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.AppRoute
@@ -113,6 +115,21 @@ class TodayTapTest {
         }
 
     @Test
+    fun aMissionOnAHeldLessonShowsTheLimitWithoutAStart() =
+        runTest(dispatcher) {
+            val viewModel = today()
+            val held = TodayModel(todayRead("mid-set", "next" to goalNextJson("lesson-held")))
+            val next = checkNotNull(held.set)
+            val stop = next.rows.first { it.hold != null }
+
+            viewModel.openMission(held, next.ref(held.goalId, stop))
+            advanceUntilIdle()
+
+            assertEquals(emptyList<Any>(), api.starts)
+            assertEquals(AppRoute.Session(goalId = held.goalId.toString(), stopKey = stop.key), owed(viewModel).single().route)
+        }
+
+    @Test
     fun aMissionStartsItsStopAndWaitsOnItsOwnRow() =
         runTest(dispatcher) {
             val viewModel = today()
@@ -123,7 +140,7 @@ class TodayTapTest {
                         .opens as MissionOpens.Stop
                 ).stop
 
-            viewModel.openMission(model.read, stop)
+            viewModel.openMission(model, stop)
             assertEquals(TodayTap.Mission(stop.key), viewModel.pending)
             advanceUntilIdle()
 

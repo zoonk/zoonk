@@ -7,6 +7,7 @@ import { LessonAllowance } from "../_components/lesson-allowance";
 import { AllowanceCells } from "../_components/limit-row";
 import { useComesBackDay, useLimitLabels } from "../_components/limit-row-words";
 import { ListGroup, ListRowIcon } from "../_components/list-group";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { SheetRow } from "../_components/sheet-row";
 import { WeekDaysRow } from "../_components/week-days-row";
 import { useLearnRoutes } from "../learn-context";
@@ -66,24 +67,27 @@ function TodayLimitRow() {
 
 /**
  * Where the learner stands, as rows: the limit on free lessons, the missions, the week. Today's
- * notice leads them, and joins their list when it's a row.
+ * notice leads them.
  */
 export function TodayStatusRows({ notice }: { notice: React.ReactNode }) {
+  const t = useExtracted();
   const { actions, buddy, today } = useTodayScreen();
 
   return (
-    <div className="flex flex-col gap-7 has-data-[slot=suggestion-row]:gap-0">
+    <div className="flex flex-col gap-7">
       {notice}
-      <ListGroup
-        className="empty:hidden [[data-slot=today-notice]:has([data-slot=suggestion-row])+&]:border-t"
-        data-slot="today-status"
-      >
-        <TodayLimitRow />
-        <MissionsRow buddy={buddy} links={actions.missionLinks} missions={today.missions} />
-        <WeekDaysRow days={today.week.days} today={today.week.today}>
-          <TodayWeekSheet />
-        </WeekDaysRow>
-      </ListGroup>
+      <PageSection className="max-sm:gap-1">
+        <PageSectionHeader>
+          <PageSectionTitle>{t("Your progress")}</PageSectionTitle>
+        </PageSectionHeader>
+        <ListGroup data-slot="today-status">
+          <TodayLimitRow />
+          <MissionsRow buddy={buddy} links={actions.missionLinks} missions={today.missions} />
+          <WeekDaysRow days={today.week.days} today={today.week.today}>
+            <TodayWeekSheet />
+          </WeekDaysRow>
+        </ListGroup>
+      </PageSection>
     </div>
   );
 }

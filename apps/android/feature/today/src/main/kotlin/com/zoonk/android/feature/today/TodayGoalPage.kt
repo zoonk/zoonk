@@ -171,7 +171,7 @@ fun TodayGoalPage(
                 },
                 openMission = { opens ->
                     if (opens is MissionOpens.Stop) {
-                        if (idle()) viewModel.openMission(read, opens.stop)
+                        if (idle()) viewModel.openMission(model, opens.stop)
                     } else {
                         opens.page(model.goalId.toString())?.let(navigator::open)
                     }

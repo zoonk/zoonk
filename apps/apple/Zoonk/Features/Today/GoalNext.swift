@@ -95,7 +95,9 @@ struct NextSet: Decodable, Hashable, Sendable {
 
   /// The set's own place: while the day's review comes next, the stop that follows it.
   var placeKey: String? {
-    (set.stops.first { $0.key == nextKey } ?? set.stops.first(where: \.canStart))?.key
+    let open = set.stops.filter(\.canStart)
+    let lesson = open.first { $0.kind == .lesson && $0.hold == nil }
+    return (set.stops.first { $0.key == nextKey } ?? lesson ?? open.first)?.key
   }
 
   /// A set's closing stop asks about its lessons, so it opens once they're over.

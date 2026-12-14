@@ -9,6 +9,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockAccountSession } from "../_test-utils/mock-session";
+import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { lowGuessOrderItems } from "../learner/_test-utils/placement-tap-items";
 import { getLearnerSummary } from "../learner/summary/get-learner-summary";
 import { daysAgo, dueSkillFixture } from "../sessions/_test-utils/session-goal";
@@ -230,6 +231,32 @@ describe("the day's Review", () => {
         timeZone: SET_ZONE,
       }),
     ).resolves.toMatchObject({ next: { review: { status: "later" } }, status: "changed" });
+  });
+
+  it("places the waiting Review after the lesson the learner can still open", async () => {
+    setClock();
+    const fixture = await reviewFixture();
+    const { goal, lessons, user } = fixture;
+
+    await finishFirstLesson(fixture);
+    vi.setSystemTime(new Date(SET_NOW.getTime() + MS_PER_DAY));
+
+    const admitted = pick(lessons, 2);
+
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: FREE_LESSON_LIMIT - 1 }, (_, index) => ({
+        countedAt: SET_NOW,
+        createdAt: SET_NOW,
+        kind: "lessonStart" as const,
+        targetId: index === 0 ? admitted.id : crypto.randomUUID(),
+        userId: user.id,
+      })),
+    });
+
+    const next = await readNext(goal.id);
+
+    expect(next.nextKey).toBe(`lesson:${admitted.id}`);
+    expect(next.review).toMatchObject({ afterKey: next.nextKey, status: "later" });
   });
 
   it("waits behind the day's lesson with its questions on Today, and the summary counts the same missions", async () => {

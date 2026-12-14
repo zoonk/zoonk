@@ -18,7 +18,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.NoticeListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.bleed
@@ -41,44 +40,42 @@ internal fun TodayRebuildRow(
     val failed = saved == Today.Rebuild.FAILED
     if (saved == null) return
 
-    NoticeListRow(modifier.semantics { liveRegion = LiveRegionMode.Polite }) { rowModifier ->
-        ListRow(
-            headline = {
-                Text(stringResource(if (failed) R.string.country_rebuild_failed_title else R.string.country_rebuild_title))
-            },
-            modifier = rowModifier.bleed(LIST_ITEM_INSET),
-            // Try again is a line of its own under the words, as Plan's notice has it: with it the row is three lines, so
-            // its mark sits on the title's.
-            supporting = {
-                Text(
-                    stringResource(
-                        when {
-                            failed && retry == RebuildRetryPhase.Failed -> R.string.suggestion_save_failed
-                            failed -> R.string.country_rebuild_failed_body
-                            else -> R.string.country_rebuild_body
-                        },
-                    ),
-                )
-                if (failed) {
-                    OutlinedButton(
-                        onClick = { viewModel.retryRebuild(state.read) },
-                        busy = pending,
-                        enabled = !pending,
-                        size = ButtonSize.Small,
-                        leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
-                        modifier = Modifier.padding(top = 8.dp),
-                    ) {
-                        Text(stringResource(R.string.plan_try_again))
-                    }
+    ListRow(
+        headline = {
+            Text(stringResource(if (failed) R.string.country_rebuild_failed_title else R.string.country_rebuild_title))
+        },
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }.bleed(LIST_ITEM_INSET),
+        // Try again is a line of its own under the words, as Plan's notice has it: with it the row is three lines, so
+        // its mark sits on the title's.
+        supporting = {
+            Text(
+                stringResource(
+                    when {
+                        failed && retry == RebuildRetryPhase.Failed -> R.string.suggestion_save_failed
+                        failed -> R.string.country_rebuild_failed_body
+                        else -> R.string.country_rebuild_body
+                    },
+                ),
+            )
+            if (failed) {
+                OutlinedButton(
+                    onClick = { viewModel.retryRebuild(state.read) },
+                    busy = pending,
+                    enabled = !pending,
+                    size = ButtonSize.Small,
+                    leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
+                    modifier = Modifier.padding(top = 8.dp),
+                ) {
+                    Text(stringResource(R.string.plan_try_again))
                 }
-            },
-            leading = {
-                if (failed) {
-                    PlaceMark(R.drawable.ic_warning, tint = MaterialTheme.zoonk.warning)
-                } else {
-                    CircularProgressIndicator(Modifier.size(20.dp).semantics { hideFromAccessibility() }, strokeWidth = 2.dp)
-                }
-            },
-        )
-    }
+            }
+        },
+        leading = {
+            if (failed) {
+                PlaceMark(R.drawable.ic_warning, tint = MaterialTheme.zoonk.warning)
+            } else {
+                CircularProgressIndicator(Modifier.size(20.dp).semantics { hideFromAccessibility() }, strokeWidth = 2.dp)
+            }
+        },
+    )
 }

@@ -1089,6 +1089,12 @@ msgctxt "TWsknG"
 msgid "The real paper"
 msgstr "実際の試験問題"
 
+#: src/_components/stop-row.tsx
+#: src/profile-questions/about-you-names.tsx
+msgctxt "OjkF5k"
+msgid "What you've studied"
+msgstr "これまで学んだこと"
+
 #. The last row of the learner's list of lessons: what they study after these. {title} names a chapter or a topic.
 #: src/_components/stop-row.tsx
 msgctxt "G8XUt3"
@@ -5367,6 +5373,7 @@ msgstr "準備状況"
 
 #: src/journey/standing-sheet.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/today/today-status-rows.tsx
 msgctxt "dcRwV1"
 msgid "Your progress"
 msgstr "進み具合"
@@ -11281,11 +11288,6 @@ msgstr "趣味や好きなこと"
 msgctxt "MtgfzO"
 msgid "How you learn"
 msgstr "学び方"
-
-#: src/profile-questions/about-you-names.tsx
-msgctxt "OjkF5k"
-msgid "What you've studied"
-msgstr "これまで学んだこと"
 
 #. What the learner likes to watch.
 #: src/profile-questions/about-you-names.tsx

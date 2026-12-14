@@ -39,13 +39,10 @@ export function MistakesRow({
           <ListRowTitle>{t("Mistakes notebook")}</ListRowTitle>
         </ListRowContent>
         <ListRowTrailing>
-          <span aria-hidden="true">{ready}</span>
-          <span className="sr-only">
-            {t(
-              "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}",
-              { count: ready },
-            )}
-          </span>
+          {t(
+            "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}",
+            { count: ready },
+          )}
         </ListRowTrailing>
       </ListRowBody>
     </ListRowLink>

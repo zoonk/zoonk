@@ -15,11 +15,13 @@ function findMissionStop({
   next: GoalAgenda;
   pick: MissionPick;
 }): GoalStop | undefined {
-  return listStopsLeft(next).find((stop) =>
+  const matches = listStopsLeft(next).filter((stop) =>
     pick.kind === "finishChapter"
       ? stop.lessonId !== null && pick.anchor.lessonIds?.includes(stop.lessonId)
       : getStopMission(stop) === pick.kind,
   );
+
+  return matches.find((stop) => !stop.hold) ?? matches[0];
 }
 
 function toStopOpens({

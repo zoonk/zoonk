@@ -21,6 +21,10 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.WHOLE_HEADLINE
+import com.zoonk.android.ui.components.WeekDayLetter
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.weekdayNames
+import kotlinx.datetime.toJavaLocalDate
 
 /**
  * The week as one row: how many days the learner studied, on one line, and the seven rings, today's with a dot under it,
@@ -39,11 +43,11 @@ fun WeekRow(
         leading = { PlaceMark(R.drawable.ic_event_available) },
         headlineBasis = WHOLE_HEADLINE,
         meta = {
+            val names = weekdayNames(currentLocale())
             Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 week.days.forEach { day ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        // Keeps the rings on the row's center line, level with its words.
-                        TodayDot(shown = false)
+                        WeekDayLetter(names.narrow.getValue(day.date.toJavaLocalDate().dayOfWeek), day.date == week.today)
                         WeekDayRing(day, week.today, key = true)
                         TodayDot(shown = day.date == week.today)
                     }

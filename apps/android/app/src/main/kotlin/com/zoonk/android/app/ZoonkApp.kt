@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -122,6 +123,8 @@ import com.zoonk.android.navigation.section
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.code.LocalCodeLanguages
+import com.zoonk.android.ui.components.Belt
+import com.zoonk.android.ui.components.BeltMark
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
@@ -564,7 +567,13 @@ private fun DrawerLearnerPlaces(
     StatsPage.entries.drop(1).forEach { page ->
         val isSelected = page.route == navigator.currentRoute
 
-        DrawerItem(stringResource(page.label), { NavigationIcon(page.icon.drawable(isSelected)) }, isSelected, null) {
+        val belt = summary?.level?.takeIf { page == StatsPage.Level }?.let { Belt.fromKey(it.color.value) }
+        DrawerItem(
+            stringResource(page.label),
+            { if (belt != null) BeltMark(belt, Modifier.width(24.dp)) else NavigationIcon(page.icon.drawable(isSelected)) },
+            isSelected,
+            null,
+        ) {
             navigator.open(page.route)
         }
     }

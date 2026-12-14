@@ -25,7 +25,9 @@ fun SetMeter(
 
     val done = MaterialTheme.colorScheme.tertiary
     // The set's own place: while the day's Review comes next, the stop that follows it.
-    val place = (set.stops.firstOrNull { it.key == nextKey } ?: set.stops.firstOrNull { it.isOpen })?.key
+    val open = stops.filter { it.isOpen }
+    val lesson = open.firstOrNull { it.kind == StopKind.Lesson && it.hold == null }
+    val place = (stops.firstOrNull { it.key == nextKey } ?: lesson ?: open.firstOrNull())?.key
     MeterParts(
         stops.map { stop ->
             MeterPart(

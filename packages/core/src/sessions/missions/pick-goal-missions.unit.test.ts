@@ -126,6 +126,28 @@ describe(toGoalMission, () => {
     });
   });
 
+  it("opens a lesson already admitted when an earlier one needs another free start", () => {
+    const next = readNext("lesson-held");
+
+    if (next.status !== "set") {
+      throw new Error("Expected a set");
+    }
+
+    const [admitted, held] = next.set.stops;
+
+    if (!admitted || !held) {
+      throw new Error("Expected two lessons");
+    }
+
+    next.set.stops = [held, admitted];
+
+    const mission: MissionPick = { anchor: {}, kind: "somethingNew", total: 1 };
+
+    expect(toGoalMission({ done: 0, goalId: GOAL_ID, next, pick: mission })).toMatchObject({
+      opens: { kind: "stop", stopKey: admitted.key },
+    });
+  });
+
   it("leaves out a mission nothing can complete, and keeps one already done", () => {
     expect(view("first-set")).toBeNull();
     expect(view("first-set", { done: 1 })).toMatchObject({ done: 1, status: "done" });

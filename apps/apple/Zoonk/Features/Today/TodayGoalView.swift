@@ -50,7 +50,7 @@ struct TodayGoalView: View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
         UnfinishedGoalSection()
-        status(leadsNotice: false)
+        status
         TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
       }
     } content: { isBeside in
@@ -58,10 +58,7 @@ struct TodayGoalView: View {
         ForEach(TodayPart.order(isBeside: isBeside), id: \.self) { part in
           switch part {
           case .header: header
-          case .notice:
-            if isBeside || !noticeIsRow {
-              notice
-            }
+          case .notice: notice
           case .next: next
           case .rest: rest
           }
@@ -151,21 +148,15 @@ struct TodayGoalView: View {
   @ViewBuilder
   private var rest: some View {
     UnfinishedGoalSection()
-    status(leadsNotice: true)
+    status
     TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
   }
 
-  /// Beside the set, the notice leads it instead; under it, a notice that is a row leads these rows,
-  /// as main's `TodayStatusRows` does.
-  private func status(leadsNotice: Bool) -> some View {
+  private var status: some View {
     TodayStatusSection(
       view: view, disclosures: $disclosures, busy: busy, failed: failed,
       uploadDismissed: uploadDismissal.outcome == true, openMission: openMission
-    ) {
-      if leadsNotice, noticeIsRow, let rebuild = view.rebuild {
-        TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
-      }
-    }
+    )
   }
 
   @ViewBuilder
@@ -239,10 +230,6 @@ struct TodayGoalView: View {
 
   private var language: LanguageTodayView? {
     view.goal.kind == .language ? store.languageToday(goalID: view.goal.id).value : nil
-  }
-
-  private var noticeIsRow: Bool {
-    (shownNotice ?? view.notice) == .rebuild && view.rebuild != nil
   }
 
   @ViewBuilder
@@ -418,10 +405,19 @@ struct TodayGoalView: View {
   private func openMission(_ mission: StudyMission) {
     guard let opens = mission.opens else { return }
 
-    if let request = opens.stop {
-      start(request, as: .mission(mission.kind))
-    } else {
+    guard let request = opens.stop else {
       router.open(opens, goalID: view.goal.id)
+      return
+    }
+
+    if case .set(let next) = view.next,
+      let stop = next.stops.first(where: {
+        StopRequest($0, in: next, goalID: view.goal.id) == request
+      })
+    {
+      start(stop, as: .mission(mission.kind))
+    } else {
+      start(request, as: .mission(mission.kind))
     }
   }
 

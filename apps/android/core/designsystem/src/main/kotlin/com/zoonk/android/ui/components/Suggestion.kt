@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -65,12 +64,6 @@ import com.zoonk.android.ui.theme.zoonkType
 /** A line that opens its content in a sheet (beside nothing), or its content in full (beside the page). */
 enum class SuggestionLayout { Line, Panel }
 
-/**
- * Set where a list of rows follows the suggestion, to the gap the page keeps above that list. As a row the suggestion
- * joins the list as its first row, over a divider; in any other form it keeps the gap (main's `TodayStatusRows`).
- */
-val LocalSuggestionListGap = staticCompositionLocalOf<Dp?> { null }
-
 sealed interface SuggestionMark {
     /** Something new to know or decide. */
     data object New : SuggestionMark
@@ -114,10 +107,7 @@ fun Suggestion(
     CompositionLocalProvider(LocalFrame provides frame) {
         when (layout) {
             SuggestionLayout.Line -> {
-                JoinsList(
-                    row,
-                    modifier,
-                ) { SuggestionLine(summary, answered, failure.takeIf { failed }, it, lineAction, lineDescription, row) }
+                SuggestionLine(summary, answered, failure.takeIf { failed }, modifier, lineAction, lineDescription, row)
                 if (held.open) SuggestionSheet(label, onClose = held::close, onFocus = { moveFocus(frame.sheetFocus) }, content)
             }
 
@@ -137,13 +127,13 @@ fun Suggestion(
                     }
                 if (framing == Framing.Own) {
                     Surface(
-                        modifier.belowList().fillMaxWidth(),
+                        modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         border = frameBorder(),
                         content = panel,
                     )
                 } else {
-                    Box(modifier.belowList().fillMaxWidth()) { panel() }
+                    Box(modifier.fillMaxWidth()) { panel() }
                 }
             }
         }
@@ -172,9 +162,9 @@ fun SuggestionCard(
 
     CompositionLocalProvider(LocalFrame provides frame) {
         if (row != null && !answered) {
-            JoinsList(row = true, modifier) { SuggestionRow(row, it) }
+            SuggestionRow(row, modifier)
         } else {
-            Surface(modifier.belowList().fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
+            Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
                 CompositionLocalProvider(LocalPresentation provides Presentation.Card) {
                     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.height(lineHeight(MaterialTheme.typography.titleSmall)), contentAlignment = Alignment.Center) {
@@ -438,33 +428,6 @@ private fun SuggestionLine(
         }
     }
 }
-
-/** A notice that is one row of its own, such as new lessons on their way: it joins the list under it as a suggestion's row does. */
-@Composable
-fun NoticeListRow(
-    modifier: Modifier = Modifier,
-    content: @Composable (Modifier) -> Unit,
-) = JoinsList(row = true, modifier, content)
-
-/** A row joins the list under it over a divider; any other form keeps the list's gap below it. */
-@Composable
-private fun JoinsList(
-    row: Boolean,
-    modifier: Modifier,
-    content: @Composable (Modifier) -> Unit,
-) {
-    if (row && LocalSuggestionListGap.current != null) {
-        Column(modifier) {
-            content(Modifier)
-            HorizontalDivider()
-        }
-    } else {
-        content(if (row) modifier else modifier.belowList())
-    }
-}
-
-@Composable
-private fun Modifier.belowList(): Modifier = LocalSuggestionListGap.current?.let { padding(bottom = it) } ?: this
 
 /** Main's `SuggestionRow` with nothing at its end: the mark and [title] as a list's row that opens the suggestion's sheet. */
 @Composable

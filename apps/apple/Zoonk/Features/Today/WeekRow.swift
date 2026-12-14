@@ -43,17 +43,23 @@ private struct WeekKeyRings: View {
       ForEach(week.days, id: \.date) { day in
         let isToday = day.date == week.today
 
-        StudiedDayRing(studied: day.studied, isToday: isToday, size: ringSize, isKey: true)
-          .overlay(alignment: .bottom) {
-            if isToday {
-              Circle()
-                .fill(Color(.foreground))
-                .frame(width: 3, height: 3)
-                .offset(y: 6)
-            }
+        VStack(spacing: 3) {
+          Text(PlanDate.weekdayLetter(day.date))
+            .typeStyle(.small.weight(isToday ? .bold : .regular).monospaced())
+            .foregroundStyle(isToday ? Color(.foreground) : .mutedForeground)
+          StudiedDayRing(studied: day.studied, isToday: isToday, size: ringSize, isKey: true)
+        }
+        .overlay(alignment: .bottom) {
+          if isToday {
+            Circle()
+              .fill(Color(.foreground))
+              .frame(width: 3, height: 3)
+              .offset(y: 6)
           }
+        }
       }
     }
+    .padding(.bottom, 7)
     .accessibilityHidden(true)
   }
 }
