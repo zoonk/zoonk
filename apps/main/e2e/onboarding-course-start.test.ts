@@ -124,8 +124,24 @@ test.describe("Starting a course from its page", () => {
 
     await expect(session.json()).resolves.toBeNull();
 
-    await startCourseWithLevel(page);
+    const sidebar = page.getByRole("complementary", { name: "Sidebar" });
+    const guest = page.waitForResponse("**/api/learner/summary");
+
+    await holdActionAnswer(page, `/start/course/${course.id}*`, {
+      start: () => startCourseWithLevel(page),
+      whileHeld: async () => {
+        const response = await guest;
+        await response.json();
+
+        await expect(sidebar.getByRole("link", { name: "Log in" })).toBeVisible();
+      },
+    });
+
     const goalId = await readGoalId(page);
+
+    await expect(sidebar.getByRole("button", { name: /Switch goal$/u })).toContainText(
+      course.title,
+    );
 
     await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 

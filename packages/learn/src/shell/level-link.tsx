@@ -1,4 +1,5 @@
 import { Belt } from "@zoonk/ui/components/belt";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
 import { useExtracted } from "next-intl";
@@ -88,7 +89,9 @@ export function LearnLevelLink({
 export function PendingLevel() {
   return (
     <span aria-hidden="true" className={cn(LEVEL_BOX_CLASS, "signed-in:flex hidden")}>
-      <LevelRoom />
+      <LevelRoom>
+        <Skeleton as="span" className="h-3 w-10 rounded-sm" />
+      </LevelRoom>
     </span>
   );
 }
