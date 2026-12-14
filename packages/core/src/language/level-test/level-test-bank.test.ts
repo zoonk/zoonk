@@ -663,6 +663,68 @@ describe("placement listening audio", () => {
     expect(next).not.toMatchObject({ question: { level } });
   });
 
+  it("still measures listening when some recordings never came, asking playable ones in their place", async () => {
+    const { goalId, pair } = await learnerOfFreshPair();
+    const passage = crypto.randomUUID();
+    mockWriter(passage);
+    await writeLevelTestBank({ pair });
+    const run = await beginAudioOrThrow(pair);
+    const silent = `${passage} ${TEST_LEVELS[1]}`;
+    const passages = await listLevelTestPassagesToVoice(pair);
+
+    await Promise.all(
+      passages
+        .filter((text) => text !== silent)
+        .map((text) => voicePassage({ language: pair.targetLanguage, text })),
+    );
+
+    await settleLevelTestAudio({ owed: run, pair });
+
+    let view: Awaited<ReturnType<typeof answerLanguageLevelTest>> = await answerReadingQuestions(
+      goalId,
+      4,
+    );
+
+    for (let listened = 0; listened < 4; listened += 1) {
+      if (
+        view.status !== "ready" ||
+        view.test.status !== "ready" ||
+        view.test.next.kind !== "question"
+      ) {
+        throw new Error("Expected a listening question");
+      }
+
+      const { attemptId, next } = view.test;
+
+      expect(next.question).toMatchObject({
+        audio: { url: expect.any(String) },
+        skill: "listening",
+      });
+
+      // oxlint-disable-next-line no-await-in-loop -- Each answer determines the next question.
+      view = await answerLanguageLevelTest({
+        goalId,
+        input: {
+          answerIndex: tapInLevelTest({
+            answerIndex: 0,
+            attemptId,
+            goalId,
+            questionId: next.question.id,
+          }),
+          durationMs: 30_000,
+          questionId: next.question.id,
+        },
+      });
+    }
+
+    expect(view).toMatchObject({
+      test: {
+        answered: 8,
+        levels: expect.arrayContaining([expect.objectContaining({ skill: "listening" })]),
+      },
+    });
+  });
+
   it("keeps the test usable if a clip fails and retries only the missing audio", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
     mockWriter(crypto.randomUUID());

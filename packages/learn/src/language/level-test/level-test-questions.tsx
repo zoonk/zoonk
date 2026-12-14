@@ -54,6 +54,7 @@ export function useLevelTestAudio({
       if (
         !signal.aborted &&
         view.status === "ready" &&
+        view.attemptId === test?.attemptId &&
         isAsked(view.next) &&
         view.next.question.id === question?.id
       ) {

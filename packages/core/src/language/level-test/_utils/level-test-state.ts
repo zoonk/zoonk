@@ -22,7 +22,12 @@ import {
   type LevelTestQuestion,
   levelTestProgressSchema,
 } from "../level-test-contract";
-import { getLevelTestFloors, getNextLevelTestStep, listLevelTestLevels } from "../level-test-rules";
+import {
+  countAsked,
+  getLevelTestFloors,
+  getNextLevelTestStep,
+  listLevelTestLevels,
+} from "../level-test-rules";
 import {
   readLevelTestAttempts,
   readLevelTestDetails,
@@ -285,7 +290,7 @@ async function toStoredLevelTestView({
   return {
     ...attempt,
     ...LANGUAGE_LEVEL_TEST_OFFER,
-    answered: progress.answers.length + (progress.speaking ? 1 : 0),
+    answered: countAsked(progress.answers) + (progress.speaking ? 1 : 0),
     canStop:
       !progress.result &&
       !progress.placement &&

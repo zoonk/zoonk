@@ -18,7 +18,7 @@ import {
   type LevelTestQuestion,
 } from "./level-test-contract";
 import { levelTestPart } from "./level-test-parts";
-import { getNextLevelTestStep } from "./level-test-rules";
+import { countAsked, getNextLevelTestStep } from "./level-test-rules";
 
 export type AnswerLanguageLevelTestResult =
   | { status: "invalid" | "notFound" | "notLanguage" | "notReady" | "unauthorized" }
@@ -195,7 +195,7 @@ export async function answerLanguageLevelTest({
 
   const recordId = progress.recordId ?? crypto.randomUUID();
 
-  const answered = progress.answers.length + 1;
+  const answered = countAsked(progress.answers) + 1;
 
   const next = await skipSilentListening({
     bank,

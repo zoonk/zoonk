@@ -18,7 +18,11 @@ import {
   toBankRun,
   updateBankWait,
 } from "./level-test-bank";
-import { type LevelTestPhase, toOpenedLevelTestPhase } from "./level-test-phase";
+import {
+  type LevelTestPhase,
+  type ReadyLevelTest,
+  toOpenedLevelTestPhase,
+} from "./level-test-phase";
 
 const POLL_MS = 3000;
 
@@ -221,10 +225,13 @@ export function useLanguagePlanTest({
     onStop: (attemptId: string) => save("other", () => finish(attemptId)),
     onTestOut: (level: string, button: Exclude<TestPressed, null>) =>
       save(button, () => onStartTestOut?.(level).catch(() => false) ?? Promise.resolve(false)),
-    onView: (attemptId: string) => (view: LanguageLevelTestView) =>
-      run(async () => {
-        await show(view, attemptId);
-      }),
+    /** A read of the question on screen, such as its recording arriving: a failed save still shows. */
+    onView: (attemptId: string) => (view: ReadyLevelTest) =>
+      setPhase((current) =>
+        current.kind === "test" && current.attemptId === attemptId
+          ? { ...current, test: view }
+          : current,
+      ),
     phase,
     pressed,
     reopen,

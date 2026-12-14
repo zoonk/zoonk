@@ -106,6 +106,8 @@ export const levelTestAnswerSchema = z.object({
   durationMs: z.int().min(0).default(0),
   id: z.string(),
   skipped: z.boolean().optional(),
+  /** Skipped for the learner because its recording wasn't coming: the test never asked it. */
+  unavailable: z.boolean().optional(),
 });
 
 const levelTestRangeSchema = z.object({ high: z.enum(CEFR_LEVELS), low: z.enum(CEFR_LEVELS) });

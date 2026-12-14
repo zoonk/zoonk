@@ -7,8 +7,8 @@ import { getNextLevelTestStep } from "../level-test-rules";
 
 /**
  * An answer that leads to listening questions whose recording neither exists nor is being made
- * skips them, as the learner's own Skip would: they never count toward a level, and the learner
- * never meets a message that can't play. A level check is left as it is, since skipping one would
+ * skips them for the learner, who never meets a message that can't play: they count toward no
+ * level, no block and no question cap, so the test asks the next playable one in their place. A level check is left as it is, since skipping one would
  * count as missing it.
  */
 export async function skipSilentListening({
@@ -56,6 +56,7 @@ export async function skipSilentListening({
       durationMs: 0,
       id: step.question.id,
       skipped: true,
+      unavailable: true,
     });
   }
 
