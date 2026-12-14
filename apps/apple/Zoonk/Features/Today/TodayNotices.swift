@@ -33,12 +33,14 @@ struct TodaySourceChangeSection: View {
 /// says what the plan studies, with Undo.
 struct TodayExamChoiceSection: View {
   @Environment(PlanStore.self) private var plans
+  @Environment(\.isPaneSplit) private var isBeside
 
   let goalID: String
   let choice: TodayView.ExamChoice?
   /// Kept above the panes, so folding keeps the answer and the options ticked.
   @Binding var editor: PlanEditor?
   @Binding var draft: [String]
+  @State private var isOpen = false
 
   var body: some View {
     if let editor, case .applied(let change, let sentence) = editor.latest {
@@ -56,40 +58,64 @@ struct TodayExamChoiceSection: View {
         failure
       }
     } else if let choice {
+      let title = Text.examChoiceQuestion(
+        group: choice.group, take: choice.take, unavailable: choice.unavailable)
       Section {
-        Label {
-          VStack(alignment: .leading, spacing: 4) {
-            SuggestionHeader(Text.examChoiceQuestion(group: choice.group, take: choice.take))
-
-            SuggestionDescription(Text.examChoiceDescription(take: choice.take))
+        if isBeside {
+          TodaySuggestionCard {
+            answers(choice, title: title)
+            save(choice)
           }
-        } icon: {
-          Image(systemName: "signpost.right")
-        }
-
-        Group {
-          if choice.take > 1 {
-            ExamOptionChecks(options: choice.options, take: choice.take, picked: $draft)
-
-            Button {
-              pick(draft, in: choice.group)
-            } label: {
-              Text(
-                "Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
-            }
-            .disabled(draft.isEmpty)
-          } else {
-            ForEach(choice.options, id: \.name) { option in
-              Button(option.shortName ?? option.name) {
-                pick([option.name], in: choice.group)
-              }
+          .controlSize(.small)
+        } else {
+          SuggestionLine {
+            SuggestionMark(kind: .symbol("signpost.right"))
+          } summary: {
+            title
+          } action: {
+            SuggestionViewButton(
+              label: Text("Choose", tableName: "Plan", comment: "Opens an exam choice's options")
+            ) {
+              isOpen = true
             }
           }
+          .listRowSeparator(.hidden)
         }
-        .disabled(editor?.isSaving == true)
-
-        failure
       }
+      .sheet(isPresented: $isOpen) {
+        SuggestionSheet {
+          SuggestionSheetBody {
+            answers(choice, title: title)
+          } actions: {
+            save(choice)
+          }
+        }
+        .zoonkSheet()
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func answers(_ choice: TodayView.ExamChoice, title: Text) -> some View {
+    SuggestionHeader(title)
+    ExamChoiceAnswers(
+      group: choice.group, options: choice.options, take: choice.take,
+      unavailable: choice.unavailable, draft: $draft
+    ) { pick($0, in: choice.group) }
+    .disabled(editor?.isSaving == true)
+    failure
+  }
+
+  @ViewBuilder
+  private func save(_ choice: TodayView.ExamChoice) -> some View {
+    if choice.take > 1 {
+      Button {
+        pick(draft, in: choice.group)
+      } label: {
+        Text("Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
+      }
+      .mainActionUnlessBarHoldsOne()
+      .disabled(draft.isEmpty || editor?.isSaving == true)
     }
   }
 
@@ -115,6 +141,7 @@ struct TodayExamChoiceSection: View {
       if await editor.chooseExamOptions(subjects, in: group),
         case .applied(_, let sentence) = editor.latest
       {
+        isOpen = false
         announcePolitely(sentence)
       }
     }

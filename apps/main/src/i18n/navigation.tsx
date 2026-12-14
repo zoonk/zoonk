@@ -1,3 +1,4 @@
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
 import { type Route } from "next";
 import { createNavigation } from "next-intl/navigation";
@@ -59,6 +60,13 @@ export function Link<const Href extends string>({
 }: LinkProps<Href>): ReactNode {
   return <IntlLink {...props} prefetch={prefetch} />;
 }
+
+/** A legal document opens in the language of the page that asks the reader to agree. */
+export function LegalLink(props: LinkProps<"/terms" | "/terms#fair-use" | "/privacy">) {
+  const locale = useAppLocale();
+  return <Link {...props} locale={locale === routing.defaultLocale ? locale : undefined} />;
+}
+
 export const { getPathname, permanentRedirect, redirect, usePathname } = navigation;
 
 export function useRouter(): TypedNavigationRouter {

@@ -22,5 +22,10 @@ export async function loadExtraPlanGraph({
     readSource: () => loadExamOptionSource(context.goal, wording),
   });
 
-  return { resolved: await resolveMergedSkills(withAskedExtras(chosen, state.settings.extras)) };
+  return {
+    resolved: await resolveMergedSkills({
+      graph: withAskedExtras(chosen, state.settings.extras),
+      skippedAreas: state.settings.skippedAreas,
+    }),
+  };
 }

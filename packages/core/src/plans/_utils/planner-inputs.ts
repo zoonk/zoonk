@@ -9,6 +9,7 @@ import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
+import { getSkillArea } from "../path/graph-areas";
 import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../path/plan-state";
 import { type MockMiss, type SkillReadiness } from "../path/skill-order";
 import { getLevelFloor } from "./level-bands";
@@ -18,25 +19,36 @@ import { loadGoalPlannerLessons } from "./planner-lessons";
 import { loadStrongAreas } from "./strong-areas";
 import { findWrittenStartLessonId } from "./written-start";
 
-export async function resolveMergedSkills(graph: PlanGraph): Promise<PlanGraph> {
+export async function resolveMergedSkills({
+  graph,
+  skippedAreas,
+}: {
+  graph: PlanGraph;
+  skippedAreas: readonly string[];
+}): Promise<PlanGraph> {
   const survivorOf = await loadSkillSurvivors(graph.skills.map((skill) => skill.skillId));
-  const skills = graph.skills.map((skill) => ({ ...skill, skillId: survivorOf(skill.skillId) }));
+  const groups = Map.groupBy(graph.skills, (skill) => survivorOf(skill.skillId));
+  const skipped = new Set(skippedAreas);
+  const selected = new Map<PlanGraph["skills"][number], PlanGraph["skills"][number]>();
 
-  return {
-    ...graph,
-    skills: skills
-      .filter(
-        (skill, index) => skills.findIndex((other) => other.skillId === skill.skillId) === index,
-      )
-      .map(({ outlined: _outlined, ...skill }) => ({
+  for (const [skillId, group] of groups) {
+    const active = group.filter((skill) => !skipped.has(getSkillArea({ graph, skill })));
+    const kept = active.length > 0 ? active : group;
+    const chosen = kept.find((skill) => skill.skillId === skillId) ?? kept[0];
+
+    if (chosen) {
+      const { outlined: _outlined, ...skill } = chosen;
+
+      selected.set(chosen, {
         ...skill,
-        ...(skills
-          .filter((other) => other.skillId === skill.skillId)
-          .every((other) => other.outlined === true)
-          ? { outlined: true }
-          : {}),
-      })),
-  };
+        skillId,
+        ...(group.every((entry) => entry.outlined === true) && { outlined: true }),
+      });
+    }
+  }
+
+  const skills = graph.skills.flatMap((skill) => selected.get(skill) ?? []);
+  return { ...graph, skills };
 }
 
 type SkillBands = { bands: Map<string, CourseLevel>; spokenSkillIds?: Set<string> };

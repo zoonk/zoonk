@@ -66,6 +66,7 @@ import { RUNS_PER_TEST_CASE, TASK_GROUPS, getTaskById } from "@/tasks";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 
 type ReportRow = {
   results: EvalResult[];
@@ -410,7 +411,7 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
     task.evaluationLabel ? `${task.evaluationLabel} accuracy` : "Accuracy",
     task.id === "goal-specificity" ? "Goal split checks" : "Code checks",
     "Judge-flagged key flaws",
-    "Cost / 1k runs",
+    "Estimated cost / 1k runs",
     "p50",
     "p95",
     ...(task.latencyBudget ? ["Budget"] : []),
@@ -427,6 +428,7 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
   return [
     `\n### ${task.name} (${task.id})\n`,
     HISTORICAL_ATTEMPTS_NOTE,
+    `Wait: ${TASK_WAITS[task.id]}. Costs per 1k use the current tier. Spend and timings reflect the recorded runs.\n`,
     ...(task.latencyBudget ? [`Latency budget: ${formatLatencyBudget(task.latencyBudget)}\n`] : []),
     `| ${headers.join(" | ")} |`,
     `| ${headers.map(() => "---").join(" | ")} |`,

@@ -1,24 +1,18 @@
 package com.zoonk.android.ui.richtext
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.theme.zoonk
 
 @Immutable
@@ -49,16 +43,12 @@ fun UnderlinedText(
         }
     val marks = remember(text) { textMarks(text) }
     val ink = MaterialTheme.zoonk.warning
-    val measurer = rememberTextMeasurer(cacheSize = 1)
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
-    Text(
+    ReadingText(
         text,
-        modifier
-            .drawBehind { layout?.let { drawTextMarks(it, marks, Color.Transparent, ink, Color.Transparent) } }
-            .fallbackWeight(measurer) { layout },
+        modifier,
         style = inLanguage(style, language),
-        onTextLayout = { layout = it },
+        drawMarks = { drawTextMarks(it, marks, Color.Transparent, ink, Color.Transparent) },
     )
 }
 

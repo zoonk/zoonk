@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
@@ -79,7 +79,12 @@ ${formatUntrustedInput({ LEARNER_ANSWER: answer })}
     template: basePrompt,
   });
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("explain-wrong-answer"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

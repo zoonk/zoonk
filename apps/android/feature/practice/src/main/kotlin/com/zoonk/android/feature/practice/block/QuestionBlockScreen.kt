@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
+import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
@@ -38,6 +39,7 @@ import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
 import com.zoonk.android.feature.practice.checked
+import com.zoonk.android.feature.practice.ideasHelp
 import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
@@ -55,6 +57,7 @@ import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
@@ -307,8 +310,9 @@ internal fun Runner(
     val ask: @Composable () -> Unit = { question?.let { RunAskButton(it, run, blockId, app, navigator) } }
 
     RunFrame(
+        help = ideasHelp(run, question?.drill, app, navigator),
         title = blockTitle(detail.block),
-        question = question,
+        question = question.takeUnless { run.stage == DrillStage.Ideas },
         place = run.index,
         app = app,
         onClose = onClose,
@@ -330,7 +334,6 @@ internal fun Runner(
                     run = run,
                     question = question,
                     controls = viewModel,
-                    app = app,
                     words = detail.trueFalseWords,
                     navigator = navigator,
                     part = part,
@@ -356,22 +359,29 @@ private fun BlockActions(
     onReportSaveFailure: () -> Unit,
 ) {
     when (run.phase) {
-        RunPhase.FinishReady -> {
+        RunPhase.FinishReady, RunPhase.FinishFailed -> {
+            val failed = run.phase == RunPhase.FinishFailed
+            if (failed) SaveErrorText(run.saveFailures, onReport = onReportSaveFailure)
             TaskActions { width ->
-                Button(onClick = viewModel::finish, modifier = width) { Text(stringResource(R.string.practice_finish)) }
-            }
-        }
-
-        RunPhase.FinishFailed -> {
-            SaveErrorText(run.saveFailures, onReport = onReportSaveFailure)
-            TaskActions { width ->
-                Button(onClick = viewModel::finish, modifier = width) { Text(stringResource(R.string.practice_try_again)) }
+                Button(onClick = viewModel::finish, modifier = width.focusOnShow()) {
+                    Text(stringResource(if (failed) R.string.practice_try_again else R.string.practice_finish))
+                }
             }
         }
 
         else -> {
             question?.let {
-                AnswerActions(read.questions, it, run, draft, viewModel, ask, openLesson, onReportSaveFailure)
+                AnswerActions(
+                    read.questions,
+                    it,
+                    run,
+                    draft,
+                    viewModel,
+                    ask,
+                    openLesson,
+                    onReportSaveFailure,
+                    netScored = isNetScored(it, read.detail),
+                )
             }
         }
     }

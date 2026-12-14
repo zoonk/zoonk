@@ -79,7 +79,7 @@ export const findSubjectQuestionsTask: Task<
     first: "latency",
     reads: "Code records the exam's subject questions",
     reason: "A plan waits on it, at low reasoning",
-    waits: "A learner's plan may wait on it",
+    waits: "The workflow prepares question counts before the plan needs them",
   },
   score: scoreSubjectQuestions,
   testCases: TEST_CASES,

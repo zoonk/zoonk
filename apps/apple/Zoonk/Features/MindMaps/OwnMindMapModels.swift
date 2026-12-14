@@ -167,20 +167,13 @@ extension ChapterMindMap.Image {
   }
 }
 
-/// Main's addresses for a map: `/map/{slug}` for a public one, `/m/{code}` for a private one
-/// shared by link, in the app's language as main's routing names it.
 enum MindMapLinks {
   static func publicMap(slug: String) -> URL {
-    page("/map/\(slug)")
+    URL(string: "https://www.zoonk.com/map/\(slug)")!
   }
 
   static func sharedMap(code: String) -> URL {
-    page("/m/\(code)")
-  }
-
-  private static func page(_ path: String) -> URL {
-    let language = currentCourseCatalogLanguage()
-    return URL(string: "https://www.zoonk.com\(language == "en" ? "" : "/\(language)")\(path)")!
+    URL(string: "https://www.zoonk.com/m/\(code)")!
   }
 }
 

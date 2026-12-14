@@ -1,6 +1,5 @@
 import { createChoiceEvaluation } from "@/lib/evaluation-routes";
 import { type Task } from "@/lib/types";
-import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import {
   type UnderstandGoalParams,
   goalRouteClassifier,
@@ -51,11 +50,7 @@ export const understandGoalTask: Task<CaseParams, unknown, UnderstandGoalExpecte
     "Read a goal typed in the learner's own words, with any material they attached: its route and every onboarding answer it already gives",
   evaluate: (params) => evaluateRoute({ ...readCaseMaterial(params), model: params.model }),
   evaluationLabel: "route",
-  generate: (params) =>
-    understandGoal({
-      ...readCaseMaterial(params),
-      serviceTier: chooseServiceTier({ wait: "learner" }),
-    }),
+  generate: (params) => understandGoal(readCaseMaterial(params)),
   id: "understand-goal",
   latencyBudget: UNDERSTAND_GOAL_LATENCY_BUDGET,
   name: "Understand goal",

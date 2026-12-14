@@ -100,6 +100,7 @@ async function toCheckpointResult({
     return [
       {
         correctAnswer: graded.correctAnswer,
+        ...(graded.formattedAnswer && { formattedAnswer: graded.formattedAnswer }),
         explanation: graded.explanation,
         isCorrect: attempt.isCorrect,
         itemId: item.id,

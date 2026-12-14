@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { type PromptTrainingInput, runUnderPromptTrainingRule } from "../data-protection";
+import { zoonkDefaultProvider } from "../gateway";
 import { type AiGenerationContext } from "./ai-generation-event";
 import { captureAiGeneration } from "./ai-generation-sink";
 import { collectRunCalls, collectStreamCalls } from "./billed-calls";
@@ -34,6 +35,9 @@ export function startTaskRun({
   systemPrompt,
   task,
 }: TaskGenerationInput) {
+  // Text, streams and images all start here, before the SDK resolves a model by name.
+  globalThis.AI_SDK_DEFAULT_PROVIDER ??= zoonkDefaultProvider;
+
   const runId = randomUUID();
   const startedAt = performance.now();
   const version = getPromptVersion({ systemPrompt, version: promptVersion });
@@ -137,7 +141,11 @@ export function streamTaskGeneration<TGeneration extends StreamedGeneration>({
   const generation = collectStreamCalls(billed, stream);
 
   const provenance = Promise.all([generation.finalStep, generation.steps]).then(
-    ([finalStep, steps]) => run.finish({ finalStep, steps }),
+    ([finalStep, steps]) =>
+      run.finish(
+        { finalStep, steps },
+        finalStep.finishReason === "content-filter" ? true : undefined,
+      ),
     async (error: unknown) => {
       await run.finishFailed(billed, model);
       throw error;

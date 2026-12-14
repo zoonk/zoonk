@@ -2,7 +2,6 @@
 
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Eyebrow } from "../../_components/eyebrow";
@@ -11,14 +10,13 @@ import { TaskAsideContent } from "../../_components/task-layout";
 import { useFormatDuration } from "../../_utils/time-format";
 import { TaskStudyBlockSkipMenu } from "../../session/study-block-skip-menu";
 import { TaskFrame } from "../../shell/task-frame";
+import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
-import { CallIntroFooter, type CallIntroFooterState } from "./call-intro-footer";
+import { type CallIntroFooterState, useCallIntroFooter } from "./call-intro-footer";
 import { useConversationTitle } from "./conversation-labels";
-import { CharacterRow, SoundNote } from "./conversation-parts";
+import { CharacterRow } from "./conversation-parts";
 import { type CallAudio, type TappedCallAudio, holdCallAudio } from "./use-call-microphone";
-
-type CheckpointStart = "failed" | "idle" | "plusRequired" | "starting";
 
 type CheckpointStartResult = "cancelled" | "changed" | "failed" | "plusRequired" | "ready";
 
@@ -31,7 +29,7 @@ export function CheckpointCallIntro({
   onStart: (audio: TappedCallAudio) => Promise<CheckpointStartResult>;
   rereading: boolean;
 }) {
-  const [start, setStart] = useState<CheckpointStart>("idle");
+  const [start, setStart] = useState<CallIntroFooterState>("idle");
   const attempt = useRef(0);
 
   // Activity runs this when the screen hides too, so Start is ready when it's back.
@@ -60,34 +58,21 @@ export function CheckpointCallIntro({
     }
   };
 
+  const { footer, note } = useCallIntroFooter({
+    conversation,
+    onStart: (audio) => void run(audio),
+    start: rereading ? "starting" : start,
+  });
+
   return (
     <CallIntro
       conversation={conversation}
       exitHref="/today"
+      footer={footer}
       menu={<TaskStudyBlockSkipMenu disabled={start === "starting"} />}
-      footer={
-        <CallIntroFooter
-          conversation={conversation}
-          onStart={(audio) => void run(audio)}
-          start={toFooterState({ rereading, start })}
-        />
-      }
+      note={note}
     />
   );
-}
-
-function toFooterState({
-  rereading,
-  start,
-}: {
-  rereading: boolean;
-  start: CheckpointStart;
-}): CallIntroFooterState {
-  if (rereading) {
-    return "starting";
-  }
-
-  return start;
 }
 
 export function ConversationIntro({
@@ -105,14 +90,12 @@ export function ConversationIntro({
 }) {
   const { examTask } = conversation;
 
-  const footer = (
-    <CallIntroFooter
-      conversation={conversation}
-      microphoneProblem={microphoneProblem}
-      onStart={onStart}
-      start={locked ? "plusRequired" : "idle"}
-    />
-  );
+  const { footer, note } = useCallIntroFooter({
+    conversation,
+    microphoneProblem,
+    onStart,
+    start: locked ? "plusRequired" : "idle",
+  });
 
   return examTask ? (
     <ExamTaskIntro
@@ -120,9 +103,10 @@ export function ConversationIntro({
       examTask={examTask}
       exitHref={exitHref}
       footer={footer}
+      note={note}
     />
   ) : (
-    <CallIntro conversation={conversation} exitHref={exitHref} footer={footer} />
+    <CallIntro conversation={conversation} exitHref={exitHref} footer={footer} note={note} />
   );
 }
 
@@ -131,11 +115,13 @@ function CallIntro({
   exitHref,
   footer,
   menu,
+  note,
 }: {
   conversation: LanguageConversationIntro;
   exitHref: string;
   footer: ReactNode;
   menu?: ReactNode;
+  note: ReactNode;
 }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
@@ -186,7 +172,7 @@ function CallIntro({
         </ChecklistRows>
       </TaskAsideContent>
 
-      <SoundNote />
+      {note}
     </TaskFrame>
   );
 }

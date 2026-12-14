@@ -181,7 +181,6 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   @Environment(\.isTaskScreen) private var isTask
   @Environment(\.windowWidth) private var windowWidth
   @State private var columns: [ColumnMargins] = []
-  @State private var listMargins: NSDirectionalEdgeInsets?
 
   private var column: ColumnMargins? { columns.count == 1 ? columns.first : nil }
   private var isWide: Bool { WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked) }
@@ -189,7 +188,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   func body(content: Content) -> some View {
     content
       .barNote(note, inBar: band != nil) {
-        $0.barNoteLines(isWide: isWide).barColumn(column, listMargins: listMargins, isTask: isTask)
+        $0.barNoteLines(isWide: isWide).barColumn(column, isTask: isTask)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
       .safeAreaBar(edge: .bottom) {
@@ -199,7 +198,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
             VStack(spacing: 0) {
               if band != nil, let note {
                 note.barNoteLines(isWide: isWide)
-                  .barColumn(column, listMargins: listMargins, isTask: isTask)
+                  .barColumn(column, isTask: isTask)
                   .barNoteOverVerdict()
                   .barNoteBackdrop(overVerdict: true)
               }
@@ -220,7 +219,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
     VStack(spacing: 0) {
       if let band {
         BarBandView(band: band)
-          .barColumn(column, listMargins: listMargins, isTask: isTask)
+          .barColumn(column, isTask: isTask)
           .padding(.top, 16)
       }
 
@@ -233,10 +232,9 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .environment(\.mainActionFillsRow, !isWide)
       .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
       .frame(maxWidth: .infinity)
-      .barColumn(column, listMargins: listMargins, isTask: isTask)
+      .barColumn(column, isTask: isTask)
       .scenePadding(.vertical)
     }
-    .background(ListMarginsReader { listMargins = $0 })
     .keepsOffFold()
     .barBackdrop(hairline: note == nil, tone: band?.tone)
   }
@@ -311,6 +309,7 @@ private struct BarFill: View {
             Divider()
           }
         }
+        .ignoresSafeArea(.container, edges: .horizontal)
     }
   }
 }
@@ -498,20 +497,11 @@ extension View {
   /// The bar lines up with the screen's one readable column, such as a list's 768pt one on iPad,
   /// so both its note and actions end where the rows do.
   @ViewBuilder
-  fileprivate func barColumn(
-    _ column: ColumnMargins?, listMargins: NSDirectionalEdgeInsets?, isTask: Bool
-  ) -> some View {
+  fileprivate func barColumn(_ column: ColumnMargins?, isTask: Bool) -> some View {
     if let column {
-      // A list's rows sit in the system's margins inside its column (20pt on a wide phone), not
-      // the scene's padding (16pt).
-      if let listMargins {
-        padding(.leading, column.leading + listMargins.leading)
-          .padding(.trailing, column.trailing + listMargins.trailing)
-      } else {
-        padding(.leading, column.leading)
-          .padding(.trailing, column.trailing)
-          .scenePadding(.horizontal)
-      }
+      listMarginsPadding()
+        .padding(.leading, column.leading)
+        .padding(.trailing, column.trailing)
     } else if isTask {
       frame(maxWidth: 680)
         .frame(maxWidth: .infinity)
@@ -519,8 +509,7 @@ extension View {
     } else {
       // A page without a list, such as an empty state, keeps the page's column, where its list
       // would end.
-      padding(.leading, listMargins?.leading ?? 16)
-        .padding(.trailing, listMargins?.trailing ?? 16)
+      listMarginsPadding()
         .pageColumnFrame()
     }
   }
@@ -542,13 +531,18 @@ extension View {
 }
 
 private struct ListMarginsPadding: ViewModifier {
+  @Environment(\.listRowMargin) private var rowMargin
   @State private var margins: NSDirectionalEdgeInsets?
 
   func body(content: Content) -> some View {
     content
-      .padding(.leading, margins?.leading ?? 16)
-      .padding(.trailing, margins?.trailing ?? 16)
-      .background(ListMarginsReader { margins = $0 })
+      .padding(.leading, rowMargin ?? margins?.leading ?? 16)
+      .padding(.trailing, rowMargin ?? margins?.trailing ?? 16)
+      .background {
+        if rowMargin == nil {
+          ListMarginsReader { margins = $0 }
+        }
+      }
   }
 }
 

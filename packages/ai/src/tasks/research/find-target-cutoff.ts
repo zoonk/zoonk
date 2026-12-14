@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import coursePrompt from "./find-target-cutoff-course.prompt.md";
 import positionPrompt from "./find-target-cutoff-position.prompt.md";
 import basePrompt from "./find-target-cutoff.prompt.md";
@@ -22,8 +22,6 @@ const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
-
-const MAX_STEPS = 5;
 
 const courseSystemPrompt = `${basePrompt}\n${coursePrompt}`;
 const positionSystemPrompt = `${basePrompt}\n${positionPrompt}`;
@@ -96,11 +94,11 @@ export async function findTargetCutoff({
   const { isSearched, output, provenance, usage } = await runSearchTask({
     analytics,
     fallbackModels,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-target-cutoff"),
     systemPrompt,
     task: "find-target-cutoff",
     useFallback,

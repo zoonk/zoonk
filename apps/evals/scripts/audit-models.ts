@@ -269,7 +269,7 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
           runs: runs.length,
           runsPerCase,
           stats: getStatsFromResults({
-            evalResults: { ...saved, outputs: currentOutputs, results },
+            evalResults: { ...saved, outputs: currentOutputs, results, taskId: task.id },
             prices: GATEWAY_PRICES,
           }),
         },
@@ -351,13 +351,13 @@ function tradeTakes({
   }
 
   const accuracyGap = rightShare(theirs.checked) - rightShare(ours.checked);
-  const trade = COMPARISON_TRADES[task.priorities?.distribution ?? "shared"];
+  const trade = COMPARISON_TRADES[task.priorities.distribution];
 
   const costShareSaved =
     1 - (theirs.stats.costPer1000Runs ?? Infinity) / (ours.stats.costPer1000Runs ?? 0);
 
   if (accuracyGap !== 0) {
-    const worthIt = task.priorities?.first === "quality" || costShareSaved >= 0;
+    const worthIt = task.priorities.first === "quality" || costShareSaved >= 0;
     return accuracyGap > 0 && (worthIt || accuracyGap * 100 > trade.majorIncreasePer100);
   }
 
@@ -365,7 +365,7 @@ function tradeTakes({
     return true;
   }
 
-  if (task.priorities?.first === "latency" && trade.saveSeconds !== null) {
+  if (task.priorities.first === "latency" && trade.saveSeconds !== null) {
     return (
       (ours.stats.latencyP50 ?? 0) - (theirs.stats.latencyP50 ?? Infinity) >= trade.saveSeconds
     );

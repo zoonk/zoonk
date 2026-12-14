@@ -172,7 +172,11 @@ function JourneyBody({
           <PendingRedoSection />
 
           {syllabus ? (
-            <SyllabusSection subjectHref={links.subject} syllabus={syllabus} />
+            <SyllabusSection
+              choices={plan.examChoices}
+              subjectHref={links.subject}
+              syllabus={syllabus}
+            />
           ) : (
             <PathSection alphabet={alphabet} courseHref={courseHref} links={links} />
           )}

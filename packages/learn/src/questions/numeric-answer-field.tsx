@@ -12,13 +12,25 @@ import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { RevealWhenShown } from "../_components/reveal-when-shown";
 import { useAppLocale } from "../_utils/locale";
-import { type NumericEntry, getNumericEntryRule, parseEntryAnswer } from "./_utils/numeric-entry";
+import {
+  type NumericEntry,
+  type NumericUnit,
+  getNumericEntryRule,
+  moneyField,
+  parseEntryAnswer,
+} from "./_utils/numeric-entry";
 import { ANSWER_GROUP_CLASS, focusOnPointer, putAwayOnScreenKeyboard } from "./answer-field";
-
-type NumericUnit = { position: "prefix" | "suffix"; symbol: string };
+import { SignKey } from "./sign-key";
+import { useNumericText } from "./use-numeric-text";
 
 const DECIMAL_EXAMPLE = 2.5;
+
+function useNumberLocale(entry: NumericEntry | null) {
+  const appLocale = useAppLocale();
+  return entry?.locale ?? appLocale;
+}
 
 function EntryRule({ entry, id }: { entry: NumericEntry; id?: string }) {
   const t = useExtracted();
@@ -44,7 +56,7 @@ function EntryRule({ entry, id }: { entry: NumericEntry; id?: string }) {
 /** Without an `id` it's a spacer: the line's room, not an alert. */
 function InvalidHint({ entry, id }: { entry: NumericEntry | null; id?: string }) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const locale = useNumberLocale(entry);
 
   const example = formatLocalizedNumber({ locale, value: DECIMAL_EXAMPLE });
 
@@ -100,8 +112,13 @@ function EntryNote({
   );
 }
 
-function describeField(ids: Record<"hint" | "rule" | "unit", string | false>): string | undefined {
-  return [ids.unit, ids.rule, ids.hint].filter(Boolean).join(" ") || undefined;
+/** A checked field scrolls into sight over the verdict that rose under it. */
+function RevealWhenChecked({ result }: { result: "correct" | "wrong" | null }) {
+  return result ? <RevealWhenShown /> : null;
+}
+
+function describeField(...ids: (string | false | null)[]) {
+  return ids.filter(Boolean).join(" ") || undefined;
 }
 
 function isDegreeSuffix(unit: NumericUnit | null) {
@@ -140,48 +157,6 @@ function UnitAddon({
   );
 }
 
-function useNumericText({
-  defaultText,
-  entry,
-  grouping,
-  locale,
-  locked,
-  maximumFractionDigits,
-  value,
-}: {
-  defaultText: string;
-  entry: NumericEntry | null;
-  grouping?: boolean;
-  locale: string;
-  locked: boolean;
-  maximumFractionDigits?: number;
-  value?: number | null;
-}) {
-  function formattedValue() {
-    if (value === undefined) {
-      return defaultText;
-    }
-
-    return value === null
-      ? ""
-      : formatLocalizedNumber({ grouping, locale, maximumFractionDigits, value });
-  }
-
-  const written = formattedValue();
-  const [text, setText] = useState(written);
-  const [previousValue, setPreviousValue] = useState(value);
-
-  if (value !== previousValue) {
-    setPreviousValue(value);
-
-    if (value !== undefined && parseEntryAnswer({ entry, locale, text }) !== value) {
-      setText(written);
-    }
-  }
-
-  return [locked && value !== undefined ? written : text, setText] as const;
-}
-
 export function NumericAnswerField({
   defaultText = "",
   entry = null,
@@ -208,7 +183,7 @@ export function NumericAnswerField({
   unit: NumericUnit | null;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const locale = useNumberLocale(entry);
   const [inputId, unitId, hintId, ruleId] = [useId(), useId(), useId(), useId()];
 
   const [text, setText] = useNumericText({
@@ -221,17 +196,33 @@ export function NumericAnswerField({
     value,
   });
 
+  const { addon, displayed, read } = moneyField(text, unit, locale);
   const [invalid, setInvalid] = useState(false);
   const hasRule = entry !== null && entry.kind !== "number";
 
   const showsDegree = isDegreeSuffix(unit);
   const showsRule = hasRule && !invalid;
 
-  const describedBy = describeField({
-    hint: invalid && hintId,
-    rule: showsRule && ruleId,
-    unit: unit !== null && unitId,
-  });
+  const describedBy = describeField(addon && unitId, showsRule && ruleId, invalid && hintId);
+
+  function changeText(next: string) {
+    setText(next);
+    setInvalid(false);
+    onChange?.(parseEntryAnswer({ entry, locale, text: next }));
+  }
+
+  function edit(input: HTMLInputElement) {
+    const next = read(input.value);
+
+    if (next === text && input.value !== displayed && input.selectionStart !== input.value.length) {
+      const caret = /^[-+−]/u.test(text) ? 1 : 0;
+      input.value = displayed;
+      input.setSelectionRange(caret, caret);
+      return;
+    }
+
+    changeText(next);
+  }
 
   function submit() {
     if (locked) {
@@ -272,7 +263,8 @@ export function NumericAnswerField({
         )}
         data-result={result ?? undefined}
       >
-        <UnitAddon id={unitId} position="prefix" unit={unit} />
+        <SignKey disabled={locked} onChange={changeText} text={text} />
+        <UnitAddon id={unitId} position="prefix" unit={addon} />
 
         <InputGroupInput
           aria-describedby={describedBy}
@@ -287,17 +279,13 @@ export function NumericAnswerField({
           id={inputId}
           // A phone's decimal keypad has no slash, so a fraction box opens the full keyboard.
           inputMode={entry?.kind === "fraction" ? "text" : "decimal"}
-          onChange={(event) => {
-            setText(event.target.value);
-            setInvalid(false);
-            onChange?.(parseEntryAnswer({ entry, locale, text: event.target.value }));
-          }}
+          onChange={(event) => edit(event.currentTarget)}
           onKeyDown={ignoreHeldEnter}
           placeholder={labelledBy ? t("Your answer") : undefined}
           readOnly={locked}
           ref={focusOnPointer}
           spellCheck={false}
-          value={text}
+          value={displayed}
         />
 
         <UnitAddon
@@ -322,6 +310,7 @@ export function NumericAnswerField({
       </InputGroup>
 
       {!hasRule && <EntryNote entry={entry} hintId={hintId} invalid={invalid} ruleId={ruleId} />}
+      <RevealWhenChecked result={result} />
     </form>
   );
 }

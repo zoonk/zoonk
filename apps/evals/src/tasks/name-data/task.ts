@@ -1,5 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
   type NameDataParams,
   type NamedData,
@@ -135,7 +136,7 @@ const score: TaskScorer<NamedExpectation | null> = ({ output, testCase }) => {
 
 export const nameDataTask: Task<NameDataParams, { data: NamedData[] }, NamedExpectation | null> = {
   description: "Name a publisher's exact data request only when a lesson needs official figures",
-  generate: generateNamedData,
+  generate: (input) => generateNamedData({ ...input, wait: TASK_WAITS["name-data"] }),
   id: "name-data",
   latencyBudget: { p50: 2, p95: 6 },
   name: "Name official data",
@@ -144,7 +145,7 @@ export const nameDataTask: Task<NameDataParams, { data: NamedData[] }, NamedExpe
     first: "latency",
     reads: "The official table finder; a miss means the writer uses example data",
     reason: "Learners may wait for naming even when lookup itself runs in the background",
-    waits: "Lesson and item-set generation, including learner waits",
+    waits: "A learner opening the lesson can wait for it to name the data it needs",
   },
   score,
   testCases,

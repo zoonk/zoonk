@@ -124,6 +124,8 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
             doneHref={scope.blockId ? "/session" : undefined}
             goalId={goal.id}
             practice={result.practice}
+            progress={result.progress}
+            roundId={result.roundId}
             scope={{ blockId: scope.blockId, mockId: scope.mockId, skillId: scope.skillId }}
             trueFalseLabels={result.trueFalseLabels}
             tutor={tutor}

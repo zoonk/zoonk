@@ -1,7 +1,8 @@
 /// `inputTokens` includes cached reads and writes, and `outputTokens` reasoning. `costUsd` is what
-/// our own provider key paid, priced from `@zoonk/ai/pricing`, plus what AI Gateway debited, such as
-/// its search fees; null means the model has no price there yet. Rows outlive their learner and
-/// goal, so totals stay whole.
+/// our own provider key paid, priced from `@zoonk/ai/pricing` (or, for a call that reports no usage
+/// to price, such as a Google transcription, from `gatewayCostUsd`), plus what AI Gateway debited,
+/// such as its search fees; null means the model has no price there yet. Rows outlive their learner
+/// and goal, so totals stay whole.
 model AiCall {
   id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   task             String

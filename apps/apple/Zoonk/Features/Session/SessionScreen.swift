@@ -91,8 +91,7 @@ private struct SessionContent: View {
     case .failed:
       SessionLoadFailure()
     case .idle, .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     }
   }
 }
@@ -192,8 +191,7 @@ private struct SessionStoryReadback: View {
       case .loaded(let story):
         told(story.shownBeats)
       case .idle, .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       case .failed, .empty:
         told([])
       }

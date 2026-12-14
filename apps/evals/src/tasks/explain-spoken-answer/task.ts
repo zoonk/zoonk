@@ -34,7 +34,7 @@ export const explainSpokenAnswerTask: Task<ExplainSpokenAnswerParams, ExplainSpo
     first: "quality",
     reads: "A learner reads why their spoken answer was heard wrong",
     reason: "Stored and reused for everyone who says the same thing",
-    waits: "Code doesn't say; most likely the learner's request",
+    waits: "A learner waits for feedback when nobody has made the same slip yet",
   },
   testCases: TEST_CASES,
 };

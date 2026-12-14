@@ -3,6 +3,7 @@
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleMinusIcon, ListPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
@@ -37,7 +38,11 @@ function RestoreButton({
         size="sm"
         onClick={() =>
           startTransition(async () => {
-            const { data: restored } = await safeAsync(() => restore(areas));
+            const { data: restored } = await safeAsync(() => untilNavigation(restore(areas)));
+
+            if (restored === LEFT) {
+              return;
+            }
 
             if (!restored) {
               saveFailed();

@@ -8,6 +8,7 @@ import java.util.UUID
 
 /** Main's URLs as routes: App Links, and the paths the app's own content links (a buddy answer's `/session?block=…`). */
 object AppLink {
+    const val BLOG_URL = "https://blog.zoonk.com"
     const val SITE_URL = "https://www.zoonk.com"
 
     /** Must match the API's `APP_LINK_URL`, where its `/auth/apple/android` sends Apple sign-in back. */
@@ -18,7 +19,7 @@ object AppLink {
 
     private val uuid = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
-    /** Main's languages, which the app's translations match; English pages have no prefix (`localePrefix: "as-needed"`). */
+    /** Main's languages, which the app's translations match. */
     val languages = setOf("de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "tr")
 
     /**
@@ -77,14 +78,16 @@ object AppLink {
     fun webUrl(
         page: AppRoute.WebPage,
         language: String,
-    ): String = webUrl(page.path, language)
+    ): String = if (page == AppRoute.Blog) BLOG_URL else webUrl(page.path, language)
+
+    fun shareUrl(path: String): String = "$SITE_URL$path"
 
     /** One of main's pages by its [path] without the language, in [language] when main has it. */
     fun webUrl(
         path: String,
         language: String,
     ): String {
-        val prefix = if (language in languages && language != "en") "/$language" else ""
+        val prefix = if (language in languages) "/$language" else ""
         return "$SITE_URL$prefix$path"
     }
 
