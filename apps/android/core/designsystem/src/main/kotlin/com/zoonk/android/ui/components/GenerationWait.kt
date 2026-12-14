@@ -87,6 +87,7 @@ fun GenerationWait(
     since: Long? = null,
     share: Float? = null,
     retryInBar: Boolean = false,
+    focusRetry: Boolean = false,
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val progress = kind.progress(run)
@@ -149,7 +150,7 @@ fun GenerationWait(
         // Under the steps, as main's, so a failure moves none of them.
         run.failure
             .takeIf { run.status == GenerationRun.Status.Failed && !stopsInBar }
-            ?.let { GenerationFailureNotice(it, onRetry) }
+            ?.let { GenerationFailureNotice(it, onRetry, modifier = if (focusRetry) Modifier.focusOnShow() else Modifier) }
     }
 }
 
