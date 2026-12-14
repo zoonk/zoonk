@@ -26,10 +26,11 @@ describe("no AI spend", () => {
     const network = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected network call"));
     vi.stubGlobal("fetch", network);
 
-    const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable, liveCallFetch }] =
+    const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable }, { liveCallFetch }] =
       await Promise.all([
         import("./gateway"),
         import("./direct-providers"),
+        import("./tasks/language/live-call-creation"),
         import("./tasks/language/_utils/live-call-provider"),
       ]);
 
@@ -65,10 +66,11 @@ describe("no AI spend", () => {
       const network = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected network call"));
       vi.stubGlobal("fetch", network);
 
-      const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable, liveCallFetch }] =
+      const [{ zoonkGateway }, { directOpenAI }, { isLiveCallAvailable }, { liveCallFetch }] =
         await Promise.all([
           import("./gateway"),
           import("./direct-providers"),
+          import("./tasks/language/live-call-creation"),
           import("./tasks/language/_utils/live-call-provider"),
         ]);
 

@@ -1,9 +1,10 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { EnterButton } from "../_components/enter-button";
 import { AnswersSaveError } from "../_components/save-error";
 import { TaskActionBar, TaskActions, TaskBody } from "../_components/task-layout";
-import { TaskMainButton } from "../shell/task-frame";
+import { focusWhenLost } from "../_utils/is-focus-lost";
 import { MomentHeader } from "./moment-header";
 
 export function FailedMoment({
@@ -29,7 +30,9 @@ export function FailedMoment({
 
       <TaskActionBar>
         <TaskActions>
-          <TaskMainButton onClick={onRetry}>{t("Try again")}</TaskMainButton>
+          <EnterButton onClick={onRetry} ref={focusWhenLost}>
+            {t("Try again")}
+          </EnterButton>
         </TaskActions>
       </TaskActionBar>
     </>
