@@ -250,6 +250,38 @@ describe(alphabetReviewWorkflow, () => {
     expect(contentsBesideX(current)).toStrictEqual(contentsBesideX(published));
   });
 
+  it("keeps a staff correction approved while the fix was being written, neither replacing nor setting it aside", async () => {
+    const lessonId = await publishCyrillic();
+    const published = await readSteps(lessonId);
+    const card = published[X_CARD];
+
+    if (!card) {
+      throw new Error("Expected the х card");
+    }
+
+    const corrected = { ...(card.content as object), pronunciation: "Como o r de “rato”." };
+
+    vi.mocked(checkLessonQuality)
+      .mockResolvedValueOnce(review([SILENT_H]))
+      .mockResolvedValue(review([]));
+
+    vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) => {
+      await prisma.step.update({ data: { content: corrected }, where: { id: card.id } });
+      return taskResult(lesson, "openai/gpt-6-luna");
+    });
+
+    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("replaced");
+
+    const [lesson, steps] = await Promise.all([
+      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      readSteps(lessonId),
+    ]);
+
+    expect(lesson).toMatchObject({ contentStatus: "completed", setAsideAt: null });
+    expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
+    expect(steps[X_CARD]?.content).toStrictEqual(corrected);
+  });
+
   it("publishes a fix of the whole lesson's words and keeps every letter card", async () => {
     const lessonId = await publishCyrillic();
     const published = await readSteps(lessonId);

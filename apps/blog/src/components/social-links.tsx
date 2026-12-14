@@ -1,5 +1,6 @@
 import { type AuthorSocial } from "@/lib/authors";
-import { getSocialProfiles } from "@zoonk/ui/lib/social-profiles";
+import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
+import { getSocialProfiles } from "@zoonk/utils/social-profiles";
 
 const SOCIAL_LINKS = getSocialProfiles("en");
 
@@ -21,7 +22,7 @@ export function SocialLinks() {
   return (
     <nav className="-mx-3.5 grid w-fit grid-cols-5 sm:grid-cols-9" aria-label="Social media">
       {SOCIAL_LINKS.map((link) => (
-        <SocialLink key={link.label} link={link} />
+        <SocialLink key={link.label} link={{ ...link, icon: SOCIAL_ICONS[link.name] }} />
       ))}
     </nav>
   );

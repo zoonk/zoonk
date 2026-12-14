@@ -27,7 +27,7 @@ import {
   usePlanChange,
 } from "./mock-result-plan";
 import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
-import { ScoreHeading } from "./mock-result-score";
+import { ScoreHeading, ScoreTests } from "./mock-result-score";
 import { ResultSection } from "./mock-result-section";
 import { useSpeakingItems } from "./mock-result-speaking";
 import { type MockResultPart, getResultAsideParts, getResultSteps } from "./mock-result-steps";
@@ -71,6 +71,7 @@ export function MockScoreCard({
   result,
   scale,
   title,
+  total,
   verdict,
 }: {
   children?: React.ReactNode;
@@ -78,18 +79,20 @@ export function MockScoreCard({
   result: MockResult;
   scale?: MockView["scoreNotes"]["scale"];
   title: string;
+  total?: MockView["scoreNotes"]["total"];
   verdict: string | null;
 }) {
   return (
     <StepCard className="gap-8">
       <div className="flex w-full flex-col items-start gap-6">
-        <ScoreHeading counts={counts} result={result} scale={scale} title={title} />
+        <ScoreHeading counts={counts} result={result} scale={scale} title={title} total={total} />
 
         {verdict && (
           <p className="text-reading font-medium" data-slot="mock-verdict">
             {verdict}
           </p>
         )}
+        <ScoreTests counts={counts} result={result} total={total} />
       </div>
 
       {hasSummary(result) && (
@@ -126,6 +129,7 @@ function ScoreStep({ result }: { result: MockResult }) {
       result={result}
       scale={runner.view.scoreNotes.scale}
       title={title(runner.view)}
+      total={runner.view.scoreNotes.total}
       verdict={verdict}
     >
       <div className="with-aside:hidden w-full">

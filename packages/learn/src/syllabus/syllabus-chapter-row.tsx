@@ -38,7 +38,6 @@ export function SyllabusChapterRow({
         <ListRowContent>
           <ListRowTitle
             className={cn(
-              "line-clamp-2",
               (chapter.state === "done" || (!href && !chapter.skillId)) && "text-muted-foreground",
             )}
           >
