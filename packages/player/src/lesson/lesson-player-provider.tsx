@@ -3,6 +3,7 @@
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { usePageVisit } from "@zoonk/learn/_utils/use-page-visit";
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { safeAsync } from "@zoonk/utils/error";
@@ -217,6 +218,7 @@ export function LessonPlayerProvider({
   const { saveSounds } = adapters;
   const [savingSounds, setSavingSounds] = useState(false);
   const saveFailed = useChangeSaveFailed();
+  const { isCurrent, visit } = usePageVisit();
 
   const setSoundsEnabled = useCallback(
     async (enabled: boolean) => {
@@ -232,10 +234,13 @@ export function LessonPlayerProvider({
 
       if (!persisted) {
         setSounds(sounds);
-        saveFailed();
+
+        if (isCurrent(visit)) {
+          saveFailed();
+        }
       }
     },
-    [saveFailed, saveSounds, sounds],
+    [isCurrent, saveFailed, saveSounds, sounds, visit],
   );
 
   const config = useMemo(
