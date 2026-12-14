@@ -25,6 +25,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,6 +87,7 @@ fun GenerationWait(
     since: Long? = null,
     share: Float? = null,
     retryInBar: Boolean = false,
+    focusRetry: Boolean = false,
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val progress = kind.progress(run)
@@ -147,7 +150,7 @@ fun GenerationWait(
         // Under the steps, as main's, so a failure moves none of them.
         run.failure
             .takeIf { run.status == GenerationRun.Status.Failed && !stopsInBar }
-            ?.let { GenerationFailureNotice(it, onRetry) }
+            ?.let { GenerationFailureNotice(it, onRetry, modifier = if (focusRetry) Modifier.focusOnShow() else Modifier) }
     }
 }
 
@@ -180,9 +183,7 @@ fun rememberGenerationProgress(
     val progress = kind.progress(run)
     val following = run.status == GenerationRun.Status.Waiting || run.status == GenerationRun.Status.Following
     val now by ticking(following)
-    val opened =
-        androidx.compose.runtime.saveable
-            .rememberSaveable { now }
+    val opened = rememberSaveable { now }
     return driftedShare(
         progress.share,
         progress.target,
@@ -552,7 +553,10 @@ private fun driftedShare(
     now: Long,
     since: Long?,
 ): Float {
-    val drift = remember { Drift(shown = share, base = share, startedAt = since ?: now, share = share, target = target, since = since) }
+    val drift =
+        rememberSaveable(saver = Drift.Saver) {
+            Drift(shown = share, base = share, startedAt = since ?: now, share = share, target = target, since = since)
+        }
     if (share != drift.share || target != drift.target) {
         if (share < drift.share) drift.shown = share
         drift.base = maxOf(drift.shown, share)
@@ -628,7 +632,15 @@ private class Drift(
     var share: Float,
     var target: Float,
     var since: Long?,
-)
+) {
+    companion object {
+        val Saver =
+            listSaver<Drift, Number?>(
+                save = { listOf(it.shown, it.base, it.startedAt, it.share, it.target, it.since) },
+                restore = { Drift(it[0] as Float, it[1] as Float, it[2] as Long, it[3] as Float, it[4] as Float, it[5] as Long?) },
+            )
+    }
+}
 
 private fun elapsed(
     phase: PhaseProgress,

@@ -97,11 +97,11 @@ struct LessonListSection: View {
         LessonRow(lesson: lesson, isNext: isNext)
       }
       .currentRow(isNext)
-      .listRowSeparator(
-        endsList && lesson.id == rows.last?.id ? .hidden : .automatic, edges: .bottom
-      )
-      .listRowSeparator(
-        startsUnderLabel && lesson.id == rows.first?.id ? .hidden : .automatic, edges: .top)
+      .modifier(
+        RowSeparators(hidden: [
+          endsList && lesson.id == rows.last?.id ? .bottom : [],
+          startsUnderLabel && lesson.id == rows.first?.id ? .top : [],
+        ]))
     }
   }
 

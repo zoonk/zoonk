@@ -36,7 +36,11 @@ export function useMakeRoom({
         onStartWaiting({ pauseGoalId, waitingGoalId: waiting.id }),
       );
 
-      setState({ failed: !started, open: !started, pausingId: pauseGoalId, waiting });
+      setState((current) =>
+        current?.waiting === waiting && current.pausingId === pauseGoalId && current.open
+          ? { ...current, failed: !started, open: !started }
+          : current,
+      );
     });
   };
 

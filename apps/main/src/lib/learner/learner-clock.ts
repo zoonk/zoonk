@@ -10,17 +10,18 @@ import { cache } from "react";
  * it, and its response hung with the snapshot still pending.
  */
 export const getLearnerClock = cache(async (): Promise<LearnerClockSnapshot> => {
-  const [cookieStore, headerList, now] = await Promise.all([
-    cookies(),
-    headers(),
-    getRequestInstant(),
-  ]);
+  const [zone, now] = await Promise.all([getStudyTimeZone(), getRequestInstant()]);
+  return { now: now.getTime(), timeZone: zone ?? "UTC" };
+});
+
+export const getStudyTimeZone = cache(async () => {
+  const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
 
   const timeZone = pickTimeZone({
     cookie: cookieStore.get(TIME_ZONE_COOKIE)?.value,
-    fallback: "UTC",
+    fallback: "",
     header: headerList.get(IP_TIME_ZONE_HEADER),
   });
 
-  return { now: now.getTime(), timeZone };
+  return timeZone || undefined;
 });

@@ -550,6 +550,7 @@ describe(startLibraryLesson, () => {
 
   it("asks a guest to sign up after their three lessons", async () => {
     const { lesson, user } = await setupPlayableLesson({ guest: true });
+    const goal = await goalFixture({ timezone: "Europe/London", userId: user.id });
     await usageRecordsFixture({ count: 3, kind: "lessonStart", userId: user.id });
 
     const outcome = await start(lesson.id);
@@ -560,6 +561,10 @@ describe(startLibraryLesson, () => {
     });
 
     await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      timezone: "Europe/London",
+    });
   });
 
   it("plays the guest's own quick explanation without counting it as a lesson", async () => {

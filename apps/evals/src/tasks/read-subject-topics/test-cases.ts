@@ -165,7 +165,7 @@ export const TEST_CASES: TopicsCase[] = [
   },
   {
     expected: {
-      absent: [],
+      absent: ["cultura material e imaterial", "revolucoes sociais e politicas"],
       minTopics: 4,
       present: ["diversidade cultural, conflitos e vida em sociedade"],
     },
