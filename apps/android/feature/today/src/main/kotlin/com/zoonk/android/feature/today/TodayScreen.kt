@@ -195,8 +195,9 @@ private fun TodayRead(
     val scope = rememberCoroutineScope()
     val shown = state.value
 
-    LaunchedEffect(shown) { if (shown !is TodayRead.GoalNotActive) viewModel.resumed() }
-    LaunchedEffect(summary.value?.activeGoalId) { viewModel.resumed() }
+    LaunchedEffect(shown) {
+        if (shown != null && shown !is TodayRead.GoalNotActive) viewModel.keepResumeFor(null)
+    }
     LaunchedEffect(shown, switchingTo) { switchingTo?.takeIf { app.today.shows(it) }?.let(app.goalSwitch::settle) }
 
     when (val shown = state) {
@@ -456,8 +457,14 @@ private fun GoalAtRest(
     padding: PaddingValues,
 ) {
     val selectGoal = rememberGoalSelection(app)
+    val goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId }
+    if (summary != null) {
+        LaunchedEffect(goal?.id, goal?.status) {
+            viewModel.keepResumeFor(goal?.takeIf { it.status == LearnerSummaryGoal.Status.PAUSED }?.id)
+        }
+    }
     GoalAtRestPage(
-        goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
+        goal = goal,
         activeGoals = { modifier -> ActiveGoalsMenu(summary?.goals.orEmpty(), selectGoal, modifier) },
         lessons = summary?.places?.lessons == true,
         viewModel = viewModel,
@@ -495,13 +502,14 @@ internal fun GoalAtRestPage(
         return
     }
 
+    val refusal = viewModel.resumeFailure(goal?.id)
     val failure =
-        when (viewModel.resumeFailure) {
+        when (refusal) {
             ResumeFailure.GoalLimit -> stringResource(R.string.plan_goal_limit_reached)
             ResumeFailure.Failed -> stringResource(R.string.today_save_failed)
             null -> null
         }
-    val limited = viewModel.resumeFailure == ResumeFailure.GoalLimit
+    val limited = refusal == ResumeFailure.GoalLimit
     val other: (@Composable () -> Unit)? =
         if (goal != null && !limited) {
             ({ OutlinedButton(onClick = newGoal) { Text(stringResource(R.string.gate_start_goal)) } })
