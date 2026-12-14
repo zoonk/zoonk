@@ -4,6 +4,7 @@ import { z } from "zod";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { claimModelGrade } from "../../learner/_utils/model-grading";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import {
   type LessonAnswerVerdict,
@@ -25,8 +26,9 @@ import { type MistakeReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
 import { cachedGradeDuration } from "./cached-grade-duration";
 import { mistakeLearnerText } from "./mistake-script";
-import { markUncheckedBlockMistakes } from "./practice-block";
+import { addUncheckedBlockMistakes } from "./practice-block";
 import { recordPracticeAnswerFeedback } from "./practice-feedback";
+import { recordRoundStep } from "./practice-round";
 import { readSavedPracticeAnswer } from "./saved-practice-answer";
 
 const lessonAnswerVerdictSchema = lessonStepCheckResultSchema
@@ -84,12 +86,33 @@ async function answerUnchecked({
   userId: string;
   verdict: LessonAnswerVerdict;
 }): Promise<MistakePracticeAnswerResult> {
-  if (input.run?.blockId) {
-    await markUncheckedBlockMistakes({
-      blockId: input.run.blockId,
-      mistakeIds: [mistake.id],
-      userId,
+  if (input.run?.roundId || input.run?.blockId) {
+    const recorded = await writeLearnerChange({ userId }, async (tx) => {
+      if (
+        !(await recordRoundStep(tx, {
+          answerId: null,
+          mistakeId: mistake.id,
+          run: input.run,
+          userId,
+        }))
+      ) {
+        return unchanged(false);
+      }
+
+      if (input.run?.blockId) {
+        await addUncheckedBlockMistakes(tx, {
+          blockId: input.run.blockId,
+          mistakeIds: [mistake.id],
+          userId,
+        });
+      }
+
+      return true;
     });
+
+    if (!recorded) {
+      return { status: "invalidItem" };
+    }
   }
 
   return {

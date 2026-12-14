@@ -79,8 +79,10 @@ enum MistakePracticePhase: Equatable {
 /// run in progress.
 struct MistakePracticeState: Equatable {
   private(set) var saveFailures = 0
+  private(set) var fixed: Int
   private(set) var answerIds: [String] = []
-  private(set) var index = 0
+  private let resumed: Int
+  private(set) var index: Int
   private(set) var phase: MistakePracticePhase
   private(set) var reached = PracticeReached.nothing
   let steps: [MistakePracticeStep]
@@ -89,7 +91,21 @@ struct MistakePracticeState: Equatable {
   private(set) var notCountedAnswerIds: Set<String> = []
   private var answerPositions: [String: Int] = [:]
 
-  init(entries: [MistakePracticeEntry]) {
+  init(entries: [MistakePracticeEntry], progress: [Components.Schemas.MistakePracticeProgress] = [])
+  {
+    resumed = progress.count
+    index = resumed
+    fixed = progress.reduce(0) { $0 + $1.fixed }
+    answerIds = progress.compactMap(\.answerId)
+    notCountedAnswerIds = Set(progress.filter(\.disputed).compactMap(\.answerId))
+    verdicts = progress.map { result in
+      if result.disputed { return .read }
+      switch result.verdict {
+      case .right: return .right
+      case .wrong: return .wrong
+      case .read, .unrecognized: return .read
+      }
+    }
     steps = entries.flatMap { entry in
       if entry.lesson != nil {
         return [MistakePracticeStep(entry: entry, isFirstOfEntry: true, question: nil)]
@@ -98,22 +114,18 @@ struct MistakePracticeState: Equatable {
         MistakePracticeStep(entry: entry, isFirstOfEntry: position == 0, question: question)
       }
     }
-    phase = steps.isEmpty ? .ended(nil) : Self.opening(steps.first)
+    phase = steps.isEmpty && progress.isEmpty ? .ended(nil) : Self.opening(steps.first)
   }
 
-  var step: MistakePracticeStep? { steps.indices.contains(index) ? steps[index] : nil }
+  var step: MistakePracticeStep? {
+    let pending = index - resumed
+    return steps.indices.contains(pending) ? steps[pending] : nil
+  }
 
   /// Again after a save that didn't go through too.
   var acceptsAnswer: Bool {
     switch phase {
     case .answering, .answerFailed: true
-    default: false
-    }
-  }
-
-  var isOver: Bool {
-    switch phase {
-    case .ending, .ended: true
     default: false
     }
   }
@@ -143,7 +155,7 @@ struct MistakePracticeState: Equatable {
   /// A content gap's first question waits behind its idea.
   private static func opening(_ step: MistakePracticeStep?) -> MistakePracticePhase {
     guard let step else { return .ending }
-    if step.isFirstOfEntry, step.entry.drill.isIdeaFirst { return .idea }
+    if step.isFirstOfEntry, step.entry.ideasFirst, step.entry.drill.isIdeaFirst { return .idea }
     return .answering
   }
 
@@ -192,6 +204,7 @@ struct MistakePracticeState: Equatable {
 
   private mutating func record(_ grade: MistakePracticeGrade, verdict: TaskSegment) {
     saveFailures = 0
+    fixed += grade.fixedMistakeIds.count
     if let answerId = grade.answerId {
       answerIds.append(answerId)
       answerPositions[answerId] = verdicts.count
@@ -234,7 +247,7 @@ struct MistakePracticeState: Equatable {
   }
 
   var segments: [TaskSegment] {
-    steps.indices.map { position in
+    (0..<(resumed + steps.count)).map { position in
       if verdicts.indices.contains(position) { return verdicts[position] }
       return position == index ? .current : .ahead
     }

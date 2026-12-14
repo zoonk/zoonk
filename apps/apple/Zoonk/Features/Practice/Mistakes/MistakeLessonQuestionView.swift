@@ -5,9 +5,8 @@ struct MistakeLessonQuestionView: View {
   let entry: MistakePracticeEntry
   let segments: [TaskSegment]
   let index: Int
-  let goalId: String?
-  let scope: MistakePracticeScope
-  let answerIds: [String]
+  let run: MistakeRun
+  let onStale: @MainActor @Sendable () -> Void
   let waitForAnswer: @MainActor () async -> Bool
   let checking: () -> Void
   let failed: () -> Void
@@ -29,7 +28,6 @@ struct MistakeLessonQuestionView: View {
   @State private var attemptId = UUID().uuidString.lowercased()
   @State private var sent: LessonAnswer?
   @State private var sentDuration: Int?
-  @State private var showsIdea: Bool
   @State private var sentDontKnow = false
   @State private var speechChecking = false
   /// A spoken question's Record takes Check's place in the bar, as in the lesson.
@@ -43,7 +41,7 @@ struct MistakeLessonQuestionView: View {
 
   init(
     replay: MistakeLessonReplay, entry: MistakePracticeEntry, segments: [TaskSegment], index: Int,
-    goalId: String?, scope: MistakePracticeScope, answerIds: [String],
+    run: MistakeRun, onStale: @escaping @MainActor @Sendable () -> Void,
     waitForAnswer: @escaping @MainActor () async -> Bool,
     checking: @escaping () -> Void,
     failed: @escaping () -> Void, answered: @escaping (MistakePracticeGrade) -> Void,
@@ -53,16 +51,14 @@ struct MistakeLessonQuestionView: View {
     self.entry = entry
     self.segments = segments
     self.index = index
-    self.goalId = goalId
-    self.scope = scope
-    self.answerIds = answerIds
+    self.run = run
+    self.onStale = onStale
     self.waitForAnswer = waitForAnswer
     self.checking = checking
     self.failed = failed
     self.answered = answered
     self.disputable = disputable
     self.next = next
-    _showsIdea = State(initialValue: entry.drill.isIdeaFirst)
     _state = State(initialValue: LessonPlayerState(lessonId: replay.lessonId, steps: [replay.step]))
   }
 
@@ -85,10 +81,8 @@ struct MistakeLessonQuestionView: View {
       comesBack: false)
   }
 
-  private var hasNotes: Bool {
-    guard let grade else { return false }
-    return DrillAnswerNotes.has(drill: entry.drill, notSure: grade.notSure, trap: grade.trap)
-      || FixedMistakesNote.has(grade)
+  private var notes: MistakeAnswerNotes? {
+    grade.flatMap { MistakeAnswerNotes(drill: entry.drill, grade: $0, notSure: $0.notSure) }
   }
 
   private var band: BarBand? {
@@ -105,7 +99,7 @@ struct MistakeLessonQuestionView: View {
   }
 
   private func explains(_ shown: ShownVerdict) -> Bool {
-    hasNotes
+    notes != nil
       || shown.explains(
         language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
         boardMisses: LessonExplainView.boardSays(shown, renderers: activityRenderers, work: work),
@@ -124,7 +118,6 @@ struct MistakeLessonQuestionView: View {
   }
 
   private var shownPrompt: URL? {
-    guard !showsIdea else { return nil }
     let mode = replay.step.spokenAnswerMode(
       canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
       lockedAnswer: state.phase == .playing ? nil : state.currentAnswer,
@@ -133,7 +126,6 @@ struct MistakeLessonQuestionView: View {
   }
 
   private var destination: PracticeFocus? {
-    if showsIdea { return .start }
     if grade != nil { return .next }
     if state.phase == .checking { return sentDontKnow ? .notSure : .check }
     return failures > 0 ? .retry : .answer
@@ -167,43 +159,30 @@ struct MistakeLessonQuestionView: View {
     let promptURL = shownPrompt
 
     PracticeTaskLayout(
-      isSpread: !showsIdea, segments: segments, index: index,
-      note: recordInBar.note ?? (showsIdea ? nil : dispute?.barNote),
-      band: showsIdea ? nil : band, fillsHeight: !showsIdea && replay.step.keepsBankAtBottom()
+      segments: segments, index: index,
+      note: recordInBar.note ?? dispute?.barNote,
+      band: band, fillsHeight: replay.step.keepsBankAtBottom()
     ) {
-      if showsIdea, let lesson = entry.drill.lesson {
-        DrillIdeaView(drill: entry.drill, lesson: lesson)
-      } else {
-        if !entry.drill.isIdeaFirst {
-          DrillNoteView(drill: entry.drill, isAnswered: grade != nil)
-        }
-        content(.screen)
+      if !entry.drill.isIdeaFirst {
+        DrillNoteView(drill: entry.drill, isAnswered: grade != nil)
       }
+      content(.screen)
     } response: {
-      if !showsIdea {
-        content(.turn)
+      content(.turn)
 
-        if case .spokenAnswer(let content, _) = replay.step.content,
-          let heard = state.currentResult?.heard, dispute?.isDisputed != true
-        {
-          LessonSpokenWordsView(heard: heard, language: content.language)
-        }
+      if case .spokenAnswer(let content, _) = replay.step.content,
+        let heard = state.currentResult?.heard, dispute?.isDisputed != true
+      {
+        LessonSpokenWordsView(heard: heard, language: content.language)
       }
     } actions: {
-      if showsIdea, let lesson = entry.drill.lesson {
-        DrillIdeaActions(lesson: lesson) {
-          showsIdea = false
-          shownAt = .now
-        }
-      } else {
-        if grade == nil, state.phase == .playing, failures > 0 {
-          PracticeSaveError(
-            failures: failures, onReport: { showsSaveReport = true },
-            retry: { Task { await send(retry: true) } })
-        }
-
-        actionRow
+      if grade == nil, state.phase == .playing, failures > 0 {
+        PracticeSaveError(
+          failures: failures, onReport: { showsSaveReport = true },
+          retry: { Task { await send(retry: true) } })
       }
+
+      actionRow
     }
     .environment(work)
     .environment(recordInBar)
@@ -234,13 +213,7 @@ struct MistakeLessonQuestionView: View {
         PracticeExplainSheet(close: { isExplaining = false }) {
           LessonExplainView(
             shown: shown, store: nil, recap: nil,
-            notes: grade.map { grade in
-              AnyView(
-                Group {
-                  DrillAnswerNotes(drill: entry.drill, notSure: grade.notSure, trap: grade.trap)
-                  FixedMistakesNote(grade: grade)
-                })
-            })
+            notes: notes.map { AnyView($0) })
         } bar: {
           actionRow
         }
@@ -326,8 +299,7 @@ struct MistakeLessonQuestionView: View {
       waitForRun: waitForAnswer,
       mistake: SpokenMistakeTarget(
         mistakeId: entry.mistakeId, attemptId: attemptId,
-        goalId: scope.goal(goalId), blockId: scope.blockId, mockId: scope.mockId,
-        answerIds: answerIds, questionStartedAt: shownAt),
+        run: run, onStale: onStale, questionStartedAt: shownAt),
       onPracticeGraded: { feedback in
         if let result = try? MistakePracticeGrade(feedback) { show(result) }
       },
@@ -391,11 +363,12 @@ struct MistakeLessonQuestionView: View {
         try await practice.api.answerLessonMistake(
           token: identity.bearerToken, mistakeId: entry.mistakeId, stepId: replay.step.id,
           answer: answer, durationMs: sentDuration ?? 0,
-          attemptId: attemptId, runAnswerIds: answerIds, goalId: goalId, scope: scope)
+          attemptId: attemptId, run: run)
       })
     {
     case .done(let result):
       show(result)
+    case .failed(.notFound): onStale()
     case .failed, .refused:
       failures += 1
       state.failChecking()

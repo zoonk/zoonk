@@ -66,20 +66,6 @@ function getAnswerMarks({ correct, marks, total }: DoneFacts): AnswerMark[] {
 function AnswersReadout({ arrives, facts }: { arrives: boolean; facts: DoneFacts }) {
   const t = useExtracted();
   const format = useFormatter();
-  const fixed = facts.mistakesFixed ?? 0;
-
-  if (fixed > 0) {
-    return (
-      <Readout
-        label={t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", {
-          count: fixed,
-        })}
-        size="stage"
-      >
-        <FixedMarks count={fixed} />
-      </Readout>
-    );
-  }
 
   if (facts.netScore !== null) {
     return (
@@ -123,6 +109,8 @@ export function DoneScreen({
   facts: DoneFacts;
   testedOut: boolean;
 }) {
+  const t = useExtracted();
+  const fixed = facts.mistakesFixed ?? 0;
   const title = useDoneTitle({ taskKind: facts.taskKind, testedOut });
 
   return (
@@ -140,6 +128,16 @@ export function DoneScreen({
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
         <AnswersReadout arrives={arrives} facts={facts} />
+        {fixed > 0 && (
+          <Readout
+            label={t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", {
+              count: fixed,
+            })}
+            size="stage"
+          >
+            <FixedMarks count={fixed} />
+          </Readout>
+        )}
       </StageReadouts>
     </>
   );

@@ -88,21 +88,32 @@ import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.focusReadingAction
+import com.zoonk.api.models.MistakePracticeProgress.Verdict
 
 @Composable
 internal fun MistakeSegments(state: PracticeState) {
-    RunMeter(
-        state.run.index,
-        state.read.tasks.size,
-        state.read.tasks.indices.map { index ->
-            val answer = state.run.answers[index]
+    val earlier =
+        state.read.progress.map {
             when {
-                answer == null -> if (index == state.run.index) TaskSegment.Current else TaskSegment.Ahead
-                answer.blank -> TaskSegment.Read
-                answer.isCorrect -> TaskSegment.Right
-                else -> TaskSegment.Wrong
+                it.disputed -> TaskSegment.Read
+                it.verdict == Verdict.RIGHT -> TaskSegment.Right
+                it.verdict == Verdict.WRONG -> TaskSegment.Wrong
+                else -> TaskSegment.Read
             }
-        },
+        }
+    RunMeter(
+        state.place,
+        earlier.size + state.read.tasks.size,
+        earlier +
+            state.read.tasks.indices.map { index ->
+                val answer = state.run.answers[index]
+                when {
+                    answer == null -> if (index == state.run.index) TaskSegment.Current else TaskSegment.Ahead
+                    answer.blank -> TaskSegment.Read
+                    answer.isCorrect -> TaskSegment.Right
+                    else -> TaskSegment.Wrong
+                }
+            },
     )
 }
 
@@ -214,7 +225,7 @@ internal fun MistakeLessonQuestion(
         help = ideasHelp(state.run, task.drill, app, navigator),
         title = stringResource(R.string.mistakes_practice_title),
         question = null,
-        place = state.run.index,
+        place = state.place,
         app = app,
         onClose = viewModel::leave,
         mainAction = actions::runPrimary,

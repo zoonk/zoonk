@@ -108,19 +108,20 @@ private struct StoryDoneScreen: View {
         }
 
         answers
+        if let fixed = done.mistakesFixed, fixed > 0 {
+          StageReadout(
+            label: Text("\(fixed) mistakes fixed", tableName: "Session")
+          ) {
+            FixedMarks(count: fixed)
+          }
+        }
       }
     }
   }
 
   @ViewBuilder
   private var answers: some View {
-    if let fixed = done.mistakesFixed, fixed > 0 {
-      StageReadout(
-        label: Text("\(fixed) mistakes fixed", tableName: "Session")
-      ) {
-        FixedMarks(count: fixed)
-      }
-    } else if let score = done.netScore {
+    if let score = done.netScore {
       StageReadout(
         label: Text(
           "score", tableName: "Session",

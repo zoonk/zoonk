@@ -1253,7 +1253,7 @@
       }
     },
     "Fixed" : {
-      "comment" : "[mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.",
+      "comment" : "[mistake-status] One word at a verdict's end: this mistake is fixed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1719,64 +1719,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eksik:"
-          }
-        }
-      }
-    },
-    "Mistake fixed. It leaves your notebook." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Error corregido. Se elimina de tu cuaderno."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erreur corrigée. Elle est retirée de ton carnet d’erreurs."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Errore corretto. Viene rimosso dal tuo quaderno degli errori."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "間違いを克服しました。間違いノートから外れます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오답을 고쳤어요. 오답 노트에서 지워져요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Błąd poprawiony. Znika z twojego zeszytu błędów."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erro corrigido. Ele sai do seu caderno."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yanlış düzeltildi. Yanlış defterinden çıkarıldı."
           }
         }
       }

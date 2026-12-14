@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type GoalTutorLookUpRequest } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { mistakeFixture, playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
@@ -311,9 +311,9 @@ describe("the learner's data the buddy looks up", () => {
     }
 
     await Promise.all([
-      mistakeFixture({ skillId: math.id, userId: user.id }),
+      playableMistakeFixture({ skillId: math.id, userId: user.id }),
       mistakeFixture({ skillId: math.id, status: "fixed", userId: user.id }),
-      mistakeFixture({ skillId: math.id, userId: other.id }),
+      playableMistakeFixture({ skillId: math.id, userId: other.id }),
     ]);
 
     mockSession(user.id);

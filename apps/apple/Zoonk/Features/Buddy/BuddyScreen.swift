@@ -319,7 +319,7 @@ private struct BuddyContent: View {
   private func conversationView(listsBeside: Bool) -> some View {
     if let goalId {
       if let scope {
-        let mistakes = practice.mistakes(goalId: goalId, fixed: false)
+        let mistakes = practice.mistakes(goalId: goalId, status: .open)
 
         TutorThreadView(
           scope: scope,
@@ -416,7 +416,7 @@ private struct BuddyContent: View {
     case .idle, .loading:
       return []
     case .loaded(let list):
-      hasMistake = list.counts.open + list.counts.fixed > 0
+      hasMistake = list.counts.open + list.counts.fixed + list.counts.unavailable > 0
     case .empty, .failed:
       hasMistake = false
     }
