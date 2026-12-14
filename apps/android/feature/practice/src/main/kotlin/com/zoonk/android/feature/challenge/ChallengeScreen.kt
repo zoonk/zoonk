@@ -76,6 +76,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
@@ -254,11 +255,7 @@ private fun WritingScreen(
                     onRetry = viewModel::retryWriting.takeIf { viewModel.canRestart },
                     modifier = Modifier.taskColumn(),
                 ) {
-                    Text(
-                        stringResource(R.string.challenge_writing_title),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
+                    StepTitle(stringResource(R.string.challenge_writing_title))
                     Text(
                         stringResource(R.string.challenge_writing_detail),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -479,7 +476,7 @@ private fun IntroHeading(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         eyebrow?.let { Eyebrow(it) }
         whenText?.let { Eyebrow(it) }
-        Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        StepTitle(title)
         detail?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
     }
 }

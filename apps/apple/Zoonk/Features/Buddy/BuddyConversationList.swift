@@ -58,7 +58,6 @@ struct BuddyConversationList: View {
             .buttonStyle(.outline)
             .controlSize(.small)
           }
-          .listRowBackground(Color.clear)
         }
       }
     }
@@ -89,7 +88,6 @@ struct BuddyConversationList: View {
     case .idle, .loading:
       ProgressView()
         .frame(maxWidth: .infinity)
-        .listRowBackground(Color.clear)
     }
   }
 
@@ -164,6 +162,5 @@ struct BuddyListFailure: View {
       }
       .buttonStyle(.outline)
     }
-    .listRowBackground(Color.clear)
   }
 }

@@ -488,7 +488,6 @@ private struct PlanRebuildNotice: View {
       }
       .padding(16)
       .panel()
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
   }

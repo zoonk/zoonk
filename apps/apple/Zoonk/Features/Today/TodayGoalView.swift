@@ -268,7 +268,6 @@ struct TodayGoalView: View {
             answeredInsight = insight
           }
         }
-        .listRowBackground(Color.clear)
       }
     case .practice:
       TodayLanguagePracticeSection(view: view, language: language)

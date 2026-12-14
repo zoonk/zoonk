@@ -123,7 +123,6 @@ struct UpNextLessonRow: View {
         StatusMark(status: .next)
       }
       .currentRow()
-      .listRowBackground(Color.clear)
     }
   }
 }

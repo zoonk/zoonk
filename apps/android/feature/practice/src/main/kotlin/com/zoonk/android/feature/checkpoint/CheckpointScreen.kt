@@ -111,6 +111,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
@@ -705,11 +706,7 @@ private fun PlainResultPage(
                         if (outcome == null) {
                             QuestionsRemoved(eyebrow = null)
                         } else {
-                            Text(
-                                text = stringResource(R.string.checkpoint_weekly_done),
-                                modifier = Modifier.semantics { heading() },
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
+                            StepTitle(text = stringResource(R.string.checkpoint_weekly_done))
                             MomentReadouts(
                                 brainPower = earnedBrainPower(duel, won = true),
                                 score = MomentScore(outcome.total, outcome.correct),

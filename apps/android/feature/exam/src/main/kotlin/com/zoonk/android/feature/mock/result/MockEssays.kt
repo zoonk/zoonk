@@ -26,8 +26,8 @@ import com.zoonk.android.feature.essay.WritingResultView
 import com.zoonk.android.feature.essay.toGrade
 import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.StepDetail
-import com.zoonk.android.feature.mock.runner.StepTitle
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.api.models.MockEssay
 import com.zoonk.api.models.MockExam

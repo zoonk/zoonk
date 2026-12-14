@@ -121,7 +121,6 @@ struct UpNextScreen: View {
         )
         .stageStartRoom()
       }
-      .listRowBackground(Color.clear)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
     } actions: {
@@ -151,7 +150,6 @@ struct UpNextScreen: View {
             (String(localized: $0), words.line.map { String(localized: $0) })
           })
       }
-      .listRowBackground(Color.clear)
 
       if let alternative = alternative(to: stop) {
         Section {
@@ -187,7 +185,6 @@ struct UpNextScreen: View {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
       }
-      .listRowBackground(Color.clear)
     }
 
     if let offer {

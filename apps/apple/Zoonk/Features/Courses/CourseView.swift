@@ -167,7 +167,6 @@ private struct CourseHeroSection: View {
         )
         .padding(.top, 4)
       }
-      .listRowBackground(Color.clear)
     }
   }
 
@@ -359,7 +358,6 @@ struct CatalogClosing<Line: View, Start: View>: View {
         start
           .padding(.top, 8)
       }
-      .listRowBackground(Color.clear)
     }
   }
 }

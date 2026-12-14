@@ -134,13 +134,11 @@ private struct NothingSaved: View {
         )
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
 
       Section {
         BookmarkHint(title: finished.value?.lessons.first?.title)
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
       }
     }

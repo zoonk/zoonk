@@ -36,7 +36,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -56,6 +55,7 @@ import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.withWords
@@ -357,7 +357,7 @@ internal fun CallOffMessage(
     Column(modifier.padding(vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
         HeldSlot(gated = title != null) {
             title?.let {
-                Text(it, Modifier.padding(bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                StepTitle(it, Modifier.padding(bottom = 8.dp))
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = content)

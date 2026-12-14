@@ -5,17 +5,20 @@ struct NotFoundView: View {
 
   var body: some View {
     StateMessage {
-      Label {
+      StopMessage(
+        title: Text(
+          "This page isn't here", tableName: "Navigation",
+          comment: "Title shown when a link leads to something that doesn't exist"),
+        symbol: "exclamationmark.magnifyingglass"
+      ) {
         Text(
-          "This isn't here anymore", tableName: "Navigation",
-          comment: "Title shown when a link leads to something that doesn't exist")
-      } icon: {
-        Image(systemName: "magnifyingglass")
+          "The link may be old or mistyped.", tableName: "Navigation",
+          comment: "Explains why a link leads to something that doesn't exist"
+        )
+        .typeStyle(.lead)
       }
-    } description: {
-      Text(
-        "It may have been removed or moved.", tableName: "Navigation",
-        comment: "Explains why a link leads to something that doesn't exist")
+      .multilineTextAlignment(.leading)
+      .frame(maxWidth: 384, alignment: .leading)
     } actions: {
       Button {
         router.showRoot(of: .today)
@@ -25,6 +28,7 @@ struct NotFoundView: View {
           comment: "Opens Today from a link that leads to something that doesn't exist")
       }
       .buttonStyle(.mainAction)
+      .padding(.top, 24)
     }
     .lonePage()
   }

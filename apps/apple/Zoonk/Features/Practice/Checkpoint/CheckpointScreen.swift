@@ -437,8 +437,8 @@ struct CheckpointResultView: View {
     }
     .sheet(isPresented: $showsReview) {
       if let answers = fresh?.answers {
-        CheckpointReviewSheet(load: load, answers: answers, given: state.given) {
-          showsReview = false
+        DetailsSheet(title: Text(CheckpointCopy.answers)) {
+          CheckpointReviewRows(load: load, answers: answers, given: state.given)
         }
       }
     }
@@ -512,36 +512,6 @@ struct CheckpointResultView: View {
 
     return checkpoint.kind == .weekly
       ? nil : checkpoint.planItemId.map { .open(planItemID: $0) }
-  }
-}
-
-private struct CheckpointReviewSheet: View {
-  let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  let given: [String: PracticeAnswer]
-  let close: () -> Void
-
-  var body: some View {
-    NavigationStack {
-      CheckpointReview(load: load, answers: answers, given: given)
-        .navigationTitle(Text(CheckpointCopy.answers))
-        .toolbarTitleDisplayMode(.inline)
-        .sheetClose(close)
-    }
-    .presentationDetents([.large])
-    .zoonkSheet()
-  }
-}
-
-private struct CheckpointReview: View {
-  let load: CheckpointLoad
-  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  let given: [String: PracticeAnswer]
-
-  var body: some View {
-    ZoonkList {
-      CheckpointReviewRows(load: load, answers: answers, given: given)
-    }
   }
 }
 

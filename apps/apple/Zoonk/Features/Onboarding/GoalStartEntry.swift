@@ -330,7 +330,6 @@ struct GoalEntrySections: View {
       }
       .layoutBlock(.card)
       .keepsOffFold()
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
 
       if let composer {

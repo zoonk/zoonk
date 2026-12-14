@@ -119,6 +119,7 @@ import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.submitOnEnter
@@ -592,11 +593,7 @@ internal fun SummaryView(content: StepContent.Summary) {
 
     ReadScene {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = stringResource(R.string.player_summary),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
-            )
+            StepTitle(text = stringResource(R.string.player_summary))
             Text(
                 text = pluralStringResource(R.plurals.player_summary_ideas, ideas.size, count(ideas.size)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

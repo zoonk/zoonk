@@ -170,19 +170,7 @@ private struct ChapterContent: View {
   private var done: Int { lessons.filter { $0.state == .done }.count }
 
   private var header: some View {
-    Section {
-      PageHeader(chapter.chapter.title)
-
-      if !lessons.isEmpty {
-        LessonsMeter(lessons: lessons, place: place)
-          .listRowSeparator(.hidden)
-      } else {
-        Text(verbatim: place)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-      }
-    }
+    LessonListHeader(title: chapter.chapter.title, lessons: lessons, place: place)
   }
 
   @ViewBuilder

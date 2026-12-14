@@ -226,7 +226,6 @@ struct WaitHeading: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-        .listRowBackground(Color.clear)
       }
     } else {
       StepHeader(title: title, description: description, buddy: buddy)
@@ -251,7 +250,6 @@ private struct WaitQuizPlaceholder: View {
       }
       .redacted(reason: .placeholder)
       .accessibilityHidden(true)
-      .listRowBackground(Color.clear)
     }
   }
 }

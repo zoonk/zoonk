@@ -62,6 +62,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WeekDayCell
@@ -209,7 +210,7 @@ private fun WeekSummary(
 ) {
     WeekRings(recap)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
+        StepTitle(
             text =
                 when {
                     !studied && recap.ready -> stringResource(R.string.recap_quiet_week)
@@ -218,7 +219,6 @@ private fun WeekSummary(
                     else -> stringResource(R.string.recap_what_a_week)
                 },
             modifier = Modifier.pageTitle(),
-            style = MaterialTheme.typography.headlineMedium,
         )
         val line =
             when {

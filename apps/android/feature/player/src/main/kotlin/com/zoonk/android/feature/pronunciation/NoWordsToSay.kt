@@ -24,12 +24,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PronunciationReviewsNextDay
@@ -50,11 +50,7 @@ internal fun NoWordsToSay(nextDay: PronunciationReviewsNextDay?) {
             Icon(painterResource(R.drawable.ic_mic), null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.tertiary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.pronunciation_no_words),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.displaySmall,
-            )
+            StepTitle(stringResource(R.string.pronunciation_no_words))
             Text(
                 stringResource(R.string.pronunciation_no_words_detail),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -74,11 +70,7 @@ private fun NextWords(nextDay: PronunciationReviewsNextDay) {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         DateLeaf(nextDay.day.toJavaLocalDate(), size = DateLeafSize.Page)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                pluralStringResource(R.plurals.pronunciation_next_words, count, count),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.displaySmall,
-            )
+            StepTitle(pluralStringResource(R.plurals.pronunciation_next_words, count, count))
             Text(
                 stringResource(R.string.pronunciation_nothing_today),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

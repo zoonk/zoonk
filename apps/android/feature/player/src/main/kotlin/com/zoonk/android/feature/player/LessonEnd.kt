@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +51,7 @@ import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
@@ -246,7 +246,7 @@ private fun FreeLessonsGate(
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                 val look = buddy.momentBuddy().look
                 TitleBuddy(look, if (freeLessonReady(reached)) look.everydayExpression else BuddyExpression.Sleepy)
-                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                StepTitle(title)
             }
             if (reached.period == LimitPeriod.Rolling30Days && !freeLessonReady(reached)) {
                 freeLessons?.invoke()?.let { LessonAllowance(ShownAllowance(left = 0, total = it, limit = reached)) }
@@ -293,9 +293,8 @@ fun LessonCompletionView(
         columnModifier = Modifier.taskColumn(),
         done = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(
+                StepTitle(
                     stringResource(title),
-                    Modifier.semantics { heading() },
                     color =
                         if (completion.status ==
                             CompletionStatus.Saving
@@ -304,7 +303,6 @@ fun LessonCompletionView(
                         } else {
                             Color.Unspecified
                         },
-                    style = MaterialTheme.typography.headlineSmall,
                 )
                 when (completion.status) {
                     CompletionStatus.Ready -> {

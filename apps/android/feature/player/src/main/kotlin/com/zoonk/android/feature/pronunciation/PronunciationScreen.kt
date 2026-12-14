@@ -118,6 +118,7 @@ import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -874,11 +875,7 @@ private fun RoundEnd(
                             NoWordsToSay(nextDay)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(
-                                    stringResource(R.string.pronunciation_practice_done),
-                                    Modifier.semantics { heading() },
-                                    style = MaterialTheme.typography.headlineSmall,
-                                )
+                                StepTitle(stringResource(R.string.pronunciation_practice_done))
                             }
                             MomentReadouts(
                                 result.brainPower,

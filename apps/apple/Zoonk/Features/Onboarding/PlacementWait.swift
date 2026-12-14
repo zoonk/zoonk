@@ -86,7 +86,6 @@ struct PlacementWaitScreen: View {
           wait: shown, failure: failure, isActing: isActing || skip.isBusy,
           act: failure.map { failure in { onRetry(failure) } })
       }
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     } extra: {
       VStack(spacing: 6) {

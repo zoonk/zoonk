@@ -579,7 +579,6 @@ private struct PronunciationResultView: View {
         Text("Practice done", tableName: "Voice")
           .typeStyle(.section)
       }
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
 
@@ -672,7 +671,6 @@ private struct PronunciationEmpty: View {
       }
       .layoutBlock(.heading, text: title)
     }
-    .listRowBackground(Color.clear)
   }
 
   private var nothingScheduled: some View {
@@ -707,7 +705,6 @@ private struct PronunciationEmpty: View {
       .accessibilityHidden(true)
       .layoutBlock(.graphic)
     }
-    .listRowBackground(Color.clear)
   }
 }
 

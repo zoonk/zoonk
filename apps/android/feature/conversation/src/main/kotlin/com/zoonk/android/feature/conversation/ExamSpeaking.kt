@@ -33,6 +33,7 @@ import coil3.compose.AsyncImage
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
@@ -299,13 +300,7 @@ internal fun ExamTaskIntro(
         item(key = "header") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Eyebrow(taskMinutes(task.task.minutes.min, task.task.minutes.max))
-                Text(
-                    taskActivity(task.task.activity, task.task.name),
-                    Modifier.semantics {
-                        heading()
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                )
+                StepTitle(taskActivity(task.task.activity, task.task.name))
                 Text(task.card.summary, style = MaterialTheme.typography.bodyLarge)
             }
         }

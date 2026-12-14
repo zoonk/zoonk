@@ -36,6 +36,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -50,11 +51,7 @@ internal fun OnboardingHeading(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Each step swaps the whole screen: naming it as a pane makes TalkBack say which one arrived.
-        Text(
-            text = title,
-            modifier = Modifier.pageTitle().semantics { paneTitle = title },
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        StepTitle(title, Modifier.pageTitle().semantics { paneTitle = title })
         if (description != null) {
             Text(
                 text = description,

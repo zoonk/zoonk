@@ -197,7 +197,6 @@ struct MindMapMakerBox: View {
       }
       .layoutBlock(.card)
       .keepsOffFold()
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
 
       MaterialBoxNotes(composer: maker.composer)

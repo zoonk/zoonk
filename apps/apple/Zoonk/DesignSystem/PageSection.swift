@@ -75,7 +75,6 @@ struct PageSection<Content: View, Header: View, Footer: View>: View {
           .environment(\.isGridBlock, true)
           .buttonStyle(.plain)
           .listRowSeparator(.hidden)
-          .listRowBackground(Color.clear)
       }
     } else if Footer.self == EmptyView.self {
       Section {

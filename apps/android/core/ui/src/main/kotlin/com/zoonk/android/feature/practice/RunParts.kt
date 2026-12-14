@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -39,6 +38,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -98,11 +98,9 @@ private fun RunDone(
         columnModifier = Modifier.taskColumn(),
         done = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
+                StepTitle(
                     text = if (saving) stringResource(R.string.player_saving_progress) else title,
-                    modifier = Modifier.semantics { heading() },
                     color = if (saving) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                    style = MaterialTheme.typography.headlineSmall,
                 )
                 detail?.takeUnless { saving }?.let {
                     Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
@@ -169,7 +167,7 @@ fun RunIntro(
     val titleModifier = titleFocus?.let { Modifier.focusRequester(it).focusable() } ?: Modifier
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = title, modifier = titleModifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(text = title, modifier = titleModifier)
             detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
         }
         if (facts.isNotEmpty()) Facts(facts)

@@ -506,7 +506,6 @@ struct DraftView: View {
         ZoonkList {
           ProgressView()
             .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
         }
       }
     }

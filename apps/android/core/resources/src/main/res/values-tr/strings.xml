@@ -68,7 +68,7 @@
   "navigation_user_menu": "33597dfbb7f783cddae9f75ea58d432388fe60ebe23aaf754fed7a1988a82db7",
   "not_found_description": "bb1b2461628c12aea26e7ae88b344434bed93ace8549881407ffba1f0ca7c77f",
   "not_found_go_home": "3ce8e2113ea22852b390b86f484a26d61999270499a694676a621167413aacf3",
-  "not_found_title": "ac7599e7936a50f7b977b79e6299bbe367632d51ecdaeb7405d7accd4ace37cc",
+  "not_found_title": "821386d99eb31804fdead0ee77ac293a499331e5e438bb23fa88a8e82cd2f025",
   "player_not_saved": "57deebecd006b2fa2d6ee7b658210c8d6db29ad0e34e596ed632a3b8fcaf4a77",
   "player_not_saved_description": "c68279c0d073a1aa855d1060920c45c18f95e0a6bef4a8e889a64675df30baa9",
   "suggestion_other_options": "39d771928eb05baf73f27a1b31453b3d1e8769fe5572a523bede2f143c4dfa54",
@@ -170,7 +170,7 @@
     <string name="test_out_unit">Testle bu üniteyi atla</string>
     <string name="test_out_skip_chapter">Testi geçerek bu ünitenin geri kalanını atla.</string>
     <string name="test_out_skip_unit">Testi geçerek bu ünitenin geri kalanını atla.</string>
-    <string name="not_found_title">Bu sayfayı bulamadık</string>
+    <string name="not_found_title">Bu sayfa bulunamadı</string>
     <string name="not_found_description">Bağlantı eski veya yanlış yazılmış olabilir.</string>
     <string name="not_found_go_home">Bugün</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->

@@ -68,7 +68,7 @@
   "navigation_user_menu": "4f613d8b08217e2667c9963e425b65d5a39c8108a7e4f9b2e5a8a0c0f51da8c0",
   "not_found_description": "695aed823345e1fad05b8e552ab35ddbf98b4b32c98d5e1a023565fe6aaa0493",
   "not_found_go_home": "b51d96521d940904cd026cebe60b053a0a6168e178267f1fb14d63e15a02f5e9",
-  "not_found_title": "77500c87e0e0c76b96c9a9c7edea8a9abc2a9bdb4458395d878d03cf6d3fb1c5",
+  "not_found_title": "a16e3c8310cbfe6b0fc08c2b1129cb7828898db3d68cf6387441ad384fe0f6b0",
   "player_not_saved": "dcc80df6f2a5384c98cda80cfc2ab4e33039705f9514cef9749c87720ad56d9a",
   "player_not_saved_description": "9b15bd53060a61cce195ea628f862ae918b2d967d0662d91c9822a67e9898efd",
   "suggestion_other_options": "b6b0b751198600382742a58649f052733f3b0241adc5e971227421948657943a",
@@ -170,7 +170,7 @@
     <string name="test_out_unit">Pomiń ten dział, zaliczając test</string>
     <string name="test_out_skip_chapter">Zdaj test, aby pominąć resztę tego rozdziału.</string>
     <string name="test_out_skip_unit">Zdaj test, aby pominąć resztę tego działu.</string>
-    <string name="not_found_title">Nie udało się znaleźć tej strony</string>
+    <string name="not_found_title">Tej strony tu nie ma</string>
     <string name="not_found_description">Link może być nieaktualny lub zawierać literówkę.</string>
     <string name="not_found_go_home">Dziś</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->

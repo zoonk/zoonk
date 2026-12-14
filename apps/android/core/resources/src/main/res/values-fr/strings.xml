@@ -68,7 +68,7 @@
   "navigation_user_menu": "519d13f66fa303b0080c9da45526bea41f4150663f8b1fc3e7674624fdb89b94",
   "not_found_description": "f9a92ace3b35477b3397f0b09141177936313d20e52aa4379a4393bfd6009c02",
   "not_found_go_home": "56b08d16a634771d7522c278d957118866622717c77a1ffe203b45f805fc9810",
-  "not_found_title": "8283917f147ffb6ad6c3f29743501f2e31d2ae3b0fb93bd98a9eab2eb8055eb9",
+  "not_found_title": "3e2f033364b7abc028230f24fef8ed446cf55e941d090835f184e4899f5af180",
   "player_not_saved": "f28c4879fbe8daab9ec7864d2c5dece90fcd8ee23714b04db3d711e509750ac5",
   "player_not_saved_description": "4412cb778f504ae495be61b409893447cfabc3b92f1fd5ed9ebade72ef71264b",
   "suggestion_other_options": "5f4910ba5c449435479d7100cb644257724da47d037b2687c416187f7a97db84",
@@ -170,7 +170,7 @@
     <string name="test_out_unit">Sauter cette unité grâce à un test</string>
     <string name="test_out_skip_chapter">Réussis le test pour sauter le reste de ce chapitre.</string>
     <string name="test_out_skip_unit">Réussis le test pour sauter le reste de cette unité.</string>
-    <string name="not_found_title">Nous n’avons pas trouvé cette page</string>
+    <string name="not_found_title">Cette page n’existe pas</string>
     <string name="not_found_description">Le lien est peut-être ancien ou mal saisi.</string>
     <string name="not_found_go_home">Aujourd’hui</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->

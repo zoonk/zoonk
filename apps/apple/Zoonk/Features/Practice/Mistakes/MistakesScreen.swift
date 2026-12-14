@@ -42,7 +42,6 @@ struct MistakesScreen: View {
         if let counts = open.value?.counts, counts.open + counts.fixed > 0 {
           Section {
             MistakesTally(fixed: counts.fixed, open: counts.open)
-              .listRowBackground(Color.clear)
           }
         }
 
@@ -105,7 +104,6 @@ struct MistakesScreen: View {
         .pickerStyle(.segmented)
       }
     }
-    .listRowBackground(Color.clear)
   }
 
   private func listTitle(fixed: Bool, counts: Components.Schemas.MistakeList.CountsPayload?)
@@ -113,7 +111,6 @@ struct MistakesScreen: View {
   {
     listName(fixed: fixed, counts: counts)
       .typeStyle(.body.weight(.semibold))
-      .listRowBackground(Color.clear)
       .accessibilityAddTraits(.isHeader)
   }
 
@@ -313,9 +310,8 @@ private struct MistakeListSections: View {
       PracticeLoadFailureView(error: error, inBar: false, reports: nil) {
         Task { await resource.refresh() }
       }
-      .listRowBackground(Color.clear)
     } else {
-      ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+      ProgressView().frame(maxWidth: .infinity)
     }
   }
 

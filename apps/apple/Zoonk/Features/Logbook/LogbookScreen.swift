@@ -127,7 +127,6 @@ private struct WeeklySummary: View {
     ZoonkList {
       Section {
         WeekRings(recap: recap)
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
 
         header
@@ -136,7 +135,6 @@ private struct WeeklySummary: View {
       if !recap.isQuiet {
         Section {
           readouts
-            .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
 
@@ -213,7 +211,6 @@ private struct WeeklySummary: View {
           .foregroundStyle(.mutedForeground)
       }
     }
-    .listRowBackground(Color.clear)
   }
 
   /// The week's time and questions large; under one, how much it grew over the week before: the

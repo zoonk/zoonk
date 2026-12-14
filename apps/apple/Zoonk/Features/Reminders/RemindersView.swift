@@ -40,7 +40,6 @@ struct RemindersView: View {
           .layoutBlock(.readout)
           .disabled(isOff)
           .opacity(isOff ? 0.4 : 1)
-          .listRowBackground(Color.clear)
         }
 
         if reminder.quiet {

@@ -52,7 +52,6 @@ struct ProfileEditorView: View {
         if !isRequiredSetup {
           Section {
             CertificateNamePreview(name: name)
-              .listRowBackground(Color.clear)
           }
         }
 

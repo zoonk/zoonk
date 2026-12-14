@@ -101,7 +101,6 @@ private struct EmptyCertificates: View {
         ForEach(upNext) { goal in
           Section {
             NextCertificate(goal: goal)
-              .listRowBackground(Color.clear)
               .listRowSeparator(.hidden)
           }
         }
@@ -114,7 +113,6 @@ private struct EmptyCertificates: View {
               Image(systemName: "rosette")
             }
           }
-          .listRowBackground(Color.clear)
         }
       }
     }

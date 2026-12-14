@@ -61,6 +61,7 @@ import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
@@ -306,7 +307,7 @@ private fun WritingNextStep(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (step != NextStep.Done) Eyebrow(stringResource(R.string.essay_next_step))
-            Text(title, heading.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(title, heading)
         }
         if (step == NextStep.Done) {
             Text(text.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)

@@ -75,7 +75,6 @@ private struct CatalogLessonList: View {
           }
         }
       }
-      .listRowBackground(Color.clear)
 
       if case .choice(let context, let guess, let options, let question) = value.firstScreen {
         Section {
@@ -154,7 +153,6 @@ private struct CatalogLessonList: View {
           }
         }
       }
-      .listRowBackground(Color.clear)
 
       // Folded, as on main: an idea can answer the first question.
       if let ideas = value.summary?.ideas.map(\.text) {

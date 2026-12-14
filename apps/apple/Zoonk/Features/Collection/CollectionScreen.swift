@@ -90,7 +90,6 @@ private struct CollectionContent: View {
         CollectionHero(look: look, trophy: collection.trophy?.value1) {
           isTrophyOpen = true
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
 
@@ -102,7 +101,6 @@ private struct CollectionContent: View {
             previewing = PreviewedPair(pair: pair)
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
 
         if wearing.outcome == false {

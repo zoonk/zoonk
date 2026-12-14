@@ -52,7 +52,6 @@ struct GlassesPreviewSheet: View {
           }
         }
         .padding(.vertical, 8)
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
     } footer: {

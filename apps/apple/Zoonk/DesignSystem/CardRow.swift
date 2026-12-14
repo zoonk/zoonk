@@ -40,8 +40,7 @@ private struct CardRow: View {
 extension View {
   /// A card row draws its own ground, with main's 8pt between cards in place of a hairline.
   func cardRowInList() -> some View {
-    listRowBackground(Color.clear)
-      .listRowSeparator(.hidden)
+    listRowSeparator(.hidden)
       .listRowInsets(.vertical, 4)
   }
 }

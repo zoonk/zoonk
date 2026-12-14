@@ -198,30 +198,19 @@ private struct EssayContent: View {
         }
       }
       .sheet(item: $sheet) { sheet in
-        NavigationStack {
-          ZoonkList {
-            switch sheet {
-            case .question:
-              WritingQuestionBody(essay: essay)
-              WritingCriteriaList(writing: essay.writing)
-            case .criteria:
-              WritingCriteriaList(writing: essay.writing, detail: true)
-            }
-          }
-          .navigationTitle(
-            sheet == .question
-              ? essay.writing.title
-              : String(localized: "Grading criteria", table: "Essay")
-          )
-          .navigationBarTitleDisplayMode(.inline)
-          .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-              Button(role: .close) { self.sheet = nil }
-            }
+        DetailsSheet(
+          title: sheet == .question
+            ? Text(verbatim: essay.writing.title)
+            : Text("Grading criteria", tableName: "Essay")
+        ) {
+          switch sheet {
+          case .question:
+            WritingQuestionBody(essay: essay)
+            WritingCriteriaList(writing: essay.writing)
+          case .criteria:
+            WritingCriteriaList(writing: essay.writing, detail: true)
           }
         }
-        .presentationDetents(sheet == .question ? [.large] : [.medium, .large])
-        .zoonkSheet()
       }
       .feedbackSheet(
         isPresented: $showsSaveReport,

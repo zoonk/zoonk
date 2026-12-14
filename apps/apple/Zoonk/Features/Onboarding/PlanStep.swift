@@ -248,7 +248,6 @@ struct PlanBuilding: View {
             wait: wait, failure: failure, isActing: run.isRestarting, act: run.retry,
             retryInBar: action == .retry)
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
 
         if let reconnect {
@@ -532,7 +531,6 @@ private struct PlanReveal: View {
               goalName: goal.displayName, preparing: first == nil)
           }
         }
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
 
         if let first {
@@ -565,18 +563,11 @@ private struct PlanReveal: View {
       starting.leave()
     }
     .sheet(isPresented: $showsPath) {
-      NavigationStack {
-        ZoonkList {
-          RevealStructure(context: context, syllabus: syllabus, open: $open, titled: false)
-        }
-        .navigationTitle(
-          Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
-        )
-        .toolbarTitleDisplayMode(.inline)
-        .sheetClose { showsPath = false }
+      DetailsSheet(
+        title: Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
+      ) {
+        RevealStructure(context: context, syllabus: syllabus, open: $open)
       }
-      .presentationDetents([.medium, .large])
-      .zoonkSheet()
     }
   }
 

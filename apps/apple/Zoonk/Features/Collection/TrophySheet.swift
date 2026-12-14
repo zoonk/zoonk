@@ -30,7 +30,6 @@ struct TrophySheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-        .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
       }
 
@@ -132,7 +131,6 @@ private struct WinRows: View {
             .buttonStyle(.outline)
             .controlSize(.small)
           }
-          .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
         }
       }
@@ -144,7 +142,6 @@ private struct WinRows: View {
       Section {
         ProgressView()
           .frame(maxWidth: .infinity)
-          .listRowBackground(Color.clear)
       }
     }
   }

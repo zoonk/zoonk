@@ -14,8 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.goalcontent.WriteNow
@@ -42,6 +45,7 @@ import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.EstimatedScore
 import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgressStillNeeded
@@ -139,7 +143,7 @@ internal fun PreparationDetails(
             (preparation.estimatedScore != null || projection?.objective != null || projection?.parts?.any { it.range != null } == true)
     if (scoreFirst) EstimatedScoreBlock(preparation, links.writeNow)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (forExam) Text(stringResource(R.string.plan_study_progress), style = MaterialTheme.typography.labelLarge)
+        if (forExam) PreparationLabel(stringResource(R.string.plan_study_progress))
         Readout(
             if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
             style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall,
@@ -175,11 +179,7 @@ private fun EstimatedScoreBlock(
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            stringResource(R.string.plan_estimated_score),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        PreparationLabel(stringResource(R.string.plan_estimated_score))
         Text(scoreRange(score.low, score.high, score.scale), style = MaterialTheme.typography.headlineMedium.withTabularFigures())
         MetaLine(estimateSource(score, mocks))
     }
@@ -401,3 +401,13 @@ private const val MAX_STEPS_SHOWN = 2
 
 /** Core keeps a subject under this share until the learner takes their first test of it. */
 private const val TEST_THRESHOLD = 0.75
+
+@Composable
+internal fun PreparationLabel(label: String) {
+    Text(
+        text = label.uppercase(currentLocale()),
+        modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(label) },
+        style = MaterialTheme.zoonkType.label,
+        color = MaterialTheme.zoonk.faint,
+    )
+}

@@ -258,13 +258,11 @@
           UpNextLine(next: next, arrives: end.arrives)
             .stageStartRoom()
         }
-        .listRowBackground(Color.clear)
 
         if let stop = next.next {
           Section {
             UpNextWords(stop: stop)
           }
-          .listRowBackground(Color.clear)
         }
       }
       .bottomBar {

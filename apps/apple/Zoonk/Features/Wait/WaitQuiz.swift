@@ -57,7 +57,6 @@ struct WaitQuiz: View {
           .accessibilityFocused($focusesQuestion)
           .sensoryFeedback(trigger: dealt.picked) { _, picked in picked == nil ? nil : .selection }
       }
-      .listRowBackground(Color.clear)
 
       VStack(spacing: 8) {
         ForEach(Array(card.options.enumerated()), id: \.element.id) { index, option in
@@ -70,7 +69,6 @@ struct WaitQuiz: View {
           }
         }
       }
-      .listRowBackground(Color.clear)
 
       if dealt.picked == nil {
         Text(
@@ -80,7 +78,6 @@ struct WaitQuiz: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
-        .listRowBackground(Color.clear)
       }
     }
     .listRowSeparator(.hidden)

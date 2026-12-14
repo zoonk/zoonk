@@ -94,7 +94,6 @@ struct TodayNextWait: View {
       }
       .announcesStatus(String(localized: title))
     }
-    .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
   }
 
@@ -131,7 +130,6 @@ struct TodayFinished: View {
         }
       }
     }
-    .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
   }
 }

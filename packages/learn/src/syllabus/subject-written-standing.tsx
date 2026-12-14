@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { PageSection } from "../_components/page";
 import { StepRow, StepRows } from "../_components/step-card";
@@ -80,7 +81,12 @@ function PointsScale({ written }: { written: WrittenSubject }) {
             <span className="min-w-0 flex-1">
               {taskName({ task: task.writingTask, title: task.name })}
             </span>
-            <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+            <span
+              className={cn(
+                "shrink-0 font-mono text-xs tabular-nums",
+                (!task.range || task.max === null) && "text-muted-foreground font-sans",
+              )}
+            >
               {task.range && task.max !== null
                 ? t("{range} of {max}", {
                     max: formatScore(task.max),

@@ -32,7 +32,6 @@ struct AllCoursesView: View {
             categories: populatedCategories(counts: counts, open: category),
             selection: $category)
         }
-        .listRowBackground(Color.clear)
         .sectionMargins(.trailing, leadingPageMargin)
       }
 
@@ -182,7 +181,6 @@ private struct CatalogCourses: View {
     case .idle, .loading:
       ProgressView()
         .frame(maxWidth: .infinity)
-        .listRowBackground(Color.clear)
         .accessibilityLabel(
           Text(
             "Loading courses", tableName: "Courses",
@@ -191,12 +189,10 @@ private struct CatalogCourses: View {
       CourseCatalogGrid(category: category, page: page, isAtHinge: isAtHinge)
     case .empty:
       CourseCatalogEmptyView()
-        .listRowBackground(Color.clear)
     case .failed(let failure):
       CatalogFailureRecoveryView(context: .catalog, failure: failure) {
         await catalog.courses(category: category).refresh()
       }
-      .listRowBackground(Color.clear)
     }
   }
 }

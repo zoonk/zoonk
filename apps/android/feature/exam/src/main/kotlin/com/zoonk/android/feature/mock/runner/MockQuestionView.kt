@@ -40,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -73,6 +72,7 @@ import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
@@ -110,7 +110,7 @@ internal fun MockQuestionCard(
         if (set != null && set.listening == null) ItemSetText(set, continued = previous?.question?.set?.id == set.id)
         if (writing != null) {
             // A written test's question reads as a practice question does: its topic, then the support text and what to write.
-            Text(writing.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            StepTitle(writing.title)
             WritingQuestionBody(question.question.context, question.question.question)
         } else {
             ItemSupport(question.question)

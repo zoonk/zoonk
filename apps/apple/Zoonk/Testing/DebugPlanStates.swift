@@ -118,7 +118,6 @@
         Section {
           UpNextWords(stop: reviewStop)
         }
-        .listRowBackground(Color.clear)
       }
     }
 

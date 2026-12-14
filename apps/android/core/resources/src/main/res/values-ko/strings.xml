@@ -68,7 +68,7 @@
   "navigation_user_menu": "0890331c80033fc75f70933760ad3841b8565014e674905a167f20d02e1e528f",
   "not_found_description": "8191ddd8f0b473232b5bd8b6fc8c6b573bb0f82c899b46561c343c59e59995e7",
   "not_found_go_home": "fc41ce91d9c1d35a82a8ec96e825ed75324dad1efc63d0d9ab530b2ab39b1d0c",
-  "not_found_title": "12326177841bbc90578b294f5e0784ea93661a9b3e09d3fefdc431cd05ce4c8b",
+  "not_found_title": "73fca2913ecbb1a13d28414f8e6fe7de46d8e614ce053f8940777b31f1f248c1",
   "player_not_saved": "d66bc9b5d3048a476b8fa0a70340508de4847c91762ade0c9c1f925137275e0e",
   "player_not_saved_description": "de9798947115e02fc869c6461babee1639b545bd78db5b5f7dcf49422ecad727",
   "suggestion_other_options": "f5259764d87f6c6e459620889390faa3c4968bdddae3f0ea3b5bb1f11160c75b",
@@ -170,7 +170,7 @@
     <string name="test_out_unit">테스트로 이 단원 건너뛰기</string>
     <string name="test_out_skip_chapter">테스트에 통과하면 이 챕터의 나머지를 건너뛸 수 있어요.</string>
     <string name="test_out_skip_unit">테스트에 통과하면 이 단원의 나머지를 건너뛸 수 있어요.</string>
-    <string name="not_found_title">페이지를 찾을 수 없어요</string>
+    <string name="not_found_title">이 페이지를 찾을 수 없어요</string>
     <string name="not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
     <string name="not_found_go_home">오늘</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->

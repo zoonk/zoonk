@@ -79,9 +79,7 @@ struct WrittenProjectionSections: View {
     Section {
       if let combined = projection.combined, let max = projection.max {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Estimated score", tableName: "Plan")
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+          PreparationLabel(Text("Estimated score", tableName: "Plan"))
           PointsReadout(range: combined, max: max, decimals: 0)
         }
         .padding(.vertical, 4)

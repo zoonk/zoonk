@@ -159,7 +159,6 @@ struct SpeakingPaperSection: View {
       .padding(16)
       .panel()
       .layoutBlock(.card)
-      .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
   }

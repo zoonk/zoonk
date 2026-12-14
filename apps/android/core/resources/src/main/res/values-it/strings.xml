@@ -68,7 +68,7 @@
   "navigation_user_menu": "811dcf03bbe7ca3e0d85bcd630ff0460f623e8456f7d5039fa043a3d64929fa8",
   "not_found_description": "978c5b2510889d1160937d34cd752594e1d9050d9a5e101222f5af015c653f31",
   "not_found_go_home": "02f73951b830bce9bae124aa86e7ae455154b4d6f4fe47b007bfe361a8390057",
-  "not_found_title": "a0f1d511f46c8fd558eb361b0cfa02577e5ab6fe2d89962c5bc0016665dd7ed2",
+  "not_found_title": "bf71536d782a7362a39c2d9c3e14d1c90715b0f6b0d4c56e1fe28cdf696e7ef4",
   "player_not_saved": "37a323337142bde871c30c60506de3145d40ac25115b6b1eb2fc39c86ec7758b",
   "player_not_saved_description": "0b1335c95b0d4837c9f51b4b497898c04aac71f3b2541fe0f355fbc7c0dfdf20",
   "suggestion_other_options": "7454773ca4401ee1b75b5321659798adc1bf404845ef316babd1f00981a6c164",
@@ -170,7 +170,7 @@
     <string name="test_out_unit">Salta questa unità con un test</string>
     <string name="test_out_skip_chapter">Supera il test per saltare il resto di questo capitolo.</string>
     <string name="test_out_skip_unit">Supera il test per saltare il resto di questa unità.</string>
-    <string name="not_found_title">Non abbiamo trovato questa pagina</string>
+    <string name="not_found_title">Questa pagina non esiste</string>
     <string name="not_found_description">Il link potrebbe essere vecchio o contenere un errore di battitura.</string>
     <string name="not_found_go_home">Oggi</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->

@@ -285,19 +285,7 @@ struct LanguageUnitContent: View {
     let lessons = unit.lessons
     let done = lessons.filter { $0.state == .done }.count
 
-    Section {
-      PageHeader(unit.unit.title)
-
-      if !lessons.isEmpty {
-        LessonsMeter(lessons: lessons, place: place)
-          .listRowSeparator(.hidden)
-      } else if let place {
-        Text(verbatim: place)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-      }
-    }
+    LessonListHeader(title: unit.unit.title, lessons: lessons, place: place)
 
     if !lessons.isEmpty {
       LessonListSection(lessons: lessons, upNext: isCurrentUnit, showsLeftOut: $showsLeftOut)

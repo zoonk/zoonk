@@ -80,11 +80,7 @@ fun StatusMessage(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.size(20.dp))
-                WholeWordsText(
-                    text = title,
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineMedium,
-                )
+                StepTitle(title)
                 Spacer(Modifier.size(12.dp))
                 Text(
                     text = description,
