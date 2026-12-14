@@ -5,6 +5,7 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
@@ -78,6 +79,8 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 // C2 compilation costs more than it saves there, and C1 alone would shrink the code cache to 48 MB.
                 test.jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=240m")
                 test.maxHeapSize = "2g"
+                // Gradle's short format drops an assertion's message, so a failure in CI would say only its line.
+                test.testLogging.exceptionFormat = TestExceptionFormat.FULL
                 val shots = providers.gradleProperty("zoonk.shots").getOrElse("")
                 val drawOnly = providers.gradleProperty("zoonk.drawOnly").getOrElse("false")
                 // Name review render classes *Screenshots or *Shots and run them with -Pzoonk.shots=<folder>.
