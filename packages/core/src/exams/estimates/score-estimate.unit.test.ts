@@ -42,6 +42,15 @@ describe(getEstimateCalibration, () => {
 });
 
 describe(estimateIrtRange, () => {
+  it("keeps a calibrated range on the mock exam's scale", () => {
+    expect(
+      estimateIrtRange({
+        abilities: [{ se: 0.6, theta: 3.8 }],
+        calibration: { offset: 50, spread: 100 },
+      }),
+    ).toMatchObject({ high: 1000 });
+  });
+
   it("is null before a mock and narrows as mocks add up", () => {
     expect(estimateIrtRange({ abilities: [], calibration: null })).toBeNull();
 

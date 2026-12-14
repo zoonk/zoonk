@@ -1,7 +1,7 @@
 "use client";
 
+import { useCanRecord } from "@zoonk/learn/speech/use-voice-recorder";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { useCanRecord } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useLessonPlayerConfig } from "./lesson-player-context";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 

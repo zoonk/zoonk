@@ -27,6 +27,8 @@ import com.zoonk.android.feature.practice.asksZu
 import com.zoonk.android.feature.practice.signedInApp
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.feature.tutor.FakeTutorApi
+import com.zoonk.android.feature.tutor.TutorAnswerEvent
 import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
@@ -39,6 +41,7 @@ import com.zoonk.api.models.MistakePracticeFeedback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -54,6 +57,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
 import java.io.File
 
 /**
@@ -140,6 +144,15 @@ class MistakePracticeScreenshots {
             } else {
                 AppContainer.preview(rule.activity)
             }
+        if (signedIn) {
+            val buddy =
+                FakeTutorApi().apply {
+                    answers = {
+                        flowOf(TutorAnswerEvent.Text("Earth goes around the Sun. Our Moon goes around Earth."), TutorAnswerEvent.Finish)
+                    }
+                }
+            ReflectionHelpers.setField(app.tutor, "api", buddy)
+        }
         val api =
             FakeMistakesApi(
                 practice(entry ?: practiceEntry(FIRST_MISTAKE, *questions, drill = drill)),
@@ -296,7 +309,7 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
     fun expandedIdeasHelpAsked() =
-        show("sheet-ideas-help", drill = drill("reteach", lesson = lesson), signedIn = true, sheet = true, play = {
+        show("ideas-help-asked", drill = drill("reteach", lesson = lesson), signedIn = true, play = {
             rule.onNodeWithText(appString(R.string.tutor_suggest_simpler)).tapForRender()
             rule.waitForIdle()
         })

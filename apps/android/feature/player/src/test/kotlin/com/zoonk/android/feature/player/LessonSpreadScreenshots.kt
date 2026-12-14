@@ -70,7 +70,6 @@ class LessonSpreadScreenshots {
         open: Boolean = true,
         layoutDirection: LayoutDirection? = null,
         withTutor: Boolean = false,
-        tutorAsIcon: Boolean = false,
         then: () -> Unit = {},
     ) {
         harness.play(
@@ -78,7 +77,6 @@ class LessonSpreadScreenshots {
             pictures = loadingPictures(),
             layoutDirection = layoutDirection,
             withTutor = withTutor,
-            tutorAsIcon = tutorAsIcon,
             withSpeech = true,
         )
         if (open) rule.unfoldBook(folds)
@@ -209,7 +207,7 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookTextOnlyWithTheBuddy() = capture("book-text-only-buddy", explanationStep("idea"), withTutor = true)
+    fun bookTextOnlyWithTheBuddy() = capture("book-text-only-buddy", cloudExplanation(), withTutor = true)
 
     @Test
     @Config(qualifiers = BOOK)
@@ -217,26 +215,25 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = "w852dp-h883dp-night-xhdpi")
-    fun bookTextOnlyWithTheBuddyDark() = capture("book-text-only-buddy-dark", explanationStep("idea"), withTutor = true)
+    fun bookTextOnlyWithTheBuddyDark() = capture("book-text-only-buddy-dark", cloudExplanation(), withTutor = true)
 
     @Test
     @Config(qualifiers = BOOK)
     fun bookTextOnlyWithTheBuddyRightToLeft() =
-        capture("book-text-only-buddy-rtl", explanationStep("idea"), layoutDirection = LayoutDirection.Rtl, withTutor = true)
+        capture("book-text-only-buddy-rtl", cloudExplanation(), layoutDirection = LayoutDirection.Rtl, withTutor = true)
 
     @Test
     @Config(qualifiers = BOOK, fontScale = 1.75f)
-    fun bookTextOnlyWithTheBuddyAtLargeFont() = capture("book-text-only-buddy-font175", explanationStep("idea"), withTutor = true)
+    fun bookTextOnlyWithTheBuddyAtLargeFont() = capture("book-text-only-buddy-font175", cloudExplanation(), withTutor = true)
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
-    fun phoneTextOnlyWithTheBuddy() =
-        capture("phone-text-only-buddy", shadowExplanation(), open = false, withTutor = true, tutorAsIcon = true)
+    fun phoneTextOnlyWithTheBuddy() = capture("phone-text-only-buddy", cloudExplanation(), open = false, withTutor = true)
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-night-xxhdpi", fontScale = 2f)
     fun phoneTextOnlyWithTheBuddyAtLargeFont() =
-        capture("phone-text-only-buddy-dark-font200", shadowExplanation(), open = false, withTutor = true, tutorAsIcon = true)
+        capture("phone-text-only-buddy-dark-font200", cloudExplanation(), open = false, withTutor = true)
 
     @Test
     @Config(qualifiers = BOOK)
@@ -271,7 +268,7 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = TABLET)
-    fun tabletTextOnlyWithTheBuddy() = capture("tablet-text-only-buddy", explanationStep("idea"), open = false, withTutor = true)
+    fun tabletTextOnlyWithTheBuddy() = capture("tablet-text-only-buddy", cloudExplanation(), open = false, withTutor = true)
 
     @Test
     @Config(qualifiers = TABLET)
@@ -326,17 +323,17 @@ class LessonSpreadScreenshots {
     private fun picturedExplanation() =
         explanationStep("idea").copy(image = StepImage("cloud", "https://blob.zoonk.test/cloud.png", "A cloud over a hill", 1024, 1280))
 
-    private fun shadowExplanation() =
+    private fun cloudExplanation() =
         LessonStep(
-            id = "shadow",
+            id = "cloud",
             skillId = null,
             content =
                 StepContent.Explanation(
                     ExplanationStepContent(
                         text =
-                            "A shadow forms where an object blocks light. " +
-                                "As the Sun moves across the sky, the shadow points in a different direction.",
-                        title = "Why shadows move",
+                            "A cloud is made of tiny water droplets. " +
+                                "Air moving upward can keep the droplets suspended. When they grow heavy enough, they fall as rain.",
+                        title = "Why clouds float",
                     ),
                 ),
         )

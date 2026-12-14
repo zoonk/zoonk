@@ -9,7 +9,7 @@ import {
   type MicrophoneProblem,
   type Recording,
   useVoiceRecorder,
-} from "@zoonk/ui/hooks/use-voice-recorder";
+} from "@zoonk/learn/speech/use-voice-recorder";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useState } from "react";

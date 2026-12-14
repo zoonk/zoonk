@@ -1,7 +1,8 @@
 import { databaseSchema } from "@zoonk/db/schema";
 import { describe, expect, it } from "vitest";
+import { describeModels } from "./describe-models";
 import { staffCredentialPolicy } from "./policy";
-import { describeModels, readableFields } from "./registry";
+import { readableFields } from "./registry";
 import { serializeStaffValue } from "./serialize";
 
 const { excludedModels, reviewedFields, strippedFields } = staffCredentialPolicy;

@@ -145,17 +145,15 @@ export const SCENARIOS: Scenario[] = [
   // from a state written on the copy, or listed by what it needs so a run can't skip it unnoticed.
   {
     anchors: [PINNED_ACTION],
-    from: "/today",
     id: "lesson.limit-notice",
     prerequisites: {
       persona: { flags: ["--free", "--day", "1"], name: "maya" },
       state: "lessons-used-up",
     },
     proof: "You've used your free lessons",
-    reach: [{ click: "Start" }],
+    reach: [],
     screen: "/session",
     sizes: PHONE_AND_LAPTOP,
-    writes: true,
   },
   {
     anchors: [PINNED_ACTION],
