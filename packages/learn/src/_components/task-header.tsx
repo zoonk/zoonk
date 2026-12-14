@@ -20,6 +20,7 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
+import { firstTaskControl } from "../_utils/first-task-control";
 import { useAppLocale } from "../_utils/locale";
 import {
   TASK_ASIDE_TOGGLE_CLASS,
@@ -107,16 +108,29 @@ export function getTaskMainAction(): HTMLElement | null {
  * or to the task's body: left on "…", Enter would open the menu again when the learner means "go
  * on". Anywhere else focus returns to "…", as after every menu.
  */
-function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | true {
-  if (!trigger?.closest("[data-task-header]")) {
+function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | boolean {
+  const header = trigger?.closest("[data-task-header]");
+
+  if (!header) {
     return true;
   }
 
-  return (
-    getTaskMainAction() ??
-    document.querySelector<HTMLElement>("[data-slot='task-frame-body']") ??
-    true
-  );
+  const action = getTaskMainAction();
+
+  if (action) {
+    return action;
+  }
+
+  const body = header.parentElement?.querySelector<HTMLElement>('[data-slot="task-frame-body"]');
+  const first = firstTaskControl(body);
+
+  // The menu follows the body's first tab stop but can only focus HTML elements itself.
+  if (first instanceof SVGElement) {
+    first.focus({ preventScroll: true });
+    return false;
+  }
+
+  return body ?? true;
 }
 
 /**
@@ -129,8 +143,7 @@ export function TaskHeaderMenu({
   label,
   onOpenChange,
   row = false,
-  ...content
-}: Pick<React.ComponentProps<typeof DropdownMenuContent>, "finalFocus"> & {
+}: {
   children: React.ReactNode;
   label?: string;
   onOpenChange?: (open: boolean) => void;
@@ -163,7 +176,6 @@ export function TaskHeaderMenu({
       <DropdownMenuContent
         align="end"
         finalFocus={() => getFocusAfterMenu(trigger.current)}
-        {...content}
         className="w-64"
       >
         {children}
