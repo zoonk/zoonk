@@ -9,6 +9,7 @@ import { captureEvalImages } from "../image-files";
 import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
 import { type RegisteredTask } from "../types";
+import { assertControlLanguages } from "./controls";
 import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
 import { generationSourceHash } from "./generation-source";
 import { hash, hashJson } from "./identity";
@@ -82,6 +83,10 @@ export async function prepare(options: PrepareOptions) {
     throw new Error(
       "This pending selection predates generation provenance. Use a new comparison ID.",
     );
+  }
+
+  if (saved) {
+    assertControlLanguages(saved);
   }
 
   assertReaderPlan({
@@ -322,7 +327,7 @@ async function freeze(options: PrepareOptions) {
     id: options.id,
     latencyBudget: task.latencyBudget ?? null,
     priorities: task.priorities,
-    protocols: { reader: readerProtocol, verifier: verifierProtocol },
+    protocols: { checkQuotes: true, reader: readerProtocol, verifier: verifierProtocol },
     question: options.question,
     readers,
     requiresAnswerKeyCheck: task.requiresAnswerKeyCheck,
@@ -341,6 +346,8 @@ async function freeze(options: PrepareOptions) {
   ) {
     throw new Error("The control bank needs to match the task criteria.");
   }
+
+  assertControlLanguages(selection);
 
   const blobs = await controlBlobs(selection.controls, image);
 

@@ -20,7 +20,7 @@ function toBaseLanguage(value: string): string {
   return getBaseLanguage(value);
 }
 
-function getInputLanguage(input: unknown): string | null {
+export function getInputLanguage(input: unknown): string | null {
   if (typeof input !== "object" || input === null) {
     return null;
   }
