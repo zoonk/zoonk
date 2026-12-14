@@ -69,11 +69,8 @@
           $0.contentSize.height < $1.contentSize.height
         },
         "StoreKit ignores the local products on a simulator's first run of the app: run it again")
-      page.setContentOffset(
-        CGPoint(
-          x: 0,
-          y: page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height),
-        animated: false)
+      page.scrollRectToVisible(
+        CGRect(x: 0, y: page.contentSize.height - 1, width: 1, height: 1), animated: false)
       try await Task.sleep(for: .milliseconds(500))
       try picture(of: window).write(
         to: file.deletingPathExtension().appendingPathExtension("end.png"))
