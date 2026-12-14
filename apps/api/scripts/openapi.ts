@@ -11,6 +11,14 @@ const OPENAPI_ARTIFACT_PATHS = {
   apple: resolve(import.meta.dirname, "../../apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json"),
 };
 
+const CODE_LANGUAGE_CATALOG_PATHS = {
+  android: resolve(import.meta.dirname, "../../android/api/code-languages.json"),
+  apple: resolve(
+    import.meta.dirname,
+    "../../apple/ZoonkCore/Sources/ZoonkWire/code-languages.json",
+  ),
+};
+
 function serializeOpenAPIDocument(platform: keyof typeof OPENAPI_ARTIFACT_PATHS) {
   const document = createOpenAPIDocument({
     cookieName: getSessionCookieName({ secure: true }),
@@ -37,7 +45,7 @@ async function main() {
 
     return [
       { content: serializeOpenAPIDocument(platform), path },
-      { content: catalog, path: resolve(path, "../code-languages.json") },
+      { content: catalog, path: CODE_LANGUAGE_CATALOG_PATHS[platform] },
     ];
   });
 

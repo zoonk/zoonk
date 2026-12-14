@@ -89,7 +89,7 @@ struct NumberedRows<Item, Row: View>: View {
 
     VStack(alignment: .leading, spacing: divided ? 0 : 12) {
       ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-        if divided, index > 0 { Divider() }
+        if divided, index > 0 { RowDivider() }
         HStack(alignment: .firstTextBaseline, spacing: size == .row ? 8 : 12) {
           if numbered {
             Text(index + 1, format: .number)
@@ -177,41 +177,6 @@ struct LessonQuestionText: View {
   }
 }
 
-/// Main's `splitQuestionData`: in a question with a table or a code block, the last run of prose
-/// lines asks, and the rest is its data.
-struct LessonQuestionParts: Equatable {
-  let data: String?
-  let question: String
-}
-
-extension LessonQuestionParts {
-  init(_ text: String) {
-    let lines = RichTextBlock.lines(text)
-    let dataLines = RichTextBlock.tableLines(lines).union(CodeFence.lines(in: lines))
-
-    guard !dataLines.isEmpty else {
-      self.init(data: nil, question: text)
-      return
-    }
-
-    let isProse = { (index: Int) in
-      !dataLines.contains(index) && !lines[index].trimmingCharacters(in: .whitespaces).isEmpty
-    }
-
-    guard let end = lines.indices.last(where: isProse) else {
-      self.init(data: text, question: "")
-      return
-    }
-
-    let start = (lines.indices.last { $0 < end && !isProse($0) } ?? -1) + 1
-    let data = (lines[..<start] + lines[(end + 1)...]).joined(separator: "\n")
-
-    self.init(
-      data: data.trimmingCharacters(in: .whitespacesAndNewlines),
-      question: lines[start...end].joined(separator: "\n"))
-  }
-}
-
 extension EnvironmentValues {
   @Entry var highlightsLessonTerms = false
   @Entry var lessonScreenHeight: CGFloat = .infinity
@@ -231,7 +196,7 @@ private struct DimsOnceChecked: ViewModifier {
   @Environment(\.isLessonStepChecked) private var isChecked
 
   func body(content: Content) -> some View {
-    content.foregroundStyle(isChecked ? Color.mutedForeground : .primary)
+    content.foregroundStyle(isChecked ? Color.mutedForeground : Color(.foreground))
   }
 }
 

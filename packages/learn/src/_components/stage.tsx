@@ -90,8 +90,7 @@ export function StageTitle({
 }
 
 /**
- * The line over Up next's title: the next stop's kind as a chip (the children) and, at the line's
- * end, how long it takes. It's as tall with the chip as without, so the title under it stays put.
+ * The chip over a stage title, or the time at the end of the line on Up next.
  */
 export function StageKicker({
   children,

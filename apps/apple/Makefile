@@ -1,7 +1,7 @@
 PROJECT := Zoonk.xcodeproj
 APP_SCHEME := Zoonk
 UNIT_TEST_SCHEME := ZoonkUnitTests
-SWIFT_SOURCES := Zoonk ZoonkAPI/Package.swift ZoonkAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkTests ZoonkUITests
+SWIFT_SOURCES := Zoonk ZoonkAPI/Package.swift ZoonkAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests
 CONFIGURATION ?= Debug
 XCODEBUILD_ARGUMENTS ?=
 # The WebRTC package is a binary download; with the default Keychain credential lookup, xcodebuild
@@ -12,7 +12,7 @@ XCODEBUILD_ARGUMENTS ?=
 XCODEBUILD_COMMAND := xcodebuild -quiet -skipPackagePluginValidation -packageAuthorizationProvider netrc -derivedDataPath DerivedData/Make $(XCODEBUILD_ARGUMENTS) -project "$(PROJECT)"
 XCODEBUILD := ZOONK_API_CLIENT_READY=1 $(if $(CI),,node ../../scripts/dev/queue.mts node scripts/xcodebuild-args.mts --derived-data DerivedData/Make --configuration "$(CONFIGURATION)") $(XCODEBUILD_COMMAND)
 # A Swift warning in our targets fails these builds, the ones checks and CI run, as a Kotlin warning
-# fails Android's. The project and ZoonkAPI's manifest read this switch, so other Swift packages,
+# fails Android's. The project, ZoonkAPI's and ZoonkCore's manifests read this switch, so other Swift packages,
 # which Xcode builds with their warnings suppressed, keep building; Xcode's own build and
 # `pnpm iphone` leave it a warning. Swift passes -Werror on to the Clang modules a target imports,
 # and the SDK's own StoreKitTest header uses a type StoreKit deprecates, so ZoonkUITests keeps
@@ -25,7 +25,7 @@ BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNI
 # slower, so there xcodebuild boots the simulator itself once the tests start.
 TEST_ON_DESTINATION := $(if $(and $(CI),$(TEST_DESTINATION)),$(XCODEBUILD_COMMAND) -destination "$(TEST_DESTINATION)",node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND))
 
-.PHONY: build build-ios api-client test test-mac build-mac-tests ui-test format format-check strings-check formatting-check check
+.PHONY: build build-ios api-client test test-core test-mac build-mac-tests ui-test format format-check strings-check formatting-check check
 
 build: build-ios
 
@@ -41,6 +41,9 @@ ui-test: SCHEME := $(APP_SCHEME)
 ui-test: ONLY_TESTING ?= ZoonkUITests
 test ui-test: api-client
 	$(TEST_ON_DESTINATION) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
+
+test-core:
+	swift test --package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
 
 test-mac: MAC_TEST_ACTION := test
 build-mac-tests: MAC_TEST_ACTION := build-for-testing
@@ -63,5 +66,5 @@ formatting-check:
 	node scripts/check-swift-filenames.mts $(SWIFT_SOURCES)
 	node scripts/check-formatting.mts
 
-check: format-check formatting-check test-mac
+check: format-check formatting-check test-core test-mac
 	$(MAKE) strings-check

@@ -47,6 +47,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
+import com.zoonk.android.ui.components.focusOnShow
 
 /** The run's meter with the say-it's segment after the questions. */
 @Composable
@@ -174,7 +175,7 @@ internal fun SayItStep(
                 } else {
                     Button(
                         onClick = actions::runPrimary,
-                        modifier = width,
+                        modifier = if (state.answered || checking) width.focusOnShow() else width,
                         enabled = state.answered || (screen.primary?.enabled == true && !checking),
                         busy = checking,
                     ) {
@@ -192,7 +193,10 @@ internal fun SayItStep(
             LocalBoardMisses provides boardMisses,
             LocalOptionKeys provides true,
         ) {
-            FillingColumn(Modifier.heightIn(min = LocalStepViewHeight.current ?: 0.dp), PAGE_SPACING) {
+            FillingColumn(
+                (if (part.showsTurn) Modifier.focusOnShow() else Modifier).heightIn(min = LocalStepViewHeight.current ?: 0.dp),
+                PAGE_SPACING,
+            ) {
                 StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
             }
         }

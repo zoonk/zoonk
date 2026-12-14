@@ -63,9 +63,21 @@ describe("the Apple Swift filename check", () => {
       "Zoonk/Second/Other.swift",
       "ZoonkAPI/Package.swift",
       "ZoonkAPIGenerator/Package.swift",
+      "ZoonkCore/Package.swift",
     ]);
 
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
+  });
+
+  it("fails when ZoonkCore shares a non-manifest basename with Zoonk", () => {
+    const result = checkAppleFormatting([
+      "Zoonk/Feature/Example.swift",
+      "ZoonkCore/Sources/ZoonkCore/Example.swift",
+    ]);
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("Zoonk/Feature/Example.swift");
+    expect(result.stderr).toContain("ZoonkCore/Sources/ZoonkCore/Example.swift");
   });
 });

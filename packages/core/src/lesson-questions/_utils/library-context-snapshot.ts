@@ -19,7 +19,7 @@ import { getAnsweredShowing } from "../../mistakes/mistake-item";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type LessonScopeContextInput } from "../contract";
-import { type LibraryQuestionLesson } from "./question-access";
+import { type QuestionLessonContext } from "./question-access";
 
 type SnapshotAnswer = NonNullable<LessonScopeContext["answer"]>;
 
@@ -173,7 +173,7 @@ function getScreenSteps({
 }
 
 function getLessonPlace(
-  lesson: LibraryQuestionLesson,
+  lesson: QuestionLessonContext,
 ): Pick<LessonScopeContext, "chapter" | "course" | "lesson"> {
   const chapter = lesson.homeChapter;
   const course = chapter?.homeCourse;
@@ -201,7 +201,7 @@ async function buildMistakeContext({
   userId,
 }: {
   context: Exclude<LessonScopeContextInput, { kind: "lesson" }>;
-  lesson: LibraryQuestionLesson;
+  lesson: QuestionLessonContext;
   userId: string;
 }) {
   const mistake = await prisma.mistake.findFirst({
@@ -275,7 +275,7 @@ export async function buildLibraryQuestionContextSnapshot({
   userId,
 }: {
   context: LessonScopeContextInput;
-  lesson: LibraryQuestionLesson;
+  lesson: QuestionLessonContext;
   userId: string;
 }) {
   if (context.kind !== "lesson" && context.mistakeId) {

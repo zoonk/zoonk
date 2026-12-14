@@ -3,8 +3,6 @@
 {
   "activities_music_answer_on_guitar": "c73d335ec978e93c0131e8989eeb34bd3e23a9b1039a7b7cd1fca1f7a9670195",
   "activities_music_badge_ear_training": "b08c1d1998c965205e88c2c78c34b502ebca8b268eb5ef22f3b81e4d97a3f921",
-  "activities_music_badge_play_it": "314c6853a02a2c1f9b1b88c73af3d089dcab381f6eb7e99c9db3f741828f50ee",
-  "activities_music_badge_read_listen": "a2e88942cdd8a30d4084abee88f8502864f597b07233d3dea1abb50f44af93c5",
   "activities_music_badge_tap_along": "031670fd3c0f525bb382572b1db3359b97d02f9a45740fc8362c9d0f3c64df66",
   "activities_music_bar_notes": "ea6b2467bef81b39244603dbb5957c3c7e1f1a6ed65eff783863009693129a7d",
   "activities_music_bar_of": "86f59299cacce89fb6813587ddc42513defcec4b13a8f600272c0e78b46ee286",
@@ -86,10 +84,8 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="activities_music_badge_play_it">Çal</string>
     <string name="activities_music_badge_ear_training">Kulak eğitimi</string>
     <!-- Reading music while it plays. -->
-    <string name="activities_music_badge_read_listen">Oku ve dinle</string>
     <string name="activities_music_badge_tap_along">Ritme göre dokun</string>
     <string name="activities_music_note_sharp">%1$s diyez</string>
     <string name="activities_music_note_flat">%1$s bemol</string>
