@@ -17,7 +17,10 @@ export const TASK_COLUMN_CLASS =
 export const TASK_GUTTER_CLASS = "[--page-gutter:16px] lg:[--page-gutter:var(--spacing-frame)]";
 
 /** The bar's row on the task's column: the gutter at its sides and over and under its buttons. */
-const TASK_BAR_ROW_CLASS = cn("max-w-column mx-auto w-full lg:max-w-none", TASK_GUTTER_CLASS);
+const TASK_BAR_ROW_CLASS = cn(
+  "max-w-column mx-auto w-full lg:max-w-none lg:@max-[18rem]/bottom-bar:p-[16px] lg:@max-[18rem]/bottom-bar:pb-[max(16px,var(--page-safe-bottom))]",
+  TASK_GUTTER_CLASS,
+);
 
 export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -29,23 +32,22 @@ export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-/** Leave room in the gutter for the hit area beyond a mouse-sized button. */
 export const TASK_HEADER_BAR_CLASS =
-  "@container grid w-full grid-cols-2 items-center px-[16px] py-2 [--hit-extra:calc((--spacing(11)-var(--control-height))/2)] data-lesson:[--reserve:calc(2*var(--control-height))] lg:px-frame xl:py-3";
+  "task-header-row @container grid w-full grid-cols-2 items-center px-[16px] py-2 data-lesson:[--reserve:calc(2*var(--task-control))] lg:px-frame xl:py-3";
 
 /** A task's title, wherever its header shows one: the Study view's and its zoom alike. */
 export const TASK_TITLE_CLASS =
   "text-foreground line-clamp-2 max-w-full text-sm leading-5 font-medium wrap-anywhere text-balance";
 
 export function TaskHeaderMiddle({ className, ...props }: React.ComponentProps<"div">) {
-  const classes = cn("col-span-full flex min-w-0 justify-center text-center", className);
-  return <div className={classes} style={middleStyle} {...props} />;
+  const base = "col-span-full flex min-w-0 items-center justify-center text-center";
+  return <div className={cn(base, className)} style={middleStyle} {...props} />;
 }
 
 export const TASK_HEADER_SIDE_CLASS = {
-  end: "col-start-2 row-start-1 flex min-h-9 w-max items-center justify-end justify-self-end self-start min-w-(--reserve) max-lg:[&_.edge]:-me-[min(16px-var(--hit-extra),var(--edge-pull))] lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
+  end: "col-start-2 row-start-1 flex min-h-9 w-max items-center justify-end justify-self-end lg:self-start lg:*:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
   start:
-    "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start self-start max-lg:[&_.edge]:-ms-[min(14px-var(--hit-extra),var(--edge-start))] lg:*:-my-1 [&_[data-slot=task-close]]:-start-[2px]",
+    "col-start-1 row-start-1 flex min-h-9 w-max items-center justify-self-start lg:self-start lg:*:-my-1 [&_[data-slot=task-close]]:-translate-x-[min(0.125rem,2px)] rtl:[&_[data-slot=task-close]]:translate-x-[min(0.125rem,2px)]",
 } as const;
 
 /**
@@ -82,7 +84,7 @@ export const TASK_BACK_ACTION_CLASS = "size-11 shrink-0 lg:mr-auto";
 export type TaskAsideWidth = "default" | "half";
 
 const ASIDE_WIDTH_CLASS: Record<TaskAsideWidth, string> = {
-  default: "lg:[--task-aside:18.75rem] xl:[--task-aside:20rem]",
+  default: "lg:[--task-aside:min(18.75rem,40vw)] xl:[--task-aside:min(20rem,40vw)]",
   half: "lg:[--task-aside:min(40rem,50%)]",
 };
 
@@ -164,7 +166,7 @@ export function TaskAside({
     <aside
       aria-label={label}
       className={cn(
-        "bg-background with-aside:flex with-aside:flex-col with-aside:pb-(--task-aside-bottom) hidden",
+        "task-aside bg-background with-aside:flex with-aside:flex-col with-aside:pb-(--task-aside-bottom) @container/task-aside hidden",
         TASK_ASIDE_RAIL_CLASS,
       )}
       data-slot="task-aside"

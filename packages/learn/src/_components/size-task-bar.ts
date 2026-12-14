@@ -2,10 +2,10 @@ import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 
 /** Give the title its own row below 10rem of room, even before the buttons can be measured. */
 export const middleStyle: CSSPropertiesWithVariables = {
-  "--room": "var(--side, var(--reserve, var(--control-height)))",
+  "--room": "max(var(--reserve, 0px), var(--side, var(--task-control)) + 0.5rem)",
   "--stack": "max(0, sign(10rem + 2 * var(--room) - 100cqi))",
   gridRowStart: "calc(1 + var(--stack))",
-  marginInline: "calc((1 - var(--stack)) * (var(--room) + 0.5rem))",
+  marginInline: "calc((1 - var(--stack)) * var(--room))",
 };
 
 /** Balance the buttons' actual widths, including translated labels and the collapsed aside's toggle. */

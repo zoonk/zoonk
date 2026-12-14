@@ -18,6 +18,8 @@ import { useExtracted, useFormatter } from "next-intl";
 import { Callout } from "../../_components/callout";
 import { EnterButton } from "../../_components/enter-button";
 import { LessonSummaryIdeas } from "../../_components/lesson-summary-ideas";
+import { focusWhenLost } from "../../_utils/is-focus-lost";
+import { QUESTION_FOCUS_CLASS } from "../../questions/focus-question";
 import { LessonRichText } from "../../rich-text/lesson-rich-text";
 import { type Drill, type LessonHref } from "./drill-types";
 import { useDrillLine } from "./use-drill-line";
@@ -145,7 +147,9 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
   return (
     <section className="flex flex-col items-start gap-6">
       {count > 0 && <RedoCount count={count} />}
-      <h2 className="text-title">{lesson.title}</h2>
+      <h2 className={cn("text-title", QUESTION_FOCUS_CLASS)} ref={focusWhenLost} tabIndex={-1}>
+        {lesson.title}
+      </h2>
 
       {idea && more.length === 0 ? (
         <p className="text-xl leading-8 lg:text-2xl lg:leading-9">

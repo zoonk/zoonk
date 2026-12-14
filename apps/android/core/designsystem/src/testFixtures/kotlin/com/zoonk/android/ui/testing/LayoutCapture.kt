@@ -18,14 +18,17 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
-import com.zoonk.android.R
+import androidx.core.graphics.get
 import com.zoonk.android.ui.components.DrawnDescriptionsKey
+import com.zoonk.android.ui.components.EditorScrollKey
+import com.zoonk.android.ui.components.FoldedPassageKey
 import com.zoonk.android.ui.components.LayoutNoWordsKey
 import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
@@ -225,7 +228,7 @@ internal object LayoutCapture {
             }
             val layout = textLayout(node) ?: return
             val clamped = layout.layoutInput.maxLines < Int.MAX_VALUE || (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
-            if (!scrolling && !clamped && !linesShown(node, layout)) {
+            if (!scrolling && !clamped && layout.layoutInput.text.isNotEmpty() && !linesShown(node, layout)) {
                 val shown = node.boundsInRoot
                 val at = node.positionInRoot
                 val shift = alignmentShift(layout)
@@ -234,12 +237,17 @@ internal object LayoutCapture {
                         maxOf(shown.left - at.x - shift - layout.getLineLeft(it), at.x + shift + layout.getLineRight(it) - shown.right, 0f)
                     } ?: 0f
                 val down = maxOf(shown.top - at.y, at.y + layout.getLineBottom(layout.lineCount - 1) - shown.bottom, 0f)
-                pageElements +=
-                    record("cut").apply {
-                        put("overflow", listOf(across / density, down / density))
-                        put("text", layout.layoutInput.text.text)
-                        put("name", "text's visible box")
-                    }
+                val scrollHeight = node.config.getOrNull(EditorScrollKey)?.invoke() ?: 0
+                val editor = scrollHeight in 1 until Int.MAX_VALUE && down <= scrollHeight + HALF_PIXEL && !isClipped(node)
+                val folded = ancestors.any { it.config.getOrNull(FoldedPassageKey) == true && !isClipped(it) }
+                if (across > HALF_PIXEL || layout.didOverflowWidth || !(editor || folded)) {
+                    pageElements +=
+                        record("cut").apply {
+                            put("overflow", listOf(across / density, down / density))
+                            put("text", layout.layoutInput.text.text)
+                            put("name", "text's visible box")
+                        }
+                }
             }
             pageElements +=
                 record("text").apply {
@@ -256,6 +264,7 @@ internal object LayoutCapture {
                         fun width(line: Int) = layout.getLineRight(line) - layout.getLineLeft(line)
                         val widest = (0 until layout.lineCount).maxOf(::width)
                         if (widest > 0f) put("lastLineShare", width(layout.lineCount - 1) / widest)
+                        loneWordRoom(layout)?.let { put("loneWordRoom", it) }
                     }
                     val role =
                         when {
@@ -482,8 +491,8 @@ internal object LayoutCapture {
                 when {
                     clipped -> NOT_MEASURED
                     box == null -> null
-                    dimmed -> edgeShown(ink(box), box)
-                    else -> ink(box)
+                    dimmed -> edgeShown(ink(box, part.part == LayoutPart.Part.End), box)
+                    else -> ink(box, part.part == LayoutPart.Part.End)
                 }
 
             /** A stack group's frame: its rows' bounds together. */
@@ -649,6 +658,19 @@ internal object LayoutCapture {
                 // How many texts the part holds: a row's descriptions count one each toward E5's lines, as the row drew them.
                 fields["texts"] = drawnDescriptions(node) ?: texts.size
             }
+        }
+
+        private fun loneWordRoom(layout: TextLayoutResult): Boolean? {
+            val input = layout.layoutInput
+            val last = layout.lineCount - 1
+            val gap = input.text.text.lastIndexOf(' ')
+            if (gap < 1 || layout.getLineStart(last) != gap + 1 || input.placeholders.isNotEmpty()) return null
+            val start = input.text.text.lastIndexOf(' ', gap - 1) + 1
+            if (start <= layout.getLineStart(last - 1)) return null
+            val pair = input.text.subSequence(start, input.text.length)
+            val measurer =
+                TextMeasurer(input.fontFamilyResolver, input.defaultLocaleList, input.density, input.layoutDirection, cacheSize = 0)
+            return measurer.measure(pair, input.style, softWrap = false).size.width <= input.constraints.maxWidth
         }
 
         /**
@@ -930,7 +952,10 @@ internal object LayoutCapture {
          * What is drawn inside a known box: the pixels that differ from the box's edge color. A box that
          * reaches past the picture, or draws nothing, has no ink.
          */
-        private fun ink(box: List<Float>): Any? {
+        private fun ink(
+            box: List<Float>,
+            end: Boolean,
+        ): Any? {
             val area = Rect(box[0] * density, box[1] * density, (box[0] + box[2]) * density, (box[1] + box[3]) * density)
             val left = area.left.toInt().coerceAtLeast(0)
             val top = area.top.toInt().coerceAtLeast(0)
@@ -940,7 +965,13 @@ internal object LayoutCapture {
             val width = right - left
             val pixels = IntArray(width * (bottom - top))
             bitmap.getPixels(pixels, 0, width, left, top, width, bottom - top)
-            val edge = (0 until width).map { pixels[it] } + (0 until width).map { pixels[pixels.size - width + it] }
+            // A filled end can paint its entire box. Read the row beside it, not the fill behind its check mark.
+            val edge =
+                if (end && left > 0 && right < bitmap.width) {
+                    (top until bottom).flatMap { y -> listOf(bitmap[left - 1, y], bitmap[right, y]) }
+                } else {
+                    (0 until width).map { pixels[it] } + (0 until width).map { pixels[pixels.size - width + it] }
+                }
             val background =
                 edge
                     .groupingBy { it }
@@ -983,7 +1014,7 @@ internal object LayoutCapture {
             val draws: (Int) -> Boolean,
         )
 
-        private val faces = mutableMapOf<Int, Face>()
+        private val faces = mutableMapOf<String, Face>()
 
         fun capRatio(
             family: FontFamily?,
@@ -1006,11 +1037,11 @@ internal object LayoutCapture {
         ): Face? {
             val id =
                 when (family) {
-                    Geist -> R.font.geist
-                    GeistMono -> R.font.geist_mono
+                    Geist -> "fonts/geist.ttf"
+                    GeistMono -> "fonts/geist_mono.ttf"
                     else -> return null
                 }
-            return faces.getOrPut(id) { read(resources.openRawResource(id).use { it.readBytes() }) }
+            return faces.getOrPut(id) { read(resources.assets.open(id).use { it.readBytes() }) }
         }
 
         private fun read(bytes: ByteArray): Face {

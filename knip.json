@@ -22,7 +22,12 @@
       "tailwind": false
     },
     "apps/android": {
-      "entry": [".eloqnt/config.ts", ".eloqnt/android-xml.ts", "scripts/sandbox/sandbox-page.mts"],
+      "entry": [
+        ".eloqnt/config.ts",
+        ".eloqnt/android-xml.ts",
+        "scripts/sandbox/sandbox-page.mts",
+        "scripts/with-emulator.mts"
+      ],
       "project": [".eloqnt/**/*.ts", "scripts/**/*.mts", "!scripts/run-emulator.mts"]
     },
     "apps/apple": {

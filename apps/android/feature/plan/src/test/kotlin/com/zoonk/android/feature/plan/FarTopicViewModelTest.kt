@@ -45,15 +45,21 @@ class FarTopicViewModelTest {
     fun stop() = Dispatchers.resetMain()
 
     @Test
-    fun openingATopicReadsItsLessonPlanAndWritesNothing() =
+    fun openingATopicAndRetryingAFailedReadWriteNothing() =
         runTest(dispatcher) {
             val (topics) = setUp()
+            val available = api.outline
+            api.outline = { throw ApiException(ApiError.Network) }
 
             topics.open(flask)
             advanceUntilIdle()
 
+            api.outline = available
+            topics.retry()
+            advanceUntilIdle()
+
             assertEquals(FarTopicSheetState(flask, FarTopicShown.Available), topics.sheet.value)
-            assertEquals(1, api.outlineReads)
+            assertEquals(2, api.outlineReads)
             assertEquals(emptyList<UUID>(), api.outlineWrites)
         }
 
@@ -166,7 +172,7 @@ class FarTopicViewModelTest {
             api.outline = { throw ApiException(ApiError.Network) }
 
             topics.follow()
-            assertEquals(FarTopicShown.Unreachable(stuck = true), topics.sheet.value?.shown)
+            assertEquals(FarTopicShown.Unreachable.Follow, topics.sheet.value?.shown)
 
             topics.retry()
             advanceUntilIdle()

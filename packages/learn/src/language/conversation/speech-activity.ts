@@ -4,7 +4,7 @@
  * talking over them. It hears sound, not words, so a noisy room counts as speaking.
  */
 
-import { SPEECH_LEVEL, listenToLevel } from "@zoonk/ui/lib/microphone-level";
+import { SPEECH_LEVEL, listenToLevel } from "../../speech/microphone-level";
 
 const SAMPLE_MS = 100;
 /** A voice dips between words; below the level this long and the learner stopped. */
