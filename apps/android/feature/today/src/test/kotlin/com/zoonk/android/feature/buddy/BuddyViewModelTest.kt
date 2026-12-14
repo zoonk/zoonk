@@ -24,6 +24,7 @@ import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearningProfile
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -186,6 +187,7 @@ class BuddyViewModelTest {
             val vm = buddy(tutor = tutor, saved = saved)
             vm.choose(GOAL, AppRoute.Buddy(), list.state.value.value)
 
+            vm.confirmDeletion(GOAL, EARLIER)
             vm.deleteConversation(GOAL, EARLIER)
             advanceUntilIdle()
 
@@ -195,6 +197,46 @@ class BuddyViewModelTest {
             val remaining = requireNotNull(list.state.value.value)
             assertTrue(remaining.conversations.isEmpty())
             assertNull(remaining.currentId)
+        }
+
+    @Test
+    fun aLateDeletionCannotCloseOrFailANewerConfirmation() =
+        runTest(dispatcher) {
+            val api = FakeTutorApi()
+            val tutor = tutorStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher)), session)
+            val vm = buddy(tutor = tutor)
+            val held = CompletableDeferred<Unit>()
+            val targets = mutableListOf<Pair<String, String>>()
+            api.onDelete = { goal, id ->
+                targets += goal to id
+                if (id == EARLIER) held.await() else throw ApiException(ApiError.Network)
+            }
+            vm.show(GOAL, EARLIER)
+            vm.confirmDeletion(GOAL, EARLIER)
+            vm.deleteConversation(GOAL, LINKED)
+            repeat(2) { vm.deleteConversation(GOAL, EARLIER) }
+            advanceUntilIdle()
+            assertEquals(BuddyViewModel.Deletion.Saving, vm.confirmation.value)
+            assertEquals(listOf(GOAL to EARLIER), targets)
+
+            vm.show(GOAL, LINKED)
+            assertNull(vm.confirmation.value)
+            vm.confirmDeletion(GOAL, LINKED)
+            vm.deleteConversation(GOAL, LINKED)
+            advanceUntilIdle()
+            assertEquals(BuddyViewModel.Deletion.Failed, vm.confirmation.value)
+            vm.deleteConversation(GOAL, LINKED)
+            vm.endVisit()
+            vm.confirmDeletion(GOAL, LINKED)
+            held.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(LINKED, vm.openConversation(GOAL))
+            assertEquals(BuddyViewModel.Deletion.Confirming, vm.confirmation.value)
+            assertEquals(listOf(GOAL to EARLIER, GOAL to LINKED, GOAL to LINKED), targets)
+            val removed = tutor.threads[TutorThreadKey.Plan(GOAL, EARLIER)]
+            vm.show(GOAL, EARLIER)
+            assertTrue(vm.isUnreadable(GOAL, null, removed.state.value))
         }
 
     @Test

@@ -6,6 +6,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getBuddyEnergyState } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import {
   createContext,
@@ -17,6 +18,7 @@ import {
   useTransition,
 } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
+import { usePageVisit } from "../_utils/use-page-visit";
 import { type AppearanceBuddy, BuddyEditor } from "../appearance/buddy-settings";
 import {
   type TutorConversationContent,
@@ -85,7 +87,11 @@ function useBuddyChanges({
 
     startTransition(async () => {
       setCurrent({ ...next, picked: true });
-      const { data: saved } = await safeAsync(() => saveBuddy(next));
+      const { data: saved } = await safeAsync(() => untilNavigation(saveBuddy(next)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       // A toast, not a line on the page, so a failed save moves nothing under it.
       if (request === latestSave.current && !saved) {
@@ -168,10 +174,11 @@ export function BuddyScreen({
   status: BuddyStatusView;
 }) {
   const t = useExtracted();
-  const [deleting, setDeleting] = useState<string | null>(null);
+  const { visit } = usePageVisit();
+  const [deleting, setDeleting] = useState<{ id: string; visit: number } | null>(null);
   const { deletion } = actions;
 
-  if (deleting && deleting !== deletion?.id) {
+  if (deleting && (deleting.id !== deletion?.id || deleting.visit !== visit)) {
     setDeleting(null);
   }
 
@@ -234,7 +241,10 @@ export function BuddyScreen({
             <BuddyNameMenu
               buddy={current}
               deletion={
-                deletion && { disabled: deletion.disabled, open: () => setDeleting(deletion.id) }
+                deletion && {
+                  disabled: deletion.disabled,
+                  open: () => setDeleting({ id: deletion.id, visit }),
+                }
               }
               hrefs={hrefs}
               name={name}
@@ -255,13 +265,13 @@ export function BuddyScreen({
         <BuddyConversationsDrawer list={conversations} onOpenChange={setBrowsing} open={browsing} />
       )}
 
-      {deletion && deleting === deletion.id && (
+      {deletion && deleting?.id === deletion.id && deleting.visit === visit && (
         <DeleteConversation
           conversation={deletion}
           key={deletion.id}
           memory={hrefs.memory}
           name={name}
-          onClose={() => setDeleting(null)}
+          onClose={() => setDeleting((shown) => (shown === deleting ? null : shown))}
         />
       )}
       {editing && (

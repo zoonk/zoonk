@@ -1,6 +1,7 @@
 "use client";
 
 import { type MindMapAllowanceStop } from "@zoonk/core/mind-maps/mind-map-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useEffect, useEffectEvent, useOptimistic, useRef, useState, useTransition } from "react";
 import { type MindMapLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { usePoll } from "../_utils/use-poll";
@@ -136,7 +137,11 @@ export function useMindMapsLibrary({
 
   const refresh = async () => {
     const read = order.startRead();
-    const listed = await actions.list();
+    const listed = await untilNavigation(actions.list());
+
+    if (listed === LEFT) {
+      return;
+    }
 
     if (!listed) {
       throw new Error("The mind maps couldn't be read.");

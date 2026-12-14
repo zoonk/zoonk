@@ -143,6 +143,77 @@ test.describe("Buddy tab", () => {
     });
   });
 
+  test("leaving Buddy while deleting ends the confirmation even when Back restores the same chat", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+      const chat = await conversationFixture({
+        goalId: user.goalId,
+        question: "Which words should I review?",
+        userId: user.id,
+      });
+
+      const held = Promise.withResolvers<null>();
+      const sent = Promise.withResolvers<null>();
+      const path = `**/v1/goals/${user.goalId}/buddy/conversations/${chat.id}`;
+
+      await page.route(path, async (route) => {
+        if (route.request().method() !== "DELETE") {
+          await route.continue();
+          return;
+        }
+
+        sent.resolve(null);
+        await held.promise;
+        await route.fulfill({ status: 409 });
+      });
+
+      await page.goto(`/buddy/${chat.id}`);
+      await expectHydrated(page.getByRole("textbox", { name: "Message Otto" }));
+      await page.getByRole("link", { exact: true, name: "Plan" }).first().click();
+
+      await expect(page).toHaveURL(/\/plan$/u);
+
+      await page.goBack();
+      const menu = page.getByRole("button", { exact: true, name: "Otto" });
+      await menu.click();
+      await page.getByRole("menuitem", { name: "Delete conversation" }).click();
+      const dialog = page.getByRole("alertdialog");
+      const confirm = dialog.getByRole("button", { exact: true, name: "Delete" });
+      await confirm.click();
+      await sent.promise;
+
+      await expect(confirm).toHaveAttribute("aria-busy", "true");
+
+      await page.goForward();
+
+      await expect(page).toHaveURL(/\/plan$/u);
+
+      await page.goBack();
+
+      await expect(menu).toBeVisible();
+      await expect(dialog).toHaveCount(0);
+
+      await menu.click();
+      await page.getByRole("menuitem", { name: "Delete conversation" }).click();
+      const reply = page.waitForResponse(path);
+      held.resolve(null);
+      await reply;
+
+      await expect(dialog.getByRole("alert")).toHaveCount(0);
+
+      await confirm.click();
+
+      await expect(dialog.getByRole("alert")).toHaveText(
+        "Couldn't delete the conversation. Try again.",
+      );
+
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+
+      await expect(page.getByText("Answer to: Which words should I review?")).toBeVisible();
+    });
+  });
+
   test("a new day opens blank, and a first question makes a conversation of its own that the list opens beside the earlier one", async ({
     browser,
   }) => {

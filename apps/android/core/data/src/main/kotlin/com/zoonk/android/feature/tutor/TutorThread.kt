@@ -35,6 +35,7 @@ data class TutorThread(
     val turns: List<TutorTurn>,
     val hasMore: Boolean,
     val nextCursor: String?,
+    val deleted: Boolean = false,
 ) {
     fun updating(
         id: String,

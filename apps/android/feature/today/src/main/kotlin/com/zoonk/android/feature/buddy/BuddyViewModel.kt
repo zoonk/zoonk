@@ -44,7 +44,8 @@ class BuddyViewModel internal constructor(
         linkedId: String?,
         thread: LoadState<TutorThread>?,
     ): Boolean =
-        thread == LoadState.Failed(ApiError.NotFound) ||
+        thread?.value?.deleted == true ||
+            thread == LoadState.Failed(ApiError.NotFound) ||
             (linkedId != null && linkedId == openConversation(goalId) && thread?.value == TutorThread.Empty)
 
     /**
@@ -82,6 +83,7 @@ class BuddyViewModel internal constructor(
     ) {
         if (openConversation(goalId) != conversationId) return
         if (list?.currentId == conversationId) return startNew(goalId)
+        deletion.end()
         open = null
         saved.remove<String>(OPEN_GOAL)
         saved.remove<String>(OPEN_ID)
@@ -92,6 +94,7 @@ class BuddyViewModel internal constructor(
         goalId: String,
         conversationId: String,
     ) {
+        if (openConversation(goalId) != conversationId) deletion.end()
         open = OpenConversation(goalId, conversationId)
         saved[OPEN_GOAL] = goalId
         saved[OPEN_ID] = conversationId
@@ -139,29 +142,34 @@ class BuddyViewModel internal constructor(
 
     /** An answer that comes back after the learner left the page, or moved to another goal, belongs to no sheet. */
     private val visit = Visit()
-    var deleting by mutableStateOf(false)
-        private set
-    val deleteFailure = visit.outcome<String>()
+
+    enum class Deletion { Confirming, Saving, Failed }
+
+    private val deletion = visit.opening()
+    val confirmation = deletion.outcome<Deletion>()
+
+    fun confirmDeletion(
+        goalId: String,
+        id: String,
+    ) {
+        if (id == openConversation(goalId) && confirmation.value == null) confirmation.send(deletion.number, Deletion.Confirming)
+    }
 
     fun deleteConversation(
         goalId: String,
         id: String,
     ) {
-        if (deleting || id != openConversation(goalId)) return
-        deleting = true
-        deleteFailure.clear()
-        val started = visit.number
+        val state = confirmation.value ?: return
+        if (state == Deletion.Saving || id != openConversation(goalId)) return
+        val started = deletion.number
+        confirmation.send(started, Deletion.Saving)
         viewModelScope.launch {
-            try {
-                val result = tutor.deleteConversation(goalId, id)
-                if (id != openConversation(goalId)) return@launch
-                when (result) {
-                    is MutationResult.Done -> startNew(goalId)
-                    is MutationResult.Failed -> deleteFailure.send(started, id)
-                    MutationResult.Obsolete -> Unit
-                }
-            } finally {
-                deleting = false
+            val result = tutor.deleteConversation(goalId, id)
+            if (started != deletion.number) return@launch
+            when (result) {
+                is MutationResult.Done -> startNew(goalId)
+                is MutationResult.Failed -> confirmation.send(started, Deletion.Failed)
+                MutationResult.Obsolete -> confirmation.clear()
             }
         }
     }

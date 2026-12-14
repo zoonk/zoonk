@@ -1,13 +1,11 @@
 import "server-only";
 import { type Goal, type LessonQuestionThread, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { findRunningMockId } from "../../exams/mocks/_utils/running-mock";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
-import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import { type PathSyllabusView } from "../../view-models/syllabus/syllabus-contract";
 import { type TutorTarget } from "../contract";
-import { type CallSubject, findCallSubject } from "./call-subject";
+import { type CallSubject } from "./call-subject";
 import { type LibraryQuestionLesson, getLessonQuestionAccess } from "./question-access";
 
 export type TutorSubject =
@@ -87,6 +85,8 @@ async function findSyllabusSubject({
   subjectKey: string;
   userId: string;
 }) {
+  const { getPathSyllabusView } = await import("../../view-models/syllabus/get-syllabus-view");
+
   const [goal, syllabus] = await Promise.all([
     prisma.goal.findFirst({ where: { id: goalId, userId } }),
     getPathSyllabusView({ goalId }),
@@ -115,6 +115,8 @@ async function isOnRunningCheckpoint({ itemId, userId }: { itemId: string; userI
 
 /** Never offer tutor help on questions in a running mock, or a checkpoint not yet finished. */
 async function findItemSubject({ itemId, userId }: { itemId: string; userId: string }) {
+  const { findRunningMockId } = await import("../../exams/mocks/_utils/running-mock");
+
   const [item, runningMockId, onRunningCheckpoint] = await Promise.all([
     prisma.item.findFirst({
       select: { id: true, language: true },
@@ -180,6 +182,8 @@ function getLookupId(lookup: SubjectLookup): string {
 }
 
 async function findCallAccess({ callId, userId }: { callId: string; userId: string }) {
+  const { findCallSubject } = await import("./call-subject");
+
   return toAccess(await findCallSubject({ callId, userId }));
 }
 

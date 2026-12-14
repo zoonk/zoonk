@@ -11,6 +11,7 @@ import {
   type BuddyConversationList,
 } from "@zoonk/learn/buddies/buddy-screen";
 import { safeAsync } from "@zoonk/utils/error";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { useEffect, useRef, useState } from "react";
 
 type OlderConversations = Pick<BuddyConversations, "conversations" | "nextCursor">;
@@ -203,6 +204,7 @@ export function useBuddyConversations({
   }
 
   const remove = async () => {
+    const here = currentVisit();
     const url = globalThis.location.href;
 
     const response = await sendFromBrowser({
@@ -220,12 +222,12 @@ export function useBuddyConversations({
     setAsked((current) => current.filter(({ id }) => id !== open.id));
     setRemoved((current) => new Set(current).add(open.id));
 
-    if (url === globalThis.location.href) {
+    if (here() && url === globalThis.location.href) {
       startAnother();
       router.replace(NEW_CONVERSATION);
+      router.refresh();
     }
 
-    router.refresh();
     return true;
   };
 

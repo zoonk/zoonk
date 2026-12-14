@@ -185,9 +185,9 @@ private struct BuddyContent: View {
         Text("OK", tableName: "Buddy")
       }
     }
-    .onChange(of: router.buddyConversation?.id) {
+    .onChange(of: scope) {
       deleteID = nil
-      deletion.outcome = nil
+      deletion.leave()
     }
     .sheet(isPresented: $isListShown) {
       if let goalId {

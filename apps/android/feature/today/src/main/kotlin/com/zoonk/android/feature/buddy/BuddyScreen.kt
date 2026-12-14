@@ -83,6 +83,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.BuddyStatus
@@ -194,19 +195,20 @@ fun BuddyPage(
     val sending = state?.asking == true
     val turns = threadRead?.value?.turns.orEmpty()
     val answering = sending || state?.answeringId != null || turns.any { it.isInProgress }
-    var confirming by rememberSaveable(goalId, conversationId) { mutableStateOf(false) }
-    if (confirming && conversationId != null && turns.isNotEmpty()) {
+    val confirmation = vm.confirmation.value
+    val deleting = confirmation == BuddyViewModel.Deletion.Saving
+    if (confirmation != null && conversationId != null && turns.isNotEmpty()) {
         AlertDialog(
-            onDismissRequest = { if (!vm.deleting) confirming = false },
+            onDismissRequest = { if (!deleting) vm.confirmation.clear() },
             title = { Text(stringResource(R.string.buddy_delete_title)) },
             text = {
                 Column {
                     Text(stringResource(R.string.buddy_delete_message), style = LocalTextStyle.current.balanced())
                     TextButton(onClick = {
-                        confirming = false
+                        vm.confirmation.clear()
                         navigator.open(AppRoute.Memory)
-                    }, enabled = !vm.deleting) { Text(stringResource(R.string.buddy_page_remembers, name)) }
-                    if (vm.deleteFailure.value == conversationId) {
+                    }, enabled = !deleting) { Text(stringResource(R.string.buddy_page_remembers, name)) }
+                    if (confirmation == BuddyViewModel.Deletion.Failed) {
                         Text(
                             stringResource(R.string.buddy_delete_failed),
                             Modifier.semantics {
@@ -218,10 +220,13 @@ fun BuddyPage(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirming = false }, enabled = !vm.deleting) { Text(stringResource(R.string.buddy_delete_cancel)) }
+                TextButton(
+                    onClick = { vm.confirmation.clear() },
+                    enabled = !deleting,
+                ) { Text(stringResource(R.string.buddy_delete_cancel)) }
             },
             confirmButton = {
-                DestructiveButton(onClick = { vm.deleteConversation(goalId, conversationId) }, enabled = !answering, busy = vm.deleting) {
+                DestructiveButton(onClick = { vm.deleteConversation(goalId, conversationId) }, enabled = !answering, busy = deleting) {
                     Text(stringResource(R.string.buddy_delete_confirm))
                 }
             },
@@ -261,7 +266,7 @@ fun BuddyPage(
                     BuddyHeader(
                         look,
                         talked = talked,
-                        if (pinHeader) Modifier.padding(horizontal = 16.dp) else Modifier,
+                        if (pinHeader) Modifier.padding(horizontal = pageMargin()) else Modifier,
                         face = face,
                         energy = {
                             FlowRow(
@@ -280,17 +285,12 @@ fun BuddyPage(
                                 name,
                                 onEdit = { editing = true },
                                 onDelete =
-                                    if (asks && turns.isNotEmpty()) {
-                                        (
-                                            {
-                                                vm.deleteFailure.clear()
-                                                confirming = true
-                                            }
-                                        )
+                                    if (asks && conversationId != null && turns.isNotEmpty()) {
+                                        { vm.confirmDeletion(goalId, conversationId) }
                                     } else {
                                         null
                                     },
-                                deleteEnabled = !answering && !vm.deleting,
+                                deleteEnabled = !answering && !deleting,
                                 onConversations = if (asks && !beside && hasConversations) ({ listing = true }) else null,
                                 navigator,
                             )
