@@ -17,7 +17,7 @@ export const IRT_SCORE_BOUNDS = { max: IRT_SCALE.max, min: IRT_SCALE.min };
 export const Z_90 = 1.645;
 
 /** Scores round to tens, so they never read as more precise than they are. */
-export const SCORE_STEP = 10;
+const SCORE_STEP = 10;
 
 const GRID: readonly number[] = Array.from(
   { length: Math.round((GRID_MAX - GRID_MIN) / GRID_STEP) + 1 },
@@ -64,7 +64,7 @@ function clampScore(score: number): number {
   return Math.min(IRT_SCALE.max, Math.max(IRT_SCALE.min, score));
 }
 
-function roundScore(score: number): number {
+export function roundScore(score: number): number {
   return Math.round(clampScore(score) / SCORE_STEP) * SCORE_STEP;
 }
 

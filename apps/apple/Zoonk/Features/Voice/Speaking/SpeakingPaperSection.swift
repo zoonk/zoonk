@@ -105,7 +105,7 @@ struct SpeakingPaperSection: View {
             .listRowSeparator(.hidden, edges: .top)
         } label: {
           taskHeader(task, index: index, isOpen: isOpen)
-            .listRowSeparator(isOpen ? .hidden : .automatic, edges: .bottom)
+            .modifier(RowSeparators(hidden: isOpen ? .bottom : []))
         }
         .disclosureGroupStyle(.foldUnderLabel)
       }
