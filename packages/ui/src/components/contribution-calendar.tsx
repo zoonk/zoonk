@@ -35,7 +35,7 @@ const DAY_RING_CLASS = cn(
 const CALENDAR_SIZE_CLASS = cn(
   "@container/calendar [--calendar-gap:round(down,clamp(0.125rem,calc(15cqw/var(--calendar-shown)),0.375rem),1px)]",
   "[--calendar-shown:var(--calendar-weeks,53)] max-sm:data-recent-on-phone:[--calendar-shown:min(var(--calendar-weeks,53),26)]",
-  "[--calendar-cell:clamp(0.5rem,round(down,calc((100cqw-(var(--calendar-shown)-1)*var(--calendar-gap))/var(--calendar-shown)),1px),1.5rem)]",
+  "[--calendar-cell:clamp(0.5rem,calc((100cqw-(var(--calendar-shown)-1)*var(--calendar-gap))/var(--calendar-shown)),1.5rem)]",
 );
 
 /**
@@ -83,10 +83,7 @@ export function ContributionCalendarCaption({
 }: ComponentProps<"figcaption">) {
   return (
     <figcaption
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-sm:flex-col max-sm:items-start",
-        className,
-      )}
+      className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1", className)}
       data-slot="contribution-calendar-caption"
       {...props}
     >
@@ -209,8 +206,8 @@ export function ContributionCalendarContent({
 }
 
 /**
- * Name it with `aria-label`. Leave the rounding remainder after the last week. Distributing it
- * between weeks makes the painted gaps alternate by a pixel.
+ * Name it with `aria-label`. Let the days take fractional pixels and keep both gaps whole.
+ * Spreading the weeks apart makes the painted gaps alternate by a pixel.
  */
 export function ContributionCalendarGrid({
   className,
@@ -219,7 +216,8 @@ export function ContributionCalendarGrid({
   return (
     <ChartInspectorPoints
       className={cn(
-        "flex w-max gap-(--calendar-gap) overflow-clip focus-visible:ring-0",
+        "grid auto-cols-fr grid-flow-col gap-(--calendar-gap) overflow-clip focus-visible:ring-0",
+        "w-[calc(var(--calendar-shown)*(var(--calendar-cell)+var(--calendar-gap))-var(--calendar-gap))]",
         "max-sm:in-data-recent-on-phone:[&>:nth-last-child(n+27)]:hidden",
         DAY_RING_CLASS,
         className,
@@ -235,10 +233,7 @@ export function ContributionCalendarGrid({
 export function ContributionCalendarWeek({ children, className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "relative grid w-(--calendar-cell) shrink-0 grid-rows-7 gap-(--calendar-gap) pt-5",
-        className,
-      )}
+      className={cn("relative grid grid-rows-7 gap-(--calendar-gap) pt-5", className)}
       data-slot="contribution-calendar-week"
       {...props}
     >
@@ -273,7 +268,7 @@ export function ContributionCalendarDay({
   return (
     <ChartInspectorPoint
       aria-hidden="true"
-      className={cn("size-(--calendar-cell) shrink-0 rounded-xs", className)}
+      className={cn("h-(--calendar-cell) w-full rounded-xs", className)}
       data-slot="contribution-calendar-day"
       {...props}
     />

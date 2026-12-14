@@ -21,6 +21,7 @@ class CalendarSizeTest {
         assertTrue(size.recent)
         with(density) {
             val grid = size.cell.roundToPx() * 26 + 2.dp.roundToPx() * 25
+            assertEquals(grid, size.width.roundToPx())
             assertTrue(grid <= 322.dp.roundToPx() && grid > 322.dp.roundToPx() - 26)
         }
     }

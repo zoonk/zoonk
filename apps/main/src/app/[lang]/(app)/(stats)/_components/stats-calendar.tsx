@@ -47,18 +47,12 @@ export type StatsCalendarLegend = {
 /** What each shade of a day means, from the lightest to the darkest. */
 function StatsLegend({ legend }: { legend: StatsCalendarLegend }) {
   return (
-    <ContributionCalendarLegend
-      aria-label={legend.label}
-      className="flex-wrap justify-start gap-x-2 gap-y-1"
-    >
-      <ContributionCalendarLegendLabel>{legend.title}</ContributionCalendarLegendLabel>
-      <span className="flex items-center gap-1">
-        <ContributionCalendarLegendLabel>{legend.low}</ContributionCalendarLegendLabel>
-        {legend.classes.map((swatch) => (
-          <ContributionCalendarLegendSwatch className={swatch} key={swatch} />
-        ))}
-        <ContributionCalendarLegendLabel>{legend.high}</ContributionCalendarLegendLabel>
-      </span>
+    <ContributionCalendarLegend aria-label={legend.title} aria-description={legend.label}>
+      <ContributionCalendarLegendLabel>{legend.low}</ContributionCalendarLegendLabel>
+      {legend.classes.map((swatch) => (
+        <ContributionCalendarLegendSwatch className={swatch} key={swatch} />
+      ))}
+      <ContributionCalendarLegendLabel>{legend.high}</ContributionCalendarLegendLabel>
     </ContributionCalendarLegend>
   );
 }

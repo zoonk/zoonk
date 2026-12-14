@@ -137,12 +137,10 @@ struct StatsCalendar: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       ViewThatFits(in: .horizontal) {
-        if window.months == 12 {
-          HStack(alignment: .firstTextBaseline) {
-            title.typeStyle(.body.weight(.semibold))
-            Spacer(minLength: 16)
-            legend
-          }
+        HStack(alignment: .firstTextBaseline) {
+          title.typeStyle(.body.weight(.semibold))
+          Spacer(minLength: 16)
+          legend
         }
 
         VStack(alignment: .leading, spacing: 4) {
@@ -156,8 +154,8 @@ struct StatsCalendar: View {
           CalendarTooltip(
             detail: inspected.map { visibleDays[$0].detail }, square: square(inspected ?? 0))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .frame(width: gridStart + Double(window.weeks) * step - gap, alignment: .leading)
     .frame(maxWidth: .infinity, alignment: .leading)
     .onGeometryChange(for: Double.self) {
       $0.size.width
@@ -166,28 +164,7 @@ struct StatsCalendar: View {
     }
   }
 
-  /// The key's title beside its scale, or over it when both don't fit one line.
   private var legend: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 8) {
-        legendTitle
-          .fixedSize()
-        scale
-      }
-
-      VStack(alignment: .leading, spacing: 4) {
-        legendTitle
-          .fixedSize(horizontal: false, vertical: true)
-        scale
-      }
-    }
-    .typeStyle(.small)
-    .foregroundStyle(.mutedForeground)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(legendLabel)
-  }
-
-  private var scale: some View {
     HStack(spacing: 4) {
       low.fixedSize()
 
@@ -205,6 +182,11 @@ struct StatsCalendar: View {
 
       high.fixedSize()
     }
+    .typeStyle(.small)
+    .foregroundStyle(.mutedForeground)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(legendTitle)
+    .accessibilityValue(legendLabel)
   }
 
   private var grid: some View {
@@ -248,7 +230,6 @@ struct StatsCalendar: View {
         labelsEnd = x + width
       }
     }
-    .frame(width: gridStart + Double(window.weeks) * step - gap)
     .frame(height: headerHeight + 7 * cell + 6 * gap)
     .contentShape(.rect)
     .gesture(SpatialTapGesture().onEnded { inspect(at: $0.location) })

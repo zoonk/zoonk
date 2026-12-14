@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -113,15 +112,9 @@ internal fun YearCalendar(
         val spoken = summary(shown.sumOf { week -> week.count { it.band > 0 } }, if (size.recent) RECENT_MONTHS else YEAR_MONTHS)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
 
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                maxItemsInEachRow = if (size.recent) 1 else 2,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                SectionHeader(if (size.recent) recentTitle else yearTitle)
+        val calendarWidth = size.width + if (named) nameWidth + WEEKDAYS_GAP else 0.dp
+        Column(Modifier.width(calendarWidth), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader(if (size.recent) recentTitle else yearTitle) {
                 CalendarLegend(stringResource(R.string.stats_study_time), low, high, (0..shades.size).map(::fill))
             }
 
@@ -241,6 +234,7 @@ internal class CalendarSize(
     val cell: Dp,
     val weeks: Int,
     val recent: Boolean,
+    val width: Dp,
 )
 
 /**
@@ -254,13 +248,13 @@ internal fun Density.calendarSize(
 ): CalendarSize {
     val gap = GAP.roundToPx()
 
-    fun fitted(count: Int) = ((available.roundToPx() + gap) / count - gap).coerceAtLeast(1).toDp()
+    fun fitted(count: Int) = ((available.roundToPx() + gap) / count - gap).coerceAtLeast(1)
 
     val year = fitted(weeks)
-    if (year >= FITTED_CELL_MIN) return CalendarSize(minOf(year, FITTED_CELL_MAX), weeks, recent = false)
-
-    val recent = minOf(weeks, RECENT_WEEKS)
-    return CalendarSize(fitted(recent), recent, recent = true)
+    val recent = year < FITTED_CELL_MIN.roundToPx()
+    val count = if (recent) minOf(weeks, RECENT_WEEKS) else weeks
+    val cell = if (recent) fitted(count) else minOf(year, FITTED_CELL_MAX.roundToPx())
+    return CalendarSize(cell.toDp(), count, recent, (cell * count + gap * (count - 1)).toDp())
 }
 
 /**
@@ -326,20 +320,16 @@ internal fun CalendarLegend(
     fills: List<Color>,
     modifier: Modifier = Modifier,
 ) {
-    FlowRow(
-        modifier = modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    Row(
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = title },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         val tint = MaterialTheme.colorScheme.onSurfaceVariant
         val style = MaterialTheme.typography.labelSmall
-        Text(title, color = tint, style = style)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(low, color = tint, style = style)
-            fills.forEach { Box(Modifier.size(10.dp).background(it, RoundedCornerShape(CELL_CORNER))) }
-            Text(high, color = tint, style = style)
-        }
+        Text(low, color = tint, style = style)
+        fills.forEach { Box(Modifier.size(10.dp).background(it, RoundedCornerShape(CELL_CORNER))) }
+        Text(high, color = tint, style = style)
     }
 }
 
