@@ -1,12 +1,10 @@
 package com.zoonk.android.feature.tutor
 
-import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.zoonk.android.R
@@ -37,8 +35,7 @@ fun tutorIdentity(summary: LearnerSummary?): TutorIdentity {
 @Composable
 fun TutorIdentity.askText(
     @StringRes named: Int = R.string.tutor_ask,
-    resources: Resources = LocalResources.current,
-): String = if (prompt.asksForHelp) resources.getString(R.string.tutor_ask_for_help) else resources.getString(named, name)
+): String = if (prompt.asksForHelp) stringResource(R.string.tutor_ask_for_help) else stringResource(named, name)
 
 /** Its face, still: the conversation only illustrates it here. */
 @Composable

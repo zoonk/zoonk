@@ -100,8 +100,8 @@ struct LessonScreenHelp: View {
             comment: "Opens the buddy to ask about the screen in the learner's own words")
         }
       }
+      .environment(\.locale, formattingLocale(store.lesson?.language ?? "en"))
     }
-    .environment(\.locale, formattingLocale(store.lesson?.language ?? "en"))
     .accessibilityElement(children: .contain)
   }
 }

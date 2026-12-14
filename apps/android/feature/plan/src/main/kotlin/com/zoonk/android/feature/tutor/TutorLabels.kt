@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LimitSubject
@@ -69,7 +68,6 @@ internal fun askLabel(
                 }
             }
         },
-        LocalTutorResources.current ?: LocalResources.current,
     )
 
 @Composable

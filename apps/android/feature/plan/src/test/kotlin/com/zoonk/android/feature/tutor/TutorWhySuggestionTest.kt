@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
@@ -52,6 +53,19 @@ class TutorWhySuggestionTest {
 
         compose.waitUntil(10_000) { compose.onAllNodesWithText(SIMPLER.label).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(WHY).assertDoesNotExist()
+    }
+
+    @Test
+    fun aPortugueseLessonKeepsTheAskButtonInTheAppLanguage() {
+        compose.setContent {
+            ZoonkTheme {
+                CompositionLocalProvider(LocalTutorResources provides lessonTutorResources("pt")) {
+                    TutorAskButton(TutorScope.Step("lesson", "step", stepNumber = 2), TutorIdentity("Zu", BuddyLook())) {}
+                }
+            }
+        }
+
+        compose.onNodeWithContentDescription("Ask Zu about this screen").assertExists()
     }
 
     private fun show(asksWhy: Boolean) {
