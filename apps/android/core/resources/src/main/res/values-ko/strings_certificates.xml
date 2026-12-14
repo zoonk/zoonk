@@ -67,7 +67,6 @@
   "certificates_name_placeholder": "8b1db3f4da370df7ed234a5a04162a414d72619229b2e408ced7ea32c83cd7f1",
   "certificates_name_save_failed": "41d40a2e6a30509b288306fbd3c2b88723f4600e4866bceeacbf2b5fbb04b6aa",
   "certificates_not_found": "32b562ec63ca8c3120392afd941c3d07415f4d9e14aa1d178443db930f58c290",
-  "certificates_of_completion": "d0154f8c299f5c91301f2fc6cea75de4b3073cc7943e82dec6538670edccec43",
   "certificates_picture_failed": "b5726ca716a6a049673950171174927f3bd94ef084b3545ed552a3e71d85e4c2",
   "certificates_print": "76cc37eab3020054d4093ebed2127b220546291aec2a37657bde322110f6c353",
   "certificates_recipient_name": "cf0c1ac82646884dcbe82670a60b9b088cfee8ab6b42e1cc0f2ee1aeee811fbb",
@@ -96,8 +95,6 @@
     <string name="certificates_study">레슨의 절반 이상 학습하기</string>
     <string name="certificates_tested_out">레벨 테스트에서 건너뛴 레슨은 학습한 것으로 인정되지 않아요.</string>
     <string name="certificates_challenges">필수 챌린지에서 이기기</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">수료 인증서</string>
     <string name="certificates_gate_title">인증서를 받으려면 구독이 필요해요</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">인증서 보기</string>

@@ -67,7 +67,6 @@
   "certificates_name_placeholder": "9c4a637b67042ce1454a25df88acd02aaf3376aa74b28acc087fd44e958bd335",
   "certificates_name_save_failed": "b8a3e59d11bf6009e267fd6a914417cd04f2c457ecae9bca33ecead2884bdf4c",
   "certificates_not_found": "b9cb76cb612316b3a218ff8b82c4da499cc2df96d0e79069eebe925ad8c56c10",
-  "certificates_of_completion": "838c039d9b65f4ece1add56693cae94ac0248b3620ca812ee88132ed21508420",
   "certificates_picture_failed": "d01d30ff391fc983f399806440a401497d17a69185329e4c974ddd14a9d5f1bf",
   "certificates_print": "3f811780498d788511306f63b557db1893dc3749c694436a83cbc770a4d95f4c",
   "certificates_recipient_name": "2c16c14a7952a61c5f9e7db5f9577e0fa0cb280c5e495aeba123743322816057",
@@ -96,8 +95,6 @@
     <string name="certificates_study">Mindestens die Hälfte der Lektionen lernen</string>
     <string name="certificates_tested_out">Lektionen, die du im Test überspringst, zählen nicht als gelernt.</string>
     <string name="certificates_challenges">Die erforderlichen Herausforderungen gewinnen</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">Abschlusszertifikat</string>
     <string name="certificates_gate_title">Für Zertifikate brauchst du ein Abo</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Zertifikat ansehen</string>

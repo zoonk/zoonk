@@ -67,7 +67,6 @@
   "certificates_name_placeholder": "b7c9536ef1657bc907312f9ea220ef257d76b811817b1a5e9ba334f33910fb90",
   "certificates_name_save_failed": "f5565c865112702f019aad53428e947f0ef4ecf2b37208c53230932b51d91f48",
   "certificates_not_found": "b928a180c1575e28066b5cc3152a1e9128c1089d3dd31b795a1892f775e044ba",
-  "certificates_of_completion": "7ee69a9ddf8383de0e89934df32054d0fe366d5c40ff3a1876c5a6eb11732be0",
   "certificates_picture_failed": "fa404c084c4838ace47c0bf3e3c3a3c39c8faff6f91c688a4c7c3e3b8dc24b6f",
   "certificates_print": "e718d47734efae0e38e1f01b2b473d61d12efc5554e79ba8ebd3b9ca2e340765",
   "certificates_recipient_name": "63494373532a62b7b0f08ac19e96012f20b75e53da12ff0db15b7a2d7e86e9bd",
@@ -96,8 +95,6 @@
     <string name="certificates_study">Étudier au moins la moitié des leçons</string>
     <string name="certificates_tested_out">Les leçons que tu as sautées grâce au test ne comptent pas comme étudiées.</string>
     <string name="certificates_challenges">Remporter les défis requis</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">Certificat de fin de formation</string>
     <string name="certificates_gate_title">Les certificats nécessitent un abonnement</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Voir le certificat</string>

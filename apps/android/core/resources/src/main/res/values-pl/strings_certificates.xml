@@ -67,7 +67,6 @@
   "certificates_name_placeholder": "9d91fa4d6cf2717e1af17fb84f90a12dd813f48974a75d9ea77d3b003a684a82",
   "certificates_name_save_failed": "c2f9852f4c2cf3166a45862524798ba1fadc3bc7e52f36b600e533ce2803e2dd",
   "certificates_not_found": "c35ebc2ef2663cc3bbce27ab52b249c69f58a4bf012c53a2777d3dcde9f9dd29",
-  "certificates_of_completion": "42a61e6417b8a0e6a224f26afd5274978b6ebad4a345467c7bc735ec20cb3ada",
   "certificates_picture_failed": "763ac38ac5fd1dd8b4d9c30188c03dea13ab0824bbb1163973a6879e8f7e7efb",
   "certificates_print": "05a53fb51e5754cb9ed914de11d38f91c156bb0a17a7cbb6d5979bfd26239195",
   "certificates_recipient_name": "0c4252ce26785e2bd937943fad0ada06c6632caade6e4c79a67e3d4b3f490d3f",
@@ -96,8 +95,6 @@
     <string name="certificates_study">Przerób co najmniej połowę lekcji</string>
     <string name="certificates_tested_out">Lekcje pominięte w teście nie liczą się jako przerobione.</string>
     <string name="certificates_challenges">Wygraj wymagane wyzwania</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">Certyfikat ukończenia</string>
     <string name="certificates_gate_title">Certyfikaty wymagają subskrypcji</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Zobacz certyfikat</string>
