@@ -124,7 +124,7 @@ private struct DialogueCanvas: View {
           .typeStyle(.note)
           .foregroundStyle(.vizSecondary)
           .frame(width: 36, height: 36)
-          .background(Color.vizSecondary.opacity(0.15), in: .circle)
+          .background(Color.vizSecondarySoft, in: .circle)
           .accessibilityHidden(true)
 
         words

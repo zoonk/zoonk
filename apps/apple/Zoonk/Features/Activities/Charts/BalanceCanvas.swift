@@ -75,7 +75,7 @@ private struct BlockBalance: View {
       .announcesStatus(tilt != 0 ? hint.map(LessonRichText.spoken) : nil)
 
     Text(verbatim: "\(sides.left) \(tilt == 0 ? "=" : "≠") \(sides.right)")
-      .typeStyle(.section.monospaced())
+      .typeStyle(.section.monospacedDigit())
       .frame(maxWidth: .infinity)
       .accessibilityHidden(true)
 
@@ -149,7 +149,7 @@ private struct BlockBalance: View {
   ) -> some View {
     Button(action: action) {
       Text(verbatim: "\u{2212}\(object.symbol)")
-        .typeStyle(.body.weight(.semibold).monospaced())
+        .typeStyle(.body.weight(.semibold).monospacedDigit())
         .frame(maxWidth: .infinity)
     }
     .buttonStyle(.outline)
@@ -289,7 +289,7 @@ private struct BalanceScale: View {
           }
         } else if pan.units > 0 {
           Text(verbatim: ActivityNumberFormat.format(pan.units))
-            .typeStyle(.meta.weight(.semibold).monospaced())
+            .typeStyle(.meta.weight(.semibold).monospacedDigit())
             .padding(.horizontal, 8)
             .frame(minHeight: 28)
             .background(Color.vizHighlight.opacity(0.8), in: .rect(cornerRadius: Radius.sm))
@@ -348,7 +348,7 @@ private struct SymbolicBalance: View {
     let current = reached > 0 ? steps[reached - 1].equation : "\(startText.0) = \(startText.1)"
 
     Text(verbatim: current)
-      .typeStyle(.section.monospaced())
+      .typeStyle(.section.monospacedDigit())
       .frame(maxWidth: .infinity)
       .announcesStatus(current)
       .announcesStatus(hint.map(LessonRichText.spoken))

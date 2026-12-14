@@ -72,7 +72,7 @@ private typealias ProcessStep = PlayableLibraryStepActivityContentProcessOrderFi
 
 val processOrderRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_sorting_badge_put_in_order, R.drawable.ic_swap_vert) },
+        badge = { null },
         canvas = { ProcessOrderActivity(it) },
         explain =
             ActivityExplain(

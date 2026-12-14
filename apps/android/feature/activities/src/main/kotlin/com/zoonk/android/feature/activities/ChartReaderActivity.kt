@@ -12,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.niceDomain
@@ -39,7 +38,7 @@ private typealias ChartFields = PlayableLibraryStepActivityContentChartReaderFie
 
 val chartReaderRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_badge_read_chart, R.drawable.ic_show_chart) },
+        badge = { null },
         canvas = { ChartReaderActivity(it) },
         showsData = { true },
     )
@@ -100,6 +99,7 @@ private fun ChartReaderActivity(props: ActivityProps) {
                 measureSpan(fields, span.id)?.let { span to formatMeasure(fields, it, locale, rateUnit) }
             }
     val accent = MaterialTheme.zoonk.vizSecondary
+    val bandColor = MaterialTheme.zoonk.vizSecondarySoft
     val description =
         listOf(
             stringResource(
@@ -114,7 +114,6 @@ private fun ChartReaderActivity(props: ActivityProps) {
         ) + measures.map { (span, measure) -> stringResource(R.string.activities_chart_span, span.label, measure) }
 
     ActivityCanvas(description = description.joinSentences()) {
-        Text(fields.yLabel, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
         val ink = MaterialTheme.colorScheme.onSurface
         val ring = MaterialTheme.colorScheme.surface
         ActivityPlot(
@@ -125,8 +124,10 @@ private fun ChartReaderActivity(props: ActivityProps) {
             formatX = formatX,
             xTicks = hours,
             xFallbackTicks = hours?.let { ticks -> listOf(ticks.filterIndexed { index, _ -> index % 2 == 0 }, ticks.take(1)) },
+            xTitle = fields.xLabel,
+            yTitle = fields.yLabel,
         ) {
-            shown.forEach { band(it.from, it.to, accent.copy(alpha = SOFT)) }
+            shown.forEach { band(it.from, it.to, bandColor) }
             line(fields.points.map { it.x to it.y }, ink, width = LINE_WIDTH)
             shown.forEach { span ->
                 dot(span.from, pointAt(fields, span.from), accent, ring, radius = ENDPOINT_RADIUS)
@@ -136,7 +137,6 @@ private fun ChartReaderActivity(props: ActivityProps) {
                 label(measure, (span.from + span.to) / 2, maxOf(pointAt(fields, span.from), pointAt(fields, span.to)), accent)
             }
         }
-        ActivityCanvasLabel(fields.xLabel)
         ActivitySelectGrid(fields.spans, label = stringResource(R.string.activities_chart_spans)) { span ->
             ActivityTile(
                 picked = span.id in selected,
@@ -209,6 +209,5 @@ private const val AXIS_TICKS = 3
 private const val MAX_READING_DIGITS = 6
 private const val PERCENT = 100
 private const val PLAIN_NUMBER_LIMIT = 10_000
-private const val SOFT = 0.16f
 private val LINE_WIDTH = 2.dp
 private val ENDPOINT_RADIUS = 4.5.dp

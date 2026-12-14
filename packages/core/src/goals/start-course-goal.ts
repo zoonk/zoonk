@@ -10,7 +10,6 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { fromIsoDate, toIsoDate } from "../plans/path/plan-date";
 import { getTargetDateBounds } from "../plans/target-date-bounds";
 import { getSession } from "../users/get-session";
-import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { hasOnboardingQuestions } from "../view-models/onboarding/onboarding-steps";
 import { loadCourseExam } from "./_utils/course-exam";
 import { getCourseGoalKind } from "./_utils/course-goal-kind";
@@ -18,7 +17,7 @@ import { loadCourseOutline } from "./_utils/course-outline";
 import { getCourseGoalIds } from "./_utils/find-course-goal";
 import { type CoursePathStartInput, coursePathStartInputSchema } from "./course-start-contract";
 import { type CourseStart } from "./course-start-details";
-import { type GoalRefusal, createPathGoals } from "./create-goals";
+import { type GoalRefusal } from "./create-goals";
 import { type GoalDraft, type GoalPathView, type GoalView } from "./goal-contract";
 import { resolveCourseStartLanguage } from "./resolve-course-start-language";
 
@@ -76,6 +75,7 @@ async function resolveStart({
 }
 
 async function toExistingResult(goalId: string): Promise<CoursePathStartResult> {
+  const { getPathOnboarding } = await import("../view-models/onboarding/get-onboarding");
   const result = await getPathOnboarding({ goalId });
 
   if (result.status !== "ready") {
@@ -257,6 +257,7 @@ async function startCourse({
 
   const shared = { goals: [draft], timeZone: input.timeZone };
 
+  const { createPathGoals } = await import("./create-goals");
   const created = await createPathGoals(shared, origin);
 
   if (created.status === "existing") {
