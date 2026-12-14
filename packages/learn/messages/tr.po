@@ -3865,6 +3865,7 @@ msgid "Mock exam {number}"
 msgstr "Deneme sınavı {number}"
 
 #: src/exam/mock-columns.tsx
+#: src/mock/mock-sheet-sections.tsx
 #: src/questions/test-out-run.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"

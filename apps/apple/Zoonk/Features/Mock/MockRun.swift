@@ -156,7 +156,7 @@ final class MockRun {
       reached = max(reached, index)
       countChange(draft.itemId, at: index, to: draft.answer)
       drafts[draft.itemId] = draft
-      queue.add(draft)
+      queue.replay(draft)
     }
 
     if moves.forwardOnly {
@@ -391,8 +391,11 @@ final class MockRun {
       }
     }
 
-    slowTask.cancel()
-    slow = false
+    func stopWaiting() {
+      slowTask.cancel()
+      slow = false
+      busy = nil
+    }
 
     switch result {
     case .done(let outcome):
@@ -401,13 +404,13 @@ final class MockRun {
       }
 
       await mock.refresh()
-      busy = nil
+      stopWaiting()
 
       if let view { adopt(view) }
     case .obsolete:
-      busy = nil
+      stopWaiting()
     case .failed, nil:
-      busy = nil
+      stopWaiting()
       failed = true
     }
   }

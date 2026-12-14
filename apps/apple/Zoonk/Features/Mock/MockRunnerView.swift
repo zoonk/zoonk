@@ -719,7 +719,14 @@ private struct MockAnswerSheet: View {
               case .done:
                 Text("Handed in", tableName: "Mock", comment: "A section handed in")
               case .current, .upcoming:
-                Text(MockLabels.duration(minutes: section.minutes)).monospacedDigit()
+                let counts = section.status == .current ? MockSectionCounts(run: run) : nil
+                let answered = counts?.answered ?? 0
+                let total = counts?.total ?? (section.questions + section.essays)
+                Text(
+                  String(
+                    localized: "\(answered) of \(total) answered", table: "Practice",
+                    locale: .appLanguage)
+                ).monospacedDigit()
               }
             } label: {
               Text(MockLabels.sectionTitle(section))

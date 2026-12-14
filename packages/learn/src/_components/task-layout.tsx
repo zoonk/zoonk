@@ -132,9 +132,9 @@ function TaskAsideHeader({
   return (
     <div className={cn(TASK_ASIDE_HEADER_CLASS, className)} data-slot="task-aside-header">
       {title && (
-        <h2 className="text-muted-foreground min-w-0 truncate text-xs font-medium" id={titleId}>
+        <PageSectionTitle className="truncate text-nowrap" id={titleId}>
           {title}
-        </h2>
+        </PageSectionTitle>
       )}
       {meta && (
         <p className="text-muted-foreground ml-auto flex shrink-0 items-center font-mono text-xs tabular-nums empty:hidden">

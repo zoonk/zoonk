@@ -267,6 +267,10 @@ final class MockDraftQueueTests: XCTestCase {
     XCTAssertFalse(
       queue.countsTowardsProgress(answer, initiallyStored: nil), "It counts while on its way")
 
+    let changed = draft("a", .choice(1))
+    XCTAssertTrue(queue.countsTowardsProgress(changed, initiallyStored: nil))
+    XCTAssertFalse(queue.countsTowardsProgress(answer.nextEdit(), initiallyStored: nil))
+
     gate.open()
     await queue.idle()
     XCTAssertTrue(queue.countsTowardsProgress(answer, initiallyStored: nil))
@@ -367,7 +371,12 @@ final class MockRunKeptAnswersTests: XCTestCase {
     XCTAssertEqual(unsent.read().map(\.answer), [.choice(1)])
 
     await transport.setOffline(false)
+    let gate = TestGate()
+    await transport.holdSaves(until: gate)
     let reopened = try await open(store)
+    XCTAssertFalse(reopened.isCountedAsAnswered(Self.itemOne))
+    XCTAssertEqual(MockSectionCounts(run: reopened).answered, 0)
+    gate.open()
     await reopened.queue.idle()
 
     XCTAssertEqual(reopened.drafts[Self.itemOne]?.answer, .choice(1))
@@ -601,6 +610,12 @@ private actor MockTransport: ClientTransport {
     offline = value
   }
 
+  private var saveGate: TestGate?
+
+  func holdSaves(until gate: TestGate) {
+    saveGate = gate
+  }
+
   func endSession() {
     sessionEnded = true
   }
@@ -627,6 +642,7 @@ private actor MockTransport: ClientTransport {
     }
 
     if let body {
+      await saveGate?.wait()
       let data = try await Data(collecting: body, upTo: 1 << 20)
       let draft = try JSONDecoder().decode(MockDraft.self, from: data)
       saved.append(draft)
