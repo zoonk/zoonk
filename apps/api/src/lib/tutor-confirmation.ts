@@ -16,9 +16,7 @@ export async function loadConfirmationWords(language: string) {
       t("Below is a short test on {chapter}: passing it skips the lessons you already know.", {
         chapter,
       }),
-    chooseFocus: t(
-      "Below you can choose where to focus, or take a short test that chooses for you.",
-    ),
+    chooseFocus: t("Below you can choose where to focus."),
     contentCountry: t("Below you can change the country your lessons are about."),
     conversationCall: t("Below you can start a short practice call whenever you're ready."),
     essay: (subject: string) =>

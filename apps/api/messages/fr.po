@@ -340,9 +340,9 @@ msgid "Below is a short test on {chapter}: passing it skips the lessons you alre
 msgstr "Voici un court test sur {chapter} : si tu le réussis, tu n’auras pas à suivre les leçons que tu connais déjà."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "OPj8y4"
-msgid "Below you can choose where to focus, or take a short test that chooses for you."
-msgstr "Tu peux choisir tes priorités ci-dessous, ou faire un court test qui les choisira pour toi."
+msgctxt "kIQXUu"
+msgid "Below you can choose where to focus."
+msgstr "Tu peux choisir tes priorités ci-dessous."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "lW8O7a"

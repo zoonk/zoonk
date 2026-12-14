@@ -26,7 +26,7 @@ const APP_TOOL_USES: Record<GoalTutorAppTool, string> = {
   chapterTest:
     "a short test on the next chapter (of `area`, when they name a subject); passing it skips the lessons it covers. For lessons that feel too easy or a chapter they say they know.",
   chooseFocus:
-    "choosing which subjects get the plan's depth, with a short test that chooses for them. When they want help choosing which subjects to prioritize.",
+    "choosing which subjects get the plan's depth. When they want help choosing which subjects to prioritize.",
   contentCountry:
     'changing the country this goal\'s course is set in (its money, taxes, laws, schools and institutions), only for a goal whose subject depends on a country, older goals included: the plan is rebuilt for that country, done lessons stay done, and new lessons stay in their language, written the way that country writes it when it speaks it. Give `country`, its two-letter code ("PT", "DE"). Offer it when they say they want the course for another country than `goal.contentCountry`, or that it teaches another country\'s rules; never from their nationality, the language they write in, their time zone or their device.',
   conversationCall:
