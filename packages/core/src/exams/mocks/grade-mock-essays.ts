@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import "server-only";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { claimEssayGrades, releaseEssayGradeClaims } from "../essays/_utils/essay-grade-claims";
 import {
@@ -222,7 +222,7 @@ export async function gradeMockEssays({
     return { status: "notFinished" };
   }
 
-  const timeZone = getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone });
+  const timeZone = await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone });
   const { writingAdmissionId: admissionId } = mock.conditions;
 
   if (!admissionId) {

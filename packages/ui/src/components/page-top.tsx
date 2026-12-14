@@ -75,7 +75,12 @@ function PageTopRow({
   middle?: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2", className)}>
+    <div
+      className={cn(
+        "@container/page-bar flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2",
+        className,
+      )}
+    >
       <div
         className={cn(
           "flex grow basis-0 items-center gap-3",
@@ -190,7 +195,11 @@ function PageTitle({
 }) {
   return (
     <Tag
-      className={cn("text-balance", TITLE_CLASS[variant], className)}
+      className={cn(
+        "min-w-0 text-balance wrap-anywhere hyphens-auto",
+        TITLE_CLASS[variant],
+        className,
+      )}
       data-slot="page-title"
       data-title={variant}
       {...props}

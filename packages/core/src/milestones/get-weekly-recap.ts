@@ -8,8 +8,9 @@ import {
 } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { getLocalDateInstants } from "../learner/_utils/local-time";
-import { findOwnedGoal, getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readPathItems } from "../plans/path/path-items";
 import { addDays, getStartOfWeek } from "../plans/path/plan-date";
@@ -206,8 +207,9 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
 
   const userId = session.user.id;
   const goal = owned?.status === "ready" ? owned.goal : null;
-  const timeZone = getAnswerTimeZone({ goal, timeZone: input.timeZone });
-  const today = getDateInTimeZone({ date: await getRequestInstant(), timeZone });
+  const now = await getRequestInstant();
+  const timeZone = await getStudyTimeZone({ goal, now, timeZone: input.timeZone });
+  const today = getDateInTimeZone({ date: now, timeZone });
 
   const weekStart = input.weekStart
     ? getStartOfWeek(parseLocalDate(input.weekStart))

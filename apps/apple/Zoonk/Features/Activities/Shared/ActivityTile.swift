@@ -33,6 +33,8 @@ enum ActivityTileMark: Hashable, Sendable {
 struct ActivityTileStyle: ButtonStyle {
   let mark: ActivityTileMark
   var isCompact = false
+  /// A tile in main's select grid, whose pick takes a line as its mark.
+  var isGridChoice = false
 
   func makeBody(configuration: Configuration) -> some View {
     content(configuration)
@@ -42,6 +44,7 @@ struct ActivityTileStyle: ButtonStyle {
       .padding(.vertical, isCompact ? 6 : 10)
       .frame(minHeight: 44)
       .answerSurface(tone, isPressed: configuration.isPressed)
+      .gridChoicePick(isGridChoice && mark == .selected)
       .opacity(mark == .dimmed ? 0.6 : 1)
   }
 
@@ -87,6 +90,19 @@ struct ActivityTileStyle: ButtonStyle {
     case .wrong: .wrong
     case .missed: .missed
     case .plain, .dimmed: .idle
+    }
+  }
+}
+
+extension View {
+  /// Main's select grid: a tile there has no mark of its own, so its pick also takes a line in the
+  /// text color on its fill.
+  func gridChoicePick(_ isPicked: Bool) -> some View {
+    overlay {
+      if isPicked {
+        RoundedRectangle(cornerRadius: Radius.option, style: .continuous)
+          .strokeBorder(Color(.foreground), lineWidth: 1)
+      }
     }
   }
 }
