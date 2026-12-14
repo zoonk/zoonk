@@ -491,7 +491,6 @@ struct PlusStatusView: View {
           if let planDate {
             PlanDateReadout(date: planDate)
           }
-
         }
         .padding(.vertical, 8)
         .layoutBlock(.readout)
@@ -803,13 +802,26 @@ private struct PlanDateReadout: View {
 private struct SourceRow<Trailing: View>: View {
   let title: Text
   let systemImage: String
+  var status: PlanStatus.State?
   @ViewBuilder let trailing: Trailing
 
   var body: some View {
-    ListRow(title, valuePart: .declared) {
+    RowLayout(valuePart: .declared) {
       RowSymbol(systemImage)
-    } trailing: {
+        .foregroundStyle(.mutedForeground)
+    } words: {
+      title
+        .typeStyle(.rowTitle)
+        .foregroundStyle(Color(.foreground))
+        .layoutPart(.label, text: title)
+      if let status {
+        PlanStatus(state: status)
+          .layoutPart(.note)
+      }
+    } value: {
       trailing
+        .typeStyle(.data)
+        .foregroundStyle(.mutedForeground)
         .layoutPart(.end, words: false)
     }
   }
@@ -826,30 +838,25 @@ private struct WebsiteRow: View {
         "Through the website", tableName: "Subscriptions",
         comment:
           "On the subscription page, labels Plus bought on the Zoonk website, where it's managed."),
-      systemImage: "creditcard"
+      systemImage: "creditcard", status: besideStore && web.state == .unpaid ? .unpaid : nil
     ) {
-      VStack(alignment: .trailing, spacing: 6) {
-        if besideStore && web.state == .unpaid {
-          PlanStatus(state: .unpaid)
+      Link(destination: AccountLinks.subscription) {
+        if web.state == .unpaid {
+          Text(
+            "Update payment", tableName: "Subscriptions",
+            comment:
+              "At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it."
+          )
+        } else {
+          Text(
+            "Manage", tableName: "Subscriptions",
+            comment:
+              "At the end of the “Through the website” row: opens the website, where Plus bought there is changed."
+          )
         }
-        Link(destination: AccountLinks.subscription) {
-          if web.state == .unpaid {
-            Text(
-              "Update payment", tableName: "Subscriptions",
-              comment:
-                "At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it."
-            )
-          } else {
-            Text(
-              "Manage", tableName: "Subscriptions",
-              comment:
-                "At the end of the “Through the website” row: opens the website, where Plus bought there is changed."
-            )
-          }
-        }
-        .buttonStyle(.outline)
-        .controlSize(.small)
       }
+      .buttonStyle(.outline)
+      .controlSize(.small)
     }
   }
 }

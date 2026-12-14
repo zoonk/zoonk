@@ -1216,12 +1216,6 @@ msgid "Plus"
 msgstr "Plus"
 
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
-#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-msgctxt "HkeWp4"
-msgid "Your last renewal payment failed."
-msgstr "No pudimos procesar tu último pago de renovación."
-
-#: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 msgctxt "oESc06"
 msgid "What's included"
 msgstr "Qué incluye"
@@ -1357,6 +1351,11 @@ msgstr "Confirmando tu pago…"
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Volver a comprobar"
+
+#: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
+msgctxt "HkeWp4"
+msgid "Your last renewal payment failed."
+msgstr "No pudimos procesar tu último pago de renovación."
 
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
