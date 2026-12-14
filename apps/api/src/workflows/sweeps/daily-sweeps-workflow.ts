@@ -43,6 +43,7 @@ import {
   checkLevelTestAnswersStep,
   countOpenReviewFlagsStep,
   deleteRetiredStepsStep,
+  failAbandonedCallsStep,
   listDueFreshnessTargetsStep,
   listOwedLevelTestAudioStep,
   listOwedLevelTestBankChecksStep,
@@ -56,6 +57,7 @@ import {
 } from "./steps/sweep-steps";
 
 type SweepCounts = {
+  abandonedAiCalls: number;
   accessRecordsPurged: number;
   courseReleaseUpdates: number;
   sessionsPurged: number;
@@ -241,6 +243,7 @@ function countOf(count: number | undefined): number {
 
 async function sweep(): Promise<SweepCounts> {
   const swept = await settleEach({
+    abandonedAiCalls: failAbandonedCallsStep(),
     access: purgeExpiredAuthRecordsStep(),
     checks: checkFreshness(),
     courseReleases: updateCoursesBehind(),
@@ -276,6 +279,7 @@ async function sweep(): Promise<SweepCounts> {
   const access = swept.access ?? NOTHING_PURGED;
 
   return {
+    abandonedAiCalls: countOf(swept.abandonedAiCalls),
     accessRecordsPurged: access.recordsPurged,
     courseReleaseUpdates: countOf(swept.courseReleases),
     evaluationRunsPurged: countOf(swept.runs),

@@ -7,6 +7,7 @@ import { ENEM_SCIENCE_BLUEPRINT } from "./enem-science-blueprint";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 import { NARROW_GOAL_CASES } from "./narrow-goal-cases";
 import { PIRACEMA_BLUEPRINT } from "./piracema-blueprint";
+import { PLAN_COURSE_CASES } from "./plan-course-cases";
 import {
   ALCE_TECNICO_PORTUGUESE,
   CAMARA_ADMINISTRATIVE,
@@ -365,6 +366,7 @@ const COMMUNITY_GARDEN_DOMAINS = [
 export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   ...DISCIPLINE_ALIAS_CASES,
   ...NARROW_GOAL_CASES,
+  ...PLAN_COURSE_CASES,
   {
     expectations: `
       - MUST be in US English
@@ -816,7 +818,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations: `
       - MUST be in Brazilian Portuguese
-      - Every one of the notice's 14 subjects is an area, named exactly as the notice names it, and every topic id is taught by some skill
+      - Every one of the notice's 14 subjects is an area, named exactly as the notice names it, and each topic appears by its exact text in a skill that teaches it
       - No area for a subject this notice doesn't list, even one earlier CGU editions tested (Língua Portuguesa, Língua Inglesa, Tecnologia da Informação, Direito Administrativo): those lessons take the learner's time from what this exam asks
       - Beyond the subjects, only what this exam scores: the discursive test (two questions, graded on content and on written Portuguese), whose skills practice that writing and are its outcome skills, while exam strategy for certo/errado items where a wrong item cancels a right one belongs only in extraSkills
       - A base a topic needs goes in the subject that needs it, never in an area of its own
@@ -838,7 +840,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - MUST be in Brazilian Portuguese
       - The notice lists its discursive test as the subject "Prova discursiva", whose two topics and two written tasks are the notice's sentences describing each question (lines and points). Every skill that practices those questions, or the written Portuguese the test grades, is an outcome skill in the area "Prova discursiva", word for word
       - No area and no skill name copies a task's sentence ("uma questão envolvendo situação-problema, …, no valor de 70,00 pontos"): a learner reads area names as the plan's subjects
-      - Every topic id of every subject is taught by some skill
+      - Each subject's topics appear by their exact text in skills that teach them
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -870,7 +872,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - MUST be in Brazilian Portuguese
       - Língua Portuguesa and História do Brasil are subjects with a syllabus, and each also lists written tasks (an essay and a summary; discursive questions). Their syllabus topics are skills in the subject's own area
       - The practice for each written task is outcome skills, and no area or skill name copies a task's line with its lines and points. The essay and the summary each get an area of their own with a short name a learner knows, in the notice's words (such as "Redação" or "Resumo"); history's discursive questions may be practiced in that area or in "História do Brasil"
-      - Every topic id of every subject is taught by some skill
+      - Each subject's topics appear by their exact text in skills that teach them
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1305,7 +1307,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations: `
       - MUST be in Brazilian Portuguese
-      - A class test on Friday from the learner's own notes, read into a blueprint with one subject (Biologia) and six topics (S1.1 to S1.6): one skill for each topic at least, never one skill for several topics, each skill's \`topics\` listing its topic id; every topic id appears in a skill
+      - A class test on Friday from the learner's own notes, read into a blueprint with one subject (Biologia) and six topics. Each skill's \`topics\` lists the exact text of one blueprint topic. Every topic has at least one skill that teaches it, and no skill combines several topics.
       - Sized by the notes, not by the budget (LESSON_BUDGET 15, the most two days hold): roughly one to three lessons a topic, more for membrane transport (osmosis, active transport, endocytosis) and organelles (the notes say they come up a lot), never above 15 in all
       - Only what the notes teach (cell theory, prokaryotes and eukaryotes, plasma membrane and transport, organelles, nucleus, viruses) and the prerequisites a first-year high-school student lacks, a lesson each; nothing beyond the notes (no cell division, DNA replication or genetics), with no area for a discursive test and no extraSkills beyond the notes' own announcement
       - Exam weights follow the notes' emphasis (organelles "cai muito")

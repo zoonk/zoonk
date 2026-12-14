@@ -24,6 +24,7 @@ export async function checkFactSensitivity({
   }
 
   const verdict = await gateMemoryFact({
+    analytics: { contentScope: "personal", distinctId: fact.userId },
     candidate: { category: fact.category, evidence: statement, statement },
   });
 

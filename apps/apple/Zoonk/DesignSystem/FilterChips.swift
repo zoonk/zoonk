@@ -5,6 +5,9 @@ import SwiftUI
 /// group, and comes first.
 struct FilterChips<ID: Hashable, Label: View>: View {
   @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+
+  @State private var width: CGFloat = 0
+
   let groups: [ID]
   @Binding var selection: ID?
   let name: Text
@@ -15,12 +18,14 @@ struct FilterChips<ID: Hashable, Label: View>: View {
       // A chip the column's edge cuts fades out, as main's row does, so the row reads as one that
       // scrolls.
       HorizontalScroll {
-        LazyHStack(spacing: 8) {
+        HStack(spacing: 8) {
           ForEach(options, id: \.self) { option in
-            FilterChip(isSelected: selection == option) {
-              selection = option
-            } label: {
-              label(option)
+            FilterChipSize(width: width) {
+              FilterChip(isSelected: selection == option) {
+                selection = option
+              } label: {
+                label(option)
+              }
             }
             .id(option)
           }
@@ -30,7 +35,15 @@ struct FilterChips<ID: Hashable, Label: View>: View {
       .accessibilityElement(children: .contain)
       .accessibilityLabel(name)
       .layoutCellControl("chips")
-      .onChange(of: selection) { _, selection in
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.width
+      } action: {
+        width = $0
+      }
+      .onChange(of: width) {
+        proxy.scrollTo(selection, anchor: .center)
+      }
+      .onChange(of: selection) {
         if accessibilityReduceMotion {
           proxy.scrollTo(selection, anchor: .center)
         } else {
@@ -44,6 +57,26 @@ struct FilterChips<ID: Hashable, Label: View>: View {
 
   private var options: [ID?] {
     [nil] + groups.map(Optional.some)
+  }
+}
+
+/// Measure the full height at the width between fades, even in an unbounded scroll view.
+private struct FilterChipSize: Layout {
+  let width: CGFloat
+
+  private var proposal: ProposedViewSize {
+    ProposedViewSize(
+      width: width > 0 ? width - 2 * horizontalScrollFade(for: width) : nil, height: nil)
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    subviews[0].sizeThatFits(self.proposal)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews[0].place(at: bounds.origin, proposal: self.proposal)
   }
 }
 

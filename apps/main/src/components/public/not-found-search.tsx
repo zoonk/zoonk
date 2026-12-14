@@ -4,6 +4,7 @@ import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { usePathname } from "@/i18n/navigation";
 import { getNotFoundSearchWord } from "@/lib/not-found-search-word";
 import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { searchInCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SearchIcon } from "lucide-react";
@@ -40,6 +41,10 @@ export function NotFoundBuddy() {
   );
 }
 
+function browserSearchWord() {
+  return getNotFoundSearchWord(globalThis.location.pathname);
+}
+
 function SearchField({ word }: { word: string }) {
   const t = useExtracted();
 
@@ -48,7 +53,7 @@ function SearchField({ word }: { word: string }) {
       aria-haspopup="dialog"
       aria-label={word ? t("Search for {words}", { words: word }) : undefined}
       className="border-input hover:bg-muted/60 focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 text-start transition-colors outline-none focus-visible:ring-[3px]"
-      onClick={() => searchInCommandPalette(word)}
+      onClick={() => searchInCommandPalette(word || browserSearchWord())}
       type="button"
     >
       <SearchIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
@@ -57,6 +62,12 @@ function SearchField({ word }: { word: string }) {
       </span>
     </button>
   );
+}
+
+/** The catalog can be rewritten to a shared 404 URL. Only the browser knows what was typed. */
+export function CatalogNotFoundSearch() {
+  const word = useBrowserValue(browserSearchWord, () => "");
+  return <SearchField word={word} />;
 }
 
 function PathSearchField() {

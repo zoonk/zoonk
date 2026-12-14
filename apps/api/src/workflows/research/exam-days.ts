@@ -2,6 +2,7 @@ import { type ExamDaysChange } from "@zoonk/core/library/exams/record-exam-days"
 import { proposeNoticeChangeStep } from "../goals/steps/notice-steps";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
 import { forEachNoticeGoal } from "./notice-goals";
+import { publishWithExamWords } from "./publish-exam-words";
 import {
   claimExamDaysLookupStep,
   findExamDaysStep,
@@ -30,17 +31,25 @@ export async function lookUpExamDays({
     return null;
   }
 
-  const finding = await findExamDaysStep({ analytics, lookup, weekly });
+  const { finding, scan } = await findExamDaysStep({ analytics, lookup, weekly });
 
   // A document the store couldn't download after its retries can't vouch for the days.
   const sourceId = finding.source
-    ? await storeExamDaysSourceStep({ language: lookup.language, source: finding.source }).catch(
+    ? await storeExamDaysSourceStep({
+        language: lookup.language,
+        scan,
+        source: finding.source,
+      }).catch(
         // oxlint-disable-next-line zoonk/no-silent-catch -- A publisher that won't serve its document leaves the days unvouched until the weekly lookup reads them again.
         () => null,
       )
     : null;
 
-  const change = await recordExamDaysStep({ examBlueprintId, finding, sourceId });
+  const change = await publishWithExamWords(
+    (deferred) => recordExamDaysStep({ deferred, examBlueprintId, finding, sourceId }),
+    analytics,
+    "later",
+  );
 
   if (change) {
     await forEachNoticeGoal({

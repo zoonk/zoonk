@@ -56,7 +56,7 @@ private typealias DialogueLine = PlayableLibraryStepActivityContentDialogueSimul
 
 val dialogueSimulatorRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_badge_reply, R.drawable.ic_forum) },
+        badge = { null },
         canvas = { DialogueSimulatorActivity(it) },
         keyPick = { content, index ->
             (content as DialogueContent)
@@ -160,7 +160,7 @@ private fun ChatLine(
         )
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
         val secondary = MaterialTheme.zoonk.vizSecondary
-        Box(Modifier.size(36.dp).clip(CircleShape).background(secondary.copy(alpha = SOFT)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.zoonk.vizSecondarySoft), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.ic_person), contentDescription = null, modifier = Modifier.size(16.dp), tint = secondary)
         }
         Box(
@@ -226,7 +226,6 @@ private fun DialogueSimulatorExplain(checked: ActivityChecked) {
     }
 }
 
-private const val SOFT = 0.16f
 private const val BUBBLE_SHARE = 0.8f
 
 /** Words in the language being learned, marked so TalkBack voices them in it. */

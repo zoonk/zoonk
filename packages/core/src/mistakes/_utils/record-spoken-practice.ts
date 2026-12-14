@@ -48,6 +48,8 @@ export const spokenPracticeAnswerSchema = z.object({
       blockId: z.string().optional(),
       goalId: z.string().optional(),
       mockId: z.string().optional(),
+      roundId: z.string().optional(),
+      skillId: z.string().optional(),
     })
     .nullable(),
   score: z.number(),
@@ -96,6 +98,7 @@ export async function recordSpokenPracticeAnswer({
     }),
     targetLanguage
       ? findPronunciationReviewWords({
+          lessonId: lesson.lessonId,
           missedIn: targetText,
           targetLanguage,
           words: answer.wordsToPractice,
@@ -133,7 +136,7 @@ export async function recordSpokenPracticeAnswer({
       timeZone: answer.timeZone,
       userId,
     },
-    claim: heldTakeId
+    claimHeld: heldTakeId
       ? async (transaction) =>
           (await claimHeldTake(transaction, heldTakeId, { keepForSettlement, userId }))
             ? null
@@ -141,7 +144,9 @@ export async function recordSpokenPracticeAnswer({
       : undefined,
     mistakeId: mistake.id,
     platform,
-    run: answer.practiceBlockId ? { blockId: answer.practiceBlockId } : undefined,
+    run: heldTakeId
+      ? { answerIds: [], blockId: answer.practiceBlockId ?? undefined }
+      : (answer.run ?? undefined),
     withAnswer: async (transaction, attempt) => {
       if (attempt.evidence !== "replay") {
         return;

@@ -207,8 +207,11 @@ struct PlanSuggestionSection: View {
   ) -> some View {
     // An exam choice keeps its question, as main's does.
     if case .choice(let choice) = answer.item {
-      SuggestionHeader(Text.examChoiceQuestion(group: choice.group, take: choice.take))
-        .accessibilityFocused($focus, equals: .item)
+      SuggestionHeader(
+        Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable)
+      )
+      .accessibilityFocused($focus, equals: .item)
     } else {
       SuggestionHeader(
         Text("Plan updated", tableName: "Plan", comment: "Title once a plan suggestion is applied")
@@ -390,49 +393,34 @@ struct PlanSuggestionSection: View {
   @ViewBuilder
   private func slot(_ item: PlanSlotItem) -> some View {
     switch item {
-    case .choice(let choice) where choice.take > 1:
-      PlanSlotCard(
-        title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
-        description: Text.examChoiceDescription(take: choice.take)
-      ) {
-        DividedRows {
-          ExamOptionChecks(
-            options: choice.options, take: choice.take,
-            picked: Binding(
-              get: { draft(choice) },
-              set: { names in
-                store.setSuggestionState(store.suggestionKey(goalId: context.goal.id)) {
-                  $0.choiceDrafts[choice.group] = names
-                }
-              }))
-        }
-      } actions: {
-        Button {
-          choose(draft(choice), in: choice, item: item)
-        } label: {
-          Text(
-            "Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
-        }
-        .mainActionUnlessBarHoldsOne()
-        .disabled(draft(choice).isEmpty)
-      }
     case .choice(let choice):
       PlanSlotCard(
-        title: Text.examChoiceQuestion(group: choice.group, take: choice.take),
-        description: Text.examChoiceDescription(take: choice.take)
+        title: Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable),
+        description: nil
       ) {
-        // Equal picks: one under the other in their order, none drawn as the main answer.
-        VStack(spacing: 8) {
-          ForEach(choice.options, id: \.self) { option in
-            Button(option.shortName ?? option.name) {
-              choose([option.name], in: choice, item: item)
-            }
-            .buttonStyle(.outline)
-            .buttonSizing(.flexible)
-          }
-        }
+        ExamChoiceAnswers(
+          group: choice.group, options: choice.options, take: choice.take,
+          unavailable: choice.unavailable,
+          draft: Binding(
+            get: { draft(choice) },
+            set: { names in
+              store.setSuggestionState(store.suggestionKey(goalId: context.goal.id)) {
+                $0.choiceDrafts[choice.group] = names
+              }
+            })
+        ) { choose($0, in: choice, item: item) }
       } actions: {
-        EmptyView()
+        if choice.take > 1 {
+          Button {
+            choose(draft(choice), in: choice, item: item)
+          } label: {
+            Text(
+              "Save", tableName: "Plan", comment: "Saves the options picked for an exam's choice")
+          }
+          .mainActionUnlessBarHoldsOne()
+          .disabled(draft(choice).isEmpty)
+        }
       }
     case .courseComplete:
       PlanSlotCard(title: completeTitle, description: nil) {
@@ -469,7 +457,11 @@ struct PlanSuggestionSection: View {
   private func summary(_ item: PlanSlotItem) -> (text: Text, mark: SuggestionMark.Kind) {
     switch item {
     case .choice(let choice):
-      (Text.examChoiceQuestion(group: choice.group, take: choice.take), .symbol("signpost.right"))
+      (
+        Text.examChoiceQuestion(
+          group: choice.group, take: choice.take, unavailable: choice.unavailable),
+        .symbol("signpost.right")
+      )
     case .courseComplete:
       (completeTitle, claimMark(item))
     case .finished:

@@ -6,13 +6,13 @@ Where each part of Zoonk lives and which way imports flow. A workspace's own `AG
 
 Each package's code imports only the ones listed before it; the one exception is `db`'s seed, which builds warm-up cards with `ai`. So a package's callers sit after it: changing its contract reaches the packages below it and the apps. `import/no-cycle` fails a loop, and a package can import only what its `package.json` lists.
 
-- `utils`: small pure helpers shared by everything (locales, dates, JSON, logging). Imports no other workspace.
+- `utils`: shared data and general helpers, including browser utilities (request lifetimes, cookies, downloads). Imports no other workspace.
 - `db`: the Prisma schema, migrations, generated client and seed ([db](../../packages/db/AGENTS.md)). Its client belongs to `core`, `auth`, `admin`, `evals` and tests; other apps import only its types and enums.
 - `ai`: every model call: tasks, prompts, model choice, gateway and pricing ([ai](../../packages/ai/AGENTS.md)). It knows nothing about learners or the database.
 - `mailer`: sends email, and catches it in a local inbox in development.
 - `i18n`: the translation catalogs and the scripts that build them.
 - `testing` and `e2e`: test helpers (database fixtures, the test clock, statement counting) and Playwright's shared setup. Tests import them, and so do the player's previews, which reuse the fixtures.
-- `ui`: the design system's components, patterns, hooks and styles ([README](../../packages/ui/README.md)). Knows nothing about learning.
+- `ui`: the design system's components, patterns, hooks, styles and interaction helpers ([boundary](../../AGENTS.md#architecture-shared-by-all-workspaces), [README](../../packages/ui/README.md)).
 - `auth`: Better Auth's setup, sessions, accounts and subscriptions.
 - `core`: every business rule, permission check, read, write, admission and follow-up ([core](../../packages/core/AGENTS.md)). Apps call it; it never imports an app.
 - `learn`: the learner's screens (Today, Plan, Progress, exams, onboarding and the rest) as components that render core's view models; an app injects routes, auth and data ([README](../../packages/learn/README.md)).

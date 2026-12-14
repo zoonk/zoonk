@@ -5,9 +5,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -73,35 +76,40 @@ fun StageGainMeter(
         if (arrives) fill.animateTo(1f, tween(ZoonkMotion.FILL_MILLIS, delayMillis = ZoonkMotion.BEAT_MILLIS, easing = ZoonkMotion.EaseOut))
     }
 
-    Row(
-        modifier.fillMaxWidth().height(STAGE_GAIN_HEIGHT).clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (had > 0f) Box(Modifier.weight(had).height(STAGE_BAR_HEIGHT).background(success, CircleShape))
-        if (gain > 0f) {
-            Box(
-                Modifier
-                    .weight(gain)
-                    .height(STAGE_GAIN_HEIGHT)
-                    .graphicsLayer {
-                        scaleX = fill.value
-                        transformOrigin = TransformOrigin(start, 0.5f)
-                    }.drawBehind {
-                        val halo = 4.dp.toPx()
-                        drawRoundRect(
-                            success.copy(alpha = HALO_ALPHA),
-                            topLeft = Offset(-halo, -halo),
-                            size = Size(size.width + halo * 2, size.height + halo * 2),
-                            cornerRadius = CornerRadius(size.height / 2 + halo),
-                        )
-                    }.background(success, CircleShape),
-            )
+    BoxWithConstraints(modifier.fillMaxWidth().height(STAGE_GAIN_HEIGHT).clearAndSetSemantics {}) {
+        val gaps = listOf(had, gain, rest).count { it > 0f } - 1
+        val gainWidth = ((maxWidth - STAGE_GAP * gaps) * gain).coerceAtLeast(6.dp)
+        Row(
+            Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(STAGE_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (had > 0f) Box(Modifier.weight(had).height(STAGE_BAR_HEIGHT).background(success, CircleShape))
+            if (gain > 0f) {
+                Box(
+                    Modifier
+                        .width(gainWidth)
+                        .height(STAGE_GAIN_HEIGHT)
+                        .graphicsLayer {
+                            scaleX = fill.value
+                            transformOrigin = TransformOrigin(start, 0.5f)
+                        }.drawBehind {
+                            val halo = 4.dp.toPx()
+                            drawRoundRect(
+                                success.copy(alpha = HALO_ALPHA),
+                                topLeft = Offset(-halo, -halo),
+                                size = Size(size.width + halo * 2, size.height + halo * 2),
+                                cornerRadius = CornerRadius(size.height / 2 + halo),
+                            )
+                        }.background(success, CircleShape),
+                )
+            }
+            if (rest > 0f) Box(Modifier.weight(rest).height(STAGE_BAR_HEIGHT).background(track, CircleShape))
         }
-        if (rest > 0f) Box(Modifier.weight(rest).height(STAGE_BAR_HEIGHT).background(track, CircleShape))
     }
 }
 
+private val STAGE_GAP = 3.dp
 private const val GAIN_ALPHA = 0.45f
 private const val HALO_ALPHA = 0.2f
 private val STAGE_BAR_HEIGHT = 12.dp

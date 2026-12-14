@@ -3,7 +3,7 @@ import { type CefrLevel } from "@zoonk/utils/cefr";
 import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { scenarioSchema } from "./_utils/scenario-schema";
 import { type GenerateConversationScenarioSchema } from "./conversation-scenario";
@@ -57,7 +57,13 @@ export async function generateSpeakingMockScenario(params: GenerateSpeakingMockS
   const { analytics, model = defaultModel, reasoning, useFallback = true } = params;
   const systemPrompt = fillPromptLanguages({ ...params, template: SYSTEM_PROMPTS[params.exam] });
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("speaking-mock-scenario"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

@@ -39,7 +39,7 @@ struct Belt: View {
 
   private var outline: Color? {
     switch belt {
-    case .white: colorScheme == .dark ? nil : Color.primary.opacity(0.5)
+    case .white: colorScheme == .dark ? nil : Color(.foreground).opacity(0.5)
     case .black: colorScheme == .dark ? Color.white.opacity(0.5) : nil
     default: nil
     }
@@ -100,7 +100,7 @@ struct LevelBelt: View {
 
   private var edge: Color? {
     switch belt {
-    case .white: Color.primary.opacity(0.4)
+    case .white: Color(.foreground).opacity(0.4)
     case .black: colorScheme == .dark ? Color.white.opacity(0.35) : nil
     default: nil
     }

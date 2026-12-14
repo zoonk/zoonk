@@ -96,6 +96,7 @@ struct LevelTestFlow: View {
 
   var body: some View {
     content
+      .trackQuestionTime($shownAt)
       .task { await open() }
       .onDisappear {
         tasks.cancel()

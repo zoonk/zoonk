@@ -16,10 +16,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.zoonk
 
@@ -68,7 +69,11 @@ fun EnergyBattery(
             .then(if (label == null) Modifier.clearAndSetSemantics {} else Modifier.semantics { contentDescription = label }),
     ) {
         val fit = this.size.width / BOX_WIDTH
-        scale(fit, pivot = Offset.Zero) {
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        withTransform({
+            if (rtl) translate(this.size.width, 0f)
+            scale(if (rtl) -fit else fit, fit, pivot = Offset.Zero)
+        }) {
             val body = BOX_WIDTH - CAP_WIDTH - CAP_GAP
             drawRoundRect(
                 ink,

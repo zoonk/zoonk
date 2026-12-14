@@ -19,7 +19,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   }
 
   enum Mark: String, Decodable, Sendable {
-    case right, wrong, partial
+    case right, wrong, partial, skipped
   }
 
   struct Done: Decodable, Hashable, Sendable {

@@ -183,8 +183,20 @@ private fun RhythmPractice(
     RhythmStatus(fields, round = run.position?.round?.takeIf { run.phase == RhythmRun.Phase.Tapping })
     RhythmGrid(fields, run.position, results?.hits)
 
-    // The count sits under the grid in room held from the start, so it lands without moving anything.
-    Box(Modifier.heightIn(min = FEEDBACK_ROOM)) { results?.let { RhythmFeedback(it) } }
+    Box {
+        val sample =
+            remember(fields) {
+                val count = fields.tapTimes.size
+                RhythmResults(
+                    count,
+                    List(count) { index ->
+                        if (index == count - 1) HitResult(fields.beatMs.toInt(), TapStatus.Late) else HitResult(0, TapStatus.OnTime)
+                    },
+                )
+            }
+        Box(Modifier.reservesRoom()) { RhythmFeedback(sample) }
+        results?.let { RhythmFeedback(it) }
+    }
 
     // Checked, the pad and what's under it keep their room, so the count above them holds still.
     val isBusy = run.isRunning || run.phase == RhythmRun.Phase.Listening
@@ -543,6 +555,3 @@ private val STEP_GAP = 2.dp
 private val BEAT_GAP = 6.dp
 private val RESULT_DOT = 8.dp
 private val LEGEND_DOT = 10.dp
-
-/** Main's `min-h-10`: two lines of the count, held before a try. */
-private val FEEDBACK_ROOM = 40.dp

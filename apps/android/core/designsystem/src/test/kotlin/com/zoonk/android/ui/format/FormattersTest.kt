@@ -1,6 +1,7 @@
 package com.zoonk.android.ui.format
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.ui.components.unitBeforeNumber
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +21,18 @@ class FormattersTest {
     private val fr = Locale.FRENCH
     private val de = Locale.GERMAN
     private val ja = Locale.JAPANESE
+
+    @Test
+    fun aDirectionMarkDoesNotPutTheCurrencyBeforeTheNumber() {
+        assertEquals(false, unitBeforeNumber("EUR", Locale.forLanguageTag("ar-EG")))
+        assertEquals(false, unitBeforeNumber("€", fr))
+        assertEquals(true, unitBeforeNumber("€", en))
+    }
+
+    @Test
+    fun aMonthOnItsOwnUsesItsName() {
+        assertEquals("lapkr.", formatMonthName(LocalDate.of(2026, 11, 1), Locale.forLanguageTag("lt")))
+    }
 
     @Test
     fun aLanguageIsNamedWithItsVariety() {

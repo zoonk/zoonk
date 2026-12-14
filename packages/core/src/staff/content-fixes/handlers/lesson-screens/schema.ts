@@ -34,6 +34,8 @@ const vocabularyIdentity = {
 };
 
 const word = z.object({
+  pronunciation: z.string().nullable().default(null),
+  pronunciationTip: z.string().nullable().default(null),
   ...vocabularyIdentity,
   distractors: z.array(z.string()),
   note: z.string().nullable(),
@@ -104,7 +106,16 @@ export const setScreensSchema = z.strictObject({
     .array(
       z.union([
         wordFields.partial().extend({ id: idSchema }).strict(),
-        wordFields.extend({ key: text, romanization: romanizationSchema, word: text }).strict(),
+        wordFields
+          .extend({
+            key: text,
+            pronunciation: text.optional(),
+            pronunciationTip: text.nullable().optional(),
+            readingIpa: text.optional(),
+            romanization: romanizationSchema,
+            word: text,
+          })
+          .strict(),
       ]),
     )
     .optional(),
@@ -173,6 +184,8 @@ const mediaLink = z.discriminatedUnion("target", [
     id: idSchema,
     key: text,
     language: text,
+    readingKey: text.optional(),
+    readingLanguage: text.optional(),
     target: z.enum(["word", "sentence"]),
   }),
 ]);

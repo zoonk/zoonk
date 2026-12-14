@@ -3,6 +3,7 @@ package com.zoonk.android.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -20,9 +21,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import kotlin.math.roundToInt
 
 /** [Open] is a thing the learner ticks off themselves, not ticked yet, as main's checklist draws it. */
 enum class MarkStatus { Done, Next, Skipped, SkippedBlock, Todo, Open }
@@ -128,6 +132,9 @@ fun DoneMark(modifier: Modifier = Modifier) {
     )
 }
 
+@Composable
+fun textIconSize(size: Dp): Dp = with(LocalDensity.current) { size.value.sp.toDp() }
+
 /** One line of body text, so marks grow with the font and rows' words start in one place. */
 @Composable
 fun markSize(): Dp =
@@ -185,3 +192,24 @@ private const val TODO_ALPHA = 0.2f
 /** Main's checklist ring: 10 of a 24 line, at 30% of the ink. */
 private const val OPEN_SHARE = 10 / 24f
 private const val OPEN_ALPHA = 0.3f
+
+/** Align the words beside this mark with alignByBaseline(), even when they wrap. */
+@Composable
+fun RowScope.FirstLineIcon(
+    @DrawableRes icon: Int,
+    style: TextStyle,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    val halfCaps = with(LocalDensity.current) { style.fontSize.toPx() } * GEIST_CAP_HEIGHT_EM / 2
+    Icon(
+        painterResource(icon),
+        contentDescription = contentDescription,
+        modifier = modifier.alignBy { (it.measuredHeight / 2f + halfCaps).roundToInt() }.centerGlyphInk(icon).size(size),
+        tint = tint,
+    )
+}
+
+private const val GEIST_CAP_HEIGHT_EM = 0.71f

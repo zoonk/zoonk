@@ -1,4 +1,5 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
+import { getBaseTestCaseId } from "@/lib/test-case-runs";
 import { type Task } from "@/lib/types";
 import {
   type ExamSpeakingCardOutput,
@@ -14,7 +15,8 @@ export const examSpeakingCardTask: Task<GenerateExamSpeakingCardParams, ExamSpea
   criteria: EXAM_SPEAKING_CARD_CRITERIA,
   description:
     "Write one task card of a DELE, DELF, Goethe or Cambridge speaking paper like the exam's sheet: instructions, prompts, the material (photo scenes, a text or a table), and the script of the examiner or partner the voice model plays",
-  generate: generateExamSpeakingCard,
+  generate: ({ runId, ...params }) =>
+    generateExamSpeakingCard({ ...params, seed: getBaseTestCaseId(runId) }),
   id: "exam-speaking-card",
   name: "Exam speaking card",
   priorities: {
