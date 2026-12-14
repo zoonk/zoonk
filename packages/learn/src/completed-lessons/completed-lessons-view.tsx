@@ -4,10 +4,9 @@ import {
   type CompletedLesson,
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
-import { COMPLETED_LESSON_PAGE_SIZE } from "@zoonk/core/completed-lessons/page-size";
 import { Button } from "@zoonk/ui/components/button";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { DetailContent } from "../_components/detail-page";
 import { ListGroup } from "../_components/list-group";
 import {
@@ -43,7 +42,6 @@ export function useGroupsTitle(kind: CompletedLessonFilter["kind"]): string {
   return kind === "modules" ? t("Modules") : t("Phases");
 }
 
-/** Every tab and group is on the page already, so switching loads nothing and moves nothing. */
 export function showView(href: string) {
   globalThis.history.pushState(null, "", href);
 }
@@ -136,7 +134,7 @@ export function GroupTabs({
         ) : (
           <span className="flex min-w-0 items-center gap-2">
             <GroupDot tone={tones.get(tab.key)} />
-            <span className="truncate">{tab.name}</span>
+            <span className={row ? "truncate" : undefined}>{tab.name}</span>
           </span>
         )}
       </PageTab>
@@ -144,53 +142,17 @@ export function GroupTabs({
   });
 }
 
-/** A new group starts from its newest lessons again. */
-function LessonMonths({
-  hrefs,
-  lessons,
-  saves,
-  tones,
-}: {
-  hrefs: CompletedLessonsHrefs;
+export type CompletedList = {
   lessons: readonly CompletedLesson[];
-  saves: LessonSaves;
-  tones: GroupTones;
-}) {
-  const t = useExtracted();
-  const [shown, setShown] = useState(COMPLETED_LESSON_PAGE_SIZE);
-
-  return (
-    <>
-      {groupByMonth(lessons.slice(0, shown)).map(([month, monthLessons]) => (
-        <MonthSection
-          hrefs={hrefs}
-          key={month}
-          lessons={monthLessons}
-          month={month}
-          saves={saves}
-          tones={tones}
-        />
-      ))}
-
-      {lessons.length > shown && (
-        <Button
-          className="self-start"
-          onClick={() => setShown(shown + COMPLETED_LESSON_PAGE_SIZE)}
-          variant="outline"
-        >
-          {t("Show more")}
-        </Button>
-      )}
-    </>
-  );
-}
+  more: { busy: boolean; failed: boolean; show: () => void } | null;
+};
 
 export function CompletedLessonsView({
   filter,
   group,
   groupsTitle,
   hrefs,
-  lessons,
+  list,
   saves,
   tones,
 }: {
@@ -198,12 +160,12 @@ export function CompletedLessonsView({
   group: string | null;
   groupsTitle: string;
   hrefs: CompletedLessonsHrefs;
-  lessons: readonly CompletedLesson[];
+  list: CompletedList;
   saves: LessonSaves;
   tones: GroupTones;
 }) {
   const t = useExtracted();
-  const listed = group ? lessons.filter((lesson) => lesson.group === group) : lessons;
+  const { lessons, more } = list;
 
   return (
     <>
@@ -214,13 +176,38 @@ export function CompletedLessonsView({
       )}
 
       <DetailContent>
-        {lessons.length === 0 && (
+        {lessons.length === 0 && !more && (
           <p className="text-muted-foreground text-sm">
             {t("Lessons you finish show up here, so you can do them again anytime.")}
           </p>
         )}
 
-        <LessonMonths hrefs={hrefs} key={group} lessons={listed} saves={saves} tones={tones} />
+        {groupByMonth(lessons).map(([month, monthLessons]) => (
+          <MonthSection
+            hrefs={hrefs}
+            key={month}
+            lessons={monthLessons}
+            month={month}
+            saves={saves}
+            tones={tones}
+          />
+        ))}
+
+        {more &&
+          (lessons.length === 0 && more.busy ? (
+            <Spinner className="self-center" />
+          ) : (
+            <div className="flex flex-col items-start gap-2">
+              {more.failed && (
+                <p className="text-muted-foreground text-sm" role="alert">
+                  {t("Couldn't load the list.")}
+                </p>
+              )}
+              <Button busy={more.busy} onClick={more.show} variant="outline">
+                {more.failed ? t("Try again") : t("Show more")}
+              </Button>
+            </div>
+          ))}
       </DetailContent>
     </>
   );

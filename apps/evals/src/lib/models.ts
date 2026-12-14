@@ -4,7 +4,7 @@ import {
   isNativeEvaluationModel,
 } from "@zoonk/ai/evaluate/evaluation-models";
 import { type Reasoning } from "@zoonk/ai/provider-options";
-import { type RegisteredTask } from "./types";
+import { type OutputEntry, type RegisteredTask } from "./types";
 
 type ModelKind = "generation" | "evaluation" | "image" | "realtime" | "speech" | "transcription";
 
@@ -23,7 +23,7 @@ type ListedModel = { id: string; name: string; retired?: string };
 export const DEFAULT_REASONING: Reasoning = "provider-default";
 
 export function generationModelSettings(model: ModelConfig) {
-  return { model: model.gatewayModelId, reasoning: model.reasoning ?? DEFAULT_REASONING };
+  return { model: model.gatewayModelId, reasoning: model.reasoning };
 }
 
 const REASONING_OPTIONS = [
@@ -207,6 +207,16 @@ export function assertTakesNewRuns(model: ModelConfig) {
   }
 }
 
+export function onlyClassifies({
+  task,
+  model,
+}: {
+  task: RegisteredTask;
+  model: ModelConfig | null;
+}) {
+  return Boolean(task.evaluationLabel && model?.kind === "evaluation");
+}
+
 /** Whether the model produces what the task outputs (text, an image, speech, a live call). */
 export function supportsModel(task: RegisteredTask, model: ModelConfig): boolean {
   if (
@@ -222,16 +232,30 @@ export function supportsModel(task: RegisteredTask, model: ModelConfig): boolean
   return model.kind === "generation" || Boolean(task.evaluate);
 }
 
-export function getReasoningLabel(reasoning: Reasoning = DEFAULT_REASONING): string {
+export function getReasoningLabel(reasoning: Reasoning | "unknown" | "mixed"): string {
   return REASONING_OPTIONS.find((option) => option.value === reasoning)?.label ?? reasoning;
 }
 
-export function getModelDisplayName(model: ModelConfig): string {
-  if (model.reasoning) {
-    return `${model.name} (${getReasoningLabel(model.reasoning)})`;
+export function getModelDisplayName({
+  model,
+  outputs,
+}: {
+  model: ModelConfig;
+  outputs: OutputEntry[];
+}): string {
+  if (model.kind !== "generation") {
+    return model.name;
   }
 
-  return model.name;
+  const labels = new Set(
+    outputs.map(({ generation }) => {
+      const level = getReasoningLabel(generation?.reasoning ?? model.reasoning ?? "unknown");
+      return generation?.inherited ? `${level} inherited` : level;
+    }),
+  );
+
+  const requested = model.reasoning ? getReasoningLabel(model.reasoning) : "Task default";
+  return `${model.name} (${labels.size > 0 ? [...labels].toSorted().join(", ") : requested})`;
 }
 
 export function parseReasoning(value: string | null): Reasoning | null {
@@ -249,7 +273,7 @@ function parseReasoningVariantId(
 
   const reasoning = parseReasoning(modelId.slice(separatorIndex + 1));
 
-  if (!reasoning || reasoning === DEFAULT_REASONING) {
+  if (!reasoning) {
     return null;
   }
 

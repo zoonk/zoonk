@@ -101,9 +101,9 @@ struct BuddyPickerSections: View {
         isFocused: isNameFocused
       ) {
         FittedTextInput(text: $name, limit: buddyNameMaxLength) { text, selection in
-          TextField(
+          LabeledTextField(
             text: text, selection: selection,
-            prompt: Text(buddyName(kind: kind, name: nil)).fieldPrompt()
+            prompt: Text(buddyName(kind: kind, name: nil))
           ) {
             Text(
               "Name", tableName: "Buddy", comment: "[profile-or-buddy-name] The buddy's custom name"

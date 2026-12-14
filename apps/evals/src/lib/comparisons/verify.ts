@@ -1,4 +1,5 @@
 import path from "node:path";
+import { containsExcerpt, matchingControls } from "./controls";
 import { decisiveClaims } from "./decision";
 import { verifiedClaims } from "./evidence";
 import { hash } from "./identity";
@@ -47,6 +48,16 @@ function verificationControls(bank: Manifest["controls"]["pairs"][number], id: s
   };
 }
 
+function quotesMatch(reason: string, sources: unknown[]) {
+  const parts = reason.split(/«(?<excerpt>[^«»]+)»/u);
+
+  return parts.every((part, index) =>
+    index % 2 === 0
+      ? !/[«»"“”]/u.test(part)
+      : sources.some((source) => containsExcerpt(source, part)),
+  );
+}
+
 async function verifyBatch(
   comparison: Comparison,
   claims: Claim[],
@@ -79,11 +90,16 @@ async function verifyBatch(
     return null;
   }
 
-  const bank =
-    manifest.controls.pairs[Number.parseInt(id.slice(0, 6), 16) % manifest.controls.pairs.length];
+  const language = manifest.cases.find((item) => item.id === first.caseId)?.language;
+  const controls = language ? matchingControls({ controls: manifest.controls, language }) : [];
+  const bank = controls[Number.parseInt(id.slice(0, 6), 16) % controls.length];
 
   if (!bank) {
-    throw new Error("Missing control bank.");
+    process.stderr.write(
+      `Skipped verification for ${first.caseId}. Add a matching control (${language ?? "unknown language"}) and start a new comparison.\n`,
+    );
+
+    return null;
   }
 
   const { expected, pair: control } = verificationControls(bank, id);
@@ -150,7 +166,25 @@ async function verifyBatch(
           result.claimId === controlClaim.claimId && result.finding === controlClaim.finding,
       ),
     ) &&
-    stored.every((claim) => response.results.some((result) => result.claimId === claim.claimId));
+    batch.every((pair) =>
+      pair.claims.every(({ claimId: key, claim }) => {
+        const result = response.results.find((entry) => entry.claimId === key);
+
+        if (
+          result &&
+          manifest.protocols.checkQuotes &&
+          !quotesMatch(result.reason, [pair.A, pair.B, claim])
+        ) {
+          process.stderr.write(
+            `Unmatched quote in verification ${id} for ${first.caseId}. The batch does not count.\n`,
+          );
+
+          return false;
+        }
+
+        return Boolean(result);
+      }),
+    );
 
   return writeRecord(file, verificationAttemptSchema, {
     claims: stored,

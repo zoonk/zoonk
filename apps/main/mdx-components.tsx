@@ -8,7 +8,10 @@ async function LocalizedAnchor({ children, href, ...props }: ComponentProps<"a">
   const locale = await getAppLocale();
 
   return (
-    <a {...props} href={href?.startsWith("/") ? getPathname({ href, locale }) : href}>
+    <a
+      {...props}
+      href={href?.startsWith("/") ? getPathname({ forcePrefix: true, href, locale }) : href}
+    >
       {children}
     </a>
   );

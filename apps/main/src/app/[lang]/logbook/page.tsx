@@ -1,5 +1,4 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
@@ -36,11 +35,7 @@ async function LogbookContent() {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   return (

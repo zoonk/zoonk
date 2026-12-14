@@ -172,7 +172,7 @@ private struct OwnMindMapPage: View {
         Task { await map.refresh() }
       }
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     }
   }
 

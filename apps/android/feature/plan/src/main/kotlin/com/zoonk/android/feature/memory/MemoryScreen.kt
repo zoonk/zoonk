@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,11 +38,11 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.ButtonEdge
@@ -51,7 +50,6 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageTitleRow
@@ -60,9 +58,11 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.iconButtonEdge
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.api.models.Memory
@@ -83,43 +83,34 @@ fun MemoryScreen(
     val scope = rememberCoroutineScope()
     VisitOf(screen.visit)
 
-    PageScaffold(onBack = {
-        navigator.back()
-    }, title = { Text(stringResource(R.string.settings_memory)) }, columnWidth = COLUMN_WIDTH) { padding ->
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
+    ResourceScaffold(
+        state = memory,
+        onBack = { navigator.back() },
+        onRetry = { scope.launch { app.memory.memory.refresh() } },
+        onGoHome = { navigator.showRoot(AppTab.Today) },
+    ) { value ->
+        PageScaffold(onBack = {
+            navigator.back()
+        }, title = { Text(stringResource(R.string.settings_memory)) }, columnWidth = COLUMN_WIDTH) { padding ->
+            Box(
                 modifier =
                     Modifier
-                        .widthIn(max = COLUMN_WIDTH)
-                        .fillMaxWidth()
-                        .padding(horizontal = pageListMargin())
-                        .padding(top = pagePadding().calculateTopPadding(), bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(28.dp),
+                        .fillMaxSize()
+                        .padding(padding)
+                        .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                PageTitleRow(stringResource(R.string.settings_memory), Modifier.padding(horizontal = LIST_ITEM_INSET))
-
-                when (val state = memory) {
-                    is LoadState.Loaded -> {
-                        Loaded(state.value, screen, navigator)
-                    }
-
-                    is LoadState.Failed -> {
-                        LoadFailedMessage(
-                            onRetry = { scope.launch { app.memory.memory.refresh() } },
-                            Modifier.padding(horizontal = LIST_ITEM_INSET),
-                        )
-                    }
-
-                    LoadState.Idle, LoadState.Loading, LoadState.Empty -> {
-                        CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-                    }
+                Column(
+                    modifier =
+                        Modifier
+                            .widthIn(max = COLUMN_WIDTH)
+                            .fillMaxWidth()
+                            .padding(horizontal = pageListMargin())
+                            .padding(top = pagePadding().calculateTopPadding(), bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(28.dp),
+                ) {
+                    PageTitleRow(stringResource(R.string.settings_memory), Modifier.padding(horizontal = LIST_ITEM_INSET))
+                    Loaded(value, screen, navigator)
                 }
             }
         }
@@ -141,7 +132,7 @@ private fun Loaded(
 
     ListRow(
         headline = { Text(stringResource(R.string.memory_use)) },
-        supporting = { Text(stringResource(R.string.memory_use_description)) },
+        supporting = listRowDescription(stringResource(R.string.memory_use_description)),
         trailing = { Switch(checked = memory.enabled, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = memory.enabled, role = Role.Switch, onValueChange = screen::setEnabled),
     )

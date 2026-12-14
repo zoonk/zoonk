@@ -3,57 +3,26 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { trimPunctuation } from "@zoonk/utils/string";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { findPracticeWords } from "../../library/language/_utils/practice-words";
 import { isInStoredScript, toStoredRomanization } from "../../library/language/_utils/romanization";
-import { normalizeWordKey } from "../../player/contracts/build-word-bank-options";
 import { schedulePronunciationMiss } from "./pronunciation-rules";
 import { toSentencePieces } from "./sentence-pieces";
 
 type ReviewWord = { audioUrl: string | null; id: string; word: string };
 
-function findWords({
-  targetLanguage,
-  texts,
-}: {
-  targetLanguage: string;
-  texts: readonly string[];
-}) {
-  return prisma.word.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { audioUrl: true, id: true, word: true },
-    where: {
-      OR: texts.map((text) => ({ word: { equals: text, mode: "insensitive" as const } })),
-      targetLanguage,
-    },
-  });
-}
-
-function pickWord({
-  language,
-  rows,
-  text,
-}: {
-  language: string;
-  rows: readonly ReviewWord[];
-  text: string;
-}) {
-  const key = normalizeWordKey({ language, word: text });
-  const copies = rows.filter((row) => normalizeWordKey({ language, word: row.word }) === key);
-  return copies.find((row) => row.audioUrl) ?? copies[0] ?? null;
-}
-
 async function findOrCreateWords({
+  lessonId,
   targetLanguage,
   texts,
 }: {
+  lessonId?: string;
   targetLanguage: string;
   texts: readonly string[];
 }): Promise<{ orgSlug: string | null; words: ReviewWord[] }> {
-  const existing = await findWords({ targetLanguage, texts });
+  const existing = await findPracticeWords({ lessonId, targetLanguage, texts });
 
   const missing = texts.filter(
-    (text) =>
-      isInStoredScript({ language: targetLanguage, text }) &&
-      !pickWord({ language: targetLanguage, rows: existing, text }),
+    (text) => isInStoredScript({ language: targetLanguage, text }) && !existing(text),
   );
 
   const organization = await prisma.organization.findUnique({ where: { slug: AI_ORG_SLUG } });
@@ -74,8 +43,10 @@ async function findOrCreateWords({
     });
   }
 
-  const rows = missing.length > 0 ? await findWords({ targetLanguage, texts }) : existing;
-  const picked = texts.flatMap((text) => pickWord({ language: targetLanguage, rows, text }) ?? []);
+  const rows =
+    missing.length > 0 ? await findPracticeWords({ lessonId, targetLanguage, texts }) : existing;
+
+  const picked = texts.flatMap((text) => rows(text) ?? []);
   const words = [...new Map(picked.map((word) => [word.id, word])).values()];
 
   return { orgSlug: organization?.slug ?? null, words };
@@ -124,10 +95,12 @@ export type PronunciationReviewWords = {
  * before the write that counts the miss. Null when the miss leaves no word to practice.
  */
 export async function findPronunciationReviewWords({
+  lessonId,
   missedIn: missedText,
   targetLanguage,
   words,
 }: {
+  lessonId?: string;
   missedIn: string | null;
   targetLanguage: string;
   words: readonly string[];
@@ -139,7 +112,7 @@ export async function findPronunciationReviewWords({
   }
 
   const [{ orgSlug, words: rows }, missedIn] = await Promise.all([
-    findOrCreateWords({ targetLanguage, texts }),
+    findOrCreateWords({ lessonId, targetLanguage, texts }),
     findMissedSentence({ language: targetLanguage, text: missedText }),
   ]);
 

@@ -67,7 +67,7 @@ private typealias PatternRow = PlayableLibraryStepActivityContentPatternTableFie
 
 val patternTableRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_badge_spot_pattern, R.drawable.ic_table) },
+        badge = { null },
         canvas = { PatternTableActivity(it) },
     )
 
@@ -143,7 +143,7 @@ private fun PatternTableActivity(props: ActivityProps) {
                     fields.choices,
                     label = stringResource(R.string.activities_pattern_endings, activeRow.label),
                     columns = if (fields.choices.size > SHORT_CHOICES) 4 else 3,
-                    modifier = Modifier.alpha(if (props.isChecked) CHECKED_ALPHA else 1f),
+                    modifier = if (props.isChecked) Modifier.alpha(CHECKED_ALPHA).clearAndSetSemantics {} else Modifier,
                 ) { choice ->
                     ActivityTile(
                         picked = !props.isChecked && filled["$active"] == choice,
@@ -343,7 +343,7 @@ private fun BlankFace(
                 Modifier
                     .padding(start = 2.dp)
                     .size(width = 36.dp, height = 20.dp)
-                    .background(if (isActive) accent.copy(alpha = SOFT) else Color.Transparent)
+                    .background(if (isActive) MaterialTheme.zoonk.vizAccentSoft else Color.Transparent)
                     .drawBehind { drawLine(line, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 2.dp.toPx()) },
             )
         }
@@ -478,7 +478,6 @@ private fun CheckedBlank(
 }
 
 private const val SHORT_CHOICES = 3
-private const val SOFT = 0.16f
 private const val HALF = 0.5f
 
 /**

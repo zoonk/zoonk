@@ -148,6 +148,7 @@ import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -349,11 +350,9 @@ private fun Buttons() {
             TextButton(onClick = {}, enabled = false) { Text("Skip") }
             DestructiveButton(onClick = {}, enabled = false) { Text("Delete") }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_contact_support), contentDescription = "Ask") }
-            OptionsButton(onClick = {}, contentDescription = "More options")
-            OptionsButton(onClick = {}, contentDescription = "More options", size = ButtonSize.Large)
-        }
+        OutlinedIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_contact_support), contentDescription = "Ask") }
+        OptionsButton(onClick = {}, contentDescription = "More options")
+        OptionsButton(onClick = {}, contentDescription = "More options", size = ButtonSize.Large)
     }
 }
 
@@ -406,6 +405,7 @@ private fun MaterialComponents() {
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
+                shape = MaterialTheme.shapes.chip,
                 selected = true,
                 onClick = {},
                 label = { Text("Mon") },
@@ -417,8 +417,8 @@ private fun MaterialComponents() {
                     )
                 },
             )
-            FilterChip(selected = false, onClick = {}, label = { Text("Tue") })
-            AssistChip(onClick = {}, label = { Text("Explain") })
+            FilterChip(shape = MaterialTheme.shapes.chip, selected = false, onClick = {}, label = { Text("Tue") })
+            AssistChip(shape = MaterialTheme.shapes.chip, onClick = {}, label = { Text("Explain") })
         }
         CircularProgressIndicator(progress = { 0.6f }, color = MaterialTheme.colorScheme.tertiary)
     }
@@ -442,9 +442,9 @@ private fun BusyButtons() {
             ) { Text("Use this date") }
             TextButton(onClick = {}, busy = true, leadingIcon = { ButtonIcon(R.drawable.ic_undo) }) { Text("Undo") }
             DestructiveButton(onClick = {}, busy = true, leadingIcon = { ButtonIcon(R.drawable.ic_delete) }) { Text("Delete") }
-            OutlinedButton(onClick = {}, busy = true, leadingIcon = { ButtonIcon(R.drawable.ic_download) }, size = ButtonSize.Small) {
-                Text("Download")
-            }
+        }
+        OutlinedButton(onClick = {}, busy = true, leadingIcon = { ButtonIcon(R.drawable.ic_download) }, size = ButtonSize.Small) {
+            Text("Download")
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = {}, busy = true, leadingIcon = { ButtonIcon(R.drawable.ic_help) }) { Text("I'm not sure") }

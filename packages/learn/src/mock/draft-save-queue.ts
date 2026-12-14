@@ -1,5 +1,5 @@
 /** `refused` holds until every refused question's answer is stored. */
-export type DraftSaveStatus = "refused" | "retrying" | "saved" | "saving";
+export type DraftSaveStatus = "refused" | "resending" | "retrying" | "saved" | "saving";
 
 const FIRST_RETRY_MS = 1000;
 const LONGEST_RETRY_MS = 15_000;
@@ -45,7 +45,7 @@ export function createDraftSaveQueue<TDraft>({
     }
 
     if (sending || waiting.length > 0) {
-      return "saving";
+      return attempt > 0 ? "resending" : "saving";
     }
 
     return refused.size > 0 ? "refused" : "saved";

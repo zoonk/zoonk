@@ -1,5 +1,4 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
@@ -53,11 +52,7 @@ async function ChallengeContent({ params, searchParams }: Props) {
   }
 
   if (result.status !== "ready") {
-    return (
-      <NotFoundPage>
-        <TaskNotFound />
-      </NotFoundPage>
-    );
+    return <TaskNotFound />;
   }
 
   const { challenge } = result;

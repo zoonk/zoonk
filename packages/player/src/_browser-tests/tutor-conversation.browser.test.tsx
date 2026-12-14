@@ -72,7 +72,9 @@ function renderConversation({
       identity={{ avatar: null, buddy: null, figure: null, name: "Zu" }}
       placeholder="Message Zu"
       renderPlanChange={({ change }) => <p data-status={change.status}>Card: {change.reason}</p>}
-      renderToolOffer={(offer) => <p>Tool: {offer.kind}</p>}
+      renderToolOffer={(offer) => (
+        <p>Tool: {offer.kind === "mockExam" ? offer.access : offer.kind}</p>
+      )}
       suggestions={[]}
       thread={initialThread ?? null}
       tutor={buildTutor(openBlock ? { appLinks: { openBlock } } : {})}
@@ -228,6 +230,52 @@ describe("the buddy's conversation", () => {
       .toHaveAttribute("data-status", "proposed");
 
     await expect.element(saturdays).toHaveAttribute("data-status", "replaced");
+  });
+
+  it("refreshes a saved offer on return without replacing a draft or losing earlier turns", async () => {
+    const api = stubTutorApi({ pageSize: 1 });
+
+    const question = {
+      ...api.question({
+        answer: "Choose a mock.",
+        question: "Can I practice?",
+        status: "completed",
+      }),
+      context: { kind: "plan" as const },
+    };
+
+    const mock = (access: "open" | "plusRequired") => ({
+      ...question,
+      toolOffer: { access, goalId: OFFERED_CALL.goalId, kind: "mockExam" as const, subjects: [] },
+    });
+
+    const last = {
+      ...api.question({ answer: "Tomorrow.", question: "When?", status: "completed" }),
+      context: { kind: "plan" as const },
+    };
+
+    api.questions = [mock("plusRequired"), last];
+
+    renderConversation({
+      initialThread: { hasMore: true, nextCursor: last.id, questions: [last] },
+    });
+
+    await page.getByRole("button", { name: "Load earlier messages" }).click();
+
+    await expect.element(page.getByText("Tool: plusRequired")).toBeVisible();
+
+    const composer = page.getByRole("textbox", { name: "Message Zu" });
+    await composer.fill("What about math?");
+    api.questions = [mock("open"), last];
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await expect.element(page.getByText("Tool: open")).toBeVisible();
+    await expect.element(composer).toHaveValue("What about math?");
+
+    api.questions = [mock("plusRequired"), last];
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await expect.element(page.getByText("Tool: plusRequired")).toBeVisible();
   });
 
   it("shows an app tool the answer offered under its words", async () => {

@@ -149,6 +149,49 @@ function useModelFixtures(skillId: string) {
 describe("CGU written exam preparation", () => {
   afterEach(() => vi.useRealTimers());
 
+  it("keeps the next 30-line answer at its share of the exam after a five-second draft", async () => {
+    const { goal, writing } = await setup();
+    useModelFixtures(writing.id);
+    const { block } = await openWritingDay(goal.id);
+    const request = await startWriting({ blockId: block.id });
+
+    if (request.status !== "needsPrompt") {
+      throw new Error(request.status);
+    }
+
+    const { write } = await writingPromptRunFixture(request.input);
+    await write();
+    const started = await startWriting({ blockId: block.id });
+
+    if (started.status !== "ready") {
+      throw new Error(started.status);
+    }
+
+    vi.setSystemTime(new Date(NOW.getTime() + 5000));
+
+    await expect(
+      submitEssay({
+        blockId: block.id,
+        input: { admissionId: started.admissionId, durationMs: 5000, text: TEXT, timeZone: "UTC" },
+      }),
+    ).resolves.toMatchObject({ status: "writingGraded" });
+
+    await expect(
+      finishStudyBlock({
+        blockId: block.id,
+        input: { timeZone: "UTC" },
+        sessionId: block.sessionId,
+      }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    const next = await openWritingDay(goal.id);
+
+    expect(next.block).toMatchObject({
+      estimatedMinutes: 70,
+      payload: { writingPacing: "estimated" },
+    });
+  });
+
   it("keeps the issued CGU basis, credits only written evidence, and grades a completed block's rewrite once", async () => {
     const { blueprint, goal, user, writing } = await setup();
     useModelFixtures(writing.id);

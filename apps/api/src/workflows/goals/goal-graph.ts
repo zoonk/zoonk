@@ -6,6 +6,7 @@ import {
   type GoalOpeningSkill,
   keepOpeningFirst,
 } from "@zoonk/core/library/curriculum/opening-graph";
+import { keepPlanCourses } from "@zoonk/core/library/curriculum/plan-courses";
 import { settleGraph } from "@zoonk/core/library/curriculum/settle-exam-graph";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { loadGoalReferences } from "./goal-content-inputs";
@@ -59,14 +60,26 @@ export async function buildGraph({
     : { graph: listed };
 
   const merged = await mergeSkillTwinsStep({ ...context, graph, scope });
-  const kept = keepOpeningFirst({ graph: merged, opening: first });
-  const courseIdsByKey = { ...built.courseIdsByKey, ...kept.courseIdsByKey };
+  const opened = keepOpeningFirst({ graph: merged, opening: first });
+
+  const kept = keepPlanCourses({
+    graph: opened.graph,
+    planCourses: inputs.planCourses,
+    productCourseTitle: inputs.product?.courseTitle,
+    scope,
+  });
+
+  const courseIdsByKey = {
+    ...built.courseIdsByKey,
+    ...kept.courseIdsByKey,
+    ...opened.courseIdsByKey,
+  };
 
   return {
     ...built,
     courseIdsByKey,
     graph: outline ? settleGraph({ before: built.graph, graph: kept.graph, outline }) : kept.graph,
-    savedSkillIds: kept.idsByKey,
+    savedSkillIds: opened.idsByKey,
   };
 }
 

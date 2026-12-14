@@ -8,6 +8,34 @@ import XCTest
 
 @MainActor
 final class LessonPlayerLoadingTests: XCTestCase {
+  func testARefusedSoundChangeRestoresTheSwitchAndSaysSo() async throws {
+    let store = try openingPlayer(
+      markedLesson(), transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]))
+    await store.load()
+    let original = store.soundsEnabled
+    let soundSave = VisitRequest<Bool>()
+    store.setSoundsEnabled(!original, in: soundSave)
+    XCTAssertEqual(store.soundsEnabled, !original)
+    await waitUntil { !store.savingSounds }
+    XCTAssertEqual(store.soundsEnabled, original)
+    XCTAssertEqual(soundSave.outcome, false)
+  }
+
+  func testLeavingBeforeASoundRefusalRestoresTheSwitchWithoutAnAlert() async throws {
+    let store = try openingPlayer(
+      markedLesson(), transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]))
+    await store.load()
+    let original = store.soundsEnabled
+    let soundSave = VisitRequest<Bool>()
+    store.setSoundsEnabled(!original, in: soundSave)
+    soundSave.leave()
+    store.leave()
+    await waitUntil { !store.savingSounds }
+    XCTAssertEqual(store.soundsEnabled, original)
+    XCTAssertNil(soundSave.outcome)
+    XCTAssertFalse(store.settingSaveFailed)
+  }
+
   func testAnAlphabetSavedButNotReadAgainKeepsTheOldLettersAndSaysSo() async throws {
     var lesson = try markedLesson()
     lesson.scripts = ReadingScripts(
@@ -28,9 +56,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
     store.readInOtherScript(true)
     let deadline = Date.now.addingTimeInterval(5)
-    while !store.scriptSwitchFailed, Date.now < deadline { await Task.yield() }
+    while !store.settingSaveFailed, Date.now < deadline { await Task.yield() }
 
-    XCTAssertTrue(store.scriptSwitchFailed)
+    XCTAssertTrue(store.settingSaveFailed)
     XCTAssertEqual(store.lesson?.scripts?.current.rawValue, "Cyrl")
   }
 

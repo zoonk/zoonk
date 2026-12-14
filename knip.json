@@ -13,8 +13,6 @@
         "scripts/agents/guard-command.mts",
         "scripts/agents/guard-delegation.mts",
         "scripts/agents/guard-pr-push.mts",
-        "scripts/pr/prove-reporter-playwright.mts",
-        "scripts/pr/prove-reporter-vitest.mts",
         "scripts/worktree/claude-create.mts",
         "scripts/verify/scenarios/seed.mts"
       ],
@@ -22,7 +20,12 @@
       "tailwind": false
     },
     "apps/android": {
-      "entry": [".eloqnt/config.ts", ".eloqnt/android-xml.ts", "scripts/sandbox/sandbox-page.mts"],
+      "entry": [
+        ".eloqnt/config.ts",
+        ".eloqnt/android-xml.ts",
+        "scripts/sandbox/sandbox-page.mts",
+        "scripts/with-emulator.mts"
+      ],
       "project": [".eloqnt/**/*.ts", "scripts/**/*.mts", "!scripts/run-emulator.mts"]
     },
     "apps/apple": {
@@ -47,7 +50,9 @@
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
-    "packages/i18n": { "entry": ["src/translations/{align,check-cli,extract-all}.ts!"] },
+    "packages/i18n": {
+      "entry": ["src/translations/{align,check-cli,extract-all,space-catalogs}.ts!"]
+    },
     "packages/ai": {
       "entry": ["scripts/*.ts!"],
       "project": ["src/**/*.ts!", "!**/_test-utils/**!"]

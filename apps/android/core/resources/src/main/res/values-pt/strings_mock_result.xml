@@ -5,6 +5,9 @@
   "mock_result_about_title": "f6ca80db7c4db017783ca5acaa00039e3a9439f49b58458945f2995f287f6b6a",
   "mock_result_after": "25a056be37242ea30525bba5322217052cd9e8151b669304be12d1c44130fade",
   "mock_result_answers": "005bc631da67c68c41ee19b759fb11326dd31e050cdf1cf02c039fcab041d060",
+  "mock_result_awaiting_grade": "a32644a7038c4f14ee2732c1f2cde6f41a80d1dbded4d8ecbfdf5d726866300d",
+  "mock_result_below_minimum": "e7fcb7f98a1ea9eb5c640b22228162bf5563a36e5a1e714ed6f51c473b7d23ed",
+  "mock_result_below_points": "ab3a9421cdda09a5f1802e52974dfe1b5b67b6008303de6307a6c8d33a07c922",
   "mock_result_blank": "eaaca4de33a23a3f3f67e8bed6f78096e9717448e04a3de7a31b1d50050e352c",
   "mock_result_blank_gain": "23aa664445b33491ba115dcffea849182fbfe33517513e18fdd5f89ea582dd83",
   "mock_result_blank_wrong": "52f42a1cee24e8042ebaa037502bd3eeb11051258db6ad21ba375c808b18a990",
@@ -57,7 +60,6 @@
   "mock_result_plan_unchanged": "56b7382188c051fa921aa4d37a12c1ad6589977515fbd30e53e290af56d84211",
   "mock_result_points": "66b325718335ec506d5670019cd30176b5503337370208b2ede09ca7a2793a38",
   "mock_result_points_of": "04b4657f32d8cfdb0d49cc8f17df224a5d048f6139b094c0df7290f29c97e0b4",
-  "mock_result_prepared": "2149cfb63bd0a85c740fa19afac08b3d789e0836a24c8931b5ccb0248f1879c0",
   "mock_result_projected_total": "4b194d0bf4c8002e768f69f6156cf27bb1af39c2cb16199ed182f158c799bd8b",
   "mock_result_qualifying": "3dff64a720175ce2f029f586cc6e22280b1416a21a8e302f3a6c9bdda68f5276",
   "mock_result_question": "0610ecd98dbe955fd9d063e649fd29c63d74785b784b7ca634b24aed1365527f",
@@ -90,8 +92,8 @@
   "mock_result_timing": "152be3a9879a9a81df0c66584658d98c78fccbdb2fc2afb9ecdc334ad03562e5",
   "mock_result_timing_area": "b340cdae6f6ecac91eda7c2096b88ef89d8e2a3a8dbb958f8cf894b0d86145f0",
   "mock_result_to_pass": "6dc3b595b31c3ff3b0da07327fb963c5ab678ea57c54e6d4c7dd5c2d4b839660",
-  "mock_result_typed_estimate": "886cd78481697ac82a6d13eaab175d90d0bcb43de30d5e78253b6498c214591a",
-  "mock_result_typed_no_estimate": "232657d561149243d5c073c36865ad27af6cae86f75aadf8c6b01c04bb4c7e5e",
+  "mock_result_typed_estimate": "573682176cbeba6b92306e808f4ca9feef1aebfbabbf0b86fc526f4a545d9ae1",
+  "mock_result_typed_no_estimate": "433c04207816b214635f98101eb1bbe38445969f60419aaca847a6f554b18a0f",
   "mock_result_unjudged_percent": "b6f11bd230bc544870050a696973e16e93ce713069a0a719642236aed4e9173c",
   "mock_result_unjudged_points": "8dec94f99bd544493058de006958a97019ccfda67369b00fb8e62a73c00ff584",
   "mock_result_unjudged_points_decimal": "9216c740762ccf0b47ae619feabc1ac4f7d0b79ed2f9d11314f961f279009e36",
@@ -118,9 +120,10 @@
     <string name="mock_result_range">%1$s–%2$s</string>
     <!-- A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it. -->
     <string name="mock_result_range_estimated">%1$s estimados</string>
-    <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
-    <string name="mock_result_prepared">%1$s de preparo</string>
     <string name="mock_result_up">+%1$s desde o último simulado</string>
+    <string name="mock_result_below_minimum">Você precisa de mais pontos em %1$s.</string>
+    <string name="mock_result_below_points">Provavelmente abaixo dos %1$s pontos necessários</string>
+    <string name="mock_result_awaiting_grade">Aguardando correção</string>
     <string name="mock_result_every_minimum">Você atingiu todas as pontuações mínimas neste simulado.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Melhor desempenho: %1$s. Pratique: %2$s.</string>
@@ -287,9 +290,9 @@
     <!-- %1$s is the paper's top score, such as "20". -->
     <string name="mock_result_estimate_detail">Pontuação estimada, de 0 a %1$s</string>
     <string name="mock_result_not_every_task">Nem todas as tarefas foram feitas, então esta parte ficou sem estimativa.</string>
-    <string name="mock_result_typed_no_estimate">Você digitou a resposta em pelo menos uma tarefa, e o texto não mostra como você fala. Por isso, a parte de conversação ficou sem estimativa. Na próxima vez, responda falando em todas as tarefas para receber uma estimativa.</string>
+    <string name="mock_result_typed_no_estimate">Não deu para calcular a pontuação de pronúncia nem a de fluência com as respostas digitadas. Fale em todas as tarefas para receber uma estimativa.</string>
     <string name="mock_result_task_not_graded">Não foi possível avaliar uma tarefa, então a parte de conversação ficou sem estimativa.</string>
-    <string name="mock_result_typed_estimate">Você digitou a resposta em pelo menos uma tarefa, então a estimativa não considera sua fala nas tarefas respondidas por texto.</string>
+    <string name="mock_result_typed_estimate">A gente não avaliou sua pronúncia nas tarefas em que você só digitou as respostas.</string>
     <!-- %1$s is the points the exam asks for, %2$s the points of this paper and listening together. -->
     <string name="mock_result_pass_group">A prova exige pelo menos %1$s de %2$s na soma desta parte com a de escuta.</string>
     <string name="mock_result_pass_paper">A prova exige pelo menos %1$s nesta parte.</string>

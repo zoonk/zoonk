@@ -24,8 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,7 +38,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -58,6 +57,8 @@ import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -67,10 +68,12 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PickKeyOptions
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.layoutTarget
+import com.zoonk.android.ui.components.textIconSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.spaceAfterSentence
@@ -154,10 +157,6 @@ internal class SwitchThenToday(
     }
 }
 
-/** Scales with the text, as main's `size-10` mark does with the page's font. */
-@Composable
-internal fun markDp(size: Int): Dp = with(LocalDensity.current) { size.sp.toDp() }
-
 /** A language course's flag, else its picture, else main's neutral `SubjectIcon`. */
 @Composable
 internal fun CourseMark(
@@ -166,7 +165,7 @@ internal fun CourseMark(
     languageFlag: String?,
     targetLanguage: String?,
     modifier: Modifier = Modifier,
-    size: Dp = markDp(MARK_SIZE),
+    size: Dp = textIconSize(MARK_SIZE),
 ) {
     val flag = languageFlag?.let(::flagEmoji)
     val context = LocalContext.current
@@ -232,13 +231,13 @@ internal fun LineWithIcon(
     style: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(
-            painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.glyphInk(icon).padding(top = 2.dp).size(markDp(ICON_SIZE)),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        FirstLineIcon(
+            icon,
+            style,
+            textIconSize(ICON_SIZE),
+            modifier = Modifier.glyphInk(icon),
         )
-        Text(text, color = color, style = style)
+        ReadingText(text, Modifier.alignByBaseline(), color = color, style = style)
     }
 }
 
@@ -246,19 +245,19 @@ internal fun LineWithIcon(
 internal fun PlanLine(
     startsHere: Boolean,
     modifier: Modifier = Modifier,
-    untilExam: Boolean = false,
+    lessonCount: Int = 0,
 ) {
     val line =
         when {
-            startsHere -> R.string.catalog_plan_line_chapter
-            untilExam -> R.string.catalog_plan_line_exam
-            else -> R.string.catalog_plan_line
+            startsHere -> stringResource(R.string.catalog_plan_line_chapter)
+            lessonCount > 0 -> pluralStringResource(R.plurals.catalog_at_level, lessonCount, lessonCount)
+            else -> stringResource(R.string.catalog_plan_line)
         }
-    LineWithIcon(icon = R.drawable.ic_map, text = stringResource(line), modifier = modifier)
+    LineWithIcon(icon = R.drawable.ic_map, text = line, modifier = modifier)
 }
 
 /**
- * Main's start block: "Build my plan" (or "Continue your plan" for a goal that follows the course),
+ * Main's start block: "Start course" (or "Continue your plan" for a goal that follows the course),
  * "Try a lesson" where the page has one to scroll to, and the visitor's note under them.
  */
 @Composable
@@ -308,7 +307,7 @@ internal fun StartActions(
                 busy = saving,
                 trailingIcon = ForwardIcon,
             ) {
-                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_build_plan))
+                Text(stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course))
             }
 
             if (onTryLesson != null) {
@@ -393,10 +392,9 @@ internal fun FirstQuestion(
     Column(modifier) {
         // Inside "Try a lesson" the card's own title says what this is.
         if (!secondary) {
-            LineWithIcon(
+            Eyebrow(
                 icon = if (screen.guess) R.drawable.ic_casino else R.drawable.ic_auto_awesome,
                 text = stringResource(if (screen.guess) R.string.catalog_guess_chip else R.string.catalog_quick_question),
-                style = MaterialTheme.typography.labelLarge,
             )
         }
 
@@ -522,5 +520,5 @@ internal fun CheckLines(
     }
 }
 
-private const val MARK_SIZE = 40
-private const val ICON_SIZE = 16
+private val MARK_SIZE = 40.dp
+private val ICON_SIZE = 16.dp

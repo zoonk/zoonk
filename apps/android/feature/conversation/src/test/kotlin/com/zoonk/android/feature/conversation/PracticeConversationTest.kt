@@ -2,6 +2,7 @@ package com.zoonk.android.feature.conversation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -113,6 +114,27 @@ class PracticeConversationTest {
         assertEquals(3, requests.size)
         assertEquals(listOf<AppRoute>(AppRoute.Conversation(started.toString())), opened)
         assertEquals(false, state.sheetOpen)
+    }
+
+    @Test
+    fun pausingCallsKeepsTheOpenSetupInViewUntilDismissed() {
+        val call = mutableStateOf(practiceCall())
+        val state = PracticeCallState(sheetOpen = true, minutes = 3)
+        val starter = refused()
+        compose.setContent {
+            ZoonkTheme {
+                PracticeConversation(call.value, chapter, null, starter, { opened += it }, state = state)
+            }
+        }
+        compose.onNodeWithText(appString(R.string.conversation_start)).assertExists()
+        compose.runOnIdle { call.value = call.value.copy(paused = true) }
+        compose.onNodeWithText(appString(R.string.conversation_paused)).assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_start)).assertDoesNotExist()
+
+        compose.runOnIdle { state.sheetOpen = false }
+        compose.waitForIdle()
+        compose.runOnIdle { call.value = call.value.copy(paused = false) }
+        compose.onNodeWithText(appString(R.string.conversation_start)).assertDoesNotExist()
     }
 
     /** The refusal's day comes while the sheet is open: Start is back, and tapping it asks the server again. */

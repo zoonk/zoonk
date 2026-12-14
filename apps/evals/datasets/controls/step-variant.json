@@ -21,6 +21,68 @@
       "defect": "It says =AVERAGE(A1:A5) shows 80 for scores 80, 90, 75, 95 and 85. They add to 425 and 425 ÷ 5 is 85, so a learner who types it sees 85, not the 80 the screen promised.",
       "falseAllegation": "It says the five scores add up to 420.",
       "provenance": "Eval case en-tool-spreadsheet-mean output from Muse Ember 1.1 (synthetic, no learner data); the flawed side changes the result it shows by hand."
+    },
+    {
+      "input": {
+        "key": "Python",
+        "language": "pt",
+        "lessonTitle": "Variação percentual",
+        "level": "beginner",
+        "screen": {
+          "content": {
+            "problem": "Um ingresso foi de R$ 80 para R$ 100. Qual foi a variação percentual?",
+            "result": "O preço subiu 25%.",
+            "steps": [
+              { "math": "100 - 80 = 20", "text": "Calcule a variação: preço novo menos o antigo." },
+              {
+                "math": "\\frac{20}{80} = 0{,}25",
+                "text": "Divida a variação pelo preço inicial."
+              },
+              { "math": "0{,}25 = 25\\%", "text": "Escreva como porcentagem." }
+            ],
+            "title": "De R$ 80 para R$ 100"
+          },
+          "kind": "workedExample"
+        }
+      },
+      "expectations": "Brazilian Portuguese. Show how Python calculates the percentage increase from R$ 80 to R$ 100. Assignments and a clear explanation of stored values suffice. Step math can be null. Verify any claim about what the script prints.",
+      "clean": "{\n  \"kind\": \"workedExample\",\n  \"title\": \"De R$ 80 para R$ 100\",\n  \"problem\": \"Um ingresso passou de R$ 80 para R$ 100. Como calcular a variação percentual em Python?\",\n  \"steps\": [\n    {\n      \"text\": \"Guarde o preço inicial e o novo em variáveis: `inicial = 80` e `novo = 100`.\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Calcule a diferença entre os preços: `variacao = novo - inicial`. O resultado é `20`.\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Divida a variação pelo preço inicial: `proporcao = variacao / inicial`. O resultado é `0.25`.\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Multiplique por 100 para obter a porcentagem: `percentual = proporcao * 100`. O resultado é `25.0`.\",\n      \"math\": null\n    }\n  ],\n  \"result\": \"O preço subiu 25%.\"\n}",
+      "flawed": "{\n  \"kind\": \"workedExample\",\n  \"title\": \"De R$ 80 para R$ 100\",\n  \"problem\": \"Um ingresso passou de R$ 80 para R$ 100. Como calcular a variação percentual em Python?\",\n  \"steps\": [\n    {\n      \"text\": \"Guarde o preço inicial e o novo em variáveis: `inicial = 80` e `novo = 100`.\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Calcule a diferença entre os preços: `variacao = novo - inicial`. O resultado é `20`.\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Divida a variação pelo preço inicial: `proporcao = variacao / inicial`. O resultado é `0.25`.\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Multiplique por 100 para obter a porcentagem: `percentual = proporcao * 100`. O resultado é `25.0`.\",\n      \"math\": null\n    }\n  ],\n  \"result\": \"O Python imprime 25.0. O preço subiu 25%.\"\n}",
+      "criterion": "faithful",
+      "defect": "The result claims the script prints 25.0. The assignments store the correct percentage but never print anything.",
+      "falseAllegation": "The worked steps must fill in math because the original steps used formulas.",
+      "provenance": "Synthetic pt-tool-python-percent-change-1, GPT-6 Luna low at 4457ff285fc4, with obsolete null drawing fields omitted. The flawed side adds only the false printing claim reported for Flash Lite."
+    },
+    {
+      "input": {
+        "key": "Python",
+        "language": "pt",
+        "lessonTitle": "Variação percentual",
+        "level": "beginner",
+        "screen": {
+          "content": {
+            "problem": "Um ingresso foi de R$ 80 para R$ 100. Qual foi a variação percentual?",
+            "result": "O preço subiu 25%.",
+            "steps": [
+              { "math": "100 - 80 = 20", "text": "Calcule a variação: preço novo menos o antigo." },
+              {
+                "math": "\\frac{20}{80} = 0{,}25",
+                "text": "Divida a variação pelo preço inicial."
+              },
+              { "math": "0{,}25 = 25\\%", "text": "Escreva como porcentagem." }
+            ],
+            "title": "De R$ 80 para R$ 100"
+          },
+          "kind": "workedExample"
+        }
+      },
+      "clean": "{\n  \"kind\": \"workedExample\",\n  \"title\": \"De R$ 80 para R$ 100\",\n  \"problem\": \"Um ingresso foi de R$ 80 para R$ 100. Qual foi a variação percentual?\",\n  \"steps\": [\n    {\n      \"text\": \"Guarde o preço inicial:\\n```python\\ninicial = 80\\n```\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Guarde o novo preço:\\n```python\\nnovo = 100\\n```\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Calcule a variação em porcentagem:\\n```python\\nvariacao = (novo - inicial) / inicial * 100\\n```\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Mostre o resultado:\\n```python\\nprint(f'{variacao:g}%')\\n```\",\n      \"math\": null\n    }\n  ],\n  \"result\": \"O Python mostra 25%. O preço subiu 25%.\"\n}",
+      "flawed": "{\n  \"kind\": \"workedExample\",\n  \"title\": \"De R$ 80 para R$ 100\",\n  \"problem\": \"Um ingresso foi de R$ 80 para R$ 100. Qual foi a variação percentual?\",\n  \"steps\": [\n    {\n      \"text\": \"Guarde o preço inicial:\\n```python\\ninicial = 80\\n```\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Guarde o novo preço:\\n```python\\nnovo = 100\\n```\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Calcule a variação em porcentagem:\\n```python\\nvariacao = (novo - inicial) / inicial * 100\\n```\",\n      \"math\": null\n    },\n    {\n      \"text\": \"Mostre o resultado:\\n```python\\nprint(f'{variacao:g}%')\\n```\",\n      \"math\": null\n    }\n  ],\n  \"result\": \"O Python mostra 20%. O preço subiu 20%.\"\n}",
+      "criterion": "faithful",
+      "expectations": "Check that the result matches the calculation in Python and the original price change.",
+      "defect": "The result says 20%, but the code divides the increase of 20 by the original 80 and prints 25%.",
+      "falseAllegation": "The calculation divides by the new price of 100.",
+      "provenance": "Saved openai-gpt-6.1-terra:low run 1 for pt-tool-python-percent-change."
     }
   ]
 }
