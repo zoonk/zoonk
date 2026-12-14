@@ -1,5 +1,5 @@
 /* oxlint-disable no-console -- This CLI prints where the pictures went and the panel to paste. */
-import { basename, extname, join, relative, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { compareShots, describeChange } from "./compare.mts";
@@ -13,6 +13,14 @@ function link(file: string): string {
   return relative(repository, file).replaceAll("\\", "/");
 }
 
+/** `plan-after.png` is "plan" and `today/after.png` is "today", so pairs in one folder don't overwrite each other. */
+function pairName(after: string): string {
+  const words = fileName(basename(after, extname(after))).split("-");
+  const own = words.filter((word) => word !== "after").join("-");
+
+  return own || fileName(basename(dirname(after))) || "pair";
+}
+
 const USAGE = `Usage: pnpm pr:compare <before.png> <after.png> [--name <name>] [--scale <n>] [--out <dir>]
 
 For a pair pnpm pr:capture didn't take, such as Apple or Android screenshots: finds the places
@@ -20,8 +28,10 @@ that changed, writes a sheet of them zoomed before beside after, and copies of b
 those places outlined, then prints a panel for the PR body. pr:capture does this for its own pairs.
 Compare only screens a learner gets on the route the panel names, never a preview's arrangement.
 
-  --name <name>   names the files, the after picture's name by default
-  --scale <n>     device pixels per point or dp: 3 for a portrait shot and 2 otherwise by default
+  --name <name>   names the files: by default the after picture's name without "after", or its
+                  folder's name when nothing else is left, so today/after.png makes "today"
+  --scale <n>     device pixels per point or dp, rounded to a whole number: 3 for a portrait
+                  shot and 2 otherwise by default
   --out <dir>     tmp/pr-media/pairs by default`;
 
 function readArguments() {
@@ -47,11 +57,11 @@ async function comparePair({ positionals, values }: ReturnType<typeof readArgume
     throw new Error(`Name a before picture and an after picture.\n\n${USAGE}`);
   }
 
-  const name = fileName(values.name ?? basename(after, extname(after)));
+  const name = values.name ? fileName(values.name) : pairName(after);
   const { height, width } = await sharp(after).metadata();
-  const scale = values.scale ? Number(values.scale) : guessScale({ height, width });
+  const scale = values.scale ? Math.round(Number(values.scale)) : guessScale({ height, width });
 
-  if (!Number.isFinite(scale) || scale <= 0) {
+  if (!Number.isFinite(scale) || scale < 1) {
     throw new Error(`--scale takes a number of device pixels per point, such as 2 or 3.`);
   }
 

@@ -20,10 +20,13 @@ const MAX_PLACES = 4;
 /** Past this share of the shot, the change is the whole screen and the whole shots show it best. */
 const WHOLE_SCREEN = 0.75;
 
-/** A text edge drawn a fraction of a pixel lower changes by this much or less. */
-const EDGE_LEVELS = 96;
+/**
+ * Browsers and simulators draw a moved element on whole device pixels, so shifted back it matches
+ * to within this much; a recolor or a new word differs by more.
+ */
+const MOVE_LEVELS = 16;
 
-/** What may still differ once a moved place is shifted back, of what differs in place: edges drawn between pixels. */
+/** What may still differ once a moved place is shifted back, of what differs in place, such as a cursor. */
 const MOVED_SHARE = 0.05;
 
 /** A crop's sides stay in the same column when they share more than this part of the narrower one's width. */
@@ -194,7 +197,7 @@ function mismatches({
       if (
         left === undefined ||
         right === undefined ||
-        differsBy({ first: before, left, levels: EDGE_LEVELS, right, second: after })
+        differsBy({ first: before, left, levels: MOVE_LEVELS, right, second: after })
       ) {
         different += 1;
       }
@@ -206,7 +209,7 @@ function mismatches({
 
 /**
  * Whether the box's before shows the same as the after, only higher or lower, as what sits below
- * a line that grew does. The shift may be a fraction of a pixel, so a few edges may still differ.
+ * a line that grew does.
  */
 function onlyMoved({
   box,
