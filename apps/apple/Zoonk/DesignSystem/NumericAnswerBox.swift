@@ -12,7 +12,6 @@ struct NumericAnswerBox: View {
   var invalidHint: LocalizedStringResource?
   let isRight: Bool?
   let isLocked: Bool
-  var keyboard: UIKeyboardType = .decimalPad
   var focusesOnAppear = false
   /// What VoiceOver calls the field, such as the question it answers.
   var label = Text("Your answer", tableName: "Practice")
@@ -49,9 +48,11 @@ struct NumericAnswerBox: View {
       TextField(text: $text, prompt: Text(verbatim: "")) {
         label
       }
-      .keyboardType(keyboard)
+      // The decimal pad has no minus or slash, and an answer can be negative or a fraction.
+      .keyboardType(.numbersAndPunctuation)
       .submitLabel(.done)
       .focused($isFocused)
+      .modifier(PracticeFieldFocus())
       .disabled(isLocked)
       .onSubmit(onSubmit)
       .accessibilityHint(Text(verbatim: unit ?? ""))

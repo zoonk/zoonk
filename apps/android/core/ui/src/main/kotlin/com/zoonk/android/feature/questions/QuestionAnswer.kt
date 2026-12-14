@@ -3,6 +3,7 @@ package com.zoonk.android.feature.questions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.zoonk.android.feature.player.steps.StepPart
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.passageBeside
@@ -35,6 +36,7 @@ fun QuestionAnswer(
     onSubmit: (Answer) -> Unit,
     modifier: Modifier = Modifier,
     part: StepPart = StepPart.Whole,
+    focusAnswer: Boolean = true,
 ) {
     val beside = passageBeside()
     if (beside && !part.showsTurn) return
@@ -44,6 +46,7 @@ fun QuestionAnswer(
         if (!prompt.showsTurn) return
     }
 
+    val answer = if (part.showsTurn && focusAnswer) modifier.focusOnShow(question.itemId) else modifier
     when (question.format) {
         QuestionFormat.Numeric -> {
             val sent =
@@ -62,7 +65,7 @@ fun QuestionAnswer(
                 enabled,
                 onAnswer,
                 onSubmit,
-                modifier,
+                answer,
                 initialText = sent.orEmpty(),
             )
         }
@@ -73,7 +76,7 @@ fun QuestionAnswer(
                 enabled,
                 onAnswer,
                 onSubmit,
-                modifier,
+                answer,
                 initialText = (check?.answer as? Answer.Text)?.text.orEmpty(),
             )
         }
@@ -86,7 +89,7 @@ fun QuestionAnswer(
                 check = order?.let { (check.marked as? Answer.Order)?.order.orEmpty() },
                 enabled = enabled && check == null,
                 onAnswer = onAnswer,
-                modifier = modifier,
+                modifier = answer,
             )
         }
 
@@ -99,7 +102,7 @@ fun QuestionAnswer(
                 enabled = enabled,
                 onAnswer = onAnswer,
                 onSubmit = onSubmit,
-                modifier = modifier,
+                modifier = answer,
             )
         }
 
@@ -112,7 +115,7 @@ fun QuestionAnswer(
                 picked = draft,
                 enabled = enabled,
                 onAnswer = onAnswer,
-                modifier = modifier,
+                modifier = answer,
                 part = prompt,
             )
         }
@@ -124,7 +127,7 @@ fun QuestionAnswer(
                 check = check?.let { ChoiceCheck(it.marked.picks, it.answer.picks) },
                 enabled = enabled,
                 onAnswer = onAnswer,
-                modifier = modifier,
+                modifier = answer,
             )
         }
     }

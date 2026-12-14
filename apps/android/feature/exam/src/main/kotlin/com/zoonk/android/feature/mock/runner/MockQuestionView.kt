@@ -73,6 +73,7 @@ import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
 import com.zoonk.android.ui.format.currentLocale
@@ -115,7 +116,7 @@ internal fun MockQuestionCard(
     passageBeside: Boolean,
 ) {
     val writing = question.writing.takeIf { question.essay }
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.focusOnShow(question.itemId), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (!passageBeside) MockSupport(run, question)
         if (writing != null) {
             // A written test's question reads as a practice question does: its topic, then the support text and what to write.

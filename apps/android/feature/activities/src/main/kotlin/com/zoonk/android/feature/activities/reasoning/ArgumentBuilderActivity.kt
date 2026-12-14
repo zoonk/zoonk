@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -237,9 +236,8 @@ private fun ArgumentBuilderActivity(props: ActivityProps) {
                     null -> {
                         Text(
                             stringResource(R.string.activities_reasoning_argument_ready),
-                            Modifier.fillMaxWidth().then(if (props.isChecked) Modifier.reservesRoom() else Modifier),
+                            if (props.isChecked) Modifier.reservesRoom() else Modifier,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }
