@@ -43,6 +43,7 @@ import com.zoonk.android.ui.characters.BuddyAct
 import com.zoonk.android.ui.characters.BuddyActor
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyGlasses
+import com.zoonk.android.ui.characters.BuddyGlassesMark
 import com.zoonk.android.ui.characters.BuddyStage
 import com.zoonk.android.ui.components.AnswerMark
 import com.zoonk.android.ui.components.AnswerMarks
@@ -194,7 +195,9 @@ internal fun ColumnScope.EnergyScreen(
     StageLabel {
         Text(
             listOfNotNull(beat.before, beat.after ?: beat.reached.toDouble())
-                .joinToString(" → ") { formatPercent(it / PERCENT, locale, 2) },
+                .map { formatPercent(it / PERCENT, locale) }
+                .distinct()
+                .joinToString(" → "),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.titleMedium.withTabularFigures(),
         )
@@ -206,8 +209,6 @@ internal fun ColumnScope.MissionsScreen(
     beat: StoryBeat.Missions,
     buddy: MomentBuddy,
 ) {
-    val locale = currentLocale()
-    val done = beat.offered.count { it.status == StudyMission.Status.DONE }
     StageObject {
         Column(Modifier.widthIn(max = 384.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             beat.offered.forEach { mission ->
@@ -258,23 +259,13 @@ internal fun ColumnScope.MissionsScreen(
     )
     StageLabel {
         Text(
-            stringResource(R.string.today_title) + " · " +
-                stringResource(
-                    R.string.missions_done_of,
-                    formatNumber(done.toDouble(), locale),
-                    formatNumber(beat.offered.size.toDouble(), locale),
-                ),
+            stringResource(R.string.today_title),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.titleMedium,
         )
     }
 }
 
-/**
- * A belt, a buddy stage or glasses, on the buddy wearing what it earned. Never on a disc of the belt's own color: a white or
- * black belt would vanish into it, and the buddy wearing it says it on its own. Glasses are tried on until the learner
- * chooses: [worn] shows a check, left for now takes them off.
- */
 @Composable
 internal fun ColumnScope.MilestoneScreen(
     beat: StoryBeat.Milestone,
@@ -285,18 +276,21 @@ internal fun ColumnScope.MilestoneScreen(
     val belt = beat.belt
     val glasses = beat.glasses
     StageObject(burst = beat.kind != MilestoneKind.Glasses) {
-        BuddyActor(
-            buddy.look.copy(
-                belt = belt ?: buddy.look.belt,
-                glasses = if (worn == false) buddy.look.glasses else glasses ?: buddy.look.glasses,
-            ),
-            Modifier.size(storyBuddySize()),
-            expression = BuddyExpression.Happy,
-            reaction = ActReaction(if (glasses != null) BuddyAct.Proud else BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
-        )
+        if (glasses != null && worn != true) {
+            BuddyGlassesMark(glasses, Modifier.widthIn(max = 192.dp).fillMaxWidth())
+        } else {
+            BuddyActor(
+                buddy.look.copy(
+                    belt = belt ?: buddy.look.belt,
+                    glasses = glasses ?: buddy.look.glasses,
+                ),
+                Modifier.size(storyBuddySize()),
+                expression = BuddyExpression.Happy,
+                reaction = ActReaction(if (glasses != null) BuddyAct.Proud else BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
+            )
+        }
     }
-    val title = milestoneTitle(beat, belt, glasses, buddy.name)
-    StageTitle(if (glasses != null && worn == null) stringResource(R.string.collection_preview, title) else title)
+    StageTitle(milestoneTitle(beat, belt, glasses, buddy.name))
     if (glasses != null && worn == true) {
         GlassesWorn()
     } else {

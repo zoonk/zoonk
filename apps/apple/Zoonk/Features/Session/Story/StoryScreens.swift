@@ -285,7 +285,7 @@ private struct StoryEnergyScreen: View {
   private var after: Double { energy.change?.after ?? Double(energy.reached) }
 
   private func percent(_ value: Double) -> String {
-    (value / 100).formatted(.percent.precision(.fractionLength(0...2)).locale(.appLanguage))
+    (value / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
   }
 
   /// Drawn like the level beat: the battery, its name, then its number under it.
@@ -301,7 +301,7 @@ private struct StoryEnergyScreen: View {
       .frame(width: height == .compact ? 96 : width == .regular ? 224 : 176)
     } readouts: {
       HStack {
-        if let change = energy.change {
+        if let change = energy.change, percent(change.before) != percent(after) {
           Text(verbatim: percent(change.before))
           Image(systemName: "arrow.forward")
         }
@@ -322,7 +322,6 @@ private struct StoryMissionsScreen: View {
   let facts: StoryFacts
 
   var body: some View {
-    let done = missions.offered.count(where: \.isDone)
     Stage(title: missions.completed.count == 1 ? oneDone : severalDone, objectSpeaks: true) {
       VStack(spacing: 12) {
         ForEach(Array(missions.offered.enumerated()), id: \.element.kind) { index, mission in
@@ -361,19 +360,16 @@ private struct StoryMissionsScreen: View {
       }
       .frame(maxWidth: 384)
     } readouts: {
-      HStack {
-        Text("Today", tableName: "Progress")
-        Text("\(done) of \(missions.offered.count)", tableName: "DesignSystem")
-      }
-      .stageLabel()
-      .foregroundStyle(.mutedForeground)
+      Text("Today", tableName: "Progress")
+        .stageLabel()
+        .foregroundStyle(.mutedForeground)
     }
   }
 
   private var oneDone: String {
     String(
       localized: "Mission done", table: "Session",
-      comment: "Under the name of the mission the task just finished.")
+      comment: "Title after one of today’s missions is done.")
   }
 
   private var severalDone: String {
@@ -385,8 +381,6 @@ private struct StoryMissionsScreen: View {
 
 // MARK: - Milestone
 
-/// The buddy wearing what was just earned: a belt tied on, grown, or the new glasses. Glasses are
-/// tried on until the learner chooses: worn shows a check, left for now takes them off.
 private struct StoryMilestoneScreen: View {
   let beat: StoryBeat.MilestoneBeat
   let facts: StoryFacts
@@ -398,15 +392,19 @@ private struct StoryMilestoneScreen: View {
   var body: some View {
     let copy = MilestoneCopy(milestone: beat.milestone, buddy: facts.buddyName)
 
-    let preview = String(localized: "Preview \(copy.title)", table: "Buddy")
-    Stage(title: isGlasses && worn == nil ? preview : copy.title) {
-      ZStack {
-        StoryBuddy(
-          look: look,
-          reaction: arrives ? ActReaction(act: isGlasses ? .proud : .cheer, delay: .beat) : nil)
+    Stage(title: copy.title) {
+      if isGlasses, worn != true, let glasses = BuddyGlasses(rawValue: beat.key) {
+        GlassesMark(pair: GlassesPair(glasses))
+          .frame(maxWidth: 192)
+      } else {
+        ZStack {
+          StoryBuddy(
+            look: look,
+            reaction: arrives ? ActReaction(act: isGlasses ? .proud : .cheer, delay: .beat) : nil)
 
-        if !isGlasses {
-          StoryBurst()
+          if !isGlasses {
+            StoryBurst()
+          }
         }
       }
     } readouts: {
@@ -446,7 +444,7 @@ private struct StoryMilestoneScreen: View {
     if beat.milestoneKind == "buddyStage", let stage = BuddyStage(key: beat.key) {
       look = look.grown(to: stage)
     }
-    if isGlasses, worn != false, let glasses = BuddyGlasses(rawValue: beat.key) {
+    if isGlasses, worn == true, let glasses = BuddyGlasses(rawValue: beat.key) {
       look.glasses = glasses
     }
 

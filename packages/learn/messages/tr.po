@@ -2887,7 +2887,6 @@ msgstr "Son meydan okuma"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
-#: src/session/story/story-screens.tsx
 msgctxt "auxq83"
 msgid "Preview {name}"
 msgstr "Önizle: {name}"
@@ -7861,7 +7860,6 @@ msgid "{count, plural, one {Mission done!} other {# missions done!}}"
 msgstr "{count, plural, one {Görev tamamlandı!} other {# görev tamamlandı!}}"
 
 #: src/missions/mission-moment.tsx
-#: src/session/story/story-missions.tsx
 msgctxt "jFnewz"
 msgid "{done, number} of {total, number} missions done"
 msgstr "Tamamlanan görev: {done, number} / {total, number}"

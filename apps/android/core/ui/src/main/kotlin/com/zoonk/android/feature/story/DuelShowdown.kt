@@ -23,6 +23,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -40,7 +41,6 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageReadout
 import com.zoonk.android.ui.components.StageReadouts
-import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.components.stageIsShort
@@ -48,6 +48,7 @@ import com.zoonk.android.ui.components.stageIsWide
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkMotion
+import com.zoonk.android.ui.theme.zoonk
 
 /** [onOpen] fights again; null once the rematch was won. */
 @Immutable
@@ -102,7 +103,7 @@ internal fun ColumnScope.DuelShowdown(
         StageReadout(pluralStringResource(R.plurals.checkpoint_right_to_win, beat.passMark, beat.passMark)) {
             val score = pluralStringResource(R.plurals.checkpoint_right_of, beat.correct, beat.correct, beat.answered)
             Text(
-                formatNumber(beat.correct.toDouble(), locale) + "/" + formatNumber(beat.answered.toDouble(), locale),
+                formatNumber(beat.correct.toDouble(), locale) + "/" + formatNumber(beat.passMark.toDouble(), locale),
                 Modifier.clearAndSetSemantics { contentDescription = score },
                 style = stageFigure(),
             )
@@ -111,16 +112,27 @@ internal fun ColumnScope.DuelShowdown(
     }
     val bonus = beat.prizeBrainPower
     if (bonus != null && bonus > 0) {
-        StageText(
-            stringResource(R.string.checkpoint_win_bonus) + " " +
-                stringResource(R.string.moment_brain_power, formatNumber(bonus.toDouble(), locale)),
-        )
-        StageText(
-            stringResource(R.string.mock_result_answers) + " " +
-                stringResource(R.string.moment_brain_power, formatNumber((beat.brainPower - bonus).toDouble(), locale)),
-        )
+        StageReadouts(2) {
+            Earning(stringResource(R.string.checkpoint_win_bonus), bonus)
+            Earning(stringResource(R.string.mock_result_answers), beat.brainPower - bonus)
+        }
     }
     rematch?.let { Rematch(it) }
+}
+
+@Composable
+private fun Earning(
+    source: String,
+    points: Long,
+) {
+    StageReadout(source) {
+        Text(
+            stringResource(R.string.moment_brain_power, formatNumber(points.toDouble(), currentLocale())),
+            color = MaterialTheme.zoonk.brainText,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 @Composable

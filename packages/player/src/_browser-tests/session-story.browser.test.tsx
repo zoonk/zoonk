@@ -71,7 +71,7 @@ describe("a lesson's story", () => {
     const back = page.getByRole("button", { name: "Previous screen" });
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(page.getByRole("heading", { name: /^Preview/u })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Star glasses!" })).toBeVisible();
     await expect.element(back).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "Not now" }).click();

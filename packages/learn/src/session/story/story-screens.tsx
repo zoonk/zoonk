@@ -1,6 +1,7 @@
 "use client";
 
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { BuddyGlassesArt } from "@zoonk/ui/components/buddy-glasses-art";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BrainIcon, CheckIcon } from "lucide-react";
@@ -8,6 +9,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { lazy } from "react";
 import { StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { StageEnergy, StageLevel } from "../../_components/stage-objects";
+import { useFormatShare } from "../../_utils/percent";
 import { toBeltColor } from "../../_utils/use-belt-name";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy, resolveLearnBuddy } from "../../buddies/use-buddy-name";
@@ -64,10 +66,8 @@ const PERCENT = 100;
 /** Drawn like the level beat: the object, its name, then its number under it. */
 function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"> }) {
   const t = useExtracted();
-  const format = useFormatter();
-
-  const percent = (value: number) =>
-    format.number(value / PERCENT, { maximumFractionDigits: 2, style: "percent" });
+  const formatShare = useFormatShare();
+  const percent = (value: number) => formatShare(value / PERCENT);
 
   return (
     <>
@@ -79,7 +79,7 @@ function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"
       </StageObject>
       <StageTitle>{t("Energy")}</StageTitle>
       <StageLabel>
-        {beat.change && (
+        {beat.change && percent(beat.change.before) !== percent(beat.change.after) && (
           <span>
             {percent(beat.change.before)}
             {" → "}
@@ -91,7 +91,6 @@ function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"
   );
 }
 
-/** Glasses are tried on until the learner chooses: worn shows a check, left for now takes them off. */
 function MilestoneScreen({
   arrives,
   beat,
@@ -122,26 +121,28 @@ function MilestoneScreen({
   return (
     <>
       <StageObject>
-        <BuddyArt
-          buddy={{
-            ...buddy,
-            beltColor: belt ?? buddy.beltColor,
-            glasses: worn === false ? buddy.glasses : (glasses ?? buddy.glasses),
-          }}
-          className={STORY_BUDDY_CLASS}
-          expression="happy"
-          fit="ink"
-          reaction={
-            arrives
-              ? { act: beat.milestoneKind === "glasses" ? "proud" : "cheer", delayMs: BEAT_MS }
-              : undefined
-          }
-        />
+        {glasses && !worn ? (
+          <BuddyGlassesArt className="w-48 max-w-full" glasses={glasses} />
+        ) : (
+          <BuddyArt
+            buddy={{
+              ...buddy,
+              beltColor: belt ?? buddy.beltColor,
+              glasses: glasses ?? buddy.glasses,
+            }}
+            className={STORY_BUDDY_CLASS}
+            expression="happy"
+            fit="ink"
+            reaction={
+              arrives
+                ? { act: beat.milestoneKind === "glasses" ? "proud" : "cheer", delayMs: BEAT_MS }
+                : undefined
+            }
+          />
+        )}
         {beat.milestoneKind !== "glasses" && <StageBurst />}
       </StageObject>
-      <StageTitle>
-        {glasses && worn === undefined ? t("Preview {name}", { name: copy.title }) : copy.title}
-      </StageTitle>
+      <StageTitle>{copy.title}</StageTitle>
       {glasses && worn ? (
         <StageLabel data-slot="glasses-worn" tone="success">
           <CheckIcon aria-hidden="true" />

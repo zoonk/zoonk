@@ -80,7 +80,7 @@ struct DuelShowdown: View {
         StageReadout(label: target) {
           Text(
             verbatim:
-              "\(facts.correct.formatted(.number.locale(.appLanguage)))/\(facts.answered.formatted(.number.locale(.appLanguage)))"
+              "\(facts.correct.formatted(.number.locale(.appLanguage)))/\(facts.passMark.formatted(.number.locale(.appLanguage)))"
           )
           .stageReadoutStyle()
         }
@@ -93,7 +93,7 @@ struct DuelShowdown: View {
       }
 
       if let bonus = facts.prizeBrainPower, bonus > 0 {
-        VStack(spacing: 4) {
+        StageReadouts {
           earning(Text("Win bonus", tableName: "Practice"), points: bonus)
           earning(Text("Answers", tableName: "Mock"), points: facts.brainPower - bonus)
         }
@@ -147,13 +147,15 @@ struct DuelShowdown: View {
   }
 
   private func earning(_ source: Text, points: Int) -> some View {
-    HStack {
-      source.foregroundStyle(.mutedForeground)
-      Text("+\(points) Brain Power", tableName: "Practice")
+    let amount = Text("+\(points) Brain Power", tableName: "Practice")
+    return StageReadout(label: source) {
+      amount
+        .typeStyle(.body)
+        .fontWeight(.semibold)
         .foregroundStyle(.brainText)
     }
-    .typeStyle(.note)
-    .accessibilityElement(children: .combine)
+    .accessibilityLabel(source)
+    .accessibilityValue(amount)
   }
 
 }

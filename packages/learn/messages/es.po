@@ -2887,7 +2887,6 @@ msgstr "Último desafío"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
-#: src/session/story/story-screens.tsx
 msgctxt "auxq83"
 msgid "Preview {name}"
 msgstr "Ver {name}"
@@ -7861,7 +7860,6 @@ msgid "{count, plural, one {Mission done!} other {# missions done!}}"
 msgstr "{count, plural, one {¡# misión completada!} other {¡# misiones completadas!}}"
 
 #: src/missions/mission-moment.tsx
-#: src/session/story/story-missions.tsx
 msgctxt "jFnewz"
 msgid "{done, number} of {total, number} missions done"
 msgstr "{done, number} de {total, number} misiones completadas"

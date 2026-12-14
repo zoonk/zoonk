@@ -122,9 +122,7 @@ export function DuelShowdown({
         <TricksterArt
           size="stage"
           className={
-            won
-              ? "size-[min(41cqw,8rem)] lg:size-40 [@media(height<36em)]:size-22"
-              : "size-[min(80cqw,14rem)] lg:size-64 [@media(height<36em)]:size-28"
+            won ? "size-[min(41cqw,8rem)] lg:size-40 [@media(height<36em)]:size-22" : undefined
           }
           cracks={won ? 2 : getShieldCracks({ broken: facts.correct, segments: facts.passMark })}
           outcome={facts.outcome}
@@ -148,24 +146,25 @@ export function DuelShowdown({
               })}
             </span>
             <span aria-hidden="true" data-slot="duel-pass-mark">
-              {`${format.number(facts.correct)}/${format.number(facts.answered)}`}
+              {`${format.number(facts.correct)}/${format.number(facts.passMark)}`}
             </span>
           </Readout>
           {facts.badge && <ChallengeWins arrives={arrives} wins={facts.wins} />}
         </StageReadouts>
         {prizeBrainPower !== undefined && prizeBrainPower > 0 && (
-          <p
-            className="text-muted-foreground flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm tabular-nums lg:text-base"
+          <div
+            className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-center"
             data-slot="duel-earnings"
           >
-            <span>
-              {t("Win bonus")} <strong className="text-brain-text">{gain(prizeBrainPower)}</strong>
-            </span>
-            <span>
-              {t("Answers")}{" "}
-              <strong className="text-brain-text">{gain(brainPower - prizeBrainPower)}</strong>
-            </span>
-          </p>
+            <Readout label={t("Win bonus")}>
+              <span className="text-brain-text block text-base">{gain(prizeBrainPower)}</span>
+            </Readout>
+            <Readout label={t("Answers")}>
+              <span className="text-brain-text block text-base">
+                {gain(brainPower - prizeBrainPower)}
+              </span>
+            </Readout>
+          </div>
         )}
         {!won && facts.rematch && <Rematch rematch={facts.rematch} />}
       </div>

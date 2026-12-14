@@ -21,7 +21,6 @@ export function MissionsBeat({
 }) {
   const t = useExtracted();
   const name = useMissionName(buddy);
-  const done = beat.offered.filter((mission) => mission.status === "done");
 
   return (
     <>
@@ -72,14 +71,7 @@ export function MissionsBeat({
           count: beat.completed.length,
         })}
       </StageTitle>
-      <StageLabel>
-        {t("Today")}
-        {" · "}
-        {t("{done, number} of {total, number} missions done", {
-          done: done.length,
-          total: beat.offered.length,
-        })}
-      </StageLabel>
+      <StageLabel>{t("Today")}</StageLabel>
     </>
   );
 }

@@ -98,7 +98,8 @@ test.describe("Saved lessons", () => {
       await started;
 
       await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-      await expect(saved).toHaveAttribute("aria-pressed", "true");
+      await expect(saved).toHaveCount(0);
+      await expect.poll(() => savedCount(user.id)).toBe(1);
 
       await page.getByRole("link", { name: "Leave" }).click();
 

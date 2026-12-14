@@ -5465,7 +5465,7 @@
       }
     },
     "Mission done" : {
-      "comment" : "Under the name of the mission the task just finished.",
+      "comment" : "Title after one of today’s missions is done.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
