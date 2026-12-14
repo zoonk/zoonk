@@ -1,9 +1,45 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createDatabasePool } from "../../../db/src/pool";
 
 const ACQUISITION_DEADLINE_MS = 12_000;
 
 describe(createDatabasePool, () => {
+  it("retires idle connections between requests while a transaction survives a long pause", async () => {
+    vi.stubEnv("VERCEL_REGION", "iad1");
+    vi.stubEnv("VERCEL_URL", "example.invalid");
+    const pool = createDatabasePool(process.env.DATABASE_URL);
+    const transaction = await pool.connect();
+
+    try {
+      await transaction.query("BEGIN");
+      const before = await transaction.query("SELECT txid_current()");
+      const other = await pool.connect();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      other.release();
+      vi.advanceTimersByTime(2000);
+
+      expect(pool.idleCount).toBe(0);
+
+      vi.advanceTimersByTime(60_000);
+      vi.useRealTimers();
+
+      const next = await pool.query<{ ok: number }>("SELECT 1 AS ok");
+
+      expect(next.rows).toStrictEqual([{ ok: 1 }]);
+
+      const after = await transaction.query("SELECT txid_current()");
+
+      expect(after.rows).toStrictEqual(before.rows);
+
+      await transaction.query("COMMIT");
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+      transaction.release(true);
+      await pool.end();
+    }
+  });
+
   it("rejects a starved real pool within a deadline and recovers after a release", async () => {
     const pool = createDatabasePool(process.env.DATABASE_URL);
 

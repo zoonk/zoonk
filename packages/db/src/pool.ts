@@ -5,13 +5,12 @@ import { Pool } from "pg";
 const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
-/**
- * `attachDatabasePool` keeps a Vercel function running until its idle connections close, and every
- * millisecond of that is billed: pg's 10-second default kept each request's function alive about
- * ten times longer than its answer. Five seconds is Vercel's suggested starting point; a request
- * after that opens a new connection to Neon's pooler.
- */
 const IDLE_TIMEOUT_MS = 5000;
+/**
+ * `attachDatabasePool` keeps a function billed while pg's idle timer runs. Two seconds spans
+ * the common 1.7s gap between lesson requests without waiting through a six-second poll.
+ */
+const FUNCTION_IDLE_TIMEOUT_MS = 2000;
 
 /**
  * `next build` prerenders on many workers, each with its own pool: at 10 connections each, their
@@ -88,11 +87,12 @@ function logQueries(pool: Pool, file: string) {
 
 export function createDatabasePool(connectionString: string | undefined) {
   const building = process.env.NEXT_PHASE === "phase-production-build";
+  const onVercel = !building && process.env.VERCEL_REGION && process.env.VERCEL_URL;
   /** Fluid reuses concurrent connections; bound both socket setup and waiting for a free client. */
   const pool = new Pool({
     connectionString,
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
-    idleTimeoutMillis: IDLE_TIMEOUT_MS,
+    idleTimeoutMillis: onVercel ? FUNCTION_IDLE_TIMEOUT_MS : IDLE_TIMEOUT_MS,
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
   });
 
