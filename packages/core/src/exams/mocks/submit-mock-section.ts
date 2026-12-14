@@ -1,6 +1,6 @@
 import "server-only";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { isStillAsked } from "../../library/items/item-image";
 import { routeNextModule } from "../scoring/adaptive-routing";
@@ -126,7 +126,7 @@ export async function submitMockSection({
   }
 
   if (section >= mock.conditions.sections.length - 1) {
-    const timeZone = getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone });
+    const timeZone = await getStudyTimeZone({ goal: owned.goal, timeZone: input.timeZone });
     return { status: await endMock({ mock, owned, timeZone }) };
   }
 

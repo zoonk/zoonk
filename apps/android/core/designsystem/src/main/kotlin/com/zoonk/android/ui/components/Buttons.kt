@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -23,12 +24,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -125,7 +131,12 @@ private fun FilledButton(
     DrawnBox {
         androidx.compose.material3.Button(
             onClick = { if (!held) onClick() },
-            modifier = modifier.action(variant).sized(size).busy(held),
+            modifier =
+                modifier
+                    .keyboardRing(shape)
+                    .action(variant)
+                    .sized(size)
+                    .busy(held),
             enabled = enabled || held,
             shape = shape,
             colors = colors.disabledWhen(held && !busy),
@@ -248,7 +259,12 @@ fun OutlinedButton(
     DrawnBox {
         androidx.compose.material3.OutlinedButton(
             onClick = { if (!held) onClick() },
-            modifier = modifier.action(LayoutPart.Variant.Outline).sized(size).busy(held),
+            modifier =
+                modifier
+                    .keyboardRing(shape)
+                    .action(LayoutPart.Variant.Outline)
+                    .sized(size)
+                    .busy(held),
             enabled = enabled || held,
             shape = shape,
             colors = colors.dimmedWhenDisabled().disabledWhen(held && !busy),
@@ -291,6 +307,7 @@ fun TextButton(
             modifier =
                 modifier
                     .onEdge(edge, contentPadding)
+                    .keyboardRing(shape)
                     .action(LayoutPart.Variant.Ghost)
                     .sized(size)
                     .busy(held),
@@ -336,7 +353,7 @@ fun OutlinedIconButton(
                 } else {
                     modifier
                 }
-            ).taskIcon().action(LayoutPart.Variant.Outline).busy(busy),
+            ).keyboardRing(shape).taskIcon().action(LayoutPart.Variant.Outline).busy(busy),
         enabled = enabled || busy,
         shape = shape,
         colors = colors.dimmedWhenDisabled(),
@@ -361,7 +378,12 @@ fun FilledIconButton(
     content: @Composable () -> Unit,
 ) = androidx.compose.material3.FilledIconButton(
     onClick = { if (!busy) onClick() },
-    modifier = modifier.taskIcon().action(LayoutPart.Variant.Filled).busy(busy),
+    modifier =
+        modifier
+            .keyboardRing(shape)
+            .taskIcon()
+            .action(LayoutPart.Variant.Filled)
+            .busy(busy),
     enabled = enabled || busy,
     shape = shape,
     colors = colors,
@@ -506,3 +528,18 @@ fun largeButtonHeight(): Dp =
                 .toDp() + 16.dp,
         )
     }
+
+@Composable
+internal fun Modifier.keyboardRing(
+    shape: Shape,
+    insetBy: Dp = 0.dp,
+): Modifier {
+    val input = LocalInputModeManager.current
+    val focused = remember { mutableStateOf(false) }
+    return onFocusChanged { focused.value = it.isFocused }
+        .focusRing(shape, MaterialTheme.colorScheme.primary, insetBy) { focused.value && input.inputMode == InputMode.Keyboard }
+}
+
+/** The bar's end icons hang over the edge by their empty touch room. Keep the ring around the visible state layer. */
+@Composable
+internal fun Modifier.navigationRing(): Modifier = keyboardRing(CircleShape, insetBy = 5.dp)

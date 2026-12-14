@@ -64,26 +64,29 @@ function useQuestionAnswer(question: ChoiceQuestionView | undefined) {
  * Focuses each new question's title, so Enter sends the pick instead of pressing the button the
  * last one was answered with.
  */
-function useFocusNewQuestion({
-  container,
-  itemId,
-}: {
-  container: React.RefObject<HTMLElement | null>;
-  itemId: string | null;
-}) {
+function useFocusNewQuestion(itemId: string | null) {
+  const container = useRef<HTMLDivElement>(null);
   const shownId = useRef(itemId);
 
   useEffect(() => {
-    if (!itemId || itemId === shownId.current) {
+    const previous = shownId.current;
+    shownId.current = itemId;
+
+    if (!itemId || previous === itemId) {
       return;
     }
 
-    shownId.current = itemId;
+    // A background save recovered. Only move on from its busy button if the learner stayed there.
+    if (previous === null && !document.activeElement?.matches("[data-slot=question-main-action]")) {
+      return;
+    }
 
     container.current
       ?.querySelector<HTMLElement>("[data-slot=question-title]")
       ?.focus({ preventScroll: true });
-  }, [container, itemId]);
+  }, [itemId]);
+
+  return container;
 }
 
 function QuestionBody({
@@ -95,7 +98,6 @@ function QuestionBody({
   onAnswer,
   onSelect,
   question,
-  ref,
   selected,
   total,
   trueFalseLabels,
@@ -109,12 +111,12 @@ function QuestionBody({
   onAnswer: (answer: TestAnswer) => void;
   onSelect: (answer: TestAnswer | null) => void;
   question: ChoiceQuestionView;
-  ref: React.Ref<HTMLDivElement>;
   selected: TestAnswer | null;
   total: number;
   trueFalseLabels: TrueFalseLabels;
 }) {
   const t = useExtracted();
+  const ref = useFocusNewQuestion(locked ? null : question.itemId);
 
   return (
     <div className="flex flex-col gap-4" ref={ref}>
@@ -204,7 +206,6 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const [index, setIndex] = useState(opened.index);
   const [sender, setSender] = useState<AnswerSender | null>(opened.sender);
   const shownAt = useRef(0);
-  const questionRef = useRef<HTMLDivElement>(null);
   const question = questions[index];
   const [selected, setSelected] = useQuestionAnswer(question);
   const itemId = question?.itemId ?? null;
@@ -217,7 +218,6 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
     }
   }, [itemId]);
 
-  useFocusNewQuestion({ container: questionRef, itemId });
   useScreenAtTop(itemId);
 
   const finish = () => saves.thenDone(onFinish);
@@ -245,7 +245,9 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const isLast = index + 1 >= total;
   const ended = isLast && sender !== null;
   const failed = saves.failures > 0 || finishFailures > 0;
-  const pending = finishing || (ended && saves.saving);
+  const held = ended || failed;
+  const pending = finishing || (held && saves.saving);
+  const locked = pending || held;
   const current = Math.min(index + 1, total);
 
   return (
@@ -258,7 +260,7 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
           <QuestionsFooter
             failures={Math.max(saves.failures, finishFailures)}
             isLast={isLast}
-            locked={pending || failed || ended}
+            locked={locked}
             onDontKnow={() => answer({ dontKnow: true }, "notSure")}
             onNext={() => selected && answer(selected, "check")}
             onRetry={saves.failures > 0 ? saves.retry : finish}
@@ -288,12 +290,11 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
           current={current}
           hint={question && hint?.(question)}
           hintBesideAside={Boolean(aside)}
-          locked={pending || failed || ended}
+          locked={locked}
           media={renderMedia?.(question)}
           onAnswer={(sent) => answer(sent, "check")}
           onSelect={setSelected}
           question={question}
-          ref={questionRef}
           selected={selected}
           total={total}
           trueFalseLabels={trueFalseLabels}
@@ -337,7 +338,7 @@ function QuestionsFooter({
         />
         <QuestionMainAction
           action={isLast ? "finish" : "next"}
-          busy={pending && sender === "check"}
+          busy={pending && sender !== "notSure"}
           disabled={locked || !selected}
           onPress={onNext}
         />

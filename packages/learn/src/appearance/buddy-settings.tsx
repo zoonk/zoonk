@@ -190,7 +190,7 @@ function BuddyPane({
     <section
       aria-labelledby={titleId}
       className={cn(
-        "hidden xl:in-data-signed-in:col-start-2 xl:in-data-signed-in:row-start-1",
+        "hidden xl:in-data-signed-in:col-start-2 xl:in-data-signed-in:row-start-1 @max-[40rem]/preferences:hidden!",
         SIDE_DETAIL_PANE_CLASS,
       )}
       data-slot="settings-detail"
@@ -233,7 +233,7 @@ function CurrentBuddyCard({
     <div
       className={cn(
         SURFACE_CLASS,
-        "@container flex flex-wrap items-center gap-4 p-4 xl:in-data-signed-in:hidden",
+        "@container flex flex-wrap items-center gap-4 p-4 xl:@min-[40rem]/preferences:in-data-signed-in:hidden",
       )}
     >
       <span className="stacked:size-auto flex size-16 shrink-0 items-center justify-center">
@@ -301,7 +301,7 @@ export function BuddySettings({
         action={
           <Button
             aria-haspopup="dialog"
-            className="min-h-control h-auto max-w-full py-2 text-balance whitespace-normal"
+            className="stacked:w-full min-h-control py-2"
             onClick={() => setIsEditing(true)}
             ref={trigger}
             variant="outline"
