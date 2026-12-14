@@ -23,6 +23,7 @@ import {
   isIdeaFirst,
   offersNotSure,
 } from "../../mistakes/drill/drill-types";
+import { focusQuestion } from "../../questions/focus-question";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
 import { ItemSupport } from "../../questions/item-text";
@@ -232,6 +233,7 @@ export function BlockQuestion({
         aria-label={spoken.blocks(question.question)}
         className="flex flex-col gap-4"
         key={question.itemId}
+        ref={focusQuestion}
       >
         <QuestionText
           continued={isSetContinued({ detail, index: run.state.index })}

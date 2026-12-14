@@ -1,11 +1,11 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useExtracted } from "next-intl";
 import { type CallLimit, useLiveLimit } from "../../_components/help-limit-notice";
 import { TaskActions } from "../../_components/task-layout";
 import { TaskFrame, TaskMainButton } from "../../shell/task-frame";
+import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { useMicrophoneOffWords } from "./call-intro-footer";
 import { CallLimitReason, useCallLimitTitle } from "./call-limit-message";
 import { useRefusalCopy } from "./call-refusal-copy";

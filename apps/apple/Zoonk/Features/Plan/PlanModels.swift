@@ -350,6 +350,10 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     examExtraLabel(hasNotice: hasNotice ?? true, document: examDocument)
   }
 
+  var walkedPhases: [PlanPhase] {
+    phases.filter { $0.lessonsTotal > 0 || $0.checkpoint != nil }
+  }
+
   var nextChapter: PlanChapter? {
     phases.lazy.flatMap(\.chapters).first { $0.state == .current }
   }
@@ -767,8 +771,9 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   let name: String
   let notPlannedReason: String?
   let preparation: Double?
+  let qualifyingParts: [QualifyingPart]?
   let questions: Int?
-  /// Its share of the exam.
+  /// Its share of the final score.
   let share: Double?
   /// Goal ids from the syllabus's `sharedExams`.
   let sharedWith: [String]
@@ -819,13 +824,23 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     struct Parts: Decodable, Equatable, Sendable {
       struct Mocks: Decodable, Equatable, Sendable {
         let kind: String
+        let taken: Int?
       }
 
       let mocks: Mocks
     }
 
     let areas: [Area]
+    struct Estimate: Decodable, Equatable, Sendable {
+      let mocks: Int
+      let low: Double
+      let high: Double
+      let scale: String
+    }
+
     let components: Parts
+    let estimatedScore: Estimate?
+    let writtenProjection: WrittenProjection?
     let value: Double
   }
 
@@ -1138,8 +1153,11 @@ enum PlanDate {
   }
 
   static func hour(_ hour: Double, locale: Locale = .appLanguage) -> String {
+    // Geist draws the formatter's narrow no-break space almost shut ("10am"); a full one keeps
+    // "10 am" apart, as main shows it.
     Date(timeIntervalSince1970: hour * 3600).formatted(
-      Date.FormatStyle(locale: locale, timeZone: .gmt).hour())
+      Date.FormatStyle(locale: locale, timeZone: .gmt).hour()
+    ).replacingOccurrences(of: "\u{202F}", with: "\u{00A0}")
   }
 
   /// A span of whole hours in the locale's clock: "06–12", or on a 12-hour clock each end as the

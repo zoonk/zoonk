@@ -9,7 +9,7 @@ import { recordRoundStep } from "./practice-round";
 
 export function recordPracticeAnswer({
   answer,
-  claim,
+  claimHeld,
   mistakeId,
   platform,
   run,
@@ -18,7 +18,7 @@ export function recordPracticeAnswer({
 }: {
   answer: Omit<LearnerAnswer, "practicedMistakeId" | "purpose">;
   /** Refuses first, under the learner's lock, such as a held take another write already took. */
-  claim?: (transaction: TransactionClient) => Promise<string | null>;
+  claimHeld?: (transaction: TransactionClient) => Promise<string | null>;
   mistakeId: string;
   platform?: AnalyticsPlatform | null;
   run?: MistakePracticeAnswerInput["run"];
@@ -32,10 +32,15 @@ export function recordPracticeAnswer({
   const refuseClosed = refuseClosedMistake({ mistakeId, run, userId: answer.userId });
 
   return recordAnswerOnce({
-    answer: { ...answer, practicedMistakeId: mistakeId, purpose: "learning" },
+    answer: {
+      ...answer,
+      practicedMistakeId: mistakeId,
+      purpose: "learning",
+      startsPractice: run?.blockId || claimHeld ? undefined : { goalId: run?.goalId },
+    },
     platform,
     refuse: async (transaction: TransactionClient) => {
-      const refused = (await claim?.(transaction)) ?? (await refuseClosed(transaction));
+      const refused = (await claimHeld?.(transaction)) ?? (await refuseClosed(transaction));
 
       if (refused) {
         return refused;

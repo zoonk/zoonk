@@ -33,7 +33,12 @@ struct AppTabView: View {
       }
       .onChange(of: isStudyShown) {
         if !isStudyShown {
-          router.leaveStudyTab(keepingPlace: true)
+          // Let TabView finish writing back Today's old path before moving the place onto it.
+          Task { @MainActor in
+            if !isStudyShown {
+              router.leaveStudyTab(keepingPlace: true)
+            }
+          }
         }
       }
       .onChange(of: studyTabs) {
@@ -101,6 +106,7 @@ struct AppTabView: View {
             } label: {
               TabLabel(tab: tab)
             }
+            .defaultVisibility(tab == .statistics ? .hidden : .automatic, for: .sidebar)
           }
         } header: {
           Text(AppTab.statistics.title)
@@ -232,6 +238,13 @@ struct AppSheetView: View {
         AccountSheet(page: page)
       case .feedback(let screen):
         FeedbackSheet(api: FeedbackAPI.live(), context: FeedbackContext(screen: screen))
+      case .examDateNote(let label, let text):
+        DetailsSheet(title: Text(label)) {
+          Text(text)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+        }
+        .closesOnNavigation()
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
       case .mindMapMaker:
@@ -243,7 +256,11 @@ struct AppSheetView: View {
       case .practiceCall(let call):
         TutorPracticeCallSheet(call: call)
       case .tutor(let scope, let quote):
-        TutorPanel(scope: scope, quote: quote)
+        TutorPanel(
+          scope: scope,
+          quote: quote.map {
+            LessonTutorQuote(subject: $0, answer: scope.isAboutCheckedAnswer ? .checked : nil)
+          })
       }
     }
     .failureScreen(sheet.failureScreen)

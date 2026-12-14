@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -47,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -68,6 +70,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -84,6 +87,7 @@ import com.zoonk.android.feature.onboarding.pastedMaterial
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.forEditing
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.flow.collectLatest
@@ -148,7 +152,15 @@ fun GoalBox(
     submitOutlined: Boolean = false,
     maxLength: Int = MAX_GOAL_LENGTH,
     label: String? = null,
+    maxLines: Int = 8,
 ) {
+    val moveFocus = rememberMoveFocus()
+    var hadWords by remember(state) { mutableStateOf(showsWords) }
+    LaunchedEffect(showsWords) {
+        if (hadWords != showsWords) moveFocus(focusRequester)
+        hadWords = showsWords
+    }
+
     val value = state.text.toString()
     val submit: () -> Unit = {
         val goal = state.text.trim().toString()
@@ -172,6 +184,7 @@ fun GoalBox(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val left = rememberCharactersLeft(state, maxLength)
+    val scroll = rememberScrollState()
     val paste by rememberUpdatedState(onPasteMaterial.takeUnless { isSubmitting })
     val input = remember(maxLength) { PasteAsMaterial { paste }.then(InputTransformation.fitTo(maxLength)) }
     val files by rememberUpdatedState(onReceiveFiles.takeUnless { isSubmitting })
@@ -192,32 +205,43 @@ fun GoalBox(
                                 .submitOnEnter(state, submit)
                                 .semantics {
                                     contentDescription = label
-                                }.charactersLeftSemantics(left),
+                                }.charactersLeftSemantics(left)
+                                .editorScrollSign(scroll),
                         readOnly = isSubmitting,
-                        textStyle = words,
+                        textStyle = words.forEditing(),
                         cursorBrush = SolidColor(colors.primary),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Go),
                         onKeyboardAction = { submit() },
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 8),
+                        scrollState = scroll,
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = maxLines),
                         interactionSource = interaction,
                         decorator = { field ->
                             Box(Modifier.heightIn(min = 44.dp).padding(vertical = WORDS_PADDING)) {
                                 if (value.isEmpty()) {
-                                    Text(
-                                        placeholder ?: stringResource(R.string.goal_box_placeholder, spokenLanguage(currentLocale())),
+                                    val hint = placeholder ?: stringResource(R.string.goal_box_placeholder, spokenLanguage(currentLocale()))
+                                    ReadingText(
+                                        AnnotatedString(hint),
                                         color = colors.onSurfaceVariant,
                                         style = words,
+                                        maxLines = if (buttonBeside) 1 else Int.MAX_VALUE,
                                     )
                                 }
                                 // Build my plan, at the end of the words, ends with the field: the number centers on it.
                                 val row = if (hiddenLabel == null) 0.dp else largeButtonHeight() - WORDS_PADDING * 2
-                                CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = row, words = field)
+                                CharactersLeftBeside(
+                                    left,
+                                    singleLine = false,
+                                    lineStyle = words,
+                                    row = row,
+                                    words = { EditorViewport(scroll, words.lineHeight, field) },
+                                )
                             }
                         },
                     )
                 }
 
-                val submitButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+                val submitButton: @Composable (Modifier) -> Unit = { width ->
+                    val buttonModifier = if (showsWords) width else width.focusMoveTarget(focusRequester)
                     // As main's, it's pressable at rest: with nothing typed, pressing it puts the cursor in the words.
                     val text: @Composable RowScope.() -> Unit = { Text(submitLabel ?: stringResource(R.string.goal_box_submit)) }
                     if (submitOutlined) {
@@ -231,21 +255,18 @@ fun GoalBox(
 
                 if (!buttonBeside) {
                     val wordsLine: (@Composable () -> Unit)? =
-                        when {
-                            !showsWords -> {
-                                null
-                            }
-
-                            hiddenLabel != null -> {
-                                textField
-                            }
-
-                            else -> {
-                                {
-                                    LabelBeside(
-                                        label = {
+                        if (!showsWords) {
+                            null
+                        } else {
+                            {
+                                LabelBeside(
+                                    label = {
+                                        // Keep the field and its focus when a paste hides the lead.
+                                        if (hiddenLabel != null) {
+                                            Spacer(Modifier)
+                                        } else {
                                             Text(
-                                                label,
+                                                "$label ",
                                                 Modifier
                                                     .clearAndSetSemantics {}
                                                     .clickable(
@@ -255,11 +276,10 @@ fun GoalBox(
                                                     .padding(vertical = WORDS_PADDING),
                                                 style = words.copy(fontWeight = FontWeight.Medium),
                                             )
-                                        },
-                                        modifier = Modifier,
-                                        field = textField,
-                                    )
-                                }
+                                        }
+                                    },
+                                    field = textField,
+                                )
                             }
                         }
                     ControlsAtEndWhenWide(
@@ -376,6 +396,7 @@ fun QuestionPanel(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val left = rememberCharactersLeft(state, maxLength)
+    val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val inView = remember { BringIntoViewRequester() }
@@ -392,52 +413,52 @@ fun QuestionPanel(
     }
     val colors = MaterialTheme.colorScheme
     val words = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)
-    val lineHeight = with(density) { words.lineHeight.toDp() }
-    val sendLift = (WORDS_PADDING + lineHeight / 2 - SEND_SIZE / 2).coerceAtLeast(0.dp)
-    val countRow = maxOf(lineHeight, SEND_SIZE - WORDS_PADDING * 2)
+    val sendSize = largeButtonHeight()
 
     GoalPanel(focused, modifier.fillMaxWidth().onPlaced { placedAt = it.positionInParent().y }) {
-        // Main's `p-1.5 pl-4`.
-        Row(
-            Modifier
-                .bringIntoViewRequester(inView)
-                .padding(start = 16.dp, top = PANEL_ROOM, end = PANEL_ROOM, bottom = PANEL_ROOM),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            BasicTextField(
-                state = state,
-                inputTransformation = InputTransformation.fitTo(maxLength),
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .focusRequester(focus)
-                        .submitOnEnter(state, onAsk)
-                        .semantics { contentDescription = label }
-                        .charactersLeftSemantics(left),
-                textStyle = words,
-                cursorBrush = SolidColor(colors.primary),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
-                onKeyboardAction = { onAsk() },
-                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = QUESTION_LINES),
-                interactionSource = interaction,
-                decorator = { field ->
-                    Box(Modifier.heightIn(min = SEND_SIZE).padding(vertical = WORDS_PADDING)) {
-                        if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = words)
-                        CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = countRow, words = field)
+        BasicTextField(
+            state = state,
+            inputTransformation = InputTransformation.fitTo(maxLength),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewRequester(inView)
+                    .focusRequester(focus)
+                    .submitOnEnter(state, onAsk)
+                    .semantics { contentDescription = label }
+                    .charactersLeftSemantics(left)
+                    .editorScrollSign(scroll),
+            textStyle = words.forEditing(),
+            cursorBrush = SolidColor(colors.primary),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+            onKeyboardAction = { onAsk() },
+            scrollState = scroll,
+            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = QUESTION_LINES),
+            interactionSource = interaction,
+            decorator = { field ->
+                Row(
+                    Modifier.padding(start = 16.dp, top = PANEL_ROOM, end = PANEL_ROOM, bottom = PANEL_ROOM),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(Modifier.weight(1f).heightIn(min = sendSize), contentAlignment = Alignment.CenterStart) {
+                        if (state.text.isEmpty()) ReadingText(placeholder, color = colors.onSurfaceVariant, style = words)
+                        CharactersLeftBeside(left, singleLine = false, lineStyle = words, row = sendSize, words = {
+                            EditorViewport(scroll, words.lineHeight, field)
+                        })
                     }
-                },
-            )
-            FilledIconButton(
-                busy = isAsking,
-                onClick = onAsk,
-                enabled = state.text.isNotBlank(),
-                modifier = Modifier.padding(bottom = sendLift).size(SEND_SIZE),
-                colors = sendButtonColors(),
-            ) {
-                Icon(painterResource(R.drawable.ic_arrow_upward), contentDescription = askLabel, Modifier.size(20.dp))
-            }
-        }
+                    FilledIconButton(
+                        busy = isAsking,
+                        onClick = onAsk,
+                        enabled = state.text.isNotBlank(),
+                        modifier = Modifier.size(sendSize),
+                        colors = sendButtonColors(),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_arrow_upward), contentDescription = askLabel, Modifier.size(20.dp))
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -452,18 +473,17 @@ private fun LabelBeside(
     field: @Composable () -> Unit,
 ) {
     Layout(contents = listOf(label, field), modifier = modifier) { (labels, fields), constraints ->
-        val gap = LABEL_GAP.roundToPx()
         val width = constraints.maxWidth
         val labelPlaceable = labels.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
-        val beside = labelPlaceable.width + gap <= width * INLINE_LABEL_SHARE
-        val fieldWidth = if (beside) width - labelPlaceable.width - gap else width
+        val beside = labelPlaceable.width <= width * INLINE_LABEL_SHARE
+        val fieldWidth = if (beside) width - labelPlaceable.width else width
         val fieldPlaceable = fields.first().measure(constraints.copy(minWidth = fieldWidth, maxWidth = fieldWidth, minHeight = 0))
         // Stacked, the field's own top padding is the gap under the label.
         val fieldTop = if (beside) 0 else labelPlaceable.height - WORDS_PADDING.roundToPx()
 
         layout(width, maxOf(labelPlaceable.height, fieldTop + fieldPlaceable.height)) {
             labelPlaceable.placeRelative(0, 0)
-            fieldPlaceable.placeRelative(if (beside) labelPlaceable.width + gap else 0, fieldTop)
+            fieldPlaceable.placeRelative(if (beside) labelPlaceable.width else 0, fieldTop)
         }
     }
 }
@@ -643,9 +663,6 @@ const val QUICK_EXPLANATION_MINUTES = 5
 /** Main's `text-[17px] leading-6 py-2.5`: one line of words is 44dp. */
 private val GOAL_LINE_HEIGHT = 24.sp
 private val WORDS_PADDING = 10.dp
-
-/** Main's `icon-lg` send: the control height, as tall as one line of words. */
-private val SEND_SIZE = 44.dp
 private val PANEL_ROOM = 6.dp
 private const val QUESTION_LINES = 6
 private val LABEL_GAP = 8.dp

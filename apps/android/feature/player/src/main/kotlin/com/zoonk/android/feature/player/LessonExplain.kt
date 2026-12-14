@@ -3,14 +3,10 @@ package com.zoonk.android.feature.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -35,9 +31,11 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DiffKind
 import com.zoonk.android.ui.components.DiffLine
 import com.zoonk.android.ui.components.DiffLines
+import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 
@@ -187,14 +185,15 @@ private fun KeyPoints(keyPoints: List<AnswerKeyPoint>) {
         keyPoints.forEach { point ->
             val described = "${stringResource(if (point.met) R.string.player_stated else R.string.verdict_missing)} ${point.text}"
             Row(Modifier.clearAndSetSemantics { contentDescription = described }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(
-                    painterResource(if (point.met) R.drawable.ic_check else R.drawable.ic_remove),
-                    contentDescription = null,
-                    modifier = Modifier.padding(top = 2.dp).size(16.dp),
+                FirstLineIcon(
+                    if (point.met) R.drawable.ic_check else R.drawable.ic_remove,
+                    MaterialTheme.typography.bodyMedium,
+                    16.dp * glyphScale(),
                     tint = if (point.met) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 RichInlineText(
                     text = point.text,
+                    modifier = Modifier.alignByBaseline(),
                     style =
                         MaterialTheme.typography.bodyMedium.copy(
                             color = if (point.met) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,

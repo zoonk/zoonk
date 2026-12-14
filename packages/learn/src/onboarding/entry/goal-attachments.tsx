@@ -1,7 +1,16 @@
 "use client";
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
-import { startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
+import { useExtracted } from "next-intl";
+import {
+  startTransition,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError, useGoalLimitWords } from "../goal-errors";
@@ -16,7 +25,7 @@ import {
   OnboardingHeading,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { MaterialNotices, SignUpPrompt, useShownUploads } from "./attach-notices";
+import { MaterialNotices, SignUpPrompt } from "./attach-notices";
 import { AttachedChips } from "./attached-chips";
 import { carryMaterial, takeCarriedMaterial } from "./carried-material";
 import { GoalEntry } from "./goal-entry";
@@ -95,13 +104,62 @@ function useTakeCarried({
   }, []);
 }
 
+function useUnsentMaterial({
+  attached,
+  goal,
+  setAttached,
+  storage,
+}: Pick<StartMaterial, "attached" | "setAttached" | "storage"> & {
+  goal: ReturnType<typeof useGoalFieldAction>;
+}) {
+  const [saveFailed, setSaveFailed] = useState(false);
+  const field = goal.field.ref;
+
+  const restoreLocal = useEffectEvent(() => {
+    const local = storage?.open();
+
+    if (local) {
+      if (!field.current?.value) {
+        goal.replace(local.words);
+      }
+
+      setAttached((current) =>
+        [...local.items, ...current.filter((item) => item.held || item.adding)].slice(
+          0,
+          MAX_GOAL_SOURCES,
+        ),
+      );
+    }
+
+    return Boolean(local);
+  });
+
+  useLayoutEffect(() => {
+    const input = field.current;
+
+    if (!storage || !input || restoreLocal()) {
+      return;
+    }
+
+    const save = () => {
+      void storage.save(attached, input.value).then((ok) => setSaveFailed(!ok));
+    };
+
+    save();
+    input.addEventListener("input", save);
+    return () => input.removeEventListener("input", save);
+  }, [attached, field, storage]);
+
+  return saveFailed;
+}
+
 function AttachableGoalEntry({
   attach,
   canAttach,
   defaultGoal,
   error,
   fromSharedPlan,
-  material: { attached, setAttached, settle },
+  material: { attached, setAttached, settle, storage },
   onSendReady,
   onSubmit,
   routes,
@@ -113,7 +171,7 @@ function AttachableGoalEntry({
   defaultGoal: string;
   error: GoalError | null;
   fromSharedPlan: boolean;
-  material: Pick<StartMaterial, "attached" | "setAttached" | "settle">;
+  material: Pick<StartMaterial, "attached" | "setAttached" | "settle" | "storage">;
   /** Hands its send to words picked outside the box, such as an example beside it. */
   onSendReady?: (send: (words: string) => void) => void;
   onSubmit: (sent: { attached: StartAttachment[]; typed: string }) => void;
@@ -127,9 +185,6 @@ function AttachableGoalEntry({
   waiting: boolean;
 }) {
   const locale = useAppLocale();
-  const uploads = useShownUploads();
-  // At the upload limit the paperclip leaves the box: the limit shows under it untapped.
-  const capped = Boolean(uploads?.limit) && canAttach;
   const [added, setAdded] = useState<AttachedSource | null>(null);
   const [heldWords, setHeldWords] = useState<string | null>(null);
   // Always drawn, so it hears focus on the chips that come and go inside it.
@@ -144,7 +199,6 @@ function AttachableGoalEntry({
     canAttach,
     items: attached,
     language: locale,
-    linksCapped: capped,
     maxSources: MAX_GOAL_SOURCES,
     onAdded: setAdded,
     setItems: setAttached,
@@ -170,7 +224,11 @@ function AttachableGoalEntry({
 
     startTransition(async () => {
       showWaiting(true);
-      const ready = await material.prepare().catch(() => null);
+      const ready = await untilNavigation(material.prepare()).catch(() => null);
+
+      if (ready === LEFT) {
+        return;
+      }
 
       // Everything sent was taken out while it waited, and no words went with it: nothing to send.
       if (ready && (ready.length > 0 || words.trim())) {
@@ -180,6 +238,9 @@ function AttachableGoalEntry({
   };
 
   const goal = useGoalFieldAction({ canSendEmpty: attached.length > 0, onSend: send });
+
+  const t = useExtracted();
+  const saveFailed = useUnsentMaterial({ attached, goal, setAttached, storage });
 
   useTakeCarried({ goal, setItems: setAttached });
 
@@ -203,7 +264,17 @@ function AttachableGoalEntry({
   const pasted = usePastedText({ attached, goal, material });
 
   const notices = (
-    <MaterialNotices added={added} attached={attached} capped={capped} failure={material.failure}>
+    <MaterialNotices
+      added={added}
+      attached={attached}
+      capped={material.capped}
+      failure={material.failure}
+    >
+      {saveFailed && (
+        <p className="text-destructive-text text-sm" role="alert">
+          {t("We couldn't save your material.")}
+        </p>
+      )}
       {material.asksAccount && (
         <SignUpPrompt
           holding={attached.length > 0}
@@ -232,7 +303,7 @@ function AttachableGoalEntry({
           onDropFiles: material.addFiles,
           onPaste: pasted.paste,
           onUndo: pasted.undo,
-          paperclip: !capped && (
+          paperclip: !material.capped && (
             <Paperclip
               canAttach={canAttach}
               full={material.left <= 0}

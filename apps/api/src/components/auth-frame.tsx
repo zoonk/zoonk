@@ -1,5 +1,6 @@
 import { BackLink, PageTopBar } from "@zoonk/ui/components/page-top";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -7,8 +8,14 @@ import { Suspense } from "react";
 const BRAND_NAME = "Zoonk";
 
 /** The way back to the app that sent the learner, in the shared page top's bar across the frame. */
-async function AuthBackLink({ appUrl }: { appUrl: string | Promise<string> }) {
-  const [t, href] = await Promise.all([getExtracted(), appUrl]);
+async function AuthBackLink({
+  appUrl,
+  locale,
+}: {
+  appUrl: string | Promise<string>;
+  locale?: SupportedLocale;
+}) {
+  const [t, href] = await Promise.all([getExtracted(locale ? { locale } : undefined), appUrl]);
 
   return (
     <BackLink
@@ -25,15 +32,29 @@ async function AuthBackLink({ appUrl }: { appUrl: string | Promise<string> }) {
   );
 }
 
-/** The way back depends on which app sent the learner, so a static page streams it in after the form. */
+/** The page every screen this app shows a person sits in. */
+export function AuthMain({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="relative flex min-h-dvh w-full flex-col items-center px-4 pt-28 pb-0 [--page-dock:0px] [--page-gutter:--spacing(4)]">
+      {children}
+    </main>
+  );
+}
+
+/**
+ * The way back depends on which app sent the learner, so a static page streams it in after the form.
+ * A page outside `auth/[locale]` has no language in its path, so it names the one it shows.
+ */
 export function AuthFrame({
   appUrl,
   children,
   footer,
+  locale,
 }: {
   appUrl: string | Promise<string>;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  locale?: SupportedLocale;
 }) {
   return (
     <>
@@ -41,7 +62,7 @@ export function AuthFrame({
         <PageTopBar
           back={
             <Suspense fallback={null}>
-              <AuthBackLink appUrl={appUrl} />
+              <AuthBackLink appUrl={appUrl} locale={locale} />
             </Suspense>
           }
         />

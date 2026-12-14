@@ -3,8 +3,10 @@
 import { type ResolvedBuddy } from "@zoonk/core/profile/default-buddy";
 import { type ActorHandle, type BuddyActName } from "@zoonk/ui/components/buddy-actor";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getBuddyEnergyState } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import {
   createContext,
@@ -82,7 +84,11 @@ function useBuddyChanges({
 
     startTransition(async () => {
       setCurrent({ ...next, picked: true });
-      const { data: saved } = await safeAsync(() => saveBuddy(next));
+      const { data: saved } = await safeAsync(() => untilNavigation(saveBuddy(next)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       // A toast, not a line on the page, so a failed save moves nothing under it.
       if (request === latestSave.current && !saved) {
@@ -112,7 +118,13 @@ function PickBuddyButton({ onPick }: { onPick: () => void }) {
   const t = useExtracted();
 
   return (
-    <Button aria-haspopup="dialog" onClick={onPick} size="lg" variant="outline">
+    <Button
+      aria-haspopup="dialog"
+      className="min-h-control h-auto max-w-full py-2 wrap-anywhere whitespace-normal"
+      onClick={onPick}
+      size="lg"
+      variant="outline"
+    >
       {t("Choose your buddy")}
     </Button>
   );
@@ -196,7 +208,11 @@ export function BuddyScreen({
       asideLabel={t("Conversations")}
       className="flex-1"
     >
-      <div className={BUDDY_COLUMN_CLASS} data-slot="buddy-screen" ref={columnRef}>
+      <div
+        className={cn(BUDDY_COLUMN_CLASS, "gap-0 [&>header]:mb-3")}
+        data-slot="buddy-screen"
+        ref={columnRef}
+      >
         <BuddyHeader
           buddy={buddy}
           collection={{ counts: status.collection, href: hrefs.collection }}

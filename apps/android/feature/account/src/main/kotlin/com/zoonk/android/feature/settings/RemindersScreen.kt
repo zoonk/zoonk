@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.TimeOfDayDialog
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.api.models.StudyReminder
@@ -302,7 +303,7 @@ private fun EmailRow(
     if (address == null) {
         ListRow(
             headline = { Text(stringResource(R.string.reminders_email)) },
-            supporting = { Text(stringResource(R.string.reminders_email_needs_account)) },
+            supporting = listRowDescription(stringResource(R.string.reminders_email_needs_account)),
             onClick = { navigator.open(AppRoute.Login) },
         )
         return

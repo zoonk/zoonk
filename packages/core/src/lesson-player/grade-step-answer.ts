@@ -7,6 +7,7 @@ import {
 } from "../library/activities/activity-answers";
 import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
+import { matchActivityCredit } from "../library/activities/match-attempts";
 import { gradeChallengePath } from "../library/challenges/challenge-run";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
@@ -20,6 +21,7 @@ import {
 } from "./playable-lesson";
 
 export type GradedStepAnswer = {
+  score?: number;
   answerText: string | null;
   /** The lesson's answer on a miss or a correct word-bank answer in another order; null for its own order. */
   correctAnswer: string | null;
@@ -98,7 +100,8 @@ function gradeActivity({
     return null;
   }
 
-  const isCorrect = checkActivityAnswer(step.content, answer.answer);
+  const credit = matchActivityCredit(step.content, answer.answer);
+  const isCorrect = credit !== null || checkActivityAnswer(step.content, answer.answer);
 
   if (check.kind !== "numeric" || answer.answer.kind !== "numeric") {
     return {
@@ -107,6 +110,7 @@ function gradeActivity({
       expected: getActivityExpected(step.content),
       feedback: check.explanation,
       isCorrect,
+      ...(credit && { score: credit.score }),
     };
   }
 
@@ -220,6 +224,7 @@ function gradeExercise({
     expected: null,
     feedback: result.feedback,
     isCorrect: result.isCorrect,
+    ...(result.score !== undefined && { score: result.score }),
   };
 }
 

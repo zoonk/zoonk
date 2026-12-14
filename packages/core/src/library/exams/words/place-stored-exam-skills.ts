@@ -1,6 +1,5 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
@@ -12,6 +11,7 @@ import {
 } from "../../../cache/tags";
 import { type FollowUp } from "../../../follow-ups/follow-up-contract";
 import { writePlanInputs } from "../../_utils/plan-input-write";
+import { readGraphCoverage } from "../../curriculum/check-graph-coverage";
 import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
 import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
 import { loadLearnerBlueprint } from "./learner-exam";
@@ -66,21 +66,25 @@ async function placeRemainingSkills(
 
   const descriptions = new Map(stored.map((skill) => [skill.id, skill.description]));
 
-  const { data } = await checkCoverage({
-    analytics: { contentScope: "personal", distinctId: userId },
-    courses: [],
-    examOutline: outline,
-    goal: outline.name,
-    goalKind: "exam",
-    language,
+  const { data } = await readGraphCoverage({
+    graph: {
+      courses: [],
+      skills: skills.map(({ key, area, topics, name }) => ({
+        area,
+        description: descriptions.get(key) ?? name,
+        key,
+        name,
+        topics,
+      })),
+    },
+    params: {
+      analytics: { contentScope: "personal", distinctId: userId },
+      examBlueprint: outline,
+      goal: outline.name,
+      goalKind: "exam",
+      language,
+    },
     references: [],
-    skills: skills.map(({ key, area, topics, name }) => ({
-      area,
-      description: descriptions.get(key) ?? name,
-      key,
-      name,
-      topics,
-    })),
   });
 
   return data.placements.filter((place) => outside.has(place.key));

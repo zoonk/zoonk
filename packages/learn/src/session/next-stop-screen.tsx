@@ -5,8 +5,10 @@ import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { type LearnKind } from "../_components/kind-tile";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
+import { LessonSkeleton } from "../_components/lesson-skeleton";
 import { Stage, StageObject } from "../_components/stage";
 import { StopsLine } from "../_components/stops-line";
+import { QuestionSkeleton, TaskBody } from "../_components/task-layout";
 import { type FollowedRunProps } from "../generation/generation-follower";
 import { type LessonKind } from "../generation/generation-kinds";
 import { type TaskFrameAside } from "../shell/task-frame";
@@ -18,6 +20,7 @@ import { LockedWords, StopWords } from "./next-stop-words";
 import { type LessonReadiness } from "./session-types";
 import { type StoryEnd } from "./story/story";
 import { StoryFrame } from "./story/story-frame";
+import { useKindName } from "./use-kind-name";
 import { useNextStop } from "./use-next-stop";
 
 /** `notStarted`: the learner asked for the lesson and the run they started hasn't taken it yet. */
@@ -101,8 +104,20 @@ function getFollowed({
     : { kind: lessonKind, onReady: refresh, onRunStopped: readiness.runEnded };
 }
 
+function openingBody(kind: LearnKind) {
+  if (kind !== "lesson" && kind !== "review" && kind !== "practice") {
+    return null;
+  }
+
+  return (
+    <TaskBody aria-busy="true" className="min-h-0 overflow-y-auto">
+      {kind === "lesson" ? <LessonSkeleton /> : <QuestionSkeleton />}
+    </TaskBody>
+  );
+}
+
 /**
- * Up next: a line of stops with the next one large, its kind and minutes, its title and one
+ * Up next: a line of stops with the next one large, its minutes, its title and one
  * sentence, and one Start. The wait for a lesson being written, a write that failed and a cap that
  * holds the next lesson are the same screen, shown before any tap.
  */
@@ -149,6 +164,9 @@ export function NextStopScreen({
   });
 
   const { failed, isReady, limit, readiness, refused } = shown;
+  const kindName = useKindName();
+  const kind = kindName(stop.kind);
+  const label = limit || kind === stop.title ? line.label : `${line.label} · ${kind}`;
   const arrives = Boolean(story?.arrives);
   const barState = getBarState({ failed, isReady });
 
@@ -158,6 +176,8 @@ export function NextStopScreen({
     state: barState,
     stop,
   });
+
+  const opening = starting.busy && isReady && !limit ? openingBody(stop.kind) : null;
 
   return (
     <WaitScreen deck={shown.deck} goalId={goalId} hold={shown.hold} surface="lessonWait">
@@ -180,39 +200,41 @@ export function NextStopScreen({
         headerEnd={menu}
         hosted={hosted}
       >
-        <CelebrationScope play={arrives}>
-          <Stage align="start" data-slot="next-stop">
-            <StageObject>
-              <StopsLine {...line} arrives={arrives} state={shown.state} />
-            </StageObject>
+        {opening ?? (
+          <CelebrationScope play={arrives}>
+            <Stage align="start" data-slot="next-stop">
+              <StageObject>
+                <StopsLine {...line} arrives={arrives} label={label} state={shown.state} />
+              </StageObject>
 
-            {limit ? (
-              <LockedWords alternative={alternative} limit={limit} start={starting} stop={stop} />
-            ) : (
-              <StopWords
-                extra={extra}
-                failed={failed}
-                isReady={isReady}
-                stop={stop}
-                written={shown.written}
-              >
-                {!isReady && refused && <NotWritten reason={refused} start={stop.start} />}
+              {limit ? (
+                <LockedWords alternative={alternative} limit={limit} start={starting} stop={stop} />
+              ) : (
+                <StopWords
+                  extra={extra}
+                  failed={failed}
+                  isReady={isReady}
+                  stop={stop}
+                  written={shown.written}
+                >
+                  {!isReady && refused && <NotWritten reason={refused} start={stop.start} />}
 
-                {shown.showsWait && (
-                  <Waiting
-                    barHasMainAction={alternative !== null}
-                    failed={false}
-                    generationId={readiness.generationId}
-                    lesson={shown.shown}
-                    onInterrupted={readiness.check}
-                    start={stop.start}
-                    {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
-                  />
-                )}
-              </StopWords>
-            )}
-          </Stage>
-        </CelebrationScope>
+                  {shown.showsWait && (
+                    <Waiting
+                      barHasMainAction={alternative !== null}
+                      failed={false}
+                      generationId={readiness.generationId}
+                      lesson={shown.shown}
+                      onInterrupted={readiness.check}
+                      start={stop.start}
+                      {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
+                    />
+                  )}
+                </StopWords>
+              )}
+            </Stage>
+          </CelebrationScope>
+        )}
       </StoryFrame>
     </WaitScreen>
   );

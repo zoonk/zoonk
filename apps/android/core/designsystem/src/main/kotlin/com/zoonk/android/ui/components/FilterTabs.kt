@@ -121,7 +121,7 @@ fun FilterChips(
             }
         }
         LazyRow(
-            modifier = group.fadeCutEdges(row),
+            modifier = group.fadeCutEdges(row).layoutScrollSign(),
             state = row,
             contentPadding = PaddingValues(horizontal = LIST_ITEM_INSET),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

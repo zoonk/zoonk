@@ -379,16 +379,25 @@ describe(getPathSyllabusView, () => {
     ]);
   });
 
-  it("weighs a test that only has to be passed by what passing it takes, never as nothing to study", async () => {
+  it("reports the pass mark separately from final score shares even with question counts", async () => {
     await signedInExamLearner({ mock: QUALIFYING_P2, topics: false });
     const result = await getPathSyllabusView();
     const subjects = result.status === "ready" ? result.syllabus.subjects : [];
     const [portuguese, law] = subjects;
 
-    expect(law?.share).toBeCloseTo(0.3 * (10 / 40));
-    expect(portuguese?.share).toBeCloseTo(1 - 0.3 * (10 / 40));
+    expect(law?.share).toBe(0);
 
-    expect(subjects.map((subject) => subject.displayWeight?.percent)).toStrictEqual([93, 7]);
+    expect(law?.qualifyingParts).toStrictEqual([
+      {
+        max: null,
+        minimum: { unit: "percent", value: 30 },
+        name: "Conhecimentos específicos (P2)",
+      },
+    ]);
+
+    expect(portuguese?.share).toBe(1);
+
+    expect(subjects.map((subject) => subject.displayWeight?.percent)).toStrictEqual([100, 0]);
   });
 
   it("shows a class test's material by its headings, as the learner's material, not a notice", async () => {

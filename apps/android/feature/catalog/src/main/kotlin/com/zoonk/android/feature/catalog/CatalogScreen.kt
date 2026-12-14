@@ -84,10 +84,13 @@ import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageDirective
+import com.zoonk.android.ui.scaffold.pageListMargin
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
@@ -189,7 +192,11 @@ fun CatalogScreen(
             ) {
                 Row(Modifier.fillMaxSize()) {
                     if (wide) {
-                        CategoryList(categories, onSelect = { category = it }, Modifier.width(240.dp).verticalScroll(rememberScrollState()))
+                        CategoryList(
+                            categories,
+                            onSelect = { category = it },
+                            Modifier.width(240.dp + pageListMargin() * 2).verticalScroll(rememberScrollState()),
+                        )
                     }
 
                     grid(!wide, Modifier.weight(1f))
@@ -266,7 +273,12 @@ private fun CategoryList(
     onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilterList(categories.asTabs(), stringResource(R.string.catalog_categories), onSelect, modifier.padding(vertical = 12.dp))
+    FilterList(
+        categories.asTabs(),
+        stringResource(R.string.catalog_categories),
+        onSelect,
+        modifier.padding(horizontal = pageListMargin(), vertical = 12.dp),
+    )
 }
 
 @Composable
@@ -293,11 +305,11 @@ private fun CatalogHeader(
         PageHeader(
             title = title,
             supporting = stringResource(R.string.catalog_subtitle).takeIf { hasCourses },
-            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = COLUMN_WIDTH),
+            modifier = Modifier.padding(horizontal = pageMargin()).widthIn(max = COLUMN_WIDTH),
         )
 
         Column(
-            Modifier.padding(horizontal = 16.dp).widthIn(max = COLUMN_WIDTH),
+            Modifier.padding(horizontal = pageMargin()).widthIn(max = COLUMN_WIDTH),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             GoalBox(
@@ -343,7 +355,12 @@ private fun CategoryChips(
     onSelect: (String?) -> Unit,
 ) {
     Surface {
-        FilterChips(categories.asTabs(), stringResource(R.string.catalog_categories), onSelect, Modifier.padding(vertical = 8.dp))
+        FilterChips(
+            categories.asTabs(),
+            stringResource(R.string.catalog_categories),
+            onSelect,
+            Modifier.padding(horizontal = pageListMargin(), vertical = 8.dp),
+        )
     }
 }
 
@@ -456,7 +473,7 @@ private fun CourseCell(
 
     Column {
         Row(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = pageMargin(), vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             CourseMark(app, course.imageUrl, course.languageFlag, course.targetLanguage)
@@ -534,7 +551,7 @@ private fun CourseMeta(
                     R.plurals.catalog_course_meta,
                     course.lessonCount.toInt(),
                     course.lessonCount.toInt(),
-                    formatTotalDuration(course.estimatedMinutes.toDouble(), locale),
+                    formatTotalDuration(course.estimatedMinutes, locale),
                 ),
                 color = muted,
                 style = MaterialTheme.zoonkType.data,

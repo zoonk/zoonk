@@ -44,8 +44,11 @@ export type LessonScreen = {
   unsentAnswer: boolean;
 };
 
+const WORD_OR_NUMBER = /[\p{L}\p{N}]/u;
+
+/** A sign or a stray mark alone, such as "-" from the sign key, isn't an answer yet. */
 function hasText(text: string): boolean {
-  return text.trim().length > 0;
+  return WORD_OR_NUMBER.test(text);
 }
 
 function isAnswerReady(answer: LessonPlayerAnswer | undefined): boolean {

@@ -1,8 +1,12 @@
-import { goalUnderstandingInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import {
+  goalUnderstandingInputSchema,
+  startMaterialInputSchema,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import {
   onboardingResumeSchema,
   pathOnboardingDraftViewSchema,
+  startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { pathOnboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
@@ -11,6 +15,7 @@ import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../sche
 import {
   conflictResponse,
   guestRefusalResponse,
+  jsonResponse,
   notFoundResponse,
   paymentRequiredResponse,
   tooManyRequestsResponse,
@@ -238,6 +243,43 @@ export const onboardingPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get where to continue",
+      tags: ["Onboarding"],
+    },
+  },
+  "/onboarding/material": {
+    get: {
+      description:
+        "The signed-in learner's uploads attached to an unsent goal, in order. Deleted uploads are omitted. Reading the list uses no upload allowance.",
+      operationId: "getStartMaterial",
+      responses: {
+        "200": jsonResponse(startMaterialSchema, "The learner's current material"),
+        "401": unauthorizedResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Get material for an unsent goal",
+      tags: ["Onboarding"],
+    },
+    put: {
+      description:
+        "Replaces the signed-in learner's list with existing uploads. Repeated ids count once. A stale revision or an unavailable upload leaves the list unchanged.",
+      operationId: "saveStartMaterial",
+      requestBody: {
+        content: { "application/json": { schema: startMaterialInputSchema } },
+        required: true,
+      },
+      responses: {
+        "200": jsonResponse(startMaterialSchema, "The saved material and its new revision"),
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "409": { ...conflictResponse, description: "The material changed since this revision" },
+        "422": {
+          ...unprocessableEntityResponse,
+          description:
+            "MATERIAL_UNAVAILABLE when an id no longer names one of the learner's uploads",
+        },
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Save material for an unsent goal",
       tags: ["Onboarding"],
     },
   },

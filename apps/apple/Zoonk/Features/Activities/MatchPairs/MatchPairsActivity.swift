@@ -3,14 +3,13 @@ import SwiftUI
 extension ActivityRenderer {
   static let matchPairs = ActivityRenderer(
     template: "matchPairs",
-    grade: ActivityExpectedAnswer.grader(MatchPairsFields.self) { $0.expected }
+    grade: MatchPairs.grade
   ) { context, fields in
     MatchPairsCanvas(fields: fields, context: context)
   }
 }
 
 extension MatchPairs {
-  /// Main's `MatchPairsMisses`: each left card's first wrong try, from the answer's first tries.
   @MainActor
   static func misses(_ content: ActivityStepContent, answer: LessonAnswer?) -> MatchMisses? {
     guard let fields = try? content.fields(as: MatchPairsFields.self),
@@ -18,13 +17,11 @@ extension MatchPairs {
     else { return nil }
 
     let columns = columns(fields)
-    let firstTries = progress(from: answer).firstTries
-    let misses = columns.left.enumerated().compactMap { index, card in
-      firstTries[card.id].flatMap { tried in
-        tried == card.id
-          ? nil
-          : columns.right.firstIndex { $0.id == tried }.map { MatchTry(left: index, right: $0) }
-      }
+    let misses = progress(from: answer).misses.compactMap { miss -> MatchTry? in
+      guard let left = columns.left.firstIndex(where: { $0.id == miss.from }),
+        let right = columns.right.firstIndex(where: { $0.id == miss.to })
+      else { return nil }
+      return MatchTry(left: left, right: right)
     }
 
     return MatchMisses(misses) { card in
@@ -134,9 +131,8 @@ private struct MatchPairsCanvas: View {
     if progress.matched.contains(card.id),
       let owner = columns.left.firstIndex(where: { $0.id == card.id })
     {
-      let firstTry = progress.firstTries[card.id]
       return isComplete
-        ? .solved(missed: firstTry.map { $0 != card.id } ?? false)
+        ? .solved(missed: progress.misses.contains { $0.from == card.id })
         : picking.kept(ref, pair: owner + 1)
     }
 

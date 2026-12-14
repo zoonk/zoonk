@@ -132,7 +132,7 @@
     "react/jsx-handler-names": "off",
     "react/jsx-no-literals": [
       "error",
-      { "allowedStrings": ["%", ".", "@", "Enter", "Esc", "R", "zoonk.com", "|", "−", "⏎"] }
+      { "allowedStrings": ["%", "+/−", ".", "@", "Enter", "Esc", "R", "zoonk.com", "|", "−", "⏎"] }
     ],
     "react/jsx-props-no-spreading": "off",
     "react/jsx-pascal-case": ["error", { "allowAllCaps": true }],
@@ -458,6 +458,7 @@
       "rules": { "zoonk/no-silent-catch": "error" }
     },
     { "files": ["apps/api/src/**"], "rules": { "zoonk/no-bare-hook-wait": "error" } },
+    { "files": ["apps/api/src/workflows/**"], "rules": { "zoonk/no-workflow-ai-task": "error" } },
     {
       "files": ["apps/api/src/**", "apps/main/src/**", "apps/playground/src/**"],
       "rules": { "zoonk/no-app-database": "error" }
@@ -470,6 +471,7 @@
     {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
       "rules": {
+        "zoonk/no-workflow-ai-task": "off",
         "zoonk/no-custom-retry": "off",
         "zoonk/no-silent-catch": "off",
         "zoonk/visible-mistakes": "off"
@@ -561,7 +563,7 @@
       "files": [
         "packages/ui/src/lib/sounds.ts",
         "packages/ui/src/lib/held-press-script.ts",
-        "packages/ui/src/hooks/use-voice-recorder.ts",
+        "packages/learn/src/speech/use-voice-recorder.ts",
         "packages/learn/src/speech/speech-player-provider.tsx",
         "packages/learn/src/language/conversation/use-call-microphone.ts",
         "packages/player/src/use-word-audio.ts",

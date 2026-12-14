@@ -254,17 +254,17 @@ function getSave({
   return result.savePending && !state.unsavedAnswers ? "pending" : null;
 }
 
-function VerdictEnd({ shown }: { shown: ShownVerdict }) {
+function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict }) {
   const { screen, state } = useLessonPlayer();
   const countOf = useCountOf();
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
   const count = shown.fixing ? null : getVerdictCount(shown);
 
-  if (save || count) {
+  if (end || save || count) {
     return (
       <>
         {count && <VerdictBarCount>{countOf(count.right, count.total)}</VerdictBarCount>}
-        {save && <VerdictBarSave save={save} />}
+        {end ?? (save && <VerdictBarSave save={save} />)}
       </>
     );
   }
@@ -345,7 +345,7 @@ export function LessonVerdict({
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(shown)} />
         <VerdictBarEnd>
-          {end ?? <VerdictEnd shown={shown} />}
+          <VerdictEnd end={end} shown={shown} />
           <DisputeAction shown={shown} />
         </VerdictBarEnd>
       </VerdictBarHeader>

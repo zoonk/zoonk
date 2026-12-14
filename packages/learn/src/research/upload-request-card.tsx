@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../_components/save-error";
@@ -11,6 +12,7 @@ import {
   SuggestionHeader,
   SuggestionResult,
   SuggestionSaveError,
+  useMainActionVariant,
 } from "../_components/suggestion";
 import { useNoWordsHint } from "../onboarding/entry/attached-chips";
 import { useFollowReading } from "../onboarding/entry/use-follow-reading";
@@ -145,6 +147,7 @@ export function UploadRequestCard({
 }) {
   const t = useExtracted();
   const copy = useRequestCopy(request);
+  const variant = useMainActionVariant();
   const noWordsHint = useNoWordsHint();
   const [state, setState] = useState<CardState>("asking");
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -157,7 +160,11 @@ export function UploadRequestCard({
   const dismiss = () =>
     startTransition(async () => {
       setFailure(null);
-      const dismissed = await actions.dismiss().catch(() => false);
+      const dismissed = await untilNavigation(actions.dismiss()).catch(() => false);
+
+      if (dismissed === LEFT) {
+        return;
+      }
 
       if (dismissed) {
         setState("dismissed");
@@ -182,7 +189,13 @@ export function UploadRequestCard({
         return;
       }
 
-      const outcome = await actions.answer(source).catch((): UploadAnswer => "failed");
+      const outcome = await untilNavigation(actions.answer(source)).catch(
+        (): UploadAnswer => "failed",
+      );
+
+      if (outcome === LEFT) {
+        return;
+      }
 
       if (outcome === "unreadable") {
         backToAsking(source);
@@ -200,7 +213,6 @@ export function UploadRequestCard({
   return (
     <>
       <SuggestionHeader>{copy.title}</SuggestionHeader>
-      <SuggestionDescription>{copy.body}</SuggestionDescription>
 
       {hint && (
         <SuggestionDescription className="text-destructive-text" role="alert">
@@ -220,9 +232,11 @@ export function UploadRequestCard({
             action={copy.action}
             attach={actions.attach}
             busy={isPending}
+            instructions={<SuggestionDescription>{copy.body}</SuggestionDescription>}
             key={attempt}
             language={language}
-            onSource={attached}
+            variant={variant}
+            onReady={([source]) => attached(source)}
           />
 
           <SuggestionActions>

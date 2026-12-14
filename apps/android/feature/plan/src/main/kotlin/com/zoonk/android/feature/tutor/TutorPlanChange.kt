@@ -46,6 +46,7 @@ internal fun TutorPlanChange(
 ) {
     val waiting = change.status == PlanChange.Status.PROPOSED
     val proposed = waiting && live
+    val replaced = change.status == PlanChange.Status.REPLACED || (waiting && !live)
     val words = planChangeWords(change)
     val deepen = change.deepen
 
@@ -55,6 +56,7 @@ internal fun TutorPlanChange(
                 Text(
                     deepen?.topic ?: words.title,
                     Modifier.semantics { heading() },
+                    color = if (replaced) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 )
                 words.why?.takeIf { deepen == null }?.let {

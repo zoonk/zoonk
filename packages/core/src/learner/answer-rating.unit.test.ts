@@ -40,7 +40,7 @@ describe(isUnaidedRecall, () => {
 });
 
 function gradeLesson(firstAnswers: boolean[]) {
-  const grade = gradeLessonAnswers(firstAnswers);
+  const grade = gradeLessonAnswers(firstAnswers.map((isCorrect) => ({ isCorrect })));
 
   if (!grade) {
     throw new Error("Expected a grade");
@@ -50,6 +50,18 @@ function gradeLesson(firstAnswers: boolean[]) {
 }
 
 describe(gradeLessonAnswers, () => {
+  it("keeps a corrected board passing without turning the lesson into full recall", () => {
+    expect(
+      gradeLessonAnswers([{ isCorrect: true, isMatch: true, score: 0.8 }, { isCorrect: false }]),
+    ).toMatchObject({ isCorrect: true, score: 0.4 });
+  });
+
+  it("keeps full lesson recall for passing challenges", () => {
+    expect(
+      gradeLessonAnswers([{ isCorrect: true, isMatch: false, score: 0.5 }, { isCorrect: true }]),
+    ).toMatchObject({ isCorrect: true, score: 1 });
+  });
+
   it("rates a lesson by its screens right the first time, never by its pace", () => {
     expect(rateAnswer(gradeLesson([true, true, true, true, true, true, true, true]))).toBe("good");
     expect(rateAnswer(gradeLesson([true, true, true, false]))).toBe("hard");

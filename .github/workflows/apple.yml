@@ -54,10 +54,14 @@ jobs:
       - name: Check Swift formatting
         run: make -C apps/apple format-check formatting-check
 
+      - name: Run ZoonkCore tests
+        run: make -C apps/apple test-core
+
   build:
     needs: changes
-    # Pull requests only check formatting: on this runner, a change to the API contract or to many
-    # files recompiles the whole app for about 10 minutes. Agents run the unit tests locally.
+    # Pull requests check formatting and run the native ZoonkCore unit suite (~seconds): on this
+    # runner, a change to the API contract or to many files recompiles the whole app for about 10
+    # minutes. Agents run the hosted Mac unit tests locally.
     if: github.event_name == 'push' && needs.changes.outputs.changed == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
@@ -92,6 +96,20 @@ jobs:
         with:
           path: ${{ runner.temp }}/apple-source-packages
           key: ${{ steps.last.outputs.packages-key }}
+
+      - name: Save OpenAPI generator binaries
+        if: steps.last.outputs.api-client-tool-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/zoonk/api-client-tool
+          key: ${{ steps.last.outputs.api-client-tool-key }}
+
+      - name: Save generated ZoonkAPI sources
+        if: steps.last.outputs.api-client-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/zoonk/api-client
+          key: ${{ steps.last.outputs.api-client-key }}
 
       - name: Check String Catalogs
         run: make -C apps/apple strings-check
