@@ -1,4 +1,4 @@
-import { getTaskMainAction } from "@zoonk/learn/_utils/task-focus";
+import { getTaskMainAction } from "@zoonk/learn/_components/task-header";
 import { type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 

@@ -30,6 +30,8 @@ import {
   TASK_HEADER_SIDE_CLASS,
 } from "./task-layout";
 
+export { getTaskMainAction } from "../_utils/task-focus";
+
 export function TaskHeader({ className, ...props }: React.ComponentProps<"div">) {
   const scrolled = useScrolled();
 
