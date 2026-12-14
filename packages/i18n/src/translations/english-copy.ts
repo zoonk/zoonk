@@ -3,7 +3,7 @@ import { en } from "../../../../apps/main/src/lib/public/examples/sets/en.ts";
 import emails from "../../../auth/src/translations/en.json" with { type: "json" };
 
 const LITERAL = /`[^`]*`|<code>[\s\S]*?<\/code>|\]\([^)]+\)/gu;
-const APOSTROPHE = /[\p{L}}]'(?:s|d|ll|m|re|t|ve)\b|s'(?=\s|[.,!?;:]|$)/u;
+const APOSTROPHE = /[\p{L}\d}]'{1,2}(?:s|d|ll|m|re|t|ve)\b|s'{1,2}(?=\s|[.,!?;:]|$)|s''\}/iu;
 
 export function hasStraightApostrophe(english: string) {
   return APOSTROPHE.test(english.replaceAll(LITERAL, " "));

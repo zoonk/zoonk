@@ -58,15 +58,24 @@ describe(checkCatalogs, () => {
         { english: "{n, plural, one {You've got one} other {You've got #}}" },
         { english: "Use `don't` and <code>it's</code> with O'Neill and '{name}'." },
         { english: "You’ve got it.", translations: { pt: "d'água" } },
+        { english: "DON'T GIVE UP" },
+        { english: "The 1990's" },
+        { english: "Use '{'items'}' as the label" },
       ]),
       catalog("apple", [{ english: "{arg1}'s Energy" }]),
-      catalog("android", [{ english: "The learners' plans" }]),
+      catalog("android", [
+        { english: "The learners' plans" },
+        { english: "{p, plural, one {{arg1} learner’s} other {{arg1} learners''}}" },
+      ]),
     ];
 
     expect(summary(catalogs)).toStrictEqual([
       { address: "learn/learn-0", kind: "apostrophe" },
+      { address: "learn/learn-3", kind: "apostrophe" },
+      { address: "learn/learn-4", kind: "apostrophe" },
       { address: "apple/apple/apple-0", kind: "apostrophe" },
       { address: "android/android/android-0", kind: "apostrophe" },
+      { address: "android/android/android-1", kind: "apostrophe" },
     ]);
   });
 
