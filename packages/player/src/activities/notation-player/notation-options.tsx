@@ -4,7 +4,6 @@ import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-se
 import { RadioInput } from "@zoonk/ui/components/radio-input";
 import { TAB_CLASS, TAB_LIST_CLASS } from "@zoonk/ui/components/tab-class";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type NotationView } from "./use-abc-notation";
@@ -73,23 +72,18 @@ export function TempoSelect({
   }
 
   return (
-    <div className="bg-background border-input has-[select:hover]:bg-muted has-[select:focus-visible]:ring-ring/50 min-h-control relative flex max-w-full items-center gap-1 rounded-lg border px-2 py-1 text-sm tabular-nums has-[select:focus-visible]:ring-[3px]">
-      <span aria-hidden="true" className="min-w-0 wrap-anywhere">
-        {label(tempo)}
-      </span>
-      <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-      <NativeSelect
-        aria-label={tempoLabel}
-        className="absolute -inset-px w-auto opacity-0 *:data-[slot=native-select]:h-full"
-        onChange={(event) => onChange(Number(event.target.value))}
-        value={tempo}
-      >
-        {tempos.map((option) => (
-          <NativeSelectOption key={option} value={option}>
-            {label(option)}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </div>
+    <NativeSelect
+      aria-label={tempoLabel}
+      className="tabular-nums"
+      onChange={(event) => onChange(Number(event.target.value))}
+      value={tempo}
+      wrappingValue={label(tempo)}
+    >
+      {tempos.map((option) => (
+        <NativeSelectOption key={option} value={option}>
+          {label(option)}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
   );
 }

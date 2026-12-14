@@ -29,19 +29,23 @@ function NativeSelect({
   focusableWhenDisabled = false,
   onChange,
   size = "default",
+  wrappingValue,
   ...props
 }: Omit<React.ComponentProps<"select">, "size"> & {
   focusableWhenDisabled?: boolean;
   size?: "sm" | "default";
+  wrappingValue?: string;
 }) {
   const keepsFocus = Boolean(disabled) && focusableWhenDisabled;
   const kept = useKeptTyping(props);
+  const wraps = size === "default" && wrappingValue !== undefined;
 
   return (
     <div
       className={cn(
         "group/native-select relative w-fit has-[select:disabled]:opacity-50 has-[select[aria-disabled=true]]:opacity-50",
         SMALL_SELECT_FRAME_CLASS,
+        wraps && "max-w-full",
         className,
       )}
       data-size={size}
@@ -52,6 +56,7 @@ function NativeSelect({
         className={cn(
           FIELD_CLASS,
           "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground data-[size=sm]:text-compact w-full appearance-none select-none aria-disabled:pointer-events-none data-[size=default]:text-(length:--field-text) data-[size=sm]:rounded-md data-[size=sm]:border-transparent data-[size=sm]:bg-transparent data-[size=sm]:pr-7 data-[size=sm]:pl-2.5 data-[size=sm]:hover:bg-transparent data-[size=sm]:focus-visible:border-transparent data-[size=sm]:focus-visible:ring-0",
+          wraps && "absolute inset-0 h-full indent-[100%] *:indent-0",
         )}
         data-size={size}
         data-slot="native-select"
@@ -64,10 +69,19 @@ function NativeSelect({
         {...props}
         {...kept}
       />
+      {wraps && (
+        <span
+          aria-hidden="true"
+          className="min-h-control pointer-events-none relative flex items-center border border-transparent py-1 pr-7 pl-2 text-sm wrap-anywhere"
+        >
+          {wrappingValue}
+        </span>
+      )}
       <ChevronDownIcon
         aria-hidden="true"
         className={cn(
           CHEVRON_CLASS,
+          wraps && "right-2",
           "group-data-[size=sm]/native-select:right-2 group-data-[size=sm]/native-select:size-3.5",
         )}
         data-slot="native-select-icon"
