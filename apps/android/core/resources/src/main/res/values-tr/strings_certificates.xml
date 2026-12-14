@@ -67,7 +67,6 @@
   "certificates_name_placeholder": "de59cd4f1ebcaec302d7ea735a764dc994038c3efa5585f116c363b66aaa2593",
   "certificates_name_save_failed": "fee682ad51bfa141dd76e373f4b3771896a4b6356d5531a2ded9c8df21af2c7e",
   "certificates_not_found": "f0443b9fcad5b26800a1c836e4d1f06014ccefc6252938e6d3dc7bd5abe0f3d8",
-  "certificates_of_completion": "4c5ca8cccfff7d424f45ad075e39668c2e97ed23f281b7c8e1efe9282a3147e3",
   "certificates_picture_failed": "73ef0451ea37fad5495f434e63ea8206c8f1b2ced5c8329edbe70f0842f00b8f",
   "certificates_print": "103aeacea9c31618fc4f79c27929acea6f62a38fdaad99df69e13125db974f2f",
   "certificates_recipient_name": "96e9761e6480d1f7fbdd962b3455dc7339b4fa428a06291435642e191e0cf950",
@@ -96,8 +95,6 @@
     <string name="certificates_study">Derslerin en az yarısını çalış</string>
     <string name="certificates_tested_out">Seviye tespit testinde atlanan dersler çalışılmış sayılmaz.</string>
     <string name="certificates_challenges">Gerekli meydan okumaları kazan</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">Tamamlama sertifikası</string>
     <string name="certificates_gate_title">Sertifikalar için abonelik gerekiyor</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Sertifikayı görüntüle</string>

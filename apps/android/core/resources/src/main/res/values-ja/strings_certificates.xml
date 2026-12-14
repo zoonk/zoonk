@@ -67,7 +67,6 @@
   "certificates_name_placeholder": "8c75d0fcc0db667129d79d6fdb63caaab783c53a9d075d1080c0cad5b8a28ba7",
   "certificates_name_save_failed": "acbd191780a63e83d00c056209191d0bb628b32d44556fb12a52795d19be4234",
   "certificates_not_found": "6c99237141dfc9c2937bbc811cd62081c2a11550435aa3ded34d9d4295a63d46",
-  "certificates_of_completion": "b2c5ec96f352874aed669a10b3136e5f83eeb4c8f1c4d10d640d5f7563f153df",
   "certificates_picture_failed": "8fd152897f58246cfadc029c83a52f7b6fd137143a41933f1b705aed97f668e2",
   "certificates_print": "b0c4227f3521cb49ab4d36185ffea0247cb3cb3cb822aceb14742f611ed4666e",
   "certificates_recipient_name": "dedc18eff38c5f6d102ddf2470b21582fb0d34ea1e5ace792fb591f2980007f2",
@@ -96,8 +95,6 @@
     <string name="certificates_study">レッスンの半分以上を学習する</string>
     <string name="certificates_tested_out">テストでスキップしたレッスンは、学習したレッスンに含まれません。</string>
     <string name="certificates_challenges">必要なチャレンジに勝つ</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">修了証明書</string>
     <string name="certificates_gate_title">証明書にはサブスクリプションが必要です</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">証明書を見る</string>

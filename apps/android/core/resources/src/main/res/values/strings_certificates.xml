@@ -12,8 +12,6 @@
     <string name="certificates_study">Study at least half the lessons</string>
     <string name="certificates_tested_out">Lessons you test out of don’t count as studied.</string>
     <string name="certificates_challenges">Win the required challenges</string>
-    <!-- The kind of document, above the learner's name on a certificate. -->
-    <string name="certificates_of_completion">Certificate of completion</string>
     <string name="certificates_gate_title">Certificates need a subscription</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">View certificate</string>
