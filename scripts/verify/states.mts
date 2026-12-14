@@ -81,6 +81,7 @@ async function walk(
     perform: () => Promise<unknown>,
     ms: number,
     phase?: "press" | "undo",
+    closingPanel?: Awaited<ReturnType<typeof inspectPanel>>,
   ) {
     const judged = presses ? phase : undefined;
     const before = judged === "press" ? await presses?.begin(action) : undefined;
@@ -101,6 +102,15 @@ async function walk(
       steps.push({ action, blocked: guard.blocked() > writes, comparison, doing });
     }
 
+    if (closingPanel) {
+      findings.push(
+        ...panelFindings({
+          ...closingPanel,
+          focusBack: performed ? await focusCameBack(page, action.id, action.returnTo) : null,
+        }),
+      );
+    }
+
     const left = page.url() !== url;
 
     if (left) {
@@ -117,8 +127,6 @@ async function walk(
       // An undo that saves shows a failed save, so only the press it undoes is judged.
       await presses?.undone(left || sent ? null : comparison);
     }
-
-    return performed;
   }
 
   async function field(action: Action, element: Locator) {
@@ -206,7 +214,7 @@ async function walk(
       }
     }
 
-    const closedByWalk = await step(
+    await step(
       action,
       "closing",
       async () => {
@@ -220,16 +228,8 @@ async function walk(
       },
       STEP_SETTLE_MS,
       "undo",
+      panel,
     );
-
-    if (panel) {
-      findings.push(
-        ...panelFindings({
-          ...panel,
-          focusBack: closedByWalk ? await focusCameBack(page, action.id, action.returnTo) : null,
-        }),
-      );
-    }
   }
 
   async function control(action: Action, element: Locator) {
