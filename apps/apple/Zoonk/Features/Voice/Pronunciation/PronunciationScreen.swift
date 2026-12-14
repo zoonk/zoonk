@@ -522,6 +522,8 @@ extension PronunciationRound.SentenceState {
 }
 
 private struct PronunciationResultView: View {
+  @AccessibilityFocusState private var isTitleFocused: Bool
+
   let isEmpty: Bool
   let nextDay: Components.Schemas.PronunciationReviews.NextDayPayload?
   let result: PronunciationRound.Result?
@@ -575,11 +577,9 @@ private struct PronunciationResultView: View {
 
   @ViewBuilder private var summary: some View {
     Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Practice done", tableName: "Voice")
-          .typeStyle(.section)
-      }
-      .listRowSeparator(.hidden)
+      PageHeader(LocalizedStringResource("Practice done", table: "Voice"))
+        .accessibilityFocused($isTitleFocused)
+        .onAppear { isTitleFocused = true }
     }
 
     if let result {

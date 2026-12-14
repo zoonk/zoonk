@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,9 +32,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.TitleBuddy
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonkType
@@ -50,6 +55,35 @@ fun StatusMessage(
     modifier: Modifier = Modifier,
     fillsPage: Boolean = true,
     actions: @Composable ColumnScope.() -> Unit,
+) {
+    StatusColumn(modifier, fillsPage) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.size(20.dp))
+        StepTitle(title)
+        Spacer(Modifier.size(12.dp))
+        Text(
+            text = description,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.zoonkType.lead.balanced(),
+        )
+        Column(
+            modifier = Modifier.spaceAboveWhenShown(32.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = actions,
+        )
+    }
+}
+
+@Composable
+private fun StatusColumn(
+    modifier: Modifier,
+    fillsPage: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
 
@@ -72,27 +106,8 @@ fun StatusMessage(
                         .wrapContentWidth()
                         .widthIn(max = READABLE_WIDTH),
                 verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(
-                    painter = painterResource(icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.size(20.dp))
-                StepTitle(title)
-                Spacer(Modifier.size(12.dp))
-                Text(
-                    text = description,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.zoonkType.lead.balanced(),
-                )
-                Column(
-                    modifier = Modifier.spaceAboveWhenShown(32.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    content = actions,
-                )
-            }
+                content = content,
+            )
         }
     }
 }
@@ -142,13 +157,52 @@ fun NotFoundMessage(
     onGoHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    StatusMessage(
-        icon = R.drawable.ic_search_off,
-        title = stringResource(R.string.not_found_title),
-        description = stringResource(R.string.not_found_description),
-        modifier = modifier,
-    ) {
-        NotFoundGoHome(onGoHome)
+    MissingPage(modifier) { NotFoundGoHome(onGoHome) }
+}
+
+/** In the learner's frame, main's PageNotFound opens the same search as the app bar. */
+class NotFoundSearch(
+    val buddy: BuddyLook,
+    val hasNavigation: Boolean,
+    val open: () -> Unit,
+)
+
+val LocalNotFoundSearch = compositionLocalOf<NotFoundSearch?> { null }
+
+@Composable
+fun MissingPage(
+    modifier: Modifier = Modifier,
+    recovery: @Composable () -> Unit,
+) {
+    val search = LocalNotFoundSearch.current
+    val title = stringResource(R.string.not_found_title)
+    if (search == null) {
+        StatusMessage(
+            icon = R.drawable.ic_search_off,
+            title = title,
+            description = stringResource(R.string.not_found_description),
+            modifier = modifier,
+        ) { recovery() }
+        return
+    }
+    StatusColumn(modifier, fillsPage = true) {
+        Column(
+            modifier = Modifier.widthIn(max = 448.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            TitleBuddy(search.buddy, BuddyExpression.Think)
+            StepTitle(title, textAlign = TextAlign.Center)
+            OutlinedButton(
+                onClick = search.open,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                leadingIcon = { ButtonIcon(R.drawable.ic_search) },
+                size = ButtonSize.Large,
+            ) {
+                Text(stringResource(R.string.search_placeholder), Modifier.weight(1f))
+            }
+            if (!search.hasNavigation) recovery()
+        }
     }
 }
 

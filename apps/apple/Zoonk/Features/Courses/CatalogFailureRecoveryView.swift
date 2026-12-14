@@ -9,12 +9,21 @@ enum CatalogFailureContext {
 
 struct CatalogFailureRecoveryView: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(SessionStore.self) private var session
 
   let context: CatalogFailureContext
   let failure: APIError
   let retry: @MainActor () async -> Void
 
   var body: some View {
+    if failure == .notFound, session.account != nil {
+      NotFoundView()
+    } else {
+      recovery
+    }
+  }
+
+  private var recovery: some View {
     StateMessage {
       Label {
         title

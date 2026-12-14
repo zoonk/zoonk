@@ -2,13 +2,57 @@ import SwiftUI
 
 struct NotFoundView: View {
   @Environment(AppRouter.self) private var router
+  @Environment(SessionStore.self) private var session
+
+  private var title: Text {
+    Text(
+      "This page isn't here", tableName: "Navigation",
+      comment: "Title shown when a link leads to something that doesn't exist")
+  }
 
   var body: some View {
+    if session.account != nil {
+      StateMessage {
+        VStack(spacing: 24) {
+          TitleBuddy(expression: .think)
+          title
+            .typeStyle(.pageTitle)
+            .foregroundStyle(Color(.foreground))
+            .balancedLines()
+            .multilineTextAlignment(.center)
+            .accessibilityAddTraits(.isHeader)
+
+          Button {
+            router.showRoot(of: .search)
+          } label: {
+            HStack(spacing: 12) {
+              Image(systemName: AppTab.search.systemImage)
+                .accessibilityHidden(true)
+              SearchScreen.prompt
+            }
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fieldBorder(minHeight: 48)
+          }
+          .buttonStyle(.plain)
+
+          if !router.tasks.isEmpty {
+            today
+          }
+        }
+        .frame(maxWidth: 448)
+      }
+      .lonePage()
+    } else {
+      outsideApp
+    }
+  }
+
+  private var outsideApp: some View {
     StateMessage {
       StopMessage(
-        title: Text(
-          "This page isn't here", tableName: "Navigation",
-          comment: "Title shown when a link leads to something that doesn't exist"),
+        title: title,
         symbol: "exclamationmark.magnifyingglass"
       ) {
         Text(
@@ -20,16 +64,20 @@ struct NotFoundView: View {
       .multilineTextAlignment(.leading)
       .frame(maxWidth: 384, alignment: .leading)
     } actions: {
-      Button {
-        router.showRoot(of: .today)
-      } label: {
-        Text(
-          "Today", tableName: "Navigation",
-          comment: "Opens Today from a link that leads to something that doesn't exist")
-      }
-      .buttonStyle(.mainAction)
-      .padding(.top, 24)
+      today
+        .buttonStyle(.mainAction)
+        .padding(.top, 24)
     }
     .lonePage()
+  }
+
+  private var today: some View {
+    Button {
+      router.showRoot(of: .today)
+    } label: {
+      Text(
+        "Today", tableName: "Navigation",
+        comment: "Opens Today from a link that leads to something that doesn't exist")
+    }
   }
 }
