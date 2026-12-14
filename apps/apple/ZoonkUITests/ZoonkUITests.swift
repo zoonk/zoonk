@@ -95,10 +95,12 @@ final class ZoonkUITests: XCTestCase {
       "Expected navigation Back to be the only way out of the pushed subscription screen")
 
     let store = try XCTUnwrap(storeKitSession)
-    // StoreKit reads its terms and Subscribe as one button.
-    app.buttons["Subscription Store View Button"].tap()
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Plus Yearly")).firstMatch.tap()
+    app.buttons["Subscribe"].tap()
     let purchase = XCTNSPredicateExpectation(
-      predicate: NSPredicate { _, _ in !store.allTransactions().isEmpty }, object: nil)
+      predicate: NSPredicate { _, _ in
+        store.allTransactions().contains { $0.productIdentifier == "com.zoonk.plus.yearly" }
+      }, object: nil)
     XCTAssertEqual(
       XCTWaiter().wait(for: [purchase], timeout: 10), .completed,
       "Expected Subscribe to buy the picked plan from the App Store")

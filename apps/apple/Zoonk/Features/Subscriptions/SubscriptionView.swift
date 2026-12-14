@@ -139,7 +139,7 @@ struct SubscriptionView: View {
       // question's row would be drawn as one.
       .buttonStyle(.borderless)
     }
-    .subscriptionStoreControlStyle(PlusStoreControls())
+    .subscriptionStoreControlStyle(PlusStoreControls(), placement: .buttonsInBottomBar)
     .storeButton(.hidden, for: .cancellation)
     .storeButton(.hidden, for: .restorePurchases)
     .storeButton(.visible, for: .policies)
@@ -313,8 +313,10 @@ struct SubscriptionView: View {
   }
 }
 
-/// StoreKit's plans and the renewal terms it writes over "Subscribe", with the screen's main
-/// action as the button.
+/// StoreKit's plan picker with the price and "Subscribe" drawn as main draws them: StoreKit fixes
+/// the type and ink of its own button and renewal terms, and those terms are too faint to read.
+/// StoreKit keeps the button in the bottom bar only for a style with the picker's placement. The
+/// button fills the bar on every width, under the price centered over it.
 private struct PlusStoreControls: SubscriptionStoreControlStyle {
   typealias Placement = PickerSubscriptionStoreControlStyle.Placement
 
@@ -324,22 +326,45 @@ private struct PlusStoreControls: SubscriptionStoreControlStyle {
         SubscriptionPickerOption(option)
       }
     } confirmation: { option in
-      SubscribeButton(option)
-        .buttonStyle(StoreMainAction())
+      VStack(spacing: 8) {
+        FactSegments(facts: [
+          price(of: option),
+          FactSegments.Fact(
+            text: String(
+              localized: "Cancel anytime.", table: "Subscriptions",
+              comment:
+                "Reassurance next to the subscribe button: the learner can cancel whenever they want."
+            ), color: .mutedForeground),
+        ])
+        .typeStyle(.note)
+        .multilineTextAlignment(.center)
+
+        Button(action: option.subscribe) {
+          Text("Subscribe", tableName: "Subscriptions")
+        }
+        .buttonStyle(.mainAction)
+        .controlSize(.large)
+        .environment(\.mainActionFillsRow, true)
+      }
     }
   }
-}
 
-/// StoreKit's label sets its own font, which a button style can't change, so the button is drawn
-/// again with our words. It fills the bar on every width, under the terms StoreKit centers over it.
-private struct StoreMainAction: PrimitiveButtonStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    Button(role: configuration.role, action: configuration.trigger) {
-      Text("Subscribe", tableName: "Subscriptions")
-    }
-    .buttonStyle(.mainAction)
-    .controlSize(.large)
-    .environment(\.mainActionFillsRow, true)
+  private func price(of option: Configuration.Option) -> FactSegments.Fact {
+    let period = option.subscriptionPeriod
+    let per: String? =
+      switch (period?.unit, period?.value) {
+      case (.month, 1):
+        String(
+          localized: "per month", table: "Subscriptions",
+          comment: "After a plan's price, such as “$9.90 per month”")
+      case (.year, 1):
+        String(
+          localized: "per year", table: "Subscriptions",
+          comment: "After a plan's price, such as “$99.00 per year”")
+      default: nil
+      }
+
+    return FactSegments.Fact(text: option.displayPrice, unit: per)
   }
 }
 
