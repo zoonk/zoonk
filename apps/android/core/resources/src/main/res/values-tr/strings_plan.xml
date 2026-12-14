@@ -61,6 +61,7 @@
   "plan_challenge_won": "01e32640058e84195373ef3b9a697d990c622592d12637106d8b4b8249761588",
   "plan_change_activities_back": "56d45511b0ebba4bbda055b032f36f1b8ca34a8353e7da005588f4f6f613ee17",
   "plan_change_activities_left_out": "3f2d456dc3317ef7237872cc296f5c7886e2b5d562916c750cd033a819288da6",
+  "plan_change_after_official_date": "cdb2e42060cd86f5f3370f81d39f9aa5856c660b8a134f030b92fba7a5d55306",
   "plan_change_aim": "0920c54914c5c7b2e3a5ed58512910aaa5216d33ab22b86b5ad854e1803be98c",
   "plan_change_area_from_basics": "ce3d52d707850518fdb312af0fa5986ba92dc0545b6c5e56f0f50428b467bf19",
   "plan_change_area_left_out": "3a008d341cd99510a9d57aa859a2c2f9376e12a6140880b9792a9694fc0f0506",
@@ -747,6 +748,7 @@
     <string name="plan_audience_general_detail">Alan terimleri derslerde geçtikçe açıklanır</string>
     <string name="plan_ask_remove_extras">Sınav stratejisini planından çıkaralım mı?</string>
     <string name="plan_ask_change">Planını değiştirelim mi?</string>
+    <string name="plan_change_after_official_date">Bu, %1$s tarihindeki resmi sınav tarihinden sonra.</string>
     <string name="plan_change_official_date">Sınavın resmî tarihi %1$s.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Planında yok · bu branşı plandan çıkardın</string>

@@ -124,6 +124,9 @@ export function SharedPlanAtLimit({
           {t("{held} of {total}", { held: String(goals.length), total: String(goals.length) })}
         </PageSectionDetail>
       </PageSectionHeader>
+      <p className="text-muted-foreground text-sm">
+        {t("That's as many goals as you can study at once. Pause one to start this one.")}
+      </p>
 
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3">
         {goals.map((goal) => (

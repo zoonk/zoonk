@@ -486,7 +486,7 @@ private fun CourseCell(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    if (subject.key != category) SubjectLabel(subject)
+                    if (category == null) SubjectLabel(subject)
                 }
 
                 if (!promise.isNullOrEmpty()) {

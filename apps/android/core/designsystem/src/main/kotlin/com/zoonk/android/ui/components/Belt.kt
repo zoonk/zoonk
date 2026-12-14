@@ -142,7 +142,8 @@ fun BeltLevel(
 ) {
     val name = stringResource(belt.label)
     val number = formatNumber(level.toDouble(), currentLocale())
-    val description = stringResource(R.string.belt_level_description, name, number)
+    val accountLevel = stringResource(R.string.account_level, number)
+    val description = "$name, $accountLevel"
 
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
@@ -151,7 +152,7 @@ fun BeltLevel(
     ) {
         BeltMark(belt, Modifier.width(22.dp))
         Text(
-            text = if (inWords) stringResource(R.string.belt_level_words, number) else number,
+            text = if (inWords) accountLevel else number,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelLarge.withTabularFigures(),
         )

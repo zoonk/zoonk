@@ -57,6 +57,11 @@ internal fun GoalSlots(
 
     Column(modifier.widthIn(max = SLOTS_WIDTH), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionHeader(stringResource(R.string.goal_switcher_your_goals), detail = stringResource(R.string.planlink_goals_held, held, held))
+        Text(
+            stringResource(R.string.goal_switcher_make_room_description),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             goals.forEach { goal ->
                 GoalSlot(

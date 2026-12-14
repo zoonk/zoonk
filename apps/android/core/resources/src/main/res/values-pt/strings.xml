@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "c608958d0de409de2ffd2c6499dd754fe705cdf1762f902e702bc89d24fe9cdc",
   "activities_guess_in_unit": "0ec66b3459be8e049db66e40fdcfa7ce1506f0a34216779861aa237c8ba2848b",
   "answer_tag_correct": "64f9d75800e72dc02df3fc0a747acac6b20dc8026b66e9b499711db79d6254ba",
   "answer_tag_your_answer": "5fb162b668b6b79bf950d6abfd25117233a69e151e9f2ebaec4ae488a5543a8c",
@@ -10,7 +11,6 @@
   "belt_brown": "850541eab27bccc8448447431c823650c591f272c635e0176cefbffda55be666",
   "belt_gray": "a55ba233a6619f7376c2d2ab7f92939b372103bc608f9e2976f087e204d5dd95",
   "belt_green": "7f5b15bbe9990a921c849bc8e91a1013e59a4340c10a46d47dbb69ac5ccaccc5",
-  "belt_level_description": "5a60bd0ab86fc0646001728cf5574f18fd1bd5565dc57eecf33404c4bf37b55e",
   "belt_level_words": "3bda5ec1ef5201124a23c4fbd412d51a9e0c2c0caf53dd5e54e0cf4eb7c32eca",
   "belt_orange": "6c8f300f6b5d24ca82f8aa702b208a8fd2f94a115d0623ecceae1393125540c8",
   "belt_purple": "e19807ec6616efacb0a6c11340c21b58ace30dc68e7fc5aca899dbb3fb06cbc9",
@@ -129,8 +129,7 @@
     <string name="belt_red">Faixa vermelha</string>
     <string name="belt_gray">Faixa cinza</string>
     <string name="belt_black">Faixa preta</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, Nível %2$s</string>
+    <string name="account_level">Nível da conta %1$s</string>
     <string name="belt_level_words">Nível %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Correta</string>

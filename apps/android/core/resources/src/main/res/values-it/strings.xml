@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "16eca414ab277f3d9269212b09050814915e62b0e7c29b8826c9609b1b2d45b9",
   "activities_guess_in_unit": "d104ba2e7552d57338c9cd238ad21618b89bc548661866106fbf0307ad6a8814",
   "answer_tag_correct": "e7f3f4b8c84482ce788a15d026971d8ec01e22af7fd4932355c7b8314f6c7c7b",
   "answer_tag_your_answer": "361a827c6cf3096528ef62f7dc794783d7a05da1d52291c58ca680e808b6c991",
@@ -10,7 +11,6 @@
   "belt_brown": "bc41c792756ed6ea55055218aaced7669b981cb9109999ac6d575ea660a0caf8",
   "belt_gray": "ab699306ecf8276004daefa8b0b6d11e5f93dfcea8d18c899ea89e81224966c1",
   "belt_green": "fa5c63728375a87334e64d76ef2704e3f52d7b596ca708c78dfc4cb44f794ba2",
-  "belt_level_description": "5bb9ef359e4f551764955b2285589c65d627c9bbf0b4a2717794d24f4de8ff1b",
   "belt_level_words": "afe9b61ca7799c04a66661c5ed3bede37bfb58c9615fcc85bfe236ab6fab4595",
   "belt_orange": "5960ffaf972d35e20edb592293504fc805c824aa0439323bb711163b3c4bd33b",
   "belt_purple": "ab511a69a1ce4c82a64893f6d65f6852f159e9690d47abb5bf1cb1179afd9b72",
@@ -129,8 +129,7 @@
     <string name="belt_red">Cintura rossa</string>
     <string name="belt_gray">Cintura grigia</string>
     <string name="belt_black">Cintura nera</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, Livello %2$s</string>
+    <string name="account_level">Livello account %1$s</string>
     <string name="belt_level_words">Livello %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Corretta</string>

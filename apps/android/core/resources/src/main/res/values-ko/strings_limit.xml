@@ -12,7 +12,6 @@
   "limit_help_guest": "9c0f1a7e1f99a863fb8c7ef339de8250f54296f2c2ed2e4c6878c2a3bbece1c2",
   "limit_help_used": "a1718ce0dcf4ac0230a34a19f50bd5f21b76537c097cde0aa92514f22b0726cb",
   "limit_label_call_time": "765b55954e8a78708884ad7f9fda33d52f57e3ce290c9612622c16d38fe18314",
-  "limit_label_early_lessons": "8d94264fbdb331fbcfa2cc368ed49543ad044734a7d4c07d764fe463b05ba8d1",
   "limit_label_explanations": "5a985cd32cd718de19e829811f3040ef8d1b6613d756e1148f2854047fbec2c8",
   "limit_label_limit": "b021ca5273081e3b6ccd1596d353ce1f04601558e586e2f6ea840cedf5e42acc",
   "limit_label_maps": "46be34abb24cf5e822aaa3f957c04bb60d14f922f2b86233c237384060dec1c1",
@@ -174,8 +173,6 @@
     <string name="limit_label_maps">새 지도</string>
     <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">대화 시간</string>
-    <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
-    <string name="limit_label_early_lessons">미리 여는 레슨</string>
     <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
     <string name="limit_label_limit">한도 도달</string>
     <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->

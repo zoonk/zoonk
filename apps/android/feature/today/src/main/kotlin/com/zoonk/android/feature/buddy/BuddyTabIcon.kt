@@ -13,6 +13,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.look
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -28,12 +29,13 @@ fun BuddyTabIcon(
     missions: LearnerSummaryMissions?,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.size(ICON_SIZE), contentAlignment = Alignment.Center) {
+    val scale = glyphScale().coerceAtMost(MAX_TAB_SCALE)
+    Box(modifier.size(ICON_SIZE * scale), contentAlignment = Alignment.Center) {
         if (missions == null) {
             Buddy(buddy.look(), Modifier.fillMaxSize(), crop = BuddyCrop.Face)
         } else {
-            MissionsRing(missions.done.toInt(), missions.total.toInt(), Modifier.requiredSize(RING_SIZE)) {
-                Buddy(buddy.look(), Modifier.size(RINGED_FACE_SIZE), crop = BuddyCrop.Face)
+            MissionsRing(missions.done.toInt(), missions.total.toInt(), Modifier.requiredSize(RING_SIZE * scale)) {
+                Buddy(buddy.look(), Modifier.size(RINGED_FACE_SIZE * scale), crop = BuddyCrop.Face)
             }
         }
     }
@@ -53,6 +55,7 @@ fun buddyTabMissions(missions: LearnerSummaryMissions?): String? {
     )
 }
 
+private const val MAX_TAB_SCALE = 1.25f
 private val ICON_SIZE = 24.dp
 
 // Main's ring (32 px) reaches past its tab glyph's box (28 px) so the face in it (24 px) stays big.

@@ -446,6 +446,7 @@
     <string name="plan_audience_general_detail">Lessons explain the field\'s terms as they come up</string>
     <string name="plan_ask_remove_extras">Take exam strategy out of your plan?</string>
     <string name="plan_ask_change">Change your plan?</string>
+    <string name="plan_change_after_official_date">That\'s after the official exam date, %1$s.</string>
     <string name="plan_change_official_date">The official exam date is %1$s.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Not in your plan · you took this subject out</string>

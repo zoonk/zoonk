@@ -167,7 +167,7 @@ function toCapLimit(limit: CallLimit): HelpLimit {
 type CapTitles = {
   day: string;
   guest: string;
-  label: string;
+  label?: string;
   rolling: string;
   rollingLabel?: string;
 };
@@ -311,7 +311,6 @@ function useMindMapRefusalWords(limit: MindMapLimit): LimitWords {
 
 function useOutlineLimitWords(limit: OutlineLimit): LimitWords {
   const t = useExtracted();
-  const labels = useLimitLabels();
 
   return useCapWords(limit, {
     day: t({
@@ -324,7 +323,6 @@ function useOutlineLimitWords(limit: OutlineLimit): LimitWords {
         "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons.",
       message: "No more early lessons without an account",
     }),
-    label: labels.earlyLessons,
     rolling: t({
       description:
         "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons.",

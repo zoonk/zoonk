@@ -110,7 +110,7 @@ function Words({ muted, words }: { muted: boolean; words: LimitWords }) {
       {words.line && (
         <span
           className={cn(
-            muted && words.title && "text-muted-foreground font-normal",
+            muted && words.title && "text-muted-foreground block font-normal",
             words.provisional && "invisible",
           )}
         >

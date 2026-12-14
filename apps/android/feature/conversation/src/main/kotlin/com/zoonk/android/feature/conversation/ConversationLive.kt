@@ -78,6 +78,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.ReadingText
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.formatClock
@@ -600,12 +601,13 @@ private fun CallControls(
     actions: LiveCallActions,
     onHelp: () -> Unit,
 ) {
+    val glyph = Modifier.size((24.dp * glyphScale()).coerceAtMost(36.dp))
     val canMute = call.phase == LiveCallPhase.Live && !call.micBlocked
     val off = call.micBlocked || call.muted
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Control(R.string.conversation_help, Modifier.weight(1f)) { label ->
             FilledTonalIconButton(onClick = onHelp, modifier = Modifier.size(CONTROL_SIZE), shape = ICON_BUTTON_SHAPE) {
-                Icon(painterResource(R.drawable.ic_help), contentDescription = label)
+                Icon(painterResource(R.drawable.ic_help), contentDescription = label, modifier = glyph)
             }
         }
         Control(R.string.conversation_mute, Modifier.weight(1f), enabled = canMute) { label ->
@@ -624,7 +626,7 @@ private fun CallControls(
                         checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
             ) {
-                Icon(painterResource(if (off) R.drawable.ic_mic_off else R.drawable.ic_mic), contentDescription = label)
+                Icon(painterResource(if (off) R.drawable.ic_mic_off else R.drawable.ic_mic), contentDescription = label, modifier = glyph)
             }
         }
         Control(R.string.conversation_end, Modifier.weight(1f)) { label ->
@@ -638,7 +640,7 @@ private fun CallControls(
                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     ),
             ) {
-                Icon(painterResource(R.drawable.ic_call_end), contentDescription = label)
+                Icon(painterResource(R.drawable.ic_call_end), contentDescription = label, modifier = glyph)
             }
         }
     }

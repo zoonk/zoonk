@@ -34,16 +34,13 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.isSaved
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.savedlessons.LessonRowBookmark
-import com.zoonk.android.feature.savedlessons.LessonRowBookmarkSpace
-import com.zoonk.android.feature.savedlessons.LessonSaveRow
+import com.zoonk.android.feature.savedlessons.LessonListRow
 import com.zoonk.android.feature.savedlessons.LessonSavesViewModel
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterList
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadMoreFooter
 import com.zoonk.android.ui.components.PageLoading
@@ -69,7 +66,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * Newest first, a section per month, each lesson's day at its row's end. A list long enough to narrow
+ * Newest first, a section per month, each lesson's date under its title. A list long enough to narrow
  * has its plan's groups as its filter: beside it where the page splits into panes, a row of chips
  * over it otherwise. The filter is the same whatever group shows, so it stays while a group's
  * lessons load.
@@ -267,41 +264,17 @@ private fun LessonRow(
 ) {
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         if (!first) ListDivider()
-        if (lesson.available) {
-            LessonSaveRow(saved, onToggle) { longPressLabel, onLongPress ->
-                LessonRowContent(
-                    lesson,
-                    tones,
-                    onClick = { onOpen(lesson.lessonId) },
-                    onLongClickLabel = longPressLabel,
-                    onLongClick = onLongPress,
-                    trailing = { LessonRowBookmark(lesson.title, saved, onToggle) },
-                )
-            }
-        } else {
-            LessonRowContent(lesson, tones, trailing = { LessonRowBookmarkSpace() })
-        }
+        val date = formatDate(lesson.finishedOn.toJavaLocalDate(), currentLocale(), DateStyle.Short)
+        LessonListRow(
+            title = lesson.title,
+            detail = listOfNotNull(date, lesson.chapterTitle).joinToString(" · "),
+            saved = saved,
+            onToggle = onToggle,
+            onOpen = { onOpen(lesson.lessonId) },
+            leading = if (tones.isEmpty()) null else ({ GroupDot(lesson.group?.let { tones[it] }) }),
+            available = lesson.available,
+        )
     }
-}
-
-@Composable
-private fun LessonRowContent(
-    lesson: CompletedLesson,
-    tones: Map<String, Color>,
-    onClick: (() -> Unit)? = null,
-    onLongClickLabel: String? = null,
-    onLongClick: (() -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
-) {
-    ListRow(
-        headline = { Text(lesson.title) },
-        leading = if (tones.isEmpty()) null else ({ GroupDot(lesson.group?.let { tones[it] }) }),
-        meta = { Text(formatNumber(lesson.finishedOn.day.toDouble(), currentLocale())) },
-        onClick = onClick,
-        onLongClickLabel = onLongClickLabel,
-        onLongClick = onLongClick,
-        trailing = trailing,
-    )
 }
 
 /** While another group's lessons load, their place keeps part of the screen, so the filter over it stays put. */

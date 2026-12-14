@@ -216,21 +216,32 @@ private struct SavedLessonRow: View {
     Button {
       router.open(.lesson(lessonId: lesson.lessonId))
     } label: {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(lesson.title)
-          .foregroundStyle(.primary)
-
-        if let chapterTitle = lesson.chapterTitle {
-          Text(chapterTitle)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
+      LessonRowLabel(title: lesson.title, chapter: lesson.chapterTitle)
     }
     .savesLesson(
       LessonSaveTarget(
         lessonId: lesson.lessonId, title: lesson.title, chapterTitle: lesson.chapterTitle),
       goalId: goalId, server: isListed, keep: keep)
+  }
+}
+
+struct LessonRowLabel: View {
+  let title: String
+  let chapter: String?
+  var finishedOn: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(title)
+        .foregroundStyle(.primary)
+      let date = finishedOn.map { PlanDate.format($0, .row, today: $0, year: .always) }
+      let detail = [date, chapter].compactMap { $0 }.joined(separator: " · ")
+      if !detail.isEmpty {
+        Text(detail)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

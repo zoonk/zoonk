@@ -465,7 +465,7 @@ private fun certificateFacts(certificate: OwnedCertificate): List<CertificateFac
         },
         CertificateFact(
             stringResource(R.string.certificates_detail_completed),
-            formatDate(certificate.completedOn.toJavaLocalDate(), locale, DateStyle.Short),
+            formatDate(certificate.completedOn.toJavaLocalDate(), locale, DateStyle.LongYear),
             mono = true,
         ),
         certificate.lessonsStudied?.takeIf { it > 0 }?.let {

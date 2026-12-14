@@ -506,15 +506,9 @@ msgid "Courses"
 msgstr "Cursos"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, nivel {level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Nivel {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "Nivel de cuenta {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "zF7Cth"
@@ -1549,6 +1543,11 @@ msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "Conseguiste todos los cinturones"
 
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Nivel {level}"
+
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "CBM6im"
@@ -2416,6 +2415,11 @@ msgstr "Qué incluye"
 msgctxt "TRZ5tN"
 msgid "{held} of {total}"
 msgstr "{held} de {total}"
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "4nd7tj"
+msgid "That's as many goals as you can study at once. Pause one to start this one."
+msgstr "Alcanzaste el límite de objetivos que puedes estudiar a la vez. Pausa uno para empezar a estudiar este."
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"

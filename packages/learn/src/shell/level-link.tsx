@@ -72,13 +72,7 @@ export function LearnLevelLink({
         <BeltLevel color={level.color} level={levelNumber} />
       </LevelRoom>
       <span className="sr-only">
-        {t({
-          description:
-            "Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.",
-          message: "{belt}, Level {level}",
-          values: { belt, level: levelNumber },
-        })}
-        {`, ${t("Statistics")}`}
+        {[belt, t("Account level {level}", { level: levelNumber }), t("Statistics")].join(", ")}
       </span>
     </Link>
   );

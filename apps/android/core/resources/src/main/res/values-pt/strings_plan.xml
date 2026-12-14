@@ -61,6 +61,7 @@
   "plan_challenge_won": "ce8e7a9c9b1ef5599dab5c902d487bb648bf05880ec3d36eabd7b4441a37b377",
   "plan_change_activities_back": "b9ee91d6cf25108a2af31b231fbf2663c94caf4d27db895cc18c14767c4ab43b",
   "plan_change_activities_left_out": "78f5df617c04fbeda53bd0a52f7c44ced4b4a1546c1d065b25f55b97250c282b",
+  "plan_change_after_official_date": "5cce12d9583228303c19e6b3c265b8403ffbbd0a7f0654ba55153ff4286cbe87",
   "plan_change_aim": "1361fd401d6be2cc52208e5b88f3d2d7b763f1bd0783c9427a0cc6db4466094c",
   "plan_change_area_from_basics": "db09bd4c48bda5bfd0df0fef9de0f70f5923363bd28f49b5ef05a5c69404729e",
   "plan_change_area_left_out": "bef1bb87d9625c059c7d0b7db1111bb3ec055b97ede4186edd84c591696287b6",
@@ -773,6 +774,7 @@
     <string name="plan_audience_general_detail">As aulas explicam os termos da área conforme eles aparecem</string>
     <string name="plan_ask_remove_extras">Tirar estratégias para a prova do seu plano?</string>
     <string name="plan_ask_change">Mudar seu plano?</string>
+    <string name="plan_change_after_official_date">Essa data fica depois da data oficial da prova, %1$s.</string>
     <string name="plan_change_official_date">A data oficial da prova é %1$s.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Fora do seu plano · você tirou esta matéria</string>

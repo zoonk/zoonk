@@ -906,6 +906,8 @@ private struct RowEditor: View {
 }
 
 private struct OutcomeHeader: View {
+  @ScaledMetric(relativeTo: .title2) private var handInset = 4.0
+
   let systemImage: String
   let title: Text
   let description: Text
@@ -915,6 +917,7 @@ private struct OutcomeHeader: View {
       VStack(alignment: .leading, spacing: 8) {
         Image(systemName: systemImage)
           .typeStyle(.section.weight(.regular))
+          .padding(.leading, systemImage == "hand.raised" ? -handInset : 0)
           .foregroundStyle(.mutedForeground)
           .accessibilityHidden(true)
         // Main's `OnboardingTitle`: the page's title.

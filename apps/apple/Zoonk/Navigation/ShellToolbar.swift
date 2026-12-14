@@ -12,12 +12,12 @@ struct ShellToolbar: ViewModifier {
   /// What the bar keeps beside the goal's name: its margins (20 each), the menu's padding and
   /// chevron (34), the gap the bar leaves before its next item (12), the level, the spacer (20) and
   /// the account (52). Less, and the bar sends the level and the account to its overflow menu. The
-  /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
-  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
+  /// level is "Account level 12" (159) in words and "12" (58) as a number, each beside its 22-point belt.
+  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 320
   @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
   private let tabsInBar: CGFloat = 470
   private let besideNameByTabs: CGFloat = 60
-  @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
+  @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 260
   @ScaledMetric(relativeTo: .body) private var shortestName: CGFloat = 96
 
   let isShown: Bool
@@ -143,6 +143,8 @@ private struct LevelButton: View {
 
   var body: some View {
     let belt = level.belt
+    let accountLevel = LocalizedStringResource(
+      "Account level \(level.level)", table: "Navigation", locale: .appLanguage)
 
     Button {
       router.open(.statistics())
@@ -151,11 +153,8 @@ private struct LevelButton: View {
     }
     .accessibilityLabel(
       Text(
-        "\(String(localized: belt.localizedTitle)), Level \(level.level.formatted(.number.locale(.appLanguage)))",
-        tableName: "Progress",
-        comment:
-          "Accessible label of the chip that opens Statistics. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation."
-      )
+        verbatim: [String(localized: belt.localizedTitle), String(localized: accountLevel)].joined(
+          separator: ", "))
     )
     .accessibilityHint(Text(AppTab.statistics.title))
   }
@@ -200,8 +199,8 @@ private struct LevelLabel: View {
 
       if inWords {
         Text(
-          "Level \(level)", tableName: "Navigation",
-          comment: "Beside the belt's dot in a wide top bar: the learner's level")
+          "Account level \(level)", tableName: "Navigation",
+          comment: "Beside the belt in the top bar: this level is shared across goals.")
       } else {
         Text(verbatim: level.formatted(.number.locale(.appLanguage)))
       }

@@ -239,7 +239,7 @@ private struct CompletedLessonGroupsSection: View {
 }
 
 /// Opens the lesson to do again; its bookmark saves it without opening it. Its group's dot leads
-/// it where the plan has groups, and its day ends it.
+/// it where the plan has groups, with the date under its title.
 private struct CompletedLessonRow: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.groupTones) private var tones
@@ -273,19 +273,9 @@ private struct CompletedLessonRow: View {
         GroupDot(group: lesson.group)
       }
 
-      Text(lesson.title)
-        .foregroundStyle(.primary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      Text(dayNumber)
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(Text(PlanDate.longText(lesson.finishedOn)))
+      LessonRowLabel(
+        title: lesson.title, chapter: lesson.chapterTitle, finishedOn: lesson.finishedOn)
     }
-  }
-
-  private var dayNumber: String {
-    (Int(lesson.finishedOn.suffix(2)) ?? 0).formatted(.number.locale(.appLanguage))
   }
 }
 

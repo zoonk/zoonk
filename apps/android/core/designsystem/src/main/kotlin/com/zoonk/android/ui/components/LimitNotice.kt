@@ -147,7 +147,7 @@ private fun LimitRow(
             } else {
                 buildAnnotatedString {
                     words.title?.let { withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(it) } }
-                    if (words.title != null && words.line != null) append(" ")
+                    if (words.title != null && words.line != null) append("\n")
                     words.line?.let { line ->
                         withStyle(
                             SpanStyle(
@@ -517,7 +517,7 @@ private fun rowLabel(subject: LimitSubject): Int? =
         LimitSubject.Lessons -> R.string.limit_label_new_lessons
         LimitSubject.MapLessons -> null
         LimitSubject.MindMaps -> R.string.limit_label_maps
-        LimitSubject.Outlines -> R.string.limit_label_early_lessons
+        LimitSubject.Outlines -> null
         LimitSubject.Calls -> R.string.limit_label_call_time
         LimitSubject.Uploads -> R.string.limit_label_uploads
         LimitSubject.Questions -> R.string.limit_label_questions

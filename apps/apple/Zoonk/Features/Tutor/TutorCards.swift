@@ -60,12 +60,15 @@ struct TutorPlanChangeCard: View {
           PlanEffectDiff(effect: facts?.effect, repriced: repriced, summary: facts?.deepen == nil)
 
           if let date = facts?.officialDate?.date {
-            Text(
-              "The official exam date is \(PlanDate.format(date, .sentence, today: PlanDate.today())).",
-              tableName: "Tutor",
-              comment:
-                "Under a change that moves the exam off its official date; the argument is a day like \"May 5\""
-            )
+            let target = facts?.operations.last { $0.kind == "setTargetDate" }?.targetDate
+            let day = PlanDate.format(date, .sentence, today: PlanDate.today())
+            Group {
+              if let target, target > date {
+                Text("That's after the official exam date, \(day).", tableName: "Tutor")
+              } else {
+                Text("The official exam date is \(day).", tableName: "Tutor")
+              }
+            }
             .typeStyle(.note.weight(.medium))
           }
         }

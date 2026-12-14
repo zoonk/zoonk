@@ -61,6 +61,7 @@
   "plan_challenge_won": "63228ed4955cd6c32071f704088b7298c2d452863dbeb9a84228ba27d6576f40",
   "plan_change_activities_back": "aaae295c7d09e770dc9f083884b039138dfdaca008c78effd000719f46f21be9",
   "plan_change_activities_left_out": "ef759dc7e71e3c6aa9ed80e224e7f6c133eec4b0f9ffdf2f218669ca94efdbf9",
+  "plan_change_after_official_date": "380227541ec2ba58b526eb2be413f429d6509edfc9386baaa776e75344c3f2e6",
   "plan_change_aim": "3811605f935335481c47d212c830ff8ec68c12efc1efd9d72203763cba257bab",
   "plan_change_area_from_basics": "72446a645f05cf2402a82200a71e4a642a898101009e9f0e1eda368f2352d8fa",
   "plan_change_area_left_out": "6af38d96d0fa4b8968fc549a586ba576f494a759b425e61493bd1c5727f7495a",
@@ -799,6 +800,7 @@
     <string name="plan_audience_general_detail">Lekcje wyjaśniają terminy z tej dziedziny, gdy się pojawiają</string>
     <string name="plan_ask_remove_extras">Usunąć naukę strategii egzaminacyjnych z planu?</string>
     <string name="plan_ask_change">Zmienić plan?</string>
+    <string name="plan_change_after_official_date">To już po oficjalnej dacie egzaminu: %1$s.</string>
     <string name="plan_change_official_date">Oficjalny termin egzaminu to %1$s.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Poza twoim planem · usunięto ten przedmiot</string>

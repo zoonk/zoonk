@@ -61,6 +61,7 @@
   "plan_challenge_won": "bb37edba31a08ae97e260409dc3bdadba2af929245f84e6164cac8f0f9a62a4e",
   "plan_change_activities_back": "0751a21ced69158bd9ce3f8b3d9c714e85b8decf932a57beced3efda8f7a06a4",
   "plan_change_activities_left_out": "b7223845ee5890906e570c73c7fbb0402714683cd09bb1f30deacd7255a0c915",
+  "plan_change_after_official_date": "73e42f1951d600a0b48ddfc53a2e3c49fe0207d2c957becc3f32787d600d3381",
   "plan_change_aim": "81c64d45336d122731559c8a758dfbe6af8b7b547abe04318f01563a604fcddb",
   "plan_change_area_from_basics": "9e3e8c31c95c58a3208189eeca314fc429956618b923b7f58006cf34c816b5ff",
   "plan_change_area_left_out": "b06b02647133cf398348d267e509b3954c8f0ef0733673690483b492d371fd33",
@@ -721,6 +722,7 @@
     <string name="plan_audience_general_detail">レッスンでは分野の用語をその都度説明します</string>
     <string name="plan_ask_remove_extras">学習計画から試験対策を外しますか？</string>
     <string name="plan_ask_change">学習計画を変更しますか？</string>
+    <string name="plan_change_after_official_date">本番の日は%1$sなので、その日より後になります。</string>
     <string name="plan_change_official_date">正式な試験日は%1$sです。</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">学習計画に含まれていません・この科目を外しました</string>

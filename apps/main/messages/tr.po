@@ -506,15 +506,9 @@ msgid "Courses"
 msgstr "Kurslar"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, {level}. seviye"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Seviye {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "Hesap seviyesi {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "zF7Cth"
@@ -1549,6 +1543,11 @@ msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "Tüm kuşaklar kazanıldı"
 
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Seviye {level}"
+
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "CBM6im"
@@ -2416,6 +2415,11 @@ msgstr "Planda neler var"
 msgctxt "TRZ5tN"
 msgid "{held} of {total}"
 msgstr "{held} / {total}"
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "4nd7tj"
+msgid "That's as many goals as you can study at once. Pause one to start this one."
+msgstr "Aynı anda en fazla bu kadar hedef üzerinde çalışabilirsin. Bu hedefe başlamak için birini duraklat."
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"

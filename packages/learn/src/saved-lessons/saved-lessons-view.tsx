@@ -11,51 +11,15 @@ import {
   ListGroup,
   ListRowContent,
   ListRowDescription,
-  ListRowLinkWithAction,
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
+import { LessonRow } from "../completed-lessons/completed-lesson-row";
 import { SavedBookmarkIcon } from "../saves/save-button";
 import { useKeptRows } from "../saves/use-kept-rows";
-import { LessonSaveButton } from "./lesson-save-button";
 import { type LessonSaves } from "./use-lesson-saves";
 
 const SHOWN_AT_ONCE = 50;
-
-function SavedLessonRow({
-  href,
-  lesson,
-  saves,
-}: {
-  href: string;
-  lesson: SavedLesson;
-  saves: LessonSaves;
-}) {
-  const state = { saved: true, target: lesson.lessonId };
-
-  return (
-    <ListRowLinkWithAction
-      action={
-        <LessonSaveButton
-          edge="end"
-          labelled={false}
-          onToggle={() => saves.toggle(state)}
-          saved={saves.isSaved(state)}
-          size="icon-lg"
-          title={lesson.title}
-          variant="ghost"
-        />
-      }
-      href={href}
-      lessonWritten
-    >
-      <ListRowContent>
-        <ListRowTitle>{lesson.title}</ListRowTitle>
-        {lesson.chapterTitle && <ListRowDescription>{lesson.chapterTitle}</ListRowDescription>}
-      </ListRowContent>
-    </ListRowLinkWithAction>
-  );
-}
 
 /** It can't be saved again, so removing it takes the row away at once. */
 function UnavailableLessonRow({ lesson, onRemove }: { lesson: SavedLesson; onRemove: () => void }) {
@@ -190,7 +154,7 @@ export function SavedLessonsView({
         <ListGroup aria-label={t("Saved lessons")} as="ul">
           {open.slice(0, shown).map((lesson) => (
             <li key={lesson.lessonId}>
-              <SavedLessonRow href={href(lesson.lessonId)} lesson={lesson} saves={saves} />
+              <LessonRow href={href(lesson.lessonId)} lesson={lesson} saves={saves} />
             </li>
           ))}
         </ListGroup>

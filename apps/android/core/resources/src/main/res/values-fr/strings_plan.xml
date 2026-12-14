@@ -61,6 +61,7 @@
   "plan_challenge_won": "bee46d637f06e1f55dcc7ab3cdb771b35a39d5fe9d23b45fcc36a675255374b4",
   "plan_change_activities_back": "fb0f08f0af971fde104a4b404cfd94ff262f5291bb53d06fc6a977be9fdb5b47",
   "plan_change_activities_left_out": "ed41a7e64d6a8661f68b623704e1d27aa5d5841926af88e57f76c1ca20402e12",
+  "plan_change_after_official_date": "25e3049e2de8e17fb4b007174438fe5fd53d7266037688aaaf598376e2d3451c",
   "plan_change_aim": "ad47adbc4310e4f83b49fdb94d47c9758ad56b537dfe703382366d46e8527077",
   "plan_change_area_from_basics": "c3ae69d7e918efc9a4650b34c5cc906e8585bec2e19f9a70b041d893354fe83d",
   "plan_change_area_left_out": "7bbbce780a31b6d9c0b93c7f4b71208262d39a9d521fb21cb714649445414603",
@@ -773,6 +774,7 @@
     <string name="plan_audience_general_detail">Les leçons expliquent les termes du domaine au fil des leçons</string>
     <string name="plan_ask_remove_extras">Retirer la stratégie d’examen de ton plan ?</string>
     <string name="plan_ask_change">Modifier ton plan ?</string>
+    <string name="plan_change_after_official_date">C’est après la date officielle de l’examen, le %1$s.</string>
     <string name="plan_change_official_date">La date officielle de l’examen est le %1$s.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Pas dans ton plan · tu as retiré cette matière</string>

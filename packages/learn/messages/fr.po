@@ -649,12 +649,6 @@ msgctxt "limits.6klpOH"
 msgid "Call time"
 msgstr "Durée d’appel"
 
-#. On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back.
-#: src/_components/limit-row-words.ts
-msgctxt "limits.7v5QiH"
-msgid "Early lessons"
-msgstr "Leçons en avance"
-
 #. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.ON3EX3"
@@ -1601,14 +1595,6 @@ msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Créer mon plan"
 
-#: src/buddies/buddy-header.tsx
-#: src/buddies/buddy-menu.tsx
-#: src/collection/collection-screen.tsx
-#: src/collection/collection-skeleton.tsx
-msgctxt "phAZoj"
-msgid "Collection"
-msgstr "Collection"
-
 #. How many pairs of glasses the buddy owns, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
@@ -1620,6 +1606,14 @@ msgstr "{count, plural, one {# paire de lunettes} other {# paires de lunettes}}"
 msgctxt "D1qh8f"
 msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
 msgstr "{count, plural, one {# défi remporté} other {# défis remportés}}"
+
+#: src/buddies/buddy-header.tsx
+#: src/buddies/buddy-menu.tsx
+#: src/collection/collection-screen.tsx
+#: src/collection/collection-skeleton.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "Collection"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -10821,6 +10815,11 @@ msgid "Your plan changed."
 msgstr "Ton plan a changé."
 
 #: src/plan/use-change-sentence.ts
+msgctxt "Bu8FA-"
+msgid "That's after the official exam date, {date}."
+msgstr "C’est après la date officielle de l’examen, le {date}."
+
+#: src/plan/use-change-sentence.ts
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "La date officielle de l’examen est le {date}."
@@ -12491,11 +12490,10 @@ msgctxt "xmcVZ0"
 msgid "Search"
 msgstr "Rechercher"
 
-#. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
-msgctxt "xjYKLD"
-msgid "{belt}, Level {level}"
-msgstr "{belt}, niveau {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "Niveau du compte {level}"
 
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.tFFMkF"

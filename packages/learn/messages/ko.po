@@ -649,12 +649,6 @@ msgctxt "limits.6klpOH"
 msgid "Call time"
 msgstr "대화 시간"
 
-#. On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back.
-#: src/_components/limit-row-words.ts
-msgctxt "limits.7v5QiH"
-msgid "Early lessons"
-msgstr "미리 여는 레슨"
-
 #. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.ON3EX3"
@@ -1601,14 +1595,6 @@ msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "내 계획 만들기"
 
-#: src/buddies/buddy-header.tsx
-#: src/buddies/buddy-menu.tsx
-#: src/collection/collection-screen.tsx
-#: src/collection/collection-skeleton.tsx
-msgctxt "phAZoj"
-msgid "Collection"
-msgstr "컬렉션"
-
 #. How many pairs of glasses the buddy owns, read out on the collection's button.
 #: src/buddies/buddy-header.tsx
 msgctxt "L2Iv9q"
@@ -1620,6 +1606,14 @@ msgstr "{count, plural, other {안경 #개}}"
 msgctxt "D1qh8f"
 msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
 msgstr "{count, plural, other {챌린지 우승 #회}}"
+
+#: src/buddies/buddy-header.tsx
+#: src/buddies/buddy-menu.tsx
+#: src/collection/collection-screen.tsx
+#: src/collection/collection-skeleton.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "컬렉션"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -10821,6 +10815,11 @@ msgid "Your plan changed."
 msgstr "계획이 바뀌었어요."
 
 #: src/plan/use-change-sentence.ts
+msgctxt "Bu8FA-"
+msgid "That's after the official exam date, {date}."
+msgstr "그 날짜는 공식 시험일인 {date} 이후예요."
+
+#: src/plan/use-change-sentence.ts
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "공식 시험일은 {date}이에요."
@@ -12491,11 +12490,10 @@ msgctxt "xmcVZ0"
 msgid "Search"
 msgstr "검색"
 
-#. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
-msgctxt "xjYKLD"
-msgid "{belt}, Level {level}"
-msgstr "{belt}, 레벨 {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "계정 레벨 {level}"
 
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.tFFMkF"

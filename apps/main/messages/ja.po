@@ -506,15 +506,9 @@ msgid "Courses"
 msgstr "コース"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}、レベル{level}"
-
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "レベル{level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "アカウントレベル{level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 msgctxt "zF7Cth"
@@ -1549,6 +1543,11 @@ msgctxt "SeonFl"
 msgid "Every belt earned"
 msgstr "すべての帯を獲得済み"
 
+#: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "レベル{level}"
+
 #. How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "CBM6im"
@@ -2416,6 +2415,11 @@ msgstr "学習計画の内容"
 msgctxt "TRZ5tN"
 msgid "{held} of {total}"
 msgstr "{held}/{total}"
+
+#: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
+msgctxt "4nd7tj"
+msgid "That's as many goals as you can study at once. Pause one to start this one."
+msgstr "同時に進められる目標の数が上限に達しました。この目標を始めるには、ほかの目標を1つ一時停止してください。"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 msgctxt "woJ8V6"

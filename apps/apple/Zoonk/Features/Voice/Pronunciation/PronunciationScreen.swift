@@ -677,7 +677,7 @@ private struct PronunciationEmpty: View {
 
   private var nothingScheduled: some View {
     VStack(alignment: .leading, spacing: 24) {
-      Image(systemName: "mic")
+      Image(systemName: "waveform")
         .typeStyle(.readout)
         .foregroundStyle(.success)
         .frame(width: circle, height: circle)
@@ -698,37 +698,7 @@ private struct PronunciationEmpty: View {
           .foregroundStyle(.mutedForeground)
       }
       .layoutBlock(.heading, text: title)
-
-      VStack(spacing: 12) {
-        ForEach(0..<3, id: \.self) { _ in
-          GhostWord()
-        }
-      }
-      .accessibilityHidden(true)
-      .layoutBlock(.graphic)
     }
     .listRowBackground(Color.clear)
-  }
-}
-
-/// Where a hard word would wait: its sound, its line and its mic.
-private struct GhostWord: View {
-  @ScaledMetric(relativeTo: .body) private var height = 56.0
-  @ScaledMetric(relativeTo: .body) private var lineWidth = 104.0
-
-  var body: some View {
-    HStack(spacing: 16) {
-      Image(systemName: "waveform")
-      Capsule().fill(Color.surface3).frame(width: lineWidth, height: 8)
-      Spacer(minLength: 0)
-      Image(systemName: "mic")
-    }
-    .typeStyle(.rowTitle)
-    .foregroundStyle(Color.faint.opacity(0.7))
-    .padding(.horizontal, 20)
-    .frame(height: height)
-    .overlay(
-      RoundedRectangle(cornerRadius: 16, style: .continuous)
-        .strokeBorder(Color.input, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
   }
 }

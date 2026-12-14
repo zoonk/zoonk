@@ -40,9 +40,9 @@ final class CertificatesStoreTests: XCTestCase {
     let utc = Date.FormatStyle(timeZone: .gmt)
 
     XCTAssertEqual(certificate.issueMonth, earned.formatted(utc.year().month(.wide)))
-    let day = earned.formatted(utc.year().month(.abbreviated).day())
-    XCTAssertTrue(
-      certificate.rowLine.last == day)
+    let day = earned.formatted(utc.year().month(.wide).day())
+    XCTAssertEqual(certificate.completedOnLong, day)
+    XCTAssertEqual(certificate.rowLine.last, day)
     XCTAssertEqual(certificate.groupedCode, "K7QF-2M9X-HD4P")
   }
 

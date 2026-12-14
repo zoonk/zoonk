@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "a019f5d08000ed6e86f0d2acbce16af8a5ecd4b33bbae7d4d782ce708753c623",
   "activities_guess_in_unit": "4d596be0938f9c1c5a381ce478a6eb4a1379fba0c25573758387e39eaa4c4b0c",
   "answer_tag_correct": "b8f58b48ab4bedfebe29396868687f6aa5f969e8353d9547e05b42881e5eb172",
   "answer_tag_your_answer": "0e1b111dbcd56c21547f578947126d23e0b8cb42a489c1b8326e2eaddedf55b2",
@@ -10,7 +11,6 @@
   "belt_brown": "accf29b8f93ede79eb17344e52ff867ac1076b25cce6b74c3a6687b7fdce29ba",
   "belt_gray": "fadf2f29007207b66302060253d59825cd95eadfb7bfdbd56d9204bb79970137",
   "belt_green": "eaa30bdca53d32fa4684a04331268d5f8daa1afcb73ec78db391b952d161c0e9",
-  "belt_level_description": "be17934e72c0de09eab4b2b26d0b29a988b32183634fb20ddf76120f22c4e1a7",
   "belt_level_words": "ff785ea9cce3c34a81740c03bbb62e2f46ea28b5ae3dc3538a225190d5a3a80a",
   "belt_orange": "54f6949a5707e9def3743650eefdf25af95c30de5a1a4cb302a17242a52c6aee",
   "belt_purple": "db1201e766c1718a72283a22e1a9b73b39670eca24cf174586b88f02c7796c67",
@@ -129,8 +129,7 @@
     <string name="belt_red">Ceinture rouge</string>
     <string name="belt_gray">Ceinture grise</string>
     <string name="belt_black">Ceinture noire</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, niveau %2$s</string>
+    <string name="account_level">Niveau du compte %1$s</string>
     <string name="belt_level_words">Niveau %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Bonne réponse</string>

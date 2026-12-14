@@ -12,7 +12,6 @@
   "limit_help_guest": "9a1309d7a9c200c733b7664743554a75a16fe15e4ecf70542b95ec9745840c54",
   "limit_help_used": "08cdb29070f1b34200eb863ca908e38674086e77444ec50b530c4c510517cea5",
   "limit_label_call_time": "c672906673e4b9b007e3e9a93c127cde0fbf6447b3079d23277c9297ad384020",
-  "limit_label_early_lessons": "a2146f24cafc01f0ce65390fa5c511c523c82ceb07ce9d83fc435bc663b36454",
   "limit_label_explanations": "73fd67468382000889fe9d1940a97c32c6aa2c83c9cc4cd84cba81e7f458b1e3",
   "limit_label_limit": "fe4e4206bdd157df6a559f75d2e2db68a02f94e8e27250dd0a37541f62937579",
   "limit_label_maps": "a2c5c9b4df5580bca939a038273781103452f98ab0f91bbdead52301603f0e72",
@@ -174,8 +173,6 @@
     <string name="limit_label_maps">新しいマップ</string>
     <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">会話時間</string>
-    <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
-    <string name="limit_label_early_lessons">先行レッスン</string>
     <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
     <string name="limit_label_limit">上限に達しました</string>
     <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->

@@ -61,6 +61,7 @@
   "plan_challenge_won": "8242ea9396f7409e4736f4f963f1620ad1a8f7d5d9c4c39338a8c5f1b5a55061",
   "plan_change_activities_back": "fcb79b8639b613f3704ddd2ddc62dbba47ee3210374e920a6a32ac2a9234c2ba",
   "plan_change_activities_left_out": "eb43be16427d5d4c89ad7b700093f26c3fcff7759d2c3e357c670abad387b9f5",
+  "plan_change_after_official_date": "1ff901a5007bc205c340249b125aafe25d15678173c089471758f7833acc783f",
   "plan_change_aim": "d2bf23cde403108ee0a11f16ef00ef35b695a256f5f3e9105b854734b3261628",
   "plan_change_area_from_basics": "754a14033c4ba2aa39a6bd52ec1e4599cc22e6632272e9c314396f44a825d180",
   "plan_change_area_left_out": "4e781418da22393c339ba45246afd6b6ba339b7ee6a1cc68eeba56327abcbff9",
@@ -721,6 +722,7 @@
     <string name="plan_audience_general_detail">레슨에서 이 분야의 용어가 나오면 설명해 드려요</string>
     <string name="plan_ask_remove_extras">계획에서 시험 전략을 뺄까요?</string>
     <string name="plan_ask_change">계획을 바꿀까요?</string>
+    <string name="plan_change_after_official_date">그 날짜는 공식 시험일인 %1$s 이후예요.</string>
     <string name="plan_change_official_date">공식 시험일은 %1$s이에요.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">계획에 없어요 · 직접 뺀 과목이에요</string>

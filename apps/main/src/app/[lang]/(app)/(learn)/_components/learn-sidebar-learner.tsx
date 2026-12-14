@@ -194,12 +194,13 @@ function AccountTriggerWithLevel({
   const belt = useBeltLabel(level.color);
   const levelNumber = String(level.level);
 
-  const said = [t("{belt}, level {level}", { belt, level: levelNumber }), t("User menu")];
+  const accountLevel = t("Account level {level}", { level: levelNumber });
+  const said = [belt, accountLevel, t("User menu")];
 
   return (
     <AccountTrigger name={name} said={said}>
       <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs font-normal tabular-nums">
-        <BeltLevel color={level.color} level={t("Level {level}", { level: levelNumber })} />
+        <BeltLevel color={level.color} level={accountLevel} />
       </span>
     </AccountTrigger>
   );

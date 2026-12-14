@@ -216,7 +216,7 @@ struct LimitNotice: View {
     switch (words.title, words.line) {
     case (let title?, let line?):
       muted
-        ? Text("\(Text(title)) \(Text(line).font(nil).foregroundStyle(.mutedForeground))")
+        ? Text("\(Text(title))\n\(Text(line).font(nil).foregroundStyle(.mutedForeground))")
         : Text("\(Text(title)) \(Text(line))")
     case (let title?, nil): Text(title)
     case (nil, let line?): Text(line)
@@ -394,12 +394,7 @@ extension HelpLimit {
         comment:
           "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
       )
-    case .previews:
-      LocalizedStringResource(
-        "Early lessons", table: "Subscriptions",
-        comment:
-          "On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back."
-      )
+    case .previews: nil
     case .uploads:
       LocalizedStringResource(
         "Uploads", table: "Subscriptions",

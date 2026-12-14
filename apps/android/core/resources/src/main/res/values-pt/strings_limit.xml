@@ -12,7 +12,6 @@
   "limit_help_guest": "7c30f74df82f15fe8f20f949cb9e18774b81dbc6479ccaf0092ff3af7f649476",
   "limit_help_used": "7f37640dcfeed89b071a2eea48506023b67b8a99ebe5dcb3c1687148709af769",
   "limit_label_call_time": "dd42b25f23e6944ee8785dd5828a3281ada380fd4a6b97d3913a27743192f329",
-  "limit_label_early_lessons": "461eeb1771553b90aed0d07224cd0577fa58daaf946caeb207bb636a25b1dd27",
   "limit_label_explanations": "37375752f1a0e9caca28bbde1d34d19ba34271511f7f95e46b87aa1a2c7706eb",
   "limit_label_limit": "b8d1a38bf5d38432c4920b420ba134e1d965305188a753dd6687237e146a0927",
   "limit_label_maps": "fb38b40005b2bd1c9e961be3f2635147233b54aac3d4b85fba6cef002123aa59",
@@ -178,8 +177,6 @@
     <string name="limit_label_maps">Novos mapas</string>
     <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Tempo de conversa</string>
-    <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
-    <string name="limit_label_early_lessons">Aulas antecipadas</string>
     <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
     <string name="limit_label_limit">Limite atingido</string>
     <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->

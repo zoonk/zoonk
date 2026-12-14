@@ -76,7 +76,7 @@ function CertificateItem({ facts, links }: ListedCertificate) {
         </span>
         <span className="text-muted-foreground text-xs">
           {level && `${level} · `}
-          <span className="tabular-nums">{date.short(facts.completedOn)}</span>
+          <span className="tabular-nums">{date.long(facts.completedOn)}</span>
         </span>
       </span>
 

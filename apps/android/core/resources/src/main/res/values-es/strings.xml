@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "bf07ec069f6a20e94d9d56de12af6f68a1018a1715889d6557438fa3970950d9",
   "activities_guess_in_unit": "2956a19c0f53e907a7ded4d66c805886f8095c1adfb1306e258ee770e7b35153",
   "answer_tag_correct": "b1c83078b74a9180fddf50be37e172dea26c0b9ea3240e36ebdba53e037335d5",
   "answer_tag_your_answer": "f21a660d020fdc139f14ef8785f5fcc21501ff4cf40515c6fa157e73de215482",
@@ -10,7 +11,6 @@
   "belt_brown": "c59ebe56631e4a85fe245a131490cc6102e98519a37821ebfa0d075043c8b69f",
   "belt_gray": "7d4add97dd51d05550974960df8c5766fe97b1ab4099f0974db982fc223e5361",
   "belt_green": "a5e6f4ea55b35f1d19a4006885e1d9599e797139a6c651ffa895201df287a0a1",
-  "belt_level_description": "1b1caab31a769aacefda8ff2e873e1adcad216e467f7220c2d5f6130b8285ffe",
   "belt_level_words": "0c2a7a6a15f4d83e1dd70ded057c46197b30950f8aec5644b346b05b2a44da79",
   "belt_orange": "1f63c0d16783148e7a1a00ab1653d2fc355c3d3d84223ee6ae8cf52ccc97dd30",
   "belt_purple": "1f0ba2f0a5f52773cd09215f39dda1a707e81656f643ca12647534eef42e225b",
@@ -129,8 +129,7 @@
     <string name="belt_red">Cinturón rojo</string>
     <string name="belt_gray">Cinturón gris</string>
     <string name="belt_black">Cinturón negro</string>
-    <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
-    <string name="belt_level_description">%1$s, nivel %2$s</string>
+    <string name="account_level">Nivel de cuenta %1$s</string>
     <string name="belt_level_words">Nivel %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Correcta</string>

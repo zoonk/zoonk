@@ -61,6 +61,7 @@
   "plan_challenge_won": "8c5790dc42fc8970a5d979cd6552f58523228a1cf96fb88372bd8673d846d843",
   "plan_change_activities_back": "536886a70e8c6bcc18ac2abb7de2a76bdf959166fb93d3b413ae2d90a2d74b12",
   "plan_change_activities_left_out": "532aed42f86edaee74b008175152c1a4d0359dfd28cbbfa6849c6b9461429301",
+  "plan_change_after_official_date": "c59662feb7689bd85f5740fc1f639a3b099b670eb1b81b777f854fed1bfb70b4",
   "plan_change_aim": "66682a73a4607bd307464c13180ca661493645c49ad2d94a489b28fe3c9ae7fe",
   "plan_change_area_from_basics": "3fc09bc9fd4a84ccf1005613f50515139d85413fdc55ad4692115f7156331004",
   "plan_change_area_left_out": "0287f9d51338f272b456aa234018001c0ce53a25baceef6ae3ebc4988a736d00",
@@ -747,6 +748,7 @@
     <string name="plan_audience_general_detail">In den Lektionen erklären wir die Fachbegriffe, sobald sie auftauchen</string>
     <string name="plan_ask_remove_extras">Prüfungsstrategie aus deinem Plan nehmen?</string>
     <string name="plan_ask_change">Deinen Plan ändern?</string>
+    <string name="plan_change_after_official_date">Das liegt nach dem offiziellen Prüfungstermin am %1$s.</string>
     <string name="plan_change_official_date">Der offizielle Prüfungstermin ist am %1$s.</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Nicht in deinem Plan · du hast dieses Fach entfernt</string>
