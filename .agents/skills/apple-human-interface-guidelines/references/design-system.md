@@ -82,7 +82,7 @@ App text takes one of main's type roles with `.typeStyle(_:)`: Geist for words a
 
 ## Shape and spacing
 
-Main's radii (`--radius`) are generated into `DesignSystem/Radius.swift` with the palette: `Radius.sm`, `.md`, `.lg`, `.option`, `.xl` and `.xxl`. Draw corners as `.continuous` rounded rectangles of those constants, never a number: buttons and fields `lg` (small buttons and chips `md`), answer options and stat tiles `option`, panels `xl`. Nothing is a capsule except avatars, dots and rings. Inside a container with a shape (a sheet, a glass group), use `ConcentricRectangle()` so corners nest.
+Main's radii (`--radius`) are generated into `DesignSystem/Radius.swift` with the palette: `Radius.sm`, `.md`, `.lg`, `.option`, `.xl` and `.xxl`. Draw corners as `.continuous` rounded rectangles of those constants, never a number: chips `sm`, small buttons and tabs `md`, buttons and fields `lg`, answer options and stat tiles `option`, panels `xl`. Nothing is a capsule except avatars, dots and rings. Inside a container with a shape (a sheet, a glass group), use `ConcentricRectangle()` so corners nest.
 
 `ZoonkList` gives a page its margins and the space between sections; inside a row or panel, take the spacing main's piece uses (`packages/learn/src/_components`). Lines are 1pt in `.border` or `.input` except for a list's native hairlines. No shadows in content; sheets and menus keep the system's.
 

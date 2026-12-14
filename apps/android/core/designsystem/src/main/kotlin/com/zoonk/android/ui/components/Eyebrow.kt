@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.wrappedAs
 
 /**
@@ -71,9 +72,9 @@ private fun Chip(
                 .heightIn(min = 22.dp)
                 .then(
                     if (line == null) {
-                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
+                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.chip)
                     } else {
-                        Modifier.border(1.dp, line, MaterialTheme.shapes.small)
+                        Modifier.border(1.dp, line, MaterialTheme.shapes.chip)
                     },
                 ).padding(horizontal = 8.dp, vertical = 3.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
