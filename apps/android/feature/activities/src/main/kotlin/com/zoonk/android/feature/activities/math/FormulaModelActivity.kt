@@ -176,6 +176,9 @@ private fun FormulaModelBoard(
             fields.variables.forEach { variable ->
                 val value = sliders[variable.name] ?: variable.initial
                 val formatInput = { input: Double -> formatAmount(input, locale, variable.unit) }
+                val start = formatInput(variable.initial)
+                val current = formatInput(value)
+                val reading = if (start == current) current else "$start → $current"
                 ActivitySlider(
                     trackModifier =
                         if (variable.name == axis.name) {
@@ -187,11 +190,10 @@ private fun FormulaModelBoard(
                             Modifier
                         },
                     label = variable.label,
-                    initialValueLabel = "${stringResource(R.string.activities_math_formula_at_start)}  ${formatInput(variable.initial)}",
                     range = SnapRange(variable.min, variable.max, variable.step),
                     value = value,
-                    valueLabel = formatInput(value),
-                    valueText = stringResource(R.string.activities_math_formula_slider_value, formatInput(value), charted.label, drives),
+                    valueLabel = reading,
+                    valueText = stringResource(R.string.activities_math_formula_slider_value, reading, charted.label, drives),
                     onValueChange = { update(sliders + (variable.name to it), events) },
                     disabled = props.isLocked,
                 ) {
@@ -320,11 +322,19 @@ private fun OutputReadouts(readouts: List<Readout>) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 row.forEach { readout ->
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            readout.output.label,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (readout.isPrimary && readouts.size > 1) {
+                                val accent = MaterialTheme.zoonk.vizAccent
+                                Canvas(Modifier.size(width = 16.dp, height = 8.dp)) {
+                                    drawLine(accent, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx())
+                                }
+                            }
+                            Text(
+                                readout.output.label,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                         ActivityReadout(
                             readout.value,
                             color = if (readout.isPrimary) MaterialTheme.zoonk.vizAccent else MaterialTheme.colorScheme.onSurface,
@@ -374,7 +384,6 @@ private fun FormulaChart(
     val minDelta = with(density) { MIN_DELTA.toPx() }
 
     ActivityPlot(
-        yTitle = charted.label.takeIf { view.readouts.size > 1 },
         xDomain = axis.min..axis.max,
         yDomain = view.yDomain,
         yTicks = ticks,

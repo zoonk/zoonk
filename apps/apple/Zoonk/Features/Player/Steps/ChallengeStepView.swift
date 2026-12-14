@@ -262,7 +262,7 @@ struct ChallengeStepView: View {
       let isBig = abs(change) >= 25
 
       Label {
-        Text(change, format: .number.sign(strategy: .always(includingZero: false)))
+        Text(verbatim: ActivityNumberFormat.format(Double(change), signed: true))
           .accessibilityLabel(Text(verbatim: Self.moveWords(change)))
       } icon: {
         Image(

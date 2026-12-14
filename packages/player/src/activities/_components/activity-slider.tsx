@@ -48,7 +48,7 @@ export function ActivitySlider({
       step={step}
       value={value}
     >
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <SliderLabel>{label}</SliderLabel>
         <span aria-hidden="true" className="text-sm font-semibold tabular-nums">
           {valueLabel}

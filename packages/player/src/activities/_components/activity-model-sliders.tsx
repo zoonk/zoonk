@@ -39,6 +39,10 @@ export function ActivityModelSliders({
         const value = values[variable.name] ?? variable.initial;
         const formatInput = (input: number) => format(input, { unit: variable.unit });
 
+        const start = formatInput(variable.initial);
+        const current = formatInput(value);
+        const reading = start === current ? current : `${start} → ${current}`;
+
         return (
           <ActivitySlider
             disabled={disabled}
@@ -61,9 +65,9 @@ export function ActivityModelSliders({
             }
             step={variable.step}
             value={value}
-            valueLabel={formatInput(value)}
+            valueLabel={reading}
             valueText={t("{input}. {output}: {value}", {
-              input: formatInput(value),
+              input: reading,
               output: output.label,
               value: output.value,
             })}

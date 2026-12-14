@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
@@ -96,6 +97,7 @@ import kotlin.math.max
 /** The learner's colleagues' names for a challenge's `{{slot}}`s, read once for the lesson. */
 val LocalChallengeTeam = staticCompositionLocalOf<List<String>?> { null }
 
+private const val BUBBLE_SHARE = 0.8f
 private const val BIG_METER_CHANGE = 25L
 private const val METER_MAX = 100f
 
@@ -538,7 +540,9 @@ private fun ChallengePick(text: String) {
     val you = stringResource(R.string.player_challenge_you, text)
 
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-        LearnerBubble(Modifier.clearAndSetSemantics { contentDescription = you }) {
+        LearnerBubble(
+            Modifier.fillMaxWidth(BUBBLE_SHARE).wrapContentWidth(Alignment.End).clearAndSetSemantics { contentDescription = you },
+        ) {
             RichText(text = text, style = MaterialTheme.typography.bodyLarge)
         }
     }

@@ -3,7 +3,7 @@
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { niceTicks } from "@zoonk/utils/plot-scale";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
@@ -82,6 +82,7 @@ function FormulaModelBoard({
   phase,
 }: FormulaModelProps & { axis: Fields["variables"][number]; charted: Output }) {
   const t = useExtracted();
+  const formatter = useFormatter();
   const format = useFormatNumber();
   const { check, fields } = content;
   const [model, setModel] = useState(() => startingModel({ content, phase }));
@@ -112,6 +113,7 @@ function FormulaModelBoard({
 
   const view = modelView({ axis, charted, content, events, outputAt, sliders });
 
+  const activeLabels = formatter.list(view.activeLabels, { type: "conjunction" });
   const ticks = niceTicks(view.yDomain, 3);
 
   const labels = tickLabels({
@@ -191,7 +193,7 @@ function FormulaModelBoard({
       />
 
       {view.baseline && (
-        <FormulaModelLegend activeLabels={view.activeLabels} kind={view.baseline.kind} />
+        <FormulaModelLegend activeLabels={activeLabels} kind={view.baseline.kind} />
       )}
 
       <FormulaModelDescription
@@ -201,7 +203,7 @@ function FormulaModelBoard({
             ? { x: formatX(view.compared.x), y: formatOutput(charted, view.compared.y) }
             : null
         }
-        events={fields.events && fields.events.length > 0 ? view.activeLabels : null}
+        events={fields.events && fields.events.length > 0 ? activeLabels : null}
         output={charted.label}
         readouts={readouts}
       />

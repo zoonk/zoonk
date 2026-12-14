@@ -4,8 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -52,14 +53,13 @@ fun ActivitySlider(
     modifier: Modifier = Modifier,
     disabled: Boolean = false,
     trackModifier: Modifier = Modifier,
-    initialValueLabel: String? = null,
     scale: @Composable () -> Unit = {},
 ) {
     Column(modifier) {
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 label,
-                Modifier.weight(1f).alignByBaseline(),
+                Modifier.padding(end = 12.dp).alignByBaseline(),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
             )
             Text(
@@ -69,13 +69,6 @@ fun ActivitySlider(
                     MaterialTheme.typography.bodyMedium
                         .withTabularFigures()
                         .copy(fontWeight = FontWeight.SemiBold),
-            )
-        }
-        initialValueLabel?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
         }
         ActivitySliderTrack(

@@ -88,9 +88,6 @@ struct FormulaModelCanvas: View {
         .accessibilityHidden(true)
       }
 
-      if fields.outputs.count > 1 {
-        ChartsCaption(view.charted.label)
-      }
       chart(view)
 
       if let baseline = view.baseline {
@@ -112,7 +109,12 @@ struct FormulaModelCanvas: View {
     ) {
       ForEach(readouts) { item in
         VStack(alignment: .leading, spacing: 2) {
-          Text(verbatim: item.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+          HStack(spacing: 6) {
+            if item.isPrimary && readouts.count > 1 {
+              Capsule().fill(.vizAccent).frame(width: 16, height: 3)
+            }
+            Text(verbatim: item.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+          }
           ChartsReadout(text: item.value, style: item.isPrimary ? .vizAccent : .primary)
           if let note = item.note {
             Text(verbatim: note).typeStyle(.meta.monospacedDigit()).foregroundStyle(
@@ -289,6 +291,9 @@ struct FormulaModelCanvas: View {
   private func slider(_ variable: FormulaModelFields.Variable, view: FormulaModelView) -> some View
   {
     let value = sliders[variable.name] ?? variable.initial
+    let start = ActivityNumberFormat.format(variable.initial, unit: variable.unit)
+    let current = ActivityNumberFormat.format(value, unit: variable.unit)
+    let reading = start == current ? current : "\(start) → \(current)"
     let output =
       view.chartedNow.map { ActivityNumberFormat.format($0, unit: view.charted.unit) } ?? ""
 
@@ -296,16 +301,10 @@ struct FormulaModelCanvas: View {
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 8, stackedSpacing: 2) {
         Text(verbatim: variable.label).typeStyle(.body)
           .frame(maxWidth: .infinity, alignment: .leading)
-        Text(verbatim: ActivityNumberFormat.format(value, unit: variable.unit))
+        Text(verbatim: reading)
           .typeStyle(.body.weight(.semibold).monospacedDigit())
       }
       .accessibilityHidden(true)
-      HStack(alignment: .firstTextBaseline, spacing: 6) {
-        Text("At the start", tableName: "ActivitiesCharts")
-        Text(verbatim: ActivityNumberFormat.format(variable.initial, unit: variable.unit))
-      }
-      .typeStyle(.meta.monospacedDigit())
-      .foregroundStyle(.mutedForeground)
 
       Slider(
         value: Binding(
@@ -325,7 +324,7 @@ struct FormulaModelCanvas: View {
       .disabled(isChecked)
       .accessibilityValue(
         Text(
-          "\(ActivityNumberFormat.format(value, unit: variable.unit)). \(view.charted.label): \(output)",
+          "\(reading). \(view.charted.label): \(output)",
           tableName: "ActivitiesCharts",
           comment: "A model slider's spoken value with the output it drives"))
 

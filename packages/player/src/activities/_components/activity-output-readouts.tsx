@@ -17,13 +17,18 @@ export function ActivityOutputReadouts({ items }: { items: readonly Readout[] })
   return (
     <dl
       aria-hidden="true"
-      className={cn("grid gap-x-4 gap-y-3", items.length > 1 ? "grid-cols-2" : "grid-cols-1")}
+      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-4 gap-y-3"
       data-slot="activity-output-readouts"
     >
       {items.map((item) => (
         <div className="flex min-w-0 flex-col gap-0.5" key={item.id}>
           <dt>
-            <ActivityCanvasLabel className="text-sm">{item.label}</ActivityCanvasLabel>
+            <ActivityCanvasLabel className="flex items-center gap-1.5 text-sm wrap-anywhere">
+              {item.isPrimary && items.length > 1 && (
+                <span className="bg-viz-accent h-0.5 w-4 shrink-0 rounded-full" />
+              )}
+              {item.label}
+            </ActivityCanvasLabel>
           </dt>
           <dd className="flex flex-col gap-0.5">
             <ActivityReadout className={cn("wrap-break-word", item.isPrimary && "text-viz-accent")}>
