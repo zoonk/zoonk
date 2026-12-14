@@ -6,12 +6,12 @@ import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
 import { RecordCue } from "@zoonk/learn/speech/record-cue";
 import { useRecordNote } from "@zoonk/learn/speech/record-note";
-import { Button } from "@zoonk/ui/components/button";
 import {
   type MicrophoneProblem,
   type Recording,
   useVoiceRecorder,
 } from "@zoonk/learn/speech/use-voice-recorder";
+import { Button } from "@zoonk/ui/components/button";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useState } from "react";
