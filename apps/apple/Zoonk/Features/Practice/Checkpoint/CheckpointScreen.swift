@@ -372,11 +372,9 @@ private struct DuelOver: View {
   var body: some View {
     if state.isDuel, let decision = state.decision {
       VStack(spacing: 16) {
-        TricksterCharacter(
-          cracks: TricksterCharacter.cracks(right: state.broken, passMark: state.plates)
-        )
-        .frame(width: 160, height: 160)
-        .accessibilityHidden(true)
+        DuelTrickster(state: state)
+          .frame(width: 160, height: 160)
+          .accessibilityHidden(true)
 
         Text(DuelCopy.decisionLine(decision))
           .typeStyle(.section)
