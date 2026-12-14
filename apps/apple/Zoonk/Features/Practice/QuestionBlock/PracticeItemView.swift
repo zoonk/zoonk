@@ -569,10 +569,6 @@ struct OrderItemView: View {
   }
 }
 
-private var answerPlaceholder: String {
-  String(localized: "Your answer", table: "Practice")
-}
-
 struct PracticeFieldFocus: ViewModifier {
   @Environment(\.practiceFocus) private var focus
 
@@ -593,47 +589,14 @@ struct NumericItemView: View {
   @Binding var draft: PracticeAnswer?
   let onSubmit: (PracticeAnswer) -> Void
   @State private var isInvalid = false
-  @FocusState private var isFocused: Bool
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) {
-        if let unit, unit.position == .prefix {
-          Text(unit.symbol).foregroundStyle(.mutedForeground)
-        }
-
-        TextField(
-          text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
-          prompt: Text(answerPlaceholder).fieldPrompt()
-        ) {
-          Text(answerPlaceholder)
-        }
-        .typeStyle(.lessonText.monospacedDigit())
-        .keyboardType(entry?.kind == .fraction ? .numbersAndPunctuation : .decimalPad)
-        .submitLabel(.done)
-        .focused($isFocused)
-        .modifier(PracticeFieldFocus())
-        .disabled(isLocked)
-        .onSubmit(submit)
-
-        if let unit, unit.position == .suffix {
-          Text(unit.symbol).foregroundStyle(.mutedForeground)
-        }
-
-        FieldMark(isRight: mark.map { $0 == .right })
-      }
-      .modifier(AnswerFieldStyle(mark: mark, isFocused: isFocused))
-
-      if isInvalid {
-        FailureLine(message: invalidHint, reports: nil)
-          .typeStyle(.body)
-      } else if let rule {
-        Text(rule)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
-    }
-    .onAppear { isFocused = !isLocked }
+    NumericAnswerBox(
+      text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
+      unit: unit?.symbol, unitLeads: unit?.position == .prefix, rule: rule,
+      invalidHint: isInvalid ? invalidHint : nil, isRight: mark.map { $0 == .right },
+      isLocked: isLocked,
+      focusesOnAppear: true, onSubmit: submit)
   }
 
   private var typedText: String? {
@@ -711,10 +674,9 @@ struct TypedItemView: View {
   var body: some View {
     HStack {
       FittedTextInput(text: Binding(get: { shown }, set: type), limit: 500) { text, selection in
-        TextField(
-          text: text, selection: selection, prompt: Text(answerPlaceholder).fieldPrompt()
-        ) {
-          Text(answerPlaceholder)
+        // As on main, the label is for VoiceOver: the question over the field says what goes in it.
+        TextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
+          Text("Your answer", tableName: "Practice")
         }
         .typeStyle(.lessonText)
         .textInputAutocapitalization(.never)

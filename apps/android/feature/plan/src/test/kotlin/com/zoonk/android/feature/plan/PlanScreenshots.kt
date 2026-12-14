@@ -18,10 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
@@ -61,6 +61,7 @@ import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineChapter
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -587,7 +588,7 @@ class PlanScreenshots {
     fun farTopicTablet() = captureFarTopic("-tablet")
 
     @Test
-    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun farTopicAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         captureFarTopic("-font200")
@@ -598,15 +599,12 @@ class PlanScreenshots {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val store = PlanStore(api, AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)))
         val topics = FarTopicViewModel(store, UUID.fromString(GOAL))
-        val flask = FarTopic(UUID.fromString(FAR_SKILL), "Flask", lessons = 6)
+        val topic = FarTopic(UUID.fromString(FAR_SKILL), "Comparar potências e ordens de grandeza", lessons = 11)
         val available = { SkillOutline(emptyList(), SkillOutline.Status.AVAILABLE) }
         compose.setContent {
             val navigator = rememberAppNavigator()
-            val open by topics.sheet.collectAsStateWithLifecycle()
             ZoonkTheme {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    open?.let { FarTopicContent(it, topics, navigator, onChapter = {}, modifier = Modifier.padding(24.dp)) }
-                }
+                FarTopicSheet(topics, navigator, onChapter = {})
             }
         }
 
@@ -614,30 +612,44 @@ class PlanScreenshots {
             name: String,
             setUp: () -> Unit,
         ) {
-            compose.runOnIdle {
-                topics.close()
-                setUp()
-            }
+            compose.runOnIdle(setUp)
             compose.waitForIdle()
-            write("far-topic-$name$suffix", compose.onRoot().captureRender().asAndroidBitmap())
+            write(
+                "far-topic-$name$suffix",
+                compose
+                    .onAllNodes(isRoot())
+                    .onLast()
+                    .captureRender()
+                    .asAndroidBitmap(),
+            )
+            compose.onNodeWithContentDescription(appString(R.string.plan_editor_close)).tapForRender()
+            compose.waitForIdle()
+            check(topics.sheet.value == null)
         }
 
-        shot("available") { topics.open(flask) }
+        api.outlineReadGate = CompletableDeferred()
+        shot("loading") { topics.open(topic) }
+        api.outlineReadGate?.complete(Unit)
+        api.outlineReadGate = null
+        shot("available") { topics.open(topic) }
         shot("writing") {
             api.outline = { SkillOutline(emptyList(), SkillOutline.Status.WRITING) }
-            topics.open(flask)
+            topics.open(topic)
         }
         shot("ready") {
             api.outline = {
                 SkillOutline(
                     listOf(
-                        SkillOutlineChapter(UUID.fromString(CHAPTER_NEXT), "Routes, views and the request cycle in a small Flask app"),
-                        SkillOutlineChapter(UUID.fromString(CHAPTER_LATER), "Templates"),
+                        SkillOutlineChapter(
+                            UUID.fromString(CHAPTER_NEXT),
+                            "Comparar e estimar grandezas numéricas usando a notação científica e as potências de dez",
+                        ),
+                        SkillOutlineChapter(UUID.fromString(CHAPTER_LATER), "Avaliar juros simples e compostos"),
                     ),
                     SkillOutline.Status.READY,
                 )
             }
-            topics.open(flask)
+            topics.open(topic)
         }
         shot("refused") {
             api.outline = available
@@ -649,17 +661,17 @@ class PlanScreenshots {
                     ApiJson.parseToJsonElement("""{"limit":{"period":"day","tier":"free"}}"""),
                 )
             }
-            topics.open(flask)
+            topics.open(topic)
             topics.request()
         }
         shot("unreachable") {
             api.outline = { throw ApiException(ApiError.Network) }
-            topics.open(flask)
+            topics.open(topic)
         }
         shot("nothing-left") {
             api.outline = available
             api.writeOutline = { throw ApiException(ApiError.Unavailable, status = 422) }
-            topics.open(flask)
+            topics.open(topic)
             topics.request()
         }
     }

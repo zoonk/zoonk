@@ -28,6 +28,7 @@ internal class TodayAsideState(
     val buddyName: String,
     val practice: @Composable () -> Unit,
     val notice: @Composable (SuggestionLayout, onDismissed: () -> Unit) -> Unit,
+    val canStart: () -> Boolean,
     val onMission: (MissionOpens) -> Unit,
     /** The tap Today waits for and the one that failed, read where a mission row shows them. */
     val pending: () -> TodayTap?,

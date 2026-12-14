@@ -346,6 +346,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "다운로드할 파일을 준비하지 못했어요. 다시 시도해 보세요."
 
 #: src/_components/edit-text-dialog.tsx
+#: src/_components/test-out-start-link.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -1145,10 +1146,14 @@ msgid "The test didn't open. Try again."
 msgstr "테스트가 열리지 않았어요. 다시 시도해 보세요."
 
 #: src/_components/test-out-start-link.tsx
-#: src/questions/test-out-preparing.tsx
-msgctxt "27gMHa"
-msgid "Already know this?"
-msgstr "이미 아는 내용인가요?"
+msgctxt "_6rWZf"
+msgid "Skip this unit with a test"
+msgstr "테스트로 이 단원 건너뛰기"
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "j2twmH"
+msgid "Skip this chapter with a test"
+msgstr "테스트로 이 챕터 건너뛰기"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "osZ9ZA"
@@ -1156,11 +1161,21 @@ msgid "Opening the test…"
 msgstr "테스트를 열고 있어요…"
 
 #: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "테스트 보기"
+msgctxt "yg7Niz"
+msgid "Pass the test to skip the rest of this unit."
+msgstr "테스트에 통과하면 이 단원의 나머지를 건너뛸 수 있어요."
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "fxkViN"
+msgid "Pass the test to skip the rest of this chapter."
+msgstr "테스트에 통과하면 이 챕터의 나머지를 건너뛸 수 있어요."
+
+#: src/_components/test-out-start-link.tsx
+#: src/questions/test-out-preparing.tsx
+#: src/today/today-focus-test.tsx
+msgctxt "SKxNcp"
+msgid "Start the test"
+msgstr "테스트 시작하기"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
@@ -3284,6 +3299,12 @@ msgid "Test: {chapter}"
 msgstr "테스트: {chapter}"
 
 #: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "테스트 보기"
+
+#: src/conversation/tutor-tool-offer.tsx
 msgctxt "1Qd90j"
 msgid "Find which subjects should get more of your study time."
 msgstr "어떤 과목에 학습 시간을 더 쓰면 좋을지 알아보세요."
@@ -5071,6 +5092,7 @@ msgstr "더 보기"
 #: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
+#: src/topic-outline/far-topic-sheet.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "내 레슨"
@@ -11630,6 +11652,11 @@ msgctxt "vT9wr2"
 msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, other {보기 #개를 선택하세요.}}"
 
+#: src/questions/sign-key.tsx
+msgctxt "Sac50Q"
+msgid "Negative number"
+msgstr "음수"
+
 #. Over a test's first question: getting every answer right takes this many lessons off the learner's plan.
 #: src/questions/test-out-aside.tsx
 msgctxt "LscJpM"
@@ -11647,15 +11674,14 @@ msgid "What a pass skips"
 msgstr "통과하면 건너뛰는 내용"
 
 #: src/questions/test-out-preparing.tsx
+msgctxt "27gMHa"
+msgid "Already know this?"
+msgstr "이미 아는 내용인가요?"
+
+#: src/questions/test-out-preparing.tsx
 msgctxt "njfY_F"
 msgid "Questions on {topic}. Your plan skips what you already know."
 msgstr "{topic} 문제예요. 이미 아는 내용은 계획에서 건너뛰어요."
-
-#: src/questions/test-out-preparing.tsx
-#: src/today/today-focus-test.tsx
-msgctxt "SKxNcp"
-msgid "Start the test"
-msgstr "테스트 시작하기"
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"
@@ -13085,6 +13111,12 @@ msgctxt "Wvd9Tn"
 msgid "Getting these lessons ready takes about half a minute."
 msgstr "레슨을 준비하는 데 약 30초가 걸려요."
 
+#: src/topic-outline/far-topic-sheet.tsx
+#: src/wait/first-lesson-row.tsx
+msgctxt "zbkRbA"
+msgid "Ready to start"
+msgstr "바로 시작 가능"
+
 #. [upcoming-lessons] Status while upcoming lessons are still being prepared.
 #: src/topic-outline/use-far-topic-line.ts
 msgctxt "5CkyMG"
@@ -13120,11 +13152,6 @@ msgstr "기준선"
 msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
-
-#: src/wait/first-lesson-row.tsx
-msgctxt "zbkRbA"
-msgid "Ready to start"
-msgstr "바로 시작 가능"
 
 #: src/wait/lesson-wait-status.tsx
 msgctxt "uaZ--2"

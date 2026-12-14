@@ -1,14 +1,28 @@
 import { type ExistingPlanItem } from "./plan-items";
-import { type PlannerLesson, type QueueUnit } from "./plan-units";
+import { type PlannerLesson, type QueueUnit, getLessonKey } from "./plan-units";
 
 type ProgressItem = Pick<
   ExistingPlanItem,
   "chapterId" | "completedAt" | "kind" | "lessonId" | "skillId" | "status"
 >;
 
-export function findChapterInProgress(items: readonly ProgressItem[]): string | null {
+/**
+ * The chapter of the last lesson the learner finished outside their sets, while it has lessons
+ * left. A set's lessons come in the path's order, so finishing one never moves the path: the
+ * path would otherwise change what comes after a set while the learner is still in it.
+ */
+export function findChapterInProgress(
+  items: readonly ProgressItem[],
+  setLessonKeys: ReadonlySet<string> = new Set(),
+): string | null {
+  const inSet = ({ lessonId }: ProgressItem) =>
+    lessonId !== null && setLessonKeys.has(getLessonKey(lessonId));
+
   const last = items
-    .filter((item) => item.kind === "lesson" && item.status === "done" && item.completedAt)
+    .filter(
+      (item) =>
+        item.kind === "lesson" && item.status === "done" && item.completedAt && !inSet(item),
+    )
     .toSorted((a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0))
     .at(0);
 
@@ -113,12 +127,14 @@ function listWaiting({
 /** Marks the chapter in progress's lessons, in place. */
 export function markChapterInProgress({
   items,
+  setLessonKeys,
   units,
 }: {
   items: readonly ProgressItem[];
+  setLessonKeys?: ReadonlySet<string>;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
-  const chapterId = findChapterInProgress(items);
+  const chapterId = findChapterInProgress(items, setLessonKeys);
 
   if (!chapterId) {
     return [...units];
@@ -135,20 +151,22 @@ export function putChapterInProgressFirst({
   items,
   lessons = [],
   prerequisites = new Map(),
+  setLessonKeys,
   units,
 }: {
   items: readonly ProgressItem[];
   lessons?: readonly Pick<PlannerLesson, "lessonId" | "skillIds">[];
   prerequisites?: ReadonlyMap<string, readonly string[]>;
+  setLessonKeys?: ReadonlySet<string>;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
-  const chapterId = findChapterInProgress(items);
+  const chapterId = findChapterInProgress(items, setLessonKeys);
 
   if (!chapterId) {
     return [...units];
   }
 
-  const marked = markChapterInProgress({ items, units });
+  const marked = markChapterInProgress({ items, setLessonKeys, units });
 
   const chapter = marked.filter((unit) => unit.chapterId === chapterId);
   const studied = listStudiedSkills({ items, lessons });

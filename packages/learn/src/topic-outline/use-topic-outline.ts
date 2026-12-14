@@ -38,7 +38,7 @@ export function useTopicOutline({
   const status = outline?.status ?? null;
 
   useEffect(() => {
-    if (!open || outline) {
+    if (!open || outline || failure) {
       return;
     }
 
@@ -54,7 +54,7 @@ export function useTopicOutline({
     return () => {
       current = false;
     };
-  }, [actions, open, outline, skillId]);
+  }, [actions, failure, open, outline, skillId]);
 
   const poll = usePoll({
     active: open && status === "writing",
@@ -109,12 +109,22 @@ export function useTopicOutline({
     ? "unreachable"
     : (failure?.shown ?? status ?? "loading");
 
+  function retry() {
+    if (isStuck) {
+      poll.restart();
+    } else if (outline) {
+      request();
+    } else {
+      setFailure(null);
+    }
+  }
+
   return {
     chapters: outline?.chapters ?? [],
     isPending,
     limit: failure?.limit ?? null,
     request,
-    retry: isStuck ? poll.restart : request,
+    retry,
     shown,
   };
 }

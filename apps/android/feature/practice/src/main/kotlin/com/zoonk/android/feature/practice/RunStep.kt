@@ -54,6 +54,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.rememberAnswerSounds
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemItem
@@ -88,12 +90,14 @@ import com.zoonk.android.feature.questions.questionExplains
 import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.TaskBlockMenu
-import com.zoonk.android.feature.tutor.ScreenHelp
 import com.zoonk.android.feature.tutor.TutorAccess
 import com.zoonk.android.feature.tutor.TutorAskButton
+import com.zoonk.android.feature.tutor.TutorConversation
+import com.zoonk.android.feature.tutor.TutorQuote
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.lessonTutorSuggestions
 import com.zoonk.android.feature.tutor.rememberTutorAccess
+import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -184,6 +188,7 @@ internal fun RunFrame(
     verdict: RunVerdict? = null,
     spokenTitle: Boolean = false,
     duel: Boolean = false,
+    help: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
     val barKeys = remember { TaskBarKeys(mainButtons = true) }
@@ -266,12 +271,16 @@ internal fun RunFrame(
                             val turnPage =
                                 if (fold == null) Modifier else Modifier.padding(start = fold.end).semantics { isTraversalGroup = true }
                             val viewHeight = if (fold == null) maxHeight - PAGE_PADDING * 2 else null
-                            CompositionLocalProvider(LocalStepViewHeight provides viewHeight) {
-                                ScrollingPage(
-                                    Modifier.fillMaxSize().then(turnPage),
-                                    if (fold == null) scroll else turnScroll,
-                                    if (fold == null) Alignment.CenterHorizontally else Alignment.Start,
-                                ) { content(if (fold == null) StepPart.Whole else StepPart.Turn, inlineSet, shown) }
+                            if (fold != null && help != null) {
+                                Box(Modifier.fillMaxSize().then(turnPage)) { help() }
+                            } else {
+                                CompositionLocalProvider(LocalStepViewHeight provides viewHeight) {
+                                    ScrollingPage(
+                                        Modifier.fillMaxSize().then(turnPage),
+                                        if (fold == null) scroll else turnScroll,
+                                        if (fold == null) Alignment.CenterHorizontally else Alignment.Start,
+                                    ) { content(if (fold == null) StepPart.Whole else StepPart.Turn, inlineSet, shown) }
+                                }
                             }
 
                             if (fold != null) {
@@ -384,7 +393,6 @@ internal fun RunQuestion(
     question: Question,
     controls: RunControls,
     words: TrueFalseWords,
-    app: AppContainer,
     navigator: AppNavigator,
     part: StepPart,
     inlineSet: Boolean,
@@ -399,7 +407,7 @@ internal fun RunQuestion(
 
     if (drill != null && run.stage == DrillStage.Ideas) {
         val count = questions.count { it.mistakeId == question.mistakeId }
-        IdeasPage(drill, count, asks = runTutorScope(question, run, blockId = null) != null, part, app, navigator)
+        if (part.showsScreen) DrillIdeas(drill, count)
         return
     }
 
@@ -639,18 +647,26 @@ internal val Drill.ideasTutorScope: TutorScope.Lesson?
 private val Drill.Lesson.tutorScope get() = TutorScope.Lesson(id)
 
 @Composable
-internal fun IdeasPage(
-    drill: Drill,
-    count: Int,
-    asks: Boolean,
-    part: StepPart,
+internal fun ideasHelp(
+    run: QuestionRun,
+    drill: Drill?,
     app: AppContainer,
     navigator: AppNavigator,
-) {
-    val lesson = drill.lesson
-    if (part.showsScreen) DrillIdeas(drill, count)
-    if (part == StepPart.Turn && asks && lesson != null && canAskBeside(app)) {
-        ScreenHelp(lesson.tutorScope, app, navigator, lessonTutorSuggestions(), quote = lesson.title)
+): (@Composable () -> Unit)? {
+    val lesson = drill?.lesson ?: return null
+    if (run.stage != DrillStage.Ideas || !canAskBeside(app)) return null
+    return {
+        val summary by app.learnerSummary.summary.collectShown()
+        key(lesson.id) {
+            TutorConversation(
+                lesson.tutorScope,
+                app,
+                navigator,
+                tutorIdentity(summary.value),
+                lessonTutorSuggestions(),
+                quote = TutorQuote(lesson.title),
+            )
+        }
     }
 }
 
