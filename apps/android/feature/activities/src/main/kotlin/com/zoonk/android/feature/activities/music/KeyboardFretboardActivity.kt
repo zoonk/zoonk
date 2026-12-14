@@ -53,11 +53,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 val keyboardFretboardRenderer =
     ActivityRenderer(
         badge = { content ->
-            if (fields(content).byEar == true) {
-                ActivityBadge(R.string.activities_music_badge_ear_training, R.drawable.ic_hearing)
-            } else {
-                ActivityBadge(R.string.activities_music_badge_play_it, R.drawable.ic_piano)
-            }
+            if (fields(content).byEar == true) ActivityBadge(R.string.activities_music_badge_ear_training, R.drawable.ic_hearing) else null
         },
         canvas = { KeyboardFretboardActivity(it) },
         explain =

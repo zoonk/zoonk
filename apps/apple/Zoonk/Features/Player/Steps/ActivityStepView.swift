@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct ActivityStepView: View {
+  /// The typed answer, which the lesson keeps in sight over its verdict once checked.
+  static let answerId = "activity-answer"
+
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
 
@@ -124,16 +127,12 @@ struct ActivityStepView: View {
         .typeStyle(.body.weight(.semibold))
       NumericAnswerField(
         question: question, value: answer?.number, expected: expected, tolerance: tolerance,
-        unit: unit,
+        unit: unit, rule: content.roundedAnswer?.places.map { decimalEntryRule($0) },
         checkedText: checkedText, isRight: context.result?.isCorrect, isLocked: context.isLocked
       ) { number in
         context.select(number.map { .activity(.numeric($0)) })
       }
-      if let places = content.roundedAnswer?.places {
-        Text(decimalEntryRule(places))
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
+      .id(Self.answerId)
     }
   }
 }
@@ -166,15 +165,14 @@ struct ActivityDataNote: View {
 /// The field keeps what the learner typed ("0," on the way to "0,17") and answers with the number it
 /// reads.
 private struct NumericAnswerField: View {
-  private var editor = NumericFieldEditor()
   @ActivityState("typedNumber") private var typed: String? = nil
-  @FocusState private var isFocused: Bool
 
   let question: String
   let value: Double?
   let expected: Double
   let tolerance: ActivityCheck.Tolerance
   let unit: String?
+  let rule: LocalizedStringResource?
   let checkedText: String?
   /// Checked, the field is marked right or wrong, as main's is.
   let isRight: Bool?
@@ -182,35 +180,12 @@ private struct NumericAnswerField: View {
   let onChange: (Double?) -> Void
 
   var body: some View {
-    let unitLeads = unit.map { ActivityNumberFormat.unitLeads($0) } ?? false
-
-    let text = NumericFieldText(checkedText ?? typed ?? shown, prefix: unitLeads ? unit : nil)
-
-    HStack {
-      if let unit, unitLeads, text.displayed.isEmpty {
-        Text(unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
-      }
-
-      let example = Text(
-        "Your answer", tableName: "Player")
-      TextField(
-        text: editor.binding(text, onChange: type), selection: editor.$selection,
-        prompt: example.fieldPrompt()
-      ) { example }
-      .accessibilityLabel(Text(verbatim: LessonRichText.spoken(question)))
-      .keyboardType(.decimalPad)
-      .focused($isFocused)
-      .disabled(isLocked)
-      .accessibilityHint(Text(verbatim: unit ?? ""))
-
-      if let unit, !unitLeads {
-        Text(unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
-      }
-
-      FieldMark(isRight: isRight)
-    }
-    .typeStyle(.reading.monospacedDigit())
-    .fieldBorder(isFocused: isFocused, isRight: isRight, minHeight: 44)
+    NumericAnswerBox(
+      text: Binding(get: { checkedText ?? typed ?? shown }, set: type), unit: unit,
+      unitLeads: unit.map { ActivityNumberFormat.unitLeads($0) } ?? false, rule: rule,
+      isRight: isRight, isLocked: isLocked,
+      label: Text(verbatim: LessonRichText.spoken(question))
+    )
     .onChange(of: value) {
       // An answer set elsewhere (going back to the screen) shows as itself.
       if let typed, parseLocalizedNumber(typed, locale: .appLanguage) != value {

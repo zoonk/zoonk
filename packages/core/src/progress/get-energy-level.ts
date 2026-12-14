@@ -6,12 +6,12 @@ import { getUserProgress } from "./get-user-progress";
 import { hasUserLearningProgress } from "./user-progress";
 
 /** Reads current Energy without daily history; null without a session or learning progress. */
-export async function getEnergyLevel(): Promise<EnergyLevelData | null> {
+export async function getEnergyLevel(timeZone?: string): Promise<EnergyLevelData | null> {
   "use cache: private";
 
   const [progress, dateContext] = await Promise.all([
     getUserProgress(),
-    getRequestProgressDateContext(),
+    getRequestProgressDateContext(timeZone),
     getProgressSession(),
   ]);
 

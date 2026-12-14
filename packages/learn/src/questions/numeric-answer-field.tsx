@@ -12,6 +12,7 @@ import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { RevealWhenShown } from "../_components/reveal-when-shown";
 import { useAppLocale } from "../_utils/locale";
 import {
   type NumericEntry,
@@ -21,6 +22,8 @@ import {
   parseEntryAnswer,
 } from "./_utils/numeric-entry";
 import { ANSWER_GROUP_CLASS, focusOnPointer, putAwayOnScreenKeyboard } from "./answer-field";
+import { SignKey } from "./sign-key";
+import { useNumericText } from "./use-numeric-text";
 
 const DECIMAL_EXAMPLE = 2.5;
 
@@ -109,6 +112,11 @@ function EntryNote({
   );
 }
 
+/** A checked field scrolls into sight over the verdict that rose under it. */
+function RevealWhenChecked({ result }: { result: "correct" | "wrong" | null }) {
+  return result ? <RevealWhenShown /> : null;
+}
+
 function describeField(...ids: (string | false | null)[]) {
   return ids.filter(Boolean).join(" ") || undefined;
 }
@@ -147,48 +155,6 @@ function UnitAddon({
       </InputGroupText>
     </InputGroupAddon>
   );
-}
-
-function useNumericText({
-  defaultText,
-  entry,
-  grouping,
-  locale,
-  locked,
-  maximumFractionDigits,
-  value,
-}: {
-  defaultText: string;
-  entry: NumericEntry | null;
-  grouping?: boolean;
-  locale: string;
-  locked: boolean;
-  maximumFractionDigits?: number;
-  value?: number | null;
-}) {
-  function formattedValue() {
-    if (value === undefined) {
-      return defaultText;
-    }
-
-    return value === null
-      ? ""
-      : formatLocalizedNumber({ grouping, locale, maximumFractionDigits, value });
-  }
-
-  const written = formattedValue();
-  const [text, setText] = useState(written);
-  const [previousValue, setPreviousValue] = useState(value);
-
-  if (value !== previousValue) {
-    setPreviousValue(value);
-
-    if (value !== undefined && parseEntryAnswer({ entry, locale, text }) !== value) {
-      setText(written);
-    }
-  }
-
-  return [locked && value !== undefined ? written : text, setText] as const;
 }
 
 export function NumericAnswerField({
@@ -297,6 +263,7 @@ export function NumericAnswerField({
         )}
         data-result={result ?? undefined}
       >
+        <SignKey disabled={locked} onChange={changeText} text={text} />
         <UnitAddon id={unitId} position="prefix" unit={addon} />
 
         <InputGroupInput
@@ -343,6 +310,7 @@ export function NumericAnswerField({
       </InputGroup>
 
       {!hasRule && <EntryNote entry={entry} hintId={hintId} invalid={invalid} ruleId={ruleId} />}
+      <RevealWhenChecked result={result} />
     </form>
   );
 }

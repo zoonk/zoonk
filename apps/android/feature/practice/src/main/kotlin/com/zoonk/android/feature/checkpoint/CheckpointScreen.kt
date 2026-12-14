@@ -117,6 +117,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -417,17 +418,14 @@ private fun DuelActions(
         SaveErrorText(state.saveFailures, onRetry = viewModel::retry.takeIf { !state.pending }, onReport = onReportSaveFailure)
     }
     TaskActions { width ->
-        if (question == null || state.feedback != null) {
-            Button(busy = state.pending, onClick = viewModel::next, modifier = width) { Text(stringResource(R.string.practice_continue)) }
-        } else {
-            val answer = state.selected ?: question.initialAnswer
-            Button(
-                busy = state.pending,
-                onClick = { answer?.let(viewModel::confirm) },
-                modifier = width,
-                enabled = answer != null,
-            ) { Text(stringResource(R.string.practice_check)) }
-        }
+        val done = question == null || state.feedback != null
+        val answer = state.selected ?: question?.initialAnswer
+        Button(
+            busy = state.pending,
+            onClick = { if (done) viewModel.next() else answer?.let(viewModel::confirm) },
+            modifier = if (state.pending || done) width.focusOnShow() else width,
+            enabled = done || answer != null,
+        ) { Text(stringResource(if (done) R.string.practice_continue else R.string.practice_check)) }
     }
 }
 
