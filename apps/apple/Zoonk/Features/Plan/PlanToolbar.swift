@@ -83,7 +83,7 @@ struct PlanToolbar: ViewModifier {
 /// Main's `PlanHeader`: "Adjust plan" and the "…" options after the title. A finished plan has
 /// nothing left to adjust: its next level is the way on.
 struct PlanHeaderActions: View {
-  @Environment(\.planOptions) private var options
+  @Environment(\.pageOptions) private var options
 
   let context: PlanContext
 

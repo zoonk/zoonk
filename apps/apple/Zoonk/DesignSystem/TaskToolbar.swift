@@ -60,6 +60,27 @@ extension View {
     modifier(TaskOptionsToolbar(isShown: isShown, label: label, actions: actions()))
   }
 
+  func pageOptions<Actions: View>(
+    inHeader: Bool, label: Text, @ViewBuilder actions: () -> Actions
+  ) -> some View {
+    let items = actions()
+    let menu = Menu {
+      items
+    } label: {
+      Label {
+        label
+      } icon: {
+        Image(systemName: "ellipsis")
+      }
+      .labelStyle(.iconOnly)
+    }
+    .buttonStyle(.ghost.icon.endsRow)
+    .controlSize(.small)
+
+    return taskOptions(isShown: !inHeader, label: label) { items }
+      .environment(\.pageOptions, inHeader ? AnyView(menu) : nil)
+  }
+
   /// A screen's own main action (the lesson's Ask, the Plan's Adjust plan), which the bar keeps
   /// when it runs out of room instead of moving it into the overflow menu.
   func taskAction<Action: View>(isShown: Bool = true, @ViewBuilder _ action: () -> Action)
@@ -252,4 +273,7 @@ private struct TaskActionToolbar<Action: View>: ViewModifier {
 extension EnvironmentValues {
   /// A task covers the app (main's task screens): what lines up with it keeps the task's column.
   @Entry var isTaskScreen = false
+
+  /// Options drawn beside the page title when the toolbar leaves them out.
+  @Entry var pageOptions: AnyView?
 }

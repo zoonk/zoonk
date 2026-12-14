@@ -18,8 +18,7 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .taskOptions(isShown: !inPageHeader, label: label) { items }
-      .environment(\.planOptions, inPageHeader ? AnyView(headerMenu) : nil)
+      .pageOptions(inHeader: inPageHeader, label: label) { items }
       .environment(
         \.resumeGoal,
         ResumeGoal(isBusy: changes.isSaving, failure: changes.resumeFailure, action: resume)
@@ -44,22 +43,6 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
       statusItems
     }
     .disabled(changes.isSaving)
-  }
-
-  /// Main's phone header: a quiet icon button after "Adjust plan".
-  private var headerMenu: some View {
-    Menu {
-      items
-    } label: {
-      Label {
-        label
-      } icon: {
-        Image(systemName: "ellipsis")
-      }
-      .labelStyle(.iconOnly)
-    }
-    .buttonStyle(.ghost.icon.endsRow)
-    .controlSize(.small)
   }
 
   @ViewBuilder
@@ -404,8 +387,3 @@ extension PlanStore {
 
 /// Core's `MAX_TITLE_LENGTH`, which bounds a goal's name.
 private let goalNameLimit = 120
-
-extension EnvironmentValues {
-  /// The Plan's "…" options for its header to draw, where the bar leaves them out.
-  @Entry var planOptions: AnyView?
-}

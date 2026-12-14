@@ -63,6 +63,8 @@ private struct ExamContent: View {
 
 struct ExamList: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   let exam: ExamView
   let options: MockOptions?
   var opensAtSpeaking = false
@@ -95,26 +97,19 @@ struct ExamList: View {
       resultSave.leave()
     }
     .barTitleAfterHero(exam.examName)
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        Menu {
-          Button {
-            isReporting = true
-          } label: {
-            Label {
-              Text(
-                "Report a problem", tableName: "Exam",
-                comment: "Opens the feedback form about the exam page")
-            } icon: {
-              Image(systemName: "flag")
-            }
-          }
-        } label: {
-          Label {
-            Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
-          } icon: {
-            Image(systemName: "ellipsis")
-          }
+    .pageOptions(
+      inHeader: horizontalSizeClass == .regular && !isStacked,
+      label: Text("Exam options", tableName: "Exam", comment: "Spoken label of the exam's … menu")
+    ) {
+      Button {
+        isReporting = true
+      } label: {
+        Label {
+          Text(
+            "Report a problem", tableName: "Exam",
+            comment: "Opens the feedback form about the exam page")
+        } icon: {
+          Image(systemName: "flag")
         }
       }
     }
@@ -272,6 +267,7 @@ struct ExamList: View {
 }
 
 private struct ExamHero: View {
+  @Environment(\.pageOptions) private var options
   @Environment(PlanStore.self) private var plan
   let exam: ExamView
   let change: VisitRequest<Bool>
@@ -279,7 +275,7 @@ private struct ExamHero: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 24) {
-        PageHeader(exam.examName)
+        PageHeader(exam.examName) { options }
         ExamDays(exam: exam)
       }
       .listRowSeparator(.hidden)
