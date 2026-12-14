@@ -20,14 +20,19 @@ import androidx.window.core.layout.WindowSizeClass
  * page's width, so a result keeps its two pages there at any text size. Dialogs keep to the fold alone
  * ([pageFold]): off a fold they stay centered. While the screen shows one column of its own, such as a
  * gate, it passes [spreads] false: then only a fold splits it, so its bars and title stay over that column.
+ * A [singlePage] question keeps its whole frame on one page even at a fold.
  */
 @Composable
 fun SpreadScreen(
     result: Boolean = false,
     spreads: Boolean = true,
+    singlePage: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSpread provides spread(acrossWindow = spreads, result = result), content = content)
+    CompositionLocalProvider(
+        LocalSpread provides spread(acrossWindow = spreads, result = result, singlePage = singlePage),
+        content = content,
+    )
 }
 
 /**
@@ -83,11 +88,13 @@ internal val LocalSpread = compositionLocalOf<Spread?> { null }
 private fun spread(
     acrossWindow: Boolean,
     result: Boolean,
+    singlePage: Boolean = false,
 ): Spread {
     val info = windowAdaptiveInfo()
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val hinge = info.windowPosture.allVerticalHingeBounds.firstOrNull()
+    if (singlePage) return Spread(split = hinge, shows = false)
     val middle =
         Rect(window.width / 2f, 0f, window.width / 2f, window.height.toFloat())
             .takeIf { acrossWindow && info.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) }

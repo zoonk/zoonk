@@ -57,6 +57,8 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.components.taskBarColumn
+import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.withWords
 import com.zoonk.android.ui.scaffold.TaskAside
@@ -72,11 +74,6 @@ import com.zoonk.api.models.LanguageConversationIntro
 import com.zoonk.api.models.LanguageConversationIntroObjectivesInner
 import com.zoonk.api.models.SpeakingMockExam
 
-internal val CALL_COLUMN = 640.dp
-private val CALL_ITEM_MARGIN = 16.dp
-
-/** The task's bar keeps its own 16dp sides, so its actions line up with the items' text. */
-private val CALL_BAR_WIDTH = CALL_COLUMN - CALL_ITEM_MARGIN * 2
 private val MARK_MIN = 40.dp
 
 /**
@@ -114,7 +111,7 @@ internal fun CallFrame(
                     Box(
                         Modifier.fillMaxWidth(),
                         Alignment.Center,
-                    ) { Box(Modifier.widthIn(max = CALL_BAR_WIDTH).fillMaxWidth(), Alignment.CenterEnd) { bar() } }
+                    ) { Box(Modifier.taskBarColumn(), Alignment.CenterEnd) { bar() } }
                 }
             }
         }
@@ -167,7 +164,8 @@ internal val LocalWideBar = staticCompositionLocalOf { false }
 internal fun Modifier.barAction(): Modifier = if (LocalWideBar.current) this else fillMaxWidth()
 
 /** One item of a call's column, at its reading width. */
-internal fun Modifier.callItem(): Modifier = widthIn(max = CALL_COLUMN).fillMaxWidth().padding(horizontal = CALL_ITEM_MARGIN)
+@Composable
+internal fun Modifier.callItem(): Modifier = taskColumn()
 
 @Composable
 internal fun conversationTitle(conversation: LanguageConversation): String =

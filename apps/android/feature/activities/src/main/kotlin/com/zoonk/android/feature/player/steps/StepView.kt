@@ -144,6 +144,13 @@ fun StepView(
     if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 
+/** A check without a stimulus reads as one question, with its choices just below it. */
+val LessonStep.standaloneCheck: Boolean
+    get() {
+        val check = (content as? StepContent.Check)?.content ?: return false
+        return image == null && picture == null && check.context.isNullOrBlank() && check.visual == null
+    }
+
 val LessonStep.drawsTurn: Boolean
     get() =
         when (val content = content) {

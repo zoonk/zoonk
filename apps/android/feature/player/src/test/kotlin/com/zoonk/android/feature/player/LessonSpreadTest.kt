@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -66,6 +67,19 @@ class LessonSpreadTest {
         what: String,
         bounds: DpRect,
     ) = assertTrue("$what starts after the fold: $bounds", bounds.left >= FOLD)
+
+    @Test
+    @Config(qualifiers = BOOK)
+    fun aCheckWithoutAStimulusKeepsTheQuestionAndAnswerOnOnePage() {
+        harness.play(listOf(checkStep("quiz"), summaryStep("end")))
+        rule.onNodeWithText(RIGHT_OPTION).performClick()
+        rule.unfoldBook(folds)
+
+        val question = rule.onNodeWithText("What is a cloud made of?").getUnclippedBoundsInRoot()
+        val choice = rule.onNodeWithText(RIGHT_OPTION).getUnclippedBoundsInRoot()
+        assertTrue("the whole question stays before the hinge", question.right <= FOLD && choice.right <= FOLD)
+        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled()
+    }
 
     /** A sentence half built isn't the player's answer yet, only the screen's own state: opening or closing the book keeps it. */
     @Test

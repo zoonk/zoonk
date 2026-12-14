@@ -31,6 +31,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
@@ -136,7 +137,10 @@ private val OWN_LEVELS =
 
 @Composable
 internal fun PlanSoFar(goal: PathGoal) {
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         SectionHeader(stringResource(R.string.onboarding_plan_so_far))
         planFacts(goal).forEachIndexed { index, fact ->
             if (index > 0) HorizontalDivider()

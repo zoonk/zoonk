@@ -178,7 +178,7 @@ private fun RowScope.SwitcherTitle(
     if (selected != null) GoalMark(selected.displayName, selected.languageFlag)
     Text(
         text = selected?.displayName ?: stringResource(unselected),
-        modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp).widthIn(max = TITLE_WIDTH),
+        modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.titleMedium,
@@ -416,5 +416,4 @@ private fun GoalLine(goal: LearnerSummaryGoal) {
 
 /** An exam's last stretch, the only time its days are counted. */
 private const val LAST_DAYS = 30
-private val TITLE_WIDTH = 240.dp
 private val MENU_WIDTH = 320.dp

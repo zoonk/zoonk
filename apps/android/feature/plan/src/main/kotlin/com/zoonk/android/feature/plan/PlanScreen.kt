@@ -67,6 +67,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Plan
@@ -420,7 +421,7 @@ private fun PlanNoGoal(
             GoalExamples(
                 examples = rememberGoalExamples(),
                 onPick = send,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
             )
         },
         modifier = Modifier.padding(padding),
@@ -470,7 +471,7 @@ private fun PlanStateColumn(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = pageMargin(), vertical = 8.dp)
                     .widthIn(max = 672.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

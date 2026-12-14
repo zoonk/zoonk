@@ -65,7 +65,7 @@ fun PageWithSupportingPane(
             mainPane = { AnimatedPane { mainPane(supportingPaneBeside) } },
             supportingPane = {
                 AnimatedPane(
-                    (if (halfWidth) Modifier.preferredWidth(HALF) else Modifier).layoutPageMargin(PANE_MARGIN),
+                    (if (halfWidth) Modifier.preferredWidth(HALF) else Modifier).layoutPageMargin(pageMargin()),
                 ) { supportingPane?.invoke() }
             },
         )
@@ -135,6 +135,19 @@ fun pageDirective(
         excludedBounds = listOfNotNull(excluded),
         shouldAutoFocusCurrentDestination = false,
     )
+}
+
+/** The space beside a centered main column when the top bar spans both panes. */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+internal fun supportingPaneWidth(
+    width: Dp,
+    span: PageSpan?,
+): Dp {
+    val directive = pageDirective(width, span)
+    if (directive.maxHorizontalPartitions == 1) return 0.dp
+    val spacer = directive.horizontalPartitionSpacerSize
+    return spacer + minOf(directive.defaultPanePreferredWidth, (width - spacer) / 2)
 }
 
 private class PageRoom(
@@ -288,6 +301,3 @@ fun Modifier.onPageSpan(onSpan: (PageSpan) -> Unit): Modifier =
 internal val MINIMUM_PANE = 240.dp
 
 private const val HALF = 0.5f
-
-/** The narrowest margin a pane's words keep from its edges (a task's, a list's inset), which the capture holds an aside's words to. */
-private val PANE_MARGIN = 16.dp

@@ -205,11 +205,9 @@ internal fun ColumnScope.ExplainGoal(
         stringResource(R.string.onboarding_explain_description),
     )
     GoalFooter(error, onCreateAccount, onOpenPlan, onSubscribe) {
-        Button(
-            busy = isStarting,
-            onClick = onStart,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.onboarding_explain_it)) }
+        TaskActions { main ->
+            Button(busy = isStarting, onClick = onStart, modifier = main) { Text(stringResource(R.string.onboarding_explain_it)) }
+        }
     }
 }
 
@@ -231,7 +229,7 @@ internal fun ColumnScope.DeclinedGoal(
     OutcomeIcon(R.drawable.ic_volunteer_activism)
     OnboardingHeading(stringResource(R.string.onboarding_declined_title), stringResource(R.string.onboarding_declined_description))
     OnboardingActions {
-        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_try_another_goal)) }
+        TaskActions { main -> Button(onClick = onRetry, modifier = main) { Text(stringResource(R.string.onboarding_try_another_goal)) } }
     }
 }
 
@@ -244,7 +242,7 @@ internal fun ColumnScope.UnclearGoal(
     OutcomeIcon(R.drawable.ic_contact_support)
     OnboardingHeading(stringResource(R.string.onboarding_unclear_title), stringResource(R.string.onboarding_unclear_description))
     OnboardingActions {
-        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.onboarding_write_again)) }
+        TaskActions { main -> Button(onClick = onRetry, modifier = main) { Text(stringResource(R.string.onboarding_write_again)) } }
     }
 }
 

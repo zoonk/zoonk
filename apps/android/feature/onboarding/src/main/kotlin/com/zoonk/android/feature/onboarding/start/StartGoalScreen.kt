@@ -57,6 +57,7 @@ import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
+import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppNavigator
@@ -75,6 +76,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.QuestionPanel
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
@@ -85,6 +87,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
@@ -198,20 +201,24 @@ fun StartGoalScreen(
     val creating = vm.isCreating
     BackHandler(enabled = backInFlow != null || creating) { if (!creating) backInFlow?.invoke() }
 
+    val draft =
+        (screen as? StartScreen.Draft)?.let {
+            store.drafts[it.id]
+                .collectShown()
+                .value.value
+        }
+    val materialStep = screen == StartScreen.Intent || screen == StartScreen.Questions
+    val showSteps = !materialStep && showsHowItWorks(upFront, draft, hasMaterial = vm.composer.chips.isNotEmpty())
     PageScaffold(
+        columnWidth = SETUP_COLUMN_WIDTH,
+        supportingPane = showSteps,
         onBack = { if (!creating) backInFlow?.invoke() ?: navigator.back() },
         backEnabled = !creating,
         actions = {
             if (!hasSession) TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
         },
     ) { padding ->
-        val draft =
-            (screen as? StartScreen.Draft)?.let {
-                store.drafts[it.id]
-                    .collectShown()
-                    .value.value
-            }
-        if (screen == StartScreen.Intent || screen == StartScreen.Questions) {
+        if (materialStep) {
             BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
                 Box(beforeFold) {
                     SetupColumn {
@@ -226,7 +233,6 @@ fun StartGoalScreen(
             }
             return@PageScaffold
         }
-        val showSteps = showsHowItWorks(upFront, draft, hasMaterial = vm.composer.chips.isNotEmpty())
         BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding)) { beforeFold ->
             PageWithSupportingPane(
                 supportingPane = if (showSteps) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
@@ -376,7 +382,7 @@ private fun ColumnScope.Entry(
         buttonBeside = false,
         isSubmitting = vm.heldGoal != null || vm.isRegistering,
         focusRequester = words,
-        pinSubmit = { button -> OnboardingActions { button() } },
+        pinSubmit = { button -> OnboardingActions { TaskActions(content = button) } },
         leading =
             if (showsPaperclip) {
                 {
@@ -890,7 +896,7 @@ private fun HowItWorks(freeNote: Boolean) {
             R.string.onboarding_how_it_works_plan,
         )
     val current = stringResource(R.string.onboarding_how_it_works_current)
-    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.padding(horizontal = pageMargin(), vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(stringResource(R.string.onboarding_how_it_works))
         steps.forEachIndexed { index, step ->
             ListRow(
