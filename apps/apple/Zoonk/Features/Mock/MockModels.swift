@@ -710,7 +710,8 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
 
   /// It holds the written test, so the day's grading limits it.
   var hasWrittenTest: Bool {
-    kind == .written || (sections ?? []).contains { $0.kind == .written }
+    kind == .written
+      || (kind == .full && (!written.isEmpty || (sections ?? []).contains { $0.kind == .written }))
   }
 
   /// The exam choices its written test waits for, as the options say.

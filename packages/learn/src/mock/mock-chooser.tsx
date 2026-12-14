@@ -1,11 +1,13 @@
 "use client";
 
 import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
+import { ClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { ChoiceRows } from "../_components/choice-rows";
 import { DetailContent } from "../_components/detail-page";
 import { PageSectionTitle } from "../_components/page";
+import { daysBetween, useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
 import { useChoiceLine } from "../writing/writing-choice";
 import { useGradingReturnsLine } from "../writing/writing-labels";
 import { DurationBar } from "./duration-bar";
@@ -52,7 +54,9 @@ function useReadAgainWhile({ readAgain, waiting }: { readAgain: () => void; wait
 
 function hasWrittenTest(option: MockOptionView): boolean {
   return (
-    option.kind === "written" || (option.sections ?? []).some(({ kind }) => kind === "written")
+    option.kind === "written" ||
+    (option.kind === "full" &&
+      (option.written.length > 0 || (option.sections ?? []).some(({ kind }) => kind === "written")))
   );
 }
 
@@ -73,18 +77,34 @@ function getPendingChoice(option: MockOptionView, status: MockChooserStatus): st
 /** Why an option can't start now, said on its own row the way Today says it. */
 function useRowLimit(status: MockChooserStatus) {
   const choiceLine = useChoiceLine();
-  const gradingReturns = useGradingReturnsLine();
+  const today = useIsoToday();
+  const date = useFormatIsoDate();
+  const t = useExtracted();
 
-  return function rowLimit(option: MockOptionView): string | null {
+  return function rowLimit(option: MockOptionView) {
     const choiceGroups = getPendingChoice(option, status);
 
     if (choiceGroups) {
-      return choiceLine(choiceGroups);
+      return { note: choiceLine(choiceGroups) };
     }
 
-    return status.kind === "writingUsedUp" && hasWrittenTest(option)
-      ? gradingReturns(status.returnsOn)
-      : null;
+    if (status.kind !== "writingUsedUp" || !hasWrittenTest(option)) {
+      return null;
+    }
+
+    const day =
+      daysBetween(today, status.returnsOn) <= 1
+        ? t("Tomorrow")
+        : date(status.returnsOn, "sentence");
+
+    return {
+      marks: (
+        <span className="text-muted-foreground inline-flex items-center gap-1 text-sm font-normal">
+          <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+          {day}
+        </span>
+      ),
+    };
   };
 }
 
@@ -97,7 +117,7 @@ function useMockChoices({
 }: {
   longest: number;
   options: readonly MockOptionView[];
-  rowLimit: (option: MockOptionView) => string | null;
+  rowLimit: ReturnType<typeof useRowLimit>;
   severalDays: boolean;
   tests?: number;
 }) {
@@ -110,7 +130,7 @@ function useMockChoices({
       [detail(option, severalDays), subjects(option)].filter(Boolean).join(" · ") || undefined,
     figure: <DurationBar className="mt-2.5 mb-1" longest={longest} minutes={option.minutes} />,
     label: name({ option, severalDays, tests }),
-    note: rowLimit(option) ?? undefined,
+    ...rowLimit(option),
     trailing: <OptionSize option={option} />,
     value: getMockOptionKey(option),
   }));
@@ -160,7 +180,7 @@ function MockOptionLists({
   onPick: (key: string) => void;
   options: readonly MockOptionView[];
   picked: string | null;
-  rowLimit: (option: MockOptionView) => string | null;
+  rowLimit: ReturnType<typeof useRowLimit>;
   severalDays: boolean;
 }) {
   const t = useExtracted();
@@ -226,6 +246,7 @@ export function MockChooserScreen({
   view,
 }: MockChooserProps) {
   const t = useExtracted();
+  const gradingReturns = useGradingReturnsLine();
   const { options } = view;
   const [picked, setPicked] = useState<string | null>(null);
   const option = options.find((candidate) => getMockOptionKey(candidate) === picked) ?? null;
@@ -233,11 +254,14 @@ export function MockChooserScreen({
   // A free learner sees the chooser as a subscriber does; Start is where the gate shows.
   const [gated, setGated] = useState(false);
   const rowLimit = useRowLimit(status);
-  const reason = option && rowLimit(option);
-  const blocked = reason !== null;
   const pickedChoice = option && getPendingChoice(option, status);
-  const refusal = pickedChoice ? null : reason;
-  const alternative = refusal && options.some((candidate) => rowLimit(candidate) === null);
+
+  const refusal =
+    option && !pickedChoice && status.kind === "writingUsedUp" && hasWrittenTest(option)
+      ? gradingReturns(status.returnsOn)
+      : null;
+
+  const blocked = Boolean(pickedChoice || refusal);
 
   const preparing =
     picked !== null && !blocked && picked === getPreparingKey({ status, view }) ? picked : null;
@@ -264,7 +288,7 @@ export function MockChooserScreen({
         <ChooserBar
           busy={busy}
           choose={Boolean(pickedChoice)}
-          refusal={alternative ? `${refusal} · ${t("Try another mock")}` : refusal}
+          refusal={refusal}
           disabled={!option || blocked}
           gated={gated}
           onStart={start}
@@ -286,7 +310,7 @@ export function MockChooserScreen({
           }}
           options={options}
           picked={picked}
-          rowLimit={(candidate) => (candidate === option && refusal ? null : rowLimit(candidate))}
+          rowLimit={rowLimit}
           severalDays={severalDays}
         />
       </DetailContent>

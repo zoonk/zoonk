@@ -981,6 +981,19 @@ msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Indietro"
 
+#: src/_components/steps.tsx
+#: src/essay/essay-skip-button.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/mock/mock-result-actions.tsx
+#: src/onboarding/steps/placement-waiting.tsx
+#: src/onboarding/steps/step-form.tsx
+#: src/plan/plan-bases-choices.tsx
+#: src/session/story/result-story.tsx
+#: src/today/today-action.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Salta"
+
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
 msgid "New lesson"
@@ -3419,16 +3432,6 @@ msgctxt "3Rx6Qo"
 msgid "Advanced"
 msgstr "Avanzato"
 
-#: src/essay/essay-skip-button.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "Salta"
-
 #: src/essay/essay-status-line.tsx
 msgctxt "8injUu"
 msgid "That didn't go through. Your text is still here. Try again in a moment."
@@ -3536,6 +3539,7 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {Tra # giorno} other {Tra # giorni}}"
 
 #: src/exam/exam-hero.tsx
+#: src/mock/mock-chooser.tsx
 msgctxt "MtrTNy"
 msgid "Tomorrow"
 msgstr "Domani"
@@ -3852,7 +3856,6 @@ msgid "Right answers"
 msgstr "Risposte corrette"
 
 #: src/exam/mock-columns.tsx
-#: src/mock/mock-result-score.tsx
 msgctxt "oLkLww"
 msgid "Score"
 msgstr "Punteggio"
@@ -8980,9 +8983,9 @@ msgid "Task {number, number} · {time}"
 msgstr "Compito {number, number} · {time}"
 
 #: src/mock/mock-speaking.tsx
-msgctxt "xdlBRi"
-msgid "Do the tasks in order. Each one is a call."
-msgstr "Svolgi i compiti in ordine. Ognuno è una conversazione."
+msgctxt "VBXPHn"
+msgid "Each task is a live call with an examiner, as in the exam: an AI stands in for the person."
+msgstr "Ogni compito è una conversazione in tempo reale con un esaminatore, come all’esame: un’IA svolge il ruolo dell’esaminatore."
 
 #: src/mock/mock-speaking.tsx
 msgctxt "fSmt4A"
@@ -9003,11 +9006,6 @@ msgstr "Hai completato tutti i compiti. Dopo la consegna non potrai rifarli in q
 msgctxt "i9hrw7"
 msgid "Your speaking paper opens as soon as it's ready."
 msgstr "La tua prova orale si aprirà appena sarà pronta."
-
-#: src/mock/mock-speaking.tsx
-msgctxt "VBXPHn"
-msgid "Each task is a live call with an examiner, as in the exam: an AI stands in for the person."
-msgstr "Ogni compito è una conversazione in tempo reale con un esaminatore, come all’esame: un’IA svolge il ruolo dell’esaminatore."
 
 #: src/mock/mock-summary-row.tsx
 msgctxt "TyZybQ"

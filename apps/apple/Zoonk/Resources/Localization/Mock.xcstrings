@@ -5996,65 +5996,6 @@
         }
       }
     },
-    "Do the tasks in order. Each one is a call." : {
-      "comment" : "Mock speaking tasks still to do",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach die Aufgaben der Reihe nach. Jede Aufgabe ist ein Gespräch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haz las tareas en orden. Cada una es una llamada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais les tâches dans l’ordre. Un appel par tâche."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Svolgi i compiti in ordine. Ognuno è una conversazione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスクを順番に進めてください。タスクごとに会話練習をします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "과제를 순서대로 하세요. 과제마다 한 번씩 대화해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wykonaj zadania po kolei. Każde z nich to rozmowa."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faça as tarefas em ordem. Cada uma é uma conversa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bölümleri sırayla tamamla. Her biri bir sohbet."
-          }
-        }
-      }
-    },
     "Doesn't count toward the total" : {
       "comment" : "A qualifying test that only has to reach its minimum",
       "localizations" : {
@@ -6228,6 +6169,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ değerinden düştü"
+          }
+        }
+      }
+    },
+    "Each task is a live call with an examiner, as in the exam: an AI stands in for the person." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Aufgabe ist ein Live-Gespräch mit einer prüfenden Person, wie in der Prüfung: Eine KI übernimmt diese Rolle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tarea es una llamada en vivo con un examinador, como en el examen: una IA ocupa el lugar de esa persona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque tâche se déroule lors d’un appel en direct avec un examinateur, comme à l’examen : une IA joue ce rôle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni compito è una conversazione in tempo reale con un esaminatore, come all’esame: un’IA svolge il ruolo dell’esaminatore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各タスクでは、本番と同じように、試験官役のAIとリアルタイムで会話します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "과제마다 실제 시험처럼 면접관과 실시간으로 대화해요. AI가 면접관 역할을 맡아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każde zadanie to rozmowa na żywo z egzaminatorem, tak jak na egzaminie: zastępuje go AI."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tarefa é uma conversa ao vivo com um examinador, como na prova: uma IA faz esse papel."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her bölümde, sınavdaki gibi bir değerlendiriciyle canlı sohbet edersin: bu rolü yapay zekâ üstlenir."
           }
         }
       }
@@ -11931,65 +11930,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu oturumdan en az %@ puan alman gerekiyor."
-          }
-        }
-      }
-    },
-    "The examiner gives you each task in turn, like on exam day." : {
-      "comment" : "Before a mock's speaking part starts",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du bekommst eine Aufgabe nach der anderen, genau wie am Prüfungstag."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El examinador te presenta las tareas una por una, como el día del examen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’examinateur te donne les exercices un par un, comme le jour de l’examen."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’esaminatore ti propone un compito alla volta, come il giorno dell’esame."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本番と同じように、試験官がタスクを1つずつ出します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실제 시험처럼 면접관이 과제를 하나씩 내줘요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminator podaje ci zadania po kolei, tak jak w dniu egzaminu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O examinador passa uma tarefa de cada vez, como no dia da prova."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Değerlendirici, sınav günündeki gibi her bölümde ne yapacağını sırayla söyler."
           }
         }
       }

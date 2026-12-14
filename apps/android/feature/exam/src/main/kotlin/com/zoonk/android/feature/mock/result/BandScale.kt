@@ -38,6 +38,7 @@ internal fun BandScale(
     max: Double,
     modifier: Modifier = Modifier,
     page: Boolean = false,
+    previous: Double? = null,
 ) {
     val (start, width) = band(low, high, min, max)
     val locale = currentLocale()
@@ -60,6 +61,17 @@ internal fun BandScale(
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.tertiary),
             )
+            if (previous != null && max > min) {
+                val position = ((previous - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
+                Box(
+                    Modifier
+                        .offset(
+                            x = (maxWidth - 2.dp) * (if (rtl) 1f - position else position),
+                        ).width(2.dp)
+                        .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.onSurface),
+                )
+            }
         }
         if (page) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

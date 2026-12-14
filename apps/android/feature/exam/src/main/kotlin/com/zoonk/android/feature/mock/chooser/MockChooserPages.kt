@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -29,6 +31,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -64,6 +67,7 @@ import com.zoonk.android.ui.components.isMainKey
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
@@ -76,6 +80,7 @@ import com.zoonk.api.models.MockOptionSectionsInner
 import com.zoonk.api.models.MockOptions
 import com.zoonk.api.models.MockOptionsRequested
 import kotlinx.coroutines.delay
+import java.time.LocalDate
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -190,12 +195,7 @@ internal fun PracticeChooser(
 
                 blocked && pickedChoice == null -> (
                     {
-                        val alternatives = (examChoices + subjectChoices).any { it.note == null }
-                        val reason = gradingReturnsLine(refusal.returnsOn)
-                        Text(
-                            if (alternatives) factsLine(reason, stringResource(R.string.conversation_try_another_mock)) else reason,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        Text(gradingReturnsLine(refusal.returnsOn), style = MaterialTheme.typography.bodyMedium)
                     }
                 )
 
@@ -286,7 +286,11 @@ private fun StartFailed() {
 }
 
 private fun MockOption.hasWrittenTest(): Boolean =
-    kind == MockOption.Kind.WRITTEN || written.isNotEmpty() || sections.orEmpty().any { it.kind == MockOptionSectionsInner.Kind.WRITTEN }
+    kind == MockOption.Kind.WRITTEN ||
+        (
+            kind == MockOption.Kind.FULL &&
+                (written.isNotEmpty() || sections.orEmpty().any { it.kind == MockOptionSectionsInner.Kind.WRITTEN })
+        )
 
 private fun pendingChoice(
     option: MockOption,
@@ -304,9 +308,22 @@ private fun rowLimit(
     val groups = pendingChoice(option, refusal)
     val used = refusal as? MockStartOutcome.GradesUsed
     return when {
-        groups != null -> choiceLine(groups)
-        used != null && option.hasWrittenTest() -> gradingReturnsLine(used.returnsOn)
-        else -> null
+        groups != null -> {
+            choiceLine(groups)
+        }
+
+        used != null && option.hasWrittenTest() -> {
+            val date = used.returnsOn
+            if (date == null || !date.isAfter(LocalDate.now().plusDays(1))) {
+                stringResource(R.string.exam_coming_tomorrow)
+            } else {
+                formatDate(date, currentLocale())
+            }
+        }
+
+        else -> {
+            null
+        }
     }
 }
 
@@ -371,7 +388,7 @@ private fun practiceChoices(
             questions = mockOptionQuestions(option),
             minutes = option.minutes,
             note = rowLimit(option, refusal),
-            gradingLimit = refusal is MockStartOutcome.GradesUsed,
+            gradingLimit = refusal is MockStartOutcome.GradesUsed && pendingChoice(option, refusal) == null,
         )
     }
 
@@ -432,8 +449,17 @@ private fun ChoiceRow(
                 DurationBar(choice.minutes, longest, Modifier.padding(top = 8.dp, bottom = 2.dp))
                 if (stacked) size()
                 choice.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                choice.note?.takeUnless { selected && choice.gradingLimit }?.let {
-                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+                choice.note?.let {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (choice.gradingLimit) {
+                            Icon(
+                                painterResource(R.drawable.ic_schedule),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                        Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         },

@@ -67,6 +67,7 @@ import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.iconButtonEdge
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -319,7 +320,7 @@ private fun OutcomeMark(outcome: MockExamReviewInner.Outcome) {
 
         MockExamReviewInner.Outcome.BLANK -> {
             Box(
-                Modifier.size(20.dp).padding(2.dp).border(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape),
+                Modifier.size(rowMarkSize()).border(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape),
             )
         }
 

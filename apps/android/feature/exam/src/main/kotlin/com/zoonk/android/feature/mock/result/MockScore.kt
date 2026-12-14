@@ -38,10 +38,12 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.ui.components.DisclosureRow
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -281,19 +283,36 @@ private fun ScoreHeader(
             }
         }
         result.irt?.let { irt ->
-            BandScale(irt.low, irt.high, irt.scale.min, irt.scale.max, Modifier.fillMaxWidth().padding(vertical = 8.dp), page = true)
-            val previous = result.previous
-            if (previous != null && result.points == null && irt.score > previous) {
+            val previous = result.previous?.takeIf { result.points == null && result.net == null && (irt.score - it).roundToInt() > 0 }
+            BandScale(
+                irt.low,
+                irt.high,
+                irt.scale.min,
+                irt.scale.max,
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                page = true,
+                previous = previous,
+            )
+            if (previous != null) {
                 val last = stringResource(R.string.mock_chooser_last_mock)
-                val scoreLabel = stringResource(R.string.exam_mocks_score)
                 val locale = currentLocale()
-                Text(
-                    "$last ${formatNumber(previous, locale)} → $scoreLabel ${formatNumber(irt.score, locale)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(2.dp, 12.dp).background(MaterialTheme.colorScheme.onSurface))
+                    Text(
+                        "$last ${formatNumber(previous, locale)}",
+                        Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        "+${formatNumber((irt.score - previous).roundToInt().toDouble(), locale)}",
+                        color = MaterialTheme.colorScheme.tertiary,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
             var expanded by rememberSaveable { mutableStateOf(false) }
             DisclosureRow(
+                modifier = Modifier.bleed(LIST_ITEM_INSET),
                 title = listOfNotNull(view.examName, stringResource(R.string.exam_scoring_title)).factsLine(),
                 expanded = expanded,
                 onExpandedChange = { expanded = it },

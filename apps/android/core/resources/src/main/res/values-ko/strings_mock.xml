@@ -66,7 +66,6 @@
   "mock_sheet": "eab2fbdaf070eb80a0039625f122967ff12c4ff09fba4c9d3e4e280a4900c2c9",
   "mock_speaking": "8c1738c8c97b9972f7815533ef89a0846097bdb77110f10fa437265e0b022996",
   "mock_speaking_all_done": "b3251461ba015bbfc80987eb0dffa65e375f95df9e2d99cfb9591b54ce924364",
-  "mock_speaking_calls": "aa864f08d4ae01f3be7041948884bdcf6df3484e6d22853fc76ba3a481542af4",
   "mock_speaking_done": "901c9f622454d5febe8fcbd7a438ae301e19cf086e8be03441dbbd8820192670",
   "mock_speaking_hand_in_done": "d8622b36d6e1550ff9d58bbbbf495c6c3573d2d488fa1c6e9d6e70bb1a4b841c",
   "mock_speaking_hand_in_left": "42533137089fc33e2ec7e8a63870b87ad4bd51261a11a5696dc86284063d3eb8",
@@ -251,8 +250,6 @@
     <string name="mock_speaking_writing_paper_line_2">각 카드의 안내문을 만들고 있어요…</string>
     <string name="mock_speaking_writing_paper_line_3">면접관이 할 말을 준비하고 있어요…</string>
     <string name="mock_speaking_writing_paper_line_4">도움이 될 표현을 더하고 있어요…</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_calls">과제를 순서대로 하세요. 과제마다 한 번씩 대화해요.</string>
     <string name="mock_speaking_all_done">모든 과제를 마쳤어요. 계속하려면 이 파트를 제출하세요.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">과제 %1$d · %2$s</string>

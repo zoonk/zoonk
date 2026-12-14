@@ -605,17 +605,22 @@ struct MockScoreSections: View {
             ),
             style: .momentReadout)
 
+          let gain = result.points == nil && result.net == nil ? result.change : nil
+          let previous = (gain ?? 0) > 0 ? result.previous : nil
           BandScale(
-            low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page
+            low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page,
+            previous: previous
           )
-          .padding(.vertical, 10)
-          if let previous = result.previous, result.points == nil, irt.score > previous {
+          .padding(.top, 10)
+          if let previous, let gain {
             let last = String(localized: "Your last mock exam", table: "Mock")
-            let score = String(localized: "Score", table: "Exam")
-            Text(
-              verbatim:
-                "\(last) \(MockLabels.number(previous)) → \(score) \(MockLabels.number(irt.score))"
-            ).typeStyle(.note)
+            HStack(spacing: 6) {
+              Capsule().frame(width: 2, height: 12)
+              Text(verbatim: "\(last) \(MockLabels.number(previous))")
+              Text(verbatim: "+\(MockLabels.number(Double(gain)))").foregroundStyle(.success)
+            }
+            .typeStyle(.note)
+            .accessibilityElement(children: .combine)
           }
           DisclosureGroup {
             Text(
@@ -956,15 +961,10 @@ private struct MockAreaSection: View {
   /// Stacked at accessibility sizes: the name and the figure, then the band across the row.
   @ViewBuilder
   private func row(_ area: MockResult.Area) -> some View {
-    let name = Text(area.name)
-    let label = VStack(alignment: .leading, spacing: 2) {
-      name.layoutPart(.label, text: name)
-      if area.score != nil {
-        Text(MockLabels.questionCount(area.total))
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
-    }
+    let name =
+      area.score == nil
+      ? area.name : [area.name, MockLabels.questionCount(area.total)].joined(separator: " · ")
+    let label = Text(name).layoutPart(.label, text: Text(name))
 
     Group {
       if isStacked {

@@ -282,9 +282,7 @@ private struct MockChooser: View {
     if isWaitingForChoice { return nil }
 
     if let pickedOption, let reason = rowLimit(pickedOption) {
-      let other = view.options.contains { rowLimit($0) == nil }
-      let hint = String(localized: "Try another mock", table: "Voice")
-      return BarNote(other ? "\(reason) · \(hint)" : reason, tone: .status)
+      return BarNote(reason, tone: .status)
     }
 
     if isPreparing {
@@ -369,14 +367,21 @@ private struct MockChooser: View {
           .padding(.top, 8)
           .padding(.bottom, 2)
 
-        ForEach(
-          [detail, isPicked && !isWaitingForChoice ? nil : rowLimit(option)].compactMap { $0 },
-          id: \.self
-        ) { line in
-          Text(line)
-            .layoutPart(.note, text: Text(line))
+        if let detail {
+          Text(detail)
+            .layoutPart(.note, text: Text(detail))
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
+        }
+        if let groups = pendingChoice(option) {
+          Text(WritingLabels.choiceLine(groups)).typeStyle(.meta).foregroundStyle(.mutedForeground)
+        } else if case .writingLimitReached(let day) = status, option.hasWrittenTest {
+          let today = PlanDate.today()
+          let date =
+            PlanDate.days(from: today, to: day) <= 1
+            ? String(localized: "Tomorrow", table: "Exam")
+            : PlanDate.longDay(day, today: today)
+          Label(date, systemImage: "clock").typeStyle(.meta)
         }
       }
       .multilineTextAlignment(.leading)

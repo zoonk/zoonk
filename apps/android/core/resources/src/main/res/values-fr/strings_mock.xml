@@ -66,7 +66,6 @@
   "mock_sheet": "15a98d29514e186207e27f977666b16f75bbe203e854d84481880cbae7e5ca86",
   "mock_speaking": "31148dc8dce09410ce654d1e94617c6db8fce2c831585cf7dac3aef375b38ff1",
   "mock_speaking_all_done": "72cafb5e92f0d2ed512f0f376aa419cfbb907bbb265193866d40cbec54b4633d",
-  "mock_speaking_calls": "7790230ab6e0961568bf506f96334edf112dfd4742ff0c34c3f92cfe7fdca5ce",
   "mock_speaking_done": "15d2e53ddb647968ac2edd5ecb33dacbe26c01f1de9c2cb5a8275a4280f76a38",
   "mock_speaking_hand_in_done": "4dcb8edc623a9ff8478d616af68bba531c24de7636e6a1272ba0e295d1a61cd7",
   "mock_speaking_hand_in_left": "54bd597728d018feae641a20fdf048cb6eae4a54aa75953faaa8fdc24f02b149",
@@ -273,8 +272,6 @@
     <string name="mock_speaking_writing_paper_line_2">Préparation des consignes de chaque fiche…</string>
     <string name="mock_speaking_writing_paper_line_3">Préparation de ce que dira l’examinateur…</string>
     <string name="mock_speaking_writing_paper_line_4">Ajout de phrases pour t’aider…</string>
-    <!-- Over a mock exam's speaking tasks: each task is a short voice call where the learner speaks with the examiner. -->
-    <string name="mock_speaking_calls">Fais les tâches dans l’ordre. Un appel par tâche.</string>
     <string name="mock_speaking_all_done">Toutes les tâches sont terminées. Rends cette partie pour continuer.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Tâche %1$d · %2$s</string>

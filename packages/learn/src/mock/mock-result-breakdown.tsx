@@ -115,7 +115,8 @@ function AreaFacts({ area, counts }: { area: Area; counts: Counts }) {
         <span className="min-w-0 flex-1 font-medium wrap-break-word">
           {area.name}
           {area.score && (
-            <span className="text-muted-foreground block text-xs font-normal">
+            <span className="text-muted-foreground text-xs font-normal">
+              {" · "}
               {questions(area.total)}
             </span>
           )}

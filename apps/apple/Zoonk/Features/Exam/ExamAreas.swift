@@ -42,6 +42,7 @@ struct BandScale: View {
   let min: Double
   let max: Double
   var size = Size.row
+  var previous: Double?
 
   var body: some View {
     let span = max - min
@@ -60,6 +61,10 @@ struct BandScale: View {
               width: Swift.min(width, 1 - start) * canvas.width, height: canvas.height),
             cornerRadius: canvas.height / 2),
           with: .color(.success))
+        if let previous, span > 0 {
+          let x = Swift.min(1, Swift.max(0, (previous - min) / span)) * (canvas.width - 2)
+          context.fill(Path(CGRect(x: x, y: 0, width: 2, height: canvas.height)), with: .foreground)
+        }
       }
       .frame(height: size == .page ? 10 : 6)
 

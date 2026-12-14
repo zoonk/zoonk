@@ -125,6 +125,8 @@ function RangeHeading({
   const t = useExtracted();
   const range = useMockRange();
   const number = useMockNumber();
+  const previous = !result.points && !result.net ? result.previous : null;
+  const gain = previous === null ? 0 : Math.round(irt.score - previous);
 
   return (
     <StepHeader className="@container w-full gap-4">
@@ -144,13 +146,16 @@ function RangeHeading({
         low={irt.low}
         max={irt.scale.max}
         min={irt.scale.min}
+        previous={gain > 0 ? previous : null}
         size="page"
       />
-      {result.previous !== null && !result.points && irt.score > result.previous && (
-        <p className="text-sm tabular-nums">
-          {t("Your last mock exam")} {number(result.previous)}
-          {" → "}
-          {t("Score")} {number(irt.score)}
+      {previous !== null && gain > 0 && (
+        <p className="flex items-center gap-1.5 text-sm tabular-nums">
+          <span aria-hidden="true" className="bg-foreground h-3 w-[2px] shrink-0" />
+          <span>
+            {t("Your last mock exam")} {number(previous)}
+          </span>
+          <span className="text-success">{`+${number(gain)}`}</span>
         </p>
       )}
       {objective && <StepDetail>{objective}</StepDetail>}

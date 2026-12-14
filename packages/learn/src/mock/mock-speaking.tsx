@@ -93,7 +93,9 @@ function SpeakingPaper({ paper }: { paper: SpeakingSectionView }) {
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">
         {next
-          ? t("Do the tasks in order. Each one is a call.")
+          ? t(
+              "Each task is a live call with an examiner, as in the exam: an AI stands in for the person.",
+            )
           : t("Every task is done. Hand in this section to go on.")}
       </p>
 
