@@ -134,9 +134,12 @@ function ReviewEntryBody({ entry, labels }: { entry: MockReviewEntry; labels: Tr
       <ReviewAnswers entry={entry} labels={labels} />
       {entry.explanation && <ItemText className="text-reading" text={entry.explanation} />}
 
-      <div className="-my-1 flex items-center justify-between gap-3">
+      <div className="-my-1 flex items-center justify-between gap-3 [&>.edge]:me-[max(-16px,calc(-1*var(--edge-pull)))]">
         {entry.citation ? (
-          <ItemCitationNote citation={entry.citation} className="text-muted-foreground flex-1" />
+          <ItemCitationNote
+            citation={entry.citation}
+            className="text-muted-foreground min-w-0 flex-1 wrap-anywhere"
+          />
         ) : (
           <span />
         )}

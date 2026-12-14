@@ -34,6 +34,9 @@ function SubjectEntries({ tutor }: { tutor: ReturnType<typeof buildTutor> }) {
         <div className="hidden min-[72rem]:contents" data-testid="row">
           <AskTutorEntry appearance="row" />
         </div>
+        <button data-enter="" type="button">
+          Continue
+        </button>
       </AskTutorScope>
     </LearnProvider>
   );
@@ -58,7 +61,15 @@ describe("a screen that places the tutor's entry twice", () => {
 
       await expect.element(sheet()).not.toBeInTheDocument();
 
+      await expect.element(page.getByTestId("row").getByRole("button")).toHaveFocus();
+
       await page.viewport(PHONE.width, PHONE.height);
+      await page.getByTestId("bar").getByRole("button").click();
+      await sheet().getByRole("button", { name: "Close questions" }).click();
+
+      await expect.element(sheet()).not.toBeInTheDocument();
+      await expect.element(page.getByTestId("bar").getByRole("button")).toHaveFocus();
+
       await page.getByTestId("bar").getByRole("button").click();
       await sheet().getByRole("textbox", { name: "Ask a question" }).fill(QUESTION);
       await sheet().getByRole("button", { name: "Send" }).click();

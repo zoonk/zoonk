@@ -174,6 +174,7 @@ describe("asking the tutor", () => {
     await press("Escape");
 
     await expect.element(sheet).not.toBeInTheDocument();
+    await expect.poll(() => document.activeElement?.matches("[data-enter]")).toBe(true);
 
     await press("ArrowLeft");
 
