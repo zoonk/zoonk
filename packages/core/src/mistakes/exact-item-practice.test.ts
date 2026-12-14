@@ -275,9 +275,10 @@ describe("other original bank formats", () => {
 
       mockSession(user.id);
       const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
-      const question = practice.status === "ready" ? practice.practice[0]?.questions[0] : null;
+      const entry = practice.status === "ready" ? practice.practice[0] : null;
+      const question = entry?.questions[0];
 
-      if (!question) {
+      if (!entry || !question) {
         throw new Error("The original must be offered");
       }
 
@@ -290,7 +291,7 @@ describe("other original bank formats", () => {
             attemptId: crypto.randomUUID(),
             durationMs: 2000,
             itemId: item.id,
-            showing: await mistakeShowing(recorded.mistake.id),
+            showing: entry.showing,
           },
           mistakeId: recorded.mistake.id,
         }),

@@ -16,7 +16,6 @@ struct MistakeLessonQuestionView: View {
   let next: () -> Void
 
   @Environment(PracticeStore.self) private var practice
-  @Environment(\.practiceFocus) private var focuses
   @Environment(\.lessonAudio) private var audio
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.spokenAnswerRecording) private var recording
@@ -34,7 +33,6 @@ struct MistakeLessonQuestionView: View {
   /// A spoken question's Record takes Check's place in the bar, as in the lesson.
   @State private var recordInBar = RecordInBar()
   @State private var showsSaveReport = false
-  @State private var pressedWithFocus: PracticeFocus?
   @State private var grade: MistakePracticeGrade?
   @State private var failures = 0
   @State private var shownAt = Date.now
@@ -127,8 +125,10 @@ struct MistakeLessonQuestionView: View {
     return replay.step.shownPromptAudio(spokenMode: mode, cantListen: cantListen)
   }
 
-  private func press(_ control: PracticeFocus) {
-    pressedWithFocus = focuses?.has(control) == true ? control : nil
+  private var destination: PracticeFocus? {
+    if grade != nil { return .next }
+    if state.phase == .checking { return sentDontKnow ? .notSure : .check }
+    return failures > 0 ? .retry : .answer
   }
 
   private var tutorAnswer: LessonAnswer? {
@@ -176,7 +176,7 @@ struct MistakeLessonQuestionView: View {
         LessonSpokenWordsView(heard: heard, language: content.language)
       }
     } actions: {
-      if grade == nil, failures > 0 {
+      if grade == nil, state.phase == .playing, failures > 0 {
         PracticeSaveError(
           failures: failures, onReport: { showsSaveReport = true },
           retry: { Task { await send(retry: true) } })
@@ -193,12 +193,7 @@ struct MistakeLessonQuestionView: View {
       answer: state.currentAnswer,
       verdict: state.countedVerdict(replay.step.id).map(SoundCue.verdict)
     )
-    .onChange(of: grade) { _, grade in
-      if grade != nil, pressedWithFocus != nil {
-        focuses?.move(to: .next)
-        pressedWithFocus = nil
-      }
-    }
+    .practiceFlow(destination, lessonPrompt: entry.missedQuestion)
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "mistake-practice", reportType: .saveFailure), isReport: true
@@ -239,9 +234,9 @@ struct MistakeLessonQuestionView: View {
               "I'm not sure", table: "Practice")
             : LocalizedStringResource(
               "I don't know yet", table: "Practice"),
+          isBusy: state.phase == .checking && sentDontKnow,
           isDisabled: speechChecking || state.phase != .playing
         ) {
-          press(.notSure)
           Task { await send(dontKnow: true) }
         }
         .practiceFocus(.notSure)
@@ -276,10 +271,9 @@ struct MistakeLessonQuestionView: View {
               "Continue", table: "Practice")
             : LocalizedStringResource(
               "Check", table: "Practice"),
-          isBusy: state.phase == .checking || speechChecking,
+          isBusy: (state.phase == .checking && !sentDontKnow) || speechChecking,
           isDisabled: !canCheck
         ) {
-          press(.check)
           Task { await send() }
         }
         .practiceFocus(.check)
@@ -378,7 +372,6 @@ struct MistakeLessonQuestionView: View {
     case .failed, .refused:
       failures += 1
       state.failChecking()
-      if let pressedWithFocus { focuses?.move(to: pressedWithFocus) }
       failed()
     case .obsolete: break
     }

@@ -9,6 +9,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../set-contract";
 import { cutSet, withoutCut } from "./cut-set";
+import { type loadMockPaper } from "./long-task-size";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { loadReviewStop, sizeReviewStop } from "./review-stop";
 import { type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
@@ -27,6 +28,7 @@ export type NextContext = {
   facts: SetFacts;
   goal: Goal;
   now: Date;
+  readMockPaper?: () => ReturnType<typeof loadMockPaper>;
   readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
   readReviewStructure?: () => Promise<ExamStructure | null>;
@@ -113,10 +115,22 @@ function getNextKey({
   review: { key: string; status: GoalStop["status"] } | null;
   stops: readonly GoalStop[];
 }): string | null {
-  const open = stops.find((stop) => stop.status === "todo" || stop.status === "active");
-  const reviewNext = review?.status === "active" || review?.status === "todo";
+  if (review?.status === "active" || review?.status === "todo") {
+    return review.key;
+  }
 
-  return reviewNext ? review.key : (open?.key ?? null);
+  const open = stops.filter((stop) => stop.status === "todo" || stop.status === "active");
+  const [first] = open;
+
+  // An admitted lesson stays open past the cap. A closing practice still needs the set's lessons.
+  if (first?.hold) {
+    return (
+      open.find((stop) => stop.status === "active" || (stop.kind === "lesson" && !stop.hold))
+        ?.key ?? first.key
+    );
+  }
+
+  return first?.key ?? null;
 }
 
 function toShownSet({ facts }: Pick<NextContext, "facts">): ShownSet | "finished" | "preparing" {
@@ -150,6 +164,7 @@ export async function loadSetAgenda({
   facts,
   goal,
   now,
+  readMockPaper,
   readReviewClaims,
   readReviewPlan,
   readReviewStructure,
@@ -161,7 +176,7 @@ export async function loadSetAgenda({
     return { status: set };
   }
 
-  const stops = await toStopViews({ client, facts, goal, now, set });
+  const stops = await toStopViews({ client, facts, goal, now, readMockPaper, set });
 
   const review = await loadReviewStop({
     client,

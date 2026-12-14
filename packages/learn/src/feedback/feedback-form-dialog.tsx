@@ -2,7 +2,6 @@
 
 import {
   Drawer,
-  DrawerContent,
   DrawerDescription,
   DrawerHeader,
   DrawerPopup,
@@ -17,20 +16,9 @@ import { FeedbackForm } from "./feedback-form";
 function FeedbackFormHeader({ isReport }: { isReport: boolean }) {
   const t = useExtracted("feedback");
 
-  if (isReport) {
-    return (
-      <DrawerHeader closeLabel={t("Close")}>
-        <DrawerTitle>{t("Report a problem")}</DrawerTitle>
-      </DrawerHeader>
-    );
-  }
-
   return (
     <DrawerHeader closeLabel={t("Close")}>
-      <DrawerTitle>{t("Send feedback")}</DrawerTitle>
-      <DrawerDescription>
-        {t("Ask a question, report a problem or share an idea. We answer by email.")}
-      </DrawerDescription>
+      <DrawerTitle>{isReport ? t("Report a problem") : t("Send feedback")}</DrawerTitle>
     </DrawerHeader>
   );
 }
@@ -73,18 +61,22 @@ export function FeedbackFormDialog({
       >
         <FeedbackFormHeader isReport={request?.isReport ?? false} />
 
-        <DrawerContent className="pt-2">
-          {request && (
-            <FeedbackForm
-              context={request.context}
-              layout="dialog"
-              onSent={() => {
-                showSuccessToast(t("Thanks! We got your message."));
-                onClose(request);
-              }}
-            />
-          )}
-        </DrawerContent>
+        {request && (
+          <FeedbackForm
+            context={request.context}
+            layout="dialog"
+            onSent={() => {
+              showSuccessToast(t("Thanks! We got your message."));
+              onClose(request);
+            }}
+          >
+            {!request.isReport && (
+              <DrawerDescription className="mb-4">
+                {t("Ask a question, report a problem or share an idea. We answer by email.")}
+              </DrawerDescription>
+            )}
+          </FeedbackForm>
+        )}
       </DrawerPopup>
     </Drawer>
   );

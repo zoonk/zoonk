@@ -4,6 +4,7 @@ import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState, useTransition } from "react";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError } from "../goal-errors";
@@ -14,6 +15,7 @@ import {
   type OnboardingRoutes,
   type WaitlistOutcome,
 } from "../onboarding-actions";
+import { EditMaterial } from "../understood/edit-material";
 import { toGoalCreateInput, toUnderstandingDraft } from "../understood/understanding-draft";
 import { UnderstoodScreen } from "../understood/understood-screen";
 import { useDraftGoals } from "./draft-goals";
@@ -39,6 +41,7 @@ type DraftStepProps = {
   goalLimit: GoalLimit | null;
   hasAccount: boolean;
   onBack: () => void;
+  onReplace: (sources: OnboardingDraftView["sources"]) => void;
   onRewrite: (words: string) => void;
   routes: OnboardingRoutes;
 };
@@ -70,11 +73,13 @@ function InstrumentDraft({
       isStarting={creation.isCreating}
       onJoinWaitlist={() =>
         startJoining(async () => {
-          setWaitlist(
-            await actions
-              .joinWaitlist({ instrument, language: locale })
-              .catch((): WaitlistOutcome => "failed"),
-          );
+          const result = await untilNavigation(
+            actions.joinWaitlist({ instrument, language: locale }),
+          ).catch((): WaitlistOutcome => "failed");
+
+          if (result !== LEFT) {
+            setWaitlist(result);
+          }
         })
       }
       onStartMusicianship={() => creation.run(() => createMusicianship({ draft, instrument }))}
@@ -92,6 +97,7 @@ function ReadDraft({
   goalLimit,
   hasAccount,
   onBack,
+  onReplace,
   onRewrite,
   routes,
   understanding,
@@ -113,6 +119,16 @@ function ReadDraft({
           hasAccount={hasAccount}
           isCreating={creation.isCreating}
           material={draft}
+          materialEditor={
+            hasAccount && (
+              <EditMaterial
+                attach={actions.attach}
+                disabled={creation.isCreating}
+                onSave={onReplace}
+                sources={draft.sources}
+              />
+            )
+          }
           onConfirm={() => creation.run(() => actions.createGoals(toGoalCreateInput(card)))}
           onRevise={draftActions.revise}
           onRewrite={onRewrite}

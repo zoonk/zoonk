@@ -167,5 +167,5 @@ export async function savePublicMindMap(slug: string): Promise<SavedPublicMindMa
 
   await updateMindMapListing(map.id);
 
-  return { mindMap: await toOwnMindMapView({ now: new Date(), row }), status: "ready" };
+  return { mindMap: await toOwnMindMapView({ row }), status: "ready" };
 }

@@ -16,7 +16,6 @@ import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCategoryNames } from "@/lib/categories/category";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
-import { getLibraryOutlineStats } from "@/lib/public/library-outline";
 import { getCourseUrl } from "@/lib/public/public-canonical";
 import { getLessonHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels, getTotalDurationLabel } from "@/lib/public/public-labels";
@@ -32,7 +31,6 @@ import { getExtracted } from "next-intl/server";
 import { EditionNotice } from "./edition-notice";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
-import "@/components/public/public-site-pages.css";
 
 type Params = { brandSlug: string; courseSlug: string };
 type Course = LibraryCourseRoute["course"];
@@ -62,7 +60,7 @@ async function getTreeNodes({
   params: Params;
 }): Promise<CatalogTreeNode[]> {
   const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
-  const stats = getLibraryOutlineStats(outline);
+  const { stats } = outline;
   const chapters = outline.levels.flatMap((band) => band.chapters);
 
   const whole: CatalogTreeNode = {
@@ -139,7 +137,7 @@ export async function LibraryCoursePage({
   route: LibraryCourseRoute;
 }) {
   const { course, outline } = route;
-  const stats = getLibraryOutlineStats(outline);
+  const { stats } = outline;
   const courseUrl = getCourseUrl({ ...params, language: course.language });
   const isOtherLanguage = getContentLocale(course.language) !== locale;
   const kind = getCourseKind({ format: course.format, lessonCount: stats.lessonCount });
@@ -187,7 +185,7 @@ export async function LibraryCoursePage({
               language: course.language,
               levels: outline.levels.map((band) => levelLabels[band.level]),
               name: course.title,
-              totalMinutes: stats.totalMinutes,
+              totalMinutes: stats.estimatedMinutes,
               url: courseUrl,
             }),
             breadcrumbJsonLd([
@@ -264,7 +262,7 @@ export async function LibraryCoursePage({
         <CourseQuestions
           kind={kind}
           lessonCount={stats.lessonCount}
-          totalMinutes={stats.totalMinutes}
+          totalMinutes={stats.estimatedMinutes}
         />
       </>
     </PublicPage>

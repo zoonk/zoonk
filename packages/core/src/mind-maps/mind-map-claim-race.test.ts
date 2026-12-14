@@ -7,7 +7,10 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { failChapterMindMap, showChapterMindMap } from "./chapter-mind-map-generation";
+import { getChapterMindMap } from "./get-chapter-mind-map";
 import { requestChapterMindMapFor } from "./request-chapter-mind-map";
 
 async function learnerOf({ chapterId, lessonId }: { chapterId: string; lessonId: string }) {
@@ -213,5 +216,67 @@ describe("two learners asking for the same new map at once", () => {
       { claims: 0, owed: 0 },
       { claims: 2, owed: 1 },
     ]);
+  });
+});
+
+describe("a chapter map shared across learners", () => {
+  it("joins a quiet drawing with its run id and no second charge", async () => {
+    const chapter = await writtenChapter();
+    vi.stubGlobal("zoonkMapRunReader", async () => "quiet");
+    const first = await learnerOf(chapter);
+    const other = await learnerOf(chapter);
+    await requestChapterMindMapFor(first);
+    await prisma.followUp.deleteMany({ where: { userId: first.userId } });
+
+    await prisma.chapterMindMap.update({
+      data: { runId: "quiet", structure: STRUCTURE, updatedAt: new Date(Date.now() - 11 * 60_000) },
+      where: { chapterId: chapter.chapterId },
+    });
+
+    mockSession(first.userId);
+
+    await expect(getChapterMindMap(first)).resolves.toMatchObject({
+      mindMap: { status: "drawing" },
+    });
+
+    await expect(requestChapterMindMapFor(other)).resolves.toStrictEqual({
+      generationId: "quiet",
+      status: "drawing",
+    });
+
+    await expect(prisma.usageRecord.count({ where: { userId: other.userId } })).resolves.toBe(0);
+    await expect(prisma.followUp.count({ where: { userId: other.userId } })).resolves.toBe(0);
+
+    await showChapterMindMap({ chapterId: first.chapterId, drawn: null, runId: "quiet" });
+
+    await expect(getChapterMindMap(first)).resolves.toMatchObject({ mindMap: { status: "ready" } });
+  });
+
+  it("replaces a freshly stalled run once and ignores its late failure and picture", async () => {
+    vi.stubGlobal("zoonkMapRunReader", async () => null);
+    const chapter = await writtenChapter();
+    const asks = await Promise.all([learnerOf(chapter), learnerOf(chapter)]);
+    const where = { chapterId: chapter.chapterId };
+
+    await prisma.chapterMindMap.create({
+      data: { ...where, language: "en", runId: "stalled", status: "running", structure: STRUCTURE },
+    });
+
+    await Promise.all(asks.map((ask) => requestChapterMindMapFor(ask)));
+    await failChapterMindMap({ ...where, runId: "stalled" });
+    await showChapterMindMap({ ...where, drawn: null, runId: "stalled" });
+
+    await expect(prisma.chapterMindMap.findUnique({ where })).resolves.toMatchObject({
+      runId: null,
+      status: "running",
+    });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "mindMap", targetId: chapter.chapterId } }),
+    ).resolves.toBe(1);
+
+    await expect(
+      prisma.followUp.count({ where: { key: `${chapter.chapterId}:launch` } }),
+    ).resolves.toBe(1);
   });
 });

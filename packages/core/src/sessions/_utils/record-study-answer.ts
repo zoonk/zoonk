@@ -2,6 +2,7 @@ import { type AttemptEvidence, type StudySessionBlock } from "@zoonk/db";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
 import { type applyDrillRules } from "../../mistakes/drill-answer";
+import { readBlockPayload } from "../block-payload";
 import { type StudyAnswerInput } from "../contract";
 import { recordSessionAttempt } from "./record-session-attempt";
 import { type GradedSessionAnswer, type SessionItem } from "./session-items";
@@ -44,10 +45,21 @@ export async function recordStudyAnswer({
 }: StudyAnswerRecord) {
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
+  const corrected =
+    graded.correction !== undefined &&
+    block.kind === "review" &&
+    readBlockPayload(block).capsules.some((capsule) => capsule.itemIds.includes(item.id));
+
+  const restore = passedOverMiss && !corrected;
+
   const learnerAnswer = {
-    answer: { ...graded.recorded, ...(passedOverMiss && { passedOverMiss: true }) },
-    evidence: getStudyAnswerEvidence({ blank }),
-    graded: { durationMs: input.durationMs, isCorrect: drilled.isCorrect },
+    answer: { ...graded.recorded, ...(restore && { passedOverMiss: true }) },
+    evidence: corrected ? "guided" : getStudyAnswerEvidence({ blank }),
+    graded: {
+      durationMs: input.durationMs,
+      isCorrect: drilled.isCorrect || corrected,
+      score: corrected ? graded.correction : null,
+    },
     itemId: item.id,
     language: item.language,
     mistake: getAnswerMistake({ blank, graded }),
@@ -70,7 +82,7 @@ export async function recordStudyAnswer({
 
   const { recorded } = claimed;
 
-  if (passedOverMiss) {
+  if (restore) {
     await settleSavedSessionRecheck({ attempt: recorded.attempt, session });
   }
 

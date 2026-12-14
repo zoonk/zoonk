@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ui/components/alert-dialog";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { BriefcaseIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -16,6 +17,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
+import { PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { ChoiceList } from "../onboarding/choice-list";
@@ -123,7 +125,11 @@ export function usePlanAudienceChoice(open: boolean) {
     const picked = asking.audience;
 
     startSaving(async () => {
-      const { data: saved } = await safeAsync(() => audience.onChange(picked));
+      const { data: saved } = await safeAsync(() => untilNavigation(audience.onChange(picked)));
+
+      if (saved === LEFT) {
+        return;
+      }
 
       if (isCurrent(visit)) {
         startSaving(() => {
@@ -143,7 +149,11 @@ export function usePlanAudienceChoice(open: boolean) {
     }
 
     startRetry(async () => {
-      const { data: started } = await safeAsync(audience.onRetry);
+      const { data: started } = await safeAsync(() => untilNavigation(audience.onRetry()));
+
+      if (started === LEFT) {
+        return;
+      }
 
       if (!started && isCurrent(visit)) {
         saveFailed();
@@ -194,9 +204,7 @@ export function PlanAudienceChoice({
 
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium" id={labelId}>
-        {title}
-      </h3>
+      <PageSectionTitle id={labelId}>{title}</PageSectionTitle>
 
       <ChoiceList
         choices={[

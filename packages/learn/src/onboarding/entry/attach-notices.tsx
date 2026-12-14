@@ -136,7 +136,7 @@ export function SignUpPrompt({
 }
 
 /** The uploads left, from three, as cells with the count beside them. */
-export function UploadsLeft({ allowance }: { allowance: Allowance }) {
+function UploadsLeft({ allowance }: { allowance: Allowance }) {
   const t = useExtracted();
 
   return (
@@ -160,7 +160,7 @@ export function useShownUploads() {
 }
 
 /** At the upload limit the paperclip leaves the box, and this takes its place under it, untapped. */
-export function UploadsLimit() {
+function UploadsLimit() {
   const routes = useLearnRoutes();
   const uploads = useShownUploads();
 
@@ -180,13 +180,41 @@ export function UploadsLimit() {
   );
 }
 
+export function UploadAllowance({
+  capped,
+  failure,
+  showRemaining = true,
+}: {
+  capped: boolean;
+  failure: AttachFailure | null;
+  showRemaining?: boolean;
+}) {
+  const uploads = useShownUploads();
+
+  if (failure?.status === "limitReached") {
+    return null;
+  }
+
+  if (capped) {
+    return <UploadsLimit />;
+  }
+
+  return showRemaining && uploads && <UploadsLeft allowance={uploads.allowance} />;
+}
+
 /** Read by screen readers once material is in; keyed, so a second "Your text" is heard too. */
-function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
+export function AddedAnnouncement({
+  added,
+  attached,
+}: {
+  added: AttachedSource | null;
+  attached: readonly StartAttachment[];
+}) {
   const t = useExtracted();
 
   return (
     <p className="sr-only" role="status">
-      {added && (
+      {added && attached.some((item) => item.id === added.id) && (
         <span key={added.id}>
           {t({
             description:
@@ -218,12 +246,11 @@ export function MaterialNotices({
   children?: React.ReactNode;
   failure: AttachFailure | null;
 }) {
-  const uploads = useShownUploads();
   const fullLine = useMaterialFullLine();
 
   return (
     <>
-      <AddedAnnouncement added={attached.some((item) => item.id === added?.id) ? added : null} />
+      <AddedAnnouncement added={added} attached={attached} />
       <UnreadableNote items={attached} />
       <AttachFailureNotice failure={failure} />
 
@@ -235,11 +262,11 @@ export function MaterialNotices({
 
       {children}
 
-      {capped && <UploadsLimit />}
-
-      {!capped && uploads && attached.some((item) => item.kind !== "text") && (
-        <UploadsLeft allowance={uploads.allowance} />
-      )}
+      <UploadAllowance
+        capped={capped}
+        failure={failure}
+        showRemaining={attached.some((item) => item.kind !== "text")}
+      />
     </>
   );
 }

@@ -61,33 +61,44 @@ export function getScreenKey(state: StartState): string {
 
 export function getBack({
   editDraft,
+  question,
   showEntry,
   state,
 }: {
   editDraft: (draft: OnboardingDraftView) => void;
+  question: React.RefObject<HTMLTextAreaElement | null>;
   showEntry: (entry: { words: string }) => void;
   state: StartState;
 }): (() => void) | undefined {
   if (state.kind === "questions" || state.kind === "choose") {
     return () =>
-      showEntry({ words: state.kind === "questions" ? (state.firstQuestion ?? "") : "" });
+      showEntry({
+        words:
+          state.kind === "questions" ? state.firstQuestion || question.current?.value || "" : "",
+      });
   }
 
   return state.kind === "draft" ? () => editDraft(state.draft) : undefined;
 }
 
-/** "How it works" describes a plan's path, which an explanation offer doesn't have. */
+/** Attached material can lead straight to questions instead of a plan. */
 export function showsRail({
   atGoalLimit,
+  hasMaterial,
   state,
 }: {
   atGoalLimit: boolean;
+  hasMaterial: boolean;
   state: StartState;
 }): boolean {
+  if (atGoalLimit || (hasMaterial && state.kind !== "draft")) {
+    return false;
+  }
+
   const offersExplanation =
     state.kind === "draft" &&
     state.draft.status === "understood" &&
     state.draft.understanding?.status === "explain";
 
-  return !atGoalLimit && !offersExplanation;
+  return !offersExplanation && state.kind !== "questions" && state.kind !== "choose";
 }

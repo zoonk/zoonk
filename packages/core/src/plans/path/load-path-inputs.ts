@@ -1,4 +1,5 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
@@ -18,16 +19,54 @@ import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 
-export async function loadOpenSetKeys(
+/** A set prepared between lessons can follow a change of subjects or focus until the learner acts on a stop. */
+export async function loadPathSet(
   client: Pick<TransactionClient, "goalSet">,
-  goalId: string,
-): Promise<string[]> {
+  context: PlanContext,
+  state: PlanState,
+) {
   const set = await client.goalSet.findFirst({
-    select: { stops: { orderBy: { position: "asc" }, select: { key: true } } },
-    where: { finishedAt: null, goalId },
+    select: {
+      id: true,
+      stops: {
+        orderBy: { position: "asc" },
+        select: { blockId: true, key: true, kind: true, status: true },
+      },
+    },
+    where: { finishedAt: null, goalId: context.goal.id },
   });
 
-  return set?.stops.map((stop) => stop.key) ?? [];
+  const before = context.state.settings;
+  const after = state.settings;
+
+  const focusChanged =
+    context.goal.kind === "exam" &&
+    (!isDeepStrictEqual(before.focusAreas, after.focusAreas) ||
+      !isDeepStrictEqual(before.focusParts, after.focusParts) ||
+      !isDeepStrictEqual(before.reducedAreas, after.reducedAreas));
+
+  if (
+    set &&
+    (focusChanged || !isDeepStrictEqual(before.skippedAreas, after.skippedAreas)) &&
+    set.stops.some((stop) => stop.kind === "lesson") &&
+    set.stops.every((stop) => stop.status === "todo" && stop.blockId === null)
+  ) {
+    return { keys: [], replaceId: set.id };
+  }
+
+  return { keys: set?.stops.map((stop) => stop.key) ?? [], replaceId: null };
+}
+
+async function loadSetLessonKeys(
+  client: Pick<TransactionClient, "goalSet">,
+  goalId: string,
+): Promise<Set<string>> {
+  const sets = await client.goalSet.findMany({
+    select: { stops: { select: { key: true }, where: { kind: "lesson" } } },
+    where: { goalId },
+  });
+
+  return new Set(sets.flatMap((set) => set.stops.map((stop) => stop.key)));
 }
 
 async function loadHeldLessons({
@@ -109,9 +148,10 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved: source }, openSetKeys, quickLessons] = await Promise.all([
+  const [{ resolved: source }, pathSet, setLessonKeys, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
-    loadOpenSetKeys(client, goal.id),
+    loadPathSet(client, context, state),
+    loadSetLessonKeys(client, goal.id),
     loadQuickBaseLessons(state.settings, { standIns: quickLessonStandIns }),
   ]);
 
@@ -204,11 +244,12 @@ export async function loadPathInputs({
     graph: weighted,
     heldLessonIds,
     items,
-    openSetKeys: new Set(openSetKeys),
+    openSetKeys: new Set(pathSet.keys),
     quickLessons,
+    setLessonKeys,
     settings,
     unitCallMinutes,
   };
 
-  return { bases, examSubjects: loaded.examSubjects, fullGraph, input, reopenedItemIds };
+  return { bases, examSubjects: loaded.examSubjects, fullGraph, input, pathSet, reopenedItemIds };
 }

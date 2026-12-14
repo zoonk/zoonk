@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -28,18 +29,14 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
 
-/**
- * Main's `CoursePlanWindow`: how many lessons the course has and its first ones, an example before anyone's level is
- * known. An exam course has no block: its date and the first screen already say how it runs.
- */
 @Composable
 internal fun CoursePlanSection(
-    chapters: List<CourseChapter>,
+    detail: CourseDetail,
     beside: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val lessons = chapters.sumOf { it.lessonCount }.toInt()
-    val first = chapters.firstOrNull { it.lessons.isNotEmpty() }
+    val lessons = detail.course.lessonCount.toInt()
+    val first = detail.chapters.firstOrNull { it.lessons.isNotEmpty() }
     if (lessons == 0 || first == null) return
 
     val headline = @Composable { LessonsHeadline(lessons) }
@@ -94,7 +91,7 @@ private fun BigLine(text: AnnotatedString) {
 
 @Composable
 private fun ResultLine(text: String) {
-    Text(
+    ReadingText(
         text,
         modifier = Modifier.widthIn(max = RESULT_LINE_WIDTH),
         color = MaterialTheme.colorScheme.onSurfaceVariant,

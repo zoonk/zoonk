@@ -37,6 +37,7 @@
   "goalcontent_not_in_notice": "fcbbddb852fefe7547a2a5f9ac6b75df1716ee82d46211c5784cc1b1f6028b2f",
   "goalcontent_not_in_plan": "212c1dbe12d349a73faad29b44f92fa4a1ffb34d33ee62957588e3a49d603be4",
   "goalcontent_optional_study": "6d056c26fd10d6beff878d550d1b18034283d1001e797ea37e30d94d10e02eab",
+  "goalcontent_pass_required": "0227ad52f60fb2cb0168210629f1cdf9a40f2449e8518d8b0a3fc8cfc1718c9a",
   "goalcontent_practice": "fc76ebd1b5407098b2fcb71a6b924534b246232ffe2d83b2b56b4b62357292cb",
   "goalcontent_practice_action": "487e8e85fb6a8fec73c292eecb2cb0e1e16849bcc53bd813967b8c4414f5dec3",
   "goalcontent_practice_chapter": "9f989b4abdf7d005caeb5777db69798af289c554ec60d9372dc94f7fb5d0b572",
@@ -48,8 +49,8 @@
   "goalcontent_questions_source_latest": "26ffe85199e1c8657a57bdeba5d32f88645b6f5e6332d8b873766f9614c73585",
   "goalcontent_right_of_answered": "2f3c79a84c97b4383f6332ce752bc5188eda14b62b94c859c04e5d2d7c137ca5",
   "goalcontent_save_failed": "a1f113d6723141765b789ec02587e078cd8e6b5dbc420548cc4e2d16b595f424",
+  "goalcontent_score_share": "77f90f07d38686027620ca3770964dacab11a1c61f09c9abc41a1c2dce6833c3",
   "goalcontent_see_all": "0ee0c6c3509371d50848b9241266e155eb5be9f0b15f5fcd33bad69740e8fe4b",
-  "goalcontent_share_of_exam": "540284c04f70887156a1fa1a2baa88427ee6c8221868c751b370406f47cab9ac",
   "goalcontent_shared_exams_counted": "9a1ca180e85ce5d24e34b6bd3b2078eeb29aa6dc754b4288b8f9df7fcd9eaf0e",
   "goalcontent_shared_exams_named": "3bdb1364f6ea779ddc56456b6412ca6e72698ba2408af30f58c2e18af7cff91e",
   "goalcontent_shared_exams_practice": "06ae0e7dc5e9cd14c6c38278bf0fdeb2dd75fc65f988a84d62eb7a492e95e0af",
@@ -159,8 +160,8 @@
         <item quantity="other">Anche in %d altri esami</item>
     </plurals>
     <string name="goalcontent_from_material">Dal tuo materiale</string>
-    <!-- How much of the exam a subject is: "20% of the exam". -->
-    <string name="goalcontent_share_of_exam">%1$s dell’esame</string>
+    <string name="goalcontent_score_share">%1$s del punteggio finale</string>
+    <string name="goalcontent_pass_required">Sufficienza richiesta</string>
     <plurals name="goalcontent_topics_known_skipped">
         <item quantity="one">%d argomento che conoscevi già</item>
         <item quantity="many">%d argomenti che conoscevi già</item>

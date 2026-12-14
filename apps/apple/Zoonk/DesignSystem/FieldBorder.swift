@@ -69,7 +69,7 @@ private struct FieldBorder: ViewModifier {
           if contrast != .increased {
             shape.ringOutside(Color.destructive.opacity(colorScheme == .dark ? 0.4 : 0.2))
           }
-        } else if isFocused && !softFocus {
+        } else if isFocused && !softFocus && isRight == nil {
           shape.focusRing()
         }
       }

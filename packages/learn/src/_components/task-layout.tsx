@@ -16,7 +16,10 @@ export const TASK_COLUMN_CLASS =
 export const TASK_GUTTER_CLASS = "[--page-gutter:16px] lg:[--page-gutter:var(--spacing-frame)]";
 
 /** The bar's row on the task's column: the gutter at its sides and over and under its buttons. */
-const TASK_BAR_ROW_CLASS = cn("max-w-column mx-auto w-full lg:max-w-none", TASK_GUTTER_CLASS);
+const TASK_BAR_ROW_CLASS = cn(
+  "max-w-column mx-auto w-full lg:max-w-none lg:@max-[18rem]/bottom-bar:p-[16px] lg:@max-[18rem]/bottom-bar:pb-[max(16px,var(--page-safe-bottom))]",
+  TASK_GUTTER_CLASS,
+);
 
 export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -29,7 +32,7 @@ export function TaskBody({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export const TASK_HEADER_BAR_CLASS =
-  "flex w-full items-center gap-2 px-[16px] py-2 lg:px-frame xl:py-3";
+  "task-header-row flex w-full items-center gap-2 px-[16px] py-2 lg:px-frame xl:py-3";
 
 /** The title leaves each side the close button's room, so the two sides stay equal around it. */
 export const TASK_HEADER_MIDDLE_CLASS =
@@ -43,7 +46,7 @@ export const TASK_HEADER_MIDDLE_CLASS =
 export const TASK_HEADER_SIDE_CLASS = {
   end: "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-end self-start *:-my-1 lg:group-data-aside/task:without-aside:[&_.edge:has(~[data-slot=sidebar-toggle-room])]:me-0",
   start:
-    "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-start self-start *:-my-1 [&_[data-slot=task-close]]:-translate-x-0.5 rtl:[&_[data-slot=task-close]]:translate-x-0.5",
+    "flex min-h-9 min-w-fit flex-1 basis-0 items-center justify-start self-start *:-my-1 [&_[data-slot=task-close]]:-translate-x-[min(0.125rem,2px)] rtl:[&_[data-slot=task-close]]:translate-x-[min(0.125rem,2px)]",
 } as const;
 
 /**
@@ -58,7 +61,7 @@ export const TASK_ASIDE_TOGGLE_ROOM_CLASS =
   "hidden lg:group-data-aside/task:without-aside:inline-flex";
 
 export const TASK_ASIDE_TOGGLE_CLASS =
-  "fixed top-0 right-0 z-40 hidden h-(--task-bar) items-center pr-frame lg:group-data-aside/task:flex";
+  "fixed top-(--task-top) right-0 z-40 hidden h-(--task-bar) items-center pr-frame lg:group-data-aside/task:flex";
 
 /** The kit's bottom bar on a task's column, its band included. */
 export function TaskActionBar(props: Omit<React.ComponentProps<typeof BottomBar>, "className">) {
@@ -80,7 +83,7 @@ export const TASK_BACK_ACTION_CLASS = "size-11 shrink-0 lg:mr-auto";
 export type TaskAsideWidth = "default" | "half";
 
 const ASIDE_WIDTH_CLASS: Record<TaskAsideWidth, string> = {
-  default: "lg:[--task-aside:18.75rem] xl:[--task-aside:20rem]",
+  default: "lg:[--task-aside:min(18.75rem,40vw)] xl:[--task-aside:min(20rem,40vw)]",
   half: "lg:[--task-aside:min(40rem,50%)]",
 };
 
@@ -94,6 +97,7 @@ export function getTaskAsideRootProps({ width = "default" }: { width?: TaskAside
   return {
     className: cn(
       "group/task with-aside:pr-(--task-aside)",
+      "[--task-aside-inset:calc(var(--task-aside-bottom)+var(--task-bottom))] [--task-bottom:0px] [--task-top:0px]",
       "lg:[--task-aside-bottom:max(calc(2*var(--spacing-frame)+2.75rem+1px),var(--task-dock,0px))] lg:[--task-bar:3.25rem] xl:[--task-bar:3.75rem]",
       ASIDE_WIDTH_CLASS[width],
     ),
@@ -102,7 +106,7 @@ export function getTaskAsideRootProps({ width = "default" }: { width?: TaskAside
 }
 
 const TASK_ASIDE_RAIL_CLASS =
-  "border-border lg:fixed lg:inset-y-0 lg:right-0 lg:w-(--task-aside) lg:border-l";
+  "border-border lg:fixed lg:top-(--task-top) lg:right-0 lg:bottom-(--task-bottom) lg:w-(--task-aside) lg:border-l";
 
 export const TASK_ASIDE_PLACE_CLASS = "lg:fixed lg:right-0 lg:w-[calc(var(--task-aside)-1px)]";
 
@@ -132,7 +136,7 @@ function TaskAsideHeader({
         </h2>
       )}
       {meta && (
-        <p className="text-muted-foreground ml-auto shrink-0 font-mono text-xs tabular-nums empty:hidden">
+        <p className="text-muted-foreground ml-auto flex shrink-0 items-center font-mono text-xs tabular-nums empty:hidden">
           {meta}
         </p>
       )}
@@ -161,7 +165,7 @@ export function TaskAside({
     <aside
       aria-label={label}
       className={cn(
-        "bg-background with-aside:flex with-aside:flex-col with-aside:pb-(--task-aside-bottom) hidden",
+        "task-aside bg-background with-aside:flex with-aside:flex-col with-aside:pb-(--task-aside-bottom) @container/task-aside hidden",
         TASK_ASIDE_RAIL_CLASS,
       )}
       data-slot="task-aside"
@@ -207,7 +211,7 @@ export function TaskAsideContent({ className, ...props }: React.ComponentProps<"
   return (
     <div
       className={cn(
-        "with-aside:group-data-aside/task:scroll-fade-b with-aside:top-(--task-bar) with-aside:right-0 with-aside:bottom-(--task-aside-bottom) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
+        "with-aside:group-data-aside/task:scroll-fade-b with-aside:top-[calc(var(--task-bar)+var(--task-top))] with-aside:right-0 with-aside:bottom-(--task-aside-inset) with-aside:w-[calc(var(--task-aside)-1px)] with-aside:group-has-data-aside-cover/task:invisible with-aside:group-data-aside/task:fixed with-aside:group-data-aside/task:z-30 with-aside:group-data-aside/task:overflow-y-auto with-aside:group-data-aside/task:px-frame with-aside:group-data-aside/task:pt-[calc(--spacing(4)+1px)] with-aside:group-data-aside/task:pb-6",
         className,
       )}
       data-slot="task-aside-content"

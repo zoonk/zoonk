@@ -3,7 +3,8 @@
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { PencilIcon } from "lucide-react";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
+import { PencilIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../../_components/save-error";
@@ -27,6 +28,32 @@ export const ROW_EDIT_FORM_ID = "understood-row-edit";
 
 function isWithin({ bounds, date }: { bounds: { max: string; min: string }; date: string }) {
   return date >= bounds.min && date <= bounds.max;
+}
+
+function useRowSave(
+  onSave: (value: string) => Promise<boolean>,
+  startSaving: React.TransitionStartFunction,
+  onSaved?: () => void,
+) {
+  const [failed, setFailed] = useState(false);
+
+  const save = (value: string) =>
+    startSaving(async () => {
+      setFailed(false);
+      const { data: saved } = await safeAsync(() => untilNavigation(onSave(value)));
+
+      if (saved === LEFT) {
+        return;
+      }
+
+      setFailed(!saved);
+
+      if (saved) {
+        onSaved?.();
+      }
+    });
+
+  return { failed, save };
 }
 
 function RowEditor({
@@ -55,7 +82,7 @@ function RowEditor({
   type: EditorType;
 }) {
   const [value, setValue] = useState(defaultValue);
-  const [failed, setFailed] = useState(false);
+  const { failed, save } = useRowSave(onSave, startSaving, onCancel);
 
   return (
     <form
@@ -73,11 +100,7 @@ function RowEditor({
           return;
         }
 
-        startSaving(async () => {
-          setFailed(false);
-          const { data: saved } = await safeAsync(() => onSave(value.trim()));
-          setFailed(!saved);
-        });
+        save(value.trim());
       }}
     >
       <RowEditorField
@@ -105,8 +128,8 @@ function SuggestedDate({
   onSave: (value: string) => Promise<boolean>;
   timeZone: string;
 }) {
-  const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
+  const { failed, save } = useRowSave(onSave, startSaving);
   const bounds = useDateBounds(timeZone);
 
   if (!isWithin({ bounds, date })) {
@@ -115,16 +138,7 @@ function SuggestedDate({
 
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-      <UseDateButton
-        busy={isSaving}
-        onUse={() =>
-          startSaving(async () => {
-            setFailed(false);
-            const { data: saved } = await safeAsync(() => onSave(date));
-            setFailed(!saved);
-          })
-        }
-      />
+      <UseDateButton busy={isSaving} onUse={() => save(date)} />
       {failed && <ChangeSaveError />}
     </div>
   );
@@ -140,8 +154,8 @@ function ChoiceDates({
   timeZone: string;
 }) {
   const formatDate = useFormatIsoDate();
-  const [failed, setFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
+  const { failed, save } = useRowSave(onSave, startSaving);
   const bounds = useDateBounds(timeZone);
   const offered = dates.filter((date) => isWithin({ bounds, date }));
 
@@ -155,13 +169,7 @@ function ChoiceDates({
         <Button
           disabled={isSaving}
           focusableWhenDisabled
-          onClick={() =>
-            startSaving(async () => {
-              setFailed(false);
-              const { data: saved } = await safeAsync(() => onSave(date));
-              setFailed(!saved);
-            })
-          }
+          onClick={() => save(date)}
           key={date}
           size="sm"
           variant="outline"
@@ -188,7 +196,15 @@ function RowFact({ row }: { row: Row }) {
       </span>
 
       {(row.note || row.source) && (
-        <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+        <span
+          className={cn(
+            "flex text-xs",
+            row.warning
+              ? "text-warning-text items-start gap-1.5"
+              : "text-muted-foreground flex-wrap items-center gap-x-2 gap-y-0.5",
+          )}
+        >
+          {row.warning && <TriangleAlertIcon aria-hidden="true" className="size-4 shrink-0" />}
           {row.note}
           {row.note && row.source && <span aria-hidden="true">{" · "}</span>}
           {row.source && <SourceLink source={row.source} />}
@@ -198,7 +214,7 @@ function RowFact({ row }: { row: Row }) {
   );
 }
 
-export function UnderstoodFactItem({ row }: { row: Row }) {
+export function UnderstoodFactItem({ children, row }: { children?: React.ReactNode; row: Row }) {
   return (
     <li className={FACT_ROW_CLASS}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:contents">
@@ -207,6 +223,7 @@ export function UnderstoodFactItem({ row }: { row: Row }) {
           <RowFact row={row} />
         </div>
       </div>
+      {children}
     </li>
   );
 }
@@ -269,15 +286,7 @@ export function UnderstoodRowItem({
               maxLength={readEditLimit(row.editable)}
               script={row.script}
               onCancel={() => onEdit(false)}
-              onSave={async (value) => {
-                const saved = await onSave(value);
-
-                if (saved) {
-                  onEdit(false);
-                }
-
-                return saved;
-              }}
+              onSave={onSave}
               startSaving={startSaving}
               timeZone={timeZone}
               type={row.editable.kind}

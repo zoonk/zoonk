@@ -305,6 +305,8 @@ struct MatchPairsItemView: View {
   @Binding var draft: PracticeAnswer?
   let onSubmit: (PracticeAnswer) -> Void
   @State private var picking = MatchPicking()
+  @State private var correction: Int?
+  @Environment(\.legibilityWeight) private var legibilityWeight
 
   private var left: [String] { question.left }
   private var right: [String] { question.right }
@@ -312,6 +314,33 @@ struct MatchPairsItemView: View {
   var body: some View {
     let pairs = self.pairs
 
+    VStack(alignment: .leading, spacing: 12) {
+      board(pairs)
+
+      if let key = question.key {
+        ZStack(alignment: .topLeading) {
+          ForEach(key.indices, id: \.self) { index in
+            if let line = correctionLine(index, key: key) {
+              let shown = correction == index && picking.selected != nil && !isSolved(pairs)
+              Text(line, legibility: legibilityWeight)
+                .typeStyle(.body)
+                .opacity(shown ? 1 : 0)
+                .accessibilityHidden(!shown)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private func correctionLine(_ index: Int, key: [Int]) -> RichInline? {
+    guard left.indices.contains(index), key.indices.contains(index),
+      right.indices.contains(key[index])
+    else { return nil }
+    return PracticeAnswerText.pair(left[index], right[key[index]])
+  }
+
+  private func board(_ pairs: [Int?]) -> some View {
     MatchBoard(leftCount: left.count, rightCount: right.count, solvedRows: solvedRows(pairs)) {
       card in
       MatchEntry(
@@ -322,7 +351,6 @@ struct MatchPairsItemView: View {
       ) {
         LessonRichText(text(of: card))
       }
-      .practiceFocus(card == .left(0) ? .answer : nil)
     }
     .matchBoardFeedback(
       $picking, locked: question.checksEachPair ? pairs.count { $0 != nil } : 0,
@@ -424,7 +452,9 @@ struct MatchPairsItemView: View {
   }
 
   private func tapChecking(_ card: MatchCardRef, pairs: [Int?]) {
-    guard let key = question.key, !state(of: card, pairs: pairs).isKept,
+    guard let key = question.key, !state(of: card, pairs: pairs).isKept else { return }
+    correction = nil
+    guard
       let (attempt, isRight) = picking.tap(
         card, goesTogether: { key.indices.contains($0.left) && key[$0.left] == $0.right })
     else {
@@ -437,7 +467,15 @@ struct MatchPairsItemView: View {
       let misses = self.misses
       draft = .pairing(
         pairs, misses: misses.count < MatchTry.maxMisses ? misses + [attempt] : misses)
-      announcePolitely(MatchAnnouncement.missed(leftText, rightText))
+      let index =
+        picking.selected?.side == .right ? key.firstIndex(of: attempt.right) : attempt.left
+      correction = index
+      announcePolitely(
+        [
+          MatchAnnouncement.missed(leftText, rightText),
+          index.flatMap { correctionLine($0, key: key)?.said },
+        ]
+        .compactMap(\.self).joinedSentences())
       return
     }
 
@@ -531,8 +569,16 @@ struct OrderItemView: View {
   }
 }
 
-private var answerPlaceholder: String {
-  String(localized: "Your answer", table: "Practice")
+struct PracticeFieldFocus: ViewModifier {
+  @Environment(\.practiceFocus) private var focus
+
+  func body(content: Content) -> some View {
+    if let focus {
+      content.accessibilityFocused(focus.voiceOver, equals: .answer)
+    } else {
+      content
+    }
+  }
 }
 
 struct NumericItemView: View {
@@ -543,46 +589,14 @@ struct NumericItemView: View {
   @Binding var draft: PracticeAnswer?
   let onSubmit: (PracticeAnswer) -> Void
   @State private var isInvalid = false
-  @FocusState private var isFocused: Bool
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) {
-        if let unit, unit.position == .prefix {
-          Text(unit.symbol).foregroundStyle(.mutedForeground)
-        }
-
-        TextField(
-          text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
-          prompt: Text(answerPlaceholder).fieldPrompt()
-        ) {
-          Text(answerPlaceholder)
-        }
-        .typeStyle(.lessonText.monospacedDigit())
-        .keyboardType(entry?.kind == .fraction ? .numbersAndPunctuation : .decimalPad)
-        .submitLabel(.done)
-        .focused($isFocused)
-        .disabled(isLocked)
-        .onSubmit(submit)
-
-        if let unit, unit.position == .suffix {
-          Text(unit.symbol).foregroundStyle(.mutedForeground)
-        }
-
-        FieldMark(isRight: mark.map { $0 == .right })
-      }
-      .modifier(AnswerFieldStyle(mark: mark, isFocused: isFocused))
-
-      if isInvalid {
-        FailureLine(message: invalidHint, reports: nil)
-          .typeStyle(.body)
-      } else if let rule {
-        Text(rule)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
-    }
-    .onAppear { isFocused = !isLocked }
+    NumericAnswerBox(
+      text: Binding(get: { typedText ?? NumericEntryParser.text(for: draft) }, set: type),
+      unit: unit?.symbol, unitLeads: unit?.position == .prefix, rule: rule,
+      invalidHint: isInvalid ? invalidHint : nil, isRight: mark.map { $0 == .right },
+      isLocked: isLocked,
+      focusesOnAppear: true, onSubmit: submit)
   }
 
   private var typedText: String? {
@@ -660,16 +674,16 @@ struct TypedItemView: View {
   var body: some View {
     HStack {
       FittedTextInput(text: Binding(get: { shown }, set: type), limit: 500) { text, selection in
-        TextField(
-          text: text, selection: selection, prompt: Text(answerPlaceholder).fieldPrompt()
-        ) {
-          Text(answerPlaceholder)
+        // As on main, the label is for VoiceOver: the question over the field says what goes in it.
+        TextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
+          Text("Your answer", tableName: "Practice")
         }
         .typeStyle(.lessonText)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .submitLabel(.done)
         .focused($isFocused)
+        .modifier(PracticeFieldFocus())
         .disabled(isLocked)
         .onSubmit {
           if let answer = draft?.complete { onSubmit(answer) }

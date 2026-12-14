@@ -1,13 +1,11 @@
 package com.zoonk.android.feature.practice
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,12 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +54,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.rememberAnswerSounds
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemItem
@@ -85,7 +81,6 @@ import com.zoonk.android.feature.questions.QuestionExplain
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.QuestionVerdict
-import com.zoonk.android.feature.questions.QuestionVerdictEnd
 import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
@@ -95,12 +90,14 @@ import com.zoonk.android.feature.questions.questionExplains
 import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.TaskBlockMenu
-import com.zoonk.android.feature.tutor.ScreenHelp
 import com.zoonk.android.feature.tutor.TutorAccess
 import com.zoonk.android.feature.tutor.TutorAskButton
+import com.zoonk.android.feature.tutor.TutorConversation
+import com.zoonk.android.feature.tutor.TutorQuote
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.lessonTutorSuggestions
 import com.zoonk.android.feature.tutor.rememberTutorAccess
+import com.zoonk.android.feature.tutor.tutorIdentity
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -124,9 +121,12 @@ import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
 import com.zoonk.android.ui.components.pressesNumberKey
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.revealPage
+import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageSpan
@@ -188,10 +188,10 @@ internal fun RunFrame(
     verdict: RunVerdict? = null,
     spokenTitle: Boolean = false,
     duel: Boolean = false,
+    help: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
-    val focus = remember { FocusRequester() }
-    val barKeys = remember { TaskBarKeys() }
+    val barKeys = remember { TaskBarKeys(mainButtons = true) }
     val pickKeys = remember { PickKeys() }
     val set = question?.set?.takeIf { it.listening == null }
     val hasAside = set == null && aside != null
@@ -219,33 +219,15 @@ internal fun RunFrame(
         BoxWithConstraints(Modifier.onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
 
-            LaunchedEffect(Unit) { focus.requestFocus() }
-
             TaskScaffold(
                 onClose = onClose,
                 modifier =
-                    Modifier.focusRequester(focus).focusable().onKeyEvent { event ->
-                        when {
-                            event.type != KeyEventType.KeyDown -> {
-                                false
-                            }
-
-                            event.key == Key.Enter || event.key == Key.NumPadEnter -> {
-                                // A held Enter acts once, as main's shortcuts do, so it never stops the take it started.
-                                event.nativeKeyEvent.repeatCount > 0 || barKeys.press(TaskBarKey.Main) || mainAction?.invoke() != null
-                            }
-
-                            event.key == Key.P -> {
-                                event.nativeKeyEvent.repeatCount == 0 && barKeys.press(TaskBarKey.Sound)
-                            }
-
-                            event.key == Key.Escape -> {
-                                true.also { onClose() }
-                            }
-
-                            else -> {
-                                event.pressesNumberKey { pickKeys.press(it) || onNumberKey?.invoke(it) == true }
-                            }
+                    Modifier.screenKeys { event ->
+                        when (event.key) {
+                            Key.Enter, Key.NumPadEnter -> barKeys.press(TaskBarKey.Main) || mainAction?.invoke() != null
+                            Key.P -> barKeys.press(TaskBarKey.Sound)
+                            Key.Escape -> true.also { onClose() }
+                            else -> event.pressesNumberKey { pickKeys.press(it) || onNumberKey?.invoke(it) == true }
                         }
                     },
                 title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
@@ -289,12 +271,16 @@ internal fun RunFrame(
                             val turnPage =
                                 if (fold == null) Modifier else Modifier.padding(start = fold.end).semantics { isTraversalGroup = true }
                             val viewHeight = if (fold == null) maxHeight - PAGE_PADDING * 2 else null
-                            CompositionLocalProvider(LocalStepViewHeight provides viewHeight) {
-                                ScrollingPage(
-                                    Modifier.fillMaxSize().then(turnPage),
-                                    if (fold == null) scroll else turnScroll,
-                                    if (fold == null) Alignment.CenterHorizontally else Alignment.Start,
-                                ) { content(if (fold == null) StepPart.Whole else StepPart.Turn, inlineSet, shown) }
+                            if (fold != null && help != null) {
+                                Box(Modifier.fillMaxSize().then(turnPage)) { help() }
+                            } else {
+                                CompositionLocalProvider(LocalStepViewHeight provides viewHeight) {
+                                    ScrollingPage(
+                                        Modifier.fillMaxSize().then(turnPage),
+                                        if (fold == null) scroll else turnScroll,
+                                        if (fold == null) Alignment.CenterHorizontally else Alignment.Start,
+                                    ) { content(if (fold == null) StepPart.Whole else StepPart.Turn, inlineSet, shown) }
+                                }
                             }
 
                             if (fold != null) {
@@ -407,7 +393,6 @@ internal fun RunQuestion(
     question: Question,
     controls: RunControls,
     words: TrueFalseWords,
-    app: AppContainer,
     navigator: AppNavigator,
     part: StepPart,
     inlineSet: Boolean,
@@ -422,7 +407,7 @@ internal fun RunQuestion(
 
     if (drill != null && run.stage == DrillStage.Ideas) {
         val count = questions.count { it.mistakeId == question.mistakeId }
-        IdeasPage(drill, count, asks = runTutorScope(question, run, blockId = null) != null, part, app, navigator)
+        if (part.showsScreen) DrillIdeas(drill, count)
         return
     }
 
@@ -482,7 +467,6 @@ internal fun questionRunVerdict(
     index: Int,
     onContinue: () -> Unit,
     ask: (@Composable () -> Unit)?,
-    end: (@Composable RowScope.() -> Unit)? = null,
     notes: (@Composable () -> Unit)? = null,
 ): RunVerdict? {
     var explaining by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -528,7 +512,6 @@ internal fun questionRunVerdict(
             checked,
             onExplain = if (explains) ({ explaining = index }) else null,
             explainFocus = row,
-            end = end ?: { QuestionVerdictEnd(checked.feedback) },
         )
     }
 }
@@ -568,7 +551,7 @@ internal fun AnswerActions(
     if (!done && run.stage == DrillStage.Ideas) {
         TaskActions(ask = ask) { width ->
             question.drill?.let { DrillLessonLink(it, openLesson) }
-            DrillStartButton(onStart = controls::startDrill, modifier = width)
+            DrillStartButton(onStart = controls::startDrill, modifier = width.focusReadingAction())
         }
         return
     }
@@ -577,23 +560,18 @@ internal fun AnswerActions(
     key(run.index) {
         val main = remember { FocusRequester() }
         val moveFocus = rememberMoveFocus()
-        var notSureSent by rememberSaveable { mutableStateOf(false) }
-        // A learning match sends itself with its last pair, so its verdict, like "I don't know yet"'s, takes focus to Continue.
-        LaunchedEffect(done) { if (done && (notSureSent || question.key != null)) moveFocus(main) }
+        val workingOrDone = sender == AnswerSender.Check || done
+        LaunchedEffect(workingOrDone) { if (workingOrDone) moveFocus(main) }
 
-        if (phase ==
-            RunPhase.AnswerFailed
-        ) {
+        if (phase == RunPhase.AnswerFailed) {
             SaveErrorText(run.saveFailures, onRetry = controls::retry.takeIf { controls.canRetry }, onReport = onReportSaveFailure)
         }
         if (answeredElsewhere) AlreadyAnsweredText()
         TaskActions(ask = ask.takeIf { !answeredElsewhere }) { width ->
             notSureOffer(question, every = notSureOnEvery)?.takeUnless { done }?.let { offer ->
                 NotSureButton(
-                    onClick = {
-                        notSureSent = true
-                        controls.submit(question, Answer.DontKnow, AnswerSender.NotSure)
-                    },
+                    onClick = { controls.submit(question, Answer.DontKnow, AnswerSender.NotSure) },
+                    modifier = if (sender == AnswerSender.NotSure) Modifier.focusOnShow() else Modifier,
                     enabled = run.canAnswer,
                     busy = sender == AnswerSender.NotSure,
                     focusableWhenDisabled = sender != null,
@@ -669,18 +647,26 @@ internal val Drill.ideasTutorScope: TutorScope.Lesson?
 private val Drill.Lesson.tutorScope get() = TutorScope.Lesson(id)
 
 @Composable
-internal fun IdeasPage(
-    drill: Drill,
-    count: Int,
-    asks: Boolean,
-    part: StepPart,
+internal fun ideasHelp(
+    run: QuestionRun,
+    drill: Drill?,
     app: AppContainer,
     navigator: AppNavigator,
-) {
-    val lesson = drill.lesson
-    if (part.showsScreen) DrillIdeas(drill, count)
-    if (part == StepPart.Turn && asks && lesson != null && canAskBeside(app)) {
-        ScreenHelp(lesson.tutorScope, app, navigator, lessonTutorSuggestions(), quote = lesson.title)
+): (@Composable () -> Unit)? {
+    val lesson = drill?.lesson ?: return null
+    if (run.stage != DrillStage.Ideas || !canAskBeside(app)) return null
+    return {
+        val summary by app.learnerSummary.summary.collectShown()
+        key(lesson.id) {
+            TutorConversation(
+                lesson.tutorScope,
+                app,
+                navigator,
+                tutorIdentity(summary.value),
+                lessonTutorSuggestions(),
+                quote = TutorQuote(lesson.title),
+            )
+        }
     }
 }
 

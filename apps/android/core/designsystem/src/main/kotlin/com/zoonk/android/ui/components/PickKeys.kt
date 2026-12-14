@@ -4,15 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -20,7 +16,6 @@ import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 
 private val PICK_KEYS =
@@ -56,7 +51,7 @@ fun KeyEvent.pressesNumberKey(press: (Int) -> Boolean): Boolean {
 }
 
 /**
- * Where a task's frame, which holds keyboard focus, sends its number keys (main's `useNumberKeys`): to what's on screen
+ * Where a task's frame sends its number keys (main's `useNumberKeys`): to what's on screen
  * while its keys pick it ([PickKeyOptions], a match board), and nowhere once it's gone.
  */
 class PickKeys {
@@ -104,8 +99,7 @@ fun PickKeyOptions(
 
 /**
  * Main's `useNumberKeys` on a screen with no frame that sends them, such as a quiz during a wait or a test's question:
- * the number keys pressed anywhere in [content] go to what takes them there ([PickKeyOptions], a match board). It takes
- * keyboard focus as it shows, as a task's frame does, without scrolling to it.
+ * the number keys pressed anywhere in [content] go to what takes them there ([PickKeyOptions], a match board).
  */
 @Composable
 fun NumberKeys(
@@ -113,9 +107,7 @@ fun NumberKeys(
     content: @Composable () -> Unit,
 ) {
     val keys = remember { PickKeys() }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(focus) { focus.requestFocus() }
-    Box(modifier.focusRequester(focus).focusTarget().onKeyEvent { it.pressesNumberKey(keys::press) }) {
+    Box(modifier.screenKeys { it.pressesNumberKey(keys::press) }) {
         CompositionLocalProvider(LocalPickKeys provides keys, content = content)
     }
 }

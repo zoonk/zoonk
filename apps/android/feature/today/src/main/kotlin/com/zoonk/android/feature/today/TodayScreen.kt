@@ -93,6 +93,7 @@ import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarError
@@ -167,7 +168,7 @@ fun TodayScreen(
                 TodayPlaceholder(padding)
             }
 
-            LearnerAccess.SignedIn, LearnerAccess.NoGoal, LearnerAccess.Learner -> {
+            LearnerAccess.SignedIn, is LearnerAccess.Learner -> {
                 TodayRead(app, navigator, viewModel, reveal, padding)
             }
         }
@@ -412,7 +413,7 @@ private fun ExplanationContinue(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             highlighted = true,
             leading = { androidx.compose.material3.Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null) },
-            supporting = { Text(stringResource(R.string.today_continue_draft)) },
+            supporting = listRowDescription(stringResource(R.string.today_continue_draft)),
             onClick = { navigate(AppRoute.Explain(explanation.id.toString())) },
         )
     }

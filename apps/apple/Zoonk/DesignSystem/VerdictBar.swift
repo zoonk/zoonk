@@ -284,13 +284,17 @@ struct VerdictBarMark: View {
 struct VerdictBarCount: View {
   let right: Int
   let total: Int
+  @Environment(\.colorScheme) private var colorScheme
+
+  static func label(_ count: VerdictCount) -> LocalizedStringResource {
+    LocalizedStringResource("\(count.right) of \(count.total)", table: "DesignSystem")
+  }
 
   var body: some View {
-    Text(
-      "\(right) of \(total)", tableName: "DesignSystem"
-    )
-    .typeStyle(.data)
-    .fixedSize()
+    Text(Self.label((right, total)))
+      .typeStyle(.data)
+      .foregroundStyle(colorScheme == .dark ? Color(.foreground) : .mutedForeground)
+      .fixedSize()
   }
 }
 
@@ -443,18 +447,7 @@ struct VerdictExplainRow: View {
   }
 }
 
-enum VerdictDiff {
-  struct Part: Equatable, Sendable {
-    enum Kind: Equatable, Sendable {
-      case same
-      case wrong
-      case right
-    }
-
-    let kind: Kind
-    let text: String
-  }
-
+extension VerdictDiff {
   static func text(_ parts: [Part]) -> AttributedString {
     spaced(parts).reduce(into: AttributedString()) { line, part in
       var piece = AttributedString(part.text)
@@ -471,20 +464,6 @@ enum VerdictDiff {
       }
 
       line += piece
-    }
-  }
-
-  static func spoken(_ parts: [Part]) -> String {
-    spaced(parts.filter { $0.kind != .wrong }).map(\.text).joined()
-  }
-
-  private static func spaced(_ parts: [Part]) -> [Part] {
-    parts.indices.flatMap { index -> [Part] in
-      let part = parts[index]
-      let next = index + 1 < parts.count ? parts[index + 1] : nil
-
-      guard let next, part.kind != .same, next.kind != .same else { return [part] }
-      return [part, Part(kind: .same, text: " ")]
     }
   }
 }

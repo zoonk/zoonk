@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { tap } from "../_test-utils/touch-screen";
@@ -15,6 +15,35 @@ describe("the buddy beside a lesson on a touch screen", () => {
   beforeEach(() => page.viewport(TABLET_LANDSCAPE.width, TABLET_LANDSCAPE.height));
 
   afterEach(() => page.viewport(PHONE.width, PHONE.height));
+
+  it("keeps the lesson and the message field in the visible viewport above a tablet keyboard", async () => {
+    const lesson = buildLesson([teachingStep("explanation")]);
+    stubTutorApi({ lesson });
+    renderLessonPlayer({ lesson, tutor: buildTutor() });
+
+    const field = page.getByRole("textbox", { name: /^Ask Pip about /u });
+    await field.click();
+
+    const viewport = window.visualViewport;
+
+    if (!viewport) {
+      throw new Error("Missing visual viewport");
+    }
+
+    const height = vi.spyOn(viewport, "height", "get").mockReturnValue(420);
+    onTestFinished(() => height.mockRestore());
+    viewport.dispatchEvent(new Event("resize"));
+
+    const content = page.getByRole("main", { name: "Lesson content" });
+
+    expect(content.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(viewport.height);
+    expect(field.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(viewport.height);
+
+    height.mockRestore();
+    viewport.dispatchEvent(new Event("resize"));
+
+    expect(field.element().getBoundingClientRect().bottom).toBeGreaterThan(420);
+  });
 
   it("answers a tapped suggestion without raising the keyboard", async () => {
     const lesson = buildLesson([teachingStep("explanation")]);

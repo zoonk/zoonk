@@ -49,6 +49,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.colors
@@ -56,6 +57,7 @@ import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -148,7 +150,11 @@ private fun chapterBlocks(
                             style = MaterialTheme.typography.displaySmall,
                         )
                         Spacer(Modifier.size(12.dp))
-                        Text(chapter.description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
+                        ReadingText(
+                            chapter.description,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.zoonkType.lead,
+                        )
                         Spacer(Modifier.size(16.dp))
                         PlanLine(startsHere = startChapterId != null)
                         Spacer(Modifier.size(24.dp))
@@ -218,7 +224,7 @@ private fun chapterBlocks(
                         ),
                     )
                     Spacer(Modifier.size(8.dp))
-                    Text(
+                    ReadingText(
                         stringResource(
                             if (startChapterId !=
                                 null
@@ -479,7 +485,7 @@ internal fun chapterFacts(
             formatNumber(place.total.toDouble(), locale),
         ).takeIf { withPosition },
         pluralStringResource(R.plurals.catalog_plan_lessons, lessons.size, lessons.size),
-        formatTotalDuration(lessons.sumOf { it.estimatedMinutes }.toDouble(), locale),
+        formatTotalDuration(lessons.sumOf { it.estimatedMinutes }, locale),
     ).factsLine()
 }
 
