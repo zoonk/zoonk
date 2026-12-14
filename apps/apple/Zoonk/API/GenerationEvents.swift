@@ -119,11 +119,13 @@ extension APIClientFactory {
   /// events it wrote just before. A dropped connection resumes the same way. A run that stops
   /// without saying so may leave its stream open (vercel/workflow#964), so its status is read
   /// every `stopCheck` too. A dropped connection waits `backoff` for each drop in a row before it
-  /// resumes, and a stream that closed while its run works waits 1.5 times it.
+  /// resumes, and a stream that closed while its run works waits 1.5 times it. A completed step in
+  /// `doneSteps` ends it like the ready event.
   func generationEvents(
     id: String,
     token: String?,
     namespace: String? = nil,
+    doneSteps: Set<String> = [],
     stopCheck: Duration = .seconds(120),
     backoff: Duration = .seconds(1)
   ) -> AsyncThrowingStream<GenerationEvent, Error> {
@@ -131,8 +133,8 @@ extension APIClientFactory {
       let task = Task {
         do {
           try await follow(
-            id, token: token, namespace: namespace, stopCheck: stopCheck, backoff: backoff,
-            continuation)
+            id, token: token, namespace: namespace, doneSteps: doneSteps, stopCheck: stopCheck,
+            backoff: backoff, continuation)
           continuation.finish()
         } catch {
           continuation.finish(throwing: error)
@@ -147,10 +149,7 @@ extension APIClientFactory {
   /// its stream ends on a run whose status says completed, as it does once its events expire days
   /// after it ended. Throws when the run failed.
   func waitUntilWritten(id: String, token: String?, doneSteps: Set<String> = []) async throws {
-    for try await event in generationEvents(id: id, token: token)
-    where event.status == "completed" && doneSteps.contains(event.step) {
-      return
-    }
+    for try await _ in generationEvents(id: id, token: token, doneSteps: doneSteps) {}
   }
 
   /// Sends the request again once the run writing what it needs ends. A run that fails, or a
@@ -180,6 +179,7 @@ extension APIClientFactory {
     _ id: String,
     token: String?,
     namespace: String?,
+    doneSteps: Set<String>,
     stopCheck: Duration,
     backoff: Duration,
     _ continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation
@@ -199,7 +199,8 @@ extension APIClientFactory {
 
       do {
         end = try await read(
-          run, token: token, namespace: namespace, received: &received, goal: &goal, continuation)
+          run, token: token, namespace: namespace, doneSteps: doneSteps, received: &received,
+          goal: &goal, continuation)
       } catch {
         let error = apiError(from: error)
 
@@ -247,6 +248,7 @@ extension APIClientFactory {
     _ run: String,
     token: String?,
     namespace: String?,
+    doneSteps: Set<String>,
     received: inout Int,
     goal: inout GoalProgress,
     _ continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation
@@ -270,6 +272,9 @@ extension APIClientFactory {
       continuation.yield(event)
 
       if goal.ready && !goal.writingLesson {
+        return .ready
+      }
+      if event.status == "completed", doneSteps.contains(event.step) {
         return .ready
       }
       if Self.readySteps.contains(event.step), event.status == "completed",
