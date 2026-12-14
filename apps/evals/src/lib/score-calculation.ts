@@ -8,14 +8,21 @@ const TEXT_JUDGES = new Set([SCORING_JUDGE_MODEL_ID, "openai/gpt-6.2-astra", "op
 
 type Scored = Pick<
   EvalResult,
-  "categoryScores" | "imageReview" | "judge" | "listeningReview" | "score" | "steps"
+  | "categoryScores"
+  | "classification"
+  | "imageReview"
+  | "judge"
+  | "listeningReview"
+  | "score"
+  | "steps"
 >;
 
 export function hasValidScore({
+  classification,
   imageReview,
   listeningReview,
-}: Pick<EvalResult, "imageReview" | "listeningReview">): boolean {
-  return !imageReview && !listeningReview;
+}: Pick<EvalResult, "classification" | "imageReview" | "listeningReview">): boolean {
+  return !classification?.labelOnly && !imageReview && !listeningReview;
 }
 
 export function fromOlderJudge({

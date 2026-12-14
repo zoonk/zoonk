@@ -387,7 +387,7 @@ struct LineCrossingCanvas: View {
 }
 
 private struct LineCrossingLabels: View {
-  struct Item: Identifiable {
+  struct Item: Identifiable, Sendable {
     let id: String
     let text: Text
     let segment: LineCrossingLabelLayout.Segment
@@ -459,12 +459,6 @@ private struct LineCrossingNamesLayout: Layout {
 }
 
 extension LineCrossingFields {
-  var axis: LineCrossingModel.Axis { LineCrossingModel.axis(of: shift.direction) }
-
-  var realOffset: Double {
-    LineCrossingModel.offset(shift.amount, toward: shift.direction)
-  }
-
   /// Why a learner's move is wrong: the wrong line, or the right line moved the wrong way.
   func wrongMoveFeedback(_ offsets: [String: Double]) -> String? {
     guard let moved = offsets.first(where: { $0.value != 0 }) else {

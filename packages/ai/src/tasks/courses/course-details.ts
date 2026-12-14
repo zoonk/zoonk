@@ -5,7 +5,7 @@ import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
@@ -137,7 +137,13 @@ export async function generateCourseDetails(params: CourseDetailsParams) {
   const { analytics, model = defaultModel, reasoning, useFallback = true } = params;
   const systemPrompt = buildSystemPrompt(params);
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("course-details"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

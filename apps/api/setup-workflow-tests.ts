@@ -1,8 +1,7 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
-import { setupWorkflowTests, teardownWorkflowTests } from "@workflow/vitest";
-import { afterAll, vi } from "vitest";
+import { teardownWorkflowTests as closeWorld, setupWorkflowTests } from "@workflow/vitest";
+import { afterAll, inject, vi } from "vitest";
 
 // Steps run outside a request: Next.js' request-bound helpers have nothing to act on here.
 vi.mock("next/cache", () => ({
@@ -18,15 +17,7 @@ vi.mock("next/server", async (importOriginal) => ({
   after: vi.fn(),
 }));
 
-const dataDir = await mkdtemp(join(tmpdir(), "zoonk-workflow-test-"));
-
-async function closeWorld() {
-  try {
-    await teardownWorkflowTests();
-  } finally {
-    await rm(dataDir, { force: true, recursive: true });
-  }
-}
+const dataDir = await mkdtemp(join(inject("workflowTestRoot"), "world-"));
 
 try {
   await setupWorkflowTests({ cwd: import.meta.dirname, dataDir });

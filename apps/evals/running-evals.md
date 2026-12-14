@@ -120,6 +120,8 @@ Generation runs at most four calls at a time so a model's own requests don't slo
 
 Scoring costs stay with the sampled run even when a judge answer fails validation or a later score replaces it. Identical judgments in one batch share a charge, counted on the first run that reads the answer. Older results can account only for the calls they recorded. The runner counts voice and transcription charges reported by production, including the listener that transcribes a generated clip. An older clip may record only the kept voice call. When audio costs are missing, spend includes only known charges and the generation cost per 1,000 runs is unavailable. Speech scores compare shared cases, while costs cover all sampled attempts.
 
+The task’s wait in `TASK_WAITS` selects the tier for generation, forecasts and new model comparisons. For a call whose wait varies, describe the path being compared in `priorities.waits`. The estimate per 1,000 runs prices saved usage at that tier where the model offers it. Spent and latency describe the recorded runs. A different tier needs fresh timings before a speed comparison.
+
 A saved output's cost is every text call its run made, including drafts it set aside; an output saved before runs were metered counts only its kept answer. A case run that fails keeps its calls beside the outputs: `--saved` counts them in "Spent", and "Cost / 1k runs" spreads them over the runs that succeeded.
 
 ## Auditing Model Choices

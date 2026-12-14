@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -23,6 +24,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.MistakePracticeAnswerInput
 import com.zoonk.api.models.MistakePracticeFeedback
 import kotlinx.coroutines.CoroutineScope
@@ -94,6 +96,33 @@ class MistakeLessonMatchTest {
     private fun tap(text: String) {
         rule.onNode(hasClickAction() and hasText(text)).performScrollTo().performClick()
         rule.waitForIdle()
+    }
+
+    @Test
+    fun skippingAPartialMatchRevealsTheRemainingPairOnce() {
+        val sample =
+            LessonStepCheckResult(
+                checked = false,
+                correctAnswer = null,
+                corrections = emptyList(),
+                expected = null,
+                feedback = null,
+                isCorrect = false,
+                keyPoints = null,
+                savedMistake = false,
+                score = null,
+                spelling = null,
+            )
+        val api = replay(matchColumns) { practiceFeedback(isCorrect = false).copy(lessonResult = sample) }
+
+        tap("hola")
+        tap("hello")
+        rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithText(appString(R.string.player_verdict_sample_answer)).assertExists()
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.questions_matched_with, "gato", "cat")).assertExists()
+        assertEquals(1, api.rawAnswers.size)
     }
 
     @Test

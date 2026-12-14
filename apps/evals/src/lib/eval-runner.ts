@@ -5,6 +5,7 @@ import { hashJson } from "./comparisons/identity";
 import { readOptionalText, writeBytes } from "./comparisons/storage";
 import { settleWithCheckpoints } from "./concurrency";
 import { JudgmentPendingError } from "./judge";
+import { getModelById, onlyClassifies } from "./models";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
 import { generateScore } from "./score";
 import { meterAttempt } from "./spend-meter";
@@ -97,7 +98,11 @@ async function scoreOutput({
         prompt: output.userPrompt,
       });
 
-  logInfo(scoreResult.listeningReview?.conclusion ?? `Score: ${scoreResult.score}`);
+  logInfo(
+    scoreResult.classification?.labelOnly
+      ? `Label only: ${scoreResult.classification.predicted ?? "missing"}`
+      : (scoreResult.listeningReview?.conclusion ?? `Score: ${scoreResult.score}`),
+  );
 
   const testCaseWithRun: TestCase = { ...testCase, id: output.testCaseId };
 
@@ -144,14 +149,52 @@ function savedResultsFor(outputs: OutputEntry[], results: ScoredResult[]) {
   });
 }
 
-function matchingResults(task: RegisteredTask, outputs: OutputEntry[], results: ScoredResult[]) {
-  return savedResultsFor(outputs, results).filter(({ result }) => {
+function scoreState({
+  task,
+  modelId,
+  outputs,
+  results,
+}: {
+  task: RegisteredTask;
+  modelId: string;
+  outputs: OutputEntry[];
+  results: ScoredResult[];
+}) {
+  const labelOnly = onlyClassifies({ model: getModelById(modelId), task });
+
+  const saved = savedResultsFor(outputs, results);
+  const oldInputs = new Set<string>();
+
+  if (labelOnly) {
+    const legacy = new Map(saved.map(({ result }) => [result.testCase.id, result.testCase]));
+
+    for (const output of outputs) {
+      const current = findTestCaseForOutput({ task, testCaseId: output.testCaseId });
+      const previous = legacy.get(output.testCaseId);
+      const inputHash = output.caseInputHash ?? (previous && hashJson(previous.userInput));
+
+      if (!current || (inputHash && hashJson(current.userInput) !== inputHash)) {
+        oldInputs.add(output.testCaseId);
+      }
+    }
+  }
+
+  const matches = saved.filter(({ result }) => {
+    if (
+      oldInputs.has(result.testCase.id) ||
+      Boolean(result.classification?.labelOnly) !== labelOnly
+    ) {
+      return false;
+    }
+
     const testCase = findTestCaseForOutput({ task, testCaseId: result.testCase.id });
 
     return (
       testCase && gradedAgainst(testCase) === (result.gradingHash ?? gradedAgainst(result.testCase))
     );
   });
+
+  return { matches, oldInputs };
 }
 
 /** Which saved images to generate again depends only on the image, so a changed case keeps it. */
@@ -173,6 +216,27 @@ export async function getImageRunsToReplace(task: RegisteredTask, modelOutputs: 
   );
 }
 
+function scoringTask({ task, modelId }: { task: RegisteredTask; modelId: string }): RegisteredTask {
+  const { score } = task;
+
+  if (!score || !onlyClassifies({ model: getModelById(modelId), task })) {
+    return task;
+  }
+
+  return {
+    ...task,
+    score: async (params) => {
+      const { classification } = await score(params);
+
+      if (!classification) {
+        throw new Error(`Missing classification for ${task.id}.`);
+      }
+
+      return { classification: { ...classification, labelOnly: true }, score: null };
+    },
+  };
+}
+
 const SCORING_CONCURRENCY = 8;
 
 /** The sampled runs that have an output and no score that still matches it and its case. */
@@ -185,12 +249,14 @@ export async function outputsToScore(
   const existingResults = await loadExistingScoredResults(task.id, modelId);
   const outputs = modelOutputs?.outputs ?? [];
 
-  const savedRuns = new Set(
-    matchingResults(task, outputs, existingResults).map(({ result }) => result.testCase.id),
-  );
+  const { matches, oldInputs } = scoreState({ modelId, outputs, results: existingResults, task });
+  const savedRuns = new Set(matches.map(({ result }) => result.testCase.id));
 
   return outputs.filter(
-    (output) => runIds.has(output.testCaseId) && !savedRuns.has(output.testCaseId),
+    (output) =>
+      runIds.has(output.testCaseId) &&
+      !oldInputs.has(output.testCaseId) &&
+      !savedRuns.has(output.testCaseId),
   );
 }
 
@@ -199,10 +265,11 @@ export async function outputsToScore(
  * what it paid for. Returns how many still wait for the judge.
  */
 export async function scoreOutputs(
-  task: RegisteredTask,
+  registeredTask: RegisteredTask,
   modelId: string,
   runIds: ReadonlySet<string>,
 ): Promise<{ waiting: number }> {
+  const task = scoringTask({ modelId, task: registeredTask });
   const toScore = await outputsToScore(task, modelId, runIds);
 
   if (toScore.length === 0) {
@@ -279,7 +346,7 @@ function combineOutputsAndResults(
   { failedRuns, outputs }: Pick<ModelOutputs, "failedRuns" | "outputs">,
   { results: scoredResults, scoringCalls }: Awaited<ReturnType<typeof loadScores>>,
 ): TaskEvalResults {
-  const results = matchingResults(task, outputs, scoredResults).map(
+  const results = scoreState({ modelId, outputs, results: scoredResults, task }).matches.map(
     ({ output, result: scored }) => ({
       audioSeconds: output.audioSeconds,
       cacheReadTokens: output.cacheReadTokens,

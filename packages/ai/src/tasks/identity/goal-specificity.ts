@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./goal-specificity.prompt.md";
 
@@ -22,13 +22,13 @@ const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"] as const;
 
-const schema = z.object({
+export const goalSpecificitySchema = z.object({
   generalGoal: z.string().nullable(),
   personalDetails: z.array(z.string()),
   privateCourse: z.boolean(),
 });
 
-export type GoalSpecificitySchema = z.infer<typeof schema>;
+export type GoalSpecificitySchema = z.infer<typeof goalSpecificitySchema>;
 
 export type GoalSpecificityParams = {
   goal: string;
@@ -69,7 +69,12 @@ export async function classifyGoalSpecificity({
     formatUntrustedInput(toGoalInput({ goal })),
   ].join("\n\n");
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("goal-specificity"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
@@ -77,7 +82,7 @@ export async function classifyGoalSpecificity({
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema }),
+        output: Output.object({ schema: goalSpecificitySchema }),
         prompt: userPrompt,
         providerOptions,
         reasoning,

@@ -200,13 +200,13 @@ struct AccountDeletionView: View {
       if hasSentCode {
         FittedTextInput(text: $code.text, limit: EmailVerificationCode.length, digitsOnly: true) {
           text, selection in
-          TextField(
+          LabeledTextField(
             text: text, selection: selection,
             prompt: Text(
               "6-digit code",
               tableName: "Account",
               comment: "Placeholder for the account deletion verification code"
-            ).fieldPrompt()
+            )
           ) {
             Text(
               "Verification code",
@@ -216,12 +216,6 @@ struct AccountDeletionView: View {
           .keyboardType(.asciiCapableNumberPad)
           .textContentType(.oneTimeCode)
           .focused($isCodeFocused)
-          .accessibilityLabel(
-            Text(
-              "Verification code",
-              tableName: "Account",
-              comment: "Account deletion verification code field label")
-          )
           .disabled(session.isWorking)
         }
       }

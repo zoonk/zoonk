@@ -1,11 +1,9 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
-import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { getLearnerTimeZone, getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
 import { openVisibleMistakeWhere } from "./_utils/visible-mistake";
-import { type MistakeAvailability } from "./contract";
 import {
   type PracticeMistake,
   filterMistakesWithPracticeMaterial,
@@ -13,17 +11,16 @@ import {
 
 type LocalDay = { localDate: Date; timeZone: string };
 
-/** The run's goal's zone, else the active goal's, else the request's: the notebook, a run and its answers count the same day, and a sent zone can't move it past a stored one. */
 export async function getPracticeTimeZone({
   goal,
   timeZone,
   userId,
 }: {
-  goal: Pick<Goal, "timezone"> | null;
+  goal: Pick<Goal, "id" | "timezone" | "userId"> | null;
   timeZone?: string | null;
   userId: string;
 }): Promise<string> {
-  return goal ? getAnswerTimeZone({ goal, timeZone }) : getLearnerTimeZone({ timeZone, userId });
+  return goal ? getStudyTimeZone({ goal, timeZone }) : getLearnerTimeZone({ timeZone, userId });
 }
 
 /** Older misses remain eligible for a later-day correction. */
@@ -74,10 +71,9 @@ export async function loadMistakePracticeAvailability(scope: {
   goalId?: string;
   skillId?: string;
   userId: string;
-}): Promise<{ availability: MistakeAvailability; readyIds: ReadonlySet<string> }> {
+}): Promise<ReadonlySet<string>> {
   const eligible = await loadPracticeEligibleMistakes(scope);
-  const readyIds = new Set(eligible.map((mistake) => mistake.id));
-  return { availability: { ready: readyIds.size }, readyIds };
+  return new Set(eligible.map((mistake) => mistake.id));
 }
 
 export async function countReadyMistakes({
@@ -98,4 +94,17 @@ export async function countReadyMistakes({
 
   const mistakes = await readPracticeMistakes(userId, goalId);
   return mistakes.length;
+}
+
+export async function countChapterMistakes({
+  goalId,
+  skillIds,
+  userId,
+}: {
+  goalId: string;
+  skillIds: readonly string[];
+  userId: string;
+}) {
+  const mistakes = await readPracticeMistakes(userId, goalId);
+  return mistakes.filter((mistake) => mistake.skillId && skillIds.includes(mistake.skillId)).length;
 }

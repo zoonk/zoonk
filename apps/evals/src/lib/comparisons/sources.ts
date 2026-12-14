@@ -4,7 +4,7 @@ import { getRunCost } from "../cost";
 import { evalImageDigest, readEvalImage } from "../image-files";
 import { DEFAULT_REASONING, getModelById } from "../models";
 import { loadModelOutputs } from "../output-loader";
-import { type OutputEntry } from "../types";
+import { type OutputEntry, type RegisteredTask } from "../types";
 import { hash, hashJson } from "./identity";
 import { type Variant, identifier, type runSchema, side } from "./schemas";
 import { loadComparison } from "./storage";
@@ -204,7 +204,7 @@ async function savedArtifact({
   };
 }
 
-export async function source(taskId: string, spec: string): Promise<Source> {
+export async function source(taskId: RegisteredTask["id"], spec: string): Promise<Source> {
   if (spec.startsWith("sealed:")) {
     return sealedSource(taskId, spec);
   }
@@ -227,6 +227,7 @@ export async function source(taskId: string, spec: string): Promise<Source> {
         getRunCost({
           model: { gatewayModelId: run.generation?.model ?? model.gatewayModelId },
           prices: GATEWAY_PRICES,
+          projectFor: model.kind === "generation" ? taskId : undefined,
           run,
         }),
       ),
@@ -300,6 +301,7 @@ export async function source(taskId: string, spec: string): Promise<Source> {
       costUsd: getRunCost({
         model: { gatewayModelId: candidate.gatewayModelId },
         prices: GATEWAY_PRICES,
+        projectFor: model.kind === "generation" ? taskId : undefined,
         run: candidate.entry,
       }),
     }));

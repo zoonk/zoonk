@@ -192,11 +192,13 @@ describe("subjects in counted objective and written parts", () => {
     });
   });
 
-  it("compares the language option's points against the counted final score", () => {
+  it("places the pending language in the written phase of the CACD", () => {
     const structure = cacdStructure({ secondMaxPoints: 800 });
     const choice = listExamChoiceViews({ picks: { examChoices: [], examSubjects: [] }, structure });
 
-    expect(choice[0]?.leftOut).toMatchObject({ examPoints: 800, points: 100 });
+    expect(choice).toMatchObject([
+      { group: "Idioma adicional", section: "Segunda Fase", subjects: [] },
+    ]);
   });
 });
 

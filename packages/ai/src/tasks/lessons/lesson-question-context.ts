@@ -155,7 +155,13 @@ export type PlanScopeContext = {
    */
   mocksInPlan?: boolean;
   phase: {
-    chapters: { lessonsDone: number; lessonsTotal: number; state: string; title: string }[];
+    chapters: {
+      lessonsDone: number;
+      lessonsKnown?: number;
+      lessonsTotal: number;
+      state: string;
+      title: string;
+    }[];
     chaptersDone: number;
     chaptersLater: number;
     index: number;
@@ -253,7 +259,13 @@ export type MockScopeContext = {
 
 /** `notPlannedReason` says why it, or a topic, is out of the plan; null when it's in. */
 export type SubjectScopeContext = {
-  chapters: { lessonsDone: number; lessonsTotal: number; state: string; title: string }[];
+  chapters: {
+    lessonsDone: number;
+    lessonsKnown?: number;
+    lessonsTotal: number;
+    state: string;
+    title: string;
+  }[];
   language: string;
   scope: { kind: "subject" };
   subject: {

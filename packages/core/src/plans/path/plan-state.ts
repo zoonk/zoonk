@@ -48,6 +48,11 @@ const graphSkillSchema = z.object({
    * on the plan, never on the shared skill or its lessons, which every learner reads alike.
    */
   goalConnection: z.string().optional(),
+  /**
+   * The lessons the skill graph gives a language situation, kept when the plan shrinks it to the
+   * learner's hours, so a later higher aim or lower level sizes it from the graph again.
+   */
+  graphLessons: z.int().min(1).optional(),
   lessons: z.int().min(1),
   name: z.string(),
   outcome: z.boolean().optional(),
@@ -77,11 +82,6 @@ export const planGraphSchema = z.object({
   optionSkills: z.array(optionSkillSchema).optional(),
   phases: z.array(graphPhaseSchema).default([]),
   skills: z.array(graphSkillSchema).default([]),
-  /**
-   * A language plan's lessons for bands its aim reaches that have no situations yet: counted in
-   * the forecast, never placed. Only the planned graph has it, never the saved one.
-   */
-  unwrittenLessons: z.int().min(1).optional(),
 });
 
 const lessonRedoSchema = z.object({

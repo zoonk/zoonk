@@ -40,7 +40,8 @@ final class MockRun {
   private(set) var failed = false
   private(set) var slow = false
   private(set) var isWritingPaper = false
-  private(set) var essayGrading: EssayGrading = .idle
+  private var retryGrading: EssayGrading = .idle
+  var essayGrading: EssayGrading { view?.gradingEssays == true ? .grading : retryGrading }
   private var sectionTimeUp = false
 
   private var reached = 0
@@ -365,7 +366,6 @@ final class MockRun {
     _ request: @escaping (ExamAPI, String, String) async throws -> MockStepOutcome?
   ) async {
     guard busy == nil, let blockId = view?.blockId else { return }
-    let wasFinished = view?.status == .finished
     busy = kind
     failed = false
 
@@ -403,16 +403,7 @@ final class MockRun {
       await mock.refresh()
       busy = nil
 
-      if let view {
-        adopt(view)
-
-        // An explicit hand-in grades the essays right away, while the objective result shows.
-        if kind == .submit || kind == .finish, view.status == .finished, !wasFinished,
-          view.hasPendingEssays
-        {
-          await gradeEssays()
-        }
-      }
+      if let view { adopt(view) }
     case .obsolete:
       busy = nil
     case .failed, nil:
@@ -421,9 +412,23 @@ final class MockRun {
     }
   }
 
+  func followGrades() async {
+    while view?.gradingEssays == true {
+      do {
+        try await Task.sleep(for: .seconds(3))
+      } catch {
+        return
+      }
+      await mock.refresh()
+      if view?.gradingEssays == false {
+        store.cache.invalidate([.learnerModel])
+      }
+    }
+  }
+
   func gradeEssays() async {
     guard essayGrading != .grading else { return }
-    essayGrading = .grading
+    retryGrading = .grading
 
     let result: MutationResult<Void>? = await within(Self.gradingTimeout) { [store, blockId] in
       await store.write(invalidating: [.learnerModel]) { api, token in
@@ -434,11 +439,11 @@ final class MockRun {
     switch result {
     case .done:
       await mock.refresh()
-      essayGrading = .idle
+      retryGrading = .idle
     case .obsolete:
-      essayGrading = .idle
+      retryGrading = .idle
     case .failed, nil:
-      essayGrading = .failed
+      retryGrading = .failed
     }
   }
 

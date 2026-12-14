@@ -3,6 +3,7 @@ import { PlanItemKind, PlanItemStatus, type TransactionClient } from "@zoonk/db"
 import { z } from "zod";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { isSameFocus } from "../../learner/placement/focus-test-summary";
+import { withLessonSubjects } from "../path/lesson-subject";
 import {
   type PlanState,
   parsePlanGraph,
@@ -88,18 +89,15 @@ export function parsePlanSnapshot(value: unknown): PlanSnapshot | null {
   }
 
   const { items, state, ...plan } = parsed.data;
+  const graph = parsePlanGraph(state.graph);
 
   return {
     ...plan,
-    items: items.map((item, position) => ({
+    items: withLessonSubjects(items, graph).map((item, position) => ({
       ...item,
       completedAt: item.completedAt ? new Date(item.completedAt) : null,
       position,
     })),
-    state: {
-      goal: state.goal,
-      graph: parsePlanGraph(state.graph),
-      settings: parsePlanSettings(state.settings),
-    },
+    state: { goal: state.goal, graph, settings: parsePlanSettings(state.settings) },
   };
 }

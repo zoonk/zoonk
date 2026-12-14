@@ -72,7 +72,7 @@ export const findTargetCutoffTask: Task<
     first: "quality",
     reads: "A learner sees their target's cutoff in onboarding",
     reason: "A made-up cutoff misleads every learner aiming at that course",
-    waits: "Nobody: the shared-exam research workflow",
+    waits: "Exam research waits for the score target before it can finish the plan",
   },
   score: scoreTargetCutoff,
   testCases: TEST_CASES,

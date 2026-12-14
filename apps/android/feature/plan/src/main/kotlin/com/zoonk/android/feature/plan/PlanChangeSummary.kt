@@ -5,14 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -20,6 +16,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.FirstLineIcon
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.api.models.PlanChange
 
 /**
@@ -38,13 +36,12 @@ fun PlanChangeSummary(
         modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.padding(top = 2.dp).size(18.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        FirstLineIcon(
+            icon,
+            MaterialTheme.typography.bodyLarge,
+            18.dp * glyphScale(),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.alignByBaseline(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = if (undone) stringResource(R.string.plan_change_undone) else planChangeSentence(change),
                 style = MaterialTheme.typography.bodyLarge,

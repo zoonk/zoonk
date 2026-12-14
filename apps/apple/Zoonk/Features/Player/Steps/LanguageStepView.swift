@@ -168,26 +168,6 @@ struct LessonPromptControls: View {
   }
 }
 
-extension LanguageExercise {
-  /// A learner who can't listen today reads a listening sentence, so it stays quiet.
-  func promptAudio(cantListen: Bool) -> URL? {
-    cantListen && kind == .listening ? nil : promptAudio
-  }
-
-  /// Main's `getPlayerStepAudioUrl`.
-  var promptAudio: URL? {
-    let url: String? =
-      switch kind {
-      case .vocabulary: word?.audioUrl
-      case .alphabet: content.audioUrl
-      case .listening: sentence?.audioUrl
-      default: nil
-      }
-
-    return url.flatMap(URL.init(string:))
-  }
-}
-
 /// Per lesson or practice question, above the layout, so folding or unfolding the screen neither
 /// stops nor replays its prompt.
 @MainActor
@@ -941,7 +921,12 @@ private struct MatchColumnsView: View {
   private var rightItems: [String] { exercise.matchColumnsRightItems }
   private var mistakes: Int { min(50, misses.count) }
 
+  private var solution: [LessonAnswer.Pair] {
+    pairs.map { LessonAnswer.Pair(left: $0.left, right: $0.right) }
+  }
+
   private var matched: [LessonAnswer.Pair] {
+    if context.result?.isSampleAnswer == true { return solution }
     if case .matchColumns(let pairs, _) = context.answer {
       return pairs
     }
@@ -951,7 +936,7 @@ private struct MatchColumnsView: View {
 
   private var board: MatchColumnsBoard {
     MatchColumnsBoard(
-      pairs: pairs.map { LessonAnswer.Pair(left: $0.left, right: $0.right) },
+      pairs: solution,
       rightItems: rightItems, matched: matched)
   }
 
@@ -988,6 +973,7 @@ private struct MatchColumnsView: View {
   }
 
   private func state(of ref: MatchCardRef, places: [Int?]) -> MatchEntryState {
+    if context.result?.isSampleAnswer == true { return .idle }
     if let owner = owner(of: ref, places: places) {
       return isSolved
         ? .solved(missed: misses.contains { $0.left == owner })

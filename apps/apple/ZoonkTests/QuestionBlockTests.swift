@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -183,6 +184,11 @@ final class QuestionBlockRunTests: XCTestCase {
   }
 }
 
+@MainActor @Observable
+private final class NumericDraft {
+  var answer: PracticeAnswer?
+}
+
 final class PracticeModelTests: XCTestCase {
   func testAnswersEncodeInTheAPIShape() throws {
     let encoder = JSONEncoder()
@@ -240,7 +246,70 @@ final class PracticeModelTests: XCTestCase {
     XCTAssertFalse(PracticeSelect.count(2).isComplete([3]))
   }
 
+  func testNumericMistakeKeepsItsRightAnswerThroughTheGeneratedClient() throws {
+    let payload = #"""
+      {"answerId": null, "correctAnswer": {"number":0.00006}, "formattedAnswer":"0,00006 N",
+       "fixed":false, "fixedMistakeIds":[], "isCorrect":false, "lessonResult":null,
+       "explanation":null, "mistakeStatus":"open", "reached":{"energy":null,"level":null},
+       "requiresLaterDay":false, "trap":null, "workedSteps":["A intensidade é 0,00006 N."]}
+      """#
+    let grade = try MistakePracticeGrade(
+      JSONDecoder().decode(
+        Components.Schemas.MistakePracticeFeedback.self, from: Data(payload.utf8)))
+    let checked = CheckedQuestion(
+      answer: .number(0), question: makeQuestion("force"), labels: .trueFalse,
+      isCorrect: grade.isCorrect, correctAnswer: grade.correctAnswer,
+      explanation: grade.explanation,
+      workedSteps: grade.workedSteps)
+    XCTAssertEqual(checked.barAnswer?.said, "0,00006 N")
+  }
+
+  @MainActor
+  func testTypingBeforeTheCurrencyRedrawKeepsTheAmountAndCaret() async throws {
+    try XCTSkipIf(ProcessInfo.processInfo.isMacCatalystApp, "Exercises native iOS text input.")
+
+    @Bindable var draft = NumericDraft()
+    let window = try show(
+      NumericItemView(
+        entry: .init(kind: .decimals, places: 3, locale: "pt_BR"),
+        unit: .init(position: .prefix, symbol: "R$"), mark: nil, isLocked: false,
+        draft: $draft.answer, onSubmit: { _ in }))
+    try await waitForTestCondition {
+      self.requestViews(UITextField.self, in: window).first?.isFirstResponder == true
+    }
+    let field = try XCTUnwrap(requestViews(UITextField.self, in: window).first)
+
+    for key in "-1,234" {
+      field.insertText(String(key))
+    }
+
+    try await waitForTestCondition { field.text == "−R$\u{00A0}1,234" }
+    XCTAssertTrue(field.isFirstResponder)
+    XCTAssertEqual(draft.answer?.complete, .number(-1.234))
+
+    field.selectAll(nil)
+    field.insertText("-7,234")
+    try await waitForTestCondition { field.text == "−R$\u{00A0}7,234" }
+    field.deleteBackward()
+    XCTAssertEqual(draft.answer?.complete, .number(-7.23))
+  }
+
+  func testCurrencyStaysOutOfTheValueThroughEdits() {
+    let locale = Locale(identifier: "pt_BR")
+    let amount = NumericFieldText("-80", prefix: "R$", locale: locale)
+    XCTAssertEqual(amount.displayed, "−R$\u{00A0}80")
+    XCTAssertEqual(parseLocalizedNumber(amount.read(amount.displayed), locale: locale), -80)
+    XCTAssertEqual(amount.read("−R$80"), "-80")
+    XCTAssertEqual(amount.read("−$\u{00A0}80"), "-80")
+    XCTAssertEqual(amount.read("−R7$\u{00A0}80"), "-780")
+    let sign = NumericFieldText("-", prefix: "R$", locale: locale)
+    XCTAssertEqual(sign.read(String(sign.displayed.dropLast())), "")
+  }
+
   func testNumericEntryReadsCommasPointsAndFractions() {
+    let portuguese = PracticeNumericEntry(kind: .number, places: nil, locale: "pt")
+    XCTAssertEqual(NumericEntryParser.parse("1.234", entry: portuguese), 1234)
+    XCTAssertEqual(NumericEntryParser.parse("1,234", entry: portuguese), 1.234)
     XCTAssertEqual(NumericEntryParser.parse("2,5", entry: nil), 2.5)
     XCTAssertEqual(NumericEntryParser.parse("1.234,5", entry: nil), 1234.5)
     XCTAssertEqual(NumericEntryParser.parse("2/4", entry: .init(kind: .fraction, places: nil)), 0.5)

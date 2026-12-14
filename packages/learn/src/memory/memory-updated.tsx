@@ -8,6 +8,7 @@ import {
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { BrainIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
@@ -84,7 +85,14 @@ export function MemoryUpdated({
     setStatus("idle");
 
     startTransition(async () => {
-      const { data: outcome } = await safeAsync(() => onUndo(toMemoryChangeReferences(changes)));
+      const { data: outcome } = await safeAsync(() =>
+        untilNavigation(onUndo(toMemoryChangeReferences(changes))),
+      );
+
+      if (outcome === LEFT) {
+        return;
+      }
+
       setStatus(outcome ?? "failed");
     });
   };

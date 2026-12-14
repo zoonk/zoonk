@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -110,6 +109,7 @@ import com.zoonk.android.navigation.AppSection
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.PlaceIcon
+import com.zoonk.android.navigation.Requirement
 import com.zoonk.android.navigation.StatsPage
 import com.zoonk.android.navigation.StudyPlace
 import com.zoonk.android.navigation.appEntries
@@ -127,6 +127,7 @@ import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.WholeWordsText
+import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -170,7 +171,7 @@ fun ZoonkApp(
         }
     }
 
-    val signedIn = access.value == LearnerAccess.SignedIn || access.value == LearnerAccess.NoGoal || access.value == LearnerAccess.Learner
+    val signedIn = access.value.allows(Requirement.Account)
     // As main's sidebar: the Study and Statistics places are a learner's own pages, so a visitor's drawer has none.
     val listsLearnerPlaces = access.value != LearnerAccess.Visitor && access.value != LearnerAccess.SessionEnded
 
@@ -510,7 +511,7 @@ private fun AppNavigationSuite(
                         Modifier
                             .layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Group)
                             .weight(1f)
-                            .verticalScroll(rememberScrollState())
+                            .fadingVerticalScroll(rememberScrollState())
                             .padding(vertical = 12.dp),
                 ) {
                     AppTab.entries.forEach { tab ->

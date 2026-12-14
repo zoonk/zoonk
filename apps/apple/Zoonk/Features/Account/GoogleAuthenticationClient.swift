@@ -2,19 +2,9 @@ import Foundation
 import GoogleSignIn
 import UIKit
 
-enum GoogleAuthenticationError: Error {
-  case canceled
-  case invalidToken
-  case unavailable
-}
-
 @MainActor
-protocol GoogleAuthenticating {
-  var isAvailable: Bool { get }
-
-  func handle(_ url: URL)
+protocol GooglePresentingAuthenticating: GoogleAuthenticating {
   func signIn(from anchor: GoogleAuthenticationAnchor) async throws -> String
-  func signOut()
 }
 
 struct GoogleAuthenticationAnchor {
@@ -25,8 +15,19 @@ struct GoogleAuthenticationAnchor {
   }
 }
 
+extension SessionStore {
+  func signInWithGoogle(from anchor: GoogleAuthenticationAnchor) async {
+    await signInWithGoogle {
+      guard let presenter = googleAuthentication as? any GooglePresentingAuthenticating else {
+        throw GoogleAuthenticationError.unavailable
+      }
+      return try await presenter.signIn(from: anchor)
+    }
+  }
+}
+
 @MainActor
-struct GoogleAuthenticationClient: GoogleAuthenticating {
+struct GoogleAuthenticationClient: GooglePresentingAuthenticating {
   var isAvailable: Bool {
     hasRequiredConfiguration
   }

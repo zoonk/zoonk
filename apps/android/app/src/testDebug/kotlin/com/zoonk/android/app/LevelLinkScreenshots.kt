@@ -51,11 +51,11 @@ class LevelLinkScreenshots {
     }
 
     @Test
-    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    @Config(qualifiers = "w1280dp-h1100dp-land-xhdpi")
     fun drawer() = capture("drawer")
 
     @Test
-    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    @Config(qualifiers = "w1280dp-h1100dp-land-xhdpi")
     fun drawerAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         capture("drawer-font200")
