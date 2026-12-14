@@ -83,7 +83,7 @@ function ChapterRow({
         <ChapterRowMark chapter={chapter} onRail={rail !== null} />
       </span>
       <PathRowBody value={chapter.cells && <ChapterCells cells={chapter.cells} />}>
-        <span className="line-clamp-2 font-medium">{title(chapter)}</span>
+        <span className="font-medium wrap-anywhere">{title(chapter)}</span>
         {chapter.writing && !chapter.far && !chapter.chapterId && (
           <span className="text-muted-foreground text-xs">
             {writingLine({ far: chapter.far, lessons: chapter.lessonsTotal })}

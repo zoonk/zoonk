@@ -39,6 +39,7 @@ import com.zoonk.android.ui.components.lineHeight
 import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.api.models.BuddyStatus
 
 /**
@@ -71,7 +72,7 @@ internal fun BuddyGoalStart(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+                    .padding(start = pageMargin(), end = pageMargin(), top = 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
