@@ -19,6 +19,43 @@ private struct MockChooserContent: View {
   var body: some View {
     content
       .loads(options)
+      .onAppear {
+        if options.state.hasContent { options.invalidate() }
+      }
+      .onChange(of: options.freshState) {
+        followDestination()
+      }
+  }
+
+  private func followDestination() {
+    switch options.freshState {
+    case .empty, .failed(.notFound):
+      if isChooserShown { router.showRoot(of: .today) }
+    case .loaded(let view):
+      if let running = view.running {
+        leave(for: .mock(blockId: running.id))
+      } else if view.options.isEmpty {
+        leave(for: .exam())
+      }
+    default:
+      break
+    }
+  }
+
+  private var isChooserShown: Bool {
+    router.shown.page == .place(.mockExam, []) && router.tasks.isEmpty && router.sheet == nil
+  }
+
+  private func leave(for route: AppRoute) {
+    guard isChooserShown else { return }
+
+    // A redirect leaves no chooser to reopen when the learner goes back.
+    if router.selectedTab != .mockExam {
+      router.path(for: router.selectedTab).wrappedValue.removeLast()
+    } else if route.presentation == .task {
+      router.showRoot(of: .exam)
+    }
+    router.open(route)
   }
 
   @ViewBuilder
@@ -49,7 +86,7 @@ private struct MockChooserContent: View {
       }
     case .loaded(let view):
       MockChooser(goalId: goalId, view: view, readAgain: options.refresh) { id in
-        router.open(.mock(blockId: id))
+        leave(for: .mock(blockId: id))
       }
       .id(goalId)
     }

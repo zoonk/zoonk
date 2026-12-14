@@ -7,7 +7,6 @@ import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Buddy, type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { type ReactNode } from "react";
 import { CatalogMark } from "./catalog-mark";
 
 export type BarCourse = {
@@ -21,7 +20,7 @@ const GO_ICON = <ChevronRightIcon aria-hidden="true" className="st-cbar-chevron"
 
 /**
  * The box of a course's pages, holding the course itself: its mark and its name (or, under a headline
- * that already names it, `words` that say more about it) and "Build my plan", which opens the
+ * that already names it, `words` that say more about it) and "Start course", which opens the
  * course's start (a few questions, then the plan) exactly as the catalog always
  * has. Opening that page creates nothing, so a crawler or a prefetch spends nothing; `nofollow` keeps
  * crawlers on the indexed pages. A learner whose plan follows the course gets "Continue your plan".
@@ -45,7 +44,7 @@ export async function CourseBar({
   return (
     <div className="st-bar st-cbar">
       <PageStartMark />
-      {floating && <PageStartDestination href={href} />}
+      {floating && <PageStartDestination href={href} label={t("Start course")} />}
 
       <div className="st-bar-form">
         <p className="st-bar-say">
@@ -68,7 +67,7 @@ export async function CourseBar({
           courseId={course.id}
           startLinks={
             <Link className="st-bar-go st-cbar-go" href={href} prefetch={false} rel="nofollow">
-              {t("Build my plan")}
+              {t("Start course")}
               {GO_ICON}
             </Link>
           }
@@ -76,11 +75,6 @@ export async function CourseBar({
       </div>
     </div>
   );
-}
-
-/** Words a visitor reads and a learner whose plan follows the course doesn't need. */
-export function ForVisitors({ children, courseId }: { children: ReactNode; courseId: string }) {
-  return <CourseGoalSwitch continueLink={null} courseId={courseId} startLinks={children} />;
 }
 
 /**
@@ -126,9 +120,7 @@ export async function CourseClosing({
       </div>
 
       <div className="st-note st-cclose-note">
-        <ForVisitors courseId={course.id}>
-          <StartFreeNote pricing />
-        </ForVisitors>
+        <StartFreeNote pricing />
       </div>
     </section>
   );

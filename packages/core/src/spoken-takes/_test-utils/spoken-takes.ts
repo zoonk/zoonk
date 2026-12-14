@@ -246,6 +246,7 @@ export async function sayInReplay({
   blockId,
   heard,
   mistakeId,
+  roundId,
   stepId,
 }: {
   answerIds?: string[];
@@ -254,13 +255,22 @@ export async function sayInReplay({
   blockId?: string;
   heard: string;
   mistakeId: string;
+  roundId?: string;
   stepId: string;
 }) {
   hearing(heard);
 
   const result = await gradeSpokenAnswer({
     audio,
-    fields: { answerIds, attemptId, blockId, durationMs: 2400, mistakeId, timeZone: TIME_ZONE },
+    fields: {
+      answerIds,
+      attemptId,
+      blockId,
+      durationMs: 2400,
+      mistakeId,
+      roundId,
+      timeZone: TIME_ZONE,
+    },
     stepId,
   });
 

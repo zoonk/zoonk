@@ -34,7 +34,7 @@ export function useBlockAside({
 }: {
   question: StudyQuestion | null;
   tutor?: QuestionTutor | null;
-}): TaskFrameAside {
+}): TaskFrameAside | null {
   const t = useExtracted();
   const materialTitle = useMaterialTitle();
 
@@ -42,7 +42,7 @@ export function useBlockAside({
   const help = { children: tutor?.aside, meta: tutor?.asideMeta(null) };
 
   if (!material) {
-    return { ...help, label: t("Help with this question") };
+    return tutor || question ? { ...help, label: t("Help with this question") } : null;
   }
 
   return {

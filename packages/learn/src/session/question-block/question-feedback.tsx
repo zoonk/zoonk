@@ -153,7 +153,7 @@ function getVerdict({ answer, feedback }: CheckedQuestion): Verdict {
     return "blank";
   }
 
-  return "dontKnow" in answer ? "notSure" : "incorrect";
+  return "dontKnow" in answer ? "sampleAnswer" : "incorrect";
 }
 
 export function correctedMatchTotal({ answer, feedback, question }: CheckedQuestion): number {

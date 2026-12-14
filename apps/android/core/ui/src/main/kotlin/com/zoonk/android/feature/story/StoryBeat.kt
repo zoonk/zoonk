@@ -283,6 +283,7 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
                     StudyStoryBeatDone.Marks.RIGHT -> AnswerMark.Right
                     StudyStoryBeatDone.Marks.WRONG -> AnswerMark.Wrong
                     StudyStoryBeatDone.Marks.PARTIAL -> AnswerMark.Almost
+                    StudyStoryBeatDone.Marks.SKIPPED -> AnswerMark.Done
                     else -> null
                 }
             },

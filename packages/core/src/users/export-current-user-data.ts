@@ -51,6 +51,7 @@ function loadLearnerModel(userId: string) {
     prisma.learnerSkill.findMany({ orderBy: byCreation, where: { userId } }),
     // oxlint-disable-next-line zoonk/visible-mistakes -- The export holds everything kept about the learner, a mock's misses included.
     prisma.mistake.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.mistakePracticeRound.findMany({ orderBy: byCreation, where: { userId } }),
     prisma.milestone.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
     prisma.certificate.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
@@ -72,7 +73,7 @@ export async function exportCurrentUserData() {
     goals,
     [progress, dailyProgress, learningEvents],
     attempts,
-    [skills, mistakes, milestones, certificates],
+    [skills, mistakes, mistakePracticeRounds, milestones, certificates],
     memory,
     feedbackMessages,
     buddy,
@@ -123,7 +124,7 @@ export async function exportCurrentUserData() {
     feedback: { messages: feedbackMessages },
     goals,
     language,
-    learnerModel: { certificates, milestones, mistakes, skills },
+    learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },
     learningNeeds: learningProfile?.learningNeeds ?? [],
     memory,
     profile,

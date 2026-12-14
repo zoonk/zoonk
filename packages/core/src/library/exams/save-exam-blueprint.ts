@@ -28,6 +28,8 @@ import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from 
 import { isSameNotice } from "./stored-facts";
 import { readOverStored } from "./stored-reading";
 import { requireExamWording } from "./words/exam-publication";
+import { toExamText } from "./words/learner-exam";
+import { renamePublishedSubjects } from "./words/rename-published-subjects";
 import { withoutImplausibleWrittenCounts } from "./written-grading";
 import { withWrittenTaskKeys } from "./written-tasks";
 
@@ -220,10 +222,7 @@ async function updateBlueprint({
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, current.id);
 
-    const locked = await tx.examBlueprint.findUnique({
-      select: { edition: true },
-      where: { id: current.id },
-    });
+    const locked = await tx.examBlueprint.findUnique({ where: { id: current.id } });
 
     const written = {
       ...content,
@@ -252,6 +251,15 @@ async function updateBlueprint({
       deferred: input.deferred,
       published: true,
     });
+
+    if (locked) {
+      await renamePublishedSubjects(tx, {
+        after: toExamText(updated),
+        before: toExamText(locked),
+        examBlueprintId: current.id,
+        language: current.language,
+      });
+    }
 
     if (
       changes.some(({ field }) => field === "mock" || field === "subjects" || field === "formats")

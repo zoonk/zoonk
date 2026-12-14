@@ -281,7 +281,7 @@ class PlanScreenshots {
         val choice =
             ExamChoice(
                 group = group,
-                leftOut = ExamChoiceLeftOut(examPoints = null, examQuestions = null, name = group, points = null, questions = 24 * take),
+                leftOut = ExamChoiceLeftOut(examPoints = null, examQuestions = null, name = group, points = null, questions = null),
                 options =
                     options.map {
                         ExamChoiceOptionsInner(
@@ -294,10 +294,16 @@ class PlanScreenshots {
                         )
                     },
                 required = false,
+                section = "Day 1",
                 subjects = emptyList(),
                 take = take,
+                unavailable = if (take == 1L) listOf("French") else null,
             )
-        show(exam = page.copy(plan = page.plan.copy(examChoices = listOf(choice))))
+        val syllabus = examSyllabus()
+        show(
+            exam = page.copy(plan = page.plan.copy(examChoices = listOf(choice))),
+            structure = syllabus.copy(subjects = syllabus.subjects.filterNot { it.name == "Spanish" }),
+        )
         write("plan-$scenario-tablet", compose.onRoot().captureRender(scenario = scenario).asAndroidBitmap())
     }
 

@@ -2,7 +2,11 @@ import { randomUUID } from "node:crypto";
 import { type GoalTutorLookUpRequest } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import {
+  attemptFixture,
+  mistakeFixture,
+  playableMistakeFixture,
+} from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -128,7 +132,7 @@ describe(lookUpTutorData, () => {
     const { goal, library, user } = await plannedLearner();
     const biology = library.skills[1]?.id ?? "";
 
-    await mistakeFixture({ skillId: biology, userId: user.id });
+    await playableMistakeFixture({ skillId: biology, userId: user.id });
 
     await expect(
       changeGoalPath({
@@ -165,8 +169,8 @@ describe(lookUpTutorData, () => {
       attemptFixture({ isCorrect: false, skillId: math, userId: user.id }),
       attemptFixture({ answeredAt: longAgo, isCorrect: false, skillId: math, userId: user.id }),
       attemptFixture({ isCorrect: false, skillId: math, userId: other.id }),
-      mistakeFixture({ skillId: math, userId: user.id }),
-      mistakeFixture({ skillId: finer.id, userId: user.id }),
+      playableMistakeFixture({ skillId: math, userId: user.id }),
+      playableMistakeFixture({ skillId: finer.id, userId: user.id }),
       mistakeFixture({ skillId: math, status: "fixed", userId: user.id }),
     ]);
 
@@ -306,7 +310,7 @@ describe(lookUpTutorData, () => {
 
     await Promise.all([
       attemptFixture({ isCorrect: true, skillId: survivor.id, userId: user.id }),
-      mistakeFixture({
+      playableMistakeFixture({
         skillId: survivor.id,
         snapshot: { answer: "12", question: "What is 3 × 5?" },
         userId: user.id,

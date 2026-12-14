@@ -45,7 +45,7 @@ struct NumericAnswerBox: View {
         Text(verbatim: unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
       }
 
-      TextField(text: $text, prompt: Text(verbatim: "")) {
+      LabeledTextField(text: $text, prompt: Text(verbatim: "")) {
         label
       }
       // The decimal pad has no minus or slash, and an answer can be negative or a fraction.

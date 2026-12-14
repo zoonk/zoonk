@@ -1,8 +1,5 @@
 import { unshownCertificatesSchema } from "@zoonk/core/certificates/certificate-contract";
-import {
-  writingPromptSchema,
-  writingResultSchema,
-} from "@zoonk/core/exams/essays/writing-contract";
+import { writingPromptSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { examDocumentSchema } from "@zoonk/core/exams/exam-document-schema";
 import { mockAnswerSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
@@ -35,6 +32,7 @@ import { mockSectionPaceSchema } from "./mock-pace";
 import {
   MOCK_QUESTION_FORMATS,
   mockAdaptSchema,
+  mockEssaySchema,
   mockReviewSchema,
   mockScoreNotesSchema,
   mockSectionSchema,
@@ -81,25 +79,6 @@ const mockQuestionSchema = z.object({
   visual: questionVisualSchema,
   writing: writingPromptSchema.optional(),
 });
-
-const mockEssaySchema = z
-  .object({
-    area: z.string().nullable(),
-    context: z.string().nullable(),
-    grade: writingResultSchema.nullable(),
-    itemId: uuidSchema(),
-    question: z.string(),
-    status: z
-      .enum(["blank", "graded", "pending"])
-      .meta({
-        description:
-          "`pending`: written and not graded yet: POST /v1/mocks/{blockId}/essay-grades right after hand-in, while the objective result already shows. `blank`: left blank",
-      }),
-    text: z.string().nullable(),
-    unsure: z.boolean().meta({ description: "Whether the learner marked the essay as unsure" }),
-    writing: writingPromptSchema,
-  })
-  .meta({ id: "MockEssay" });
 
 export const mockPurposeSchema = z
   .enum(MOCK_PURPOSES)

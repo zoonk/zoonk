@@ -256,7 +256,7 @@ function SheetHandIn({ onHandIn }: { onHandIn: () => void }) {
     <Button
       aria-haspopup="dialog"
       className="w-full"
-      disabled={runner.pending}
+      disabled={runner.pending || (runner.lastQuestion && !runner.moves.canAdvance)}
       focusableWhenDisabled
       onClick={onHandIn}
       size="xl"
@@ -284,7 +284,7 @@ export function useMockSheetAside({
         <MockSheetContent onPick={runner.go} withCount />
       </>
     ),
-    footer: <SheetHandIn onHandIn={onHandIn} />,
+    footer: runner.lastQuestion ? null : <SheetHandIn onHandIn={onHandIn} />,
     label: t("Answer sheet"),
     title: t("Answer sheet"),
   };
