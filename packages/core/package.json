@@ -9,7 +9,6 @@
     }
   },
   "exports": {
-    "./ai": "./src/ai.ts",
     "./analytics/client": "./src/analytics/client.ts",
     "./analytics/events": "./src/analytics/events.ts",
     "./analytics/onboarding-progress": "./src/analytics/onboarding-progress.ts",
@@ -248,7 +247,6 @@
     "./language/reading-script/set-reading-script": "./src/language/reading-script/set-reading-script.ts",
     "./learner/contract": "./src/learner/contract.ts",
     "./learner/facts/request-instant": "./src/learner/facts/request-instant.ts",
-    "./learner/follow-goal-time-zone": "./src/learner/follow-goal-time-zone.ts",
     "./learner/get-owned-goal": "./src/learner/get-owned-goal.ts",
     "./learner/list-current-user-skills": "./src/learner/list-current-user-skills.ts",
     "./learner/placement/answer-placement-question": "./src/learner/placement/answer-placement-question.ts",
@@ -388,6 +386,7 @@
     "./library/curriculum/notice-graph-sections": "./src/library/curriculum/notice-graph-sections.ts",
     "./library/curriculum/opening-graph": "./src/library/curriculum/opening-graph.ts",
     "./library/curriculum/place-chapters-after": "./src/library/curriculum/place-chapters-after.ts",
+    "./library/curriculum/plan-courses": "./src/library/curriculum/plan-courses.ts",
     "./library/curriculum/plan-lesson": "./src/library/curriculum/plan-lesson.ts",
     "./library/curriculum/plan-skill-graph": "./src/library/curriculum/plan-skill-graph.ts",
     "./library/curriculum/prune-goal-notice-graph": "./src/library/curriculum/prune-goal-notice-graph.ts",
@@ -885,6 +884,7 @@
     "./staff/models": "./src/staff/models.ts",
     "./staff/read": "./src/staff/read.ts",
     "./staff/records": "./src/staff/records.ts",
+    "./staff/repair-language-plan-sizes": "./src/staff/repair-language-plan-sizes.ts",
     "./staff/seed-example-mind-maps": "./src/staff/seed-example-mind-maps.ts",
     "./staff/staff-write-approval": "./src/staff/staff-write-approval.ts",
     "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",

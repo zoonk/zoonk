@@ -18,10 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
@@ -61,6 +61,7 @@ import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineChapter
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -574,7 +575,10 @@ class PlanScreenshots {
                         .serializer(),
                     projection,
                 )
-        return progress.copy(preparation = progress.preparation?.copy(writtenProjection = written))
+        val estimate =
+            com.zoonk.api.models
+                .EstimatedScore(false, 68.0, 62.0, 1, com.zoonk.api.models.EstimatedScore.Scale.PERCENT)
+        return progress.copy(preparation = progress.preparation?.copy(writtenProjection = written, estimatedScore = estimate))
     }
 
     /** A far topic's sheet in each state, driven through its view model as the sheet is. */
@@ -587,7 +591,7 @@ class PlanScreenshots {
     fun farTopicTablet() = captureFarTopic("-tablet")
 
     @Test
-    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun farTopicAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         captureFarTopic("-font200")
@@ -598,15 +602,12 @@ class PlanScreenshots {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val store = PlanStore(api, AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)))
         val topics = FarTopicViewModel(store, UUID.fromString(GOAL))
-        val flask = FarTopic(UUID.fromString(FAR_SKILL), "Flask", lessons = 6)
+        val topic = FarTopic(UUID.fromString(FAR_SKILL), "Comparar potências e ordens de grandeza", lessons = 11)
         val available = { SkillOutline(emptyList(), SkillOutline.Status.AVAILABLE) }
         compose.setContent {
             val navigator = rememberAppNavigator()
-            val open by topics.sheet.collectAsStateWithLifecycle()
             ZoonkTheme {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    open?.let { FarTopicContent(it, topics, navigator, onChapter = {}, modifier = Modifier.padding(24.dp)) }
-                }
+                FarTopicSheet(topics, navigator, onChapter = {})
             }
         }
 
@@ -614,30 +615,44 @@ class PlanScreenshots {
             name: String,
             setUp: () -> Unit,
         ) {
-            compose.runOnIdle {
-                topics.close()
-                setUp()
-            }
+            compose.runOnIdle(setUp)
             compose.waitForIdle()
-            write("far-topic-$name$suffix", compose.onRoot().captureRender().asAndroidBitmap())
+            write(
+                "far-topic-$name$suffix",
+                compose
+                    .onAllNodes(isRoot())
+                    .onLast()
+                    .captureRender()
+                    .asAndroidBitmap(),
+            )
+            compose.onNodeWithContentDescription(appString(R.string.plan_editor_close)).tapForRender()
+            compose.waitForIdle()
+            check(topics.sheet.value == null)
         }
 
-        shot("available") { topics.open(flask) }
+        api.outlineReadGate = CompletableDeferred()
+        shot("loading") { topics.open(topic) }
+        api.outlineReadGate?.complete(Unit)
+        api.outlineReadGate = null
+        shot("available") { topics.open(topic) }
         shot("writing") {
             api.outline = { SkillOutline(emptyList(), SkillOutline.Status.WRITING) }
-            topics.open(flask)
+            topics.open(topic)
         }
         shot("ready") {
             api.outline = {
                 SkillOutline(
                     listOf(
-                        SkillOutlineChapter(UUID.fromString(CHAPTER_NEXT), "Routes, views and the request cycle in a small Flask app"),
-                        SkillOutlineChapter(UUID.fromString(CHAPTER_LATER), "Templates"),
+                        SkillOutlineChapter(
+                            UUID.fromString(CHAPTER_NEXT),
+                            "Comparar e estimar grandezas numéricas usando a notação científica e as potências de dez",
+                        ),
+                        SkillOutlineChapter(UUID.fromString(CHAPTER_LATER), "Avaliar juros simples e compostos"),
                     ),
                     SkillOutline.Status.READY,
                 )
             }
-            topics.open(flask)
+            topics.open(topic)
         }
         shot("refused") {
             api.outline = available
@@ -649,17 +664,17 @@ class PlanScreenshots {
                     ApiJson.parseToJsonElement("""{"limit":{"period":"day","tier":"free"}}"""),
                 )
             }
-            topics.open(flask)
+            topics.open(topic)
             topics.request()
         }
         shot("unreachable") {
             api.outline = { throw ApiException(ApiError.Network) }
-            topics.open(flask)
+            topics.open(topic)
         }
         shot("nothing-left") {
             api.outline = available
             api.writeOutline = { throw ApiException(ApiError.Unavailable, status = 422) }
-            topics.open(flask)
+            topics.open(topic)
             topics.request()
         }
     }
@@ -1141,36 +1156,36 @@ class PlanScreenshots {
               "levelsSkipped":["A1"],"ranges":{"reading":{"low":"B1","high":"B2"},"listening":{"low":"A2","high":"B1"}}}}"""
 
         val WRITTEN_BEFORE =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":null,"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"short","combined":null,"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":null,"standing":"unmeasured","scale":"points",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":null},{"key":"long","name":"60-line question","max":70,"range":null}]}]}"""
 
         /** What learners see today: no rubric has passed its check, so the written test is graded by level. */
         val WRITTEN_LEVELS =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":null,"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"short","combined":null,"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":null,"standing":"unmeasured","scale":"levels",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":null},{"key":"long","name":"60-line question","max":70,"range":null}]}]}"""
 
         val WRITTEN_AFTER =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":118,"high":131},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":118,"high":131},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":56,"high":63},"standing":"met",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":17,"high":19}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":39,"high":44}}]}]}"""
 
         val WRITTEN_BELOW =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":103,"high":115},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":103,"high":115},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":41,"high":47},"standing":"below",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":12,"high":14}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":29,"high":33}}]}]}"""
 
         val WRITTEN_OVERLAPS =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":109,"high":122},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":109,"high":122},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":47,"high":54},"standing":"overlaps",
               "tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":14,"high":16}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":33,"high":38}}]}]}"""
 
         val WRITTEN_UNMEASURED =
-            """{"objective":{"low":62,"high":68},"objectiveMax":100,"combined":{"low":118,"high":131},"max":200,
+            """{"objective":{"low":62,"high":68},"objectiveMax":100,"objectiveSource":"full","combined":{"low":118,"high":131},"max":200,
             "parts":[{"name":"Written test","max":100,"minimum":{"unit":"points","value":50},"range":{"low":56,"high":63},"standing":"unmeasured",
               "scale":"points","tasks":[{"key":"short","name":"30-line question","max":30,"range":{"low":17,"high":19}},
                {"key":"long","name":"60-line question","max":70,"range":{"low":39,"high":44}}]}]}"""

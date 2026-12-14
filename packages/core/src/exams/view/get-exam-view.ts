@@ -26,8 +26,7 @@ import { type NoticeDates, loadNoticeDates } from "../_utils/notice-day";
 import { subjectLabels } from "../_utils/subject-labels";
 import { readExamPicks, toChosenStructure } from "../choices/exam-choices";
 import { loadTargetCutoff } from "../cutoffs/load-target-cutoff";
-import { loadGoalScoreEstimate } from "../estimates/load-goal-estimate";
-import { loadGoalWrittenProjection } from "../estimates/load-goal-written-projection";
+import { loadGoalEstimates } from "../estimates/load-goal-estimates";
 import { getExamDocument } from "../exam-document";
 import { formatExamName, getExamName } from "../exam-name";
 import {
@@ -216,22 +215,23 @@ export async function getExamView({
   const [
     map,
     history,
-    estimate,
+    { estimatedScore: estimate, writtenProjection },
     result,
     running,
     cutoff,
     noticeDates,
     speaking,
-    writtenProjection,
     sessionsDone,
   ] = await Promise.all([
     loadMap({ blueprint, goalId, plan, structure, userId }),
     loadExamHistory({ goalId, nameOf }),
-    loadGoalScoreEstimate({
+    loadGoalEstimates({
       blueprint,
       examPart: inputs.examPart,
       goal,
       ledgerMocks: inputs.mockResults,
+      structure,
+      userId,
     }),
     prisma.examResult.findUnique({ where: { goalId } }),
     loadRunningMocks({ goalId, userId }),
@@ -246,7 +246,6 @@ export async function getExamView({
       access: includesMockExams ? "open" : "plusRequired",
       goal: { ...goal, examBlueprint: blueprint },
     }),
-    loadGoalWrittenProjection({ blueprint, examPart: inputs.examPart, goal, structure, userId }),
     readStudyDayCount(userId, goalId),
   ]);
 

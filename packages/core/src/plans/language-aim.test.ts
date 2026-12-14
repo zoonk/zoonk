@@ -161,7 +161,7 @@ describe("a language goal's aim", () => {
 
     const pastLevel = graph.skills.map((skill) => skill.pastLevel ?? false);
 
-    expect(graph.skills.map((skill) => skill.lessons)).toStrictEqual([4, 4, 2044, 4]);
+    expect(graph.skills.map((skill) => skill.lessons)).toStrictEqual([4, 4, 4, 4]);
     expect(pastLevel).toStrictEqual([true, true, false, false]);
   });
 

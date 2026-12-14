@@ -20,7 +20,6 @@ extension GoalStop {
     return kind.name
   }
 
-  /// How many questions it asks: a long task's chip, a Review's line.
   fileprivate var questionCount: String? {
     guard let questions else { return nil }
     if kind == .mock { return MockLabels.questionCount(questions) }
@@ -29,9 +28,8 @@ extension GoalStop {
       comment: "[practice-count] The number of practice or challenge questions outside an exam.")
   }
 
-  /// The tile's one muted line: what a lesson teaches, or how many questions a Review asks.
-  fileprivate var tileLine: String? {
-    summary ?? (kind == .review ? questionCount : nil)
+  var tileLine: String? {
+    summary ?? (kind == .mock || kind == .test ? nil : questionCount)
   }
 
   fileprivate var facts: [String] {

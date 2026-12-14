@@ -257,7 +257,12 @@ internal fun SubjectPage(
         title = subject.shortName,
         onBack = actions.back,
         hero = { SubjectHero(syllabus, subject, written) },
-        aside = { SubjectAside(syllabus, subject, today, written) },
+        aside =
+            if (written != null || subject.hasDetails) {
+                { SubjectAside(syllabus, subject, today, written) }
+            } else {
+                null
+            },
         ask = ask,
         menu = menu,
         action =

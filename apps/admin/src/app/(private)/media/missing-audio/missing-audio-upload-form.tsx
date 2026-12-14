@@ -27,21 +27,16 @@ export function MissingAudioUploadForm({
   const [fileName, setFileName] = useState("");
 
   const [state, formAction] = useAdminActionState<UploadMissingAudioState>({
-    action: async (previous, formData) => {
-      const next = await submitWithPasskey(
-        (data: FormData) => uploadMissingAudioAction(previous, data),
-        formData,
-      );
-
+    action: (previous, formData) =>
+      submitWithPasskey((data: FormData) => uploadMissingAudioAction(previous, data), formData),
+    initialState: INITIAL_STATE,
+    onRejected: (previous) => ({ ...previous, status: "error" }),
+    onSuccess: (next) => {
       if (next.status === "success") {
         showSuccessToast("Uploaded.");
         setFileName("");
       }
-
-      return next;
     },
-    initialState: INITIAL_STATE,
-    onRejected: (previous) => ({ ...previous, status: "error" }),
   });
 
   return (

@@ -49,6 +49,7 @@ import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.isLargeText
+import com.zoonk.android.ui.theme.wrappedAs
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -166,7 +167,17 @@ private fun PatternColumnView(
             column.label,
             modifier = Modifier.padding(horizontal = 2.dp),
             color = if (best) scheme.onSurface else scheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall.copy(hyphens = if (drawing == PatternDrawing.Rings) Hyphens.None else Hyphens.Auto),
+            style =
+                MaterialTheme.typography.bodySmall.wrappedAs(MaterialTheme.typography.labelSmall).copy(
+                    hyphens =
+                        if (drawing ==
+                            PatternDrawing.Rings
+                        ) {
+                            Hyphens.None
+                        } else {
+                            Hyphens.Auto
+                        },
+                ),
             fontWeight = if (best) FontWeight.Medium else null,
             textAlign = TextAlign.Center,
             maxLines = 2,

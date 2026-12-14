@@ -61,7 +61,50 @@ function useTimeLeft({ seconds, value }: { seconds: number; value: number }): st
   });
 }
 
-function MockWritingProgress({
+export function MockWritingProgress({ run, title }: { run: GenerationRun; title?: string }) {
+  const copy = useGenerationCopy("mockPaper");
+  const name = title ?? copy.name;
+
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-1.5" data-slot="mock-writing">
+      <p className="text-sm font-medium">{name}</p>
+      {Object.keys(run.steps).length > 0 && <PaperProgress name={name} run={run} />}
+    </div>
+  );
+}
+
+function PaperProgress({ name, run }: { name: string; run: GenerationRun }) {
+  const locale = useAppLocale();
+  const step = useGenerationStepLabel({ kind: "mockPaper", run });
+  const value = useGenerationProgress({ kind: "mockPaper", run });
+  const progress = getPhaseProgress({ definition: getGenerationKind("mockPaper"), run });
+  const weights = progress.phases.map((phase) => phase.seconds);
+  const timeLeft = useTimeLeft({ seconds: sumOf(weights), value });
+
+  // The bar's note reads out what changes in it; the step's status says each step once instead
+  // of every tick of the bar and the time left.
+  return (
+    <>
+      <div aria-live="off" className="flex flex-col gap-1.5">
+        <GenerationTimelineProgress
+          aria-label={name}
+          locale={locale}
+          statuses={progress.phases.map((phase) => phase.status)}
+          value={value}
+          weights={weights}
+        />
+
+        <p className="text-muted-foreground text-sm">
+          {progress.progress === 100 ? step : [step, timeLeft].filter(Boolean).join(FACT_SEPARATOR)}
+        </p>
+      </div>
+
+      <GenerationTimelineStatus>{step}</GenerationTimelineStatus>
+    </>
+  );
+}
+
+function ChooserProgress({
   goalId,
   run,
   title,
@@ -80,38 +123,9 @@ function MockWritingProgress({
     track,
   });
 
-  const locale = useAppLocale();
-  const copy = useGenerationCopy("mockPaper");
-  const step = useGenerationStepLabel({ kind: "mockPaper", run });
-  const value = useGenerationProgress({ kind: "mockPaper", run });
-  const progress = getPhaseProgress({ definition: getGenerationKind("mockPaper"), run });
-  const weights = progress.phases.map((phase) => phase.seconds);
-  const timeLeft = useTimeLeft({ seconds: sumOf(weights), value });
-
-  // The bar's note reads out what changes in it; the step's status says each step once instead
-  // of every tick of the bar and the time left.
   return (
-    <div
-      className="flex w-full min-w-0 flex-col gap-1.5 lg:ms-auto lg:max-w-sm"
-      data-slot="mock-writing"
-    >
-      <p className="text-sm font-medium">{title}</p>
-
-      <div aria-live="off" className="flex flex-col gap-1.5">
-        <GenerationTimelineProgress
-          aria-label={copy.name}
-          locale={locale}
-          statuses={progress.phases.map((phase) => phase.status)}
-          value={value}
-          weights={weights}
-        />
-
-        <p className="text-muted-foreground text-sm">
-          {progress.progress === 100 ? step : [step, timeLeft].filter(Boolean).join(FACT_SEPARATOR)}
-        </p>
-      </div>
-
-      <GenerationTimelineStatus>{step}</GenerationTimelineStatus>
+    <div className="w-full min-w-0 lg:ms-auto lg:max-w-sm">
+      <MockWritingProgress run={run} title={title} />
     </div>
   );
 }
@@ -157,7 +171,7 @@ export function MockPreparingNote({
         run.status === "failed" ? (
           <MockPreparingWords title={title} />
         ) : (
-          <MockWritingProgress goalId={goalId} run={run} title={title} />
+          <ChooserProgress goalId={goalId} run={run} title={title} />
         )
       }
     </FollowedRun>
