@@ -83,15 +83,19 @@ const stillHeaders = [
 ];
 
 /**
- * A browser without a session cookie is a visitor, so its summary is the one drawn at build: most
- * of these reads come from people and crawlers who never signed in, and each started a function.
+ * A request with neither a session cookie nor a bearer token is a visitor, so its summary is the one
+ * drawn at build: most of these reads come from people and crawlers who never signed in, and each
+ * started a function.
  */
 const visitorSummaryRewrite = {
   destination: "/api/learner/summary/visitor",
-  missing: [true, false].map((secure) => ({
-    key: getSessionCookieName({ secure }),
-    type: "cookie" as const,
-  })),
+  missing: [
+    ...[true, false].map((secure) => ({
+      key: getSessionCookieName({ secure }),
+      type: "cookie" as const,
+    })),
+    { key: "authorization", type: "header" as const },
+  ],
   source: "/api/learner/summary",
 };
 
