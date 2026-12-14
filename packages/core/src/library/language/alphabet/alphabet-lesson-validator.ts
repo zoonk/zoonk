@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import {
   type PublishedAlphabetLesson,
-  listAlphabetScreens,
   pickWholeLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { hasLatinLetter } from "@zoonk/utils/languages";
+import { matchingScreenIndexes } from "../../quality/lesson-review-problems";
 import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
 
 export type AlphabetCheck = { passed: boolean; problem: string };
@@ -109,6 +109,12 @@ export function checkAlphabetLesson({
   ];
 }
 
+function reviewScreens(content: PublishedAlphabetLesson) {
+  return buildAlphabetLessonSteps({ audioUrls: new Map(), content }).filter(
+    (step) => step.kind === "explanation" || step.kind === "alphabet",
+  );
+}
+
 /** A fix passes when it changed every part a problem names and the fixed lesson passes its checks. */
 export function checkAlphabetFix({
   fixed,
@@ -121,8 +127,8 @@ export function checkAlphabetFix({
   problems: readonly { screen: number | null }[];
   targetLanguage: string;
 }): AlphabetCheck[] {
-  const before = listAlphabetScreens(lesson);
-  const after = listAlphabetScreens(fixed);
+  const before = reviewScreens(lesson);
+  const after = reviewScreens(fixed);
 
   return [
     ...problems.map(({ screen }) =>
@@ -133,7 +139,9 @@ export function checkAlphabetFix({
           }
         : {
             passed:
-              after[screen] !== undefined && !isDeepStrictEqual(before[screen], after[screen]),
+              before[screen] !== undefined &&
+              after[screen] !== undefined &&
+              matchingScreenIndexes({ from: before, screen, to: after }).length === 0,
             problem: `Screen ${screen + 1} wasn't changed.`,
           },
     ),

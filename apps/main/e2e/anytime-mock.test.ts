@@ -197,11 +197,9 @@ test.describe("Mocks whenever the learner wants", () => {
       questionsPerSkill: 0,
     });
 
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
     await seedMockStop(goal.id);
     const runId = "scheduled-paper";
-    const namespace = `mock-paper:${goal.id}:${today.toISOString()}`;
+    const namespace = `mock-paper:${goal.id}:${JSON.stringify(["full", null, null])}`;
     const events = [{ at: Date.now(), status: "started", step: "writeMockQuestions" }];
     const page = await openAs(browser, user);
 
@@ -240,17 +238,23 @@ test.describe("Mocks whenever the learner wants", () => {
       ).resolves.toMatchObject({ requestedMock: null });
 
       await start.click();
-      await lookup;
+      const response = await lookup;
+
+      expect(new URL(response.url()).searchParams.get("source")).toBe("plan");
+
       await page.clock.fastForward(60_000);
 
-      const writing = page.getByRole("list", { name: "Getting your mock exam ready" });
+      const writing = page.getByRole("progressbar", { name: "Getting your mock exam ready" });
 
-      await expect(writing).toBeVisible();
+      await expect(page.getByText("Getting your mock exam ready", { exact: true })).toBeVisible();
+      await expect(writing).toBeHidden();
+      await expect(page.getByText(/About .* left/u)).toBeHidden();
 
       await page.goto("/today");
       await page.getByRole("link", { name: "View test" }).click();
 
-      await expect(writing).toBeVisible();
+      await expect(page.getByText("Getting your mock exam ready", { exact: true })).toBeVisible();
+      await expect(writing).toBeHidden();
       await expect(start).toBeHidden();
 
       const stream = page.waitForRequest(
@@ -264,11 +268,8 @@ test.describe("Mocks whenever the learner wants", () => {
 
       expect(new URL(request.url()).searchParams.get("namespace")).toBe(namespace);
 
-      await expect(page.getByText(/About .+ left/u)).toBeVisible();
-
-      await expect(
-        writing.getByRole("listitem").filter({ hasText: "Writing the questions" }),
-      ).toHaveText(/in progress/u);
+      await expect(writing).toBeVisible();
+      await expect(page.getByText(/Writing the questions.*About .* left/u)).toBeVisible();
 
       await expect(page.getByRole("link", { name: "Leave" })).toBeVisible();
       await expect(start).toBeHidden();
@@ -290,6 +291,10 @@ test.describe("Mocks whenever the learner wants", () => {
 
       await expect(start).toBeEnabled();
       await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+      await start.click();
+
+      await expect(page.getByRole("timer", { name: "Time left" })).toBeVisible();
     } finally {
       await page.context().close();
     }

@@ -2,6 +2,7 @@
 
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { useExtracted } from "next-intl";
+import { useLiveLimit } from "../_components/help-limit-notice";
 import { useSetProgressText } from "../_components/set-meter";
 import { useStopLine, useStopTitle } from "../_components/stop-copy";
 import { StopRow, StopRows } from "../_components/stop-row";
@@ -28,12 +29,19 @@ type DefaultedFact = "generationId" | "lesson" | "notWritten";
 /** The set beside Up next from a laptop up: every stop as a row, the one shown highlighted. */
 function useSetAside({ next, stopKey }: { next: GoalNextSet; stopKey: string }): TaskFrameAside {
   const t = useExtracted();
+  const cap = next.set.stops.find((stop) => stop.hold)?.hold?.limit;
+  const limited = useLiveLimit(cap ?? null);
 
   return {
     children: (
       <StopRows>
         {getSetRows(next).map((stop) => (
-          <StopRow current={stop.key === stopKey ? "row" : undefined} key={stop.key} stop={stop} />
+          <StopRow
+            current={stop.key === stopKey ? "row" : undefined}
+            key={stop.key}
+            locked={Boolean(limited && stop.hold)}
+            stop={stop}
+          />
         ))}
       </StopRows>
     ),
@@ -63,8 +71,8 @@ function useAlternativeAction() {
 }
 
 /**
- * What comes next in a goal: the set as a line of stops with the next one large, its kind and
- * minutes, its title and one sentence, and one Start. It's the last screen of the story after a task
+ * What comes next in a goal: the set as a line of stops with the next one large, its minutes,
+ * its title and one sentence, and one Start. It's the last screen of the story after a task
  * (`story`), and the session's screen on its own. `stop` is the one shown: what's next, or another
  * the learner picked.
  */

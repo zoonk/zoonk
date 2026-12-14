@@ -12,6 +12,7 @@ import { loadWrittenSamples } from "../../learner/facts/written-samples";
 import { loadWritingEvidence } from "../../learner/written-evidence";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
+import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
 import { expectSet } from "../../sets/_test-utils/play-stop";
 import { finishedSets } from "../../sets/_test-utils/set-goal";
@@ -27,7 +28,7 @@ import { readEssayContent } from "../essays/_utils/essay-content";
 import { type WritingCalibration } from "../essays/_utils/writing-calibration";
 import { getWritingAttempt } from "../essays/get-writing-attempt";
 import { WRITING_MAX_CHARACTERS_PER_LINE } from "../essays/writing-lines";
-import { loadWrittenProjection } from "../estimates/written-projection";
+import { loadWrittenProjection } from "../estimates/load-goal-estimates";
 import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
 import { readMockSupplyRequest } from "./_utils/mock-supply-request";
@@ -36,6 +37,7 @@ import { getMockOptions } from "./get-mock-options";
 import { gradeMockEssays } from "./grade-mock-essays";
 import { mockAnswerInputSchema } from "./mock-answer-contract";
 import { type MockShape, mockConditionsSchema } from "./mock-contract";
+import { getMockPaperWriting } from "./mock-paper-writing";
 import { listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
@@ -604,7 +606,14 @@ describe("written mock sittings", () => {
     await expect(
       loadWrittenProjection({
         goalId: goal.id,
-        objective: { calibrated: false, high: 82, low: 76, mocks: 1, scale: "percent" },
+        objective: {
+          calibrated: false,
+          high: 82,
+          low: 76,
+          mocks: 1,
+          scale: "percent",
+          source: "full",
+        },
         structure: CGU,
         userId: user.id,
       }),
@@ -839,7 +848,7 @@ describe("written mock sittings", () => {
 
     await expect(view(id)).resolves.toMatchObject({
       essays: [{ status: "pending" }, { status: "pending" }],
-      result: { total: 170 },
+      result: { points: { written: [{ pending: true, range: null }] }, total: 170 },
       status: "finished",
     });
 
@@ -864,6 +873,13 @@ describe("written mock sittings", () => {
     const graded = await view(id);
 
     expect(graded.essays).toMatchObject([{ status: "graded" }, { status: "graded" }]);
+
+    await expect(getPathGoalPreparation(goal.id)).resolves.toMatchObject({
+      preparation: {
+        writtenProjection: { objective: expect.any(Object), objectiveSource: "full" },
+      },
+    });
+
     expect(graded.review.map(({ itemId }) => itemId)).toContain(objectiveId);
     expect(graded.review.map(({ itemId }) => itemId)).not.toContain(short.id);
     expect(graded.review.map(({ itemId }) => itemId)).not.toContain(long?.id);
@@ -1112,6 +1128,34 @@ describe("written mock sittings", () => {
         title: null,
       },
     ]);
+  });
+
+  it("resumes the planned paper after a different practice request", async () => {
+    const { goal } = await setup({ shortOnly: true });
+    await finishedSets({ count: 5, goalId: goal.id });
+    const input = { goalId: goal.id, timeZone: "UTC" };
+    const read = await getGoalNext(input);
+    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+
+    await expect(startStop({ ...input, setId: set.id, stopKey: "mock" })).resolves.toMatchObject({
+      status: "writingNeeded",
+    });
+
+    await expect(
+      startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
+    ).resolves.toMatchObject({ status: "preparing" });
+
+    await expect(getMockPaperWriting({ goalId: goal.id })).resolves.toMatchObject({
+      paper: JSON.stringify(["written", null, null]),
+    });
+
+    await expect(getMockPaperWriting({ goalId: goal.id, source: "plan" })).resolves.toMatchObject({
+      paper: JSON.stringify(["full", null, null]),
+    });
+
+    await expect(getGoalNext(input)).resolves.toMatchObject({
+      next: { set: { stops: [{ paper: { requested: true }, status: "todo" }] } },
+    });
   });
 
   it("keeps one request across starts and reloads while the written paper is being prepared", async () => {

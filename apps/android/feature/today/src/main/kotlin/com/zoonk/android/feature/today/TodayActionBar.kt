@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.stateDescription
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.ExamOverActions
 import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.LessonLimitAction
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.OpeningWaitLine
 import com.zoonk.android.feature.session.SetStop
@@ -22,6 +23,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BottomBar
@@ -53,7 +55,7 @@ internal val TodayModel.action: TodayMainAction?
                     examOver == null -> null
                     examOver -> TodayMainAction.ExamOver
                     next is GoalNextView.Preparing -> TodayMainAction.Prepare.takeUnless { preparing }
-                    else -> set?.next?.let(TodayMainAction::Start)
+                    else -> set?.next?.takeUnless { it.hold?.hasWayOn == false }?.let(TodayMainAction::Start)
                 }
             }
         }
@@ -135,6 +137,13 @@ private fun StartActions(
     skipping: Boolean,
     actions: TodayActions,
 ) {
+    val limit = stop.hold
+    if (limit != null) {
+        TaskActions { main ->
+            LessonLimitAction(limit, main, actions.navigate, enabled = !skipping && viewModel.pending == null)
+        }
+        return
+    }
     val title = stopTitle(stop)
     val busy = viewModel.pending == TodayTap.Next
     val waiting = skipping || (viewModel.pending != null && !busy)

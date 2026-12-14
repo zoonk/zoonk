@@ -181,13 +181,15 @@ import kotlin.time.TimeSource
 
 class AppContainer private constructor(
     context: Context,
+    apiBaseUrl: String,
     credentials: SessionCredentials,
     preview: Preview?,
     analyticsSdk: AnalyticsSdk?,
     val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
-    constructor(context: Context, analyticsSdk: AnalyticsSdk?) : this(
+    constructor(context: Context, apiBaseUrl: String, analyticsSdk: AnalyticsSdk?) : this(
         context,
+        apiBaseUrl,
         EncryptedSessionCredentials(context),
         preview = null,
         analyticsSdk = analyticsSdk,
@@ -195,7 +197,7 @@ class AppContainer private constructor(
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val snackbars = AppSnackbars()
-    val api = ApiClients("${BuildConfig.API_BASE_URL}/v1/".toHttpUrl(), apiHttpClient { buildTypeSetup() })
+    val api = ApiClients("$apiBaseUrl/v1/".toHttpUrl(), apiHttpClient { buildTypeSetup() })
     val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
     val drafts = DraftStore(File(context.filesDir, "drafts"), scope)
     val networkAvailable = networkAvailable(context)
@@ -442,18 +444,21 @@ class AppContainer private constructor(
          */
         fun preview(
             context: Context,
-            access: LearnerAccess? = LearnerAccess.Learner,
+            access: LearnerAccess? = LearnerAccess.SignedIn,
             timeSource: TimeSource = TimeSource.Monotonic,
             account: MeResponse? = null,
             sessionApi: SessionApi? = null,
             certificatesApi: CertificatesApi? = null,
         ) = AppContainer(
             context,
+            apiBaseUrl = PREVIEW_API_BASE_URL,
             account?.let(::PreviewCredentials) ?: NoStoredSession,
             preview = Preview(access, sessionApi ?: account?.let(::PreviewSessionApi), certificatesApi),
             analyticsSdk = null,
             timeSource,
         )
+
+        private const val PREVIEW_API_BASE_URL = "http://localhost:4000"
     }
 }
 
@@ -476,11 +481,13 @@ internal fun learnerAccess(
         }
 
         is SessionState.SignedIn -> {
-            val goals = (summary as? LoadState.Loaded)?.value?.goals
-            when {
-                goals == null -> LearnerAccess.SignedIn
-                goals.none(LearnerSummaryGoal::isFollowed) -> LearnerAccess.NoGoal
-                else -> LearnerAccess.Learner
+            if (summary is LoadState.Loaded) {
+                LearnerAccess.Learner(
+                    hasActiveGoal = summary.value.activeGoalId != null,
+                    hasFollowedGoal = summary.value.goals.any(LearnerSummaryGoal::isFollowed),
+                )
+            } else {
+                LearnerAccess.SignedIn
             }
         }
     }

@@ -12,14 +12,14 @@ struct MockPreparingNote: View {
   let read: () async -> MockWriting?
   /// The run says the paper is written: the screen reads itself again, which then offers Start.
   let written: () async -> Bool
-  var inline = false
+  var stopped: (() -> Void)?
 
   @State private var isIdle = false
   @State private var namespace: String?
 
   var body: some View {
     if isIdle {
-      ComeBackWords(title: title)
+      ComeBackWords(title: title).onAppear { stopped?() }
     } else {
       GenerationFollower(
         generationID: nil, kind: .mockPaper, namespace: namespace,
@@ -38,13 +38,14 @@ struct MockPreparingNote: View {
         readResult: written,
         content: { run in
           if run.failure == nil {
-            MockWritingProgress(title: inline ? nil : title, wait: run.wait)
+            MockWritingProgress(title: title, wait: run.wait)
               .measuresWait(
                 surface: surface, contentKind: "mockPaper",
                 isActive: run.id != nil && !run.wait.isDone && !run.ended,
                 goalID: goalID)
           } else {
             ComeBackWords(title: title)
+              .onAppear { if run.isStopped { stopped?() } }
           }
         }
       )
@@ -61,7 +62,7 @@ private struct ComeBackWords: View {
 }
 
 private struct MockWritingProgress: View {
-  let title: LocalizedStringResource?
+  let title: LocalizedStringResource
   let wait: GenerationWait
 
   /// A wide bottom bar's note ends with its buttons, in main's `max-w-sm` column there.
@@ -70,12 +71,12 @@ private struct MockWritingProgress: View {
   private var endsWithButtons: Bool { textAlignment == .trailing }
 
   var body: some View {
-    if let title {
-      VStack(alignment: endsWithButtons ? .trailing : .leading, spacing: 6) {
-        Text(title)
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
+    VStack(alignment: endsWithButtons ? .trailing : .leading, spacing: 6) {
+      Text(title)
+        .typeStyle(.rowTitle)
+        .foregroundStyle(Color(.foreground))
 
+      if wait.isDone || wait.visiblePhases.contains(where: \.isReported) {
         GenerationWaitBar(wait: wait)
 
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -84,26 +85,11 @@ private struct MockWritingProgress: View {
             .foregroundStyle(.mutedForeground)
         }
       }
-      .fixedSize(horizontal: false, vertical: true)
-      .frame(maxWidth: endsWithButtons ? 384 : .infinity)
-    } else {
-      HStack(spacing: 12) {
-        HStack(spacing: 8) {
-          ForEach(wait.visiblePhases) { phase in
-            let size: CGFloat = phase.state == .working ? 10 : 8
-            Circle()
-              .fill(phase.state == .waiting ? Color.surface3 : Color.success)
-              .frame(width: size, height: size)
-          }
-        }
-        .accessibilityHidden(true)
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-          Text(line(at: context.date))
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
     }
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(
+      maxWidth: endsWithButtons ? 384 : .infinity, alignment: endsWithButtons ? .trailing : .leading
+    )
   }
 
   /// The step it's on and about how long is left, from the phases' usual durations as the bar is.

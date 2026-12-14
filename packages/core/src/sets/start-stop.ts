@@ -184,7 +184,7 @@ async function answerRefusal({
       const result = await writeMockStop(
         { facts, goal, input: attempt.input },
         async (tx, current) => {
-          await oweMockPaper({ goal: current.goal, paper: refusal.paper, tx });
+          await oweMockPaper({ goal: current.goal, paper: refusal.paper, planned: true, tx });
           return { status: "requested" as const };
         },
       );

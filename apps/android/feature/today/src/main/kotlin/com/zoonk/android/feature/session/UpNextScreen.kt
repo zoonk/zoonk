@@ -67,7 +67,10 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.hasWayOn
+import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
+import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.taskOption
@@ -97,6 +100,24 @@ internal class ShownStop(
     val generationId: String? = null,
 )
 
+@Composable
+internal fun LessonLimitAction(
+    limit: Limit.Reached,
+    modifier: Modifier,
+    navigate: (AppRoute) -> Unit,
+    enabled: Boolean,
+) {
+    if (!limit.hasWayOn) return
+    val account = limit.needsAccount
+    Button(
+        onClick = { navigate(if (account) AppRoute.Login else AppRoute.Subscription) },
+        modifier = modifier,
+        enabled = enabled,
+    ) {
+        Text(stringResource(if (account) R.string.limit_create_account else R.string.subscription_subscribe))
+    }
+}
+
 private enum class StopLesson { Ready, Writing, Failed }
 
 /**
@@ -125,7 +146,8 @@ internal fun UpNextScreen(
     ResultScreen {
         val goalId = shown.goalId
         val stop = shown.stop
-        val limit = shown.limit
+        val cap = shown.limit ?: stop.hold
+        val limit = cap.takeUnless { limitLifted(it) }
         val known = viewModel.lesson?.takeIf { it.id == stop.lessonId }
         val refusal = (shown.refusal ?: LessonWriting.SetAside.takeIf { known?.setAside == true }).takeIf { limit == null }
         val status =
@@ -204,7 +226,7 @@ internal fun UpNextScreen(
             modifier =
                 Modifier
                     .onFocusChanged { screenFocused = it.hasFocus }
-                    .then(if (warmUpId != null) Modifier.watchTouches(hold) else Modifier),
+                    .watchTouches(hold),
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
             bottomBar =
@@ -221,15 +243,15 @@ internal fun UpNextScreen(
                             OpeningWaitLine(opening)
                             TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
                                 if (limit != null) {
-                                    Button(onClick = { navigator.open(AppRoute.Subscription) }, modifier = main) {
-                                        Text(stringResource(R.string.subscription_subscribe))
-                                    }
+                                    LessonLimitAction(limit, main, navigator::open, enabled = !busy)
                                 }
                                 if (ready) {
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
+                                    val open = { start(stop) }
+                                    hold.MainAction(open.takeUnless { busy })
                                     Button(
                                         busy = viewModel.starting == stop.key,
-                                        onClick = { start(stop) },
+                                        onClick = open,
                                         modifier = main.focusMoveTarget(startFocus),
                                         enabled = !busy,
                                     ) {
@@ -267,7 +289,7 @@ internal fun UpNextScreen(
                         val words = limitWords(limit, LimitSubject.Lessons)
                         UpNextStop(
                             shown.next,
-                            if (words.opened) NextStopState.Ready else NextStopState.Locked,
+                            NextStopState.Locked,
                             stop,
                             title = words.title,
                             line = words.line,
@@ -289,7 +311,7 @@ internal fun UpNextScreen(
                     )
                     if (wait == StopWait.Mock && waiting) {
                         Column(Modifier.padding(top = 12.dp)) {
-                            MockWritingProgress(null, stopRun ?: GenerationRun())
+                            MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun ?: GenerationRun())
                         }
                     }
                     stop.paper?.takeIf { it.canDefer }?.let { paper ->
@@ -311,7 +333,7 @@ internal fun UpNextScreen(
                         }
                     }
                     if (ready && stop.kind == StopKind.Review) ReviewIntro(Modifier.padding(top = 24.dp))
-                    if (written && !hold.holding) {
+                    if (written && !hold.holding && stop.kind == StopKind.Lesson) {
                         Text(
                             stringResource(R.string.session_next_lesson_ready),
                             Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -328,13 +350,13 @@ internal fun UpNextScreen(
                             )
                         }
 
-                        wait == StopWait.Mock -> {}
-
-                        stopRun != null -> {
-                            Column(Modifier.padding(top = 24.dp)) { LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null) }
+                        stopRun != null && wait != StopWait.Mock -> {
+                            Column(Modifier.padding(top = 24.dp)) {
+                                LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null)
+                            }
                         }
 
-                        !pending && (waiting || hold.holding) -> {
+                        wait != StopWait.Mock && !pending && (waiting || hold.holding) -> {
                             // Only the lesson's readiness says whether its writing stopped.
                             val run =
                                 when {

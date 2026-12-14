@@ -76,7 +76,7 @@ export async function loadMockPaper({
     unpicked: [],
   });
 
-  const { shape, papers } = readMockSupplyRequest(goal.requestedMock);
+  const { planned, papers } = readMockSupplyRequest(goal.requestedMock);
   const key = mockPaperKey(paper);
   const written = isWrittenDay(paper);
 
@@ -100,7 +100,7 @@ export async function loadMockPaper({
     minutes: paper.minutes,
     number: finished + 1,
     questions: paper.questions,
-    requested: shape !== null && mockPaperKey(shape) === key && papers.includes(key),
+    requested: planned === key && papers.includes(key),
     summary: tasks.join(FACT_SEPARATOR) || null,
     title: written ? paper.written.join(FACT_SEPARATOR) : null,
   };

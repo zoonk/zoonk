@@ -4,18 +4,25 @@ import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
 import { getSourceIdentitySearch } from "../identity/kinds/source-identity";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import { toRegistrableDomain } from "../products/product-keys";
+import { documentStructure } from "./_utils/page-readings";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
 import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { getSourceValidUntil } from "./freshness-schedule";
-import { hashDocument, hashPreviousReading, parseDocument } from "./parse-document";
+import { hashDocument, parseDocument } from "./parse-document";
 import { keepPublicFileCopy } from "./public-file-copy";
+import {
+  type ReadScan,
+  keepExamReading,
+  matchStoredReading,
+  readPublicText,
+} from "./read-public-pdf";
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
 import {
+  PDF_CONTENT_TYPE,
   SOURCE_READ_VERSION,
   type SourceStructure,
   type SourceTopic,
-  hasOwnFreshnessChecks,
   sourceStructureSchema,
 } from "./source-contract";
 import { oweSourceChangeNotice } from "./unnoticed-changes";
@@ -31,6 +38,7 @@ export type StoreWebSourceInput = {
   topic: SourceTopic;
   /** A guideline's edition when its title doesn't name it, which a later reading of new text drops. */
   edition?: string | null;
+  readScan?: ReadScan;
   /** Checks the address the fetch ended at, after redirects; a page it rejects is never stored. */
   acceptUrl?: (url: string) => boolean;
 };
@@ -46,6 +54,7 @@ export async function parseFetchedWebDocument(document: FetchedDocument, topic?:
   return {
     contentHash: hashDocument({
       bytes: document.bytes,
+      ...parsed,
       text: topic === "dataArtifact" ? null : parsed.text,
     }),
     contentType: document.contentType,
@@ -64,78 +73,84 @@ export function toDownload(fetched: Awaited<ReturnType<typeof fetchAndParse>>) {
   return { bytes: document.bytes, contentHash, contentType };
 }
 
-function hashStoredReading(
-  reading: Parameters<typeof hashPreviousReading>[0] & { topic: SourceTopic },
-) {
-  return reading.version < SOURCE_READ_VERSION &&
-    hasOwnFreshnessChecks(reading.topic) &&
-    reading.topic !== "dataArtifact"
-    ? hashPreviousReading(reading)
-    : null;
-}
-
-function toStructure({
-  edition,
-  parsed,
-  topic,
-}: {
-  edition?: string | null;
-  parsed: { images: unknown[]; pages: number | null };
-  topic: SourceTopic;
-}): SourceStructure {
-  return { ...(edition && { edition }), images: parsed.images.length, pages: parsed.pages, topic };
-}
-
-function toSourceContent({
+async function toSourceContent({
   edition,
   fetched,
   now,
+  readScan,
   topic,
   validUntil,
 }: {
   edition?: string | null;
   fetched: Awaited<ReturnType<typeof fetchAndParse>>;
   now: Date;
+  readScan?: ReadScan;
   topic: SourceTopic;
   validUntil: Date | undefined;
 }) {
   return {
     contentHash: fetched.contentHash,
-    extractedText: fetched.parsed.text,
+    ...(await readPublicText({
+      bytes: fetched.document.bytes,
+      contentHash: fetched.contentHash,
+      parsed: fetched.parsed,
+      readScan,
+      topic,
+    })),
     fetchedAt: now,
     mimeType: fetched.contentType,
     readVersion: SOURCE_READ_VERSION,
-    structure: toStructure({ edition, parsed: fetched.parsed, topic }),
+    structure: {
+      ...documentStructure(fetched.parsed),
+      ...(edition && { edition }),
+      topic,
+    } satisfies SourceStructure,
     validUntil,
   };
 }
 
 function saveChangedContent({
   content,
-  previousReadingHash,
+  previousReading,
   sourceId,
   topic,
 }: {
-  content: ReturnType<typeof toSourceContent> & { title?: string };
-  previousReadingHash: string | null;
+  content: Awaited<ReturnType<typeof toSourceContent>> & { title?: string };
+  previousReading: Awaited<ReturnType<typeof matchStoredReading>>;
   sourceId: string;
   topic: SourceTopic;
 }): Promise<WebSource> {
   return prisma.$transaction(async (tx) => {
+    const scanned =
+      content.mimeType === PDF_CONTENT_TYPE &&
+      (Boolean(content.structure.visualPages) || !content.extractedText);
+
     const owed = await oweSourceChangeNotice({
       contentHash: content.contentHash,
-      previousReadingHash,
+      previousReadingHash: previousReading?.hash ?? null,
+      scanned,
       sourceId,
       text: content.extractedText,
       topic,
       tx,
     });
 
-    return tx.source.update({
+    const saved = await tx.source.update({
       data: { ...content, ...owed },
       omit: { extractedText: true },
       where: { id: sourceId },
     });
+
+    if (previousReading?.sameFile && previousReading.hash !== saved.contentHash) {
+      await keepExamReading({
+        contentHash: saved.contentHash,
+        previousHash: previousReading.hash,
+        sourceId,
+        tx,
+      });
+    }
+
+    return saved;
   });
 }
 
@@ -156,10 +171,11 @@ export async function storeWebSource(
   const where = { languageIdentity: { identityKey, language: input.language } };
   const now = new Date();
 
-  const content = toSourceContent({
+  const content = await toSourceContent({
     edition: input.edition,
     fetched,
     now,
+    readScan: input.readScan,
     topic: input.topic,
     validUntil: getSourceValidUntil({ fetchedAt: now, topic: input.topic }),
   });
@@ -177,11 +193,7 @@ export async function storeWebSource(
     stored && stored.contentHash !== content.contentHash
       ? await saveChangedContent({
           content,
-          previousReadingHash: await hashStoredReading({
-            document: fetched.document,
-            topic: input.topic,
-            version: stored.readVersion,
-          }),
+          previousReading: await matchStoredReading({ fetched, stored, topic: input.topic }),
           sourceId: stored.id,
           topic: input.topic,
         })
@@ -203,7 +215,7 @@ function upsertWebSource({
   input,
   where,
 }: {
-  content: ReturnType<typeof toSourceContent>;
+  content: Awaited<ReturnType<typeof toSourceContent>>;
   fetched: Awaited<ReturnType<typeof fetchAndParse>>;
   identityKey: string;
   input: StoreWebSourceInput;
@@ -268,7 +280,10 @@ export async function listReadableSourceIds(sourceIds: readonly string[]): Promi
 
 export type SourceRefresh = { source: WebSource; status: "changed" | "unchanged" };
 
-export async function refreshWebSource(sourceId: string): Promise<SourceRefresh | null> {
+export async function refreshWebSource(
+  sourceId: string,
+  readScan?: ReadScan,
+): Promise<SourceRefresh | null> {
   const source = await prisma.source.findUnique({
     omit: { extractedText: true },
     where: { id: sourceId },
@@ -291,20 +306,20 @@ export async function refreshWebSource(sourceId: string): Promise<SourceRefresh 
 
   const status = fetched.contentHash === source.contentHash ? "unchanged" : "changed";
 
+  const needsReading =
+    fetched.parsed.visualPages &&
+    (source.readVersion < SOURCE_READ_VERSION || (readScan && source.readState !== "read"));
+
   const saved =
-    status === "unchanged"
+    status === "unchanged" && !needsReading
       ? await prisma.source.update({
           data: { fetchedAt: now, readVersion: SOURCE_READ_VERSION, validUntil },
           omit: { extractedText: true },
           where: { id: source.id },
         })
       : await saveChangedContent({
-          content: toSourceContent({ fetched, now, topic, validUntil }),
-          previousReadingHash: await hashStoredReading({
-            document: fetched.document,
-            topic,
-            version: source.readVersion,
-          }),
+          content: await toSourceContent({ fetched, now, readScan, topic, validUntil }),
+          previousReading: await matchStoredReading({ fetched, stored: source, topic }),
           sourceId: source.id,
           topic,
         });

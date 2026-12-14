@@ -29,9 +29,8 @@ extension GoalStop {
     }
   }
 
-  /// The tile's one muted line: what a lesson teaches, or how many questions a Review asks.
-  fileprivate var tileLine: String? {
-    isLongTask ? nil : summary ?? (kind == .review ? questionCount : nil)
+  var tileLine: String? {
+    kind == .mock || kind == .test ? nil : summary ?? questionCount
   }
 
   fileprivate var facts: [String] {
