@@ -1,5 +1,5 @@
+import { describeModels } from "./describe-models";
 import { staffRead } from "./read";
-import { describeModels } from "./registry";
 
 export function getStaffModels() {
   return staffRead({

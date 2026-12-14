@@ -370,7 +370,7 @@ private struct PatternCases: View {
         }
 
         ForEach(Array(examples.dropFirst().enumerated()), id: \.offset) { _, example in
-          Divider()
+          RowDivider()
           CorrectionLine(
             parts: ChangedWords.of(answer: example.answer, correct: example.correctAnswer).answer,
             isRight: false, label: youSaid)
@@ -402,7 +402,7 @@ private struct PatternContrast: View {
     if !contrast.isEmpty {
       VStack(alignment: .leading, spacing: 0) {
         ForEach(Array(contrast.enumerated()), id: \.offset) { index, row in
-          if index > 0 { Divider() }
+          if index > 0 { RowDivider() }
 
           HStack(alignment: .firstTextBaseline, spacing: 12) {
             label(row.label)

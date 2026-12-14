@@ -117,8 +117,7 @@ export const buddyStatusResponseSchema = z
       .object({
         goalId: uuidSchema().meta({ description: "The goal whose day the missions are" }),
         localDate: logicalDateSchema.meta({
-          description:
-            "That goal's learner-local study day, the night before's while it carries over",
+          description: "The current calendar date in the goal's time zone",
         }),
         missions: z.array(goalMissionSchema),
       })

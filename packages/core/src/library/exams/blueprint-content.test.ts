@@ -286,6 +286,48 @@ describe(toBlueprintContent, () => {
     });
   });
 
+  it("stores a section given in equal modules as its modules, so each keeps its own clock", () => {
+    const base = blueprintExtraction();
+    const [first, second] = base.mock?.sections ?? [];
+
+    const extraction = {
+      ...base,
+      formats: base.formats.map((format) => ({ ...format, sections: ["Linguagens"] })),
+      mock: base.mock && {
+        ...base.mock,
+        sections: [
+          first && { ...first, breakAfterMinutes: 10, modules: 3 },
+          second && { ...second, modules: 2 },
+        ].filter((section) => section !== undefined),
+      },
+    };
+
+    const { formats, mock } = readWith({ extraction, keep: () => true }).structure;
+    const sections = mock?.sections ?? [];
+
+    // A format asked in the section stays tied to its modules, never to the whole exam.
+    expect(formats[0]?.sections).toStrictEqual([
+      "Linguagens, module 1",
+      "Linguagens, module 2",
+      "Linguagens, module 3",
+    ]);
+
+    expect(
+      sections.map(({ breakAfterMinutes, minutes, name, questions }) => [
+        name,
+        questions,
+        minutes,
+        breakAfterMinutes ?? null,
+      ]),
+    ).toStrictEqual([
+      ["Linguagens, module 1", 15, 110, null],
+      ["Linguagens, module 2", 15, 110, null],
+      ["Linguagens, module 3", 15, 110, 10],
+      // 45 questions don't split in two, so no module count is made up.
+      ["Matemática", 45, null, null],
+    ]);
+  });
+
   it("keeps the notice's penalty for a wrong answer only when its numbers state it", () => {
     const base = blueprintExtraction();
 
@@ -675,28 +717,96 @@ describe("a learner's own material", () => {
   });
 
   function read({
+    documents = [{ sourceId: "notes", text: NOTES }],
     material,
+    reading = extraction,
     supportedIds,
-    text = NOTES,
   }: {
+    documents?: typeof DOCUMENTS;
     material: boolean;
+    reading?: typeof extraction;
     supportedIds: string[];
-    text?: string | null;
   }) {
-    const documents = [{ sourceId: "notes", text }];
-    const facts = listBlueprintFacts({ documents, extraction, material });
+    const facts = listBlueprintFacts({ documents, extraction: reading, material });
 
     const content = toBlueprintContent({
       documents,
-      extraction,
+      extraction: reading,
       facts,
       noticeUrl: null,
       sourceHash: "hash",
       supportedIds,
     });
 
-    return { checked: toCitedFacts(facts).map((fact) => fact.id), content };
+    const checks = toCitedFacts(facts);
+    return { checked: checks.map((fact) => fact.id), checks, content };
   }
+
+  it("plans from the topics in the notes even when the first quote is the file name", () => {
+    const name = "Gas laws notes";
+    const line = "Boyle's law: P1V1 = P2V2 (constant T)";
+    const passages = [name, line].map((passage) => ({ document: 1, passage }));
+
+    const gas = {
+      ...subject,
+      name,
+      passages,
+      questions: null,
+      shortName: name,
+      topics: ["Boyle's law"],
+      weight: null,
+    };
+
+    const { checked, content } = read({
+      documents: [{ sourceId: "notes", text: line }],
+      material: true,
+      reading: { ...extraction, subjects: [gas] },
+      supportedIds: [],
+    });
+
+    expect(isUsableBlueprint({ content, shared: false })).toBe(true);
+
+    expect(content.structure.subjects).toMatchObject([
+      { citation: { passage: line, sourceId: "notes" }, topics: ["Boyle's law"] },
+    ]);
+
+    expect(checked).toStrictEqual([]);
+  });
+
+  it("uses only documents with a matched quote to settle a subject and keep its topics", () => {
+    const passages = [
+      { document: 1, passage: "Astronomy notes" },
+      { document: 2, passage: "Class on Friday" },
+    ];
+
+    const topic = "Orbital motion";
+
+    const astronomy = {
+      ...subject,
+      name: "Astronomy",
+      passages,
+      questions: null,
+      topics: [topic],
+      weight: null,
+    };
+
+    const input = {
+      documents: [
+        { sourceId: "notes", text: topic },
+        { sourceId: "schedule", text: "Class on Friday" },
+      ],
+      reading: { ...extraction, subjects: [astronomy] },
+    };
+
+    const { checks, content } = read({ ...input, material: true, supportedIds: [] });
+
+    expect(checks).toMatchObject([{ id: "subjects.0", passage: "Class on Friday" }]);
+    expect(content.structure.subjects).toStrictEqual([]);
+
+    const notice = read({ ...input, material: false, supportedIds: ["subjects.0"] });
+
+    expect(notice.content.structure.subjects).toMatchObject([{ topics: [] }]);
+  });
 
   it("keeps a subject its passage names or whose topics the notes state without asking the check, which still judges the exam's details", () => {
     const { checked, content } = read({ material: true, supportedIds: [] });
