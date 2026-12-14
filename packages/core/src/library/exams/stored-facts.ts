@@ -1,4 +1,5 @@
 import { type BlueprintContent, type Citation } from "./blueprint-contract";
+import { keepOmittedDays } from "./blueprint-diff";
 
 type KindedItem = { citation: Citation; kind?: string };
 
@@ -126,24 +127,36 @@ export function keepStoredFacts({
   read: BlueprintContent;
   stored: BlueprintContent;
 }): BlueprintContent {
-  const kept = isSameNotice({ read, stored })
+  const sameNotice = isSameNotice({ read, stored });
+
+  const kept = sameNotice
     ? keepFromSameNotice({ read, stored })
     : keepFromChangedNotice({ isCited, read, stored });
 
-  // A provisional timetable accounts for the exam days. Only other kinds can be missing.
   const provisional = read.edition.expectedFrom?.dates;
 
-  if (provisional?.length) {
-    const dates = keepLeftOutKinds({
-      isCited,
-      read: [...read.edition.dates, ...provisional],
-      stored: kept.edition.dates,
-    }).filter((day) => !provisional.includes(day));
-
-    return { ...kept, edition: { ...kept.edition, dates } };
+  if (!provisional?.length) {
+    return withDatesGrouping({ kept, read, stored });
   }
 
-  return withDatesGrouping({ kept, read, stored });
+  const sameYear = read.edition.year === null || read.edition.year === stored.edition.year;
+
+  const stated =
+    sameNotice && sameYear
+      ? keepOmittedDays({ current: stored.edition, next: read.edition })
+      : read.edition.dates;
+
+  const dates = keepLeftOutKinds({
+    isCited,
+    read: [...stated, ...provisional],
+    stored: stored.edition.dates,
+  }).filter((day) => !provisional.includes(day));
+
+  return withDatesGrouping({
+    kept: { ...kept, edition: { ...kept.edition, dates } },
+    read,
+    stored,
+  });
 }
 
 /** Whether each test date is its own sitting is read with the dates, so it stays with them. */

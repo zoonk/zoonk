@@ -76,6 +76,24 @@ function pick<T>({ changed, current, next }: { changed: boolean; current: T; nex
   return changed ? next : current;
 }
 
+export function keepOmittedDays({ current, next }: { current: ExamEdition; next: ExamEdition }) {
+  const confirmed = new Set(next.dates.filter((day) => day.kind === "exam").map((day) => day.date));
+
+  const omitted = current.dates.filter(
+    (day) =>
+      day.kind === "exam" &&
+      !confirmed.has(day.date) &&
+      !next.expectedFrom?.dates.some(
+        (estimate) =>
+          estimate.date === day.date && estimate.citation.sourceId === day.citation.sourceId,
+      ),
+  );
+
+  return [...next.dates, ...omitted].toSorted((first, second) =>
+    first.date.localeCompare(second.date),
+  );
+}
+
 /** A reading of the same edition that states no exam days keeps the ones looked up for it. */
 export function mergeDates({
   changedFields,
@@ -90,23 +108,10 @@ export function mergeDates({
     return current.dates;
   }
 
-  const retained = current.dates.filter(
-    (day) =>
-      day.kind !== "exam" ||
-      !next.expectedFrom?.dates.some(
-        (estimate) =>
-          estimate.date === day.date && estimate.citation.sourceId === day.citation.sourceId,
-      ),
-  );
-
   const keepsExamDays =
     !changedFields.has("edition.year") && !next.dates.some((date) => date.kind === "exam");
 
-  return keepsExamDays
-    ? [...next.dates, ...retained.filter((date) => date.kind === "exam")].toSorted(
-        (first, second) => first.date.localeCompare(second.date),
-      )
-    : next.dates;
+  return keepsExamDays ? keepOmittedDays({ current, next }) : next.dates;
 }
 
 export function mergeBasis({ current, next }: { current: ExamEdition; next: ExamEdition }) {
