@@ -5,7 +5,8 @@ import { chunk } from "../../packages/utils/src/chunk.ts";
 import { type AlignmentFinding } from "../verify/alignment-capture.mts";
 import { type Summary, alignmentLines, summaryLine } from "../verify/alignment-summary.mts";
 import { shellQuote } from "../verify/plan-check.mts";
-import { compareSides, describeChange } from "./compare.mts";
+import { type PairChange, compareSides, describeChange } from "./compare.mts";
+import { type PairPictures, writePairPictures } from "./focus.mts";
 import { SIDES, readShots, renderMedia } from "./media.mts";
 import { commitIncludes } from "./prove-shell.mts";
 
@@ -116,6 +117,38 @@ async function readProven({ out, repository }: { out: string; repository: string
   return { pages: pagesHeld ? pages : undefined, proof: proofHeld ? proof : undefined };
 }
 
+const CHANGES = "changes";
+
+/** For each pair that changed in a few places, its sheet and outlined shots under `<out>/changes`, by row. */
+async function writeChangePictures({ changes, out }: { changes: PairChange[]; out: string }) {
+  await rm(join(out, CHANGES), { force: true, recursive: true });
+  const pictures = new Map<string, PairPictures>();
+
+  for (const { after, before, change, row, scale, stem } of changes) {
+    // oxlint-disable-next-line no-await-in-loop -- Each pair decodes two full shots, one pair at a time.
+    const made = await writePairPictures({
+      after,
+      before,
+      out: join(out, CHANGES),
+      places: change.places,
+      scale,
+      stem,
+    });
+
+    if (made) {
+      const inside = (file: string) => relative(out, file).replaceAll("\\", "/");
+
+      pictures.set(row, {
+        after: inside(made.after),
+        before: inside(made.before),
+        focus: inside(made.focus),
+      });
+    }
+  }
+
+  return pictures;
+}
+
 /** Writes `media.md` from what `tmp/pr-media` holds: the proof, the measurement and the pictures. */
 export async function writeSection({ out, repository }: { out: string; repository: string }) {
   const [before = [], after = []] = await Promise.all(
@@ -127,7 +160,8 @@ export async function writeSection({ out, repository }: { out: string; repositor
   const sides = { after, before };
   const changes = await compareSides(out, sides);
   const unchanged = new Set(changes.filter(({ change }) => !change.box).map(({ row }) => row));
-  const media = renderMedia({ root: relative(repository, out), sides, unchanged });
+  const pictures = await writeChangePictures({ changes, out });
+  const media = renderMedia({ pictures, root: relative(repository, out), sides, unchanged });
   const path = join(out, "media.md");
 
   const markdown = [
@@ -152,7 +186,7 @@ export async function writeSection({ out, repository }: { out: string; repositor
             ? "Write the line that shows the difference above it, in the learner's words, and paste it under ## Proof."
             : "",
           media.attachments.length > 0
-            ? "Rewrite each panel's summary to say what changed there."
+            ? `Look at each sheet in ${relative(repository, join(out, CHANGES))}: every place it shows should be part of the change. Rewrite each panel's summary to say what changed there.`
             : "",
           ...(media.attachments.length > 0 ? attachmentSteps(media.attachments) : []),
         ]
