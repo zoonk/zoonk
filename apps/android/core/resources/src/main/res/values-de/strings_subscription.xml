@@ -29,6 +29,7 @@
   "subscription_benefits_summary": "b74d5e574530831e7d7674d83973722a79d21edba4e261c5f1f5f5f86a86b585",
   "subscription_billing_period": "8f999c920e3b3c40cfb833bc9a3d8dde18808f8fe8c9e39f04a9e7dbd1338b58",
   "subscription_cancel_anytime": "38a57590680dc7ee2b46e07132642bb75fd3003b0b639d6f9dabc382f4dd282a",
+  "subscription_cancel_plus": "78489e3fd605ee76fbf8ea1e8ffc0410f208ad7a78f45e8df3743d84162b8756",
   "subscription_contact_support": "8e9ef48acfe152a37e8627a8ebb3d1fe2f27560c01dd07483b0186018060c2af",
   "subscription_current_plan": "be1129c6acc4526d5107414357a923e0ac7f3443331c341a71db420d22110a83",
   "subscription_date_renews": "df69c926206be1e49f9757a5b082543e955d9244baa8fa37ba88369a3c1ea9e7",
@@ -48,6 +49,7 @@
   "subscription_free_plan": "0ca957e4057aec433208579aa37b8a351b327d674b44fb92142e983a0b207cba",
   "subscription_free_summary": "c1049344c0fa899a879fd33cc6cbe4820527e8282bad3cce3f7f620ded13f77d",
   "subscription_hide_answer": "1e64955d0dbad610321106f3cc25af23733472837439ee7017dd96a62e44d306",
+  "subscription_keep_plus": "ddfacd6e9dbede46c670f66bf1f4d9e7f5dc3a48e6cdd2f37c5d3909565e0411",
   "subscription_manage_apple": "cf0dca11711dc58130bb406abd47e93b3f092ff2c4851442ddc505d8807b2a81",
   "subscription_manage_google": "ef40137d6b2dba5b32e47efffd7cff90e754d2498f63ee7fe7c91fc460776f98",
   "subscription_manage_website": "06b11551d90ba0da43cd62c3dedab727c4ae09920a0f7c75633b75324779b9b1",
@@ -98,7 +100,10 @@
     <string name="subscription_period_ends_on">Bezahlt bis %1$s.</string>
     <string name="subscription_manage_google">In Google Play verwalten</string>
     <string name="subscription_contact_support">Hilfe erhalten</string>
-    <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <!-- At the end of the "Through Google Play" row while Plus renews: opens Google Play's dialog that ends it at the period's end. Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
+    <string name="subscription_cancel_plus">Plus kündigen</string>
+    <!-- At the end of the "Through Google Play" row once Plus was canceled: opens Google Play's dialog that keeps it renewing. -->
+    <string name="subscription_keep_plus">Plus behalten</string>
     <string name="subscription_renewal_failed">Deine letzte Zahlung für die Verlängerung ist fehlgeschlagen.</string>
     <string name="subscription_deletion_notice">Wenn du dein Konto löschst, endet Plus sofort.</string>
     <!-- In the dialog that deletes the account, for Plus bought in the App Store. -->

@@ -31,6 +31,7 @@ struct TestOutRun: View {
     let question = questions.indices.contains(shown) ? questions[shown] : nil
     let ended = given >= total
     let locked = isPending || failures > 0 || ended
+    let saving: PracticeFocus = ended && sentBy == .notSure ? .notSure : .check
 
     PracticeTaskLayout {
       if let question {
@@ -59,9 +60,10 @@ struct TestOutRun: View {
         PracticeActionRow {
           QuestionDontKnowButton(
             title: LocalizedStringResource("I don't know yet", table: "Practice"),
-            isBusy: isPending && ended && sentBy == .notSure,
+            isBusy: isPending && saving == .notSure,
             isDisabled: locked
           ) { answer(.dontKnow, to: question, by: .notSure) }
+          .practiceFocus(.notSure)
 
           PracticeMainButton(
             title: shown + 1 >= total
@@ -71,15 +73,17 @@ struct TestOutRun: View {
               : LocalizedStringResource(
                 "Next", table: "Practice",
                 comment: "[navigation-action] Moves to a test's next question."),
-            isBusy: isPending && ended && sentBy != .notSure,
+            isBusy: isPending && saving == .check,
             isDisabled: picked == nil || locked
           ) {
             if let picked { answer(picked, to: question, by: .check) }
           }
+          .practiceFocus(.check)
         }
       }
     }
     .id(question?.itemId)
+    .practiceFlow(isPending ? saving : failures > 0 ? .retry : .answer, question: question)
     .testTop(
       .question(
         TestQuestionTop(

@@ -44,6 +44,12 @@ function exportPathProblems({ exports, name }: Manifest, hasFile: (target: strin
     : [];
 
   const entries = Object.entries(exports).flatMap(([key, target]) => {
+    if (name === "@zoonk/ui" && key.includes("*") && key !== "./components/*") {
+      return [
+        `${name}: "${key}" exposes new helpers automatically. Export UI helpers individually and put general helpers in @zoonk/utils.`,
+      ];
+    }
+
     if (!Object.hasOwn(kept, key) && key !== pathKey(target)) {
       return [
         `${name}: "${key}" must be "${pathKey(target)}", the path of ${target} under src. Rename the key and the imports that use it.`,

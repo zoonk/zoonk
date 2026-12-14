@@ -6,6 +6,7 @@ import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebrat
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { MomentReadouts } from "../_components/moment-readouts";
@@ -148,7 +149,12 @@ function TestOutResult({
     }
 
     startTransition(async () => {
-      const done = await onUndo(changeId).catch(() => false);
+      const done = await untilNavigation(onUndo(changeId)).catch(() => false);
+
+      if (done === LEFT) {
+        return;
+      }
+
       setUndo(done ? "done" : "failed");
     });
   };
@@ -275,7 +281,12 @@ export function TestOutRun({
 
   const finish = () =>
     startTransition(async () => {
-      const graded = await onFinish().catch(() => null);
+      const graded = await untilNavigation(onFinish()).catch(() => null);
+
+      if (graded === LEFT) {
+        return;
+      }
+
       setFailures((count) => (graded ? 0 : count + 1));
       setOutcome(graded);
     });

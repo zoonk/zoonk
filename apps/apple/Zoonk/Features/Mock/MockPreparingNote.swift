@@ -12,13 +12,14 @@ struct MockPreparingNote: View {
   let read: () async -> MockWriting?
   /// The run says the paper is written: the screen reads itself again, which then offers Start.
   let written: () async -> Bool
+  var stopped: (() -> Void)?
 
   @State private var isIdle = false
   @State private var namespace: String?
 
   var body: some View {
     if isIdle {
-      ComeBackWords(title: title)
+      ComeBackWords(title: title).onAppear { stopped?() }
     } else {
       GenerationFollower(
         generationID: nil, kind: .mockPaper, namespace: namespace,
@@ -44,6 +45,7 @@ struct MockPreparingNote: View {
                 goalID: goalID)
           } else {
             ComeBackWords(title: title)
+              .onAppear { if run.isStopped { stopped?() } }
           }
         }
       )
@@ -74,16 +76,20 @@ private struct MockWritingProgress: View {
         .typeStyle(.rowTitle)
         .foregroundStyle(Color(.foreground))
 
-      GenerationWaitBar(wait: wait)
+      if wait.isDone || wait.visiblePhases.contains(where: \.isReported) {
+        GenerationWaitBar(wait: wait)
 
-      TimelineView(.periodic(from: .now, by: 1)) { context in
-        Text(line(at: context.date))
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+          Text(line(at: context.date))
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+        }
       }
     }
     .fixedSize(horizontal: false, vertical: true)
-    .frame(maxWidth: endsWithButtons ? 384 : .infinity)
+    .frame(
+      maxWidth: endsWithButtons ? 384 : .infinity, alignment: endsWithButtons ? .trailing : .leading
+    )
   }
 
   /// The step it's on and about how long is left, from the phases' usual durations as the bar is.

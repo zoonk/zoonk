@@ -41,6 +41,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.spaceAfterSentence
@@ -205,7 +206,7 @@ fun RunFinished(
                             Button(
                                 busy = saving,
                                 onClick = onAction,
-                                modifier = width,
+                                modifier = if (saving) width.focusOnShow() else width,
                             ) { Text(action) }
                         }
                     }
@@ -266,7 +267,9 @@ fun SaveErrorText(
                         append(statusLink(retryLabel, onRetry))
                     }
                 },
-            modifier = Modifier.semantics { this.liveRegion = liveRegion },
+            modifier =
+                (if (onRetry != null) Modifier.focusOnShow(failures) else Modifier)
+                    .semantics { this.liveRegion = liveRegion },
             color = MaterialTheme.colorScheme.error,
             style = textStyle,
         )

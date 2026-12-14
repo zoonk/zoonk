@@ -29,6 +29,7 @@ struct TestOutScreen: View {
   @Environment(\.locale) private var locale
   @State private var visit = TestOutVisit()
   @State private var showsSaveReport = false
+  @AccessibilityFocusState private var nothingToSkipFocused: Bool
 
   private var goalId: String? { summary.summary.value?.activeGoalID }
 
@@ -83,6 +84,9 @@ struct TestOutScreen: View {
           "Your plan already skips it.", tableName: "Practice",
           comment: "Why a test-out has nothing to skip.")
       }
+      .accessibilityElement(children: .combine)
+      .accessibilityFocused($nothingToSkipFocused)
+      .onAppear { nothingToSkipFocused = true }
       .lonePage()
     case .preparing:
       PracticeQuestionsPreparingView(
@@ -319,7 +323,10 @@ final class TestOutVisit {
 
   var failures: Int { max(saveFailures, finishFailures) }
 
-  var isPending: Bool { isFinishing || (finishesWhenSaved && isSaving) }
+  var isPending: Bool {
+    if failures > 0 { return isSaving || isFinishing }
+    return finishesWhenSaved || isFinishing
+  }
 
   /// A sitting still waiting for its questions, kept for its title and its Start.
   private var shown: TestOutSitting?
