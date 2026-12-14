@@ -121,31 +121,27 @@ private struct SubjectContent: View {
   let subject: SyllabusSubject
 
   var body: some View {
-    PaneSplit(primaryShare: 0.55) {
+    PaneBeside(
+      isAvailable: written != nil || hasDetails, paneEdge: .trailing, primaryShare: 0.55
+    ) {
+      ZoonkList {
+        writtenSections
+        if hasDetails {
+          SubjectDetails(
+            subject: subject, edition: syllabus.questionsSource?.edition,
+            showQuestions: written == nil)
+        }
+      }
+    } content: { beside in
       ZoonkList {
         header
+        if !beside { writtenSections }
         coversSection
         chaptersSection
         moreSection
         matrixSection
       }
-    } secondary: {
-      // As on the web, only the side pane holds the written part's standing and the exam's details.
-      ZoonkList {
-        writtenSections
-        SubjectDetails(
-          subject: subject, edition: syllabus.questionsSource?.edition,
-          showQuestions: written == nil)
-      }
-    } single: {
-      ZoonkList {
-        header
-        writtenSections
-        coversSection
-        chaptersSection
-        moreSection
-        matrixSection
-      }
+      .lonePage(!beside)
     }
     .farTopicSheet($farTopic, goal: goal) { router.open($0) }
     .sheet(isPresented: $showsTopics) {
@@ -202,6 +198,10 @@ private struct SubjectContent: View {
       restoring.leave()
       cadenceChange.leave()
     }
+  }
+
+  private var hasDetails: Bool {
+    (written == nil && (subject.questions ?? 0) > 0) || subject.lessonsKnown > 0
   }
 
   private var written: GoalPlan.WrittenPractice.Subject? {
@@ -730,8 +730,6 @@ private struct SubjectReadouts: View {
   }
 }
 
-/// Main's `SubjectDetails`: the subject's questions on the exam, when the plan studies it next and
-/// the lessons it skips.
 private struct SubjectDetails: View {
   let subject: SyllabusSubject
   let edition: String?
@@ -740,29 +738,27 @@ private struct SubjectDetails: View {
   var body: some View {
     let questions = showQuestions ? (subject.questions ?? 0) : 0
 
-    if questions > 0 || subject.lessonsKnown > 0 {
-      Section {
-        if questions > 0 {
-          row(questionsLabel) {
-            Text(questions, format: .number)
-              .typeStyle(.data)
-          }
+    Section {
+      if questions > 0 {
+        row(questionsLabel) {
+          Text(questions, format: .number)
+            .typeStyle(.data)
         }
-
-        if subject.lessonsKnown > 0 {
-          row(
-            Text(
-              "Skipped", tableName: "Plan",
-              comment: "[lesson-count-label] Label of a subject's lessons the learner already knew")
-          ) {
-            Text(
-              "\(subject.lessonsKnown) lessons", tableName: "Plan",
-              comment: "How many lessons a chapter has")
-          }
-        }
-      } header: {
-        SectionTitle(Text("Details", tableName: "Plan"))
       }
+
+      if subject.lessonsKnown > 0 {
+        row(
+          Text(
+            "Skipped", tableName: "Plan",
+            comment: "[lesson-count-label] Label of a subject's lessons the learner already knew")
+        ) {
+          Text(
+            "\(subject.lessonsKnown) lessons", tableName: "Plan",
+            comment: "How many lessons a chapter has")
+        }
+      }
+    } header: {
+      SectionTitle(Text("Details", tableName: "Plan"))
     }
   }
 
@@ -1126,8 +1122,6 @@ private struct TopicGroupRow: View {
     .accessibilityValue(mark?.words ?? Text(verbatim: ""))
   }
 
-  /// Main's `TopicChapters`: a chapter under its topic, its book before its words; one not
-  /// written yet says when it comes, and a far one opens its sheet.
   @ViewBuilder
   private func chapterRow(_ chapter: SyllabusSubject.Chapter) -> some View {
     if let chapterId = chapter.chapterId {
@@ -1159,19 +1153,13 @@ private struct TopicGroupRow: View {
     ListRow(
       Text(chapter.title)
         .typeWeight(.regular, legibility: legibility)
-        .foregroundStyle(.mutedForeground)
+        .foregroundStyle(.mutedForeground),
+      description: chapter.chapterId == nil
+        ? writingLine(far: chapter.far, lessons: chapter.plannedLessons) : nil
     ) {
       Image(systemName: "book")
         .accessibilityHidden(true)
-    } trailing: {
-      if chapter.chapterId == nil,
-        let line = writingLine(far: chapter.far, lessons: chapter.plannedLessons)
-      {
-        line
-          .typeStyle(.meta)
-      }
     }
-    .lineLimit(2)
     .accessibilityElement(children: .combine)
   }
 }

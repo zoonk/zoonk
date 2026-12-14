@@ -2,6 +2,7 @@
 
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { WrittenCadenceChoice } from "../plan/written-cadence";
@@ -33,7 +34,14 @@ export function SubjectWrittenPractice({
     <WrittenCadenceChoice
       onChange={(cadence, answered) => {
         startTransition(async () => {
-          const { data: saved } = await safeAsync(() => actions.setWrittenCadence(cadence));
+          const { data: saved } = await safeAsync(() =>
+            untilNavigation(actions.setWrittenCadence(cadence)),
+          );
+
+          if (saved === LEFT) {
+            answered();
+            return;
+          }
 
           // Updates after an `await` join the transition only when started in one again.
           startTransition(() => {

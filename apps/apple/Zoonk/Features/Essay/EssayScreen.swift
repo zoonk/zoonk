@@ -454,7 +454,7 @@ struct WritingEditorPage: View {
   @Bindable var writer: EssayWriter
   let essay: EssayView
   let onSend: () -> Void
-  @FocusState private var isFocused: Bool
+  @State private var isFocused = false
   @Environment(\.scenePhase) private var scenePhase
 
   private var label: Text {
@@ -471,10 +471,7 @@ struct WritingEditorPage: View {
         text: Binding(get: { writer.text }, set: writer.write), limit: EssayWriter.maxLength,
         axis: .vertical
       ) { text, selection in
-        TextEditor(text: text, selection: selection)
-          .typeStyle(.writing)
-          .scrollContentBackground(.hidden)
-          .focused($isFocused)
+        ScrollingTextField(text: text, selection: selection, isFocused: $isFocused, style: .writing)
           // What's being graded is what was sent.
           .disabled(writer.status == .grading)
           .accessibilityLabel(label)
