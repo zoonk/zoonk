@@ -24,12 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
@@ -63,6 +59,9 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
+import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.isMainKey
+import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
@@ -150,40 +149,20 @@ internal fun PracticeChooser(
         }
     }
     val action: @Composable (Modifier) -> Unit = { modifier ->
-        when {
-            gated -> {
-                Button(onClick = mainAction, modifier = modifier.focus(replacementFocus)) {
-                    Text(stringResource(R.string.subscription_subscribe))
-                }
+        val label =
+            when {
+                gated -> R.string.subscription_subscribe
+                signUp -> R.string.limit_create_account
+                pickedChoice != null -> R.string.essay_choose_on_today
+                preparing -> R.string.mock_preparing_keep_studying
+                else -> R.string.mock_chooser_start
             }
-
-            signUp -> {
-                Button(onClick = mainAction, modifier = modifier.focus(replacementFocus)) {
-                    Text(stringResource(R.string.limit_create_account))
-                }
-            }
-
-            pickedChoice != null -> {
-                Button(onClick = mainAction, modifier = modifier.focus(replacementFocus)) {
-                    Text(stringResource(R.string.essay_choose_on_today))
-                }
-            }
-
-            preparing -> {
-                Button(onClick = mainAction, modifier = modifier.focus(replacementFocus)) {
-                    Text(stringResource(R.string.mock_preparing_keep_studying))
-                }
-            }
-
-            else -> {
-                Button(
-                    busy = busy,
-                    onClick = mainAction,
-                    modifier = modifier.focus(replacementFocus),
-                    enabled = option != null && !blocked,
-                ) { Text(stringResource(R.string.mock_chooser_start)) }
-            }
-        }
+        Button(
+            busy = busy,
+            onClick = mainAction,
+            modifier = replacementFocus?.let { modifier.focusMoveTarget(it) } ?: modifier,
+            enabled = gated || signUp || pickedChoice != null || preparing || (option != null && !blocked),
+        ) { Text(stringResource(label)) }
     }
 
     ChooserPage(
@@ -267,7 +246,7 @@ private fun ChooserPage(
     DetailPage(
         aside = aside,
         asideLabel = stringResource(R.string.mock_chooser_last_mock),
-        modifier = Modifier.onKeyEvent { event -> enterTakes(event, onEnter) },
+        modifier = Modifier.screenKeys { event -> enterTakes(event, onEnter) },
         listState = listState,
         noteRoom = noteRoom,
         mainBar = { BottomBar(note = note, noteRoom = noteRoom, content = bar) },
@@ -322,12 +301,10 @@ private fun enterTakes(
     event: KeyEvent,
     action: () -> Unit,
 ): Boolean {
-    if (event.key != Key.Enter && event.key != Key.NumPadEnter) return false
+    if (!event.isMainKey) return false
     if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) action()
     return true
 }
-
-private fun Modifier.focus(requester: FocusRequester?): Modifier = requester?.let { focusRequester(it) } ?: this
 
 internal data class RowChoice(
     val key: String,

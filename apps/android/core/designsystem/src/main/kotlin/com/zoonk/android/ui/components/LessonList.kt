@@ -136,7 +136,7 @@ private fun LessonRow(
         highlighted = isNext,
         indent = indent,
         leading = { StatusMark(status, contentDescription = label) },
-        supporting = lesson.goalConnection?.takeUnless(::isBlankWords)?.let { { ListRowSentence(it) } },
+        supporting = listRowDescription(lesson.goalConnection),
     )
 }
 

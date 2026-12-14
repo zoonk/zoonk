@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.GeistMono
@@ -74,17 +75,15 @@ internal fun OpeningMap(
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         IdeasAroundCenter(ideas)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
+            ReadingText(
                 stringResource(R.string.player_opening_map_title),
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                textAlign = TextAlign.Center,
             )
-            Text(
+            ReadingText(
                 stringResource(R.string.player_opening_map_hint),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
             )
         }
     }

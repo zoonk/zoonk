@@ -59,10 +59,11 @@ class TodayStoreTest {
         }
 
     @Test
-    fun aNewDayReadsTodayAgain() =
+    fun aNewDayReadsTodayAgainAtTheGoalsMidnightAfterTravel() =
         runTest(UnconfinedTestDispatcher()) {
             val evening = Instant.parse("2026-12-10T22:00:00Z").toEpochMilliseconds()
-            val api = FakeTodayApi(listOf(todayResponse("mid-set")))
+            val midnight = Instant.parse("2026-12-11T03:00:00Z").toEpochMilliseconds()
+            val api = FakeTodayApi(listOf(todayResponse("mid-set").copy(dayEndsAt = midnight)))
             val store =
                 TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = {
                     evening +
@@ -71,7 +72,7 @@ class TodayStoreTest {
             backgroundScope.launch { store.today.shown.collect {} }
             assertEquals(1, api.reads)
 
-            advanceTimeBy(1.hours)
+            advanceTimeBy(4.hours)
             assertEquals(1, api.reads)
             advanceTimeBy(2.hours)
             assertEquals(2, api.reads)

@@ -39,7 +39,14 @@ struct UpNextScreen: View {
   var body: some View {
     Group {
       if let stop {
-        content(stop)
+        let readiness = readiness(stop)
+        let cap = lessonCap(stop, readiness: readiness)
+        LimitClock(limit: cap) { now in
+          let opened = cap?.isOpen(at: now) == true
+          let shown: StopReadiness =
+            if case .refused(.limitReached) = readiness, opened { .ready } else { readiness }
+          content(stop, readiness: shown, limit: opened ? nil : cap)
+        }
       } else {
         PageLoading()
           .onAppear { router.openStudy(.today) }
@@ -50,14 +57,13 @@ struct UpNextScreen: View {
     .onDisappear { starting.leave() }
   }
 
-  private func content(_ stop: GoalStop) -> some View {
-    let readiness = readiness(stop)
+  private func content(_ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?) -> some View {
     let isWriting = readiness == .writing
 
     // The session never opens the lesson on its own: moving on only takes the card away. It says
     // the lesson is ready itself.
     return WaitHold(surface: .lessonWait, isReady: !isWriting, announcement: nil) { stage in
-      screen(stop, readiness: readiness, stage: stage)
+      screen(stop, readiness: readiness, stage: stage, limit: limit)
     } onMoveOn: {
       if isWrittenWhileWaiting(stop) {
         isStartFocused = true
@@ -70,7 +76,7 @@ struct UpNextScreen: View {
       if writing { waitedFor = stop.key }
     }
     .onChange(of: isWrittenWhileWaiting(stop)) { _, written in
-      if written { announceWritten() }
+      if written, stop.kind == .lesson { announceWritten() }
     }
     .announcesStatus(refusedLine(readiness))
     .studySkipOptions(
@@ -83,7 +89,9 @@ struct UpNextScreen: View {
     }
   }
 
-  private func screen(_ stop: GoalStop, readiness: StopReadiness, stage: WaitStage) -> some View {
+  private func screen(
+    _ stop: GoalStop, readiness: StopReadiness, stage: WaitStage, limit: HelpLimit?
+  ) -> some View {
     let held: WaitHolding? =
       switch stage {
       case .waiting(let holding?) where isWrittenWhileWaiting(stop):
@@ -103,27 +111,25 @@ struct UpNextScreen: View {
       dots: story?.dots, set: next,
       kind: lessonKind, deckID: deckID, goalID: goalID, held: held,
       isWritten: lessonRead?.status == .ready,
-      isWaiting: readiness == .writing || held != nil, note: note(stop, readiness: readiness)
+      isWaiting: readiness == .writing || held != nil, note: note
     ) { _ in
       Section {
         UpNextLine(
-          next: next, stopKey: stop.key, state: lineState(stop, readiness: readiness),
+          next: next, stopKey: stop.key, state: limit == nil ? lineState(readiness) : .locked,
           arrives: story?.arrives ?? false
         )
         .stageStartRoom()
       }
       .listRowBackground(Color.clear)
     } upNext: {
-      words(stop, readiness: readiness)
+      words(stop, readiness: readiness, limit: limit)
     } actions: {
-      actions(stop, readiness: readiness, isHeld: held != nil)
+      actions(stop, readiness: readiness, isHeld: held != nil, limit: limit)
     }
   }
 
-  private func lineState(_ stop: GoalStop, readiness: StopReadiness) -> StopsLine.NextState {
-    if limit(stop, readiness: readiness) != nil { return .locked }
-
-    return switch readiness {
+  private func lineState(_ readiness: StopReadiness) -> StopsLine.NextState {
+    switch readiness {
     case .refused: .locked
     case .failed, .setAside: .failed
     case .writing: .waiting
@@ -132,22 +138,17 @@ struct UpNextScreen: View {
   }
 
   @ViewBuilder
-  private func words(_ stop: GoalStop, readiness: StopReadiness) -> some View {
-    if let limit = limit(stop, readiness: readiness) {
+  private func words(_ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?) -> some View {
+    if let limit {
       // Main's `LockedWords`: the cap's words take the title's place, and what stays free is a row
       // that opens it. Kind and minutes come back only once the lesson opens again.
       Section {
-        LimitClock(limit: limit) { now in
-          let words = limit.words(.lessons, now: now)
-
-          UpNextWords(
-            stop: stop,
-            held: limit.isOpen(at: now)
-              ? nil
-              : words.title.map {
-                (String(localized: $0), words.line.map { String(localized: $0) })
-              })
-        }
+        let words = limit.words(.lessons)
+        UpNextWords(
+          stop: stop,
+          held: words.title.map {
+            (String(localized: $0), words.line.map { String(localized: $0) })
+          })
       }
       .listRowBackground(Color.clear)
 
@@ -168,7 +169,16 @@ struct UpNextScreen: View {
           stop: stop, line: readiness == .failed ? Self.unfinished : reviewLine(stop),
           isReady: readiness == .ready)
 
-        if let line = waitLine(stop, readiness: readiness) {
+        if stop.kind == .mock, readiness == .writing {
+          MockPreparingNote(
+            title: MockPreparing.title, goalID: goalID, surface: "nextStop",
+            read: { [exam, goalID] in await exam.mockWriting(goalId: goalID, planned: true) },
+            written: {
+              ended = stop.key
+              return true
+            },
+            stopped: { ended = stop.key })
+        } else if let line = waitLine(stop, readiness: readiness) {
           line
         }
 
@@ -185,7 +195,7 @@ struct UpNextScreen: View {
       }
     }
 
-    if limit(stop, readiness: readiness) == nil {
+    if limit == nil {
       problem(stop, readiness: readiness)
     }
   }
@@ -264,9 +274,9 @@ struct UpNextScreen: View {
     table: "Session", comment: "A lesson its quality checks set aside")
 
   @ViewBuilder
-  private func actions(_ stop: GoalStop, readiness: StopReadiness, isHeld: Bool) -> some View {
-    let limit = limit(stop, readiness: readiness)
-
+  private func actions(_ stop: GoalStop, readiness: StopReadiness, isHeld: Bool, limit: HelpLimit?)
+    -> some View
+  {
     if limit == nil, readiness == .ready || readiness == .failed, !isHeld {
       UpNextActions(
         stop: stop, back: story?.back, isBusy: starting.isRunning, failed: readiness == .failed
@@ -282,10 +292,8 @@ struct UpNextScreen: View {
       }
 
       if let limit {
-        if limit.offersSubscription {
-          SubscribeButton()
-            .buttonStyle(.mainAction)
-        }
+        LimitWayOn(limit: limit)
+          .buttonStyle(.mainAction)
       } else if let alternative = alternative(to: stop), !isHeld {
         BusyButton(isBusy: starting.isRunning) {
           start(alternative)
@@ -305,7 +313,7 @@ struct UpNextScreen: View {
     }
   }
 
-  private func note(_ stop: GoalStop, readiness: StopReadiness) -> BarNote? {
+  private var note: BarNote? {
     if starting.outcome == true {
       return BarNote(
         LocalizedStringResource(
@@ -313,23 +321,7 @@ struct UpNextScreen: View {
           comment: "Opening the next step failed"))
     }
 
-    guard stop.kind == .mock, readiness == .writing else {
-      return nil
-    }
-
-    return BarNote {
-      MockPreparingNote(
-        title: MockPreparing.title, goalID: goalID, surface: "nextStop",
-        read: { [exam, goalID] in
-          let writing = await exam.mockWriting(goalId: goalID)
-          if writing?.status == MockWriting.Status.none { ended = stop.key }
-          return writing
-        },
-        written: {
-          ended = stop.key
-          return true
-        })
-    }
+    return nil
   }
 
   private func readiness(_ stop: GoalStop) -> StopReadiness {
@@ -342,8 +334,8 @@ struct UpNextScreen: View {
   }
 
   /// A cap holding the lesson until it opens again: the one its start was refused with, or the free
-  /// lessons used up before any tap. A guest's keeps the notice that asks for the account.
-  private func limit(_ stop: GoalStop, readiness: StopReadiness) -> HelpLimit? {
+  /// lessons used up before any tap.
+  private func lessonCap(_ stop: GoalStop, readiness: StopReadiness) -> HelpLimit? {
     let refused: HelpLimit? =
       if case .refused(let refusal) = readiness, case .limitReached = refusal {
         refusal.limit
@@ -351,13 +343,9 @@ struct UpNextScreen: View {
         nil
       }
 
-    let told = stop.key == read.nextKey ? held : nil
+    let told = next == read && stop.key == read.nextKey ? held : nil
 
-    guard let limit = refused ?? told ?? stop.hold?.helpLimit, !limit.isOpen(at: .now),
-      !limit.needsAccount
-    else { return nil }
-
-    return limit
+    return refused ?? told ?? stop.hold?.helpLimit
   }
 
   private func alternative(to stop: GoalStop) -> GoalStop? {

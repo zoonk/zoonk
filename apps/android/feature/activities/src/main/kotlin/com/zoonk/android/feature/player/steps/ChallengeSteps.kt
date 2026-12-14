@@ -75,10 +75,12 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -741,13 +743,17 @@ private fun DebriefNotes(
                 NoteSection(stringResource(R.string.player_challenge_good), MaterialTheme.colorScheme.tertiary) {
                     debrief.good.forEach { note ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(
-                                painterResource(R.drawable.ic_check),
-                                contentDescription = null,
-                                modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                            FirstLineIcon(
+                                R.drawable.ic_check,
+                                MaterialTheme.typography.bodyLarge,
+                                18.dp * glyphScale(),
                                 tint = MaterialTheme.colorScheme.tertiary,
                             )
-                            RichText(text = names.fill(note.text), style = MaterialTheme.typography.bodyLarge)
+                            RichText(
+                                text = names.fill(note.text),
+                                modifier = Modifier.alignByBaseline(),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
                         }
                     }
                 }
