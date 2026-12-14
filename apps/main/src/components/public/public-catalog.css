@@ -57,7 +57,7 @@
 }
 
 .st-crumb {
-  @apply hit-area soft-link;
+  @apply hit-area hover:soft-link;
   position: relative;
   border-radius: 6px;
   outline: none;
@@ -408,7 +408,7 @@
   outline: none;
 
   &:is(a) {
-    @apply hit-area soft-link;
+    @apply hit-area hover:soft-link;
     position: relative;
   }
 
@@ -440,7 +440,7 @@
   }
 
   & a {
-    @apply hit-area soft-link;
+    @apply hit-area hover:soft-link;
     position: relative;
     border-radius: 4px;
     outline: none;
@@ -1353,7 +1353,7 @@
   }
 
   & a.st-next-title {
-    @apply hit-area soft-link;
+    @apply hit-area hover:soft-link;
     position: relative;
   }
 
