@@ -12,12 +12,12 @@ function toPattern(rule: string): RegExp {
   return new RegExp(`^${body}${anchored ? "$" : ""}`, "u");
 }
 
-/** RFC 9309: the longest matching rule decides, and `Allow` wins a tie. */
+/** RFC 9309: the longest matching rule decides, `Allow` wins a tie, and no match allows. */
 function isAllowed(rules: { allow: string[]; disallow: string[] }, path: string): boolean {
   const longest = (list: string[]) =>
     Math.max(-1, ...list.filter((rule) => toPattern(rule).test(path)).map((rule) => rule.length));
 
-  return longest(["/", ...rules.allow]) >= longest(rules.disallow);
+  return longest(rules.allow) >= longest(rules.disallow);
 }
 
 describe(getCourseVariantRules, () => {

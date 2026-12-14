@@ -5,8 +5,8 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { SITE_URL } from "@zoonk/utils/url";
 import { type MetadataRoute } from "next";
 
-/** Google reads the first 500 KiB, and the sitemap lines come last. */
-const COURSE_RULE_BYTE_LIMIT = 400_000;
+/** Google reads the first 500 KiB (512,000 bytes); this leaves room for the sitemap lines, which come last. */
+const RULE_BYTE_LIMIT = 500_000;
 
 function getSitemapUrls(resource: SitemapResource): string[] {
   return getSitemapPageIds(resource).map(
@@ -24,20 +24,22 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   );
 
   const variants = getCourseVariantRules(courses.flat());
-  const ruleBytes = Buffer.byteLength([...variants.allow, ...variants.disallow].join("\n"));
+  const disallow = ["/auth/", "/learn/", "/*/learn/", "/login", "/*/login", ...variants.disallow];
 
-  if (ruleBytes > COURSE_RULE_BYTE_LIMIT) {
-    reportFailure("robots.txt course rules near the size crawlers read", {
-      details: { ruleBytes },
-    });
+  const ruleBytes = Buffer.byteLength(
+    [
+      ...variants.allow.map((rule) => `Allow: ${rule}\n`),
+      ...disallow.map((rule) => `Disallow: ${rule}\n`),
+    ].join(""),
+  );
+
+  if (ruleBytes > RULE_BYTE_LIMIT) {
+    reportFailure("robots.txt rules near the size crawlers read", { details: { ruleBytes } });
   }
 
+  // Anything no rule matches is allowed, and a catch-all `Allow: /` first would end a first-match parser's search.
   return {
-    rules: {
-      allow: ["/", ...variants.allow],
-      disallow: ["/auth/", "/learn/", "/*/learn/", "/login", "/*/login", ...variants.disallow],
-      userAgent: "*",
-    },
+    rules: { allow: variants.allow, disallow, userAgent: "*" },
     sitemap: [
       `${SITE_URL}/sitemap.xml`,
       ...getSitemapUrls("courses"),
