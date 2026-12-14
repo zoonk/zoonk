@@ -151,6 +151,7 @@ struct LevelTestFlow: View {
         onRetryAudio: {
           var retry = question
           retry.audioUnconfirmed = false
+          retry.audioPending = true
           phase = .question(
             attemptID: attemptID, retry, selectsAll: selectsAll, number: number,
             total: total, canStop: canStop)
@@ -161,7 +162,9 @@ struct LevelTestFlow: View {
         shownAt = .now
         visit.firstQuestion(context, number: number, sitting: attemptID).map(UsageAnalytics.track)
       }
-      .task(id: question.audioUnconfirmed) { await waitForAudio(question, attemptID: attemptID) }
+      .task(id: "\(question.id) \(question.audioPending) \(question.audioUnconfirmed)") {
+        await waitForAudio(question, attemptID: attemptID)
+      }
     case .finish(let attemptID):
       TestOutcome(
         title: Text(TestCopy.answersSaved),
@@ -337,46 +340,21 @@ struct LevelTestFlow: View {
     return true
   }
 
-  /// The read that changed the question shows it; one that kept failing turns play into Retry.
   private func waitForAudio(_ question: LevelTest.Question, attemptID: String) async {
-    guard question.skill == .listening, question.audio == nil, !question.audioUnconfirmed else {
-      return
-    }
-
-    let test: LevelTest?
-
-    do {
-      test = try await question.waitingForAudio(read: {
+    guard question.audioPending, question.audio == nil, !question.audioUnconfirmed,
+      let shown = try? await question.waitingForAudio(read: {
         try await store.languageTest(goalID: goalID, attemptID: attemptID)
-      })
-    } catch {
-      return
-    }
-
-    guard !Task.isCancelled,
+      }),
       case .question(
         let currentAttempt, let current, let selectsAll, let number, let total, let canStop) = phase,
-      currentAttempt == attemptID, current.id == question.id
+      !Task.isCancelled, currentAttempt == attemptID, current.id == shown.id
     else {
       return
     }
 
-    guard let test else {
-      var unconfirmed = current
-      unconfirmed.audioUnconfirmed = true
-      phase = .question(
-        attemptID: attemptID, unconfirmed, selectsAll: selectsAll, number: number, total: total,
-        canStop: canStop)
-      return
-    }
-
-    if let shown = test.next?.question, shown.id == question.id {
-      phase = .question(
-        attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
-        canStop: canStop)
-    } else {
-      try? await show(test, attemptID: attemptID)
-    }
+    phase = .question(
+      attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
+      canStop: canStop)
   }
 
   // MARK: - Saves

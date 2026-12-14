@@ -44,6 +44,8 @@ final class PlacementTestShots: XCTestCase {
       question: listening.question, skill: .listening, audio: nil, audioPending: true)
     var unconfirmed = pending
     unconfirmed.audioUnconfirmed = true
+    var unavailable = pending
+    unavailable.audioPending = false
     let store = PlanStore(api: PlanAPIStub(), cache: cache)
     let undo = PlacementResultUndo(
       goalId: id, changeId: id, lessons: 4, request: VisitRequest<Bool>(), plans: store,
@@ -152,6 +154,16 @@ final class PlacementTestShots: XCTestCase {
         AnyView(
           LevelTestQuestionScreen(
             question: unconfirmed, number: 5, total: 12, canStop: true,
+            isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
+            onDeferAudio: {}, onStop: {}
+          )
+          .environment(voice))
+      ),
+      (
+        "08c-listening-audio-unavailable", false,
+        AnyView(
+          LevelTestQuestionScreen(
+            question: unavailable, number: 5, total: 12, canStop: true,
             isSaving: false, failures: 0, onReport: {}, onAnswer: { _, _ in },
             onDeferAudio: {}, onStop: {}
           )

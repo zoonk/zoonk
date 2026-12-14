@@ -9,6 +9,7 @@ import {
   loadLevelTestContext,
   toLevelTestView,
 } from "./_utils/level-test-state";
+import { skipSilentListening } from "./_utils/silent-listening";
 import {
   LANGUAGE_LEVEL_TEST_OFFER,
   type LanguageLevelTestView,
@@ -194,12 +195,19 @@ export async function answerLanguageLevelTest({
 
   const recordId = progress.recordId ?? crypto.randomUUID();
 
-  const next = {
-    ...progress,
-    answers: [...progress.answers, answer],
-    recordId,
-    startedAt: progress.startedAt ?? new Date().toISOString(),
-  };
+  const answered = progress.answers.length + 1;
+
+  const next = await skipSilentListening({
+    bank,
+    language: owned.goal.targetLanguage,
+    progress: {
+      ...progress,
+      answers: [...progress.answers, answer],
+      recordId,
+      startedAt: progress.startedAt ?? new Date().toISOString(),
+    },
+    voicing: bankVoicing,
+  });
 
   const saved = await saveLevelTestProgress({
     from: progress,
@@ -229,7 +237,7 @@ export async function answerLanguageLevelTest({
     goal: owned.goal,
     progress,
     question: step.question,
-    questionNumber: next.answers.length,
+    questionNumber: answered,
   });
 
   return {

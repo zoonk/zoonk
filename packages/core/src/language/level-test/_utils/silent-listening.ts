@@ -2,28 +2,33 @@ import "server-only";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { listUnvoicedTexts } from "../../../audio/shared-speech-clips";
 import { normalizeSpeechText } from "../../../audio/speech-clip-contract";
-import { type LevelTestBank } from "../level-test-contract";
+import { type LevelTestBank, type LevelTestProgress } from "../level-test-contract";
+import { getNextLevelTestStep } from "../level-test-rules";
 
 /**
- * A listening item stays in the test only while its recording exists or the bank's run is making it:
- * a message that won't play can't be answered, so the test asks another question in its place.
+ * An answer that leads to listening questions whose recording neither exists nor is being made
+ * skips them, as the learner's own Skip would: they never count toward a level, and the learner
+ * never meets a message that can't play. A level check is left as it is, since skipping one would
+ * count as missing it.
  */
-export async function withoutSilentListening({
+export async function skipSilentListening({
   bank,
   language,
+  progress,
   voicing,
 }: {
   bank: LevelTestBank;
   language: string;
+  progress: LevelTestProgress;
   voicing: boolean;
-}): Promise<LevelTestBank> {
+}): Promise<LevelTestProgress> {
   const voiced = isTTSSupportedLanguage(language);
 
   if (voicing && voiced) {
-    return bank;
+    return progress;
   }
 
-  const passages = [...bank.questions, ...(bank.confirmations ?? [])]
+  const passages = bank.questions
     .filter(({ skill }) => skill === "listening")
     .map(({ passage }) => passage);
 
@@ -33,16 +38,26 @@ export async function withoutSilentListening({
       : passages.map((passage) => normalizeSpeechText(passage)),
   );
 
-  if (silent.size === 0) {
-    return bank;
+  const answers = [...progress.answers];
+
+  const read = () =>
+    getNextLevelTestStep({ bank, progress: { ...progress, answers }, start: progress.start });
+
+  for (
+    let step = read();
+    step.kind === "question" &&
+    step.question.skill === "listening" &&
+    silent.has(normalizeSpeechText(step.question.passage));
+    step = read()
+  ) {
+    answers.push({
+      answerIndex: null,
+      correct: null,
+      durationMs: 0,
+      id: step.question.id,
+      skipped: true,
+    });
   }
 
-  const playable = ({ passage, skill }: { passage: string; skill: string }) =>
-    skill !== "listening" || !silent.has(normalizeSpeechText(passage));
-
-  return {
-    ...bank,
-    confirmations: bank.confirmations?.filter(playable),
-    questions: bank.questions.filter(playable),
-  };
+  return { ...progress, answers };
 }

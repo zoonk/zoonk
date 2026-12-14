@@ -111,6 +111,9 @@ class TestTopScreenshots(
             compose.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).tapForRender()
         }
 
+    @Test
+    fun listeningMissing() = language("listening-missing", listeningQuestion())
+
     /** A message that didn't play: the row's own button is the retry, and the note only says why. */
     @Test
     fun listeningFailed() =

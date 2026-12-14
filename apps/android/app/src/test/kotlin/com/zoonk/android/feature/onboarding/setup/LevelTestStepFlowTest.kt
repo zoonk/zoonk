@@ -360,17 +360,15 @@ class LevelTestStepFlowTest {
     }
 
     @Test
-    fun aMessageWhoseRecordingIsNotComingGivesWayToTheQuestionTheTestAsksInstead() {
+    fun aMessageWhoseRecordingIsNotComingSaysSoAndSkipsJustThisQuestion() {
         show(opened = levelTestOf(next = listeningQuestion(), answered = 1, attemptId = ATTEMPT), speech = speech())
         tap(appString(R.string.placementtest_start))
-        rule.onNodeWithText(appString(R.string.onboarding_language_test_audio_on_its_way)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.audio_did_not_play)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.audio_try_again_label)).assertIsEnabled()
+        tap(appString(R.string.onboarding_skip))
 
-        api.levelTest = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL, id = "listening-2"), answered = 1, attemptId = ATTEMPT)
-        rule.mainClock.advanceTimeBy(POLL_MS)
-
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsEnabled()
-        tap(appString(R.string.onboarding_language_test_cant_listen))
-        assertEquals("listening-2", api.levelTestAnswers.single().questionId)
+        assertEquals(true, api.levelTestAnswers.single().skipped)
+        assertEquals(null, api.levelTestAnswers.single().audioDeferred)
         assertEquals(emptyList<Pair<String, String>>(), asked)
     }
 

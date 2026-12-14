@@ -1,14 +1,14 @@
 import SwiftUI
 
 extension LevelTest.Question {
-  /// Main's wait for a listening message without its recording: reads the test every few seconds
-  /// and returns the first read that changed it, whether the recording came or the test asks
-  /// another question in its place. Nil once three reads in a row failed or ten minutes passed,
-  /// when Retry reads again.
+  /// Main's wait for a listening message the bank's run is still voicing: reads the test every few
+  /// seconds until the clip comes or stops coming, and returns the question as the last read had
+  /// it. Nil once the test moved on to another question. After three failed reads in a row or ten
+  /// minutes it returns the question unconfirmed, and Retry reads again.
   @MainActor
   func waitingForAudio(
     every interval: Duration = .seconds(3), read: @MainActor () async throws -> LevelTest
-  ) async throws -> LevelTest? {
+  ) async throws -> Self? {
     var failures = 0
     let deadline = ContinuousClock.now + .seconds(600)
 
@@ -16,10 +16,12 @@ extension LevelTest.Question {
       try await Task.sleep(for: interval)
 
       do {
-        let test = try await read()
+        guard let shown = try await read().next?.question, shown.id == id else {
+          return nil
+        }
 
-        guard let shown = test.next?.question, shown.id == id, shown.audio == nil else {
-          return test
+        guard shown.audioPending, shown.audio == nil else {
+          return shown
         }
 
         failures = 0
@@ -30,7 +32,9 @@ extension LevelTest.Question {
       }
     }
 
-    return nil
+    var shown = self
+    shown.audioUnconfirmed = true
+    return shown
   }
 }
 
@@ -211,14 +215,15 @@ private struct ListeningMessage: View {
 
   var body: some View {
     let state = voice.player.state(for: owner)
-    let isWaiting = question.audio == nil && !question.audioUnconfirmed
+    let isWaiting = question.audio == nil && question.audioPending && !question.audioUnconfirmed
+    let retriesRead = question.audio == nil && !isWaiting
 
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 12) {
         OpeningClock(availableAt: failedLimit(state)?.availableAt) { now in
           playButton(
             state, isWaiting: isWaiting,
-            retries: question.audioUnconfirmed || retries(state, at: now))
+            retries: retriesRead || retries(state, at: now))
         }
 
         // The row keeps its size when the clip arrives.
@@ -238,7 +243,7 @@ private struct ListeningMessage: View {
       }
       .frame(minHeight: 44)
 
-      if question.audioUnconfirmed {
+      if retriesRead {
         ListeningFailedNote(limit: nil)
       } else if case .failed(let limit) = state {
         ListeningFailedNote(limit: limit)
@@ -288,7 +293,7 @@ private struct ListeningMessage: View {
     -> some View
   {
     Button {
-      if question.audioUnconfirmed {
+      if question.audio == nil {
         onRetry()
       } else if state == .loading || state == .playing {
         voice.player.stop(owner: owner)
@@ -336,7 +341,7 @@ private struct ListeningMessage: View {
   }
 
   private func failure(_ state: SpeechPlayer.State) -> String? {
-    if question.audioUnconfirmed {
+    if question.audio == nil && (!question.audioPending || question.audioUnconfirmed) {
       return ListeningFailedNote.audioDidntPlay
     }
 

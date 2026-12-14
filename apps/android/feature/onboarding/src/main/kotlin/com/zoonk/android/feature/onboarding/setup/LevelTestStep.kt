@@ -135,7 +135,7 @@ internal fun ColumnScope.LevelTestSteps(
     val test by store.levelTest(goalId, plan.attemptId).collectShown()
     val phase = vm.phase(test)
     val poll = rememberPoll(active = phase == LevelTestPhase.Waiting && !vm.bank.isStopped) { vm.check() }
-    // Until its recording comes, a listening question reads the test again; the server may also ask another in its place.
+    // Until its recording comes, a listening question reads the test again.
     val audioQuestion = (phase as? LevelTestPhase.Question)?.question?.takeIf { it.isListening && it.audio == null }?.id
     val audioPoll = rememberPoll(active = audioQuestion != null, key = audioQuestion) { vm.check() }
     val context =
@@ -351,9 +351,9 @@ private fun ListeningMessage(
 ) {
     var played by rememberSaveable { mutableStateOf(false) }
     val recording = question.audio?.url?.toString()
-    // The test stopped reading before the recording came: the button reads it again.
-    val retryRead = recording == null && poll.stopped
-    val pending = recording == null && !retryRead
+    // No recording, and none on its way or the reads stopped: the button reads the test again.
+    val pending = recording == null && question.audioPending && !poll.stopped
+    val retryRead = recording == null && !pending
     val state = if (retryRead) SpeechState.Failed(null) else audio?.state ?: SpeechState.Idle
     val playing = state == SpeechState.Playing
     var heardMs by rememberSaveable { mutableStateOf<Long?>(null) }

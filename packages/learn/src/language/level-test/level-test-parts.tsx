@@ -71,8 +71,8 @@ export function ListeningMessage({
   const t = useExtracted();
   const [played, setPlayed] = useState(false);
   const [time, setTime] = useState<PlaybackTime | null>(null);
-  const pending = poll.status === "polling";
-  // The test stopped reading before the recording came: the button reads it again.
+  const pending = question.audioPending && poll.status === "polling";
+  // No recording, and none on its way or the reads stopped: the button reads the test again.
   const retryRead = !question.audio && !pending;
   const buttonState = retryRead ? { limit: null, status: "failed" as const } : speech.state;
   const { status } = buttonState;
