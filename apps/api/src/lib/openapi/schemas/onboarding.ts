@@ -1,6 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { playableLessonSchema } from "./library-lessons";
+import { playableLessonSchema, tutorSuggestionsSchema } from "./library-lessons";
 
 export const explanationResponseSchema = z
   .object({
@@ -35,6 +35,7 @@ export const explanationResponseSchema = z
           "Whether the learner has a goal with a plan besides quick explanations: they go back to Today after this one. Without one, Today has nothing to plan (`GET /v1/today` answers `NO_ACTIVE_GOAL`), so the next step is asking another question",
       }),
     lesson: playableLessonSchema
+      .extend({ tutorSuggestions: tutorSuggestionsSchema })
       .nullable()
       .meta({
         description:

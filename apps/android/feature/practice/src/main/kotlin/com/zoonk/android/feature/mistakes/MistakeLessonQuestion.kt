@@ -56,7 +56,6 @@ import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.IdeasAskButton
-import com.zoonk.android.feature.practice.IdeasPage
 import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.RunFrame
@@ -64,9 +63,11 @@ import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.practice.ideasHelp
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
+import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillLessonLink
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
@@ -85,6 +86,8 @@ import com.zoonk.android.ui.components.VerdictExplainActions
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.enterHint
+import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
 
 @Composable
 internal fun MistakeSegments(state: PracticeState) {
@@ -208,6 +211,7 @@ internal fun MistakeLessonQuestion(
             ask = ask,
         )
     RunFrame(
+        help = ideasHelp(state.run, task.drill, app, navigator),
         title = stringResource(R.string.mistakes_practice_title),
         question = null,
         place = state.run.index,
@@ -230,7 +234,7 @@ internal fun MistakeLessonQuestion(
             if (ideas) {
                 TaskActions(ask = ask) { width ->
                     DrillLessonLink(task.drill, openLesson)
-                    DrillStartButton(viewModel::startDrill, width)
+                    DrillStartButton(viewModel::startDrill, width.focusReadingAction())
                 }
             } else {
                 if (state.run.phase == RunPhase.AnswerFailed) {
@@ -245,6 +249,7 @@ internal fun MistakeLessonQuestion(
                         NotSureButton(
                             onClick = { viewModel.checkLesson(dontKnow = true) },
                             enabled = lesson.phase != LessonPhase.Checking,
+                            focusableWhenDisabled = lesson.phase == LessonPhase.Checking,
                             dontKnowYet = task.drill.kind != Drill.Kind.NoGuessing,
                         )
                     }
@@ -254,7 +259,7 @@ internal fun MistakeLessonQuestion(
                     } else {
                         Button(
                             onClick = actions::runPrimary,
-                            modifier = width,
+                            modifier = if (checked || lesson.phase == LessonPhase.Checking) width.focusOnShow() else width,
                             enabled = checked || (primary?.enabled == true && lesson.phase != LessonPhase.Checking),
                             busy = lesson.phase == LessonPhase.Checking,
                             trailingIcon = enterHint(),
@@ -275,11 +280,11 @@ internal fun MistakeLessonQuestion(
             LocalOptionKeys provides true,
         ) {
             if (ideas) {
-                IdeasPage(task.drill, state.read.tasks.count { it.mistakeId == task.mistakeId }, asks = true, part, app, navigator)
+                if (part.showsScreen) DrillIdeas(task.drill, state.read.tasks.count { it.mistakeId == task.mistakeId })
                 return@CompositionLocalProvider
             }
             FillingColumn(
-                Modifier
+                (if (part.showsTurn) Modifier.focusOnShow() else Modifier)
                     .heightIn(min = LocalStepViewHeight.current ?: 0.dp)
                     .padding(bottom = LESSON_BANK_GAP - PAGE_PADDING),
                 PAGE_SPACING,

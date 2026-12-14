@@ -6,14 +6,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
@@ -22,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.PlanDateWords
 import com.zoonk.android.feature.plan.nearPlanDate
+import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
@@ -144,13 +142,14 @@ private fun DeepenRow(
     content: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(
-            painterResource(icon),
+        FirstLineIcon(
+            icon,
+            MaterialTheme.typography.bodyMedium,
+            markSize(),
             contentDescription = stringResource(spoken),
-            modifier = Modifier.padding(top = 2.dp).size(markSize()),
             tint = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
+        Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
     }
 }
 

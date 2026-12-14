@@ -3,7 +3,7 @@ import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
@@ -89,11 +89,12 @@ describe("a language unit's page", () => {
     });
   });
 
-  it("offers no test once every lesson in the unit is done, even when a lesson elsewhere teaches its skills", async () => {
-    const { items, renting, skills, user } = await languageGoalFixture();
+  it("offers no test once every planned lesson in the unit is done, even when another unit shares its skills", async () => {
+    const { items, lessons, renting, skills, user } = await languageGoalFixture();
     mockSession(user.id);
 
     await Promise.all([
+      chapterLessonFixture({ chapterId: renting.id, lessonId: lessons[0]?.id ?? "" }),
       prisma.planItem.updateMany({
         data: { completedAt: new Date(), status: "done" },
         where: { id: { in: [items[2]?.id ?? "", items[3]?.id ?? ""] } },
@@ -102,7 +103,14 @@ describe("a language unit's page", () => {
     ]);
 
     await expect(getLanguageUnitView({ chapterId: renting.id })).resolves.toMatchObject({
-      unit: { canTestOut: false },
+      unit: {
+        canTestOut: false,
+        lessons: [
+          { done: true, plan: "planned" },
+          { done: true, plan: "planned" },
+          { done: false, plan: "notPlanned" },
+        ],
+      },
     });
   });
 
