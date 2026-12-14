@@ -21,7 +21,12 @@ import {
   renameWritingNames,
 } from "./rename-stored-names";
 import { renameWritingAttempts } from "./rename-writing-attempts";
-import { listSettledAreaNames, settleStoredAreas, storedSkills } from "./settle-stored-areas";
+import {
+  listSettledAreaNames,
+  renameLessonSubjects,
+  settleStoredAreas,
+  storedSkills,
+} from "./settle-stored-areas";
 
 type RenameInput = {
   examBlueprintId: string;
@@ -111,9 +116,14 @@ async function renamePlans(
         });
       }
 
-      const settings = renameSettingNames(
-        renameSettingNames(plan.settings, names.areas),
-        listSettledAreaNames({ after: graph, before: renamed }),
+      const settled = listSettledAreaNames({ after: graph, before: renamed });
+      const settings = renameSettingNames(renameSettingNames(plan.settings, names.areas), settled);
+      const areas = new Map([...names.areas, ...settled]);
+
+      await renameLessonSubjects(
+        tx,
+        plan.id,
+        new Map([...areas].map(([from, to]) => [from, settled.get(to) ?? to])),
       );
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {

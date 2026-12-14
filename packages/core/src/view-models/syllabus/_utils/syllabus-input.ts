@@ -2,6 +2,7 @@ import { type TopicFrequencyLevel } from "../../../library/exams/blueprint-past-
 import { type PassMarks } from "../../../library/exams/pass-marks";
 import { type TopicFrequencySource } from "../../../library/exams/topic-frequency";
 import { type SharedExams } from "../../../plans/_utils/shared-exams";
+import { type LessonSubject } from "../../../plans/path/lesson-subject";
 import { type ExistingPlanItem } from "../../../plans/path/plan-items";
 import { type WrittenPractice } from "../../../plans/written-practice-contract";
 import { type SectionPreparation } from "../../../preparation/section-preparation";
@@ -39,7 +40,7 @@ export type SyllabusSkill = {
   topics: readonly string[];
 };
 
-export type SyllabusItem = Pick<
+export type SyllabusItem = { coverageOnly?: true; subject?: LessonSubject } & Pick<
   ExistingPlanItem,
   | "chapterId"
   | "id"

@@ -552,11 +552,6 @@ msgctxt "6YPtag"
 msgid "Your buddy answers your questions and adjusts your plan."
 msgstr "Ton binôme répond à tes questions et ajuste ton plan."
 
-#: src/app/[lang]/(app)/(learn)/certificates/page.tsx
-msgctxt "xQ7ze5"
-msgid "A certificate for every course level, language level and plan you finish."
-msgstr "Un certificat pour chaque niveau de cours, niveau de langue ou plan terminé."
-
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "7Cr6_0"
 msgid "Glasses for your buddy and a medal for every challenge you win."

@@ -34887,6 +34887,12 @@
                 "maximum": 9007199254740991,
                 "description": "Lessons studied or already known"
               },
+              "lessonsKnown": {
+                "description": "Of the lessons done, those the learner tested out of",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "lessonsTotal": {
                 "type": "integer",
                 "minimum": 0,
@@ -50198,7 +50204,7 @@
               "total"
             ],
             "additionalProperties": false,
-            "description": "The lessons of the subjects in the plan (`notPlannedReason` null), added up: a goal that isn't an exam reads its progress as `done` of `total`, the same as its subjects' bars, so it reads 100% once every lesson of the plan is studied or known (with its phases' challenges won, the plan's status is then `finished`)"
+            "description": "Every lesson on the path once, including finished work retained after a change of subjects. Lesson progress is `done` of `total`. Finishing the plan also requires its mandatory challenges"
           },
           "noticeUrl": {
             "nullable": true,
@@ -50588,6 +50594,13 @@
             "description": "Done only because the learner showed they know it: every lesson tested out, none studied, so it was skipped, not studied"
           },
           "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Studied or known"
+          },
+          "lessonsKnown": {
+            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -52341,6 +52354,12 @@
             "minimum": 0,
             "maximum": 9007199254740991,
             "description": "Studied or known"
+          },
+          "lessonsKnown": {
+            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "lessonsTotal": {
             "type": "integer",

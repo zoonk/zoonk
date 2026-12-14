@@ -2381,26 +2381,35 @@ msgctxt "L2bkq_"
 msgid "Add to LinkedIn"
 msgstr "Agregar a LinkedIn"
 
-#. Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.
 #: src/certificates/certificates-screen.tsx
-msgctxt "TU8gRr"
-msgid "{share} of your plan"
-msgstr "{share} de tu plan"
+msgctxt "9_IUfj"
+msgid "Finish a level or plan"
+msgstr "Completar un nivel o un plan"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GyTxyv"
-msgid "No certificates yet"
-msgstr "Aún no tienes certificados"
+msgctxt "ZPvbVx"
+msgid "Lessons you test out of don’t count as studied."
+msgstr "Las lecciones que la prueba confirma que ya conocías no cuentan como estudiadas."
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GTvW0W"
-msgid "Your next certificate"
-msgstr "Tu próximo certificado"
+msgctxt "dg8665"
+msgid "Study at least half the lessons"
+msgstr "Estudiar al menos la mitad de las lecciones"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "zFODFW"
+msgid "Win the required challenges"
+msgstr "Ganar los desafíos requeridos"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "0X-xfW"
 msgid "Continue learning"
 msgstr "Seguir aprendiendo"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "GyTxyv"
+msgid "No certificates yet"
+msgstr "Aún no tienes certificados"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx

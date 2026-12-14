@@ -2381,26 +2381,35 @@ msgctxt "L2bkq_"
 msgid "Add to LinkedIn"
 msgstr "LinkedIn에 추가하기"
 
-#. Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.
 #: src/certificates/certificates-screen.tsx
-msgctxt "TU8gRr"
-msgid "{share} of your plan"
-msgstr "계획의 {share}"
+msgctxt "9_IUfj"
+msgid "Finish a level or plan"
+msgstr "레벨 또는 계획 완료"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GyTxyv"
-msgid "No certificates yet"
-msgstr "아직 인증서가 없어요"
+msgctxt "ZPvbVx"
+msgid "Lessons you test out of don’t count as studied."
+msgstr "레벨 테스트에서 건너뛴 레슨은 학습한 것으로 인정되지 않아요."
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GTvW0W"
-msgid "Your next certificate"
-msgstr "다음에 받을 인증서"
+msgctxt "dg8665"
+msgid "Study at least half the lessons"
+msgstr "레슨의 절반 이상 학습하기"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "zFODFW"
+msgid "Win the required challenges"
+msgstr "필수 챌린지에서 이기기"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "0X-xfW"
 msgid "Continue learning"
 msgstr "계속 학습하기"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "GyTxyv"
+msgid "No certificates yet"
+msgstr "아직 인증서가 없어요"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx

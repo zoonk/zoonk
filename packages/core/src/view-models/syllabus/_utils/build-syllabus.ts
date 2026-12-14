@@ -1,5 +1,4 @@
 import { type SharedExams } from "../../../plans/_utils/shared-exams";
-import { countItemLessons } from "../../../plans/_utils/stand-in-lessons";
 import { getSubjectMastery, getSubjectPreparation } from "../../../preparation/section-preparation";
 import {
   type NotPlannedReason,
@@ -37,23 +36,8 @@ function getSharedWith({
 }
 
 /** Count each plan item once across subjects, including tested-out items covering multiple skills. */
-function sumPlannedLessons({
-  itemArea,
-  items,
-  subjects,
-}: {
-  itemArea: (item: SyllabusItem) => string | null;
-  items: readonly SyllabusItem[];
-  subjects: readonly SyllabusSubject[];
-}): SyllabusView["lessons"] {
-  const planned = new Set(
-    subjects.flatMap((subject) => (subject.notPlannedReason || subject.extra ? [] : subject.areas)),
-  );
-
-  const { lessonsDone, lessonsKnown, lessonsTotal } = getSubjectProgress(
-    items.filter((item) => planned.has(itemArea(item) ?? "")),
-  );
-
+function sumPlannedLessons(items: readonly SyllabusItem[]): SyllabusView["lessons"] {
+  const { lessonsDone, lessonsKnown, lessonsTotal } = getSubjectProgress(items);
   return { done: lessonsDone + lessonsKnown, known: lessonsKnown, total: lessonsTotal };
 }
 
@@ -130,12 +114,21 @@ export function buildSyllabus(
   const { items } = input;
 
   const ordinary = skills.filter((skill) => !skill.extra);
-  const extraIds = new Set(skills.filter((skill) => skill.extra).map((skill) => skill.skillId));
-
+  const extraSkills = skills.filter((skill) => skill.extra);
+  const extraIds = new Set(extraSkills.map((skill) => skill.skillId));
   const heldExtras = listHeldExtras({ extraIds, items });
 
-  const extraAreas = listAreas(skills.filter((skill) => heldExtras.has(skill.skillId)));
-  const { drafts: subjectsInScope, kind } = draftSubjects({ areas: listAreas(ordinary), notice });
+  const areas = (extra: boolean) => [
+    ...new Set([
+      ...listAreas(extra ? skills.filter((skill) => heldExtras.has(skill.skillId)) : ordinary),
+      ...items.flatMap((item) =>
+        item.subject?.extra === extra && item.subject.area ? [item.subject.area] : [],
+      ),
+    ]),
+  ];
+
+  const extraAreas = areas(true);
+  const { drafts: subjectsInScope, kind } = draftSubjects({ areas: areas(false), notice });
   const { drafts: extraDrafts } = draftSubjects({ areas: extraAreas, notice: null });
   const drafts = [...subjectsInScope, ...extraDrafts];
 
@@ -153,7 +146,6 @@ export function buildSyllabus(
   const rows = listSubjectChapters({
     chapters: {
       chapterTitles: input.chapterTitles,
-      lessonsOf: countItemLessons,
       nextKey,
       skillNames,
       taughtSkillIds: input.taughtSkillIds ?? new Set(),
@@ -163,7 +155,8 @@ export function buildSyllabus(
 
       const own = items.filter(
         (item) =>
-          extra === extraIds.has(item.skillId ?? "") && draft.areas.includes(itemArea(item) ?? ""),
+          extra === (item.subject?.extra ?? extraIds.has(item.skillId ?? "")) &&
+          draft.areas.includes(itemArea(item) ?? ""),
       );
 
       return { draft, extra, own };
@@ -174,7 +167,7 @@ export function buildSyllabus(
     const skipped =
       draft.areas.length > 0 && draft.areas.every((area) => skippedAreas.includes(area));
 
-    const ownSkills = (extra ? skills.filter((skill) => skill.extra) : ordinary).filter((skill) =>
+    const ownSkills = (extra ? extraSkills : ordinary).filter((skill) =>
       draft.areas.includes(skill.area),
     );
 
@@ -204,7 +197,7 @@ export function buildSyllabus(
 
     const notPlannedReason = getNotPlannedReason({
       hasItems: own.length > 0,
-      hasSkills: ownSkills.length > 0,
+      hasSkills: ownSkills.length + own.length > 0,
       known: ownSkills.every((skill) => knownSkillIds.has(skill.skillId)),
       skipped,
     });
@@ -255,11 +248,7 @@ export function buildSyllabus(
     fromMaterial: fromNotice?.fromMaterial ?? false,
     hasNotice: hasSyllabusNotice(notice),
     kind,
-    lessons: sumPlannedLessons({
-      itemArea,
-      items: items.filter((item) => !extraIds.has(item.skillId ?? "")),
-      subjects,
-    }),
+    lessons: sumPlannedLessons(items),
     noticeUrl: fromNotice?.url ?? null,
     passMarks: fromNotice?.passMarks ?? null,
     questionsSource: fromNotice?.questionsSource ?? null,

@@ -2381,26 +2381,35 @@ msgctxt "L2bkq_"
 msgid "Add to LinkedIn"
 msgstr "LinkedIn’e ekle"
 
-#. Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.
 #: src/certificates/certificates-screen.tsx
-msgctxt "TU8gRr"
-msgid "{share} of your plan"
-msgstr "Planının {share} kadarı"
+msgctxt "9_IUfj"
+msgid "Finish a level or plan"
+msgstr "Bir seviyeyi veya planı tamamla"
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GyTxyv"
-msgid "No certificates yet"
-msgstr "Henüz sertifikan yok"
+msgctxt "ZPvbVx"
+msgid "Lessons you test out of don’t count as studied."
+msgstr "Seviye tespit testinde atlanan dersler çalışılmış sayılmaz."
 
 #: src/certificates/certificates-screen.tsx
-msgctxt "GTvW0W"
-msgid "Your next certificate"
-msgstr "Sıradaki sertifikan"
+msgctxt "dg8665"
+msgid "Study at least half the lessons"
+msgstr "Derslerin en az yarısını çalış"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "zFODFW"
+msgid "Win the required challenges"
+msgstr "Gerekli meydan okumaları kazan"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "0X-xfW"
 msgid "Continue learning"
 msgstr "Öğrenmeye devam et"
+
+#: src/certificates/certificates-screen.tsx
+msgctxt "GyTxyv"
+msgid "No certificates yet"
+msgstr "Henüz sertifikan yok"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/challenge/challenge-intro.tsx
