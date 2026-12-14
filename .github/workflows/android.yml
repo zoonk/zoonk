@@ -75,6 +75,8 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ steps.robolectric.outputs.version }}
       - name: Run Gradle
+        env:
+          GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
         run: |
           tasks=$(node apps/android/scripts/test-shard-tasks.mts --shard "${{ matrix.shard }}/${{ strategy.job-total }}")
           echo "Shard tasks: $tasks"
@@ -115,6 +117,8 @@ jobs:
       - *gradle
 
       - name: Run Gradle
+        env:
+          GRADLE_OPTS: -Xmx${{ matrix.heap }} -XX:+UseParallelGC -Dfile.encoding=UTF-8
         run: >-
           make -C apps/android ${{ matrix.target }}
           GRADLE_ARGUMENTS="$GRADLE_BASE_ARGUMENTS -Dorg.gradle.jvmargs=\"-Xmx${{ matrix.heap }} -XX:+UseParallelGC -Dfile.encoding=UTF-8\" ${{ matrix.arguments }}"

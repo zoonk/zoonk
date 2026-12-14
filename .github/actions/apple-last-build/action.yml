@@ -75,19 +75,20 @@ runs:
         # Frozen resolution needs a cache containing this lockfile's revisions.
         key: ${{ runner.os }}-${{ runner.arch }}-apple-swiftpm-v2-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved') }}
 
-    - name: Restore OpenAPI generator binaries
-      id: api-client-tool
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: ~/.cache/zoonk/api-client-tool
-        key: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-tool-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**') }}
-
     - name: Restore generated ZoonkAPI sources
       id: api-client
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.cache/zoonk/api-client
         key: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml') }}
+
+    - name: Restore OpenAPI generator binaries
+      id: api-client-tool
+      if: steps.api-client.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.cache/zoonk/api-client-tool
+        key: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-tool-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**') }}
 
     # Each commit on main saves its build, and the newest one is restored. A new Xcode or new
     # package versions start from an empty build instead, while workflow-only edits keep reusing
@@ -100,6 +101,7 @@ runs:
         key: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved') }}-${{ github.sha }}
         restore-keys: |
           ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved') }}-
+          ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-
 
     - name: Make the checkout match the restored build
       shell: bash
