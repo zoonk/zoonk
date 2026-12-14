@@ -10,8 +10,12 @@ const SHEET = "#eef0f3";
 const LABEL = "#1d1f24";
 const EDGE = "#c9ccd2";
 
-/** GitHub shows a PR body's pictures at most about 880 CSS px wide, so a sheet up to twice that stays sharp on a 2× display. */
-const SHEET_WIDTH = 1760;
+/**
+ * In the shot's CSS pixels: a crop up to this wide sits beside its other side, which a PR body
+ * (about 780 to 880 CSS px wide) still shows near the screen's own size, as a phone's full width
+ * does. A wider crop goes above its other side.
+ */
+const BESIDE_WIDTH = 440;
 
 /** Crops show at two device pixels per CSS pixel or more, so a 1× laptop shot's text reads as clearly as a phone's. */
 const LEAST_SCALE = 2;
@@ -118,7 +122,7 @@ async function placeBlock({
   const edge = Math.max(1, Math.round(unit / 2));
   const cellWidth = crops.before.width + edge * 2;
   const cellHeight = labelHeight + crops.before.height + edge * 2;
-  const beside = cellWidth * 2 + gap <= SHEET_WIDTH;
+  const beside = crops.before.width <= BESIDE_WIDTH * unit;
 
   const corners: Record<Side, { left: number; top: number }> = {
     after: beside ? { left: cellWidth + gap, top: 0 } : { left: 0, top: cellHeight + gap },
