@@ -430,16 +430,17 @@ private struct MistakeEntryView: View {
     let snapshot = mistake.snapshot
 
     VStack(alignment: .leading, spacing: 12) {
-      if let cause = causeLabel {
-        Label {
-          Text(cause)
-        } icon: {
-          Image(systemName: causeIcon)
-            .foregroundStyle(mistake.cause?.value1 == .gap ? Color.energy : .mutedForeground)
+      AccessibilityStack {
+        if let cause = causeLabel {
+          Chip(Text(cause), systemImage: causeIcon, filled: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .typeStyle(.small.weight(.medium))
-        .foregroundStyle(.mutedForeground)
+
+        Text(entryDate)
+          .typeStyle(.data)
       }
+      .frame(maxWidth: .infinity, alignment: .trailing)
+      .foregroundStyle(.mutedForeground)
 
       if let set = try? snapshot.set.map({ try PracticeJSON.recode($0.value1) as PracticeItemSet })
       {
@@ -453,8 +454,9 @@ private struct MistakeEntryView: View {
 
       QuestionTitle(text: snapshot.question, isHeading: false)
 
-      if let answer = TrueFalseWords.savedAnswer(
-        snapshot.answer, format: snapshot.format, labels: labels)
+      if mistake.status != .fixed,
+        let answer = TrueFalseWords.savedAnswer(
+          snapshot.answer, format: snapshot.format, labels: labels)
       {
         MistakeAnswerRow(
           text: answer, isRight: false,
@@ -462,9 +464,11 @@ private struct MistakeEntryView: View {
       }
 
       if let correct = TrueFalseWords.savedAnswer(
-        snapshot.correctAnswer, format: snapshot.format, labels: labels)
+        snapshot.correctAnswer, format: snapshot.format, labels: labels), !correct.isEmpty
       {
         MistakeAnswerRow(text: correct, isRight: true, isLiteral: snapshot.format == "typed")
+      } else if mistake.status == .fixed {
+        Chip(Text("Fixed", tableName: "DesignSystem"), tone: .success)
       }
 
       if let explanation = snapshot.explanation {
@@ -491,14 +495,15 @@ private struct MistakeEntryView: View {
         .buttonStyle(.outline)
       }
 
-      BusyButton(isBusy: lesson.mistakeId == mistake.id && lesson.request.isRunning, icon: .lesson)
-      {
+      BusyButton(
+        isBusy: lesson.mistakeId == mistake.id && lesson.request.isRunning, icon: .lesson
+      ) {
         lesson.open(mistake, practice: practice, hooks: hooks)
       } label: {
         Text(
           "Open the lesson", tableName: "Practice")
       }
-      .buttonStyle(.ghost.onEdge(skillId == nil ? .leading : nil))
+      .buttonStyle(.outline)
     }
     .controlSize(.small)
     if lesson.failed.contains(mistake.id) {
@@ -509,6 +514,11 @@ private struct MistakeEntryView: View {
       )
       .typeStyle(.note)
     }
+  }
+
+  private var entryDate: String {
+    let date = mistake.status == .fixed ? (mistake.fixedAt ?? mistake.createdAt) : mistake.createdAt
+    return PlanDate.momentDay(date)
   }
 
   private var causeIcon: String {
@@ -522,7 +532,6 @@ private struct MistakeEntryView: View {
     }
   }
 
-  /// Nil while nobody has sorted the mistake; the Fixed tab already says it's fixed.
   private var causeLabel: String? {
     switch mistake.cause?.value1 {
     case .gap:

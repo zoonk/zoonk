@@ -78,26 +78,24 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.DisclosureRow
-import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.MarkedLine
 import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.SuccessEyebrow
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
@@ -108,7 +106,6 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalMistakePatternPattern
 import com.zoonk.api.models.Mistake
@@ -460,7 +457,7 @@ private fun NarrowNotebook(
                         title = group.skillName(),
                         expanded = groupKey in open,
                         onExpandedChange = { actions.onPick(groupKey, it) },
-                        leading = group.fixedMark(),
+                        leading = null,
                         meta = if (page.tab == NotebookTab.Unavailable) null else ({ group.Dots() }),
                     ) { Entries(group, page, actions) }
                 }
@@ -497,7 +494,6 @@ private fun WideNotebook(
                             modifier = Modifier.semantics { selected = groupKey == selectedKey },
                             onClick = { actions.onPick(groupKey, true) },
                             highlighted = groupKey == selectedKey,
-                            leading = group.fixedMark(),
                             meta = if (page.tab == NotebookTab.Unavailable) null else ({ group.Dots() }),
                             chevron = false,
                         )
@@ -653,8 +649,6 @@ private fun EmptyNotebook(tab: NotebookTab) {
 @Composable
 private fun List<Mistake>.Dots() = MistakeDots(size, fixed = first().status == MistakeStatus.FIXED)
 
-private fun List<Mistake>.fixedMark(): (@Composable () -> Unit)? = if (first().status == MistakeStatus.FIXED) ({ DoneMark() }) else null
-
 @Composable
 private fun Entries(
     group: List<Mistake>,
@@ -690,10 +684,23 @@ private fun MistakeEntry(
     modifier: Modifier = Modifier,
 ) {
     val snapshot = mistake.snapshot
+    val fixed = mistake.status == MistakeStatus.FIXED
+    val instant = mistake.fixedAt?.takeIf { fixed } ?: mistake.createdAt
     val skillId = mistake.skill?.id?.takeIf { mistake.practiceAvailable }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        mistake.cause?.let { CauseLabel(it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                mistake.cause?.let { cause ->
+                    causeLabel(cause)?.let { Eyebrow(it, icon = cause.icon, filled = true) }
+                }
+            }
+            Text(
+                formatMomentDay(instant, currentLocale()),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data,
+            )
+        }
         snapshot.set?.let { ItemSetText(it.recode(), continued = continued) }
         ItemSupport(
             context = snapshot.context,
@@ -702,7 +709,7 @@ private fun MistakeEntry(
             contextStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         )
         RichText(snapshot.question, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
-        snapshot.answer?.let { savedAnswerText(it, words, snapshot.format) }?.let {
+        snapshot.answer?.takeUnless { fixed }?.let { savedAnswerText(it, words, snapshot.format) }?.let {
             if (snapshot.format in
                 WRITTEN_ANSWER_FORMATS
             ) {
@@ -711,22 +718,28 @@ private fun MistakeEntry(
                 MistakeAnswer(right = false) { ItemLine(it) }
             }
         }
-        snapshot.correctAnswer?.let { savedAnswerText(it, words, snapshot.format) }?.let {
-            if (snapshot.format == "typed") MistakeAnswer(it, right = true) else MistakeAnswer(right = true) { ItemLine(it) }
+        val correct = snapshot.correctAnswer?.let { savedAnswerText(it, words, snapshot.format) }
+        if (!correct.isNullOrEmpty()) {
+            if (snapshot.format == "typed") MistakeAnswer(correct, right = true) else MistakeAnswer(right = true) { ItemLine(correct) }
+        } else if (fixed) {
+            SuccessEyebrow(stringResource(R.string.verdict_fixed))
         }
         snapshot.explanation?.let {
             ItemText(it, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             skillId?.let {
                 OutlinedButton(
                     onClick = { actions.onPracticeSkill(it) },
                 ) { Text(stringResource(R.string.mistakes_practice_topic)) }
             }
-            TextButton(
+            OutlinedButton(
                 onClick = { actions.lesson.open(mistake) },
                 busy = actions.lesson.busy == mistake.id,
-                edge = if (skillId == null) ButtonEdge.Start else null,
                 leadingIcon = { ButtonIcon(R.drawable.ic_menu_book) },
             ) { Text(stringResource(R.string.mistakes_open_lesson)) }
         }
@@ -737,43 +750,10 @@ private fun MistakeEntry(
 }
 
 @Composable
-private fun CauseLabel(
-    cause: MistakeCause,
-    modifier: Modifier = Modifier,
-) {
-    val label = causeLabel(cause)
-
-    MarkedLine(
-        firstLine = MaterialTheme.typography.labelMedium,
-        // A gap is something still to learn, so it gets the attention color; the others stay quiet.
-        mark = {
-            MarkIcon(
-                cause.icon,
-                tint =
-                    if (cause ==
-                        MistakeCause.GAP
-                    ) {
-                        MaterialTheme.zoonk.energy
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            )
-        },
-        modifier = modifier,
-    ) {
-        Text(
-            label,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
-    }
-}
-
-@Composable
-private fun causeLabel(cause: MistakeCause): String {
+private fun causeLabel(cause: MistakeCause): String? {
     return stringResource(
         when (cause) {
-            MistakeCause.UNKNOWN_DEFAULT_OPEN_API -> return ""
+            MistakeCause.UNKNOWN_DEFAULT_OPEN_API -> return null
             MistakeCause.GAP -> R.string.mistakes_cause_gap
             MistakeCause.MISREAD -> R.string.mistakes_cause_misread
             MistakeCause.TRAP -> R.string.mistakes_cause_trap

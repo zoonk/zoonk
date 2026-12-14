@@ -81,7 +81,7 @@
   "test_out_unit": "568f8066daee262ddb1bdebf3a2fe8d3be8ce141427d40ff523da4d7b3422235",
   "verdict_count_of": "ee377e2068edea33b98aa708e63e805c7e95ef578f743676ba4d22f5fe617ab8",
   "verdict_explain": "9162e79c735d159cd4c7f8dbe0a8e9421f2a507c8c139877fa26856903672f4f",
-  "verdict_fixed": "6f3ba60b4612d985d185a9f3c910ce9dd8dc610432cce9f3a5666d54447547ba",
+  "verdict_fixed": "bad65377a0d96db65e1283f25a8c96fc945b66683c2ffe9e0dc585fdac08706c",
   "verdict_missing": "a082c9ca4f9a3dc60bf7db59e84773307c82d5cb41ebd6f98f73c2f1102a2c81",
   "verdict_right_answer": "4b284809e445e77eb9041aec7385adbb072e423c564f4300dad30f00526aefff",
   "verdict_saved": "42f482d26779c4eff0ac0f1bc4d5ca7cbeba92ac495c0b02428e33186830306b",
@@ -198,7 +198,7 @@
     <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">Salvato nel tuo quaderno degli errori</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
-    <string name="verdict_fixed">Corretti</string>
+    <string name="verdict_fixed">Corretto</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Spiegazione</string>

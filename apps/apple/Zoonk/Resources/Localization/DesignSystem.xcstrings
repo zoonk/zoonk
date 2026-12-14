@@ -1264,7 +1264,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corregidos"
+            "value" : "Corregido"
           }
         },
         "fr" : {
@@ -1276,7 +1276,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corretti"
+            "value" : "Corretto"
           }
         },
         "ja" : {
@@ -1294,7 +1294,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawione"
+            "value" : "Poprawiony"
           }
         },
         "pt" : {
