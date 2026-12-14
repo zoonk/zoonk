@@ -585,7 +585,6 @@ struct NumericItemView: View {
       unit: unit?.symbol, unitLeads: unit?.position == .prefix, rule: rule,
       invalidHint: isInvalid ? invalidHint : nil, isRight: mark.map { $0 == .right },
       isLocked: isLocked,
-      keyboard: entry?.kind == .fraction ? .numbersAndPunctuation : .decimalPad,
       focusesOnAppear: true, onSubmit: submit)
   }
 
