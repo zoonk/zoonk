@@ -9,7 +9,15 @@ enum LessonMath {
     // Structured AI output can over-escape a command (`\\rightarrow`); main accepts it, so this does too.
     let source = latex.replacing(/\\\\[A-Za-z]+/) { $0.output.dropFirst() }
     var parser = Parser(source: Array(source))
-    let piece = parser.parse(until: nil, style: .normal)
+    var piece = parser.parse(until: nil, style: .normal)
+
+    // Keep short equations together. Longer ones can wrap before an operator, never after it.
+    let symbols = piece.text.characters
+    if symbols.count <= 16, !symbols.contains("±"), !symbols.contains("∓") {
+      while let gap = piece.text.range(of: "\u{2005}", options: .literal) {
+        piece.text.replaceSubrange(gap, with: AttributedString("\u{00A0}"))
+      }
+    }
 
     return RichInline(
       text: piece.text,
@@ -127,14 +135,12 @@ enum LessonMath {
         return piece
       }
 
-      if isBinary, result.text.characters.last.map({ "\u{202F}([{,".contains($0) }) ?? true {
+      if isBinary, result.text.characters.last.map({ "\u{00A0}([{,".contains($0) }) ?? true {
         return piece
       }
 
-      let gap = Piece(text: run("\u{202F}", style: style, italic: false).text, spoken: " ")
-      let before =
-        canWrapBefore
-        ? Piece(text: run("\u{2005}", style: style, italic: false).text, spoken: " ") : gap
+      let gap = Piece(text: run("\u{00A0}", style: style, italic: false).text, spoken: " ")
+      let before = Piece(text: run("\u{2005}", style: style, italic: false).text, spoken: " ")
       return before + piece + gap
     }
 

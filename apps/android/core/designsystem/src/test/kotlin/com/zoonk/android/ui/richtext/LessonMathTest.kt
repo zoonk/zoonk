@@ -22,7 +22,7 @@ private val ENGLISH =
         vector = { "vector $it" },
     )
 
-private const val GAP = "\u202F"
+private const val GAP = "\u00A0"
 
 class LessonMathTest {
     private fun math(latex: String) = typesetMath(latex, ENGLISH)
@@ -51,7 +51,7 @@ class LessonMathTest {
     fun setsFractionsWithASlashAndReadsThemAsOver() {
         val fraction = math("\\dfrac{30}{120} = \\dfrac{1}{4} = 25\\%")
 
-        assertEquals("30\u2044120$GAP=${GAP}1\u20444$GAP=${GAP}25%", fraction.text.text)
+        assertEquals("30\u2044120\u2005=${GAP}1\u20444\u2005=${GAP}25%", fraction.text.text)
         assertEquals("30 over 120 = 1 over 4 = 25%", fraction.spoken)
     }
 
@@ -59,7 +59,7 @@ class LessonMathTest {
     fun setsALongFractionAtFullSizeSoItsExponentsStayRaised() {
         val formula = math("\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}")
 
-        assertEquals("(\u2212b\u2005±$GAP√(b2$GAP\u2212${GAP}4ac))/(2a)", formula.text.text)
+        assertEquals("(\u2212b\u2005±$GAP√(b2\u2005\u2212${GAP}4ac))/(2a)", formula.text.text)
 
         fun shifted(at: Int) = formula.text.spanStyles.any { it.start <= at && at < it.end && it.item.baselineShift != null }
         val square = formula.text.text.indexOf("b2")
