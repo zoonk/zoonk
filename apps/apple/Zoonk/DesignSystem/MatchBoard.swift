@@ -388,6 +388,7 @@ struct MatchBoard<Card: View>: View {
     MatchBoardLayout(rows: rows) {
       ForEach(cards, id: \.self) { ref in
         card(ref)
+          .practiceFocus(ref == .left(0) ? .answer : nil)
           .layoutValue(key: MatchCardPlace.self, value: ref)
           .accessibilitySortPriority(Double(sortPriority(ref)))
       }

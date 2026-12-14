@@ -12,6 +12,7 @@ import {
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { readPublicPages } from "../read-upload-workflow";
 
 export type StoredSource = {
   documentType: FoundSourceDocument["documentType"];
@@ -67,6 +68,7 @@ async function storeDownloadedSourceStep(input: StoreSourceInput): Promise<strin
         acceptUrl: (url) => isOfficialSite({ domains: officialDomains, url }),
       }),
       language: input.language,
+      readScan: readPublicPages,
       topic: input.topic,
     }),
   );

@@ -24,7 +24,7 @@ export function DetailHeroText({ className, ...props }: React.ComponentProps<"di
 export function DetailTitle({ children, className, ...props }: React.ComponentProps<"h1">) {
   return (
     <h1
-      className={cn("text-title text-balance wrap-break-word", className)}
+      className={cn("text-title min-w-0 text-balance wrap-anywhere hyphens-auto", className)}
       data-slot="detail-title"
       {...props}
     >

@@ -331,7 +331,7 @@ private struct TimelineAxis: View {
       ForEach(Array(sorted.enumerated()), id: \.offset) { index, mark in
         LessonRichText(mark.label)
           .typeStyle(.meta)
-          .foregroundStyle(mark.kind == .anchor ? Color.mutedForeground : Color.primary)
+          .foregroundStyle(mark.kind == .anchor ? Color.mutedForeground : Color(.foreground))
           .fixedSize()
           .tag(index)
       }

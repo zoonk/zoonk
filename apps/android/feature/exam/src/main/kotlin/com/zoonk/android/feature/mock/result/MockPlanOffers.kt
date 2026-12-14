@@ -132,7 +132,6 @@ internal fun PlanStep(
     val movedIsTitle = preparation == null && movedTopics != null
 
     Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // A title saying what moved already says it's the plan, and "48% prepared" what it measures.
         if (preparation == null && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
             preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
@@ -165,7 +164,7 @@ private fun StepLabel(text: String) {
 }
 
 /**
- * Main's `PreparationReadout`: "18% prepared", then the points it moved on its baseline with an up or down arrow, the way a
+ * Main's `PreparationReadout`: "18% study progress", then the points it moved on its baseline with an up or down arrow, the way a
  * day's end writes its gain; TalkBack hears where it came from.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -176,7 +175,7 @@ internal fun PreparationReadout(
 ) {
     val locale = currentLocale()
     val before = formatPercent(preparation.before, locale)
-    val shown = stringResource(R.string.mock_result_prepared, formatPercent(preparation.after, locale))
+    val shown = stringResource(R.string.plan_readout_study, formatPercent(preparation.after, locale))
     val from =
         stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
     val points = ((preparation.after - preparation.before) * PERCENT).roundToLong()

@@ -88,7 +88,7 @@ private struct ArgumentBuilderCanvas: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color.vizAccent.opacity(0.15), in: .rect(cornerRadius: Radius.option))
+        .background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.option))
         .accessibilityElement(children: .combine)
 
         slot(
