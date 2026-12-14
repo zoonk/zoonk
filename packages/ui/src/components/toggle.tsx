@@ -47,7 +47,7 @@ function Toggle({
   return (
     <TogglePrimitive
       aria-disabled={keepsFocus || undefined}
-      className={cn(toggleVariants({ className, size, variant }))}
+      className={cn(toggleVariants({ className, size, variant }), variant === "outline" && "px-6")}
       data-slot="toggle"
       disabled={keepsFocus ? false : disabled}
       // A press made before the page hydrates marks it held, drawn in the state it asks for.
@@ -59,7 +59,10 @@ function Toggle({
     >
       <BusyContent>
         {variant === "outline" && (
-          <CheckIcon aria-hidden="true" className="invisible group-aria-pressed/toggle:visible" />
+          <CheckIcon
+            aria-hidden="true"
+            className="invisible absolute inset-s-1 size-4 group-aria-pressed/toggle:visible"
+          />
         )}
         {children}
       </BusyContent>

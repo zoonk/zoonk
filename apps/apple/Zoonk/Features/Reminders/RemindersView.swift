@@ -185,7 +185,8 @@ private struct ReminderTimeReadout: View {
           ReminderTime.formatted(ReminderTime.string(time)),
           style: TypeStyle(
             size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
-            isTabular: true)
+            isTabular: true),
+          color: canChange ? Color(.foreground) : .mutedForeground
         )
         .lineLimit(1)
         .minimumScaleFactor(0.6)

@@ -1,12 +1,16 @@
 package com.zoonk.android.ui.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -34,13 +38,19 @@ fun SelectionChip(
         selected = selected,
         onClick = onClick,
         enabled = enabled,
-        label = { Text(text) },
-        leadingIcon =
+        label = {
             if (trailingIcon == null) {
-                { MarkIcon(R.drawable.ic_check, modifier = Modifier.alpha(if (selected) 1f else 0f), size = 16.dp) }
+                val checkSize = 16.dp * LocalDensity.current.fontScale
+                Box(contentAlignment = Alignment.CenterStart) {
+                    Text(text, modifier = Modifier.padding(horizontal = checkSize - 8.dp))
+                    if (selected) {
+                        MarkIcon(R.drawable.ic_check, modifier = Modifier.offset(x = -12.dp), size = checkSize)
+                    }
+                }
             } else {
-                null
-            },
+                Text(text)
+            }
+        },
         trailingIcon = trailingIcon,
         modifier = if (role != null) modifier.semantics { this.role = role } else modifier,
         colors =

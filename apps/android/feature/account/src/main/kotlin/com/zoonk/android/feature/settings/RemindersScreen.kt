@@ -260,7 +260,12 @@ private fun TimeReadout(
                 time,
                 strong = CLOCK_FIGURE.find(time)?.value.orEmpty(),
                 modifier = Modifier.semantics { contentDescription = "$timeLabel $time" },
-                style = MaterialTheme.typography.displayLarge.copy(fontSize = TIME_SIZE, lineHeight = TIME_SIZE),
+                style =
+                    MaterialTheme.typography.displayLarge.copy(
+                        color = if (canChange) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = TIME_SIZE,
+                        lineHeight = TIME_SIZE,
+                    ),
             )
             if (canChange) {
                 OutlinedButton(

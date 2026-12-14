@@ -349,6 +349,7 @@ private struct TypedToolChip: View {
           .imageScale(.small)
           .fontWeight(.semibold)
       }
+      .padding(.horizontal, 14)
     }
     .buttonStyle(ToggleChipStyle(isOn: true, words: .answer))
     .accessibilityLabel(

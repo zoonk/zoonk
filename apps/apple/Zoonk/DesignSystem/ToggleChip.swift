@@ -2,6 +2,8 @@ import SwiftUI
 
 /// The check keeps its place while off so a tap never reflows the choices.
 struct ToggleChip: View {
+  @ScaledMetric private var checkSize: CGFloat = 16
+
   let title: Text
   let isOn: Bool
   let words: ToggleChipWords
@@ -18,10 +20,17 @@ struct ToggleChip: View {
 
   var body: some View {
     Button(action: action) {
-      HStack(spacing: 4) {
-        Image(systemName: "checkmark").opacity(isOn ? 1 : 0).accessibilityHidden(true)
-        title
-      }
+      title
+        .padding(.horizontal, checkSize + 8)
+        .overlay(alignment: .leading) {
+          if isOn {
+            Image(systemName: "checkmark")
+              .font(.system(size: checkSize, weight: .medium))
+              .frame(width: checkSize)
+              .padding(.leading, 4)
+              .accessibilityHidden(true)
+          }
+        }
     }
     .buttonStyle(ToggleChipStyle(isOn: isOn, words: words))
     .choiceTraits(.several, isPicked: isOn)
@@ -46,7 +55,6 @@ struct ToggleChipStyle: ButtonStyle {
       .multilineTextAlignment(.leading)
       .typeStyle(words == .label ? .rowTitle : .body)
       .foregroundStyle(isOn ? Color(.foreground) : .mutedForeground)
-      .padding(.horizontal, words == .label ? ZoonkButtonStyle.horizontalPadding(.large) : 14)
       .padding(.vertical, 6)
       .frame(minHeight: ZoonkButtonStyle.height(.large))
       .answerSurface(
