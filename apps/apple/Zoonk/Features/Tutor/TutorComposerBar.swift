@@ -11,7 +11,7 @@ struct TutorComposerBar: View {
   var focusRequest = 0
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @FocusState private var isFocused: Bool
+  @State private var isFocused = false
 
   var body: some View {
     let line = TypeStyle.reading.rowHeight(dynamicTypeSize).rounded(.up)
@@ -27,14 +27,12 @@ struct TutorComposerBar: View {
       ? Text("Question", tableName: "Feedback") : placeholder
 
     HStack(alignment: .bottom, spacing: 8) {
-      MultilineTextField(
-        text: $conversation.draft, limit: limit, prompt: prompt,
-        label: Text(
-          "Message \(buddyName)", tableName: "Tutor")
+      MaterialWords(
+        text: $conversation.draft, isFocused: $isFocused, limit: limit, prompt: prompt,
+        label: Text("Message \(buddyName)", tableName: "Tutor"),
+        style: .reading, maxLines: lines, returnKey: .default
       )
-      .lineLimit(1...lines)
       .accessibilityHint(scopeHint, isEnabled: !showsCount)
-      .focused($isFocused)
       .onChange(of: focusRequest) { isFocused = true }
       .onKeyPress(.return, phases: .down) { press in
         guard TutorComposerKeys.returnSends(modifiers: press.modifiers) else {
@@ -44,7 +42,6 @@ struct TutorComposerBar: View {
         send()
         return .handled
       }
-      .typeStyle(.reading)
       .padding(.vertical, fieldInset)
       .frame(minHeight: 30)
 

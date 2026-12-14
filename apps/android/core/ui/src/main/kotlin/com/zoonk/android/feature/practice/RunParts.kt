@@ -44,6 +44,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -216,7 +217,7 @@ fun RunFinished(
                             Button(
                                 busy = saving,
                                 onClick = onAction,
-                                modifier = width,
+                                modifier = if (saving) width.focusOnShow() else width,
                             ) { Text(action) }
                         }
                     }
@@ -274,7 +275,7 @@ fun SaveErrorText(
                 color = MaterialTheme.colorScheme.error,
                 style = textStyle,
             )
-            onRetry?.let { TextButton(onClick = it) { Text(retryLabel) } }
+            onRetry?.let { TextButton(onClick = it, modifier = Modifier.focusOnShow(failures)) { Text(retryLabel) } }
         }
         if (failures > 1) {
             TextButton(

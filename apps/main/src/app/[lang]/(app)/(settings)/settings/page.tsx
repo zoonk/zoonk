@@ -43,15 +43,15 @@ async function AccountRow() {
 
   return (
     <ListGroup>
-      <ListRowLink href={getMenu("profile").url}>
-        <span className="flex size-14 shrink-0 self-center overflow-hidden rounded-full text-xl">
+      <ListRowLink className="@container" href={getMenu("profile").url}>
+        <span className="stacked:size-[36px] flex size-14 shrink-0 self-center overflow-hidden rounded-full text-xl">
           <UserAvatar image={session.user.image} name={session.user.name || session.user.email} />
         </span>
         <ListRowContent>
-          <ListRowTitle className="truncate text-lg font-semibold">
+          <ListRowTitle className="text-lg font-semibold wrap-anywhere">
             {session.user.name}
           </ListRowTitle>
-          <ListRowDescription className="truncate">{session.user.email}</ListRowDescription>
+          <ListRowDescription className="wrap-anywhere">{session.user.email}</ListRowDescription>
         </ListRowContent>
       </ListRowLink>
     </ListGroup>

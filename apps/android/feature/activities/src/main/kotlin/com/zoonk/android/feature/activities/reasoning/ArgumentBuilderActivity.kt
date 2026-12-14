@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -79,7 +78,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val argumentBuilderRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_reasoning_badge_build_argument, R.drawable.ic_extension) },
+        badge = { null },
         canvas = { ArgumentBuilderActivity(it) },
         explain = ActivityExplain { ArgumentBuilderExplain(it) },
     )
@@ -237,9 +236,8 @@ private fun ArgumentBuilderActivity(props: ActivityProps) {
                     null -> {
                         Text(
                             stringResource(R.string.activities_reasoning_argument_ready),
-                            Modifier.fillMaxWidth().then(if (props.isChecked) Modifier.reservesRoom() else Modifier),
+                            if (props.isChecked) Modifier.reservesRoom() else Modifier,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }
@@ -256,7 +254,7 @@ private fun Claim(claim: String) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(CORNER))
-            .background(accent.copy(alpha = SOFT))
+            .background(MaterialTheme.zoonk.vizAccentSoft)
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -295,9 +293,9 @@ private fun ArgumentSlot(
         when {
             result == AnswerResult.Right -> colors.tertiaryContainer
             result == AnswerResult.Wrong -> colors.errorContainer
-            isOver -> accent.copy(alpha = SOFT)
+            isOver -> MaterialTheme.zoonk.vizAccentSoft
             isFilled -> colors.surface
-            isOpen -> accent.copy(alpha = OPEN_ALPHA)
+            isOpen -> MaterialTheme.zoonk.vizAccentSoft.copy(alpha = OPEN_FILL)
             else -> Color.Transparent
         }
     val border =
@@ -519,8 +517,7 @@ private fun StrongerLine(
 private val CORNER: Dp = 12.dp
 private val SLOT_BORDER: Dp = 2.dp
 private val DASH: Dp = 5.dp
-private const val SOFT = 0.16f
-private const val OPEN_ALPHA = 0.07f
+private const val OPEN_FILL = 0.4f
 private val LABEL_ROW: Dp = 28.dp
 private val CLEAR_ROW: Dp = 48.dp
 private val CLEAR_OVERHANG: Dp = 8.dp
