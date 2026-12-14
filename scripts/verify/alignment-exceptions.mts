@@ -262,4 +262,25 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "/pt/learn/01a24649-c995-7002-a010-245b2e770dd6",
   },
   ...androidExceptions(),
+  {
+    configuration: "phone touch",
+    grantedBy: "user",
+    maxMeasured: 2,
+    piece: "page",
+    reason:
+      "The CLI login header centers its title under the centered terminal-to-account diagram; the user chose it over a start-aligned header",
+    relation: "centered-lines",
+    scenario: "/device",
+    words: "Log in to the Zoonk CLI",
+  },
+  {
+    configuration: "phone touch text ×2",
+    grantedBy: "user",
+    maxMeasured: 3,
+    piece: "page",
+    reason:
+      "At twice the text size the CLI login header's centered title and account email wrap under the stacked diagram; the user chose the centered header",
+    relation: "centered-lines",
+    scenario: "/device",
+  },
 ];
