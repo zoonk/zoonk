@@ -462,7 +462,7 @@ internal fun PlanContent(
                                 links::open,
                                 lessons = lessonsRow,
                                 mindMaps = mindMapsRow,
-                                exam = !asideBeside && links.hasExam,
+                                exam = withoutDrawer && links.hasExam,
                                 tests = focusTest,
                             )
                         }

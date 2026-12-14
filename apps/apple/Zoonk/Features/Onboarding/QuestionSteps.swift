@@ -738,7 +738,7 @@ struct LabeledField: View {
 
       if let limit, !multiline {
         FittedTextInput(text: $text, limit: limit) { text, selection in
-          TextField(text: text, selection: selection, prompt: placeholder.fieldPrompt()) { label }
+          LabeledTextField(text: text, selection: selection, prompt: placeholder) { label }
             .submitLabel(.done)
             .focused(focus)
         }
@@ -1270,6 +1270,8 @@ private struct ExamChoiceQuestion: View {
 
 /// "Not sure" is still an answer: a short test finds it.
 private struct LevelQuestion: View {
+  @Environment(\.locale) private var locale
+
   let subject: String
   let testMinutes: Int
   let onAnswer: ([String: Any]) -> Void
@@ -1285,7 +1287,7 @@ private struct LevelQuestion: View {
         description: nil)
 
       ChoiceRows(
-        choices: LevelChoices.all(testMinutes: testMinutes), picked: picked
+        choices: LevelChoices.all(testMinutes: testMinutes, locale: locale), picked: picked
       ) { level in
         picked = level
       }
@@ -1333,32 +1335,38 @@ enum LevelChoices {
   private static let quickTest = "quickTest"
 
   /// The short test gives its length once it's known: a course start reads it with its course.
-  static func all(testMinutes: Int?) -> [ChoiceRows<String>.Choice] {
-    [
+  static func all(testMinutes: Int?, locale: Locale) -> [ChoiceRows<String>.Choice] {
+    func title(_ resource: LocalizedStringResource) -> String {
+      var label = resource
+      label.locale = locale
+      return String(localized: label)
+    }
+
+    return [
       .init(
         value: OwnLevel.none.rawValue,
-        label: String(localized: OwnLevel.none.label),
+        label: title(OwnLevel.none.label),
         detail: Text(
           "Start at the beginning of the topic", tableName: "Onboarding")),
       .init(
         value: OwnLevel.basic.rawValue,
-        label: String(localized: OwnLevel.basic.label),
+        label: title(OwnLevel.basic.label),
         detail: Text("I know a few things", tableName: "Onboarding", comment: "Level choice detail")
       ),
       .init(
         value: OwnLevel.intermediate.rawValue,
-        label: String(localized: OwnLevel.intermediate.label),
+        label: title(OwnLevel.intermediate.label),
         detail: Text("Skip what I already know", tableName: "Onboarding")),
       .init(
         value: OwnLevel.advanced.rawValue,
-        label: String(localized: OwnLevel.advanced.label),
+        label: title(OwnLevel.advanced.label),
         detail: Text(
           "Only what's new or hard", tableName: "Onboarding", comment: "Level choice detail")),
       .init(
         value: quickTest,
-        label: String(
-          localized: "Not sure, give me a short test", table: "Onboarding",
-          comment: "Level choice"),
+        label: title(
+          LocalizedStringResource(
+            "Not sure, give me a short test", table: "Onboarding", comment: "Level choice")),
         detail: testMinutes.map { minutes in
           Text(
             "About \(studyDuration(minutes: minutes))", tableName: "Onboarding",

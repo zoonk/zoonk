@@ -4,6 +4,7 @@ import {
   hasUntakenAppWrites,
   noteAppWrite,
   noteAppWritesSent,
+  noteSettledAppWrite,
   takeSettledAppWrites,
 } from "./app-write-ledger";
 
@@ -101,6 +102,19 @@ describe("app write ledger", () => {
       await expect(takeSettledAppWrites({ to: "/en/today" })).resolves.toBe(false);
       await expect(takeSettledAppWrites({ to: "/en/plan" })).resolves.toBe(true);
       await expect(takeSettledAppWrites()).resolves.toBe(false);
+    });
+
+    it("refreshes an exam read after hand-in when the workflow saves a grade later", async () => {
+      const exam = { to: "/en/exam" };
+      await noteAppWrite(Promise.resolve());
+      await fetch(exam.to, { headers: { RSC: "1" } });
+
+      await expect(takeSettledAppWrites(exam)).resolves.toBe(false);
+
+      noteSettledAppWrite();
+
+      await expect(takeSettledAppWrites(exam)).resolves.toBe(true);
+      await expect(takeSettledAppWrites(exam)).resolves.toBe(false);
     });
 
     it("refreshes when a destination read started before the last write settled", async () => {

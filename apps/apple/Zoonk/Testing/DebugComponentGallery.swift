@@ -495,20 +495,20 @@
 
     var body: some View {
       FormField(title: Text(verbatim: "Name")) {
-        TextField(String("Name"), text: $name)
+        LabeledTextField(text: $name) { Text(verbatim: "Name") }
       } hint: {
         Text(verbatim: "How Zoonk and your buddy call you")
       }
 
       FormField(title: Text(verbatim: "Email"), isInvalid: true) {
-        TextField(String("Email"), text: $email)
+        LabeledTextField(text: $email) { Text(verbatim: "Email") }
       } hint: {
         Text(verbatim: "Enter a valid email address")
           .foregroundStyle(.destructiveText)
       }
 
       FormField(title: Text(verbatim: "Focused"), isFocused: true) {
-        TextField(String("Focused"), text: $name)
+        LabeledTextField(text: $name) { Text(verbatim: "Focused") }
       }
 
       FormField(title: Text(verbatim: "Message")) {

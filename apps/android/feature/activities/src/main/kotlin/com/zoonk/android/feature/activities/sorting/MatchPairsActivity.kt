@@ -78,6 +78,7 @@ private fun MatchPairsActivity(props: ActivityProps) {
         )
     val work = board.work
     val ended = board.isComplete || props.isChecked
+    val solved = if (ended) solvedRows(left, right) else null
 
     var sent by remember { mutableStateOf(false) }
     FocusPrimaryOnceChecked(sent, props.isChecked)
@@ -98,7 +99,7 @@ private fun MatchPairsActivity(props: ActivityProps) {
     val card: @Composable (MatchSide, Int, Modifier) -> Unit = { side, index, modifier ->
         val spot = MatchSpot(side, index)
         val cards = if (side == MatchSide.Left) left else right
-        val partner = work.partnerOf(spot)
+        val partner = work.partnerOf(spot) ?: spot.partnerInRows(solved)
         val state = work.stateOf(spot, held = false, ended = ended)
         MatchEntry(
             state = state,
@@ -115,7 +116,7 @@ private fun MatchPairsActivity(props: ActivityProps) {
         ActivityCanvas(gap = 16.dp) {
             val label = cardsLabel()
             val group = Modifier.semantics { contentDescription = label }
-            MatchBoard(left.indices.toList(), right.indices.toList(), group, if (ended) solvedRows(left, right) else null, card)
+            MatchBoard(left.indices.toList(), right.indices.toList(), group, solved, card)
 
             board.lastMiss.takeUnless { ended }?.let { miss -> (right[miss.right].why ?: left[miss.left].why)?.let { MissNote(it, miss) } }
         }

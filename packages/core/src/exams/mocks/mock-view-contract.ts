@@ -95,6 +95,7 @@ export type MockEssayView = {
   area: string | null;
   context: string | null;
   grade: z.infer<typeof writtenAnswerSchema>["grade"] | null;
+  grading?: boolean;
   itemId: string;
   question: string;
   status: "blank" | "graded" | "pending";

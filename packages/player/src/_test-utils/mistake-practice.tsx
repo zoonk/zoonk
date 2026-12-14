@@ -20,6 +20,39 @@ type PracticeDrill = ComponentProps<typeof MistakePracticeRun>["practice"][numbe
 
 const RETRY_DRILL: PracticeDrill = { kind: "retry", lesson: null };
 
+export const ROUND_ID = "practice-round";
+
+const COMPLETION_ID = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff";
+
+export const SUMMARY = {
+  brainPower: 0,
+  ceremony: null,
+  certificates: [],
+  correct: 0,
+  hasMorePractice: false,
+  missionMoment: null,
+  queue: null,
+  reached: { energy: null, level: null },
+  seconds: 30,
+  story: {
+    beats: [
+      {
+        brainPower: 0,
+        correct: 1,
+        id: `done:${COMPLETION_ID}`,
+        kind: "done" as const,
+        mistakesFixed: 1,
+        netScore: null,
+        taskKind: "practice" as const,
+        total: 1,
+      },
+    ],
+    completionId: COMPLETION_ID,
+    version: 1 as const,
+  },
+  total: 1,
+};
+
 function result(checked = true): LessonStepCheckResult {
   return {
     checked,
@@ -64,6 +97,7 @@ export function practiceEntries(
     {
       cause: null,
       drill,
+      ideasFirst: Boolean(drill.lesson),
       lesson: step
         ? {
             language: "en",
@@ -94,12 +128,19 @@ export function openPractice(
     dayBlock = false,
     doneHref,
     practice = practiceEntries(step, question, drill),
-  }: { dayBlock?: boolean; doneHref?: string; practice?: Practice } = {},
+    progress = [],
+  }: {
+    dayBlock?: boolean;
+    doneHref?: string;
+    practice?: Practice;
+    progress?: ComponentProps<typeof MistakePracticeRun>["progress"];
+  } = {},
 ) {
+  const acknowledgeIdeas = vi.fn<Actions["acknowledgeIdeas"]>().mockResolvedValue(null);
   const again = vi.fn<Actions["again"]>().mockResolvedValue(null);
   const answer = vi.fn<Actions["answer"]>().mockResolvedValue(practiceFeedback());
-  const finish = vi.fn<Actions["finish"]>().mockResolvedValue(null);
-  const actions = { again, answer, finish, ...overrides };
+  const finish = vi.fn<Actions["finish"]>().mockResolvedValue(SUMMARY);
+  const actions = { acknowledgeIdeas, again, answer, finish, ...overrides };
 
   render(
     <LearnProvider
@@ -138,6 +179,8 @@ export function openPractice(
               doneHref={doneHref}
               lessonHref={null}
               practice={practice}
+              progress={progress}
+              roundId={ROUND_ID}
               renderLesson={(props) => <LessonPracticeStep {...props} />}
               trueFalseLabels="trueFalse"
             />

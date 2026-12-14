@@ -678,7 +678,7 @@ struct TypedItemView: View {
     HStack {
       FittedTextInput(text: Binding(get: { shown }, set: type), limit: 500) { text, selection in
         // As on main, the label is for VoiceOver: the question over the field says what goes in it.
-        TextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
+        LabeledTextField(text: text, selection: selection, prompt: Text(verbatim: "")) {
           Text("Your answer", tableName: "Practice")
         }
         .typeStyle(.lessonText)

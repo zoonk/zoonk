@@ -513,14 +513,14 @@ final class MockRunKeptAnswersTests: XCTestCase {
     run.queue.stop()
   }
 
-  func testAFinishedMockClearsItsKeptAnswers() async throws {
+  func testAFinishedMockClearsItsKeptAnswersAndFollowsTheSubmittedEssay() async throws {
     unsent.keep(
       MockDraft(answer: .choice(0), durationMs: 0, unsure: false, itemId: Self.itemOne),
       inPlace: false)
-    let transport = MockTransport(itemIds: [Self.itemOne], status: "finished")
+    let transport = MockTransport(itemIds: [Self.itemOne], status: "finished", format: "essay")
+    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
 
-    _ = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
-
+    XCTAssertEqual(run.essayGrading, .grading)
     XCTAssertTrue(unsent.read().isEmpty)
     let saved = await transport.saved
     XCTAssertTrue(saved.isEmpty)
@@ -664,12 +664,23 @@ private actor MockTransport: ClientTransport {
       """
       : "null"
 
+    let essays =
+      status == "finished" && format == "essay"
+      ? """
+      [{"area":null,"context":null,"grade":null,"grading":true,"itemId":"\(itemIds[0])",
+        "question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":false,
+        "writing":{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,
+        "minimumWords":1,"points":null,"taskKey":"essay","title":"Cities and transport","unit":"answer",
+        "criteria":[{"id":"c1","name":"Argument","points":null}]}}]
+      """
+      : "[]"
+
     return """
       {
         "adapt": null, "blockId": "01a18235-e60e-7dbb-a938-b0ae54987c58", "brainPower": 0,
         "breakUntil": null, "canMove": false, "ceremony": null, "certificates": [], "checklist": [],
         "current": \(currentJSON), "date": "2026-10-29", "day": null,
-        "essays": [], "examDocument": "notice", "examName": "Sample Exam", "examQuestions": null,
+        "essays": \(essays), "examDocument": "notice", "examName": "Sample Exam", "examQuestions": null,
         "fullLength": true, "goalId": "44444444-4444-4444-8444-444444444444", "leftOut": [],
         "minutes": 30, "missionMoment": null, "mistakes": [], "mockId": null, "number": 1, "passMarks": {"language": "en", "texts": ["Score at least 10 points."]},
         "practiceAvailable": false,

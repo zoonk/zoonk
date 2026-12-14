@@ -336,25 +336,10 @@ struct QuestionBlockView: View {
     let answer = question?.answerToSubmit(run.draft)
 
     PracticeActionRow {
-      if !checked, run.drill?.kind == .noGuessing {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "I'm not sure", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
-      } else if !checked, let question,
-        question.format == .typed || question.checksEachPair
-          || (run.detail.isNetScored(question) && question.format != .trueFalse)
-      {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "I don't know yet", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
+      if !checked {
+        PracticeNotSureButton(
+          drill: run.drill, question: question, netScored: run.detail.isNetScored(question),
+          isBusy: phase.checking == .notSure, isDisabled: !accepts, action: notSure)
       }
 
       let automatic = question?.checksEachPair == true

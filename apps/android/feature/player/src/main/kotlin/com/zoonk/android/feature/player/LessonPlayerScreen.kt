@@ -1052,13 +1052,13 @@ private fun ActionBar(
                     modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
                     trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.label.text())) }
+                ) { Text(stringResource(primary.label.actionLabel())) }
             }
         }
     }
 }
 
-private fun PrimaryLabel.text(): Int =
+fun PrimaryLabel.actionLabel(): Int =
     when (this) {
         PrimaryLabel.Check -> R.string.player_action_check
         PrimaryLabel.Confirm -> R.string.player_action_confirm

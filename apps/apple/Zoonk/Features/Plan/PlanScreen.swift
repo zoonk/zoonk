@@ -11,6 +11,8 @@ struct PlanScreen: View {
 }
 
 private struct GoalPlanView: View {
+  @Environment(\.isCoveredByTask) private var isCovered
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var store
 
@@ -44,7 +46,19 @@ private struct GoalPlanView: View {
   private func content(plan: Resource<PlanRead>) -> some View {
     switch plan.state {
     case .loaded(let read) where read.plan.ready:
+      let following = !isCovered && scenePhase == .active && read.plan.nextChapter?.writing == true
       PlanContent(goal: goal, plan: read.plan)
+        .task(id: following) {
+          guard following else { return }
+          while !Task.isCancelled {
+            do {
+              try await Task.sleep(for: .seconds(10))
+            } catch {
+              return
+            }
+            await plan.refresh()
+          }
+        }
     case .loaded, .empty, .failed(.notFound):
       PlanBuildingView(goal: goal) {
         await plan.refresh()

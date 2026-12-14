@@ -149,7 +149,12 @@ internal fun MockRunnerView(
         aside =
             TaskAside(
                 title = stringResource(R.string.mock_answer_sheet),
-                footer = { SheetHandIn(run, onClick = handIn) },
+                footer =
+                    if (run.position < run.questions.lastIndex) {
+                        { SheetHandIn(run, onClick = handIn) }
+                    } else {
+                        null
+                    },
             ) {
                 SheetCounts(run)
                 SectionClock(current.deadline, pace, large = true)
@@ -228,7 +233,8 @@ private fun SheetHandIn(
     run: MockRun,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick = onClick, enabled = !run.pending, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+    val enabled = !run.pending && (run.position < run.questions.lastIndex || run.moves.canAdvance)
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Text(stringResource(R.string.mock_hand_in))
     }
 }

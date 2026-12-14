@@ -117,6 +117,8 @@ export async function countRunSoFar({
         blockId: run.blockId,
         goalId: run.goalId,
         mockId: run.mockId,
+        roundId: run.roundId,
+        skillId: run.skillId,
         timeZone: input.timeZone,
       },
       userId,

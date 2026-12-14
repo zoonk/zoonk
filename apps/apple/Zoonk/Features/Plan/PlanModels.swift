@@ -472,9 +472,6 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
   var id: String { chapterId ?? skillId ?? title }
 
   var isSkipped: Bool { !skills.isEmpty || testedOut }
-
-  /// Lessons on the way within the sets the plan writes ahead: no row of their own.
-  var isWritingAhead: Bool { writing && !far && skills.isEmpty }
 }
 
 /// A unit's call on the Plan: tappable only while a study day holds its block.

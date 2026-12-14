@@ -280,7 +280,6 @@ internal fun ColumnScope.LevelStep(
     }
     StepForm(
         title = stringResource(R.string.onboarding_level_title),
-        description = stringResource(R.string.onboarding_level_description),
         subject = subject,
         canContinue = level != null,
         pending = pending,

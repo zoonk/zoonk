@@ -17,7 +17,12 @@ import {
   DrillNote,
   DrillStartButton,
 } from "../../mistakes/drill/drill-intro";
-import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
+import {
+  type Drill,
+  type LessonHref,
+  isIdeaFirst,
+  offersNotSure,
+} from "../../mistakes/drill/drill-types";
 import { focusQuestion } from "../../questions/focus-question";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
@@ -29,7 +34,7 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import { type QuestionBlockPhase } from "./question-block-state";
-import { QuestionView, drawsOwnTitle } from "./question-view";
+import { QuestionView, drawsOwnTitle, isNetScoredQuestion } from "./question-view";
 import { QuotedSource } from "./quoted-source";
 import { type useQuestionBlock } from "./use-question-block";
 
@@ -237,6 +242,7 @@ export function BlockQuestion({
 
 type BlockActionsProps = {
   blockDrill: BlockDrill;
+  detail: StudyBlockDetail;
   draft: DraftAnswer;
   lessonHref: LessonHref | null;
   question: StudyQuestion;
@@ -290,8 +296,8 @@ export function BlockQuestionActions({
   const asking = phase.kind === "answering" || checking || phase.kind === "answerFailed";
   const noGuessing = drill?.kind === "noGuessing";
 
-  const notSureFits =
-    noGuessing || props.question.format === "typed" || Boolean(props.question.key);
+  const netScored = isNetScoredQuestion(props);
+  const notSureFits = offersNotSure({ drill, netScored, question: props.question });
 
   return (
     <QuestionActions
@@ -304,7 +310,7 @@ export function BlockQuestionActions({
             disabled={checking}
             onPress={() => void props.run.submit(NOT_SURE, { sender: "notSure" })}
           >
-            {noGuessing && t("I'm not sure")}
+            {noGuessing ? t("I'm not sure") : netScored && t("Leave blank")}
           </QuestionDontKnow>
         )
       }

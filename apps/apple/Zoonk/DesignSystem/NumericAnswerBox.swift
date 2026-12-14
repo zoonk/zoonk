@@ -48,7 +48,7 @@ struct NumericAnswerBox: View {
         Text(verbatim: unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
       }
 
-      TextField(
+      LabeledTextField(
         text: editor.binding(number, onChange: { text = $0 }), selection: editor.$selection,
         prompt: Text(verbatim: "")
       ) {
