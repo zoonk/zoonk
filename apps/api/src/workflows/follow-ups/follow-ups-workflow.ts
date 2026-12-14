@@ -6,7 +6,6 @@ import { start } from "workflow/api";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
-import { settle } from "../_shared/workflow-report";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
@@ -112,7 +111,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "placeExamSkills":
       return placeExamSkills(followUp);
     case "settleSessionDay":
-      return settle("settleSessionDay", [settleSessionDayStep({ ...followUp.input, userId })]);
+      return settleSessionDayStep({ ...followUp.input, userId });
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
