@@ -199,6 +199,12 @@ private struct PlanContent: View {
   let plan: GoalPlan
 
   var body: some View {
+    OpeningClock(availableAt: plan.examDate?.overAt) { now in
+      page(at: now)
+    }
+  }
+
+  private func page(at now: Date) -> some View {
     let syllabus = store.syllabus(goalId: goal.id).value
     let structure = syllabus.flatMap { $0.hasSubjectPages ? $0 : nil }
     let context: PlanContext = {
@@ -216,7 +222,7 @@ private struct PlanContent: View {
     }()
     let opening = context.slotOpening?()
 
-    GeometryReader { proxy in
+    return GeometryReader { proxy in
       if PaneSpace(proxy).pages(primaryShare: 0.5, stacked: isStacked) != nil {
         ZoonkList {
           rebuildNotice
@@ -272,7 +278,7 @@ private struct PlanContent: View {
     }
     .resumeGoalBar(isShown: goal.status == .paused)
     .examOverBar(
-      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver
+      goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)
     )
     .announcesStatus(rebuildStatus)
     .onChange(of: goal.planRebuild) { old, new in

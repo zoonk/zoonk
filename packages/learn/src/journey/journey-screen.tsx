@@ -3,6 +3,7 @@
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useState } from "react";
+import { useOpeningDay } from "../_components/comes-back-words";
 import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
@@ -14,7 +15,6 @@ import {
   PlanScreenProvider,
   type PlanTutor,
   usePlanScreen,
-  usePlanToday,
 } from "../plan/plan-context";
 import { PlanEditor } from "../plan/plan-editor";
 import { type PlanEditorSection, hasPlanChoices } from "../plan/plan-editor-sections";
@@ -81,15 +81,6 @@ function usePlanEditor(arrival: boolean | PlanEditorSection) {
   };
 }
 
-/** The exam's day passed and the learner hasn't said whether the plan goes on. */
-function useExamOver(): boolean {
-  const { plan } = usePlanScreen();
-  const today = usePlanToday();
-  const date = plan.examDate?.date ?? null;
-
-  return plan.state === null && !plan.keepsStudying && date !== null && date < today;
-}
-
 function JourneyBody({
   alphabet,
   end,
@@ -109,7 +100,11 @@ function JourneyBody({
 }) {
   const t = useExtracted();
   const { goal, plan } = usePlanScreen();
-  const examOver = useExamOver();
+  const reachedEnd = useOpeningDay(plan.examDate?.overAt ?? null) === "open";
+
+  const examOver =
+    plan.state === null && !plan.keepsStudying && (plan.examDate?.over === true || reachedEnd);
+
   const canAdjust = hasPlanChoices({ goal, plan });
   const editor = usePlanEditor(openAdjust);
   const goalMenu = useGoalMenu(goalStatus);
