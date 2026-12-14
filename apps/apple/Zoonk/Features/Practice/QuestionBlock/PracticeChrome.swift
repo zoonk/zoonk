@@ -720,8 +720,7 @@ struct PracticeRedirect: View {
   let open: () -> Void
 
   var body: some View {
-    ProgressView()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    PageLoading()
       .onAppear(perform: open)
   }
 }

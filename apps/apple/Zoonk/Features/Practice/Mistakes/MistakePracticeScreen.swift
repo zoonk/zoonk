@@ -57,7 +57,7 @@ struct MistakePracticeScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error, retry: refresh)
         case .loaded(let set) where set.entries.isEmpty && set.progress.isEmpty:
@@ -149,7 +149,7 @@ struct MistakePracticeScreen: View {
       }
       .practiceFlow(.finish)
     case .ending:
-      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     case .ended(let summary):
       PracticeDoneView(
         summary: summary, answered: state.countedAnswers, right: state.rightAnswers,

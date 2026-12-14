@@ -70,7 +70,7 @@ private struct MockStage: View {
   private var content: some View {
     switch run.mock.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
         .navigationTitle(untitledMock)
     case .empty, .failed(.notFound):
       NotFoundView()
@@ -99,7 +99,7 @@ private struct MockStage: View {
   private func stage(_ view: MockView) -> some View {
     if view.status == .ready {
       // Before it starts, its challenge introduces it and starts it.
-      ProgressView()
+      PageLoading()
         .task {
           guard let planItemId = view.planItemId else { return }
           router.dismissTask()

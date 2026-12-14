@@ -29,9 +29,7 @@ struct BuddyScreen: View {
   }
 
   private var loading: some View {
-    ProgressView()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .lonePage()
+    PageLoading()
       .barTitleAfterHero(summary.buddyDisplayName)
   }
 
@@ -351,8 +349,7 @@ private struct BuddyContent: View {
           await list?.refresh()
         }
       } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       }
     } else {
       BuddyGoalStart(name: name, goal: $goalDraft) {

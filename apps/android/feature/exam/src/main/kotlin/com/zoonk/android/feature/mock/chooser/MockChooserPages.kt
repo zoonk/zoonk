@@ -229,8 +229,7 @@ internal fun PracticeChooser(
 }
 
 /**
- * The page's column, with the picked mock beside it where there's room, as main's aside, over the
- * bottom bar that holds Start at every width, with what the last Start found as its [note].
+ * Start stays under the choices, with the previous result beside them where there's room.
  */
 @Composable
 private fun ChooserPage(
@@ -244,17 +243,15 @@ private fun ChooserPage(
     // Main's screen Enter: a focused control that acts (the last mock, the bar's button, a notice's
     // action) keeps its own, and only an Enter none of them took starts; the picks hand theirs over.
     val noteRoom = rememberBarNoteRoom(listState)
-    Column(Modifier.screenKeys { event -> enterTakes(event, onEnter) }) {
-        DetailPage(
-            aside = aside,
-            asideLabel = stringResource(R.string.mock_chooser_last_mock),
-            modifier = Modifier.weight(1f),
-            listState = listState,
-            noteRoom = noteRoom,
-            content = content,
-        )
-        BottomBar(note = note, noteRoom = noteRoom, content = bar)
-    }
+    DetailPage(
+        aside = aside,
+        asideLabel = stringResource(R.string.mock_chooser_last_mock),
+        modifier = Modifier.screenKeys { event -> enterTakes(event, onEnter) },
+        listState = listState,
+        noteRoom = noteRoom,
+        mainBar = { BottomBar(note = note, noteRoom = noteRoom, content = bar) },
+        content = content,
+    )
 }
 
 /** The gate a free learner meets on Start, over the bar that now says Subscribe. */

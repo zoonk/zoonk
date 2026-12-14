@@ -323,9 +323,7 @@ private struct LessonPlayerContent: View {
           }
           .lonePage()
         case .ready:
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .lonePage()
+          PageLoading()
         }
       } onMoveOn: {
         Task { await store.open() }
@@ -339,9 +337,7 @@ private struct LessonPlayerContent: View {
   private var screen: some View {
     switch store.screen {
     case .loading:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .lonePage()
+      PageLoading()
     case .failed:
       LessonUnavailableView(refusal: .failed) {
         Task { await store.load() }

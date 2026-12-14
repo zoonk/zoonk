@@ -62,7 +62,7 @@ private struct MockChooserContent: View {
   private var content: some View {
     switch options.state {
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     case .empty, .failed(.notFound):
       StateMessage {
         Label {
@@ -135,34 +135,20 @@ private struct MockChooser: View {
   }
 
   var body: some View {
-    Group {
-      if view.lastMock?.blockId != nil {
-        PaneSplit {
-          ZoonkList {
-            intro
-            choices
-          }
-        } secondary: {
-          ZoonkList {
-            lastMockSection
-          }
-        } single: {
-          ZoonkList {
-            intro
-            choices
-            lastMockSection
-          }
-        }
-      } else {
-        ZoonkList {
-          intro
-          choices
-        }
-        .lonePage()
+    PaneBeside(isAvailable: view.lastMock?.blockId != nil, paneEdge: .trailing) {
+      ZoonkList {
+        lastMockSection
       }
-    }
-    .bottomBar(note: barNote) {
-      startAction
+    } content: { isBeside in
+      ZoonkList {
+        intro
+        choices
+        if !isBeside {
+          lastMockSection
+        }
+      }
+      .bottomBar(note: barNote) { startAction }
+      .lonePage(!isBeside)
     }
     .task(id: isPreparing) {
       await readAgainWhilePreparing()

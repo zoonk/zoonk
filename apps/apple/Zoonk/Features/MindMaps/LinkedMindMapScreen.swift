@@ -96,7 +96,7 @@ struct LinkedMindMapScreen: View {
         Task { await refresh() }
       }
     case .idle, .loading:
-      ProgressView()
+      PageLoading()
     }
   }
 
