@@ -108,6 +108,7 @@ internal fun ColumnScope.FocusTestFlow(
                         title,
                         sitting.answered,
                         sitting.questions,
+                        hasPassage = !question.item.context.isNullOrBlank(),
                         stop =
                             TestStop(
                                 stopHint.takeIf { sitting.hint == FocusTestSitting.Hint.MANY_UNKNOWN },

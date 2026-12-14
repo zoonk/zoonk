@@ -135,6 +135,8 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
+import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.scaffold.taskAsideBeside
@@ -286,7 +288,7 @@ internal fun RunFrame(
                     LocalAnswerPick provides pickSound,
                 ) {
                     Column(Modifier.padding(padding).fillMaxSize()) {
-                        Box(if (fold == null) Modifier else Modifier.width(fold.start)) { progress(shown) }
+                        Box(if (fold == null || passageBeside()) Modifier else Modifier.width(fold.start)) { progress(shown) }
                         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                             // The turn's page is the one column's place, so its unsent work stays as the book opens or closes.
                             val turnPage =
@@ -402,7 +404,8 @@ internal fun RunHeader(
     content: @Composable () -> Unit,
 ) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box(Modifier.taskColumn().padding(bottom = 8.dp).then(modifier)) { content() }
+        val column = if (passageBeside()) Modifier.fillMaxWidth().padding(horizontal = pageMargin()) else Modifier.taskColumn()
+        Box(column.padding(bottom = 8.dp).then(modifier)) { content() }
     }
 }
 

@@ -164,6 +164,7 @@ internal fun ColumnScope.LevelTestSteps(
                     question.number - 1L,
                     question.total.toLong(),
                     groups = levelTestGroups(question.total),
+                    hasPassage = !question.question.isListening && !question.question.passage.isNullOrBlank(),
                     stop = TestStop(enabled = !vm.isSaving, onStop = vm::stop).takeIf { question.canStop },
                 )
             } else {
