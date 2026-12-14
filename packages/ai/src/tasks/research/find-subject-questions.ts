@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { type Reasoning } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./find-subject-questions.prompt.md";
 import { type ResearchSearchTool } from "./research-search-tools";
 import { runSearchTask } from "./run-search-task";
@@ -77,6 +77,7 @@ export async function findSubjectQuestions({
     reasoning,
     schema,
     searchTool,
+    serviceTier: taskServiceTier("find-subject-questions"),
     systemPrompt,
     task: "find-subject-questions",
     useFallback,

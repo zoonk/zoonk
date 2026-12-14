@@ -1,5 +1,5 @@
 import "server-only";
-import { type Reasoning, buildProviderOptions } from "@zoonk/ai/provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "@zoonk/ai/provider-options";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -33,7 +33,12 @@ export async function rewriteImageInputForSafetyRetry({
 }: ImageInputSafetyRewriteParams) {
   const userPrompt = getImageInputSafetyRewriteUserPrompt({ errorContext, input });
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("image-input-safety-rewrite"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

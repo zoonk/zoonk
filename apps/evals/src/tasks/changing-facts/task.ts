@@ -31,7 +31,7 @@ export const changingFactsTask: Task<
     first: "cost",
     reads: "Code routes a goal to exam, regulation or product research",
     reason: "A label decided by code checks; the cheapest model that matches the labels",
-    waits: "Code doesn't say: it runs in the research workflow",
+    waits: "Goal research needs the topic before looking for sources",
   },
   score: createDeterministicStringFieldScorer<ChangingFactsExpected>({
     expectedLabel: "Expected topic",

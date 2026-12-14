@@ -41,7 +41,7 @@ export async function runSearchTask<T>({
   libraryInput?: boolean;
   model: string;
   reasoning?: Reasoning;
-  serviceTier?: ServiceTier;
+  serviceTier: ServiceTier | undefined;
   schema: z.ZodType<T>;
   searchTool: ResearchSearchTool;
   systemPrompt: string;

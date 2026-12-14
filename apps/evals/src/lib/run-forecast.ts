@@ -1,6 +1,6 @@
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 import { plural } from "./comparisons/words";
-import { getCallCost, getCallsCost, getRunCost } from "./cost";
+import { getCallCost, getCallsCost, getRunCost, projectedTier } from "./cost";
 import { loadExistingScoredResults, outputsToScore } from "./eval-runner";
 import { formatDollars } from "./format";
 import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
@@ -39,9 +39,11 @@ function priceRun({
   model,
   outputs,
   prices,
+  taskId,
 }: {
   model: ModelConfig;
   outputs: Map<string, OutputEntry[]>;
+  taskId: RegisteredTask["id"];
   prices: GatewayPrices;
 }): Price {
   const own = outputs.get(model.id) ?? [];
@@ -51,13 +53,17 @@ function priceRun({
       average(
         own.map(
           (run) =>
-            getRunCost({ model, prices, run }) +
-            getCallsCost({ calls: run.extraCalls ?? [], prices }),
+            getRunCost({
+              model,
+              prices,
+              projectFor: model.kind === "generation" ? taskId : undefined,
+              run,
+            }) + getCallsCost({ calls: run.extraCalls ?? [], prices }),
         ),
       ),
     );
 
-    return usd ? { basis: `measured on ${own.length} runs`, usd } : null;
+    return usd ? { basis: `estimated from ${own.length} runs`, usd } : null;
   }
 
   const others = [...outputs.values()].flat();
@@ -70,6 +76,7 @@ function priceRun({
     getCallCost({
       modelId: model.gatewayModelId,
       prices,
+      serviceTier: projectedTier({ modelId: model.gatewayModelId, taskId }),
       usage: {
         inputTokens: average(others.map((run) => run.inputTokens)),
         outputTokens: average(others.map((run) => run.outputTokens)),
@@ -171,7 +178,7 @@ export async function forecastTask({
         run:
           generated.length === 0
             ? { basis: "nothing to generate", usd: 0 }
-            : priceRun({ model, outputs, prices }),
+            : priceRun({ model, outputs, prices, taskId: task.id }),
       };
     }),
   );

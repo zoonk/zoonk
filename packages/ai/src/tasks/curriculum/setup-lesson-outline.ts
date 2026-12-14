@@ -4,7 +4,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { getVerbForm } from "../_utils/verb-form";
 import { LESSON_SIZE } from "../lesson-spec/lesson-spec-rules";
@@ -64,7 +64,13 @@ function normalizeOutline(raw: SetupLessonOutline): SetupLessonOutline {
 export async function generateSetupLessonOutline(params: SetupLessonOutlineParams) {
   const { analytics, model = defaultModel, reasoning, useFallback = true } = params;
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("setup-lesson-outline"),
+    useFallback,
+  });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
