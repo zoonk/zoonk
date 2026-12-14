@@ -7,11 +7,8 @@ import {
   getSubjectQuestions,
   orderByQuestions,
 } from "../../library/exams/subject-questions";
-import { listSubjectShares } from "../../library/exams/subject-shares";
 import { namesMatch } from "../_utils/name-match";
-import { getSubjectShareFallback } from "../_utils/subject-share-fallback";
-import { listCountedSubjects } from "../choices/choice-groups";
-import { isWrittenSubject } from "../mocks/written-subject";
+import { type SubjectScore, listSubjectScores } from "../subject-scores";
 
 type FrequencyLevel = TopicFrequency[number]["level"];
 
@@ -19,13 +16,12 @@ type ExamMapTopic = { appearances: number | null; frequency: FrequencyLevel | nu
 
 type ExamMapLevel = { mastered: number; solid: number; studied: number; total: number };
 
-type ExamMapSubject = {
+type ExamMapSubject = SubjectScore & {
   frequency: FrequencyLevel | null;
   group: string | null;
   level: ExamMapLevel | null;
   name: string;
   questions: number | null;
-  share: number | null;
   topics: ExamMapTopic[];
 };
 
@@ -43,26 +39,6 @@ const NO_FREQUENCY_RANK = 3;
 
 function rank(topic: Pick<ExamMapTopic, "frequency">): number {
   return topic.frequency ? FREQUENCY_RANK[topic.frequency] : NO_FREQUENCY_RANK;
-}
-
-function getMapShares(structure: ExamStructure): (number | null)[] {
-  const shares = listSubjectShares(structure);
-
-  const hasUnknownWritten = structure.subjects.some(
-    (subject, index) => shares[index] === null && isWrittenSubject({ structure, subject }),
-  );
-
-  if (!hasUnknownWritten) {
-    return shares;
-  }
-
-  const counted = listCountedSubjects(structure).map(
-    (subject) => shares[structure.subjects.indexOf(subject)] ?? null,
-  );
-
-  const fallback = getSubjectShareFallback(counted);
-  const total = counted.reduce<number>((sum, share) => sum + (share ?? fallback), 0);
-  return shares.map((share) => (total > 0 ? (share ?? fallback) / total : null));
 }
 
 function toTopics({
@@ -129,10 +105,10 @@ export function buildExamMap({
   skills: readonly ExamMapSkill[];
   structure: ExamStructure;
 }): ExamMap {
-  const shares = getMapShares(structure);
+  const scores = listSubjectScores(structure);
 
   const subjects = orderByQuestions(
-    structure.subjects.map((subject, index) => {
+    scores.map(({ score, subject }) => {
       const topics = toTopics({ frequency, subject });
       const top = topics.find((topic) => topic.frequency !== null)?.frequency ?? null;
 
@@ -142,7 +118,7 @@ export function buildExamMap({
         level: toLevel({ skills, subject: subject.name }),
         name: subject.name,
         questions: getSubjectQuestions({ structure, subject }),
-        share: shares[index] ?? null,
+        ...score,
         topics,
       };
     }),

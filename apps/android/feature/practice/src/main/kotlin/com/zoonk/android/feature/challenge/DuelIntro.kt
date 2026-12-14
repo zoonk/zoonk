@@ -159,7 +159,7 @@ private fun Prize(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painterResource(R.drawable.ic_psychology),
+            painterResource(R.drawable.ic_neurology),
             contentDescription = null,
             modifier = Modifier.size(24.dp),
             tint = MaterialTheme.zoonk.brainText,

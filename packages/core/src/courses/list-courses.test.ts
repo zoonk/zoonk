@@ -16,6 +16,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COURSE_LIST_CACHE_TAG, getCourseCurriculumCacheTag } from "../cache/tags";
 import { listCatalogChapterLessons } from "../catalog/chapter-lessons";
 import { listCatalogCourseChapters } from "../catalog/course-chapters";
+import { getCourseDetail } from "./get-course-detail";
 import { listCourses, listCoursesPage } from "./list-courses";
 
 function createTestLanguage() {
@@ -264,7 +265,8 @@ describe(listCourses, () => {
       ),
     );
 
-    const [listing, outline, chapter] = await Promise.all([
+    const [detail, listing, outline, chapter] = await Promise.all([
+      getCourseDetail({ courseId: course.id }),
       listCourses({ language }),
       listCatalogCourseChapters({ courseId: course.id }),
       listCatalogChapterLessons({ chapterId, courseId: course.id }),
@@ -273,6 +275,7 @@ describe(listCourses, () => {
     const minutes = [3, 3, 5, 5, 6];
 
     expect(listing).toMatchObject([{ estimatedMinutes: 22, lessonCount: 5 }]);
+    expect(detail).toMatchObject({ estimatedMinutes: 22, lessonCount: 5 });
 
     expect(outline?.[0]?.chapter.lessons.map((lesson) => lesson.estimatedMinutes)).toStrictEqual(
       minutes,

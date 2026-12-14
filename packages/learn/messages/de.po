@@ -287,6 +287,7 @@ msgstr "{days, plural, one {Noch etwa # Tag} other {Noch etwa # Tage}}"
 #: src/mock/mock-entry.tsx
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
+#: src/onboarding/entry/goal-entry-submit.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -345,6 +346,7 @@ msgid "We couldn't prepare the download. Try again."
 msgstr "Wir konnten den Download nicht vorbereiten. Versuch es noch einmal."
 
 #: src/_components/edit-text-dialog.tsx
+#: src/_components/test-out-start-link.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
 #: src/mind-maps/own-map-controls.tsx
@@ -362,6 +364,7 @@ msgstr "Abbrechen"
 #: src/certificates/certificate-name.tsx
 #: src/conversation/tutor-country-offer.tsx
 #: src/mind-maps/mind-map-save-button.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/plan/exam-choice-picks.tsx
 #: src/plan/plan-bases-sheet.tsx
@@ -873,6 +876,7 @@ msgstr "{done, plural, =0 {# von {total, number} erledigt} other {# von {total, 
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -1074,6 +1078,11 @@ msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr ", gesperrt, bis wieder mehr kostenlose Lektionen verfügbar sind"
 
+#: src/_components/stop-row.tsx
+msgctxt "PFPoFb"
+msgid ", counts toward a mission"
+msgstr ", zählt für eine Mission"
+
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
 msgctxt "TWsknG"
@@ -1137,10 +1146,14 @@ msgid "The test didn't open. Try again."
 msgstr "Der Test ließ sich nicht öffnen. Versuch es noch einmal."
 
 #: src/_components/test-out-start-link.tsx
-#: src/questions/test-out-preparing.tsx
-msgctxt "27gMHa"
-msgid "Already know this?"
-msgstr "Kennst du das schon?"
+msgctxt "_6rWZf"
+msgid "Skip this unit with a test"
+msgstr "Diese Einheit mit einem Test überspringen"
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "j2twmH"
+msgid "Skip this chapter with a test"
+msgstr "Dieses Kapitel mit einem Test überspringen"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "osZ9ZA"
@@ -1148,11 +1161,21 @@ msgid "Opening the test…"
 msgstr "Wir öffnen den Test…"
 
 #: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "Test machen"
+msgctxt "yg7Niz"
+msgid "Pass the test to skip the rest of this unit."
+msgstr "Besteh den Test, um den Rest dieser Einheit zu überspringen."
+
+#: src/_components/test-out-start-link.tsx
+msgctxt "fxkViN"
+msgid "Pass the test to skip the rest of this chapter."
+msgstr "Besteh den Test, um den Rest dieses Kapitels zu überspringen."
+
+#: src/_components/test-out-start-link.tsx
+#: src/questions/test-out-preparing.tsx
+#: src/today/today-focus-test.tsx
+msgctxt "SKxNcp"
+msgid "Start the test"
+msgstr "Test starten"
 
 #: src/_components/test-ways-out.tsx
 msgctxt "RR9rGR"
@@ -1496,8 +1519,6 @@ msgstr "Dein Buddy"
 #. Opens the list of times to pick when the study reminder goes out.
 #: src/appearance/buddy-settings.tsx
 #: src/certificates/certificate-details.tsx
-#: src/plan/plan-bases.tsx
-#: src/plan/plan-tools.tsx
 #: src/reminders/reminder-schedule.tsx
 msgctxt "BY343C"
 msgid "Change"
@@ -2911,6 +2932,7 @@ msgstr "Gewonnene Herausforderungen"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
+#: src/onboarding/understood/use-understood-rows.ts
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
 msgid "Subjects"
@@ -2938,6 +2960,14 @@ msgstr "Alle"
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Hier findest du deine abgeschlossenen Lektionen und kannst sie jederzeit noch einmal machen."
+
+#. [feedback-topic] A question the learner can send.
+#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
+#: src/conversation/tutor-composer.tsx
+#: src/feedback/feedback-topics.tsx
+msgctxt "feedback.kgOBET"
+msgid "Question"
+msgstr "Frage"
 
 #: src/conversation/tutor-composer.tsx
 #: src/conversation/tutor-conversation-content.tsx
@@ -3269,6 +3299,12 @@ msgid "Test: {chapter}"
 msgstr "Test: {chapter}"
 
 #: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "Test machen"
+
+#: src/conversation/tutor-tool-offer.tsx
 msgctxt "1Qd90j"
 msgid "Find which subjects should get more of your study time."
 msgstr "Schau, welchen Fächern du mehr Lernzeit widmen solltest."
@@ -3301,7 +3337,6 @@ msgstr "Für Probeprüfungen brauchst du ein Abo"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/plan/plan-exam-choices.tsx
-#: src/plan/plan-tools.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "TuQ18m"
 msgid "Choose"
@@ -3564,13 +3599,6 @@ msgstr "~{date}"
 msgctxt "lIEwYT"
 msgid "{count, plural, one {# time} other {# times}}"
 msgstr "{count, plural, one {#-mal} other {#-mal}}"
-
-#: src/exam/exam-map-section.tsx
-#: src/syllabus/subject-screen.tsx
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "tLzh0I"
-msgid "{share} of the exam"
-msgstr "{share} der Prüfung"
 
 #: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
@@ -3876,6 +3904,37 @@ msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Fragen"
 
+#: src/exam/use-subject-score.ts
+msgctxt "QRfeh-"
+msgid "Minimum to pass: {share} of the points"
+msgstr "Zum Bestehen mindestens {share} der Punkte"
+
+#: src/exam/use-subject-score.ts
+msgctxt "B96Fmq"
+msgid "Minimum to pass: {minimum}"
+msgstr "Zum Bestehen mindestens {minimum}"
+
+#: src/exam/use-subject-score.ts
+msgctxt "76yuN2"
+msgid "Minimum to pass: {minimum} of {max}"
+msgstr "Zum Bestehen mindestens {minimum} von {max} Punkten"
+
+#: src/exam/use-subject-score.ts
+msgctxt "uvK70I"
+msgid "Pass required"
+msgstr "Bestehen erforderlich"
+
+#: src/exam/use-subject-score.ts
+#: src/mock/mock-result-points.tsx
+msgctxt "8Qf9bm"
+msgid "Doesn't count toward the total"
+msgstr "Zählt nicht zur Gesamtpunktzahl"
+
+#: src/exam/use-subject-score.ts
+msgctxt "FX6NJh"
+msgid "{share} of your final score"
+msgstr "{share} deines Gesamtscores"
+
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
@@ -3971,14 +4030,14 @@ msgid "Send feedback"
 msgstr "Feedback senden"
 
 #: src/feedback/feedback-form-dialog.tsx
-msgctxt "feedback.e60J1V"
-msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
-
-#: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
 msgstr "Danke! Deine Nachricht ist bei uns angekommen."
+
+#: src/feedback/feedback-form-dialog.tsx
+msgctxt "feedback.e60J1V"
+msgid "Ask a question, report a problem or share an idea. We answer by email."
+msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"
@@ -4021,12 +4080,6 @@ msgstr "Idee"
 msgctxt "feedback.nFXP1b"
 msgid "Problem"
 msgstr "Problem"
-
-#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
-#: src/feedback/feedback-topics.tsx
-msgctxt "feedback.kgOBET"
-msgid "Question"
-msgstr "Frage"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.ouxsV1"
@@ -5357,6 +5410,7 @@ msgid "What to practice most"
 msgstr "Was du am meisten üben möchtest"
 
 #: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -5920,6 +5974,7 @@ msgid "Or type your reply"
 msgstr "Oder tippe deine Antwort ein"
 
 #: src/language/conversation/conversation-live.tsx
+#: src/research/request-material-box.tsx
 msgctxt "9WRlF4"
 msgid "Send"
 msgstr "Senden"
@@ -8414,15 +8469,17 @@ msgid "{count, plural, one {# question was a repeat.} other {# questions were re
 msgstr "{count, plural, one {# Frage kam schon einmal vor.} other {# Fragen kamen schon einmal vor.}}"
 
 #: src/mock/mock-option-labels.ts
+#: src/mock/mock-question.tsx
+#: src/mock/mock-runner-view.tsx
+#: src/mock/use-question-cell-label.ts
+msgctxt "kyHVVK"
+msgid "Written part"
+msgstr "Schriftlicher Teil"
+
+#: src/mock/mock-option-labels.ts
 msgctxt "EZ8FbD"
 msgid "{count, plural, =2 {Both tests} other {All # tests}}"
 msgstr "{count, plural, =2 {Beide Tests} other {Alle # Tests}}"
-
-#. A mock exam option that is only the exam's written part, an essay.
-#: src/mock/mock-option-labels.ts
-msgctxt "uwjllL"
-msgid "Essay"
-msgstr "Aufsatz"
 
 #: src/mock/mock-option-labels.ts
 msgctxt "7vfinR"
@@ -8438,18 +8495,6 @@ msgstr "Die ganze Prüfung ohne {names}"
 msgctxt "ToH7SD"
 msgid "Day {day}"
 msgstr "Tag {day}"
-
-#. A mock exam option's size when it is only the exam's written part, such as “1 essay”.
-#: src/mock/mock-option-labels.ts
-msgctxt "by03BQ"
-msgid "{count, plural, one {# essay} other {# essays}}"
-msgstr "{count, plural, one {# Aufsatz} other {# Aufsätze}}"
-
-#. After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.
-#: src/mock/mock-option-labels.ts
-msgctxt "XC_KQJ"
-msgid "an essay"
-msgstr "ein Aufsatz"
 
 #: src/mock/mock-options.tsx
 #: src/session/question-block/true-false-question.tsx
@@ -8472,13 +8517,6 @@ msgstr "Noch etwa {time}"
 msgctxt "VqcJmC"
 msgid "Written part · {area}"
 msgstr "Schriftlicher Teil · {area}"
-
-#: src/mock/mock-question.tsx
-#: src/mock/mock-runner-view.tsx
-#: src/mock/use-question-cell-label.ts
-msgctxt "kyHVVK"
-msgid "Written part"
-msgstr "Schriftlicher Teil"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/mock/mock-result-actions.tsx
@@ -8669,11 +8707,6 @@ msgstr "Mindestens: {minimum}"
 msgctxt "_5ctpj"
 msgid "About {correct} of {total}"
 msgstr "Etwa {correct} von {total}"
-
-#: src/mock/mock-result-points.tsx
-msgctxt "8Qf9bm"
-msgid "Doesn't count toward the total"
-msgstr "Zählt nicht zur Gesamtpunktzahl"
 
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
@@ -9047,6 +9080,7 @@ msgstr "Deinem Material hinzugefügt: {title}"
 #: src/onboarding/entry/attached-chips.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
+#: src/research/request-material-box.tsx
 #: src/writing/writing-text.tsx
 msgctxt "Uby0eW"
 msgid "Your text"
@@ -9118,6 +9152,8 @@ msgid "We couldn't read “{title}”. Try a sharper photo or paste the text."
 msgstr "Wir konnten „{title}“ nicht lesen. Versuch es mit einem schärferen Foto oder füge den Text ein."
 
 #: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/understood/edit-material-popup.tsx
+#: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
 msgctxt "2d2ZJ4"
@@ -9139,6 +9175,12 @@ msgstr "musikalische Grundlagen"
 msgctxt "G3iV_U"
 msgid "Musicianship for {instrument}"
 msgstr "Musikalische Grundlagen für {instrument}"
+
+#: src/onboarding/entry/goal-attachments.tsx
+#: src/onboarding/entry/material-goal.ts
+msgctxt "h2ZqDs"
+msgid "We couldn't save your material."
+msgstr "Dein Material konnte nicht gespeichert werden."
 
 #. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
 #: src/onboarding/entry/goal-box.tsx
@@ -9314,9 +9356,10 @@ msgid "Understand this material"
 msgstr "Dieses Material verstehen"
 
 #: src/onboarding/entry/material-intent.tsx
-msgctxt "wiVam4"
-msgid "Answers show the page they came from"
-msgstr "Antworten zeigen, von welcher Seite sie stammen"
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "EQnBzT"
+msgid "Answers show where they came from"
+msgstr "Bei den Antworten siehst du, woher sie stammen"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "FyE_0i"
@@ -9353,21 +9396,6 @@ msgctxt "ftvxKI"
 msgid "Where this comes from"
 msgstr "Woher diese Antwort stammt"
 
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "QvC3iA"
-msgid "Ask about your material"
-msgstr "Frag etwas zu deinem Material"
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "TyYGf-"
-msgid "Answers come from your pages and show where they came from."
-msgstr "Die Antworten stammen aus deinen Seiten und zeigen, woher sie kommen."
-
-#: src/onboarding/entry/material-questions.tsx
-msgctxt "Se8ZuD"
-msgid "Reading your material…"
-msgstr "Wir lesen dein Material…"
-
 #. Label of the field where the learner types a question.
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "LIVM_k"
@@ -9375,9 +9403,14 @@ msgid "Your question"
 msgstr "Deine Frage"
 
 #: src/onboarding/entry/material-questions.tsx
-msgctxt "uLIbj1"
-msgid "E.g., why does glycolysis net only 2 ATP?"
-msgstr "Z. B.: Warum liefert die Glykolyse netto nur 2 ATP?"
+msgctxt "QvC3iA"
+msgid "Ask about your material"
+msgstr "Frag etwas zu deinem Material"
+
+#: src/onboarding/entry/material-questions.tsx
+msgctxt "Se8ZuD"
+msgid "Reading your material…"
+msgstr "Wir lesen dein Material…"
 
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "ZT0z9z"
@@ -9385,7 +9418,6 @@ msgid "Ask"
 msgstr "Frage stellen"
 
 #: src/onboarding/entry/paperclip.tsx
-#: src/research/request-material-box.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "Datei oder Foto hinzufügen"
@@ -10568,12 +10600,6 @@ msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Nur {part}"
 
-#. Use a gender-neutral invitation to pick exam subjects manually.
-#: src/plan/plan-focus.tsx
-msgctxt "chooseFocusSubjectsManually"
-msgid "Or choose them yourself"
-msgstr "Oder wähl sie selbst aus"
-
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
 msgid "Subjects to focus on"
@@ -10728,21 +10754,6 @@ msgctxt "InWqys"
 msgid "Optional"
 msgstr "Optional"
 
-#: src/plan/plan-tools.tsx
-msgctxt "-fGv0z"
-msgid "Change how you'll use {tool}"
-msgstr "Ändern, wie du {tool} nutzen möchtest"
-
-#: src/plan/plan-tools.tsx
-msgctxt "EQmYkj"
-msgid "Choose how you'll use {tool}"
-msgstr "Wähle, wie du {tool} nutzen möchtest"
-
-#: src/plan/plan-tools.tsx
-msgctxt "u4q1Pf"
-msgid "You won't practice on your own device. Lessons use examples and simulations instead."
-msgstr "Du übst nicht an deinem eigenen Gerät. Stattdessen lernst du in den Lektionen mit Beispielen und Simulationen."
-
 #. A link that switches the plan to learning from examples, without installing tools.
 #: src/plan/plan-tools.tsx
 msgctxt "xMezs8"
@@ -10755,9 +10766,10 @@ msgid "{count, plural, one {# more tool later: {tools}} other {# more tools late
 msgstr "{count, plural, one {Später noch # Tool: {tools}} other {Später noch # Tools: {tools}}}"
 
 #: src/plan/plan-tools.tsx
-msgctxt "z1Z_Hg"
-msgid "You'll use"
-msgstr "Das wirst du nutzen"
+#: src/profile-questions/about-you-names.tsx
+msgctxt "yz1Dho"
+msgid "Apps and tools"
+msgstr "Apps und Tools"
 
 #: src/plan/tested-out-change-card.tsx
 msgctxt "cTvbeT"
@@ -10774,31 +10786,6 @@ msgstr "Dein Plan hat sich inzwischen geändert. Deshalb lässt sich die Änderu
 msgctxt "sNh2SZ"
 msgid "{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}"
 msgstr "{count, plural, =0 {# Lektionen} one {# Lektion} other {# Lektionen}}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "J8A9uf"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · your choices · {lessons}"
-msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · deine Auswahl · {lessons}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "yMx2Wc"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · every lesson · {lessons}"
-msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · alle Lektionen · {lessons}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "eqFQv9"
-msgid "{count, plural, one {# prerequisite · one short lesson} other {# prerequisites · one short lesson each}}"
-msgstr "{count, plural, one {# Voraussetzung · eine kurze Lektion} other {# Voraussetzungen · jeweils eine kurze Lektion}}"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "TAEj0x"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · skipped"
-msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · übersprungen"
-
-#: src/plan/use-bases-texts.ts
-msgctxt "MMw5wA"
-msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · first lessons only · {lessons}"
-msgstr "{count, plural, one {# Voraussetzung} other {# Voraussetzungen}} · nur die ersten Lektionen · {lessons}"
 
 #: src/plan/use-change-sentence.ts
 msgctxt "vTRlTp"
@@ -11272,11 +11259,6 @@ msgid "How you learn"
 msgstr "Wie du lernst"
 
 #: src/profile-questions/about-you-names.tsx
-msgctxt "yz1Dho"
-msgid "Apps and tools"
-msgstr "Apps und Tools"
-
-#: src/profile-questions/about-you-names.tsx
 msgctxt "OjkF5k"
 msgid "What you've studied"
 msgstr "Was du bisher gelernt hast"
@@ -11686,15 +11668,14 @@ msgid "What a pass skips"
 msgstr "Was du beim Bestehen überspringst"
 
 #: src/questions/test-out-preparing.tsx
+msgctxt "27gMHa"
+msgid "Already know this?"
+msgstr "Kennst du das schon?"
+
+#: src/questions/test-out-preparing.tsx
 msgctxt "njfY_F"
 msgid "Questions on {topic}. Your plan skips what you already know."
 msgstr "Fragen zu {topic}. Dein Plan überspringt, was du schon kennst."
-
-#: src/questions/test-out-preparing.tsx
-#: src/today/today-focus-test.tsx
-msgctxt "SKxNcp"
-msgid "Start the test"
-msgstr "Test starten"
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"
@@ -12902,21 +12883,6 @@ msgid "Your answers"
 msgstr "Deine Antworten"
 
 #: src/syllabus/subject-written-standing.tsx
-msgctxt "QRfeh-"
-msgid "Minimum to pass: {share} of the points"
-msgstr "Zum Bestehen mindestens {share} der Punkte"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "B96Fmq"
-msgid "Minimum to pass: {minimum}"
-msgstr "Zum Bestehen mindestens {minimum}"
-
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "76yuN2"
-msgid "Minimum to pass: {minimum} of {max}"
-msgstr "Zum Bestehen mindestens {minimum} von {max} Punkten"
-
-#: src/syllabus/subject-written-standing.tsx
 msgctxt "ieVB-d"
 msgid "Your answers are graded by level. A points estimate isn't available for this test yet."
 msgstr "Deine Antworten werden nach Level bewertet. Für diesen Test gibt es noch keine geschätzte Punktzahl."
@@ -12965,6 +12931,7 @@ msgid "Skipped · you already know the basics"
 msgstr "Übersprungen · du kennst die Grundlagen schon"
 
 #: src/syllabus/topic-note.tsx
+#: src/syllabus/use-subject-progress.ts
 msgctxt "QGcMHn"
 msgid "Skipped · your choice"
 msgstr "Übersprungen · deine Entscheidung"

@@ -67,7 +67,7 @@ private struct BatteryShape: View, Animatable {
       context.scaleBy(x: scale, y: scale)
 
       let (cells, gap, pad, radius, shell, stroke) = detail
-      let ink = Color.primary.opacity(size == .mark ? 0.55 : 1)
+      let ink = Color(.foreground).opacity(size == .mark ? 0.55 : 1)
       let body = CGRect(
         x: stroke / 2, y: stroke / 2, width: box.width - cap.width - 3 - stroke,
         height: box.height - stroke)

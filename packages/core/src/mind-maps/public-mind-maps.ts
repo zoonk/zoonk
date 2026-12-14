@@ -8,6 +8,7 @@ import {
 } from "../library/identity/kinds/mind-map-identity";
 import { toMindMapOutline } from "./_utils/mind-map-view";
 import { getMapProgress, toCheckedImage } from "./_utils/own-map-view";
+import { resolveStandaloneMap } from "./_utils/standalone-map-run";
 import {
   type PublicMindMapView,
   type SharedMindMapView,
@@ -25,8 +26,9 @@ export type PublicMindMapResult =
 
 /** A shared topic map anyone can open, with no session. Private maps have no slug. */
 export async function getPublicMindMap(slug: string): Promise<PublicMindMapResult> {
-  const map = await prisma.mindMap.findUnique({ where: { slug, visibility: "public" } });
-  const status = map && toPageStatus(getMapProgress({ map, now: new Date() }));
+  const stored = await prisma.mindMap.findUnique({ where: { slug, visibility: "public" } });
+  const map = stored && (await resolveStandaloneMap(stored));
+  const status = map && toPageStatus(getMapProgress(map));
 
   if (!map?.slug || !status) {
     return { status: "notFound" };
@@ -81,8 +83,9 @@ export type SharedMindMapResult =
  * what they typed or the material it came from. Stops opening the moment sharing stops.
  */
 export async function getSharedMindMap(code: string): Promise<SharedMindMapResult> {
-  const map = await findSharedMap(code);
-  const status = map && toPageStatus(getMapProgress({ map, now: new Date() }));
+  const stored = await findSharedMap(code);
+  const map = stored && (await resolveStandaloneMap(stored));
+  const status = map && toPageStatus(getMapProgress(map));
 
   if (!map || !status) {
     return { status: "notFound" };

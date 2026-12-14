@@ -44,7 +44,6 @@
     <string name="activities_geometry_board_full_turn">a full turn</string>
     <string name="activities_geometry_board_area">Area</string>
 
-    <string name="activities_geometry_badge_build_it">Build it</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">Target: %1$s</string>
     <string name="activities_geometry_molecule_built">Built: %1$s</string>

@@ -169,7 +169,8 @@ struct StudyAPI: StudyAPIClient {
   func getBlockStory(token: String, block: StudyBlockPlace) async throws -> CompletionStory? {
     try await clients.perform(token: token) { client in
       switch try await client.getStudyBlockStory(
-        path: .init(sessionId: block.sessionID, blockId: block.blockID))
+        path: .init(sessionId: block.sessionID, blockId: block.blockID),
+        query: .init(timeZone: TimeZone.current.identifier))
       {
       case .ok(let response):
         return try StudyJSON.recode(try response.body.json)

@@ -89,7 +89,7 @@ private typealias ChainNode = PlayableLibraryStepActivityContentCauseEffectChain
 
 val causeEffectChainRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_sorting_badge_link_causes, R.drawable.ic_flowchart) },
+        badge = { null },
         canvas = { CauseEffectChainActivity(it) },
         explain =
             ActivityExplain({ (it.content as CauseEffectContent).value.check !is ChoiceCheck }) {

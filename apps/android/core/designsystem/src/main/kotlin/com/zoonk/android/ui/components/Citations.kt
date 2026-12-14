@@ -19,6 +19,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -128,6 +129,7 @@ fun IconNote(
     @DrawableRes icon: Int,
     text: AnnotatedString,
     modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val style = MaterialTheme.typography.labelMedium
 
@@ -136,8 +138,8 @@ fun IconNote(
             painter = painterResource(icon),
             contentDescription = null,
             modifier = Modifier.size(with(LocalDensity.current) { style.lineHeight.toDp() }),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = color,
         )
-        Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
+        Text(text = text, color = color, style = style)
     }
 }

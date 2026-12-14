@@ -13,7 +13,7 @@ import {
 import { type Page, expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
 
-const REASON = "Martedì is Tuesday and giovedì is Thursday.";
+const CORRECTION = "il martedì → Tuesday · il giovedì → Thursday";
 
 const PAIRS = [
   { left: "il martedì", right: "Tuesday" },
@@ -33,7 +33,7 @@ async function createReviewMatch() {
       content: {
         pairs: PAIRS,
         question: "Match each Italian word with its meaning",
-        reason: REASON,
+        reason: "Days, times and meals come up when making plans.",
       },
       format: "matchPairs",
       skillId: skill.id,
@@ -94,7 +94,12 @@ test.describe("Review match", () => {
 
     await expect(card(page, "il martedì")).toHaveAttribute("aria-pressed", "true");
 
+    await expect(page.getByText("il martedì → Tuesday", { exact: true })).toBeVisible();
+
     await card(page, "Tuesday").click();
+
+    await expect(page.getByText("il martedì → Tuesday", { exact: true })).toHaveCount(0);
+
     await card(page, "il giovedì").click();
     await card(page, "Thursday").click();
     await card(page, "la sera").click();
@@ -105,7 +110,7 @@ test.describe("Review match", () => {
       .getByRole("region", { name: "Answer feedback" });
 
     await expect(feedback.getByText("Not quite")).toBeVisible();
-    await expect(feedback.getByText(REASON)).toBeVisible();
+    await expect(feedback.getByText(CORRECTION)).toBeVisible();
     await expect(next).toBeEnabled();
     await expect(next).toBeFocused();
 

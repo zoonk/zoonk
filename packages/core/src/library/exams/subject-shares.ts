@@ -13,18 +13,18 @@ type Subject = ExamStructure["subjects"][number];
 
 const PERCENT = 100;
 
-function findQualifyingPart({
+export function listQualifyingParts({
   structure,
   subject,
 }: {
   structure: ExamStructure;
   subject: Subject;
-}): ScoredPart | null {
+}): ScoredPart[] {
   const parts = listSubjectParts(subject).map((part) =>
     findQualifyingPlace({ part, structure, subject }),
   );
 
-  return parts.every((part) => part !== undefined) ? (parts[0] ?? null) : null;
+  return parts.every((part) => part !== undefined) ? [...new Set(parts)] : [];
 }
 
 /** A qualifying test's subject adds nothing to the final score, but its minimum can eliminate. */
@@ -35,7 +35,7 @@ export function isQualifyingSubject({
   structure: ExamStructure;
   subject: Subject;
 }): boolean {
-  return findQualifyingPart({ structure, subject }) !== null;
+  return listQualifyingParts({ structure, subject }).length > 0;
 }
 
 /** The share of its points a test's minimum asks; all of them when the notice gives none. */
@@ -126,7 +126,10 @@ export function listTermShares(structure: ExamStructure): ReadonlyMap<Subject, n
  * no stated share covers. A qualifying test's subjects get 0; null where an uncovered subject's
  * points are unknown.
  */
-export function listSubjectShares(structure: ExamStructure): (number | null)[] {
+export function listSubjectShares(
+  structure: ExamStructure,
+  { requireKnownTotal = false } = {},
+): (number | null)[] {
   const { contributions, counted, places, scoring, terms } = splitShareTerms(structure);
 
   const uncovered = scoring.filter((subject) =>
@@ -150,6 +153,11 @@ export function listSubjectShares(structure: ExamStructure): (number | null)[] {
     ]),
   );
 
+  // Relative points can guide study even when the notice omits a paper’s maximum.
+  const unknownTotal =
+    requireKnownTotal &&
+    other.some((subject) => counted.has(subject) && points.get(subject) === null);
+
   const total = other.reduce(
     (sum, subject) => sum + (counted.has(subject) ? (points.get(subject) ?? 0) : 0),
     0,
@@ -157,7 +165,10 @@ export function listSubjectShares(structure: ExamStructure): (number | null)[] {
 
   const getUncoveredShare = (subject: Subject): number | null => {
     const own = points.get(subject) ?? null;
-    return subject.weight ?? (own !== null && total > 0 ? (rest * own) / total : null);
+
+    return (
+      subject.weight ?? (!unknownTotal && own !== null && total > 0 ? (rest * own) / total : null)
+    );
   };
 
   // A subject counted inside an uncovered parent takes the parent's share by its points, weighted or not.
@@ -240,7 +251,7 @@ function retestsCountedSubjects({
 export function listPlanShares(structure: ExamStructure): (number | null)[] {
   const shares = listSubjectShares(structure);
   const counted = new Set(listCountedSubjects(structure));
-  const parts = structure.subjects.map((subject) => findQualifyingPart({ structure, subject }));
+  const parts = structure.subjects.map((subject) => listQualifyingParts({ structure, subject })[0]);
 
   const points = structure.subjects.map((subject, index) => {
     const places = listSubjectPlaces({ structure, subject });

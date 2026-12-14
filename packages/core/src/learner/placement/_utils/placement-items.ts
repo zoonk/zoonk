@@ -47,7 +47,7 @@ export function toPlacementQuestionView(item: PlacementItem) {
   const blockId = getPlacementBlockId(item);
 
   if (item.format === "matchPairs") {
-    return { ...toMatchQuestion({ blockId, item }), key: null };
+    return toMatchQuestion({ blockId, item });
   }
 
   return item.format === "order"

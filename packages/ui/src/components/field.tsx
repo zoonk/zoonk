@@ -3,9 +3,7 @@
 import { Label } from "@zoonk/ui/components/label";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type VariantProps, cva } from "class-variance-authority";
-import { useEffect, useMemo, useState } from "react";
-
-const SUCCESS_DISPLAY_TIME = 3000;
+import { useMemo } from "react";
 
 function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -137,69 +135,4 @@ function FieldError({
   );
 }
 
-function FieldDynamicDescription({
-  children,
-  className,
-  successMessage,
-}: {
-  children?: React.ReactNode;
-  className?: string;
-  successMessage?: string | null;
-}) {
-  const [messageState, setMessageState] = useState({
-    message: successMessage,
-    visible: Boolean(successMessage),
-  });
-
-  if (successMessage !== messageState.message) {
-    setMessageState({ message: successMessage, visible: Boolean(successMessage) });
-  }
-
-  const showSuccess = messageState.visible;
-
-  useEffect(() => {
-    if (successMessage) {
-      const timer = setTimeout(
-        () => setMessageState({ message: successMessage, visible: false }),
-        SUCCESS_DISPLAY_TIME,
-      );
-
-      return () => clearTimeout(timer);
-    }
-  }, [successMessage]);
-
-  return (
-    <div className={cn("grid", className)}>
-      <div
-        aria-hidden={showSuccess}
-        className={cn(
-          "duration-base col-start-1 row-start-1 transition-[opacity,translate]",
-          showSuccess ? "translate-y-2 opacity-0" : "translate-y-0 opacity-100",
-        )}
-      >
-        <FieldDescription>{children}</FieldDescription>
-      </div>
-
-      <div
-        aria-hidden={!showSuccess}
-        aria-live="polite"
-        className={cn(
-          "duration-base col-start-1 row-start-1 transition-[opacity,translate]",
-          showSuccess ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0",
-        )}
-      >
-        <p className="text-success-text text-sm font-medium">{successMessage}</p>
-      </div>
-    </div>
-  );
-}
-
-export {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldDynamicDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-};
+export { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel };

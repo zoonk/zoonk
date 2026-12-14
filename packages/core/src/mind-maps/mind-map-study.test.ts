@@ -429,6 +429,35 @@ describe("making all of a goal's chapter maps", () => {
     });
   });
 
+  it("offers no retry for another learner's failed map at the cap", async () => {
+    const { first, goal, user } = await writtenCourseGoal();
+    const input = { chapterId: first, goalId: goal.id };
+
+    await prisma.chapterMindMap.create({
+      data: { chapterId: first, language: "en", status: "failed" },
+    });
+
+    await usageRecordsFixture({
+      count: 3,
+      createdAt: new Date(),
+      kind: "mindMap",
+      userId: user.id,
+    });
+
+    await expect(readyList(goal.id)).resolves.toMatchObject({
+      chapters: expect.arrayContaining([
+        expect.objectContaining({ chapterId: first, status: "available" }),
+      ]),
+      createOffer: { startable: 0, stop: { resource: "mindMap" } },
+    });
+
+    await expect(getChapterMindMap(input)).resolves.toMatchObject({
+      mindMap: { status: "available" },
+    });
+
+    await expect(requestChapterMindMap(input)).resolves.toMatchObject({ status: "refused" });
+  });
+
   it("says no new map can start at the limit, while a failed map's free retry still can", async () => {
     const { beginner, extra, first, goal, lessons, user } = await writtenCourseGoal();
     const unwritten = [...lessons.slice(2), extra].map((lesson) => lesson.id);

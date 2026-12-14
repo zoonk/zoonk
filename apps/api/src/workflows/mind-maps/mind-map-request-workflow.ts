@@ -4,10 +4,8 @@ import { type MindMapRequestFacts } from "@zoonk/core/mind-maps/standalone-map-r
 import { getWorkflowMetadata } from "workflow";
 import { startOnce } from "../_shared/run-token";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
-import {
-  getStandaloneMindMapToken,
-  standaloneMindMapWorkflow,
-} from "./standalone-mind-map-workflow";
+import { getStandaloneMindMapToken } from "./map-tokens";
+import { standaloneMindMapWorkflow } from "./standalone-mind-map-workflow";
 import {
   admitMindMapRequestStep,
   adoptChapterMindMapStep,
@@ -18,10 +16,6 @@ import {
 } from "./steps/standalone-mind-map-steps";
 
 export type MindMapRequestInput = { learnerMapId: string };
-
-export function getMindMapRequestToken(learnerMapId: string): string {
-  return `mind-map-request:${learnerMapId}`;
-}
 
 type RequestRun = {
   analytics: { distinctId: string; runId: string };

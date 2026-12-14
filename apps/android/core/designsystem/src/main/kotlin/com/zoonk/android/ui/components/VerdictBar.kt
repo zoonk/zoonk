@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
@@ -56,6 +57,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.drawWordBox
 import com.zoonk.android.ui.richtext.withWordBoxRoom
@@ -207,10 +210,15 @@ fun VerdictHeaderAction(
 }
 
 @Composable
-fun VerdictCount(text: String) {
+fun VerdictCount(
+    right: Int,
+    total: Int,
+) {
+    val locale = currentLocale()
+    val colors = MaterialTheme.colorScheme
     Text(
-        text,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        stringResource(R.string.verdict_count_of, formatNumber(right.toDouble(), locale), formatNumber(total.toDouble(), locale)),
+        color = if (colors.background.luminance() < HALF) colors.onSurface else colors.onSurfaceVariant,
         style = MaterialTheme.zoonkType.data.copy(fontWeight = FontWeight.Medium),
     )
 }
@@ -489,6 +497,7 @@ private fun FeedbackTone.glyph(): Int =
 private val VERDICT_MARK = 20.dp
 private val END_GAP = 12.dp
 private const val ANSWER_LINES = 3
+private const val HALF = 0.5f
 private const val REASON_LINES = 4
 private const val SHORT_SCREEN_EMS = 36
 private const val BODY_EM = 16

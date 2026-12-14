@@ -85,7 +85,7 @@ export async function listGoalMindMaps(
   const { goal } = resolved;
 
   const [facts, numbering, now, savedRows, viewer] = await Promise.all([
-    loadMindMapChapters({ goal }),
+    loadMindMapChapters({ goal, runs: "read" }),
     loadChapterNumbering(goal),
     getRequestInstant(),
     readSavedMindMaps(goal.userId),
@@ -97,7 +97,6 @@ export async function listGoalMindMaps(
   const listed = sortBySyllabus({ chapters: facts, numbering }).flatMap(({ chapter, number }) => {
     const view = toChapterMindMapView({
       facts: chapter,
-      now,
       position: number.position,
       saved: savedKeys.has(toSavedKey({ kind: "chapter", targetId: chapter.chapterId })),
     });

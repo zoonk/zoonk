@@ -2,7 +2,6 @@ import { SectionNumber } from "@/components/marketing/site-pieces";
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCourseHref } from "@/data/courses/course-href";
 import { Link } from "@/i18n/navigation";
-import { getLibraryOutlineStats } from "@/lib/public/library-outline";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { getCoursePromise } from "@zoonk/core/courses/course-landing-page";
 import { ChevronRightIcon } from "lucide-react";
@@ -17,11 +16,11 @@ export async function CourseWhole({
   route: Pick<LibraryChapterRoute, "course" | "outline">;
 }) {
   const { course, outline } = route;
-  const stats = getLibraryOutlineStats(outline);
+  const { stats } = outline;
 
   const [tMarketing, duration] = await Promise.all([
     getExtracted("marketing"),
-    getTotalDurationLabel(stats.totalMinutes),
+    getTotalDurationLabel(stats.estimatedMinutes),
   ]);
 
   const promise = getCoursePromise(course);

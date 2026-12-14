@@ -233,9 +233,11 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "topic", subject: "Infraestrutura de TI", topic: "Engenharia de requisitos" },
         { kind: "topic", subject: "Governança de TI", topic: "Engenharia de requisitos" },
         // Item 10.7: the case study is on the specific knowledge of each candidate's own specialty.
+        // 10.7.3 e) zeroes an answer not written in blue or black pen, so it's handwritten.
         {
           count: 1,
           drawsOn: "Conhecimentos Específicos",
+          handwritten: true,
           kind: "writtenTask",
           lines: 30,
           points: 40,
@@ -306,7 +308,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { kind: "writtenTask", points: 2 },
         { kind: "writtenTask", points: 3 },
         { count: 1, kind: "writtenTask", points: 4 },
-        { count: 6, kind: "writtenTasks" },
+        // Every EGE form is filled in black ink, so each long answer is handwritten.
+        { count: 6, handwritten: true, kind: "writtenTasks" },
         { kind: "scale", max: 100, min: 0, scores: null },
         /** Tasks 5, 6, 9, 10, 14, 15, 17 and 18 earn 2 points. */
         { kind: "markingRow", part: [], points: 2 },
@@ -831,11 +834,17 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     expected: {
       facts: [
         { kind: "questionCount", value: 98 },
-        { kind: "section", minutes: 64, questions: 54 },
-        { kind: "section", minutes: 70, questions: 44 },
+        // Each section is two separately timed modules, and the second adapts to the first.
+        { kind: "section", minutes: 32, name: "Reading and Writing", questions: 27 },
+        { kind: "section", minutes: 35, name: "Math", questions: 22 },
+        { kind: "adaptive", value: true },
         { kind: "timeLimit", minutes: 134 },
         { kind: "breakAfter", minutes: 10 },
         { format: "multipleChoice", kind: "format" },
+        // "four-option multiple-choice (≈75%) and student-produced response (SPR) (≈25%)"
+        { format: "numeric", kind: "format", share: 0.25 },
+        // The SAT Essay is a School Day add-on outside the exam's two sections.
+        { format: "essay", kind: "noFormat" },
         { date: "2027-03-06", dateKind: "exam", kind: "date" },
         { date: "2027-02-19", dateKind: "registrationEnd", kind: "date" },
         { kind: "oneDatePerCandidate", value: true },
