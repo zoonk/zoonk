@@ -2569,7 +2569,7 @@ msgid "We couldn't sign you in."
 msgstr "Nie udało się cię zalogować."
 
 #: src/app/global-not-found.tsx
-#: src/components/catalog/catalog-not-found.tsx
+#: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Nie znaleziono strony"

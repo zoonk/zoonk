@@ -2,5 +2,5 @@
 
 import dynamic from "next/dynamic";
 
-// Next preloads a layout's not-found styles on every route under it, including the signed-in app.
+// Demo screens don't load the public site's styles; only a missing screen draws its frame.
 export const NotFoundFrame = dynamic(() => import("./not-found-content"));
