@@ -355,7 +355,9 @@ private struct PlusStoreControls: SubscriptionStoreControlStyle {
       default: nil
       }
 
-    return FactSegments.Fact(text: option.displayPrice, unit: per)
+    return FactSegments.Fact(
+      text: option.displayPrice, unit: per,
+      spoken: per.map { "\(option.displayPrice) \($0)" })
   }
 }
 
