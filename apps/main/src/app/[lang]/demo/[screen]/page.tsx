@@ -19,19 +19,22 @@ import { getAppLocale } from "@/i18n/locale";
 import { DEMO_SCREENS, DEMO_SCREEN_IDS, isDemoScreen } from "@/lib/public/demo-screens";
 import { getMarketingHref } from "@/lib/public/marketing-pages";
 import { LearnerClockProvider } from "@zoonk/learn/_utils/learner-clock";
+import { getEnvironment } from "@zoonk/utils/environment";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { NotFoundFrame } from "./not-found-frame";
 
 type Props = PageProps<"/[lang]/demo/[screen]">;
 
-/** One static page per screen, so an unknown one is a real 404 and nothing here runs per visit. */
+/** Wait for a complete static screen on its first request, including a real 404 for unknown screens. */
 export const ensureStatic = "navigation";
 
 export const instant = { unstable_disableValidation: true };
 
 export function generateStaticParams() {
-  return DEMO_SCREEN_IDS.map((screen) => ({ screen }));
+  // Marketing pages use captured stills. Only the E2E build needs to validate every screen up front.
+  const screens = getEnvironment() === "e2e" ? DEMO_SCREEN_IDS : DEMO_SCREEN_IDS.slice(0, 1);
+  return screens.map((screen) => ({ screen }));
 }
 
 /** An example of the product, not a page to find: kept out of search and the sitemap. */
