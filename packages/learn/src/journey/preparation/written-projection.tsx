@@ -71,7 +71,7 @@ function ScoreRow({
   };
 
   return (
-    <div className="flex flex-col gap-2 py-3" data-slot="score-row">
+    <div className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0" data-slot="score-row">
       {primary && range && max !== null ? (
         <>
           <span className="text-sm font-medium">{name}</span>
@@ -213,13 +213,13 @@ export function WrittenProjectionScore({
   const write = getProjectionWriteTask(projection);
 
   return (
-    <section className="flex flex-col gap-3" data-slot="written-projection">
-      <div className="flex flex-col gap-1">
-        <span className="text-label">{t("Estimated score")}</span>
-        {projection.combined && projection.max !== null && (
+    <section className="flex flex-col gap-6" data-slot="written-projection">
+      {projection.combined && projection.max !== null && (
+        <div className="flex flex-col gap-1">
+          <span className="text-label">{t("Estimated score")}</span>
           <PointsReadout decimals={0} max={projection.max} range={projection.combined} />
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="flex flex-col [&>div+div]:border-t">
         <ScoreRow

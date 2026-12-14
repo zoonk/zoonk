@@ -77,16 +77,15 @@ struct WrittenProjectionSections: View {
 
   var body: some View {
     Section {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("Estimated score", tableName: "Plan")
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-
-        if let combined = projection.combined, let max = projection.max {
+      if let combined = projection.combined, let max = projection.max {
+        VStack(alignment: .leading, spacing: 4) {
+          Text("Estimated score", tableName: "Plan")
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
           PointsReadout(range: combined, max: max, decimals: 0)
         }
+        .padding(.vertical, 4)
       }
-      .padding(.vertical, 4)
 
       ScoreRow(
         name: Text("Objective test", tableName: "Plan"),

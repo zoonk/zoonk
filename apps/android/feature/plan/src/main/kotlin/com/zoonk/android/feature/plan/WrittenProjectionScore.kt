@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,19 +46,19 @@ internal fun WrittenProjectionScore(
     val combined = projection.combined
     val max = projection.max
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                stringResource(R.string.plan_estimated_score),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (combined != null && max != null) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        if (combined != null && max != null) {
+            Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.plan_estimated_score),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 PointsReadout(combined.low, combined.high, max, decimals = 0)
             }
         }
 
-        Column {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val objective = projection.objective
             val scale =
                 when (projection.objectiveScale) {
@@ -172,7 +171,7 @@ private fun ScoreRow(
     score: String? = null,
     below: @Composable () -> Unit = {},
 ) {
-    Column(Modifier.padding(vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (primary && range != null && max != null) {
             Text(name, style = MaterialTheme.typography.bodyMedium)
             PointsReadout(range.low, range.high, max, decimals)
