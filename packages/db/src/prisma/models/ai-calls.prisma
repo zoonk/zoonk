@@ -1,8 +1,8 @@
 /// `inputTokens` includes cached reads and writes, and `outputTokens` reasoning. `costUsd` is what
 /// our own provider key paid, priced from `@zoonk/ai/pricing` (or, for a call that reports no usage
 /// to price, such as a Google transcription, from `gatewayCostUsd`), plus what AI Gateway debited,
-/// such as its search fees; null means the model has no price there yet. Rows outlive their learner
-/// and goal, so totals stay whole.
+/// such as its search fees. Null can mean the provider reported no usage or the model has no price.
+/// Rows outlive their learner and goal, so totals stay whole.
 model AiCall {
   id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   task             String
@@ -32,8 +32,8 @@ model AiCall {
   costUsd          Float?   @map("cost_usd")
   gatewayCostUsd   Float?   @map("gateway_cost_usd")
   latencyMs        Int      @map("latency_ms")
-  /// A billed run that threw, such as one whose answer failed its schema. A stream is logged when it
-  /// ends, before its output is checked. Null on rows written before outcomes were recorded.
+  /// Null while the call is pending (id matches runId) and on historical rows without an outcome.
+  /// A failed run keeps any usage its provider reported.
   failed           Boolean?
   createdAt        DateTime @default(now()) @map("created_at")
 
