@@ -22,7 +22,7 @@ struct GoalStartScreen: View {
 
   private var needsAccount: Bool? {
     guard let summary = learner.summary.value else {
-      return session.state == .restoring || session.authenticatedSession != nil ? nil : false
+      return session.state.isSignedOut ? false : nil
     }
 
     return summary.identity.isAnonymous && !summary.followedGoals.isEmpty

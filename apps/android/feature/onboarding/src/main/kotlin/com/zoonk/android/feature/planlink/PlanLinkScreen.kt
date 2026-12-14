@@ -70,6 +70,11 @@ fun PlanLinkScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
+    if (!session.isResolved) {
+        app.onboarding.planLinks[route.planId].collectShown()
+        PageScaffold(onBack = navigator::back) { padding -> PageLoading(Modifier.padding(padding)) }
+        return
+    }
     val signedIn = session is SessionState.SignedIn
     PlanLinkScreen(route, app.onboarding, signedIn = signedIn, navigator, room = if (signedIn) planLinkRoom(app) else null)
 }

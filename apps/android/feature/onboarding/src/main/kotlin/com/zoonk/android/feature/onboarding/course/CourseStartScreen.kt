@@ -83,6 +83,11 @@ fun CourseStartScreen(
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val summary by app.learnerSummary.summary.collectShown()
     val retryScope = rememberCoroutineScope()
+    if (!session.isResolved) {
+        app.catalog.course[route.courseId].collectShown()
+        PageScaffold(onBack = navigator::back) { padding -> PageLoading(Modifier.padding(padding)) }
+        return
+    }
     if (session is SessionState.SignedIn && summary.value == null) {
         when (summary) {
             is LoadState.Failed -> LoadFailedMessage(onRetry = { retryScope.launch { app.learnerSummary.summary.refresh() } })

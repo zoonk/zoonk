@@ -112,6 +112,10 @@ fun LessonRouteScreen(
         if (cachedOnEntry) resource.refresh()
     }
     val session by app.sessions.state.collectAsStateWithLifecycle()
+    if (!session.isResolved) {
+        LessonFrame(title = null, onClose = navigator::closeTask, scrolls = false) { PageLoading() }
+        return
+    }
     val signedIn = session is SessionState.SignedIn
     val scope = rememberCoroutineScope()
     val exits =

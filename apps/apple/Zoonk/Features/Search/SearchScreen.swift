@@ -178,7 +178,7 @@ struct SearchScreen: View {
 
   private var groups: [SearchGroup] {
     searchGroups(
-      summary: learner.summary.value, isSignedIn: session.authenticatedSession != nil,
+      summary: learner.summary.value, isSignedIn: !session.state.isSignedOut,
       syllabus: syllabus?.value, mocks: exam?.value?.mocks ?? []
     )
     .compactMap { group in
