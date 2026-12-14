@@ -31,23 +31,6 @@ function attachmentSteps(files: string[]): string[] {
   ];
 }
 
-/** What `pnpm pr:prove` proved with a test, kept in `<out>/proof/summary.json` for every later write. */
-const proofSummary = z.object({
-  base: z.string(),
-  /** How the PR names the base, such as `main`; the commit follows it. */
-  baseLabel: z.string(),
-  detail: z.array(z.string()),
-  file: z.string(),
-  head: z.string(),
-  line: z.number(),
-  source: z.string(),
-  title: z.string(),
-});
-
-export type ProofSummary = z.infer<typeof proofSummary>;
-
-export const PROOF_SUMMARY = "proof/summary.json";
-
 /** `verify:pages`' comparison of this branch's pages with the base's, from `pnpm pr:prove --measure`. */
 const pagesComparison = z.object({ head: z.string(), markdown: z.string() });
 
@@ -76,19 +59,6 @@ async function readSaved<Schema extends z.ZodType>(
 
 const shortSha = (sha: string) => `\`${sha.slice(0, 10)}\``;
 
-function proofMarkdown(proof: ProofSummary): string {
-  return [
-    `<!-- pr:prove base=${proof.base} head=${proof.head} -->`,
-    `**Fails on ${proof.baseLabel} (${shortSha(proof.base)}), passes here (${shortSha(proof.head)}):** \`${proof.file}\` › ${proof.title}`,
-    "",
-    "```text",
-    `${proof.line}: ${proof.source}`,
-    "",
-    ...proof.detail,
-    "```",
-  ].join("\n");
-}
-
 async function alignmentReport(out: string): Promise<string[]> {
   const report = await readSaved(join(out, "after", "alignment.json"), afterAlignment);
 
@@ -101,20 +71,17 @@ async function alignmentReport(out: string): Promise<string[]> {
 }
 
 /**
- * A verdict or a measurement holds while this branch has the commit it ran on, so a later fix or
- * merge doesn't owe a rerun; one from another branch's commit says nothing about this one.
+ * A measurement holds while this branch has the commit it ran on, so a later fix or merge doesn't
+ * owe a rerun; one from another branch's commit says nothing about this one.
  */
-async function readProven({ out, repository }: { out: string; repository: string }) {
-  const [proof, pages] = await Promise.all([
-    readSaved(join(out, PROOF_SUMMARY), proofSummary),
-    readSaved(join(out, PAGES_COMPARISON), pagesComparison),
-  ]);
+async function readMeasured({ out, repository }: { out: string; repository: string }) {
+  const pages = await readSaved(join(out, PAGES_COMPARISON), pagesComparison);
 
-  const held = async (head?: string) =>
-    head !== undefined && commitIncludes({ ancestor: head, commit: "HEAD", repository });
+  const held =
+    pages !== undefined &&
+    (await commitIncludes({ ancestor: pages.head, commit: "HEAD", repository }));
 
-  const [proofHeld, pagesHeld] = await Promise.all([held(proof?.head), held(pages?.head)]);
-  return { pages: pagesHeld ? pages : undefined, proof: proofHeld ? proof : undefined };
+  return held ? pages : undefined;
 }
 
 const CHANGES = "changes";
@@ -149,13 +116,13 @@ async function writeChangePictures({ changes, out }: { changes: PairChange[]; ou
   return pictures;
 }
 
-/** Writes `media.md` from what `tmp/pr-media` holds: the proof, the measurement and the pictures. */
+/** Writes `media.md` from what `tmp/pr-media` holds: the measurement and the pictures. */
 export async function writeSection({ out, repository }: { out: string; repository: string }) {
   const [before = [], after = []] = await Promise.all(
     SIDES.map(async (side) => readShots(join(out, side))),
   );
 
-  const { pages, proof } = await readProven({ out, repository });
+  const pages = await readMeasured({ out, repository });
 
   const sides = { after, before };
   const changes = await compareSides(out, sides);
@@ -165,7 +132,6 @@ export async function writeSection({ out, repository }: { out: string; repositor
   const path = join(out, "media.md");
 
   const markdown = [
-    proof && proofMarkdown(proof),
     pages && `Measured on ${shortSha(pages.head)}.\n\n${pages.markdown}`,
     media.attachments.length > 0 && media.markdown,
   ]
@@ -182,7 +148,7 @@ export async function writeSection({ out, repository }: { out: string; repositor
     ...(markdown.length > 0
       ? [
           `Proof section: ${relative(repository, path)}${media.attachments.length === 0 || (before.length > 0 && after.length > 0) ? "" : " (one side so far)"}`,
-          proof || pages
+          pages
             ? "Write the line that shows the difference above it, in the learner's words, and paste it under ## Proof."
             : "",
           media.attachments.length > 0
