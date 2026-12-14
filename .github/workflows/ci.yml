@@ -47,6 +47,7 @@ jobs:
     needs: checks-needed
     if: needs.checks-needed.outputs.required == 'true'
     permissions:
+      actions: read
       contents: read
       pull-requests: write
     uses: ./.github/workflows/e2e-main.yml
