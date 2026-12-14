@@ -2,19 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": false },
   "buildCommand": "cd ../.. && pnpm turbo run build --filter=main",
-  "ignoreCommand": "exit 1",
-  "routes": [
-    {
-      "src": "/(.*)",
-      "has": [
-        { "type": "header", "key": "next-router-prefetch" },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": { "re": "GoogleOther|meta-webindexer|meta-externalagent" }
-        }
-      ],
-      "mitigate": { "action": "deny" }
-    }
-  ]
+  "ignoreCommand": "exit 1"
 }
