@@ -487,8 +487,12 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
     "Model",
     "Kind",
     "Avg score (scored outputs)",
-    task.evaluationLabel ? `${task.evaluationLabel} accuracy` : "Accuracy",
-    task.id === "goal-specificity" ? "Goal split checks" : "Code checks",
+    ...(task.id === "transcribe-speech"
+      ? ["Normalized transcript accuracy", "Exact word flags (speech only)"]
+      : [
+          task.evaluationLabel ? `${task.evaluationLabel} accuracy` : "Accuracy",
+          task.id === "goal-specificity" ? "Goal split checks" : "Code checks",
+        ]),
     "Judge-flagged key flaws",
     "Estimated cost / 1k runs",
     "p50",
