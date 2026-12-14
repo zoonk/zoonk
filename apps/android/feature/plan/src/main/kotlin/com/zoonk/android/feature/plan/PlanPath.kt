@@ -257,7 +257,7 @@ internal fun MoreChaptersRow(
         onClick = onClick,
         indent = indent,
         chevron = false,
-        leading = { if (rail == null) FoldChevron(open) else Box(Modifier.size(markSize())) },
+        leading = { if (rail == null) FoldChevron(open) else Box(Modifier.size(rowMarkSize())) },
         meta = if (rail != null) ({ FoldChevron(open) }) else null,
     )
 }
@@ -322,7 +322,7 @@ internal fun PhaseChapters(
                         )
                     },
                     modifier = Modifier.railLine(rail.under()),
-                    leading = { Box(Modifier.size(markSize())) },
+                    leading = { Box(Modifier.size(rowMarkSize())) },
                 )
             }
             ChapterRow(chapter, links, indent = 0.dp, rail = rail)
@@ -440,7 +440,7 @@ private fun ChapterRowMark(
     val spoken = Modifier.clearAndSetSemantics { words?.let { contentDescription = it } }
     when {
         chapter.deeper && !isNext && chapter.state != PathChapter.State.DONE -> {
-            Box(Modifier.size(markSize()).then(spoken), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(rowMarkSize()).then(spoken), contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(R.drawable.ic_replay),
                     contentDescription = null,

@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowMarkCenter
-import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathPhase
 
@@ -75,7 +75,7 @@ internal fun RailState?.under(): RailState? = if (this == RailState.Walked) Rail
 internal fun Modifier.rail(
     state: RailState?,
     edge: RailEdge? = null,
-    gap: Dp = markSize() / 2,
+    gap: Dp = rowMarkSize() / 2,
 ): Modifier {
     if (state == null) return this
     val walked = MaterialTheme.colorScheme.tertiary
@@ -119,7 +119,7 @@ internal fun PhaseNode(progress: PhaseProgress) {
     val ahead = MaterialTheme.colorScheme.surfaceContainerHighest
     val ground = MaterialTheme.colorScheme.background
 
-    Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(rowMarkSize()), contentAlignment = Alignment.Center) {
         when (progress) {
             PhaseProgress.Finished -> {
                 Canvas(Modifier.size(node)) { drawCircle(walked) }
@@ -146,7 +146,7 @@ internal fun PhaseNode(progress: PhaseProgress) {
 @Composable
 internal fun ChapterNode() {
     val color = MaterialTheme.colorScheme.surfaceContainerHighest
-    Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(rowMarkSize()), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(CHAPTER_NODE * glyphScale())) { drawCircle(color) }
     }
 }

@@ -8,6 +8,7 @@ extension FocusTest.Subject {
 /// Main's `FocusSubjects`: the subjects to give more time, each on an amber row with a crosshair and
 /// how its answers went.
 struct FocusSubjectRows: View {
+  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
   var ranked = false
   let rows: [FocusTest.Row]
   let subjects: [FocusTest.Subject]
@@ -20,6 +21,7 @@ struct FocusSubjectRows: View {
         MarkedRow(alignment: .center, stackedSpacing: 8, endWraps: true) {
           if ranked {
             Text((index + 1).formatted()).typeStyle(.rowTitle).foregroundStyle(Color.warning)
+              .frame(width: markWidth)
           } else {
             RowSymbol("scope").foregroundStyle(Color.warning)
           }
