@@ -238,8 +238,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
 }
 
 struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
-  @Environment(\.stacksContent) private var isStacked
-  @Environment(\.windowWidth) private var windowWidth
+  @Environment(\.isWideBar) private var isWide
 
   let readableWidth: CGFloat
   let spacing: CGFloat
@@ -251,8 +250,6 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   @ViewBuilder let header: () -> Header
   @ViewBuilder let content: () -> Content
   @ViewBuilder let actions: () -> Actions
-
-  private var isWide: Bool { WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked) }
 
   var body: some View {
     ScrollingPage(

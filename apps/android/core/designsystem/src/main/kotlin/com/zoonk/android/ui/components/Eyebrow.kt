@@ -35,7 +35,7 @@ fun Eyebrow(
 ) {
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
     Chip(text, if (filled) null else MaterialTheme.colorScheme.outline, ink, modifier) {
-        icon?.let { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(CHIP_ICON), tint = ink) }
+        icon?.let { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(textIconSize(CHIP_ICON)), tint = ink) }
     }
 }
 
@@ -48,7 +48,12 @@ fun SuccessEyebrow(
 ) {
     val green = MaterialTheme.colorScheme.tertiary
     Chip(text, green.copy(alpha = SUCCESS_LINE_ALPHA), MaterialTheme.colorScheme.onTertiaryContainer, modifier) {
-        Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = iconModifier.size(CHIP_ICON), tint = green)
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription = null,
+            modifier = iconModifier.size(textIconSize(CHIP_ICON)),
+            tint = green,
+        )
     }
 }
 

@@ -480,7 +480,7 @@ private fun Modifier.sized(size: ButtonSize): Modifier =
  * and reports that target, as the web's and Apple's buttons take taps past their ink.
  */
 @Composable
-private fun DrawnBox(content: @Composable () -> Unit) {
+internal fun DrawnBox(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified, content)
 }
 

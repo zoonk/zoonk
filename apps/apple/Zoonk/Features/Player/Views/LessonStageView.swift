@@ -294,6 +294,9 @@ struct LessonStageView: View {
           ) {
             LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
           }
+          .transformEnvironment(\.windowWidth) { width in
+            if isPanelBeside, let pages { width = pages.primary }
+          }
           .environment(recordInBar)
           // The hinge is the trailing page's safe area, so its content and the action bar stay
           // clear of the crease. One column keeps to the page before it, as `PaneSplit`'s does.
