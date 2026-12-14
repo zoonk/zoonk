@@ -24,6 +24,7 @@ import com.zoonk.android.feature.goalcontent.setsApart
 import com.zoonk.android.feature.goalcontent.subjectScore
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
@@ -54,7 +55,7 @@ internal fun ExamMapSection(map: ExamMap) {
             }
         }
         map.questionsSource?.let { source ->
-            Text(
+            LinkText(
                 questionsSource(source.edition, source.url),
                 Modifier.padding(top = 4.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

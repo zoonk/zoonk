@@ -44,7 +44,6 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -68,6 +67,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.IconNote
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
@@ -521,7 +521,7 @@ private fun RowNote(row: UnderstoodRow) {
                 withLink(
                     LinkAnnotation.Clickable(
                         tag = source.url,
-                        styles = TextLinkStyles(SpanStyle(color = muted, textDecoration = TextDecoration.Underline)),
+                        styles = TextLinkStyles(SpanStyle(color = muted)),
                         linkInteractionListener = { openWebPage(context, source.url) },
                     ),
                 ) { append("$sourceText ↗") }
@@ -530,7 +530,7 @@ private fun RowNote(row: UnderstoodRow) {
     if (row.materialWarning) {
         IconNote(R.drawable.ic_warning, text, color = MaterialTheme.colorScheme.error)
     } else {
-        Text(text, color = muted, style = MaterialTheme.typography.bodySmall)
+        LinkText(text, color = muted, style = MaterialTheme.typography.bodySmall)
     }
 }
 

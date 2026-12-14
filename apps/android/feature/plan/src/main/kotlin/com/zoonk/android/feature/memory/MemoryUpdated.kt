@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +33,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.tutor.CONFLICT
 import com.zoonk.android.ui.components.BusyContent
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.theme.zoonkType
@@ -96,7 +96,7 @@ fun MemoryUpdated(
             MarkIcon(R.drawable.ic_psychology, size = MARK_SIZE, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val busy = undo == MemoryUndo.Undoing
-        Text(
+        LinkText(
             text = memoryLine(first, changes.size - 1, undo, onUndo),
             modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.onSurfaceVariant,

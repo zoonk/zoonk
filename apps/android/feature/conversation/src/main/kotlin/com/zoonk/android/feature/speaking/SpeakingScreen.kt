@@ -43,7 +43,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -79,6 +78,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
@@ -316,12 +316,12 @@ fun SpeakingPaperSection(
             WritingWait(model.writing, hint = stringResource(R.string.speaking_opens_when_ready), modifier = Modifier.padding(top = 16.dp))
         }
         val official = stringResource(R.string.speaking_official_format)
-        Text(
+        LinkText(
             buildAnnotatedString {
                 withLink(
                     LinkAnnotation.Clickable(
                         tag = "official-format",
-                        styles = TextLinkStyles(SpanStyle(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline)),
+                        styles = TextLinkStyles(SpanStyle(fontWeight = FontWeight.Medium)),
                     ) { openWeb(paper.source) },
                 ) { append(official) }
             },

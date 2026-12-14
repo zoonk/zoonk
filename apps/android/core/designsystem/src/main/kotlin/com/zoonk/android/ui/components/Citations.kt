@@ -60,7 +60,7 @@ fun SourcesChip(
                     url?.let {
                         {
                             TextButton(onClick = { openWebPage(context, it) }) {
-                                Text(stringResource(R.string.citation_open_source))
+                                LinkLabel(stringResource(R.string.citation_open_source))
                                 Icon(
                                     painterResource(R.drawable.ic_open_in_new),
                                     contentDescription = null,
@@ -140,6 +140,6 @@ fun IconNote(
             modifier = Modifier.size(with(LocalDensity.current) { style.lineHeight.toDp() }),
             tint = color,
         )
-        Text(text = text, color = color, style = style)
+        LinkText(text = text, color = color, style = style)
     }
 }

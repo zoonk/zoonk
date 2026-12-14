@@ -199,12 +199,12 @@ fun VerdictHeaderAction(
     busy: Boolean = false,
 ) {
     BusyContent(busy) {
-        Text(
+        LinkLabel(
             text = label,
             modifier = modifier.busyClickable(busy, onClick = onClick),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline),
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
         )
     }
 }

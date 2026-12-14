@@ -3,22 +3,19 @@ package com.zoonk.android.feature.mock.result
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
 import com.zoonk.android.feature.mock.chooser.minutesText
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.MockExam
@@ -62,7 +59,7 @@ internal fun MockAbout(
 
 @Composable
 private fun NoteLine(text: AnnotatedString) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+    LinkText(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -133,7 +130,6 @@ private fun pastEditionLine(source: MockSizeSourcePastEdition): AnnotatedString 
         withLink(
             LinkAnnotation.Clickable(
                 tag = url,
-                styles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline)),
                 linkInteractionListener = { openWebPage(context, url) },
             ),
         ) { append(publisher) }

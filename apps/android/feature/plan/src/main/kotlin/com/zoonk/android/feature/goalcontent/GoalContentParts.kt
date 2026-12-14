@@ -31,9 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
@@ -48,6 +46,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.NotFoundMessage
@@ -77,7 +76,7 @@ internal fun SectionNote(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
 ) {
-    Text(
+    LinkText(
         text = text,
         modifier = modifier.padding(horizontal = PAGE_PADDING),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -230,7 +229,7 @@ fun annotate(
             append(text.substring(from, start))
             when (how) {
                 is LinkTarget -> {
-                    withLink(LinkAnnotation.Url(how.url, TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline)))) {
+                    withLink(LinkAnnotation.Url(how.url)) {
                         append(words)
                     }
                 }

@@ -46,6 +46,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitTier
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.statusLink
@@ -310,7 +311,7 @@ internal fun LinkThenWords(
     words: String,
     onClick: () -> Unit,
 ) {
-    Text(
+    LinkText(
         buildAnnotatedString {
             withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(statusLink(link, onClick)) }
             append(" ")
@@ -329,7 +330,7 @@ private fun WordsThenLink(
     link: String?,
     onClick: () -> Unit,
 ) {
-    Text(
+    LinkText(
         buildAnnotatedString {
             append(words)
             if (link != null) {

@@ -32,6 +32,7 @@ import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
@@ -199,7 +200,7 @@ fun PlanChoiceLines(
                 val link = statusLink(stringResource(R.string.plan_choice_change), onChange)
                 val ink = MaterialTheme.colorScheme.onSurface
                 // One sentence with the change inline, as main's: "Foreign language: Inglês · Change".
-                Text(
+                LinkText(
                     text =
                         buildAnnotatedString {
                             append(line)
@@ -319,7 +320,7 @@ fun PlanAudienceLine(
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.ic_work), contentDescription = null, tint = muted, modifier = Modifier.size(14.dp))
-        Text(
+        LinkText(
             text =
                 buildAnnotatedString {
                     append(audienceName(practitioner = true))

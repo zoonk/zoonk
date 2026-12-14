@@ -82,6 +82,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.LocalControlsBesideWords
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
@@ -566,7 +567,7 @@ private fun OverBoundNote(
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
     val link = stringResource(R.string.onboarding_create_account)
-    Text(
+    LinkText(
         buildAnnotatedString {
             withStyle(SpanStyle(color = ink)) { append(statusLink(link, onCreateAccount)) }
             append(" ")
@@ -643,7 +644,7 @@ fun SignUpPrompt(
         stringResource(if (holding) R.string.onboarding_material_sign_up_holding else R.string.onboarding_material_sign_up, link)
     val at = sentence.indexOf(link)
     val ink = MaterialTheme.colorScheme.onSurface
-    Text(
+    LinkText(
         buildAnnotatedString {
             if (at < 0) {
                 append(sentence)

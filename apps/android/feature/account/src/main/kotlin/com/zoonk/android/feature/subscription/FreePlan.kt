@@ -33,10 +33,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -45,8 +42,9 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.LinkButton
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.largeButtonHeight
 import com.zoonk.android.ui.format.currentLocale
@@ -138,7 +136,6 @@ internal fun CommonQuestions(
     sideBySide: Boolean,
 ) {
     val email = stringResource(R.string.subscription_questions_email)
-    val linkStyle = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
 
     PlanColumns(sideBySide, verticalSpacing = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -147,12 +144,12 @@ internal fun CommonQuestions(
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            Text(
+            LinkText(
                 buildAnnotatedString {
                     val unsure = stringResource(R.string.subscription_questions_unsure)
                     append(unsure)
                     append(spaceAfterSentence(unsure))
-                    withLink(LinkAnnotation.Url("mailto:$email", linkStyle)) { append(email) }
+                    withLink(LinkAnnotation.Url("mailto:$email")) { append(email) }
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
@@ -263,7 +260,7 @@ private fun AnswerAction(
     label: String,
     onClick: () -> Unit,
 ) {
-    TextButton(onClick = onClick) { Text(label) }
+    LinkButton(label, onClick)
 }
 
 @Composable
