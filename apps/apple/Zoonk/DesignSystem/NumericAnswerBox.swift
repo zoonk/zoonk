@@ -52,6 +52,7 @@ struct NumericAnswerBox: View {
       .keyboardType(.numbersAndPunctuation)
       .submitLabel(.done)
       .focused($isFocused)
+      .modifier(PracticeFieldFocus())
       .disabled(isLocked)
       .onSubmit(onSubmit)
       .accessibilityHint(Text(verbatim: unit ?? ""))

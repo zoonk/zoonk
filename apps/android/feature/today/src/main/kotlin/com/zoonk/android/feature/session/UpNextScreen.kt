@@ -219,7 +219,7 @@ internal fun UpNextScreen(
             modifier =
                 Modifier
                     .onFocusChanged { screenFocused = it.hasFocus }
-                    .then(if (warmUpId != null) Modifier.watchTouches(hold) else Modifier),
+                    .watchTouches(hold),
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
             bottomBar =
@@ -240,9 +240,11 @@ internal fun UpNextScreen(
                                 }
                                 if (ready) {
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
+                                    val open = { start(stop) }
+                                    hold.MainAction(open.takeUnless { busy })
                                     Button(
                                         busy = viewModel.starting == stop.key,
-                                        onClick = { start(stop) },
+                                        onClick = open,
                                         modifier = main.focusMoveTarget(startFocus),
                                         enabled = !busy,
                                     ) {

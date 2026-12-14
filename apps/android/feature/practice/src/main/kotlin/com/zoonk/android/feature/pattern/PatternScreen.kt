@@ -96,6 +96,7 @@ import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -313,7 +314,8 @@ private fun PatternQuestion(
         // Main's pattern drill counts a checked answer as done before Continue; a study block doesn't.
         progress = { RunMeter(index, pattern.drill.size, drill.segments, done = if (checked == null) index else index + 1) },
         actions = { ruleShown ->
-            if (drill.failures > 0 && !drill.saving) SaveErrorText(drill.failures, viewModel::retry, onReport = saveReport::open)
+            val failed = drill.failures > 0 && !drill.saving
+            if (failed) SaveErrorText(drill.failures, viewModel::retry, onReport = saveReport::open)
             TaskActions { width ->
                 if (!ruleShown) {
                     OutlinedButton(onClick = { ruleOpen = true }) {
@@ -325,24 +327,18 @@ private fun PatternQuestion(
                         Text(stringResource(R.string.pattern_see_rule))
                     }
                 }
-                if (checked != null) {
-                    val last = index + 1 == pattern.drill.size
-                    Button(
-                        busy = drill.saving,
-                        onClick = viewModel::next,
-                        modifier = width,
-                    ) {
-                        Text(stringResource(if (last) R.string.pattern_see_how_it_went else R.string.practice_continue))
+                val label =
+                    when {
+                        checked == null -> R.string.practice_check
+                        index + 1 == pattern.drill.size -> R.string.pattern_see_how_it_went
+                        else -> R.string.practice_continue
                     }
-                } else {
-                    Button(
-                        onClick = viewModel::check,
-                        enabled = drill.picked != null,
-                        modifier = width,
-                    ) {
-                        Text(stringResource(R.string.practice_check))
-                    }
-                }
+                Button(
+                    busy = drill.saving,
+                    onClick = { if (checked == null) viewModel.check() else viewModel.next() },
+                    enabled = checked != null || drill.picked != null,
+                    modifier = if (checked != null && !failed) width.focusOnShow() else width,
+                ) { Text(stringResource(label)) }
             }
         },
         aside = { RuleDetails(pattern) },
@@ -369,6 +365,7 @@ private fun PatternChoices(
 ) {
     ChoiceQuestion(
         options = question.options,
+        modifier = Modifier.focusOnShow(),
         select = null,
         check =
             checked?.let {

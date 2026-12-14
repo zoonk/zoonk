@@ -44,7 +44,7 @@ fun UpNextStop(
     if (state != NextStopState.Locked) {
         stop.minutes?.let { StageKicker(chip = null, detail = formatMinutes(it, currentLocale())) }
     }
-    StageTitle(title ?: stopTitle(stop))
+    StageTitle(title ?: stopTitle(stop), readOnShow = false)
     (line ?: stopLine(stop).takeIf { state == NextStopState.Ready })?.let { StageText(it) }
     content?.invoke()
 }
