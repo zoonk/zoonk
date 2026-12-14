@@ -191,17 +191,22 @@ export async function writeListeningSet(params: WriteListeningSetParams, redraft
     return {
       problems: findListeningSetProblems(set, request),
       provenance,
+      renderProblems: findListeningRenderProblems(result.output),
       set,
       usage: result.usage,
     };
   };
 
-  const { problems, provenance, set, usage } =
+  const { problems, provenance, renderProblems, set, usage } =
     redraft && !formats.includes("order")
       ? await draftAgainWhenFlawed({ countProblems: (output) => output.problems.length, draft })
       : await draft();
 
-  const data = { problems: [...problems, ...findListeningRenderProblems(set)], set };
+  const data = {
+    problems: [...problems, ...findListeningRenderProblems(set)],
+    ...(renderProblems.length > 0 ? { renderProblems } : {}),
+    set,
+  };
 
   return { data, provenance, systemPrompt, usage, userPrompt };
 }

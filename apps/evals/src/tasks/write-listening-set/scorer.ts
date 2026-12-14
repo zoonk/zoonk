@@ -3,6 +3,7 @@ import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import {
   findListeningRenderProblems,
   findListeningSetProblems,
+  repairListeningSet,
 } from "@zoonk/ai/tasks/listening/listening-set-checks";
 import { toListeningItem } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import {
@@ -22,7 +23,7 @@ const SET_CHECKS = 1;
 
 export const checkWriteListeningSetOutput: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as WriteListeningSetCase;
-  const { problems: blockingProblems, set } = JSON.parse(output) as WriteListeningSetOutput;
+  const saved = JSON.parse(output) as WriteListeningSetOutput;
 
   const request = {
     count: input.count,
@@ -31,10 +32,17 @@ export const checkWriteListeningSetOutput: TaskCodeChecks = ({ output, testCase 
     skillCount: input.skills.length,
   };
 
-  const setProblems = [
+  const raw = saved.renderProblems ?? findListeningRenderProblems(saved.set);
+
+  const set =
+    !saved.renderProblems && raw.length > 0 ? repairListeningSet(saved.set, request) : saved.set;
+
+  const remaining = [
     ...findListeningSetProblems(set, request),
     ...findListeningRenderProblems(set),
   ];
+
+  const setProblems = [...new Set([...raw, ...remaining])];
 
   const checked = set.questions.map((question, index) => {
     const optionCount = question.format === "multipleChoice" ? (input.optionCount ?? null) : null;
@@ -63,7 +71,7 @@ export const checkWriteListeningSetOutput: TaskCodeChecks = ({ output, testCase 
 
   return {
     blockingProblems: [
-      ...new Set([...blockingProblems, ...setProblems]),
+      ...new Set([...saved.problems, ...remaining]),
       ...(passing.length === 0 ? ["No listening question passed the save checks."] : []),
     ],
     judgedOutput: JSON.stringify(

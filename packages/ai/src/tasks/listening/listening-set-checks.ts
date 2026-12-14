@@ -1,17 +1,21 @@
 import { findBareLatexText } from "@zoonk/utils/bare-latex";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { findMath } from "@zoonk/utils/math-spans";
 import { countWords, replaceEmDashes } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
+import { decodeHtmlEntities } from "../_utils/html-entities";
 import { countListeningVoices } from "../audio/listening-voices";
 import { normalizeTypedAnswer } from "../grading/typed-answer-match";
 import { findPlainTextProblems, stripProseEmphasis } from "../language/learner-text";
 import { fitsTypedQuestion } from "./listening-answer-fit";
 import {
   LISTENING_GENDERS,
+  LISTENING_QUESTION_FORMATS,
   type ListeningQuestion,
   type ListeningQuestionFormat,
   type ListeningSet,
   type ListeningTurn,
+  buildListeningSetSchema,
 } from "./listening-set-schema";
 
 /**
@@ -139,10 +143,20 @@ function toKnownSkill(skill: number, request: ListeningSetRequest): number {
   return skill >= 1 && skill <= request.skillCount ? skill : 1;
 }
 
+const questionsSchema = buildListeningSetSchema({
+  accents: null,
+  formats: LISTENING_QUESTION_FORMATS,
+}).shape.questions;
+
 export function repairListeningSet(set: ListeningSet, request: ListeningSetRequest): ListeningSet {
+  const questions = questionsSchema.parse(mapJsonStrings(set.questions, decodeHtmlEntities));
+
   const turns = mergeTurns(
     set.turns
-      .map((turn) => ({ speaker: turn.speaker.trim(), text: cleanSpokenLine(turn.text) }))
+      .map((turn) => ({
+        speaker: decodeHtmlEntities(turn.speaker).trim(),
+        text: cleanSpokenLine(decodeHtmlEntities(turn.text)),
+      }))
       .filter((turn) => turn.text.length > 0),
   );
 
@@ -150,15 +164,17 @@ export function repairListeningSet(set: ListeningSet, request: ListeningSetReque
   const script = getScriptText(turns);
 
   return {
-    questions: sortByEvidence(set.questions, script)
+    questions: sortByEvidence(questions, script)
       .slice(0, request.count)
       .map((question) => ({ ...question, skill: toKnownSkill(question.skill, request) })),
     speakers: set.speakers
-      .map((speaker) => ({ ...speaker, name: speaker.name.trim() }))
+      .map((speaker) => ({ ...speaker, name: decodeHtmlEntities(speaker.name).trim() }))
       .filter((speaker) => speaking.has(speaker.name)),
     title: toTitle({
-      questions: set.questions,
-      title: cleanLine(set.title.replaceAll(TITLE_ASIDES, " ").replaceAll(TITLE_EMPHASIS, "")),
+      questions,
+      title: cleanLine(
+        decodeHtmlEntities(set.title).replaceAll(TITLE_ASIDES, " ").replaceAll(TITLE_EMPHASIS, ""),
+      ),
     }),
     turns,
   };

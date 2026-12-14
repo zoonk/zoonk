@@ -94,6 +94,36 @@ function femaleSpeakers(count: number): ListeningSet["speakers"] {
 }
 
 describe(repairListeningSet, () => {
+  it("keeps the recording, speakers and typed key in sync when the writer escapes letters", () => {
+    const set = setOf({
+      questions: [typed("It's M&uuml;ller", "M&uuml;ller")],
+      speakers: [{ accent: "British English", gender: "female", name: "L&eacute;a" }],
+      title: "Booking &amp; payment",
+      turns: [
+        {
+          speaker: "Léa",
+          text: LINES.join(" ").replace("Hadley, H-A-D-L-E-Y", "M&#252;ller, M-Ü-L-L-E-R"),
+        },
+      ],
+    });
+
+    const request = { ...REQUEST, count: 1 };
+    const repaired = repairListeningSet(set, request);
+
+    expect(repaired.title).toBe("Booking & payment");
+    expect(repaired.speakers[0]?.name).toBe("Léa");
+    expect(repaired.turns[0]?.text).toContain("It's Müller");
+
+    expect(repaired.questions[0]).toMatchObject({
+      acceptedAnswers: ["Müller"],
+      evidence: "It's Müller",
+      sampleAnswer: "Müller",
+    });
+
+    expect(findListeningRenderProblems(repaired)).toStrictEqual([]);
+    expect(findListeningSetProblems(repaired, request)).toStrictEqual([]);
+  });
+
   it("joins one speaker's lines, puts questions in the order they're heard and keeps skills on the list", () => {
     const repaired = repairListeningSet(
       setOf({
