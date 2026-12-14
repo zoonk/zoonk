@@ -8,6 +8,7 @@ import {
 } from "@zoonk/core/memory/memory-contract";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
 import { ListGroup } from "../_components/list-group";
@@ -106,9 +107,11 @@ function useUndoToast(undo: MemoryActions["undo"]) {
     showSuccessToast(removed, {
       label: undoLabel,
       onClick: async () => {
-        const { data: outcome } = await safeAsync(() => undo(toMemoryChangeReferences([change])));
+        const { data: outcome } = await safeAsync(() =>
+          untilNavigation(undo(toMemoryChangeReferences([change]))),
+        );
 
-        if (outcome !== "undone") {
+        if (outcome !== LEFT && outcome !== "undone") {
           showErrorToast(outcome === "conflict" ? changed : failed);
         }
       },
@@ -133,15 +136,8 @@ function useMemoryScreen({ actions, memory }: { actions: MemoryActions; memory: 
 
       run(
         () => editFacts({ id: factId, statement: null }),
-        async () => {
-          const change = await actions.deleteFact(factId);
-
-          if (change) {
-            offerUndo(change);
-          }
-
-          return change !== null;
-        },
+        () => actions.deleteFact(factId),
+        offerUndo,
       );
     },
     setEnabled: (next: boolean) =>
@@ -152,7 +148,11 @@ function useMemoryScreen({ actions, memory }: { actions: MemoryActions; memory: 
     /** Called inside the edit sheet's save, so the row shows the new text while it saves. */
     updateFact: async (factId: string, statement: string) => {
       editFacts({ id: factId, statement });
-      const saved = await actions.updateFact({ factId, statement });
+      const saved = await untilNavigation(actions.updateFact({ factId, statement }));
+
+      if (saved === LEFT) {
+        return false;
+      }
 
       if (!saved) {
         saveFailed();

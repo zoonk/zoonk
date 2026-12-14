@@ -58,7 +58,7 @@ fun MoreButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.offset(x = MORE_INK_BLANK),
+        modifier = modifier.offset(x = MORE_INK_BLANK).navigationRing(),
         enabled = enabled,
         colors =
             if (quiet) {

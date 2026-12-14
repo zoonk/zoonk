@@ -1,5 +1,16 @@
 "use client";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@zoonk/ui/components/alert-dialog";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -13,7 +24,6 @@ import {
   ListRowIcon,
   ListRowLeading,
   ListRowTitle,
-  ListRowTrailing,
 } from "./list-group";
 import { StatusRegion } from "./status-region";
 
@@ -66,26 +76,59 @@ export function TestOutStartStatus({
   );
 }
 
-/** One line: the skip mark, the question, and what pressing it does at its end. */
-export function TestOutStartRow({ onStart }: { onStart: () => Promise<TestOutStart> }) {
+export function TestOutStartRow({
+  onStart,
+  scope,
+  title,
+}: {
+  onStart: () => Promise<TestOutStart>;
+  scope: "chapter" | "unit";
+  title: string;
+}) {
   const t = useExtracted();
+  const [open, setOpen] = useState(false);
   const { isPending, opening, result, start } = useTestOutStart(onStart);
+
+  const label =
+    scope === "unit" ? t("Skip this unit with a test") : t("Skip this chapter with a test");
 
   return (
     <>
-      <ListRowButton disabled={opening} onClick={start}>
-        <ListRowLeading>
-          <ListRowIcon>
-            <FastForwardIcon />
-          </ListRowIcon>
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle>{t("Already know this?")}</ListRowTitle>
-        </ListRowContent>
-        <ListRowTrailing aria-live="polite" className="font-sans">
-          {opening ? t("Opening the test…") : t("Take the test")}
-        </ListRowTrailing>
-      </ListRowButton>
+      <AlertDialog onOpenChange={setOpen} open={open}>
+        <AlertDialogTrigger disabled={opening} render={<ListRowButton />}>
+          <ListRowLeading>
+            <ListRowIcon>
+              <FastForwardIcon />
+            </ListRowIcon>
+          </ListRowLeading>
+          <ListRowContent>
+            <ListRowTitle aria-live="polite">
+              {opening ? t("Opening the test…") : label}
+            </ListRowTitle>
+          </ListRowContent>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{title}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {scope === "unit"
+                ? t("Pass the test to skip the rest of this unit.")
+                : t("Pass the test to skip the rest of this chapter.")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setOpen(false);
+                start();
+              }}
+            >
+              {t("Start the test")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <TestOutStartStatus
         className="in-data-[list=panel]:px-4 [&:has(>*)]:pb-3"

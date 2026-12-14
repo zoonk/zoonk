@@ -21,6 +21,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
@@ -57,7 +58,7 @@ fun PatternRow(
         headline = { Text(stringResource(if (typos) R.string.language_pattern_typos else R.string.language_pattern_noticed)) },
         modifier = modifier,
         onClick = onOpen,
-        supporting = { Text(if (typos) stringResource(R.string.language_pattern_typos_description) else title) },
+        supporting = listRowDescription(if (typos) stringResource(R.string.language_pattern_typos_description) else title),
         leading = {
             Icon(
                 painterResource(if (typos) R.drawable.ic_keyboard else R.drawable.ic_auto_awesome),
