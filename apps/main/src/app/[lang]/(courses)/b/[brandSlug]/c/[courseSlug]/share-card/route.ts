@@ -1,3 +1,4 @@
+import { getCourseShareCardStaticParams } from "@/data/catalog/catalog-static-params";
 import { createCourseOpenGraphImage } from "@/lib/metadata/course-opengraph-image";
 
 /**
@@ -6,6 +7,10 @@ import { createCourseOpenGraphImage } from "@/lib/metadata/course-opengraph-imag
  * draws in well under a second.
  */
 export const maxDuration = 10;
+
+export function generateStaticParams() {
+  return getCourseShareCardStaticParams();
+}
 
 export async function GET(
   _request: Request,

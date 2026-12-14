@@ -8,6 +8,7 @@ import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
+import { cacheLife } from "next/cache";
 import {
   type CatalogSubjectChip,
   answerShareCard,
@@ -72,6 +73,7 @@ async function getFacts({ course, locale }: { course: Course; locale: string }) 
  */
 async function getCourseCard(route: CourseRoute) {
   "use cache";
+  cacheLife("catalog");
 
   const course = await getCourse(route);
   const locale = getSupportedLocaleFromLanguage(course?.language ?? DEFAULT_LOCALE);
