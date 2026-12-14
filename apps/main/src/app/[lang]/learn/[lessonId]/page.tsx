@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function LessonPlayerSkeleton() {
   return (
-    <TaskSkeleton aside menu progress title={<Skeleton className="h-4 w-40" />}>
+    <TaskSkeleton aside menu="lesson" progress title={<Skeleton className="h-4 w-40" />}>
       <LessonSkeleton />
     </TaskSkeleton>
   );

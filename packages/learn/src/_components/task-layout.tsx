@@ -266,7 +266,7 @@ export function TaskSkeleton({
   /** `true` keeps an empty aside until the screen arrives. */
   aside?: React.ReactNode;
   children: React.ReactNode;
-  menu?: boolean;
+  menu?: boolean | "lesson";
   progress?: boolean;
   title?: React.ReactNode;
 }) {
@@ -278,17 +278,17 @@ export function TaskSkeleton({
       data-aside={root?.["data-aside"]}
     >
       <div className="border-b border-transparent">
-        <div className={TASK_HEADER_BAR_CLASS}>
+        <div className={TASK_HEADER_BAR_CLASS} data-lesson={menu === "lesson" ? "" : undefined}>
           <div className={TASK_HEADER_SIDE_CLASS.start}>
-            <Skeleton className="-ml-3 size-11 rounded-lg lg:-ml-2.5 lg:size-10" />
+            <Skeleton className="ms-[-12px] size-(--task-control) rounded-lg lg:-ms-2.5 lg:size-10" />
           </div>
           <TaskHeaderMiddle>{title}</TaskHeaderMiddle>
           <div className={TASK_HEADER_SIDE_CLASS.end}>
             {menu && (
               <Skeleton
                 className={cn(
-                  "-mr-3.5 size-11 rounded-lg lg:-mr-3 lg:size-10",
-                  aside && "lg:without-aside:mr-0",
+                  "me-[-14px] size-(--task-control) rounded-lg lg:-me-3 lg:size-10",
+                  aside && "lg:without-aside:me-0",
                 )}
               />
             )}
