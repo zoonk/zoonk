@@ -44,6 +44,7 @@ import androidx.compose.runtime.IntState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -150,8 +151,9 @@ import com.zoonk.android.feature.player.steps.rememberScreenWork
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
-import com.zoonk.android.feature.tutor.ScreenHelp
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorOffer
+import com.zoonk.android.feature.tutor.thread
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -347,53 +349,30 @@ fun LessonPlayer(
     val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
     // What the learner entered on a screen was in the letters it showed, so another alphabet starts each screen clean.
     val canvasWork = key(shownScript) { rememberSaveableStateHolder() }
-    var asking by rememberSaveable { mutableStateOf(false) }
-    // Ask opened beside the screen on an open book sits on the page after the fold, so it hides while the device is closed.
-    var askedOnSpread by rememberSaveable { mutableStateOf(false) }
-    // A suggestion the help beside a teaching screen put in the buddy's composer, or "I didn't get this" asked at once,
-    // until the buddy takes it.
-    var offerId by rememberSaveable { mutableStateOf<String?>(null) }
-    var offerAsked by rememberSaveable { mutableStateOf(false) }
-    // Main's offer to ask the buddy stops for a question once it's turned down or the buddy is asked about it.
-    var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val stepId = screen?.step?.id
+    val context =
+        remember(state, screen) {
+            if (state != null && screen != null && screen.step?.isUnsupported != true) state.tutorContext(screen) else null
+        }
+    var asking by rememberSaveable(stepId) { mutableStateOf(false) }
+    var pending by remember(stepId) { mutableStateOf<TutorOffer?>(null) }
+    var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
-    val ask = { onSpread: Boolean ->
+    val simpler = tutor?.suggestions?.firstOrNull { it.id == SIMPLER_SUGGESTION }
+    val nudge = simpler?.takeIf { screen?.struggleOffer != null && stepId !in closedOffers }
+    val ask = { suggestion: TutorOffer? ->
+        pending = suggestion.takeIf { tutor?.canAsk == true }
         asking = true
-        askedOnSpread = onSpread
         closeOffer()
     }
     val touches = remember { mutableIntStateOf(0) }
     val offer: (@Composable () -> Unit)? =
-        if (tutor == null || stepId in closedOffers) {
+        if (tutor == null || simpler == null || stepId in closedOffers) {
             null
         } else {
-            {
-                val spread = spreadShows()
-                AskBuddyOffer(tutor.identity, onAsk = { ask(spread) }, onDismiss = closeOffer)
-            }
+            { AskBuddyOffer(tutor.identity, onAsk = { ask(TutorOffer(simpler)) }, onDismiss = closeOffer) }
         }
-    // After two misses on one idea, the ask button offers another way to explain it, ready in the buddy's composer.
-    val nudged = screen?.struggleOffer != null && tutor?.suggestions?.any { it.id == SIMPLER_SUGGESTION } == true && stepId !in closedOffers
-    val help: (@Composable (simplerOnScreen: Boolean) -> Unit)? =
-        tutor?.takeIf { it.canAsk }?.let { buddy ->
-            { simplerOnScreen ->
-                val spread = spreadShows()
-                ScreenHelp(buddy.identity, buddy.suggestions.filterNot { simplerOnScreen && it.id == SIMPLER_SUGGESTION }) { suggestion ->
-                    offerId = suggestion?.id
-                    offerAsked = false
-                    ask(spread)
-                }
-            }
-        }
-    val askSimpler: ((Boolean) -> Unit)? =
-        tutor?.takeIf { it.canAsk }?.let { buddy ->
-            { onSpread ->
-                offerId = buddy.suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }?.id
-                offerAsked = true
-                ask(onSpread)
-            }
-        }
+    val beside = tutor?.canAsk == true && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     // Escape leaves as back does, so leaving with an unsent answer asks first.
@@ -421,31 +400,10 @@ fun LessonPlayer(
         explainRow.requestFocus()
     }
     val askButton: @Composable () -> Unit = {
-        val spread = spreadShows()
-        if (state != null && screen != null) {
-            tutor
-                ?.takeUnless { screen.step?.isUnsupported == true }
-                ?.askButton
-                ?.invoke(
-                    remember(state, screen) { state.tutorContext(screen) },
-                    asking && (spread || !askedOnSpread),
-                    tutor.suggestions.firstOrNull { it.id == offerId }?.let { TutorOffer(it, offerAsked) },
-                    nudged,
-                    {
-                        offerId = null
-                        offerAsked = false
-                    },
-                ) { open ->
-                    if (open) {
-                        if (nudged) {
-                            offerId = SIMPLER_SUGGESTION
-                            offerAsked = false
-                        }
-                        ask(spread)
-                    } else {
-                        asking = false
-                    }
-                }
+        if (context != null && tutor != null && !(beside && spreadShows())) {
+            TutorAskButton(context.scope, tutor.identity, nudged = nudge != null) {
+                ask(nudge?.let { TutorOffer(it) })
+            }
         }
     }
 
@@ -468,12 +426,30 @@ fun LessonPlayer(
     }
 
     // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
-    val turnShows = screen?.step?.let { it.drawsTurn || (help != null && it.teachesInText) } != false
+    val turnShows = screen?.step?.let { it.drawsTurn || beside } != false
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
         spreads = state?.run !is LessonRun.Refused && turnShows,
         hasPassage = screen?.step?.hasPassage == true,
     ) {
+        val docked = beside && spreadShows()
+        val help: (@Composable () -> Unit)? =
+            if (docked && context != null) {
+                {
+                    key(context.scope.thread) {
+                        val asksSimpler = shownStep.content is StepContent.Explanation && !language.languages.isLanguageLesson
+                        val suggestions = tutor.suggestions.filterNot { asksSimpler && it == simpler }
+                        tutor.conversation(context, suggestions, pending, { pending = null }, null)
+                    }
+                }
+            } else {
+                null
+            }
+        if (docked && asking) {
+            SideEffect { asking = false }
+        } else if (asking && context != null && tutor != null) {
+            tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
+        }
         TaskScaffold(
             onClose = exits::close,
             modifier =
@@ -581,12 +557,12 @@ fun LessonPlayer(
                     PageLoading()
                 } else {
                     if (screen.showProgress) Segments(screen.segments, state)
-                    val spread = spreadShows()
                     // The player's number keys pick a screen's options (`handleKey`), so its options show their keys.
                     CompositionLocalProvider(
                         LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
-                        LocalAskSimpler provides askSimpler?.let { asks -> AskSimpler(tutor.identity.look) { asks(spread) } },
+                        LocalAskSimpler provides
+                            simpler?.takeIf { tutor.canAsk }?.let { AskSimpler(tutor.identity.look) { ask(TutorOffer(it, asked = true)) } },
                         LocalOptionKeys provides true,
                     ) {
                         Content(
@@ -756,7 +732,7 @@ private fun Content(
     buddy: LearnerSummaryBuddy?,
     freeLessons: FreeLessons?,
     offer: (@Composable () -> Unit)?,
-    help: (@Composable (simplerOnScreen: Boolean) -> Unit)?,
+    help: (@Composable () -> Unit)?,
     touches: IntState,
     canvasWork: SaveableStateHolder,
     boardMisses: MutableState<(@Composable () -> Unit)?>,
@@ -809,6 +785,21 @@ private fun Content(
             PrefetchPictures(state)
 
             val layoutDirection = LocalLayoutDirection.current
+            val paging =
+                Modifier.pointerInput(screen.canGoBack, screen.canGoForward) {
+                    var travelled = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { travelled = 0f },
+                        onHorizontalDrag = { _, amount -> travelled += amount },
+                        onDragEnd = {
+                            val forward = if (layoutDirection == LayoutDirection.Rtl) travelled > 0 else travelled < 0
+                            if (abs(travelled) > SWIPE_DISTANCE * density) {
+                                if (forward && screen.canGoForward) viewModel.dispatch(LessonAction.Continue)
+                                if (!forward && screen.canGoBack) viewModel.dispatch(LessonAction.GoBack)
+                            }
+                        },
+                    )
+                }
             // A knowledge lesson's reading sits on paper; the message for a screen the app can't show isn't reading.
             val onPaper = !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported
 
@@ -822,25 +813,13 @@ private fun Content(
                         .fillMaxSize()
                         .then(if (onPaper) Modifier.dottedPaper() else Modifier)
                         .onPageSpan { span = it }
-                        .pointerInput(screen.canGoBack, screen.canGoForward) {
-                            var travelled = 0f
-                            detectHorizontalDragGestures(
-                                onDragStart = { travelled = 0f },
-                                onHorizontalDrag = { _, amount -> travelled += amount },
-                                onDragEnd = {
-                                    val forward = if (layoutDirection == LayoutDirection.Rtl) travelled > 0 else travelled < 0
-                                    if (abs(travelled) > SWIPE_DISTANCE * density) {
-                                        if (forward && screen.canGoForward) viewModel.dispatch(LessonAction.Continue)
-                                        if (!forward && screen.canGoBack) viewModel.dispatch(LessonAction.GoBack)
-                                    }
-                                },
-                            )
-                        },
+                        .then(if (help == null) paging else Modifier),
                 ) {
                     val fold = spreadFold(maxWidth, span)
                     // The turn's page is the whole column without a fold, so the work in it keeps when the book opens or closes.
-                    val part = if (fold == null) StepPart.Whole else StepPart.Turn
-                    val turnPageScroll = if (fold == null) scroll else turnScroll
+                    val reading = fold != null && help != null
+                    val part = if (fold == null || reading) StepPart.Whole else StepPart.Turn
+                    val turnPageScroll = if (fold == null || reading) scroll else turnScroll
                     // What reveals itself on the turn's page (a card's why) leaves no sliver of the question at its top, as main's.
                     val revealPage = remember(turnPageScroll) { RevealPage(turnPageScroll) }
                     AnswerAboveBar(
@@ -852,12 +831,22 @@ private fun Content(
 
                     StepColumn(
                         Modifier
-                            .fillMaxSize()
-                            .then(if (fold == null) Modifier else Modifier.padding(start = fold.end).semantics { isTraversalGroup = true })
+                            .then(
+                                when {
+                                    fold == null -> Modifier.fillMaxSize()
+                                    reading -> Modifier.width(fold.start).fillMaxHeight().semantics { isTraversalGroup = true }
+                                    else -> Modifier.fillMaxSize().padding(start = fold.end).semantics { isTraversalGroup = true }
+                                },
+                            ).then(if (help != null) paging else Modifier)
                             .revealPage(revealPage)
                             .verticalScroll(turnPageScroll)
                             .padding(vertical = STEP_PADDING),
-                        align = if (fold == null) Alignment.CenterHorizontally else Alignment.Start,
+                        align =
+                            when {
+                                fold == null -> Alignment.CenterHorizontally
+                                reading -> Alignment.End
+                                else -> Alignment.Start
+                            },
                     ) {
                         Notice(state, screen, viewModel, part)
                         CompositionLocalProvider(
@@ -867,18 +856,16 @@ private fun Content(
                             work.Page(turn = true) { StepView(step, state, screen, actions, navigator, language, part) }
                         }
                         HeardWords(state, step)
-                        // Beside a teaching screen's text, the buddy's help stays in view, so it never also pops up after a pause;
-                        // a knowledge lesson's explanations have "I didn't get this" instead.
-                        if (help != null && fold != null && step.teachesInText) {
-                            help(step.content is StepContent.Explanation && !language.languages.isLanguageLesson)
-                        } else if (offer != null && screen.quickCheck == null && language.languages.isLanguageLesson) {
+                        if (!reading && offer != null && screen.quickCheck == null && language.languages.isLanguageLesson) {
                             StrugglePause(step, state.position, touches) { offer() }
                         }
-                        if (fold == null) recap()
+                        if (part.showsScreen) recap()
                         Spacer(Modifier.height(with(LocalDensity.current) { revealPage.extraRoom.toDp() }))
                     }
 
-                    if (fold != null) {
+                    if (fold != null && help != null) {
+                        Box(Modifier.fillMaxSize().padding(start = fold.end).semantics { isTraversalGroup = true }) { help() }
+                    } else if (fold != null) {
                         StepColumn(
                             Modifier
                                 .width(fold.start)

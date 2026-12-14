@@ -47,6 +47,7 @@ import com.zoonk.android.feature.practice.RunQuestion
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
 import com.zoonk.android.feature.practice.checked
+import com.zoonk.android.feature.practice.ideasHelp
 import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
@@ -204,6 +205,7 @@ internal fun PracticeRun(
     val note = checked?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
 
     RunFrame(
+        help = ideasHelp(run, question?.drill, app, navigator),
         title = stringResource(R.string.mistakes_practice_title),
         question = question,
         hasPassage = run.stage != DrillStage.Ideas && question?.hasPassage == true,
@@ -251,7 +253,6 @@ internal fun PracticeRun(
                         ),
                     question = it,
                     controls = viewModel,
-                    app = app,
                     words = state.read.words,
                     navigator = navigator,
                     part = part,

@@ -173,7 +173,7 @@ struct QuestionTitle: View {
   var body: some View {
     LessonTextBlocks(text, wordTraits: isHeading ? .isHeader : [])
       .typeStyle(passageBeside ? .reading.weight(.semibold) : .section)
-      .foregroundStyle(isMuted ? .mutedForeground : .primary)
+      .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
   }
 }
 

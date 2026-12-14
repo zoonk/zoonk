@@ -20,7 +20,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -166,7 +168,7 @@ internal fun TestOutNothingToSkip(onClose: () -> Unit) {
             icon = R.drawable.ic_check_circle,
             title = stringResource(R.string.testout_nothing_to_skip),
             description = stringResource(R.string.testout_already_skipped),
-            modifier = Modifier.padding(padding),
+            modifier = Modifier.padding(padding).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         ) {}
     }
 }

@@ -387,6 +387,7 @@
     "./library/curriculum/notice-graph-sections": "./src/library/curriculum/notice-graph-sections.ts",
     "./library/curriculum/opening-graph": "./src/library/curriculum/opening-graph.ts",
     "./library/curriculum/place-chapters-after": "./src/library/curriculum/place-chapters-after.ts",
+    "./library/curriculum/plan-courses": "./src/library/curriculum/plan-courses.ts",
     "./library/curriculum/plan-lesson": "./src/library/curriculum/plan-lesson.ts",
     "./library/curriculum/plan-skill-graph": "./src/library/curriculum/plan-skill-graph.ts",
     "./library/curriculum/prune-goal-notice-graph": "./src/library/curriculum/prune-goal-notice-graph.ts",
