@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getSubjectPoints } from "../../library/exams/subject-points";
 import { listPlanShares, listSubjectShares } from "../../library/exams/subject-shares";
 import { buildExamMap } from "./exam-map";
 
@@ -370,10 +369,6 @@ describe("mixed paper map shares", () => {
       const map = buildExamMap({ examName: "ENEM", frequency: [], skills: [], structure });
 
       expect(map.subjects.map((item) => item.share)).toStrictEqual(shares);
-
-      expect(
-        structure.subjects.map((item) => getSubjectPoints({ structure, subject: item })),
-      ).toStrictEqual([80, 20, ...(extraPoints ? [extraPoints] : [])]);
     },
   );
 

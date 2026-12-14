@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
+import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
@@ -313,7 +314,7 @@ internal fun Runner(
     RunFrame(
         help = ideasHelp(run, question?.drill, app, navigator),
         title = blockTitle(detail.block),
-        question = question,
+        question = question.takeUnless { run.stage == DrillStage.Ideas },
         place = run.index,
         app = app,
         onClose = onClose,
@@ -372,7 +373,17 @@ private fun BlockActions(
 
         else -> {
             question?.let {
-                AnswerActions(read.questions, it, run, draft, viewModel, ask, openLesson, onReportSaveFailure)
+                AnswerActions(
+                    read.questions,
+                    it,
+                    run,
+                    draft,
+                    viewModel,
+                    ask,
+                    openLesson,
+                    onReportSaveFailure,
+                    netScored = isNetScored(it, read.detail),
+                )
             }
         }
     }

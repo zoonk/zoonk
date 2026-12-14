@@ -2,12 +2,15 @@ import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
 import {
   type MistakePracticeSummary,
-  type PracticeEntry,
+  type PracticeBatch,
   canPracticeAgain,
   createPracticeState,
   getPracticeScore,
+  getPracticeSegments,
   practiceReducer,
 } from "./mistake-practice-state";
+
+type PracticeEntry = PracticeBatch["practice"][number];
 
 function entry(
   mistakeId: string,
@@ -17,6 +20,7 @@ function entry(
   return {
     cause: null,
     drill: { kind: "retry", lesson: null, ...drill },
+    ideasFirst: Boolean(drill.lesson),
     lesson: null,
     mistakeId,
     questions: Array.from({ length: questions }, (_, index) => ({
@@ -40,6 +44,10 @@ function entry(
     snapshot: { answer: "Wrong", question: "Question 0?" },
     tutorAvailable: true,
   };
+}
+
+function batch(practice: PracticeEntry[]) {
+  return { practice, progress: [], roundId: "first-round" };
 }
 
 const LESSON = { id: "lesson", ideas: ["An idea."], title: "Lesson" };
@@ -80,20 +88,20 @@ describe(createPracticeState, () => {
   it("opens a content gap on its idea, before its first question", () => {
     const practice = [entry("gap", { kind: "reteach", lesson: LESSON })];
 
-    expect(createPracticeState(practice).phase).toStrictEqual({ kind: "idea" });
+    expect(createPracticeState(batch(practice)).phase).toStrictEqual({ kind: "idea" });
   });
 
   it("asks straight away when a gap's lesson is gone", () => {
     const practice = [entry("gap", { kind: "reteach", lesson: null })];
 
-    expect(createPracticeState(practice).phase).toStrictEqual({
+    expect(createPracticeState(batch(practice)).phase).toStrictEqual({
       kind: "answering",
       selected: null,
     });
   });
 
   it("ends at once through its finish without mistakes, so a day's empty block completes", () => {
-    expect(createPracticeState([]).phase).toStrictEqual({ kind: "ending" });
+    expect(createPracticeState(batch([])).phase).toStrictEqual({ kind: "ending" });
   });
 });
 
@@ -119,7 +127,7 @@ describe(practiceReducer, () => {
 
     const state = played.reduce(
       (current, action) => reduce(current, action),
-      createPracticeState(practice),
+      createPracticeState(batch(practice)),
     );
 
     expect(state).toMatchObject({
@@ -139,7 +147,7 @@ describe(practiceReducer, () => {
 
     const state = failed.reduce(
       (current, action) => practiceReducer(current, action),
-      createPracticeState([entry("retry")]),
+      createPracticeState(batch([entry("retry")])),
     );
 
     expect(practiceReducer(state, { answer: { isTrue: true }, type: "select" })).toBe(state);
@@ -150,7 +158,7 @@ describe(practiceReducer, () => {
   });
 
   it("keeps the answer ids when a later answer reopens a mistake", () => {
-    const initial = createPracticeState([entry("trap")]);
+    const initial = createPracticeState(batch([entry("trap")]));
 
     const checked = practiceReducer(initial, {
       answer: { selectedIndex: 0 },
@@ -182,7 +190,7 @@ describe(practiceReducer, () => {
       const practice = [entry("retry")];
       const reduce = practiceReducer;
 
-      const checking = reduce(createPracticeState(practice), {
+      const checking = reduce(createPracticeState(batch(practice)), {
         answer: { dontKnow: true },
         durationMs: 45_000,
         sender,
@@ -224,7 +232,7 @@ describe(canPracticeAgain, () => {
     practiceReducer(
       actions.reduce(
         (current, action) => practiceReducer(current, action),
-        createPracticeState(practice),
+        createPracticeState(batch(practice)),
       ),
       { summary: { ...SUMMARY, hasMorePractice }, type: "ended" },
     );
@@ -242,21 +250,42 @@ describe(canPracticeAgain, () => {
     expect(getPracticeScore(ended)).toStrictEqual({ answered: 2, correct: 2, fixed: 1 });
   });
 
+  it("restores a round started elsewhere without replaying its lesson or counting disputed answers", () => {
+    const next = { ...entry("gap", { kind: "reteach", lesson: LESSON }, 1), ideasFirst: false };
+
+    const state = practiceReducer(end(true, ...answered("first", true)), {
+      practice: [next],
+      progress: [
+        { answerId: "first", disputed: false, fixed: 1, verdict: "right" },
+        { answerId: "take", disputed: true, fixed: 0, verdict: "read" },
+        { answerId: null, disputed: false, fixed: 0, verdict: "read" },
+      ],
+      roundId: "another",
+      type: "loaded",
+    });
+
+    expect(state.phase.kind).toBe("answering");
+    expect(state.index).toBe(3);
+    expect(state.answerIds).toStrictEqual(["first", "take"]);
+    expect(getPracticeSegments(state)).toStrictEqual(["right", "read", "read", "current"]);
+    expect(getPracticeScore(state)).toStrictEqual({ answered: 1, correct: 1, fixed: 1 });
+  });
+
   it("starts the fresh batch it's given", () => {
     const fresh = [entry("third", {}, 1)];
 
     const again = practiceReducer(end(true, ...answered("first", true)), {
-      practice: fresh,
-      type: "again",
+      ...batch(fresh),
+      type: "loaded",
     });
 
-    expect(again).toStrictEqual(createPracticeState(fresh));
+    expect(again).toStrictEqual(createPracticeState(batch(fresh)));
   });
 });
 
 describe("a finish that didn't go through", () => {
   it("holds the run until a retry's finish ends it", () => {
-    const ending = createPracticeState([]);
+    const ending = createPracticeState(batch([]));
     const failed = practiceReducer(ending, { type: "finishFailed" });
 
     expect(failed.phase).toStrictEqual({ kind: "finishFailed" });

@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 /** What every Android module shares: SDKs, Kotlin, Compose, lint and the JVM unit tests. */
 internal fun Project.configureAndroid(android: CommonExtension) {
     pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
-    val runsTests = runsTestsInShard()
     // Each module's tests boot Robolectric in a JVM of their own, and one per core starves the machine.
     val testJvms =
         gradle.sharedServices.registerIfAbsent("unitTestJvms", TestJvms::class.java) {
@@ -69,7 +68,6 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 // C2 compilation costs more than it saves there, and C1 alone would shrink the code cache to 48 MB.
                 test.jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=240m")
                 test.maxHeapSize = "2g"
-                test.enabled = runsTests
                 val shots = providers.gradleProperty("zoonk.shots").getOrElse("")
                 val drawOnly = providers.gradleProperty("zoonk.drawOnly").getOrElse("false")
                 // Name review render classes *Screenshots or *Shots and run them with -Pzoonk.shots=<folder>.
@@ -96,27 +94,6 @@ internal fun Project.configureAndroid(android: CommonExtension) {
     }
 
     dependencies { "lintChecks"(project(":lint-checks")) }
-}
-
-/** CI spreads the modules' tests over several machines: `-Pzoonk.testShard=<n>/<count>` runs every count-th module's. */
-private fun Project.runsTestsInShard(): Boolean {
-    val shard = providers.gradleProperty("zoonk.testShard").orNull ?: return true
-    val (index, count) = shard.split("/").map(String::toInt)
-    val settingsText =
-        providers
-            .fileContents(isolated.rootProject.projectDirectory.file("settings.gradle.kts"))
-            .asText
-            .get()
-    val modules =
-        Regex("\"(:[^\"]+)\"")
-            .findAll(settingsText)
-            .map { it.groupValues[1] }
-            .distinct()
-            .sorted()
-            .toList()
-    val position = modules.indexOf(path)
-    check(position >= 0) { "Module $path was not found in settings.gradle.kts" }
-    return position % count == index - 1
 }
 
 private const val COMPILE_SDK = 37

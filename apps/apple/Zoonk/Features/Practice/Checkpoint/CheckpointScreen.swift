@@ -57,7 +57,7 @@ struct CheckpointScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let loaded):
@@ -613,7 +613,9 @@ private struct CheckpointReviewRow: View {
 
   var body: some View {
     let verdict = PracticeVerdict(isCorrect: answer.isCorrect)
-    let correct: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
+    let correct: PracticeAnswer? =
+      answer.formattedAnswer.map(PracticeAnswer.text)
+      ?? (try? PracticeJSON.recode(answer.correctAnswer))
 
     RowLayout(alignment: .top) {
       RowSymbol(verdict.tone.symbol)

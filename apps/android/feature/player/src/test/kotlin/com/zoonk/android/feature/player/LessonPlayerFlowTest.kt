@@ -316,6 +316,23 @@ class LessonPlayerFlowTest {
     }
 
     @Test
+    fun aChangedSortingActivityExplainsWhyTheAnswerWasNotChecked() {
+        play(listOf(ActivityFixtures.step("categorize", id = "sort"), summaryStep("end"))) {
+            grade = { _, _ -> checkResult(isCorrect = false, checked = false) }
+        }
+
+        rule.onRoot().performKeyInput {
+            pressKey(Key.Tab)
+            repeat(3) { pressKey(Key.Two) }
+        }
+        tap(appString(R.string.player_action_check))
+        rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
+
+        rule.onNodeWithText(appString(R.string.player_verdict_unchecked)).assertExists()
+        rule.onNodeWithText(appString(R.string.player_unchecked_updated)).assertExists()
+    }
+
+    @Test
     fun aGradedSpokenTakeMarksTheLessonStarted() {
         play(listOf(spokenStep("say"), summaryStep("end"))) {
             spokenGrade = {

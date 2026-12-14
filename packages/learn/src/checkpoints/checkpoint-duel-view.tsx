@@ -6,13 +6,12 @@ import { useExtracted } from "next-intl";
 import { useEffect, useMemo } from "react";
 import { type AnswerFeel, AnswerFeelContext, useCheckSound } from "../_components/answer-feel";
 import { QuestionActions, QuestionMainAction } from "../_components/question-actions";
-import { QuestionTitle } from "../_components/question-title";
+import { QuestionLead } from "../_components/question-title";
 import { TaskHeaderSegments, TaskHeaderTitle } from "../_components/task-header";
 import { TaskActionBar } from "../_components/task-layout";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { focusQuestion } from "../questions/focus-question";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
-import { ItemSupport } from "../questions/item-text";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { TypedAnswerField } from "../questions/typed-answer-field";
 import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
@@ -91,8 +90,7 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
 
   return (
     <div className="flex flex-col gap-4" data-slot="checkpoint-question" ref={focusQuestion}>
-      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-      <QuestionTitle text={question.question} />
+      <QuestionLead question={question} />
 
       <DuelAnswer question={question} verdict={verdict} />
     </div>

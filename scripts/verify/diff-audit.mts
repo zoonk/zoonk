@@ -117,7 +117,7 @@ export function auditTestWeight(files: ChangedFile[]): Flag[] {
       path: largest.path,
       rule: {
         name: "Tests for more than half the change",
-        question: `${testLines} new test lines for ${sourceLines} of source. Ask each new test the keep bar's question (\`.agents/skills/zoonk-testing/SKILL.md\`): when it fails, what goes wrong for a learner, and does no other test already fail for it? Fold the rest into the test that covers the behavior, or prove the fix with \`pnpm pr:prove\` and leave them out.`,
+        question: `${testLines} new test lines for ${sourceLines} of source. Ask each new test the keep bar's question (\`.agents/skills/zoonk-testing/SKILL.md\`): when it fails, what goes wrong for a learner, and does no other test already fail for it? Fold the rest into the test that covers the behavior, or run them once and leave them out.`,
         role: "engineering",
       },
       sample: "",

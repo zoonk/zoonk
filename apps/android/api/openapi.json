@@ -20268,7 +20268,7 @@
     },
     "/me/mistake-practice": {
       "get": {
-        "description": "Open, replayable mistakes, with misses from earlier learner-local days before today's. A notebook run has up to 50 original questions. A block scope keeps the remaining entries from that block's frozen list in order. A mock scope includes only a finished mock's mistakes.",
+        "description": "The round's recorded progress in answer order and its remaining original questions. A new notebook round starts with earlier learner-local days before today's misses. A block scope keeps the remaining entries from that block's frozen list in order. A mock scope includes only a finished mock's mistakes.",
         "operationId": "getCurrentUserMistakePractice",
         "security": [
           {
@@ -20493,6 +20493,78 @@
         }
       }
     },
+    "/me/mistake-practice/ideas": {
+      "post": {
+        "operationId": "acknowledgeMistakeIdeas",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Record a lesson recap during mistake practice",
+        "tags": [
+          "Mistakes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MistakeIdeasInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The lesson recap was seen"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/mistakes": {
       "get": {
         "description": "The mistakes notebook, newest first, filterable by goal, skill, cause and status, with counts for the filters and shared practice availability. Each entry preserves the original question, answers, context, picture, visual and shared passage or recording. Open mistakes with usable practice material are available as soon as they are saved.",
@@ -20562,7 +20634,8 @@
               "type": "string",
               "enum": [
                 "open",
-                "fixed"
+                "fixed",
+                "unavailable"
               ],
               "x-zoonk-closed-enum": true
             }
@@ -25838,6 +25911,16 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "studySessionId": {
             "description": "Today's study session, if any",
             "type": "string",
@@ -28126,6 +28209,11 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "skillId": {
             "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
             "type": "string",
@@ -28149,6 +28237,54 @@
         },
         "required": [
           "answerIds"
+        ],
+        "additionalProperties": false
+      },
+      "MistakeIdeasInput": {
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "description": "The day block with frozen mistake IDs",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "goalId": {
+            "description": "Only mistakes on this goal's skills",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "mockId": {
+            "description": "An owned finished mock. Its saved goal scopes the run.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillId": {
+            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "timeZone": {
+            "description": "The device's IANA time zone, used to determine the local study day",
+            "type": "string"
+          },
+          "mistakeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "mistakeId",
+          "roundId"
         ],
         "additionalProperties": false
       },
@@ -32959,6 +33095,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 4
+          },
+          "locale": {
+            "description": "The number format locale of this question.",
+            "type": "string"
           }
         },
         "required": [
@@ -34746,6 +34886,12 @@
                 "minimum": 0,
                 "maximum": 9007199254740991,
                 "description": "Lessons studied or already known"
+              },
+              "lessonsKnown": {
+                "description": "Of the lessons done, those the learner tested out of",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "lessonsTotal": {
                 "type": "integer",
@@ -37401,6 +37547,10 @@
             },
             "description": "Every notebook entry fixed by this answer; deduplicate these for the run correction count"
           },
+          "formattedAnswer": {
+            "description": "The correct numeric answer with its unit, in the notation of the question.",
+            "type": "string"
+          },
           "isCorrect": {
             "type": "boolean"
           },
@@ -37514,7 +37664,7 @@
         "properties": {
           "checked": {
             "type": "boolean",
-            "description": "False when the answer wasn't checked: it was neither right nor wrong. It isn't recorded and saves no mistake. Two cases: a typed answer past a few graded answers to the same screen a day (code still recognizes an accepted answer, and anything else comes with the sample answer in `correctAnswer`), and an answer that isn't right to a screen of any kind whose content, version, word or sentence a staff fix changed after the run started, since the learner may still be looking at the old screen (`correctAnswer` is null). True otherwise."
+            "description": "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded."
           },
           "correctAnswer": {
             "nullable": true,
@@ -43092,7 +43242,7 @@
         "properties": {
           "checked": {
             "type": "boolean",
-            "description": "False when the answer wasn't checked: it was neither right nor wrong. It isn't recorded and saves no mistake. Two cases: a typed answer past a few graded answers to the same screen a day (code still recognizes an accepted answer, and anything else comes with the sample answer in `correctAnswer`), and an answer that isn't right to a screen of any kind whose content, version, word or sentence a staff fix changed after the run started, since the learner may still be looking at the old screen (`correctAnswer` is null). True otherwise."
+            "description": "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded."
           },
           "correctAnswer": {
             "nullable": true,
@@ -43794,6 +43944,10 @@
                     },
                     "explanation": {
                       "nullable": true,
+                      "type": "string"
+                    },
+                    "formattedAnswer": {
+                      "description": "The correct numeric answer with its unit, in the notation of the question.",
                       "type": "string"
                     },
                     "isCorrect": {
@@ -50050,7 +50204,7 @@
               "total"
             ],
             "additionalProperties": false,
-            "description": "The lessons of the subjects in the plan (`notPlannedReason` null), added up: a goal that isn't an exam reads its progress as `done` of `total`, the same as its subjects' bars, so it reads 100% once every lesson of the plan is studied or known (with its phases' challenges won, the plan's status is then `finished`)"
+            "description": "Every lesson on the path once, including finished work retained after a change of subjects. Lesson progress is `done` of `total`. Finishing the plan also requires its mandatory challenges"
           },
           "noticeUrl": {
             "nullable": true,
@@ -50440,6 +50594,13 @@
             "description": "Done only because the learner showed they know it: every lesson tested out, none studied, so it was skipped, not studied"
           },
           "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Studied or known"
+          },
+          "lessonsKnown": {
+            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -51944,6 +52105,12 @@
           "over": {
             "type": "boolean",
             "description": "The learner's local date is past the confirmed exam date"
+          },
+          "overAt": {
+            "description": "Start of the learner's local day after the last confirmed exam day. Absent without a confirmed sitting or once it is over",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
         "required": [
@@ -52194,6 +52361,12 @@
             "maximum": 9007199254740991,
             "description": "Studied or known"
           },
+          "lessonsKnown": {
+            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "lessonsTotal": {
             "type": "integer",
             "minimum": 0,
@@ -52374,7 +52547,7 @@
               "questions"
             ],
             "additionalProperties": false,
-            "description": "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have, the subjects only those options sit included; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say"
+            "description": "Kept for installed clients. Only the name of the test or choice is populated. The counts are always null."
           },
           "options": {
             "type": "array",
@@ -52409,6 +52582,10 @@
             "type": "boolean",
             "description": "True when the options make up the whole exam (each a whole version candidates sit one of), so the plan has nothing to study until one is picked; false when the rest of the exam can be studied while it waits"
           },
+          "section": {
+            "description": "The exam heading shared by all the options, when there is one.",
+            "type": "string"
+          },
           "subjects": {
             "type": "array",
             "items": {
@@ -52421,6 +52598,13 @@
             "minimum": 1,
             "maximum": 9007199254740991,
             "description": "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`"
+          },
+          "unavailable": {
+            "description": "Previously selected options or a stated subject that could not be matched to the current exam. A subject replacement uses the original subject as the group.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -55095,6 +55279,10 @@
                 "drill": {
                   "$ref": "#/components/schemas/MistakeDrill"
                 },
+                "ideasFirst": {
+                  "type": "boolean",
+                  "description": "The first recap of this lesson in this round"
+                },
                 "lesson": {
                   "nullable": true,
                   "type": "object",
@@ -55308,6 +55496,7 @@
               "required": [
                 "cause",
                 "drill",
+                "ideasFirst",
                 "lesson",
                 "mistakeId",
                 "questions",
@@ -55317,6 +55506,17 @@
               ],
               "additionalProperties": false
             }
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MistakePracticeProgress"
+            }
+          },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "trueFalseLabels": {
             "description": "How true-or-false statements are answered: the goal's exam's with `goalId`, `trueFalse` without one",
@@ -55329,6 +55529,8 @@
         },
         "required": [
           "practice",
+          "progress",
+          "roundId",
           "trueFalseLabels"
         ],
         "additionalProperties": false
@@ -55417,6 +55619,40 @@
         "required": [
           "answer",
           "question"
+        ],
+        "additionalProperties": false
+      },
+      "MistakePracticeProgress": {
+        "type": "object",
+        "properties": {
+          "answerId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "disputed": {
+            "type": "boolean"
+          },
+          "fixed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "read",
+              "right",
+              "wrong"
+            ]
+          }
+        },
+        "required": [
+          "answerId",
+          "disputed",
+          "fixed",
+          "verdict"
         ],
         "additionalProperties": false
       },
@@ -55567,10 +55803,15 @@
                 "minimum": 0,
                 "maximum": 9007199254740991,
                 "description": "Open mistakes with practice material"
+              },
+              "resume": {
+                "type": "boolean",
+                "description": "An unfinished practice round exists in this scope"
               }
             },
             "required": [
-              "ready"
+              "ready",
+              "resume"
             ],
             "additionalProperties": false
           },
@@ -55630,12 +55871,18 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "unavailable": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [
               "byCause",
               "fixed",
-              "open"
+              "open",
+              "unavailable"
             ],
             "additionalProperties": false
           },
@@ -57266,6 +57513,10 @@
               }
             ]
           },
+          "grading": {
+            "description": "True while automatic grading of a submitted answer is pending or running",
+            "type": "boolean"
+          },
           "itemId": {
             "type": "string",
             "format": "uuid",
@@ -57281,7 +57532,7 @@
               "graded",
               "pending"
             ],
-            "description": "`pending`: written and not graded yet: POST /v1/mocks/{blockId}/essay-grades right after hand-in, while the objective result already shows. `blank`: left blank"
+            "description": "`pending`: submitted without a grade yet. Hand-in starts grading automatically. When grading stops without a grade, POST /v1/mocks/{blockId}/essay-grades retries the missing answers. `blank`: left blank"
           },
           "text": {
             "nullable": true,
@@ -60210,6 +60461,10 @@
           },
           "explanation": {
             "nullable": true,
+            "type": "string"
+          },
+          "formattedAnswer": {
+            "description": "The correct numeric answer with its unit, in the notation of the question.",
             "type": "string"
           },
           "hyperdrive": {
@@ -63673,6 +63928,17 @@
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "roundId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "skillId": {
+                "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               }
             },
             "required": [
@@ -63737,6 +64003,17 @@
               },
               "mockId": {
                 "description": "An owned finished mock. Its saved goal scopes the run.",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "roundId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "skillId": {
+                "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -87736,7 +88013,8 @@
               "enum": [
                 "right",
                 "wrong",
-                "partial"
+                "partial",
+                "skipped"
               ]
             }
           },

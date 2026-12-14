@@ -20,12 +20,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { type PlanGraph } from "../../plans/path/plan-state";
+import { saveGoalSkills } from "./_test-utils/save-goal-skills";
 import { findExamLibrary } from "./exam-library-skills";
-import {
-  type GoalSkillGraph,
-  linkGoalSkillPrerequisites,
-  saveGoalSkills,
-} from "./save-goal-skills";
+import { type GoalSkillGraph, linkGoalSkillPrerequisites } from "./save-goal-skills";
 
 const scope = { generalGoal: "Concurso", language: "pt", ownerId: null, targetLanguage: null };
 

@@ -63,9 +63,7 @@ struct TodayScreen: View {
           .lonePage()
         }
       } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .lonePage()
+        PageLoading()
       }
     case .failed(let error) where error != .unauthorized:
       PageLoadFailure {
@@ -82,9 +80,7 @@ struct TodayScreen: View {
         await store.today.refresh()
       }
     default:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .lonePage()
+      PageLoading()
     }
   }
 }

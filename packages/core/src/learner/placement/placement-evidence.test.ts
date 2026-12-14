@@ -1,7 +1,8 @@
 import { prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { changeGoalPath } from "../../plans/change-goal-plan";
 import { PLAN_SHOWN, examTestGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
@@ -90,6 +91,51 @@ describe("diagnostic progress outside the recent model evidence window", () => {
 });
 
 describe("a finished Focus test after later study", () => {
+  it("offers the missing proof after a slip only on a later study day", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date("2026-12-11T02:59:00Z"));
+
+    const { goal, items, skills, user } = await examTestGoalFixture({
+      goal: { timezone: "America/Sao_Paulo" },
+      subjects: [{ items: 8, name: "Law", questions: 10 }],
+    });
+
+    const skillId = skills[0]!.id;
+    const taps = await lowGuessTapItems(skillId);
+
+    await Promise.all(
+      [items[0]!, items[1]!, ...taps.map(({ item }) => item)].map((item, index) =>
+        attemptFixture({
+          answeredAt: new Date(Date.now() - 10_000 + index),
+          isCorrect: index !== 1,
+          isPlacement: true,
+          itemId: item.id,
+          localDate: new Date("2026-12-10"),
+          skillId,
+          userId: user.id,
+        }),
+      ),
+    );
+
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: { complete: true, focusTest: { offer: null }, knownSkillIds: [] },
+    });
+
+    vi.setSystemTime(new Date("2026-12-11T03:00:00Z"));
+    const started = await startSitting(goal.id);
+
+    expect(started.next?.format).toBe("multipleChoice");
+
+    const itemId = started.next!.itemId;
+    const answer = await pickInPlacement({ itemId });
+
+    await expect(
+      answerPlacementQuestion({ goalId: goal.id, input: { answer, durationMs: 10_000, itemId } }),
+    ).resolves.toMatchObject({
+      placement: { complete: true, knownSkillIds: [skillId], next: null },
+    });
+  });
+
   it("keeps its own evidence when a subject is skipped and restored after 1,000 later answers", async () => {
     const { goal, skills, user } = await examTestGoalFixture({
       goal: { ...PLAN_SHOWN, timezone: "UTC" },

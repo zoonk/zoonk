@@ -368,6 +368,7 @@ struct MockEssay: Hashable, Decodable, Sendable, Identifiable {
 
   var area: String?
   var grade: WritingResult?
+  var grading: Bool?
   var itemId: String
   var question: String
   var status: Status
@@ -655,8 +656,8 @@ struct MockView: Hashable, Decodable, Sendable {
     sections.last?.status == .current
   }
 
-  var hasPendingEssays: Bool {
-    essays.contains { $0.status == .pending }
+  var gradingEssays: Bool {
+    essays.contains { $0.grading == true }
   }
 }
 

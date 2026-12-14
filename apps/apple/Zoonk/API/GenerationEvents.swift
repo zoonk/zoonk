@@ -80,8 +80,8 @@ extension APIClientFactory {
   /// naming the run already doing the same work.
   private static let readySteps: Set<String> = [
     "callReady", "challengeQuestionsReady", "explanationReady", "goalReady", "lessonReady",
-    "levelTestBankReady", "mockPaperReady", "setupLessonsReady", "testOutQuestionsReady",
-    "understandingReady",
+    "levelTestBankReady", "mockPaperReady", "ready", "setupLessonsReady", "signUpRequired",
+    "testOutQuestionsReady", "understandingReady", "writeWritingPrompt",
   ]
 
   private static let joinSteps: Set<String> = [
@@ -143,14 +143,11 @@ extension APIClientFactory {
     }
   }
 
-  /// Returns once the run wrote what it was for: at its ready step, at one of `doneSteps`, or when
-  /// its stream ends on a run whose status says completed, as it does once its events expire days
-  /// after it ended. Throws when the run failed.
-  func waitUntilWritten(id: String, token: String?, doneSteps: Set<String> = []) async throws {
-    for try await event in generationEvents(id: id, token: token)
-    where event.status == "completed" && doneSteps.contains(event.step) {
-      return
-    }
+  /// Returns once the run wrote what it was for: at its ready step, or when its stream ends on a run
+  /// whose status says completed, as it does once its events expire days after it ended. Throws
+  /// when the run failed.
+  func waitUntilWritten(id: String, token: String?) async throws {
+    for try await _ in generationEvents(id: id, token: token) {}
   }
 
   /// Sends the request again once the run writing what it needs ends. A run that fails, or a

@@ -877,7 +877,7 @@ class LessonPlayerViewModel(
                         usedHelp = step.id in state.helped,
                     )
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
-                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText)
+                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText.orEmpty())
             }
     }
 
@@ -1131,7 +1131,7 @@ class LessonPlayerViewModel(
     private fun gradeOnServer(
         step: LessonStep,
         pending: PendingCheck,
-        answerText: String?,
+        answerText: String,
     ) {
         dispatch(LessonAction.CheckStarted(step.id))
         work.launch {

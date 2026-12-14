@@ -136,6 +136,7 @@ const slotSchema = z.object({
   durationMs: z.number().nonnegative(),
   hash: digest,
   mediaType: z.literal("image/webp").optional(),
+  reasoning: text.optional(),
   systemPromptHash: digest.optional(),
   userPromptHash: digest,
 });

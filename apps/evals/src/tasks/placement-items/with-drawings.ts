@@ -18,6 +18,7 @@ type DrawingCall = Pick<
   | "model"
   | "practitioner"
   | "quickFormat"
+  | "serviceTier"
   | "targetLanguage"
   | "useFallback"
 >;
@@ -43,6 +44,7 @@ async function drawSkill({
       model: call.model,
       practitioner: call.practitioner,
       reasoning: DRAWING_REASONING,
+      serviceTier: call.serviceTier,
       skill: { description: skill.description, name: skill.name },
       targetLanguage: call.targetLanguage,
       typical: skill.quickCount === 1,

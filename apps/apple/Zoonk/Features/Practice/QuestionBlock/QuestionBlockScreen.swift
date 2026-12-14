@@ -26,7 +26,7 @@ struct QuestionBlockScreen: View {
       Group {
         switch load {
         case .loading:
-          ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let run):
@@ -228,7 +228,8 @@ struct QuestionBlockView: View {
 
     return CheckedQuestion(
       answer: graded.answer, question: question, labels: run.detail.trueFalseLabels,
-      isCorrect: feedback.isCorrect, blank: feedback.blank, correctAnswer: feedback.correctAnswer,
+      isCorrect: feedback.isCorrect, blank: feedback.blank,
+      correctAnswer: feedback.formattedAnswer.map(PracticeAnswer.text) ?? feedback.correctAnswer,
       explanation: feedback.explanation,
       workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
   }
@@ -339,25 +340,10 @@ struct QuestionBlockView: View {
     let answer = question?.answerToSubmit(run.draft)
 
     PracticeActionRow {
-      if !checked, run.drill?.kind == .noGuessing {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "I'm not sure", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
-      } else if !checked, let question,
-        question.format == .typed || question.checksEachPair
-          || (run.detail.isNetScored(question) && question.format != .trueFalse)
-      {
-        QuestionDontKnowButton(
-          title: LocalizedStringResource(
-            "I don't know yet", table: "Practice"),
-          isBusy: phase.checking == .notSure,
-          isDisabled: !accepts, action: notSure
-        )
-        .practiceFocus(.notSure)
+      if !checked {
+        PracticeNotSureButton(
+          drill: run.drill, question: question, netScored: run.detail.isNetScored(question),
+          isBusy: phase.checking == .notSure, isDisabled: !accepts, action: notSure)
       }
 
       let automatic = question?.checksEachPair == true

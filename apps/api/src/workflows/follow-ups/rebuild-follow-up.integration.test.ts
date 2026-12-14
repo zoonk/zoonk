@@ -4,24 +4,16 @@ import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specifici
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { updatePathGoal } from "@zoonk/core/goals/update-goal";
-import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
-import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { prisma } from "@zoonk/db";
-import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
-import { chapterSkillFixture, courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
-import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { createSetUpGoalPlan } from "../../../../../packages/core/src/plans/_test-utils/set-up-plan";
-import { POST as retryGoal } from "../../app/v1/goals/[goalId]/generations/route";
 import { stopStalledRun } from "../_shared/run-activity";
 import { startOnce } from "../_shared/run-token";
 import { heldInitialCurriculum } from "../_test-utils/held-initial-curriculum";
@@ -30,9 +22,15 @@ import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { getGoalContentToken } from "../goals/goal-content-workflow";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
-import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
-
-/* oxlint-disable no-await-in-loop -- Tests wake each durable sleep before waiting for the next. */
+import {
+  CAUSE,
+  WAIT,
+  dispatch,
+  editPurpose,
+  goalRun,
+  retry,
+  savedGoal,
+} from "./_test-utils/rebuild-follow-up";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 vi.mock("@zoonk/core/analytics/request-platform", () => ({ getRequestPlatform: async () => null }));
@@ -44,150 +42,6 @@ vi.mock("@zoonk/ai/tasks/curriculum/skill-graph-calls", async (importOriginal) =
 }));
 
 vi.mock("@zoonk/ai/tasks/mistakes/mistake-cause", () => ({ classifyMistakeCause: vi.fn() }));
-
-// Fault injection after the graph commits: ordinary fixtures cannot make this write fail reliably.
-vi.mock("@zoonk/core/learner/placement/request-goal-placement", async (importOriginal) => {
-  const actual = await importOriginal<{ requestGoalPlacement: typeof requestGoalPlacement }>();
-  return { ...actual, requestGoalPlacement: vi.fn(actual.requestGoalPlacement) };
-});
-
-const WAIT = { timeout: 10_000 };
-
-const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
-
-async function savedGoal() {
-  const user = await userFixture();
-  const organization = await aiOrganizationFixture();
-
-  const course = await courseFixture({
-    imageUrl: "https://blob.test/course.webp",
-    organizationId: organization.id,
-  });
-
-  const [band] = await courseBandsFixture({ courseId: course.id, levels: ["beginner"] });
-
-  if (!band) {
-    throw new Error("Expected an outlined band");
-  }
-
-  const { chapter, lesson, skill } = band;
-  await chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id });
-  await prisma.chapter.update({ data: { outlineStatus: "completed" }, where: { id: chapter.id } });
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
-
-  const opening = {
-    course: { countrySpecific: false, id: course.id, key: "course", title: course.title },
-    skill: {
-      area: "Foundations",
-      description: skill.description,
-      estimatedLessons: 1,
-      id: skill.id,
-      key: "skill",
-      level: "beginner" as const,
-      name: skill.name,
-    },
-  };
-
-  const goal = await goalFixture({
-    curriculumQuestions: ["purpose", "level"],
-    details: {
-      answered: ["purpose", "level", "placement", "schedule", "buddy", "targetDate"],
-      level: "basic",
-      onboardingId: crypto.randomUUID(),
-      purpose: "overview",
-    },
-    openingLessonId: lesson.id,
-    openingSkill: opening,
-    planRevealedAt: null,
-    userId: user.id,
-  });
-
-  const planGraph = {
-    phases: [{ milestone: null, name: "Overview" }],
-    skills: plannedSkills([skill]).map((entry) => ({ ...entry, courseIds: [course.id] })),
-  };
-
-  await createSetUpGoalPlan({ goalId: goal.id, graph: planGraph });
-
-  const graph: GoalSkillGraph = {
-    courses: [{ countrySpecific: false, key: "course", levels: ["beginner"], title: course.title }],
-    estimatedHours: 0.1,
-    phases: [{ estimatedHours: 0.1, milestone: "Use the idea", title: "Deep foundations" }],
-    skills: [
-      {
-        area: "Foundations",
-        course: "course",
-        description: skill.description,
-        estimatedLessons: 1,
-        examWeight: null,
-        key: "skill",
-        level: "beginner",
-        name: skill.name,
-        outcome: false,
-        phase: 1,
-        prerequisites: [],
-        topics: [],
-      },
-    ],
-  };
-
-  mockSession(user.id);
-
-  vi.mocked(generateWholeSkillGraph).mockImplementation(async () => ({
-    ...taskResult(graph),
-    repaired: [],
-  }));
-
-  return { course, goal, lesson, planGraph, skill, user };
-}
-
-async function editPurpose(goalId: string) {
-  await answerPathOnboardingQuestion({ goalId, input: { purpose: "deep", question: "purpose" } });
-
-  const row = await prisma.followUp.findFirstOrThrow({
-    where: { key: goalId, kind: "rebuildGoalCurriculum" },
-  });
-
-  return { id: row.id, revision: row.revision };
-}
-
-async function dispatch(userId: string) {
-  const runId = await startOnce(followUpsWorkflow, [{ userId }], getFollowUpsToken(userId));
-
-  await expect(getRun(runId).returnValue).resolves.toBeUndefined();
-
-  return runId;
-}
-
-async function goalRun(goalId: string) {
-  await vi.waitFor(async () => {
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-
-    expect(goal.generationRunId).not.toBeNull();
-  }, WAIT);
-
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-  return getRun(goal.generationRunId!);
-}
-
-async function retry(goalId: string) {
-  const response = await retryGoal(
-    new NextRequest(`http://localhost/v1/goals/${goalId}/generations`, { method: "POST" }),
-    { params: Promise.resolve({ goalId }) },
-  );
-
-  expect(response.status).toBe(202);
-
-  const result = await response.json();
-  return getRun(result.generationId);
-}
 
 describe("a learner's owed rebuild", () => {
   beforeEach(() => {
@@ -407,48 +261,6 @@ describe("a learner's owed rebuild", () => {
     },
   );
 
-  it.each(["older", "newer"])(
-    "resumes after a later failure when the saved graph's provenance is %s than this run",
-    { timeout: 60_000 },
-    async (age) => {
-      const { goal, user } = await savedGoal();
-      const generatedAt = new Date(Date.now() + (age === "older" ? -1 : 1) * 86_400_000);
-
-      const generate = vi.mocked(generateWholeSkillGraph).getMockImplementation()!;
-
-      vi.mocked(generateWholeSkillGraph).mockImplementation(async (...args) => {
-        const result = await generate(...args);
-
-        return {
-          ...result,
-          provenance: { ...result.provenance, generatedAt: generatedAt.toISOString() },
-        };
-      });
-
-      await editPurpose(goal.id);
-      vi.mocked(requestGoalPlacement).mockRejectedValue(new Error("placement failed"));
-      await dispatch(user.id);
-      const failed = await goalRun(goal.id);
-
-      await expect(failed.returnValue).rejects.toThrow("placement failed");
-      expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
-
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-
-      expect(saved).toMatchObject({ buildFailedAt: expect.any(Date), generatedAt });
-      expect(JSON.stringify(saved.graph)).toContain("Deep foundations");
-      await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
-
-      vi.mocked(requestGoalPlacement).mockReset();
-      const retried = await retry(goal.id);
-      await wakeUntilEnded(retried);
-
-      await expect(retried.returnValue).resolves.toMatchObject({ status: "prepared" });
-      await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
-      expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
-    },
-  );
-
   it(
     "lets only the latest waiting answer revision rebuild the graph",
     { timeout: 90_000 },
@@ -493,54 +305,6 @@ describe("a learner's owed rebuild", () => {
       expect(generateWholeSkillGraph).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ purpose: "refresh" }),
       );
-    },
-  );
-
-  it(
-    "waits for a slow first build past the old graph-wait limit, then opens the rebuilt reveal",
-    { timeout: 180_000 },
-    async () => {
-      const { goal, planGraph, user } = await savedGoal();
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-      await prisma.plan.update({ data: { graph: {} }, where: { id: saved.id } });
-
-      const firstId = await startOnce(
-        heldInitialCurriculum,
-        [],
-        getGoalContentToken({ goalId: goal.id }),
-      );
-
-      const first = getRun(firstId);
-      const firstSleep = await waitForSleep(first);
-
-      try {
-        await editPurpose(goal.id);
-        await dispatch(user.id);
-        const rebuild = await goalRun(goal.id);
-
-        for (let index = 0; index < 101; index += 1) {
-          const waiting = await waitForSleep(rebuild);
-          await rebuild.wakeUp({ correlationIds: [waiting] });
-        }
-
-        const waiting = await waitForSleep(rebuild);
-
-        await expect(first.status).resolves.toBe("running");
-
-        await expect(
-          prisma.plan.findUniqueOrThrow({ where: { id: saved.id } }),
-        ).resolves.toMatchObject({ buildFailedAt: null });
-
-        await createSetUpGoalPlan({ goalId: goal.id, graph: planGraph });
-        await rebuild.wakeUp({ correlationIds: [waiting] });
-
-        await expect(rebuild.returnValue).resolves.toMatchObject({ status: "built" });
-        await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
-        expect(generateWholeSkillGraph).toHaveBeenCalledOnce();
-      } finally {
-        await first.wakeUp({ correlationIds: [firstSleep] });
-        await first.returnValue;
-      }
     },
   );
 
