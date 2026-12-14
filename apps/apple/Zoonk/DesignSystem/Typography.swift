@@ -278,6 +278,10 @@ extension Text {
   /// each strong run takes `typeWeight(strong, legibility:)` instead, bold unless a label asks for
   /// main's `font-medium`.
   init(_ text: AttributedString, strong: Font.Weight = .bold, legibility: LegibilityWeight?) {
+    var text = text
+    for (url, range) in text.runs[\.link] where url != nil {
+      text[range].underlineStyle = .softLink
+    }
     let runs = text.runs[\.inlinePresentationIntent]
 
     guard runs.contains(where: { $0.0?.contains(.stronglyEmphasized) == true }) else {

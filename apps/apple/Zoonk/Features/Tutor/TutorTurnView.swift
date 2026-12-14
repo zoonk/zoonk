@@ -395,12 +395,8 @@ struct TutorAnswerBlock: Identifiable {
     var parsed = answer.text
     let formulas = answer.formulas
 
-    for run in parsed.runs where run.link != nil {
-      if linksEnabled {
-        parsed[run.range].underlineStyle = .softLink
-      } else {
-        parsed[run.range].link = nil
-      }
+    if !linksEnabled {
+      parsed.link = nil
     }
 
     var blocks: [TutorAnswerBlock] = []
