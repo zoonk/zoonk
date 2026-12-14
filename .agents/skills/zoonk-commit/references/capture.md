@@ -4,19 +4,17 @@ How to take the proof a PR shows ([show the change](show-the-change.md)): both s
 
 ## Both sides from one command
 
-`pnpm pr:prove` runs the same test, capture or measurement on the base (the merge base with `origin/main`) and on this branch's commit, then writes `tmp/pr-media/media.md`, ready to paste under **Proof**. Nothing is taken by hand, so it works before or after you edit. Commit the change first, since the proof names the commit each side ran. The base runs in a checkout the command keeps warm for its next run; the first run sets it up, which takes a few minutes.
+`pnpm pr:prove` runs the same capture or measurement on the base (the merge base with `origin/main`) and on this branch's commit, then writes `tmp/pr-media/media.md`, ready to paste under **Proof**. Nothing is taken by hand, so it works before or after you edit. Commit the change first, since the proof names the commit each side ran. The base runs in a checkout the command keeps warm for its next run; the first run sets it up, which takes a few minutes.
 
 ```sh
-pnpm pr:prove --test apps/main/e2e/answers.test.ts -t "keeps the fourth answer" --assert-line 42   # a bug fix
-pnpm pr:prove /today /plan --email <learner>@zoonk.test                                            # a screen
-pnpm pr:prove --test <file> --steps tmp/pr-media/steps.mts --video --viewports phone               # both
-pnpm pr:prove --measure /today --email <learner>@zoonk.test                                        # page numbers
+pnpm pr:prove /today /plan --email <learner>@zoonk.test                    # a screen
+pnpm pr:prove --steps tmp/pr-media/steps.mts --video --viewports phone    # a screen behind taps, or a flow
+pnpm pr:prove --measure /today --email <learner>@zoonk.test                # page numbers
 ```
 
-- **A bug fix:** name the test that shows the bug: an E2E test, a player browser test, or a database or unit test. It's proof when the line that checks the bug fails on the base and the whole test passes on this branch, and the section opens with that line and what its matcher saw there. The test and the test helpers the branch changed are copied onto the base, committed or not, so a one-off test you won't keep ([the keep bar](../../zoonk-testing/SKILL.md#the-keep-bar)) proves the fix too. Assert the bug in a straight line of the test's body, since a pass must show the line ran, and name that line with `--assert-line` when the test has other expects. When a run isn't proof, its exit code and message say why (`pnpm pr:prove --help`).
 - **A screen:** paths or `--steps`, captured by `pr:capture`'s engine from a `pnpm start` build of each side that the command starts with paid AI blocked, and stops after; it refuses while your own stack serves this checkout, so stop that first. Steps that change what the learner has take `--persona "<dev:persona args>"`, which makes the same learner on each side. It exits 1 when no pair differs.
 - **Numbers:** `--measure` runs `verify:pages` on each side back to back and puts its comparison of this branch with the base in the section ([measuring pages](../../verify/references/pages.md)).
-- **A later commit or merge** keeps the pictures, the test's verdict and the measurement, each naming the commit it ran on. Prove again only when the PR's own later change alters what one shows.
+- **A later commit or merge** keeps the pictures and the measurement, each naming the commit it ran on. Prove again only when the PR's own later change alters what one shows.
 - **Apple and Android:** their pictures come from the layout captures below. `pnpm pr:prove base` sets up the base checkout and prints its path, where the before side builds.
 
 ## One side at a time
