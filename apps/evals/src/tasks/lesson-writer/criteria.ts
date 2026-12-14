@@ -2,7 +2,7 @@ import { type Criterion } from "@/lib/types";
 
 export const LESSON_WRITER_CRITERIA: Criterion[] = [
   {
-    expectations: `Check accuracy like a subject expert. Every fact, number, calculation, formula and notation must be correct, every check must have exactly one defensible right answer, and every reason must match its option. Data must be real or labeled as an example. An error that teaches something wrong or marks a wrong answer right misleads the learner; a small imprecision a learner wouldn't notice is a minor cost.`,
+    expectations: `Check accuracy like a subject expert. Test each general rule independently, including on the summary card. Look for a counterexample even when every worked calculation is correct. Every fact, number, calculation, formula and notation must be correct, every check must have exactly one defensible right answer, and every reason must match its option. Data must be real or labeled as an example. An error that teaches something wrong or marks a wrong answer right misleads the learner; a small imprecision a learner wouldn't notice is a minor cost.`,
     id: "accuracy",
     label: "Accuracy",
   },
