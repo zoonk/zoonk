@@ -6,7 +6,7 @@ import { inWaves } from "@zoonk/utils/waves";
  * A rollback reruns an older release's Production Release or promotes an older production
  * deployment, and neither builds bases, so the releases before production keep theirs.
  */
-const ROLLBACK_RELEASES = 3;
+export const ROLLBACK_RELEASES = 3;
 
 /**
  * Nothing younger goes: a build, a check or a learner's run the facts don't show yet (a local
@@ -24,11 +24,14 @@ const IDLE_STATUSES = new Set(["stopped", "failed", "aborted"]);
 
 type Deployment = { commit: string; createdAt: number; ref: string };
 
+/** `promoted` once it served production: a build left staged when another app's failed never did. */
+type ProductionDeployment = Deployment & { promoted: boolean };
+
 export type PruneFacts = {
   /** What the API's production domain serves now. */
   production: Deployment;
-  /** The API's ready production deployments, the one served included. */
-  productionHistory: Deployment[];
+  /** The API's ready production deployments, newest first, back to the rollback window's oldest release. */
+  productionHistory: ProductionDeployment[];
   /** What the API's staging domain serves now. */
   staging: string;
   /** `main`'s head and each later commit since production that changed the bases' code: any can be released. */
@@ -66,8 +69,12 @@ function isNewer(left: [number, number, number], right: [number, number, number]
   return (left[0] - right[0] || left[1] - right[1] || left[2] - right[2]) > 0;
 }
 
-function rollbackCandidates({ production, productionHistory }: PruneFacts): KeptCommit[] {
+export function rollbackCandidates({
+  production,
+  productionHistory,
+}: Pick<PruneFacts, "production" | "productionHistory">): KeptCommit[] {
   const older = productionHistory
+    .filter((deployment) => deployment.promoted)
     .filter((deployment) => deployment.createdAt < production.createdAt)
     .filter((deployment) => deployment.commit !== production.commit)
     .toSorted((left, right) => right.createdAt - left.createdAt);
@@ -129,6 +136,10 @@ function planPrune({
   productionNames: string[];
   sandboxes: SandboxRecord[];
 }): PrunePlan {
+  if (productionNames.length === 0) {
+    throw new Error("Production names no bases, so the names read from commits can't be trusted");
+  }
+
   const existing = new Set(sandboxes.map((sandbox) => sandbox.name));
   const missing = productionNames.filter((name) => !existing.has(name));
 

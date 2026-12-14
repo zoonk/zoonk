@@ -8,10 +8,12 @@ import { inWaves } from "@zoonk/utils/waves";
 import { z } from "zod";
 import {
   type PruneFacts,
+  ROLLBACK_RELEASES,
   type Removal,
   type SandboxRecord,
   type SandboxSnapshot,
   pruneSandboxBases,
+  rollbackCandidates,
 } from "../src/library/activities/programs/prune-sandbox-bases";
 
 /** The API project forks the bases; see `scripts/deploy/config.mts`. */
@@ -20,7 +22,6 @@ const STAGING_DOMAIN = "api.zoonk.dev";
 /** What a base's name is computed from; a commit is read only for this folder. */
 const PROGRAMS_DIR = "packages/core/src/library/activities/programs";
 const API_TIMEOUT_MS = 60_000;
-const HISTORY_LIMIT = 20;
 const PAGE_SIZE = 100;
 const HTTP_NOT_FOUND = 404;
 const MAX_CONCURRENT_LISTS = 16;
@@ -83,30 +84,45 @@ async function served(domain: string) {
   return { commit: meta.githubCommitSha, createdAt, ref: meta.githubCommitRef };
 }
 
-async function productionHistory() {
-  const { deployments } = z
-    .object({
-      deployments: z.array(
-        z.object({
-          created: z.number(),
-          meta: z.object({ githubCommitRef: z.string(), githubCommitSha: z.string() }),
-        }),
-      ),
-    })
-    .parse(
-      await vercel("/v6/deployments", {
-        limit: String(HISTORY_LIMIT),
-        projectId,
-        state: "READY",
-        target: "production",
-      }),
-    );
+const historySchema = z.object({
+  deployments: z.array(
+    z.object({
+      created: z.number(),
+      meta: z.object({ githubCommitRef: z.string(), githubCommitSha: z.string() }),
+      readySubstate: z.string().optional(),
+    }),
+  ),
+  pagination: z.object({ next: z.number().nullable() }),
+});
 
-  return deployments.map(({ created, meta }) => ({
+/** Paged back until the rollback window holds its releases, however many builds never went live. */
+async function productionHistory(
+  production: PruneFacts["production"],
+  until?: number,
+): Promise<PruneFacts["productionHistory"]> {
+  const { deployments, pagination } = historySchema.parse(
+    await vercel("/v7/deployments", {
+      limit: String(PAGE_SIZE),
+      projectId,
+      state: "READY",
+      target: "production",
+      ...(until === undefined ? {} : { until: String(until) }),
+    }),
+  );
+
+  const history = deployments.map(({ created, meta, readySubstate }) => ({
     commit: meta.githubCommitSha,
     createdAt: created,
+    promoted: readySubstate === "PROMOTED",
     ref: meta.githubCommitRef,
   }));
+
+  const covered =
+    rollbackCandidates({ production, productionHistory: history }).length >= ROLLBACK_RELEASES;
+
+  return covered || pagination.next === null
+    ? history
+    : [...history, ...(await productionHistory(production, pagination.next))];
 }
 
 const pullsSchema = z.array(
@@ -145,7 +161,7 @@ function releaseTags() {
   return [...tags].map(([tag, commit]) => ({ commit, tag }));
 }
 
-/** Whether git can resolve a commit or a path in one, without fetching a blob it lacks. */
+/** Whether git has a commit, without fetching it. */
 function resolves(object: string) {
   try {
     git(["rev-parse", "--verify", "--quiet", object]);
@@ -168,12 +184,13 @@ async function readFacts(): Promise<PruneFacts> {
     throw new Error("Pruning reads main's history since production: check out with fetch-depth 0");
   }
 
-  const [production, staging, history, pullRequests] = await Promise.all([
+  const [production, staging, pullRequests] = await Promise.all([
     served(PRODUCTION_DOMAIN),
     served(STAGING_DOMAIN),
-    productionHistory(),
     openPullRequests(),
   ]);
+
+  const history = await productionHistory(production);
 
   git(["fetch", "--no-tags", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
   fetchCommits([production.commit]);
@@ -242,9 +259,12 @@ async function readNames(commit: string, tree: string) {
     .map((id) => z.string().parse(sandboxBaseName(id)));
 }
 
-/** A commit from before the code runner, such as an old staging deployment, forks no bases. */
+/**
+ * A commit from before the code runner, such as an old staging deployment, forks no bases: its tree
+ * lists no naming file. A commit git can't read stops the prune.
+ */
 function namesAt(commit: string): Promise<string[]> {
-  if (!resolves(`${commit}:${PROGRAMS_DIR}/sandbox-bases.ts`)) {
+  if (!git(["ls-tree", "--name-only", commit, "--", `${PROGRAMS_DIR}/sandbox-bases.ts`])) {
     return Promise.resolve([]);
   }
 

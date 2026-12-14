@@ -11,7 +11,7 @@ const NOW = 100 * MS_PER_DAY;
 const GIB = 1024 ** 3;
 
 function deployment({ commit, day, ref }: { commit: string; day: number; ref: string }) {
-  return { commit, createdAt: day * MS_PER_DAY, ref };
+  return { commit, createdAt: day * MS_PER_DAY, promoted: true, ref };
 }
 
 const production = deployment({ commit: "prod", day: 90, ref: "v2.10.0" });
@@ -54,11 +54,13 @@ function base(commit: string, overrides: Partial<SandboxRecord> = {}): SandboxRe
 async function prune({
   dryRun = false,
   facts = factsWith(),
+  namesAt = (commit) => Promise.resolve([`code-python-${commit}`]),
   readFacts = () => Promise.resolve(facts),
   sandboxes,
 }: {
   dryRun?: boolean;
   facts?: PruneFacts;
+  namesAt?: (commit: string) => Promise<string[]>;
   readFacts?: () => Promise<PruneFacts>;
   sandboxes: SandboxRecord[];
 }) {
@@ -66,7 +68,7 @@ async function prune({
 
   const plan = await pruneSandboxBases({
     dryRun,
-    namesAt: (commit) => Promise.resolve([`code-python-${commit}`]),
+    namesAt,
     now: NOW,
     readFacts,
     readSandboxes: () => Promise.resolve({ sandboxes, strays: [] }),
@@ -89,6 +91,33 @@ describe(pruneSandboxBases, () => {
     });
 
     expect(removed.toSorted()).toStrictEqual(["code-python-r0", "code-python-superseded"]);
+  });
+
+  it("counts only builds that served production toward the three releases before it", async () => {
+    const older = factsWith().productionHistory.slice(1);
+
+    const staged = [89.3, 89.4, 89.5].map((day) => ({
+      ...deployment({ commit: `staged-${day}`, day, ref: "v2.10.0" }),
+      promoted: false,
+    }));
+
+    const { removed } = await prune({
+      facts: factsWith({ productionHistory: [production, ...staged, ...older] }),
+      sandboxes: [
+        "prod",
+        "r3",
+        "r2",
+        "r1",
+        "r0",
+        "main",
+        ...staged.map(({ commit }) => commit),
+      ].map((commit) => base(commit)),
+    });
+
+    expect(removed.toSorted()).toStrictEqual([
+      "code-python-r0",
+      ...staged.map(({ commit }) => `code-python-${commit}`),
+    ]);
   });
 
   it("keeps a base any main commit since production names, since any of them can be released", async () => {
@@ -172,6 +201,12 @@ describe(pruneSandboxBases, () => {
     await expect(prune({ sandboxes: [base("main"), base("old")] })).rejects.toThrow(
       "code-python-prod",
     );
+  });
+
+  it("removes nothing when production names no bases", async () => {
+    await expect(
+      prune({ namesAt: () => Promise.resolve([]), sandboxes: [base("prod"), base("old")] }),
+    ).rejects.toThrow("Production names no bases");
   });
 
   it("removes nothing when production doesn't serve a release tag", async () => {
