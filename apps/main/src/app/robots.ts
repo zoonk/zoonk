@@ -16,7 +16,8 @@ function getSitemapUrls(resource: SitemapResource): string[] {
 
 /**
  * Search engines only find the sitemap pages robots.txt names. The lesson player stays out of
- * crawls: public lesson pages hold the indexable part.
+ * crawls: public lesson pages hold the indexable part. A course's start page is `noindex` and
+ * renders on every visit, so crawlers that follow its links anyway are told to skip it.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const courses = await Promise.all(
@@ -24,7 +25,17 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   );
 
   const variants = getCourseVariantRules(courses.flat());
-  const disallow = ["/auth/", "/learn/", "/*/learn/", "/login", "/*/login", ...variants.disallow];
+
+  const disallow = [
+    "/auth/",
+    "/learn/",
+    "/*/learn/",
+    "/login",
+    "/*/login",
+    "/start/course/",
+    "/*/start/course/",
+    ...variants.disallow,
+  ];
 
   const ruleBytes = Buffer.byteLength(
     [
