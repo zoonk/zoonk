@@ -13,6 +13,7 @@ import { SpokenMath } from "../rich-text/spoken-math";
 import { useMathWords } from "../rich-text/use-spoken-text";
 import { LessonVisual } from "../visuals/lesson-visual";
 import { type ItemTextBlock, parseItemLine, parseItemText } from "./_utils/item-text";
+import { QUESTION_FOCUS_CLASS } from "./focus-question";
 import { ItemPicture, type ItemPictureData } from "./item-picture";
 
 type ItemTable = Extract<ItemTextBlock, { kind: "table" }>;
@@ -65,7 +66,10 @@ function ItemTableView({ table }: { table: ItemTable }) {
 
 export function ItemText({ className, text }: { className?: string; text: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)} data-slot="item-text">
+    <div
+      className={cn("flex min-w-0 flex-col gap-3", QUESTION_FOCUS_CLASS, className)}
+      data-slot="item-text"
+    >
       {parseItemText(text).map((block, index) => {
         const key = `${block.kind}-${index}`;
 

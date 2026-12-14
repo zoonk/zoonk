@@ -36,6 +36,29 @@ final class LessonVerdictTests: XCTestCase {
       "Here's a good answer")
   }
 
+  func testMatchColumnsVerdictShowsFirstTryCountAfterOneCorrection() throws {
+    let pairs = ["uno", "dos", "tres", "cuatro", "cinco"].enumerated().map {
+      LessonAnswer.Pair(left: $0.element, right: String($0.offset + 1))
+    }
+    let json = String(decoding: try JSONEncoder().encode(["pairs": pairs]), as: UTF8.self)
+    let step = try JSONDecoder().decode(
+      LessonStep.self,
+      from: Data(
+        """
+        {"id": "match", "position": 0, "skillId": null, "kind": "matchColumns", "wordHints": null,
+         "exercise": {"id": "match", "position": 0, "kind": "matchColumns", "content": \(json),
+           "sentence": null, "word": null, "wordBankOptions": [], "sentenceWordOptions": [],
+           "readingPromptWords": [], "fillBlankOptions": [], "translationOptions": [],
+           "vocabularyOptions": [], "matchColumnsRightItems": []}}
+        """.utf8))
+    let corrected = try XCTUnwrap(
+      LessonGrading.grade(.matchColumns(userPairs: pairs.reversed(), mistakes: 1), step: step))
+    let shown = ShownVerdict(
+      step: step, answer: .matchColumns(userPairs: pairs, mistakes: 1),
+      result: LessonStepResult(corrected))
+    XCTAssertEqual(shown.count?.right, 4)
+  }
+
   private func step(_ kindAndContent: String) throws -> LessonStep {
     try JSONDecoder().decode(
       LessonStep.self,

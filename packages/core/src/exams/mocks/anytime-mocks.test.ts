@@ -637,6 +637,52 @@ describe("mocks taken any time", () => {
     await expect(prisma.followUp.count({ where })).resolves.toBe(0);
   });
 
+  it("recounts the paper being written even after a second start requests another shape", async () => {
+    const { goal, skills, user } = await anytimeSetup({ itemsPerSkill: 0 });
+    const goalId = goal.id;
+    const priority = mockPaperKey(MATH_SHAPE);
+    const full = { area: null, day: null, kind: "full" } as const;
+    await startAnytimeMock({ goalId, input: { shape: MATH_SHAPE } });
+    await startAnytimeMock({ goalId, input: { shape: full } });
+    const { papers } = await listMockPrepWrites({ goalId, priority });
+
+    expect(papers.map(({ key }) => key)).toStrictEqual([priority]);
+
+    const recount = await listMockPrepWrites({ goalId, only: priority, priority });
+
+    expect(recount.papers.map(({ key }) => key)).toStrictEqual([priority]);
+
+    await Promise.all(
+      skills
+        .slice(0, SKILLS_PER_AREA)
+        .flatMap(({ id }) =>
+          Array.from({ length: 4 }, () =>
+            itemFixture({ examBlueprintId: goal.examBlueprintId, mockOnly: true, skillId: id }),
+          ),
+        ),
+    );
+
+    await expect(checkMockSupply(goalId, { priority })).resolves.toBe(true);
+
+    const started = await readMock(await startMath(goalId));
+
+    expect(started.questions).toBe(8);
+
+    await expect(
+      prisma.followUp.findFirst({
+        where: { key: goalId, kind: "prepareMockSupply", userId: user.id },
+      }),
+    ).resolves.toMatchObject({ input: { later: false, paper: mockPaperKey(full) } });
+
+    const next = await listMockPrepWrites({ goalId, priority: mockPaperKey(full) });
+
+    expect(
+      next.papers
+        .flatMap(({ writes }) => writes)
+        .reduce((sum, write) => sum + write.skillIds.length * write.questionsPerSkill, 0),
+    ).toBe(16);
+  });
+
   it("keeps other choices eligible for priority after a waited-on paper is recounted", async () => {
     const { goal, user } = await anytimeSetup({ itemsPerSkill: 0 });
     const other = { area: null, day: null, kind: "full" } as const;

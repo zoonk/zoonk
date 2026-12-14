@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -87,16 +88,17 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MistakePattern
@@ -224,7 +226,7 @@ private fun TyposPattern(
         },
     ) {
         RunIntro(title = stringResource(R.string.pattern_just_typos), detail = stringResource(R.string.pattern_typos_detail))
-        if (pattern.rule.isNotBlank()) Text(pattern.rule, style = MaterialTheme.typography.bodyLarge)
+        if (pattern.rule.isNotBlank()) ReadingText(pattern.rule, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -248,7 +250,7 @@ private fun PatternIntroPage(
     ) {
         PatternHeader(pattern)
         PatternCases(pattern.examples)
-        Text(pattern.rule, style = MaterialTheme.zoonkType.lessonText)
+        ReadingText(pattern.rule, style = MaterialTheme.zoonkType.lessonText)
         ContrastRows(pattern.contrast)
     }
 }
@@ -311,26 +313,21 @@ private fun PatternQuestion(
         // Main's pattern drill counts a checked answer as done before Continue; a study block doesn't.
         progress = { RunMeter(index, pattern.drill.size, drill.segments, done = if (checked == null) index else index + 1) },
         actions = {
-            if (drill.failures > 0 && !drill.saving) SaveErrorText(drill.failures, viewModel::retry, onReport = saveReport::open)
+            val failed = drill.failures > 0 && !drill.saving
+            if (failed) SaveErrorText(drill.failures, viewModel::retry, onReport = saveReport::open)
             TaskActions { width ->
-                if (checked != null) {
-                    val last = index + 1 == pattern.drill.size
-                    Button(
-                        busy = drill.saving,
-                        onClick = viewModel::next,
-                        modifier = width,
-                    ) {
-                        Text(stringResource(if (last) R.string.pattern_see_how_it_went else R.string.practice_continue))
+                val label =
+                    when {
+                        checked == null -> R.string.practice_check
+                        index + 1 == pattern.drill.size -> R.string.pattern_see_how_it_went
+                        else -> R.string.practice_continue
                     }
-                } else {
-                    Button(
-                        onClick = viewModel::check,
-                        enabled = drill.picked != null,
-                        modifier = width,
-                    ) {
-                        Text(stringResource(R.string.practice_check))
-                    }
-                }
+                Button(
+                    busy = drill.saving,
+                    onClick = { if (checked == null) viewModel.check() else viewModel.next() },
+                    enabled = checked != null || drill.picked != null,
+                    modifier = if (checked != null && !failed) width.focusOnShow() else width,
+                ) { Text(stringResource(label)) }
             }
         },
         aside = { RuleDetails(pattern) },
@@ -367,6 +364,7 @@ private fun PatternChoices(
 ) {
     ChoiceQuestion(
         options = question.options,
+        modifier = Modifier.focusOnShow(),
         select = null,
         check =
             checked?.let {
@@ -420,7 +418,7 @@ private fun RuleSheet(
 @Composable
 private fun RuleDetails(pattern: MistakePattern) {
     ContrastRows(pattern.contrast)
-    Text(pattern.rule, style = MaterialTheme.typography.bodyMedium)
+    ReadingText(pattern.rule, style = MaterialTheme.typography.bodyMedium)
     PatternCases(pattern.examples)
 }
 
@@ -432,16 +430,20 @@ private fun ContrastRows(contrast: List<MistakePatternContrastInner>) {
     Column {
         contrast.forEachIndexed { index, row ->
             if (index > 0) HorizontalDivider()
-            Row(
+            FlowRow(
                 Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(contrastLabel(row.label, quiet), Modifier.weight(1f).alignByBaseline(), style = MaterialTheme.typography.bodyMedium)
-                Text(
+                ReadingText(
+                    contrastLabel(row.label, quiet),
+                    Modifier.padding(end = 12.dp).alignByBaseline(),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                ReadingText(
                     row.example,
-                    Modifier.weight(1f).alignByBaseline(),
+                    Modifier.alignByBaseline(),
                     color = quiet,
-                    textAlign = layoutEnd(),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

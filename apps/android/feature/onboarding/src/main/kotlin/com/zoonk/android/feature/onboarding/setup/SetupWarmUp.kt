@@ -146,13 +146,16 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
                 startFirstLesson != null -> waitNote(R.string.warm_up_plan_waiting)
                 else -> skipNote
             }
-        PageActions(hold, visible = actionsVisible, note = note) {
+        // Try again after a failed start must not reopen the wait whose questions already arrived.
+        PageActions(hold.takeUnless { it.over }, visible = actionsVisible, note = note) {
             when {
                 hold.holding -> {
+                    hold.MainAction(hold::moveOn)
                     Button(onClick = hold::moveOn, modifier = Modifier.fillMaxWidth()) { Text(readyAction) }
                 }
 
                 startFirstLesson != null -> {
+                    hold.MainAction(startFirstLesson)
                     Button(
                         onClick = startFirstLesson,
                         modifier = Modifier.fillMaxWidth(),
