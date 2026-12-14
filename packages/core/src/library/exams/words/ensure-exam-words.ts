@@ -1,9 +1,6 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import {
-  type TranslateExamWordsParams,
-  translateExamWords,
-} from "@zoonk/ai/tasks/research/translate-exam-words";
+import { type TranslateExamWordsParams } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { isUnusableOutput } from "@zoonk/ai/unusable-output";
 import { prisma } from "@zoonk/db";
 import { SUPPORTED_LOCALES, getContentLocale } from "@zoonk/utils/locale";
@@ -107,6 +104,8 @@ async function wordClaimedExam(request: WordingRequest, latest: WordingState, ow
   }
 
   const unwritten = missing.filter(({ sameAs }) => !sameAs);
+
+  const { translateExamWords } = await import("@zoonk/ai/tasks/research/translate-exam-words");
 
   const generated =
     unwritten.length > 0

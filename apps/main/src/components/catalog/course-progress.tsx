@@ -203,7 +203,7 @@ export function CourseContinueLink({
 
 /**
  * Until the summary answers, a browser whose session hint says it holds a session keeps the start
- * out of sight in its own room, so a learner never sees "Build my plan" turn into "Continue your plan".
+ * out of sight in its own room, so a learner never sees "Start course" turn into "Continue your plan".
  */
 export function CourseGoalSwitch({
   continueLink,

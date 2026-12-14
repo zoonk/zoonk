@@ -1,5 +1,6 @@
 "use client";
 
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
 import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@zoonk/auth/username-rules";
 import {
@@ -21,6 +22,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { parseFormField } from "@zoonk/utils/form";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { profileFormAction } from "./actions";
@@ -119,6 +121,13 @@ export function ProfileForm({
   const saveFailed = useChangeSaveFailed();
 
   const [saved, setSaved] = useState({ name: defaultName, username: defaultUsername });
+  const [previousProfile, setPreviousProfile] = useState(saved);
+
+  if (defaultName !== previousProfile.name || defaultUsername !== previousProfile.username) {
+    const profile = { name: defaultName, username: defaultUsername };
+    setPreviousProfile(profile);
+    setSaved(profile);
+  }
 
   /** A save's answer goes in a toast, so Save and the rows under it stay where they are. */
   const tellResult = (result: typeof initialState, name: string) => {
@@ -136,10 +145,13 @@ export function ProfileForm({
 
   const [state, formAction, isSaving] = useActionState(
     async (previous: typeof initialState, formData: FormData) => {
-      const result = await profileFormAction(previous, formData).catch(() => ({
-        ...previous,
-        status: "error" as const,
-      }));
+      const result = await untilNavigation(
+        noteAppWrite(profileFormAction(previous, formData)),
+      ).catch(() => ({ ...previous, status: "error" as const }));
+
+      if (result === LEFT) {
+        return initialState;
+      }
 
       tellResult(result, parseFormField(formData, "name") ?? "");
       return result;

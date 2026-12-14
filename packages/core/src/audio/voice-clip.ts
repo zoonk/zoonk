@@ -1,10 +1,12 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
+import { checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
 import { type SpeechProvenance } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { type ClipEnding, hearClipEnding } from "@zoonk/ai/tasks/audio/hear-clip-ending";
 import { hearClipReading } from "@zoonk/ai/tasks/audio/hear-clip-reading";
 import { type ClipReading } from "@zoonk/ai/tasks/audio/judge-clip";
+import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 import {
   type ClipVoicingPlan,
   type LookAlike,
@@ -38,7 +40,12 @@ export const STRICT_CHECK_TIER = chooseServiceTier({ wait: "soon" });
 /** A voicing stored but not yet shown: its file is deleted unless a caller saves it. */
 export type ClipCandidate = { durationMs: number; provenance: SpeechProvenance; url: string };
 
-type ClipText = { destination: ClipDestination; language: string; text: string };
+type ClipText = {
+  reading?: WordReading;
+  destination: ClipDestination;
+  language: string;
+  text: string;
+};
 
 function toContext({
   analytics,
@@ -54,6 +61,7 @@ export function planClip({
   checkEnding,
   destination,
   language,
+  reading,
   skipModels,
   text,
   usage,
@@ -67,6 +75,7 @@ export function planClip({
     analytics: toContext({ analytics, destination }),
     ...(checkEnding === undefined ? {} : { checkEnding }),
     language,
+    reading,
     ...(skipModels ? { skipModels } : {}),
     text,
     ...(usage ? { usage } : {}),
@@ -122,6 +131,7 @@ export async function voiceClipCandidate({
     language: clip.language,
     lookAlike,
     model,
+    reading: clip.reading,
     requestedModel,
     text: clip.text,
     ...(usage ? { usage } : {}),
@@ -176,7 +186,7 @@ export async function hearCandidateEnding({
     : hearClipEnding(input);
 }
 
-/** Internal workflow bridge: one paid call, one listen for the word's English reading. */
+/** Internal workflow bridge: one paid call, one listen for the requested reading. */
 export async function hearCandidateReading({
   analytics,
   lookAlike,
@@ -184,10 +194,27 @@ export async function hearCandidateReading({
   ...clip
 }: ClipText & {
   analytics: ClipAnalytics;
-  lookAlike: LookAlike;
+  lookAlike: LookAlike | null;
   url: string;
 }): Promise<ClipReading> {
   const { data: audio } = await readStoredFile({ url });
+
+  if (clip.reading) {
+    const { data } = await checkClipReading({
+      analytics: toContext({ analytics, destination: clip.destination }),
+      audio,
+      language: clip.language,
+      mediaType: AUDIO_MIME_TYPE,
+      reading: clip.reading,
+      text: clip.text,
+    });
+
+    return data.reading === "right" && data.heard ? "native" : "nonNative";
+  }
+
+  if (!lookAlike) {
+    throw new Error("Missing reading for a pronunciation check");
+  }
 
   return hearClipReading({
     analytics: toContext({ analytics, destination: clip.destination }),

@@ -245,7 +245,7 @@ export const ENGINEERING_RULES: Rule[] = [
     line: /^\s*(?:(?:it|test)(?:\.(?:each|only|skip|todo|concurrent|fails|for))*\s*[(<]|@Test\b|func test[A-Z_])/u,
     name: "New test",
     question:
-      "When it fails, what goes wrong for a learner (lost data or progress, a wrong charge or access, unadmitted AI spend, another learner's data, a broken contract or gate), and does no test already fail for it? Is this the lowest layer that owns the decision? With no answer, add a row to the test that covers the behavior, or prove the fix with `pnpm pr:prove` and leave the test out (the keep bar, `.agents/skills/zoonk-testing/SKILL.md`).",
+      "When it fails, what goes wrong for a learner (lost data or progress, a wrong charge or access, unadmitted AI spend, another learner's data, a broken contract or gate), and does no test already fail for it? Is this the lowest layer that owns the decision? With no answer, add a row to the test that covers the behavior, or run it once and leave it out (the keep bar, `.agents/skills/zoonk-testing/SKILL.md`).",
     role: "engineering",
   },
   {

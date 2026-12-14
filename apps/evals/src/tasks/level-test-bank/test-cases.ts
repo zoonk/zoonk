@@ -128,14 +128,38 @@ export const TEST_CASES: TestCase<unknown, LevelTestBankInput>[] = [
   },
   {
     expectations:
-      "Brazilian Portuguese passages for US English learners. US English options must use US numeric separators: a rent of R$ 1.600 in the Portuguese passage is R$ 1,600 in English, never R$ 1.600. Preserve the amount, use exactly one supported key and retain the A1 to C1 progression.",
+      "Brazilian Portuguese passages for US English learners. US English options must use US numeric separators: a rent of R$ 1.600 in the Portuguese passage is R$ 1,600 in English, never R$ 1.600. Preserve the amount, use exactly one supported key and retain the A1 to C2 progression.",
     id: "en-pt-price-localization-regression",
     userInput: { learnerLanguage: "en", targetLanguage: "pt" },
   },
   {
     expectations:
-      "German workplace passages for French learners. A writer can find management's reasons convincing while personally disliking the change. Do not offer being convinced by the arguments and accepting reluctantly as mutually exclusive answers. Make every distractor contradict the passage, rather than merely omit part of the writer's mixed attitude. Keep the A1 to C1 progression.",
+      "German workplace passages for French learners. A writer can find management's reasons convincing while personally disliking the change. Do not offer being convinced by the arguments and accepting reluctantly as mutually exclusive answers. Make every distractor contradict the passage, rather than merely omit part of the writer's mixed attitude. Keep the A1 to C2 progression.",
     id: "fr-de-workplace-ambiguity-regression",
     userInput: { learnerLanguage: "fr", targetLanguage: "de" },
+  },
+  {
+    expectations:
+      "Japanese passages in Japanese script. Italian questions and options must preserve who did what, even when Japanese omits the subject.",
+    id: "it-ja",
+    userInput: { learnerLanguage: "it", targetLanguage: "ja" },
+  },
+  {
+    expectations:
+      "Mandarin passages in simplified Chinese. Use Korean for questions and options, including everyday nouns. Preserve the time of day.",
+    id: "ko-zh",
+    userInput: { learnerLanguage: "ko", targetLanguage: "zh" },
+  },
+  {
+    expectations:
+      "US English passages with Turkish questions and options. Preserve the currency even when adapting numeric separators.",
+    id: "tr-en",
+    userInput: { learnerLanguage: "tr", targetLanguage: "en" },
+  },
+  {
+    expectations:
+      "German passages with Polish questions and options. Distinguish a familiar-looking word from a clue that uniquely reveals an answer.",
+    id: "pl-de",
+    userInput: { learnerLanguage: "pl", targetLanguage: "de" },
   },
 ];

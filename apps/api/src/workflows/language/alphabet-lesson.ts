@@ -3,6 +3,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { discardClipCandidatesStep } from "../audio/steps/voice-clip-steps";
 import { voiceClip } from "../audio/voice-clip";
 import {
+  discardUnsavedAlphabetClipsStep,
   failAlphabetLessonStep,
   publishAlphabetLessonStep,
   writeAlphabetLessonStep,
@@ -73,8 +74,10 @@ export async function writeAlphabetLesson({
 
   const { clips, lesson, lessonId, provenance } = written;
 
+  let audioUrls: Record<string, string> = {};
+
   try {
-    const audioUrls = await voiceAlphabetClips({ analytics, clips, targetLanguage });
+    audioUrls = await voiceAlphabetClips({ analytics, clips, targetLanguage });
 
     await publishAlphabetLessonStep({
       audioUrls,
@@ -87,5 +90,11 @@ export async function writeAlphabetLesson({
   } catch (error) {
     await failAlphabetLessonStep({ lessonId, workflowRunId });
     throw error;
+  } finally {
+    const urls = Object.values(audioUrls);
+
+    if (urls.length > 0) {
+      await discardUnsavedAlphabetClipsStep({ lessonId, urls });
+    }
   }
 }

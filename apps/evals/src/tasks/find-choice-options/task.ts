@@ -53,7 +53,7 @@ export const findChoiceOptionsTask: Task<
     first: "latency",
     reads: "Code records the exam's choice options",
     reason: "Code checks the counts; it must fit the learner's wait",
-    waits: "A learner's placement may wait on it",
+    waits: "Placement can use the options once research finishes preparing them",
   },
   score: scoreChoiceOptions,
   testCases: TEST_CASES,

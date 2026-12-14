@@ -5,7 +5,7 @@ import {
   POSTHOG_SYSTEM_DISTINCT_ID,
   getPostHogConfig,
 } from "@zoonk/utils/posthog";
-import { type EventOptions, PostHog } from "posthog-node";
+import { type EventOptions } from "posthog-node";
 import { type ServerAnalyticsEvent } from "./events";
 import { type SharedEventProperties } from "./shared-properties";
 
@@ -32,6 +32,8 @@ async function capture({
   }
 
   await safeAsync(async () => {
+    const { PostHog } = await import("posthog-node");
+
     const posthog = new PostHog(config.projectToken, {
       ...POSTHOG_LIMITS,
       flushAt: 1,

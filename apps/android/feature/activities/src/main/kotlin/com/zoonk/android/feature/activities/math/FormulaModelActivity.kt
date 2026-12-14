@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -53,6 +52,7 @@ import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
+import com.zoonk.android.ui.theme.TOGGLE_SHAPE
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
@@ -64,7 +64,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val formulaModelRenderer =
     ActivityRenderer(
-        badge = { ActivityBadge(R.string.activities_math_badge_try_it, R.drawable.ic_tune) },
+        badge = { null },
         canvas = { FormulaModelActivity(it) },
         showsData = { true },
     )
@@ -294,6 +294,7 @@ private fun ModelEvents(
         fields.events.orEmpty().forEach { event ->
             val on = events[event.name] == 1.0
             FilterChip(
+                shape = TOGGLE_SHAPE,
                 selected = on,
                 onClick = { onToggle(event.name) },
                 label = { Text(event.label) },
@@ -361,6 +362,7 @@ private fun FormulaChart(
 ) {
     val locale = currentLocale()
     val accent = MaterialTheme.zoonk.vizAccent
+    val soft = MaterialTheme.zoonk.vizAccentSoft
     val highlight = MaterialTheme.zoonk.vizHighlight
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val ring = MaterialTheme.colorScheme.surface
@@ -381,8 +383,9 @@ private fun FormulaChart(
         formatX = formatX,
         area = CHART_AREA * density.fontScale.coerceIn(1f, MAX_CHART_GROWTH),
     ) {
+        // The earlier curve stays in sight over the filled area under the current one.
+        if (view.yDomain.start >= 0) area(view.current, soft)
         view.baselineCurve?.let { line(it, muted, width = 2.dp, dash = BASELINE_DASH) }
-        if (view.yDomain.start >= 0) area(view.current, accent.copy(alpha = SOFT))
         line(view.current, accent)
         if (before != null && now != null && delta != null && abs(at(view.x, before).y - at(view.x, now).y) >= minDelta) {
             line(listOf(view.x to before, view.x to now), highlight, width = 1.5.dp, dash = 3.dp)
@@ -390,7 +393,7 @@ private fun FormulaChart(
             if (expected == null) sideLabel(delta, view.x, (before + now) / 2, highlight)
         }
         before?.let { dot(view.x, it, ring, muted, radius = MARK_INNER) }
-        view.compared?.let { (x, y) -> dot(x, y, accent.copy(alpha = SOFT).compositeOver(ring), accent, radius = MARK_INNER) }
+        view.compared?.let { (x, y) -> dot(x, y, soft, accent, radius = MARK_INNER) }
         now?.let {
             guide(view.x, it, accent.copy(alpha = GUIDE_ALPHA))
             dot(view.x, it, accent, ring, radius = CURRENT_INNER)
@@ -465,7 +468,6 @@ private fun SliderEnd(text: String) {
 }
 
 private const val Y_TICKS = 3
-private const val SOFT = 0.18f
 private const val GUIDE_ALPHA = 0.4f
 private val CHART_AREA = 132.dp
 private const val MAX_CHART_GROWTH = 1.5f

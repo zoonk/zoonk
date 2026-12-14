@@ -138,6 +138,7 @@ type AdmittedGrade = RecordGrade & {
   conditions: EssayGradeConditions;
   grade: Awaited<ReturnType<typeof gradeWriting>>;
   mockPrompt?: ReturnType<typeof writtenAnswerSchema.parse>["mockPrompt"];
+  task: Awaited<ReturnType<typeof loadPromptTask>>;
 };
 
 async function confirmAdmission(
@@ -184,7 +185,7 @@ async function confirmAdmission(
   return false;
 }
 
-async function loadPromptTask(item: Item, taskKey: string) {
+export async function loadPromptTask(item: Item, taskKey: string) {
   const blueprint = item.examBlueprintId
     ? await loadLearnerBlueprint({
         examBlueprintId: item.examBlueprintId,
@@ -212,6 +213,7 @@ export async function recordEssayGrade(
     mockExamId,
     mockPrompt,
     studySessionId,
+    task,
     text,
     timeZone,
     userId,
@@ -224,7 +226,6 @@ export async function recordEssayGrade(
     throw new Error("The writing grade is incompatible with its scoring basis.");
   }
 
-  const task = await loadPromptTask(item, basis.taskKey);
   const writtenConditions = { ...conditions, estimatedLines: grade.estimatedLines };
 
   const share =

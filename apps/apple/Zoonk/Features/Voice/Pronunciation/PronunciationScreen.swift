@@ -31,7 +31,7 @@ struct PronunciationScreen: View {
     } else {
       switch learner.summary.state {
       case .idle, .loading:
-        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        PageLoading()
       case .empty, .loaded:
         PronunciationResultView(isEmpty: true, nextDay: nil, result: nil) { dismiss() }
       case .failed:
@@ -54,8 +54,7 @@ private struct PronunciationReviewsView: View {
       content(reviews)
         .loads(reviews, refreshable: false)
     } else {
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
         .onAppear {
           reviews = voice.cache.resource(audience: .signedIn) { [api = voice.api] session in
             guard let session else { return nil }
@@ -69,7 +68,7 @@ private struct PronunciationReviewsView: View {
   private func content(_ reviews: Resource<Components.Schemas.PronunciationReviews>) -> some View {
     switch reviews.state {
     case .idle, .loading:
-      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+      PageLoading()
     case .empty, .failed(.notFound):
       PronunciationResultView(isEmpty: true, nextDay: nil, result: nil) { dismiss() }
     case .failed:

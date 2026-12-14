@@ -23,10 +23,11 @@ import {
   writeExplanation,
 } from "@zoonk/core/library/explanations/write-explanation";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
-import { resolveLibraryIdentity } from "@zoonk/core/library/identity/resolve-library-identity";
 import { createSkill } from "@zoonk/core/library/skills/create-skill";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
-import { type ExplanationStreamStep } from "./explain-progress-step";
+import { resolveIdentity } from "../../_shared/library-identity";
+import { writeGoalCourseSearchTermsStep } from "../../goals/steps/goal-course-steps";
+import { type ExplanationStreamStep, explainProgressStep } from "./explain-progress-step";
 
 export type QuestionSkill =
   | { existingLessonId: string | null; kind: "existing"; skillId: string }
@@ -72,24 +73,7 @@ export async function resolveQuestionSkillStep({
   ownerId,
   workflowRunId,
 }: RunScope & { goal: ExplainGoal; ownerId: string | null }): Promise<QuestionSkill> {
-  "use step";
-
-  await using stream = createStepStream<ExplanationStreamStep>();
-  await stream.status({ entityId: goal.id, status: "started", step: "findExplanation" });
-
-  const skill = await findQuestionSkill({ analytics, goal, ownerId, workflowRunId });
-
-  await stream.status({ entityId: goal.id, status: "completed", step: "findExplanation" });
-
-  return skill;
-}
-
-async function findQuestionSkill({
-  analytics,
-  goal,
-  ownerId,
-  workflowRunId,
-}: RunScope & { goal: ExplainGoal; ownerId: string | null }): Promise<QuestionSkill> {
+  await explainProgressStep({ entityId: goal.id, status: "started", step: "findExplanation" });
   const scope = { language: goal.language, ownerId, targetLanguage: null };
 
   const request = {
@@ -100,10 +84,24 @@ async function findQuestionSkill({
     name: goal.question,
   };
 
-  const resolution = await resolveLibraryIdentity({
+  const resolution = await resolveIdentity({
     analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
     request,
   });
+
+  const skill = await findQuestionSkillStep({ ownerId, resolution });
+  await explainProgressStep({ entityId: goal.id, status: "completed", step: "findExplanation" });
+  return skill;
+}
+
+async function findQuestionSkillStep({
+  ownerId,
+  resolution,
+}: {
+  ownerId: string | null;
+  resolution: Awaited<ReturnType<typeof resolveIdentity>>;
+}): Promise<QuestionSkill> {
+  "use step";
 
   if (resolution.kind === "existing") {
     const existingLessonId = await findExplanationLesson({ ownerId, skillId: resolution.id });
@@ -234,18 +232,18 @@ export async function findGoFurtherCourseStep({
   provenance: ExplanationProvenance;
   title: string;
 }): Promise<{ courseId: string; created: boolean } | null> {
-  "use step";
-
   if (!title.trim()) {
     return null;
   }
 
-  const { course, created } = await findOrCreateGoalCourse({
-    format: "core",
-    provenance,
-    scope: { language, ownerId: null, targetLanguage: null },
-    title: title.trim(),
-  });
+  const input = { scope: { language, ownerId: null, targetLanguage: null }, title: title.trim() };
+  const searchTerms = await writeGoalCourseSearchTermsStep(input);
+  return saveGoFurtherCourseStep({ ...input, format: "core", provenance, searchTerms });
+}
+
+async function saveGoFurtherCourseStep(input: Parameters<typeof findOrCreateGoalCourse>[0]) {
+  "use step";
+  const { course, created } = await findOrCreateGoalCourse(input);
 
   return { courseId: course.id, created };
 }

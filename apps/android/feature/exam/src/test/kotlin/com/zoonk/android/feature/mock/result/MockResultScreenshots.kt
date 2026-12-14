@@ -40,7 +40,6 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MockExam
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -344,12 +343,10 @@ class MockResultScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun essaysGrading() {
-        val api =
-            show(
-                runningMock(current = "null"),
-                afterFinish = essaysOnly(pendingEssay()),
-            )
-        api.gradeGate = CompletableDeferred()
+        show(
+            runningMock(current = "null"),
+            afterFinish = essaysOnly(pendingEssay(grading = true)),
+        )
         compose.onNodeWithText(appString(R.string.mock_see_result)).tapForRender()
         capture("result-essay-grading")
     }
@@ -559,12 +556,21 @@ class MockResultScreenshots {
         captureDetails("result-details-converted")
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneWrittenPending() {
+        val pending = COMBINED_POINTS.replace(""""range":{"low":8,"high":12}""", """"range":null,"pending":true""")
+        show(finishedMock(result = result(extra = pending), extra = RAW_POINTS_NOTES))
+        capture("result-pending")
+    }
+
     private fun writtenDetails(
         standing: String,
         range: String,
         name: String,
     ) {
         show(finishedMock(result = result(extra = writtenPoints(standing, range)), extra = POINTS_NOTES))
+        capture(name.replace("details-", ""))
         captureDetails(name)
     }
 

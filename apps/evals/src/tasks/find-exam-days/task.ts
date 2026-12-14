@@ -18,6 +18,7 @@ export type FindExamDaysInput = Omit<FindExamDaysParams, "readPage">;
 export type FindExamDaysExpected = {
   /** The months (YYYY-MM) the first day may fall in, when the case knows them. */
   firstMonths?: string[];
+  officialDays?: string[];
   officialDomains: string[];
   /** Whether a candidate sits one of the days found (each a whole exam) or every one of them. */
   oneDatePerCandidate?: boolean;
@@ -35,6 +36,22 @@ function parseOutput(output: string): ExamDaysFinding | null {
 function isOnDomain({ domains, url }: { domains: string[]; url: string }): boolean {
   const hostname = URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
   return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+}
+
+function checkOfficialDays({
+  days,
+  expected,
+}: {
+  days: readonly { date: string }[];
+  expected: FindExamDaysExpected;
+}): string | null {
+  const actual = days
+    .map((day) => day.date)
+    .toSorted()
+    .join(", ");
+
+  const wanted = expected.officialDays?.join(", ");
+  return wanted && actual !== wanted ? `Official dates ${actual} instead of ${wanted}` : null;
 }
 
 type SourceReading =
@@ -119,7 +136,7 @@ async function findStoredProblem({
   }
 
   return expected.statuses.includes(stated.status)
-    ? null
+    ? checkOfficialDays({ days: stated.days, expected })
     : `The app stores it as ${stated.status} instead of ${expected.statuses.join(" or ")}`;
 }
 
@@ -142,6 +159,7 @@ function findProblems({
   return [
     !isOnDomain({ domains: expected.officialDomains, url: found.source.url }) &&
       `source ${found.source.url}`,
+    found.status === "official" && checkOfficialDays({ days: found.dates, expected }),
     expected.firstMonths &&
       !expected.firstMonths.some((month) => first.startsWith(month)) &&
       `first day ${first}`,

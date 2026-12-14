@@ -5,6 +5,7 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
+import { getPlanExamDays } from "../../exams/_utils/plan-exam-days";
 import { examEditionSchema } from "./blueprint-contract";
 import { getExamDaysLookupForAdmin } from "./exam-days-lookup-view";
 import { findExamDaysLookup, recordExamDays } from "./record-exam-days";
@@ -105,6 +106,69 @@ describe(findExamDaysLookup, () => {
 });
 
 describe(recordExamDays, () => {
+  it("keeps a provisional timetable open for lookup and offers only the confirmed sittings once published", async () => {
+    const dates = ["2099-03-06", "2099-05-01", "2099-08-28"];
+
+    const [blueprint, draft, mixed] = await Promise.all([
+      undatedExam(),
+      officialOrder(["Предварительное расписание", ...dates].join("\n")),
+      officialOrder([dates[0], dates[1], "Предварительное расписание", dates[2]].join("\n")),
+    ]);
+
+    const examBlueprintId = blueprint.id;
+
+    await prisma.examBlueprint.update({
+      data: { edition: { ...edition([]), year: 2099 } },
+      where: { id: examBlueprintId },
+    });
+
+    const finding = {
+      dates: dates.map((date) => ({ date, label: "Физика", passage: date })),
+      oneDatePerCandidate: true,
+      source: SOURCE,
+      status: "official" as const,
+    };
+
+    const plan = async () =>
+      getPlanExamDays({
+        blueprint: await prisma.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } }),
+        details: { examMonth: 8, examYear: 2099 },
+        goalDate: null,
+        today: "2099-01-01",
+      });
+
+    await expect(recordExamDays({ examBlueprintId, finding, sourceId: draft.id })).resolves.toBe(
+      "basis",
+    );
+
+    await expect(readEdition(examBlueprintId)).resolves.toMatchObject({
+      edition: { dates: [], expectedFrom: { found: "estimate" } },
+      examDate: null,
+    });
+
+    await expect(plan()).resolves.toMatchObject({
+      days: [{ date: "2099-08-28" }],
+      estimated: true,
+    });
+
+    await expect(findExamDaysLookup({ examBlueprintId })).resolves.toMatchObject({ year: 2099 });
+
+    await expect(recordExamDays({ examBlueprintId, finding, sourceId: mixed.id })).resolves.toBe(
+      "days",
+    );
+
+    await expect(readEdition(examBlueprintId)).resolves.toMatchObject({
+      edition: { expectedFrom: { found: "official" } },
+      examDate: new Date("2099-05-01"),
+    });
+
+    await expect(plan()).resolves.toMatchObject({
+      choices: dates.slice(0, 2),
+      days: [],
+      estimated: false,
+    });
+  });
+
   it("keeps last year's days as the basis, then the edition's own order as its days", async () => {
     const [blueprint, lastOrder, order] = await Promise.all([
       undatedExam(),

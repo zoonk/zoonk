@@ -1,5 +1,6 @@
 "use client";
 
+import { isTricksterDuel } from "@zoonk/core/sessions/brain-power";
 import { useExtracted } from "next-intl";
 import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 import { useWritingTaskTitle } from "../writing/writing-header";
@@ -58,6 +59,10 @@ function useCheckpointTitle() {
         description: "The name of a study step: a live voice call in the language being learned.",
         message: "Call",
       });
+    }
+
+    if (checkpoint && !isTricksterDuel(checkpoint)) {
+      return t("Challenge");
     }
 
     return checkpoint?.rematch

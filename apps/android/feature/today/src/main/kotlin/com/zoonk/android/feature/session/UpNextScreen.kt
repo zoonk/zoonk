@@ -28,10 +28,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AnalyticsEvent
-import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.LessonWritingProgress
@@ -51,7 +51,6 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
-import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
@@ -60,12 +59,16 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StageAlign
+import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.hasWayOn
+import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
+import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.taskOption
@@ -95,6 +98,24 @@ internal class ShownStop(
     val generationId: String? = null,
 )
 
+@Composable
+internal fun LessonLimitAction(
+    limit: Limit.Reached,
+    modifier: Modifier,
+    navigate: (AppRoute) -> Unit,
+    enabled: Boolean,
+) {
+    if (!limit.hasWayOn) return
+    val account = limit.needsAccount
+    Button(
+        onClick = { navigate(if (account) AppRoute.Login else AppRoute.Subscription) },
+        modifier = modifier,
+        enabled = enabled,
+    ) {
+        Text(stringResource(if (account) R.string.limit_create_account else R.string.subscription_subscribe))
+    }
+}
+
 private enum class StopLesson { Ready, Writing, Failed }
 
 /**
@@ -123,7 +144,8 @@ internal fun UpNextScreen(
     ResultScreen {
         val goalId = shown.goalId
         val stop = shown.stop
-        val limit = shown.limit
+        val cap = shown.limit ?: stop.hold
+        val limit = cap.takeUnless { limitLifted(it) }
         val known = viewModel.lesson?.takeIf { it.id == stop.lessonId }
         val refusal = (shown.refusal ?: LessonWriting.SetAside.takeIf { known?.setAside == true }).takeIf { limit == null }
         val status =
@@ -168,7 +190,10 @@ internal fun UpNextScreen(
         val newToReviews = remember(stop.key) { stop.kind == StopKind.Review && reviewStarts.isNew(goalId) }
         val opening = rememberWaitState(viewModel.starting != null)
         val alternative =
-            shown.next.review?.takeIf { !ready && it.key != stop.key && (it.status == StopStatus.Todo || it.status == StopStatus.Active) }
+            shown.next.review?.takeIf {
+                !ready && !failed && it.key != stop.key &&
+                    (it.status == StopStatus.Todo || it.status == StopStatus.Active)
+            }
         val quizzing = waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)
 
         LaunchedEffect(stop.key, waiting || failed) {
@@ -196,11 +221,11 @@ internal fun UpNextScreen(
             modifier =
                 Modifier
                     .onFocusChanged { screenFocused = it.hasFocus }
-                    .then(if (warmUpId != null) Modifier.watchTouches(hold) else Modifier),
+                    .watchTouches(hold),
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
             bottomBar =
-                if (quizzing || ready || alternative != null || limit != null || viewModel.failed || story?.back != null) {
+                if (quizzing || ready || failed || alternative != null || limit != null || viewModel.failed || story?.back != null) {
                     {
                         TaskActionBar {
                             if (viewModel.failed) {
@@ -213,25 +238,23 @@ internal fun UpNextScreen(
                             OpeningWaitLine(opening)
                             TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
                                 if (limit != null) {
-                                    Button(onClick = { navigator.open(AppRoute.Subscription) }, modifier = main) {
-                                        Text(stringResource(R.string.subscription_subscribe))
-                                    }
+                                    LessonLimitAction(limit, main, navigator::open, enabled = !busy)
                                 }
-                                if (ready) {
+                                if (ready || failed) {
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
+                                    val open = { start(stop) }
+                                    hold.MainAction(open.takeUnless { busy })
                                     Button(
                                         busy = viewModel.starting == stop.key,
-                                        onClick = { start(stop) },
+                                        onClick = open,
                                         modifier = main.focusMoveTarget(startFocus),
                                         enabled = !busy,
                                     ) {
                                         val label =
-                                            if (stop.status ==
-                                                StopStatus.Active
-                                            ) {
-                                                R.string.session_next_continue
-                                            } else {
-                                                R.string.session_next_start
+                                            when {
+                                                failed -> R.string.load_failed_try_again
+                                                stop.status == StopStatus.Active -> R.string.session_next_continue
+                                                else -> R.string.session_next_start
                                             }
                                         Text(stringResource(label))
                                     }
@@ -259,7 +282,7 @@ internal fun UpNextScreen(
                         val words = limitWords(limit, LimitSubject.Lessons)
                         UpNextStop(
                             shown.next,
-                            if (words.opened) NextStopState.Ready else NextStopState.Locked,
+                            NextStopState.Locked,
                             stop,
                             title = words.title,
                             line = words.line,
@@ -280,7 +303,7 @@ internal fun UpNextScreen(
                         line = if (newToReviews) stringResource(R.string.session_review_intro_early) else null,
                     )
                     if (ready && stop.kind == StopKind.Review) ReviewIntro(Modifier.padding(top = 24.dp))
-                    if (written && !hold.holding) {
+                    if (written && !hold.holding && stop.kind == StopKind.Lesson) {
                         Text(
                             stringResource(R.string.session_next_lesson_ready),
                             Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -290,15 +313,20 @@ internal fun UpNextScreen(
                     refusal?.let { NotWritten(it, onRetry = { start(stop) }, onOpen = navigator::open) }
                     when {
                         failed -> {
-                            GenerationFailureNotice(
-                                GenerationFailure.Generation,
-                                onRetry = { start(stop) },
-                                modifier = Modifier.padding(top = 24.dp),
+                            StageText(
+                                stringResource(R.string.session_next_lesson_failed),
+                                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             )
                         }
 
                         stopRun != null -> {
-                            Column(Modifier.padding(top = 24.dp)) { LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null) }
+                            Column(Modifier.padding(top = 24.dp)) {
+                                if (waitKind == GenerationKind.MockPaper) {
+                                    MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun)
+                                } else {
+                                    LessonWritingProgress(waitKind, stopRun, onRetry = null, note = null)
+                                }
+                            }
                         }
 
                         waiting || hold.holding -> {

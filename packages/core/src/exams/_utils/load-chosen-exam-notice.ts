@@ -41,6 +41,9 @@ export async function loadChosenExamNotice({
   return {
     ...content,
     blueprint: { id: blueprint.id, language: blueprint.language },
+    excluded: content.structure.subjects.filter(
+      (subject) => !structure.subjects.some((kept) => kept.name === subject.name),
+    ),
     fromMaterial: blueprint.ownerId !== null,
     name,
     questionsSource: getPastQuestionsSource({ examName: name, structure }),

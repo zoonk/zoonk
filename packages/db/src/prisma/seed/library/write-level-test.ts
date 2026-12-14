@@ -4,7 +4,6 @@ import { type SeedLanguage } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { type SeedCourse } from "./types";
 
-/** Past, so listening questions never read as waiting for their recording. */
 const WRITTEN_AT = new Date("2026-01-01T00:00:00.000Z");
 
 /** The seed's entries replace their own ids; every entry the app wrote stays. */

@@ -9,16 +9,16 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { CHIP_CLASS } from "../../_components/chip";
 import { Eyebrow } from "../../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../../_components/step-card";
 import { Steps, type StepsItem } from "../../_components/steps";
+import { useSentenceSpace } from "../../_utils/locale";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ResultStory } from "../../session/story/result-story";
 import { type StoryBeat } from "../../session/story/story-beats";
 import { TaskMainLink } from "../../shell/task-frame";
 import { CallNote } from "../conversation/call-note";
-import { EstimateNote, ResultRow, ResultRows } from "../conversation/result-rows";
+import { ResultRow, ResultRows } from "../conversation/result-rows";
 import { TryCallAgain } from "../conversation/try-call-again";
 import { type CallStartOutcome } from "../conversation/use-call-start";
 import { CriteriaDetails } from "./exam-speaking-criteria";
@@ -77,41 +77,7 @@ function CriterionName({
   );
 }
 
-function useLevelLine({ examTask }: { examTask: ExamTaskView }): string | null {
-  const t = useExtracted();
-  const bands = new Set(examTask.criteria.map((criterion) => criterion.levelBand));
-  const [band] = bands;
-  const numbered = examTask.criteria.every((criterion) => criterion.display === "band");
-
-  if (!numbered || bands.size !== 1 || band === null || band === undefined) {
-    return null;
-  }
-
-  return t("On these scales, {band} is the {level} level.", {
-    band: String(band),
-    level: examTask.level,
-  });
-}
-
-function useEvidenceNotes({ feedback }: { feedback: ExamSpeakingFeedbackView }): string[] {
-  const t = useExtracted();
-
-  return [
-    !feedback.heard && t("You typed your replies, so this estimate leaves out how you sound."),
-    feedback.brief && t("You didn't say much, so this estimate is rough."),
-  ].filter((note) => typeof note === "string");
-}
-
-function CriterionEstimate({
-  focus,
-  graded,
-  level,
-}: {
-  focus: boolean;
-  graded: GradedCriterion;
-  level: string;
-}) {
-  const t = useExtracted();
+function CriterionEstimate({ graded, level }: { graded: GradedCriterion; level: string }) {
   const estimateText = useEstimateText();
   const standingText = useStandingText();
   const { standing } = graded.grade;
@@ -126,7 +92,6 @@ function CriterionEstimate({
       >
         {standingText(standing, level)}
       </span>
-      {focus && <span className={cn(CHIP_CLASS, "mt-1")}>{t("Focus")}</span>}
     </span>
   );
 }
@@ -143,44 +108,40 @@ function CriteriaStep({
   const t = useExtracted();
   const title = useExamTaskTitle();
   const activity = useTaskActivity();
-  const levelLine = useLevelLine({ examTask });
-  const notes = useEvidenceNotes({ feedback });
+  const space = useSentenceSpace();
+
+  const typedNote = examTask.criteria.some((item) => item.voiceOnly && item.key === "fluency")
+    ? t("You typed all your answers, so we didn't score fluency.")
+    : t("You typed all your answers, so we didn't score pronunciation.");
+
+  const note = feedback.brief
+    ? t("Your answers were short, so this is a rough estimate, not an official score.")
+    : t("An estimate, not an official score.");
 
   return (
-    <>
-      <StepCard>
-        <StepHeader>
-          <Eyebrow>{title(examTask)}</Eyebrow>
-          <StepTitle>{activity(examTask.task)}</StepTitle>
-          {levelLine && <StepDetail>{levelLine}</StepDetail>}
-          {notes.map((note) => (
-            <StepDetail key={note}>{note}</StepDetail>
-          ))}
-        </StepHeader>
-        <ResultRows>
-          {listCriteria({ examTask, feedback }).map((item) => (
-            <ResultRow className="items-start" key={item.criterion.key}>
-              <CriterionName criterion={item.criterion} language={conversation.targetLanguage} />
-              {isGraded(item) ? (
-                <CriterionEstimate
-                  focus={item.criterion.key === feedback.focus}
-                  graded={item}
-                  level={examTask.level}
-                />
-              ) : (
-                <span className="text-muted-foreground shrink-0 text-sm">{t("Not rated")}</span>
-              )}
-            </ResultRow>
-          ))}
-        </ResultRows>
-      </StepCard>
-
-      <EstimateNote>{t("An estimate, not an official score.")}</EstimateNote>
-    </>
+    <StepCard>
+      <StepHeader>
+        <Eyebrow>{title(examTask)}</Eyebrow>
+        <StepTitle>{activity(examTask.task)}</StepTitle>
+        <StepDetail>{feedback.heard ? note : [typedNote, note].join(space)}</StepDetail>
+      </StepHeader>
+      <ResultRows>
+        {listCriteria({ examTask, feedback }).map((item) => (
+          <ResultRow key={item.criterion.key}>
+            <CriterionName criterion={item.criterion} language={conversation.targetLanguage} />
+            {isGraded(item) ? (
+              <CriterionEstimate graded={item} level={examTask.level} />
+            ) : (
+              <span className="text-muted-foreground shrink-0 text-sm">{t("Not rated")}</span>
+            )}
+          </ResultRow>
+        ))}
+      </ResultRows>
+    </StepCard>
   );
 }
 
-function FocusStep({ focus, language }: { focus: GradedCriterion; language: string }) {
+function FocusStep({ focus }: { focus: GradedCriterion }) {
   const t = useExtracted();
   const gloss = useCriterionGloss();
 
@@ -190,7 +151,6 @@ function FocusStep({ focus, language }: { focus: GradedCriterion; language: stri
         <StepHeader>
           <Eyebrow>{t("Work on this first")}</Eyebrow>
           <StepTitle>{gloss(focus.criterion)}</StepTitle>
-          <StepDetail lang={language}>{focus.criterion.name}</StepDetail>
           <StepDetail>{focus.grade.evidence}</StepDetail>
         </StepHeader>
       </StepCard>
@@ -251,9 +211,8 @@ export function ExamSpeakingResult({
               <CriteriaStep conversation={conversation} examTask={examTask} feedback={feedback} />
             ),
             id: "criteria",
-            nextLabel: focus ? t("Work on this first") : undefined,
           },
-          focus && { content: <FocusStep focus={focus} language={language} />, id: "focus" },
+          focus && { content: <FocusStep focus={focus} />, id: "focus" },
         ].filter((item) => item !== undefined)
       : [{ content: <NoGradeStep />, id: "noGrade" }];
 
@@ -283,7 +242,7 @@ export function ExamSpeakingResult({
                 </TryCallAgain>
               )}
               {graded.length > 0 && (
-                <CriteriaDetails graded={graded} language={language} level={examTask.level} />
+                <CriteriaDetails graded={graded} language={language} examTask={examTask} />
               )}
             </>
           }
