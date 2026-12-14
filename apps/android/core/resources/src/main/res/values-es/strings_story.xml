@@ -2,8 +2,10 @@
 <!-- eloqnt-fingerprints-v1
 {
   "story_answers_right": "58d770e8518e8a7005ec2cae8e6695f11951be1c55d73f7b90c2c04c34450adb",
+  "story_balance": "82dddb0b6c75c72b0c47a1d0ddda19ee398453aa3e49b045b8abffdbd011f516",
   "story_certificate_kind": "661b9200eddb6774c6c6c4ec54e030183ffb15de40db32c5565b6eae02bd3f00",
   "story_days_this_week": "2bb2f87d4cc1bd60342374598c538824e2afd4afc6833cb620bea8000c73272f",
+  "story_first_try": "a41f457a8ba282aa3b18ca227d580febbcebfc3bf196697bb39584494cdd22fd",
   "story_kind_call": "f7e13179038c5aa734179aa278e0680f7e7437fc8a9ec3859af18546a07dee64",
   "story_kind_challenge": "4c08d6f9c6ebbb864debad4d0cd5992d0bded6ab6bd8ca11cf13f2f331614c90",
   "story_kind_lesson": "f1045a02e3cbfb353040b3650ae527cf05209971aa3627dc9a3e834babf292f1",
@@ -29,7 +31,6 @@
   "story_reminder_title": "008cbad318fb499e11c3a739f7fcbc2013486c7d49b5e2a5aeede4eaa8f24a5f",
   "story_review_complete": "76d1ba781a98ca03cec51d6d8272da9c84f27916e9c507ba81b2cef7944d8525",
   "story_score": "bd0b645b7a70c0c22b4a35da299f8c30f90bdcd120bcae17a20f62427721fe1e",
-  "story_view": "bf23f77083bd893d960fb5fb34878011dcdba540ba6e7592df5893c83382749c",
   "story_writing_complete": "ea6f06bd49e32f4125ef8088876d8bca0a7cd5539c6e645a8ef5233356a65a61"
 }
 -->
@@ -62,7 +63,6 @@
         <item quantity="other">%d misiones completadas</item>
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
-    <string name="story_view">Ver</string>
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">Certificado de finalización</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
@@ -104,4 +104,6 @@
     <string name="story_next_level_related">Cursos relacionados</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Seguir</string>
+    <string name="story_first_try">%1$s de %2$s correctas al primer intento</string>
+    <string name="story_balance">%1$s puntos de Poder Mental en total</string>
 </resources>

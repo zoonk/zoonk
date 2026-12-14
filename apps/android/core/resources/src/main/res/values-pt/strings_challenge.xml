@@ -11,8 +11,8 @@
   "challenge_call_passed": "ae7f68caf858e05314537bd66ab49b5cb4d92c254c2b2bd9c24baefd2c024c9f",
   "challenge_call_result": "fe6a784374ddbc21347122d0cb76678d5054b2a75e3a231b01f50251294b1692",
   "challenge_call_title": "11eed70710e16bd9982dfb3efcf457b1a1729c9085523f486534c578a4d0b79f",
-  "challenge_call_to_win": "9ee4b96277a29dec882ca17b8d7b595183e54d4c48627fd22200d49acca3eccf",
   "challenge_continue": "a129b19c146b214e12ff563697b5156bc0e7c416894d059fa8b49319feb81567",
+  "challenge_goals_to_win": "3fcb9def14c6ead707876684cd64acf7c3eb1e86f6bb67fd919d19c439e38486",
   "challenge_mock_gate": "6897f5cd483805d1adc6d0bc316111cd1db2b866524e3df16647364db83cec18",
   "challenge_opens_after_lessons": "8162262f7fa31cd6d01dbc4c41e65d65064e5b4c5151a4d5062b046921da61d6",
   "challenge_prize": "3a83ee4a982ada33917657ccfa3d227b6fff6e99dbe0aec867259bf8892da1e7",
@@ -84,7 +84,11 @@
         <item quantity="other">%d objetivos</item>
     </plurals>
     <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">%1$s para vencer</string>
+    <plurals name="challenge_goals_to_win">
+        <item quantity="one">%d objetivo para vencer</item>
+        <item quantity="many">%d objetivos para vencer</item>
+        <item quantity="other">%d objetivos para vencer</item>
+    </plurals>
     <string name="challenge_call_goals_title">O que comunicar</string>
     <string name="challenge_call_passed">Desafio superado</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->

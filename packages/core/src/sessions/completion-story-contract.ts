@@ -4,6 +4,7 @@ import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { ownedCertificateFactsSchema } from "../certificates/certificate-contract";
+import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { nextLevelOfferSchema, stopKindSchema } from "../sets/set-contract";
 import { missionSchema } from "./mission-contract";
 import { MISSION_KINDS } from "./missions/catalog";
@@ -35,6 +36,11 @@ export const duelOutcomeBeatSchema = beat.extend({
   kind: z.literal("duelOutcome"),
   outcome: z.enum(["won", "lost"]),
   passMark: count,
+  prizeBrainPower: count
+    .optional()
+    .meta({
+      description: "Win prize included in brainPower. Zero on a loss, absent on older results.",
+    }),
   wins: count.optional(),
 });
 
@@ -71,13 +77,23 @@ export const storyBeatSchema = z
       kind: z.literal("level"),
       level: count,
     }),
-    beat.extend({ kind: z.literal("energy"), reached: count }),
+    beat.extend({
+      change: brainPowerRewardSchema.optional(),
+      kind: z.literal("energy"),
+      reached: count,
+    }),
     beat.extend({
       completed: z.array(z.enum(MISSION_KINDS)),
       kind: z.literal("missions"),
       offered: z.array(missionSchema),
     }),
     award.extend({
+      beltStartBrainPower: count
+        .optional()
+        .meta({
+          description:
+            "Brain Power required for this belt when it was earned, not an additional award.",
+        }),
       key: z.string(),
       kind: z.literal("milestone"),
       milestoneId: uuidSchema(),

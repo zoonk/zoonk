@@ -128,6 +128,7 @@ function useShowdownFacts(): DuelShowdownFacts | null {
       correct: outcome.correct,
       outcome: won ? "won" : "lost",
       passMark: checkpoint.passMark,
+      prizeBrainPower: checkpoint.result?.prizeBrainPower,
       rematch: won ? null : rematch,
       wins: checkpoint.result?.wins,
     }

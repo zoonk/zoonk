@@ -376,7 +376,6 @@ internal class BeatChoice(
     val onAccept: () -> Unit,
     val note: (@Composable () -> Unit)? = null,
     val failed: Boolean? = null,
-    val keepsBack: Boolean = false,
     val then: (() -> Unit)? = null,
 )
 
@@ -401,7 +400,6 @@ private fun beatChoice(
                 busy = model.busy,
                 onAccept = { model.accept(glasses) },
                 failed = model.failure.value != null,
-                keepsBack = true,
             )
         }
 
@@ -453,7 +451,7 @@ private fun BeatBar(
             Box(if (failed && open != null) Modifier else Modifier.clearAndSetSemantics {}.drawWithContent {}) { SuggestionSaveError() }
         }
         TaskActions(
-            back = if (open == null || open.keepsBack) ({ StepBackButton(onClick = onBack, enabled = canGoBack) }) else null,
+            back = if (canGoBack && open == null) ({ StepBackButton(onClick = onBack) }) else null,
         ) { width ->
             val main = if (chosen) width.focusOnShow() else width.focusReadingAction()
             if (open != null) {
@@ -467,7 +465,7 @@ private fun BeatBar(
             }
             second?.invoke(beat)
             if (beat is StoryBeat.Certificate) {
-                OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.story_view)) }
+                OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.certificates_view)) }
             }
             when {
                 open != null -> {

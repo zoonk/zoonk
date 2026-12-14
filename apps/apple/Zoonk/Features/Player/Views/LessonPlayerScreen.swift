@@ -187,7 +187,7 @@ private struct LessonPlayerContent: View {
         .lessonSaveVisit()
         .studySkipOptions(
           store.state?.phase == .completed ? nil : skipSource,
-          showsOptions: store.screen == .playing && store.state != nil && !isRefused,
+          showsOptions: store.screen == .playing && store.state != nil && !isRefused && !isInStory,
           label: Text("Screen options", tableName: "Player")
         ) {
           if let state = store.state {
@@ -628,7 +628,7 @@ private struct LessonPlayerContent: View {
     return state.segments
   }
 
-  /// Main's bookmark before "…", from the first screen to the end. A save is made from the active
+  /// Main's bookmark before "…", while playing. A save is made from the active
   /// goal, so there's none without one. It holds its place while the run says whether the learner
   /// saved the lesson (`saved` nil), so the bar never moves as it answers.
   private var lessonSave: (target: LessonSaveTarget, goalId: String, saved: Bool?)? {

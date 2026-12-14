@@ -19,15 +19,11 @@
         <item quantity="one">%d right to win</item>
         <item quantity="other">%d right to win</item>
     </plurals>
-    <string name="checkpoint_winning">Winning</string>
-    <string name="checkpoint_finishing">Finishing</string>
-    <!-- %1$s is the Brain Power the challenge gives, like 30. -->
-    <string name="checkpoint_prize">+%1$s</string>
+    <string name="checkpoint_win_bonus">Win bonus</string>
+    <string name="checkpoint_completion_bonus">Completion bonus</string>
     <string name="checkpoint_removed_title">The questions were removed</string>
     <string name="checkpoint_removed_detail">You hadn\'t answered any yet, so this challenge isn\'t scored. Nothing is lost.</string>
     <string name="checkpoint_weekly_done">Challenge done</string>
-    <string name="checkpoint_beat">You beat the Trickster!</string>
-    <string name="checkpoint_not_this_time">Not this time</string>
     <string name="checkpoint_answers">The answers</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">See answers</string>
@@ -45,10 +41,6 @@
         <item quantity="one">%d more and the Trickster wins</item>
         <item quantity="other">%d more and the Trickster wins</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
-    <string name="checkpoint_shield_broken">Shield broken</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
-    <string name="checkpoint_shield_held">Its shield held</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">Misses</string>
     <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->
@@ -64,11 +56,6 @@
     <plurals name="checkpoint_right_of">
         <item quantity="one">%1$d of %2$d right</item>
         <item quantity="other">%1$d of %2$d right</item>
-    </plurals>
-    <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
-    <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d right answer</item>
-        <item quantity="other">%d right answers</item>
     </plurals>
     <string name="checkpoint_rematch_won">You won the rematch</string>
 </resources>

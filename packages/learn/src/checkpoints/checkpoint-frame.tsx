@@ -12,7 +12,5 @@ export function CheckpointFrame(props: Omit<React.ComponentProps<typeof TaskFram
 export function useCheckpointError(): React.ReactNode {
   const { duel } = useCheckpointScreen();
 
-  return duel.state.error ? (
-    <AnswersSaveError failures={duel.state.failures} onRetry={() => void duel.retry()} />
-  ) : null;
+  return duel.state.error ? <AnswersSaveError failures={duel.state.failures} /> : null;
 }

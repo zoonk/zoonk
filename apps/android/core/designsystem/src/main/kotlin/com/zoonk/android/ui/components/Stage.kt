@@ -250,7 +250,7 @@ fun StageObject(
         Modifier
             .layoutId(STAGE_OBJECT)
             .fillMaxWidth()
-            .then(if (height != null) Modifier.height(height) else Modifier.padding(top = 8.dp))
+            .then(if (height != null) Modifier.heightIn(min = height) else Modifier.padding(top = 8.dp))
             .padding(bottom = if (start || short) 0.dp else 8.dp)
             .then(if (burst) Modifier.stageBurst() else Modifier),
         contentAlignment = if (start) Alignment.Center else Alignment.BottomCenter,

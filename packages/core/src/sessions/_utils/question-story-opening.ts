@@ -4,7 +4,7 @@ import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outc
 import { countChallengeWins, findChallengeWin } from "../../milestones/_utils/challenge-wins";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { readBlockPayload } from "../block-payload";
-import { isTricksterDuel } from "../brain-power";
+import { getCheckpointBonus, isTricksterDuel } from "../brain-power";
 import { type StoryFacts, doneBeat } from "../story-facts";
 
 async function recordDuelWin(
@@ -76,6 +76,7 @@ export async function settleQuestionStoryOpening(
       kind: "duelOutcome",
       outcome: checkpoint.passed ? "won" : "lost",
       passMark: checkpoint.passMark,
+      prizeBrainPower: getCheckpointBonus(checkpoint),
       ...(win && { wins: win.wins }),
     },
   };

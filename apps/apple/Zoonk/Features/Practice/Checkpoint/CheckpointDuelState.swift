@@ -139,7 +139,8 @@ struct CheckpointDuelState: Equatable {
     let total = result?.total ?? checkpoint.result?.total ?? questionCount
     let won = passed(checkpoint)
     let brainPower =
-      completion?.brainPower ?? (won ? checkpoint.reward.brainPower : 0)
+      completion?.brainPower ?? checkpoint.result?.brainPower
+      ?? (won ? checkpoint.reward.brainPower : 0)
     let id = "checkpoint:\(checkpoint.sessionId)"
 
     let reopensWithoutPrize = completion == nil && won && !checkpoint.reward.badge
@@ -157,7 +158,7 @@ struct CheckpointDuelState: Equatable {
         id: "duel:\(id)", answered: total,
         badgeId: won && checkpoint.reward.badge ? "badge" : nil, brainPower: brainPower,
         correct: correct, outcome: won ? "won" : "lost", passMark: passMark,
-        wins: checkpoint.result?.wins))
+        wins: checkpoint.result?.wins, prizeBrainPower: checkpoint.result?.prizeBrainPower))
 
     return [duel] + (won ? StoryBeat.earned(from: moment?.day, id: id) : [])
   }

@@ -415,17 +415,31 @@ private fun DuelActions(
     onReportSaveFailure: () -> Unit,
 ) {
     if (state.error != null) {
-        SaveErrorText(state.saveFailures, onRetry = viewModel::retry.takeIf { !state.pending }, onReport = onReportSaveFailure)
+        SaveErrorText(state.saveFailures, onReport = onReportSaveFailure)
     }
     TaskActions { width ->
         val done = question == null || state.feedback != null
         val answer = state.selected ?: question?.initialAnswer
         Button(
             busy = state.pending,
-            onClick = { if (done) viewModel.next() else answer?.let(viewModel::confirm) },
+            onClick = {
+                when {
+                    state.error == DuelError.Finish -> viewModel.retry()
+                    done -> viewModel.next()
+                    else -> answer?.let(viewModel::confirm)
+                }
+            },
             modifier = if (state.pending || done) width.focusOnShow() else width,
             enabled = done || answer != null,
-        ) { Text(stringResource(if (done) R.string.practice_continue else R.string.practice_check)) }
+        ) {
+            val title =
+                when {
+                    state.error != null -> R.string.practice_try_again
+                    done -> R.string.practice_continue
+                    else -> R.string.practice_check
+                }
+            Text(stringResource(title))
+        }
     }
 }
 
@@ -499,7 +513,7 @@ private fun DuelAside(
             }
         Text(facts.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
-    if (count.decision != DuelDecision.Lost) Prize(read)
+    if (count.decision == null && read.checkpoint.reward.brainPower > 0) Prize(read)
 }
 
 /** Main's prize row: what winning, or finishing, earns. */
@@ -519,12 +533,12 @@ private fun Prize(read: CheckpointRead) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            stringResource(if (read.isDuel) R.string.checkpoint_winning else R.string.checkpoint_finishing),
+            stringResource(if (read.isDuel) R.string.checkpoint_win_bonus else R.string.checkpoint_completion_bonus),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            stringResource(R.string.checkpoint_prize, points),
+            stringResource(R.string.moment_brain_power, points),
             color = MaterialTheme.zoonk.brainText,
             style = MaterialTheme.typography.labelLarge,
         )
@@ -608,7 +622,7 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             StoryBeat.Done(
                 id = "done:${checkpoint.blockId}",
                 task = StoryTask.Checkpoint,
-                brainPower = checkpoint.reward.brainPower,
+                brainPower = earnedBrainPower(this, won = true),
                 correct = outcome.correct,
                 total = outcome.total,
             ),
@@ -625,6 +639,7 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             brainPower = earnedBrainPower(this, outcome.passed),
             badge = outcome.passed && checkpoint.reward.badge,
             wins = checkpoint.result?.wins,
+            prizeBrainPower = checkpoint.result?.prizeBrainPower,
         )
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }

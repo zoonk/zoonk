@@ -9,7 +9,6 @@
   "questions_drill_open_lesson": "819a3e71e6a6f34d36c06b775c283eab7a5fbf7b2d1806842f3c5d4bd8fa1bea",
   "questions_drill_redo": "3c054e573091d81e8de2001503d328dd4bab545ca08444d6fe9b11538ef07424",
   "questions_drill_spot_the_trap": "fb83bb3dc739516254165106a632c1cf45bfd21bfd6a8f1924f3e3a41c1d34bb",
-  "questions_drill_start": "bbe316ef29a81cefa29a5168a576ef8b91f4d122916b6dac9339b3a5569c549a",
   "questions_drill_trap": "171c3390581acc2327b4296ae9f505c37275c388f9076d41603a25be3e953a40",
   "questions_entry_decimals": "00723458ae8e2f5d05e598cedff6a2b87c1c038234574e4601f01273b476e07c",
   "questions_entry_fraction": "73fa47cb2488a472a5981ff519b505fd4d1a94d4297700f42a3e8853ba06a183",
@@ -110,7 +109,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Çıkmış sınav sorusu · %1$s</string>
     <string name="questions_drill_spot_the_trap">Burada bir tuzak var. Cevaplamadan önce onu bul.</string>
     <string name="questions_drill_no_guessing">Sadece eminsen cevapla. Emin olmadığını söylemen de sorun değil.</string>
-    <string name="questions_drill_start">Sorulara başla</string>
     <string name="questions_drill_not_sure_praise">İyi yaptın. Emin olmadığını söylemek tahmin etmekten daha iyi.</string>
     <string name="questions_drill_trap">Tuzak:</string>
     <string name="questions_drill_not_sure">Emin değilim</string>

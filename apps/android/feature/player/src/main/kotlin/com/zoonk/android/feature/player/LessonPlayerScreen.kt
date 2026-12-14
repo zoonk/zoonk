@@ -3,7 +3,6 @@ package com.zoonk.android.feature.player
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +53,6 @@ import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -67,7 +65,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -79,7 +76,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -118,7 +114,6 @@ import com.zoonk.android.feature.player.language.PromptAudioBarButton
 import com.zoonk.android.feature.player.language.PromptAudioEffect
 import com.zoonk.android.feature.player.language.rememberLessonLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
-import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.AskSimpler
@@ -166,7 +161,6 @@ import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.RevealPage
-import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
@@ -179,7 +173,6 @@ import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.pickIndex
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.revealPage
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
@@ -408,15 +401,13 @@ fun LessonPlayer(
     val told = state?.takeIf { it.phase == LessonPhase.Completed && it.run !is LessonRun.Refused }
     val result = told?.completion?.takeIf { it.status == CompletionStatus.Saved }?.result
     if (told != null && result != null) {
-        val menu: @Composable RowScope.() -> Unit = {
+        val unsaved: @Composable RowScope.() -> Unit = {
             if (viewModel.hasUnsent) UnsavedAnswers()
-            bookmark?.invoke()
-            ScreenMenu(told, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters)
         }
         if (ownEnd ==
             null
         ) {
-            LessonStory(lesson, told, result, ending, viewModel, exits, menu)
+            LessonStory(lesson, told, result, ending, viewModel, exits, unsaved)
         } else {
             OwnEndStory(lesson, told, result, ownEnd, exits)
         }

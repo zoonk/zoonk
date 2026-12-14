@@ -245,10 +245,6 @@ struct ChallengeScreen: View {
         hooks.navigate(.subscription)
       }
     } else if challenge.status == .done, let blockId = challenge.blockId {
-      if let status = statusLine(challenge) {
-        ChallengeStatusLine(status: status)
-      }
-
       PracticeMainButton(
         title: LocalizedStringResource(
           "See result", table: "Practice")
@@ -276,7 +272,13 @@ struct ChallengeScreen: View {
         }
       }
     } else if let status = statusLine(challenge) {
-      ChallengeStatusLine(status: status)
+      if !challenge.isDuelIntro {
+        ChallengeStatusLine(status: status)
+      }
+      PracticeMainButton(title: LocalizedStringResource("See plan", table: "Player")) {
+        dismiss()
+        hooks.navigate(.plan)
+      }
     }
   }
 
@@ -470,7 +472,7 @@ struct ChallengeScreen: View {
     if let passMark {
       facts.append(
         String(
-          localized: "\(passMark) to win", table: "Practice", locale: .appLanguage))
+          localized: "\(passMark) goals to win", table: "Practice", locale: .appLanguage))
     }
 
     return facts

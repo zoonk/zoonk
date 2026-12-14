@@ -272,7 +272,6 @@ function QuestionBlockBody({
           blockDrill={blockDrill}
           detail={detail}
           draft={draft}
-          lessonHref={lessonHref}
           question={question}
           run={run}
         />

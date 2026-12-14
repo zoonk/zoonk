@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "1166002fad0f2acf7563a5559f4d855343c1d60b331e06da5fc998876fc5dae8",
   "activities_guess_in_unit": "9c0a0be44d89f5e1906dcc3d612dd3f96a1650f5a6d0f364c03d75f76cf09129",
   "answer_tag_correct": "bd7b51a991dcdf10588c9e30dc81ebfc05b3f873d09a14883252e10dcd5989a5",
   "answer_tag_your_answer": "9549fe692fcf4980298171ba68696486a87b21e0c23480dd68987b39f0dd2263",
@@ -131,6 +132,7 @@
     <string name="belt_black">Siyah kuşak</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, %2$s. seviye</string>
+    <string name="account_level">Hesap seviyesi %1$s</string>
     <string name="belt_level_words">Seviye %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Doğru</string>

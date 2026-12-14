@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "16eca414ab277f3d9269212b09050814915e62b0e7c29b8826c9609b1b2d45b9",
   "activities_guess_in_unit": "d104ba2e7552d57338c9cd238ad21618b89bc548661866106fbf0307ad6a8814",
   "answer_tag_correct": "e7f3f4b8c84482ce788a15d026971d8ec01e22af7fd4932355c7b8314f6c7c7b",
   "answer_tag_your_answer": "361a827c6cf3096528ef62f7dc794783d7a05da1d52291c58ca680e808b6c991",
@@ -131,6 +132,7 @@
     <string name="belt_black">Cintura nera</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, Livello %2$s</string>
+    <string name="account_level">Livello account %1$s</string>
     <string name="belt_level_words">Livello %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Corretta</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "fbfe2af92773826ab82aa9132d7b235985b5cc777346f9b05eacc3974fe88265",
   "activities_guess_in_unit": "ed9d6e4c0f0e0aa2c9affc60118d5f7b63a77df933199fc04342f30385957f99",
   "answer_tag_correct": "a46a5d3009df5c0c9e2e9711a31a97115319aab89f597c92dd203d9ee58b70f6",
   "answer_tag_your_answer": "62b05972bb20a55ad3074547616da7ae1770e41bb49f8632ad06e76f05316a86",
@@ -131,6 +132,7 @@
     <string name="belt_black">검은띠</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, 레벨 %2$s</string>
+    <string name="account_level">계정 레벨 %1$s</string>
     <string name="belt_level_words">레벨 %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">정답</string>

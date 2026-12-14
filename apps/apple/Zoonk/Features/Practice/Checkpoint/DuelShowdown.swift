@@ -14,7 +14,6 @@ enum DuelRematch: Equatable {
 struct DuelShowdownFacts: Equatable {
   let answered: Int
   let badge: Bool
-  /// The prize on a win, the learner's own answers' Brain Power on a loss.
   let brainPower: Int
   let correct: Int
   let outcome: DuelDecision
@@ -22,6 +21,7 @@ struct DuelShowdownFacts: Equatable {
   let rematch: DuelRematch?
   /// The challenges won once this win counted; nil in a story told before they were counted.
   var wins: Int?
+  var prizeBrainPower: Int?
 }
 
 /// The fight's ending: it plays once, for the press that finished it, and a result read back later
@@ -37,23 +37,20 @@ struct DuelShowdown: View {
   @Environment(\.scenePhase) private var scenePhase
   @State private var played = false
 
-  private let size = DuelArtSize.object
+  private var size: CGFloat {
+    facts.outcome == .won ? min(128, DuelArtSize.object) : DuelArtSize.object
+  }
 
   private var plays: Bool { arrives && celebrates }
 
   var body: some View {
     let won = facts.outcome == .won
 
-    Stage(
-      title: won
-        ? LocalizedStringResource(
-          "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
-        : lostTitle
-    ) {
+    Stage(title: DuelCopy.decisionLine(facts.outcome)) {
       HStack(alignment: .bottom, spacing: 4) {
         if won {
           BuddyFigure(
-            look: buddy, height: size * 0.55, expression: .happy,
+            look: buddy, height: size, expression: .happy,
             reaction: plays ? ActReaction(act: .cheer, delay: .beat * 2) : nil)
         }
 
@@ -79,37 +76,27 @@ struct DuelShowdown: View {
           StageBrainPower(points: facts.brainPower)
         }
 
-        if won {
-          StageReadout(label: Text(DuelCopy.rightOf(facts.correct, total: facts.answered))) {
-            AnswerMarks(marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong })
-              .accessibilityHidden(true)
-          }
-        } else if facts.correct > 0 {
-          StageReadout(
-            label: Text(
-              "Right answers", tableName: "Practice",
-              comment:
-                "[raw-count] Under the checks of the right answers in a quiz duel the learner didn't win."
-            )
-          ) {
-            AnswerMarks(marks: Array(repeating: .right, count: facts.correct))
-              .accessibilityHidden(true)
-          }
+        let target = Text("\(facts.passMark) right to win", tableName: "Practice")
+        StageReadout(label: target) {
+          Text(
+            verbatim:
+              "\(facts.correct.formatted(.number.locale(.appLanguage)))/\(facts.answered.formatted(.number.locale(.appLanguage)))"
+          )
+          .stageReadoutStyle()
         }
+        .accessibilityLabel(Text(DuelCopy.rightOf(facts.correct, total: facts.answered)))
+        .accessibilityValue(target)
 
         if won, facts.badge {
           ChallengeWinsReadout(wins: facts.wins, lands: plays)
         }
       }
 
-      if !won {
-        Text(
-          "\(facts.passMark) right to win", tableName: "Practice",
-          comment: "Under a quiz duel the learner didn't win: how many right answers win it."
-        )
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.center)
+      if let bonus = facts.prizeBrainPower, bonus > 0 {
+        VStack(spacing: 4) {
+          earning(Text("Win bonus", tableName: "Practice"), points: bonus)
+          earning(Text("Answers", tableName: "Mock"), points: facts.brainPower - bonus)
+        }
       }
 
       if !won, let rematch = facts.rematch {
@@ -136,7 +123,7 @@ struct DuelShowdown: View {
                 comment:
                   "A second go at the Trickster, the character a phase's challenge is against")
             } icon: {
-              Image(systemName: "arrow.counterclockwise")
+              Image(systemName: "figure.fencing")
             }
           }
           .buttonStyle(.outline)
@@ -159,16 +146,16 @@ struct DuelShowdown: View {
     }
   }
 
-  /// What the learner got right, said as something earned.
-  private var lostTitle: LocalizedStringResource {
-    facts.correct > 0
-      ? LocalizedStringResource(
-        "\(facts.correct) right answers", table: "Practice",
-        comment:
-          "The title after a quiz duel the learner didn't win: what they got right, said as something earned."
-      )
-      : LocalizedStringResource("Not this time", table: "Practice")
+  private func earning(_ source: Text, points: Int) -> some View {
+    HStack {
+      source.foregroundStyle(.mutedForeground)
+      Text("+\(points) Brain Power", tableName: "Practice")
+        .foregroundStyle(.brainText)
+    }
+    .typeStyle(.note)
+    .accessibilityElement(children: .combine)
   }
+
 }
 
 /// The Challenge wins medal at the rim this win reached, with the count it reached. A win that

@@ -45,7 +45,7 @@ sealed interface StoryBeat {
         val total: Int,
         val netScore: Long? = null,
         val marks: List<AnswerMark>? = null,
-        val mistakesFixed: Int = 0,
+        val mistakesFixed: Int? = null,
     ) : StoryBeat
 
     data class DuelOutcome(
@@ -58,6 +58,7 @@ sealed interface StoryBeat {
         val badge: Boolean,
         /** The challenges won once this win counted; null in a story told before they were counted. */
         val wins: Long? = null,
+        val prizeBrainPower: Long? = null,
     ) : StoryBeat
 
     data class Level(
@@ -70,6 +71,8 @@ sealed interface StoryBeat {
     data class Energy(
         override val id: String,
         val reached: Long,
+        val before: Double? = null,
+        val after: Double? = null,
     ) : StoryBeat
 
     data class Missions(
@@ -84,6 +87,7 @@ sealed interface StoryBeat {
         val kind: MilestoneKind,
         val key: String,
         val shownAt: Instant?,
+        val beltStartBrainPower: Long? = null,
     ) : StoryBeat {
         val belt: Belt? get() = Belt.fromKey(key).takeIf { kind == MilestoneKind.Belt }
         val glasses: BuddyGlasses? get() = BuddyGlasses.entries.firstOrNull { it.key == key }.takeIf { kind == MilestoneKind.Glasses }
@@ -201,7 +205,7 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
         }
 
         is StudyStoryBeat.StudyStoryBeatEnergyValue -> {
-            StoryBeat.Energy(value.id, value.reached)
+            StoryBeat.Energy(value.id, value.reached, value.change?.before, value.change?.after)
         }
 
         is StudyStoryBeat.StudyStoryBeatMissionsValue -> {
@@ -286,7 +290,7 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
                     else -> null
                 }
             },
-        mistakesFixed = mistakesFixed?.toInt() ?: 0,
+        mistakesFixed = mistakesFixed?.toInt(),
     )
 }
 
@@ -300,10 +304,11 @@ private fun StudyStoryBeatDuelOutcome.toBeat(): StoryBeat.DuelOutcome =
         brainPower = brainPower,
         badge = badgeId != null,
         wins = wins,
+        prizeBrainPower = prizeBrainPower,
     )
 
 private fun StudyStoryBeatMilestone.toBeat(): StoryBeat.Milestone? =
-    milestoneKind(milestoneKind.value)?.let { StoryBeat.Milestone(id, milestoneId, it, key, shownAt) }
+    milestoneKind(milestoneKind.value)?.let { StoryBeat.Milestone(id, milestoneId, it, key, shownAt, beltStartBrainPower) }
 
 private fun milestoneKind(value: String): MilestoneKind? =
     when (value) {

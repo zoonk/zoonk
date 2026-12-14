@@ -11,12 +11,7 @@ import { QuestionTitle } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
-import {
-  DrillIdeas,
-  DrillLessonLink,
-  DrillNote,
-  DrillStartButton,
-} from "../../mistakes/drill/drill-intro";
+import { DrillIdeas, DrillNote, DrillStartButton } from "../../mistakes/drill/drill-intro";
 import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
 import { focusQuestion } from "../../questions/focus-question";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
@@ -215,7 +210,7 @@ export function BlockQuestion({
   const { drill, stage } = blockDrill;
 
   if (drill && stage === "idea") {
-    return <DrillIdeas count={blockDrill.count} drill={drill} />;
+    return <DrillIdeas count={blockDrill.count} drill={drill} lessonHref={lessonHref} />;
   }
 
   return (
@@ -251,7 +246,6 @@ export function BlockQuestion({
 type BlockActionsProps = {
   blockDrill: BlockDrill;
   draft: DraftAnswer;
-  lessonHref: LessonHref | null;
   question: StudyQuestion;
   run: Run;
 };
@@ -288,10 +282,7 @@ export function BlockQuestionActions({
 
   if (props.blockDrill.stage === "idea") {
     return (
-      <QuestionActions
-        ask={ask}
-        secondary={<DrillLessonLink drill={props.blockDrill.drill} lessonHref={props.lessonHref} />}
-      >
+      <QuestionActions ask={ask}>
         <DrillStartButton onStart={props.blockDrill.start} />
       </QuestionActions>
     );

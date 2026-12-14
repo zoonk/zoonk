@@ -25,6 +25,7 @@ export type LessonRunTally = {
   incorrectCount: number;
   /** Every answerable screen was answered, or "I know this" passed every check. */
   isComplete: boolean;
+  mistakesFixed: number;
 };
 
 function isStepAttempt(attempt: RunAttempt): attempt is StepAttempt {
@@ -66,9 +67,16 @@ export function tallyLessonRun({
     .filter((attempt) => isStepAttempt(attempt))
     .filter((attempt) => answerableIds.has(attempt.stepId));
 
-  const firstVerdicts = new Map(
-    counted.toReversed().map((attempt) => [attempt.stepId, attempt.isCorrect]),
-  );
+  const firstVerdicts = new Map<string, boolean>();
+  const fixed = new Set<string>();
+
+  for (const { isCorrect, stepId } of counted) {
+    if (!firstVerdicts.has(stepId)) {
+      firstVerdicts.set(stepId, isCorrect);
+    } else if (isCorrect && !firstVerdicts.get(stepId)) {
+      fixed.add(stepId);
+    }
+  }
 
   const verdicts = [...firstVerdicts.values()];
 
@@ -78,5 +86,6 @@ export function tallyLessonRun({
     isComplete:
       answerable.every((stepId) => optionalStepIds.has(stepId) || firstVerdicts.has(stepId)) ||
       passedEveryCheck({ attempts: counted, steps: required }),
+    mistakesFixed: fixed.size,
   };
 }

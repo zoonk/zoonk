@@ -67,7 +67,8 @@ struct StoryBeatScreen: View {
         facts: DuelShowdownFacts(
           answered: duel.answered, badge: duel.badgeId != nil, brainPower: duel.brainPower,
           correct: duel.correct, outcome: duel.won ? .won : .lost, passMark: duel.passMark,
-          rematch: duel.won ? nil : facts.rematch, wins: duel.wins),
+          rematch: duel.won ? nil : facts.rematch, wins: duel.wins,
+          prizeBrainPower: duel.prizeBrainPower),
         buddy: facts.buddy, arrives: arrives, soundsEnabled: facts.soundsEnabled)
     case .level(let level):
       StoryLevelScreen(level: level)
@@ -108,19 +109,20 @@ private struct StoryDoneScreen: View {
         }
 
         answers
+        if let fixed = done.mistakesFixed, fixed > 0 {
+          StageReadout(
+            label: Text("\(fixed) mistakes fixed", tableName: "Session")
+          ) {
+            FixedMarks(count: fixed)
+          }
+        }
       }
     }
   }
 
   @ViewBuilder
   private var answers: some View {
-    if let fixed = done.mistakesFixed, fixed > 0 {
-      StageReadout(
-        label: Text("\(fixed) mistakes fixed", tableName: "Session")
-      ) {
-        FixedMarks(count: fixed)
-      }
-    } else if let score = done.netScore {
+    if let score = done.netScore {
       StageReadout(
         label: Text(
           "score", tableName: "Session",
@@ -132,9 +134,11 @@ private struct StoryDoneScreen: View {
       }
     } else if done.total > 0 {
       StageReadout(
-        label: Text(
-          "\(done.correct) of \(done.total) right", tableName: "Session",
-          comment: "Under a task's answer marks: the answers it got right out of all asked.")
+        label: done.taskKind == .learn && done.mistakesFixed != nil
+          ? Text("\(done.correct) of \(done.total) right on the first try", tableName: "Session")
+          : Text(
+            "\(done.correct) of \(done.total) right", tableName: "Session",
+            comment: "Under a task's answer marks: the answers it got right out of all asked.")
       ) {
         AnswerMarks(marks: marks)
       }
@@ -245,7 +249,7 @@ private struct StoryLevelScreen: View {
   var body: some View {
     Stage(
       title: LocalizedStringResource(
-        "Level \(level.level)", table: "Session",
+        "Account level \(level.level)", table: "Navigation",
         comment: "A story screen's title: the level the learner just reached.")
     ) {
       ZStack {
@@ -259,7 +263,7 @@ private struct StoryLevelScreen: View {
       if level.brainPower > 0 {
         Label {
           Text(
-            "\(level.brainPower) Brain Power", tableName: "Session",
+            "\(level.brainPower) Brain Power in total", tableName: "Session",
             comment: "Under a new level's title: the Brain Power the learner has now reached.")
         } icon: {
           Image(systemName: "brain")
@@ -278,8 +282,11 @@ private struct StoryEnergyScreen: View {
   let energy: StoryBeat.Energy
   let arrives: Bool
 
-  /// The beat fills the last tenth it rose by.
-  private static let step = 10
+  private var after: Double { energy.change?.after ?? Double(energy.reached) }
+
+  private func percent(_ value: Double) -> String {
+    (value / 100).formatted(.percent.precision(.fractionLength(0...2)).locale(.appLanguage))
+  }
 
   /// Drawn like the level beat: the battery, its name, then its number under it.
   var body: some View {
@@ -288,15 +295,19 @@ private struct StoryEnergyScreen: View {
         "Energy", table: "Session", comment: "A story screen's title: Energy rose.")
     ) {
       EnergyBattery(
-        share: Double(energy.reached) / 100,
-        from: arrives ? Double(max(0, energy.reached - Self.step)) / 100 : nil, size: .object
+        share: after / 100,
+        from: arrives ? energy.change.map { $0.before / 100 } : nil, size: .object
       )
       .frame(width: height == .compact ? 96 : width == .regular ? 224 : 176)
     } readouts: {
-      Text(
-        (Double(energy.reached) / 100).formatted(
-          .percent.precision(.fractionLength(0)).locale(.appLanguage))
-      )
+      HStack {
+        if let change = energy.change {
+          Text(verbatim: percent(change.before))
+          Image(systemName: "arrow.forward")
+        }
+        Text(verbatim: percent(after)).bold()
+      }
+      .accessibilityElement(children: .combine)
       .stageLabel()
       .monospacedDigit()
       .foregroundStyle(.mutedForeground)
@@ -311,16 +322,51 @@ private struct StoryMissionsScreen: View {
   let facts: StoryFacts
 
   var body: some View {
-    let names = missions.justDone.map { $0.name(buddy: facts.buddyName) }
-
-    Stage(title: names.count == 1 ? names[0] : severalDone) {
-      MissionDiscs(
-        missions: missions, facts: facts, size: missions.offered.count > 3 ? 44 : 64)
+    let done = missions.offered.count(where: \.isDone)
+    Stage(title: missions.completed.count == 1 ? oneDone : severalDone, objectSpeaks: true) {
+      VStack(spacing: 12) {
+        ForEach(Array(missions.offered.enumerated()), id: \.element.kind) { index, mission in
+          let isNew = missions.completed.contains(mission.kind)
+          HStack(spacing: 12) {
+            Group {
+              if mission.kind == .askBuddy {
+                BuddyFace(kind: facts.buddy.kind, glasses: facts.buddy.glasses)
+              } else if mission.kind == .challenge || mission.kind == .weeklyChallenge {
+                TricksterCharacter(faceOnly: true)
+              } else {
+                KindMark(kind: mission.kind.learnKind)
+              }
+            }
+            .frame(width: 24, height: 24)
+            .padding(10)
+            .background(Color.surface3, in: .circle)
+            .accessibilityHidden(true)
+            Text(mission.name(buddy: facts.buddyName))
+              .typeStyle(.body.weight(isNew ? .semibold : .regular))
+              .multilineTextAlignment(.leading)
+              .frame(maxWidth: .infinity, alignment: .leading)
+            if mission.isDone {
+              Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.brainText)
+                .accessibilityLabel(Text("Done", tableName: "Today"))
+                .settles(delay: .beat + Double(index) * .stagger, from: isNew ? 0.5 : 1)
+            } else {
+              Image(systemName: "circle")
+                .foregroundStyle(.mutedForeground)
+                .accessibilityLabel(Text("Not done", tableName: "Mock"))
+            }
+          }
+          .accessibilityElement(children: .combine)
+        }
+      }
+      .frame(maxWidth: 384)
     } readouts: {
-      Text(names.count == 1 ? oneDone : names.formatted(.list(type: .and)))
-        .stageLabel()
-        .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.center)
+      HStack {
+        Text("Today", tableName: "Progress")
+        Text("\(done) of \(missions.offered.count)", tableName: "DesignSystem")
+      }
+      .stageLabel()
+      .foregroundStyle(.mutedForeground)
     }
   }
 
@@ -334,56 +380,6 @@ private struct StoryMissionsScreen: View {
     String(
       localized: "\(missions.completed.count) missions done", table: "Session",
       locale: .appLanguage)
-  }
-}
-
-/// The missions offered as discs: done ones full with a check, the ones this task finished
-/// landing one after another, the rest a ring around their kind's mark.
-private struct MissionDiscs: View {
-  let missions: StoryBeat.Missions
-  let facts: StoryFacts
-  let size: CGFloat
-
-  var body: some View {
-    HStack(spacing: 12) {
-      ForEach(Array(missions.offered.enumerated()), id: \.element.kind) { index, mission in
-        disc(mission, isNew: missions.completed.contains(mission.kind), index: index)
-      }
-    }
-    .accessibilityHidden(true)
-  }
-
-  @ViewBuilder
-  private func disc(_ mission: StudyMission, isNew: Bool, index: Int) -> some View {
-    if mission.isDone {
-      Image(systemName: "checkmark")
-        .font(.system(size: size * 0.4, weight: .bold))
-        .foregroundStyle(Color(.systemBackground))
-        .frame(width: size, height: size)
-        .background(.brain, in: .circle)
-        .background {
-          if isNew {
-            Circle()
-              .fill(Color.brain.opacity(0.22))
-              .padding(-8)
-          }
-        }
-        .settles(delay: isNew ? .beat + Double(index) * .stagger : 0, from: isNew ? 0.5 : 1)
-    } else {
-      Group {
-        if mission.kind == .askBuddy {
-          BuddyFace(kind: facts.buddy.kind, glasses: facts.buddy.glasses)
-        } else {
-          Image(systemName: mission.kind.learnKind.systemImage)
-            .font(.system(size: size * 0.38, weight: .medium))
-        }
-      }
-      .foregroundStyle(.brainText)
-      .frame(width: size, height: size)
-      .overlay {
-        Circle().strokeBorder(Color.brain.opacity(0.4), lineWidth: 2)
-      }
-    }
   }
 }
 
@@ -402,7 +398,8 @@ private struct StoryMilestoneScreen: View {
   var body: some View {
     let copy = MilestoneCopy(milestone: beat.milestone, buddy: facts.buddyName)
 
-    Stage(title: copy.title) {
+    let preview = String(localized: "Preview \(copy.title)", table: "Buddy")
+    Stage(title: isGlasses && worn == nil ? preview : copy.title) {
       ZStack {
         StoryBuddy(
           look: look,
@@ -426,6 +423,11 @@ private struct StoryMilestoneScreen: View {
         }
         .typeStyle(.reading.weight(.medium))
         .foregroundStyle(.successText)
+      } else if beat.milestoneKind == "belt", let threshold = beat.beltStartBrainPower {
+        Text("\(threshold) Brain Power", tableName: "Session")
+          .stageLabel()
+          .monospacedDigit()
+          .foregroundStyle(.brainText)
       } else if !copy.detail.isEmpty {
         Text(copy.detail)
           .typeStyle(.reading)
@@ -575,13 +577,9 @@ private struct ChapterLine: View {
       }
 
       Image(systemName: "flag.fill")
-        .font(.system(size: 22, weight: .semibold))
-        .foregroundStyle(Color(.systemBackground))
-        .frame(width: 56, height: 56)
-        .background(.success, in: .circle)
-        .background {
-          Circle().fill(Color.success.opacity(0.22)).padding(-8)
-        }
+        .font(.system(size: 30, weight: .semibold))
+        .foregroundStyle(.successText)
+        .frame(width: 40, height: 40)
         .settles(from: 0.5)
 
       if checks == 0 {
@@ -636,11 +634,14 @@ private struct StorySetDoneScreen: View {
   let arrives: Bool
 
   var body: some View {
-    Stage(title: beat.title ?? beat.stops.last?.kind.name ?? "") {
+    let counted = beat.stops.filter { $0.status != .skipped }
+    Stage(title: beat.title ?? beat.stops.last?.kind.name ?? "", objectSpeaks: true) {
       StopsLine(
         stops: beat.stops.map { StopsLine.Stop($0.status.lineMark, kind: $0.kind.learnKind) }
           + [beat.nextKind].compactMap { $0.map { StopsLine.Stop(.later, kind: $0.learnKind) } },
-        size: .large, runsOn: beat.nextKind != nil, label: Text(verbatim: ""), arrives: arrives
+        size: .large,
+        label: Text("\(counted.count) of \(counted.count) done", tableName: "Session"),
+        arrives: arrives
       )
       .frame(maxWidth: 480)
       .padding(.bottom, 16)

@@ -90,18 +90,35 @@ struct StopsLine: View {
   private func line(markSize: CGFloat) -> some View {
     HStack(spacing: 0) {
       ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
-        if index > 0 {
-          track(to: index)
-        }
+        Color.clear
+          .frame(minWidth: isDense ? 12 : markSize + 4, maxWidth: .infinity)
+          .frame(height: next == nil ? markSize : 80)
+          .overlay {
+            GeometryReader { cell in
+              let width = cell.size.width
+              ZStack {
+                if index > 0 {
+                  track(to: index)
+                    .frame(width: width)
+                    .offset(x: -width / 2)
+                }
 
-        if index == next {
-          NextStopMark(kind: stop.kind, state: state)
-        } else if isDense {
-          dot(stop)
-        } else {
-          SmallStop(stop: stop, size: stop.mark.isOver ? markSize : 28)
-            .environment(\.celebrates, arrives && celebrates && index + 1 == arrival)
-        }
+                Group {
+                  if index == next {
+                    NextStopMark(kind: stop.kind, state: state, size: min(80, width))
+                  } else if isDense {
+                    dot(stop)
+                  } else {
+                    SmallStop(stop: stop, size: stop.mark.isOver ? markSize : 28)
+                      .environment(\.celebrates, arrives && celebrates && index + 1 == arrival)
+                  }
+                }
+                .background(.background, in: .circle)
+              }
+              .frame(width: width, height: cell.size.height)
+            }
+          }
+          .zIndex(Double(stops.count - index))
       }
 
       if runsOn {
@@ -198,14 +215,15 @@ private struct SmallStop: View {
 private struct NextStopMark: View {
   let kind: LearnKind
   let state: StopsLine.NextState
+  let size: CGFloat
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     mark
-      .font(.system(size: 30, weight: .medium))
+      .font(.system(size: size * 0.375, weight: .medium))
       .foregroundStyle(ink)
-      .frame(width: 80, height: 80)
+      .frame(width: size, height: size)
       .background(fill, in: .circle)
       .overlay {
         Circle().strokeBorder(ring, lineWidth: 2)

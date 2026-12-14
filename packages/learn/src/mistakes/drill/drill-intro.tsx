@@ -4,7 +4,6 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
-  BookOpenIcon,
   ExternalLinkIcon,
   EyeIcon,
   HandIcon,
@@ -12,7 +11,6 @@ import {
   type LucideIcon,
   RotateCcwIcon,
   TriangleAlertIcon,
-  XIcon,
 } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { Callout } from "../../_components/callout";
@@ -62,64 +60,22 @@ function LessonLink({
 export function DrillStartButton({ onStart }: { onStart: () => void }) {
   const t = useExtracted();
 
-  return <EnterButton onClick={onStart}>{t("Start the questions")}</EnterButton>;
-}
-
-/** In the bar beside `DrillStartButton`: the lesson the idea comes from, kept open beside the practice. */
-export function DrillLessonLink({
-  drill,
-  lessonHref,
-}: {
-  drill: Drill | null;
-  lessonHref: LessonHref | null;
-}) {
-  const t = useExtracted();
-  const lesson = drill?.kind === "reteach" ? drill.lesson : null;
-
-  if (!lesson || !lessonHref) {
-    return null;
-  }
-
   return (
-    <a
-      className={cn(
-        buttonVariants({ size: "xl", variant: "outline" }),
-        "max-w-full shrink-0 max-lg:px-4",
-      )}
-      data-slot="question-second-action"
-      href={lessonHref(lesson.id)}
-      rel="noopener"
-      target="_blank"
-    >
-      <BookOpenIcon aria-hidden="true" data-icon="inline-start" />
-      {t("Go over the lesson")}
-      <span className="sr-only">{t("(opens in a new tab)")}</span>
-    </a>
+    <EnterButton onClick={onStart}>
+      {t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      })}
+    </EnterButton>
   );
 }
 
-const MOST_MARKS = 5;
-
-/** The questions this idea brings back, one mark each while they fit on a line, and their count. */
 function RedoCount({ count }: { count: number }) {
   const t = useExtracted();
   const format = useFormatter();
 
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {count <= MOST_MARKS && (
-        <span aria-hidden="true" className="flex gap-2">
-          {Array.from({ length: count }, (_, index) => (
-            <span
-              className="bg-destructive/9 text-destructive-text ring-destructive/40 flex size-11 items-center justify-center rounded-xl ring-1 ring-inset"
-              key={index}
-            >
-              <XIcon className="size-4" />
-            </span>
-          ))}
-        </span>
-      )}
-
       <BigQuantity>
         {t("{count, plural, one {{amount} question to redo} other {{amount} questions to redo}}", {
           amount: format.number(count),
@@ -132,10 +88,17 @@ function RedoCount({ count }: { count: number }) {
 
 /**
  * A content gap's idea on a screen of its own before its questions: how many it brings back, the
- * lesson's title, then the idea in large text (a list when the lesson has several). Its host pins
- * `DrillLessonLink` and `DrillStartButton`.
+ * lesson's title, then the idea in large text (a list when the lesson has several).
  */
-export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
+export function DrillIdeas({
+  count,
+  drill,
+  lessonHref,
+}: {
+  count: number;
+  drill: Drill;
+  lessonHref: LessonHref | null;
+}) {
   const lesson = drill.kind === "reteach" ? drill.lesson : null;
 
   if (!lesson) {
@@ -158,6 +121,7 @@ export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
       ) : (
         <LessonSummaryIdeas ideas={lesson.ideas} />
       )}
+      {lessonHref && <LessonLink lesson={lesson} lessonHref={lessonHref} />}
     </section>
   );
 }

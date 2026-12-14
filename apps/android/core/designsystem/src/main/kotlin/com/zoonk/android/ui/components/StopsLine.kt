@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -77,14 +76,23 @@ fun StopsLine(
 
     BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { label?.let { contentDescription = it } }) {
         val narrow = maxWidth < STOPS_NARROW
+        val span = (maxWidth - if (goesOn) LINE_TAIL else 0.dp) / stops.size.coerceAtLeast(1)
         val over = stops.count { it.isOver }
-        val fits = { size: Dp -> size * over + SMALL_STOP * (stops.size - over) + TRACK_MIN * stops.size <= maxWidth }
+        val fits = { size: Dp -> size + TRACK_MIN <= span }
         val size =
             when {
                 large && fits(LARGE_STOP) -> LARGE_STOP
                 large && fits(SMALL_STOP) -> SMALL_STOP
-                large || narrow || stops.size > STOPS_MOST_MARKS -> DOT_STOP
+                large || !fits(SMALL_STOP) || narrow || stops.size > STOPS_MOST_MARKS -> DOT_STOP
                 else -> SMALL_STOP
+            }
+        val widths =
+            stops.mapIndexed { index, stop ->
+                when {
+                    index == next -> minOf(if (narrow) 48.dp else 80.dp, span - STOP_HALO * 2).coerceAtLeast(DOT_STOP)
+                    stop.isOver || size == DOT_STOP -> minOf(size, span)
+                    else -> SMALL_STOP
+                }
             }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             stops.forEachIndexed { index, stop ->
@@ -94,14 +102,38 @@ fun StopsLine(
                         done = done,
                         fades = done && !stop.isOver && (index != next || stops[index - 1].state == LineStop.State.Finish),
                         share = if (index == next || index == over) fill.value else 1f,
-                        dense = size == DOT_STOP,
-                        modifier = Modifier.weight(1f),
+                        modifier =
+                            Modifier.width(
+                                (
+                                    span - (widths[index - 1] + widths[index]) / 2 -
+                                        if (index == next || index - 1 == next) STOP_HALO else 0.dp
+                                ).coerceAtLeast(0.dp),
+                            ),
                     )
                 }
                 when {
-                    index == next -> NextStopMark(stop.kind, state, if (narrow) 48.dp else 80.dp)
-                    stop.isOver -> OverStop(stop, size, delayMillis = if (large && arrives) index * ZoonkMotion.STAGGER_MILLIS else null)
-                    else -> LaterStop(stop.kind, if (size == DOT_STOP) DOT_STOP else SMALL_STOP)
+                    index == next -> {
+                        NextStopMark(stop.kind, state, widths[index])
+                    }
+
+                    stop.isOver -> {
+                        OverStop(
+                            stop,
+                            widths[index],
+                            delayMillis =
+                                if (large &&
+                                    arrives
+                                ) {
+                                    index * ZoonkMotion.STAGGER_MILLIS
+                                } else {
+                                    null
+                                },
+                        )
+                    }
+
+                    else -> {
+                        LaterStop(stop.kind, widths[index])
+                    }
                 }
             }
             if (goesOn) LineTail()
@@ -114,14 +146,12 @@ private fun Track(
     done: Boolean,
     fades: Boolean,
     share: Float,
-    dense: Boolean,
     modifier: Modifier,
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val success = MaterialTheme.colorScheme.tertiary
     Box(
         modifier
-            .widthIn(min = if (dense) 4.dp else TRACK_MIN)
             .height(LINE_HEIGHT)
             .drawBehind {
                 drawRect(track)

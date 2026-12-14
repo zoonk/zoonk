@@ -319,6 +319,7 @@ msgstr "계속하기"
 #: src/language/exam-speaking/speaking-task-row.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/progress/speaking-mock-card.tsx
+#: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
@@ -576,6 +577,7 @@ msgstr "내 계획에 포함"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
+#: src/checkpoints/checkpoint-duel-view.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
@@ -955,7 +957,6 @@ msgid ", reminder"
 msgstr ", 알림"
 
 #: src/_components/stage-readouts.tsx
-#: src/challenge/duel-intro.tsx
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "LEuDU7"
 msgid "Brain Power"
@@ -1057,6 +1058,7 @@ msgstr "준비하고 있어요…"
 #: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
+#: src/session/story/story-missions.tsx
 msgctxt "9G_42V"
 msgid ", done"
 msgstr ", 완료"
@@ -1111,9 +1113,7 @@ msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
 
-#. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx
-#: src/session/story/story-bar.tsx
 msgctxt "FgydNe"
 msgid "View"
 msgstr "보기"
@@ -1985,9 +1985,12 @@ msgid "A new belt!"
 msgstr "새 띠!"
 
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "0IcLDc"
-msgid "You reached {points} Brain Power by learning."
-msgstr "공부해서 두뇌력 {points}에 도달했어요."
+#: src/challenge/duel-intro.tsx
+#: src/checkpoints/duel-aside.tsx
+#: src/checkpoints/duel-showdown.tsx
+msgctxt "2Zh-AP"
+msgid "{points} Brain Power"
+msgstr "두뇌력 {points}"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "8chScl"
@@ -2437,9 +2440,9 @@ msgid "{count, plural, one {# goal} other {# goals}}"
 msgstr "{count, plural, other {목표 #개}}"
 
 #: src/challenge/challenge-call-intro.tsx
-msgctxt "u4uS38"
-msgid "{count} to win"
-msgstr "{count}개 달성 시 승리"
+msgctxt "OyjFg8"
+msgid "{count, plural, one {# goal to win} other {# goals to win}}"
+msgstr "{count, plural, other {승리까지 필요한 목표 #개}}"
 
 #. The learner passed this challenge, not just finished it.
 #: src/challenge/challenge-call-intro.tsx
@@ -2476,6 +2479,13 @@ msgstr "아직 시작을 준비하고 있어요. 평소보다 오래 걸리고 �
 msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "재대결"
+
+#: src/challenge/challenge-footer.tsx
+#: src/onboarding/entry/goal-limit-notice.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "계획 보기"
 
 #: src/challenge/challenge-intro.tsx
 msgctxt "BQ46Pd"
@@ -2529,7 +2539,6 @@ msgid "{count, plural, one {# right to win} other {# right to win}}, {misses, pl
 msgstr "{count, plural, other {#개 맞히면 승리}}, {misses, plural, other {#번 틀리면 패배}}"
 
 #: src/challenge/duel-intro.tsx
-#: src/checkpoints/duel-showdown.tsx
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
@@ -2537,17 +2546,19 @@ msgstr "{correct, plural, =0 {맞힌 문제는 #개예요 (전체 {total}개)} o
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
-msgctxt "HiOz-P"
-msgid "+{points}"
-msgstr "+{points}"
-
-#: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-showdown.tsx
-msgctxt "mBcCTM"
-msgid "You beat the Trickster!"
-msgstr "트릭스터를 이겼어요!"
+msgctxt "cqvynQ"
+msgid "Win bonus"
+msgstr "승리 보너스"
 
 #: src/challenge/duel-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
+msgctxt "N6ZXzw"
+msgid "You won"
+msgstr "승리"
+
+#: src/challenge/duel-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
 msgid "Beat the Trickster"
@@ -2639,17 +2650,15 @@ msgstr "아직 답한 문제가 없어서 이번 챌린지는 채점하지 않�
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
-#: src/journey/journey-phase-events.tsx
-#: src/session/use-block-copy.ts
-msgctxt "2yz8Wb"
-msgid "The Trickster"
-msgstr "트릭스터"
-
-#: src/checkpoints/checkpoint-labels.tsx
-#: src/collection/collection-labels.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "챌린지"
+
+#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
+#: src/checkpoints/checkpoint-labels.tsx
+msgctxt "Uq2vNC"
+msgid "The Trickster won"
+msgstr "트릭스터 승리"
 
 #: src/checkpoints/checkpoint-result-view.tsx
 msgctxt "fPy6TJ"
@@ -2681,35 +2690,15 @@ msgctxt "xVvJB7"
 msgid "See answers"
 msgstr "정답 보기"
 
-#. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
-msgctxt "b4H0QH"
-msgid "Winning"
-msgstr "승리 보상"
-
-#. Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.
-#: src/checkpoints/duel-aside.tsx
-msgctxt "fX7dJB"
-msgid "Finishing"
-msgstr "완료 보상"
+msgctxt "uEh-04"
+msgid "Completion bonus"
+msgstr "완료 보너스"
 
 #: src/checkpoints/duel-aside.tsx
 msgctxt "ooL306"
 msgid "The Trickster's shield"
 msgstr "트릭스터의 방패"
-
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/trickster-shield.tsx
-msgctxt "N6ZXzw"
-msgid "You won"
-msgstr "승리"
-
-#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/trickster-shield.tsx
-msgctxt "Uq2vNC"
-msgid "The Trickster won"
-msgstr "트릭스터 승리"
 
 #. Right answers the learner still needs to beat the Trickster.
 #: src/checkpoints/duel-aside.tsx
@@ -2729,18 +2718,6 @@ msgctxt "qqqXC2"
 msgid "{count, plural, one {# right to win} other {# right to win}}"
 msgstr "{count, plural, other {#문제를 맞히면 승리}}"
 
-#. In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.
-#: src/checkpoints/duel-band.tsx
-msgctxt "Ai-Jfj"
-msgid "Shield broken"
-msgstr "방패가 깨졌어요"
-
-#. In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.
-#: src/checkpoints/duel-band.tsx
-msgctxt "OETw0W"
-msgid "Its shield held"
-msgstr "방패가 버텼어요"
-
 #. In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call it by the name the rest of the app gives it. The number is drawn large wherever your language puts it.
 #: src/checkpoints/duel-band.tsx
 msgctxt "0AJeBG"
@@ -2759,17 +2736,17 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "막힘"
 
-#. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
-msgctxt "KM8RgK"
-msgid "{count, plural, one {# right answer} other {# right answers}}"
-msgstr "{count, plural, other {#개 정답 획득}}"
+#: src/session/story/story-done.tsx
+msgctxt "62a7NR"
+msgid "{correct} of {total} right"
+msgstr "정답 {correct}개 / 전체 {total}개"
 
 #: src/checkpoints/duel-showdown.tsx
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "1VpodI"
-msgid "Not this time"
-msgstr "이번엔 아쉬워요"
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "답안"
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.ooL306"
@@ -2895,6 +2872,13 @@ msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "틀린 문제 연습"
 
+#: src/collection/collection-labels.tsx
+#: src/journey/journey-phase-events.tsx
+#: src/session/use-block-copy.ts
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "트릭스터"
+
 #. The plan's last and biggest challenge, a fight with the Trickster.
 #: src/collection/collection-labels.tsx
 msgctxt "d3ByTU"
@@ -2903,6 +2887,7 @@ msgstr "마지막 챌린지"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
+#: src/session/story/story-screens.tsx
 msgctxt "auxq83"
 msgid "Preview {name}"
 msgstr "{name} 미리 보기"
@@ -3543,6 +3528,7 @@ msgstr "내일"
 #: src/exam/exam-hero.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
+#: src/session/story/story-missions.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
 #: src/today/today-heading.tsx
@@ -4893,6 +4879,7 @@ msgid "View certificates"
 msgstr "인증서 보기"
 
 #: src/journey/course-certificate.tsx
+#: src/session/story/story-bar.tsx
 msgctxt "koWpue"
 msgid "View certificate"
 msgstr "인증서 보기"
@@ -5879,6 +5866,11 @@ msgstr "획득"
 msgctxt "JHhDJd"
 msgid "Not earned"
 msgstr "미획득"
+
+#: src/language/conversation/call-stars-step.tsx
+msgctxt "1VpodI"
+msgid "Not this time"
+msgstr "이번엔 아쉬워요"
 
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "3ekog5"
@@ -7869,6 +7861,7 @@ msgid "{count, plural, one {Mission done!} other {# missions done!}}"
 msgstr "{count, plural, other {미션 #개 완료!}}"
 
 #: src/missions/mission-moment.tsx
+#: src/session/story/story-missions.tsx
 msgctxt "jFnewz"
 msgid "{done, number} of {total, number} missions done"
 msgstr "미션 {done, number}/{total, number}개 완료"
@@ -7897,11 +7890,6 @@ msgstr "레슨 복습하기"
 msgctxt "GrhhRe"
 msgid "(opens in a new tab)"
 msgstr "(새 탭에서 열림)"
-
-#: src/mistakes/drill/drill-intro.tsx
-msgctxt "Pl_GnV"
-msgid "Start the questions"
-msgstr "문제 풀기"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "ldmGQ_"
@@ -8843,6 +8831,7 @@ msgid "See feedback"
 msgstr "피드백 보기"
 
 #: src/mock/mock-result-speaking.tsx
+#: src/session/story/story-missions.tsx
 msgctxt "zqV6aP"
 msgid "Not done"
 msgstr "미완료"
@@ -8861,11 +8850,6 @@ msgstr "예상 점수, <mono>0</mono>부터 <mono>{max}</mono>까지"
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
 msgstr "글로 답한 과제가 있어 그 과제의 발음이나 말하는 방식은 예상 점수에 반영하지 않았어요."
-
-#: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "답안"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"
@@ -9262,12 +9246,6 @@ msgstr "짧은 설명"
 msgctxt "goalField.0u-6yz"
 msgid "For example: <example></example>"
 msgstr "예: <example></example>"
-
-#: src/onboarding/entry/goal-limit-notice.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "계획 보기"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "n-6wcY"
@@ -12034,9 +12012,9 @@ msgid "Your question is ready"
 msgstr "문제가 준비됐어요"
 
 #: src/session/next-stop-words.tsx
-msgctxt "aJ73B5"
-msgid "This lesson didn't finish writing."
-msgstr "이 레슨을 끝까지 만들지 못했어요."
+msgctxt "_LfrbS"
+msgid "We couldn't get this lesson ready"
+msgstr "이 레슨을 준비하지 못했어요"
 
 #: src/session/next-stop-words.tsx
 msgctxt "z-nS8k"
@@ -12220,11 +12198,6 @@ msgctxt "kFK6Dd"
 msgid "Challenge complete"
 msgstr "챌린지 완료"
 
-#: src/session/story/story-done.tsx
-msgctxt "_GkpAM"
-msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
-msgstr "{count, plural, other {실수 #개 수정 완료}}"
-
 #. Under a number: a swipe round's score, its right answers minus its wrong.
 #: src/session/story/story-done.tsx
 msgctxt "hBOujq"
@@ -12232,9 +12205,14 @@ msgid "score"
 msgstr "점수"
 
 #: src/session/story/story-done.tsx
-msgctxt "62a7NR"
-msgid "{correct} of {total} right"
-msgstr "정답 {correct}개 / 전체 {total}개"
+msgctxt "9Ypw4T"
+msgid "{correct} of {total} right on the first try"
+msgstr "첫 시도에 {total}문제 중 {correct}개 정답"
+
+#: src/session/story/story-done.tsx
+msgctxt "_GkpAM"
+msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
+msgstr "{count, plural, other {실수 #개 수정 완료}}"
 
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
@@ -12266,15 +12244,15 @@ msgid "Aim for {level}"
 msgstr "목표: {level}"
 
 #: src/session/story/story-screens.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "레벨 {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "계정 레벨 {level}"
 
 #. Under a new level's title: the Brain Power the learner has now reached.
 #: src/session/story/story-screens.tsx
-msgctxt "2Zh-AP"
-msgid "{points} Brain Power"
-msgstr "두뇌력 {points}"
+msgctxt "tZpacf"
+msgid "{points} Brain Power in total"
+msgstr "누적 두뇌력 {points}"
 
 #: src/session/story/story-screens.tsx
 msgctxt "cVpmV7"

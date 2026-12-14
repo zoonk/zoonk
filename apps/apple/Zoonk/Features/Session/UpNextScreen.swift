@@ -186,6 +186,17 @@ struct UpNextScreen: View {
         if stop.kind == .review {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
+
+        let later = next.stops.filter { $0.key != stop.key && $0.status == .todo }
+        if !later.isEmpty {
+          DisclosureGroup {
+            ForEach(later) { upcoming in
+              StopRow(stop: upcoming)
+            }
+          } label: {
+            Text("Up next", tableName: "Session")
+          }
+        }
       }
       .listRowBackground(Color.clear)
     }
@@ -263,7 +274,7 @@ struct UpNextScreen: View {
     comment: "A lesson written while the learner waited, offered with Start")
 
   private static let unfinished = String(
-    localized: "This lesson didn't finish writing.", table: "Session",
+    localized: "We couldn't get this lesson ready", table: "Session",
     comment: "A lesson whose writing failed, offered again with Try again")
 
   private static let setAsideTitle = String(

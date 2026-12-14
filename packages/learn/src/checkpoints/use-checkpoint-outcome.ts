@@ -2,7 +2,6 @@
 
 import { useExtracted } from "next-intl";
 import { useCheckpointScreen } from "./checkpoint-context";
-import { getEarnedBrainPower } from "./checkpoint-result";
 import { type DuelRematch } from "./duel-showdown";
 import { useIsDuel } from "./use-duel-count";
 
@@ -43,9 +42,9 @@ export function useEarnedBrainPower(): number {
   const { checkpoint, duel } = useCheckpointScreen();
   const won = useIsWon();
 
-  return getEarnedBrainPower({
-    completion: duel.state.completion,
-    savedBrainPower: checkpoint.reward.brainPower,
-    won,
-  });
+  return (
+    duel.state.completion?.brainPower ??
+    checkpoint.result?.brainPower ??
+    (won ? checkpoint.reward.brainPower : 0)
+  );
 }

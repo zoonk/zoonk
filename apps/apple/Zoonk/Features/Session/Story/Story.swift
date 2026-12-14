@@ -214,7 +214,7 @@ struct Story: View {
   }
 
   /// Back, the screen's own second action, then Continue, the story's last actions or the screen's
-  /// choice. The reminder and the next level are two buttons with words, so they have no Back.
+  /// choice.
   @ViewBuilder
   private func bar(_ beat: StoryBeat, index: Int, choice: Choice?) -> some View {
     let isLast = index == last && !hasEnd
@@ -224,13 +224,13 @@ struct Story: View {
     let leave = isLast && lastActions != nil ? { lastChoiceMade = true } : next
 
     PracticeActionRow {
-      if choice?.hasBack ?? true {
+      if choice == nil, index > 0 || hasOpening {
         StepBackButton(
           label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen")
         ) {
           go(to: index - 1)
         }
-        .disabled(isChoosing || (index == 0 && !hasOpening))
+        .disabled(isChoosing)
       }
 
       if let choice {
@@ -255,7 +255,7 @@ struct Story: View {
       if case .certificate(let certificate) = beat {
         PracticeSecondaryButton(
           title: LocalizedStringResource(
-            "View", table: "Session", comment: "Opens the certificate the learner just earned."),
+            "View certificate", table: "Plan"),
           icon: nil
         ) {
           certificateShown = CertificateCode(id: certificate.code)
@@ -441,10 +441,6 @@ struct Story: View {
 }
 
 extension Story.Choice {
-  fileprivate var hasBack: Bool {
-    if case .glasses = self { true } else { false }
-  }
-
   fileprivate var acceptTitle: LocalizedStringResource {
     switch self {
     case .glasses:

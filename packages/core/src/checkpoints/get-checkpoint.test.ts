@@ -110,7 +110,7 @@ describe(getCheckpoint, () => {
 
     await expect(getCheckpoint(block.id)).resolves.toMatchObject({
       checkpoint: {
-        result: { correct: 6, passed: true, total: 6 },
+        result: { brainPower: 540, correct: 6, passed: true, prizeBrainPower: 500, total: 6 },
         reward: { brainPower, glasses: null },
         status: "completed",
       },

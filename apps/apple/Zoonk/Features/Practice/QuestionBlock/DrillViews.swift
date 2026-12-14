@@ -53,7 +53,6 @@ struct DrillNoteView: View {
 /// The whole lesson a tap away; the drill waits where it is.
 struct LessonLinkButton: View {
   let lessonId: String
-  var inBar = false
   @Environment(\.practiceHooks) private var hooks
 
   var body: some View {
@@ -64,7 +63,7 @@ struct LessonLinkButton: View {
         "Go over the lesson", tableName: "Practice")
     }
     .buttonStyle(.outline)
-    .controlSize(inBar ? .large : .small)
+    .controlSize(.small)
   }
 }
 
@@ -85,6 +84,7 @@ struct DrillIdeaView: View {
       }
 
       LessonSummaryIdeas(ideas: lesson.ideas)
+      LessonLinkButton(lessonId: lesson.id)
     }
   }
 }
@@ -96,11 +96,9 @@ struct DrillIdeaActions: View {
 
   var body: some View {
     PracticeActionRow {
-      LessonLinkButton(lessonId: lesson.id, inBar: true)
-
       PracticeMainButton(
         title: LocalizedStringResource(
-          "Start the questions", table: "Practice"),
+          "Start", table: "Practice"),
         action: start
       )
       .practiceFocus(.start)

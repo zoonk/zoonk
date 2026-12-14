@@ -79,7 +79,7 @@ fun ShieldPlates(
                     .weight(1f)
                     .fillMaxSize()
                     .clip(shape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    .border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = RING_ALPHA), shape),
             ) {
                 if (index < cracked) {
                     Box(

@@ -319,6 +319,7 @@ msgstr "Continuar"
 #: src/language/exam-speaking/speaking-task-row.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/progress/speaking-mock-card.tsx
+#: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
@@ -576,6 +577,7 @@ msgstr "No seu plano"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
+#: src/checkpoints/checkpoint-duel-view.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
@@ -955,7 +957,6 @@ msgid ", reminder"
 msgstr ", lembrete"
 
 #: src/_components/stage-readouts.tsx
-#: src/challenge/duel-intro.tsx
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "LEuDU7"
 msgid "Brain Power"
@@ -1057,6 +1058,7 @@ msgstr "Preparando…"
 #: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
+#: src/session/story/story-missions.tsx
 msgctxt "9G_42V"
 msgid ", done"
 msgstr ", concluído"
@@ -1111,9 +1113,7 @@ msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Assinar"
 
-#. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx
-#: src/session/story/story-bar.tsx
 msgctxt "FgydNe"
 msgid "View"
 msgstr "Ver"
@@ -1985,9 +1985,12 @@ msgid "A new belt!"
 msgstr "Uma faixa nova!"
 
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "0IcLDc"
-msgid "You reached {points} Brain Power by learning."
-msgstr "Você chegou a {points} de Poder Mental estudando."
+#: src/challenge/duel-intro.tsx
+#: src/checkpoints/duel-aside.tsx
+#: src/checkpoints/duel-showdown.tsx
+msgctxt "2Zh-AP"
+msgid "{points} Brain Power"
+msgstr "{points} de Poder Mental"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "8chScl"
@@ -2437,9 +2440,9 @@ msgid "{count, plural, one {# goal} other {# goals}}"
 msgstr "{count, plural, one {# objetivo} other {# objetivos}}"
 
 #: src/challenge/challenge-call-intro.tsx
-msgctxt "u4uS38"
-msgid "{count} to win"
-msgstr "{count} para vencer"
+msgctxt "OyjFg8"
+msgid "{count, plural, one {# goal to win} other {# goals to win}}"
+msgstr "{count, plural, one {# objetivo para vencer} other {# objetivos para vencer}}"
 
 #. The learner passed this challenge, not just finished it.
 #: src/challenge/challenge-call-intro.tsx
@@ -2476,6 +2479,13 @@ msgstr "Ainda está começando. Está demorando mais que o normal."
 msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "Revanche"
+
+#: src/challenge/challenge-footer.tsx
+#: src/onboarding/entry/goal-limit-notice.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Ver plano"
 
 #: src/challenge/challenge-intro.tsx
 msgctxt "BQ46Pd"
@@ -2529,7 +2539,6 @@ msgid "{count, plural, one {# right to win} other {# right to win}}, {misses, pl
 msgstr "{count, plural, one {# acerto para vencer} other {# acertos para vencer}}, {misses, plural, one {# erro para perder} other {# erros para perder}}"
 
 #: src/challenge/duel-intro.tsx
-#: src/checkpoints/duel-showdown.tsx
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
@@ -2537,17 +2546,19 @@ msgstr "{correct, plural, =0 {# de {total} certas} other {# de {total} corretas}
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
-msgctxt "HiOz-P"
-msgid "+{points}"
-msgstr "+{points}"
-
-#: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-showdown.tsx
-msgctxt "mBcCTM"
-msgid "You beat the Trickster!"
-msgstr "Você venceu o Pegadinha!"
+msgctxt "cqvynQ"
+msgid "Win bonus"
+msgstr "Bônus por vitória"
 
 #: src/challenge/duel-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
+msgctxt "N6ZXzw"
+msgid "You won"
+msgstr "Você venceu"
+
+#: src/challenge/duel-intro.tsx
+#: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
 msgid "Beat the Trickster"
@@ -2639,17 +2650,15 @@ msgstr "Você ainda não tinha respondido a nenhuma pergunta, então este desafi
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/collection/collection-labels.tsx
-#: src/journey/journey-phase-events.tsx
-#: src/session/use-block-copy.ts
-msgctxt "2yz8Wb"
-msgid "The Trickster"
-msgstr "O Pegadinha"
-
-#: src/checkpoints/checkpoint-labels.tsx
-#: src/collection/collection-labels.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Desafio"
+
+#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
+#: src/checkpoints/checkpoint-labels.tsx
+msgctxt "Uq2vNC"
+msgid "The Trickster won"
+msgstr "O Pegadinha venceu"
 
 #: src/checkpoints/checkpoint-result-view.tsx
 msgctxt "fPy6TJ"
@@ -2681,35 +2690,15 @@ msgctxt "xVvJB7"
 msgid "See answers"
 msgstr "Ver respostas"
 
-#. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
-msgctxt "b4H0QH"
-msgid "Winning"
-msgstr "Ao vencer"
-
-#. Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.
-#: src/checkpoints/duel-aside.tsx
-msgctxt "fX7dJB"
-msgid "Finishing"
-msgstr "Ao concluir"
+msgctxt "uEh-04"
+msgid "Completion bonus"
+msgstr "Bônus de conclusão"
 
 #: src/checkpoints/duel-aside.tsx
 msgctxt "ooL306"
 msgid "The Trickster's shield"
 msgstr "Escudo do Pegadinha"
-
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/trickster-shield.tsx
-msgctxt "N6ZXzw"
-msgid "You won"
-msgstr "Você venceu"
-
-#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
-#: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/trickster-shield.tsx
-msgctxt "Uq2vNC"
-msgid "The Trickster won"
-msgstr "O Pegadinha venceu"
 
 #. Right answers the learner still needs to beat the Trickster.
 #: src/checkpoints/duel-aside.tsx
@@ -2729,18 +2718,6 @@ msgctxt "qqqXC2"
 msgid "{count, plural, one {# right to win} other {# right to win}}"
 msgstr "{count, plural, one {# acerto para vencer} other {# acertos para vencer}}"
 
-#. In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.
-#: src/checkpoints/duel-band.tsx
-msgctxt "Ai-Jfj"
-msgid "Shield broken"
-msgstr "Escudo quebrado"
-
-#. In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.
-#: src/checkpoints/duel-band.tsx
-msgctxt "OETw0W"
-msgid "Its shield held"
-msgstr "O escudo resistiu"
-
 #. In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call it by the name the rest of the app gives it. The number is drawn large wherever your language puts it.
 #: src/checkpoints/duel-band.tsx
 msgctxt "0AJeBG"
@@ -2759,17 +2736,17 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "Bloqueado"
 
-#. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
-msgctxt "KM8RgK"
-msgid "{count, plural, one {# right answer} other {# right answers}}"
-msgstr "{count, plural, one {# resposta certa} many {# respostas certas} other {# respostas certas}}"
+#: src/session/story/story-done.tsx
+msgctxt "62a7NR"
+msgid "{correct} of {total} right"
+msgstr "Acertou {correct} de {total}"
 
 #: src/checkpoints/duel-showdown.tsx
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "1VpodI"
-msgid "Not this time"
-msgstr "Não foi dessa vez"
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "Respostas"
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.ooL306"
@@ -2895,6 +2872,13 @@ msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "Corrigir erros"
 
+#: src/collection/collection-labels.tsx
+#: src/journey/journey-phase-events.tsx
+#: src/session/use-block-copy.ts
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "O Pegadinha"
+
 #. The plan's last and biggest challenge, a fight with the Trickster.
 #: src/collection/collection-labels.tsx
 msgctxt "d3ByTU"
@@ -2903,6 +2887,7 @@ msgstr "Último desafio"
 
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
+#: src/session/story/story-screens.tsx
 msgctxt "auxq83"
 msgid "Preview {name}"
 msgstr "Visualizar {name}"
@@ -3543,6 +3528,7 @@ msgstr "Amanhã"
 #: src/exam/exam-hero.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
+#: src/session/story/story-missions.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
 #: src/today/today-heading.tsx
@@ -4893,6 +4879,7 @@ msgid "View certificates"
 msgstr "Ver certificados"
 
 #: src/journey/course-certificate.tsx
+#: src/session/story/story-bar.tsx
 msgctxt "koWpue"
 msgid "View certificate"
 msgstr "Ver certificado"
@@ -5879,6 +5866,11 @@ msgstr "Conquistada"
 msgctxt "JHhDJd"
 msgid "Not earned"
 msgstr "Não conquistada"
+
+#: src/language/conversation/call-stars-step.tsx
+msgctxt "1VpodI"
+msgid "Not this time"
+msgstr "Não foi dessa vez"
 
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "3ekog5"
@@ -7869,6 +7861,7 @@ msgid "{count, plural, one {Mission done!} other {# missions done!}}"
 msgstr "{count, plural, =1 {Missão concluída!} other {# missões concluídas!}}"
 
 #: src/missions/mission-moment.tsx
+#: src/session/story/story-missions.tsx
 msgctxt "jFnewz"
 msgid "{done, number} of {total, number} missions done"
 msgstr "{done, number} de {total, number} missões concluídas"
@@ -7897,11 +7890,6 @@ msgstr "Revisar a aula"
 msgctxt "GrhhRe"
 msgid "(opens in a new tab)"
 msgstr "(abre em uma nova aba)"
-
-#: src/mistakes/drill/drill-intro.tsx
-msgctxt "Pl_GnV"
-msgid "Start the questions"
-msgstr "Começar as perguntas"
 
 #: src/mistakes/drill/drill-intro.tsx
 msgctxt "ldmGQ_"
@@ -8843,6 +8831,7 @@ msgid "See feedback"
 msgstr "Ver comentários"
 
 #: src/mock/mock-result-speaking.tsx
+#: src/session/story/story-missions.tsx
 msgctxt "zqV6aP"
 msgid "Not done"
 msgstr "Não feita"
@@ -8861,11 +8850,6 @@ msgstr "Pontuação estimada, de <mono>0</mono> a <mono>{max}</mono>"
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
 msgstr "Você digitou a resposta em pelo menos uma tarefa, então a estimativa não considera sua fala nas tarefas respondidas por texto."
-
-#: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "Respostas"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"
@@ -9262,12 +9246,6 @@ msgstr "Explicação rápida"
 msgctxt "goalField.0u-6yz"
 msgid "For example: <example></example>"
 msgstr "Por exemplo: <example></example>"
-
-#: src/onboarding/entry/goal-limit-notice.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Ver plano"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "n-6wcY"
@@ -12034,9 +12012,9 @@ msgid "Your question is ready"
 msgstr "Sua questão está pronta"
 
 #: src/session/next-stop-words.tsx
-msgctxt "aJ73B5"
-msgid "This lesson didn't finish writing."
-msgstr "Esta aula não terminou de ser criada."
+msgctxt "_LfrbS"
+msgid "We couldn't get this lesson ready"
+msgstr "A gente não conseguiu preparar esta aula"
 
 #: src/session/next-stop-words.tsx
 msgctxt "z-nS8k"
@@ -12220,11 +12198,6 @@ msgctxt "kFK6Dd"
 msgid "Challenge complete"
 msgstr "Desafio concluído"
 
-#: src/session/story/story-done.tsx
-msgctxt "_GkpAM"
-msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
-msgstr "{count, plural, one {# erro corrigido} many {# erros corrigidos} other {# erros corrigidos}}"
-
 #. Under a number: a swipe round's score, its right answers minus its wrong.
 #: src/session/story/story-done.tsx
 msgctxt "hBOujq"
@@ -12232,9 +12205,14 @@ msgid "score"
 msgstr "pontuação"
 
 #: src/session/story/story-done.tsx
-msgctxt "62a7NR"
-msgid "{correct} of {total} right"
-msgstr "Acertou {correct} de {total}"
+msgctxt "9Ypw4T"
+msgid "{correct} of {total} right on the first try"
+msgstr "{correct} de {total} acertos na primeira tentativa"
+
+#: src/session/story/story-done.tsx
+msgctxt "_GkpAM"
+msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
+msgstr "{count, plural, one {# erro corrigido} many {# erros corrigidos} other {# erros corrigidos}}"
 
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
@@ -12266,15 +12244,15 @@ msgid "Aim for {level}"
 msgstr "Seu objetivo é {level}"
 
 #: src/session/story/story-screens.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Nível {level}"
+msgctxt "qBma4l"
+msgid "Account level {level}"
+msgstr "Nível da conta {level}"
 
 #. Under a new level's title: the Brain Power the learner has now reached.
 #: src/session/story/story-screens.tsx
-msgctxt "2Zh-AP"
-msgid "{points} Brain Power"
-msgstr "{points} de Poder Mental"
+msgctxt "tZpacf"
+msgid "{points} Brain Power in total"
+msgstr "{points} de Poder Mental no total"
 
 #: src/session/story/story-screens.tsx
 msgctxt "cVpmV7"

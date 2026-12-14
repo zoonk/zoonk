@@ -498,6 +498,33 @@ describe(completeLibraryLesson, () => {
     });
   });
 
+  it("keeps the first verdict and saves a fixed mistake once for the lesson story", async () => {
+    const { lesson, runId, steps } = await playLesson({ checkOption: "path" });
+    const stepId = stepOfKind(steps, "check").id;
+
+    await answer({ runId, stepId, value: { kind: "check", optionId: "likely" } });
+
+    const finish = () => complete({ lessonId: lesson.id, runId });
+    const expected = { completion: { correctCount: 1, incorrectCount: 1 }, status: "completed" };
+
+    await expect(finish()).resolves.toMatchObject(expected);
+    await expect(finish()).resolves.toMatchObject(expected);
+
+    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+
+    expect(run.contentIds).toMatchObject({
+      storyFacts: {
+        opening: {
+          brainPower: run.brainPower,
+          correct: 1,
+          mistakesFixed: 1,
+          taskKind: "learn",
+          total: 2,
+        },
+      },
+    });
+  });
+
   it("closes the run and adds Brain Power, Energy and the day's first completion", async () => {
     const { lesson, runId, user } = await playLesson({ checkOption: "path" });
 

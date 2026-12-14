@@ -11,8 +11,8 @@
   "challenge_call_passed": "e1b9b96c16280a0da4514ce837f8671ce1ff412b38986e3f4a35fb5d65380c79",
   "challenge_call_result": "9a52988808947615849c24ffb540e5f317c2e796662a1ef2a103c05920d81e90",
   "challenge_call_title": "855e90440f447689eace94410b7b016ac286de42bcc6751d90055bfbcb9b4f93",
-  "challenge_call_to_win": "2a416cd6e57ee21734a512983479ec57052f06fe5d81244c9007c0a1a512b4c4",
   "challenge_continue": "50e93dbda420ed72d3d5d7f130c81764fe2f1d983bfc224f11abdbbe029dc66f",
+  "challenge_goals_to_win": "c98cc40155f4e8c4789feaffd9fc2682e53165a17fa827ffe8881766a87f7634",
   "challenge_mock_gate": "172c3f4df70146a82262e9ca464f0fcb4433edec5e353d58980171956ae8939f",
   "challenge_opens_after_lessons": "2562f4e266becf99471fb01920e8b7a98b07ac5fac2dcd3421bde8c56d573b19",
   "challenge_prize": "ed077f5a1d467b38ba7ce0711b13df9ca0068bf265d8aac91e4d283167087934",
@@ -76,7 +76,9 @@
         <item quantity="other">%d個の目標</item>
     </plurals>
     <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">目標を%1$s個達成で勝利</string>
+    <plurals name="challenge_goals_to_win">
+        <item quantity="other">勝利に必要な%d個の目標</item>
+    </plurals>
     <string name="challenge_call_goals_title">伝えること</string>
     <string name="challenge_call_passed">チャレンジクリア</string>
     <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->

@@ -105,7 +105,7 @@ internal fun DuelHeader(
 
 @Composable
 internal fun duelDecisionLine(decision: DuelDecision): String =
-    stringResource(if (decision == DuelDecision.Won) R.string.checkpoint_shield_broken else R.string.checkpoint_shield_held)
+    stringResource(if (decision == DuelDecision.Won) R.string.checkpoint_you_won else R.string.checkpoint_he_won)
 
 /**
  * A duel's answer is a beat of the fight (main's `BattleBand`): no "Correct" or "Not quite", and never the right answer, which

@@ -97,7 +97,7 @@ fun TaskSegments(
                     TaskSegment.Wrong -> wrong
                 }
 
-            if (segment == TaskSegment.Returns) {
+            if (segment == TaskSegment.Returns || (segment == TaskSegment.Current && segments.size == 1)) {
                 val line = RETURNS_LINE.toPx()
                 val inset = Offset(left + line / 2, line / 2)
                 val outline = Size((width - line).coerceAtLeast(0f), size.height - line)

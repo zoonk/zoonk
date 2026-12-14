@@ -3,16 +3,8 @@ import SwiftUI
 enum DuelCopy {
   static func decisionLine(_ decision: DuelDecision) -> LocalizedStringResource {
     decision == .won
-      ? LocalizedStringResource(
-        "Shield broken", table: "Practice",
-        comment:
-          "In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won."
-      )
-      : LocalizedStringResource(
-        "Its shield held", table: "Practice",
-        comment:
-          "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it."
-      )
+      ? LocalizedStringResource("You won", table: "Practice")
+      : LocalizedStringResource("The Trickster won", table: "Practice")
   }
 
   static func word(isCorrect: Bool) -> LocalizedStringResource {

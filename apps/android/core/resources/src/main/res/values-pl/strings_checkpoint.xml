@@ -3,20 +3,16 @@
 {
   "checkpoint_answers": "7b535e80eb86feacd7c528a9a05cb5392f05cfe1be88caab41d65edb1a9dea51",
   "checkpoint_answers_button": "617b5814c09024ef6f37463423e1cbd356542af0a13011a2927becea0bc5da03",
-  "checkpoint_beat": "a0dcf2aaa7f090aeb2d3195dd9ae54d3fcc7680ac5dc6d389a829744cceee382",
   "checkpoint_blocked": "1b6fd7c49a2736393455c664b6ea07cd54df83406bc240f5dbefedbadf6c79cd",
+  "checkpoint_completion_bonus": "d3f4a2b9787e3d6191f1ad155f468066649b59dbf376d515a6fc8284f5555671",
   "checkpoint_every_answered": "c4b08a971871e33623084689b3e0b682cb2154a6016cd22604a9eea57207bc65",
-  "checkpoint_finishing": "988ae2b2a7048b2305fc1e392d8b8f45a73a77a2c4486302ae2b4511ed590e14",
   "checkpoint_he_won": "2c98e5b219be764945ab3a535a6bcfe826146d677f1f4e9fc4cc0a52b1baa37c",
   "checkpoint_hit": "608e7e1da254f9bf7668e1e2eeb1f79dbfa9ebfbc1742ec968066e42b4c3e936",
-  "checkpoint_lost_right": "544351e1a10b1a66be36e2330a50fe211fda9cf73ab452f07b179d8059ac560e",
   "checkpoint_misses": "9fa8ca29ce55c1692a91529aa85ddb00cabcf08bb7059f234ecd0a13c193b454",
   "checkpoint_misses_value": "b1b1867a1f8ce391bf594b25325d0d2402ed4ac9980645f25b283367301f353e",
   "checkpoint_more_and_he_wins": "f306cba8c41f55d1bd05b63d8662d1c8188b141e5995061b6a155021b2f87ebf",
   "checkpoint_more_to_win": "92a3df70d36dd92c61da4f72e3f7fffd7268efd3357d9e1be764e0dd80c88f3c",
   "checkpoint_no_questions_left": "c427f48de8e5471cd18d5fb1b57bc7a56f9c249981c60670a26cbe27d3f61a53",
-  "checkpoint_not_this_time": "24a1748cc11c102a29d2dc6350d6451ea8cc8ad0db798e312ae1df436adaf32c",
-  "checkpoint_prize": "295be0477f69ab0226f959af5635717761474c2d8ed96ab8bfa0921e63ea6948",
   "checkpoint_questions_left": "7b907dc7ec566443ad7425d41620079abb426cebc43442aed971f4b22f5fb0a6",
   "checkpoint_rematch_won": "39b6cd1aa19064e5226e7f06e48ab4ef6d3a4e93afc16ecfe89455f8fba5e230",
   "checkpoint_removed_detail": "c65e8995e736251006fb785e0ce9c623b7df23dece973fdd6e5e0d110f68e232",
@@ -24,13 +20,11 @@
   "checkpoint_right_of": "60b4a1da0782e9d0ec1a65a5f1299c6199e9b3ec8fe8851d31e7bcc398702598",
   "checkpoint_right_to_win": "ee78f573c02e42832cd2d0f94ec21dd7b05cf36e15885c897c558f6ccb63bc9f",
   "checkpoint_shield": "fa668e1d67a0c52e1233cc2a6d9ad4c0b9adb434bae1f9f0b336c25ce571703b",
-  "checkpoint_shield_broken": "168c90baa125ab812d6d520212a02f986d38b92a83f89224928c1830eca7b333",
-  "checkpoint_shield_held": "ccb84dea97a6ef3a7ed633f7895a70979e8057e458995da92cb80df2db39a98d",
   "checkpoint_shield_value": "da514b57a4c6440ac14a8efdc89ef248e45a4f30e62e975a7d37788d74c696da",
   "checkpoint_trickster": "b6f51078d5e510551856ed3161e2674793c3b7c4fc19e84184c346a074d8d662",
   "checkpoint_weekly": "8954bb0f0e9199db11ddde54ef602c1ef4d1863aacdfe629eacfc29ad8369a10",
   "checkpoint_weekly_done": "b041c7eddb7d809de7d054fbe436aeeed0c5018ddccb86414ee1a17bb1d200c9",
-  "checkpoint_winning": "ba6186a7c88bbe898427ba37f9a6200342bb773a02924e58e59e7f9bbf272762",
+  "checkpoint_win_bonus": "2ebbc51102323c56ba3d84ccbaec994a3a0cda595bb88e2cf6553dd5caaa94e9",
   "checkpoint_you_won": "e6e6e9e5f87cf2cb99de7aa0400c29364ee36f469a53a9d5d77da19931c299c0"
 }
 -->
@@ -60,15 +54,11 @@
         <item quantity="many">%d poprawnych odpowiedzi do zwycięstwa</item>
         <item quantity="other">%d poprawnych odpowiedzi do zwycięstwa</item>
     </plurals>
-    <string name="checkpoint_winning">Za wygraną</string>
-    <string name="checkpoint_finishing">Za ukończenie</string>
-    <!-- %1$s is the Brain Power the challenge gives, like 30. -->
-    <string name="checkpoint_prize">+%1$s</string>
+    <string name="checkpoint_win_bonus">Bonus za wygraną</string>
+    <string name="checkpoint_completion_bonus">Bonus za ukończenie</string>
     <string name="checkpoint_removed_title">Usunięto pytania</string>
     <string name="checkpoint_removed_detail">Nie było jeszcze żadnej odpowiedzi, więc to wyzwanie nie jest punktowane. Nic nie tracisz.</string>
     <string name="checkpoint_weekly_done">Wyzwanie ukończone</string>
-    <string name="checkpoint_beat">Spryciarz pokonany!</string>
-    <string name="checkpoint_not_this_time">Tym razem się nie udało</string>
     <string name="checkpoint_answers">Odpowiedzi</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Zobacz odpowiedzi</string>
@@ -90,10 +80,6 @@
         <item quantity="many">Jeszcze %d błędów i Spryciarz wygra</item>
         <item quantity="other">Jeszcze %d błędu i Spryciarz wygra</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
-    <string name="checkpoint_shield_broken">Tarcza rozbita</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
-    <string name="checkpoint_shield_held">Tarcza wytrzymała</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">Pomyłki</string>
     <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->
@@ -113,13 +99,6 @@
         <item quantity="few">%1$d z %2$d poprawnie</item>
         <item quantity="many">%1$d z %2$d poprawnie</item>
         <item quantity="other">%1$d z %2$d poprawnie</item>
-    </plurals>
-    <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
-    <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d poprawna odpowiedź</item>
-        <item quantity="few">%d poprawne odpowiedzi</item>
-        <item quantity="many">%d poprawnych odpowiedzi</item>
-        <item quantity="other">%d poprawnej odpowiedzi</item>
     </plurals>
     <string name="checkpoint_rematch_won">Rewanż wygrany</string>
 </resources>

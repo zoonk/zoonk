@@ -12,6 +12,7 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { trackServerEvent } from "../analytics/server";
+import { getCheckpoint } from "../checkpoints/get-checkpoint";
 import { answerStudyQuestion } from "./answer-study-question";
 import { type BlockPayload, readBlockPayload, toBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
@@ -263,11 +264,24 @@ describe("finishing a block that already finished", () => {
             }),
             expect.objectContaining({ kind: "week" }),
             expect.objectContaining({ color: "yellow", kind: "level" }),
-            expect.objectContaining({ kind: "milestone", milestoneKind: "belt" }),
+            expect.objectContaining({
+              beltStartBrainPower: 2500,
+              key: "yellow",
+              kind: "milestone",
+              milestoneKind: "belt",
+            }),
           ],
         },
       },
       status: "ready",
+    });
+
+    const saved = await getCheckpoint(block.id);
+
+    expect(saved.status === "ready" && saved.checkpoint.result).toMatchObject({
+      brainPower: 2,
+      passed: false,
+      prizeBrainPower: 0,
     });
   });
 

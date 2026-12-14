@@ -449,7 +449,13 @@ private fun Intro(
                 listOfNotNull(
                     stringResource(R.string.challenge_call_level, formatMinutes(call.minutes.toInt(), locale), call.level.value),
                     call.goals?.let { pluralStringResource(R.plurals.challenge_call_goals, it.size, it.size) },
-                    challenge.passMark?.takeIf { !weekly && it > 0 }?.let { stringResource(R.string.challenge_call_to_win, it.toString()) },
+                    challenge.passMark?.takeIf { !weekly && it > 0 }?.let {
+                        pluralStringResource(
+                            R.plurals.challenge_goals_to_win,
+                            it.toInt(),
+                            it.toInt(),
+                        )
+                    },
                 ),
                 prize,
             )
@@ -602,7 +608,12 @@ private fun ChallengeFooter(
         }
 
         Challenge.Status.UPCOMING -> {
-            StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
+            if (!challenge.isDuel) StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
+            TaskActions { width ->
+                Button(onClick = { actions.navigator.open(AppRoute.Plan()) }, modifier = width) {
+                    Text(stringResource(R.string.onboarding_see_plan))
+                }
+            }
         }
 
         Challenge.Status.PLUS_REQUIRED -> {
@@ -680,7 +691,7 @@ private fun ErrorLine(text: String) {
 
 /** Where it stands, read out when it changes. */
 @Composable
-private fun StatusLine(
+internal fun StatusLine(
     @DrawableRes icon: Int?,
     text: String,
 ) {

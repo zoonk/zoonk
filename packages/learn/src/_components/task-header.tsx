@@ -322,7 +322,9 @@ export function TaskHeaderSegments({
               <span
                 className={cn(
                   "flex min-w-0 flex-1 overflow-hidden rounded-xs transition-colors motion-reduce:transition-none",
-                  SEGMENT_CLASS[segment],
+                  segment === "current" && segments.length === 1
+                    ? "ring-success/60 ring-1 ring-inset"
+                    : SEGMENT_CLASS[segment],
                 )}
                 data-segment={segment}
                 // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.

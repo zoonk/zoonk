@@ -58,7 +58,7 @@ class StoryGlassesTest {
     fun aFailedSaveKeepsTheChoiceAndRetryAdvances() {
         var saves = 0
         showGlasses { ++saves > 1 }
-        val title = compose.onNodeWithText(appString(R.string.ceremony_glasses_star))
+        val title = compose.onNodeWithText(appString(R.string.collection_preview, appString(R.string.ceremony_glasses_star)))
         val before = title.getUnclippedBoundsInRoot()
         capture("glasses-choice-before-save-phone")
 

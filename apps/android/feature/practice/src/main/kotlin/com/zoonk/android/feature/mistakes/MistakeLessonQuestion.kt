@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -68,7 +66,6 @@ import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillIdeas
-import com.zoonk.android.feature.questions.DrillLessonLink
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.MistakeNote
@@ -233,7 +230,6 @@ internal fun MistakeLessonQuestion(
         actions = {
             if (ideas) {
                 TaskActions(ask = ask) { width ->
-                    DrillLessonLink(task.drill, openLesson)
                     DrillStartButton(viewModel::startDrill, width.focusReadingAction())
                 }
             } else {
@@ -280,7 +276,7 @@ internal fun MistakeLessonQuestion(
             LocalOptionKeys provides true,
         ) {
             if (ideas) {
-                if (part.showsScreen) DrillIdeas(task.drill, state.read.tasks.count { it.mistakeId == task.mistakeId })
+                if (part.showsScreen) DrillIdeas(task.drill, state.read.tasks.count { it.mistakeId == task.mistakeId }, openLesson)
                 return@CompositionLocalProvider
             }
             FillingColumn(

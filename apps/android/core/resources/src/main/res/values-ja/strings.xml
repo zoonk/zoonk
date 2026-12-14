@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "ae4aeaca02262ac3ac10928190c1d38417effa824a2ecdca65f01c96dd8d4d94",
   "activities_guess_in_unit": "c7fd06efc1faaf3f56342dcba33c934f85f9e7630c1e9f4aeab002e12b748c4a",
   "answer_tag_correct": "ec77020557bc0462e384ac51df0f726fd468a575baa6b02ac7f1378349ed7b28",
   "answer_tag_your_answer": "0b5ea24f0d766c54eba8465498c79dbb43481621beae29523aa2a7cb0b4ced56",
@@ -131,6 +132,7 @@
     <string name="belt_black">黒帯</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s、レベル%2$s</string>
+    <string name="account_level">アカウントレベル%1$s</string>
     <string name="belt_level_words">レベル%1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">正解</string>

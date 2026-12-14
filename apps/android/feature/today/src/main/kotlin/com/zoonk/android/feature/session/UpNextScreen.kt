@@ -40,6 +40,7 @@ import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.lessonWaitWords
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
+import com.zoonk.android.feature.today.StopRow
 import com.zoonk.android.feature.warmup.WaitContent
 import com.zoonk.android.feature.warmup.WaitQuizAction
 import com.zoonk.android.feature.warmup.WarmUpStore
@@ -371,6 +372,16 @@ internal fun UpNextScreen(
                                 }
                             }
                         }
+                    }
+                    val later = shown.next.rows.filter { it.key != stop.key && it.status == StopStatus.Todo }
+                    if (later.isNotEmpty()) {
+                        var expanded by remember(stop.key) { mutableStateOf(false) }
+                        ListRow(
+                            headline = { Text(stringResource(R.string.plan_up_next)) },
+                            expanded = expanded,
+                            onClick = { expanded = !expanded },
+                        )
+                        if (expanded) later.forEach { StopRow(it, isNext = false) }
                     }
                     if (ready && extra != null) {
                         Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }

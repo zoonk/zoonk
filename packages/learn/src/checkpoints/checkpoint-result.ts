@@ -17,6 +17,7 @@ function toDuelBeat({
     kind: "duelOutcome",
     outcome: facts.outcome,
     passMark: facts.passMark,
+    ...(facts.prizeBrainPower !== undefined && { prizeBrainPower: facts.prizeBrainPower }),
     ...(facts.wins !== undefined && { wins: facts.wins }),
   };
 }
@@ -52,20 +53,4 @@ export function getDuelResultBeats({
   }
 
   return [toDuelBeat({ blockId, facts }), ...told.filter((beat) => beat.kind !== "done")];
-}
-
-export function getEarnedBrainPower({
-  completion,
-  savedBrainPower,
-  won,
-}: {
-  completion: { brainPower: number } | null;
-  savedBrainPower: number;
-  won: boolean;
-}): number {
-  if (completion) {
-    return completion.brainPower;
-  }
-
-  return won ? savedBrainPower : 0;
 }

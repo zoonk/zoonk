@@ -319,7 +319,7 @@ internal fun Runner(
         report = runReportTarget("question-block", question, run),
         progress = { BlockSegments(read, run, sayIt) },
         actions = {
-            BlockActions(read, run, question, draft, viewModel, ask, openLesson = { navigator.open(AppRoute.Lesson(it)) }, saveReport::open)
+            BlockActions(read, run, question, draft, viewModel, ask, saveReport::open)
         },
         closeLabel = stringResource(R.string.practice_leave_saved),
         verdict = questionRunVerdict(run.checked(question, detail.trueFalseWords), run.index, { viewModel.next(questions) }, ask),
@@ -354,7 +354,6 @@ private fun BlockActions(
     draft: Answer?,
     viewModel: QuestionBlockViewModel,
     ask: @Composable () -> Unit,
-    openLesson: (lessonId: String) -> Unit,
     onReportSaveFailure: () -> Unit,
 ) {
     when (run.phase) {
@@ -370,7 +369,7 @@ private fun BlockActions(
 
         else -> {
             question?.let {
-                AnswerActions(read.questions, it, run, draft, viewModel, ask, openLesson, onReportSaveFailure)
+                AnswerActions(read.questions, it, run, draft, viewModel, ask, onReportSaveFailure)
             }
         }
     }

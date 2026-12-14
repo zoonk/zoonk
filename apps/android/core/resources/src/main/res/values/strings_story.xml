@@ -25,7 +25,6 @@
         <item quantity="other">%d missions done</item>
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
-    <string name="story_view">View</string>
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">Certificate of completion</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
@@ -65,4 +64,6 @@
     <string name="story_next_level_related">Related courses</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Keep going</string>
+    <string name="story_first_try">%1$s of %2$s right on the first try</string>
+    <string name="story_balance">%1$s Brain Power in total</string>
 </resources>

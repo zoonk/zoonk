@@ -54,7 +54,6 @@ export function SessionLessonMoment({
       buddy={buddy}
       completion={completion}
       exitHref="/today"
-      headerEnd={end.menu}
       lessonId={lessonId}
       offer={
         offer && (

@@ -9,7 +9,6 @@
   "questions_drill_open_lesson": "1fa3e18be44e873f3b29f9e218c815ad80af39841d850ad9e8b3c53e6cffe6f4",
   "questions_drill_redo": "a49b8c7a8f16aed7b872c7a9e062331fcdc47b3148cdce067c543f647e44c6ff",
   "questions_drill_spot_the_trap": "b3ecd71166f8f01b1ed8c3dd49e3038bc6eca744c1a6429944cef933c3906fc3",
-  "questions_drill_start": "ad540da3e93e7035a77eabc7b793d8287ff78f127e2ef27d0d8cbb38f0bea86d",
   "questions_drill_trap": "6d3adab94b18c8181dbc186a845e3ac76793d99db46a021180c58a660d036261",
   "questions_entry_decimals": "c248efd4d241fc2a4aa9592d44b2f3a714b1476505870d0465f96b5b1d2dbd40",
   "questions_entry_fraction": "a2a5ba009b9604a0ad0994173a5d4a2b1cd1301838d0bbffa307f7c86f407303",
@@ -113,7 +112,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_quoted_source">Question d’un ancien examen · %1$s</string>
     <string name="questions_drill_spot_the_trap">Il y a un piège ici. Trouve-le avant de répondre.</string>
     <string name="questions_drill_no_guessing">Réponds seulement si tu n’as pas de doute. Tu peux dire que tu hésites.</string>
-    <string name="questions_drill_start">Passer aux questions</string>
     <string name="questions_drill_not_sure_praise">Bien vu. Mieux vaut dire que tu n’es pas sûr que de répondre au hasard.</string>
     <string name="questions_drill_trap">Le piège :</string>
     <string name="questions_drill_not_sure">Je ne suis pas sûr</string>

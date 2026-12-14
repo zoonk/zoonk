@@ -175,7 +175,7 @@ describe("a Trickster prize with open fights on two days", () => {
         status: "ready",
         story: {
           beats: expect.arrayContaining([
-            expect.objectContaining({ kind: "duelOutcome", wins: 1 }),
+            expect.objectContaining({ kind: "duelOutcome", prizeBrainPower: prize, wins: 1 }),
           ]),
         },
       });
@@ -193,7 +193,12 @@ describe("a Trickster prize with open fights on two days", () => {
         brainPower: events[0]?.brainPower,
         kind: "duelOutcome",
         outcome: "won",
+        prizeBrainPower: prize,
         wins: 1,
+      });
+
+      await expect(getCheckpoint(newer.blockId)).resolves.toMatchObject({
+        checkpoint: { result: { brainPower: events[0]?.brainPower, prizeBrainPower: prize } },
       });
 
       expect(events[0]?.brainPower).toBeGreaterThan(prize);

@@ -139,7 +139,7 @@ describe("lesson by keyboard", () => {
     vi.restoreAllMocks();
   });
 
-  it("a focused control keeps Enter, and a menu or a sheet holds the lesson's keys", async () => {
+  it("a menu holds the lesson's keys until dismissed and the story focuses its title", async () => {
     await atViewport(TABLET_WITH_KEYBOARD, async () => {
       openLesson({ steps: [teachingStep("explanation"), teachingStep("check")] });
 
@@ -196,31 +196,14 @@ describe("lesson by keyboard", () => {
 
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
-      await tabTo(page.getByRole("button", { name: "Screen options" }));
-      await press("Enter");
-      await press("Escape");
+      await expect
+        .element(page.getByRole("button", { name: "Screen options" }))
+        .not.toBeInTheDocument();
 
-      await expect.element(page.getByRole("link", { name: /^Continue/u })).toHaveFocus();
+      await expect.element(page.getByRole("button", { name: "Save" })).not.toBeInTheDocument();
+      await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toHaveFocus();
 
-      await tabTo(page.getByRole("button", { name: "Screen options" }));
-      await press("Enter");
-
-      const summaryItem = page.getByRole("menuitem", { name: "Lesson map" });
-      await press("End");
-
-      await expect.element(summaryItem).toHaveFocus();
-
-      await press("Enter");
-
-      const summary = page.getByRole("dialog", { name: "Lesson map" });
-
-      await expect.element(summary.getByText(SUMMARY_IDEA)).toBeVisible();
-
-      await press("Escape");
-
-      await expect.element(summary).not.toBeInTheDocument();
-      await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-      await expect.element(page.getByRole("link", { name: /^Continue/u })).toHaveFocus();
+      await tabTo(page.getByRole("link", { name: /^Continue/u }));
     });
   });
 

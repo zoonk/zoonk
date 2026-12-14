@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,11 +17,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -71,7 +68,7 @@ internal fun DuelIntro(
         Him(challenge)
         if (challenge.rematch && !won) Eyebrow(stringResource(R.string.session_block_rematch))
         Text(
-            stringResource(if (won) R.string.checkpoint_beat else R.string.challenge_beat_trickster),
+            stringResource(if (won) R.string.checkpoint_you_won else R.string.challenge_beat_trickster),
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
@@ -81,7 +78,11 @@ internal fun DuelIntro(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (isShortForText()) 12.dp else 24.dp),
         ) {
-            Shield(challenge, won)
+            if (challenge.status == Challenge.Status.UPCOMING) {
+                StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
+            } else {
+                Shield(challenge, won)
+            }
             Prize(challenge, won)
         }
     }
@@ -151,19 +152,17 @@ private fun Prize(
 ) {
     val points = challenge.reward.brainPower
     if (won || points <= 0) return
-    val shown = stringResource(R.string.checkpoint_prize, formatNumber(points.toDouble(), currentLocale()))
-    val said = stringResource(R.string.challenge_prize, formatNumber(points.toDouble(), currentLocale()))
-    Row(
-        Modifier.semantics(mergeDescendants = true) { contentDescription = said },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_neurology),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.zoonk.brainText,
+    Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(R.string.checkpoint_win_bonus),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
         )
-        Text(shown, color = MaterialTheme.zoonk.brainText, style = MaterialTheme.typography.headlineSmall)
+        Text(
+            stringResource(R.string.challenge_prize, formatNumber(points.toDouble(), currentLocale())),
+            color = MaterialTheme.zoonk.brainText,
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+        )
     }
 }

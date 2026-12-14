@@ -30,7 +30,7 @@ struct TricksterShieldPlates: View {
     HStack(spacing: size.plateGap) {
       ForEach(0..<max(segments, 0), id: \.self) { index in
         RoundedRectangle(cornerRadius: size.corner, style: .continuous)
-          .fill(Color.surface3)
+          .strokeBorder(Color.mutedForeground.opacity(0.5), lineWidth: 1)
           .overlay {
             if index < cracked {
               RoundedRectangle(cornerRadius: size.corner, style: .continuous)

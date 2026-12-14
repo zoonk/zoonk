@@ -46,12 +46,12 @@ function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> 
         />
         <StageBurst />
       </StageObject>
-      <StageTitle>{t("Level {level}", { level: format.number(beat.level) })}</StageTitle>
+      <StageTitle>{t("Account level {level}", { level: format.number(beat.level) })}</StageTitle>
       <StageLabel tone="brain">
         <BrainIcon aria-hidden="true" />
         {t({
           description: "Under a new level's title: the Brain Power the learner has now reached.",
-          message: "{points} Brain Power",
+          message: "{points} Brain Power in total",
           values: { points: format.number(beat.brainPower) },
         })}
       </StageLabel>
@@ -59,7 +59,6 @@ function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> 
   );
 }
 
-const ENERGY_STEP = 10;
 const PERCENT = 100;
 
 /** Drawn like the level beat: the object, its name, then its number under it. */
@@ -67,16 +66,27 @@ function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"
   const t = useExtracted();
   const format = useFormatter();
 
+  const percent = (value: number) =>
+    format.number(value / PERCENT, { maximumFractionDigits: 2, style: "percent" });
+
   return (
     <>
       <StageObject>
         <StageEnergy
-          energy={beat.reached}
-          from={arrives ? Math.max(0, beat.reached - ENERGY_STEP) : undefined}
+          energy={beat.change?.after ?? beat.reached}
+          from={arrives ? beat.change?.before : undefined}
         />
       </StageObject>
       <StageTitle>{t("Energy")}</StageTitle>
-      <StageLabel>{format.number(beat.reached / PERCENT, { style: "percent" })}</StageLabel>
+      <StageLabel>
+        {beat.change && (
+          <span>
+            {percent(beat.change.before)}
+            {" → "}
+          </span>
+        )}
+        <strong className="text-foreground">{percent(beat.change?.after ?? beat.reached)}</strong>
+      </StageLabel>
     </>
   );
 }
@@ -101,7 +111,12 @@ function MilestoneScreen({
   const copy = useCeremonyCopy({
     buddy,
     canWear: false,
-    milestone: { id: beat.milestoneId, key: beat.key, kind: beat.milestoneKind },
+    milestone: {
+      beltStartBrainPower: beat.beltStartBrainPower,
+      id: beat.milestoneId,
+      key: beat.key,
+      kind: beat.milestoneKind,
+    },
   });
 
   return (
@@ -124,7 +139,9 @@ function MilestoneScreen({
         />
         {beat.milestoneKind !== "glasses" && <StageBurst />}
       </StageObject>
-      <StageTitle>{copy.title}</StageTitle>
+      <StageTitle>
+        {glasses && worn === undefined ? t("Preview {name}", { name: copy.title }) : copy.title}
+      </StageTitle>
       {glasses && worn ? (
         <StageLabel data-slot="glasses-worn" tone="success">
           <CheckIcon aria-hidden="true" />
@@ -244,6 +261,7 @@ export function BeatScreen({
             correct: beat.correct,
             outcome: beat.outcome,
             passMark: beat.passMark,
+            prizeBrainPower: beat.prizeBrainPower,
             rematch: beat.outcome === "lost" ? (facts.rematch ?? null) : null,
             wins: beat.wins,
           }}

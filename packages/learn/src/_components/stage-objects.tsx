@@ -43,7 +43,7 @@ const PERCENT = 100;
 export function StageEnergy({ energy, from }: { energy: number; from?: number }) {
   return (
     <EnergyBattery
-      className="mb-2 w-44 lg:w-56 [@media(height<36em)]:mb-0 [@media(height<36em)]:w-24"
+      className="mb-2 w-44 max-w-[85%] lg:w-56 [@media(height<36em)]:mb-0 [@media(height<36em)]:w-24"
       from={from === undefined ? undefined : from / PERCENT}
       share={energy / PERCENT}
       size="object"

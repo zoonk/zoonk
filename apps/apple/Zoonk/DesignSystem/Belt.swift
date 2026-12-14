@@ -185,7 +185,7 @@ struct LevelBelt: View {
       if isNewest, marked {
         context.fill(
           Path(roundedRect: slot.insetBy(dx: -Self.halo, dy: -Self.halo), cornerRadius: Self.halo),
-          with: .color(.white.opacity(0.3)))
+          with: .color(.white.opacity(0.75)))
       }
 
       context.fill(Path(roundedRect: slot, cornerRadius: 1), with: .color(.white))

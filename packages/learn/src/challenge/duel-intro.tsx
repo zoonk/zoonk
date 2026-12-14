@@ -4,7 +4,7 @@ import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/compo
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { playSound } from "@zoonk/ui/lib/sounds";
-import { BrainIcon, ListChecksIcon } from "lucide-react";
+import { ListChecksIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useEffect, useState } from "react";
 import { SheetHeader } from "../_components/sheet-header";
@@ -15,6 +15,7 @@ import { TricksterShieldPlates, TricksterShieldRings } from "../checkpoints/tric
 import { TaskStudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useChallengeScreen } from "./challenge-context";
+import { OpensLine } from "./challenge-status-line";
 import { TopicRows, useTopicsTitle } from "./challenge-topics";
 
 /** His theme plays once, for the press that opened a fight the learner can start. */
@@ -119,13 +120,11 @@ function Prize() {
   }
 
   return (
-    <StageLabel
-      className="mt-0 self-center text-2xl leading-8 lg:mt-0 lg:text-3xl [&_svg]:size-6 lg:[&_svg]:size-7"
-      tone="brain"
-    >
-      <BrainIcon aria-hidden="true" />
-      <span className="sr-only">{t("Brain Power")}</span>
-      {t("+{points}", { points: format.number(points) })}
+    <StageLabel className="mt-0 flex-col gap-1 self-center text-sm lg:mt-0 lg:text-base">
+      <span>{t("Win bonus")}</span>
+      <strong className="text-brain-text text-xl font-semibold tabular-nums lg:text-2xl">
+        {t("{points} Brain Power", { points: format.number(points, { signDisplay: "always" }) })}
+      </strong>
     </StageLabel>
   );
 }
@@ -147,13 +146,13 @@ export function DuelIntro({ soundsEnabled }: { soundsEnabled: boolean }) {
         <StageKicker className="justify-center">{t("Rematch")}</StageKicker>
       )}
 
-      <StageTitle>{won ? t("You beat the Trickster!") : t("Beat the Trickster")}</StageTitle>
+      <StageTitle>{won ? t("You won") : t("Beat the Trickster")}</StageTitle>
 
       <div
         className="row-start-5 mt-8 flex w-full flex-col items-center gap-6 self-start [@media(height<36em)]:mt-4 [@media(height<36em)]:gap-3"
         data-slot="duel-intro-count"
       >
-        <Shield />
+        {challenge.status === "upcoming" ? <OpensLine /> : <Shield />}
         <Prize />
       </div>
     </Stage>

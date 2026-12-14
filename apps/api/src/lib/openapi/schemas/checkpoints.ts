@@ -100,6 +100,19 @@ export const checkpointResponseSchema = z
     rematch: z.boolean().meta({ description: "A boss lost before, back again" }),
     result: checkpointResultSchema
       .extend({
+        brainPower: z
+          .int()
+          .nonnegative()
+          .optional()
+          .meta({ description: "Brain Power earned on this attempt, including any win prize" }),
+        prizeBrainPower: z
+          .int()
+          .nonnegative()
+          .optional()
+          .meta({
+            description:
+              "Win prize included in brainPower. Zero on a loss, absent on older results.",
+          }),
         wins: z
           .number()
           .int()

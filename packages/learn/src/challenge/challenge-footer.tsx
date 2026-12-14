@@ -7,8 +7,10 @@ import { StatusRegion } from "../_components/status-region";
 import { SubscribeMainAction } from "../_components/subscribe-gate";
 import { TaskActions } from "../_components/task-layout";
 import { ChallengeCallGate } from "../language/conversation/challenge-call-gate";
+import { useLearnRoutes } from "../learn-context";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useChallengeScreen } from "./challenge-context";
+import { useIsDuelIntro } from "./challenge-intro";
 import { OpensLine } from "./challenge-status-line";
 
 function useStartProblem(): React.ReactNode {
@@ -79,6 +81,8 @@ function PlusRequiredNotice() {
 function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } {
   const t = useExtracted();
   const { challenge, start, writing } = useChallengeScreen();
+  const isDuel = useIsDuelIntro();
+  const { journey } = useLearnRoutes();
   const writingLimit = useLiveLimit(writing?.kind === "refused" ? writing.limit : null);
 
   if (start.problem === "plusRequired") {
@@ -104,7 +108,14 @@ function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } 
     case "plusRequired":
       return { actions: <SubscribeMainAction />, line: <PlusRequiredNotice /> };
     case "upcoming":
-      return { actions: null, line: <OpensLine /> };
+      return {
+        actions: (
+          <TaskActions>
+            <TaskMainLink href={journey}>{t("See plan")}</TaskMainLink>
+          </TaskActions>
+        ),
+        line: isDuel ? null : <OpensLine />,
+      };
     default:
       return challenge.status satisfies never;
   }

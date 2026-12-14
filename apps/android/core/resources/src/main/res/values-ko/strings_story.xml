@@ -2,8 +2,10 @@
 <!-- eloqnt-fingerprints-v1
 {
   "story_answers_right": "c95432ba8dd8fec1c9807cd6f8b3f27ad98b03358d5a628330730aece7e1941e",
+  "story_balance": "bccc24ea972cd77a010c1ccc590a8a55270651db58c68664e77dcda94ec6aa26",
   "story_certificate_kind": "3ad01f272789d23932cf1f8945cb4594e933cd19332d6ba05c8efa1add0a0091",
   "story_days_this_week": "e047ad8323ce0ad73232240de9bd297d21fbe8cedb755a927687a20cea4c44cd",
+  "story_first_try": "e1ae4bfa0a829416c3d051eaf77a754415d7ad5ed68132aa4df79d38dd279187",
   "story_kind_call": "5ece5841c51a6f44c754aa23c455df5079e4232b4c26dddbdfe2c05e6c2c759a",
   "story_kind_challenge": "7d11a0da664e46d8d2ae2c1ccc1fb5c4fd09ad41342d57cc04088d18ea7cd20e",
   "story_kind_lesson": "44e85f17e137b9192e26d9f77c893055d4289fcd74575f243a09e87c2b6001d9",
@@ -29,7 +31,6 @@
   "story_reminder_title": "2c8c1336c4e2d26f4c747674394e7a26d673bf9cd4ae122e1a6f066a510dba37",
   "story_review_complete": "2715edf7158bacbacfe6fd959219d277f687c8c2d97b384da346cd2f55095ff5",
   "story_score": "6fc141c66cb0cb4ce09c13003f0d88ca0f69b61a2ef15564ac1cadb373850c07",
-  "story_view": "ace201c70d2a47d8023bf372d2e22cc9e3162e4e16bb271dbe1972df52a63ffb",
   "story_writing_complete": "62a09b6cca73200ca803e247a103b13d4fc2a430911489392c976db8774fd87a"
 }
 -->
@@ -56,7 +57,6 @@
         <item quantity="other">미션 %d개 완료</item>
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
-    <string name="story_view">보기</string>
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
     <string name="story_certificate_kind">수료 인증서</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
@@ -94,4 +94,6 @@
     <string name="story_next_level_related">관련 코스</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">계속하기</string>
+    <string name="story_first_try">첫 시도에 %2$s문제 중 %1$s개 정답</string>
+    <string name="story_balance">누적 두뇌력 %1$s</string>
 </resources>

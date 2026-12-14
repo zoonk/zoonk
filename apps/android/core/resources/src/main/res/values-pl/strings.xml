@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "f1543bda3e88876261fdd08aac0d07c3f48e8ff182d59e2daa5712c7e42c941c",
   "activities_guess_in_unit": "8e4fd02cdf89a5cf07450fe8a86d26c1f086224a072e63eda9b457c1870dee24",
   "answer_tag_correct": "c4b8771f2eded757d91eba533e1728625df8f0bd327cff542d6c34580c234e9e",
   "answer_tag_your_answer": "e2d74eae4f97ba4b7993ca040e596eac6fb95875cd4ffb5b18a42ec1064fe8ac",
@@ -131,6 +132,7 @@
     <string name="belt_black">Czarny pas</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, poziom %2$s</string>
+    <string name="account_level">Poziom konta %1$s</string>
     <string name="belt_level_words">Poziom %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Poprawna</string>

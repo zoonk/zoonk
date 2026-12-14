@@ -24,6 +24,7 @@ export async function recordLessonStoryFacts(
     earned: {
       brainPower: ProgressChange;
       certificateCodes: string[];
+      mistakesFixed: number;
       outcome: {
         brainPower: number;
         correctAnswers: number;
@@ -52,7 +53,7 @@ export async function recordLessonStoryFacts(
       (beat) => beat.kind === "chapter",
     ),
     energy,
-    opening,
+    opening: { ...opening, mistakesFixed: earned.mistakesFixed },
   };
 
   await mergeLearningEventContentIds(tx, runId, {

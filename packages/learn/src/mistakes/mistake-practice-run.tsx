@@ -119,12 +119,10 @@ function QuestionMenu({ run }: { run: Run }) {
  */
 function PracticeBar({
   askButton,
-  lessonHref,
   run,
   step,
 }: {
   askButton: React.ReactNode;
-  lessonHref: LessonHref | null;
   run: Run;
   step: NonNullable<Run["step"]>;
 }) {
@@ -140,7 +138,7 @@ function PracticeBar({
       {phase.kind === "answerFailed" && (
         <AnswersSaveError failures={run.state.failures} onRetry={run.retry} />
       )}
-      <PracticeStepActions ask={askButton} lessonHref={lessonHref} run={run} step={step} />
+      <PracticeStepActions ask={askButton} run={run} step={step} />
     </TaskActionBar>
   );
 }
@@ -245,7 +243,7 @@ function PracticeBody({
           />
         </TaskBody>
 
-        <PracticeBar askButton={askButton} lessonHref={lessonHref} run={run} step={run.step} />
+        <PracticeBar askButton={askButton} run={run} step={run.step} />
       </BottomBarBandSlot>
     </MainActionSlotProvider>
   );

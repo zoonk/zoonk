@@ -127,7 +127,8 @@ function DuelRecording({ question }: { question: CheckpointQuestion }) {
 function DuelAction() {
   const { duel } = useCheckpointScreen();
   const { question } = useDuelQuestions();
-  const { feedback, pending, selected } = duel.state;
+  const t = useExtracted();
+  const { error, feedback, pending, selected } = duel.state;
   const answered = !question || feedback !== null;
 
   return (
@@ -135,8 +136,17 @@ function DuelAction() {
       action={answered ? "continue" : "check"}
       busy={pending}
       disabled={!answered && !selected}
-      onPress={() => void (answered ? duel.next() : duel.confirm())}
-    />
+      onPress={() => {
+        if (error) {
+          void duel.retry();
+          return;
+        }
+
+        void (answered ? duel.next() : duel.confirm());
+      }}
+    >
+      {error ? t("Try again") : undefined}
+    </QuestionMainAction>
   );
 }
 

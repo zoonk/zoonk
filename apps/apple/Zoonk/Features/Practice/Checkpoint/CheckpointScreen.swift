@@ -10,6 +10,7 @@ struct CheckpointScreen: View {
   @Environment(SettingsStore.self) private var settings
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.horizontalSizeClass) private var width
   @State private var load: PracticeLoad<CheckpointLoad> = .loading
   @State private var call = CallRead.none
   @State private var state: CheckpointDuelState?
@@ -168,6 +169,20 @@ struct CheckpointScreen: View {
       band: feedback.map { band($0, state: state) }
     ) {
       if let asked {
+        if width == .regular, state.decision == nil, loaded.checkpoint.reward.brainPower > 0 {
+          HStack {
+            if state.isDuel {
+              Text("Win bonus", tableName: "Practice")
+            } else {
+              Text("Completion bonus", tableName: "Practice")
+            }
+            Text("+\(loaded.checkpoint.reward.brainPower) Brain Power", tableName: "Practice")
+              .foregroundStyle(.brainText)
+              .monospacedDigit()
+          }
+          .typeStyle(.note)
+          .accessibilityElement(children: .combine)
+        }
         asked.stimulus
       } else {
         DuelOver(state: state)
@@ -178,24 +193,36 @@ struct CheckpointScreen: View {
       }
     } actions: {
       if state.failure != nil {
-        PracticeSaveError(
-          failures: state.saveFailures, onReport: { showsSaveReport = true },
-          retry: { Task { await retry() } })
+        SaveFailureNotice(
+          failures: state.saveFailures, firstMessage: SaveFailureNotice<Text>.answersKept,
+          onReport: { showsSaveReport = true }
+        ) { message in
+          Text(message).foregroundStyle(.destructiveText)
+            .announcesAlert(String(AttributedString(localized: message).characters))
+        }
       }
 
       let advances = question == nil || feedback != nil
       PracticeMainButton(
-        title: advances
-          ? LocalizedStringResource("Continue", table: "Practice")
-          : LocalizedStringResource("Check", table: "Practice"),
+        title: state.failure != nil
+          ? LocalizedStringResource("Try again", table: "Practice")
+          : advances
+            ? LocalizedStringResource("Continue", table: "Practice")
+            : LocalizedStringResource("Check", table: "Practice"),
         isBusy: state.isPending,
         isDisabled: !advances && question?.answerToSubmit(draft) == nil
       ) {
         Task {
-          if advances { await next() } else { await confirm() }
+          if state.failure != nil {
+            await retry()
+          } else if advances {
+            await next()
+          } else {
+            await confirm()
+          }
         }
       }
-      .practiceFocus(advances ? .next : .check)
+      .practiceFocus(state.failure != nil ? .retry : advances ? .next : .check)
     }
     .practiceFlow(destination(state), question: question)
     .announcesStatus(verdict(state))
@@ -466,7 +493,7 @@ struct CheckpointResultView: View {
           correct: result?.correct ?? checkpoint.result?.correct ?? state.correct,
           total: result?.total ?? checkpoint.result?.total ?? state.questionCount,
           brainPower: moment?.brainPower ?? state.completion?.brainPower
-            ?? checkpoint.reward.brainPower)
+            ?? checkpoint.result?.brainPower ?? checkpoint.reward.brainPower)
       } response: {
         DockedCheckpointReview(load: load, answers: answers, given: state.given)
       } actions: {

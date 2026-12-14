@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,12 +24,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -49,20 +52,17 @@ import com.zoonk.android.ui.components.BrainPowerCount
 import com.zoonk.android.ui.components.EnergyBattery
 import com.zoonk.android.ui.components.FixedMarks
 import com.zoonk.android.ui.components.LevelBelt
-import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StageLabel
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageReadout
 import com.zoonk.android.ui.components.StageReadouts
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
-import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.components.stageSize
 import com.zoonk.android.ui.components.startBrainPower
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.ZoonkMotion
@@ -89,10 +89,16 @@ internal fun ColumnScope.DoneScreen(
         )
     }
     StageTitle(doneTitle(beat.task, testedOut))
-    val answers = beat.mistakesFixed > 0 || beat.netScore != null || beat.total > 0
-    StageReadouts(listOf(beat.brainPower > 0, answers).count { it }) {
+    val answers = beat.netScore != null || beat.total > 0
+    val fixed = beat.mistakesFixed ?: 0
+    StageReadouts(listOf(beat.brainPower > 0, answers, fixed > 0).count { it }) {
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
         AnswersReadout(beat)
+        if (fixed > 0) {
+            StageReadout(pluralStringResource(R.plurals.story_mistakes_fixed, fixed, fixed)) {
+                FixedMarks(fixed)
+            }
+        }
     }
 }
 
@@ -121,12 +127,6 @@ private fun AnswersReadout(beat: StoryBeat.Done) {
     val locale = currentLocale()
     val figure = stageFigure().withTabularFigures()
     when {
-        beat.mistakesFixed > 0 -> {
-            StageReadout(pluralStringResource(R.plurals.story_mistakes_fixed, beat.mistakesFixed, beat.mistakesFixed)) {
-                FixedMarks(beat.mistakesFixed)
-            }
-        }
-
         beat.netScore != null -> {
             StageReadout(stringResource(R.string.story_score)) {
                 Text(formatNumber(beat.netScore.toDouble(), locale), style = figure)
@@ -136,14 +136,15 @@ private fun AnswersReadout(beat: StoryBeat.Done) {
         beat.total > 0 -> {
             val marks =
                 beat.marks?.takeIf { it.isNotEmpty() } ?: List(beat.total) { if (it < beat.correct) AnswerMark.Right else AnswerMark.Wrong }
-            StageReadout(
-                pluralStringResource(
-                    R.plurals.story_answers_right,
-                    beat.total,
-                    formatNumber(beat.correct.toDouble(), locale),
-                    formatNumber(beat.total.toDouble(), locale),
-                ),
-            ) { AnswerMarks(marks, delayMillis = ZoonkMotion.BEAT_MILLIS) }
+            val correct = formatNumber(beat.correct.toDouble(), locale)
+            val total = formatNumber(beat.total.toDouble(), locale)
+            val score =
+                if (beat.task == StoryTask.Learn && beat.mistakesFixed != null) {
+                    stringResource(R.string.story_first_try, correct, total)
+                } else {
+                    pluralStringResource(R.plurals.story_answers_right, beat.total, correct, total)
+                }
+            StageReadout(score) { AnswerMarks(marks, delayMillis = ZoonkMotion.BEAT_MILLIS) }
         }
     }
 }
@@ -158,7 +159,7 @@ internal fun ColumnScope.LevelScreen(beat: StoryBeat.Level) {
             marked = true,
         )
     }
-    StageTitle(stringResource(R.string.belt_level_words, formatNumber(beat.level.toDouble(), currentLocale())))
+    StageTitle(stringResource(R.string.account_level, formatNumber(beat.level.toDouble(), currentLocale())))
     if (beat.brainPower > 0) BrainPowerLabel(beat.brainPower)
 }
 
@@ -167,7 +168,7 @@ private fun BrainPowerLabel(points: Long) {
     StageLabel {
         Icon(painterResource(R.drawable.ic_neurology), null, Modifier.size(20.dp), tint = MaterialTheme.zoonk.brainText)
         Text(
-            stringResource(R.string.story_level_brain_power, formatNumber(points.toDouble(), currentLocale())),
+            stringResource(R.string.story_balance, formatNumber(points.toDouble(), currentLocale())),
             color = MaterialTheme.zoonk.brainText,
             style = MaterialTheme.typography.titleMedium.withTabularFigures(),
         )
@@ -182,16 +183,18 @@ internal fun ColumnScope.EnergyScreen(
 ) {
     StageObject {
         EnergyBattery(
-            share = beat.reached / PERCENT,
+            share = (beat.after?.toFloat() ?: beat.reached.toFloat()) / PERCENT,
             modifier = Modifier.widthIn(max = stageSize(short = 96.dp, phone = 176.dp, wide = 224.dp)).fillMaxWidth(),
             size = BatterySize.Object,
-            from = if (arrives) (beat.reached - ENERGY_STEP).coerceAtLeast(0) / PERCENT else null,
+            from = if (arrives) beat.before?.toFloat()?.div(PERCENT) else null,
         )
     }
     StageTitle(stringResource(R.string.stats_energy))
+    val locale = currentLocale()
     StageLabel {
         Text(
-            formatPercent(beat.reached / PERCENT.toDouble(), currentLocale()),
+            listOfNotNull(beat.before, beat.after ?: beat.reached.toDouble())
+                .joinToString(" → ") { formatPercent(it / PERCENT, locale, 2) },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.titleMedium.withTabularFigures(),
         )
@@ -204,83 +207,66 @@ internal fun ColumnScope.MissionsScreen(
     buddy: MomentBuddy,
 ) {
     val locale = currentLocale()
-    val names =
-        beat.offered
-            .filter { it.kind in beat.completed }
-            .mapNotNull { it.toDayMission() }
-            .map { missionName(it, buddy.name) }
-    StageObject { MissionDiscs(beat, buddy, if (beat.offered.size > ROOMY_MISSIONS) DiscSize.Tight else DiscSize.Roomy) }
-    val done = beat.completed.size
-    val label =
-        when (done) {
-            1 -> stringResource(R.string.story_mission_done)
-            else -> pluralStringResource(R.plurals.story_missions_done, done, done)
-        }
-    // Titled by the mission a task completed, as main's; the count is the label under it.
-    StageTitle(if (names.isNotEmpty()) formatList(names, locale) else label)
-    if (names.isNotEmpty()) {
-        StageLabel {
-            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
-        }
-    }
-}
-
-private enum class DiscSize(
-    val disc: Dp,
-    val icon: Dp,
-) {
-    Roomy(64.dp, 28.dp),
-    Tight(44.dp, 20.dp),
-}
-
-@Composable
-private fun MissionDiscs(
-    beat: StoryBeat.Missions,
-    buddy: MomentBuddy,
-    size: DiscSize,
-) {
-    val arrives = celebrates()
-    Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        beat.offered.forEachIndexed { index, mission ->
-            val done = mission.status == StudyMission.Status.DONE
-            val new = done && mission.kind in beat.completed
-            val settle = remember { Animatable(if (new && arrives) SETTLE_FROM else 1f) }
-            LaunchedEffect(Unit) {
-                if (new && arrives) settle.animateTo(1f, tween(SETTLE_MILLIS, index * ZoonkMotion.STAGGER_MILLIS, ZoonkMotion.EaseSpring))
-            }
-            val brain = MaterialTheme.zoonk.brain
-            Box(
-                Modifier
-                    .size(size.disc)
-                    .scale(settle.value)
-                    .then(
-                        if (new) {
-                            Modifier.drawBehind {
-                                drawCircle(
-                                    brain.copy(alpha = HALO_ALPHA),
-                                    radius =
-                                        this.size.minDimension / 2 + 8.dp.toPx(),
-                                )
-                            }
-                        } else {
-                            Modifier
+    val done = beat.offered.count { it.status == StudyMission.Status.DONE }
+    StageObject {
+        Column(Modifier.widthIn(max = 384.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            beat.offered.forEach { mission ->
+                val task = mission.toDayMission() ?: return@forEach
+                val complete = mission.status == StudyMission.Status.DONE
+                val state = stringResource(if (complete) R.string.today_step_done else R.string.mock_result_not_done)
+                Row(
+                    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(44.dp).background(MaterialTheme.colorScheme.surfaceContainer, CircleShape).clearAndSetSemantics {
                         },
-                    ).then(
-                        if (done) {
-                            Modifier.background(brain, CircleShape)
-                        } else {
-                            Modifier.border(2.dp, brain.copy(alpha = OUTLINE_ALPHA), CircleShape)
-                        },
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (done) {
-                    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(size.icon), tint = MaterialTheme.colorScheme.background)
-                } else {
-                    MissionMark(mission.kind, false, buddy.look)
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        MissionMark(mission.kind, false, buddy.look)
+                    }
+                    Text(
+                        missionName(task, buddy.name),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (mission.kind in beat.completed) FontWeight.SemiBold else FontWeight.Normal,
+                    )
+                    if (complete) {
+                        Icon(painterResource(R.drawable.ic_check), state, Modifier.size(24.dp), tint = MaterialTheme.zoonk.brainText)
+                    } else {
+                        Box(
+                            Modifier.size(20.dp).border(2.dp, MaterialTheme.colorScheme.outline, CircleShape).semantics {
+                                contentDescription =
+                                    state
+                            },
+                        )
+                    }
                 }
             }
         }
+    }
+    val count = beat.completed.size
+    StageTitle(
+        if (count ==
+            1
+        ) {
+            stringResource(R.string.story_mission_done)
+        } else {
+            pluralStringResource(R.plurals.story_missions_done, count, count)
+        },
+    )
+    StageLabel {
+        Text(
+            stringResource(R.string.today_title) + " · " +
+                stringResource(
+                    R.string.missions_done_of,
+                    formatNumber(done.toDouble(), locale),
+                    formatNumber(beat.offered.size.toDouble(), locale),
+                ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
 
@@ -309,7 +295,8 @@ internal fun ColumnScope.MilestoneScreen(
             reaction = ActReaction(if (glasses != null) BuddyAct.Proud else BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
         )
     }
-    StageTitle(milestoneTitle(beat, belt, glasses, buddy.name))
+    val title = milestoneTitle(beat, belt, glasses, buddy.name)
+    StageTitle(if (glasses != null && worn == null) stringResource(R.string.collection_preview, title) else title)
     if (glasses != null && worn == true) {
         GlassesWorn()
     } else {
@@ -357,7 +344,12 @@ private fun milestoneDetail(
 ): String =
     when (beat.kind) {
         MilestoneKind.Belt -> {
-            belt?.let { stringResource(R.string.ceremony_belt_reached, formatNumber(it.startBrainPower.toDouble(), currentLocale())) }
+            belt?.let {
+                stringResource(
+                    R.string.story_level_brain_power,
+                    formatNumber((beat.beltStartBrainPower ?: it.startBrainPower).toDouble(), currentLocale()),
+                )
+            }
                 ?: stringResource(R.string.ceremony_belt_detail)
         }
 
@@ -448,26 +440,13 @@ private fun ChapterLine(
             )
         }
         if (checks == 0) Box(Modifier.weight(1f).height(2.dp).background(success))
-        Box(
-            Modifier
-                .size(56.dp)
-                .scale(settle.value)
-                .drawBehind { drawCircle(success.copy(alpha = HALO_ALPHA), radius = size.minDimension / 2 + 8.dp.toPx()) }
-                .background(success, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.background)
-        }
+        Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(36.dp).scale(settle.value), tint = success)
         if (checks == 0) Box(Modifier.weight(1f))
     }
 }
 
 private const val PERCENT = 100f
-private const val ENERGY_STEP = 10L
-private const val ROOMY_MISSIONS = 3
 private const val MOST_CHECKS = 6
-private const val OUTLINE_ALPHA = 0.4f
-private const val HALO_ALPHA = 0.22f
 internal const val SETTLE_FROM = 0.6f
 private const val CERTIFICATE_FROM = 0.92f
 internal const val SETTLE_MILLIS = 650

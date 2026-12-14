@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "account_level": "bf07ec069f6a20e94d9d56de12af6f68a1018a1715889d6557438fa3970950d9",
   "activities_guess_in_unit": "2956a19c0f53e907a7ded4d66c805886f8095c1adfb1306e258ee770e7b35153",
   "answer_tag_correct": "b1c83078b74a9180fddf50be37e172dea26c0b9ea3240e36ebdba53e037335d5",
   "answer_tag_your_answer": "f21a660d020fdc139f14ef8785f5fcc21501ff4cf40515c6fa157e73de215482",
@@ -131,6 +132,7 @@
     <string name="belt_black">Cinturón negro</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, nivel %2$s</string>
+    <string name="account_level">Nivel de cuenta %1$s</string>
     <string name="belt_level_words">Nivel %1$s</string>
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Correcta</string>

@@ -3,20 +3,16 @@
 {
   "checkpoint_answers": "dc7564135de36878001822e8092ff7200515407d04531dd2449cb39c9d09e24f",
   "checkpoint_answers_button": "ff7aaa0ae6af231c30a811f62159a2ca95ac0411886df3a80976084306cae3f4",
-  "checkpoint_beat": "4ef9c959848bc2f0db0b82914d1ae236cbe45747dc8bfe05a8bf2fd1277c6bae",
   "checkpoint_blocked": "5846e91c8482121e572fcec94f2c16ca71ae97f0d7f36ff6568fc81b5a558c7a",
+  "checkpoint_completion_bonus": "c3131cce8b40d137b7459ff5769788aad9550c1b74bd306137a79d1afd32d9bb",
   "checkpoint_every_answered": "08b90f93272bdb911e4ce9560acc3a15b96cec63cbc574945eb83e17c53aab77",
-  "checkpoint_finishing": "d458633fa7da065e9d5638a8908ebb1ff3cccae59941a17673d8be168519f63a",
   "checkpoint_he_won": "92eaa7934f26dd991d4de312dbbca987a1d67a000ccf83d2f8ddfc1c2d1405db",
   "checkpoint_hit": "a4e63cfd91b78a2f71e4fed9242fdb44ae97cdf954049defca8ec420b30204c2",
-  "checkpoint_lost_right": "740af7b9fff3b8c624a15579b9b7faff6d85db5094c755a1d4f0f289b2d1e6e7",
   "checkpoint_misses": "5349e80d695f76741aac8c13349d7b58f2693b6e73325cacc9ab46118b628eea",
   "checkpoint_misses_value": "bd3f0d9a70810029ec2ff2a6506225d3fa24c00c659b387c6eaf03dec0edb337",
   "checkpoint_more_and_he_wins": "3a24caabc6a561ad32bb49b6f56991c81d76af32f432deb6ad70f545fc5af735",
   "checkpoint_more_to_win": "e41dd0ef9aaaa1ded28ebfe5ed402703ddbb2ce264c97a2e9cd749cd231ceff7",
   "checkpoint_no_questions_left": "6571f6ce485f68ac02f4b1e547553f6ea5fb8dd7499d134c34b6e101091a6d19",
-  "checkpoint_not_this_time": "c5aeaf1f9ee6ce6c57d5aca860f1d0d5f4c9f9f3700b2edc0b83accdf7109e9e",
-  "checkpoint_prize": "53740803116064d644402a1595827a520cf2a60f7d7bf15a1f369bc60c6fd6d5",
   "checkpoint_questions_left": "9ac4b553c92e2dd46729683d94dd2a8640731b1fa1bca18d0df35577c6e486f1",
   "checkpoint_rematch_won": "3a2e19494719e28fd2a913f82d2e1883d7e51a4bf3c8dfd6f5150b1ef38d782f",
   "checkpoint_removed_detail": "f7944c95c1b5f22a58fcf9218a91f91226e8cd0df84b897edef04a3fd09c6c11",
@@ -24,13 +20,11 @@
   "checkpoint_right_of": "3fd257346b57fa31e3f30abe82ffbf78dafcb81482208e717d36193bf4ff3bd0",
   "checkpoint_right_to_win": "a9defa2ce0053b9a00f82771019cb150c969086684b14320f272d14226803a97",
   "checkpoint_shield": "3a56e50164fb8b973dafd1b88082c4bf2bd5354204ebafb7b1c44cb7a1bf72ee",
-  "checkpoint_shield_broken": "36e19db7c0c892db75cc88cf687f3b466e359d868f1954e3912a056da1428a93",
-  "checkpoint_shield_held": "98f199351283dfb04eda0fbfc2559f95888a861bc3f3dc1d0ba3706e84fdf9e1",
   "checkpoint_shield_value": "8db880d9c2d564482d9d9c46af44290d7969c612543e818e6e6cd6efc9371091",
   "checkpoint_trickster": "182ebd2ba38bcb64330c4cba99ab872d60b957e3a1c75b0c2a08f46bdd0fa0df",
   "checkpoint_weekly": "293a3ecad2122ccd51b6cf99d9f1e7f4eb925e68301a193e18994a549d877231",
   "checkpoint_weekly_done": "47dfeed6a2acd4b3895604c92fecc530825d54c30427236b4326bf9a4c7c4318",
-  "checkpoint_winning": "9efee69396e88ae304b7e96956c559a906b26616016ca8278d6e44fedc8a4b66",
+  "checkpoint_win_bonus": "78da2928742e184d372037eec43f9b0af8fdf89ce369b55e2f7890905a8109da",
   "checkpoint_you_won": "4f6dce229de3c1ff2355a228e73b7425976fb1f1bef6a65f4fb08940ea297c70"
 }
 -->
@@ -57,15 +51,11 @@
         <item quantity="many">%d aciertos para ganar</item>
         <item quantity="other">%d aciertos para ganar</item>
     </plurals>
-    <string name="checkpoint_winning">Al ganar</string>
-    <string name="checkpoint_finishing">Al terminar</string>
-    <!-- %1$s is the Brain Power the challenge gives, like 30. -->
-    <string name="checkpoint_prize">+%1$s</string>
+    <string name="checkpoint_win_bonus">Bono por ganar</string>
+    <string name="checkpoint_completion_bonus">Bono por completar</string>
     <string name="checkpoint_removed_title">Se eliminaron las preguntas</string>
     <string name="checkpoint_removed_detail">Aún no habías respondido ninguna, así que este desafío queda sin puntaje. No perdiste nada.</string>
     <string name="checkpoint_weekly_done">Desafío completado</string>
-    <string name="checkpoint_beat">¡Venciste al Tramposo!</string>
-    <string name="checkpoint_not_this_time">Esta vez no</string>
     <string name="checkpoint_answers">Las respuestas</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Ver respuestas</string>
@@ -85,10 +75,6 @@
         <item quantity="many">Con %d errores más, gana el Tramposo</item>
         <item quantity="other">Con %d errores más, gana el Tramposo</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
-    <string name="checkpoint_shield_broken">Escudo roto</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
-    <string name="checkpoint_shield_held">Su escudo resistió</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">Errores</string>
     <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->
@@ -106,12 +92,6 @@
         <item quantity="one">%1$d acierto de %2$d</item>
         <item quantity="many">%1$d aciertos de %2$d</item>
         <item quantity="other">%1$d aciertos de %2$d</item>
-    </plurals>
-    <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
-    <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d respuesta correcta</item>
-        <item quantity="many">%d respuestas correctas</item>
-        <item quantity="other">%d respuestas correctas</item>
     </plurals>
     <string name="checkpoint_rematch_won">Ganaste la revancha</string>
 </resources>

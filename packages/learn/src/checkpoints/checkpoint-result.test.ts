@@ -88,16 +88,20 @@ describe(getDuelResultBeats, () => {
   });
 
   it("keeps the paid win's showdown and its glasses", () => {
-    const showdown = { ...SHOWDOWN, wins: 5 };
+    const showdown = { ...SHOWDOWN, prizeBrainPower: 500, wins: 5 };
     const beats = [showdown, GLASSES];
 
     expect(
       getDuelResultBeats({ blockId: "block", completion: complete(beats), facts: WON }),
     ).toStrictEqual(beats);
 
-    expect(getDuelResultBeats({ blockId: "block", completion: null, facts: WON })).toStrictEqual([
-      showdown,
-    ]);
+    expect(
+      getDuelResultBeats({
+        blockId: "block",
+        completion: null,
+        facts: { ...WON, prizeBrainPower: 500 },
+      }),
+    ).toStrictEqual([showdown]);
   });
 
   it("still builds a loss showdown from a result without a supplied opening", () => {
