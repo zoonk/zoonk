@@ -5,7 +5,6 @@ import {
   type PronunciationReviewsView,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { type Recording, useCanRecord, useVoiceRecorder } from "@zoonk/ui/hooks/use-voice-recorder";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SnailIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -16,6 +15,7 @@ import { SoundsLike } from "../../speech/sounds-like";
 import { SpeechFailedNote, SpeechStatusIcon, withoutFailure } from "../../speech/speech-parts";
 import { SLOW_RATE } from "../../speech/speech-player-provider";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
+import { type Recording, useCanRecord, useVoiceRecorder } from "../../speech/use-voice-recorder";
 
 type ReviewSentence = PronunciationReviewsView["sentences"][number];
 

@@ -219,7 +219,6 @@ private fun NextStop(
                             ?.lessonStatus
                             ?.get(stop.lessonId.toString())
                             ?.value,
-                    limit = stop.hold,
                     refusal = app.goalStops.refusal(goalId, stop.key),
                     asked = here && route.writing == GoalStopWriting.Kind.LESSON.value,
                     wait = StopWait.of(route.writing).takeIf { here },

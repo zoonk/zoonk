@@ -20,6 +20,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
@@ -220,9 +221,13 @@ function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
 
     if (item.kind === "goal") {
       startGoalSwitch(async () => {
-        const { data: switched } = await safeAsync(
-          async () => shown.learner?.onSwitchGoal(item.goalId) ?? false,
+        const { data: switched } = await safeAsync(() =>
+          untilNavigation(shown.learner?.onSwitchGoal(item.goalId) ?? Promise.resolve(false)),
         );
+
+        if (switched === LEFT) {
+          return;
+        }
 
         if (!switched) {
           showErrorToast(switchFailed);

@@ -35,16 +35,11 @@ export async function openMockPaperProgress({ goalId, paper }: { goalId: string;
       writer[Symbol.dispose]();
     },
 
-    async step<T>(step: PaperStep, work: () => Promise<T>): Promise<T> {
-      if (ended) {
-        return work();
+    // The next phase advances the bar. Only a successful recount can complete the last one.
+    async start(step: PaperStep): Promise<void> {
+      if (!ended) {
+        await progress({ status: "started", step }, { namespace });
       }
-
-      await progress({ status: "started", step }, { namespace });
-      const result = await work();
-      await progress({ status: "completed", step }, { namespace });
-
-      return result;
     },
   };
 }

@@ -91,9 +91,9 @@ Every read the app shows goes through one pattern in `data/`, so screens are ins
 
 ## Emulators and builds
 
-Several agents may run emulators and builds on one machine. When it's overloaded, the emulator's hang detector kills the emulator, and on macOS one with a window then opens a "quit unexpectedly" alert on screen.
+Several agents share one machine (Play Store AVDs use ~4.5 GB host RAM; `Zoonk_ATD_37` uses ~2 GB less). Overloaded emulators get killed by the hang detector.
 
-- Use the AVDs that exist (`emulator -list-avds`); don't create AVDs per task. Run `pnpm dev:queue` before booting one, so the boot waits while every slot is busy, then boot it headless with `-no-window -no-snapshot-save`, keep it running while you work, and shut it down when your task ends; the worktree sweep shuts down one that nobody tapped or opened an app on for two hours. Look at it with your harness's device tool when it has one, otherwise `adb -s <serial> exec-out screencap -p > screen.png`.
-- Boot with a window only for TalkBack checks, which need its gestures; on macOS, run `pnpm dev:close-device-crash-alerts` before ending that task.
-- When your emulator exits on its own and `~/.cache/zoonk/sweep.log` doesn't list it, the machine was overloaded: run `pnpm dev:queue` before booting it again, so it waits for heavy jobs to make room.
-- Run at most two emulators while the machine is busy. While it's quiet (the 1-minute load average in `uptime` under the core count), run up to four without asking, and shut yours down as soon as you're done. Run at most two Gradle builds at once. Never run `./gradlew --stop`: it stops every Gradle daemon of that version on the machine, including other agents' builds. Idle daemons exit on their own.
+- Use existing AVDs (`emulator -list-avds`); don't create AVDs per task. `pnpm android:phone` and `pnpm android:tablet` build before booting, tune Apple Silicon AVD `config.ini` files to Metal host GPU and `<=2` cores (`ZOONK_EMULATOR_GPU` / `ZOONK_EMULATOR_TUNE_AVDS=0` override), and pass `-- --headless` for `-read-only` agent boots (then attach the device tool to that serial). Shut yours down when done; the sweep reclaims orphaned `zoonk-test-*` emulators and idle ones unused for 2 hours.
+- Boot windowed only for TalkBack gestures; on macOS, run `pnpm dev:close-device-crash-alerts` before ending that task. If an emulator exits without `~/.cache/zoonk/sweep.log` listing it, run `pnpm dev:queue` before rebooting.
+- `make -C apps/android ui-test` builds APKs first, then runs `:app:connectedDebugAndroidTest` on a disposable `-read-only` headless emulator isolated via `ANDROID_SERIAL` (preferring an installed ATD AVD, or your pre-set `ANDROID_SERIAL`).
+- Run at most 2 emulators while busy (4 while quiet) and at most 2 Gradle builds at once; local builds cap `--max-workers=4` and 2 Robolectric JVMs. Never run `./gradlew --stop`.
