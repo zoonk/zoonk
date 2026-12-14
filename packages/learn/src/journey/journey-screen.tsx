@@ -6,6 +6,7 @@ import { useExtracted } from "next-intl";
 import { useLayoutEffect, useState } from "react";
 import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
+import { usePageVisit } from "../_utils/use-page-visit";
 import { usePoll } from "../_utils/use-poll";
 import { type DecideTutorPlanChange, TutorPlanChange } from "../conversation/tutor-plan-change";
 import { type AlphabetLink } from "../language/units/alphabet-row";
@@ -100,7 +101,6 @@ function BuddyProposals({
   decide: DecideTutorPlanChange;
 }) {
   const [answers, setAnswers] = useState<PlanChangeView[]>([]);
-  useLayoutEffect(() => () => setAnswers([]), []);
 
   const pending = proposals.filter((proposal) => !answers.some(({ id }) => id === proposal.id));
 
@@ -135,6 +135,7 @@ function JourneyBody({
 }) {
   const t = useExtracted();
   const { goal, plan, tutor } = usePlanScreen();
+  const { visit } = usePageVisit();
   const decide = tutor?.decide;
   const examOver = useExamOver();
   const canAdjust = hasPlanChoices({ goal, plan });
@@ -193,7 +194,7 @@ function JourneyBody({
           {decide && (
             <BuddyProposals
               decide={decide}
-              key={plan.planId}
+              key={`${plan.planId}:${visit}`}
               proposals={plan.buddyProposals ?? []}
             />
           )}

@@ -136,6 +136,26 @@ test.describe("Buddy tab", () => {
 
       await page.goto("/plan");
       const card = page.getByRole("region", { name: /practice/u });
+      const failure = card.getByRole("alert");
+
+      await page.route("**/plan", (route) =>
+        route.request().postData()?.includes(change.id) ? route.abort() : route.fallback(),
+      );
+
+      await card.getByRole("button", { name: "Not now" }).click();
+
+      await expect(failure).toBeVisible();
+
+      await page.unroute("**/plan");
+      await page.getByRole("link", { exact: true, name: "Today" }).first().click();
+
+      await expect(page).toHaveURL(/\/today$/u);
+
+      await page.goBack();
+
+      await expect(card).toBeVisible();
+      await expect(failure).toHaveCount(0);
+
       await applyAndUndo(card, change.id);
       await card.getByRole("button", { name: "Not now" }).click();
 
