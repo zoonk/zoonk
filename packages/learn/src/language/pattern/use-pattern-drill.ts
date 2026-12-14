@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/language/patterns/pattern-contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useMemo, useState, useTransition } from "react";
 import { type TaskSegment } from "../../_components/task-header";
 import { deviceStorage } from "../../_utils/device-storage";
@@ -71,7 +72,12 @@ export function usePatternDrill({
       const submission = { answers: finished, requestId };
       const stored = JSON.stringify(submission);
       deviceStorage.set(key, stored);
-      const result = await practice(submission).catch(() => null);
+      const result = await untilNavigation(practice(submission)).catch(() => null);
+
+      if (result === LEFT) {
+        return;
+      }
+
       setFailedSaves((count) => (result ? 0 : count + 1));
 
       if (result) {

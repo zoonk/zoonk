@@ -46,6 +46,7 @@ import com.zoonk.android.feature.practice.RunQuestion
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
 import com.zoonk.android.feature.practice.checked
+import com.zoonk.android.feature.practice.ideasHelp
 import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.rememberOffline
@@ -67,6 +68,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -203,6 +205,7 @@ internal fun PracticeRun(
     val note = checked?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
 
     RunFrame(
+        help = ideasHelp(run, question?.drill, app, navigator),
         title = stringResource(R.string.mistakes_practice_title),
         question = question,
         place = run.index,
@@ -249,7 +252,6 @@ internal fun PracticeRun(
                         ),
                     question = it,
                     controls = viewModel,
-                    app = app,
                     words = state.read.words,
                     navigator = navigator,
                     part = part,
@@ -437,7 +439,7 @@ private fun RetryFinish(
 ) {
     rememberOffline { if (state.unsaved && !state.finishing) viewModel.retryFinish() }
     TaskActions { width ->
-        Button(busy = state.finishing, onClick = viewModel::retryFinish, modifier = width) {
+        Button(busy = state.finishing, onClick = viewModel::retryFinish, modifier = width.focusOnShow()) {
             Text(stringResource(R.string.practice_try_again))
         }
     }

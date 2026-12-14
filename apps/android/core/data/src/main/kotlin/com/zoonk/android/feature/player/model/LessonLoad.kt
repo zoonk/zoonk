@@ -140,7 +140,7 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
         chapterId = chapter?.id?.toString(),
         steps = steps.toLessonSteps(),
         map = summary.withIdeas(),
-        tutorSuggestions = emptyList(),
+        tutorSuggestions = tutorSuggestions,
     )
 
 private fun LessonMap?.withIdeas() = this?.takeIf { it.ideas.isNotEmpty() }

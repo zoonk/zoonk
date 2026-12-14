@@ -1,6 +1,7 @@
 "use client";
 
 import { type FocusTestSitting } from "@zoonk/core/learner/placement/focus-test-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { startTransition, useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
 import { type PlacementAnswer, type PlacementOutcome } from "../onboarding/onboarding-actions";
@@ -13,6 +14,8 @@ import { useTestVisit } from "../placement-test/use-test-visit";
 import { dropSubmission, keepSubmission } from "./focus-submission";
 import { type FocusTestActions } from "./focus-test-actions";
 import { type FocusTestPhase, type QuestionPhase, toFocusTestPhase } from "./focus-test-phase";
+
+type SaveResult = boolean | typeof LEFT;
 
 const FAILED: PlacementOutcome = { status: "failed" };
 
@@ -56,14 +59,32 @@ function getFirstPhase({
   return { kind: "loading" };
 }
 
-async function readAfterClose({
+async function finishFocusTest({
   actions,
   sitting,
 }: {
   actions: FocusTestActions;
   sitting?: FocusTestSitting;
-}) {
-  const now = await actions.get().catch(() => FAILED);
+}): Promise<FocusTestPhase | "leave" | typeof LEFT | null> {
+  const finished = await untilNavigation(
+    actions.finish({ answered: sitting?.answered ?? 0, attemptId: sitting?.id }).catch(() => null),
+  );
+
+  if (finished === LEFT) {
+    return LEFT;
+  }
+
+  if (finished) {
+    return finished.focusTest?.checkpoint
+      ? { focusTest: finished.focusTest, kind: "checkpoint" }
+      : "leave";
+  }
+
+  const now = await untilNavigation(actions.get().catch(() => FAILED));
+
+  if (now === LEFT) {
+    return LEFT;
+  }
 
   if (now.status === "failed") {
     return null;
@@ -122,32 +143,23 @@ export function useFocusTest({
   });
 
   /** Closing applies the answers; a test that still has none is only skipped, and the host moves on. */
-  const close = async (sitting?: FocusTestSitting): Promise<boolean> => {
-    const finished = await actions
-      .finish({ answered: sitting?.answered ?? 0, attemptId: sitting?.id })
-      .catch(() => null);
+  const close = async (sitting?: FocusTestSitting): Promise<SaveResult> => {
+    const next = await finishFocusTest({ actions, sitting });
 
-    if (!finished) {
-      const current = await readAfterClose({ actions, sitting });
-
-      if (!current) {
-        return false;
-      }
-
-      startTransition(() => setPhase(current));
-      return true;
+    if (next === LEFT || next === null) {
+      return next ?? false;
     }
 
-    if (finished.focusTest?.checkpoint) {
-      setPhase({ focusTest: finished.focusTest, kind: "checkpoint" });
-      return true;
+    if (next === "leave") {
+      return leave();
     }
 
-    return leave();
+    startTransition(() => setPhase(next));
+    return true;
   };
 
   /** A sitting that's over closes in the same save; if that fails, its screen holds the retry. */
-  const show = async (outcome: PlacementOutcome, fromId?: string): Promise<boolean> => {
+  const show = async (outcome: PlacementOutcome, fromId?: string): Promise<SaveResult> => {
     const next = toFocusTestPhase({ opening: false, outcome });
 
     if (next.kind !== "ended" || (fromId && next.sitting.id !== fromId)) {
@@ -164,9 +176,14 @@ export function useFocusTest({
     return closed;
   };
 
-  const start = async (): Promise<boolean> => {
+  const start = async (): Promise<SaveResult> => {
     analytics.markStarted();
-    const outcome = await actions.start().catch(() => FAILED);
+    const outcome = await untilNavigation(actions.start().catch(() => FAILED));
+
+    if (outcome === LEFT) {
+      return LEFT;
+    }
+
     return outcome.status !== "failed" && show(outcome);
   };
 
@@ -197,22 +214,31 @@ export function useFocusTest({
     run(async () => {
       const outcome = await submitAnswer(actions, from, choice, durationMs);
 
+      if (outcome === LEFT) {
+        return;
+      }
+
       if (!outcome) {
         setPhase((current) => countFailure({ current, from }));
         return;
       }
 
       dropSubmission(from);
-      setFailed(!(await show(outcome, from.sitting.id).catch(() => false)));
+
+      if (!(await show(outcome, from.sitting.id).catch(() => false))) {
+        setFailed(true);
+      }
     });
 
   const stop = (from: QuestionPhase) =>
     run(async () => {
       keepSubmission(from, { stop: from.sitting.answered });
 
-      if (await close(from.sitting).catch(() => false)) {
+      const closed = await close(from.sitting).catch(() => false);
+
+      if (closed === true) {
         dropSubmission(from);
-      } else {
+      } else if (closed === false) {
         setPhase((current) => countFailure({ current, from }));
       }
     });

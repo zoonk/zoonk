@@ -39,6 +39,7 @@ import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathOnboardingLibraryCourse
@@ -200,7 +201,7 @@ internal fun LibraryCourseOffer(
         onClick = onOpen,
         modifier = Modifier.bleed(com.zoonk.android.ui.components.LIST_ITEM_INSET),
         headline = { Text(course.title) },
-        supporting = { Text(stringResource(R.string.onboarding_library_course_fits)) },
+        supporting = listRowDescription(stringResource(R.string.onboarding_library_course_fits)),
         leading = { MarkIcon(R.drawable.ic_menu_book) },
         chevron = true,
     )

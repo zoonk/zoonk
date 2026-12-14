@@ -5,6 +5,7 @@ import {
 } from "@zoonk/core/language/level-test/level-test-contract";
 import { LEVEL_TEST_BLOCK_SIZE } from "@zoonk/core/language/level-test/level-test-size";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 
 export type ReadyLevelTest = Extract<LanguageLevelTestView, { status: "ready" }>;
 
@@ -115,9 +116,10 @@ export async function sendLevelAnswer({
   retry: boolean;
 }) {
   if (retry) {
-    const current = await actions.get();
+    const current = await untilNavigation(actions.get());
 
     if (
+      current === LEFT ||
       current?.status !== "ready" ||
       current.attemptId !== input.attemptId ||
       current.result?.attemptId === input.attemptId ||
@@ -128,5 +130,5 @@ export async function sendLevelAnswer({
     }
   }
 
-  return actions.answer(input);
+  return untilNavigation(actions.answer(input));
 }

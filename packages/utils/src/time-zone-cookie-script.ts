@@ -1,13 +1,12 @@
-import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { TIME_ZONE_COOKIE } from "@zoonk/utils/time-zone";
 
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 
 /** A direct visit can still have the zone from before a flight. Correct it before showing a dated page. */
-export function TimeZoneCookieScript({ refreshPaths }: { refreshPaths?: string[] }) {
-  const paths = JSON.stringify(refreshPaths ?? []).replaceAll("<", String.raw`\u003c`);
+export function timeZoneCookieScript(refreshPaths: readonly string[] = []): string {
+  const paths = JSON.stringify(refreshPaths).replaceAll("<", String.raw`\u003c`);
 
-  const script = `(()=>{
+  return `(()=>{
     const write=()=>{
       const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
       const cookie=${JSON.stringify(`${TIME_ZONE_COOKIE}=`)}+zone;
@@ -19,6 +18,4 @@ export function TimeZoneCookieScript({ refreshPaths }: { refreshPaths?: string[]
     if(write()&&${paths}.some(path=>location.pathname.endsWith(path)))location.reload();
     document.addEventListener("visibilitychange",write);
   })()`;
-
-  return <InlineScript script={script} />;
 }

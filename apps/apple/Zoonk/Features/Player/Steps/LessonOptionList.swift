@@ -64,6 +64,7 @@ struct LessonOptionList: View {
           ) {
             select(option.id)
           }
+          .practiceFocus(marker == 1 ? .answer : nil)
         }
       }
     }
@@ -143,6 +144,7 @@ struct LessonOptionList: View {
       .accessibilityAddTraits(option.id == selectedId ? .isSelected : [])
       .modifier(PictureOptionLabel(option: option, isPicture: true, isChecked: isChecked))
       .accessibilityValue(verdictValue(option))
+      .practiceFocus(marker == 1 ? .answer : nil)
     }
   }
 

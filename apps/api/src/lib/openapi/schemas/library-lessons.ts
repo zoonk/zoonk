@@ -230,6 +230,13 @@ export const playableLessonSchema = z.object({
   targetLanguage: z.string().nullable(),
 });
 
+export const tutorSuggestionsSchema = z
+  .array(lessonTutorSuggestionSchema)
+  .meta({
+    description:
+      "The tutor's suggestions for the lesson's screens, worded in the lesson's language: `label` is the suggestion's words, and `id` is what `POST /v1/lessons/{lessonId}/questions` takes as `suggestion` when the learner picks it. The question is stored in these same words",
+  });
+
 export const playableLibraryLessonResponseSchema = z
   .discriminatedUnion("status", [
     z.object({
@@ -252,12 +259,7 @@ export const playableLibraryLessonResponseSchema = z
         .describe("Saved answers from unfinished sittings, oldest first."),
       saved: z.boolean().optional().describe("Whether the learner has bookmarked the lesson."),
       status: z.literal("ready"),
-      tutorSuggestions: z
-        .array(lessonTutorSuggestionSchema)
-        .meta({
-          description:
-            "The tutor's suggestions for the lesson's screens, worded in the lesson's language: `label` is the suggestion's words, and `id` is what `POST /v1/lessons/{lessonId}/questions` takes as `suggestion` when the learner picks it. The question is stored in these same words",
-        }),
+      tutorSuggestions: tutorSuggestionsSchema,
     }),
     z.object({ lesson: z.object(lessonOutlineShape), status: z.literal("notGenerated") }),
     z

@@ -1,6 +1,7 @@
 "use client";
 
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { type TestPressed } from "./test-offer";
 
@@ -42,9 +43,9 @@ export function useTestVisit<Read>({
   const readNow = async () => {
     screen.current += 1;
     const sentFrom = screen.current;
-    const { data } = await safeAsync(read);
+    const { data } = await safeAsync(() => untilNavigation(read()));
 
-    if (sentFrom !== screen.current) {
+    if (data === LEFT || sentFrom !== screen.current) {
       return;
     }
 
@@ -82,6 +83,8 @@ export function useTestVisit<Read>({
       screen.current += 1;
       waitingPress.current = null;
       setOpened(false);
+      setFailed(false);
+      setPressed(null);
     };
   }, []);
 
@@ -98,7 +101,7 @@ export function useTestVisit<Read>({
     pressed,
     reopen: readNow,
     run,
-    save: (button: TestPressed, action: () => Promise<boolean>) => {
+    save: (button: TestPressed, action: () => Promise<boolean | typeof LEFT>) => {
       if (waitingPress.current) {
         return;
       }
@@ -107,8 +110,8 @@ export function useTestVisit<Read>({
 
       const press = () =>
         start(async () => {
-          const saved = await action().catch(() => false);
-          setFailed(!saved);
+          const saved = await untilNavigation(action()).catch(() => false);
+          setFailed(saved !== LEFT && !saved);
           setPressed(null);
         });
 

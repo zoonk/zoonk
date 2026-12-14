@@ -2,6 +2,7 @@ package com.zoonk.android.feature.onboarding.setup
 
 import android.os.SystemClock
 import androidx.annotation.StringRes
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,6 +65,7 @@ import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -72,9 +74,14 @@ import kotlin.time.Duration.Companion.seconds
 
 /** [onRetry] is the way on when the wait can't go on by itself: answers before it that didn't go through. */
 @Composable
-internal fun ColumnScope.StepLoading(onRetry: (() -> Unit)? = null) {
+internal fun ColumnScope.StepLoading(
+    onRetry: (() -> Unit)? = null,
+    starting: Boolean = false,
+) {
     SetupContent {
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(modifier = if (starting) Modifier.focusOnShow().focusable() else Modifier)
+        }
         if (onRetry != null) {
             PageActions {
                 Button(
@@ -102,6 +109,7 @@ internal fun ColumnScope.PlacementWaiting(
     onboarding: Boolean,
     existingPlan: Boolean = !onboarding,
     skipLabel: String? = null,
+    startFailed: Boolean = false,
 ) {
     val shown = if (hold.holding) run.copy(status = GenerationRun.Status.Ready, failure = null) else run
     val title =
@@ -134,7 +142,7 @@ internal fun ColumnScope.PlacementWaiting(
             }
         },
     ) { share ->
-        GenerationWait(kind, shown, onRetry, share = share) {
+        GenerationWait(kind, shown, onRetry, share = share, focusRetry = startFailed) {
             OnboardingHeading(
                 title,
                 when {

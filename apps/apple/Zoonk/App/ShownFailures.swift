@@ -183,6 +183,7 @@ extension AppSheet {
   var failureScreen: FailureScreen {
     switch self {
     case .account: .settings
+    case .examDateNote: .exam
     case .feedback: .support
     case .makeRoom: .plan
     case .mindMapMaker: .mindMaps

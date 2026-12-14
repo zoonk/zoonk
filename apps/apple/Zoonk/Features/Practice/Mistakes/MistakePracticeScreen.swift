@@ -25,15 +25,7 @@ struct MistakePracticeScreen: View {
   /// "Practice again" reading the next batch; its outcome is the read's failure.
   @State private var again = VisitRequest<APIError>()
   @State private var disputes: [SpokenTakeDispute] = []
-  @FocusState private var focus: PracticeFocus?
-  @AccessibilityFocusState private var voiceOverFocus: PracticeFocus?
-  @State private var pressedWithFocus: PracticeFocus?
-
   private var goalId: String? { summary.summary.value?.activeGoalID }
-
-  private var focuses: PracticeFocusState {
-    PracticeFocusState(keyboard: $focus, voiceOver: $voiceOverFocus)
-  }
 
   init(scope: MistakePracticeScope = .notebook) {
     self.scope = scope
@@ -111,17 +103,20 @@ struct MistakePracticeScreen: View {
   @ViewBuilder
   private var run: some View {
     switch state.phase {
-    case .ending where finishFailures > 0 && !isFinishing:
+    case .ending where finishFailures > 0:
       PracticeTaskLayout(isResult: true) {
-        unsavedEnd
+        if !isFinishing { unsavedEnd }
       } actions: {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Try again", table: "Practice", comment: "Sends an answer that didn't save again.")
+            "Try again", table: "Practice", comment: "Sends an answer that didn't save again."),
+          isBusy: isFinishing
         ) {
           Task { await finish() }
         }
+        .practiceFocus(.finish)
       }
+      .practiceFlow(.finish)
     case .ending:
       ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
     case .ended(let summary):
@@ -150,7 +145,6 @@ struct MistakePracticeScreen: View {
             next: next
           )
           .id(state.index)
-          .environment(\.practiceFocus, focuses)
         } else {
           PracticeTaskLayout(
             isSpread: state.phase != .idea || step.entry.drill.lesson == nil,
@@ -164,9 +158,8 @@ struct MistakePracticeScreen: View {
           }
           .announcesStatus(checked(step)?.announcement)
           .answerSounds(answer: draft, verdict: checked(step)?.verdict.sound)
-          .environment(\.practiceFocus, focuses)
           .environment(\.answerArrives, true)
-          .onChange(of: state.phase) { _, phase in followPress(to: phase) }
+          .practiceFlow(destination, question: step.question)
           .sheet(isPresented: $isExplaining) {
             if let checked = checked(step), let graded {
               PracticeExplainSheet(close: { isExplaining = false }) {
@@ -262,10 +255,6 @@ struct MistakePracticeScreen: View {
       askedIn: "mistake:\(step.entry.mistakeId)",
       draft: $draft,
       onSubmit: { answer in
-        // The board's last pair sent it, so focus goes on to Continue as after Check.
-        if question.checksEachPair {
-          pressedWithFocus = .answer
-        }
         Task { await check(answer, by: .check) }
       })
   }
@@ -280,9 +269,7 @@ struct MistakePracticeScreen: View {
           state.start()
         }
       }
-    case .feedback:
-      feedbackActions
-    case .answering, .checking, .answerFailed:
+    case .answering, .checking, .answerFailed, .feedback:
       let answer = step.question?.answerToSubmit(draft)
       if case .answerFailed(let sent) = state.phase {
         PracticeSaveError(
@@ -291,42 +278,38 @@ struct MistakePracticeScreen: View {
       }
 
       PracticeActionRow {
-        QuestionDontKnowButton(
-          title: step.entry.drill.kind == .noGuessing
-            ? LocalizedStringResource(
-              "I'm not sure", table: "Practice")
-            : LocalizedStringResource(
-              "I don't know yet", table: "Practice"
-            ),
-          isBusy: checking == .notSure,
-          isDisabled: !state.acceptsAnswer
-        ) {
-          press(.notSure)
-          Task { await check(.dontKnow, by: .notSure) }
-        }
-        .practiceFocus(.notSure)
-
-        // A learning match sends itself with its last pair, so its main action waits as Continue.
-        if step.question?.checksEachPair == true {
-          PracticeMainButton(
-            title: LocalizedStringResource(
-              "Continue", table: "Practice"),
-            isBusy: checking != nil, isDisabled: true, action: {})
-        } else {
-          PracticeMainButton(
-            title: LocalizedStringResource(
-              "Check", table: "Practice"),
-            isBusy: checking == .check,
-            isDisabled: !state.acceptsAnswer || answer == nil
+        if graded == nil {
+          QuestionDontKnowButton(
+            title: step.entry.drill.kind == .noGuessing
+              ? LocalizedStringResource(
+                "I'm not sure", table: "Practice")
+              : LocalizedStringResource(
+                "I don't know yet", table: "Practice"
+              ),
+            isBusy: checking == .notSure,
+            isDisabled: !state.acceptsAnswer
           ) {
-            if let answer {
-              press(.check)
-              Task { await check(answer, by: .check) }
-            }
+            Task { await check(.dontKnow, by: .notSure) }
           }
-          .practiceFocus(.check)
+          .practiceFocus(.notSure)
+
         }
 
+        let automatic = step.question?.checksEachPair == true
+        PracticeMainButton(
+          title: graded != nil || automatic
+            ? LocalizedStringResource("Continue", table: "Practice")
+            : LocalizedStringResource("Check", table: "Practice"),
+          isBusy: checking == .check,
+          isDisabled: graded == nil && (automatic || !state.acceptsAnswer || answer == nil)
+        ) {
+          if graded != nil {
+            next()
+          } else if let answer {
+            Task { await check(answer, by: .check) }
+          }
+        }
+        .practiceFocus(graded != nil ? .next : .check)
         ask
       }
     case .ending, .ended, .lessonChecking, .lessonFeedback:
@@ -342,7 +325,6 @@ struct MistakePracticeScreen: View {
       ) {
         next()
       }
-      .practiceFocus(.next)
       ask
     }
   }
@@ -438,10 +420,11 @@ struct MistakePracticeScreen: View {
         ) { showsSaveReport = true }
       }
     } actions: {
-      if finishFailures > 0, !isFinishing {
+      if finishFailures > 0 {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Try again", table: "Practice", comment: "Sends an answer that didn't save again.")
+            "Try again", table: "Practice", comment: "Sends an answer that didn't save again."),
+          isBusy: isFinishing
         ) {
           Task { await finish() }
         }
@@ -569,23 +552,14 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  private func press(_ control: PracticeFocus) {
-    pressedWithFocus = focuses.has(control) ? control : nil
-  }
-
-  private func followPress(to phase: MistakePracticePhase) {
-    guard let pressed = pressedWithFocus else { return }
-
-    switch phase {
-    case .checking:
-      break
-    case .answerFailed:
-      focuses.move(to: pressed)
-    case .feedback:
-      focuses.move(to: .next)
-      pressedWithFocus = nil
-    default:
-      pressedWithFocus = nil
+  private var destination: PracticeFocus? {
+    switch state.phase {
+    case .idea: .start
+    case .answering: .answer
+    case .checking(let sent): sent.sender == .notSure ? .notSure : .check
+    case .answerFailed: .retry
+    case .feedback: .next
+    default: nil
     }
   }
 
@@ -633,6 +607,9 @@ struct MistakePracticeScreen: View {
   /// answered in it, and it isn't over until that gets through. Any other run's count is best
   /// effort: each answer was counted as it came.
   private func finish() async {
+    guard !isFinishing else { return }
+    isFinishing = true
+    defer { isFinishing = false }
     await disputes.settlePendingDisputes()
 
     guard !state.answerIds.isEmpty || scope.blockId != nil else {
@@ -644,8 +621,6 @@ struct MistakePracticeScreen: View {
     let unplayableMistakeIds =
       if case .loaded(let set) = load { set.unplayableMistakeIds } else { [String]() }
     let goalId = goalId
-    isFinishing = true
-    defer { isFinishing = false }
 
     switch await practice.write(
       .finished,
