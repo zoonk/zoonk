@@ -69,9 +69,15 @@
           $0.contentSize.height < $1.contentSize.height
         },
         "StoreKit ignores the local products on a simulator's first run of the app: run it again")
-      page.scrollRectToVisible(
-        CGRect(x: 0, y: page.contentSize.height - 1, width: 1, height: 1), animated: false)
-      try await Task.sleep(for: .milliseconds(500))
+      // The page measures its last rows only once they're near, so its end moves as it scrolls.
+      for _ in 0..<3 {
+        page.setContentOffset(
+          CGPoint(
+            x: page.contentOffset.x,
+            y: page.contentSize.height - page.bounds.height + page.adjustedContentInset.bottom),
+          animated: false)
+        try await Task.sleep(for: .milliseconds(300))
+      }
       try picture(of: window).write(
         to: file.deletingPathExtension().appendingPathExtension("end.png"))
       window.isHidden = true
