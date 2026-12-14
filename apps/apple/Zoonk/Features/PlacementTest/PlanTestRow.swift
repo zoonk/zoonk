@@ -41,7 +41,7 @@ struct PlanTestRow: View {
       ListRow(Text(name), description: invitation) {
         Image(systemName: symbol)
       } trailing: {
-        end.map { Text($0).typeStyle(.meta).foregroundStyle(.mutedForeground) }
+        detail.map { Text($0).typeStyle(.meta).foregroundStyle(.mutedForeground) }
       }
     }
   }
@@ -51,9 +51,18 @@ struct PlanTestRow: View {
     switch test {
     case .focus(let summary):
       return Text(FocusTestCopy.title(findsFocus: summary.suggestsFocus))
-    case .placement(let test):
-      return test.kind == .learn ? Text(TestCopy.findsSkips) : nil
+    case .placement: return nil
     }
+  }
+
+  private var detail: String? {
+    if case .placement(let test) = self.test, test.kind == .learn, end == nil {
+      return String(
+        localized: "Test", table: "Onboarding",
+        comment:
+          "[placement-test] The name of a course's placement test, on the card that offers it.")
+    }
+    return end
   }
 
   private var name: LocalizedStringResource {
@@ -61,7 +70,8 @@ struct PlanTestRow: View {
     case .focus: FocusTestCopy.name
     case .placement(let test):
       test.kind == .language
-        ? PlacementTestCopy.levelTestName(language) : PlacementTestCopy.learnName
+        ? PlacementTestCopy.levelTestName(language)
+        : (end == nil ? TestCopy.skipWhatYouKnow : PlacementTestCopy.learnName)
     }
   }
 

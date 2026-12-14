@@ -41,7 +41,7 @@ const CARD_ROW_CLASS =
 
 const AREA_ROW_CLASS = cn(
   CARD_ROW_CLASS,
-  "has-focus-visible:ring-ring/50 cursor-pointer has-focus-visible:ring-[3px] has-data-disabled:pointer-events-none has-data-disabled:opacity-50",
+  "has-focus-visible:ring-ring/50 cursor-pointer scroll-my-2 has-focus-visible:ring-[3px] has-data-disabled:pointer-events-none has-data-disabled:opacity-50",
   CHOICE_CARD_PICKED_CLASS,
 );
 
@@ -169,6 +169,13 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   return (
     <>
       <DrawerContent className="flex flex-col gap-5 pt-2" ref={choice.observe}>
+        <DrawerDescription>
+          {t({
+            description:
+              "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
+            message: "The subjects you pick come first.",
+          })}
+        </DrawerDescription>
         {plan.focusTest && testHref && <FocusTestLink focusTest={plan.focusTest} href={testHref} />}
         <form
           id={formId}
@@ -251,16 +258,7 @@ function FocusSheet({
     <Drawer onOpenChange={onOpenChange} open={open}>
       <DrawerPopup>
         <SheetHeader>
-          <div className="flex flex-col gap-1">
-            <DrawerTitle>{t("Where to focus")}</DrawerTitle>
-            <DrawerDescription>
-              {t({
-                description:
-                  "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
-                message: "The subjects you pick come first.",
-              })}
-            </DrawerDescription>
-          </div>
+          <DrawerTitle>{t("Where to focus")}</DrawerTitle>
         </SheetHeader>
 
         {open && <FocusChoices onSaved={() => onOpenChange(false)} />}

@@ -186,18 +186,17 @@ internal fun PlanPlacementTestRow(
                 row.attempt?.let { questionOf(it.answered, it.questions) } ?: result.takeIf { row.result != null }
             }
         }
+    val offer = !test.isLanguage && end == null
     TestRow(
         R.drawable.ic_fast_forward,
-        if (test.isLanguage) levelTestName(language) else stringResource(R.string.placementtest_title),
-        end,
-        onOpen,
-        if (test is PlanPlacementTest.PlanPlacementTestLearnValue &&
-            end == null
-        ) {
-            stringResource(R.string.placementtest_choose_description)
-        } else {
-            null
+        when {
+            test.isLanguage -> levelTestName(language)
+            offer -> stringResource(R.string.placementtest_start_title)
+            else -> stringResource(R.string.placementtest_title)
         },
+        if (offer) stringResource(R.string.placementtest_test) else end,
+        onOpen,
+        null,
     )
 }
 

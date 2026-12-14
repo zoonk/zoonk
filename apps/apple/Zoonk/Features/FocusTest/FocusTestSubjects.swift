@@ -8,17 +8,21 @@ extension FocusTest.Subject {
 /// Main's `FocusSubjects`: the subjects to give more time, each on an amber row with a crosshair and
 /// how its answers went.
 struct FocusSubjectRows: View {
+  var ranked = false
   let rows: [FocusTest.Row]
   let subjects: [FocusTest.Subject]
 
   var body: some View {
     Section {
-      ForEach(rows) { row in
+      ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
         let subject = subjects.first { $0.key == row.subject.key }
 
         MarkedRow(alignment: .center, stackedSpacing: 8, endWraps: true) {
-          RowSymbol("scope")
-            .foregroundStyle(Color.warning)
+          if ranked {
+            Text((index + 1).formatted()).typeStyle(.rowTitle).foregroundStyle(Color.warning)
+          } else {
+            RowSymbol("scope").foregroundStyle(Color.warning)
+          }
         } content: {
           Text(subject?.rowName ?? row.subject.shortName ?? row.subject.name)
             .typeStyle(.rowTitle)

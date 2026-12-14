@@ -29,9 +29,11 @@ function ResumeError({ outcome }: { outcome: Exclude<GoalStatusOutcome, "saved">
 export function ResumeGoalBar({
   activeGoals,
   children,
+  limited,
   onResume,
 }: {
-  activeGoals?: React.ReactNode;
+  activeGoals: React.ReactNode;
+  limited?: boolean;
   children?: React.ReactNode;
   onResume: () => Promise<GoalStatusOutcome | null>;
 }) {
@@ -45,13 +47,15 @@ export function ResumeGoalBar({
     });
   };
 
-  const failure = activeGoals ? "limitReached" : outcome;
+  const failure = limited ? "limitReached" : outcome;
 
   return (
     <BottomBar note={failure !== null && failure !== "saved" && <ResumeError outcome={failure} />}>
       <BottomBarActions>
-        {children}
-        {activeGoals || (
+        {failure !== "limitReached" && children}
+        {failure === "limitReached" ? (
+          activeGoals
+        ) : (
           <EnterButton busy={isPending} disabled={outcome === "saved"} onClick={resume}>
             {t("Resume")}
           </EnterButton>

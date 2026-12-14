@@ -46,11 +46,12 @@ private val FocusTestSubject.shownName: String get() = shortName ?: name
 internal fun FocusSubjects(
     rows: List<FocusTestFocusRow>,
     subjects: List<FocusTestSubject>,
+    ranked: Boolean = false,
 ) {
     val tint = MaterialTheme.zoonk.warning
 
     Column(Modifier.bleed(LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(FOCUS_ROW_GAP)) {
-        rows.forEach { row ->
+        rows.forEachIndexed { index, row ->
             val subject = subjects.firstOrNull { it.key == row.subject.key }
             ListRow(
                 headline = { Text(row.subject.shortName ?: row.subject.name, fontWeight = FontWeight.Medium) },
@@ -58,7 +59,17 @@ internal fun FocusSubjects(
                 highlighted = true,
                 highlightColor = tint.copy(alpha = FOCUS_TINT),
                 highlightShape = RoundedCornerShape(ZoonkRadius.xxl),
-                leading = { MarkIcon(R.drawable.ic_my_location, tint = tint) },
+                leading = {
+                    if (ranked) {
+                        Text(
+                            (index + 1).toString(),
+                            color = tint,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    } else {
+                        MarkIcon(R.drawable.ic_my_location, tint = tint)
+                    }
+                },
                 meta = subject?.let { { SubjectResult(it) } },
             )
         }

@@ -269,6 +269,7 @@ function JourneyBottomBar({
     return (
       <ResumeGoalBar
         activeGoals={goalStatus.activeGoals}
+        limited={goalStatus.limited}
         onResume={() => goalStatus.onSetStatus("active")}
       />
     );

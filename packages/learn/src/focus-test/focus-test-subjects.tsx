@@ -90,23 +90,26 @@ export function FocusReason() {
     <OnboardingDescription>
       {t({
         description:
-          "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.",
-        message: "Picked from your answers and how much your exam asks about each.",
+          "Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need.",
+        message:
+          "We consider how much each subject matters on the exam and where your answers suggest you need practice.",
       })}
     </OnboardingDescription>
   );
 }
 
 export function FocusSubjects({
+  ranked = false,
   rows,
   subjects,
 }: {
+  ranked?: boolean;
   rows: readonly FocusRow[];
   subjects?: readonly FocusTestSubject[];
 }) {
   return (
     <ol className="flex flex-col gap-2" data-slot="focus-subjects">
-      {rows.map((row) => {
+      {rows.map((row, index) => {
         const subject = subjects && findSubject(subjects, row.subject.key);
 
         return (
@@ -117,7 +120,11 @@ export function FocusSubjects({
             >
               <ListRowLeading>
                 <ListRowIcon className="text-warning">
-                  <CrosshairIcon />
+                  {ranked ? (
+                    <span className="font-semibold tabular-nums">{index + 1}</span>
+                  ) : (
+                    <CrosshairIcon />
+                  )}
                 </ListRowIcon>
               </ListRowLeading>
               <ListRowBody className="min-h-14">

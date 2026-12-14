@@ -2479,7 +2479,6 @@ msgid "Rematch"
 msgstr "再戦"
 
 #: src/challenge/challenge-intro.tsx
-#: src/journey/journey-phase-events.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
 msgstr "学習した内容の問題です。"
@@ -4182,11 +4181,11 @@ msgctxt "896vht"
 msgid "{right} of {total}"
 msgstr "{right}/{total}"
 
-#. How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.
+#. Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need.
 #: src/focus-test/focus-test-subjects.tsx
-msgctxt "o00v_m"
-msgid "Picked from your answers and how much your exam asks about each."
-msgstr "回答と、試験で各科目がどれくらい出題されるかをもとに選びました。"
+msgctxt "yduwHm"
+msgid "We consider how much each subject matters on the exam and where your answers suggest you need practice."
+msgstr "試験での各科目の重要度と、答えからわかる練習が必要な分野を考慮します。"
 
 #: src/focus-test/focus-test-subjects.tsx
 #: src/syllabus/subject-written-score.tsx
@@ -5025,6 +5024,13 @@ msgstr "やり直すレッスン"
 msgctxt "J15Qzq"
 msgid "Won"
 msgstr "勝利"
+
+#. [question-label] Label for the questions in a section or answer sheet.
+#: src/journey/journey-phase-events.tsx
+#: src/mock/mock-answer-sheet.tsx
+msgctxt "KV_9Hv"
+msgid "Questions"
+msgstr "問題"
 
 #. The name of a study step: a live voice call in the language being learned.
 #: src/journey/journey-phase-events.tsx
@@ -8112,12 +8118,6 @@ msgctxt "q_puC8"
 msgid "{unsure, plural, one {# not sure} other {# not sure}}"
 msgstr "{unsure, plural, other {自信なし：#問}}"
 
-#. [question-label] Label for the questions in a section or answer sheet.
-#: src/mock/mock-answer-sheet.tsx
-msgctxt "KV_9Hv"
-msgid "Questions"
-msgstr "問題"
-
 #: src/mock/mock-answer-sheet.tsx
 #: src/mock/mock-hand-in.tsx
 #: src/mock/mock-runner-view.tsx
@@ -10335,12 +10335,12 @@ msgid "First lesson"
 msgstr "最初のレッスン"
 
 #: src/placement-test/placement-test-offers.tsx
-#: src/plan/plan-placement-test.tsx
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "テストで、スキップできるレッスンがわかります。"
 
 #: src/placement-test/placement-test-offers.tsx
+#: src/plan/plan-placement-test.tsx
 msgctxt "LW1Em4"
 msgid "Skip what you already know"
 msgstr "すでに知っている内容をスキップする"
@@ -10352,6 +10352,7 @@ msgstr "どこから始めますか？"
 
 #. [placement-test] The name of a course's placement test, on the card that offers it.
 #: src/placement-test/placement-test-offers.tsx
+#: src/plan/plan-placement-test.tsx
 msgctxt "xu6eM8"
 msgid "Test"
 msgstr "レベル診断テスト"
@@ -10633,6 +10634,12 @@ msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "{part}のみ"
 
+#. Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.
+#: src/plan/plan-focus.tsx
+msgctxt "7Bd2_g"
+msgid "The subjects you pick come first."
+msgstr "選んだ科目から先に学びます。"
+
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
 msgid "Subjects to focus on"
@@ -10658,12 +10665,6 @@ msgstr "重点科目の指定を解除する"
 msgctxt "vCf1zw"
 msgid "Where to focus"
 msgstr "重点的に学ぶ科目"
-
-#. Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.
-#: src/plan/plan-focus.tsx
-msgctxt "7Bd2_g"
-msgid "The subjects you pick come first."
-msgstr "選んだ科目から先に学びます。"
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"

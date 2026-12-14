@@ -26,7 +26,7 @@
   "focustest_practical_not_checked": "e63697abb6c2fb7c42aeacdfbd22d467087fe2f0021f8e014d71b7a2f9f4c722",
   "focustest_proposal_applied": "43e3c150f5a6868431f155bb524096b270a79e57c51b5a2e19ec2841c69e5dad",
   "focustest_proposal_declined": "7d28a58ced3e1b5b17f943480eeeb34e94fb53be82f39ff990f6a02eaa1d9fcf",
-  "focustest_proposal_picked": "328485ee0c2176a3add70f816778f49a4985a0d4e979a7e15987141d74457d0d",
+  "focustest_proposal_picked": "9f6656501763e457195dce52f3125e02faf2c79dd6c8aba8228698e7c451d5af",
   "focustest_proposal_title": "f51404e16cb6541b5570404801cb69fb81ad43e96d95175f6845928b28ce0fd7",
   "focustest_proposal_undone": "5f3a988aecb9d95a70809e77413ad5cbccc14863abb1943f8a90fe7b03a6ccce",
   "focustest_result_current": "e73def474c01f5a8b23a3220d74c784e00e108c227466a386cf80f87a402785a",
@@ -83,8 +83,8 @@
     <string name="focustest_answer_more">Odpowiedz na więcej pytań</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">Przeznaczyć więcej czasu na te przedmioty?</string>
-    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
-    <string name="focustest_proposal_picked">Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie.</string>
+    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
+    <string name="focustest_proposal_picked">Bierzemy pod uwagę znaczenie każdego przedmiotu na egzaminie oraz to, w jakich tematach Twoje odpowiedzi pokazują, że przyda ci się więcej ćwiczeń.</string>
     <string name="focustest_update_plan">Zaktualizuj mój plan</string>
     <string name="focustest_proposal_applied">Twój plan przeznacza teraz więcej czasu na te przedmioty.</string>
     <string name="focustest_proposal_declined">Twój plan pozostaje bez zmian.</string>

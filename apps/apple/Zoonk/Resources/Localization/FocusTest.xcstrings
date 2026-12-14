@@ -1513,65 +1513,6 @@
         }
       }
     },
-    "Picked from your answers and how much your exam asks about each." : {
-      "comment" : "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgewählt anhand deiner Antworten und danach, wie viele Fragen dazu in deiner Prüfung vorkommen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se eligieron según tus respuestas y la cantidad de preguntas del examen sobre cada materia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sélectionnées selon tes réponses et le poids de chaque matière à l’examen."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scelti in base alle tue risposte e a quanto contano nel tuo esame."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答と、試験で各科目がどれくらい出題されるかをもとに選びました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybrane na podstawie twoich odpowiedzi i tego, ile pytań z każdego przedmiotu jest na egzaminie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base nas suas respostas e no quanto cada matéria é cobrada na prova."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu seçim, verdiğin cevaplara ve sınavında her branştan kaç soru çıktığına dayanıyor."
-          }
-        }
-      }
-    },
     "Practical part: not in this test" : {
       "comment" : "A practical part of the exam that the Focus test can't ask about",
       "localizations" : {
@@ -2586,6 +2527,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planımı güncelle"
+          }
+        }
+      }
+    },
+    "We consider how much each subject matters on the exam and where your answers suggest you need practice." : {
+      "comment" : "Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir berücksichtigen, wie wichtig jedes Fach in der Prüfung ist und wo du laut deinen Antworten noch üben kannst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomamos en cuenta cuánto cuenta cada materia en el examen y en qué temas tus respuestas indican que necesitas practicar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On tient compte de l’importance de chaque matière à l’examen et des sujets sur lesquels tes réponses indiquent que tu as besoin de t’entraîner."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consideriamo quanto conta ogni materia nell’esame e, in base alle tue risposte, su quali argomenti ti serve fare pratica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験での各科目の重要度と、答えからわかる練習が必要な分野を考慮します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험에서 각 과목의 중요도와 답변을 바탕으로 연습이 필요한 부분을 고려해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bierzemy pod uwagę znaczenie każdego przedmiotu na egzaminie oraz to, w jakich tematach Twoje odpowiedzi pokazują, że przyda ci się więcej ćwiczeń."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gente considera o quanto cada matéria é importante na prova e onde suas respostas indicam que você precisa praticar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınavda her branşın ne kadar önemli olduğunu ve cevaplarının hangi konularda pratik yapman gerektiğini gösterdiğini dikkate alıyoruz."
           }
         }
       }

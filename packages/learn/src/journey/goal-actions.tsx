@@ -29,6 +29,7 @@ export type GoalStatusOutcome = "failed" | "limitReached" | "saved";
  */
 export type GoalStatusControl = {
   activeGoals: React.ReactNode;
+  limited: boolean;
   onRename?: (displayName: string) => Promise<boolean>;
   onSetStatus: (status: GoalStatusChange) => Promise<GoalStatusOutcome | null>;
   status: "active" | "completed" | "paused";
@@ -105,7 +106,7 @@ export function GoalMenuItems({ menu }: { menu: GoalMenu }) {
         </DropdownMenuItem>
       )}
 
-      {control.status === "paused" && !control.activeGoals && (
+      {control.status === "paused" && !control.limited && (
         <DropdownMenuItem onClick={() => menu.setStatus("active")}>
           <PlayIcon aria-hidden="true" />
           {t("Resume goal")}

@@ -165,7 +165,8 @@ struct PlanSummary: View {
         PhasesMeter(phases: context.plan.walkedPhases)
           .accessibilityHidden(true)
         if let current = context.plan.walkedPhases.first(where: { $0.state == .current }) {
-          Text(verbatim: current.label).typeStyle(.note).foregroundStyle(.mutedForeground)
+          Text(verbatim: current.usesPlaceName ? current.placeName : current.label).typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
         }
       }
     }

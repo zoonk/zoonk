@@ -117,9 +117,15 @@ export function CheckpointRow({
       </span>
       <PathRowBody
         value={
-          isDone && (
+          (isDone || goal.kind !== "language") && (
             <span className="text-muted-foreground text-xs">
-              {t({ description: "The learner won this phase challenge.", message: "Won" })}
+              {isDone
+                ? t({ description: "The learner won this phase challenge.", message: "Won" })
+                : t({
+                    description:
+                      "[question-label] Label for the questions in a section or answer sheet.",
+                    message: "Questions",
+                  })}
             </span>
           )
         }
@@ -128,11 +134,6 @@ export function CheckpointRow({
           {goal.kind === "language" ? t("Call") : t("The Trickster")}
           {isPlace && <span className="sr-only">{t(", up next")}</span>}
         </span>
-        {goal.kind !== "language" && !isDone && (
-          <span className="text-muted-foreground text-xs">
-            {t("Questions on what you studied.")}
-          </span>
-        )}
       </PathRowBody>
     </>
   );

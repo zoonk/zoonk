@@ -192,8 +192,9 @@ private fun PlanMeter(
     val phases = page.plan.walkedPhases
     if (phases.isNotEmpty()) PhasesMeter(phases, Modifier.padding(top = 12.dp).fillMaxWidth())
     phases.firstOrNull { it.state == PathPhase.State.CURRENT }?.let {
+        val name = phaseName(it)
         Text(
-            phaseRowName(it),
+            phaseRowName(it, byPlace = it.ownChapter(name) == null && it.isNamedLikeAChapter(name)),
             Modifier.padding(top = 6.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -151,6 +151,29 @@ struct PlanPathRows: View {
 }
 
 extension PlanPhase {
+  var usesPlaceName: Bool {
+    milestone == nil && ownChapter == nil && chapters.contains { Self.isSameName($0.title, title) }
+  }
+
+  /// The phase's own chapter: a language's unit, or a course's chapter the phase is named after.
+  /// Lessons still being written for it don't count as another chapter.
+  var ownChapter: PlanChapter? {
+    let rows = chapters.filter { !$0.writing || $0.far }
+
+    guard rows.count == 1, let only = rows.first, only.chapterId != nil,
+      Self.isSameName(only.title, title)
+    else {
+      return nil
+    }
+
+    return only
+  }
+
+  private static func isSameName(_ first: String, _ second: String) -> Bool {
+    first.compare(second, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive])
+      == .orderedSame
+  }
+
   var hasPhaseTopics: Bool {
     chapters.contains { !$0.isWritingAhead }
   }
@@ -195,7 +218,7 @@ private struct PlanPhaseRow: View {
   }
 
   var body: some View {
-    if let own = ownChapter, let chapterId = own.chapterId {
+    if let own = phase.ownChapter, let chapterId = own.chapterId {
       PlanRouteLink(
         route: context.goal.kind == .language
           ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
@@ -220,12 +243,9 @@ private struct PlanPhaseRow: View {
         chapterRows(rail: inner)
         checkpointRow(rail: inner?.under)
       } label: {
-        // Open, a phase named like one of its chapters goes by its place, so the two rows don't read
-        // the same.
         header(
           next: false,
-          byPlace: isExpanded && phase.milestone == nil
-            && phase.chapters.contains { Self.isSameName($0.title, phase.title) },
+          byPlace: (isExpanded || phase.state == .current) && phase.usesPlaceName,
           rail: isExpanded && rail == .place ? .walked : rail)
       }
       .disclosureGroupStyle(.foldOnRail)
@@ -298,25 +318,6 @@ private struct PlanPhaseRow: View {
       )
       .railNode(rail == .place && (!checkpoint.startable || checkpoint.locked) ? .ahead : rail)
     }
-  }
-
-  /// The phase's own chapter: a language's unit, or a course's chapter the phase is named after.
-  /// Lessons still being written for it don't count as another chapter.
-  private var ownChapter: PlanChapter? {
-    let rows = phase.chapters.filter { !$0.writing || $0.far }
-
-    guard rows.count == 1, let only = rows.first, only.chapterId != nil,
-      Self.isSameName(only.title, phase.title)
-    else {
-      return nil
-    }
-
-    return only
-  }
-
-  private static func isSameName(_ first: String, _ second: String) -> Bool {
-    first.compare(second, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive])
-      == .orderedSame
   }
 
   private func header(next: Bool, byPlace: Bool = false, rail: RailState? = nil) -> some View {
@@ -952,9 +953,7 @@ struct PlanChallengeLabel: View {
 
   var body: some View {
     ListRow(
-      name.foregroundStyle(isDone ? Color.mutedForeground : Color(.foreground)),
-      description: isLanguage || isDone
-        ? nil : Text("Questions on what you studied.", tableName: "Practice")
+      name.foregroundStyle(isDone ? Color.mutedForeground : Color(.foreground))
     ) {
       PhaseCheckpointMark(isLanguage: isLanguage)
     } trailing: {
@@ -964,6 +963,13 @@ struct PlanChallengeLabel: View {
         Text("Won", tableName: "Plan", comment: "A phase challenge the learner won")
           .typeStyle(.meta)
           .foregroundStyle(.mutedForeground)
+      } else if !isLanguage {
+        Text(
+          "Questions", tableName: "Plan",
+          comment: "[count-label] Labels the number of questions in an exam or a mock exam."
+        )
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
       }
     }
   }

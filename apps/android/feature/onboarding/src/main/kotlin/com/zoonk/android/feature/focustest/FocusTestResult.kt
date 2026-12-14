@@ -76,7 +76,7 @@ internal fun ColumnScope.FocusTestCheckpoint(
         if (plan != null && answer != null) Undo(answer, plan)
         if (focus != null) {
             Note(stringResource(R.string.focustest_proposal_picked))
-            FocusSubjects(focus.rows, emptyList())
+            FocusSubjects(focus.rows, emptyList(), ranked = focus.state != FocusTestFocus.State.PROPOSED)
             if (lessons > 0) Note(pluralStringResource(R.plurals.focustest_also_skips, lessons, lessons))
         }
         SubjectAnswers(test.subjects)

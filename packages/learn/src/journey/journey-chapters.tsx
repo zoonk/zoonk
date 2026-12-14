@@ -203,7 +203,7 @@ export function JourneyChapters({
         <Fragment key={getChapterKey(chapter)}>
           <li className="relative">
             {chapter.far && !shown[position - 1]?.chapter.far && (
-              <div className="relative py-2 ps-7 text-sm font-semibold">
+              <div className="text-muted-foreground relative py-2 ps-7 text-sm">
                 <RailLine state={rail} />
                 {t("Coming up")}
               </div>

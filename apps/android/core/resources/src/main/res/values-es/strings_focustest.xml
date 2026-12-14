@@ -26,7 +26,7 @@
   "focustest_practical_not_checked": "cfaf50512cc1b8afe139fa0a5bc6aa2b334443b1445a4c0b68b865a73f1e5e71",
   "focustest_proposal_applied": "0acf6f6236c0d28409511ef26e400840c42d4135bd549a23665bf180ea89edde",
   "focustest_proposal_declined": "dd91226ccdbb0b33aff116c2f2759a9a1f70d0cc495d2328a83f1cb4794508ab",
-  "focustest_proposal_picked": "87405c0e7fa1e13189139a222851dd6366ec939b5645c662d387902d39aa4c96",
+  "focustest_proposal_picked": "18a4091e18f9d32b0d2f5d4d8bf31352f875ee7d90d123ce7faa60e660f3624e",
   "focustest_proposal_title": "fff719254f0ef76f0e5e4642cb15ff3dcdf7908aad0262283bfbbbd3ae2582ea",
   "focustest_proposal_undone": "32c7a77eae970bc8f169d8345e6be7c7e99685b452f200a5467c1f4322117912",
   "focustest_result_current": "0b2c4b6978a78c41669278fea885ff4c5541523f7637f7e81022c861ab250bdd",
@@ -82,8 +82,8 @@
     <string name="focustest_answer_more">Responder más preguntas</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">¿Dedicar más tiempo a estas materias?</string>
-    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
-    <string name="focustest_proposal_picked">Se eligieron según tus respuestas y la cantidad de preguntas del examen sobre cada materia.</string>
+    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
+    <string name="focustest_proposal_picked">Tomamos en cuenta cuánto cuenta cada materia en el examen y en qué temas tus respuestas indican que necesitas practicar.</string>
     <string name="focustest_update_plan">Actualizar mi plan</string>
     <string name="focustest_proposal_applied">Ahora tu plan dedica más tiempo a estas materias.</string>
     <string name="focustest_proposal_declined">Tu plan queda como estaba.</string>

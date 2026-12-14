@@ -104,7 +104,7 @@ function FocusTestResult({
       subject={t("Focus test")}
       title={words.title({ focus, lessonsSkipped })}
     >
-      {focus && <FocusSubjects rows={focus.rows} />}
+      {focus && <FocusSubjects ranked={focus.state !== "proposed"} rows={focus.rows} />}
 
       {focus && lessonsSkipped > 0 && (
         <p className="text-muted-foreground text-sm">

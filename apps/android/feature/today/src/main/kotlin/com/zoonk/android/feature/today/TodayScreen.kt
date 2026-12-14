@@ -61,8 +61,10 @@ import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
+import com.zoonk.android.feature.plan.ActiveGoalsMenu
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
+import com.zoonk.android.feature.plan.rememberGoalSelection
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
@@ -194,6 +196,7 @@ private fun TodayRead(
     val shown = state.value
 
     LaunchedEffect(shown) { if (shown !is TodayRead.GoalNotActive) viewModel.resumed() }
+    LaunchedEffect(summary.value?.activeGoalId) { viewModel.resumed() }
     LaunchedEffect(shown, switchingTo) { switchingTo?.takeIf { app.today.shows(it) }?.let(app.goalSwitch::settle) }
 
     when (val shown = state) {
@@ -454,6 +457,7 @@ private fun GoalAtRest(
 ) {
     GoalAtRestPage(
         goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
+        activeGoals = { modifier -> ActiveGoalsMenu(summary?.goals.orEmpty(), rememberGoalSelection(app), modifier) },
         lessons = summary?.places?.lessons == true,
         viewModel = viewModel,
         today = app.today,
@@ -469,6 +473,7 @@ private fun GoalAtRest(
 @Composable
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
+    activeGoals: @Composable (Modifier) -> Unit,
     lessons: Boolean,
     viewModel: TodayViewModel,
     today: TodayStore,
@@ -495,10 +500,9 @@ internal fun GoalAtRestPage(
             ResumeFailure.Failed -> stringResource(R.string.today_save_failed)
             null -> null
         }
+    val limited = viewModel.resumeFailure == ResumeFailure.GoalLimit
     val other: (@Composable () -> Unit)? =
-        if (goal !=
-            null
-        ) {
+        if (goal != null && !limited) {
             ({ OutlinedButton(onClick = newGoal) { Text(stringResource(R.string.gate_start_goal)) } })
         } else {
             null
@@ -518,7 +522,9 @@ internal fun GoalAtRestPage(
             )
         }
     }) { main ->
-        if (goal != null) {
+        if (limited) {
+            activeGoals(main)
+        } else if (goal != null) {
             Button(busy = viewModel.resuming != null, onClick = { viewModel.resume(goal.id) }, modifier = main) {
                 Text(stringResource(R.string.today_resume))
             }

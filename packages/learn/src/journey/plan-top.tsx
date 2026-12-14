@@ -10,7 +10,7 @@ import { PhasesMeter, getPhaseParts } from "../_components/phases-meter";
 import { usePlanScreen } from "../plan/plan-context";
 import { ExamDateSheet } from "../plan/plan-exam-date";
 import { usePhaseName } from "../plan/use-phase-name";
-import { listWalkedPhases } from "./path-phases";
+import { findOwnChapter, isNamedLikeAChapter, listWalkedPhases } from "./path-phases";
 import { type JourneyStanding } from "./standing-sheet";
 
 /** A readout over the plan's meter. */
@@ -90,12 +90,15 @@ export function PlanMeter({ standing }: { standing: JourneyStanding | null }) {
   const parts = getPhaseParts(phases);
   const current = phases.find((phase) => phase.state === "current");
 
+  const active = current && { name: phaseName(current), phase: current };
+  const byPlace = active && !findOwnChapter(active) && isNamedLikeAChapter(active);
+
   return parts.length > 0 ? (
     <>
       <PhasesMeter className="mt-3" parts={parts} />
       {current && (
         <p className="text-muted-foreground mt-1.5 text-sm">
-          {current.milestone ?? phaseName(current)}
+          {current.milestone ?? phaseName(current, { byPlace })}
         </p>
       )}
     </>

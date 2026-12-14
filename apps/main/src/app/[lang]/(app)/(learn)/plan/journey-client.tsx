@@ -44,10 +44,11 @@ function useGoalStatus({
   status: GoalStatusControl["status"];
 }): GoalStatusControl {
   const router = useRouter();
-  const [limited, setLimited] = useState<string | null>(null);
+  const [limited, setLimited] = useState(false);
 
   return {
-    activeGoals: limited === goalId && <LearnGoalMenu activeOnly />,
+    activeGoals: <LearnGoalMenu activeOnly />,
+    limited,
     onRename: (displayName) => renameGoalAction(goalId, displayName),
     onSetStatus: async (next) => {
       const here = next === "archived" ? openingHere() : stayingHere();
@@ -60,7 +61,7 @@ function useGoalStatus({
       const outcome = answered.answer;
 
       if (next === "active") {
-        setLimited(outcome === "limitReached" ? goalId : null);
+        setLimited(outcome === "limitReached");
       }
 
       if (outcome === "saved" && next === "archived") {

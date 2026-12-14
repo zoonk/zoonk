@@ -26,7 +26,7 @@
   "focustest_practical_not_checked": "3449cf629eaa0c40c7499ab34412fac286115eab7253153539da6ce0ef08c68a",
   "focustest_proposal_applied": "123000d6321e365d210186f657b1f2deca12fc11d59ac3e318dfd4d7820193e5",
   "focustest_proposal_declined": "dc174f8d810561f2718d4849fbf27612cc7f1297f263d748285a3e31dad50fce",
-  "focustest_proposal_picked": "d486c793c84ac7c7de1d2744b93db77ffaf218aa63bcc1bf22583cf311018f9f",
+  "focustest_proposal_picked": "9d760d911734a0a0dda4e925c37716474c86f221f4dc9aac13d2a12633a4a2b9",
   "focustest_proposal_title": "18137692fdda4fbf6a3e29e1bd08647166de74159753daf37d8a27bc58aca76e",
   "focustest_proposal_undone": "8753f0891699184bda7bdc87fea48de3f73fc452b3060f9eb8e9f8704ca6cbfd",
   "focustest_result_current": "8f5578df02d442f64dd66f31894a01513c46a81fbf73cb0ddf0072795e793f2e",
@@ -82,8 +82,8 @@
     <string name="focustest_answer_more">Responder mais perguntas</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">Dedicar mais tempo a essas matérias?</string>
-    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
-    <string name="focustest_proposal_picked">Com base nas suas respostas e no quanto cada matéria é cobrada na prova.</string>
+    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
+    <string name="focustest_proposal_picked">A gente considera o quanto cada matéria é importante na prova e onde suas respostas indicam que você precisa praticar.</string>
     <string name="focustest_update_plan">Atualizar meu plano</string>
     <string name="focustest_proposal_applied">Seu plano agora dedica mais tempo a essas matérias.</string>
     <string name="focustest_proposal_declined">Seu plano continua como estava.</string>

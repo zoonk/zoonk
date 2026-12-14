@@ -26,7 +26,7 @@
   "focustest_practical_not_checked": "0e75bd0d9232bc4326d6282b96d25c25725580c1b435bc6865e220d225f661fa",
   "focustest_proposal_applied": "beeb036449dcf8d42dba25e581ff46fb187297e06bb2c62f85a47637fbae5735",
   "focustest_proposal_declined": "7c58c815cfd8dd6dcdaf2ad15315f0cafe64a7e90a6c0e302f6b270a8e36f4b0",
-  "focustest_proposal_picked": "e3067672a250f219d0a9ef3f707fcf1a4e2e705bc12ad6703f0c43d7f9d6c435",
+  "focustest_proposal_picked": "0e44c0498585d909211e6dd993cff3d16a24be5a86017c66a1576f3ecab54abd",
   "focustest_proposal_title": "772377eb3cbf709e34570fcc176e9a1a0201e9e7c9b2b85753e1a979e571e772",
   "focustest_proposal_undone": "9899e00a83635d85e3305eac6ef073c6069b69bda7cddec8a376ad9bd044ed7f",
   "focustest_result_current": "eff926af1dc20baf104598945e98260762c029011bb81c868a05aba872dac9ee",
@@ -81,8 +81,8 @@
     <string name="focustest_answer_more">Weitere Fragen beantworten</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">Diesen Fächern mehr Zeit geben?</string>
-    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
-    <string name="focustest_proposal_picked">Ausgewählt anhand deiner Antworten und danach, wie viele Fragen dazu in deiner Prüfung vorkommen.</string>
+    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
+    <string name="focustest_proposal_picked">Wir berücksichtigen, wie wichtig jedes Fach in der Prüfung ist und wo du laut deinen Antworten noch üben kannst.</string>
     <string name="focustest_update_plan">Meinen Plan anpassen</string>
     <string name="focustest_proposal_applied">Dein Plan sieht jetzt für diese Fächer mehr Zeit vor.</string>
     <string name="focustest_proposal_declined">Dein Plan bleibt unverändert.</string>

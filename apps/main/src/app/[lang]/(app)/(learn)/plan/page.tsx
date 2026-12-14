@@ -165,7 +165,12 @@ async function JourneyWithoutPlan({
   const Planless = stage === "setup" ? JourneySetupClient : JourneyBuildingClient;
 
   return (
-    <Planless goalId={goal.id} goalStatus={getGoalStatus(goal)} goalTitle={goal.displayName} />
+    <Planless
+      goalId={goal.id}
+      goalStatus={getGoalStatus(goal)}
+      goalTitle={goal.displayName}
+      key={goal.id}
+    />
   );
 }
 
@@ -284,6 +289,7 @@ async function JourneyContent() {
       goal={getPlanGoal({ activeGoal, goal })}
       goalId={goal.id}
       goalStatus={goalStatus}
+      key={goal.id}
       language={language}
       lessons={lessons}
       outliningNext={outliningNext}

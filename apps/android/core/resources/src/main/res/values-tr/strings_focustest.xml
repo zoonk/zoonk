@@ -26,7 +26,7 @@
   "focustest_practical_not_checked": "cc4cf6ba3e0a917d27a270aec4a559d23ee3ac14a0579cd1e6902a4aa9d1cb4c",
   "focustest_proposal_applied": "be855d0681da6cec1ffa0a27b040ae2f27a616d47ddddcf2b940684118883bd5",
   "focustest_proposal_declined": "a8d107680aa407e046d2071571f61e2978a03b0db74613fe4306ab8455768240",
-  "focustest_proposal_picked": "8116b354ad25b02bbabfd79a0bf2446a543f9abe2518959acd7e7e3fec17bb6a",
+  "focustest_proposal_picked": "61f245235c55914681e3011daff60565f5eac93927bcdea7e5e32f334360bf48",
   "focustest_proposal_title": "1edc49b237d2f647471004e0bf643720f73beae3b3f70d2560c83462788a9b3e",
   "focustest_proposal_undone": "aeb4a9de4e06a6428e1fee3d485a11c2fa511c1ef58c20895dc6bd1d7aa9ee69",
   "focustest_result_current": "525f510e60512da7d81e9ac46dd83a8e5abad07572f2a36bd8a9751605e527ef",
@@ -81,8 +81,8 @@
     <string name="focustest_answer_more">Daha fazla soru cevapla</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">Bu branşlara daha fazla zaman ayıralım mı?</string>
-    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
-    <string name="focustest_proposal_picked">Bu seçim, verdiğin cevaplara ve sınavında her branştan kaç soru çıktığına dayanıyor.</string>
+    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
+    <string name="focustest_proposal_picked">Sınavda her branşın ne kadar önemli olduğunu ve cevaplarının hangi konularda pratik yapman gerektiğini gösterdiğini dikkate alıyoruz.</string>
     <string name="focustest_update_plan">Planımı güncelle</string>
     <string name="focustest_proposal_applied">Planın artık bu branşlara daha fazla zaman ayırıyor.</string>
     <string name="focustest_proposal_declined">Planın olduğu gibi kalıyor.</string>

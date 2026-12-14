@@ -66,6 +66,7 @@ export function JourneySetup({
       {paused ? (
         <ResumeGoalBar
           activeGoals={goalStatus.activeGoals}
+          limited={goalStatus.limited}
           onResume={() => goalStatus.onSetStatus("active")}
         />
       ) : (
@@ -109,6 +110,7 @@ export function JourneyBuilding({
       {goalStatus.status === "paused" && (
         <ResumeGoalBar
           activeGoals={goalStatus.activeGoals}
+          limited={goalStatus.limited}
           onResume={() => goalStatus.onSetStatus("active")}
         />
       )}

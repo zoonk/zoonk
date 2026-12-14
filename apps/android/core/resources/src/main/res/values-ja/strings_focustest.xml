@@ -26,7 +26,7 @@
   "focustest_practical_not_checked": "1b115796cb95487f946303cc2af9f09f304d3e0310d126ea1e7cc04651b8f60c",
   "focustest_proposal_applied": "a53a08a92d5a86cebdb86897cc75d5f344f5834fc236aa1f98f31c7059fa4209",
   "focustest_proposal_declined": "162e3e6bb3d23beec2d4bd82d1122783aaf12af1bcbf971e0d63d29cb4649d2e",
-  "focustest_proposal_picked": "56003dd547c64cfd159e384c929f082ebd3867f06642fc88023a030dfe5b806e",
+  "focustest_proposal_picked": "27b5e022150cec5da616cdcfe97b9a498179d6753e2a537e4a01bf92daec025a",
   "focustest_proposal_title": "fbc65b10573614b7f3e8c1c4672b950525eee3b98b3b646f43c24569dcc075f7",
   "focustest_proposal_undone": "a73afcd4807c178f40f981631a2b9f22bbedd53cb632a467090d23cec9f8a791",
   "focustest_result_current": "2a588d8fc3af2d2a888be0cf15059016c5a111b7762ef8d662fdba505abe71e3",
@@ -80,8 +80,8 @@
     <string name="focustest_answer_more">続けて問題に答える</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">これらの科目の学習時間を増やしますか？</string>
-    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
-    <string name="focustest_proposal_picked">回答と、試験で各科目がどれくらい出題されるかをもとに選びました。</string>
+    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
+    <string name="focustest_proposal_picked">試験での各科目の重要度と、答えからわかる練習が必要な分野を考慮します。</string>
     <string name="focustest_update_plan">学習計画を更新する</string>
     <string name="focustest_proposal_applied">これらの科目の学習時間を増やしました。</string>
     <string name="focustest_proposal_declined">学習計画はこれまでのままです。</string>

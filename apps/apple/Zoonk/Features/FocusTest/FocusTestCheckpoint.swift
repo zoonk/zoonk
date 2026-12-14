@@ -56,10 +56,10 @@ struct FocusTestCheckpoint: View {
 
   private var reason: Text {
     Text(
-      "Picked from your answers and how much your exam asks about each.",
+      "We consider how much each subject matters on the exam and where your answers suggest you need practice.",
       tableName: "FocusTest",
       comment:
-        "How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has."
+        "Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need."
     )
   }
 
@@ -115,7 +115,8 @@ struct FocusTestCheckpoint: View {
       }
 
       if !rows.isEmpty {
-        FocusSubjectRows(rows: rows, subjects: [])
+        FocusSubjectRows(
+          ranked: focusTest.checkpoint?.focus?.state != .proposed, rows: rows, subjects: [])
 
         if lessonsSkipped > 0 {
           Section {

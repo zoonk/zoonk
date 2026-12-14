@@ -90,7 +90,7 @@ test.describe("Testing what you know from the plan", () => {
     const goal = await createLearnGoal(noProgressUser.id);
 
     await page.goto("/plan");
-    await page.getByRole("link", { name: /Test what you know/u }).click();
+    await page.getByRole("link", { name: /Skip what you already know/u }).click();
 
     await expect(page.getByRole("heading", { name: "Skip what you already know" })).toBeVisible();
     await expect(page.getByText(/^Up to \d+ questions$/u)).toBeVisible();
@@ -124,7 +124,7 @@ test.describe("Testing what you know from the plan", () => {
     await createLearnGoal(noProgressUser.id);
 
     await page.goto("/plan");
-    await page.getByRole("link", { name: /Test what you know/u }).click();
+    await page.getByRole("link", { name: /Skip what you already know/u }).click();
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await atQuestion(page, 1);
 

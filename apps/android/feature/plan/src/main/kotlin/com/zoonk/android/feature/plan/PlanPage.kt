@@ -584,9 +584,8 @@ private fun ExamOverBar(
     }
 }
 
-/** Main's `ResumeGoalBar`: a paused goal's Resume as the page's main action, and why it didn't save over it. */
 @Composable
-internal fun rememberGoalSelection(app: AppContainer): (LearnerSummaryGoal) -> Unit {
+fun rememberGoalSelection(app: AppContainer): (LearnerSummaryGoal) -> Unit {
     val scope = rememberCoroutineScope()
     return { goal ->
         scope.launch {
@@ -596,7 +595,7 @@ internal fun rememberGoalSelection(app: AppContainer): (LearnerSummaryGoal) -> U
 }
 
 @Composable
-internal fun ActiveGoalsMenu(
+fun ActiveGoalsMenu(
     goals: List<LearnerSummaryGoal>,
     onSwitchGoal: (LearnerSummaryGoal) -> Unit,
     modifier: Modifier = Modifier,
@@ -618,6 +617,7 @@ internal fun ActiveGoalsMenu(
     }
 }
 
+/** Main's `ResumeGoalBar`: a paused goal's Resume as the page's main action, and why it didn't save over it. */
 @Composable
 private fun ResumeGoalBar(
     goals: List<LearnerSummaryGoal>,

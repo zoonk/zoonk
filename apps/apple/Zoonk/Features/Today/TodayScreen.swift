@@ -332,6 +332,7 @@ private struct TodayPreparing: View {
 }
 
 private struct TodayGoalPaused: View {
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
   /// Saved: the button stays busy until the day replaces this screen.
@@ -375,15 +376,18 @@ private struct TodayGoalPaused: View {
       TodayPracticeSection(goalID: goal.id)
     }
     .bottomBar(note: failureNote) {
-      newGoal(prominent: false)
-
-      BusyButton(isBusy: resuming.isRunning || resuming.outcome == .saved) {
-        resume(goal)
-      } label: {
-        Text("Resume", tableName: "Today", comment: "Resumes the paused goal")
+      if resuming.outcome == .limitReached, let summary = learner.summary.value {
+        GoalSwitcher(summary: summary, isCompact: false, maxTitleWidth: .infinity, activeOnly: true)
+      } else {
+        newGoal(prominent: false)
+        BusyButton(isBusy: resuming.isRunning || resuming.outcome == .saved) {
+          resume(goal)
+        } label: {
+          Text("Resume", tableName: "Today", comment: "Resumes the paused goal")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
       }
-      .buttonStyle(.mainAction)
-      .keyboardShortcut(.defaultAction)
     }
     .onDisappear {
       resuming.leave()

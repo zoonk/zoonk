@@ -26,7 +26,7 @@
   "focustest_practical_not_checked": "58ec21c9f0a1025d6b94554ebcdc563cec00f3612ba30ad88455838bd5e1af82",
   "focustest_proposal_applied": "3b1bccff0c77b154ba74062b003e9006d4f4214d2b934175d455a600b18bcfc4",
   "focustest_proposal_declined": "b5f1cfe0a99b24d145626388727d4f198be53de5e5b9d0adffd5ef21922e81e5",
-  "focustest_proposal_picked": "ceedee5a3cf4abbf9bc5f42461064307036fe54eb9b878bcc04dc45eb2db1a80",
+  "focustest_proposal_picked": "81b34a2b1167a7a74189aacba5165dad9f7639f5c37b80453a4724ae62197f0b",
   "focustest_proposal_title": "108728104ebb644a314e283c49ea09e7c9ad50e202e264824baade4875426d36",
   "focustest_proposal_undone": "e5c8103393cf54a9420b398dd3949e4bd5c2befe8ff7530028c33914ec529811",
   "focustest_result_current": "0e93091c7ecf0b18d31358f8fd00b3073758090917064d0878d10f2a9b59e253",
@@ -80,8 +80,8 @@
     <string name="focustest_answer_more">문제 더 풀기</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">이 과목들에 시간을 더 쓸까요?</string>
-    <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
-    <string name="focustest_proposal_picked">내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요.</string>
+    <!-- Why the Focus test suggests subjects. It weighs the importance of each subject on the exam and estimates how much practice its topics need. -->
+    <string name="focustest_proposal_picked">시험에서 각 과목의 중요도와 답변을 바탕으로 연습이 필요한 부분을 고려해요.</string>
     <string name="focustest_update_plan">내 계획 바꾸기</string>
     <string name="focustest_proposal_applied">계획에서 이 과목들에 시간을 더 배정했어요.</string>
     <string name="focustest_proposal_declined">계획은 그대로예요.</string>

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.today.FoldChevron
 import com.zoonk.android.ui.characters.Trickster
+import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
@@ -162,7 +163,7 @@ private fun PhaseItem(
             phase,
             onClick = { expanded = !expanded },
             expanded = expanded,
-            byPlace = expanded && phase.isNamedLikeAChapter(name),
+            byPlace = (expanded || current) && phase.isNamedLikeAChapter(name),
             rail = if (rail == RailState.Place) RailState.Walked else rail,
             edge = edge,
         )
@@ -211,7 +212,10 @@ internal fun PhaseRow(
 @Composable
 internal fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
-    Text(lessonsDoneSpoken(done.toLong(), cells.size.toLong()), style = MaterialTheme.typography.bodySmall)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        GoalRing(share = if (cells.isEmpty()) 0f else done.toFloat() / cells.size, size = 16.dp)
+        Text(lessonsDoneSpoken(done.toLong(), cells.size.toLong()), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 @Composable
@@ -310,7 +314,13 @@ internal fun PhaseChapters(
         shown.forEachIndexed { index, chapter ->
             if (chapter.far && shown.getOrNull(index - 1)?.far != true) {
                 ListRow(
-                    headline = { Text(stringResource(R.string.lessons_coming_up), style = MaterialTheme.typography.labelLarge) },
+                    headline = {
+                        Text(
+                            stringResource(R.string.lessons_coming_up),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
                     modifier = Modifier.railLine(rail.under()),
                     leading = { Box(Modifier.size(markSize())) },
                 )
@@ -504,17 +514,14 @@ internal fun CheckpointRow(
                 color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
         },
-        supporting =
-            if (done ||
-                page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE
-            ) {
-                null
-            } else {
-                ({ Text(stringResource(R.string.challenge_weekly_detail)) })
-            },
         onClick = planItemId?.let { { links.challenge(it) } },
         leading = { PhaseCheckpointMark(page, Modifier.size(rowMarkSize())) },
-        meta = if (done) ({ TrailingText(stringResource(R.string.plan_challenge_won)) }) else null,
+        meta =
+            when {
+                done -> ({ TrailingText(stringResource(R.string.plan_challenge_won)) })
+                page.goal.kind != LearnerSummaryGoal.Kind.LANGUAGE -> ({ TrailingText(stringResource(R.string.mock_questions)) })
+                else -> null
+            },
         trailing =
             if (locked) {
                 (
