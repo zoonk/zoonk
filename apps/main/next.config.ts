@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
@@ -81,6 +82,19 @@ const stillHeaders = [
   },
 ];
 
+/**
+ * A browser without a session cookie is a visitor, so its summary is the one drawn at build: most
+ * of these reads come from people and crawlers who never signed in, and each started a function.
+ */
+const visitorSummaryRewrite = {
+  destination: "/api/learner/summary/visitor",
+  missing: [true, false].map((secure) => ({
+    key: getSessionCookieName({ secure }),
+    type: "cookie" as const,
+  })),
+  source: "/api/learner/summary",
+};
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: mainCatalogCacheLife,
@@ -121,6 +135,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   redirects: async () => [...oldStartRedirects, ...movedPageRedirects, ...oldShareCardRedirects],
+  rewrites: async () => ({ afterFiles: [], beforeFiles: [visitorSummaryRewrite], fallback: [] }),
   // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
   serverExternalPackages: ["mediabunny"],
   turbopack: {
