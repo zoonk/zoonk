@@ -492,11 +492,6 @@ struct PlusStatusView: View {
             PlanDateReadout(date: planDate)
           }
 
-          if state == .unpaid {
-            Text("Your last renewal payment failed.", tableName: "Subscriptions")
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
         }
         .padding(.vertical, 8)
         .layoutBlock(.readout)
@@ -508,7 +503,7 @@ struct PlusStatusView: View {
         }
 
         if let web {
-          WebsiteRow(web: web)
+          WebsiteRow(web: web, besideStore: !isWebsite)
         }
 
         Button {
@@ -823,6 +818,7 @@ private struct SourceRow<Trailing: View>: View {
 /// Plus bought on the website, which only the website changes.
 private struct WebsiteRow: View {
   let web: WebPlus
+  let besideStore: Bool
 
   var body: some View {
     SourceRow(
@@ -832,23 +828,28 @@ private struct WebsiteRow: View {
           "On the subscription page, labels Plus bought on the Zoonk website, where it's managed."),
       systemImage: "creditcard"
     ) {
-      Link(destination: AccountLinks.subscription) {
-        if web.state == .unpaid {
-          Text(
-            "Update payment", tableName: "Subscriptions",
-            comment:
-              "At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it."
-          )
-        } else {
-          Text(
-            "Manage", tableName: "Subscriptions",
-            comment:
-              "At the end of the “Through the website” row: opens the website, where Plus bought there is changed."
-          )
+      VStack(alignment: .trailing, spacing: 6) {
+        if besideStore && web.state == .unpaid {
+          PlanStatus(state: .unpaid)
         }
+        Link(destination: AccountLinks.subscription) {
+          if web.state == .unpaid {
+            Text(
+              "Update payment", tableName: "Subscriptions",
+              comment:
+                "At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it."
+            )
+          } else {
+            Text(
+              "Manage", tableName: "Subscriptions",
+              comment:
+                "At the end of the “Through the website” row: opens the website, where Plus bought there is changed."
+            )
+          }
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
       }
-      .buttonStyle(.outline)
-      .controlSize(.small)
     }
   }
 }

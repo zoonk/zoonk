@@ -155,7 +155,7 @@ internal fun searchGroups(
                             "blog",
                             stringResource(R.string.search_blog),
                             SearchAction.Open(AppRoute.Blog),
-                            R.drawable.ic_description,
+                            R.drawable.ic_article,
                         ),
                         sendFeedback,
                         SearchItem(

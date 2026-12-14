@@ -4,6 +4,7 @@ struct SearchItem: Equatable, Identifiable {
   enum Action: Equatable {
     /// The question waits in the buddy's composer for the learner's own send.
     case ask(String)
+    case blog
     case feedback
     case open(AppRoute)
     case present(AppSheet)
@@ -37,10 +38,10 @@ struct SearchGroup: Equatable, Identifiable {
 /// Mirrors main's palette groups and their order.
 func searchGroups(
   summary: LearnerSummary?, isSignedIn: Bool, syllabus: GoalSyllabus? = nil,
-  mocks: [ExamMockSummary] = []
+  mocks: [ExamMockSummary] = [], searching: Bool
 ) -> [SearchGroup] {
   guard isSignedIn, let summary else {
-    return [visitorPages, helpGroup]
+    return [visitorPages, helpGroup(showsAccount: true)]
   }
 
   return [
@@ -51,7 +52,7 @@ func searchGroups(
     plan(syllabus),
     finishedMocks(mocks),
     settingsGroup(isGuest: summary.identity.isAnonymous),
-    helpGroup,
+    helpGroup(showsAccount: searching),
   ].filter { !$0.items.isEmpty }
 }
 
@@ -352,23 +353,38 @@ private func settingsGroup(isGuest: Bool) -> SearchGroup {
     isShownWithoutQuery: false)
 }
 
-private let helpGroup = SearchGroup(
-  id: "help",
-  title: String(localized: "Help", table: "Search", comment: "[support] Search group of help"),
-  items: [
-    SearchItem(
-      id: "feedback",
-      title: String(
-        localized: "Send feedback", table: "Search", comment: "Search row that opens feedback"),
-      systemImage: "bubble.left",
-      keywords: String(
-        localized: "bug, problem, report, idea, suggestion, feature request, contact",
-        table: "Search",
-        comment:
-          "Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language."
-      ),
-      action: .feedback)
-  ])
+private func helpGroup(showsAccount: Bool) -> SearchGroup {
+  let feedback = SearchItem(
+    id: "feedback",
+    title: String(
+      localized: "Send feedback", table: "Search", comment: "Search row that opens feedback"),
+    systemImage: "bubble.left",
+    keywords: String(
+      localized: "bug, problem, report, idea, suggestion, feature request, contact",
+      table: "Search",
+      comment:
+        "Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language."
+    ),
+    action: .feedback)
+  let help = String(localized: "Help", table: "Search", comment: "[support] Search group of help")
+  guard showsAccount else {
+    return SearchGroup(id: "help", title: help, items: [feedback])
+  }
+
+  return SearchGroup(
+    id: "help", title: "Zoonk",
+    items: [
+      SearchItem(
+        id: "blog",
+        title: String(
+          localized: "Blog", table: "Feedback", comment: "Zoonk's blog, in the Follow Zoonk list"),
+        systemImage: "newspaper", action: .blog),
+      feedback,
+      SearchItem(
+        id: "support", title: help, systemImage: "questionmark.circle",
+        action: .present(.feedback(screen: "support"))),
+    ])
+}
 
 private var visitorPages: SearchGroup {
   SearchGroup(

@@ -176,7 +176,8 @@ struct CountryPickerSheet: View {
   }
 
   private func matches(_ catalog: Resource<[CountryChoice]>) -> [CountryChoice] {
-    (suggested + remaining(catalog.value ?? [])).filter { countryMatches($0.name, query: query) }
+    (catalog.value ?? suggested).filter { countryMatches($0.name, query: query) }
+      .map { country in suggested.first { $0.code == country.code } ?? country }
   }
 
   private func resultCount(_ catalog: Resource<[CountryChoice]>) -> String? {

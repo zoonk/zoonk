@@ -112,7 +112,7 @@ export function WorkedSteps({ steps }: { steps: string[] }) {
   }
 
   const lines = steps.map((step, index): DiffLine => ({
-    kind: index === steps.length - 1 ? "added" : "context",
+    kind: index === steps.length - 1 ? "result" : "context",
     text: <ItemLine text={step} />,
   }));
 

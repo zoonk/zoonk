@@ -2,7 +2,6 @@ package com.zoonk.android.feature.subscription
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -23,6 +22,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -53,21 +54,15 @@ internal data class PlanDate(
     val moment: Instant,
 )
 
-/**
- * Main's Plus card on the subscription page: Plus with how it stands, the day it renews or ends drawn
- * large with the days left to it, then [content] (where it's managed).
- */
 @Composable
 internal fun PlusCard(
     state: PlusState,
     date: PlanDate?,
-    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             NameRow(state)
             date?.let { PlanDateReadout(it) }
-            content()
         }
     }
 }
@@ -75,6 +70,18 @@ internal fun PlusCard(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NameRow(state: PlusState) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.subscription_plus), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        PlanStatus(state)
+    }
+}
+
+@Composable
+internal fun PlanStatus(state: PlusState) {
     val (icon, label) =
         when (state) {
             PlusState.Active -> R.drawable.ic_check_circle to R.string.subscription_active
@@ -83,16 +90,15 @@ private fun NameRow(state: PlusState) {
         }
     val tint = if (state == PlusState.Active) MaterialTheme.colorScheme.onSurface else MaterialTheme.zoonk.warningText
 
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(stringResource(R.string.subscription_plus), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp), tint = tint)
-            Text(stringResource(label), color = tint, style = MaterialTheme.typography.labelLarge)
-        }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp), tint = tint)
+        val spoken = if (state == PlusState.Unpaid) stringResource(R.string.subscription_renewal_failed) else null
+        Text(
+            stringResource(label),
+            if (spoken == null) Modifier else Modifier.clearAndSetSemantics { text = AnnotatedString(spoken) },
+            color = tint,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 

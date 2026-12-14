@@ -2,7 +2,7 @@ import Foundation
 
 enum AccountLinks {
   static let appleAccountAuthorizations = URL(string: "https://support.apple.com/102571")!
-  static var blog: URL { mainPage("/blog") }
+  static let blog = URL(string: "https://blog.zoonk.com")!
   static var fairUse: URL { mainPage("/terms#fair-use") }
   static var privacy: URL { mainPage("/privacy") }
   static var subscription: URL { mainPage("/subscription") }

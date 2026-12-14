@@ -98,16 +98,13 @@ class WebPlusCancellationTest {
         rule.runOnIdle { scope.launch { website.refresh() } }
     }
 
-    /** Opens the website's English address; another language adds its own path, as main's links do. */
-    private fun websiteAction(
-        state: State,
-        label: String,
-    ) {
-        subscription = null
-        response = { web(state) }
+    @Test
+    fun failedWebsiteRenewalBesidePlayOpensWebsiteManagement() {
+        subscription = plan("google")
+        response = { web(State.UNPAID) }
         show()
-        rule.onNodeWithText(label).assertExists()
-        rule.onNodeWithText(label).performClick()
+        rule.onNodeWithText(appString(R.string.subscription_through_google)).assertExists()
+        rule.onNodeWithText(RENEWAL_FAILED).performClick()
         val intent =
             org.robolectric.Shadows
                 .shadowOf(rule.activity)

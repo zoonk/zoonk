@@ -265,7 +265,7 @@ struct WorkedStepsView: View {
       ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
         let result = index == steps.count - 1
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-          if result { Text(verbatim: "+").accessibilityHidden(true) }
+          if result { Text(verbatim: "✓").accessibilityHidden(true) }
           Text(LessonRichText.typeset(step), legibility: legibilityWeight)
         }
         .typeStyle(.meta.monospacedDigit())
