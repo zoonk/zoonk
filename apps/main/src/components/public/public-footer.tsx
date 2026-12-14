@@ -1,11 +1,11 @@
 import { getMenuGroups, getMenuSolutions } from "@/components/marketing/marketing-menu-data";
 import { LegalLink, Link } from "@/i18n/navigation";
-import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { BLOG_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { FooterLanguages } from "./footer-languages";
 import { PageStartMark } from "./page-start";
+import { SiteLogo } from "./site-logo";
 
 /** Read once when the server starts, so rendering never depends on the clock. */
 const COPYRIGHT_YEAR = String(new Date().getFullYear());
@@ -43,7 +43,7 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
       {/* A phone's start bar would cover the footer's last row. */}
       <PageStartMark />
       <span className="st-foot-logo">
-        <ZoonkLogo />
+        <SiteLogo />
       </span>
 
       <FooterColumn
