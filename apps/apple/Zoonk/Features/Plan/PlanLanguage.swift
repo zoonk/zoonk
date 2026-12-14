@@ -285,7 +285,7 @@ private struct SkillLevelGrid: View {
         Color.clear.frame(width: 0, height: 0)
       }
       ForEach(Array(standing.levels.enumerated()), id: \.element.skill) { index, level in
-        if index > 0 { Divider() }
+        if index > 0 { RowDivider() }
         if stacked {
           name(level).gridCellColumns(2).padding(.top, 8)
         }

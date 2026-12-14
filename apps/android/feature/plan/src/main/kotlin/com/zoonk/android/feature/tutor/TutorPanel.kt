@@ -32,6 +32,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,6 +65,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.api.models.LessonTutorSuggestion
@@ -283,7 +287,7 @@ internal class TurnsSeen {
 internal fun TutorSheetHeader(
     scope: TutorScope,
     identity: TutorIdentity,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
 ) {
     val description = descriptionLabel(scope)
     Row(
@@ -308,41 +312,41 @@ internal fun TutorSheetHeader(
                 Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        IconButton(onClick = onClose) {
-            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.tutor_close))
+        if (onClose != null) {
+            IconButton(onClick = onClose) {
+                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.tutor_close))
+            }
         }
     }
     HorizontalDivider()
 }
 
-/** Main's drawer: on every window the conversation opens from the screen it's about. */
+/** A sheet when it can be dismissed, otherwise the second page of a lesson or drill. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun TutorSheet(
+fun TutorConversation(
     scope: TutorScope,
     app: AppContainer,
     navigator: AppNavigator,
     identity: TutorIdentity,
-    onDismiss: () -> Unit,
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
     quote: TutorQuote? = null,
     asksWhy: Boolean = false,
+    onDismiss: (() -> Unit)? = null,
 ) {
     val vm = rememberTutor(scope, app)
+    val access = rememberTutorAccess(app)
     // Taken once, so a sheet made again by a fold keeps what the learner made of it.
-    LaunchedEffect(offer) {
-        if (offer != null) {
+    LaunchedEffect(vm, offer) {
+        if (offer != null && access == TutorAccess.Ask) {
             if (offer.asked) vm.ask(offer.suggestion) else vm.offer(offer.suggestion)
             onOfferTaken()
         }
     }
-    val sheet = rememberExpandedBottomSheetState()
-    val coroutines = rememberCoroutineScope()
-    val close: () -> Unit = { coroutines.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
     val open: (AppRoute) -> Unit = { route ->
-        onDismiss()
+        onDismiss?.invoke()
         navigator.open(route)
     }
     val routes =
@@ -353,27 +357,33 @@ internal fun TutorSheet(
             open = open,
             startCall = app.conversations,
         )
+    val content: @Composable (Modifier, (() -> Unit)?) -> Unit = { modifier, close ->
+        Column(modifier.semantics { paneTitle = identity.name }) {
+            TutorSheetHeader(scope, identity, onClose = close)
+            TutorPanel(vm, access, identity, routes, Modifier.weight(1f), lessonSuggestions, asksWhy = asksWhy, quote = quote)
+        }
+    }
+    if (onDismiss == null) {
+        // A key the conversation leaves unhandled must not act on the question behind it.
+        content(
+            Modifier.fillMaxHeight().padding(top = 12.dp).onKeyEvent {
+                val key = it.key
+                key == Key.Enter || key == Key.NumPadEnter || key == Key.P || key.pickIndex() != null ||
+                    key == Key.DirectionLeft || key == Key.DirectionRight
+            },
+            null,
+        )
+        return
+    }
+    val sheet = rememberExpandedBottomSheetState()
+    val coroutines = rememberCoroutineScope()
+    val close: () -> Unit = { coroutines.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
     val tall = windowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
-    // The sheet already sits above the keyboard, so typing takes all the height that's left.
     val share = if (tall && !WindowInsets.isImeVisible) SHEET_SHARE else 1f
-    // Main's max(70dvh, 27rem): larger text gets a taller sheet, so its suggestions still clear the composer. A rem grows
-    // linearly with the text size, which `sp` stops doing past large sizes.
     val minHeight = SHEET_MIN_HEIGHT * LocalDensity.current.fontScale
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        Column(Modifier.heightIn(min = minHeight).fillMaxHeight(share).semantics { paneTitle = identity.name }) {
-            TutorSheetHeader(scope, identity, onClose = close)
-            TutorPanel(
-                vm,
-                rememberTutorAccess(app),
-                identity,
-                routes,
-                Modifier.weight(1f),
-                lessonSuggestions,
-                asksWhy = asksWhy,
-                quote = quote,
-            )
-        }
+        content(Modifier.heightIn(min = minHeight).fillMaxHeight(share), close)
     }
 }
 

@@ -1159,8 +1159,11 @@ enum PlanDate {
   }
 
   static func hour(_ hour: Double, locale: Locale = .appLanguage) -> String {
+    // Geist draws the formatter's narrow no-break space almost shut ("10am"); a full one keeps
+    // "10 am" apart, as main shows it.
     Date(timeIntervalSince1970: hour * 3600).formatted(
-      Date.FormatStyle(locale: locale, timeZone: .gmt).hour())
+      Date.FormatStyle(locale: locale, timeZone: .gmt).hour()
+    ).replacingOccurrences(of: "\u{202F}", with: "\u{00A0}")
   }
 
   /// A span of whole hours in the locale's clock: "06–12", or on a 12-hour clock each end as the
