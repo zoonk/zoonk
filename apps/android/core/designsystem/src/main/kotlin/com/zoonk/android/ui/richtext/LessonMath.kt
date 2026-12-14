@@ -88,7 +88,7 @@ private data class Piece(
     val plain: String get() = text.text
 
     fun forDisplay(): AnnotatedString {
-        if (plain.length > SHORT_FORMULA || BREAKABLE_GAP !in plain || '±' in plain || '∓' in plain) return text
+        if (BREAKABLE_GAP !in plain || plain.split(' ').any { it.length > SHORT_FORMULA }) return text
 
         return buildAnnotatedString {
             var start = 0
@@ -111,8 +111,8 @@ private data class Piece(
 /** A thin gap around relations and operators, as KaTeX spaces `=` and `+`. */
 private const val OPERATOR_GAP = "\u00A0"
 
-/** Keep a short equation such as ax² + bx + c = 0 together. Longer expressions can wrap before an operator. */
-private const val SHORT_FORMULA = 16
+/** Keep short terms together between natural breaks in prose or before ±, even in a compound formula. */
+private const val SHORT_FORMULA = 20
 
 private const val BREAKABLE_GAP = '\u2005'
 
@@ -206,7 +206,8 @@ private class MathParser(
         if (isBinary && (last == null || last in "$OPERATOR_GAP([{,")) return piece
 
         val gap = Piece(AnnotatedString(OPERATOR_GAP), " ")
-        val before = Piece(AnnotatedString(BREAKABLE_GAP.toString()), " ")
+        val space = if (text == "±" || text == "∓") " " else BREAKABLE_GAP.toString()
+        val before = Piece(AnnotatedString(space), " ")
         return before + piece + gap
     }
 
