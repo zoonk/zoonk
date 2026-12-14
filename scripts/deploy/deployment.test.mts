@@ -95,7 +95,7 @@ describe(deploy, () => {
         target: "production",
       });
 
-      expect(call.url.searchParams.has("withCache")).toBe(false);
+      expect(call.url.searchParams.get("withCache")).toBe("1");
       expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
       expect(call.body).not.toHaveProperty("buildMachine");
       expect(call.body).not.toHaveProperty("customEnvironmentSlugOrId");
@@ -190,7 +190,7 @@ describe(deploy, () => {
       expect(call.body.build).toMatchObject({ env: call.body.env });
       expect(call.body.build).toMatchObject({ env: { PNPM_CONFIG_RUNTIME: "false" } });
 
-      expect(call.url.searchParams.has("withCache")).toBe(false);
+      expect(call.url.searchParams.get("withCache")).toBe("1");
       expect(call.body).not.toHaveProperty("buildMachine");
     }
 
