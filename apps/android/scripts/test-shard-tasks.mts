@@ -7,10 +7,10 @@ const DEFAULT_MODULE_WEIGHT = 25;
 /** Modules whose tests run in `style` or that contain no unit tests. */
 const EXCLUDED_MODULES = new Set([":lint-checks", ":core:resources"]);
 
-/** Measured CI test durations in seconds; new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
+/** Measured CI test durations (including `:app`'s cross-module compile path); new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
 const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":api": 4,
-  ":app": 14,
+  ":app": 55,
   ":core:data": 15,
   ":core:designsystem": 25,
   ":core:navigation": 4,
@@ -22,7 +22,7 @@ const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":feature:exam": 10,
   ":feature:onboarding": 36,
   ":feature:plan": 20,
-  ":feature:player": 75,
+  ":feature:player": 105,
   ":feature:practice": 20,
   ":feature:today": 11,
 };

@@ -187,7 +187,7 @@ async function settledPlaces() {
         throw new Error("The screen is still being drawn.");
       }
     },
-    { interval: 25, timeout: 8000 },
+    { interval: 60, timeout: 8000 },
   );
 
   return readPlaces();

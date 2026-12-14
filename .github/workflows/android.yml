@@ -74,23 +74,11 @@ jobs:
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ steps.robolectric.outputs.version }}
-      - name: Restore Gradle configuration cache
-        id: config-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: apps/android/.gradle/configuration-cache
-          key: ${{ runner.os }}-android-config-cache-tests-${{ matrix.shard }}-${{ hashFiles('apps/android/gradle/**', 'apps/android/build-logic/**', 'apps/android/**/build.gradle.kts', 'apps/android/settings.gradle.kts', 'apps/android/gradle.properties', 'apps/android/scripts/test-shard-tasks.mts') }}
       - name: Run Gradle
         run: |
           tasks=$(node apps/android/scripts/test-shard-tasks.mts --shard "${{ matrix.shard }}/${{ strategy.job-total }}")
           echo "Shard tasks: $tasks"
           make -C apps/android test TEST_TASKS="$tasks" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS"
-      - name: Save Gradle configuration cache
-        if: github.ref == 'refs/heads/main' && steps.config-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: apps/android/.gradle/configuration-cache
-          key: ${{ steps.config-cache.outputs.cache-primary-key }}
       - name: Upload task profiles
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -126,25 +114,11 @@ jobs:
       - *java
       - *gradle
 
-      - name: Restore Gradle configuration cache
-        id: config-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: apps/android/.gradle/configuration-cache
-          key: ${{ runner.os }}-android-config-cache-${{ matrix.job }}-${{ hashFiles('apps/android/gradle/**', 'apps/android/build-logic/**', 'apps/android/**/build.gradle.kts', 'apps/android/settings.gradle.kts', 'apps/android/gradle.properties') }}
-
       - name: Run Gradle
         run: >-
           make -C apps/android ${{ matrix.target }}
           GRADLE_ARGUMENTS="$GRADLE_BASE_ARGUMENTS -Dorg.gradle.jvmargs=\"-Xmx${{ matrix.heap }} -XX:+UseParallelGC -Dfile.encoding=UTF-8\" ${{ matrix.arguments }}"
           ${{ matrix.tasks && format('LINT_TASKS="{0}"', matrix.tasks) || '' }}
-
-      - name: Save Gradle configuration cache
-        if: github.ref == 'refs/heads/main' && steps.config-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: apps/android/.gradle/configuration-cache
-          key: ${{ steps.config-cache.outputs.cache-primary-key }}
 
       - name: Upload task profiles
         if: always()
@@ -166,20 +140,8 @@ jobs:
       - *checkout
       - *java
       - *gradle
-      - name: Restore Gradle configuration cache
-        id: config-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: apps/android/.gradle/configuration-cache
-          key: ${{ runner.os }}-android-config-cache-style-${{ hashFiles('apps/android/gradle/**', 'apps/android/build-logic/**', 'apps/android/**/build.gradle.kts', 'apps/android/settings.gradle.kts', 'apps/android/gradle.properties') }}
       - name: Check formatting and lint detectors
         run: make -C apps/android lint LINT_TASKS="spotlessCheck :lint-checks:test"
-      - name: Save Gradle configuration cache
-        if: github.ref == 'refs/heads/main' && steps.config-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: apps/android/.gradle/configuration-cache
-          key: ${{ steps.config-cache.outputs.cache-primary-key }}
       - name: Upload task profiles
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

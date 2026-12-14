@@ -22,8 +22,9 @@ concurrency:
   group: e2e-main-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# One job builds Main and the API into turbo's remote cache, and every suite restores that build.
-# Each app's build bakes in the other's address, so every job runs them at the same fixed ones.
+# Parallel jobs build Main and the API into turbo's remote cache so they don't compete for one
+# runner's 4 vCPUs, and every suite restores both builds. Each app's build bakes in the other's
+# address, so every job runs them at the same fixed ones.
 env:
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
@@ -44,7 +45,7 @@ jobs:
   build:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    name: e2e (build)
+    name: e2e (build main)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     outputs:
@@ -68,11 +69,9 @@ jobs:
         run: |
           echo "lockfile=${{ hashFiles('pnpm-lock.yaml') }}" >> "$GITHUB_OUTPUT"
           echo "main-sources=${{ hashFiles('apps/main/**/*.ts', 'apps/main/**/*.tsx', 'packages/**/*.ts', 'packages/**/*.tsx') }}" >> "$GITHUB_OUTPUT"
-          echo "api-sources=${{ hashFiles('apps/api/**/*.ts', 'apps/api/**/*.tsx', 'packages/**/*.ts', 'packages/**/*.tsx') }}" >> "$GITHUB_OUTPUT"
 
-      # Turbopack's build caches: a warm build compiles only what changed since the cache's run, and
-      # one from before a lockfile change still holds every package that didn't change. The API's
-      # is its own entry, which the API's E2E job restores too (`e2e-api.yml`).
+      # Turbopack's build cache: a warm build compiles only what changed since the cache's run, and
+      # one from before a lockfile change still holds every package that didn't change.
       - name: Restore Main's build cache
         id: main-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -82,16 +81,6 @@ jobs:
           restore-keys: |
             nextjs-e2e-main-${{ steps.cache-keys.outputs.lockfile }}-
             nextjs-e2e-main-
-
-      - name: Restore the API's build cache
-        id: api-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: apps/api/.next-e2e/cache
-          key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.api-sources }}
-          restore-keys: |
-            nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-
-            nextjs-e2e-api-
 
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
@@ -111,37 +100,17 @@ jobs:
         uses: ./.github/actions/wait-for-postgres
 
       # Main's build prerenders the catalog from the database. Through turbo's cache, so unchanged
-      # inputs restore the last build; `main` forces a rebuild only for an app whose Turbopack cache
-      # key missed, so pull requests start warm without rebuilding unchanged apps on `main`.
-      - name: Build Main and the API
+      # inputs restore the last build; `main` forces a rebuild only when Main's Turbopack cache key
+      # missed, so pull requests start warm without rebuilding unchanged commits on `main`.
+      - name: Build Main
         id: build
         env:
-          IS_MAIN: ${{ github.ref == 'refs/heads/main' }}
-          MAIN_CACHE_HIT: ${{ steps.main-cache.outputs.cache-hit }}
-          API_CACHE_HIT: ${{ steps.api-cache.outputs.cache-hit }}
+          FORCE_FLAG: ${{ github.ref == 'refs/heads/main' && steps.main-cache.outputs.cache-hit != 'true' && '--force' || '' }}
         run: |
           pnpm --filter @zoonk/db db:setup:e2e
-          force_filters=()
-          cached_filters=()
-          if [ "$IS_MAIN" = "true" ] && [ "$MAIN_CACHE_HIT" != "true" ]; then
-            force_filters+=(--filter main)
-          else
-            cached_filters+=(--filter main)
-          fi
-          if [ "$IS_MAIN" = "true" ] && [ "$API_CACHE_HIT" != "true" ]; then
-            force_filters+=(--filter api)
-          else
-            cached_filters+=(--filter api)
-          fi
-          build_script="$RUNNER_TEMP/run-e2e-build.sh"
-          : > "$build_script"
-          if [ "${#force_filters[@]}" -gt 0 ]; then
-            printf 'pnpm turbo run build:e2e %s --env-mode=loose --log-order=stream --log-prefix=none --force\n' "${force_filters[*]}" >> "$build_script"
-          fi
-          if [ "${#cached_filters[@]}" -gt 0 ]; then
-            printf 'pnpm turbo run build:e2e %s --env-mode=loose --log-order=stream --log-prefix=none\n' "${cached_filters[*]}" >> "$build_script"
-          fi
-          /usr/bin/time -v -o "$RUNNER_TEMP/build-time.txt" bash -euo pipefail "$build_script"
+          /usr/bin/time -v -o "$RUNNER_TEMP/build-time.txt" \
+            pnpm turbo run build:e2e --filter main --env-mode=loose \
+              --log-order=stream --log-prefix=none $FORCE_FLAG
 
       - name: Report the build's time and memory
         run: pnpm perf:build-metrics --metrics "$RUNNER_TEMP/build-time.txt"
@@ -208,6 +177,55 @@ jobs:
           path: apps/main/.next-e2e/cache
           key: nextjs-e2e-main-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.main-sources }}
 
+  build-api:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    name: e2e (build api)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Compute cache keys
+        id: cache-keys
+        run: |
+          echo "lockfile=${{ hashFiles('pnpm-lock.yaml') }}" >> "$GITHUB_OUTPUT"
+          echo "api-sources=${{ hashFiles('apps/api/**/*.ts', 'apps/api/**/*.tsx', 'packages/**/*.ts', 'packages/**/*.tsx') }}" >> "$GITHUB_OUTPUT"
+
+      # The API's Turbopack cache is shared with `e2e-api.yml`.
+      - name: Restore the API's build cache
+        id: api-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: apps/api/.next-e2e/cache
+          key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.api-sources }}
+          restore-keys: |
+            nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-
+            nextjs-e2e-api-
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Setup pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: true
+          save-cache: false
+
+      - name: Build the API
+        id: build
+        env:
+          FORCE_FLAG: ${{ github.ref == 'refs/heads/main' && steps.api-cache.outputs.cache-hit != 'true' && '--force' || '' }}
+        run: >-
+          pnpm turbo run build:e2e --filter api --env-mode=loose
+          --log-order=stream --log-prefix=none $FORCE_FLAG
+
       - name: Save the API's build cache
         if: always() && steps.build.outcome == 'success' && github.ref == 'refs/heads/main' && steps.api-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -247,7 +265,7 @@ jobs:
 
   suites:
     name: e2e (${{ matrix.suite }})
-    needs: build
+    needs: [build, build-api]
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
@@ -317,7 +335,7 @@ jobs:
             fi
             mapfile -t files <<< "$selected"
             pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
-              --log-prefix=none -- --project=${{ matrix.project }} --workers=3 "${files[@]}"
+              --log-prefix=none -- --project=${{ matrix.project }} --workers=2 "${files[@]}"
           else
             pnpm turbo run e2e:suite --filter main --env-mode=loose --log-order=stream \
               --log-prefix=none -- --project=${{ matrix.project }} --workers=2
