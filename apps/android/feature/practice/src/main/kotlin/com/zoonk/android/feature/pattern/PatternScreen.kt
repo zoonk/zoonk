@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -98,7 +99,6 @@ import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MistakePattern
@@ -434,20 +434,21 @@ private fun ContrastRows(contrast: List<MistakePatternContrastInner>) {
     Column {
         contrast.forEachIndexed { index, row ->
             if (index > 0) HorizontalDivider()
-            Row(
+            FlowRow(
                 Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ReadingText(
                     contrastLabel(row.label, quiet),
-                    Modifier.weight(1f).alignByBaseline(),
+                    Modifier.padding(end = 12.dp).alignByBaseline(),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 ReadingText(
                     row.example,
-                    Modifier.weight(1f).alignByBaseline(),
+                    Modifier.alignByBaseline(),
                     color = quiet,
-                    style = MaterialTheme.typography.bodyMedium.copy(textAlign = layoutEnd()),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
