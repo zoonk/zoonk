@@ -23,7 +23,8 @@ struct TodaySetSection: View {
       if let title = next.set.title {
         VStack(alignment: .leading, spacing: 10) {
           SectionTitle(Text(verbatim: title))
-          SetMeter(next: next)
+          Color.clear.frame(height: 6)
+            .overlay { SetMeter(next: next) }
         }
         .padding(.bottom, 4)
       }

@@ -9,6 +9,7 @@ import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { ChangeSaveError } from "../_components/save-error";
 import { isLongStop } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
+import { useStopFocus } from "../_utils/use-stop-focus";
 import { findSetStop } from "../session/set-stops";
 import { type NextLevel } from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
@@ -52,6 +53,7 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
   const t = useExtracted();
   const { actions } = useTodayScreen();
   const label = useStartLabel(stop);
+  const focus = useStopFocus();
   const switching = useGoalSwitchPending();
   const open = actions.open({ setId, stop });
 
@@ -77,11 +79,21 @@ function StartStop({ setId, stop }: { setId: string; stop: GoalStop }) {
       {stop.canSkip && isLongStop(stop) && <SkipButton disabled={start.isPending} skip={skip} />}
 
       {"href" in open ? (
-        <EnterLink enabled={!switching} href={open.href} lessonWritten={open.lessonWritten}>
+        <EnterLink
+          enabled={!switching}
+          href={open.href}
+          lessonWritten={open.lessonWritten}
+          ref={focus}
+        >
           {label}
         </EnterLink>
       ) : (
-        <EnterButton busy={start.isPending} disabled={skip.isPending} onClick={start.run}>
+        <EnterButton
+          busy={start.isPending}
+          disabled={skip.isPending}
+          onClick={start.run}
+          ref={focus}
+        >
           {label}
         </EnterButton>
       )}

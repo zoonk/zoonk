@@ -4,13 +4,13 @@ import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
 import { ListChecksIcon, Loader2Icon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
 import { useFormatDuration } from "../_utils/time-format";
+import { useStopFocus } from "../_utils/use-stop-focus";
 import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
+import { useSessionAction } from "../session/use-session-action";
 import { CHIP_CLASS } from "./chip";
 import { KindMark } from "./kind-tile";
 import { DoneMark, SkippedMark, StatusMark } from "./status-mark";
@@ -109,31 +109,24 @@ function useStatusText() {
 
 function OpenButton({
   children,
+  ref,
   start,
 }: {
   children: React.ReactNode;
+  ref: React.Ref<HTMLButtonElement>;
   start: () => Promise<boolean>;
 }) {
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
-
-  const open = () => {
-    setFailed(false);
-
-    startTransition(async () => {
-      const { data: opened } = await safeAsync(start);
-      setFailed(!opened);
-    });
-  };
+  const { failed, isPending, run } = useSessionAction({ action: start });
 
   return (
     <span className="flex min-w-0 flex-col">
       <button
-        aria-busy={pending || undefined}
-        aria-disabled={pending || undefined}
+        aria-busy={isPending || undefined}
+        aria-disabled={isPending || undefined}
         className={OPEN_CLASS}
         data-slot="stop-open"
-        onClick={pending ? undefined : open}
+        onClick={run}
+        ref={ref}
         type="button"
       >
         {children}
@@ -143,10 +136,8 @@ function OpenButton({
   );
 }
 
-function Open({ children, open }: { children: React.ReactNode; open: StopOpen | undefined }) {
-  if (!open) {
-    return children;
-  }
+function Open({ children, open }: { children: React.ReactNode; open: StopOpen }) {
+  const focus = useStopFocus();
 
   return "href" in open ? (
     <LearnLink
@@ -155,11 +146,14 @@ function Open({ children, open }: { children: React.ReactNode; open: StopOpen | 
       href={open.href}
       lessonWritten={open.lessonWritten}
       prefetch={open.prefetch}
+      ref={focus}
     >
       {children}
     </LearnLink>
   ) : (
-    <OpenButton start={open.start}>{children}</OpenButton>
+    <OpenButton ref={focus} start={open.start}>
+      {children}
+    </OpenButton>
   );
 }
 
@@ -269,6 +263,7 @@ function StopLine({
   stop,
 }: StopLineProps & { isTile: boolean }) {
   const mission = countsTowardMission && !isOver(stop);
+  const name = <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />;
 
   return (
     <>
@@ -276,9 +271,7 @@ function StopLine({
         <StopMark stop={stop} />
       </span>
       <span className={cn(TITLE_ROW_CLASS, "flex-1", isTile && "items-start")}>
-        <Open open={open}>
-          <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />
-        </Open>
+        {open ? <Open open={open}>{name}</Open> : name}
         <span
           className={mission ? cn("flex items-center gap-1.5", isTile ? "h-6" : "h-5") : "contents"}
         >
