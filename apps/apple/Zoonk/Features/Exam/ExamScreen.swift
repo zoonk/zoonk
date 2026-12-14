@@ -539,7 +539,7 @@ private struct ExamResultSection: View {
         }
       }
 
-      TextField(text: $form.score, prompt: scoreLabel.fieldPrompt()) {
+      LabeledTextField(text: $form.score, prompt: scoreLabel) {
         scoreLabel
       }
       .keyboardType(.decimalPad)
@@ -559,7 +559,7 @@ private struct ExamResultSection: View {
 
       if scale == "points" {
         let outOf = Text("out of", tableName: "Exam", comment: "The score's maximum")
-        TextField(text: $form.maxScore, prompt: outOf.fieldPrompt()) { outOf }
+        LabeledTextField(text: $form.maxScore, prompt: outOf) { outOf }
           .keyboardType(.decimalPad)
           .focused($focusedField, equals: .maxScore)
       }
