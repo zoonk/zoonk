@@ -46,13 +46,15 @@ function reuseBuild() {
     lutimesSync(path.join(appleDirectory, file), time, time);
   }
 
-  execFileSync("defaults", [
-    "write",
-    "com.apple.dt.XCBuild",
-    "IgnoreFileSystemDeviceInodeChanges",
-    "-bool",
-    "YES",
-  ]);
+  for (const domain of ["com.apple.dt.XCBuild", "org.swift.swift-build"]) {
+    execFileSync("defaults", [
+      "write",
+      domain,
+      "IgnoreFileSystemDeviceInodeChanges",
+      "-bool",
+      "YES",
+    ]);
+  }
 }
 
 if (import.meta.main) {

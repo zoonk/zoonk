@@ -20,9 +20,7 @@ permissions:
 
 concurrency:
   group: e2e-api-${{ github.event.pull_request.number || github.run_id }}
-  # A newer push waits for the running suite instead of cancelling it, so a busy PR's suite still
-  # finishes. GitHub keeps one run pending, the newest.
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
