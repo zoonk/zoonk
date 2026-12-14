@@ -2,7 +2,6 @@ import "server-only";
 import { getPublishedCourseWhere, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
-import { getSession } from "../users/get-session";
 import { getOwnPrivateCourseWhere } from "./_utils/own-private-course";
 
 const courseInclude = { categories: true, organization: true };
@@ -23,6 +22,7 @@ async function getPublishedCourseById(courseId: string) {
 }
 
 async function getOwnPrivateCourseById(courseId: string) {
+  const { getSession } = await import("../users/get-session");
   const session = await getSession();
 
   if (!session) {
