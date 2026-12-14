@@ -94,6 +94,7 @@ describe(transcribeWithAzureSpeech, () => {
   });
 
   it.each([
+    undefined,
     { durationMilliseconds: 100, text: "two" },
     { durationMilliseconds: 0, offsetMilliseconds: 300, text: "two" },
     { durationMilliseconds: 200, offsetMilliseconds: -1, text: "two" },
@@ -106,9 +107,9 @@ describe(transcribeWithAzureSpeech, () => {
       Response.json({
         combinedPhrases: [{ text: "One two." }],
         durationMilliseconds: 600,
-        phrases: [
-          { words: [{ durationMilliseconds: 200, offsetMilliseconds: 0, text: "One" }, second] },
-        ],
+        phrases: second
+          ? [{ words: [{ durationMilliseconds: 200, offsetMilliseconds: 0, text: "One" }, second] }]
+          : undefined,
       }),
     );
 

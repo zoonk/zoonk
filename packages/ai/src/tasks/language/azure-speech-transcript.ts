@@ -38,7 +38,7 @@ export type TimedWord = z.infer<typeof timedWordSchema>;
 const responseSchema = z.object({
   combinedPhrases: z.array(z.object({ text: z.string() })),
   durationMilliseconds: z.number(),
-  phrases: z.unknown(),
+  phrases: z.unknown().optional(),
 });
 
 function readCredentials(): { key: string; region: string } | null {
