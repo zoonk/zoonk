@@ -4,13 +4,14 @@ import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
+import { safeAsync } from "@zoonk/utils/error";
 import { ListChecksIcon, Loader2Icon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState, useTransition } from "react";
 import { useFormatDuration } from "../_utils/time-format";
 import { useStopFocus } from "../_utils/use-stop-focus";
 import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
-import { useSessionAction } from "../session/use-session-action";
 import { CHIP_CLASS } from "./chip";
 import { KindMark } from "./kind-tile";
 import { DoneMark, SkippedMark, StatusMark } from "./status-mark";
@@ -107,25 +108,33 @@ function useStatusText() {
   };
 }
 
-function OpenButton({
-  children,
-  ref,
-  start,
-}: {
+type OpenButtonProps = {
   children: React.ReactNode;
   ref: React.Ref<HTMLButtonElement>;
   start: () => Promise<boolean>;
-}) {
-  const { failed, isPending, run } = useSessionAction({ action: start });
+};
+
+function OpenButton({ children, ref, start }: OpenButtonProps) {
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+
+  const open = () => {
+    setFailed(false);
+
+    startTransition(async () => {
+      const { data: opened } = await safeAsync(start);
+      setFailed(!opened);
+    });
+  };
 
   return (
     <span className="flex min-w-0 flex-col">
       <button
-        aria-busy={isPending || undefined}
-        aria-disabled={isPending || undefined}
+        aria-busy={pending || undefined}
+        aria-disabled={pending || undefined}
         className={OPEN_CLASS}
         data-slot="stop-open"
-        onClick={run}
+        onClick={pending ? undefined : open}
         ref={ref}
         type="button"
       >
