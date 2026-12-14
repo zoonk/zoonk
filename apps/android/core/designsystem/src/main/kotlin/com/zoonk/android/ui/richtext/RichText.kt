@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
@@ -29,18 +28,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.CodeSnippet
 import com.zoonk.android.ui.code.withBreakPoints
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
@@ -397,36 +395,21 @@ fun RichTextLine(
     val spoken = text.spoken
     val shown = remember(text.text) { withCodeRoom(text.text) }
     val marks = remember(text.text) { textMarks(text.text) }
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val highlight = MaterialTheme.zoonk.warning.copy(alpha = MARK_ALPHA)
     val ink = MaterialTheme.zoonk.warning
     val code = MaterialTheme.colorScheme.surfaceContainerHigh
 
-    Text(
+    ReadingText(
         text = shown,
-        modifier =
-            (if (spoken == null) modifier else modifier.semantics { contentDescription = spoken })
-                .then(
-                    if (marks.isEmpty()) {
-                        Modifier
-                    } else {
-                        Modifier.drawBehind {
-                            layout?.let {
-                                drawTextMarks(
-                                    it,
-                                    marks,
-                                    highlight,
-                                    ink,
-                                    code,
-                                )
-                            }
-                        }
-                    },
-                ),
+        modifier = if (spoken == null) modifier else modifier.semantics { contentDescription = spoken },
         style = style,
-        overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
         maxLines = maxLines,
-        onTextLayout = { if (marks.isNotEmpty()) layout = it },
+        drawMarks =
+            if (marks.isEmpty()) {
+                null
+            } else {
+                { drawTextMarks(it, marks, highlight, ink, code) }
+            },
     )
 }
 

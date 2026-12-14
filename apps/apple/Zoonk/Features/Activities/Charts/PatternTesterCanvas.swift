@@ -441,7 +441,7 @@ struct PatternTesterCanvas: View {
       ForEach(Array(formula.examples.enumerated()), id: \.offset) { index, example in
         let result = results?[index]
 
-        Divider()
+        RowDivider()
 
         GridRow {
           ForEach(example.inputs, id: \.name) { input in
@@ -684,12 +684,9 @@ struct PatternTesterExplain: View {
           .typeStyle(.body.weight(.medium))
           .foregroundStyle(.mutedForeground)
 
-        Text(verbatim: formula?.shownSolution ?? "/\(fields.solution)/")
-          .typeStyle(.code)
-          .textSelection(.enabled)
+        ProgramOutputText(text: formula?.shownSolution ?? "/\(fields.solution)/")
           .padding(.horizontal, 12)
           .padding(.vertical, 10)
-          .frame(maxWidth: .infinity, alignment: .leading)
           .activityBox()
       }
     }

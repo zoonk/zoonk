@@ -21,24 +21,24 @@ struct LessonsScreen: View {
 
   var body: some View {
     Group {
-      if let summary = learner.summary.value, let goal = summary.shownGoal {
+      if let summary = learner.summary.value, let goalId = summary.activeGoalID {
         let header = LessonsHeader(tab: $tab)
 
         Group {
           switch tab {
           case .completed:
             CompletedLessonsList(
-              goalId: goal.id,
+              goalId: goalId,
               today: PlanDate.today(
                 in: summary.timeZone.flatMap(TimeZone.init(identifier:)) ?? .current),
               header: header)
           case .saved:
-            SavedLessonsList(goalId: goal.id, header: header, kept: $keptSaves)
+            SavedLessonsList(goalId: goalId, header: header, kept: $keptSaves)
           }
         }
         .lessonSaveVisit()
         .forgetsKeptRows($keptSaves)
-        .id(goal.id)
+        .id(goalId)
       } else {
         ProgressView()
           .lonePage()

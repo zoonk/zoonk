@@ -3,7 +3,11 @@ import { type PathItem } from "../../plans/path/path-items";
 import { type PlannedSet } from "./planned-set";
 import { type SetClient, type SetFacts } from "./set-facts";
 
-/** What a set's lessons share one level above their chapters or topics, when they span several. */
+/**
+ * What a set's lessons share one level above their chapters or topics, when they span several. An
+ * area every skill of the plan shares, such as a one-course plan's course title, names the whole
+ * goal rather than this set, so it doesn't count.
+ */
 function findSharedArea({
   facts,
   set,
@@ -29,13 +33,18 @@ function findSharedArea({
   );
 
   const [area] = areas;
-  return areas.size === 1 && area ? area : null;
+
+  if (areas.size !== 1 || !area) {
+    return null;
+  }
+
+  return facts.graph.skills.some((skill) => skill.area !== area) ? area : null;
 }
 
 /**
  * A set is named by the chapter its lessons share, or the topic where they have no chapter. When
- * they span more than one, it's named by the subject or area they share, or else by its first
- * lesson's chapter or topic.
+ * they span more than one, it's named by the subject or area they share among the plan's several,
+ * or else by its first lesson's chapter or topic.
  */
 export async function loadSetTitle({
   client,

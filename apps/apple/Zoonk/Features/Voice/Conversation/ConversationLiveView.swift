@@ -481,7 +481,7 @@ private struct CallPhrases: View {
       ForEach(conversation.hints, id: \.self) { hint in
         Text(hint)
           .typesettingLanguage(.init(identifier: conversation.targetLanguage))
-        Divider()
+        RowDivider()
       }
     }
   }
