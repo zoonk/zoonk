@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
@@ -32,7 +33,11 @@ fun CollectionPreview(
     val ink = if (open) colors.onSurfaceVariant else colors.tertiary
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         Text(description, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(
+            Modifier.clearAndSetSemantics {},
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             Box(Modifier.size(64.dp).background(ink.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(if (lessons) R.drawable.ic_menu_book else R.drawable.ic_book_2),

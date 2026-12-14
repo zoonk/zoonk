@@ -9,9 +9,8 @@ export function CollectionPreview({ kind }: { kind: "fixed" | "lessons" | "open"
   const open = kind === "open";
 
   return (
-    <div className="flex items-center gap-4" data-slot="collection-preview">
+    <div aria-hidden="true" className="flex items-center gap-4" data-slot="collection-preview">
       <div
-        aria-hidden="true"
         className={cn(
           "relative flex size-16 shrink-0 items-center justify-center rounded-full",
           open ? "bg-muted text-muted-foreground" : "bg-success/10 text-success",

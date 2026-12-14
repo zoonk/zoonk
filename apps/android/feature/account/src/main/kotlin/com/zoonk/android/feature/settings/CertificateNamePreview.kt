@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,7 +60,7 @@ internal fun CertificateNamePreview(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .aspectRatio(SHEET_RATIO)
+                    .heightIn(min = maxWidth / SHEET_RATIO)
                     .then(if (dark) Modifier else Modifier.shadow(10.dp, sheet, ambientColor = SHADOW, spotColor = SHADOW))
                     .clip(sheet)
                     .background(Color.White)
@@ -73,7 +73,8 @@ internal fun CertificateNamePreview(
                 Text(
                     shown.ifEmpty { stringResource(R.string.settings_profile_name_preview) },
                     color = if (shown.isEmpty()) PLACEHOLDER else INK,
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
                     style = nameStyle.copy(fontWeight = FontWeight.SemiBold),
                 )

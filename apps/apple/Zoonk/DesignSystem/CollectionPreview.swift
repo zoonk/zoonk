@@ -25,10 +25,11 @@ struct CollectionPreview: View {
               .frame(width: 24, height: 24)
               .background(.background, in: Circle())
           }
-          .accessibilityHidden(true)
+
         Text(0, format: .number)
           .typeStyle(.momentReadout)
       }
+      .accessibilityHidden(true)
     }
     .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
