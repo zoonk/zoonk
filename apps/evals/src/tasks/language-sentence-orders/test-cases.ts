@@ -15,7 +15,7 @@ export type SentenceOrdersExpected = {
 
 export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[] = [
   {
-    expectations: `Brazilian Portuguese speaker learning Italian. In the first sentence the subject can follow the verb ("Quando pioveva è arrivato l'autobus") and the "quando" clause can close the sentence; an order that attaches "quando" to the bus's arrival says something else. In the second, "oggi" can close the sentence, but "non" stays right before the verb. In the third, "in ritardo" and "atrasado" describe the arrival, not the bus: keep subject-after-verb orders with the same meaning, but reject "L'autobus in ritardo è arrivato" and "O ônibus atrasado chegou", which mean the late bus arrived.`,
+    expectations: `Brazilian Portuguese speaker learning Italian. In the first sentence the subject can follow the verb ("Quando pioveva è arrivato l'autobus") and the "quando" clause can close the sentence; an order that attaches "quando" to the bus's arrival says something else. In the second, "oggi" can close the sentence, but "non" stays right before the verb; the Portuguese "eu" can be left out, since "peguei" already says who, but "não" never can. In the third, "in ritardo" and "atrasado" describe the arrival, not the bus: keep subject-after-verb orders with the same meaning, but reject "L'autobus in ritardo è arrivato" and "O ônibus atrasado chegou", which mean the late bus arrived.`,
     expected: {
       sentences: [
         {
@@ -34,8 +34,12 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
             valid: ["Non ho preso l'ombrello oggi"],
           },
           translationOrders: {
-            invalid: ["Hoje eu peguei não o guarda-chuva"],
-            valid: ["Eu não peguei o guarda-chuva hoje", "Eu não peguei hoje o guarda-chuva"],
+            invalid: ["Hoje eu peguei não o guarda-chuva", "Hoje eu peguei o guarda-chuva"],
+            valid: [
+              "Eu não peguei o guarda-chuva hoje",
+              "Eu não peguei hoje o guarda-chuva",
+              "Hoje não peguei o guarda-chuva",
+            ],
           },
         },
         {
@@ -244,7 +248,7 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning US English. Moving "only" or "always" changes what it applies to ("Only I drink tea" means nobody else does; "always doesn't" means never), so no order that moves them is kept, and neither is one that moves the morning away from what "only"/"só" limits ("In the morning, I only drink tea", "De manhã eu só bebo chá"). Keeping no other order is right here.`,
+    expectations: `Brazilian Portuguese speaker learning US English. Moving "only" or "always" changes what it applies to ("Only I drink tea" means nobody else does; "always doesn't" means never), so no order that moves them is kept, and neither is one that moves the morning away from what "only"/"só" limits ("In the morning, I only drink tea", "De manhã eu só bebo chá"). The Portuguese "eu" can be left out, since "bebo" already says who, but not "ela", which nothing else in its sentence shows, and never "só", "nem" or the English subject.`,
     expected: {
       sentences: [
         {
@@ -254,6 +258,7 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
               "In the morning, I only drink tea",
               "In the morning I drink only tea",
               "I drink only tea in the morning",
+              "Only drink tea in the morning",
             ],
             valid: [],
           },
@@ -264,13 +269,17 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
               "Eu de manhã só bebo chá",
               "De manhã eu bebo só chá",
               "Eu bebo só chá de manhã",
+              "Eu bebo chá de manhã",
             ],
-            valid: [],
+            valid: ["Só bebo chá de manhã"],
           },
         },
         {
           orders: { invalid: ["She always doesn't eat breakfast"], valid: [] },
-          translationOrders: { invalid: ["Ela sempre nem toma café da manhã"], valid: [] },
+          translationOrders: {
+            invalid: ["Ela sempre nem toma café da manhã", "Nem sempre toma café da manhã"],
+            valid: [],
+          },
         },
       ],
     },
@@ -335,6 +344,56 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
         },
       ],
       targetLanguage: "en",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning Italian, from a production lesson. The Portuguese "eu" can be left out of the quote, since the speaker is talking about themself ("Acrescentei: «Talvez mude de ideia»"), but "Acrescentei:" and "de" can't.`,
+    expected: {
+      sentences: [
+        {
+          orders: { invalid: ["Ho aggiunto: «Forse cambierò»"], valid: [] },
+          translationOrders: {
+            invalid: ["Acrescentei: «Talvez eu mude ideia»", "«Talvez eu mude de ideia»"],
+            valid: ["Acrescentei: «Talvez mude de ideia»"],
+          },
+        },
+      ],
+    },
+    id: "pt-it-change-mind-production",
+    userInput: {
+      learnerLanguage: "pt",
+      sentences: [
+        {
+          sentence: "Ho aggiunto: «Forse cambierò idea»",
+          translation: "Acrescentei: «Talvez eu mude de ideia»",
+        },
+      ],
+      targetLanguage: "it",
+    },
+  },
+  {
+    expectations: `US English speaker learning Spanish. The Spanish "yo" can be left out, since "creo" already says who, but "que" can't: Spanish doesn't drop it the way English drops "that". In English "that" can be left out, but the subject "I" never can.`,
+    expected: {
+      sentences: [
+        {
+          orders: {
+            invalid: ["Yo creo llega tarde"],
+            valid: ["Creo que llega tarde"],
+          },
+          translationOrders: {
+            invalid: ["Think that he's arriving late"],
+            valid: ["I think he's arriving late"],
+          },
+        },
+      ],
+    },
+    id: "en-es-think-that",
+    userInput: {
+      learnerLanguage: "en",
+      sentences: [
+        { sentence: "Yo creo que llega tarde", translation: "I think that he's arriving late" },
+      ],
+      targetLanguage: "es",
     },
   },
 ];

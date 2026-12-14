@@ -14,9 +14,9 @@ function keyLength(tiles: readonly Tile[]): number {
 }
 
 /**
- * The tiles that spell each piece (text between spaces) in order, each tile used once, or null. A
- * piece is one tile or, in a script written without spaces, several; a piece of punctuation alone
- * spells nothing. `spelling` holds the tiles already spelling the first piece.
+ * The tiles that spell each piece (text between spaces) in order, each tile used at most once, or
+ * null. A piece is one tile or, in a script written without spaces, several; a piece of punctuation
+ * alone spells nothing. `spelling` holds the tiles already spelling the first piece.
  */
 function spellWithTiles({
   pieces,
@@ -30,7 +30,7 @@ function spellWithTiles({
   const [piece, ...rest] = pieces;
 
   if (!piece) {
-    return tiles.length === 0 ? [] : null;
+    return [];
   }
 
   const left = piece.key.slice(keyLength(spelling));
@@ -69,10 +69,11 @@ function toOrderKey(tiles: readonly Tile[]): string {
 }
 
 /**
- * Keeps the other orders a learner can build with the text's own tiles, as its screen splits and
- * compares them, each order once. A piece of an order spelled by several tiles (Japanese, which the
- * screen splits by context) is written as those tiles between spaces, so splitting the kept order as
- * the screen does gives back exactly its tiles.
+ * Keeps the other answers a learner can build with the text's own tiles, as its screen splits and
+ * compares them, each answer once: another order, or one that leaves a tile out, such as a subject
+ * pronoun the language drops; the review decides which say the same. A piece of an answer spelled by
+ * several tiles (Japanese, which the screen splits by context) is written as those tiles between
+ * spaces, so splitting the kept answer as the screen does gives back exactly its tiles.
  */
 export function keepOtherArrangeOrders({
   kind,
@@ -95,7 +96,7 @@ export function keepOtherArrangeOrders({
     const spelled = spellWithTiles({ pieces, tiles });
     const key = spelled && toOrderKey(spelled.flat());
 
-    if (!spelled || !key || seen.has(key)) {
+    if (!spelled || spelled.length === 0 || !key || seen.has(key)) {
       return [];
     }
 
