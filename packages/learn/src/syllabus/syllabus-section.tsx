@@ -34,12 +34,14 @@ const QUESTIONS_COLUMNS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_m
 /** One line a subject: its name, then its bar, so the bars sort the subjects by eye. */
 const ROW_GRID_CLASS = cn(
   "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(5rem,40%)] items-center gap-x-3.5 py-2",
+  "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1",
   "@lg/subjects:grid-cols-[minmax(0,1fr)_minmax(7rem,14rem)]",
   QUESTIONS_COLUMNS_CLASS,
 );
 
 const NOTE_GRID_CLASS = cn(
   "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_fit-content(50%)] items-center gap-x-3.5 py-2",
+  "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1 @max-2xs/subjects:*:text-start",
   "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_fit-content(50%)]",
 );
 

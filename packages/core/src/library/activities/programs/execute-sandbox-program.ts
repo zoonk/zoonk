@@ -35,7 +35,10 @@ function errorMessage(errorLine: RegExp, errorOutput: string) {
     // Go heads its diagnostics with the package being built ("# command-line-arguments").
     .filter((text) => text && !text.startsWith("#"));
 
-  const named = lines.find((text) => /error/iu.test(text)) ?? lines[0];
+  const named =
+    lines.find((text) =>
+      /error|^panic:|^exception in thread |^unhandled exception\./iu.test(text),
+    ) ?? lines[0];
 
   if (!named) {
     return "The program stopped with an error";

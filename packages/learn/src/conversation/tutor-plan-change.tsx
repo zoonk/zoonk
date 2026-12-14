@@ -9,6 +9,7 @@ import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
@@ -64,8 +65,12 @@ function useAnswer({
 
     startTransition(async () => {
       const { data: answered } = await safeAsync(() =>
-        decide({ changeId: change.id, quote: change.quote, status }),
+        untilNavigation(decide({ changeId: change.id, quote: change.quote, status })),
       );
+
+      if (answered === LEFT) {
+        return;
+      }
 
       if (!answered) {
         setFailed(true);
